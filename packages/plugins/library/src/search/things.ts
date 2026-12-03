@@ -84,7 +84,9 @@ const GEAR: SearchWordGroup[] = [
   },
   {
     idea: 'gear',
-    same: ['gear set', 'kit', 'equipment', 'loadout'],
+    // A kit and a loadout are the games' kits (`msm:kit`, ADR 0132 D4), in the games plugin's
+    // word group `kit` (B735).
+    same: ['gear set', 'equipment'],
     near: ['tools', 'armour', 'set'],
   },
   {

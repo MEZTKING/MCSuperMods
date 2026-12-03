@@ -50,6 +50,7 @@ export async function appLists(): Promise<AppLists> {
     BUILT_IN_COMMAND_IDS: readonly string[];
     BUILT_IN_COMMANDS: Record<string, { title: string; sentence?: string; words?: string[] }>;
     commandWords(id: string, mcVersions: readonly string[]): string[];
+    gameTypeCommandLines(starterIds: ReadonlySet<string>): AppLists['commands'];
   };
   const sidebar = (await import(/* @vite-ignore */ sidebarPath)) as {
     GROUP_LABELS: Record<string, string>;
@@ -59,18 +60,28 @@ export async function appLists(): Promise<AppLists> {
     SETTINGS_CATALOGUE: AppLists['settings'];
   };
   return {
-    commands: commands.BUILT_IN_COMMAND_IDS.map((id) => {
-      const line = commands.BUILT_IN_COMMANDS[id];
-      return {
-        id,
-        title: line?.title ?? id,
-        ...(line?.sentence !== undefined ? { sentence: line.sentence } : {}),
-        words: commands.commandWords(
+    commands: [
+      ...commands.BUILT_IN_COMMAND_IDS.map((id) => {
+        const line = commands.BUILT_IN_COMMANDS[id];
+        return {
           id,
-          builtInTargets.map((entry) => entry.target.mcVersion),
+          title: line?.title ?? id,
+          ...(line?.sentence !== undefined ? { sentence: line.sentence } : {}),
+          words: commands.commandWords(
+            id,
+            builtInTargets.map((entry) => entry.target.mcVersion),
+          ),
+        };
+      }),
+      // The game types not built yet (B735), as the app adds them.
+      ...commands.gameTypeCommandLines(
+        new Set(
+          builtInPlugins.flatMap((plugin) =>
+            (plugin.contributes.projectStarters ?? []).map((starter) => starter.id),
+          ),
         ),
-      };
-    }),
+      ),
+    ],
     settings: settings.SETTINGS_CATALOGUE,
     kinds: {
       label: (kind) => sidebar.GROUP_LABELS[kind],

@@ -65,6 +65,28 @@ export const SEARCH: PluginSearchData = {
         same: ['starter kit', 'starting items', 'starter items', 'kit items'],
         near: ['what you start with'],
       },
+      // The community game types (ADR 0132; B733, words by B735): the phrases players say for
+      // them, so a phrase reaches the type's starter before single words of it.
+      {
+        idea: 'lifesteal',
+        same: ['life steal'],
+        phrases: ['lose hearts', 'steal hearts', 'take hearts', 'kill for hearts'],
+      },
+      {
+        idea: 'manhunt',
+        same: ['man hunt'],
+        phrases: ['hunters and runner', 'speedrunner versus hunters'],
+      },
+      {
+        idea: 'bed wars',
+        same: ['bedwars', 'bed war'],
+        phrases: ['protect the bed', 'break the beds'],
+      },
+      {
+        idea: 'spleef',
+        same: [],
+        phrases: ['break the floor', 'snow floor', 'last one up'],
+      },
       {
         idea: 'world border',
         same: ['border', 'worldborder', 'world edge', 'map edge'],
@@ -100,6 +122,13 @@ export const SEARCH: PluginSearchData = {
       sentence: 'A timer that counts down on a boss bar and ends the round.',
       words: ['countdown', 'time limit', 'timer'],
       opens: { type: 'template', id: 'msm_games_timer_countdown' },
+    },
+    {
+      id: 'kit',
+      title: 'Kit',
+      sentence: 'The items, armour and off hand a player starts a round with.',
+      words: ['kit', 'starter kit', 'loadout', 'game kit'],
+      opens: { type: 'kind', id: 'msm:kit' },
     },
   ],
   keywords: {

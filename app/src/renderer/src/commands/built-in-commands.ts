@@ -11,6 +11,8 @@
 import type { Element, Project, Reference } from '@msm/core';
 import type { Command } from '@msm/plugin-api';
 import type { PaletteCommand } from '../components/CommandPalette';
+import { PLAY_WITH_FRIENDS_SEARCH } from '../components/instances/server-words';
+import { GAME_TYPES } from '../gamehub/catalogue-model';
 
 /** The ids of the built-in commands (`data-testid="command-<id>"` in the palette). */
 export const BUILT_IN_COMMAND_IDS = [
@@ -65,6 +67,19 @@ export const BUILT_IN_COMMAND_IDS = [
   'showcase',
   'moreIdeas',
   'yourMods',
+  // The Game and map Studio (ADR 0132 D1; B735): the hub, its catalogue and its tabs.
+  'gameHub',
+  'gameTypes',
+  'gameHubTeams',
+  'gameHubTimers',
+  'gameHubAreas',
+  'gameHubCommandBlocks',
+  'gameHubMap',
+  'gameHubStory',
+  'gameHubLobby',
+  'gameHubTestShare',
+  // Play with friends (ADR 0133; B769, in the palette by B735).
+  'playWithFriends',
   // ADR 0124 D10: last, so the palette's empty list keeps its order.
   'searchEverything',
 ] as const;
@@ -383,6 +398,79 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence: 'See the mods you made lately with their pictures, and open one.',
     words: ['your mods', 'my mods', 'all my mods', 'mod list', 'mods i made', 'recent'],
   },
+  gameHub: {
+    title: 'Game and map Studio: make a game or map…',
+    sentence:
+      'Open the Game and map Studio: a whole game in one place, from its type to the map others download.',
+    words: [
+      'game and map studio',
+      'game studio',
+      'games and maps',
+      'game hub',
+      'make a game',
+      'make a minigame',
+      'minigame maker',
+      'game maker',
+      'my game',
+    ],
+  },
+  gameTypes: {
+    title: 'Game types: start from a game players know',
+    sentence:
+      'Pick one of the game types players know, each a working game to start from, in the Game and map Studio.',
+    words: ['game type', 'game types', 'community games', 'popular games', 'all game types'],
+  },
+  gameHubTeams: {
+    title: 'Teams and players of my game',
+    sentence:
+      'In the Game and map Studio: who plays together, the roles players are dealt and the kits they start with.',
+    words: ['teams and players', 'roles', 'player roles', 'game teams', 'kits'],
+  },
+  gameHubTimers: {
+    title: 'Timers and scores of my game',
+    sentence:
+      'In the Game and map Studio: the clocks that count down a round and the numbers that keep score.',
+    words: ['timers and scores', 'game timers', 'game scores', 'round timer'],
+  },
+  gameHubAreas: {
+    title: 'Game areas: the places of my game',
+    sentence:
+      'In the Game and map Studio: the boxes of your world the game cares about, and where its parts stand.',
+    words: ['game areas', 'areas', 'arena area', 'lobby spawn', 'team bases'],
+  },
+  gameHubCommandBlocks: {
+    title: 'Command blocks of my game',
+    sentence: 'In the Game and map Studio: the commands that run in your game, in plain words.',
+    words: ['game command blocks', 'command block chains', 'command builder'],
+  },
+  gameHubMap: {
+    title: 'Map maker: turn my game into a map',
+    sentence:
+      'In the Game and map Studio: the steps that turn your game into a map others can download and play.',
+    words: ['map maker', 'make a map', 'adventure map maker', 'map steps', 'map checklist'],
+  },
+  gameHubStory: {
+    title: 'Story of my map',
+    sentence:
+      'In the Game and map Studio: the goals of your map, its rewards and what players are told.',
+    words: ['game story', 'map story', 'quests', 'story'],
+  },
+  gameHubLobby: {
+    title: 'Lobby of my game',
+    sentence: 'In the Game and map Studio: where players wait before a round, and how it starts.',
+    words: ['game lobby', 'lobby', 'waiting room', 'start a round'],
+  },
+  gameHubTestShare: {
+    title: 'Test and share my game',
+    sentence:
+      'In the Game and map Studio: try your game, play it with friends and share it as a map, a pack or a modpack.',
+    words: ['test and share', 'share my game', 'share the game', 'test my game', 'publish my game'],
+  },
+  playWithFriends: {
+    title: PLAY_WITH_FRIENDS_SEARCH.title,
+    sentence: PLAY_WITH_FRIENDS_SEARCH.sentence,
+    words: PLAY_WITH_FRIENDS_SEARCH.words,
+  },
   searchEverything: {
     title: 'Search everything…',
     shortcut: 'Mod+K',
@@ -411,6 +499,29 @@ export function commandWords(id: BuiltInCommandId, mcVersions: readonly string[]
   }
   for (const version of [...versions].sort()) words.push(`minecraft ${version}`, version);
   return words;
+}
+
+/** The command id prefix of a game type's search line (B735): `gameType:<type id>`. */
+export const GAME_TYPE_COMMAND_PREFIX = 'gameType:';
+
+/**
+ * The search's lines for the Game and map Studio's game types that have no starter yet (ADR 0132
+ * D1; the catalogue's "Coming soon" cards, `gamehub/catalogue-model.ts` `GAME_TYPES`), one per
+ * type with the type's own words, so "murderer" or "tnt run" finds its type. They are not palette
+ * commands: the host runs `gameType:<id>` by opening the catalogue. A type with a starter is found
+ * by the starter's own words.
+ *
+ * @param starterIds - The library's starter ids.
+ */
+export function gameTypeCommandLines(
+  starterIds: ReadonlySet<string>,
+): { id: string; title: string; sentence: string; words: string[] }[] {
+  return GAME_TYPES.filter((type) => !starterIds.has(type.id)).map((type) => ({
+    id: `${GAME_TYPE_COMMAND_PREFIX}${type.id}`,
+    title: `${type.title}: a game type coming soon`,
+    sentence: `${type.sentence} Coming soon to the Game and map Studio's game types.`,
+    words: [type.title.toLowerCase(), ...type.words],
+  }));
 }
 
 /** Handlers of the available built-in commands; a missing or `null` one is unavailable. */

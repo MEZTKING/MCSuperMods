@@ -1863,6 +1863,410 @@
       "expect": "guide:instances#multimc-and-polymc",
       "same": ["setting:launcher-folders"],
       "reason": "B771 (ADR 0133): the instances MSM makes are found by the words people use for them; the guide page Instances and servers answers them. Adding a MultiMC folder in Settings is the same answer."
+    },
+    {
+      "q": "lose hearts",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:lifesteal",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "break the floor",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:spleef",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "manhunt",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:manhunt",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "bed wars",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:bed-wars",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "last one standing",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:spleef",
+      "top3": ["rule:condition:only_one_left", "command:gameType:sky-battles"],
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "kit",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "kind:msm:kit",
+      "same": ["template:msm_games_kit_empty", "entry:msm.games:kit"],
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "lose hearts",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:lifesteal",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "break the floor",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:spleef",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "manhunt",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:manhunt",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "bed wars",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:bed-wars",
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "last one standing",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:spleef",
+      "top3": ["rule:condition:only_one_left", "command:gameType:sky-battles"],
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "kit",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "kind:msm:kit",
+      "same": ["template:msm_games_kit_empty", "entry:msm.games:kit"],
+      "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
+    },
+    {
+      "q": "play with friends",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:playWithFriends",
+      "same": ["guide:instances#play-with-friends"],
+      "reason": "B735: Play with friends (B769) is a palette command, found by its words."
+    },
+    {
+      "q": "game and map studio",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHub",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "game studio",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:gameHub",
+      "same": ["kind:msm:game"],
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "kit studio",
+      "class": "command",
+      "mode": "easy",
+      "expect": "kind:msm:kit",
+      "same": ["entry:msm.games:kit"],
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "teams and players",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubTeams",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "timers and scores",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:gameHubTimers",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "game areas",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:gameHubAreas",
+      "top3": ["flow:arena-game"],
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words. In Very easy the Arena game flow comes first, so the query is asked in Easy."
+    },
+    {
+      "q": "roles",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubTeams",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "lobby",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:gameHubLobby",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "map maker",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubMap",
+      "same": ["command:gameHub"],
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "export as a map",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:exportMap",
+      "same": ["guide:maps#export-as-a-map"],
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "test and share",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubTestShare",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "share my game",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:gameHubTestShare",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "game types",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameTypes",
+      "reason": "B735 (ADR 0132 D1; the notes of B730, B732 and B734): the Game and map Studio, its tabs and its Studios are found by their own words."
+    },
+    {
+      "q": "lifesteal",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:lifesteal",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "steal hearts",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "starter:lifesteal",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "hunters",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:manhunt",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "tracking compass",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:manhunt",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "protect the bed",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:bed-wars",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "team islands",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:bed-wars",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "sky battles",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:sky-battles",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "spleef",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:spleef",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "snow floor",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:spleef",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "tnt run",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:tnt-run",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "floor disappears",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "command:gameType:tnt-run",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "hide and seek",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:hide-and-seek",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "disguise",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:hide-and-seek",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "murder mystery",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:murder-mystery",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "murderer",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:gameType:murder-mystery",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "build battle",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:build-battle",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "building contest",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:build-battle",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "jumping course",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:parkour",
+      "same": ["entry:msm.library:parkour"],
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "survival games",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:survival-games",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "shrinking border",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "command:gameType:survival-games",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "uhc",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:gameType:uhc",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "no natural healing",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "command:gameType:uhc",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "capture the flag",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:capture-the-flag",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "king of the hill",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:king-of-the-hill",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "hold the hill",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "command:gameType:king-of-the-hill",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "duels",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:duels",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "best of three",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameType:duels",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "one block",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.library:oneblock",
+      "same": ["flow:one-block", "entry:msm.games:one-block-game"],
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "prison",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:gameType:prison",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "rank up",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "command:gameType:prison",
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     }
   ]
 }
