@@ -10,6 +10,7 @@ import { BLOCKS } from './blocks';
 import { CONTAINERS, SCRIPT_API_12 } from './containers';
 import { CORE_HEAD, CORE_MIDDLE, CORE_TAIL } from './core';
 import { EFFECTS } from './effects';
+import { GAME_STUDIO } from './game-studio';
 import { GAMES } from './games';
 import { LIVE_VIEWS } from './live-views';
 import { LOOKS } from './looks';
@@ -40,6 +41,7 @@ import { WORLDS } from './worlds';
 
 export * from './app-map';
 export * from './facts';
+export * from './game-studio';
 export {
   GAMES_PROMPT_FLOWS,
   GAMES_PROMPT_JAR_FLOWS,
@@ -113,6 +115,7 @@ const PARAGRAPHS = [
   RULES,
   WORLDS,
   GAMES,
+  GAME_STUDIO,
   TRY_IT,
   LIVE_VIEWS,
   LOOKS,

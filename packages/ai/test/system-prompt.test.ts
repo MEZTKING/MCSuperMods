@@ -935,7 +935,11 @@ describe('the prompt in topic files (B681)', () => {
   // D15).
   // B771 moved it for the app map's instances paragraph (ADR 0133: the instances MSM makes, the
   // card, Play without mods, Play with friends, Open in my launcher, Instances MSM made).
-  const PINNED = '03ef7b1070e65a6a819787b87aa425239e036ea90af23e604fcfbf45f27fffdd';
+  // B738 moved it for the Game and map Studio topic (`src/prompt/game-studio.ts`: where it opens,
+  // the tabs, the catalogue and Make this, one game per mod, msm:game and msm:kit, testing and
+  // sharing), Rules 4's ten catalogue ids, Script API 1.8 and the Creator group's heading "Games and
+  // maps" in the games topic (ADR 0132).
+  const PINNED = '96bbfdc151006a43d751f954df31923612d70efe5998a665d7d2fd5f0eb3c8f1';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -974,8 +978,8 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     expect(text).not.toMatch(/build mode|chat mode|switch to/i);
   });
 
-  it('stays within its size budget of 106,000 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825 and B771)', () => {
-    expect(text.length).toBeLessThanOrEqual(106_000);
+  it('stays within its size budget of 109,000 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771 and B738)', () => {
+    expect(text.length).toBeLessThanOrEqual(109_000);
   });
 
   it('searches the library before listing starters or templates (ADR 0124 D12, B669)', () => {

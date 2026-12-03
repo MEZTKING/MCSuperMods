@@ -10,6 +10,7 @@
  */
 
 import {
+  GAME_STUDIO_PROMPT_KINDS,
   GAMES_PROMPT_FLOWS,
   GAMES_PROMPT_JAR_FLOWS,
   GAMES_PROMPT_KINDS,
@@ -76,10 +77,10 @@ interface GamesSources {
 }
 
 /**
- * Games kinds listed before the prompt's games topic names them: the Game and map Studio's
- * `msm:game` and `msm:kit` (ADR 0132), listed by B724; B738 writes their topic and empties this.
+ * The Game and map Studio's kinds `msm:game` and `msm:kit` (ADR 0132) are named by their own
+ * topic (`game-studio.ts`, B738) and checked by `ai-prompt-truth.game-studio.test.ts`.
  */
-const KINDS_AWAITING_THE_PROMPT: readonly string[] = ['msm:game', 'msm:kit'];
+const STUDIO_KINDS: readonly string[] = GAME_STUDIO_PROMPT_KINDS;
 
 function gamesSources(): GamesSources {
   const files = Object.fromEntries(
@@ -88,7 +89,7 @@ function gamesSources(): GamesSources {
   const games = libraryStarters.filter((starter) => starter.creator?.group === 'games');
   return {
     files,
-    kinds: GAMES_KIND_IDS.filter((kind) => !KINDS_AWAITING_THE_PROMPT.includes(kind)),
+    kinds: GAMES_KIND_IDS.filter((kind) => !STUDIO_KINDS.includes(kind)),
     flows: games.map((starter) => starter.id),
     jarFlows: games.filter((starter) => starter.supports !== undefined).map((s) => s.id),
     flowTitles: Object.fromEntries(games.map((starter) => [starter.id, starter.title])),

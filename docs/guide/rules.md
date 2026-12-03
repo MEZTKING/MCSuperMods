@@ -128,6 +128,16 @@ Scores are not counters. A counter belongs to your rules and is kept by the mod;
 
 Every one of these is a rule with logic (it runs a command through the script), so it needs the Fabric mod jar. Rules on an area, a timer or a magic block reach the rules through a small command of the mod's own, run by your game's functions only when a rule listens. In a vanilla data pack the game skips those few functions and everything else of the game still works. In Try it, a step it cannot run is said as "Only in Minecraft" ([Try it](try-it.md#games)).
 
+## Games 2: deaths, rounds, hearts and kits
+
+Rules 4 gives rules what the games of the [Game and map Studio](game-studio.md) need. They work with your game and your kits, picked by name like the pieces above (the picker says how to make one when you have none).
+
+- Moments: **A player dies** (only players; it names the player and the killer, who is the last player or mob to hurt them, a knock into the void included). **The game starts** and **The game ends** pick your game and come when one of its rounds starts or ends.
+- Steps: **Set most hearts** and **Add to most hearts** change how many hearts a player can have (in a game that keeps hearts, through the game's own count, never below one); **Give a kit** gives one of your kits; **Take out of the game** takes a player out of your game; **Start the game** starts a round, and **End the game** ends it, naming who won if you like.
+- Check: **Only one is left** is true when one player is still in your game.
+
+Like the other game steps, these are rules with logic, so they need the Fabric mod jar; the game itself still plays without mods. Scripts see the killer too: `EntityDeathEvent.killer` (Script API 1.8, [Scripting](scripting.md)).
+
 ## Counters
 
 A counter remembers a number. Choose a counter in a step or a reading, and MSM declares it on first use in the book's **Counters** list: its name, who owns it (**player**, **mob** or **world**) and its starting number. A player counter is separate for every player; a world counter is shared.

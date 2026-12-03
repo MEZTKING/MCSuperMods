@@ -69,6 +69,7 @@ export default defineConfig({
           { text: 'Vehicles', link: '/vehicles' },
           { text: 'Keys and the screen', link: '/keys-and-hud' },
           { text: 'Game modes', link: '/game-modes' },
+          { text: 'The Game and map Studio', link: '/game-studio' },
           { text: 'Maps', link: '/maps' },
           { text: 'The Creator', link: '/creator' },
           { text: 'Rules', link: '/rules' },

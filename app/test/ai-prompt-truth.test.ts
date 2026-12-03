@@ -915,10 +915,10 @@ describe('the prompt as a whole (ADR 0125 D2, D7)', () => {
     expect(systemPrompt('chat')).toBe(systemPrompt('build'));
   });
 
-  it('stays within its budget of 106,000 characters', () => {
+  it('stays within its budget of 109,000 characters', () => {
     // The budget of ADR 0125 D7: raise it only with a line in ADR 0125 (raised from 96,000 by B617,
-    // B553, B561, the Try it commands, B632, B825 and B771).
-    expect(systemPrompt().length).toBeLessThanOrEqual(106_000);
+    // B553, B561, the Try it commands, B632, B825, B771 and B738).
+    expect(systemPrompt().length).toBeLessThanOrEqual(109_000);
   });
 });
 

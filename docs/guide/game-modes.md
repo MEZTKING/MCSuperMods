@@ -2,11 +2,13 @@
 
 MCSuperMods makes whole games, not only things to put in one: a Skyblock on an island in empty sky, a one block game, a world of floating islands, a lucky block, an adventure map, an arena for teams, a race and a tab of goals. Each is a few questions away, and each is made of ordinary pieces you can open and change afterwards.
 
+For games players already know (Lifesteal, Manhunt, a Bed Wars-style game, Spleef) and one place that gathers a whole game, its tabs, the map maker and the ways to share it, see the [Game and map Studio](game-studio.md). The game flows below are listed there too, under **More to start from**.
+
 Most of a game is plain data pack files, so it works in a vanilla data pack with no mods. Only two things need the **Fabric mod jar**: [Rules](rules.md) (the lucky block is made with a rule book) and a liquid of your own (a Skyblock generator of your own). To share a finished world, see [Maps](maps.md).
 
 ## Make a game in a few questions
 
-On Home, **Make a game** (under the heading **Games** on Home) shows eight pictures; in the [Creator](creator.md) the same flows are under **Games**. Every flow asks for a name first: the game's name is the World Type's name on Create New World and names its pieces.
+On Home, **Make a game** (under the heading **Games** on Home) shows eight pictures; in the [Creator](creator.md) the same flows are under **Games and maps**, and on Home's gallery the row **Games and maps** opens with **Open the Game and map Studio**. Every flow asks for a name first: the game's name is the World Type's name on Create New World and names its pieces.
 
 | Flow | Questions | What you get |
 |---|---|---|
@@ -27,7 +29,7 @@ Help > Examples… has one finished game per flow under **Games**: Cloud Farm, D
 
 ## The pieces of a game
 
-A game is made of six kinds of pieces. The list on the left shows them as **How my world starts**, **One blocks**, **Teams**, **Scores**, **Timers** and **Areas**, each with a Studio. Every Studio shows a live view that follows your edits, and in its **More options** a line **In chat or a function:** with the commands that reach the piece in the game.
+A game is made of six kinds of pieces (the [Game and map Studio](game-studio.md) adds the game itself and kits, and gathers them all in its tabs). The list on the left shows them as **How my world starts**, **One blocks**, **Teams**, **Scores**, **Timers** and **Areas**, each with a Studio. Every Studio shows a live view that follows your edits, and in its **More options** a line **In chat or a function:** with the commands that reach the piece in the game.
 
 ### How my world starts
 
@@ -107,6 +109,6 @@ Lava and water always make cobblestone, stone and obsidian as Minecraft decides;
 | A map is the world as it is | Players' inventories, advancements and statistics are left out unless you keep them ([Maps](maps.md)). |
 | A map that needs the jar is a modpack | One `.mrpack` with the mod and the world inside. |
 | One game world per project | **Start over** keeps the old one under a new name. |
-| Try it has one player | Teams and scores are shown for you alone, and the area is 48 by 48 blocks, so a larger island is cut at the edge. |
+| Try it has one player | Teams and scores are shown for you alone (practice players stand in for others, [Try it](try-it.md#games)), and the area is 48 by 48 blocks, so a larger island is cut at the edge. |
 | Try it runs your game's functions | As far as it understands their commands; the rest is "Only in Minecraft". |
 | Builds come from the game | MCSuperMods has no block editor: build in Minecraft, save with a structure block and bring it in. |

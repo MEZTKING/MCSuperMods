@@ -12653,3 +12653,26 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - The orchestrator: the renderer stop line (trim or raise).
 - B851/B852 reuse `LayoutParts`, `StudioSectionSlotProps` and the store; B847's `where: 'meta'` changesets can use `session.setElementPluginValue`.
+
+## 2026-12-03 — executor — B738 the AI helper topic, guide and changelog lines for the Game and map Studio
+
+**What**
+- AI prompt: a new topic file `packages/ai/src/prompt/game-studio.ts` (2,969 characters with its line break), after the games topic: where the Game and map Studio opens (More > Make a game or map…, Home's lead card of Games and maps, the palette, a game's row), its nine tabs (Command blocks and Story still to come), Pick a game type with its 18 types, the four starters by id, Make this and one game per mod (`games.too-many-games`), Start from an empty game, `msm:game` and `msm:kit` with their fields and the eleven mechanics, the Game and Kit Studios' parts and live view, Test and share (Export as a data pack only while the game needs no mod), Rules 4 for games in brief, Script API 1.8 and three limits. Constants `GAME_STUDIO_PROMPT_KINDS`, `_TYPES`, `_TYPE_COUNT`, `_MECHANICS`, `_RULES`, `_LABELS`; `msm:game` and `msm:kit` in `PROMPT_KINDS`; Rules 4's ten ids in `RULES_PROMPT_IDS` in catalogue order; Script API `'1.8'` (`EntityDeathEvent.killer`, runtime 1.5.10) in `SCRIPT_API_PROMPT_VERSIONS`; the games topic's group label is now "Games and maps" (the Creator's heading since B735).
+- Truth tests: new `app/test/ai-prompt-truth.game-studio.test.ts` (6 checks and 9 mutation cases: kinds both ways with the games topic's six, the game type starters by id and title, the catalogue's 18, the mechanics both ways and every field and value in `games.mcdoc`, the Rules ids in the catalogue, 36 labels in their components); `KINDS_AWAITING_THE_PROMPT` (games truth test) and `RULES_AWAITING_THE_PROMPT` (`app/test/ai-rules.test.ts`) are gone.
+- Budget: the prompt went from 105,790 to 108,906 characters; budget raised from 106,000 to 109,000 as granted by the main session (ADR 0125 D7 line and table row, both budget tests, root `CLAUDE.md`). Pinned hash moved; `PROMPT_PREFIX_CHARS` set to the measured 133,335 (it was 126,090 and the test's 5 % band broke).
+- Guide: new `docs/guide/game-studio.md` (Open it, Pick a game type, Make this, the tabs, the Game Studio, Kits, Map, Test and share, the AI helper, Limits); `game-modes.md` (pointers, the Creator heading Games and maps, practice players in the limits), `maps.md` (the Map tab and Test and share), `rules.md` (new section "Games 2: deaths, rounds, hearts and kits"), `try-it.md` (practice players, Watch a round, the limit row); the sidebar entry, the guide README row and `docs/CLAUDE.md`'s list.
+- CHANGELOG `[Unreleased]`: the Game and map Studio, Pick a game type, the Game and Kit Studios, Map and Test and share, the AI helper's words, plugin changes with the review sheet (B847), plugin Studio layouts and sections (B850).
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: clean. `packages/ai`: 149 passed. App: the AI prompt truth tests and `ai-rules` (all seven files), `test/ai*` and `test/components/ai` 430 passed, `test/search` with `test/main/guide.test.ts` 122 passed (the golden bars hold).
+
+**Decisions**
+- A topic file of its own rather than extending `games.ts`, with its own sibling truth test, so the games topic's checks stay as B561 wrote them.
+- The guide's kit heading is "Kits", not "The Kit Studio": with that heading the guide ranked first for the golden query "kit studio".
+- The Rules 4 entries already shipped in 1.5.10's changelog, so `[Unreleased]` says only that the AI helper knows them.
+- AI tools: nothing new. The helper makes a game type with the existing `add_starter` (ids `lifesteal`, `manhunt`, `bed-wars`, `spleef`) and edits games and kits with `kind_schema`, `create_elements` and `update_element`; it cannot open the Studio or press Export, Play with friends or Watch a round, and the topic says to name those buttons.
+
+**Next**
+- The budget is past ADR 0125's 108,000 ceiling with 94 characters left: the trim pass is due before any further raise.
+- `docs/guide/creator.md` still calls the Creator's games heading **Games** (now **Games and maps**).
+- Watch a round on Test and share only opens Try it (B735's follow-up); the guide says to press Watch a round there.

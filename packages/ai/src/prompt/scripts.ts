@@ -173,6 +173,7 @@ export const SCRIPT_API_PROMPT_VERSIONS = Object.freeze({
       'player.advancement',
     ],
   ),
+  '1.8': version('1.5.10', ['EntityDeathEvent.killer'], []),
 } as const);
 
 const V = SCRIPT_API_PROMPT_VERSIONS;

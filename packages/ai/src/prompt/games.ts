@@ -48,7 +48,7 @@ export const GAMES_PROMPT_NUMBERS = Object.freeze({
 
 /** Every label the paragraphs quote, as the app shows it. */
 export const GAMES_PROMPT_LABELS = Object.freeze({
-  games: 'Games',
+  games: 'Games and maps',
   makeGame: 'Make a game',
   whileGenerating: 'Place it while the world generates',
   playGame: 'Play my game',
