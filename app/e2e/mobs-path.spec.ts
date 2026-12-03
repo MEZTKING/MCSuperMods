@@ -459,7 +459,7 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
   expect(await asked()).toEqual({ runtime: [release.id], geckolib: [release.id] });
 
   // Upgrade to the snapshot target, which has no GeckoLib.
-  palette = await openPalette(window, 'upgrade project target');
+  palette = await openPalette(window, 'new minecraft version');
   await palette.getByTestId('command-upgradeTarget').click();
   await expect(palette).toBeHidden();
   const upgrade = window.getByTestId('upgrade-target-dialog');
@@ -467,7 +467,7 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib on 26
   await upgrade.getByTestId(`upgrade-target-${snapshot.id}`).click();
   await upgrade.getByTestId('upgrade-target-dialog-submit').click();
   await expect(upgrade).toBeHidden();
-  await expect(toast(window)).toContainText(`Project target changed to ${snapshot.id}.`);
+  await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${snapshot.mcVersion}.`);
   await expect(window.getByTestId('project-target')).toContainText(
     `For Minecraft ${snapshot.mcVersion}`,
   );

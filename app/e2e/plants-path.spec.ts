@@ -329,7 +329,7 @@ test('plants: Cave plants and Flower pot from Very easy, the pot and its sounds,
   expect(snapshot.blocks?.soundModel).toBe('block_sound_set');
   for (const target of [release, snapshot]) {
     if (target.id !== release.id) {
-      const palette = await openPalette(window, 'upgrade project target');
+      const palette = await openPalette(window, 'new minecraft version');
       await palette.getByTestId('command-upgradeTarget').click();
       await expect(palette).toBeHidden();
       const upgrade = window.getByTestId('upgrade-target-dialog');
@@ -337,7 +337,7 @@ test('plants: Cave plants and Flower pot from Very easy, the pot and its sounds,
       await upgrade.getByTestId(`upgrade-target-${target.id}`).click();
       await upgrade.getByTestId('upgrade-target-dialog-submit').click();
       await expect(upgrade).toBeHidden();
-      await expect(toast(window)).toContainText(`Project target changed to ${target.id}.`);
+      await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${target.mcVersion}.`);
       await expectNoErrors(window);
     }
     await expect(window.getByTestId('project-target')).toContainText(
