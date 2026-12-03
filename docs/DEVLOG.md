@@ -12258,3 +12258,25 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B847: a returned `Changeset` (with `context.action`) is not applied yet; `project:write` has no call.
 - B851: draw `ViewSession`'s tree with the kit; send `values` with `render` and `viewEvent`.
 - B844: `plugins-hostile.test.ts`'s table is the refusal table's first input.
+## 2026-12-03 — executor — B732 the Game Studio and the Kit Studio
+
+**What**
+- The Game Studio (`studios/games/GameStudio.tsx`, `game-sections/`): the game's name and its type's sentence with Try it and Play my game from the hub, **New here?** per type (Got it remembered per type), the live round, then each mechanic's sections in a fixed order (hearts: **Hearts**, **When someone has no hearts left**, **Heart items**; tracking compass, head start, lives, falling out, the floor, team bases, generators, shops, **World and border**, kits), **Roles** and **Lobby** when the game has them, **Players and rounds** (name, players, the ways to win; the round's kind, start, countdown, length, after, play area and dimension in More options) and **Add something to this game** (the mechanics the game lacks, roles, a lobby). The Lifesteal sections carry the mock-up's labels and lines (section 12); "A fresh world each season" is shown with "(needs a server)" and what it needs; the real `/withdraw` command and a ban counted while the server is off are said to need MSM's mod or a server plugin. Every control names its schema field (`data-field`) and its place (`data-pointer`); a field the hub focuses comes out of More options into the main area.
+- The live round (`round-play.ts`, `use-round.ts`, `RoundView.tsx`): 120 ms after an edit the game and the games pieces it names are lowered by their own kinds and the type's round script (B728) is played headless in `@msm/sim`; the view plays it back (scene from above, hearts or health, who is out, the round strip, the line, who won, every line in More options, Play, Play again, a slider, Watch it in Try it from the hub). Lowering and the round take 10 to 117 ms (26.3 and 26.4, the four batch 1 types), so a change shows within 300 ms. **What it is made of** (`MadeOf.tsx`) counts the lowered files in plain words, says "Plays without mods" or "Needs MSM’s mod", and lists the files in More options.
+- The Kit Studio (`KitStudio.tsx`, `kit-view.ts`): the kit on a player (hotbar, inventory, an armour figure and the off hand filled as the `give` function fills them, with the mod's and Minecraft's pictures through `ItemSlot`, the effects, what goes elsewhere and what does not fit), then **Kit**, **Items** (item, how many, where), **Armour and off hand** (with Take it off) and **Effects** (effect, seconds, level); components and hidden swirls in More options.
+- The hub's **Game** tab shows the game's Studio with its why line and Back to my game; the **Lobby** tab shows its lobby section alone (`part: 'lobby'` in the hub's context).
+- `docs/LIVE-VIEW-AUDIT.md`: `msm:game` and `msm:kit` have one; has one 117, needs one 0.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`; new tests `game-studio.test.tsx` (47: the Lifesteal table, each section's edit and undo, the round's lines after per kill 1 to 2, plain words with More options closed, every field of `::msm::games::Game` reachable with More options open, the hub's focus, the Game and Lobby tabs), `kit-studio.test.tsx` (6, the same reachability over `::msm::games::Kit`), `game-studio-model.test.ts` (10); the whole app suite once (482 files; the one failure, the section whys, fixed); `pnpm --filter @msm/app build`, `dist:dir`, check-size: renderer 21,336,090 bytes (20.3 MB of 21; stop line 20.5), first paint 5.3 MB of 6, `app.asar` 29.6 MB of 32; the Game Studio chunk 62 kB and the Kit Studio's 14 kB, both lazy. Screenshots of Lifesteal, Manhunt, Bed Wars-style, Spleef and a kit in the built app under xvfb (not committed). `app/out` and `app/dist` deleted after.
+
+**Decisions**
+- The live round runs headless on the renderer's thread after a 120 ms pause, in the Studio's lazy chunk with the sim Try it already loads, rather than in a worker of its own (a second copy of the sim would cost the renderer budget); a round is 10 to 117 ms.
+- Only the pieces the game names are lowered with it; vanilla's bed tag and states stand in for the jar; the floor's corners are copied from its area as the plugin's expander does before an export; the preview's own player sits the round out.
+- The world choice is read from the mod (a world setup means one of your own maps), not stored in the game.
+- **Players and rounds** comes after the mechanics, so the Lifesteal screen opens with the mock-up's four sections.
+
+**Next**
+- B733: the starters fill in what the Studio expects for the mock-up (Lifesteal: hearts with the Heart recipe, withdraw and revive, border 5,000).
+- B734: the Areas and Teams tabs focus places with `onOpen(gameId, '/mechanics/<i>/...')`; the Studio handles `focusPointer` itself.
+- B735: wire `actions.onTryIt`, `onPlayMyGame`, `onWatchRound` and `onBringBuilds`, which the Studio shows when present.
