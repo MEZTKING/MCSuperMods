@@ -103,12 +103,14 @@ export default function GameHub(props: GameHubProps) {
     if (projectKey !== key) useHubStore.getState().show(key);
   }, [key, projectKey]);
 
-  // The Game and Lobby tabs show the game: select it.
+  // The Game and Lobby tabs show the game: select it, and again when the selection is cleared
+  // (opening a new mod for a game clears it after the game is first selected).
+  const nothingSelected = selectedId === null;
   useEffect(() => {
     if (game !== null && GAME_TABS.includes(tab) && !catalogue && selectedId !== game.id) {
       onOpen(game.id, null);
     }
-  }, [tab, game?.id, catalogue]);
+  }, [tab, game?.id, catalogue, nothingSelected]);
 
   const value: HubContextValue = {
     project,

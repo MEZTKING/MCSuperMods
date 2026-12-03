@@ -121,14 +121,10 @@ test('game types: the four play without mods, and Watch a round opens Try it for
       timeout: 30_000,
     });
     const studio = hub.getByTestId('game-hub-game-studio');
-    // Known (B737's report): a game made in a new mod opens the Game tab with nothing selected
-    // today (`openWith` clears the selection after the hub selected the game), so the tab offers
-    // Back to my game; drop the click once the hub selects the game itself.
+    // The hub selects the game itself, also after opening the new mod cleared the selection.
     const heading = studio.getByTestId('game-heading');
-    const back = hub.getByTestId('game-hub-back-to-game');
-    await expect(heading.or(back)).toBeVisible({ timeout: 30_000 });
-    if (await back.isVisible()) await back.click();
-    await expect(heading).toBeVisible();
+    await expect(heading).toBeVisible({ timeout: 30_000 });
+    await expect(hub.getByTestId('game-hub-back-to-game')).toBeHidden();
     const madeOf = studio.getByTestId('game-made-of');
     await expect(madeOf).toHaveAttribute('data-without-mods', 'true', { timeout: 30_000 });
     await expect(madeOf.getByTestId('game-made-of-words')).toContainText('Plays without mods');
