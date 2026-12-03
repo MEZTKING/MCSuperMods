@@ -12306,3 +12306,34 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B845: Settings > Plugins can quote `msm-plugin check`'s codes; the kit's `plugin.*` codes are the app's.
 - B857: the catalogue's CI can run `msm-plugin check --json` and keep the report.
 - B860: the templates can use `msm-plugin build`, `check`, `pack` and `createTestHost`; the sample plugin's `build.ts` can then go.
+
+## 2026-12-03 — executor — B733 Four game types: starters, examples, arenas and art
+
+**What**
+- The four game types of batch 1 are filled and listed. Each is a starter in `packages/plugins/library/src/starters/games/`, with `datapack`-only layers and `extra.game`, placed before Skyblock.
+  - Lifesteal (survival, 2–100): rounds start once two players are on. The hearts are those of the mock-up and the Game Studio: 10, up to 20, one per kill, a spectator at zero. It has the Heart, `/trigger` withdraw, the Revive beacon and a border 5,000 across.
+  - Manhunt (chase, 2–10): one runner and the rest hunters, on teams. Hunters get a Tracker compass and wait out a 30 s head start. The runner wins by killing the dragon; an operator starts a hunt with its start function.
+  - Bed Wars-style (team, 4–16): two to four team islands round a middle island, with beds, iron and gold generators, diamonds and emeralds, a trader per island, a starter kit, the border and falling out. The teams are sent to their islands when a round starts, and the islands are placed again in the lobby.
+  - Spleef (minigame, 2–16): a snow floor of 16, 24 or 32 over a pit with water, and a balcony lobby. Players are spread over the floor at the start. A diamond shovel breaks snow only, with no drops; a player who falls through is out, and the round lasts 5 minutes at most.
+- Every starter asks for a name; Bed Wars-style also asks for the team count and Spleef for the floor size. Each builds a world setup in the player's own world, and the arenas are placed high above the spawn at the first join. Shared helpers are in `starters/games/common.ts`.
+- `content/arenas.ts` draws both arenas from vanilla block names. Every place the game names (floor, beds, spawns, generators, shops, lobby) is worked out with the arena, so the two always agree.
+- There is one example per type in `examples/community-games.ts` (Heart Thieves, Dragon Run, Two Beds, Snow Pit). Each uses its starter's id so `exampleForStarter` finds it, is named in `FLOW_EXAMPLE_IDS`, and is mirrored under `examples/games/<id>/`.
+- `art/recipes/community-games.ts` adds seven drawn item pictures: the Heart, the Revive beacon, a generator mark and the four catalogue cards. They are exported from the library and are not rows of the recipe table, because a table row would change the AI helper's prompt.
+- Tests: `test/community-games.test.ts` covers listing, kinds, ids, vanilla blocks, positions against the arena, the round hooks, the examples, `checkArtRules` at several colours, seeds and details, and the golden PNGs. The content, parameters and search tests have the new counts: 86 starters and 269 examples.
+
+**Decisions**
+- A game type's example shares its starter's id. The content test now checks starter ids and example ids each for uniqueness, and lists the four shared ids. Its build cache is keyed by entry.
+- Spleef's floor mechanic carries its area's corners as well. Without them the registry ids miss `floor/rebuild` (a warning at export), and a game lowered on its own (a round view) has no floor.
+- Bed Wars-style's arena is 47 across, so the world setup's start (48 by 48 at most) places it whole.
+- `msm:game` and `msm:kit` wait for per-kind examples (`KINDS_AWAITING_EXAMPLES`). The four types' search words are left to B735 (`AWAITING_SEARCH_WORDS` in the search test).
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck` pass. The library tests pass. `packages/exporters/test/library.test.ts` was run with `UPDATE_GOLDENS=1` and then clean.
+- `node tools/check-project` passes on the four examples and on the four starters, on 26.3 and 26.4, with no warnings.
+- The starters' lowered files play to a win in the B728 round scripts on both targets: Spleef at every size, Bed Wars-style with 2 and 4 teams. This was a scratch test and is not committed.
+
+**Next**
+- App: `FLOW_CARDS` needs entries for the four types. Until then `flow-clips.test.ts` and `gallery-polish.test.tsx` fail.
+- B735: the search words and name hints for the four types.
+- Games plugin: `floorGeneratedIds` (and the app's registry view) should count the floor's area.
+- B738: register the pictures in the recipe table if wanted.
