@@ -396,3 +396,11 @@ A plugin kind's coded Studio shares the lazy entry `msm.plugin-layout` (`LayoutS
 - Merged cleanly. The prompt is at 108,983 of 109,000 characters (trims in `core.ts` and `textures.ts`, no raise); the live-views topic no longer says other people's plugin kinds have no live view (false since B853). Eleven golden queries; "turn plugins off" also accepts the guide's new section.
 - The 24 maker pages under `docs/guide/make-a-plugin/` are on the docs site only (the in-app guide reads top-level pages); top-level pages link to them by the site address. The main session added `looks.md` and the folder to `docs/CLAUDE.md` and pointed the kit README at the release tarballs.
 - Follow-ups: `release.yml` and `publish-release.yml` do not attach `msm-plugin-kit-<version>.tgz` yet; `app/src/main/guide.ts` could serve subfolder pages; no "plugins off" Windows shortcut; at B863 update `make-a-plugin/stability.md` and the point pages' experimental lines.
+
+### B862's notes
+
+- Three specs, seven tests, green three runs in a row under xvfb (1.6 to 1.7 min); `plugins-path` unchanged and green. The safety run covers S7's whole table (hostile plugin 1.5.0 with `busy/` and `heap/` beside it), a hanging command stopped, the idle heartbeat, `--safe-mode`, two forced bad starts and a heap-filling plugin turned off after the window comes back.
+- App fix at the cause: a plugin added with a mod open now brings its schemas without a restart (`session.schemasVersion`, `useSchemaContext` subscribes to it).
+- Seams: `MSM_E2E_CATALOGUE` (`readE2eCatalogue`, only with e2e hooks on) and `MSM_E2E_SAFE_MODE_MARKS=1`; noted in `app/CLAUDE.md` with the spec count (65 files; the root line had said 52).
+- The coded Studio section comes from a small e2e plugin `e2e.stamp`; "packaged shape" read as a kit-packed `.msmplugin` added from its file. The dev-mode load path still has no e2e.
+- Watch on CI: the heap case takes 10 to 19 s with V8's default heap limit.
