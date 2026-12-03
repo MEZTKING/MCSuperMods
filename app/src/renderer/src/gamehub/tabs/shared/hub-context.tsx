@@ -12,6 +12,7 @@
  */
 
 import type { Element, Project } from '@msm/core';
+import type { ExampleProject, ProjectStarter, TargetFacts } from '@msm/plugin-api';
 import { createContext, type ReactNode, useContext } from 'react';
 
 /**
@@ -40,6 +41,30 @@ export interface HubActions {
   readonly onBringBuilds?: () => void;
   /** Chests and containers of a building (ADR 0116). */
   readonly onChests?: () => void;
+  /**
+   * The catalogue's **Make this** (B731; ADR 0132 D7): makes a game type from its library starter
+   * (asks for a name only; with a game already in the mod, offers to start a new mod).
+   */
+  readonly onMakeGameType?: (starterId: string) => void;
+  /**
+   * The catalogue's **Try it** (B731): plays a game type's library example without adding it to
+   * the mod; shown on the cards whose type has an example.
+   */
+  readonly onTryGameType?: (starterId: string, exampleId: string) => void;
+}
+
+/**
+ * What the catalogue of game types is made from (B731): the session library's starters and
+ * examples, the target, and the pill of each starter worked out by the host from its default
+ * bundle (ADR 0132 D5), when it has worked it out.
+ */
+export interface HubLibrary {
+  readonly starters: readonly ProjectStarter[];
+  readonly examples: readonly ExampleProject[];
+  /** The open mod's target, for each starter's `supports`; `null` keeps every starter. */
+  readonly target: TargetFacts | null;
+  /** Whether each starter needs MSM's mod, by starter id (the host's computed marks). */
+  readonly needsMod?: ReadonlyMap<string, boolean>;
 }
 
 /** What the tabs read; see the module comment. */
@@ -60,6 +85,8 @@ export interface HubContextValue {
   readonly onMakeNew: (kind: string) => void;
   /** The Map and Test and share tabs' handlers. */
   readonly actions: HubActions;
+  /** The session's library, for the catalogue of game types (B731); absent outside the app. */
+  readonly library?: HubLibrary | null;
 }
 
 const NO_HUB: HubContextValue = Object.freeze({

@@ -1,0 +1,428 @@
+/**
+ * The pure model of the Game and map Studio's catalogue (ADR 0132 D5, D8; plan
+ * `docs/PLAN-game-studio.md` section 12, "The catalogue"): the eighteen game types in the
+ * mock-up's order, each matched to the session library's starter of the same id, then the
+ * library's other game flows under **More to start from**.
+ *
+ * - **The mock-up's words.** A type's name and sentence are the approved mock-up's (section 12);
+ *   its kind of game and players come from its starter's `game` (plugin API 1.27.0) when the
+ *   starter declares them, else from the mock-up's table. A starter with `game` whose id is not
+ *   one of the eighteen gets a card of its own after them, in its own words, so a new type has a
+ *   card by itself.
+ * - **Coming soon.** A type whose starter is not in the library (not built yet, or not on this
+ *   target) is still listed, with its words and search words, and shows "Coming soon" in place
+ *   of its buttons; it carries no pill for mods, since there is nothing to read it from.
+ * - **The pill is read, never typed** (D5): from the host's computed marks (`needsMod`, worked
+ *   out from each starter's default bundle) when given, else from the starter's own layers (a
+ *   starter that fills MSM's mod layer needs the mod).
+ * - **More to start from** (D8): the library's Creator flows in the group `games` that are not
+ *   a type (Sky islands, Lucky block, Adventure map, Arena game, Race, Goals), in library order.
+ *
+ * Words only: no ids are shown; `id` and `starterId` are for test ids and the host's handlers.
+ *
+ * @packageDocumentation
+ */
+
+import type {
+  ExampleProject,
+  GameCategory,
+  ProjectStarter,
+  StarterGameInfo,
+  TargetFacts,
+} from '@msm/plugin-api';
+import type { ArtLook, ArtRecipeId } from '@msm/plugin-library';
+
+/** Whether a game plays as a plain data pack or needs MSM's mod (the card's third pill). */
+export type GameMark = 'without-mods' | 'needs-mod';
+
+/** The pill's words for each mark (the mock-up's). */
+export const MARK_LABELS: Readonly<Record<GameMark, string>> = Object.freeze({
+  'without-mods': 'Plays without mods',
+  'needs-mod': 'Needs MSM’s mod',
+});
+
+/** A kind of game's chip and pill, in the mock-up's words. */
+export const CATEGORY_LABELS: Readonly<Record<GameCategory, string>> = Object.freeze({
+  survival: 'Survival',
+  battle: 'Battle',
+  team: 'Team',
+  minigame: 'Minigame',
+  party: 'Party',
+  chase: 'Chase',
+  creative: 'Creative',
+  course: 'Course',
+  economy: 'Economy',
+});
+
+/** A chip of the catalogue: every type, or one kind of game. */
+export type CatalogueChip = 'all' | GameCategory;
+
+/** The chips in the mock-up's order. */
+export const CATALOGUE_CHIPS: readonly { readonly id: CatalogueChip; readonly label: string }[] =
+  Object.freeze([
+    { id: 'all', label: 'All' },
+    ...(
+      [
+        'survival',
+        'battle',
+        'team',
+        'minigame',
+        'party',
+        'chase',
+        'creative',
+        'course',
+        'economy',
+      ] as const
+    ).map((id) => ({ id, label: CATEGORY_LABELS[id] })),
+  ]);
+
+/** One of the mock-up's game types. */
+export interface GameTypeEntry {
+  /** The type's id; also the id of the library starter that makes it. */
+  readonly id: string;
+  /** The mock-up's name. */
+  readonly title: string;
+  /** The mock-up's sentence. */
+  readonly sentence: string;
+  /** The mock-up's kind of game, used while the starter does not declare one. */
+  readonly category: GameCategory;
+  /** The mock-up's players, used while the starter does not declare them. */
+  readonly players: readonly [min: number, max: number];
+  /** The card's picture while the starter has no picture of its own in Home's gallery. */
+  readonly picture: ArtLook;
+  /** What people type to find it (for the app's search, B735), in plain words. */
+  readonly words: readonly string[];
+}
+
+const rgb = (hex: string): ArtLook['colour'] =>
+  [
+    Number.parseInt(hex.slice(1, 3), 16),
+    Number.parseInt(hex.slice(3, 5), 16),
+    Number.parseInt(hex.slice(5, 7), 16),
+  ] as unknown as ArtLook['colour'];
+
+const look = (recipe: ArtRecipeId, colour: string): ArtLook => ({ recipe, colour: rgb(colour) });
+
+const type = (
+  id: string,
+  title: string,
+  category: GameCategory,
+  players: readonly [number, number],
+  sentence: string,
+  picture: ArtLook,
+  words: readonly string[],
+): GameTypeEntry => Object.freeze({ id, title, sentence, category, players, picture, words });
+
+/** The eighteen game types of the approved mock-up, in its order (plan section 12). */
+export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
+  type(
+    'lifesteal',
+    'Lifesteal',
+    'survival',
+    [2, 100],
+    'Kill a player to take a heart; lose them all and you are out (or banned for a while).',
+    look('gem', '#d02040'),
+    ['lose hearts', 'take hearts', 'steal hearts', 'hearts'],
+  ),
+  type(
+    'manhunt',
+    'Manhunt',
+    'chase',
+    [2, 10],
+    'One runner beats the game while hunters track them with a compass.',
+    look('spear', '#9a8a70'),
+    ['hunters', 'runner', 'tracking compass', 'chase'],
+  ),
+  type(
+    'bed-wars',
+    'Bed Wars-style',
+    'team',
+    [4, 16],
+    'Protect your team’s bed, buy gear with resources from generators, break the others’ beds.',
+    look('block_front', '#c03030'),
+    ['bed wars', 'protect the bed', 'generators', 'shop', 'team islands'],
+  ),
+  type(
+    'sky-battles',
+    'Sky battles',
+    'battle',
+    [2, 12],
+    'Start on your own sky island with loot chests; last one standing wins.',
+    look('sword', '#c0c8d0'),
+    ['sky islands fight', 'island battle', 'last one standing'],
+  ),
+  type(
+    'spleef',
+    'Spleef',
+    'minigame',
+    [2, 16],
+    'Break the floor under the others with your shovel; last one up wins.',
+    look('shovel', '#5ad0e0'),
+    ['break the floor', 'snow floor', 'shovel', 'last one standing'],
+  ),
+  type(
+    'tnt-run',
+    'TNT run',
+    'minigame',
+    [2, 16],
+    'The floor disappears behind you as you run; do not stop.',
+    look('sand', '#d8c890'),
+    ['floor disappears', 'run', 'falling floor'],
+  ),
+  type(
+    'hide-and-seek',
+    'Hide and seek',
+    'party',
+    [3, 20],
+    'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
+    look('spawn_egg', '#7aa0d0'),
+    ['hide', 'seek', 'disguise', 'blend in'],
+  ),
+  type(
+    'murder-mystery',
+    'Murder mystery',
+    'party',
+    [4, 16],
+    'One murderer, one detective with a bow, everyone else survives the round.',
+    look('knife', '#9aa4ae'),
+    ['murderer', 'detective', 'secret roles'],
+  ),
+  type(
+    'build-battle',
+    'Build battle',
+    'creative',
+    [2, 16],
+    'Build to a theme against the clock, then everyone votes.',
+    look('bricks', '#b05a3a'),
+    ['build to a theme', 'vote', 'building contest'],
+  ),
+  type(
+    'parkour',
+    'Parkour',
+    'course',
+    [1, 50],
+    'Checkpoints, a timer and a leaderboard on your own course.',
+    look('boots', '#5a8ad0'),
+    ['checkpoints', 'jumping course', 'best times'],
+  ),
+  type(
+    'survival-games',
+    'Survival games',
+    'battle',
+    [4, 24],
+    'Loot chests in an arena, a shrinking border, last one standing.',
+    look('bow', '#a87850'),
+    ['loot chests', 'shrinking border', 'arena fight'],
+  ),
+  type(
+    'uhc',
+    'UHC',
+    'survival',
+    [2, 50],
+    'No natural healing, a shrinking border, golden apples only.',
+    look('fruit', '#e8c040'),
+    ['no natural healing', 'golden apples', 'hard survival'],
+  ),
+  type(
+    'capture-the-flag',
+    'Capture the flag',
+    'team',
+    [4, 20],
+    'Take the other team’s banner to your base.',
+    look('flag', '#3060d0'),
+    ['flag', 'banner', 'capture'],
+  ),
+  type(
+    'king-of-the-hill',
+    'King of the hill',
+    'team',
+    [2, 20],
+    'Hold the hill to score; first to the target wins.',
+    look('helmet', '#e8c040'),
+    ['hold the hill', 'hill', 'score'],
+  ),
+  type(
+    'duels',
+    'Duels',
+    'battle',
+    [2, 2],
+    'One on one with a kit you choose, best of three.',
+    look('shield', '#8c5a2e'),
+    ['one on one', 'duel', 'best of three'],
+  ),
+  type(
+    'skyblock',
+    'Skyblock',
+    'survival',
+    [1, 8],
+    'Start on a tiny island in the void and grow it.',
+    look('grass_top', '#78b048'),
+    ['island in the void', 'sky island survival'],
+  ),
+  type(
+    'one-block',
+    'One block',
+    'survival',
+    [1, 8],
+    'One block that refills with something new each time.',
+    look('grass_side', '#78b048'),
+    ['single block', 'refilling block'],
+  ),
+  type(
+    'prison',
+    'Prison',
+    'economy',
+    [1, 50],
+    'Mine ranks, sell blocks, rank up to get out.',
+    look('pickaxe', '#9aa4ae'),
+    ['mine', 'sell blocks', 'rank up', 'money'],
+  ),
+]);
+
+/** One card of the catalogue. */
+export interface CatalogueCard {
+  /** The type's id (or the starter's, for a card that is not one of the eighteen). */
+  readonly id: string;
+  /** The library starter **Make this** builds, or `null` while the type is coming soon. */
+  readonly starterId: string | null;
+  readonly title: string;
+  readonly sentence: string;
+  /** The kind of game, or `null` for a flow of More to start from that declares none. */
+  readonly category: GameCategory | null;
+  /** The players' pill ("2-100 players"), or `null` when unknown. */
+  readonly playersLabel: string | null;
+  /** The mods pill, or `null` while the type is coming soon. */
+  readonly mark: GameMark | null;
+  /** The library example **Try it** plays, or `null`. */
+  readonly exampleId: string | null;
+  /** The drawn picture. */
+  readonly picture: ArtLook;
+  /** Search words (the type's; a flow's title only). */
+  readonly words: readonly string[];
+  /** Whether the type is not built yet ("Coming soon" in place of the buttons). */
+  readonly comingSoon: boolean;
+}
+
+/** The catalogue: the types (with their chips applied by {@link filterCards}) and the rest. */
+export interface CatalogueModel {
+  /** The eighteen types, then the library's other game types, in order. */
+  readonly types: readonly CatalogueCard[];
+  /** **More to start from**: the library's game flows that are not a type. */
+  readonly more: readonly CatalogueCard[];
+}
+
+/** What the catalogue is made from. */
+export interface CatalogueInput {
+  /** The session library's starters (first id wins). */
+  readonly starters: readonly ProjectStarter[];
+  /** The session library's examples. */
+  readonly examples: readonly ExampleProject[];
+  /** The open mod's target, for `supports`; `null` keeps every starter. */
+  readonly target: TargetFacts | null;
+  /** The host's computed marks: whether each starter needs MSM's mod, by id (D5). */
+  readonly needsMod?: ReadonlyMap<string, boolean> | undefined;
+  /** The example that shows a starter (Home's lookup, `flow-examples.ts`), or `undefined`. */
+  readonly exampleFor: (
+    starterId: string,
+    examples: readonly ExampleProject[],
+  ) => string | undefined;
+  /** The picture Home's gallery draws for a starter, when it has one (`FLOW_CARDS`). */
+  readonly pictureFor?: (starterId: string) => ArtLook | undefined;
+}
+
+/** The players' pill: "2-100 players", "2 players", "1 player". */
+export function playersLabel(players: StarterGameInfo['players']): string {
+  const [min, max] = players;
+  const count = min === max ? `${min}` : `${min}-${max}`;
+  return `${count} ${max === 1 ? 'player' : 'players'}`;
+}
+
+/** Whether a starter needs MSM's mod: the host's mark, else the starter's own layers (D5). */
+export function markOf(starter: ProjectStarter, needsMod?: ReadonlyMap<string, boolean>): GameMark {
+  const computed = needsMod?.get(starter.id);
+  const needs = computed ?? starter.layers.includes('msm');
+  return needs ? 'needs-mod' : 'without-mods';
+}
+
+/** The flag drawn for a flow of More to start from with no picture of its own. */
+const FLOW_PICTURE: ArtLook = look('flag', '#3cb060');
+
+/** Builds the catalogue from the session's library. */
+export function buildCatalogue(input: CatalogueInput): CatalogueModel {
+  const starters = new Map<string, ProjectStarter>();
+  for (const starter of input.starters) {
+    if (starters.has(starter.id)) continue;
+    if (input.target !== null && starter.supports?.(input.target) === false) continue;
+    starters.set(starter.id, starter);
+  }
+  const exampleOf = (starterId: string): string | null =>
+    input.exampleFor(starterId, input.examples) ?? null;
+  const pictureOf = (starterId: string, fallback: ArtLook): ArtLook =>
+    input.pictureFor?.(starterId) ?? fallback;
+
+  const typeIds = new Set(GAME_TYPES.map((entry) => entry.id));
+  const types: CatalogueCard[] = GAME_TYPES.map((entry) => {
+    const starter = starters.get(entry.id);
+    const players = starter?.game?.players ?? entry.players;
+    return Object.freeze({
+      id: entry.id,
+      starterId: starter === undefined ? null : starter.id,
+      title: entry.title,
+      sentence: entry.sentence,
+      category: starter?.game?.category ?? entry.category,
+      playersLabel: playersLabel(players),
+      mark: starter === undefined ? null : markOf(starter, input.needsMod),
+      exampleId: starter === undefined ? null : exampleOf(starter.id),
+      picture: pictureOf(entry.id, entry.picture),
+      words: entry.words,
+      comingSoon: starter === undefined,
+    });
+  });
+
+  const more: CatalogueCard[] = [];
+  for (const starter of starters.values()) {
+    if (typeIds.has(starter.id)) continue;
+    if (starter.game !== undefined) {
+      types.push(
+        Object.freeze({
+          id: starter.id,
+          starterId: starter.id,
+          title: starter.title,
+          sentence: starter.creator?.blurb ?? starter.description,
+          category: starter.game.category,
+          playersLabel: playersLabel(starter.game.players),
+          mark: markOf(starter, input.needsMod),
+          exampleId: exampleOf(starter.id),
+          picture: pictureOf(starter.id, FLOW_PICTURE),
+          words: [starter.title.toLowerCase()],
+          comingSoon: false,
+        }),
+      );
+    } else if (starter.creator?.group === 'games') {
+      more.push(
+        Object.freeze({
+          id: starter.id,
+          starterId: starter.id,
+          title: starter.title,
+          sentence: starter.creator.blurb,
+          category: null,
+          playersLabel: null,
+          mark: markOf(starter, input.needsMod),
+          exampleId: exampleOf(starter.id),
+          picture: pictureOf(starter.id, FLOW_PICTURE),
+          words: [starter.title.toLowerCase()],
+          comingSoon: false,
+        }),
+      );
+    }
+  }
+  return { types: Object.freeze(types), more: Object.freeze(more) };
+}
+
+/** The cards of one chip, in order (every card for `all`). */
+export function filterCards(
+  cards: readonly CatalogueCard[],
+  chip: CatalogueChip,
+): readonly CatalogueCard[] {
+  return chip === 'all' ? cards : cards.filter((card) => card.category === chip);
+}

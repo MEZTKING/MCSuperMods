@@ -29,7 +29,12 @@ import { GameTab } from './tabs/GameTab';
 import { LobbyTab } from './tabs/LobbyTab';
 import { MapTab } from './tabs/MapTab';
 import { StoryTab } from './tabs/StoryTab';
-import { type HubActions, type HubContextValue, HubProvider } from './tabs/shared/hub-context';
+import {
+  type HubActions,
+  type HubContextValue,
+  type HubLibrary,
+  HubProvider,
+} from './tabs/shared/hub-context';
 import { TabIntro } from './tabs/shared/TabIntro';
 import { TeamsTab } from './tabs/TeamsTab';
 import { TestShareTab } from './tabs/TestShareTab';
@@ -73,6 +78,8 @@ export interface GameHubProps {
   readonly onClose?: () => void;
   /** The Map and Test and share tabs' handlers (B734). */
   readonly actions?: HubActions;
+  /** The session's library, for the catalogue of game types (B731). */
+  readonly library?: HubLibrary | null;
 }
 
 function openInApp(elementId: string, pointer: string | null): void {
@@ -112,6 +119,7 @@ export default function GameHub(props: GameHubProps) {
     onOpen,
     onMakeNew: props.onMakeNew,
     actions: props.actions ?? {},
+    library: props.library ?? null,
   };
   const close = props.onClose ?? (() => useHubStore.getState().hide());
   const showCatalogue = catalogue || (game === null && tab === 'game');
