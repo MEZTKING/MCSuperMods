@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isDarkLook, subscribeLooks } from '../../themes/apply';
 import { bindControlledModel, type ControlledModelBinding } from '../json-editor/controlled-model';
 import { monaco } from '../json-editor/monaco-setup';
 import { registerCaretReader, requestGoToDefinition } from './caret';
@@ -39,8 +40,6 @@ function markDecorations(marks: readonly LineMark[]): monaco.editor.IModelDeltaD
     },
   }));
 }
-const darkQuery = '(prefers-color-scheme: dark)';
-
 function themeFor(dark: boolean): string {
   return dark ? 'vs-dark' : 'vs';
 }
@@ -82,7 +81,6 @@ export default function MonacoFunctionEditor({
   useEffect(() => {
     const host = hostRef.current;
     if (host === null) return;
-    const media = window.matchMedia(darkQuery);
     const model = monaco.editor.createModel(valueRef.current, MCFUNCTION_LANGUAGE_ID);
     setModelCompleter(model, (source, offset) =>
       completeRef.current === undefined ? Promise.resolve([]) : completeRef.current(source, offset),
@@ -97,7 +95,7 @@ export default function MonacoFunctionEditor({
       tabSize: 4,
       fontSize: 13,
       wordWrap: 'off',
-      theme: themeFor(media.matches),
+      theme: themeFor(isDarkLook()),
     });
     editorRef.current = editor;
     ensureMarkStyles();
@@ -131,11 +129,10 @@ export default function MonacoFunctionEditor({
       editor.setPosition(position);
       goToDefinition();
     });
-    const onScheme = (event: MediaQueryListEvent): void =>
-      monaco.editor.setTheme(themeFor(event.matches));
-    media.addEventListener('change', onScheme);
+    // Settings > Looks (B848): the editor follows the look chosen, not only the computer's.
+    const stopLooks = subscribeLooks(() => monaco.editor.setTheme(themeFor(isDarkLook())));
     return () => {
-      media.removeEventListener('change', onScheme);
+      stopLooks();
       mouse.dispose();
       action.dispose();
       unregisterCaret();

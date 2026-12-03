@@ -12676,3 +12676,28 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - The budget is past ADR 0125's 108,000 ceiling with 94 characters left: the trim pass is due before any further raise.
 - `docs/guide/creator.md` still calls the Creator's games heading **Games** (now **Games and maps**).
 - Watch a round on Test and share only opens Try it (B735's follow-up); the guide says to press Watch a round there.
+## 2026-12-03 — executor — B848 themes (app plugins wave P3)
+
+**What**
+- Settings > **Looks** (a lazy chunk, `themes/LooksSection.tsx`): **Follow my computer**, Light, Dark and the themes of the running plugins, each with a preview strip, applied to the whole window as it is picked; refused themes are listed in red with their reason ("Fog from Test looks cannot be used. In light colours, text on the background is too hard to read (1.1 to 1; it needs 4.5 to 1)."). A chosen theme whose plugin is off says "<name> is not available now: its plugin is off…" and the window shows the built-in look; the choice is kept for when the plugin is back.
+- `styles.css`: each of the eight tokens holds its light and dark value with `light-dark()`; the root's `color-scheme` picks one (the computer's until `themes/apply.ts` runs, then `data-scheme="light|dark"`). `dark:` utilities follow `data-scheme` (`@custom-variant`). A plugin theme sets the tokens inline on the root element.
+- `themes/apply.ts` (first paint: the stored choice in `localStorage` `msm.looks.v1`, applying it, following the computer; a theme's colours are remembered with the choice so a start with a theme does not flash), `choose.ts` (choosing, offered themes, the section's snapshot), `contrast.ts` (the host's check: `#rrggbb` for every token, text on background and on panel 4.5 to 1, accent and error on panel 3 to 1, in light and dark, id in the plugin's namespace, a name), `connect.ts` (follows the registry's `appPoints('themes')`, at most 8 themes a plugin, no repeated id), `built-in.ts` (the built-in values, pinned to `styles.css` by a test).
+- `main.tsx`: `startLooks()` before the first render; `connectLooks(registry)` from a lazy import after the plugins start, as B850 wired its Studios; safe mode and a failed plugin start offer no themes.
+- Monaco's three editors follow the chosen look (`isDarkLook`, `subscribeLooks`) instead of `prefers-color-scheme`.
+- T1's chrome colours: 14 files converted (38 uses) (`text-red-500` to `text-error`; diff lines to `bg-accent/15`/`bg-error/15` with `text-text`, no `dark:`; `bg-black/10` to `bg-text/10`; text on the accent `text-white` to `text-panel`, as Home and the forms already do). No new token was needed. The rest (dialog scrims, Minecraft-look previews, colour data and canvases) are kept and listed in the report.
+- Settings catalogue line `looks` (search: theme, dark mode, colours).
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: clean. Tests: app 509 files, 5,580 tests (the one failure of the first run, `labels every radio`, was this section's radios without `aria-label`; fixed and passing three runs in a row); plugin-kit 35. New: `test/components/themes/` (contrast 15, apply 8, LooksSection 2).
+- e2e under xvfb: `plugins-path` 5 of 5, `one-mode-path` 2 of 2.
+- Screenshots at device scale 1 with a test plugin (two themes, one unreadable, and a data section on the sample greeting): shell, Studio, Settings dialog and the plugin's section recoloured; the unreadable theme refused with its pair; turning the plugin off returned the default look. Kept in the scratchpad, not committed.
+- Sizes from `pnpm --filter @msm/app build`: renderer 21,582,014 bytes (+9,101), first paint 5,660,417 (+2,872).
+
+**Decisions**
+- A theme follows the computer for light or dark; Light and Dark choose the built-in look only.
+- The choice outlives its plugin being off; the built-in look shows meanwhile.
+- No API change; no new token.
+
+**Next**
+- B849 takes `SettingsDialog.tsx` (Looks sits between Updates and Showcase, as a lazy section).
+- B861: the guide's Looks page; B851: the view kit draws with the tokens, so themes reach it as they do the data sections.

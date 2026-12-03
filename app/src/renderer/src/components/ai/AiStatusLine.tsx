@@ -9,7 +9,7 @@ import { statusWords } from './ai-words';
  * (B690).
  */
 export const PRIMARY_BUTTON_CLASS =
-  'border-accent! bg-accent! text-white! hover:enabled:opacity-90';
+  'border-accent! bg-accent! text-panel! hover:enabled:opacity-90';
 
 /** The test id of a state line action: `ai-stop` for Stop (as before), else `ai-status-<id>`. */
 export function statusActionTestId(id: AiStatusAction): string {

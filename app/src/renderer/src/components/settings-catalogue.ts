@@ -105,6 +105,25 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     words: ['snapshot', 'snapshots', 'pre-release', 'prerelease', 'test version', 'beta'],
   },
   {
+    id: 'looks',
+    title: 'Colours of MCSuperMods',
+    sentence:
+      'Follow your computer, always light, always dark, or a theme a plugin brings; it changes at once.',
+    section: 'Looks',
+    words: [
+      'theme',
+      'themes',
+      'dark mode',
+      'light mode',
+      'dark colours',
+      'dark colors',
+      'colors',
+      'appearance',
+      'look',
+      'night mode',
+    ],
+  },
+  {
     id: 'showcase-clips',
     title: 'Play showcase clips',
     sentence: 'Play the moving pictures on Home and in New project; off shows still pictures.',

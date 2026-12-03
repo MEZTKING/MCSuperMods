@@ -28,16 +28,16 @@ function KeptDiff({ entry }: { entry: CreatorEntry }) {
   return (
     <details className="pl-5 text-xs" data-testid={`creator-kept-${entry.key}-diff`}>
       <summary className="cursor-pointer text-muted">Your version and the Creator's</summary>
-      <pre className="max-h-48 overflow-auto rounded bg-black/10 p-1.5 font-mono text-xs">
+      <pre className="max-h-48 overflow-auto rounded bg-text/10 p-1.5 font-mono text-xs">
         {lines.map((line, index) => (
           <div
             key={index}
             data-diff={line.type}
             className={
               line.type === 'added'
-                ? 'bg-green-500/15 text-green-700 dark:text-green-300'
+                ? 'bg-accent/15 text-text'
                 : line.type === 'removed'
-                  ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                  ? 'bg-error/15 text-text'
                   : ''
             }
           >

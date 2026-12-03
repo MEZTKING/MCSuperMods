@@ -468,9 +468,9 @@ export function ModpacksDialog(props: ModpacksDialogProps) {
                         className="flex flex-wrap items-center gap-2 text-sm"
                       >
                         <span className="font-medium">{member.name ?? 'A mod that was moved'}</span>
-                        {!member.found && <span className="text-xs text-red-500">not found</span>}
+                        {!member.found && <span className="text-xs text-error">not found</span>}
                         {member.found && member.targetId !== view.modpack.targetId && (
-                          <span className="text-xs text-red-500">
+                          <span className="text-xs text-error">
                             {madeForText(props.targets, member.targetId)}
                           </span>
                         )}
@@ -661,7 +661,7 @@ export function ModpacksDialog(props: ModpacksDialogProps) {
           )}
           {message !== null && (
             <p
-              className={message.kind === 'error' ? 'text-sm text-red-500' : 'text-sm'}
+              className={message.kind === 'error' ? 'text-sm text-error' : 'text-sm'}
               role={message.kind === 'error' ? 'alert' : 'status'}
               data-testid="modpack-message"
             >

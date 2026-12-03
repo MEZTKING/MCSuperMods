@@ -154,7 +154,7 @@ export function SeatPlan(props: {
               x={x}
               y={y + 3.5}
               textAnchor="middle"
-              className={`pointer-events-none text-[10px] ${index === 0 ? 'fill-white' : 'fill-current'}`}
+              className={`pointer-events-none text-[10px] ${index === 0 ? 'fill-panel' : 'fill-current'}`}
             >
               {index + 1}
             </text>

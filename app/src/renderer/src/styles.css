@@ -2,33 +2,35 @@
 
 /*
  * MSM colour tokens as Tailwind theme variables, so utilities such as `bg-panel`,
- * `border-border`, `text-muted` and `text-error` follow the system colour scheme.
+ * `border-border`, `text-muted` and `text-error` follow the colours in use: each token holds its
+ * light and dark value (`light-dark()`), and the root's `color-scheme` picks one. Settings > Looks
+ * (B848, `themes/apply.ts`) sets `data-scheme` on the root element to the colours chosen or the
+ * computer's; before it runs, the computer's colours decide. A plugin's theme sets the eight
+ * tokens inline on the root element, which wins. `themes/built-in.ts` mirrors these values.
  */
 @theme {
-  --color-bg: #f6f6f4;
-  --color-panel: #ffffff;
-  --color-border: #d4d4d0;
-  --color-text: #1d1d1b;
-  --color-muted: #6a6a66;
-  --color-accent: #2f6f4e;
-  --color-error: #b3261e;
-  --color-warning: #8a5a00;
+  --color-bg: light-dark(#f6f6f4, #1b1c1a);
+  --color-panel: light-dark(#ffffff, #242522);
+  --color-border: light-dark(#d4d4d0, #3a3b37);
+  --color-text: light-dark(#1d1d1b, #e6e6e1);
+  --color-muted: light-dark(#6a6a66, #9a9a94);
+  --color-accent: light-dark(#2f6f4e, #7fc4a0);
+  --color-error: light-dark(#b3261e, #f2948c);
+  --color-warning: light-dark(#8a5a00, #e8c06a);
   --font-sans: system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #1b1c1a;
-    --color-panel: #242522;
-    --color-border: #3a3b37;
-    --color-text: #e6e6e1;
-    --color-muted: #9a9a94;
-    --color-accent: #7fc4a0;
-    --color-error: #f2948c;
-    --color-warning: #e8c06a;
-  }
+:root[data-scheme="dark"] {
+  color-scheme: dark;
 }
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+}
+
+/* `dark:` utilities follow the look chosen in Settings, not only the computer's colours. */
+@custom-variant dark (&:where([data-scheme="dark"], [data-scheme="dark"] *));
 
 @layer base {
   :root {

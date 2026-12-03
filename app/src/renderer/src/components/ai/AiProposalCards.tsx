@@ -87,7 +87,7 @@ function ThingCard(props: {
       <div className="flex items-center gap-2">
         {thing.picture === undefined ? (
           <span
-            className="size-8 shrink-0 rounded bg-black/10"
+            className="size-8 shrink-0 rounded bg-text/10"
             role="img"
             aria-label={CARD_WORDS.noPicture}
           />

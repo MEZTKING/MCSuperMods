@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { isDarkLook, subscribeLooks } from '../../themes/apply';
 import { bindControlledModel, type ControlledModelBinding } from './controlled-model';
 import { jsonDefaults, monaco } from './monaco-setup';
 import type { JsonEditorProps } from './types';
 
 const MARKER_OWNER = 'msm';
-const darkQuery = '(prefers-color-scheme: dark)';
-
 function themeFor(dark: boolean): string {
   return dark ? 'vs-dark' : 'vs';
 }
@@ -38,7 +37,6 @@ export default function MonacoJsonEditor({ id, value, onChange, error, label }: 
   useEffect(() => {
     const host = hostRef.current;
     if (host === null) return;
-    const media = window.matchMedia(darkQuery);
     const model = monaco.editor.createModel(valueRef.current, 'json');
     const editor = monaco.editor.create(host, {
       model,
@@ -48,18 +46,17 @@ export default function MonacoJsonEditor({ id, value, onChange, error, label }: 
       scrollBeyondLastLine: false,
       tabSize: 2,
       fontSize: 13,
-      theme: themeFor(media.matches),
+      theme: themeFor(isDarkLook()),
     });
     editorRef.current = editor;
     // The focusable input is an EditContext element or, on older engines, a textarea.
     host.querySelector('.native-edit-context, textarea')?.setAttribute('id', id);
     const binding = bindControlledModel(model, (text) => onChangeRef.current(text));
     bindingRef.current = binding;
-    const onScheme = (event: MediaQueryListEvent): void =>
-      monaco.editor.setTheme(themeFor(event.matches));
-    media.addEventListener('change', onScheme);
+    // Settings > Looks (B848): the editor follows the look chosen, not only the computer's.
+    const stopLooks = subscribeLooks(() => monaco.editor.setTheme(themeFor(isDarkLook())));
     return () => {
-      media.removeEventListener('change', onScheme);
+      stopLooks();
       binding.dispose();
       bindingRef.current = null;
       editor.dispose();

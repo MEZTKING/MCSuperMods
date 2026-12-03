@@ -127,6 +127,8 @@ async function loaded(): Promise<HTMLElement> {
     expect(dialog.querySelector('[data-setting="backups-restore"]')).not.toBeNull();
     // Settings > Plugins is a chunk of its own (B845).
     expect(dialog.querySelector('[data-setting="plugins-add-file"]')).not.toBeNull();
+    // Settings > Looks too (B848).
+    expect(dialog.querySelector('[data-setting="looks"]')).not.toBeNull();
     expect(dialog.querySelector('[data-testid="settings-instance-0"]')).not.toBeNull();
     expect((screen.getByTestId('settings-instances-ask') as HTMLSelectElement).disabled).toBe(
       false,

@@ -81,9 +81,9 @@ function dispose(live: Live | null): void {
 }
 
 const MARKER_CLASSES: Readonly<Record<VehicleMarker['kind'], string>> = {
-  seat: 'bg-accent text-white',
-  muzzle: 'bg-error text-white',
-  exhaust: 'bg-muted text-white',
+  seat: 'bg-accent text-panel',
+  muzzle: 'bg-error text-panel',
+  exhaust: 'bg-muted text-panel',
 };
 
 export default function VehicleCanvas(props: VehicleCanvasProps) {

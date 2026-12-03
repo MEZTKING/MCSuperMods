@@ -178,7 +178,7 @@ export function AnchorPicker(props: { value: Json | undefined; onChange(anchor: 
       title={HUD_ANCHOR_LABELS[id]}
       data-testid={`hud-anchor-${id}`}
       className={`flex items-center justify-center rounded ${extra} ${
-        current === id ? 'bg-accent text-white' : 'bg-black/20 hover:bg-black/30'
+        current === id ? 'bg-accent text-panel' : 'bg-text/15 hover:bg-text/25'
       }`}
       onClick={() => props.onChange(id)}
     >

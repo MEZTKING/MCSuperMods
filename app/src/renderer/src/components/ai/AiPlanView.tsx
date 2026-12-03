@@ -51,7 +51,7 @@ export const PLAN_VIEW_WORDS = Object.freeze({
  * Important (Tailwind's `!`): `Button`'s own `bg-panel` comes later in the built CSS and would win
  * (B690).
  */
-const PRIMARY_CLASS = 'border-accent! bg-accent! text-white!';
+const PRIMARY_CLASS = 'border-accent! bg-accent! text-panel!';
 
 /** One line of the plan as the user reads it. */
 export interface AiPlanLine {

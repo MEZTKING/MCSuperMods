@@ -120,6 +120,9 @@ export interface SettingsDialogProps {
 /** Settings > Plugins (B845), in a chunk of its own: loaded when Settings opens. */
 const PluginsPage = lazy(() => import('./plugins/PluginsPage'));
 
+/** Settings > Looks (B848), in a chunk of its own: loaded when Settings opens. */
+const LooksSection = lazy(() => import('../themes/LooksSection'));
+
 /** How long a line opened by `focusSetting` stays marked, in milliseconds. */
 export const SETTING_MARK_MS = 2000;
 
@@ -806,6 +809,27 @@ export function SettingsDialog(props: SettingsDialogProps) {
               only about real releases; on, also about test versions, which can change every week.
               You can always choose any version yourself.
             </p>
+
+            <section
+              className="flex flex-col gap-1.5"
+              data-testid="settings-looks"
+              aria-label="Looks"
+            >
+              <h3 className="mt-3 font-semibold">Looks</h3>
+              <Suspense
+                fallback={
+                  <p className="text-sm text-muted" data-testid="settings-looks-loading">
+                    Loading…
+                  </p>
+                }
+              >
+                <LooksSection />
+              </Suspense>
+              <p className="text-xs text-muted">
+                Changes at once. Plugins can bring more looks; MCSuperMods checks that their text is
+                easy to read before offering them.
+              </p>
+            </section>
 
             <h3 className="mt-3 font-semibold">Showcase</h3>
             <div className="flex items-center gap-1.5" data-setting="showcase-clips">

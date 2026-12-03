@@ -11,6 +11,7 @@ import { recordInstallBackups } from './session/install-backups';
 import { mcfunctionCheckerFromPlatform } from './session/mcfunction-problems';
 import { ProjectSession } from './session/project-session';
 import { connectPluginStudios } from './studios/plugin/plugin-studio-host';
+import { startLooks } from './themes/apply';
 import './styles.css';
 
 const container = document.getElementById('root');
@@ -21,6 +22,8 @@ const msm = bridge();
 if (msm.isSmoke === true) window.msmNoMonaco = true;
 // End-to-end runs may start every More options open (ADR 0130).
 if (msm.moreOptionsOpen === true) window.msmMoreOptionsOpen = true;
+// Settings > Looks (B848): the chosen look before the first paint.
+startLooks();
 
 /** After the first paint: the next frame, then the next task. */
 function afterFirstPaint(): Promise<void> {
@@ -62,6 +65,17 @@ function start(root: HTMLElement): void {
   };
   render([]);
 
+  // Safe mode shows the built-in look (B848), even before the plugins answer.
+  const noThemes = (): void => {
+    void import('./themes/connect').then(({ offerNoThemes }) => offerNoThemes());
+  };
+  void msm.plugins
+    ?.safeMode?.()
+    .then((info) => {
+      if (info.on) noThemes();
+    })
+    .catch(() => undefined);
+
   // Third-party plugins (ADR 0035, ADR 0137 D7, B842) start after the first paint, from a
   // chunk of their own: the window shows at once, and each plugin joins when it is ready
   // (spike B840 S9: 0.2 to 0.4 s). The session takes them without a restart.
@@ -90,6 +104,8 @@ function start(root: HTMLElement): void {
       render(registry.plugins, registry);
       // Studio layouts and sections from the plugins' data (B850) follow the registry.
       connectPluginStudios(registry, session);
+      // Themes from the plugins' data (B848), after the host's contrast check.
+      void import('./themes/connect').then(({ connectLooks }) => connectLooks(registry));
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;
       session.subscribe((snapshot) => {
@@ -101,6 +117,7 @@ function start(root: HTMLElement): void {
     })
     .catch((error: unknown) => {
       console.error('Third-party plugins could not start:', error);
+      noThemes();
     });
 }
 

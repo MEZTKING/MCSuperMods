@@ -315,7 +315,7 @@ export function renderInline(
     const [whole, code, bold, italic, label, href, autolink] = match;
     if (code !== undefined) {
       out.push(
-        <code key={key} className="rounded bg-black/10 px-1 font-mono text-[0.85em]">
+        <code key={key} className="rounded bg-text/10 px-1 font-mono text-[0.85em]">
           {code}
         </code>,
       );
@@ -463,7 +463,7 @@ export function Markdown({ source, linkHandler, headingIds, headingBase }: Markd
           return (
             <pre
               key={key}
-              className="overflow-x-auto rounded bg-black/10 p-2 font-mono text-xs whitespace-pre"
+              className="overflow-x-auto rounded bg-text/10 p-2 font-mono text-xs whitespace-pre"
             >
               {block.text}
             </pre>

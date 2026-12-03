@@ -83,9 +83,9 @@ export function TextDifference({ differences, testId }: TextDifferenceProps) {
                     key={index}
                     className={
                       line.type === 'added'
-                        ? 'bg-green-500/15 text-green-700 dark:text-green-300'
+                        ? 'bg-accent/15 text-text'
                         : line.type === 'removed'
-                          ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                          ? 'bg-error/15 text-text'
                           : ''
                     }
                     data-line={line.type}

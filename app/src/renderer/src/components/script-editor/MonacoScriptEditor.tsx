@@ -4,6 +4,7 @@ import TypeScriptWorker from 'monaco-editor/language/typescript/ts.worker?worker
 import 'monaco-editor/languages/definitions/typescript/register';
 import * as typescriptLanguage from 'monaco-editor/languages/features/typescript/register';
 import { useEffect, useRef } from 'react';
+import { isDarkLook, subscribeLooks } from '../../themes/apply';
 import { toMarkers } from '../function-editor/monaco-mcfunction';
 import { bindControlledModel, type ControlledModelBinding } from '../json-editor/controlled-model';
 import { monaco, registerWorker } from '../json-editor/monaco-setup';
@@ -15,8 +16,6 @@ import {
 import type { ScriptSourceEditorProps } from './types';
 
 const MARKER_OWNER = 'msm-script';
-const darkQuery = '(prefers-color-scheme: dark)';
-
 function themeFor(dark: boolean): string {
   return dark ? 'vs-dark' : 'vs';
 }
@@ -60,7 +59,6 @@ export default function MonacoScriptEditor({
   useEffect(() => {
     const host = hostRef.current;
     if (host === null) return;
-    const media = window.matchMedia(darkQuery);
     const uri = monaco.Uri.parse(modelUri);
     // A model left at this URI (a quick remount) is replaced, not reused with stale text.
     monaco.editor.getModel(uri)?.dispose();
@@ -74,17 +72,16 @@ export default function MonacoScriptEditor({
       tabSize: 2,
       fontSize: 13,
       wordWrap: 'off',
-      theme: themeFor(media.matches),
+      theme: themeFor(isDarkLook()),
     });
     editorRef.current = editor;
     host.querySelector('.native-edit-context, textarea')?.setAttribute('id', id);
     const binding = bindControlledModel(model, (text) => onChangeRef.current(text));
     bindingRef.current = binding;
-    const onScheme = (event: MediaQueryListEvent): void =>
-      monaco.editor.setTheme(themeFor(event.matches));
-    media.addEventListener('change', onScheme);
+    // Settings > Looks (B848): the editor follows the look chosen, not only the computer's.
+    const stopLooks = subscribeLooks(() => monaco.editor.setTheme(themeFor(isDarkLook())));
     return () => {
-      media.removeEventListener('change', onScheme);
+      stopLooks();
       binding.dispose();
       bindingRef.current = null;
       editor.dispose();
