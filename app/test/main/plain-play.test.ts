@@ -314,6 +314,30 @@ describe('Play without mods', () => {
     expect(await readdir(join(msmHome, PLAIN_WORLDS_DIR))).toEqual([]);
   });
 
+  it('in a PolyMC folder (no --world), starts the instance and says which world to choose (B768)', async () => {
+    const polymc = await makeMmcRoot(join(temp, 'PolyMC'), {
+      configFile: 'polymc.cfg',
+      instances: [{ folder: 'Mine 0', mcVersion: VERSION, worlds: ['World 0'] }],
+    });
+    await writeFile(join(polymc.root, 'polymc'), '#!/bin/sh\n');
+    await settings.set({
+      launchers: { prismDataDirs: [], multimcRoots: [polymc.root], curseForgeRoots: [] },
+    });
+    const result = await service.playPlain(plainRequest());
+    expect(result).toEqual({
+      ok: true,
+      name: PLAIN,
+      launched: true,
+      note: `PolyMC cannot open the world by itself: choose "${GAME_WORLD}" from Singleplayer.`,
+    });
+    expect(spawned).toEqual([
+      { program: join(polymc.root, 'polymc'), args: ['--dir', polymc.root, '--launch', PLAIN] },
+    ]);
+    expect(await readdir(join(polymc.instanceDir(PLAIN), 'minecraft', 'saves'))).toEqual([
+      GAME_WORLD,
+    ]);
+  });
+
   it('has no launcher without a Prism folder, and fails plainly without its worlds service', async () => {
     await settings.set({
       launchers: { prismDataDirs: [join(temp, 'nowhere')], multimcRoots: [], curseForgeRoots: [] },

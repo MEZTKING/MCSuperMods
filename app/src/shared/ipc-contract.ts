@@ -2409,7 +2409,7 @@ export const ipcContract = {
           kind: managedKind,
           title: z.string().min(1).max(256),
           sentences: z.array(z.string().max(1024)).max(16),
-          launcher: z.literal('prism').nullable(),
+          launcher: z.enum(['prism', 'multimc', 'polymc']).nullable(),
           existing: z
             .object({ id: managedId, name: z.string().min(1).max(255) })
             .strict()

@@ -538,11 +538,12 @@ describe('instances: later briefs', () => {
         jars: [],
       }),
     ).toMatchObject({ ok: false, code: 'not-yet' });
+    // The CurseForge profile (B768, `instances-launchers.test.ts`) needs the content jar.
     expect(
       await service.curseForgeProfile({ targetId: 'mc-test', project, jars: [] }),
     ).toMatchObject({
       ok: false,
-      code: 'not-yet',
+      code: 'bad-input',
     });
     expect(writes).toEqual([]);
   });

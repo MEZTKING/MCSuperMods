@@ -1242,8 +1242,11 @@ export interface InstancePlan {
   /** The card's heading and sentences (`describeRecipe`). */
   title: string;
   sentences: string[];
-  /** The launcher the instance is made in, or `null` for a server or when none is found. */
-  launcher: 'prism' | null;
+  /**
+   * The launcher the instance is made in (Prism first, else a MultiMC or PolyMC folder added in
+   * Settings, B768), or `null` for a server or when none is found.
+   */
+  launcher: 'prism' | 'multimc' | 'polymc' | null;
   /** MSM's existing instance or server for this recipe, or `null` when it must be made. */
   existing: { id: string; name: string } | null;
   /** Whether the card shows before anything is made (the ask setting and the kinds made by themselves). */
@@ -1302,7 +1305,10 @@ export type InstanceLaunchResult =
       name: string;
       /** Whether the launcher was started. */
       launched: boolean;
-      /** How to start the game when the launcher was not started; otherwise `null`. */
+      /**
+       * How to start the game when the launcher was not started, or what the user still does
+       * when it was (PolyMC cannot open a copied world by itself, B768); otherwise `null`.
+       */
       note: string | null;
     }
   | InstanceFailure;
@@ -1379,7 +1385,11 @@ export interface InstancesPlatform {
    * a map that needs its mod gets its own instance (B767; answers `not-yet` until then).
    */
   openMap(request: InstanceOpenMapRequest): Promise<InstanceLaunchResult>;
-  /** A CurseForge profile file (B768); answers `not-yet` until then. */
+  /**
+   * A CurseForge profile file (B768): the content jar and Fabric API in a `.zip` the CurseForge
+   * app imports, saved where the user chooses (never inside a launcher's folders); `path` is
+   * `null` when the save was cancelled.
+   */
   curseForgeProfile(request: InstanceCurseForgeRequest): Promise<InstanceFileResult>;
 }
 

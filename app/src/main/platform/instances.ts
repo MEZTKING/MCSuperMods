@@ -3,8 +3,16 @@
  * of an action with `recipeFor` in `@msm/interop`, its offer card sentences, what MSM already
  * made for it and whether the card shows (D3); `ensure` makes or updates the managed Prism
  * instance with `ensureInstance`; `list`, `remove` (into the recycle bin) and `showInFolder`
- * serve Settings' "Instances MSM made"; `launch` starts Prism on an instance, joining a server
- * (`--server`) or opening a copied world (`--world`, B760 N3).
+ * serve Settings' "Instances MSM made"; `launch` starts the launcher on an instance, joining a
+ * server (`--server`) or opening a copied world (`--world`, B760 N3).
+ *
+ * Launchers (D4, B768): Prism Launcher first (found by itself or added in Settings); without
+ * one, the first MultiMC or PolyMC folder added in Settings that the launcher has started in
+ * (it holds `multimc.cfg` or `polymc.cfg`), by the same writer. PolyMC has no `--world`, so the
+ * launch note says to choose the copied world from Singleplayer; MultiMC and PolyMC bring no
+ * Java, which the card says. CurseForge gets no written instance (B760 N6): `curseForgeProfile`
+ * makes the profile `.zip` its app imports and saves it where the user chooses, never inside a
+ * launcher's folders.
  *
  * Safety (D5): every write goes through `ensureInstance` (inside a folder that holds MSM's
  * marker for the recipe, or a new one built in staging and moved into place with one rename)
@@ -18,15 +26,18 @@
  * in words (`needs-mod`); a map that needs its mod answers `not-yet` (its own instance, B767).
  *
  * Every answer is `{ ok: false, code, message }` on failure, never a throw, as Play's.
- * `curseForgeProfile` answers `not-yet` until B768.
  *
  * @packageDocumentation
  */
 
-import { normalize } from 'node:path';
+import { basename, dirname, join, normalize } from 'node:path';
 import {
+  buildCurseForgeProfile,
   cachedFabricApi,
+  curseForgeManifest,
+  curseForgeProfileFileName,
   type Downloader,
+  defaultCurseForgeRoots,
   defaultPrismDataDirs,
   describeRecipe,
   devPaths,
@@ -34,17 +45,23 @@ import {
   FabricTestError,
   fetchDownloader,
   findLauncherProgram,
+  flavourSentences,
   gameWorldFolder,
   type InstallFileSystem,
   InstanceError,
+  isAbsoluteInstallPath,
+  isPathInside,
   joinInstallPath,
   type LauncherProgramEnv,
   launchArguments,
   listManaged,
   listServers,
   locationPathKey,
+  MMC_FLAVOURS,
+  mmcFlavourOf,
   placeInstance,
   placeServer,
+  type RecipeLauncher,
   type RecipeMod,
   type RecipePack,
   type RecipeTargetFacts,
@@ -61,11 +78,13 @@ import {
 } from '@msm/interop';
 import { targetById } from '@msm/targets';
 import type {
+  InstanceCurseForgeRequest,
   InstanceDoneResult,
   InstanceEnsureRequest,
   InstanceEnsureResult,
   InstanceFailure,
   InstanceFailureCode,
+  InstanceFileResult,
   InstanceJar,
   InstanceLaunchResult,
   InstanceOpenMapRequest,
@@ -125,6 +144,14 @@ export interface InstancesDeps {
   queue?: <T>(key: string, step: () => Promise<T>) => Promise<T>;
   /** The worlds Play without mods and Open this map copy (B766); without it both fail plainly. */
   plainWorlds?: PlainWorlds;
+  /** Shows a save dialog; the chosen absolute path, or `null` when cancelled (B768). */
+  saveFilePath?(opts: {
+    title: string;
+    defaultName: string;
+    filters?: { name: string; extensions: string[] }[];
+  }): Promise<string | null>;
+  /** Writes a whole file in one step (the platform's atomic write); defaults to `fs.writeFile`. */
+  writeFileAtomic?(path: string, data: Uint8Array): Promise<void>;
 }
 
 /** The recipe facts of a built-in target. */
@@ -219,6 +246,14 @@ function runActionOf(request: InstancePlanRequest): RunAction | InstanceFailure 
   }
 }
 
+/** The card's sentences with a launcher's own ones before the closing "not touched" line. */
+function withFlavour(sentences: readonly string[], extra: readonly string[]): string[] {
+  if (extra.length === 0) return [...sentences];
+  const at = sentences.indexOf('Your other instances are not touched.');
+  if (at === -1) return [...sentences, ...extra];
+  return [...sentences.slice(0, at), ...extra, ...sentences.slice(at)];
+}
+
 /** The kind a recipe makes. */
 export function kindOf(recipe: RunRecipe): ManagedKind {
   return recipe.place.kind === 'server' ? 'server' : recipe.place.role;
@@ -250,6 +285,15 @@ function notYet(what: string): InstanceFailure {
 
 const NO_PRISM_MESSAGE =
   'Prism Launcher was not found. Install it and start it once, then try again.';
+
+/** A launcher data folder MSM makes instances in (D4, B768). */
+interface LauncherRoot {
+  root: string;
+  launcher: RecipeLauncher;
+}
+
+const CURSEFORGE_IN_LAUNCHER_MESSAGE =
+  "MCSuperMods does not save into a launcher's folders. Save the profile somewhere else, such as Downloads, then import it in the CurseForge app.";
 
 /** The ids `list` gives: the kind of folder and its path. */
 export function instanceId(instanceDir: string): string {
@@ -322,6 +366,55 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
       if (await fs.exists(root)) return root;
     }
     return null;
+  };
+
+  /**
+   * Where instances are made (D4): the first Prism data folder, else the first MultiMC or
+   * PolyMC folder from Settings whose launcher has started there (it holds its config file,
+   * so a folder that is not a launcher's is never written into). `null` when there is none.
+   */
+  const launcherRoot = async (): Promise<LauncherRoot | null> => {
+    const prism = await prismRoot();
+    if (prism !== null) return { root: prism, launcher: 'prism' };
+    const prismKeys = new Set((await prismRoots()).map(locationPathKey));
+    for (const root of (await deps.settings.get()).launchers?.multimcRoots ?? []) {
+      if (prismKeys.has(locationPathKey(root)) || !(await fs.exists(root))) continue;
+      const launcher = await mmcFlavourOf(fs, root);
+      if (launcher !== null) return { root, launcher };
+    }
+    return null;
+  };
+
+  /** Every launcher data folder MSM knows (Prism, MultiMC, PolyMC, CurseForge), for the save check. */
+  const knownLauncherFolders = async (): Promise<string[]> => {
+    const launchers = (await deps.settings.get()).launchers;
+    return [
+      ...(await prismRoots()),
+      ...(launchers?.multimcRoots ?? []),
+      ...defaultCurseForgeRoots(deps.env),
+      ...(launchers?.curseForgeRoots ?? []),
+    ];
+  };
+
+  /** Whether `path` (or, when the file system reports real paths, its folder's) is in a launcher's folder. */
+  const inLauncherFolder = async (path: string): Promise<boolean> => {
+    const folders = await knownLauncherFolders();
+    const candidates = [normalize(path)];
+    if (fs.realpath !== undefined) {
+      try {
+        candidates.push(join(await fs.realpath(dirname(path)), basename(path)));
+      } catch {
+        // A folder that cannot be resolved is checked by its name only.
+      }
+    }
+    for (const folder of folders) {
+      const real = fs.realpath === undefined ? null : await fs.realpath(folder).catch(() => null);
+      for (const candidate of candidates) {
+        if (isPathInside(folder, candidate)) return true;
+        if (real !== null && isPathInside(real, candidate)) return true;
+      }
+    }
+    return false;
   };
 
   const recipeOf = (request: InstancePlanRequest): RunRecipe | InstanceFailure => {
@@ -481,9 +574,13 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
     'MCSuperMods did not make this, or it is gone, so MCSuperMods leaves it alone.',
   );
 
-  /** Starts Prism on MSM's instance `found` for `recipe`: joining its server or opening its copied world. */
+  /**
+   * Starts the launcher on MSM's instance `found` for `recipe`: joining its server or opening its
+   * copied world. PolyMC cannot open a world (B760 N3): it starts the instance and the note says
+   * which world to choose.
+   */
   const launchFound = async (
-    root: string,
+    where: LauncherRoot,
     recipe: RunRecipe,
     found: { folder: string; instanceDir: string },
   ): Promise<InstanceLaunchResult> => {
@@ -493,25 +590,39 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
       const playRequest = devPaths(await gameDirOf(found.instanceDir)).play;
       if (await fs.exists(playRequest)) await fs.remove(playRequest);
     }
+    const { root } = where;
+    const facts = MMC_FLAVOURS[where.launcher];
     const program = await findLauncherProgram(
       fs,
-      'prism',
+      facts.program,
       root,
       deps.env,
-      (await deps.settings.launcherPrograms()).prism,
+      (await deps.settings.launcherPrograms())[facts.program],
     );
+    const copiedWorld =
+      recipe.join === null && recipe.world !== null && recipe.world.source !== null
+        ? recipe.world.folder
+        : null;
     if (program === null) {
       return {
         ok: true,
         name: found.folder,
         launched: false,
-        note: `Start Prism Launcher and choose "${found.folder}".`,
+        note:
+          `Start ${facts.name} and choose "${found.folder}".` +
+          (copiedWorld === null ? '' : ` Then choose "${copiedWorld}" from Singleplayer.`),
       };
     }
-    const args = launchArguments({ launcher: 'prism', root, instance: found.folder }, deps.env);
+    const args = launchArguments(
+      { launcher: facts.program, root, instance: found.folder },
+      deps.env,
+    );
+    let note: string | null = null;
     if (recipe.join !== null) args.push('--server', `${recipe.join.host}:${recipe.join.port}`);
-    else if (recipe.world !== null && recipe.world.source !== null) {
-      args.push('--world', recipe.world.folder);
+    else if (copiedWorld !== null) {
+      if (facts.opensWorld) args.push('--world', copiedWorld);
+      else
+        note = `${facts.name} cannot open the world by itself: choose "${copiedWorld}" from Singleplayer.`;
     }
     // B760: a running Prism lists a new instance folder a moment after it appears.
     const made = madeAt.get(normalize(found.instanceDir));
@@ -522,9 +633,9 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
     try {
       await spawnLauncher(program, args);
     } catch (error) {
-      return failure('failed', `Prism Launcher could not be started: ${messageOf(error)}`);
+      return failure('failed', `${facts.name} could not be started: ${messageOf(error)}`);
     }
-    return { ok: true, name: found.folder, launched: true, note: null };
+    return { ok: true, name: found.folder, launched: true, note };
   };
 
   /**
@@ -537,8 +648,9 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
     action: (world: PreparedWorld) => RunAction,
     prepare: () => Promise<PreparedWorld>,
   ): Promise<InstanceLaunchResult> => {
-    const root = await prismRoot();
-    if (root === null) return failure('no-launcher', NO_PRISM_MESSAGE);
+    const where = await launcherRoot();
+    if (where === null) return failure('no-launcher', NO_PRISM_MESSAGE);
+    const { root } = where;
     const world = await prepare();
     try {
       const recipe = recipeFor(action(world), request.project, facts(request.targetId));
@@ -549,7 +661,7 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
         ensureInstance({ fs, sha512, bytesOf: bytesOf([]) }, root, recipe),
       );
       if (ensured.created) madeAt.set(normalize(ensured.instanceDir), now());
-      return await launchFound(root, recipe, {
+      return await launchFound(where, recipe, {
         folder: ensured.folder,
         instanceDir: ensured.instanceDir,
       });
@@ -564,8 +676,13 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
         const recipe = recipeOf(request);
         if ('ok' in recipe) return recipe;
         const kind = kindOf(recipe);
-        const description = describeRecipe(recipe, { launcher: 'prism' });
-        let launcher: 'prism' | null = null;
+        const found = recipe.place.kind === 'server' ? null : await launcherRoot();
+        const description = describeRecipe(recipe, { launcher: found?.launcher ?? 'prism' });
+        const sentences =
+          found === null
+            ? description.sentences
+            : withFlavour(description.sentences, flavourSentences(recipe, found.launcher));
+        let launcher: RecipeLauncher | null = null;
         let existing: { id: string; name: string } | null = null;
         if (recipe.place.kind === 'server') {
           if (await fs.exists(serversDir)) {
@@ -574,21 +691,17 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
               existing = { id: serverId(placement.serverDir), name: placement.folder };
             }
           }
-        } else {
-          const root = await prismRoot();
-          if (root !== null) {
-            launcher = 'prism';
-            const found = await existingInstance(root, recipe);
-            if (found !== null)
-              existing = { id: instanceId(found.instanceDir), name: found.folder };
-          }
+        } else if (found !== null) {
+          launcher = found.launcher;
+          const made = await existingInstance(found.root, recipe);
+          if (made !== null) existing = { id: instanceId(made.instanceDir), name: made.folder };
         }
         return {
           ok: true,
           recipe: recipeView(recipe),
           kind,
           title: description.title,
-          sentences: description.sentences,
+          sentences,
           launcher,
           existing,
           ask: existing === null && (await askFor(kind)),
@@ -605,8 +718,9 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
         if (recipe.place.kind === 'server') {
           return failure('bad-input', 'A server is not a launcher instance: make it as a server.');
         }
-        const root = await prismRoot();
-        if (root === null) return failure('no-launcher', NO_PRISM_MESSAGE);
+        const found = await launcherRoot();
+        if (found === null) return failure('no-launcher', NO_PRISM_MESSAGE);
+        const { root } = found;
         const kind = kindOf(recipe);
         const ensured = await queue(locationPathKey(root), () =>
           ensureInstance({ fs, sha512, bytesOf: bytesOf(request.jars) }, root, recipe),
@@ -689,13 +803,13 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
         if (recipe.place.kind === 'server') {
           return failure('bad-input', 'A server is not started from a launcher.');
         }
-        const root = await prismRoot();
-        if (root === null) return failure('no-launcher', NO_PRISM_MESSAGE);
-        const found = await existingInstance(root, recipe);
+        const where = await launcherRoot();
+        if (where === null) return failure('no-launcher', NO_PRISM_MESSAGE);
+        const found = await existingInstance(where.root, recipe);
         if (found === null) {
           return failure('not-found', `${recipe.place.name} is not made yet. Make it first.`);
         }
-        return await launchFound(root, recipe, found);
+        return await launchFound(where, recipe, found);
       } catch (error) {
         return failureOf(error);
       }
@@ -781,8 +895,36 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
       }
     },
 
-    async curseForgeProfile() {
-      return notYet('A CurseForge profile');
+    async curseForgeProfile(request: InstanceCurseForgeRequest): Promise<InstanceFileResult> {
+      try {
+        // The test recipe: the content jar and Fabric API on the target's Fabric Loader.
+        const recipe = recipeFor({ kind: 'test' }, request.project, facts(request.targetId));
+        // Checked before the dialog: the manifest and the content jars the recipe names.
+        curseForgeManifest(recipe);
+        for (const mod of recipe.mods) if (mod.role === 'content') jarOf(request.jars, mod.modId);
+        if (deps.saveFilePath === undefined) {
+          return failure('failed', 'Saving a file is not available here.');
+        }
+        const path = await deps.saveFilePath({
+          title: 'Save the CurseForge profile',
+          defaultName: curseForgeProfileFileName(recipe),
+          filters: [{ name: 'CurseForge profile', extensions: ['zip'] }],
+        });
+        if (path === null) return { ok: true, path: null };
+        if (!isAbsoluteInstallPath(path))
+          return failure('bad-input', 'The save path must be absolute.');
+        // D5: never a write inside a launcher's folders (the CurseForge app's own included).
+        if (await inLauncherFolder(path)) {
+          return failure('not-managed', CURSEFORGE_IN_LAUNCHER_MESSAGE);
+        }
+        // Fabric API comes from the download cache only now, once there is somewhere to save.
+        const profile = await buildCurseForgeProfile(recipe, { bytesOf: bytesOf(request.jars) });
+        if (deps.writeFileAtomic !== undefined) await deps.writeFileAtomic(path, profile.bytes);
+        else await fs.writeFile(path, profile.bytes);
+        return { ok: true, path };
+      } catch (error) {
+        return failureOf(error);
+      }
     },
   };
 }
