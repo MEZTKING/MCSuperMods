@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { dropTypeScriptLibs, HOST_TS_LIBS, MONACO_TS_LIB_MODULE } from '../monaco-trims';
+import {
+  dropTypeScriptLibs,
+  dropWorkersImports,
+  HOST_TS_LIBS,
+  MONACO_TS_LIB_MODULE,
+  MONACO_WORKERS_MODULE,
+  UNUSED_WORKERS_IMPORTS,
+} from '../monaco-trims';
 
 const require = createRequire(import.meta.url);
 
@@ -63,5 +70,29 @@ describe('dropTypeScriptLibs', () => {
 
   it('throws when a lib is missing', () => {
     expect(() => dropTypeScriptLibs(code, ['lib.nothing.d.ts'])).toThrow(/lib\.nothing\.d\.ts/);
+  });
+});
+
+describe('dropWorkersImports', () => {
+  const path = require.resolve('monaco-editor/internal/common/workers.js');
+  const code = readFileSync(path, 'utf8');
+
+  it('matches the module path it is applied to', () => {
+    expect(MONACO_WORKERS_MODULE.test(path)).toBe(true);
+  });
+
+  it('removes exactly the unused import lines', () => {
+    const after = dropWorkersImports(code);
+    for (const imported of UNUSED_WORKERS_IMPORTS) {
+      expect(code).toContain(`import '${imported}';`);
+      expect(after).not.toContain(imported);
+    }
+    const removed = code.split('\n').filter((line) => !after.split('\n').includes(line));
+    expect(removed).toEqual(UNUSED_WORKERS_IMPORTS.map((imported) => `import '${imported}';`));
+    expect(after).toContain('function createWebWorker(opts)');
+  });
+
+  it('throws when an import is missing', () => {
+    expect(() => dropWorkersImports(code, ['../nothing.js'])).toThrow(/nothing\.js/);
   });
 });

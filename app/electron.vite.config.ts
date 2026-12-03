@@ -5,7 +5,12 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 import { minify, type Plugin } from 'vite';
-import { dropTypeScriptLibs, MONACO_TS_LIB_MODULE } from './monaco-trims';
+import {
+  dropTypeScriptLibs,
+  dropWorkersImports,
+  MONACO_TS_LIB_MODULE,
+  MONACO_WORKERS_MODULE,
+} from './monaco-trims';
 
 // The renderer CSP keeps style-src 'unsafe-inline' in production: Monaco and Radix inject
 // runtime <style> elements without nonce support. Scripts stay 'self' only (DEVLOG 2026-11-04).
@@ -168,6 +173,23 @@ function dropHostTypeScriptLibs(): Plugin {
 }
 
 /**
+ * Renderer-only: drops the editor contributions MSM never uses from Monaco's
+ * `internal/common/workers.js` (B867). That module gives the JSON and TypeScript languages
+ * `createWebWorker` and also imports nearly every contribution, so they load with the first
+ * code editor; the ones dropped (inline completions) do nothing without a provider. The list
+ * and the removal are in `monaco-trims.ts`.
+ */
+function dropUnusedMonacoContributions(): Plugin {
+  return {
+    name: 'msm:drop-unused-monaco-contributions',
+    apply: 'build',
+    transform(code, id) {
+      return MONACO_WORKERS_MODULE.test(id) ? { code: dropWorkersImports(code), map: null } : null;
+    },
+  };
+}
+
+/**
  * Tree-shaking rules for deepslate in the renderer and its workers (ADR 0123 D3). deepslate's
  * package declares no `sideEffects`, so the bundler kept every deepslate module reachable from
  * an import, and three of its modules import the package root (`RandomState`, `Mesh` and
@@ -221,7 +243,12 @@ export default defineConfig({
       minify: true,
       rolldownOptions: { treeshake: { moduleSideEffects: DEEPSLATE_SIDE_EFFECTS } },
     },
-    plugins: [dropVendoredDataFromRenderer(), react(), tailwindcss()],
+    plugins: [
+      dropVendoredDataFromRenderer(),
+      dropUnusedMonacoContributions(),
+      react(),
+      tailwindcss(),
+    ],
     // Monaco's language workers and the terrain worker are loaded with Vite `?worker` imports
     // as ES module workers.
     worker: {

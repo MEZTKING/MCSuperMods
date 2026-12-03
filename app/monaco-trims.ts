@@ -49,3 +49,43 @@ export function dropTypeScriptLibs(code: string, libs: readonly string[] = HOST_
   }
   return result;
 }
+
+/**
+ * Monaco's `internal/common/workers.js`, which `json/workerManager.js` and
+ * `typescript/workerManager.js` import for `createWebWorker`. It also imports nearly every
+ * editor contribution (much as `editor.all` does), so they load with the first JSON or
+ * TypeScript editor whatever `monaco-setup.ts` picks.
+ */
+export const MONACO_WORKERS_MODULE =
+  /[\\/]monaco-editor[\\/]esm[\\/]vs[\\/]internal[\\/]common[\\/]workers\.js$/;
+
+/**
+ * Contributions `workers.js` imports that do nothing in MSM. Inline completions (ghost text)
+ * show only what an inline completions provider gives: MSM registers none, Monaco's JSON and
+ * TypeScript languages register none, and the suggest widget's provider
+ * (`suggestInlineCompletions`) answers only when `quickSuggestions` is `inline`, which no MSM
+ * editor sets. About 240 kB of the renderer.
+ */
+export const UNUSED_WORKERS_IMPORTS: readonly string[] = Object.freeze([
+  '../../editor/contrib/inlineCompletions/browser/inlineCompletions.contribution.js',
+]);
+
+/**
+ * Removes the side-effect `import '<path>';` line of each of `paths` from the text of Monaco's
+ * `internal/common/workers.js`.
+ *
+ * @throws When a path in `paths` has no such import line.
+ */
+export function dropWorkersImports(
+  code: string,
+  paths: readonly string[] = UNUSED_WORKERS_IMPORTS,
+): string {
+  let result = code;
+  for (const path of paths) {
+    const line = `import '${path}';\n`;
+    const at = result.indexOf(line);
+    if (at === -1) throw new Error(`Monaco's workers.js no longer imports ${path}`);
+    result = result.slice(0, at) + result.slice(at + line.length);
+  }
+  return result;
+}
