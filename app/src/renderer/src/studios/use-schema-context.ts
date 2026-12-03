@@ -1,11 +1,13 @@
 /**
  * Loads the session's schema context for the open project's target (memoised by the session)
- * and exposes it to the Studio views.
+ * and exposes it to the Studio views. It loads it again when the plugins change while the mod is
+ * open (`session.schemasVersion`), so a plugin's kinds get their schemas without a restart
+ * (B862); the context of before stays shown until the new one is ready.
  *
  * @packageDocumentation
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ProjectSession } from '../session/project-session';
 import type { SchemaContext } from '../session/schema-context';
 
@@ -24,7 +26,14 @@ export function useSchemaContext(
   targetId: string | null,
 ): SchemaContextState {
   const [state, setState] = useState<SchemaContextState>({ status: 'loading' });
+  const subscribe = useCallback(
+    (changed: () => void) => session.subscribe(() => changed()),
+    [session],
+  );
+  const version = useSyncExternalStore(subscribe, () => session.schemasVersion);
   useEffect(() => {
+    // Read so the context is asked for again when the plugins change.
+    void version;
     if (targetId === null) {
       setState({ status: 'loading' });
       return;
@@ -46,6 +55,6 @@ export function useSchemaContext(
     return () => {
       live = false;
     };
-  }, [session, targetId]);
+  }, [session, targetId, version]);
   return state;
 }

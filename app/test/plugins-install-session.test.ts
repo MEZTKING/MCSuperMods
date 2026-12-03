@@ -93,6 +93,20 @@ async function sampleCard(
 }
 
 describe('Settings > Plugins with a mod open (B845)', () => {
+  it('brings the schemas of a plugin added with the schemas already loaded (B862)', async () => {
+    const { service, session, registry } = await setUp();
+    const before = await session.schemas();
+    const version = session.schemasVersion;
+    expect(() => before.schemaIndex.resolveSchemaRef('::sample::greeting::Greeting')).toThrow();
+    const staged = await service.stagePackage(await packSample());
+    if (!staged.ok) throw new Error(staged.message);
+    await installStaged(service, registry, staged.staged);
+    expect(session.schemasVersion).toBeGreaterThan(version);
+    const after = await session.schemas();
+    expect(after).not.toBe(before);
+    expect(after.schemaIndex.resolveSchemaRef('::sample::greeting::Greeting')).toBeDefined();
+  });
+
   it('adds the sample plugin from its file, turns it off and on, and removes it', async () => {
     const { service, fs, session, registry } = await setUp();
     expect(session.registry.get('sample:greeting')).toBeUndefined();

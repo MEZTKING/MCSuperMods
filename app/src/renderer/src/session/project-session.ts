@@ -954,6 +954,8 @@ export class ProjectSession {
   #validatorProblems = new Map<string, Problem[]>();
   #pendingValidators = new Set<string>();
   readonly #loadedSchemas = new Map<string, SchemaContext>();
+  /** Counts the plugin sets taken by `setExternalPlugins`; see {@link schemasVersion}. */
+  #schemasVersion = 0;
   /** `defaultDataFor(target)` results per target id, then per kind id (ADR 0036 D8). */
   readonly #kindDefaults = new Map<string, ReadonlyMap<string, Json>>();
   #availableTargets: readonly TargetFacts[] | null = null;
@@ -1150,8 +1152,10 @@ export class ProjectSession {
     this.#exporters = Object.freeze(
       dedupeById(this.#plugins.flatMap((plugin) => plugin.contributes.exporters ?? [])),
     );
-    // Built with the plugins' symbols of before: built again on the next use.
+    // Built with the plugins' symbols of before: built again on the next use, and the views
+    // holding a context ask again (`schemasVersion`, B862).
     this.#schemaCache.clear();
+    this.#schemasVersion += 1;
     this.#loadedSchemas.clear();
     this.#kindDefaults.clear();
     this.#referenceCache = null;
@@ -1299,6 +1303,16 @@ export class ProjectSession {
    */
   get library(): SessionLibrary {
     return this.#library;
+  }
+
+  /**
+   * Changes whenever the plugins change while the session runs (`setExternalPlugins`), so the
+   * schema context from {@link schemas} may be out of date: a view holding one asks again
+   * (`useSchemaContext`). A plugin added from a file with a mod open brings its schemas so
+   * (B862). Published with the snapshot.
+   */
+  get schemasVersion(): number {
+    return this.#schemasVersion;
   }
 
   /** The current snapshot. */
