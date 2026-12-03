@@ -1,0 +1,2 @@
+{"schemaVersion": 1, "id": "b740spike", "version": "0.0.1", "name": "B740 spike (throwaway)", "environment": "*",
+ "entrypoints": {"main": ["b740.B740Spike"]}, "depends": {"fabricloader": "*", "fabric-api": "*"}}

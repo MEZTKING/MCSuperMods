@@ -13296,3 +13296,19 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - The user: HANDOFF items 36 (catalogue key) and 37 (the app plugins' checks and vetoable defaults).
 - Small briefs from ADR 0137 "Open follow-ups" beside the running plans; Live views batch 4 (B635 onward) stays next.
+
+## 2026-12-03 — executor — B740 spike 2: batch 2's games on a data pack
+
+**What**
+- Answered B740's nine questions on a Fabric dedicated server per target (26.3 and 26.4-snapshot-7) with the spike's own data pack and B720's stand-in players (grown with walking, real arrows, packet counts and a per-player watch): `docs/reference/spikes/b740/README.md`, K22–K34, limits GL15–GL26, and what changes in B741–B748. Spike code under `docs/reference/spikes/b740/spike-src/`, results under `results/`. Nothing in `engine-mod/` or `app/` was touched.
+- Both targets answered the same. All eight batch 2 types play as a plain data pack, each tick function under 1 ms for 8 to 24 players. Hide and seek's disguise works in full (followed in the same tick; found by a hit, a use, an arrow or a body hit), so its mark can become "Plays without mods".
+- Surprises: dialogs do not resolve score text (a macro writes the number); secret games leak through vanilla advancement messages, death messages, `give`'s flying item, held items and dropped inventories; a conditional command block reads the block behind it; a filled command block's `/give` needs `id:"minecraft:command_block"` for all three blocks and an operator in creative to place; a story step's parent does not gate it; `worldborder` times without `s` are ticks; `falling_block` with `BlockState:{Name:...}` silently becomes sand.
+- The offline checker passed all 1,970 lines on both targets but for the spike's own log commands inside command blocks (it checks a block's `Command`, useful for B743) and one false warning on an advancement criterion name.
+
+**Decisions**
+- The stand-ins walk by `setPos` (raw move packets of 0.28 a tick are refused), so wall tests need a client; noted for parity tests with `max_entity_cramming 0`.
+- Results keep a chat line every player got once, with the names (`squash.py`).
+
+**Next**
+- The orchestrator: K31's marks into ADR 0132 and section 2 (Hide and seek "Plays without mods" if the user agrees, question 1), GL15–GL26 into the ADR's limits, and the B741–B748 notes into the briefs.
+- In-game checks listed in GL25.
