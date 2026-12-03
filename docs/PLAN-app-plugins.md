@@ -390,3 +390,9 @@ A plugin kind's coded Studio shares the lazy entry `msm.plugin-layout` (`LayoutS
 - For B861: write `pnpm run pack`, not `pnpm pack`; the sample app plugin's README holds the point and permission tables.
 - For B862: build `fixtures/sample-app-plugin` with `node packages/plugin-kit/src/workspace-bin.ts build`; `msm-plugin build` empties `dist/` first, so check the dev watcher survives it.
 - Follow-ups: `CommandContext.elementId` is `string` while `SetValueChange.elementId` is `ResourceLocation` (plugins carry a guard); the kit's CLAUDE.md still says the hosts do not check changesets against `project:write` (B847 did); the Windows job's new steps first run on the next CI push.
+
+### B861's notes
+
+- Merged cleanly. The prompt is at 108,983 of 109,000 characters (trims in `core.ts` and `textures.ts`, no raise); the live-views topic no longer says other people's plugin kinds have no live view (false since B853). Eleven golden queries; "turn plugins off" also accepts the guide's new section.
+- The 24 maker pages under `docs/guide/make-a-plugin/` are on the docs site only (the in-app guide reads top-level pages); top-level pages link to them by the site address. The main session added `looks.md` and the folder to `docs/CLAUDE.md` and pointed the kit README at the release tarballs.
+- Follow-ups: `release.yml` and `publish-release.yml` do not attach `msm-plugin-kit-<version>.tgz` yet; `app/src/main/guide.ts` could serve subfolder pages; no "plugins off" Windows shortcut; at B863 update `make-a-plugin/stability.md` and the point pages' experimental lines.

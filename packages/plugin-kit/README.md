@@ -2,8 +2,10 @@
 
 What you install to make an MCSuperMods plugin: the `msm-plugin` command, which builds, checks and packs a plugin, and `createTestHost`, which runs your plugin in a Vitest test the way the app runs it.
 
+Neither package is on npm yet: download `msm-plugin-kit-<version>.tgz` and `msm-plugin-api-<version>.tgz` from an MCSuperMods release and install the files:
+
 ```sh
-npm install --save-dev @msm/plugin-kit @msm/plugin-api vitest
+npm install --save-dev ./msm-plugin-kit-<version>.tgz ./msm-plugin-api-<version>.tgz vitest
 ```
 
 The kit needs Node 24 or newer. It depends on `@msm/plugin-api` and on esbuild, which bundles your plugin.
