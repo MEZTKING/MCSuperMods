@@ -1,14 +1,12 @@
 /**
- * The hub's tab "Areas" (ADR 0132): the mod's areas and the game's named places. B721 stub, filled by B730.
+ * The hub's tab "Areas" (ADR 0132; B730): the mod's areas, and the places set inside the game (the lobby, team bases, generators, shops, the border's centre), each opening its Studio beside the list.
  *
  * @packageDocumentation
  */
 
-/** The "Areas" tab; until it is filled, one plain line. */
+import { ThingsTab } from './shared/ThingsTab';
+
+/** The "Areas" tab. */
 export function AreasTab() {
-  return (
-    <p className="text-sm" data-testid="game-hub-tab-areas-coming">
-      Areas and named places will be listed here. This part is not ready yet.
-    </p>
-  );
+  return <ThingsTab tab="areas" />;
 }

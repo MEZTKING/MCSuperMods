@@ -1,14 +1,12 @@
 /**
- * The hub's tab "Story" (ADR 0132): a story told in steps through goals and dialogs. B721 stub, filled by B730 (batch 1: what is coming) and B742.
+ * The hub's tab "Story" (ADR 0132; B730): in batch 1, what is coming in one sentence and what works today instead: the mod's goals (advancements) and dialogs in their Studios. B742 builds the story in steps.
  *
  * @packageDocumentation
  */
 
-/** The "Story" tab; until it is filled, one plain line. */
+import { ThingsTab } from './shared/ThingsTab';
+
+/** The "Story" tab. */
 export function StoryTab() {
-  return (
-    <p className="text-sm" data-testid="game-hub-tab-story-coming">
-      Stories are coming. Until then, use goals and dialogs.
-    </p>
-  );
+  return <ThingsTab tab="story" />;
 }

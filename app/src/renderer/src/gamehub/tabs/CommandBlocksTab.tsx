@@ -1,14 +1,12 @@
 /**
- * The hub's tab "Command blocks" (ADR 0132): commands in plain words and the command blocks inside a building. B721 stub, filled by B730 (batch 1: what is coming) and B743.
+ * The hub's tab "Command blocks" (ADR 0132; B730): in batch 1, what is coming in one sentence and what works today instead: the mod's functions in the Function editor. B743 builds the command builder and the command blocks.
  *
  * @packageDocumentation
  */
 
-/** The "Command blocks" tab; until it is filled, one plain line. */
+import { ThingsTab } from './shared/ThingsTab';
+
+/** The "Command blocks" tab. */
 export function CommandBlocksTab() {
-  return (
-    <p className="text-sm" data-testid="game-hub-tab-command-blocks-coming">
-      Command blocks are coming. Until then, use the Function editor.
-    </p>
-  );
+  return <ThingsTab tab="command-blocks" />;
 }
