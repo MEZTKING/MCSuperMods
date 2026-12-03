@@ -6,10 +6,10 @@
  * the 48 by 32 by 48 test area. `@msm/plugin-games` does not depend on `@msm/sim`, so the sim is
  * loaded by file path (`sim-support.ts`).
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { KIT_SAMPLES, PIECES, sampleElement } from '../samples';
 import { B726_PIECES, expandedSamples } from './samples-b726';
-import { BEDS_TAG, play as playElements } from './sim-support';
+import { BEDS_TAG, play as playElements, warmUp } from './sim-support';
 
 const OTHERS = [...KIT_SAMPLES, ...PIECES, ...B726_PIECES].map(sampleElement);
 
@@ -28,6 +28,9 @@ async function play(name: string, corner: { x: number; y: number; z: number }) {
 }
 
 describe('B726’s mechanics in Try it', () => {
+  // The sim's first load and world, shared by every test here (heavy: its own timeout).
+  beforeAll(warmUp, 60_000);
+
   it('floor: a round rebuilds the floor and hands out the tool a tick after the start', async () => {
     const { source, tags, ticks } = await play('spleef', FLOOR_CORNER);
     source.chat('/tp @s 5 65 5');

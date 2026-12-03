@@ -5,10 +5,10 @@
  * revive and a hunt play from the real lowered files. `@msm/plugin-games` does not depend on
  * `@msm/sim`, so the sim is loaded by file path (`sim-support.ts`).
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { type GameSample, sampleElement } from '../samples';
 import { MECHANIC_SAMPLES } from './samples';
-import { play as playElements } from './sim-support';
+import { play as playElements, warmUp } from './sim-support';
 
 /** Where the area's block 0, 0, 0 stands: the lifesteal and hunt samples name no places. */
 const CORNER = { x: 0, y: 40, z: 0 };
@@ -22,6 +22,9 @@ const play = (name: string) =>
 const HEARTS = 'demo.msm_hearts';
 
 describe('the mechanics in Try it', () => {
+  // The sim's first load and world, shared by every test here (heavy: its own timeout).
+  beforeAll(warmUp, 60_000);
+
   it('hearts: starts with ten, loses one at a death that is not a kill, withdraws one', async () => {
     const { source, player, ticks, score } = await play('lifesteal');
     // The endless game starts once the player is in the world.

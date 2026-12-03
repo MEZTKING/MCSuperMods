@@ -136,6 +136,25 @@ export interface Play {
 }
 
 /**
+ * Pays once what every play-through in a file shares: transforming `@msm/sim` from source and
+ * making Try it's first world. Called from each file's `beforeAll`, so the first test does not pay
+ * it alone (it ran past vitest's 5 s limit under the full parallel run).
+ */
+export async function warmUp(): Promise<void> {
+  const sim = (await import(
+    pathToFileURL(join(REPO_ROOT, 'packages/sim/src/index.ts')).href
+  )) as SimModule;
+  const source = new sim.LocalWorldSource({
+    files: await lowered([]),
+    target: bundle?.target,
+    seed: 1,
+    logLimit: 100,
+    vanillaBlockstates: BED_STATES,
+  });
+  source.tick();
+}
+
+/**
  * Loads the lowered `elements` into Try it with the area's block 0, 0, 0 at the world position
  * `corner` (as a games ground places it), before the first tick.
  */
