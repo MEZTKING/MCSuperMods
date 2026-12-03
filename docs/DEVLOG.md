@@ -12337,3 +12337,35 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B735: the search words and name hints for the four types.
 - Games plugin: `floorGeneratedIds` (and the app's registry view) should count the floor's area.
 - B738: register the pictures in the recipe table if wanted.
+
+## 2026-12-03 — executor — B845 Settings > Plugins and the question before install
+
+**What**
+- Settings > Plugins is now its own lazy page (`app/src/renderer/src/components/plugins/`). There is one card per plugin with its name, a badge (Loaded, Starting, Off, Refused, Failed), a plain state line for every status from main, What it adds, What it may do in ADR 0137 D4's sentences, the On switch, Off for this mod (shown with a mod open), Remove with a question (and an optional Forget what it remembered), and Turn it back on for a plugin that stopped. Ids, versions, the fingerprint, the folder, granted codes, problems and denied calls sit under More options only.
+- The page also has All plugins off, Add a plugin from a file… (main's `pickPackage`), and the safe mode note with Turn them back on.
+- The question before install (`InstallQuestion`) shows "Not checked by MCSuperMods" for a file, what the plugin adds and may do, and the sending line when it reads the mod and also uses the network. An update asks only about what is new. The choices are Not now and Add it.
+- Dropping a `.msmplugin` file on the window opens the same question (`App.tsx`). The safe mode bar sits above the toolbar (`SafeModeBar`).
+- Changes apply at once through main's plugin service and the renderer registry. Adding a plugin loads it, or reloads it for an update. Off and Off for this mod stop it, and a stopped plugin's facade keeps only its kinds, so its templates and examples leave the Add dialog at once. Remove unloads it, then removes its files.
+- Search words `plugins-all-off` and `plugins-add-file` were added to the settings catalogue, with two golden queries.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: OK.
+- App tests: 489 files, 5,284 tests, all passed. New tests: `settings-plugins` (every state, `expectPlain`), `plugins-words` (every permission sentence), `plugins-install-question`, `app-plugins` (the drop and the bar), `plugins-install-session` (main's real service and the registry with a mod open).
+- e2e `plugins-path`: 5 of 5, unchanged.
+- `pnpm --filter @msm/app build` and check-size:
+  - Renderer 20.3 MB of 21 (21,308,755 bytes; +27 kB).
+  - First paint 5.3 MB (5,578,634 bytes; +1.4 kB).
+  - The Plugins page, the question, the bar and the actions are lazy chunks.
+- Screenshots at 1280 and 1920 (the page, the question, the remove question, the bar).
+
+**Decisions**
+- Remove: within the run a kind cannot leave the registry, so the removed plugin's things show `plugin.unavailable`. After the next start they show `element.unknown-kind`. Both are kept and saved as they were.
+- `registry.setProject(root, force)` re-reads Off for this mod after a change for the open mod.
+- The badge keeps "Loaded", "Refused" and "Failed" for the e2e path.
+- The page stays a section of the one-scroll Settings dialog, not a tab.
+
+**Next**
+- B858: main's `pickPackage` uses Electron's dialog directly and ignores `MSM_E2E_PICK_FILES`. `InstallQuestion` takes `checked` for the catalogue. `restorePrevious` has no button yet.
+- B861: `docs/guide/plugins.md` still says to copy a folder and restart, and names the old states.
+- B846: `App` takes the `pluginRegistry` prop; Turn it back on calls `registry.reload`.
+- B859: the card shows `permissionLog(id).recent` under More options; dev mode is not done.
