@@ -12850,3 +12850,36 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B859: show `PluginHooks.log` (returned by `connectPluginHooks` in `main.tsx`) in the inspector.
 - B861: guide lines for hooks, export steps and `game:hooks`.
 - B862: an e2e plugin with a `beforeExport` error and a refused step. Also add a hostile attack: a step replacing a built-in kind's file.
+## 2026-12-03 — executor — B856 Try it tools from plugins
+
+**What**
+- A running plugin's `tryItTools` appear on Try it's tools strip after the built-in tools, each with its name, a picture (the PNG the host read for the plugin at that path, else a drawn stand-in) and "<tool>, from <plugin>" as its label. New `app/src/renderer/src/tryit/plugin-tools.ts`; one slot in `TryItView.tsx`; App passes the registry to Try it as `pluginTools` (one line).
+- Using a tool sends `tryItTool` through the registry with what the player points at (`TryItHit`: where the player stands, the block aimed at with its id and face, the mob aimed at with its type; the grid's floor is no block), a fresh user action token and the target's facts. One use at a time; the host's 2 s deadline.
+- The answer is checked whole: a list of at most 64 actions (`APP_PLUGIN_LIMITS.tryItActionsPerUse`) of the fixed list `place_block`, `break_block`, `summon`, `run_function`, `lightning`, `say`, each with whole-number coordinates and ids Try it can read (no block data, no `null` in summon data, `say` at most 256 characters). An unknown action or a bad argument refuses the whole use; nothing of it is done.
+- The actions go only through `@msm/sim`'s public entries; no change to `packages/sim`:
+  - placing, breaking (`destroy`, or `replace` with `drop: false`) and summoning run the game's own commands quietly through `LocalWorldSource.functions.runLine`, as a command block would: no player events fire, and drops are said to be only in Minecraft;
+  - a project function runs through `LocalWorldSource.runFunction`;
+  - lightning is the Lightning tool's `tool` action;
+  - `say` writes a line.
+- What happened names the plugin on every line an action writes ("Board tools: Changed the block at 3, 1, 3 to Ruby Block.", "Board tools runs the function demo:greet.", "Board tools strikes lightning at 3, 0, 3."), and on refusals, slow answers and errors.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck`: clean.
+- New tests: `app/test/components/tryit/plugin-tools.test.ts` (11: collecting, checking, and a session through the real registry, the vm sandbox and a `TryItArea`: a tower placed and its line, a block broken, a mob summoned, lightning, a project function, an unknown action and 65 actions refused, a tool that never answers, one use at a time, the hit) and `plugin-tools-strip.test.tsx` (1: the button, its label and stand-in, a click and its line in What happened).
+- App Vitest: 516 of 518 files passed in the full run. The two failures, `search/golden.test.ts` (a 15 s timeout) and `InventorySection.test.tsx` (a lazy chunk not found in time), both pass when run again alone. The machine's load average was 24 during the full run, with other workers running.
+- plugin-kit 37 of 37; sim 1425 of 1425.
+- `pnpm --filter @msm/app build`, then under `xvfb-run -a`: `tryit-path` and `plugins-path` passed, 13 of 13.
+- Sizes against this branch's base:
+  - renderer 21,624,898 bytes, up 6.8 kB from 21,618,104;
+  - first paint 5,667,581 bytes, up 20 bytes;
+  - the TryItView lazy chunk grows from 85.9 kB to 92.6 kB.
+
+**Decisions**
+- The checks live in Try it, not in `sandbox/host.ts`, so the plugin kit's test host does not refuse a bad answer yet. Mirroring them in both hosts, with a row in `refusals.json`, is left for B862.
+- Place, break and summon act as commands, not as the player, so rules and scripts that listen for a player's break or placement do not fire.
+- A tool's picture is shown only when main already read that path for the plugin. Main reads pictures only from the data file's Home rows, so a tool declared in code gets the stand-in for now.
+
+**Next**
+- Main to read the `picture` paths of tryItTools, or the package-file reader B852 needs, so a tool's own picture shows.
+- B861: a guide section on Try it tools: the action list, the 64 limit, command-like placing, and that every line names the plugin.
+- B862: e2e with a plugin tool on the strip; mirror the action checks in the kit's test host.

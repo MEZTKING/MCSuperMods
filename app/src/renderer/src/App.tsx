@@ -4409,6 +4409,7 @@ export function App({
           onPlay={playNow}
           onTestInMinecraft={testInMinecraft}
           onSetUpVanilla={openSetUp}
+          pluginTools={pluginRegistry ?? null}
         />
       </Suspense>
     ) : undefined;

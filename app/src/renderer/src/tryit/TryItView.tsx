@@ -48,7 +48,18 @@ import {
   SIM_TOOLS,
   type SimLogLine,
 } from '@msm/sim';
-import { Box, Car, Egg, FlaskConical, Hand, Pause, Play, StepForward, X } from 'lucide-react';
+import {
+  Box,
+  Car,
+  Egg,
+  FlaskConical,
+  Hand,
+  Pause,
+  Play,
+  Puzzle,
+  StepForward,
+  X,
+} from 'lucide-react';
 import {
   type KeyboardEvent,
   lazy,
@@ -111,6 +122,12 @@ import {
   turnLook,
 } from './input';
 import { MockScreen } from './MockScreen';
+import {
+  type TryItPluginTool,
+  type TryItToolHost,
+  TryItToolUser,
+  useTryItPluginTools,
+} from './plugin-tools';
 import { projectSkies } from './render/sky';
 import { TryItScene } from './render/TryItScene';
 import {
@@ -201,6 +218,8 @@ export interface TryItViewProps {
   scripting?: ScriptTranspiler | null;
   /** Test hook: overrides WebGL detection. */
   webgl?: boolean;
+  /** The plugin registry, for the plugins' Try it tools (B856); absent: none. */
+  pluginTools?: TryItToolHost | null;
 }
 
 /** The part of the scripting service Try it uses (ADR 0031 D2). */
@@ -368,6 +387,14 @@ export default function TryItView(props: TryItViewProps) {
   const smallerChoice = useTryItStore((state) => state.smaller);
   const [error, setError] = useState<string | null>(null);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
+  // The plugins' Try it tools (B856): one use at a time.
+  const pluginToolList = useTryItPluginTools(props.pluginTools);
+  const pluginToolHost = props.pluginTools ?? null;
+  const pluginToolUser = useMemo(
+    () => (pluginToolHost === null ? null : new TryItToolUser(pluginToolHost)),
+    [pluginToolHost],
+  );
+  const [pluginToolBusy, setPluginToolBusy] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const [propList, setPropList] = useState<readonly string[]>([]);
@@ -656,6 +683,23 @@ export default function TryItView(props: TryItViewProps) {
       return;
     }
     area.act({ type: 'tool', tool, pos: at.block.pos });
+  };
+
+  const applyPluginTool = (tool: TryItPluginTool): void => {
+    if (area === null || pluginToolUser === null) return;
+    const used = area;
+    setPluginToolBusy(tool.id);
+    void pluginToolUser
+      .use({
+        tool,
+        at: pointed(),
+        source: () => (useTryItStore.getState().area === used ? used.source : null),
+        context: { target: session.target, settings: {}, language: 'en-GB' },
+      })
+      .finally(() => {
+        setPluginToolBusy(null);
+        rerender();
+      });
   };
 
   const sendMove = (): void => {
@@ -1343,6 +1387,31 @@ export default function TryItView(props: TryItViewProps) {
                 onClick={() => useTool(tool.id)}
               >
                 {tool.label}
+              </Button>
+            ))}
+            {pluginToolList.map((tool) => (
+              <Button
+                key={`plugin:${tool.id}`}
+                type="button"
+                data-testid={`tryit-plugin-tool-${tool.id}`}
+                data-plugin={tool.pluginId}
+                title={`${tool.name}, from ${tool.pluginName}`}
+                aria-label={`${tool.name}, from ${tool.pluginName}`}
+                disabled={pluginToolBusy !== null}
+                onClick={() => applyPluginTool(tool)}
+              >
+                {tool.picture === undefined ? (
+                  <Puzzle size={14} aria-hidden data-testid="tryit-plugin-tool-standin" />
+                ) : (
+                  <img
+                    src={tool.picture}
+                    alt=""
+                    width={14}
+                    height={14}
+                    style={{ imageRendering: 'pixelated' }}
+                  />
+                )}
+                {tool.name}
               </Button>
             ))}
             <Button
