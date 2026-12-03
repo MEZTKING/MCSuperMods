@@ -74,8 +74,11 @@ describe('ModpackMods', () => {
       'Lumen is not checked yet.',
     );
     expect(service.checkMods).not.toHaveBeenCalled();
-    // Before a check the pack would move with its pins as they are, each listed as not checked.
-    expect(moves()[0]?.unchecked.map((mod) => mod.title)).toEqual(['Lumen', 'Golemkit']);
+    // Before a check the pack would move with its pins as they are, each listed as not checked
+    // (reported from an effect after the text shows, so waited for).
+    await waitFor(() =>
+      expect(moves()[0]?.unchecked.map((mod) => mod.title)).toEqual(['Lumen', 'Golemkit']),
+    );
 
     await userEvent.click(screen.getByTestId('upgrade-modpack-check'));
     await waitFor(() =>
@@ -101,8 +104,8 @@ describe('ModpackMods', () => {
       'Check my mods again',
     );
     expectPlain(document.body);
+    await waitFor(() => expect(moves()[0]?.after?.targetId).toBe('mc-99.2'));
     const move = moves()[0];
-    expect(move?.after?.targetId).toBe('mc-99.2');
     expect(move?.repinned.map((mod) => mod.versionId)).toEqual(['NEWLUMEN']);
     expect(move?.waiting.map((mod) => mod.title)).toEqual(['Golemkit']);
   });
@@ -152,7 +155,7 @@ describe('ModpackMods', () => {
     expect(screen.getByTestId('upgrade-modpack-0-mod-0-text').textContent).toContain(
       'Lumen could not be checked.',
     );
-    expect(moves()[0]?.unchecked).toHaveLength(2);
+    await waitFor(() => expect(moves()[0]?.unchecked).toHaveLength(2));
     expectPlain(document.body);
   });
 
@@ -177,7 +180,7 @@ describe('ModpackMods', () => {
     expect(screen.getByTestId('upgrade-modpack-0-summary').textContent).toContain(
       'Bright Pack stays on Minecraft 99.1 and is not changed.',
     );
-    expect(moves()[0]?.after).toBeNull();
+    await waitFor(() => expect(moves()[0]?.after).toBeNull());
     await userEvent.click(screen.getByTestId('upgrade-modpack-check'));
     await waitFor(() =>
       expect(screen.getByTestId('upgrade-modpack-0-mod-0-text').textContent).toContain(
