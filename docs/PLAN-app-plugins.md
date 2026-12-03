@@ -301,3 +301,7 @@ Review against ADR 0137 decision by decision; move each extension point from exp
 ## 7. Notes from implementation
 
 (Appended by the main session from the executors' "Notes for the plan".)
+
+### B841's notes
+
+Plugin API 1.31.0 (1.28.0 still left to B782). Every new member is `@experimental`; existing exports outside `target.ts` are `@stable` (the next owner of `target.ts` tags its 62 declarations and drops the stability test's exemption). B842: import the protocol 2 types from `@msm/plugin-api`; replay `manifest.test.ts`'s `V1_TABLE` against the app's `pluginManifestSchema`, then extend it to version 2 by mirroring `validateManifest`; `text()` is synchronous, so locale strings reach the worker at start; decide whether Tier 1 data comes from the manifest `data` file (added by B841), the worker's description, or both; `commands` moves out of `UNSUPPORTED_PLUGIN_CAPABILITIES` only for manifest v2. B843: `isPermittedHost` is the manifest-side rule; the broker still checks resolved addresses; `PluginCallErrorCode` names refusals. B844: build the harness's refusal table from `HOST_CALL_PERMISSIONS` and `POINT_PERMISSIONS`; `test/app-example-plugin.ts` is a ready input. B858: ADR 0137 D9's project `plugins` map (`{ id: range }`) conflicts with today's `Project.plugins: string[]` — decide there. B863: consider `@deprecated` on the unused `EditorContribution` in favour of `views`.
