@@ -13312,3 +13312,22 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - The orchestrator: K31's marks into ADR 0132 and section 2 (Hide and seek "Plays without mods" if the user agrees, question 1), GL15–GL26 into the ADR's limits, and the B741–B748 notes into the briefs.
 - In-game checks listed in GL25.
+
+## 2026-12-03 — orchestrator — Game Studio batch 2 briefs
+
+**What**
+- Read B740's report (K22 to K34, GL15 to GL26) against the code at `21f52af`: the games plugin's indexes and stubs pattern (`GAME_KIND_LISTED`, `listed` on game type starters), the command forms the targets list (plugin API 1.32.0: `score_number_format`, `place_template`, `dialog_show`, `advancement_revoke_only` exist; `data merge block`, `schedule`, `if loaded`, `advancement grant`, `on target`, `fill ... outline`, titles, `summon` with data, the border's damage and warning do not), the sim's command, player and advancement code, the hub's tabs and round scripts, the Game Studio's `MECHANIC_VIEWS` and `game-model.ts`, the Structure Studio's Chests and containers, the library's starter, example, arena, art and search files, and the community games' CI steps.
+- ADR 0132: batch 2's spike section (K22 to K34 in a short table by reference to the spike, limits GL15 to GL26), D4 and D5 amended (stories in B741 and B742; Hide and seek "Plays without mods" with the mod's disguise as the better form, Build battle with a limit), a status line that batch 2 starts.
+- `docs/PLAN-game-studio.md`: section 2's batch 2 rows and marks from K31, question 1 marked applied, the header and section 5's batch 2 row, and a new section **6b** with B741 to B749 in full: waves B1 to B5, a table of every shared file's owner per wave, and each brief's owner files, scope, live view, exit criteria and model.
+- ROADMAP: batch 2's lines (B740 ticked, B741 to B749 open).
+
+**Decisions** (vetoable defaults)
+- B741 takes every shared registration point of the batch, the whole format (`msm:story`, eleven mechanics, two wins, lobby 2 fields, border damage) and the missing forms (plugin API 1.33.0, additive; 1.28.0 stays B782's), so no later brief edits a shared index; B742 takes the story's lowering with its Studio and tab. The ids stay B741 to B749.
+- Try it learns batch 2's lines once (B744, measured on the spike's 1,970 lines, with command blocks and sim-parity scenarios); practice players learn the new actions once (B745, with the lobby).
+- Fixture and parity tests are B749 part 1, as B736 was for batch 1; type briefs prove their games offline and in the sim.
+- Batch 1 follow-ups folded in: the kept-out time in seconds (B746), the floor's generated id (B747), Watch a round starting a round (B742's store action, wired by B749), the lead card's label and the AI prompt's trim pass (B749).
+- Build battle's pill reads "Plays without mods" with GL19 said in its Studio; the Murder mystery knife is vanilla's iron sword named "Knife".
+
+**Next**
+- Wave B1: B741 and B744 together (two slots; B744 is one of the two Gradle slots).
+- Questions for the user, as vetoable defaults: Hide and seek's mark (K31); Build battle's pill with its limit in the Studio; a release when batch 2 closes.

@@ -1065,7 +1065,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [ ] **Forge (legacy)**: only for older Minecraft versions if a target for them is ever added; not for 26.x.
 - [ ] Per loader: what Fabric cannot do that it can (to be listed in the ADR from evidence), the Studios that change (export dialog, Play/Test in Minecraft, modpacks), and the coverage audit's new column.
 
-### Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md`, 2026-11-23; batch 1 accepted with findings at close B739, 2026-12-03; batch 2 next, B740 onward)
+### Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md`, 2026-11-23; batch 1 accepted with findings at close B739, 2026-12-03; batch 2 in progress, B740 done, B741 onward)
 
 - [x] B720 Spike: community games on a data pack (wave A0; Opus, high)
 - [x] B721 Scaffold and stubs (wave A1; Opus, medium)
@@ -1088,7 +1088,17 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [x] B738 AI helper topic, guide and changelog lines (wave A5; Opus for the prompt, Sonnet for the guide)
 - [x] B739 Close of batch 1 (wave A6; main session)
 - Batch 1's findings, the spike's answers K1 to K21, limits GL1 to GL14 and open follow-ups are in [ADR 0132](adr/0132-game-and-map-studio.md); the plan stays open for batch 2 onward. Measured at the close: from Home to a playing Lifesteal in 3 clicks and 1.5 s; `app.asar` 29.8 MB of 32. Open follow-ups (the same list is in ADR 0132 "Open follow-ups"): Lifesteal's kept-out message in whole minutes, `floorGeneratedIds` reading the floor before its expander, Watch a round starting a round, Try a game type over its example, the lead card's Make this, card pictures from `communityGameArtPng`, the last picture of a practice round, overlapping dots and names, PosField read twice, Map step 3 without a world setup, two search lines, the AI prompt's trim pass. Awaits the user's in-game and in-app checks (`docs/HANDOFF.md` "Waiting on the user", item 35).
-- [ ] Batch 2 (B740–B749, next): stories, the command builder and Command blocks tab, Lobby 2, eight more types
+- Batch 2 (in progress since 2026-12-03; briefs in the plan's section 6b; stories, the command builder and Command blocks tab, Lobby 2, eight more types):
+  - [x] B740 Spike 2: batch 2's games on a data pack (K22 to K34, GL15 to GL26 in ADR 0132; Hide and seek now "Plays without mods", Build battle with a limit)
+  - [ ] B741 Format, facts and shared points, with `msm:story`'s format; plugin API 1.33.0 (wave B1; Opus, high) (next)
+  - [ ] B744 Command blocks and batch 2's lines in Try it (wave B1; Opus, high; Gradle) (next, beside B741)
+  - [ ] B742 `msm:story`: lowering, the Story Studio and the Story tab (wave B2; Opus, high)
+  - [ ] B743 The command builder and the Command blocks tab (wave B2; Opus, high)
+  - [ ] B745 The Lobby tab 2 and practice players 2 (wave B2; Opus, high)
+  - [ ] B746 Types: Sky battles, Survival games, UHC (wave B2; Opus, high)
+  - [ ] B747 Types: TNT run, Parkour, Murder mystery (wave B3; Opus, high)
+  - [ ] B748 Types: Hide and seek, Build battle (wave B3; Opus, high)
+  - [ ] B749 Fixture, parity and CI; e2e; search, AI helper, guide and wiring (wave B4); close of batch 2 (wave B5)
 - [ ] Modpack Studio (B750–B752)
 - [ ] Batch 3: the last types, several games behind one lobby
 - [ ] Batch 4: a signal engine in the sim, then the Redstone showroom
