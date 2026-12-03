@@ -16,7 +16,7 @@ import type { UpgradeDoneItem } from '@msm/core';
 import type { Element, Project, ResourceLocation } from '@msm/plugin-api';
 import { targetById } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { UpgradeViewsHost } from '../../src/renderer/src/components/upgrade/BeforeAfter';
 import BeforeAfter, {
   MovedJavaProject,
@@ -179,6 +179,15 @@ const MODEL_DATA = {
 };
 
 describe('before and after views (B819)', () => {
+  // One-off work every test here shares: transforming the lazily imported worldgen pair and the
+  // first schema load of the sample project. Done once before the tests so none of them pays it
+  // alone (the first test ran past its limit on a loaded machine). Heavy, hence its own timeout.
+  beforeAll(async () => {
+    await import('../../src/renderer/src/components/upgrade/before-after/WorldgenPair');
+    const { session } = await openSampleWorldgen({ hills: true });
+    await session.upgradeReport(next.id);
+  }, 60_000);
+
   it('draws noise settings on the live world map, before the move in the compare view', async () => {
     const { session } = await openSampleWorldgen({ hills: true });
     const dry = await session.upgradeReport(next.id);
