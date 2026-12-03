@@ -1,12 +1,39 @@
 /**
  * Message protocol between the renderer host and a plugin worker (ADR 0035 D3). Everything
- * that crosses is JSON or `Uint8Array` (structured clone).
+ * that crosses is JSON or `Uint8Array` (structured clone), and for canvases a transferred
+ * `OffscreenCanvas`.
+ *
+ * Protocol 2 (ADR 0137, B842) adds the app methods, the worker's calls to the host, canvases
+ * and the idle heartbeat; their types are `@msm/plugin-api`'s (`src/app/protocol.ts`), shared
+ * with `@msm/plugin-kit`'s test host, and re-exported here. Protocol 1's messages are unchanged.
  *
  * @packageDocumentation
  */
 
-/** Methods the host may call on a plugin worker; each names one contribution function. */
-export type SandboxMethod =
+import type {
+  AppSandboxArgs,
+  AppSandboxMethod,
+  CanvasHandover,
+  HeartbeatPing,
+  HeartbeatPong,
+  HostCall,
+  HostCallAnswer,
+  HostCallName,
+} from '@msm/plugin-api';
+
+export type {
+  AppSandboxArgs,
+  AppSandboxMethod,
+  CanvasHandover,
+  HeartbeatPing,
+  HeartbeatPong,
+  HostCall,
+  HostCallAnswer,
+  HostCallName,
+};
+
+/** The methods of protocol 1: each names one content contribution function. */
+export type ContentSandboxMethod =
   | 'lower'
   | 'data'
   | 'build'
@@ -15,6 +42,27 @@ export type SandboxMethod =
   | 'import'
   | 'supports'
   | 'searchData';
+
+/** Methods the host may call on a plugin worker: protocol 1's and protocol 2's app methods. */
+export type SandboxMethod = ContentSandboxMethod | AppSandboxMethod;
+
+/** The app methods of protocol 2 (ADR 0137), in the order of `AppSandboxMethod`. */
+export const APP_SANDBOX_METHODS: readonly AppSandboxMethod[] = Object.freeze([
+  'command',
+  'render',
+  'viewEvent',
+  'fix',
+  'aiTool',
+  'tryItTool',
+  'exportStep',
+  'hook',
+  'liveViewDraw',
+] as const);
+
+/** Whether `method` is one of protocol 2's app methods. */
+export function isAppMethod(method: SandboxMethod): method is AppSandboxMethod {
+  return (APP_SANDBOX_METHODS as readonly string[]).includes(method);
+}
 
 /**
  * The arguments of each method. `point` and `id` name the contribution; the rest are the
@@ -39,6 +87,9 @@ export interface SandboxArgs {
    */
   searchData: [];
 }
+
+/** The arguments of every method of both protocols. */
+export type AllSandboxArgs = SandboxArgs & AppSandboxArgs;
 
 /** Host to worker: one request. */
 export interface SandboxRequest {
@@ -74,8 +125,17 @@ export interface SandboxFatal {
   message: string;
 }
 
-/** Any message a worker sends. */
-export type SandboxWorkerMessage = SandboxReady | SandboxResponse | SandboxCallback | SandboxFatal;
+/** Any message a worker sends: protocol 1's, and protocol 2's calls to the host and pongs. */
+export type SandboxWorkerMessage =
+  | SandboxReady
+  | SandboxResponse
+  | SandboxCallback
+  | SandboxFatal
+  | HostCall
+  | HeartbeatPong;
+
+/** Any message the host sends: requests, and protocol 2's answers, canvases and pings. */
+export type SandboxHostMessage = SandboxRequest | HostCallAnswer | CanvasHandover | HeartbeatPing;
 
 /** One contribution as the worker describes it: its data fields plus the names of its functions. */
 export interface ContributionDescription {
@@ -94,4 +154,6 @@ export interface PluginDescription {
    * the data once with the `searchData` method. Absent from older workers' descriptions.
    */
   searchData?: boolean;
+  /** `2` from a bootstrap that speaks protocol 2 (B842); absent from older ones. */
+  protocol?: number;
 }

@@ -1,10 +1,10 @@
+import type { Plugin } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { RecoveryNoticeDialog } from './components/RecoveryNoticeDialog';
 import { builtInPlugins } from './plugins/built-in';
-import { loadExternalPlugins } from './plugins/external-plugins';
 import { bridge, createBridgeFileSystem } from './session/bridge-fs';
 import { recordInstallBackups } from './session/install-backups';
 import { mcfunctionCheckerFromPlatform } from './session/mcfunction-problems';
@@ -20,24 +20,22 @@ if (msm.isSmoke === true) window.msmNoMonaco = true;
 // End-to-end runs may start every More options open (ADR 0130).
 if (msm.moreOptionsOpen === true) window.msmMoreOptionsOpen = true;
 
-async function start(root: HTMLElement): Promise<void> {
-  // Third-party plugins (ADR 0035) start in sandboxed workers before the session exists, so
-  // their kinds register after the built-ins; a plugin that does not start within 10 s is
-  // `plugin.timeout`. Without a plugins folder this is one IPC round trip.
-  const external = await loadExternalPlugins(msm, {
-    builtIns: builtInPlugins,
-    targets: builtInTargets.map((entry) => entry.target),
+/** After the first paint: the next frame, then the next task. */
+function afterFirstPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 0));
   });
+}
+
+function start(root: HTMLElement): void {
   // Function sources are checked by the Spyglass service in main (ADR 0014), for the target
   // of the open project at call time.
+  const files = createBridgeFileSystem(msm);
   const session: ProjectSession = new ProjectSession(
     // ADR 0102 D3: the install message names the world backup the install made.
-    recordInstallBackups({ ...msm, fs: createBridgeFileSystem(msm) }),
+    recordInstallBackups({ ...msm, fs: files }),
     {
       plugins: builtInPlugins,
-      externalPlugins: external.plugins,
-      externalPluginStatus: external,
-      externalSymbols: external.symbols,
       targets: builtInTargets,
       mcfunction: mcfunctionCheckerFromPlatform(msm.mcfunction, () => session.target.id),
       // Scripts are transpiled and checked by TypeScript in main (ADRs 0031 and 0032).
@@ -45,13 +43,53 @@ async function start(root: HTMLElement): Promise<void> {
     },
   );
 
-  createRoot(root).render(
-    <StrictMode>
-      <App session={session} bridge={msm} externalPlugins={external.plugins} />
-      {/* B870: after main started this page again because it stopped. */}
-      <RecoveryNoticeDialog bridge={msm} />
-    </StrictMode>,
-  );
+  const reactRoot = createRoot(root);
+  const render = (externalPlugins: readonly Plugin[]): void => {
+    reactRoot.render(
+      <StrictMode>
+        <App session={session} bridge={msm} externalPlugins={[...externalPlugins]} />
+        {/* B870: after main started this page again because it stopped. */}
+        <RecoveryNoticeDialog bridge={msm} />
+      </StrictMode>,
+    );
+  };
+  render([]);
+
+  // Third-party plugins (ADR 0035, ADR 0137 D7, B842) start after the first paint, from a
+  // chunk of their own: the window shows at once, and each plugin joins when it is ready
+  // (spike B840 S9: 0.2 to 0.4 s). The session takes them without a restart.
+  void afterFirstPaint()
+    .then(() => import('./plugins/registry'))
+    .then(({ startPluginRegistry }) =>
+      startPluginRegistry(msm, {
+        builtIns: builtInPlugins,
+        targets: builtInTargets.map((entry) => entry.target),
+        session,
+        projectFs: files,
+        dialogs: msm.dialogs,
+        apply: (registry) => {
+          session.setExternalPlugins({
+            plugins: registry.plugins,
+            symbols: registry.symbols,
+            status: registry,
+          });
+          render(registry.plugins);
+        },
+      }),
+    )
+    .then((registry) => {
+      // A plugin can be off for one mod (B843): follow the open mod's folder.
+      let root = session.snapshot.root;
+      session.subscribe((snapshot) => {
+        if (snapshot.root === root) return;
+        root = snapshot.root;
+        void registry.setProject(root);
+      });
+      void registry.setProject(session.snapshot.root);
+    })
+    .catch((error: unknown) => {
+      console.error('Third-party plugins could not start:', error);
+    });
 }
 
-void start(container);
+start(container);

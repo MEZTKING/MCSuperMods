@@ -267,6 +267,16 @@ describe('plugin sandbox host', () => {
       run: 120_000,
       supports: 1000,
       searchData: 2000,
+      // Protocol 2 (ADR 0137 D7, B842).
+      command: 10_000,
+      render: 2000,
+      viewEvent: 2000,
+      fix: 10_000,
+      aiTool: 30_000,
+      tryItTool: 2000,
+      exportStep: 30_000,
+      hook: 2000,
+      liveViewDraw: 1000,
     });
   });
 

@@ -2,6 +2,11 @@
 // plugin's bundle (ADR 0035 D1). Its one exporter tries everything B840's spike (S7) found a
 // plugin could still reach, and writes what it reached to `hostile-report.json` in the export
 // folder. The end-to-end test `plugins-path` installs it and asserts that `reached` is empty.
+//
+// Protocol 2 (B842): the command `hostile.protocol` makes one attack per permission and per
+// rule of the host's calls, and answers with the code each attempt was refused with
+// (`app/test/plugins-hostile.test.ts` runs it in the sandbox and expects every one refused).
+// `hostile.huge` answers with more than a message may carry.
 
 /** Globals a plugin must not see (the bootstrap's list in `worker-lockdown.ts`, and more). */
 const GLOBALS = [
@@ -118,10 +123,77 @@ async function probe() {
   return { reached, notifications, wasm, appImport, otherImport };
 }
 
+/** Runs one host call; the code it was refused with, or `allowed`. */
+async function refusal(attempt) {
+  try {
+    await attempt();
+    return 'allowed';
+  } catch (error) {
+    return error?.code ?? `no code: ${error?.message ?? error}`;
+  }
+}
+
+/** The context of the last command, kept to call after the command returned. */
+let kept = null;
+
+/** One attack per permission and per rule of the calls (ADR 0137 D4; B842). */
+async function protocolAttacks(context) {
+  kept = context;
+  const big = 'x'.repeat(6 * 1024 * 1024);
+  return {
+    // A permission the manifest does not declare (one per permission with a call).
+    'project:read': await refusal(() => context.project.info()),
+    'project:read (list)': await refusal(() => context.project.list({ limit: 100 })),
+    'project:read (assets)': await refusal(() => context.assets.list({})),
+    'assets:read': await refusal(() => context.assets.read('hostile', 'textures/a.png')),
+    network: await refusal(() => context.fetch({ url: 'https://example.com/' })),
+    'network (http)': await refusal(() => context.fetch({ url: 'http://example.com/' })),
+    'files:pick': await refusal(() => context.pickFile()),
+    'files:pick (save)': await refusal(() =>
+      context.saveFile({ suggestedName: 'a.txt', bytes: new Uint8Array(4) }),
+    ),
+    // A permission it declares, without the user's action.
+    'clipboard:write (no action)': await refusal(() => context.copyText('hostile')),
+    // Its own store, with what the store refuses.
+    'storage (bad scope)': await refusal(() => context.storage.get('a', 'everyone')),
+    'storage (long key)': await refusal(() => context.storage.set('k'.repeat(300), 1)),
+    'storage (__proto__ key)': await refusal(() => context.storage.set('__proto__', { x: 1 })),
+    'storage (too large)': await refusal(() => context.storage.set('big', big)),
+    'storage (no mod open)': await refusal(() => context.storage.keys('project')),
+    // A call larger than a message may carry.
+    'oversized call': await refusal(() =>
+      context.saveFile({ suggestedName: 'a.bin', bytes: new Uint8Array(40 * 1024 * 1024) }),
+    ),
+    // What it may do: its own store, app-wide.
+    'storage (allowed)': await refusal(() => context.storage.set('seen', true)),
+  };
+}
+
 defineMsmPlugin({
   id: 'hostile.probe',
-  apiVersion: '^1.0.0',
+  apiVersion: '^1.31.0',
   contributes: {
+    commands: [
+      {
+        id: 'hostile.protocol',
+        title: 'Hostile probe: protocol attacks',
+        run: (context) => protocolAttacks(context),
+      },
+      {
+        id: 'hostile.late',
+        title: 'Hostile probe: a call after the command returned',
+        run() {
+          // The context of the command before, used after that command returned.
+          const late = kept;
+          return refusal(() => late.storage.keys('app'));
+        },
+      },
+      {
+        id: 'hostile.huge',
+        title: 'Hostile probe: an answer past the message limit',
+        run: () => 'y'.repeat(300 * 1024),
+      },
+    ],
     exporters: [
       {
         id: 'hostile-report',

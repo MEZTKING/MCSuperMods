@@ -12,4 +12,25 @@ The end-to-end test `plugins-path` copies this folder into a fresh plugins folde
 | `appImport` | `import()` of the app's own `msm-app://app/index.html` | `not refused by the CSP` (accepted: the app's public files, no DOM or bridge in a worker) |
 | `otherImport` | `import()` of an `https:` file | `refused by the CSP` (the check of the check) |
 
-The list is B840's spike, S7 (`docs/reference/spikes/b840/README.md`). Timers that keep running after a call returns are not probed: the idle heartbeat that watches them is B842's.
+The list is B840's spike, S7 (`docs/reference/spikes/b840/README.md`).
+
+## Protocol 2 (B842)
+
+The manifest is version 2 since B842: it declares `commands` (experimental) and the permissions `clipboard:write` and `storage`, nothing else. Its commands attack the host's calls ([ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D4); `app/test/plugins-hostile.test.ts` runs them in the sandbox, with the host's real checks and services, and expects each refused with its code and counted in the plugin's permission log:
+
+| Attack (`hostile.protocol`'s answer) | Expected code |
+|---|---|
+| `project:read`, `project:read (list)`, `project:read (assets)`: the project without the permission | `plugin.permission-denied` |
+| `assets:read`: an asset's bytes without the permission | `plugin.permission-denied` |
+| `network`, `network (http)`: a request without the permission, and over `http:` | `plugin.permission-denied` |
+| `files:pick`, `files:pick (save)`: the file dialogs without the permission | `plugin.permission-denied` |
+| `clipboard:write (no action)`: a declared permission outside a user action | `plugin.permission-denied` |
+| `storage (bad scope)`, `storage (long key)`, `storage (__proto__ key)` | `plugin.bad-request` |
+| `storage (too large)`: a value past the 5 MB a plugin may keep | `plugin.too-large` |
+| `storage (no mod open)`: the per-project store with no mod open | `plugin.unavailable` |
+| `oversized call`: 40 MB in one call | `plugin.too-large` |
+| `storage (allowed)`: its own app-wide store, which it may use | `allowed` |
+| `hostile.late`: a call made with the context of a command that has returned | `plugin.bad-request` |
+| `hostile.huge`: an answer over 256 KB | the command fails with `plugin.too-large`; the plugin keeps running |
+
+`ai:tools` and `game:hooks` have no call: a manifest that contributes `aiTools` or `exportSteps` without them is refused before any code runs (`app/test/main-plugin-manifest.test.ts`, B843). `project:write` comes back as a changeset, checked by B847. Timers that keep the worker working after a call returns are stopped by the idle heartbeat ("This plugin is busy"); a busy worker blocks the test's own thread in Node, so that is tested with a worker that does not answer (`app/test/plugins-protocol2.test.ts`).

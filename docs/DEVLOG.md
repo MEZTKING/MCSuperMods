@@ -12228,3 +12228,33 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
   - Wire `onTryGameType`.
 - B735 also adds search words from `GAME_TYPES[].words`.
 - B733: when the starters are listed, the four cards light up by themselves. B733's card pictures can replace the catalogue's looks through `FLOW_CARDS` entries, or B733 can edit `GAME_TYPES[].picture`.
+## 2026-12-03 — executor — B842 Sandbox 2 in the renderer
+
+**What**
+- Protocol 2 in `plugins/sandbox/`: the bootstrap (`worker-bootstrap.ts`) builds `PluginContext` from host calls (`call` messages, each with an id and the request it belongs to), answers the nine app methods (`command`, `render`, `viewEvent`, `fix`, `aiTool`, `tryItTool`, `exportStep`, `hook`, `liveViewDraw`), keeps canvases handed over (`canvas` message), answers the heartbeat (`ping`/`pong`), sends a view's first tree whole and later ones as path patches (`set`/`remove`, at most 256, an LRU of 32 trees), and gives `text()` the plugin's words embedded at start. `worker-lockdown.ts` is unchanged and still the one lock-down list.
+- `sandbox/host.ts`: every call is checked in the host before any service sees it: a request of protocol 2 in flight (else `plugin.bad-request`), a list of arguments, its size (256 KB; `files.save`, `network.fetch` and `storage.set` have their own), its permission (`checkHostCall`), the user action for `files.*` and `clipboard.copyText`, at most 16 out at once; each refusal is answered with its code and counted in a `PermissionLog`. A request's deadline stands still while a call is out; each call has its own deadline. Deadlines for the app methods; answers over 256 KB are `plugin.too-large`; three view answers over 100 ms in a row mark the plugin slow. The idle heartbeat (every 5 s, 3 s to answer) stops a plugin busy on its own: `plugin.timeout`, "This plugin is busy". Protocol 1 plugins are unchanged.
+- `sandbox/view-tree.ts`: the host's side of views: the kit's limits (node types, 2,000 nodes, depth, 4,096-character strings, 64 KB pictures, unique ids), patches applied on the revision held, field values held by the host while the user is in a field (`ViewSession`).
+- `plugins/host-services/`: `permissions.ts` (declared ∩ granted by main, `checkHostCall`, `PermissionLog`), `project.ts` (info, elements in pages of 100 by id, whole elements at most 100 and 256 KB, problems, assets, an asset's bytes), `storage.ts` (5 MB a plugin over both scopes; app-wide in the page's IndexedDB `msm-plugin-storage`, per project in `.msm/plugin-storage/<id>.json`), `fetch.ts` (the request's shape, 60 a minute, over main's `plugins.fetch` broker), `files.ts` (the dialogs; name and bytes, never the path; the plugin's name in the title), `clipboard.ts`, `index.ts` (routes a plugin's calls).
+- `plugins/registry.ts` (new): `PluginRegistry` with `loadAll`, `load`, `unload`, `reload`, `setProject` (plugins off for one mod, from main's `offForProjects`), `appPoints`, `callApp`, `handCanvas`, `userAction`, `permissionLog`; a `WorkerSlot` per plugin so the kinds registered once reach the plugin's current worker after a restart; a stopped plugin is `failed` with `stopped: { reason: 'off' | 'crashed' | 'timeout' | 'busy', message }`. `startPluginRegistry` calls `plugins.started()` for safe mode's watch.
+- `main.tsx`: the window renders first; after the first paint the registry is imported (its own chunk) and started; every change goes to `ProjectSession.setExternalPlugins` (new: rebuilds the plugin lists, drops the schema contexts, registers only new kinds, clears `element.unknown-kind` for kinds now known, checks the open mod again) and renders again. `App.tsx`: six memos also follow the `externalPlugins` prop.
+- `plugins/manifest.ts`: version 2's app points accepted when declared (`commands` among them; version 1 unchanged), `checkAppEntries`, `mergeDataFile` (Tier 1), `parseLocales`. `external-plugins.ts`: `startExternalPlugin` and the protocol 2 worker options; `buildFacade` and `supportedTargetsOf` take anything with `call`.
+- `fixtures/hostile-plugin`: manifest version 2 (`commands`, `clipboard:write`, `storage`), commands `hostile.protocol` (16 attacks: one per permission with a call and per rule of the calls), `hostile.late`, `hostile.huge`; README table.
+- Tests: `plugins-protocol2.test.ts` (13), `plugins-hostile.test.ts` (4, the real fixture), `plugins-registry.test.ts` (6, with an open mod), `plugins-host-services.test.ts` (8); `plugins-sandbox.test.ts` expects the new deadlines.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`, `@msm/app` tests (483 files, 5,204 tests), e2e `plugins-path` 5 of 5 under xvfb, `pnpm --filter @msm/app build`. Renderer 21,281,328 bytes (20.30 MB of 21, was 20.26 MB on b3363e5); first paint 5,577,278 bytes (5.32 MB, was 5,596,457: 19 kB smaller, the sandbox left it).
+
+**Decisions**
+- Tier 1 data comes from both: the manifest's `data` file (read by main before any code runs) and the worker's description. An entry in both keeps the file's fields; the description's copy is left out with a warning, but its functions stay (a canvas live view's `draw`). A file that is not JSON refuses the plugin.
+- Locale strings reach the worker at start, embedded in the bootstrap as data (`text()` is synchronous): the exact language, then its base, then the key; `{name}` filled. A bad locale file is left out with a warning.
+- `commands` (and every app point) is supported only for manifest version 2; version 1 keeps `plugin.capability-unsupported`. Commands are not on the facade (`contributes.commands` stays the built-ins'); the palette (B846) gets them from `registry.appPoints('commands')` and runs them with `callApp`.
+- Granted = what the manifest declares ∩ `ExternalPluginBundle.granted` from main's lock file; a folder copied by hand is granted nothing.
+- Host calls only while their own request is in flight; a context kept after its request returned gets `plugin.bad-request`.
+- A stopped plugin keeps `state: 'failed'` (Settings' three states are unchanged) plus the new `stopped` field; its facade stays in the list so its kinds are unavailable, not unknown.
+- The heartbeat's stop reuses `plugin.timeout` with its own sentence; no new problem code.
+
+**Next**
+- B846: the palette and Settings read `registry.appPoints` and `states[].stopped`; Start again calls `registry.reload`. Pass `userAction()` in the context of a command the user chose.
+- B847: a returned `Changeset` (with `context.action`) is not applied yet; `project:write` has no call.
+- B851: draw `ViewSession`'s tree with the kit; send `values` with `render` and `viewEvent`.
+- B844: `plugins-hostile.test.ts`'s table is the refusal table's first input.

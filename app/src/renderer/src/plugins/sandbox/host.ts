@@ -11,20 +11,43 @@
  * `Uint8Array` fails it with `plugin.bad-result`: the worker keeps running, because the
  * plugin's other functions are unaffected.
  *
+ * Protocol 2 (ADR 0137 D3, D4, D7; B842): the app points' requests (`command`, `render` and
+ * the rest), the plugin's calls to the host (`call` messages, each with an id, checked here
+ * against the permissions granted, the request in flight, the sizes and the user action before
+ * any service sees them; a refused call is answered with its code and counted in the
+ * {@link PermissionLog}), canvas handovers, and an idle heartbeat: a plugin that does not
+ * answer it while nothing was asked of it is busy on its own and is stopped ("This plugin is
+ * busy"). Protocol 1 plugins are unchanged: they never make calls, and the heartbeat is
+ * answered by the bootstrap, not by the plugin.
+ *
  * @packageDocumentation
  */
 
-import { isProjectRelativePath } from '@msm/plugin-api';
-import type {
-  PluginDescription,
-  SandboxCallback,
-  SandboxMethod,
-  SandboxRequest,
-  SandboxWorkerMessage,
+import {
+  APP_PLUGIN_DEADLINES_MS,
+  APP_PLUGIN_LIMITS,
+  type HostCallName,
+  isProjectRelativePath,
+  type PluginCallErrorCode,
+} from '@msm/plugin-api';
+import {
+  type CallRefusal,
+  checkHostCall,
+  type GrantedPermissions,
+  NO_PERMISSIONS,
+  type PermissionLog,
+} from '../host-services/permissions';
+import {
+  isAppMethod,
+  type PluginDescription,
+  type SandboxCallback,
+  type SandboxMethod,
+  type SandboxRequest,
+  type SandboxWorkerMessage,
 } from './protocol';
-import { bootstrapSource } from './worker-bootstrap';
+import { type BootstrapInit, bootstrapSource } from './worker-bootstrap';
 
-/** Request deadlines in milliseconds (ADR 0035 D4). */
+/** Request deadlines in milliseconds (ADR 0035 D4; ADR 0137 D7 for the app points). */
 export const SANDBOX_DEADLINES: Readonly<Record<SandboxMethod, number>> = Object.freeze({
   lower: 2000,
   data: 2000,
@@ -34,14 +57,80 @@ export const SANDBOX_DEADLINES: Readonly<Record<SandboxMethod, number>> = Object
   run: 120_000,
   supports: 1000,
   searchData: 2000,
+  command: APP_PLUGIN_DEADLINES_MS.command,
+  // A view answers in 100 ms to feel instant (the soft line, counted as slow); 2 s is the hard one.
+  render: 2000,
+  viewEvent: 2000,
+  fix: APP_PLUGIN_DEADLINES_MS.command,
+  aiTool: 30_000,
+  tryItTool: 2000,
+  exportStep: APP_PLUGIN_DEADLINES_MS.exportStep,
+  hook: APP_PLUGIN_DEADLINES_MS.hook,
+  liveViewDraw: 1000,
 });
+
+/** How long the host may take to answer one of the plugin's calls. */
+export const HOST_CALL_DEADLINES_MS: Readonly<Record<HostCallName, number>> = Object.freeze({
+  'project.info': 5000,
+  'project.list': 5000,
+  'project.get': 5000,
+  'project.problems': 5000,
+  'assets.list': 10_000,
+  'assets.read': 10_000,
+  'storage.get': 5000,
+  'storage.set': 5000,
+  'storage.remove': 5000,
+  'storage.keys': 5000,
+  'network.fetch': APP_PLUGIN_DEADLINES_MS.fetch + 5000,
+  // The user chooses in a dialog: as long as they like, within reason.
+  'files.pick': 10 * 60_000,
+  'files.save': 10 * 60_000,
+  'clipboard.copyText': 5000,
+});
+
+/** Calls that work only while the plugin answers something the user just did (ADR 0137 D4). */
+export const USER_ACTION_CALLS: ReadonlySet<HostCallName> = new Set<HostCallName>([
+  'files.pick',
+  'files.save',
+  'clipboard.copyText',
+]);
+
+/** Calls that carry bytes or values past the usual 256 KB message (their own limits). */
+export const HOST_CALL_MESSAGE_BYTES: Readonly<Partial<Record<HostCallName, number>>> =
+  Object.freeze({
+    'files.save': 32 * 1024 * 1024 + 64 * 1024,
+    'network.fetch': APP_PLUGIN_LIMITS.fetchResponseBytes + 64 * 1024,
+    'storage.set': APP_PLUGIN_LIMITS.storageBytes + 64 * 1024,
+  });
+
+/** How many of a plugin's calls may be out at once. */
+export const HOST_CALLS_IN_FLIGHT = 16;
+
+/** The idle heartbeat: a ping after `intervalMs` of nothing asked, answered within `answerMs`. */
+export interface HeartbeatOptions {
+  intervalMs: number;
+  answerMs: number;
+}
+
+/** Every 5 s of idle, 3 s to answer. */
+export const DEFAULT_HEARTBEAT: HeartbeatOptions = Object.freeze({
+  intervalMs: 5000,
+  answerMs: 3000,
+});
+
+/** View answers over the soft line this many times in a row make a plugin slow. */
+export const SLOW_VIEWS_IN_A_ROW = 3;
+
+/** Why a plugin that missed the heartbeat was stopped (shown in Settings > Plugins). */
+export const BUSY_MESSAGE =
+  'This plugin is busy: it kept working when nothing had asked it to, and was stopped.';
 
 /** How long a plugin may take to report `ready` (plan B154: 10 s, then `plugin.timeout`). */
 export const SANDBOX_START_DEADLINE_MS = 10_000;
 
 /** The part of a `Worker` the host uses (a test double in Node). */
 export interface WorkerLike {
-  postMessage(message: unknown): void;
+  postMessage(message: unknown, transfer?: unknown[]): void;
   addEventListener(type: 'message', listener: (event: { data: unknown }) => void): void;
   addEventListener(type: 'error', listener: (event: { message?: string }) => void): void;
   terminate(): void;
@@ -91,6 +180,68 @@ export interface PluginWorker {
   terminate(): void;
   /** Subscribes to the worker failing (not to {@link terminate}); returns an unsubscribe function. */
   onFail(listener: (error: SandboxError) => void): () => void;
+  /**
+   * Protocol 2: hands a `Canvas` node's or a canvas live view's `OffscreenCanvas` to the worker
+   * (transferred; the plugin gets it through `input.canvas(nodeId)`).
+   */
+  handCanvas(instance: string, nodeId: string, canvas: unknown): void;
+  /** Whether the last {@link SLOW_VIEWS_IN_A_ROW} view answers each took more than 100 ms. */
+  readonly slow: boolean;
+  /** Subscribes to {@link slow} changing; returns an unsubscribe function. */
+  onSlow(listener: (slow: boolean) => void): () => void;
+}
+
+/** One of a plugin's calls that passed the checks, for the host's services. */
+export interface HostCallInput {
+  name: HostCallName;
+  args: unknown[];
+  /** The host's token when the request answers a user action, else `undefined`. */
+  action: string | undefined;
+}
+
+/** Answers the plugin's calls that passed the checks; a rejection with a `code` is passed on. */
+export type HostCallHandler = (call: HostCallInput) => Promise<unknown>;
+
+/** A refusal a service may throw, passed to the worker as it is. */
+export class HostCallError extends Error {
+  readonly code: PluginCallErrorCode;
+
+  constructor(code: PluginCallErrorCode, message: string) {
+    super(message);
+    this.code = code;
+    this.name = 'HostCallError';
+  }
+}
+
+/**
+ * A rough size of a message in bytes (string characters, `Uint8Array` bytes, 8 a number),
+ * stopping once past `limit`.
+ */
+export function estimateBytes(value: unknown, limit = Number.POSITIVE_INFINITY): number {
+  let total = 0;
+  const stack: unknown[] = [value];
+  const seen = new Set<object>();
+  while (stack.length > 0 && total <= limit) {
+    const item = stack.pop();
+    if (typeof item === 'string') total += item.length + 2;
+    else if (typeof item === 'number' || typeof item === 'boolean') total += 8;
+    else if (item instanceof Uint8Array) total += item.byteLength;
+    else if (ArrayBuffer.isView(item)) total += item.byteLength;
+    else if (item !== null && typeof item === 'object') {
+      if (seen.has(item)) continue;
+      seen.add(item);
+      if (Array.isArray(item)) {
+        total += 2;
+        for (const entry of item) stack.push(entry);
+      } else {
+        for (const [key, entry] of Object.entries(item)) {
+          total += key.length + 4;
+          stack.push(entry);
+        }
+      }
+    } else total += 4;
+  }
+  return total;
 }
 
 /** Options of {@link createPluginWorker}. */
@@ -101,6 +252,16 @@ export interface CreatePluginWorkerOptions {
   spawn?(source: string, name: string): WorkerLike;
   /** The worker's name in developer tools (default `msm-plugin`). */
   name?: string;
+  /** Protocol 2: the plugin's id and its own words, given to the bootstrap at start. */
+  init?: Partial<BootstrapInit>;
+  /** Protocol 2: what the plugin may reach; every call is checked against it (default nothing). */
+  granted?: GrantedPermissions;
+  /** Protocol 2: answers the calls that passed the checks (default: every call unavailable). */
+  hostCalls?: HostCallHandler;
+  /** Protocol 2: refused calls are recorded here. */
+  log?: PermissionLog;
+  /** The idle heartbeat (default {@link DEFAULT_HEARTBEAT}); `false` turns it off. */
+  heartbeat?: HeartbeatOptions | false;
 }
 
 interface BlobWorkerGlobals {
@@ -150,7 +311,17 @@ export function isCloneableResult(value: unknown, depth = 0): boolean {
 interface Pending {
   resolve(value: unknown): void;
   reject(error: SandboxError): void;
-  timer: ReturnType<typeof setTimeout>;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  /** The method, its deadline and the plugin's time left on it. */
+  method: SandboxMethod;
+  remainingMs: number;
+  startedAt: number;
+  /** Protocol 2: the host calls of this request still out (its deadline stands still). */
+  outstanding: number;
+  /** Protocol 2: the host's user action token, when the request answers one. */
+  action: string | undefined;
+  /** When the request was sent, for the slow views. */
+  sentAt: number;
   hooks: CallHooks | undefined;
   /** `writeFile` hooks still running; the call settles after them. */
   writes: Promise<void>[];
@@ -167,12 +338,21 @@ export function createPluginWorker(
   options: CreatePluginWorkerOptions = {},
 ): PluginWorker {
   const name = options.name ?? 'msm-plugin';
-  const worker = (options.spawn ?? spawnBlobWorker)(`${bootstrapSource()}${code}\n`, name);
+  const worker = (options.spawn ?? spawnBlobWorker)(
+    `${bootstrapSource(options.init)}${code}\n`,
+    name,
+  );
+  const granted = options.granted ?? NO_PERMISSIONS;
+  const heartbeat = options.heartbeat === undefined ? DEFAULT_HEARTBEAT : options.heartbeat;
   const pending = new Map<number, Pending>();
   const failListeners = new Set<(error: SandboxError) => void>();
+  const slowListeners = new Set<(slow: boolean) => void>();
   let nextId = 1;
   let state: PluginWorker['state'] = 'starting';
   let failure: SandboxError | null = null;
+  let callsOut = 0;
+  let slowInARow = 0;
+  let slow = false;
   let resolveReady!: (description: PluginDescription) => void;
   let rejectReady!: (error: SandboxError) => void;
   const ready = new Promise<PluginDescription>((resolve, reject) => {
@@ -182,11 +362,45 @@ export function createPluginWorker(
   // Callers that never await `ready` must not see an unhandled rejection.
   ready.catch(() => undefined);
 
+  // ---- The idle heartbeat (ADR 0137 D7) ----
+  let pingTimer: ReturnType<typeof setTimeout> | undefined;
+  let answerTimer: ReturnType<typeof setTimeout> | undefined;
+  let pingId = 0;
+  let awaitedPong = 0;
+  const stopHeartbeat = (): void => {
+    clearTimeout(pingTimer);
+    clearTimeout(answerTimer);
+    pingTimer = undefined;
+    answerTimer = undefined;
+    awaitedPong = 0;
+  };
+  const scheduleHeartbeat = (): void => {
+    if (heartbeat === false || state !== 'ready' || pending.size > 0) return;
+    if (pingTimer !== undefined || answerTimer !== undefined) return;
+    pingTimer = setTimeout(() => {
+      pingTimer = undefined;
+      if (state !== 'ready' || pending.size > 0) return;
+      pingId += 1;
+      awaitedPong = pingId;
+      try {
+        worker.postMessage({ type: 'ping', id: pingId });
+      } catch {
+        return;
+      }
+      answerTimer = setTimeout(() => {
+        answerTimer = undefined;
+        if (awaitedPong === 0 || pending.size > 0) return;
+        stop(new SandboxError('plugin.timeout', BUSY_MESSAGE), 'failed');
+      }, heartbeat.answerMs);
+    }, heartbeat.intervalMs);
+  };
+
   const stop = (error: SandboxError, nextState: 'failed' | 'terminated'): void => {
     if (state === 'failed' || state === 'terminated') return;
     state = nextState;
     worker.terminate();
     clearTimeout(startTimer);
+    stopHeartbeat();
     rejectReady(error);
     const unavailable =
       nextState === 'failed'
@@ -213,16 +427,45 @@ export function createPluginWorker(
     );
   }, options.startDeadlineMs ?? SANDBOX_START_DEADLINE_MS);
 
+  /** Starts (or restarts) a request's deadline with the plugin's time left on it. */
+  const armDeadline = (id: number, entry: Pending): void => {
+    clearTimeout(entry.timer);
+    entry.startedAt = Date.now();
+    entry.timer = setTimeout(() => {
+      if (pending.get(id) !== entry) return;
+      const error = new SandboxError(
+        'plugin.timeout',
+        `${entry.method} did not answer within ${SANDBOX_DEADLINES[entry.method]} ms.`,
+      );
+      pending.delete(id);
+      entry.reject(error);
+      stop(error, 'failed');
+    }, entry.remainingMs);
+  };
+
+  const noteViewTime = (entry: Pending): void => {
+    if (entry.method !== 'render' && entry.method !== 'viewEvent') return;
+    const late = Date.now() - entry.sentAt > APP_PLUGIN_DEADLINES_MS.viewSoft;
+    slowInARow = late ? slowInARow + 1 : 0;
+    const next = slowInARow >= SLOW_VIEWS_IN_A_ROW;
+    if (next !== slow) {
+      slow = next;
+      for (const listener of slowListeners) listener(slow);
+    }
+  };
+
   const settle = (id: number, outcome: SandboxError | { value: unknown }): void => {
     const entry = pending.get(id);
     if (entry === undefined) return;
     pending.delete(id);
     clearTimeout(entry.timer);
+    noteViewTime(entry);
     void Promise.allSettled(entry.writes).then(() => {
       if (outcome instanceof SandboxError) entry.reject(outcome);
       else if (entry.hookError !== null) entry.reject(entry.hookError);
       else entry.resolve(outcome.value);
     });
+    scheduleHeartbeat();
   };
 
   const onCallback = (message: SandboxCallback): void => {
@@ -261,6 +504,136 @@ export function createPluginWorker(
     }
   };
 
+  // ---- Protocol 2: the plugin's calls to the host ----
+  const answer = (id: number, outcome: CallRefusal | { value: unknown }): void => {
+    if (state !== 'ready') return;
+    const message =
+      'code' in outcome
+        ? { type: 'answer', id, ok: false, code: outcome.code, message: outcome.message }
+        : { type: 'answer', id, ok: true, value: outcome.value };
+    try {
+      worker.postMessage(message);
+    } catch (error) {
+      try {
+        worker.postMessage({
+          type: 'answer',
+          id,
+          ok: false,
+          code: 'plugin.too-large',
+          message: `The answer could not be sent: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      } catch {
+        // The worker is gone.
+      }
+    }
+  };
+  const refuse = (id: number, name: string, refusal: CallRefusal): void => {
+    options.log?.record(name, refusal.code);
+    answer(id, refusal);
+  };
+
+  const onCall = (message: Record<string, unknown>): void => {
+    const id = message.id;
+    if (typeof id !== 'number' || !Number.isInteger(id)) return;
+    const name = String(message.name);
+    const args = message.args;
+    const requestId = message.request;
+    const entry = typeof requestId === 'number' ? pending.get(requestId) : undefined;
+    if (entry === undefined || !isAppMethod(entry.method)) {
+      refuse(id, name, {
+        code: 'plugin.bad-request',
+        message:
+          'A call must be made while the host waits for one of the plugin’s answers; this one came after it, or between them.',
+      });
+      return;
+    }
+    if (!Array.isArray(args)) {
+      refuse(id, name, {
+        code: 'plugin.bad-request',
+        message: `${name} needs a list of arguments.`,
+      });
+      return;
+    }
+    const sizeLimit =
+      HOST_CALL_MESSAGE_BYTES[name as HostCallName] ?? APP_PLUGIN_LIMITS.messageBytes;
+    if (estimateBytes(args, sizeLimit) > sizeLimit) {
+      refuse(id, name, {
+        code: 'plugin.too-large',
+        message: `The call ${name} is over ${Math.round(sizeLimit / 1024)} KB.`,
+      });
+      return;
+    }
+    const refusal = checkHostCall(name, args, granted);
+    if (refusal !== null) {
+      refuse(id, name, refusal);
+      return;
+    }
+    const callName = name as HostCallName;
+    if (USER_ACTION_CALLS.has(callName) && entry.action === undefined) {
+      refuse(id, name, {
+        code: 'plugin.permission-denied',
+        message: `${name} works only when the user has just asked the plugin for something.`,
+      });
+      return;
+    }
+    if (callsOut >= HOST_CALLS_IN_FLIGHT) {
+      refuse(id, name, {
+        code: 'plugin.bad-request',
+        message: `At most ${HOST_CALLS_IN_FLIGHT} calls may be out at once.`,
+      });
+      return;
+    }
+    const handler = options.hostCalls;
+    if (handler === undefined) {
+      refuse(id, name, {
+        code: 'plugin.unavailable',
+        message: `The host cannot answer ${name} here.`,
+      });
+      return;
+    }
+    // The request's deadline counts the plugin's time: it stands still while a call is out.
+    callsOut += 1;
+    entry.outstanding += 1;
+    if (entry.outstanding === 1 && entry.timer !== undefined) {
+      clearTimeout(entry.timer);
+      entry.timer = undefined;
+      entry.remainingMs = Math.max(0, entry.remainingMs - (Date.now() - entry.startedAt));
+    }
+    let done = false;
+    const finish = (outcome: CallRefusal | { value: unknown }): void => {
+      if (done) return;
+      done = true;
+      clearTimeout(callTimer);
+      callsOut -= 1;
+      entry.outstanding -= 1;
+      if ('code' in outcome) options.log?.record(name, outcome.code);
+      answer(id, outcome);
+      if (entry.outstanding === 0 && pending.has(requestId as number)) {
+        armDeadline(requestId as number, entry);
+      }
+    };
+    const callTimer = setTimeout(() => {
+      finish({
+        code: 'plugin.timeout',
+        message: `The host did not answer ${name} within ${HOST_CALL_DEADLINES_MS[callName]} ms.`,
+      });
+    }, HOST_CALL_DEADLINES_MS[callName]);
+    void Promise.resolve()
+      .then(() => handler({ name: callName, args, action: entry.action }))
+      .then(
+        (value) => finish({ value: value === undefined ? null : value }),
+        (error: unknown) =>
+          finish(
+            error instanceof HostCallError
+              ? { code: error.code, message: error.message }
+              : {
+                  code: 'plugin.unavailable',
+                  message: `${name} failed: ${error instanceof Error ? error.message : String(error)}`,
+                },
+          ),
+      );
+  };
+
   worker.addEventListener('message', (event) => {
     const message = event.data as SandboxWorkerMessage;
     if (message === null || typeof message !== 'object') return;
@@ -270,6 +643,7 @@ export function createPluginWorker(
         state = 'ready';
         clearTimeout(startTimer);
         resolveReady(message.description);
+        scheduleHeartbeat();
         return;
       case 'fatal':
         stop(new SandboxError('plugin.crashed', String(message.message)), 'failed');
@@ -277,8 +651,20 @@ export function createPluginWorker(
       case 'callback':
         onCallback(message);
         return;
+      case 'call':
+        onCall(message as unknown as Record<string, unknown>);
+        return;
+      case 'pong':
+        if (message.id === awaitedPong) {
+          awaitedPong = 0;
+          clearTimeout(answerTimer);
+          answerTimer = undefined;
+          scheduleHeartbeat();
+        }
+        return;
       case 'response': {
         if (typeof message.id !== 'number') return;
+        const entry = pending.get(message.id);
         if (!message.ok) {
           const code =
             message.code === 'plugin.bad-result' ? 'plugin.bad-result' : 'plugin.crashed';
@@ -287,6 +673,19 @@ export function createPluginWorker(
           settle(
             message.id,
             new SandboxError('plugin.bad-result', 'The result is not JSON or Uint8Array.'),
+          );
+        } else if (
+          entry !== undefined &&
+          isAppMethod(entry.method) &&
+          estimateBytes(message.value, APP_PLUGIN_LIMITS.messageBytes) >
+            APP_PLUGIN_LIMITS.messageBytes
+        ) {
+          settle(
+            message.id,
+            new SandboxError(
+              'plugin.too-large',
+              `The answer to ${entry.method} is over ${APP_PLUGIN_LIMITS.messageBytes / 1024} KB.`,
+            ),
           );
         } else {
           settle(message.id, { value: message.value });
@@ -302,6 +701,15 @@ export function createPluginWorker(
     );
   });
 
+  /** The user action token of an app request: its context's `action`. */
+  const actionOf = (method: SandboxMethod, args: unknown[]): string | undefined => {
+    if (!isAppMethod(method)) return undefined;
+    const context = args[args.length - 1] as { action?: unknown } | undefined;
+    return typeof context?.action === 'string' && context.action !== ''
+      ? context.action
+      : undefined;
+  };
+
   return {
     ready,
     get state() {
@@ -309,6 +717,9 @@ export function createPluginWorker(
     },
     get failure() {
       return failure;
+    },
+    get slow() {
+      return slow;
     },
     call(method, args, deadlineMs = SANDBOX_DEADLINES[method], hooks) {
       if (state === 'failed' || state === 'terminated') {
@@ -322,29 +733,38 @@ export function createPluginWorker(
         );
       }
       const id = nextId++;
+      // A request in flight is not idle: no heartbeat until it is answered.
+      stopHeartbeat();
       return new Promise<unknown>((resolve, reject) => {
-        const timer = setTimeout(() => {
-          const error = new SandboxError(
-            'plugin.timeout',
-            `${method} did not answer within ${deadlineMs} ms.`,
-          );
-          pending.delete(id);
-          reject(error);
-          stop(error, 'failed');
-        }, deadlineMs);
-        pending.set(id, { resolve, reject, timer, hooks, writes: [], hookError: null });
+        const entry: Pending = {
+          resolve,
+          reject,
+          timer: undefined,
+          method,
+          remainingMs: deadlineMs,
+          startedAt: Date.now(),
+          outstanding: 0,
+          action: actionOf(method, args),
+          sentAt: Date.now(),
+          hooks,
+          writes: [],
+          hookError: null,
+        };
+        pending.set(id, entry);
+        armDeadline(id, entry);
         const request: SandboxRequest = { type: 'request', id, method, args };
         try {
           worker.postMessage(request);
         } catch (error) {
           pending.delete(id);
-          clearTimeout(timer);
+          clearTimeout(entry.timer);
           reject(
             new SandboxError(
               'plugin.bad-result',
               `The request could not be sent: ${error instanceof Error ? error.message : String(error)}`,
             ),
           );
+          scheduleHeartbeat();
         }
       });
     },
@@ -359,6 +779,16 @@ export function createPluginWorker(
       return () => {
         failListeners.delete(listener);
       };
+    },
+    onSlow(listener) {
+      slowListeners.add(listener);
+      return () => {
+        slowListeners.delete(listener);
+      };
+    },
+    handCanvas(instance, nodeId, canvas) {
+      if (state !== 'ready') return;
+      worker.postMessage({ type: 'canvas', instance, nodeId, canvas }, [canvas]);
     },
   };
 }

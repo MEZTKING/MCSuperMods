@@ -911,22 +911,24 @@ export class ProjectSession {
   readonly #platform: PlatformAdapter;
   readonly #fs: ProjectFileSystem;
   readonly #now: (() => string) | undefined;
-  readonly #plugins: readonly Plugin[];
-  readonly #externalPluginIds: ReadonlySet<string>;
-  readonly #externalStatus: ExternalPluginStatus | undefined;
-  readonly #externalSymbols: readonly VanillaMcdocSymbols[];
-  readonly #library: SessionLibrary;
+  #plugins: readonly Plugin[];
+  #externalPluginIds: ReadonlySet<string>;
+  #externalStatus: ExternalPluginStatus | undefined;
+  /** Stops listening to {@link #externalStatus} (B842: the plugins can change while the session runs). */
+  #unsubscribeStatus: (() => void) | undefined;
+  #externalSymbols: readonly VanillaMcdocSymbols[];
+  #library: SessionLibrary;
   readonly #targets: readonly SessionTarget[];
   readonly #validationDelay: number;
   readonly #mcfunction: McfunctionChecker | undefined;
   readonly #scripting: ScriptingChecker | undefined;
   readonly #scriptTypings: string;
-  readonly #importers: readonly RegisteredImporter[];
-  readonly #validators: readonly RegisteredValidator[];
-  readonly #exporters: readonly Exporter[];
+  #importers: readonly RegisteredImporter[];
+  #validators: readonly RegisteredValidator[];
+  #exporters: readonly Exporter[];
   readonly #contentJarExporter: Exporter;
   readonly #javaProjectExporter: Exporter;
-  readonly #kindPlugins: ReadonlyMap<string, string>;
+  #kindPlugins: ReadonlyMap<string, string>;
   #scriptingProblem: Problem | null = null;
   #validatorProblems = new Map<string, Problem[]>();
   #pendingValidators = new Set<string>();
@@ -988,7 +990,7 @@ export class ProjectSession {
    * @param options - Plugins, targets, clock and validation debounce.
    */
   /** The options this session was made with, for {@link createScratch}. */
-  readonly #options: ProjectSessionOptions;
+  #options: ProjectSessionOptions;
   /** Upgrade dry runs by target id, for one project state each (ADR 0136 D4, B816). */
   readonly #dryRuns = new Map<string, DryRunEntry>();
   /** The dry run's scratch session over the moved copy, kept warm once made. */
@@ -1023,7 +1025,7 @@ export class ProjectSession {
     this.#externalStatus = options.externalPluginStatus;
     this.#externalSymbols = options.externalSymbols ?? [];
     // A plugin that fails later blocks the export of its elements (`plugin.unavailable`).
-    this.#externalStatus?.subscribe(() => this.#publish());
+    this.#unsubscribeStatus = this.#externalStatus?.subscribe(() => this.#publish());
     this.#targets = options.targets ?? [];
     this.#validationDelay = options.validationDelay ?? 150;
     this.#mcfunction = options.mcfunction;
@@ -1066,6 +1068,86 @@ export class ProjectSession {
     this.#javaProjectExporter = createJavaProjectExporter({
       loadGradleWrapper: async () => (await platform.exports.gradleWrapper()) ?? undefined,
     });
+  }
+
+  /**
+   * Replaces the third-party plugins while the session runs (ADR 0137 D7, B842; spike B840 S9):
+   * plugins start after first paint, and one can be started, stopped or started again with a
+   * mod open. The kinds of a plugin are registered the first time it comes and stay registered
+   * (the kind registry has no way back, so a stopped plugin's kinds stay, unavailable, as a
+   * failed plugin's do; their elements still round-trip). The plugin lists (library, kinds by
+   * plugin, importers, validators, exporters) are built again, the schema contexts are dropped
+   * so they are built again with the plugins' symbols, load problems about kinds that are now
+   * registered go, and the open mod is checked again.
+   *
+   * @param set - The plugins (facades in folder order), their schema exports and their states.
+   */
+  setExternalPlugins(set: {
+    plugins: readonly Plugin[];
+    symbols: readonly VanillaMcdocSymbols[];
+    status: ExternalPluginStatus;
+  }): void {
+    const builtIn = this.#options.plugins ?? [];
+    const external: Plugin[] = [];
+    for (const plugin of set.plugins) {
+      const fresh = (plugin.contributes.elementKinds ?? []).filter(
+        (kind) => this.registry.get(kind.id) === undefined,
+      );
+      try {
+        registerPlugin(this.registry, { ...plugin, contributes: { elementKinds: fresh } });
+        external.push(plugin);
+      } catch {
+        // `plugins/registry.ts` already refuses clashes; a facade that still fails is skipped.
+      }
+    }
+    this.#plugins = [...builtIn, ...external];
+    this.#externalPluginIds = new Set(external.map((plugin) => plugin.id));
+    if (this.#externalStatus !== set.status) {
+      this.#unsubscribeStatus?.();
+      this.#externalStatus = set.status;
+      this.#unsubscribeStatus = set.status.subscribe(() => this.#publish());
+    }
+    this.#externalSymbols = set.symbols;
+    this.#options = {
+      ...this.#options,
+      externalPlugins: set.plugins,
+      externalSymbols: set.symbols,
+      externalPluginStatus: set.status,
+    };
+    this.#library = this.#collectLibrary();
+    const kindPlugins = new Map<string, string>();
+    for (const plugin of this.#plugins) {
+      for (const kind of plugin.contributes.elementKinds ?? []) {
+        if (!kindPlugins.has(kind.id)) kindPlugins.set(kind.id, plugin.id);
+      }
+    }
+    this.#kindPlugins = kindPlugins;
+    this.#importers = Object.freeze(collectImporters(this.#plugins, this.#options.targetImporters));
+    this.#validators = Object.freeze(collectValidators(this.#plugins));
+    this.#exporters = Object.freeze(
+      dedupeById(this.#plugins.flatMap((plugin) => plugin.contributes.exporters ?? [])),
+    );
+    // Built with the plugins' symbols of before: built again on the next use.
+    this.#schemaCache.clear();
+    this.#loadedSchemas.clear();
+    this.#kindDefaults.clear();
+    this.#referenceCache = null;
+    this.#expansionCache = null;
+    const stack = this.#stack;
+    if (stack !== null) {
+      const byId = elementsById(stack.state);
+      this.#loadProblems = this.#loadProblems.filter((problem) => {
+        if (problem.code !== ProblemCodes.elementUnknownKind || problem.elementId === undefined) {
+          return true;
+        }
+        const element = byId.get(problem.elementId);
+        return element === undefined || this.registry.get(element.kind) === undefined;
+      });
+      for (const id of byId.keys()) this.#pending.add(id);
+      for (const entry of this.#validators) this.#pendingValidators.add(entry.validator.id);
+      this.#scheduleValidation(0);
+    }
+    this.#publish();
   }
 
   /**

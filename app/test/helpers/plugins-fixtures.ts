@@ -225,6 +225,10 @@ export interface StubPlugin {
   schemas?: string[];
   /** `read` rejects with this message. */
   readError?: string;
+  /** Manifest version 2: the `locales` files' text by path. */
+  locales?: Record<string, string>;
+  /** Manifest version 2: the `data` file's text. */
+  data?: string;
 }
 
 /** A `platform.plugins` over in-memory folders; records reads. */
@@ -257,6 +261,8 @@ export function stubPluginsPlatform(plugins: StubPlugin[]): {
             manifest: plugin.manifest,
             main: plugin.main ?? sampleBundle(),
             schemas: plugin.schemas ?? [sampleSymbols()],
+            ...(plugin.locales === undefined ? {} : { locales: plugin.locales }),
+            ...(plugin.data === undefined ? {} : { data: plugin.data }),
           };
         },
         openFolder: async () => undefined,

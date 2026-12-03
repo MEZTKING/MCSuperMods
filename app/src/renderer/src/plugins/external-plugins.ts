@@ -61,11 +61,19 @@ import type { VanillaMcdocSymbols } from '@msm/schemas';
 import { targetById, targetFacts } from '@msm/targets';
 import { PluginProblemCodes } from '../../../shared/ipc-channels';
 import type {
+  ExternalPluginBundle,
   ExternalPluginEntry,
   PlatformAdapter,
   PluginManifest,
 } from '../../../shared/platform';
-import { apiVersionProblem, checkDescription, parsePluginSchemas } from './manifest';
+import {
+  apiVersionProblem,
+  checkDescription,
+  type DescriptionCheck,
+  mergeDataFile,
+  parseLocales,
+  parsePluginSchemas,
+} from './manifest';
 import {
   type CreatePluginWorkerOptions,
   createPluginWorker,
@@ -91,6 +99,13 @@ export interface ExternalPluginState {
    * be read (the problems say why). Absent for a plugin without search data.
    */
   search?: { state: 'included' | 'left-out'; lines: number };
+  /**
+   * Why a plugin that was loaded is off for this session (B842): `off` when the user turned it
+   * off, `crashed`, `timeout` past a deadline, `busy` when it worked on its own past the
+   * heartbeat ("This plugin is busy"). The state is then `failed`; its kinds stay registered and
+   * unavailable, and starting it again (`plugins/registry.ts`) clears this.
+   */
+  stopped?: { reason: 'off' | 'crashed' | 'timeout' | 'busy'; message: string };
 }
 
 /** Live plugin states: the session republishes when one changes (a plugin failing later). */
@@ -126,6 +141,15 @@ export interface LoadExternalPluginsOptions {
    * such entries count as supported everywhere.
    */
   targets?: readonly TargetFacts[];
+  /**
+   * Protocol 2 (B842): the worker options for one plugin (its permissions, host calls, log,
+   * heartbeat), given its manifest and bundle. The plugin's words (`init.locales`) are added
+   * from the bundle by {@link startExternalPlugin}.
+   */
+  workerOptions?(
+    manifest: PluginManifest,
+    bundle: ExternalPluginBundle,
+  ): Pick<CreatePluginWorkerOptions, 'granted' | 'hostCalls' | 'log' | 'heartbeat'>;
 }
 
 /** The library points whose entries may declare `supports(target)`. */
@@ -138,7 +162,7 @@ const SUPPORTS_POINTS = ['elementTemplates', 'projectStarters', 'examples'] as c
  */
 export async function supportedTargetsOf(
   points: Partial<Record<keyof PluginContributions, ContributionDescription[]>>,
-  worker: PluginWorker,
+  worker: Pick<PluginWorker, 'call'>,
   targets: readonly TargetFacts[],
 ): Promise<Map<string, ReadonlySet<string>>> {
   const out = new Map<string, ReadonlySet<string>>();
@@ -329,12 +353,13 @@ function dataOf(entry: ContributionDescription): Record<string, unknown> {
  *
  * @param manifest - The validated manifest.
  * @param points - The checked contribution points.
- * @param worker - The worker.
+ * @param worker - The worker, or a stand-in that reaches the plugin's current worker (the
+ *   registry's slot, so kinds registered once keep working when the plugin starts again).
  */
 export function buildFacade(
   manifest: PluginManifest,
   points: Partial<Record<keyof PluginContributions, ContributionDescription[]>>,
-  worker: PluginWorker,
+  worker: Pick<PluginWorker, 'call'>,
   supported: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 ): Plugin {
   const sentKeys = new Set<string>();
@@ -644,7 +669,7 @@ export function checkPluginSearchData(
  * Asks a started plugin for its search data and checks it; never rejects. A call that fails
  * (crash, timeout, a result that is not data) leaves the data out with the call's code.
  */
-async function loadPluginSearchData(
+export async function loadPluginSearchData(
   manifest: PluginManifest,
   contributions: PluginContributions,
   worker: PluginWorker,
@@ -670,15 +695,105 @@ async function loadPluginSearchData(
   return checkPluginSearchData(manifest, contributions, value);
 }
 
-interface Started {
+/** One plugin after it was started and its description checked (or why it was not). */
+export interface Started {
   entry: ExternalPluginEntry;
   state: ExternalPluginState;
   manifest?: PluginManifest;
   worker?: PluginWorker;
   symbols?: VanillaMcdocSymbols[];
   points?: ReturnType<typeof checkDescription>['points'];
+  /** Manifest version 2: the app points, Tier 1 data merged in (B842). */
+  appPoints?: DescriptionCheck['appPoints'];
   /** Whether the worker described a `searchData` function. */
   searchData?: boolean;
+}
+
+/**
+ * Reads, starts and checks one plugin: its API range before any code runs, its bundle, schemas,
+ * words and data file, then the worker's description. Never rejects: a broken plugin is a
+ * `refused` or `failed` state.
+ */
+export async function startExternalPlugin(
+  service: NonNullable<PlatformAdapter['plugins']>,
+  entry: ExternalPluginEntry,
+  options: LoadExternalPluginsOptions = {},
+): Promise<Started> {
+  const manifest = entry.manifest;
+  const base = {
+    id: entry.id,
+    name: manifest?.name ?? entry.folder,
+    version: manifest?.version ?? '',
+  };
+  const refuse = (problems: Problem[]): Started => ({
+    entry,
+    state: { ...base, state: 'refused', problems },
+  });
+  if (manifest === null) return refuse(entry.problems);
+  const incompatible = apiVersionProblem(manifest, options.apiVersion);
+  if (incompatible !== null) return refuse([incompatible]);
+  let bundle: ExternalPluginBundle;
+  try {
+    bundle = await service.read(manifest.id);
+  } catch (error) {
+    return refuse([
+      {
+        severity: 'error',
+        code: pluginCodeOf(error, PluginProblemCodes.manifestInvalid),
+        message: messageOf(error),
+      },
+    ]);
+  }
+  const schemas = parsePluginSchemas(manifest, bundle.schemas);
+  if (!schemas.ok) return refuse([schemas.problem]);
+  const words = parseLocales(manifest, bundle.locales);
+  const worker = createPluginWorker(bundle.main, {
+    name: `msm-plugin:${manifest.id}`,
+    ...(options.spawn === undefined ? {} : { spawn: options.spawn }),
+    ...(options.startDeadlineMs === undefined ? {} : { startDeadlineMs: options.startDeadlineMs }),
+    ...(options.workerOptions?.(manifest, bundle) ?? {}),
+    init: { pluginId: manifest.id, locales: words.locales },
+  });
+  let description: Awaited<PluginWorker['ready']>;
+  try {
+    description = await worker.ready;
+  } catch (error) {
+    worker.terminate();
+    return {
+      entry,
+      state: {
+        ...base,
+        state: 'failed',
+        problems: [
+          {
+            severity: 'error',
+            code: pluginCodeOf(error, PluginProblemCodes.crashed),
+            message: `${manifest.id} did not start: ${messageOf(error)}`,
+          },
+        ],
+      },
+    };
+  }
+  const checked = checkDescription(description, manifest);
+  const ownKinds = new Set(
+    (description.contributes.elementKinds ?? []).map((entry) => String(entry.data.id)),
+  );
+  const data = mergeDataFile(manifest, bundle.data, checked.appPoints, ownKinds);
+  const problems = [...words.problems, ...checked.problems, ...data.problems];
+  if (checked.refused || data.problems.some((entry) => entry.severity === 'error')) {
+    worker.terminate();
+    return refuse(problems);
+  }
+  return {
+    entry,
+    manifest,
+    worker,
+    symbols: schemas.symbols,
+    points: checked.points,
+    appPoints: data.appPoints,
+    searchData: description.searchData === true,
+    state: { ...base, state: 'loaded', problems },
+  };
 }
 
 /**
@@ -699,76 +814,8 @@ export async function loadExternalPlugins(
   }
   if (entries.length === 0) return NO_EXTERNAL_PLUGINS;
 
-  const start = async (entry: ExternalPluginEntry): Promise<Started> => {
-    const manifest = entry.manifest;
-    const base = {
-      id: entry.id,
-      name: manifest?.name ?? entry.folder,
-      version: manifest?.version ?? '',
-    };
-    const refuse = (problems: Problem[]): Started => ({
-      entry,
-      state: { ...base, state: 'refused', problems },
-    });
-    if (manifest === null) return refuse(entry.problems);
-    const incompatible = apiVersionProblem(manifest, options.apiVersion);
-    if (incompatible !== null) return refuse([incompatible]);
-    let bundle: Awaited<ReturnType<NonNullable<PlatformAdapter['plugins']>['read']>>;
-    try {
-      bundle = await service.read(manifest.id);
-    } catch (error) {
-      return refuse([
-        {
-          severity: 'error',
-          code: pluginCodeOf(error, PluginProblemCodes.manifestInvalid),
-          message: messageOf(error),
-        },
-      ]);
-    }
-    const schemas = parsePluginSchemas(manifest, bundle.schemas);
-    if (!schemas.ok) return refuse([schemas.problem]);
-    const worker = createPluginWorker(bundle.main, {
-      name: `msm-plugin:${manifest.id}`,
-      ...(options.spawn === undefined ? {} : { spawn: options.spawn }),
-      ...(options.startDeadlineMs === undefined
-        ? {}
-        : { startDeadlineMs: options.startDeadlineMs }),
-    });
-    let description: Awaited<PluginWorker['ready']>;
-    try {
-      description = await worker.ready;
-    } catch (error) {
-      worker.terminate();
-      return {
-        entry,
-        state: {
-          ...base,
-          state: 'failed',
-          problems: [
-            {
-              severity: 'error',
-              code: pluginCodeOf(error, PluginProblemCodes.crashed),
-              message: `${manifest.id} did not start: ${messageOf(error)}`,
-            },
-          ],
-        },
-      };
-    }
-    const checked = checkDescription(description, manifest);
-    if (checked.refused) {
-      worker.terminate();
-      return refuse(checked.problems);
-    }
-    return {
-      entry,
-      manifest,
-      worker,
-      symbols: schemas.symbols,
-      points: checked.points,
-      searchData: description.searchData === true,
-      state: { ...base, state: 'loaded', problems: checked.problems },
-    };
-  };
+  const start = (entry: ExternalPluginEntry): Promise<Started> =>
+    startExternalPlugin(service, entry, options);
 
   const started = await Promise.all(entries.map((entry) => start(entry)));
 

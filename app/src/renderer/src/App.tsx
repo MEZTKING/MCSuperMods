@@ -710,7 +710,11 @@ export function App({
 }: {
   session: ProjectSession;
   bridge: MsmBridge;
-  /** The third-party plugins' facades (registered after the built-ins), for the search's data. */
+  /**
+   * The third-party plugins' facades (registered after the built-ins), for the search's data.
+   * Held as state (B842): plugins start after the first paint and can start and stop while the
+   * app runs, so a new list renders again whatever reads the session's library or kinds.
+   */
   externalPlugins?: readonly Plugin[];
 }) {
   const snapshot = useUiStore((state) => state.snapshot) ?? session.snapshot;
@@ -968,7 +972,7 @@ export function App({
           .filter((starter) => starter.creator !== undefined)
           .map((starter) => [starter.id, starter.title]),
       ),
-    [session],
+    [session, externalPlugins],
   );
   // Play (ADR 0084): the controls read the store; blocking problems show in "Things to fix"
   // (ADR 0083 D5, ADR 0130 D5).
@@ -1052,7 +1056,7 @@ export function App({
       rules: session.registry.get(RULES_KIND) !== undefined,
       ai: aiController !== null,
     };
-  }, [session, target, aiController]);
+  }, [session, target, aiController, externalPlugins]);
   const homeTiles = useMemo(
     () => (tileAvailability === null ? [] : shownTiles(tileAvailability)),
     [tileAvailability],
@@ -2295,7 +2299,7 @@ export function App({
   const showcaseOpen = usePreferences((state) => state.showcaseOpen);
   const showcaseList = useMemo(
     () => (target === null ? [] : showcasesFor(target, session.library.examples)),
-    [session, target],
+    [session, target, externalPlugins],
   );
   /** Each showcased example's card, as a one-card list kept between renders. */
   const showcaseByExample = useMemo(
@@ -2463,7 +2467,7 @@ export function App({
             target,
             exampleFor: exampleForStarter,
           }),
-    [session, target],
+    [session, target, externalPlugins],
   );
   /** A gallery card's **Make this**: its flow or starter, as its Home tile would open it. */
   const makeGalleryCard = (card: GalleryCard): void => {
@@ -2554,7 +2558,7 @@ export function App({
             isKnownKind: (kind) => session.registry.get(kind) !== undefined,
             rules: session.registry.get(RULES_KIND) !== undefined,
           },
-    [session, target],
+    [session, target, externalPlugins],
   );
   /** Makes the mod of an idea card in the open mod (just made for it). */
   const makeIdeaIn = async (spec: IdeaSpec): Promise<void> => {
@@ -3596,7 +3600,7 @@ export function App({
         session.registry.all().map((kind) => kind.id),
         session.library.templates,
       ),
-    [session],
+    [session, externalPlugins],
   );
 
   const functionId = selected?.kind === FUNCTION_KIND ? selected.id : null;
