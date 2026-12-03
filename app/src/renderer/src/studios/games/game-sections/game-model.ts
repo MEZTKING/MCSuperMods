@@ -1,0 +1,627 @@
+/**
+ * The Game Studio's model (ADR 0132 D1, D2; B732): the mechanics in the Studio's fixed order,
+ * their plain names, the defaults a mechanic is added with, each game type's words (the heading
+ * sentence and **New here?** of plan section 12), the lines of the Lifesteal sections, and what a
+ * game's lowered files are made of in plain words. Pure: no React, no session.
+ *
+ * @packageDocumentation
+ */
+
+import type { Json, Project } from '@msm/core';
+import { displayNameOf } from '../../../session/plain-problems';
+import { elementsOf, isObject, type JsonObject, listOf, objectOf, textOf } from '../games-model';
+
+/** The game's kind. */
+export const GAME_KIND = 'msm:game';
+/** The kit's kind. */
+export const KIT_KIND = 'msm:kit';
+
+/** The mechanics of ADR 0132 D2. */
+export type MechanicType =
+  | 'hearts'
+  | 'tracker'
+  | 'head_start'
+  | 'elimination'
+  | 'fall_out'
+  | 'floor'
+  | 'team_base'
+  | 'generators'
+  | 'shop'
+  | 'border'
+  | 'kit_on';
+
+/** The mechanics in the Game Studio's fixed order (the schema's `MechanicType` order). */
+export const MECHANIC_ORDER: readonly MechanicType[] = Object.freeze([
+  'hearts',
+  'tracker',
+  'head_start',
+  'elimination',
+  'fall_out',
+  'floor',
+  'team_base',
+  'generators',
+  'shop',
+  'border',
+  'kit_on',
+]);
+
+/** Whether `value` names a mechanic. */
+export function isMechanicType(value: unknown): value is MechanicType {
+  return typeof value === 'string' && (MECHANIC_ORDER as readonly string[]).includes(value);
+}
+
+/** A mechanic's name and what it adds, as **Add something to this game** lists them. */
+export interface MechanicWords {
+  readonly name: string;
+  readonly adds: string;
+}
+
+/** Each mechanic's words. */
+export const MECHANIC_WORDS: Readonly<Record<MechanicType, MechanicWords>> = Object.freeze({
+  hearts: { name: 'Hearts', adds: 'Kill a player to take a heart; lose them all and you are out.' },
+  tracker: { name: 'Tracking compass', adds: 'A compass that points at the players of a role.' },
+  head_start: { name: 'Head start', adds: 'One role waits while the others get away.' },
+  elimination: { name: 'Lives', adds: 'Players are out after a number of deaths.' },
+  fall_out: { name: 'Falling out', adds: 'Players who fall below a height are out.' },
+  floor: { name: 'A floor to break', adds: 'A floor players break under each other.' },
+  team_base: { name: 'Team bases', adds: 'Each team comes back at its base while its bed stands.' },
+  generators: { name: 'Generators', adds: 'Places that drop items every few seconds.' },
+  shop: { name: 'Shops', adds: 'Traders or menus that sell gear for items.' },
+  border: { name: 'World and border', adds: 'A border round the world the game is played in.' },
+  kit_on: { name: 'Kits', adds: 'The gear players get at the start and when they come back.' },
+});
+
+/** The Studio sections of each mechanic, in order (Hearts has three, as the mock-up shows). */
+export const MECHANIC_SECTIONS: Readonly<Record<MechanicType, readonly string[]>> = Object.freeze({
+  hearts: ['game-hearts', 'game-hearts-zero', 'game-heart-items'],
+  tracker: ['game-tracker'],
+  head_start: ['game-head-start'],
+  elimination: ['game-elimination'],
+  fall_out: ['game-fall-out'],
+  floor: ['game-floor'],
+  team_base: ['game-team-base'],
+  generators: ['game-generators'],
+  shop: ['game-shop'],
+  border: ['game-border'],
+  kit_on: ['game-kit-on'],
+});
+
+/** One mechanic of a game: its type, where it is stored and its data. */
+export interface GameMechanic {
+  readonly type: MechanicType;
+  /** Its index in the game's `mechanics`. */
+  readonly index: number;
+  readonly data: JsonObject;
+}
+
+/** The game's mechanics in the Studio's order (each type once; a repeat is left to the checks). */
+export function mechanicsOf(game: Json | undefined): GameMechanic[] {
+  const seen = new Set<string>();
+  const out: GameMechanic[] = [];
+  listOf(objectOf(game).mechanics).forEach((value, index) => {
+    if (!isObject(value) || !isMechanicType(value.type) || seen.has(value.type)) return;
+    seen.add(value.type);
+    out.push({ type: value.type, index, data: value });
+  });
+  return out.sort((a, b) => MECHANIC_ORDER.indexOf(a.type) - MECHANIC_ORDER.indexOf(b.type));
+}
+
+/** The mechanics a game does not have yet, in the Studio's order. */
+export function missingMechanics(game: Json | undefined): MechanicType[] {
+  const have = new Set(mechanicsOf(game).map((one) => one.type));
+  return MECHANIC_ORDER.filter((type) => !have.has(type));
+}
+
+/** One role of a game, as the pickers show it. */
+export interface GameRole {
+  readonly id: string;
+  readonly name: string;
+}
+
+/** The game's roles. */
+export function rolesOf(game: Json | undefined): GameRole[] {
+  return listOf(objectOf(game).roles).flatMap((value) => {
+    if (!isObject(value)) return [];
+    const id = textOf(value.id);
+    return id === '' ? [] : [{ id, name: textOf(value.name) || id }];
+  });
+}
+
+/** What a new mechanic is made with: the mod's own things where it needs them. */
+export interface MechanicContext {
+  readonly roles: readonly string[];
+  readonly teams: readonly string[];
+  readonly areas: readonly string[];
+  readonly kits: readonly string[];
+}
+
+/** The context of {@link mechanicDefault} for a game in `project`. */
+export function mechanicContext(project: Project, game: Json | undefined): MechanicContext {
+  const ids = (kind: string) => elementsOf(project, kind).map((one) => one.id as string);
+  return {
+    roles: rolesOf(game).map((role) => role.id),
+    teams: ids('msm:team'),
+    areas: ids('msm:area'),
+    kits: ids(KIT_KIND),
+  };
+}
+
+/** A new mechanic of `type` with the defaults most games start from. */
+export function mechanicDefault(type: MechanicType, context: MechanicContext): JsonObject {
+  const [firstRole = 'runner', secondRole = 'hunter'] = context.roles;
+  switch (type) {
+    case 'hearts':
+      return { type, start: 10, most: 20, per_kill: 1, at_zero: 'spectate', withdraw: false };
+    case 'tracker':
+      return {
+        type,
+        holder: secondRole,
+        target: firstRole,
+        every_seconds: 1,
+        other_dimension: 'last_place',
+      };
+    case 'head_start':
+      return { type, held: secondRole, seconds: 10, blind: false };
+    case 'elimination':
+      return { type, lives: 1, out: 'spectate', announce: true };
+    case 'fall_out':
+      return { type, below_y: 0, action: 'out' };
+    case 'floor':
+      return {
+        type,
+        area: context.areas[0] ?? '',
+        block: 'minecraft:snow_block',
+        tool: 'minecraft:diamond_shovel',
+        drops: false,
+      };
+    case 'team_base': {
+      const teams = context.teams.length === 0 ? [''] : context.teams.slice(0, 4);
+      return {
+        type,
+        bases: teams.map((team, at) => ({
+          team,
+          bed: [at * 20, 64, 0],
+          spawn: [at * 20, 65, 2],
+        })),
+        respawn_seconds: 5,
+      };
+    }
+    case 'generators':
+      return {
+        type,
+        generators: [{ at: [0, 64, 0], item: 'minecraft:iron_ingot', every_seconds: 2, cap: 32 }],
+      };
+    case 'shop':
+      return {
+        type,
+        shops: [
+          {
+            name: 'Shop',
+            at: [0, 64, 4],
+            way: 'trader',
+            offers: [
+              {
+                cost: { item: 'minecraft:iron_ingot', count: 4 },
+                gives: { item: 'minecraft:white_wool', count: 16 },
+              },
+            ],
+          },
+        ],
+      };
+    case 'border':
+      return { type, size: 5000 };
+    case 'kit_on':
+      return context.kits[0] === undefined
+        ? { type }
+        : { type, start: context.kits[0], respawn: context.kits[0] };
+  }
+}
+
+/** A new role. */
+export function roleDefault(existing: readonly string[]): JsonObject {
+  let n = existing.length + 1;
+  while (existing.includes(`role_${n}`)) n += 1;
+  return { id: `role_${n}`, name: `Role ${n}`, count: 1 };
+}
+
+/** A new lobby. */
+export const LOBBY_DEFAULT: JsonObject = Object.freeze({ spawn: [0, 100, 0], teams: 'auto' });
+
+// Game types ------------------------------------------------------------------------------------
+
+/** A game type's words in the Studio. */
+export interface GameTypeWords {
+  /** The type's name ("Bed Wars-style"). */
+  readonly name: string;
+  /** What the game is, one sentence (the heading line before "Change any part below"). */
+  readonly sentence: string;
+  /** **New here?**: what a first game of this type needs. */
+  readonly newHere: string;
+  /** Whether the type has a practice round (`gamehub/rounds`). */
+  readonly round: boolean;
+}
+
+const DEFAULT_NEW_HERE =
+  'A game needs a way to win a round. Add what makes it different below; everything is optional.';
+
+/** The words of each game type (the catalogue's sentences, plan section 12). */
+export const GAME_TYPE_WORDS: Readonly<Record<string, GameTypeWords>> = Object.freeze({
+  lifesteal: {
+    name: 'Lifesteal',
+    sentence: 'Hearts move from the loser to the winner of every fight.',
+    newHere:
+      'A Lifesteal game needs a starting number of hearts and what happens when someone runs out. Everything else is optional.',
+    round: true,
+  },
+  manhunt: {
+    name: 'Manhunt',
+    sentence: 'One runner beats the game while hunters track them with a compass.',
+    newHere:
+      'A hunt needs a runner, hunters and a way to win. The compass and the head start are optional.',
+    round: true,
+  },
+  bed_wars: {
+    name: 'Bed Wars-style',
+    sentence:
+      'Protect your team’s bed, buy gear with resources from generators, break the others’ beds.',
+    newHere: 'This game needs teams with a base and a bed each. Generators and shops are optional.',
+    round: true,
+  },
+  sky_battles: {
+    name: 'Sky battles',
+    sentence: 'Start on your own sky island with loot chests; last one standing wins.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  spleef: {
+    name: 'Spleef',
+    sentence: 'Break the floor under the others with your shovel; last one up wins.',
+    newHere:
+      'A Spleef game needs a floor to break and a height players fall out below. Everything else is optional.',
+    round: true,
+  },
+  tnt_run: {
+    name: 'TNT run',
+    sentence: 'The floor disappears behind you as you run; do not stop.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  hide_and_seek: {
+    name: 'Hide and seek',
+    sentence: 'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  murder_mystery: {
+    name: 'Murder mystery',
+    sentence: 'One murderer, one detective with a bow, everyone else survives the round.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  build_battle: {
+    name: 'Build battle',
+    sentence: 'Build to a theme against the clock, then everyone votes.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  parkour: {
+    name: 'Parkour',
+    sentence: 'Checkpoints, a timer and a leaderboard on your own course.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  survival_games: {
+    name: 'Survival games',
+    sentence: 'Loot chests in an arena, a shrinking border, last one standing.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  uhc: {
+    name: 'UHC',
+    sentence: 'No natural healing, a shrinking border, golden apples only.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  capture_the_flag: {
+    name: 'Capture the flag',
+    sentence: 'Take the other team’s banner to your base.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  king_of_the_hill: {
+    name: 'King of the hill',
+    sentence: 'Hold the hill to score; first to the target wins.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  duels: {
+    name: 'Duels',
+    sentence: 'One on one with a kit you choose, best of three.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  skyblock: {
+    name: 'Skyblock',
+    sentence: 'Start on a tiny island in the void and grow it.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  one_block: {
+    name: 'One block',
+    sentence: 'One block that refills with something new each time.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  prison: {
+    name: 'Prison',
+    sentence: 'Mine ranks, sell blocks, rank up to get out.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+  custom: {
+    name: 'Your own game',
+    sentence: 'A game of your own, made from nothing.',
+    newHere: DEFAULT_NEW_HERE,
+    round: false,
+  },
+});
+
+/** The words of a game type; an unknown type reads as a game of your own. */
+export function gameTypeWords(type: string): GameTypeWords {
+  return GAME_TYPE_WORDS[type] ?? (GAME_TYPE_WORDS.custom as GameTypeWords);
+}
+
+/** The game types in the schema's order, for the type choice in More options. */
+export const GAME_TYPES: readonly string[] = Object.freeze(Object.keys(GAME_TYPE_WORDS));
+
+// Words -----------------------------------------------------------------------------------------
+
+/** "1 heart", "3 hearts". */
+export function heartsWords(count: number): string {
+  return count === 1 ? '1 heart' : `${count} hearts`;
+}
+
+/** A whole number with thousands marked ("5,000"). */
+export function numberWords(value: number): string {
+  return value.toLocaleString('en-GB');
+}
+
+/** A length of time in words ("1 hour", "90 minutes", "2 days", "45 seconds"). */
+export function durationWords(seconds: number): string {
+  const unit = durationUnitOf(seconds);
+  const count = seconds / DURATION_UNITS[unit];
+  const name = unit.slice(0, -1);
+  return count === 1 ? `1 ${name}` : `${numberWords(count)} ${unit}`;
+}
+
+/** The units a length of time is typed in, in seconds. */
+export const DURATION_UNITS = Object.freeze({
+  seconds: 1,
+  minutes: 60,
+  hours: 3600,
+  days: 86_400,
+});
+
+/** A unit of {@link DURATION_UNITS}. */
+export type DurationUnit = keyof typeof DURATION_UNITS;
+
+/** The largest unit that divides `seconds` evenly. */
+export function durationUnitOf(seconds: number): DurationUnit {
+  for (const unit of ['days', 'hours', 'minutes'] as const) {
+    if (seconds >= DURATION_UNITS[unit] && seconds % DURATION_UNITS[unit] === 0) return unit;
+  }
+  return 'seconds';
+}
+
+/** What a player at zero hearts does, as the mock-up's "They" choice reads. */
+export function atZeroLabels(startAgainHearts: number): Readonly<Record<string, string>> {
+  return {
+    spectate: 'Watch as a spectator until the next round',
+    kept_out: 'Are kept out for a time',
+    start_again: `Start again with ${heartsWords(startAgainHearts)}`,
+  };
+}
+
+/** The hearts help line, by what other deaths do. */
+export function heartsHelp(otherDeaths: string): string {
+  return otherDeaths === 'keep'
+    ? 'Only kills by another player count; falling or lava changes nothing.'
+    : 'Only kills by another player count; falling or lava takes a heart away without giving it to anyone.';
+}
+
+/** Words for an item id ("netherite_scrap" reads "netherite scrap"). */
+export function itemWords(id: string): string {
+  const path = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id;
+  return (path.split('/').pop() ?? path).replaceAll('_', ' ');
+}
+
+const plural = (words: string, count: number): string => {
+  if (count === 1) {
+    return /^[aeiou]/.test(words) ? `an ${words}` : `a ${words}`;
+  }
+  if (words.endsWith('s') || words.endsWith('x') || words.endsWith('ch'))
+    return `${count} ${words}es`;
+  if (words.endsWith('y') && !/[aeiou]y$/.test(words)) return `${count} ${words.slice(0, -1)}ies`;
+  return `${count} ${words}s`;
+};
+
+/** "a, b and c". */
+export function listWords(parts: readonly string[]): string {
+  if (parts.length <= 1) return parts[0] ?? '';
+  return `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+}
+
+/** Shorter words for the items recipes use most (`totem_of_undying` reads "totem"). */
+const SHORT_ITEM_WORDS: Readonly<Record<string, string>> = Object.freeze({
+  totem_of_undying: 'totem',
+});
+
+/** What a shaped recipe takes, in words ("4 diamond blocks, 4 netherite scraps and a totem"). */
+export function recipeWords(recipe: Json | undefined): string | undefined {
+  const data = objectOf(recipe);
+  const key = objectOf(data.key);
+  const counts = new Map<string, number>();
+  for (const row of listOf(data.pattern)) {
+    for (const symbol of textOf(row)) {
+      const item = textOf(key[symbol]);
+      if (symbol === ' ' || item === '') continue;
+      counts.set(item, (counts.get(item) ?? 0) + 1);
+    }
+  }
+  if (counts.size === 0) return undefined;
+  return listWords(
+    [...counts].map(([item, count]) => {
+      const path = item.includes(':') ? item.slice(item.indexOf(':') + 1) : item;
+      return plural(SHORT_ITEM_WORDS[path] ?? itemWords(item), count);
+    }),
+  );
+}
+
+/** The cells of a shaped recipe, row by row (nine, `''` for an empty cell). */
+export function recipeCells(recipe: Json | undefined): string[] {
+  const data = objectOf(recipe);
+  const key = objectOf(data.key);
+  const rows = listOf(data.pattern).map(textOf);
+  const cells: string[] = [];
+  for (let row = 0; row < 3; row += 1) {
+    for (let column = 0; column < 3; column += 1) {
+      const symbol = rows[row]?.[column] ?? ' ';
+      cells.push(symbol === ' ' ? '' : textOf(key[symbol]));
+    }
+  }
+  return cells;
+}
+
+/** A shaped recipe from nine cells: a letter per item, empty rows and columns at the edges cut. */
+export function recipeFromCells(cells: readonly string[]): JsonObject | undefined {
+  const letters = new Map<string, string>();
+  const grid = [0, 1, 2].map((row) =>
+    [0, 1, 2].map((column) => {
+      const item = cells[row * 3 + column] ?? '';
+      if (item === '') return ' ';
+      let letter = letters.get(item);
+      if (letter === undefined) {
+        letter = String.fromCharCode(65 + letters.size);
+        letters.set(item, letter);
+      }
+      return letter;
+    }),
+  );
+  if (letters.size === 0) return undefined;
+  const used = (row: number) => grid[row]?.some((cell) => cell !== ' ') === true;
+  const usedColumn = (column: number) => grid.some((row) => row[column] !== ' ');
+  const rows = [0, 1, 2].filter(used);
+  const columns = [0, 1, 2].filter(usedColumn);
+  const top = rows[0] ?? 0;
+  const bottom = rows.at(-1) ?? 2;
+  const left = columns[0] ?? 0;
+  const right = columns.at(-1) ?? 2;
+  const pattern: string[] = [];
+  for (let row = top; row <= bottom; row += 1) {
+    pattern.push((grid[row] ?? []).slice(left, right + 1).join(''));
+  }
+  const key: JsonObject = {};
+  for (const [item, letter] of letters) key[letter] = item;
+  return { pattern, key };
+}
+
+/** The game's name, or its type's when it has none. */
+export function gameNameOf(game: Json | undefined): string {
+  const data = objectOf(game);
+  return textOf(data.name) || gameTypeWords(textOf(data.type)).name;
+}
+
+/** The names of the mod's things of `kind`, by id. */
+export function namesOf(project: Project, kind: string): Map<string, string> {
+  return new Map(elementsOf(project, kind).map((one) => [one.id as string, displayNameOf(one)]));
+}
+
+// What it is made of --------------------------------------------------------------------------
+
+/** A lowered file as **What it is made of** reads it. */
+export interface MadeOfFile {
+  readonly path: string;
+  readonly layer: string;
+  /** The text of a function file, when it is one. */
+  readonly text?: string;
+}
+
+/** What a game's lowered files are made of. */
+export interface MadeOf {
+  /** Whether everything is a data pack (or resource pack) file. */
+  readonly withoutMods: boolean;
+  /** The counts, by plain name, in the order they are said. */
+  readonly counts: readonly { readonly name: string; readonly count: number }[];
+  /** The scores the functions make. */
+  readonly scores: number;
+  /** The timers among the game's pieces. */
+  readonly timers: number;
+  /** Every file's path, sorted (More options). */
+  readonly paths: readonly string[];
+}
+
+/** Data pack folders in the order they are said, with their singular words. */
+const FOLDERS: readonly (readonly [string, string])[] = [
+  ['function', 'function'],
+  ['recipe', 'recipe'],
+  ['advancement', 'advancement'],
+  ['predicate', 'predicate'],
+  ['item_modifier', 'item modifier'],
+  ['loot_table', 'loot table'],
+  ['dialog', 'dialog'],
+  ['tags', 'tag'],
+];
+
+const SCORE_LINE = /(?:^|\n)\s*scoreboard objectives add (\S+)/g;
+
+/** Counts the files a game lowers to (with its pieces); see {@link MadeOf}. */
+export function madeOf(files: readonly MadeOfFile[], timers: number): MadeOf {
+  const counts = new Map<string, number>();
+  const scores = new Set<string>();
+  let other = 0;
+  for (const file of files) {
+    const match = /^data\/[^/]+\/([^/]+)\//.exec(file.path);
+    const folder = FOLDERS.find(([name]) => name === match?.[1]);
+    if (folder === undefined) other += 1;
+    else counts.set(folder[1], (counts.get(folder[1]) ?? 0) + 1);
+    if (file.text !== undefined) {
+      for (const found of file.text.matchAll(SCORE_LINE)) scores.add(found[1] as string);
+    }
+  }
+  const ordered = FOLDERS.flatMap(([, words]) => {
+    const count = counts.get(words);
+    return count === undefined ? [] : [{ name: words, count }];
+  });
+  if (other > 0) ordered.push({ name: 'other file', count: other });
+  return {
+    withoutMods: files.every((file) => file.layer === 'datapack' || file.layer === 'resourcepack'),
+    counts: ordered,
+    scores: scores.size,
+    timers,
+    paths: files.map((file) => file.path).sort(),
+  };
+}
+
+/** "Plays without mods: a data pack with 2 functions, 1 recipe, a scoreboard and a timer." */
+export function madeOfWords(made: MadeOf): string {
+  const parts = made.counts.map((entry) =>
+    entry.count === 1 ? `1 ${entry.name}` : `${entry.count} ${pluralName(entry.name)}`,
+  );
+  if (made.scores > 0) parts.push(made.scores === 1 ? 'a scoreboard' : `${made.scores} scores`);
+  if (made.timers > 0) parts.push(made.timers === 1 ? 'a timer' : `${made.timers} timers`);
+  const what = parts.length === 0 ? 'a data pack' : `a data pack with ${listWords(parts)}`;
+  return made.withoutMods
+    ? `Plays without mods: ${what}.`
+    : `Needs MSM’s mod: ${what}, and parts only the mod can do.`;
+}
+
+const pluralName = (name: string): string => (name.endsWith('s') ? name : `${name}s`);
+
+/** The mod's games-plugin kinds a game may name (lowered with it for the live view). */
+export const GAME_PIECE_KINDS: readonly string[] = Object.freeze([
+  'msm:team',
+  'msm:area',
+  'msm:timer',
+  'msm:objective',
+  KIT_KIND,
+]);

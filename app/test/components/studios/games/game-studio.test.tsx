@@ -1,0 +1,731 @@
+// @vitest-environment happy-dom
+/// <reference types="node" />
+/**
+ * B732 (ADR 0132; plan section 12): the Game Studio through `ElementForm` over a command stack.
+ * The Lifesteal set-up reads as the mock-up words it (a table of sections, labels and values);
+ * each mechanic's section edits its part of the game; an edit to the hearts per kill changes the
+ * live round's lines; the default view is in plain words with More options closed; with every
+ * More options open, every field of the game's schema has a place (walked over the real mcdoc);
+ * the hub's focus reaches a field kept in More options; the hub's Game and Lobby tabs show it.
+ */
+import {
+  CommandStack,
+  commands,
+  type Element,
+  type Json,
+  type Project,
+  type ResourceLocation,
+} from '@msm/core';
+import type { ElementKind } from '@msm/plugin-api';
+import gamesPlugin from '@msm/plugin-games';
+import type { SchemaNode } from '@msm/schemas';
+import { builtInTargets } from '@msm/targets';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { type ReactNode, useEffect, useReducer } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GameTab } from '../../../../src/renderer/src/gamehub/tabs/GameTab';
+import { LobbyTab } from '../../../../src/renderer/src/gamehub/tabs/LobbyTab';
+import {
+  type HubContextValue,
+  HubProvider,
+} from '../../../../src/renderer/src/gamehub/tabs/shared/hub-context';
+import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
+import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
+import { element } from '../../fixtures';
+import { schemaIndex } from '../../forms/schemas';
+import { LAZY_CHUNK_TIMEOUT_MS, PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
+import { expectPlain } from '../../plain-sweep';
+import { schemaState } from '../blocks-items/harness';
+
+const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
+let schema: SchemaContextState;
+let gameSchema: SchemaNode;
+beforeAll(async () => {
+  const index = await schemaIndex();
+  schema = schemaState(bundle, index);
+  gameSchema = index.resolve('::msm::games::Game');
+  await preloadChunks(() => import('../../../../src/renderer/src/studios/games/GameStudio'));
+}, PRELOAD_TIMEOUT_MS);
+beforeEach(() => {
+  window.localStorage.clear();
+});
+afterEach(() => {
+  cleanup();
+  window.msmMoreOptionsOpen = true;
+});
+
+const KINDS: ElementKind[] = [...(gamesPlugin.contributes.elementKinds ?? [])];
+const kindOf = (id: string): ElementKind => {
+  const kind = KINDS.find((entry) => entry.id === id);
+  if (kind === undefined) throw new Error(`No kind ${id}.`);
+  return kind;
+};
+const projectOf = (...elements: Element[]): Project => ({
+  formatVersion: 1,
+  name: 'Demo',
+  targets: [],
+  plugins: [],
+  settings: {},
+  namespaces: [{ name: 'demo', elements, assets: [] }],
+});
+
+function Harness(props: {
+  stack: CommandStack;
+  id: ResourceLocation;
+  focusPointer: string | null;
+  onFocused(): void;
+}) {
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
+  useEffect(() => props.stack.subscribe(() => rerender()), [props.stack]);
+  const subject = props.stack.state.namespaces[0]?.elements.find((entry) => entry.id === props.id);
+  if (subject === undefined) return null;
+  return (
+    <ElementForm
+      project={props.stack.state}
+      element={subject}
+      kind={kindOf(subject.kind)}
+      problems={[]}
+      schema={schema}
+      onChange={(pointer, value, options) =>
+        props.stack.execute(commands.setElementValue(props.id, pointer, value, options ?? {}))
+      }
+      focusPointer={props.focusPointer}
+      onFocused={props.onFocused}
+    />
+  );
+}
+
+function renderGame(
+  game: Element,
+  others: Element[] = [],
+  options: { focusPointer?: string | null; wrap?: (form: ReactNode) => ReactNode } = {},
+) {
+  const stack = new CommandStack(projectOf(game, ...others));
+  const onFocused = vi.fn();
+  const form = (
+    <Harness
+      stack={stack}
+      id={game.id}
+      focusPointer={options.focusPointer ?? null}
+      onFocused={onFocused}
+    />
+  );
+  const view = render(options.wrap === undefined ? form : options.wrap(form));
+  const data = () =>
+    stack.state.namespaces[0]?.elements.find((entry) => entry.id === game.id)?.data as {
+      [key: string]: Json;
+    };
+  return { stack, data, onFocused, view };
+}
+
+const find = (testId: string) =>
+  screen.findByTestId(testId, {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+
+const round = (win: Json): Json => ({
+  kind: 'rounds',
+  start: 'command',
+  countdown: 0,
+  win,
+  after: 'stay',
+});
+
+/** Lifesteal as its starter makes it (B733 writes the starter; plan section 12's mock-up). */
+const LIFESTEAL_DATA = {
+  type: 'lifesteal',
+  name: 'Lifesteal',
+  players: { min: 2, max: 16 },
+  round: round([{ type: 'last_standing', by: 'players' }]),
+  mechanics: [
+    {
+      type: 'hearts',
+      start: 10,
+      most: 20,
+      per_kill: 1,
+      at_zero: 'spectate',
+      heart_item: {
+        item: 'minecraft:red_dye',
+        name: 'Heart',
+        recipe: {
+          pattern: ['DND', 'NTN', 'DND'],
+          key: {
+            D: 'minecraft:diamond_block',
+            N: 'minecraft:netherite_scrap',
+            T: 'minecraft:totem_of_undying',
+          },
+        },
+      },
+      withdraw: true,
+      revive: { item: { item: 'minecraft:beacon', name: 'Revive beacon' }, hearts: 3 },
+    },
+    { type: 'border', size: 5000 },
+  ],
+};
+const lifesteal = () =>
+  element('demo:lifesteal' as ResourceLocation, 'msm:game', structuredClone(LIFESTEAL_DATA));
+
+const RED = element('demo:red' as ResourceLocation, 'msm:team', { name: 'Red', colour: 'red' });
+const BLUE = element('demo:blue' as ResourceLocation, 'msm:team', { name: 'Blue', colour: 'blue' });
+const FLOOR = element('demo:floor' as ResourceLocation, 'msm:area', {
+  name: 'Floor',
+  dimension: 'minecraft:overworld',
+  from: [0, 64, 0],
+  to: [15, 64, 15],
+});
+const FIGHTER = element('demo:fighter' as ResourceLocation, 'msm:kit', {
+  name: 'Fighter',
+  items: [{ item: 'minecraft:iron_sword', count: 1 }],
+  clear_first: true,
+});
+const PIECES = [RED, BLUE, FLOOR, FIGHTER];
+
+/** A game with every mechanic, role, lobby and win kind, and every optional field set. */
+const FULL_DATA = {
+  type: 'custom',
+  name: 'Everything',
+  dimension: 'minecraft:overworld',
+  players: { min: 2, max: 16 },
+  round: {
+    kind: 'rounds',
+    start: 'command',
+    countdown: 10,
+    length: 600,
+    play_area: 'demo:floor',
+    after: 'lobby',
+    win: [
+      { type: 'last_standing', by: 'players' },
+      { type: 'role_dies', role: 'runner', winner: 'hunter' },
+      { type: 'advancement', advancement: 'minecraft:story/mine_stone', role: 'runner' },
+      { type: 'score_target', objective: 'demo:points', target: 10, by: 'teams' },
+      {
+        type: 'timer_ends',
+        timer: 'demo:clock',
+        winner: 'top_score',
+        objective: 'demo:points',
+        role: 'runner',
+      },
+      { type: 'timer_ends', winner: 'role', role: 'runner' },
+    ],
+  },
+  lobby: {
+    spawn: [0, 100, 0],
+    area: 'demo:floor',
+    building: { structure: 'demo:lobby', at: [0, 99, 0] },
+    teams: 'pick',
+  },
+  roles: [
+    { id: 'runner', name: 'Runner', count: 1, team: 'demo:red', kit: 'demo:fighter' },
+    { id: 'hunter', name: 'Hunters', count: 'rest' },
+  ],
+  mechanics: [
+    {
+      type: 'hearts',
+      start: 10,
+      most: 20,
+      per_kill: 1,
+      other_deaths: 'keep',
+      at_zero: 'kept_out',
+      kept_out_seconds: 3600,
+      start_again_hearts: 3,
+      heart_item: {
+        item: 'minecraft:red_dye',
+        name: 'Heart',
+        model: 'minecraft:heart_of_the_sea',
+        recipe: { pattern: ['D'], key: { D: 'minecraft:diamond' } },
+      },
+      withdraw: true,
+      revive: {
+        item: {
+          item: 'minecraft:beacon',
+          name: 'Revive beacon',
+          model: 'minecraft:beacon',
+          recipe: { pattern: ['B'], key: { B: 'minecraft:diamond_block' } },
+        },
+        hearts: 3,
+      },
+    },
+    {
+      type: 'tracker',
+      holder: 'hunter',
+      target: 'runner',
+      every_seconds: 1,
+      other_dimension: 'spin',
+      name: 'Tracker',
+    },
+    { type: 'head_start', held: 'hunter', seconds: 10, blind: true },
+    { type: 'elimination', lives: 3, out: 'lobby', announce: true },
+    { type: 'fall_out', below_y: 40, action: 'back' },
+    {
+      type: 'floor',
+      area: 'demo:floor',
+      block: 'minecraft:snow_block',
+      tool: 'minecraft:diamond_shovel',
+      drops: false,
+      structure: 'demo:arena',
+      from: [0, 64, 0],
+      to: [15, 64, 15],
+    },
+    {
+      type: 'team_base',
+      bases: [{ team: 'demo:red', bed: [12, 64, 0], spawn: [12, 65, 3] }],
+      respawn_seconds: 3,
+    },
+    {
+      type: 'generators',
+      generators: [
+        {
+          at: [0, 64, 0],
+          item: 'minecraft:iron_ingot',
+          every_seconds: 2,
+          cap: 32,
+          team: 'demo:red',
+        },
+      ],
+    },
+    {
+      type: 'shop',
+      shops: [
+        {
+          name: 'Shop',
+          at: [2, 64, 2],
+          way: 'menu',
+          team: 'demo:red',
+          offers: [
+            {
+              cost: { item: 'minecraft:iron_ingot', count: 4, components: {} },
+              cost_b: { item: 'minecraft:gold_ingot', count: 1, components: {} },
+              gives: { item: 'minecraft:stone_sword', count: 1, components: {} },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'border',
+      size: 500,
+      centre: [0, 0],
+      shrink: { to: 50, seconds: 600, after_seconds: 60 },
+    },
+    { type: 'kit_on', start: 'demo:fighter', respawn: 'demo:fighter' },
+  ],
+};
+const full = () =>
+  element('demo:everything' as ResourceLocation, 'msm:game', structuredClone(FULL_DATA));
+
+const mechanic = (data: { [key: string]: Json }, type: string) =>
+  (data.mechanics as { [key: string]: Json }[]).find((one) => one.type === type) as {
+    [key: string]: Json;
+  };
+
+const region = (name: string) => screen.getByRole('region', { name });
+
+describe('the Lifesteal set-up', () => {
+  it.each([
+    ['Hearts', 'Starting hearts', '10'],
+    ['Hearts', 'Most hearts a player can have', '20'],
+    ['Hearts', 'Hearts taken per kill', '1'],
+    ['When someone has no hearts left', 'They', 'spectate'],
+    ['When someone has no hearts left', 'For', '1'],
+    ['World and border', 'Border', '5000'],
+  ])('%s: %s reads %s', async (section, label, value) => {
+    renderGame(lifesteal());
+    await find('game-studio');
+    const field = within(region(section)).getByLabelText(label) as HTMLInputElement;
+    expect(field.value).toBe(value);
+  });
+
+  it.each([
+    ['Hearts', 'Each player starts with 10 hearts, like normal Minecraft.'],
+    [
+      'Hearts',
+      'Only kills by another player count; falling or lava takes a heart away without giving it to anyone.',
+    ],
+    ['When someone has no hearts left', 'Watch as a spectator until the next round'],
+    ['When someone has no hearts left', 'Start again with 3 hearts'],
+    ['Heart items', 'Let players craft or withdraw hearts as an item they can give away.'],
+    [
+      'Heart items',
+      '4 diamond blocks, 4 netherite scraps and a totem make 1 Heart; using it adds a heart.',
+    ],
+    ['Heart items', '/withdraw turns one of your hearts into a Heart item (not below 1).'],
+    ['Heart items', 'A Revive beacon brings back a player who ran out, with 3 hearts.'],
+    ['World and border', 'A normal survival world'],
+    ['World and border', 'One of my maps'],
+    ['World and border', 'A fresh world each season'],
+    ['World and border', '5,000 blocks across'],
+  ])('%s says "%s"', async (section, words) => {
+    renderGame(lifesteal());
+    await find('game-studio');
+    expect(region(section).textContent).toContain(words);
+  });
+
+  it('shows the four sections first, in the mock-up order, with the boxes ticked', async () => {
+    renderGame(lifesteal());
+    await find('game-studio');
+    const titles = [...screen.getByTestId('game-studio').querySelectorAll('section h3')].map(
+      (node) => node.textContent,
+    );
+    const at = titles.indexOf('Hearts');
+    expect(titles.slice(at, at + 4)).toEqual([
+      'Hearts',
+      'When someone has no hearts left',
+      'Heart items',
+      'World and border',
+    ]);
+    for (const box of ['game-heart-recipe', 'game-heart-withdraw', 'game-heart-revive']) {
+      expect((screen.getByTestId(box) as HTMLInputElement).checked).toBe(true);
+    }
+    expect((screen.getByTestId('game-world-normal') as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByTestId('game-sentence').textContent).toContain(
+      'Hearts move from the loser to the winner of every fight.',
+    );
+    expect(screen.getByTestId('game-new-here')).toBeTruthy();
+  });
+
+  it('is in plain words with More options closed', async () => {
+    window.msmMoreOptionsOpen = false;
+    renderGame(lifesteal(), PIECES);
+    const studio = await find('game-studio');
+    await within(studio).findByTestId('game-round-line', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+    expectPlain(studio);
+  });
+
+  it('plays a round and follows an edit to the hearts per kill', async () => {
+    const { data } = renderGame(lifesteal());
+    await find('game-studio');
+    const lines = () => screen.getByTestId('game-round-lines').textContent ?? '';
+    await waitFor(() => expect(lines()).toContain('Alex took a heart from Sam.'), {
+      timeout: LAZY_CHUNK_TIMEOUT_MS,
+    });
+    expect(lines()).toContain('Alex won the round of Lifesteal!');
+    fireEvent.change(screen.getByTestId('game-hearts-per-kill'), { target: { value: '2' } });
+    expect(mechanic(data(), 'hearts').per_kill).toBe(2);
+    await waitFor(() => expect(lines()).toContain('Alex took 2 hearts from Sam.'), {
+      timeout: LAZY_CHUNK_TIMEOUT_MS,
+    });
+    expect(lines()).not.toContain('Alex took a heart from Sam.');
+    expect(screen.getByTestId('game-made-of-words').textContent).toMatch(/^Plays without mods: /);
+  });
+
+  it('dismisses New here? for the type', async () => {
+    renderGame(lifesteal());
+    fireEvent.click(await find('game-new-here-dismiss'));
+    expect(screen.queryByTestId('game-new-here')).toBeNull();
+    cleanup();
+    renderGame(lifesteal());
+    await find('game-studio');
+    expect(screen.queryByTestId('game-new-here')).toBeNull();
+  });
+});
+
+describe('each section edits its part of the game', () => {
+  const change = (testId: string, value: string) =>
+    fireEvent.change(screen.getByTestId(testId), { target: { value } });
+
+  it.each<[string, string, () => void, (data: { [key: string]: Json }) => Json | undefined, Json]>([
+    [
+      'game-hearts',
+      'Hearts',
+      () => change('game-hearts-start', '12'),
+      (d) => mechanic(d, 'hearts').start,
+      12,
+    ],
+    [
+      'game-hearts-zero',
+      'When someone has no hearts left',
+      () => change('game-hearts-at-zero', 'start_again'),
+      (d) => mechanic(d, 'hearts').at_zero,
+      'start_again',
+    ],
+    [
+      'game-heart-items',
+      'Heart items',
+      () => fireEvent.click(screen.getByTestId('game-heart-revive')),
+      (d) => mechanic(d, 'hearts').revive ?? null,
+      null,
+    ],
+    [
+      'game-tracker',
+      'Tracking compass',
+      () => change('game-tracker-every', '5'),
+      (d) => mechanic(d, 'tracker').every_seconds,
+      5,
+    ],
+    [
+      'game-head-start',
+      'Head start',
+      () => change('game-head-start-seconds', '30'),
+      (d) => mechanic(d, 'head_start').seconds,
+      30,
+    ],
+    [
+      'game-elimination',
+      'Lives',
+      () => change('game-elimination-lives', '5'),
+      (d) => mechanic(d, 'elimination').lives,
+      5,
+    ],
+    [
+      'game-fall-out',
+      'Falling out',
+      () => change('game-fall-out-below', '20'),
+      (d) => mechanic(d, 'fall_out').below_y,
+      20,
+    ],
+    [
+      'game-floor',
+      'The floor',
+      () => fireEvent.click(screen.getByTestId('game-floor-drops')),
+      (d) => mechanic(d, 'floor').drops,
+      true,
+    ],
+    [
+      'game-team-base',
+      'Team bases',
+      () => change('game-team-base-respawn', '7'),
+      (d) => mechanic(d, 'team_base').respawn_seconds,
+      7,
+    ],
+    [
+      'game-generators',
+      'Generators',
+      () => change('game-generator-0-every', '4'),
+      (d) =>
+        (mechanic(d, 'generators').generators as { [key: string]: Json }[])[0]?.every_seconds ??
+        null,
+      4,
+    ],
+    [
+      'game-shop',
+      'Shops',
+      () => fireEvent.click(screen.getByTestId('game-shop-add')),
+      (d) => (mechanic(d, 'shop').shops as Json[]).length,
+      2,
+    ],
+    [
+      'game-border',
+      'World and border',
+      () => change('game-border-size', '800'),
+      (d) => mechanic(d, 'border').size,
+      800,
+    ],
+    [
+      'game-kit-on',
+      'Kits',
+      () => change('game-kit-on-respawn-plain', ''),
+      (d) => mechanic(d, 'kit_on').respawn ?? null,
+      null,
+    ],
+    [
+      'game-roles',
+      'Roles',
+      () => fireEvent.click(screen.getByTestId('game-role-add')),
+      (d) => (d.roles as Json[]).length,
+      3,
+    ],
+    [
+      'game-lobby',
+      'Lobby',
+      () => change('game-lobby-teams', 'none'),
+      (d) => (d.lobby as { [key: string]: Json }).teams,
+      'none',
+    ],
+    [
+      'game-round',
+      'Players and rounds',
+      () => change('game-round-countdown', '20'),
+      (d) => (d.round as { [key: string]: Json }).countdown,
+      20,
+    ],
+  ])('%s', async (testId, title, edit, read, expected) => {
+    const { data, stack } = renderGame(full(), PIECES);
+    await find('game-studio');
+    const section = screen.getByTestId(testId);
+    expect(section.querySelector('h3')?.textContent).toBe(title);
+    edit();
+    expect(read(data())).toEqual(expected);
+    stack.undo();
+    expect(read(data())).not.toEqual(expected);
+  });
+
+  it('adds a mechanic from Add something and takes it out again', async () => {
+    const { data } = renderGame(lifesteal());
+    await find('game-studio');
+    fireEvent.click(screen.getByTestId('game-add-fall_out'));
+    expect(mechanic(data(), 'fall_out')).toBeTruthy();
+    expect(screen.getByTestId('game-fall-out')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('game-take-out-fall_out'));
+    expect(mechanic(data(), 'fall_out')).toBeUndefined();
+    expect(screen.queryByTestId('game-fall-out')).toBeNull();
+  });
+});
+
+/** A path to a schema field, as the Studio's `data-field` names them. */
+function schemaFieldPaths(node: SchemaNode, prefix: string, depth = 0): string[] {
+  if (depth > 12) return [prefix];
+  if (node.kind === 'reference') {
+    return node.path.includes('VanillaComponents')
+      ? [prefix]
+      : schemaFieldPaths(node.resolve(), prefix, depth + 1);
+  }
+  const join = (key: string) => (prefix === '' ? key : `${prefix}.${key}`);
+  if (node.kind === 'struct') {
+    const named = node.fields.filter((field) => field.key !== '*');
+    if (named.length === 0) return [prefix];
+    const out = named.flatMap((field) => schemaFieldPaths(field.type, join(field.key), depth + 1));
+    for (const spread of node.spreads) {
+      if (spread.kind !== 'dispatcher') continue;
+      // `list[].type` picks the member; each member's fields are `list[<key>].field`.
+      const base = prefix.endsWith('[]') ? prefix.slice(0, -2) : prefix;
+      for (const key of spread.keys()) {
+        const member = spread.dispatch(key);
+        if (member !== undefined)
+          out.push(...schemaFieldPaths(member, `${base}[${key}]`, depth + 1));
+      }
+    }
+    return out;
+  }
+  if (node.kind === 'list' && node.primitiveArray === undefined) {
+    const item = node.item.kind === 'reference' ? node.item.resolve() : node.item;
+    if (item.kind === 'struct') return schemaFieldPaths(item, `${prefix}[]`, depth + 1);
+  }
+  return [prefix];
+}
+
+/** Every `data-field` name shown under `root`. */
+const shownFields = (root: HTMLElement): Set<string> =>
+  new Set(
+    [...root.querySelectorAll<HTMLElement>('[data-field]')].flatMap((node) =>
+      (node.dataset.field ?? '').split(' ').filter((one) => one !== ''),
+    ),
+  );
+
+/** Whether `path` has a place: itself, or a whole control for a part that holds it. */
+const reached = (path: string, fields: Set<string>): boolean =>
+  [...fields].some(
+    (field) => path === field || path.startsWith(`${field}.`) || path.startsWith(`${field}[`),
+  );
+
+describe('every field has a place', () => {
+  it('with every More options open, each field of the game schema is reachable', async () => {
+    window.msmMoreOptionsOpen = true;
+    renderGame(full(), PIECES);
+    const studio = await find('game-studio');
+    const fields = shownFields(studio);
+    const paths = schemaFieldPaths(gameSchema, '');
+    expect(paths.length).toBeGreaterThan(80);
+    expect(paths).toContain('mechanics[hearts].revive.item.recipe.pattern');
+    expect(paths).toContain('round.win[timer_ends].objective');
+    expect(paths.filter((path) => !reached(path, fields))).toEqual([]);
+  });
+});
+
+describe('the hub', () => {
+  const hub = (studio: ReactNode, game: Element, over: Partial<HubContextValue> = {}) =>
+    ({
+      project: projectOf(game, ...PIECES),
+      game,
+      selectedId: game.id,
+      selectedPointer: null,
+      studio,
+      onOpen: vi.fn(),
+      onMakeNew: vi.fn(),
+      actions: {},
+      ...over,
+    }) satisfies HubContextValue;
+
+  it('focuses a field kept in More options and shows it in the main area', async () => {
+    window.msmMoreOptionsOpen = false;
+    const { onFocused } = renderGame(full(), PIECES, {
+      focusPointer: '/mechanics/9/centre',
+    });
+    await find('game-studio');
+    await waitFor(() => expect(onFocused).toHaveBeenCalled());
+    const centre = screen.getByTestId('game-border-centre');
+    expect(centre.closest('[data-more-options]')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('game-border-centre-x'));
+  });
+
+  it('focuses a team base bed asked for by the Areas tab', async () => {
+    const { onFocused } = renderGame(full(), PIECES, {
+      focusPointer: '/mechanics/6/bases/0/bed',
+    });
+    await find('game-studio');
+    await waitFor(() => expect(onFocused).toHaveBeenCalled());
+    const active = document.activeElement as HTMLElement;
+    expect(active.closest('[data-pointer="/mechanics/6/bases/0/bed"]')).not.toBeNull();
+  });
+
+  it('shows the Game Studio on the Game tab with its why line and Try it', async () => {
+    window.msmMoreOptionsOpen = false;
+    const onTryIt = vi.fn();
+    const game = lifesteal();
+    renderGame(game, PIECES, {
+      wrap: (form) => (
+        <HubProvider value={hub(form, game, { actions: { onTryIt } })}>
+          <GameTab />
+        </HubProvider>
+      ),
+    });
+    const tab = await find('game-hub-tab-game-view');
+    await find('game-studio');
+    expect(screen.getByTestId('game-hub-why-game').textContent).not.toBe('');
+    fireEvent.click(screen.getByTestId('game-try-it'));
+    expect(onTryIt).toHaveBeenCalled();
+    expect(screen.queryByTestId('game-hub-back-to-game')).toBeNull();
+    expectPlain(tab);
+  });
+
+  it('shows Back to my game while another thing is open', async () => {
+    const game = lifesteal();
+    const onOpen = vi.fn();
+    render(
+      <HubProvider value={hub(<div />, game, { selectedId: 'demo:fighter', onOpen })}>
+        <GameTab />
+      </HubProvider>,
+    );
+    fireEvent.click(screen.getByTestId('game-hub-back-to-game'));
+    expect(onOpen).toHaveBeenCalledWith('demo:lifesteal', null);
+  });
+
+  it('shows the lobby alone on the Lobby tab', async () => {
+    const game = full();
+    const { data } = renderGame(game, PIECES, {
+      wrap: (form) => (
+        <HubProvider value={hub(form, game)}>
+          <LobbyTab />
+        </HubProvider>
+      ),
+    });
+    await find('game-hub-lobby-studio');
+    await find('game-lobby');
+    expect(screen.queryByTestId('game-hearts')).toBeNull();
+    expect(screen.queryByTestId('game-live')).toBeNull();
+    fireEvent.change(screen.getByTestId('game-lobby-teams'), { target: { value: 'auto' } });
+    expect((data().lobby as { [key: string]: Json }).teams).toBe('auto');
+  });
+
+  it('offers a lobby on the Lobby tab when the game has none', async () => {
+    const game = lifesteal();
+    const { data } = renderGame(game, PIECES, {
+      wrap: (form) => (
+        <HubProvider value={hub(form, game)}>
+          <LobbyTab />
+        </HubProvider>
+      ),
+    });
+    fireEvent.click(await find('game-lobby-add'));
+    expect(data().lobby).toEqual({ spawn: [0, 100, 0], teams: 'auto' });
+  });
+
+  it('shows Back to the lobby while another thing is open', async () => {
+    const game = lifesteal();
+    const onOpen = vi.fn();
+    render(
+      <HubProvider value={hub(<div />, game, { selectedId: 'demo:red', onOpen })}>
+        <LobbyTab />
+      </HubProvider>,
+    );
+    fireEvent.click(screen.getByTestId('game-hub-back-to-lobby'));
+    expect(onOpen).toHaveBeenCalledWith('demo:lifesteal', '/lobby');
+  });
+});

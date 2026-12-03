@@ -87,6 +87,11 @@ export interface HubContextValue {
   readonly actions: HubActions;
   /** The session's library, for the catalogue of game types (B731); absent outside the app. */
   readonly library?: HubLibrary | null;
+  /**
+   * The part of the game's Studio a tab shows (B732): `lobby` on the Lobby tab, which shows the
+   * game's lobby section alone; absent for the whole Studio.
+   */
+  readonly part?: 'lobby';
 }
 
 const NO_HUB: HubContextValue = Object.freeze({

@@ -1,0 +1,340 @@
+/**
+ * The Game Studio's live round (B732, ADR 0132 D10): the game and the mod's games pieces lowered
+ * by their own kinds (the real files, as an export writes them), then the type's round script
+ * (`gamehub/rounds`, B728) played on them by `@msm/sim` headless, as fast as it goes, with a
+ * picture of the round kept at each thing that happened: where the practice players stand, their
+ * hearts, who is out, the round's state and the last line. The Round view plays the pictures back.
+ *
+ * Headless means no renderer and no clock: a round of the four batch 1 types takes 20 to 110 ms
+ * (B728's measure), so it runs after a short pause in the edits and never while typing.
+ *
+ * What the live view adds to the files is said in its notes: vanilla's bed tag and the beds'
+ * `part` states stand in for the user's jar (Try it reads them there), and the floor's corners are
+ * copied from its area as the plugin's project expander copies them before an export.
+ *
+ * @packageDocumentation
+ */
+
+import { type Element, type Json, type Project, stableStringify } from '@msm/core';
+import type { ElementKind, OutputFile, Target } from '@msm/plugin-api';
+import { gamesKinds } from '@msm/plugin-games';
+import { LocalWorldSource } from '@msm/sim';
+import {
+  cornerFor,
+  focusOf,
+  gameHolder,
+  gameObjective,
+  ROUND_STATES,
+  RoundPlayer,
+  type RoundScript,
+  roundFactsOf,
+  roundScriptFor,
+} from '../../../gamehub/rounds';
+import { elementsOf, isObject, type JsonObject, objectOf } from '../games-model';
+import { GAME_PIECE_KINDS } from './game-model';
+
+/** The sixteen bed colours (the beds tag's members). */
+const BED_COLOURS = [
+  'white',
+  'orange',
+  'magenta',
+  'light_blue',
+  'yellow',
+  'lime',
+  'pink',
+  'gray',
+  'light_gray',
+  'cyan',
+  'purple',
+  'blue',
+  'brown',
+  'green',
+  'red',
+  'black',
+];
+const BEDS = BED_COLOURS.map((colour) => `minecraft:${colour}_bed`);
+
+/** The beds' `part` states, standing in for the jar's block states. */
+const BED_STATES: ReadonlyMap<string, string> = new Map(
+  BEDS.map((id) => [
+    id,
+    JSON.stringify({ variants: { 'part=foot': { model: 'b' }, 'part=head': { model: 'b' } } }),
+  ]),
+);
+
+/** The longest a live round runs (ticks): two minutes of game time. */
+export const ROUND_MAX_TICKS = 20 * 120;
+
+/** The most pictures a round keeps. */
+const MAX_FRAMES = 160;
+
+/** A round state's words. */
+export const STATE_WORDS: Readonly<Record<RoundStateName, string>> = Object.freeze({
+  waiting: 'Waiting',
+  countdown: 'Countdown',
+  playing: 'Playing',
+  ending: 'Ending',
+});
+
+/** A round state. */
+export type RoundStateName = keyof typeof ROUND_STATES;
+
+/** One practice player in a picture of the round. */
+export interface FramePlayer {
+  readonly name: string;
+  /** Hearts: most health over two. */
+  readonly hearts: number;
+  /** Health in hearts. */
+  readonly health: number;
+  readonly out: boolean;
+  readonly team: string | null;
+  readonly colour: string | null;
+  /** World x and z. */
+  readonly x: number;
+  readonly z: number;
+}
+
+/** One picture of the round. */
+export interface RoundFrame {
+  /** Ticks since the round's players joined. */
+  readonly tick: number;
+  readonly state: RoundStateName;
+  readonly players: readonly FramePlayer[];
+  /** The last line heard so far, if any. */
+  readonly line: string | undefined;
+  /** What the step played last shows ("Alex takes a heart from Sam"). */
+  readonly caption: string | undefined;
+}
+
+/** One state of the round strip and how long it lasted. */
+export interface StripPart {
+  readonly state: RoundStateName;
+  readonly ticks: number;
+}
+
+/** A round played for the live view. */
+export interface RoundPlay {
+  readonly frames: readonly RoundFrame[];
+  readonly won: boolean;
+  readonly winners: readonly string[];
+  readonly lines: readonly string[];
+  readonly ticks: number;
+  /** The round strip: the states in order with the time in each. */
+  readonly strip: readonly StripPart[];
+  /** The test area's corner in world x and z (the scene's top left). */
+  readonly corner: { readonly x: number; readonly z: number };
+}
+
+/** Why there is no round to show. */
+export type NoRound =
+  | { readonly reason: 'no-script'; readonly type: string }
+  | { readonly reason: 'failed'; readonly message: string };
+
+/** The lowered files as the simulation reads them: JSON as text, bytes as bytes. */
+function simFiles(files: readonly OutputFile[]): Map<string, string | Uint8Array> {
+  const out = new Map<string, string | Uint8Array>();
+  for (const file of files) {
+    out.set(
+      file.path,
+      file.contents instanceof Uint8Array ? file.contents : stableStringify(file.contents),
+    );
+  }
+  return out;
+}
+
+const KINDS: ReadonlyMap<string, ElementKind> = new Map(gamesKinds.map((kind) => [kind.id, kind]));
+
+/**
+ * The elements lowered with a game: `game` (the edited one) and the mod's games pieces it names
+ * (a team, area, timer, score or kit whose id the game holds), the floor's corners copied from its
+ * area when they are not set.
+ */
+export function roundElements(project: Project, game: Element): Element[] {
+  const named = JSON.stringify(game.data);
+  const pieces = GAME_PIECE_KINDS.flatMap((kind) => elementsOf(project, kind)).filter(
+    (one) => one.id !== game.id && named.includes(JSON.stringify(one.id)),
+  );
+  const areas = new Map<string, JsonObject>(
+    pieces
+      .filter((one) => one.kind === 'msm:area')
+      .map((one) => [one.id as string, objectOf(one.data)]),
+  );
+  const data = objectOf(game.data);
+  const mechanics = Array.isArray(data.mechanics)
+    ? data.mechanics.map((mechanic): Json => {
+        if (!isObject(mechanic) || mechanic.type !== 'floor') return mechanic;
+        if (Array.isArray(mechanic.from) && Array.isArray(mechanic.to)) return mechanic;
+        const area = areas.get(typeof mechanic.area === 'string' ? mechanic.area : '');
+        if (area === undefined || !Array.isArray(area.from) || !Array.isArray(area.to)) {
+          return mechanic;
+        }
+        return { ...mechanic, from: area.from, to: area.to };
+      })
+    : undefined;
+  const copied = { ...game, data: mechanics === undefined ? data : { ...data, mechanics } };
+  return [...pieces, copied as Element];
+}
+
+/** The files of `elements`, merged as an export merges them (tags joined). */
+export async function lowerRoundFiles(
+  elements: readonly Element[],
+  target: Target,
+): Promise<OutputFile[]> {
+  const byPath = new Map<string, OutputFile[]>();
+  for (const one of elements) {
+    const kind = KINDS.get(one.kind);
+    if (kind === undefined) continue;
+    for (const file of await kind.lower(one, target)) {
+      byPath.set(file.path, [...(byPath.get(file.path) ?? []), file]);
+    }
+  }
+  const out: OutputFile[] = [];
+  for (const list of byPath.values()) {
+    const [first] = list;
+    if (first === undefined) continue;
+    if (first.merge === 'tag' && list.length > 1) {
+      const values = list.flatMap((file) => {
+        const contents = file.contents as { values?: Json[] } | null;
+        return Array.isArray(contents?.values) ? contents.values : [];
+      });
+      out.push({ ...first, contents: { values: values as Json[] } });
+    } else out.push(first);
+  }
+  return out;
+}
+
+const stateName = (value: number | undefined): RoundStateName => {
+  const found = (Object.entries(ROUND_STATES) as [RoundStateName, number][]).find(
+    ([, number]) => number === value,
+  );
+  return found?.[0] ?? 'waiting';
+};
+
+/** The round strip of `frames`: each run of one state, with its ticks. */
+export function stripOf(frames: readonly RoundFrame[], end: number): StripPart[] {
+  const out: { state: RoundStateName; from: number }[] = [];
+  for (const frame of frames) {
+    if (out.at(-1)?.state !== frame.state) out.push({ state: frame.state, from: frame.tick });
+  }
+  return out.map((part, at) => ({
+    state: part.state,
+    ticks: Math.max(0, (out[at + 1]?.from ?? end) - part.from),
+  }));
+}
+
+/**
+ * Plays the game's round script on `files` headless; `NoRound` when the type has no script or
+ * the game cannot be played.
+ */
+export function playRound(input: {
+  readonly files: readonly OutputFile[];
+  readonly elements: readonly Element[];
+  readonly gameId: string;
+  readonly target: Target;
+  readonly script?: RoundScript;
+}): RoundPlay | NoRound {
+  const facts = roundFactsOf(input.elements, input.gameId);
+  if (facts === undefined) return { reason: 'failed', message: 'The game could not be read.' };
+  const script = input.script ?? roundScriptFor(facts.type);
+  if (script === undefined) return { reason: 'no-script', type: facts.type };
+  try {
+    const files = simFiles(input.files);
+    files.set('data/minecraft/tags/block/beds.json', JSON.stringify({ values: BEDS }));
+    const source = new LocalWorldSource({
+      files,
+      target: input.target as never,
+      seed: 7,
+      logLimit: 20_000,
+      vanillaBlockstates: BED_STATES,
+    });
+    const corner = cornerFor(focusOf(script, facts));
+    source.functions.state.corner = corner;
+    source.tick();
+    const player = new RoundPlayer(source, script, facts);
+    player.begin();
+    const start = source.ticksRun;
+    const frames: RoundFrame[] = [];
+    const playing = new Set(script.players);
+    let lastKey = '';
+    const snap = (force: boolean): void => {
+      const tick = source.ticksRun - start;
+      const state = stateName(
+        source.functions.state.score(gameHolder(facts, 'state'), gameObjective(facts)),
+      );
+      // The script's practice players only: the preview's own player sits the round out.
+      const players = source.practice
+        .views()
+        .filter((view) => playing.has(view.name))
+        .map(
+          (view): FramePlayer => ({
+            name: view.name,
+            hearts: Math.round(view.most / 2),
+            health: Math.ceil(view.health / 2),
+            out: !view.online || view.dead || view.gameMode === 'spectator',
+            team: view.team,
+            colour: view.colour,
+            x: view.pos[0],
+            z: view.pos[2],
+          }),
+        );
+      const line = player.lines.at(-1);
+      const key = JSON.stringify([
+        state,
+        line,
+        player.caption,
+        players.map((one) => [one.hearts, one.out]),
+      ]);
+      if (!force && key === lastKey && tick % 20 !== 0) return;
+      lastKey = key;
+      frames.push({ tick, state, players, line, caption: player.caption });
+    };
+    snap(true);
+    for (let i = 0; i < ROUND_MAX_TICKS && !player.done; i += 1) {
+      source.tick();
+      player.afterTick();
+      snap(false);
+    }
+    snap(true);
+    const result = player.result();
+    player.stop();
+    const kept = thinFrames(frames);
+    return {
+      frames: kept,
+      won: result.won,
+      winners: result.winners,
+      lines: result.lines,
+      ticks: result.ticks,
+      strip: stripOf(kept, result.ticks),
+      corner: { x: corner.x, z: corner.z },
+    };
+  } catch (error) {
+    return { reason: 'failed', message: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** At most {@link MAX_FRAMES} pictures: the ones where something was said or changed first. */
+function thinFrames(frames: readonly RoundFrame[]): RoundFrame[] {
+  if (frames.length <= MAX_FRAMES) return [...frames];
+  const keep = new Set<number>([0, frames.length - 1]);
+  frames.forEach((frame, at) => {
+    const before = frames[at - 1];
+    if (before !== undefined && (before.line !== frame.line || before.state !== frame.state)) {
+      keep.add(at);
+    }
+  });
+  const step = Math.ceil(frames.length / MAX_FRAMES);
+  for (let at = 0; at < frames.length && keep.size < MAX_FRAMES; at += step) keep.add(at);
+  return [...keep].sort((a, b) => a - b).map((at) => frames[at] as RoundFrame);
+}
+
+/** Whether `value` is a played round. */
+export function isRoundPlay(value: RoundPlay | NoRound): value is RoundPlay {
+  return 'frames' in value;
+}
+
+/** "12 s", "1:05". */
+export function ticksWords(ticks: number): string {
+  const seconds = Math.round(ticks / 20);
+  if (seconds < 60) return `${seconds} s`;
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}

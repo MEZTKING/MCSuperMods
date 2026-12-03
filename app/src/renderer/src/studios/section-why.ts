@@ -178,6 +178,33 @@ const WHY: Readonly<Record<string, string>> = Object.freeze({
   'area-live': 'Where the area is in the world.',
   'area-general': 'Its name and size.',
   'area-reset': 'The build it is put back from.',
+  // The Game Studio and the Kit Studio (B732; a section's own why, when it has one, comes first).
+  'game-live': 'Practice players play your game; it plays again after every change.',
+  'game-hearts': 'How many hearts players start with and can have, and how many a kill takes.',
+  'game-hearts-zero': 'What happens to a player at zero.',
+  'game-heart-items': 'Let players craft or withdraw hearts as an item they can give away.',
+  'game-tracker': 'A compass that points at the nearest player of a role.',
+  'game-head-start': 'One role waits while the others get away.',
+  'game-elimination': 'How many times a player can die before they are out of the round.',
+  'game-fall-out': 'A player who falls below a height has fallen out.',
+  'game-floor': 'A floor players break under each other, rebuilt for every round.',
+  'game-team-base':
+    'While a team’s bed stands, its players come back at their base; once it is broken, a player who dies is out.',
+  'game-generators':
+    'Places that drop an item every few seconds, for players to spend in the shops.',
+  'game-shop': 'Traders or menus where players swap what the generators drop for gear.',
+  'game-border': 'Where the game is played.',
+  'game-kit-on': 'The gear players get when a round starts and when they come back.',
+  'game-roles': 'The parts players are dealt when a round starts, such as a runner and hunters.',
+  'game-lobby': 'Where players wait before a round, and how they are put into teams.',
+  'game-round': 'How many play, how a round starts and how it is won.',
+  'game-add': 'Each adds a part with settings that work at once; change them after.',
+  'kit-live': 'What a player holds and wears once the kit is given.',
+  'kit-general': 'What players see and what happens to what they hold.',
+  'kit-items': 'Given in this order; each goes in its place or the first free one.',
+  'kit-armour':
+    'What the player wears and holds in the other hand; an empty place is left as it is.',
+  'kit-effects': 'Given with the kit, such as speed or fire resistance.',
 
   // Worldgen and additions.
   'biome-climate': 'How warm and wet it is; snow falls in cold biomes.',

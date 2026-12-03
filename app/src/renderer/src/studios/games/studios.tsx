@@ -56,6 +56,8 @@ const gameStudio: StudioEntry = {
     'game',
   ),
   common: GAME_COMMON_SECTIONS,
+  // The hub's Areas and Teams tabs open the game at a place or a role (B732).
+  handlesFocus: true,
 };
 
 /** The Kit Studio for `msm:kit` (ADR 0132 D3). */
