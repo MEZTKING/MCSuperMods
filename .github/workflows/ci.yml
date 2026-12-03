@@ -303,16 +303,21 @@ jobs:
           cat "$RUNNER_TEMP/sample-game-modes/fabric-facts.json"
           cat "$RUNNER_TEMP/sample-game-modes/packs.json"
       # Community games (ADR 0132; B721 placed these steps, B736 makes the fixture): Lifesteal,
-      # Manhunt, Bed Wars-style and Spleef from their starters, as a content jar, a vanilla data
-      # pack with packs.json and that pack as a mod of its own. Every community games step runs
-      # only once the fixture's golden test exists.
+      # Manhunt, Bed Wars-style and Spleef from their starters, one project each (a mod has one
+      # game, ADR 0132 D6), each as a content jar, a vanilla data pack (all four in packs.json)
+      # and that pack as a mod of its own; games.txt lists each game's folder, namespace and
+      # parity test prefix. Every community games step runs only once the golden test exists.
       - name: Export the sample community games with the real runtime
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: |
           MSM_SAMPLE_COMMUNITY_GAMES_OUT="$RUNNER_TEMP/sample-community-games" \
             pnpm --filter @msm/exporters exec vitest run test/sample-community-games.golden.test.ts
-          test -f "$RUNNER_TEMP/sample-community-games/msm_sample_community_games.jar"
-          test -f "$RUNNER_TEMP/sample-community-games/msm_sample_community_games_pack.jar"
+          test "$(wc -l < "$RUNNER_TEMP/sample-community-games/games.txt")" -eq 4
+          while read -r folder namespace tests; do
+            test -f "$RUNNER_TEMP/sample-community-games/$namespace.jar"
+            test -f "$RUNNER_TEMP/sample-community-games/${namespace}_pack.jar"
+          done < "$RUNNER_TEMP/sample-community-games/games.txt"
+          cat "$RUNNER_TEMP/sample-community-games/games.txt"
           cat "$RUNNER_TEMP/sample-community-games/fabric-facts.json"
           cat "$RUNNER_TEMP/sample-community-games/packs.json"
       # The sample mod's potion and its long and strong versions (ADR 0063, B255) must register.
@@ -496,13 +501,16 @@ jobs:
           --expect-line '[msm_runtime] registered 1 command(s)'
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
-      # The sample community games (ADR 0132, B736): data pack files only, so the content jar
-      # loads with no runtime error.
+      # The sample community games (ADR 0132, B736): data pack files only, so the four content
+      # jars load together (one nested runtime) with no runtime error.
       - name: Headless Fabric server check (sample community games)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: >-
           node tools/run-fabric-server/index.ts
-          --jar "$RUNNER_TEMP/sample-community-games/msm_sample_community_games.jar"
+          --jar "$RUNNER_TEMP/sample-community-games/msm_sample_lifesteal.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_manhunt.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_bed_wars.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_spleef.jar"
           --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json"
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
@@ -1219,27 +1227,35 @@ jobs:
           --cache ~/.cache/msm-fabric-server
       # Community games (ADR 0132, B736): SampleCommunityGamesParityTest on the content jar of
       # every version and on the vanilla data pack as a mod of its own (--no-runtime), with the
-      # stand-in players of the B720 spike. No ejected run: games are data pack files.
+      # stand-in players of the B720 spike. Every game acts on every player, so each game runs
+      # alone: its own jar and only its own test (games.txt: folder, namespace, test prefix).
+      # No ejected run: games are data pack files.
       - name: Parity GameTests (sample community games, content jar)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
-        run: >-
-          node tools/run-fabric-server/index.ts
-          --jar "$RUNNER_TEMP/sample-community-games/msm_sample_community_games.jar"
-          --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json"
-          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_community_games_*'
-          --report "$RUNNER_TEMP/parity-reports/sample-community-games-content.xml"
-          --work "$RUNNER_TEMP/fabric-server-parity"
-          --cache ~/.cache/msm-fabric-server
+        run: |
+          while read -r folder namespace tests; do
+            node tools/run-fabric-server/index.ts \
+              --jar "$RUNNER_TEMP/sample-community-games/$namespace.jar" \
+              --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json" \
+              --gametest "$MSM_PARITY_JAR" \
+              --gametest-filter "msm_parity_tests:sample_community_games_parity_test_${tests}_*" \
+              --report "$RUNNER_TEMP/parity-reports/sample-community-games-$folder-content.xml" \
+              --work "$RUNNER_TEMP/fabric-server-parity" \
+              --cache ~/.cache/msm-fabric-server < /dev/null
+          done < "$RUNNER_TEMP/sample-community-games/games.txt"
       - name: Parity GameTests (sample community games, vanilla data pack)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
-        run: >-
-          node tools/run-fabric-server/index.ts
-          --jar "$RUNNER_TEMP/sample-community-games/msm_sample_community_games_pack.jar"
-          --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json" --no-runtime
-          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_community_games_*'
-          --report "$RUNNER_TEMP/parity-reports/sample-community-games-pack.xml"
-          --work "$RUNNER_TEMP/fabric-server-parity"
-          --cache ~/.cache/msm-fabric-server
+        run: |
+          while read -r folder namespace tests; do
+            node tools/run-fabric-server/index.ts \
+              --jar "$RUNNER_TEMP/sample-community-games/${namespace}_pack.jar" \
+              --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json" --no-runtime \
+              --gametest "$MSM_PARITY_JAR" \
+              --gametest-filter "msm_parity_tests:sample_community_games_parity_test_${tests}_*" \
+              --report "$RUNNER_TEMP/parity-reports/sample-community-games-$folder-pack.xml" \
+              --work "$RUNNER_TEMP/fabric-server-parity" \
+              --cache ~/.cache/msm-fabric-server < /dev/null
+          done < "$RUNNER_TEMP/sample-community-games/games.txt"
       # The fifth run (ADR 0058 D4): script behaviour on the content jar only, since scripts
       # are not part of the Java project eject (ADR 0033); since B255 also every Script API 1.1
       # behaviour (ADR 0065) on every version.
@@ -1377,8 +1393,11 @@ jobs:
         with:
           name: msm-sample-community-games-mc${{ matrix.mc }}
           path: |
-            ${{ runner.temp }}/sample-community-games/msm_sample_community_games.jar
-            ${{ runner.temp }}/sample-community-games/msm_sample_community_games.zip
+            ${{ runner.temp }}/sample-community-games/msm_sample_*.zip
+            ${{ runner.temp }}/sample-community-games/msm_sample_lifesteal.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_manhunt.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_bed_wars.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_spleef.jar
           if-no-files-found: ignore
       - if: always()
         uses: actions/upload-artifact@v7
