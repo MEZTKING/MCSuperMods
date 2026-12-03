@@ -4,7 +4,8 @@
  * Restart needed, starting or in a world), and the progress line only while busy. The quiet
  * states (checking, not running) are the first line of the Play menu (`play-status`) and part of
  * Play's tip; the open world's seed in Play my game is a line of the menu (`play-seed`). The
- * menu has "Play my game", "Play without mods" (ADR 0133 D6, B766: `PlainPlay.tsx`) and "Start
+ * menu has "Play my game", "Play without mods" (ADR 0133 D6, B766: `PlainPlay.tsx`), "Play with
+ * friends" (D7, B769: `server-words.ts`, the panel a lazy chunk) and "Start
  * over" (ADR 0116 D1), "New test world", "Restart" and "Open the test instance's folder". It takes no props: it reads the session and the bridge through
  * the Play store ({@link connectPlay}) and renders nothing until the store is connected and a
  * mod is open. The Restart needed dialog and the Prism setup panel open from here. The
@@ -32,6 +33,12 @@ import {
   plainPlayHostOf,
   usePlainPlayStore,
 } from '../instances/PlainPlay';
+import {
+  openPlayWithFriends,
+  playWithFriendsAvailable,
+  SERVER_WORDS,
+  ServerPanelHost,
+} from '../instances/server-words';
 import { Button, buttonClass } from '../ui/Button';
 import { Tip } from '../ui/Tip';
 import { useMenuOpen } from './menu-open';
@@ -217,6 +224,14 @@ export function PlayControls() {
                 onSelect={() => void usePlainPlayStore.getState().play(plainHost)}
               />
             )}
+            {playWithFriendsAvailable() && (
+              <MenuItem
+                label={SERVER_WORDS.menu}
+                testId="play-menu-friends"
+                reason={null}
+                onSelect={openPlayWithFriends}
+              />
+            )}
             <MenuItem
               label={PLAY_CONTROL_LABELS.startOver}
               testId="play-menu-start-over"
@@ -318,6 +333,7 @@ export function PlayControls() {
         />
       )}
       <PlainPlayDialog onPlayMyGame={() => void store.playMyGame()} />
+      <ServerPanelHost />
       {prismPanel && (
         <PrismSetupPanel
           message={prismMessage}
