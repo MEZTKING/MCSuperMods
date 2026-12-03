@@ -43,6 +43,7 @@ export type {
   SaveFileOptions,
   StorageScope,
 } from './app/context';
+export type { DevStateContribution } from './app/dev-state';
 export type {
   ExportStepContribution,
   ExportStepInput,

@@ -2,6 +2,13 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.32.0 — 2026-12-03
+
+Dev mode's state handover (ADR 0137 D11; Plan E briefs B859 and B860). `API_VERSION` is `1.32.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.
+
+- `AppContributions.devState?: DevStateContribution` (`save(): Json`, `restore(value: Json): void`): what a plugin keeps in its own memory across a restart in dev mode (**Load a plugin I am building…**). The host calls `save` in the worker about to stop and `restore` in the one replacing it, each with a one-second deadline, and ignores a failure. Only dev mode calls them. It is not an app point: `AppPointName` and `APP_POINT_NAMES` are unchanged, it needs no capability or permission, and the worker's description says whether a plugin has it.
+- Protocol 2: `AppSandboxMethod` gains `devState`, with `AppSandboxArgs.devState` (`[op: 'save' | 'restore', value: Json]`, no context) and `AppSandboxResults.devState` (`Json`).
+
 ## 1.31.0 — 2026-12-03
 
 The app surface (ADR 0137 D2 to D5 and D13; Plan E brief B841, shaped by the B840 spike's S1, S5, S12 and T3). `API_VERSION` is `1.31.0`; 1.28.0 stays reserved for Plan C's brief B782. Types only, in new files under `src/app/`, plus four small helpers and some constants; no host code. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Every new member is `@experimental` (it may change in any minor until ADR 0137's close makes it stable); a third-party plugin that uses an app point lists it in its manifest's `experimental`.

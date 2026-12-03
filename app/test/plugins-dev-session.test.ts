@@ -120,4 +120,47 @@ describe('dev mode, from a saved file to a new command', () => {
     expect(restarts.every((restart) => restart.ok)).toBe(true);
     devMode.dispose();
   });
+
+  it('hands the plugin its own memory across a restart (devState, plugin API 1.32.0)', async () => {
+    // A counter that keeps its count in memory; `edition` changes the bundle's text.
+    const counter = (edition: number): string =>
+      `let count = 0; defineMsmPlugin({ id: 'maker.board', apiVersion: '^1.32.0', contributes: { commands: [{ id: 'maker.board.count', title: 'Count ${edition}', run() { count += 1; return count; } }], devState: { save() { return { count }; }, restore(value) { count = value.count; } } } });`;
+    await mkdir(join(folder, 'dist'), { recursive: true });
+    await writeFile(
+      join(folder, 'msm-plugin.json'),
+      JSON.stringify({ ...MANIFEST, apiVersion: '^1.32.0' }),
+    );
+    await writeFile(join(folder, 'dist', 'main.js'), counter(1));
+    service = withPluginDev(createPluginsService({ msmHome: home, openPath: async () => '' }), {
+      msmHome: home,
+      pickFolder: async () => null,
+    });
+    expect(await service.devAddPath(folder)).toMatchObject({ ok: true });
+    const platform = { plugins: service } as unknown as Pick<PlatformAdapter, 'plugins'>;
+    registry = new PluginRegistry(platform, {
+      builtIns: builtInPlugins,
+      spawn: vmWorkers().spawn,
+      appStorage: memoryStorageBackend(),
+      heartbeat: false,
+    });
+    await registry.loadAll();
+    const count = async (): Promise<unknown> =>
+      registry?.callApp('maker.board', 'command', [
+        'maker.board.count',
+        { settings: {}, language: 'en' } as never,
+      ]);
+    expect(await count()).toBe(1);
+    expect(await count()).toBe(2);
+    const title = (): string => String(registry?.appPoints('commands')[0]?.entry.data.title);
+    expect(title()).toBe('Count 1');
+
+    const devMode = new DevMode(registry, service);
+    await devMode.refresh();
+    await writeFile(join(folder, 'dist', 'main.js'), counter(2));
+    await timeUntil(() => title() === 'Count 2', performance.now());
+    await devMode.settled();
+    // The new worker started from the old one's count, not from 0.
+    expect(await count()).toBe(3);
+    devMode.dispose();
+  });
 });

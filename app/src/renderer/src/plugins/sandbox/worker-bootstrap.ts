@@ -349,6 +349,14 @@ export function workerBootstrap(
 
   const handleApp = async (request: SandboxRequest): Promise<unknown> => {
     const args = request.args;
+    if (request.method === 'devState') {
+      // Dev mode's state handover (plugin API 1.32.0): no context, so no host calls.
+      const devState = (plugin?.contributes as Obj | undefined)?.devState as Obj | undefined;
+      if (typeof devState !== 'object' || devState === null) return null;
+      if (args[0] === 'save') return (await invoke(devState, 'save', [])) ?? null;
+      await invoke(devState, 'restore', [args[1]]);
+      return null;
+    }
     const data = (args[args.length - 1] ?? {}) as Obj;
     const context = contextFor(request.id, data);
     switch (request.method) {
@@ -565,6 +573,13 @@ export function workerBootstrap(
         protocol: 2,
         searchData:
           typeof raw === 'object' && raw !== null && typeof (raw as Obj).searchData === 'function',
+        devState:
+          typeof raw === 'object' &&
+          raw !== null &&
+          typeof (raw as Obj).devState === 'object' &&
+          (raw as Obj).devState !== null &&
+          typeof ((raw as Obj).devState as Obj).save === 'function' &&
+          typeof ((raw as Obj).devState as Obj).restore === 'function',
       },
     });
   });

@@ -262,6 +262,13 @@ export interface TestHost {
     hook: HookEvent | HookName,
     options?: Omit<CallOptions, 'action'>,
   ): Promise<{ hookId: string; result: HookResult | null }[]>;
+  /**
+   * Dev mode's state handover (plugin API 1.32.0): what `contributes.devState.save` returns, as
+   * the app asks the worker about to stop; `null` when the plugin has none.
+   */
+  saveDevState(): Promise<Json>;
+  /** Hands a value to `contributes.devState.restore`, as the app does in the new worker. */
+  restoreDevState(value: Json): Promise<void>;
   /** Stops the plugin; later requests reject with `plugin.unavailable`. */
   terminate(): void;
 }
@@ -986,6 +993,12 @@ export function createTestHost(
         results.push({ hookId, result });
       }
       return results;
+    },
+    async saveDevState() {
+      return (await request('devState', ['save', null])) as Json;
+    },
+    async restoreDevState(value) {
+      await request('devState', ['restore', value]);
     },
     terminate() {
       stop(new PluginTestError('plugin.unavailable', 'The plugin was terminated.'), 'terminated');

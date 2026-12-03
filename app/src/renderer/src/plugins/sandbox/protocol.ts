@@ -57,6 +57,7 @@ export const APP_SANDBOX_METHODS: readonly AppSandboxMethod[] = Object.freeze([
   'exportStep',
   'hook',
   'liveViewDraw',
+  'devState',
 ] as const);
 
 /** Whether `method` is one of protocol 2's app methods. */
@@ -154,6 +155,11 @@ export interface PluginDescription {
    * the data once with the `searchData` method. Absent from older workers' descriptions.
    */
   searchData?: boolean;
+  /**
+   * Whether `contributes.devState` has `save` and `restore` (plugin API 1.32.0): dev mode then
+   * hands the plugin's own memory across a restart. Absent from older workers' descriptions.
+   */
+  devState?: boolean;
   /** `2` from a bootstrap that speaks protocol 2 (B842); absent from older ones. */
   protocol?: number;
 }

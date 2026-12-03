@@ -173,6 +173,22 @@ const codeOfError = (error: unknown): string | undefined => {
  * A stand-in for a plugin's worker that always reaches the one running now: the facade's
  * functions call through it, so a reload keeps the kinds registered once working.
  */
+/**
+ * Dev mode's state handover (plugin API 1.32.0, B860): what the old worker's
+ * `contributes.devState.save` returns goes to the new worker's `restore`, when both described
+ * one. A failure in either only means the plugin starts afresh.
+ */
+async function handOverDevState(from: PluginWorker, to: PluginWorker): Promise<void> {
+  try {
+    const [before, after] = await Promise.all([from.ready, to.ready]);
+    if (before.devState !== true || after.devState !== true) return;
+    const value = await from.call('devState', ['save', null]);
+    await to.call('devState', ['restore', value]);
+  } catch {
+    // A fresh start.
+  }
+}
+
 export class WorkerSlot implements Pick<PluginWorker, 'call'> {
   #worker: PluginWorker | null = null;
   readonly #pluginId: string;
@@ -427,7 +443,9 @@ export class PluginRegistry implements ExternalPluginSet {
    * starts while the old one still runs; then the old one stops and the listeners hear "stopped"
    * and "running" in one task, so an open view draws itself afresh with its held values and
    * state (`views/events.ts`) without a frame of "This plugin stopped". A plugin whose new files
-   * do not start stays stopped with its problems until the next change.
+   * do not start stays stopped with its problems until the next change. Between the two, a
+   * plugin with `devState` (plugin API 1.32.0, B860) hands its own memory from the old worker to
+   * the new one; only dev mode restarts, so only dev mode calls it.
    */
   restart(pluginId: string): Promise<ExternalPluginState | undefined> {
     return this.#enqueue(async () => {
@@ -453,6 +471,8 @@ export class PluginRegistry implements ExternalPluginSet {
       const started = await this.#start(service, entry);
       record?.unwatch?.();
       await this.#admit(started);
+      const fresh = this.#entries.get(pluginId)?.slot.worker ?? null;
+      if (old !== null && fresh !== null && fresh !== old) await handOverDevState(old, fresh);
       if (old !== null && this.#entries.get(pluginId)?.slot.worker !== old) old.terminate();
       this.#order(list);
       const now = this.#entries.get(pluginId);

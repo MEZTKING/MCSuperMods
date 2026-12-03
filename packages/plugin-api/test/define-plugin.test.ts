@@ -33,6 +33,6 @@ describe('definePlugin', () => {
   });
 
   it('exposes the API version', () => {
-    expect(API_VERSION).toBe('1.31.0');
+    expect(API_VERSION).toBe('1.32.0');
   });
 });

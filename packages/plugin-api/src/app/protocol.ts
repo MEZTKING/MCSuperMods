@@ -98,7 +98,8 @@ export type AppSandboxMethod =
   | 'tryItTool'
   | 'exportStep'
   | 'hook'
-  | 'liveViewDraw';
+  | 'liveViewDraw'
+  | 'devState';
 
 /**
  * The arguments of each {@link AppSandboxMethod}. A view is named by its id and an instance id
@@ -130,6 +131,12 @@ export interface AppSandboxArgs {
     input: LiveViewDrawInput,
     context: CallContextData,
   ];
+  /**
+   * Dev mode only (since 1.32.0): `save` asks the worker about to stop for
+   * `AppContributions.devState.save`'s value (`value` is `null`); `restore` hands it to the
+   * worker that replaces it. No context: neither function may call the host.
+   */
+  devState: [op: 'save' | 'restore', value: Json];
 }
 
 /**
@@ -156,6 +163,8 @@ export interface AppSandboxResults {
   hook: HookResult | null;
   /** Drawn. */
   liveViewDraw: null;
+  /** What `save` returned; `null` after `restore`, or when the plugin has no `devState`. */
+  devState: Json;
 }
 
 /**

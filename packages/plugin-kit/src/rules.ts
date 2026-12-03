@@ -191,6 +191,7 @@ export const SANDBOX_DEADLINES: Readonly<Record<SandboxMethod, number>> = Object
   exportStep: APP_PLUGIN_DEADLINES_MS.exportStep,
   hook: APP_PLUGIN_DEADLINES_MS.hook,
   liveViewDraw: 1000,
+  devState: 1000,
 });
 
 /** The app methods of protocol 2. */
@@ -204,6 +205,7 @@ export const APP_METHODS: ReadonlySet<string> = new Set<AppSandboxMethod>([
   'exportStep',
   'hook',
   'liveViewDraw',
+  'devState',
 ]);
 
 /** How long the host may take to answer one of the plugin's calls (the app's `HOST_CALL_DEADLINES_MS`). */

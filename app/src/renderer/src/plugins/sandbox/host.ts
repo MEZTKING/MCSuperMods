@@ -71,6 +71,8 @@ export const SANDBOX_DEADLINES: Readonly<Record<SandboxMethod, number>> = Object
   exportStep: APP_PLUGIN_DEADLINES_MS.exportStep,
   hook: APP_PLUGIN_DEADLINES_MS.hook,
   liveViewDraw: 1000,
+  // Dev mode's state handover (plugin API 1.32.0): a failure only means a fresh start.
+  devState: 1000,
 });
 
 /** How long the host may take to answer one of the plugin's calls. */

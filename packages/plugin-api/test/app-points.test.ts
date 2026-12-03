@@ -15,6 +15,7 @@ import {
   type CommandContext,
   type CommandPlacement,
   type CommandResult,
+  type DevStateContribution,
   definePlugin,
   type ElementMeta,
   EXPERIMENTAL_POINTS,
@@ -284,5 +285,32 @@ describe('the app surface (1.31.0, ADR 0137)', () => {
       contributes: { themes: [], hooks: [], text: [{ language: 'fr', strings: { Hi: 'Salut' } }] },
     });
     expect(plugin.contributes.text?.[0]?.language).toBe('fr');
+  });
+});
+
+describe("dev mode's state handover (1.32.0)", () => {
+  it('is an optional member of AppContributions, not an app point', () => {
+    expectTypeOf<AppContributions['devState']>().toEqualTypeOf<DevStateContribution | undefined>();
+    expectTypeOf<AppPointName>().not.toEqualTypeOf<'devState'>();
+    expect(APP_POINT_NAMES).not.toContain('devState');
+    expectTypeOf<AppSandboxArgs['devState']>().toEqualTypeOf<
+      [op: 'save' | 'restore', value: import('../src/index').Json]
+    >();
+    let kept: import('../src/index').Json = null;
+    const plugin = definePlugin({
+      id: 'x.dev',
+      apiVersion: '^1.32.0',
+      contributes: {
+        devState: {
+          save: () => ({ count: 3 }),
+          restore: (value) => {
+            kept = value;
+          },
+        },
+      },
+    });
+    const saved = plugin.contributes.devState?.save() ?? null;
+    plugin.contributes.devState?.restore(saved);
+    expect(kept).toEqual({ count: 3 });
   });
 });

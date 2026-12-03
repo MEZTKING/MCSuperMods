@@ -9,6 +9,7 @@
 
 import type { AiToolContribution } from './ai-tools';
 import type { ShortcutContribution } from './commands';
+import type { DevStateContribution } from './dev-state';
 import type { ExportStepContribution } from './export-steps';
 import type { FixContribution } from './fixes';
 import type { HomeRow } from './home';
@@ -61,14 +62,22 @@ export interface AppContributions {
    * plugin ships them as `locales/<language>.json` files named in its manifest.
    */
   text?: PluginLocale[];
+  /**
+   * Dev mode's state handover (since 1.32.0): not an app point, needs no capability or
+   * permission, and is called only while the plugin is loaded in dev mode; see
+   * {@link DevStateContribution}.
+   *
+   * @experimental
+   */
+  devState?: DevStateContribution;
 }
 
 /**
- * The name of one of the fifteen app points.
+ * The name of one of the fifteen app points (`devState`, since 1.32.0, is not one).
  *
  * @experimental
  */
-export type AppPointName = 'commands' | keyof AppContributions;
+export type AppPointName = 'commands' | Exclude<keyof AppContributions, 'devState'>;
 
 /**
  * Every {@link AppPointName}, in the order of ADR 0137 D2.

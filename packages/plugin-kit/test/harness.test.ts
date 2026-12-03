@@ -411,4 +411,34 @@ describe('the test host', () => {
     expect(host.state).toBe('terminated');
     await expect(host.runCommand('test.a')).rejects.toMatchObject({ code: 'plugin.unavailable' });
   });
+
+  it('hands dev mode state from one start to the next (plugin API 1.32.0)', async () => {
+    const counter = () => {
+      let count = 0;
+      return plugin(
+        { 'test.count': () => ++count },
+        {
+          devState: {
+            save: () => ({ count }),
+            restore: (value: { count: number }) => {
+              count = value.count;
+            },
+          },
+        },
+      );
+    };
+    const first = createTestHost(counter());
+    expect((await first.ready).devState).toBe(true);
+    await first.runCommand('test.count');
+    await first.runCommand('test.count');
+    const saved = await first.saveDevState();
+    expect(saved).toEqual({ count: 2 });
+    first.terminate();
+    const second = createTestHost(counter());
+    await second.restoreDevState(saved);
+    expect(await second.runCommand('test.count')).toBe(3);
+    const without = createTestHost(plugin({ 'test.a': () => 1 }));
+    expect((await without.ready).devState).toBe(false);
+    expect(await without.saveDevState()).toBeNull();
+  });
 });

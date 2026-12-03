@@ -36,6 +36,8 @@ export interface PluginDescription {
   protocol: 2;
   /** Whether `contributes.searchData` is a function. */
   searchData: boolean;
+  /** Whether `contributes.devState` has `save` and `restore` (plugin API 1.32.0). */
+  devState: boolean;
 }
 
 /** What the plugin's side is given at start (the app's `BootstrapInit`). */
@@ -284,6 +286,14 @@ export function createWorkerSide(
   });
 
   const handleApp = async (request: Obj, method: string, args: unknown[]): Promise<unknown> => {
+    if (method === 'devState') {
+      // Dev mode's state handover (plugin API 1.32.0): no context, so no host calls.
+      const devState = (own?.contributes as Obj | undefined)?.devState as Obj | undefined;
+      if (typeof devState !== 'object' || devState === null) return null;
+      if (args[0] === 'save') return (await invoke(devState, 'save', [])) ?? null;
+      await invoke(devState, 'restore', [args[1]]);
+      return null;
+    }
     const data = (args[args.length - 1] ?? {}) as Obj;
     const context = contextFor(request.id as number, data);
     switch (method) {
@@ -497,5 +507,12 @@ export function describePlugin(plugin: Record<string, unknown>): PluginDescripti
     protocol: 2,
     searchData:
       typeof raw === 'object' && raw !== null && typeof (raw as Obj).searchData === 'function',
+    devState:
+      typeof raw === 'object' &&
+      raw !== null &&
+      typeof (raw as Obj).devState === 'object' &&
+      (raw as Obj).devState !== null &&
+      typeof ((raw as Obj).devState as Obj).save === 'function' &&
+      typeof ((raw as Obj).devState as Obj).restore === 'function',
   };
 }

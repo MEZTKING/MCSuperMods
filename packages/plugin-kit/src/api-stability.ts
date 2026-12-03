@@ -48,6 +48,7 @@ export const API_STABILITY: Readonly<Record<string, ApiStability>> = Object.free
   CommandPlacement: { experimental: true },
   CommandResult: { experimental: true },
   ContentCapability: { experimental: true },
+  DevStateContribution: { experimental: true },
   EXPERIMENTAL_POINTS: { experimental: true },
   ElementQuery: { experimental: true },
   ElementSummary: { experimental: true },

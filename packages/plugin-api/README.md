@@ -60,6 +60,8 @@ A plugin declares the range it supports in `apiVersion` (for example `^1.0.0`); 
 
 From 1.31.0 a plugin can also change the app itself (ADR 0137): commands with their places and keys, Home rows, Settings pages, Studios and sections from data or drawn from the view kit, live views, fixes, AI helper tools, themes, Try it tools, export steps, hooks and its own words in other languages. Its code still runs only in its sandboxed worker; its screens are trees of plain data the app draws; what it may reach is listed as `permissions` in a version 2 manifest and checked by the app on every call; it changes a mod only by returning a `Changeset`, which the app applies as one undo step. The types live in `src/app/`; the manifest is checked by `validateManifest`.
 
+From 1.32.0 a plugin may also give `devState` (`save()` and `restore(value)`): while it is loaded in dev mode, the app hands what `save` returned in the old worker to `restore` in the new one each time it starts the plugin again after a change. It is not an app point and needs no permission.
+
 ## Documentation
 
 - [Writing plugins](https://meztking.github.io/MCSuperMods/plugins.html), the plugins page of the user guide.
