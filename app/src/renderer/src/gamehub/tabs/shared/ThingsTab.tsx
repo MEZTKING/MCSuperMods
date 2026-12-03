@@ -160,8 +160,8 @@ function GroupList(props: {
                   type="button"
                   data-hub-item=""
                   aria-current={current ? 'true' : undefined}
-                  className={`flex w-full cursor-pointer flex-col items-start rounded px-2 py-1 text-left text-sm hover:bg-bg ${
-                    current ? 'bg-accent/15 text-text' : ''
+                  className={`flex w-full cursor-pointer flex-col items-start rounded px-2 py-1 text-left text-sm ${
+                    current ? 'bg-accent/15 text-text' : 'hover:bg-bg'
                   }`}
                   data-testid="game-hub-item"
                   data-key={item.key}

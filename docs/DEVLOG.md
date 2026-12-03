@@ -12125,3 +12125,43 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B843: the broker can use `isPermittedHost` for the manifest side; `PluginCallErrorCode` names its refusals.
 - B844: import the protocol and `APP_PLUGIN_LIMITS`/`DEADLINES` from the package; the harness's refusal table from `HOST_CALL_PERMISSIONS`.
 - Root `CLAUDE.md`: plugin API 1.31.0 (orchestrator). `target.ts`'s 62 declarations still need their `@stable` tags when its owner next edits it.
+## 2026-12-03 — executor — B730 The Game and map Studio's shell
+
+**What**
+- `app/src/renderer/src/gamehub/` (ADR 0132, plan B730): `GameHub.tsx` is the hub's lazy default export. It has a heading ("Game and map Studio", "Your game: …"), **All game types** / **Back to my game**, **Close**, and the nine tabs of the mock-up in its order as Radix tabs (arrow keys, Home, End). The Game tab shows the catalogue (B731's `Catalogue`) while the mod has no game. The Game and Lobby tabs select the game in the app. The Lobby tab of a mod with no game says it needs a game first.
+- `hub-model.ts`: each tab's why line and **New here?** words. The two tabs still to come (`HUB_COMING`) each have one sentence. `hubGroups(project, tab)` gives each list tab's groups:
+  - Teams and players: teams, the game's roles and kits.
+  - Timers and scores: timers and scores.
+  - Areas: areas and the game's places (the lobby's spawn, each team's bed and respawn, generators, shops, the border's centre).
+  - Command blocks: functions.
+  - Story: goals and dialogs.
+  Each item carries a plain second line: a colour, a size, a length of time, or what the game uses it for ("Where a round is played", "Has a base with a bed", "Given when a round starts", "Ends the round"). Each group has its **Make a new …** (a role is added in the game at `/roles`) and an empty state. `itemShowing` maps a selection back to its item.
+- `hub-store.ts`: `show(projectKey, tab?)`, `hide`, `setTab`, `setCatalogue`, `choose`. The tab is kept per mod by its root folder in local storage (`msm.game-hub-view.v1`, last 50 mods). `HUB_TAB_IDS` is repeated so the main chunk takes none of the hub's words; a test keeps it in step with `HUB_TABS`.
+- `tabs/shared/`:
+  - `hub-context.tsx`: `HubContext`, `useHub`, `HubProvider` and `HubActions` (the handlers of B734's tabs).
+  - `ThingsTab.tsx`: the list on the left and the app's `studio` slot on the right. The chosen thing is remembered per tab and shown again when the tab opens; the arrow keys move through the list.
+  - `TabIntro.tsx`: the why, New here? (Got it, remembered per tab in `msm.game-hub-new-here.v1`) and the "coming" sentence.
+- `TeamsTab`, `TimersTab`, `AreasTab`, `CommandBlocksTab` and `StoryTab` render `ThingsTab`.
+- Tests in `app/test/components/gamehub/`:
+  - `hub-model.test.ts`: the tabs, what each list tab shows for three example mods and an empty one, plain words.
+  - `hub-store.test.ts`.
+  - `GameHub.test.tsx`: keyboard through the tabs, the lists, Make a new one, the remembered thing, an empty mod and no mod, the coming tabs, New here?, and `expectPlain` on every tab's default view for four mods and on every chosen place.
+  - `hub-fixtures.ts`.
+
+**Checks**
+- `pnpm lint` (Biome, check-deps) and `pnpm typecheck` pass. The app suite passes: 474 files, 4,984 tests.
+- `pnpm --filter @msm/app build`; check-size: renderer 20.3 MB of 21 (21,242,542 bytes; the hub is not reachable until B735), first paint 5.3 MB of 6. The asar was not measured: that needs `dist:dir`, and disk is at 11 GB.
+- With a temporary lazy import in `App.tsx` (not committed):
+  - The `GameHub` chunk is 19.4 kB, and the renderer is 21,266,985 bytes (+24.4 kB). First paint stays at 5.3 MB.
+  - Screenshots of every tab at 1280 and 1920, scale 2, with things chosen, in the real app over a Bed Wars-style mod: in the scratchpad folder `shots/B730/`.
+
+**Decisions**
+- The Studio on the right is the app's own form for the selected thing (the `studio` prop: `ElementForm`, which picks the Studio through the registry), and the hub selects through the UI store's `navigateTo` (or an `onOpen` prop). The hub imports no Studio, and every Studio host context stays in `App.tsx`.
+- A role or a place inside the game opens the game's Studio at that field. The remembered item stays marked after the form clears the pointer.
+- Tabs read everything through `useHub()`. B731's catalogue, B732's Game and Lobby tabs and B734's Map and Test and share tabs therefore need no props from the shell.
+- The Command blocks and Story tab files (B721 stubs, not in the brief's owner list) were edited: the brief's scope asks them to show what is coming and what works today.
+- An item's hover colour applies only when it is not the current one (the screenshots showed the current item's mark hidden under the pointer).
+
+**Next**
+- B735 renders `lazy(() => import('./gamehub/GameHub'))` when `useHubStore` is `open`, with `project`, `root` (`snapshot.root`), `studio={form}`, `onMakeNew={(kind) => setDialog({ type: 'element', kind })}` and `actions`. It calls `useHubStore.getState().show(hubProjectKey(root, name), 'game')` from Make this, Home's row, More, the palette and a game's row.
+- B731 fills `Catalogue` (shown on the Game tab with no game, and by All game types). B732 fills `GameTab` and `LobbyTab` with `useHub().game` (the game is already selected, so `useHub().studio` is the Game Studio). B734 fills `MapTab` and `TestShareTab` from `useHub().actions`.
