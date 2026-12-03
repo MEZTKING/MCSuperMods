@@ -12385,3 +12385,21 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - B735: pass `actions` (see the plan's notes) and the search words "map maker", "export as a map", "test and share", "share my game".
 - B737: e2e over both tabs.
+
+## 2026-12-03 — executor — B768 MultiMC and CurseForge
+
+**What**
+- MultiMC and PolyMC (ADR 0133 D4): when there is no Prism Launcher folder, instances are made in the first MultiMC or PolyMC folder added in Settings that the launcher has started in (it holds `multimc.cfg` or `polymc.cfg`; a folder without one is never written into). Same writer, same `.msm-staging` staging, `InstanceType=OneSix` always. The differences live in `packages/interop/src/instances/mmc-writer.ts`: `mmcFlavourOf` (which launcher a folder is), `MMC_FLAVOURS` (opens a world with `--world`: Prism and MultiMC yes, PolyMC no; brings its own Java: Prism only) and `flavourSentences` (the card says MultiMC and PolyMC need a Java the user picks, and that PolyMC users choose the copied world from Singleplayer). `instances.ts` plans, makes, lists and starts there: the MultiMC program with `--dir`/`--launch`/`--server`, no `--world` for PolyMC (the launch note names the world).
+- CurseForge (B760 N6): no written instance. New `packages/interop/src/instances/curseforge-profile.ts` builds the profile `.zip` its app imports: `manifest.json` (`manifestType` `minecraftModpack`, `manifestVersion` 1, `minecraft.modLoaders` `fabric-<loader>` primary, no `files`, `overrides`) and the content jar and Fabric API in `overrides/mods/`, deterministic bytes; `describeCurseForgeProfile` and `CURSEFORGE_IMPORT_STEPS` give the card's words (Import, Import Profile .zip, All Files with its tick). `instances.curseForgeProfile` checks the jars, asks where to save, refuses any path inside a launcher's folders (Prism, MultiMC, CurseForge, through links too), then fetches Fabric API from the cache and writes the file.
+- Tests: interop `mmc-flavours.test.ts` (D5 on a made-up MultiMC root and a PolyMC root full of foreign instances, every recipe twice on both targets; the flavour facts and sentences) and `curseforge-profile.test.ts` (N6's fields, read back by MSM's own CurseForge reader; refusals; the card); app `instances-launchers.test.ts` (MultiMC plan, make, list, launch and D5; PolyMC; Prism first; a folder never started in; the profile saved, refused inside a CurseForge, Prism or linked folder with those folders byte for byte the same, cancelled, no mod, no dialog) and a PolyMC case in `plain-play.test.ts`.
+- Checks: `pnpm lint`, `pnpm typecheck`, `@msm/interop` tests (345), the app's main, IPC and instances tests (834).
+
+**Decisions**
+- Prism comes first; a MultiMC folder is used only without one. A folder from Settings counts only once its launcher has written its config file.
+- The plan's `launcher` (shared/platform.ts and the IPC contract) now allows `multimc` and `polymc`; `InstanceLaunchResult.note` may be set on a launch that started (PolyMC and a copied world). The save dialog is wired in `node-platform.ts`.
+- The profile is built only after the save path is chosen and checked, so a cancel downloads nothing.
+
+**Next**
+- The Windows checks: MultiMC lists and starts the instance and which Java it uses for 26.3; PolyMC starts it and the world is chosen by hand; CurseForge imports the profile with All Files and its tick, the click count, and whether Fabric for 26.3 and the 26.4 snapshot is offered (N16 items 9 to 11). The manifest fields are third-party descriptions (verify at implementation).
+- The renderer: a **Make a CurseForge profile** button (Play menu or the install target's CurseForge note) showing `describeCurseForgeProfile` and the steps; the Plain play notice showing the launch note when it is set.
+- Play and Test in Minecraft still run only in Prism (`findPrismRoot` in `test-in-minecraft.ts`).
