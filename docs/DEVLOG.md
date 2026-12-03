@@ -12515,3 +12515,26 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - Lifesteal: the "kept out" message rounds up to whole minutes. With the fixture's 5 seconds it says "a minute" (`mechanics/hearts.ts`). The defaults are not affected.
 - `tools/community-repo/examples.ts` should learn the four game-type mirror folders (`examples/games/<id>/`, B733).
 - The user's in-game checks, from the README.
+
+## 2026-12-03 — executor — B771 guide, AI helper lines and golden queries for instances
+
+**What**
+- New guide page `docs/guide/instances.md`, **Instances and servers**: the five kinds MCSuperMods makes (MCSuperMods Test, Plain, Pack, Map and Server), the card before anything is made (Make it and play, Use one of mine instead…, Do this by itself next time, More options), Test without mods, a modpack's and a map's own instance, Play with friends (the EULA tick, Copy the address for friends, Join, Restart the server, Stop and the four limits), the launchers (Prism Launcher; MultiMC and PolyMC; CurseForge; the official launcher), Instances MSM made, the marker rule and the limits of plan section 7. Labels read from `components/instances/`, `PlayControls.tsx`, `ModpacksDialog.tsx`, `ExportMapDialog.tsx`, `SettingsDialog.tsx` and main's card sentences.
+- `playing-and-testing.md`: Play with friends in the Play menu, Instances MSM made trimmed to point to the new page, Restart the server in Troubleshooting. `modpacks.md`: Test modpack in Minecraft makes and uses MCSuperMods Pack <name> (<mc>), never MCSuperMods Test, with the refusal message. `maps.md`: "Open this map … in a later version" replaced by **Open in my launcher** for both kinds of map. Sidebar entry and README row.
+- The AI helper's app map (`packages/ai/src/prompt/app-map.ts`) has an Instances paragraph (889 characters) with its labels in `APP_MAP_LABELS`, each pinned by `checkAppMap` to `instances/words.ts`, `PlainPlay.tsx`, `server-words.ts` and `ExportMapDialog.tsx`. The prompt is 105,790 characters; the budget is raised from 105,000 to 106,000 with its line in ADR 0125 D7; new pinned hash.
+- Golden queries: "test without mods", "curseforge profile" and "multimc" are counted and first on every configuration; "make an instance" waits (`needs`).
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck` pass; `packages/ai` tests 149 of 149; the app's AI prompt truth tests and guide test 70 of 70; the search golden test 14 of 14, first 233 of 239 (97.5 %) on the empty mod and 256 of 262 (97.7 %) on the sample mod, the same rates and the same six misses as before; the docs site builds.
+
+**Decisions**
+- "make an instance" is a make query, so the search puts the vanilla test instance's example first and the guide section second. Making it first needs a search line in app source, so it is recorded with `needs` and not counted.
+- "play with friends" is not added: its palette command comes with B735.
+- The launchers' facts B768 left unchecked (MultiMC's Java for 26.3, PolyMC and `--world`) are written "(verify at implementation)". The CurseForge profile file has no button in the app yet, so the guide says it comes in a later version.
+- A "Prism Launcher" heading took the query "prism launcher" from Settings; Prism is a sentence of Which launchers instead.
+
+**Next**
+- B735: the palette command `playWithFriends` and the golden query "play with friends".
+- A search line (command or Home entry) for making an instance, then drop `needs` from "make an instance".
+- A Make a CurseForge profile button (`describeCurseForgeProfile`, `CURSEFORGE_IMPORT_STEPS`), then the guide's CurseForge section.
+- `docs/CLAUDE.md`'s list of guide pages lacks `instances.md`.
