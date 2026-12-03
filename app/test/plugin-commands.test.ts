@@ -19,9 +19,9 @@ import {
   pluginChangeItems,
 } from '../src/renderer/src/commands/plugin-commands';
 import { builtInPlugins } from '../src/renderer/src/plugins/built-in';
-import { commandEntries } from '../src/renderer/src/search/sources/commands';
 import { memoryStorageBackend } from '../src/renderer/src/plugins/host-services/storage';
 import { startPluginRegistry } from '../src/renderer/src/plugins/registry';
+import { commandEntries } from '../src/renderer/src/search/sources/commands';
 import {
   keysLabel,
   keysOfEvent,
