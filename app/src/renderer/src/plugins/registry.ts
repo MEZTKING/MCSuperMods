@@ -215,7 +215,7 @@ export class PluginRegistry implements ExternalPluginSet {
   #projectRoot: string | null = null;
   /** Each plugin's words from its locale files, read with its bundle (B849). */
   readonly #localeWords = new Map<string, PluginWords>();
-  /** What each plugin was granted at its last start (B854: the AI helper offers by it). */
+  /** What each plugin was granted at its last start (B854: the AI helper offers by it; B855: hooks check `game:hooks`). */
   readonly #granted = new Map<string, GrantedPermissions>();
   /** Each plugin's Home pictures (base64 PNGs by path), read with its bundle (B849). */
   readonly #pictures = new Map<string, Readonly<Record<string, string>>>();
@@ -602,9 +602,6 @@ export class PluginRegistry implements ExternalPluginSet {
 
   /** The permission logs by plugin id, from the first start. */
   readonly #logs = new Map<string, PermissionLog>();
-  /** What each plugin was granted at its last start (B855: hooks check `game:hooks`). */
-  readonly #granted = new Map<string, GrantedPermissions>();
-
   /** Whether a plugin was granted `code` when it last started (B855). */
   mayUse(pluginId: string, code: PluginPermissionCode): boolean {
     return this.#granted.get(pluginId)?.codes.has(code) ?? false;
