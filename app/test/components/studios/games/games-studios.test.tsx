@@ -182,8 +182,8 @@ const SAMPLES: readonly {
 
 describe('the games Studio entries', () => {
   it('has one lazy Studio with a Very easy list per games kind', () => {
-    // The Game and Kit Studios (ADR 0132) are listed since B724 listed their kinds; until B732
-    // they are B721's stubs.
+    // The Game and Kit Studios (ADR 0132) are listed since B724 listed their kinds; B732 made
+    // them (`game-studio.test.tsx`, `kit-studio.test.tsx`).
     expect(studios.map((entry) => entry.kindId)).toEqual([
       'msm:world_setup',
       'msm:one_block',
