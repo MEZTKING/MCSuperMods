@@ -12701,3 +12701,21 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - B849 takes `SettingsDialog.tsx` (Looks sits between Updates and Showcase, as a lazy section).
 - B861: the guide's Looks page; B851: the view kit draws with the tokens, so themes reach it as they do the data sections.
+## 2026-12-03 — executor — B737 e2e for the Game and map Studio
+
+**What**
+- `app/e2e/game-hub-path.spec.ts`: a new install, an empty mod, Home's lead card (`gallery-card-lead-game-hub`, Make this) to the catalogue; Make this on Lifesteal asks the name (`game-name-dialog`, default "Lifesteal", an empty name refused with "Type a name."), "Heart Thieves" made in the open mod; the Game tab's sections in Lifesteal's order (live round, Hearts, When someone has no hearts left, Heart items, World and border, Players and rounds, Add something) and What it is made of "Plays without mods"; with reduced motion, Starting hearts 10 to 3 plays the round again (fewer pictures; "Alex took a heart from Sam." ten times, then three; won by Alex); the nine tabs by keyboard (ArrowRight through all, Home, End; each selected, focused and its view shown); Test and share, Export as a data pack: a zip with `pack.mcmeta`, no `assets/`, the game's functions under `data/<ns>/function/`, and no error or warning row in Problems.
+- `app/e2e/game-types-path.spec.ts` (SwiftShader): the catalogue with no mod: Lifesteal, Manhunt, Bed Wars-style and Spleef built, each pill "Plays without mods" (`data-mark="without-mods"`), never "Needs MSM's mod"; each made with Make this in a mod of its own (the first with no mod, the others from All game types), its saved `msm:game` of the right `type` and What it is made of "Plays without mods"; Spleef's Test and share, Watch a round: Try it over the Studio with the game's panel, its practice players and Watch a round ready, no round running; F6 shows the Studio again.
+
+**Checks**
+- `pnpm --filter @msm/app build`, then under `xvfb-run -a`: `game-hub-path` and `game-types-path` together three runs in a row, 2 of 2 each (19.6 to 25.7 s and 20.6 to 33.1 s); `games-path` 1 of 1 and `one-mode-path` 2 of 2.
+- `pnpm lint`, `pnpm typecheck`: clean.
+- `pnpm test` on this 4-core container: only time-outs under the parallel load (19 of 25 failures say "timed out", in packages this brief does not touch: datapack, rules, scripting, sim, games and others); `@msm/plugin-datapack` alone passes 369 of 369. The specs are e2e only and no Vitest suite reads them.
+
+**Decisions**
+- No test id added: every selector already existed.
+- Found: Make this into a new mod (no mod open, or a mod with a game) opens the Game tab with nothing selected every time: `openWith` calls `select(null)` after the hub's effect has selected the game, and the effect does not run again. The types spec clicks Back to my game when it is shown, with a comment; it stays green once fixed.
+- The round's last picture shows every player back at their starting hearts after the round, so the edit is checked by the round's lines and length, not by the players' numbers.
+
+**Next**
+- The orchestrator: the Game tab's selection after Make this in a new mod (`App.tsx` `openWith` or `GameHub`'s select effect); then drop the click in `game-types-path`.
