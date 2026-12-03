@@ -67,6 +67,7 @@ import {
   projectStorageBackend,
   type StorageBackend,
 } from './host-services/storage';
+import { parseLocales } from './manifest';
 import {
   BUSY_MESSAGE,
   type CallHooks,
@@ -75,6 +76,7 @@ import {
   SandboxError,
 } from './sandbox/host';
 import type { ContributionDescription, SandboxMethod } from './sandbox/protocol';
+import { joinWords, NO_WORDS, type PluginWords } from './text';
 
 /** What the registry needs from the session: the project for `project:read`. */
 export interface RegistrySession extends SessionLike {}
@@ -150,6 +152,18 @@ interface Entry {
   offForProject?: boolean;
 }
 
+/**
+ * What every app request's context gets from the host (B849): the plugin's Settings values and
+ * the language of its words. Set by `main.tsx` once the settings store is connected; until then
+ * a request carries what its caller gave.
+ */
+export interface CallContextSource {
+  /** The plugin's settings values now. */
+  settings(pluginId: string): Promise<Readonly<Record<string, unknown>>>;
+  /** The language the plugin's words are shown in. */
+  language(): string;
+}
+
 /** One app point entry of a running plugin. */
 export interface AppPointEntry {
   pluginId: string;
@@ -194,6 +208,12 @@ export class PluginRegistry implements ExternalPluginSet {
   #queue: Promise<unknown> = Promise.resolve();
   /** The open mod's folder, for the plugins turned off for one mod. */
   #projectRoot: string | null = null;
+  /** Each plugin's words from its locale files, read with its bundle (B849). */
+  readonly #localeWords = new Map<string, PluginWords>();
+  /** Each plugin's Home pictures (base64 PNGs by path), read with its bundle (B849). */
+  readonly #pictures = new Map<string, Readonly<Record<string, string>>>();
+  /** The settings and language every app request carries (B849). */
+  #callContext: CallContextSource | null = null;
 
   constructor(platform: Pick<PlatformAdapter, 'plugins'>, options: PluginRegistryOptions = {}) {
     this.#service = platform.plugins;
@@ -445,6 +465,31 @@ export class PluginRegistry implements ExternalPluginSet {
     return `action-${this.#actions}-${Math.random().toString(36).slice(2)}`;
   }
 
+  /**
+   * A plugin's own words (B849): its locale files joined with its `text` entries from code; the
+   * files win. Empty for a plugin that has none.
+   */
+  words(pluginId: string): PluginWords {
+    const entry = this.#entries.get(pluginId);
+    const files = this.#localeWords.get(pluginId);
+    const fromCode = entry?.appPoints.text ?? [];
+    if (files === undefined && fromCode.length === 0) return NO_WORDS;
+    return joinWords(files, fromCode);
+  }
+
+  /** A plugin's Home pictures as main read them (base64 PNGs by path in its package). */
+  pictures(pluginId: string): Readonly<Record<string, string>> {
+    return this.#pictures.get(pluginId) ?? {};
+  }
+
+  /**
+   * Sets what every app request's context carries from the host: the plugin's Settings values
+   * and the language (B849). `null` leaves each request as its caller made it.
+   */
+  setCallContext(source: CallContextSource | null): void {
+    this.#callContext = source;
+  }
+
   /** The entries of one app point across the running plugins, in folder order. */
   appPoints(point: AppPointName): AppPointEntry[] {
     const out: AppPointEntry[] = [];
@@ -475,6 +520,25 @@ export class PluginRegistry implements ExternalPluginSet {
     if (last !== undefined && typeof last === 'object' && last?.target !== undefined) {
       list[list.length - 1] = { ...last, target: toTargetFacts(last.target) };
     }
+    // The context's settings and language come from the host (B849), not from the caller.
+    const source = this.#callContext;
+    const context = list[list.length - 1] as Record<string, unknown> | undefined;
+    if (
+      source !== null &&
+      context !== undefined &&
+      typeof context === 'object' &&
+      context !== null &&
+      'settings' in context &&
+      'language' in context
+    ) {
+      return source.settings(pluginId).then(
+        (settings) => {
+          list[list.length - 1] = { ...context, settings, language: source.language() };
+          return entry.slot.call(method, list, options.deadlineMs, options.hooks);
+        },
+        () => entry.slot.call(method, list, options.deadlineMs, options.hooks),
+      );
+    }
     return entry.slot.call(method, list, options.deadlineMs, options.hooks);
   }
 
@@ -504,13 +568,18 @@ export class PluginRegistry implements ExternalPluginSet {
     const options = this.#options;
     return startExternalPlugin(service, entry, {
       ...options,
-      workerOptions: (manifest, bundle) => ({
-        // What the user granted at install, from main's lock file (B843).
-        granted: grantedPermissions(manifest, bundle.granted),
-        hostCalls: hostCallsFor(this.#hostServices, { id: manifest.id, name: manifest.name }),
-        log,
-        ...(options.heartbeat === undefined ? {} : { heartbeat: options.heartbeat }),
-      }),
+      workerOptions: (manifest, bundle) => {
+        // The plugin's words and Home pictures, for the app's screens (B849).
+        this.#localeWords.set(manifest.id, parseLocales(manifest, bundle.locales).locales);
+        this.#pictures.set(manifest.id, bundle.pictures ?? {});
+        return {
+          // What the user granted at install, from main's lock file (B843).
+          granted: grantedPermissions(manifest, bundle.granted),
+          hostCalls: hostCallsFor(this.#hostServices, { id: manifest.id, name: manifest.name }),
+          log,
+          ...(options.heartbeat === undefined ? {} : { heartbeat: options.heartbeat }),
+        };
+      },
     });
   }
 

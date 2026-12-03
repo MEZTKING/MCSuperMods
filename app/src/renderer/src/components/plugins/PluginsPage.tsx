@@ -21,9 +21,17 @@ import type {
 } from '../../../../shared/platform';
 import type { ExternalPluginState } from '../../plugins/external-plugins';
 import { appStorageBackend, createStorageService } from '../../plugins/host-services/storage';
+import {
+  type PluginSettingsStore,
+  pluginSettingsPages,
+  pluginSettingsStore,
+} from '../../plugins/settings-values';
+import { pluginLanguage, translate } from '../../plugins/text';
+import { usePluginHomeNotes } from '../home/plugin-rows-store';
 import { Button } from '../ui/Button';
 import { InstallQuestion } from './InstallQuestion';
 import { PluginCard } from './PluginCard';
+import { PluginSettingsPage } from './PluginSettingsPage';
 import {
   cardModels,
   installStaged,
@@ -51,6 +59,10 @@ export interface PluginsPageProps {
   onOpenFolder?: (() => Promise<void>) | undefined;
   /** Forgets what a plugin kept on this computer (default: its app-wide store). */
   forget?: (pluginId: string) => Promise<void>;
+  /** Where the plugins' Settings values are kept (default the app's store, B849). */
+  settingsStore?: PluginSettingsStore;
+  /** The language of the plugins' words (default the system's, B849). */
+  language?: string;
 }
 
 /** Forgets a plugin's app-wide store (the per-mod store goes with each mod's folder). */
@@ -115,6 +127,53 @@ export function PluginsPage(props: PluginsPageProps) {
     } catch (problem) {
       setError(`This file cannot be added as a plugin. ${errorText(problem)}`);
     }
+  };
+
+  const settingsStore = props.settingsStore ?? pluginSettingsStore();
+  const language = props.language ?? pluginLanguage();
+  const homeNotes = usePluginHomeNotes();
+  /** A plugin's Settings pages and its Home notes, under its card (B849). */
+  const extraOf = (pluginId: string, name: string) => {
+    const points = registry?.appPoints?.bind(registry);
+    const pages = points === undefined ? [] : pluginSettingsPages({ appPoints: points }, pluginId);
+    const notes = homeNotes.filter((note) => note.pluginId === pluginId);
+    if (pages.length === 0 && notes.length === 0) return { pages, extra: undefined };
+    const words = registry?.words?.(pluginId);
+    return {
+      pages,
+      extra: (
+        <div className="flex flex-col gap-1.5">
+          {pages.length > 0 && (
+            <div className="flex flex-col gap-1" data-testid={`plugin-${pluginId}-settings`}>
+              <h4 className="text-xs font-semibold">Its settings</h4>
+              <PluginSettingsPage
+                pluginId={pluginId}
+                pluginName={words === undefined ? name : translate(words, language, name)}
+                pages={pages}
+                {...(words === undefined ? {} : { words })}
+                language={language}
+                store={settingsStore}
+              />
+            </div>
+          )}
+          {notes.length > 0 && (
+            <div className="flex flex-col gap-0.5" data-testid={`plugin-${pluginId}-home-notes`}>
+              <h4 className="text-xs font-semibold">On Home</h4>
+              {notes.map((note) => (
+                <p key={note.text} className="text-xs text-muted">
+                  {note.text}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      ),
+    };
+  };
+  /** Forgets a plugin's store and its settings (Remove's "also forget", B849). */
+  const forgetAll = async (pluginId: string): Promise<void> => {
+    await (props.forget ?? forgetAppStore)(pluginId);
+    await settingsStore.forget(pluginId);
   };
 
   const safeMode: SafeModeInfo | null = overview?.safeMode ?? null;
@@ -189,42 +248,49 @@ export function PluginsPage(props: PluginsPageProps) {
           </p>
         ) : (
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0" data-testid="plugins-yours">
-            {models.map((model) => (
-              <PluginCard
-                key={model.id}
-                model={model}
-                root={projectRoot}
-                safeMode={safeMode}
-                denied={registry?.permissionLog(model.id)?.recent ?? []}
-                busy={busy}
-                canChange={canChange}
-                onSwitch={(on) => {
-                  if (full !== null) {
-                    void change(() => setPluginOn(full, registry, model, on, projectRoot));
-                  }
-                }}
-                onOffForMod={(off) => {
-                  if (full !== null && projectRoot !== null) {
-                    void change(() => setPluginOffForMod(full, registry, model, projectRoot, off));
-                  }
-                }}
-                onAgain={() => void change(async () => registry?.reload(model.id))}
-                onRemove={(forget) => {
-                  if (full === null) return;
-                  void change(async () => {
-                    const result: PluginChangeResult = await removePlugin(
-                      full,
-                      registry,
-                      model,
-                      forget ? (props.forget ?? forgetAppStore) : undefined,
-                    );
-                    if (!result.ok) throw new Error(result.message);
-                    setNotice(`${model.name} is removed.`);
-                    return null;
-                  });
-                }}
-              />
-            ))}
+            {models.map((model) => {
+              const { pages, extra } = extraOf(model.id, model.name);
+              return (
+                <PluginCard
+                  key={model.id}
+                  model={model}
+                  extra={extra}
+                  remembersSettings={pages.length > 0}
+                  root={projectRoot}
+                  safeMode={safeMode}
+                  denied={registry?.permissionLog(model.id)?.recent ?? []}
+                  busy={busy}
+                  canChange={canChange}
+                  onSwitch={(on) => {
+                    if (full !== null) {
+                      void change(() => setPluginOn(full, registry, model, on, projectRoot));
+                    }
+                  }}
+                  onOffForMod={(off) => {
+                    if (full !== null && projectRoot !== null) {
+                      void change(() =>
+                        setPluginOffForMod(full, registry, model, projectRoot, off),
+                      );
+                    }
+                  }}
+                  onAgain={() => void change(async () => registry?.reload(model.id))}
+                  onRemove={(forget) => {
+                    if (full === null) return;
+                    void change(async () => {
+                      const result: PluginChangeResult = await removePlugin(
+                        full,
+                        registry,
+                        model,
+                        forget ? forgetAll : undefined,
+                      );
+                      if (!result.ok) throw new Error(result.message);
+                      setNotice(`${model.name} is removed.`);
+                      return null;
+                    });
+                  }}
+                />
+              );
+            })}
           </ul>
         )}
       </div>

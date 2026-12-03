@@ -18,19 +18,24 @@
  * (`gallery/HomeGallery.tsx`, built by the host, Featured first and **More ideas** as its last
  * row, layout A). Test ids add `home-hero`, `home-hero-picture`.
  *
+ * The plugins' rows (ADR 0137 D2 `homeRows`, B849) come last, with and without a mod: one row a
+ * plugin, read from `plugin-rows-store.ts` and drawn by the lazy `PluginRows.tsx`
+ * (`home-plugin-rows`).
+ *
  * @packageDocumentation
  */
 
 import type { Project } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
 import { Dices, FilePlus, FolderOpen } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import type { RecentProjectSummary, RecentProjectView } from '../../../../shared/platform';
 import type { ThingPictures } from '../thing-picker/ThingPicker';
 import { Button } from '../ui/Button';
 import { storeTagClass } from './gallery/card-style';
 import { MakeTiles } from './MakeTiles';
 import { MyThings, type ThingPluginItem } from './MyThings';
+import { type PluginHomeCard, usePluginHomeRows } from './plugin-rows-store';
 import type { ThingCard } from './things';
 import type { ShownTile } from './tiles';
 import { YourMods } from './YourMods';
@@ -78,6 +83,22 @@ export interface HomeProps {
   search?: ReactNode;
   /** The hero's picture at its right without a mod (ADR 0129 D5); absent shows none. */
   heroPicture?: ReactNode;
+  /** Opens a card of a plugin's row (B849); absent: the plugins' cards cannot be used. */
+  onPluginCard?(card: PluginHomeCard): void;
+}
+
+/** The plugins' rows (ADR 0137 D2 `homeRows`, B849), a chunk of their own. */
+const PluginRows = lazy(() => import('./PluginRows'));
+
+/** The one slot of the plugins' rows, after the app's own rows; nothing without plugins. */
+function PluginRowsSlot(props: { onOpen: ((card: PluginHomeCard) => void) | undefined }) {
+  const rows = usePluginHomeRows();
+  if (rows.length === 0) return null;
+  return (
+    <Suspense fallback={null}>
+      <PluginRows rows={rows} onOpen={props.onOpen} />
+    </Suspense>
+  );
 }
 
 /** The product name in the hero's tag. */
@@ -209,6 +230,7 @@ export function Home(props: HomeProps) {
               {props.showcase}
             </div>
           )}
+          <PluginRowsSlot onOpen={props.onPluginCard} />
         </div>
       </section>
     );
@@ -238,6 +260,7 @@ export function Home(props: HomeProps) {
         onDelete={props.onDeleteThing}
         {...(props.thingPluginItems === undefined ? {} : { pluginItems: props.thingPluginItems })}
       />
+      <PluginRowsSlot onOpen={props.onPluginCard} />
     </section>
   );
 }

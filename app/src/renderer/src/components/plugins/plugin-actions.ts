@@ -19,6 +19,7 @@ import type {
 } from '../../../../shared/platform';
 import type { ExternalPluginState } from '../../plugins/external-plugins';
 import type { DeniedCall } from '../../plugins/host-services/permissions';
+import type { PluginWords } from '../../plugins/text';
 
 /** What the page needs of the running plugins (`PluginRegistry`). */
 export interface PluginRegistryLike {
@@ -34,6 +35,13 @@ export interface PluginRegistryLike {
   setProject(root: string | null, force?: boolean): Promise<void>;
   /** The calls the plugin made without its permission. */
   permissionLog(pluginId: string): { readonly recent: readonly DeniedCall[] } | undefined;
+  /** The running plugins' Settings pages (B849); absent: no plugin's settings are shown. */
+  appPoints?(point: 'settingsPages'): readonly {
+    pluginId: string;
+    entry: { data: Readonly<Record<string, unknown>> };
+  }[];
+  /** A plugin's own words (B849). */
+  words?(pluginId: string): PluginWords;
 }
 
 /** The badge of a card (the e2e reads its words). */

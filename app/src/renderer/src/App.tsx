@@ -4557,6 +4557,12 @@ export function App({
                 })}
             showcaseOpen={showcaseOpen}
             onShowcaseOpenChange={(open) => usePreferences.getState().setShowcaseOpen(open)}
+            onPluginCard={(card) => {
+              // A plugin's Home card (B849) runs through the search's actions.
+              void import('./components/home/PluginRows').then(({ openPluginCard }) =>
+                openPluginCard(searchHostRef.current, card),
+              );
+            }}
           />
         ),
       }}

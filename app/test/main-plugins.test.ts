@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createPluginsService, PLUGINS_DIR } from '../src/main/platform/plugins';
+import { createPluginsService, homePicturePaths, PLUGINS_DIR } from '../src/main/platform/plugins';
 import { PLUGIN_MAIN_MAX_BYTES } from '../src/shared/ipc-channels';
 
 let home: string;
@@ -109,6 +109,61 @@ describe('createPluginsService', () => {
     expect(bundle.main).toBe('defineMsmPlugin({ id: "sample.greetings" });');
     expect(bundle.schemas).toEqual(['{"ref":"x"}']);
     expect(bundle.manifest.id).toBe('sample.greetings');
+  });
+
+  it('reads the PNGs its Home row names, at most 64 KB each, leaving out the rest (B849)', async () => {
+    const png = (extra: number) => {
+      const bytes = new Uint8Array(40 + extra);
+      bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      return bytes;
+    };
+    const card = (picture: string) => ({
+      title: 'A',
+      opens: { type: 'starter', id: 'x' },
+      picture,
+    });
+    await addPlugin('notes', {
+      'msm-plugin.json': JSON.stringify({
+        ...manifest({ id: 'notes.board', schemas: [] }),
+        manifestVersion: 2,
+        apiVersion: '^1.31.0',
+        capabilities: ['homeRows'],
+        experimental: ['homeRows'],
+        permissions: [],
+        data: 'data.json',
+      }),
+      'main.js': 'defineMsmPlugin({});',
+      'data.json': JSON.stringify({
+        homeRows: [
+          {
+            cards: [
+              card('pictures/good.png'),
+              card('pictures/huge.png'),
+              card('pictures/text.png'),
+              card('pictures/gone.png'),
+              card('../outside.png'),
+            ],
+          },
+        ],
+      }),
+      'pictures/good.png': png(0),
+      'pictures/huge.png': png(70 * 1024),
+      'pictures/text.png': 'not a picture at all, only words, long enough',
+    });
+    const bundle = await service().read('notes.board');
+    expect(Object.keys(bundle.pictures ?? {})).toEqual(['pictures/good.png']);
+    expect(Buffer.from(bundle.pictures?.['pictures/good.png'] ?? '', 'base64')).toEqual(
+      Buffer.from(png(0)),
+    );
+    expect(homePicturePaths(null)).toEqual([]);
+    expect(homePicturePaths('{ nope')).toEqual([]);
+    expect(
+      homePicturePaths(
+        JSON.stringify({
+          homeRows: [{ cards: [card('a.png'), card('/abs.png'), card('a/./b.png')] }],
+        }),
+      ),
+    ).toEqual(['a.png']);
   });
 
   it('refuses unknown plugins, missing, oversized, non-UTF-8 and escaping files', async () => {

@@ -106,6 +106,14 @@ function start(root: HTMLElement): void {
       connectPluginStudios(registry, session);
       // Themes from the plugins' data (B848), after the host's contrast check.
       void import('./themes/connect').then(({ connectLooks }) => connectLooks(registry));
+      // Home rows, Settings pages and the plugins' own words (B849): each request carries the
+      // plugin's settings and language; Home shows the checked rows.
+      void import('./plugins/settings-values').then(({ connectPluginSettings }) =>
+        connectPluginSettings(registry, { schemas: () => session.schemas() }),
+      );
+      void import('./components/home/PluginRows').then(({ connectPluginHome }) =>
+        connectPluginHome(registry),
+      );
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;
       session.subscribe((snapshot) => {

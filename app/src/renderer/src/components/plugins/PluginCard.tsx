@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import type { SafeModeInfo } from '../../../../shared/platform';
 import type { DeniedCall } from '../../plugins/host-services/permissions';
 import { Button } from '../ui/Button';
@@ -58,6 +58,13 @@ export interface PluginCardProps {
   onRemove(forget: boolean): void;
   /** Starts it again after it stopped by itself. */
   onAgain(): void;
+  /**
+   * Its own Settings pages and the notes of its Home row (B849), drawn under the card's lines;
+   * `remembersSettings` when it has settings the host keeps for it.
+   */
+  extra?: ReactNode;
+  /** It has Settings pages: Remove offers to forget their values too (B849). */
+  remembersSettings?: boolean;
 }
 
 /** One plugin's card. */
@@ -78,7 +85,9 @@ export function PluginCard(props: PluginCardProps) {
   const lines = permissionLines(granted);
   const handCopied = model.installed?.source === 'folder';
   const asksMore = handCopied && asked.length > 0;
-  const remembers = [...granted, ...asked].some((permission) => permission === 'storage');
+  const remembers =
+    props.remembersSettings === true ||
+    [...granted, ...asked].some((permission) => permission === 'storage');
   const status = model.installed?.status;
   const blocked = status === 'all-off' || status === 'safe-mode' || status === 'off-for-this-run';
   const problems = [...(model.installed?.problems ?? []), ...(model.running?.problems ?? [])];
@@ -154,6 +163,7 @@ export function PluginCard(props: PluginCardProps) {
             : 'Started without its search words: they did not pass the check.'}
         </p>
       )}
+      {props.extra}
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex items-center gap-1">
           <input

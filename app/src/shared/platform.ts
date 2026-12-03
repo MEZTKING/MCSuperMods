@@ -1670,6 +1670,11 @@ export interface ExternalPluginBundle {
   data?: string | null;
   /** Each `locales` file's text, by its path in the manifest (since B843). */
   locales?: Record<string, string>;
+  /**
+   * The PNGs its data file's Home row names (`homeRows[].cards[].picture`), base64 by path, at
+   * most 64 KB each (since B849); one missing, too large or not a PNG is left out.
+   */
+  pictures?: Record<string, string>;
 }
 
 /** Safe mode (ADR 0137 D8): whether third-party plugins are off for this run, and why. */

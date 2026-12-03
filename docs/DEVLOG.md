@@ -12773,3 +12773,39 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B852: mount `LazyViewHost` in coded Studios, sections, panels and dialogs. Wire `onChangeset` to `applyPluginChange` with `openElementId`, `readPluginFile` (main has no reader of a plugin's package files yet), `renderLiveView` and `things`.
 - B853: live views for plugin kinds through `renderLiveView`. A transferred canvas is not paused while hidden; that needs a protocol message.
 - The orchestrator to decide on the chunk size criterion (above).
+## 2026-12-03 — executor — B849 Home rows, Settings pages and the plugin's own words
+
+**What**
+- Home rows from plugins (ADR 0137 `homeRows`): one row for each running plugin, after the showcase (no mod open) or after My things (with a mod open). A row has at most 12 cards. Each card opens one of the plugin's own starters, examples or commands; a card that names anything else is left out, with a note under the plugin in Settings > Plugins ("On Home").
+  - Pictures are PNGs of up to 64 kB and 512 px a side, read from the data file's rows by main (`plugins.read` `pictures`); a card without one gets a drawn stand-in.
+  - Files: `components/home/plugin-rows-store.ts` (first paint) and `PluginRows.tsx` (lazy). `Home.tsx` has one slot; `App.tsx` adds 6 lines for `onPluginCard`.
+- Settings pages (`settingsPages`): checked by `plugins/settings-values.ts`. The limits are 4 pages, 50 fields, the plugin's own namespace, and either fields or a schema. A refused page gets one plain line.
+  - The pages are drawn inside the plugin's card in Settings > Plugins by `PluginSettingsPage.tsx`, with plain words first and More options for the rest.
+  - The values are kept in the record `<id>\u0000settings` of `msm-plugin-storage`, beside the plugin's own store and out of its reach. They reach the plugin as `context.settings` at its next request (`registry.setCallContext`).
+  - A stored value the page no longer allows falls back to the field's default. Remove with "Also forget the settings it kept on this computer" clears the record.
+- The plugin's own words (`text`): `plugins/text.ts`. The language is the app setting, then the system's first language, then English. Words are looked up in the exact language, then its base language, and otherwise the plugin's own text is kept. Locale files win over words given in code. `ctx.language` and `ctx.text()` already read them in both worker bootstraps, so no plugin-kit change was needed.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck`: clean.
+- App Vitest: 513 files, 5624 tests. New tests:
+  - `plugin-home-rows.test.tsx`: 12;
+  - `plugins-settings.test.ts`: 8;
+  - `plugin-settings-page.test.tsx`: 8;
+  - `main-plugins.test.ts`: one more, for pictures.
+- plugin-kit: 35 of 35.
+- `pnpm --filter @msm/app build`, then under `xvfb-run -a`: `plugins-path`, `home-gallery-path` and `one-mode-path` passed, 8 of 8.
+- Sizes, measured against this branch's base:
+  - renderer 21,617,314 bytes (20.6 MB), up 28.2 kB from 21,589,099;
+  - first paint 5,667,506 bytes (5.4 MB), up 2.9 kB from 5,664,600;
+  - lazy chunks: PluginRows 8.8 kB, PluginsPage 19.9 kB, settings-values 5.2 kB.
+
+**Decisions**
+- "On change" means the plugin's next request: the API has no hook to tell a plugin its settings changed.
+- The settings live inside the lazy plugins page, not in `SettingsDialog.tsx`.
+- Pictures come only from the data file; rows given in code get the stand-in.
+
+**Next**
+- B861: a guide section for plugin settings, Home rows and locales.
+- B862: an e2e spec with a plugin that has a Home row from its data file, a picture and a settings page, then Remove with forget.
+- Command titles are not translated yet (B846).
+- Views do not re-render when settings change yet (B851/B852).

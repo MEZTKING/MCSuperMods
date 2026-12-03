@@ -40,7 +40,11 @@ import {
   type PluginSource,
   type PluginStatus,
 } from '../../shared/ipc-channels';
-import { pluginManifestSchema } from '../../shared/ipc-contract';
+import {
+  PLUGIN_PICTURE_MAX_BYTES,
+  PLUGIN_PICTURES_MAX,
+  pluginManifestSchema,
+} from '../../shared/ipc-contract';
 import type {
   ExternalPluginBundle,
   ExternalPluginEntry,
@@ -190,6 +194,7 @@ async function readContained(
   relativePath: string,
   limit: number,
   what: string,
+  binary = false,
 ): Promise<{ bytes: Uint8Array; text: string }> {
   const realFolder = await realpath(folder);
   const target = resolve(realFolder, ...relativePath.split('/'));
@@ -228,6 +233,7 @@ async function readContained(
       `${what} ${relativePath} is ${bytes.byteLength} bytes; the limit is ${limit}.`,
     );
   }
+  if (binary) return { bytes, text: '' };
   try {
     return { bytes, text: decoder.decode(bytes) };
   } catch {
@@ -236,6 +242,47 @@ async function readContained(
       `${what} ${relativePath} is not UTF-8 text.`,
     );
   }
+}
+
+/** The PNG signature. */
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** Whether `bytes` start as a PNG does. */
+export function isPng(bytes: Uint8Array): boolean {
+  return bytes.byteLength > 24 && PNG_SIGNATURE.every((byte, index) => bytes[index] === byte);
+}
+
+/**
+ * The picture paths a data file's Home row names (B849): `homeRows[].cards[].picture`, plain
+ * relative `.png` paths only, at most {@link PLUGIN_PICTURES_MAX}.
+ */
+export function homePicturePaths(data: string | null): string[] {
+  if (data === null) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data);
+  } catch {
+    return [];
+  }
+  const rows = (parsed as { homeRows?: unknown } | null)?.homeRows;
+  if (!Array.isArray(rows)) return [];
+  const paths: string[] = [];
+  for (const row of rows) {
+    const cards = (row as { cards?: unknown } | null)?.cards;
+    if (!Array.isArray(cards)) continue;
+    for (const card of cards) {
+      const picture = (card as { picture?: unknown } | null)?.picture;
+      if (
+        typeof picture === 'string' &&
+        /^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}\.png$/.test(picture) &&
+        !picture.split('/').some((part) => part === '..' || part === '.' || part === '') &&
+        !paths.includes(picture)
+      ) {
+        paths.push(picture);
+      }
+    }
+  }
+  return paths.slice(0, PLUGIN_PICTURES_MAX);
 }
 
 /** Reads and validates one folder's manifest. */
@@ -662,8 +709,14 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
     const folder = join(dir, found.entry.folder);
     const locked = found.lock;
     // A pinned plugin's files are served only as installed (a change after the scan is caught).
-    const pinned = async (path: string, limit: number, what: string): Promise<string> => {
-      const { bytes, text } = await readContained(folder, path, limit, what);
+    const pinnedBytes = async (
+      path: string,
+      limit: number,
+      what: string,
+      binary = false,
+    ): Promise<{ bytes: Uint8Array; text: string }> => {
+      const read = await readContained(folder, path, limit, what, binary);
+      const { bytes } = read;
       if (locked !== undefined) {
         const hash = createHash('sha256').update(bytes).digest('hex');
         if (locked.files[path]?.sha256 !== hash) {
@@ -673,8 +726,10 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
           );
         }
       }
-      return text;
+      return read;
     };
+    const pinned = async (path: string, limit: number, what: string): Promise<string> =>
+      (await pinnedBytes(path, limit, what)).text;
     const main = await pinned(manifest.main, PLUGIN_MAIN_MAX_BYTES, 'The bundle');
     const schemas: string[] = [];
     for (const schema of manifest.schemas) {
@@ -690,6 +745,22 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
         locales[locale] = await pinned(locale, PLUGIN_LOCALE_MAX_BYTES, 'The locale file');
       }
     }
+    // The Home row's pictures its data file names (B849): PNGs of at most 64 KB, served as
+    // base64; one that is missing, too large or not a PNG is left out (a stand-in is drawn).
+    const pictures: Record<string, string> = {};
+    for (const path of homePicturePaths(data)) {
+      try {
+        const { bytes } = await pinnedBytes(path, PLUGIN_PICTURE_MAX_BYTES, 'The picture', true);
+        if (isPng(bytes)) pictures[path] = Buffer.from(bytes).toString('base64');
+      } catch (error) {
+        if (
+          error instanceof PluginReadError &&
+          error.code === PluginProblemCodes.changedSinceInstall
+        ) {
+          throw error;
+        }
+      }
+    }
     return {
       manifest,
       main,
@@ -697,6 +768,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
       granted: locked === undefined ? [] : [...locked.permissions],
       data,
       locales,
+      ...(Object.keys(pictures).length === 0 ? {} : { pictures }),
     };
   };
 

@@ -126,6 +126,13 @@ export const THUMBNAIL_MIN_SIZE = 8;
 /** The largest thumbnail edge length, in pixels. */
 export const THUMBNAIL_MAX_SIZE = 512;
 
+/** The largest Home picture a plugin may ship (B849, ADR 0137 D2 `homeRows`). */
+export const PLUGIN_PICTURE_MAX_BYTES = 64 * 1024;
+/** The most Home pictures one plugin's data file may name (one row of 12 cards). */
+export const PLUGIN_PICTURES_MAX = 12;
+/** A picture's base64 length at most. */
+const PLUGIN_PICTURE_BASE64_MAX = Math.ceil(PLUGIN_PICTURE_MAX_BYTES / 3) * 4;
+
 const noRequest = z.undefined();
 const voidResponse = z.void();
 const pathRequest = z.object({ path: z.string().min(1) }).strict();
@@ -2224,6 +2231,12 @@ export const ipcContract = {
           .record(z.string().max(512), z.string().max(PLUGIN_LOCALE_MAX_BYTES))
           .refine((record) => Object.keys(record).length <= PLUGIN_LOCALES_MAX, {
             message: `At most ${PLUGIN_LOCALES_MAX} locale files.`,
+          })
+          .optional(),
+        pictures: z
+          .record(z.string().max(512), z.string().max(PLUGIN_PICTURE_BASE64_MAX))
+          .refine((record) => Object.keys(record).length <= PLUGIN_PICTURES_MAX, {
+            message: `At most ${PLUGIN_PICTURES_MAX} pictures.`,
           })
           .optional(),
       })
