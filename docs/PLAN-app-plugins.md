@@ -1,6 +1,6 @@
 # App plugins: plan and briefs (Plan E)
 
-Orchestrator (Fable), 2026-11-25. Checked at commit `3a4ca9f` on `ccr-d077e76e-4gnbx2`. Nothing in the repository was changed by this plan but for this file, [ADR 0137](adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) (Proposed), a ROADMAP section, one pointer line in DESIGN §7 and a DEVLOG entry. Brief ids **B840 to B879** (the highest id in the docs before this plan is B839; B832 to B839 stay Plan D's free reserve). The running plans (`PLAN-one-mode-rest.md`, `PLAN-game-studio.md`, `PLAN-instances.md`, `PLAN-paper.md`, `PLAN-live-views.md`, `PLAN-version-upgrades.md`) are not changed.
+Orchestrator (Fable), 2026-11-25. Checked at commit `3a4ca9f` on `ccr-d077e76e-4gnbx2`. Nothing in the repository was changed by this plan but for this file, [ADR 0137](adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) (Proposed), a ROADMAP section, one pointer line in DESIGN §7 and a DEVLOG entry. Brief ids **B840 to B879** (the highest id in the docs before this plan is B839; B832 to B839 stay Plan D's free reserve). The running plans (`PLAN-one-mode-rest.md`, `PLAN-game-studio.md`, `PLAN-instances.md` (deleted at B772), `PLAN-paper.md`, `PLAN-live-views.md`, `PLAN-version-upgrades.md`) are not changed.
 
 The user's words (2026-11-25): "Make a plugin support system so anybody can add plugins to modify this application"
 

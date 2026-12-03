@@ -12585,3 +12585,20 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B855: call `PluginSuggestions.add` with hook results; B851/B852: gate `viewEvent` changesets.
 - `remove-asset` and the plugin bag on a thing need a session path.
 - `UpgradeModpackMods.test.tsx` should wait for `onMovesChange` before reading it.
+## 2026-12-03 — executor — B772 close of the instances plan
+
+**What**
+- ADR 0133 is now "accepted with findings (B772)": the draft's decisions kept, with "(as built)" notes on D2 to D7, D9 and D10, D11 added, and new sections Findings at the close (one line per brief B760 to B771), the spike's answers N1 to N16 as a table (answered by the spike with its evidence, or "unchecked on a real machine (verify at implementation)"), the limits L1 to L4, the open follow-ups from the plan's notes and the Status with the vetoable defaults.
+- ADRs 0026 and 0084 each end with a line pointing to ADR 0133.
+- `docs/HANDOFF.md` "Waiting on the user" item 34: the Windows check for instances (seven lettered parts, from the offer card to the CurseForge import).
+- ROADMAP "Instances for anything" ticked B760 to B772 with the reserves and follow-ups named.
+- `docs/PLAN-instances.md` deleted; its mentions in the spike README, the ADR and the sister plans now say it was deleted at B772. Older DEVLOG entries still name the file, as history.
+
+**Decisions**
+- N16's items 9 to 11 (MultiMC, PolyMC, CurseForge) and every other fact B760 and B768 marked unconfirmed are written "verify at implementation"; nothing about a launcher is claimed beyond the spike and the notes.
+- The CurseForge check is in the list but says it waits for a **Make a CurseForge profile** button, which does not exist yet.
+- The plan's question 3 (the server's white list) is kept as a vetoable default, not asked again here.
+
+**Next**
+- The user's Windows check (item 34), then the follow-ups in ADR 0133, the first being the Make a CurseForge profile button and the "make an instance" search line.
+- Reserves B773 to B775 only on the user's word.

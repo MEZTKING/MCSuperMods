@@ -1,6 +1,6 @@
 # Paper server plugins: plan and briefs (Plan C)
 
-Orchestrator (Fable), 2026-11-23. Checked at commit `b0c0ae9` on `ccr-d077e76e-4gnbx2` (the head moved to `bc8fb16` during the review, a Try it fix that changes nothing here). Nothing in the repository was changed by this review but for this file and its two sisters, `docs/PLAN-game-studio.md` (Plan A) and `docs/PLAN-instances.md` (Plan B). Brief ids B780 to B799. Draft ADR 0134 is in section 8. The running plan `docs/PLAN-one-mode-rest.md` is not changed.
+Orchestrator (Fable), 2026-11-23. Checked at commit `b0c0ae9` on `ccr-d077e76e-4gnbx2` (the head moved to `bc8fb16` during the review, a Try it fix that changes nothing here). Nothing in the repository was changed by this review but for this file and its two sisters, `docs/PLAN-game-studio.md` (Plan A) and `docs/PLAN-instances.md` (deleted at B772, see ADR 0133) (Plan B). Brief ids B780 to B799. Draft ADR 0134 is in section 8. The running plan `docs/PLAN-one-mode-rest.md` is not changed.
 
 The user's words (2026-11-23): "slowly we can start adding support for other mod loaders that are needed that cant be done in fabric". ROADMAP "Other loaders and servers (proposed)" puts Paper server plugins first, NeoForge second, a Quilt check third and legacy Forge only for old versions. This plan is Paper; NeoForge is one paragraph in section 9.
 

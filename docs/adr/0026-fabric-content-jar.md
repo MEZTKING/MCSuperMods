@@ -35,3 +35,5 @@ All file and process work is in `@msm/interop` (`fabric/`: mods-folder install, 
 ## Status
 
 Accepted (2026-11-05). Implemented in Phase 4 (B95 exporter, B96 app wiring, B99 headless check, B100 Test in Minecraft); the in-game checks with a real launcher on Windows are pending (`fixtures/sample-mod/README.md`).
+
+See also [ADR 0133](0133-instances-for-anything.md): instances are now made from run recipes (a test instance, a Plain one, one per modpack or map, in Prism, MultiMC or PolyMC), and the managed test instance of this ADR is one of them, now written in a staging folder and renamed into place.

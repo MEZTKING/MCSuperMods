@@ -1091,21 +1091,22 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [ ] Batch 3: the last types, several games behind one lobby
 - [ ] Batch 4: a signal engine in the sim, then the Redstone showroom
 
-### Instances for anything (ADR 0133, `docs/PLAN-instances.md`, 2026-11-23)
+### Instances for anything (ADR 0133, accepted with findings at close B772, 2026-12-03; plan deleted)
 
-- [ ] B760 Spike: launchers, instances and a local server (wave B0; Opus, high)
-- [ ] B761 Recipes and managed instances (wave B1; Opus, high)
-- [ ] B762 The local server in interop (wave B1; Opus, high; after B761's first commit)
-- [ ] B763 The main-process services and channels (wave B2; Opus, high)
-- [ ] B764 The offer card and the Settings list (wave B3; Opus, medium)
-- [ ] B765 Play and Test in Minecraft through recipes (wave B3; Opus, medium)
-- [ ] B766 Play without mods (wave B3; Opus, medium)
-- [ ] B767 A modpack's and a map's own instance (wave B4; Opus, medium; dialog lines after the running plan's B716)
-- [ ] B768 MultiMC and CurseForge (wave B4; Opus, medium)
-- [ ] B769 Play with friends (wave B4; Opus, medium)
-- [ ] B770 e2e (wave B5; Opus, medium)
-- [ ] B771 Guide, AI helper lines and changelog (wave B5; Sonnet for the guide, Opus for the prompt)
-- [ ] B772 Close (wave B5; main session)
+- [x] B760 Spike: launchers, instances and a local server (wave B0; Opus, high)
+- [x] B761 Recipes and managed instances (wave B1; Opus, high)
+- [x] B762 The local server in interop (wave B1; Opus, high; after B761's first commit)
+- [x] B763 The main-process services and channels (wave B2; Opus, high)
+- [x] B764 The offer card and the Settings list (wave B3; Opus, medium)
+- [x] B765 Play and Test in Minecraft through recipes (wave B3; Opus, medium)
+- [x] B766 Play without mods (wave B3; Opus, medium)
+- [x] B767 A modpack's and a map's own instance (wave B4; Opus, medium; dialog lines after the running plan's B716)
+- [x] B768 MultiMC and CurseForge (wave B4; Opus, medium)
+- [x] B769 Play with friends (wave B4; Opus, medium)
+- [x] B770 e2e (wave B5; Opus, medium)
+- [x] B771 Guide, AI helper lines and changelog (wave B5; Sonnet for the guide, Opus for the prompt)
+- [x] B772 Close (wave B5; main session)
+- Reserves not run: B773 an official launcher profile, B774 a Java download, B775 Open to LAN from dev mode. Open follow-ups (the same list is in ADR 0133 "Open follow-ups"): a Make a CurseForge profile button, the "make an instance" search line, the server's quit question in `close-guard.ts`, a server for a game without mods, a non-Prism Play and Join route, Use one of mine instead on the modpack card, e2e for Open in my launcher, MultiMC without Prism and the CurseForge zip. Awaits the user's Windows check (`docs/HANDOFF.md` "Waiting on the user", item 34).
 
 ### Paper server plugins (ADR 0134, `docs/PLAN-paper.md`, 2026-11-23)
 

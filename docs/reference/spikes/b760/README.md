@@ -1,6 +1,6 @@
 # B760 spike: launchers, instances and a local server
 
-Answers N1 to N16 of `docs/PLAN-instances.md` (brief B760) for draft [ADR 0133](../../../adr/0133-instances-for-anything.md), found on 2026-11-23 in a cloud container (Linux, 4 cores, 15 GB) from `6381386`, for the targets mc-26.3 and mc-26.4 (26.4-snapshot-7). Nothing here is built, linted or shipped.
+Answers N1 to N16 of the instances plan (deleted at B772; its content is in ADR 0133) (brief B760) for draft [ADR 0133](../../../adr/0133-instances-for-anything.md), found on 2026-11-23 in a cloud container (Linux, 4 cores, 15 GB) from `6381386`, for the targets mc-26.3 and mc-26.4 (26.4-snapshot-7). Nothing here is built, linted or shipped.
 
 ## What was run, and what was not
 
