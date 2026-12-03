@@ -23,10 +23,10 @@ import plugin from '../src/index';
 let SEARCH: PluginSearchData;
 /**
  * The game types listed by B733 whose search words and name hints are B735's (plan
- * `docs/PLAN-game-studio.md`: "the library's search words for the four types"); B735 adds them
- * and empties this list.
+ * `docs/PLAN-game-studio.md`: "the library's search words for the four types"). B735 added them
+ * and emptied this list; a later type listed before its words waits here.
  */
-const AWAITING_SEARCH_WORDS: readonly string[] = ['lifesteal', 'manhunt', 'bed-wars', 'spleef'];
+const AWAITING_SEARCH_WORDS: readonly string[] = [];
 
 const starters = new Map<string, ProjectStarter>(
   (plugin.contributes.projectStarters ?? []).map((starter) => [starter.id, starter]),

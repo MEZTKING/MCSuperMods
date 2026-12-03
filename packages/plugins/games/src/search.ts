@@ -127,7 +127,8 @@ export const SEARCH: PluginSearchData = {
     ],
     'msm:timer': ['timer', 'countdown', 'stopwatch', 'clock', 'time limit', 'boss bar', 'seconds'],
     'msm:area': ['area', 'zone', 'region', 'arena', 'box', 'enter', 'leave', 'reset'],
-    // The Game and map Studio's kinds (ADR 0132; B724).
+    // The Game and map Studio's kinds (ADR 0132; B724), with the words of their Studios (B732,
+    // words by B735): the Game Studio's sections and the Kit Studio's slots.
     'msm:game': [
       'game',
       'game mode',
@@ -137,8 +138,22 @@ export const SEARCH: PluginSearchData = {
       'roles',
       'win',
       'last one standing',
+      'game studio',
+      'players and rounds',
+      'how a round is won',
     ],
-    'msm:kit': ['kit', 'starter kit', 'loadout', 'gear', 'items', 'armour', 'class'],
+    'msm:kit': [
+      'kit',
+      'starter kit',
+      'loadout',
+      'gear',
+      'items',
+      'armour',
+      'class',
+      'kit studio',
+      'hotbar',
+      'off hand',
+    ],
     // Templates.
     msm_games_one_block_classic: ['oneblock', 'one block', 'skyblock', 'phases', 'refills'],
     msm_games_team_red: ['red', 'team', 'side', 'faction'],

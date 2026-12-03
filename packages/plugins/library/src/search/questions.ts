@@ -2253,6 +2253,28 @@ export const QUESTIONS: Record<string, Hints> = {
     checkpoints: { role: 'main-number', words: ['checkpoints'] },
     goals: { words: ['goals', 'advancements'] },
   },
+  // The community game types (ADR 0132; B733, hints by B735): the name, and Bed Wars-style's teams
+  // and Spleef's floor.
+  lifesteal: { game_name: NAME },
+  manhunt: { game_name: NAME },
+  'bed-wars': {
+    game_name: NAME,
+    teams: {
+      words: ['teams'],
+      choiceWords: {
+        '2': ['two teams', '2 teams'],
+        '3': ['three teams', '3 teams'],
+        '4': ['four teams', '4 teams'],
+      },
+    },
+  },
+  spleef: {
+    game_name: NAME,
+    size: {
+      words: ['floor', 'size'],
+      choiceWords: { small: ['small'], medium: ['medium'], large: ['large', 'big'] },
+    },
+  },
   'arena-game': {
     game_name: NAME,
     teams: {
