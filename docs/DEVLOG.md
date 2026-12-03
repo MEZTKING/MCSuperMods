@@ -13132,3 +13132,19 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B860: templates can say "Load a plugin I am building…" and use `devAddPath` in their own tests.
 - B861: guide words and a search line for dev mode; check `fs.watch` on Windows (the debounce's 50 ms is to be verified at implementation there).
 - B862: an e2e hook for the dev folder picker (the e2e picker returns `MSM_E2E_PROJECT_DIR`), the inspector's test ids, and a view caught mid-request by a restart.
+
+## 2026-12-03 — executor — B867 trim the renderer's total size
+
+**What**
+- Two build-time trims of Monaco modules, in `app/monaco-trims.ts` (pure string functions, tested in `app/test/monaco-trims.test.ts` against the installed Monaco), wired in `app/electron.vite.config.ts`. Each throws when its statement is missing, so a Monaco upgrade fails the build instead of shipping the bytes again.
+  - The TypeScript worker no longer carries the browser, web worker and Windows Script Host libs (`lib.dom*`, `lib.webworker*`, `lib.scripthost`). The script editor checks against the curated ES `lib` set (ADR 0032 D5, no DOM), so the worker never read them; every ES lib stays. `ts.worker` 6,927,851 to 4,363,205 bytes (-2,564,646).
+  - Monaco's `internal/common/workers.js`, which the JSON and TypeScript languages import for `createWebWorker`, also imports nearly every editor contribution. Its inline completions (ghost text) import is dropped: MSM, Monaco's JSON and TypeScript languages register no inline completions provider, and the suggest widget's one answers only when `quickSuggestions` is `inline`, which no MSM editor sets. `workers-*.js` 543,402 to 293,550 (-249,852), `workers-*.css` 25,397 to 18,098 (-7,299), `monaco-setup-*.js` -617.
+- Renderer total 21,740,088 to 18,912,840 bytes (-2,827,248; 20.73 to 18.04 MiB). First paint 5,689,665 bytes in 94 files before and after (5.43 MiB).
+- Checked: `pnpm lint`, `pnpm typecheck`, the app tests; e2e under `xvfb-run -a`: `one-mode-path`, `search-path`, `plugins-path`, `scripting-path`, `datapack-path`, `creator-path`, `live-views-looks-path`, `particles-path`, `portals-path` (28 passed).
+
+**Decisions**
+- Only Monaco modules that run without effect in MSM were trimmed. Two visible-in-name-only differences: the F1 command palette no longer lists "Trigger Inline Suggestion" and "Toggle Inline Suggestions Show Collapsed" (both did nothing), and a script that writes `/// <reference lib="dom" />` now gets "Cannot find lib definition" in the editor (Rhino has no DOM, so the script could not have used it).
+- Not taken: the eject generator chunk (`java-project-*.js`, 977 kB; moving the eject to main is ADR 0126's rejected option B), merging the structure assembly worker with the terrain worker (both bundle `@msm/terrain` and deepslate, about 235 kB; a worker architecture change), the CHANGELOG chunk (121 kB, shown in the app), `semver` deep imports in `@msm/core` (about 25 kB per copy, outside the app), and the other `workers.js` contributions (each adds commands or shows something).
+
+**Next**
+- The renderer has about 2.7 MiB under the 20.8 MiB stop line for B858 to B862.
