@@ -76,13 +76,17 @@ export function ImportFilesDialog(props: {
   onCancel(): void;
   /** Adds the "From my test worlds" tab (structure imports, ADR 0116 D3). */
   testWorlds?: TestWorldBuilds | undefined;
+  /** The tab shown first (the Game and map Studio's Bring builds opens on the test worlds). */
+  initialTab?: 'files' | 'test-worlds';
 }) {
   const [namespace, setNamespace] = useState(
     props.initialNamespace ?? defaultNamespace(props.namespaces),
   );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<'files' | 'test-worlds'>('files');
+  const [tab, setTab] = useState<'files' | 'test-worlds'>(
+    props.initialTab === 'test-worlds' && props.testWorlds !== undefined ? 'test-worlds' : 'files',
+  );
   const [saves, setSaves] = useState<StructureSaveInfo[] | null>(null);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const namespaceId = useId();

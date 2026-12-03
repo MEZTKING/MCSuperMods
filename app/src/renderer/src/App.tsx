@@ -8,7 +8,7 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import { structureSaveFileName } from '@msm/interop';
-import type { ExampleProject, Plugin, Target } from '@msm/plugin-api';
+import type { ExampleProject, Plugin, ProjectStarter, Target } from '@msm/plugin-api';
 import { RULES_KIND } from '@msm/plugin-rules';
 import type { SearchHit } from '@msm/search';
 import { builtInTargets, targetById, targetFacts } from '@msm/targets';
@@ -61,6 +61,8 @@ import {
   commandWords,
   definitionOf,
   type FocusedLocation,
+  GAME_TYPE_COMMAND_PREFIX,
+  gameTypeCommandLines,
   paletteCommands,
   referenceAt,
 } from './commands/built-in-commands';
@@ -141,6 +143,7 @@ import {
   type ManualLauncherRoot,
 } from './components/install-target';
 import { OfferCardHost } from './components/instances/OfferCard';
+import { openPlayWithFriends, playWithFriendsAvailable } from './components/instances/server-words';
 import { ModpacksDialog } from './components/ModpacksDialog';
 import { MC_TEXTURES_PREFIX } from './components/mc-textures/catalogue';
 import {
@@ -186,6 +189,9 @@ import { WhatsNewDialog } from './components/WhatsNewDialog';
 import { WishlistDialog } from './components/WishlistDialog';
 import { WorldPickerDialog } from './components/WorldPickerDialog';
 import type { ChangeOptions } from './forms';
+import type { HubTabId } from './gamehub/hub-model';
+import { hubProjectKey, useHubStore } from './gamehub/hub-store';
+import type { HubActions, HubLibrary } from './gamehub/tabs/shared/hub-context';
 import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
 import type { PackMove } from './modpacks/upgrade';
 import { builtInPlugins } from './plugins/built-in';
@@ -246,7 +252,7 @@ import { ShowcaseGallery } from './showcase/ShowcaseGallery';
 import { showcaseModName, showcasesFor } from './showcase/showcases';
 import type { AiAppliedStep } from './store/ai-store';
 import { useInstancesStore } from './store/instances-store';
-import { connectPlay, usePlayStore } from './store/play-store';
+import { connectPlay, playGameSettings, usePlayStore } from './store/play-store';
 import { usePreferences } from './store/preferences';
 import { useUiStore } from './store/ui-store';
 import {
@@ -314,6 +320,10 @@ const ChangeSheet = lazy(() => import('./components/plugins/ChangeSheet'));
 
 /** Try it's view (ADR 0085), a lazy chunk with the simulation and the renderer. */
 const TryItView = lazy(() => import('./tryit/TryItView'));
+/** The Game and map Studio (ADR 0132 D1; B735), a lazy view as Try it is. */
+const GameHub = lazy(() => import('./gamehub/GameHub'));
+/** A game type's name when the open mod has no game yet (B735). */
+const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
 const ExportMapDialog = lazy(() => import('./components/ExportMapDialog'));
 
@@ -366,20 +376,68 @@ const UpgradeMoveBackLead = lazy(() =>
   })),
 );
 
+/** How long after an edit the Game and map Studio checks again whether the mod needs its jar. */
+const HUB_PACKS_DELAY_MS = 600;
+/** The kind of a game (ADR 0132 D2: one per mod). */
+const GAME_KIND = 'msm:game';
+/** The kind of a building (the Map tab's Buildings step, ADR 0116). */
+const BUILDING_KIND = 'minecraft:structure_template';
+
+/** Whether a mod has a game (ADR 0132 D2). */
+function hasGame(mod: Project | null): boolean {
+  return (
+    mod?.namespaces.some((namespace) =>
+      namespace.elements.some((element) => element.kind === GAME_KIND),
+    ) === true
+  );
+}
+
+/** Whether a mod has a building yet. */
+function hasBuilding(mod: Project | null): boolean {
+  return (
+    mod?.namespaces.some((namespace) =>
+      namespace.elements.some((element) => element.kind === BUILDING_KIND),
+    ) === true
+  );
+}
+
+/** A game type's name question (`game_name`), when it has one. */
+function gameNameParameter(starter: ProjectStarter) {
+  return starter.parameters?.find((parameter) => parameter.id === 'game_name');
+}
+
+/** Whether `name` answers a game type's name question (its pattern and length). */
+function fitsGameName(starter: ProjectStarter, name: string): boolean {
+  const parameter = gameNameParameter(starter);
+  if (parameter?.type !== 'string' || name === '') return false;
+  if (parameter.maxLength !== undefined && name.length > parameter.maxLength) return false;
+  return parameter.pattern === undefined || new RegExp(parameter.pattern).test(name);
+}
+
 /** The app's own lists the search reads (ADR 0124 D3; B660, B662). */
 const SEARCH_LISTS: AppLists = {
-  commands: BUILT_IN_COMMAND_IDS.map((id) => {
-    const { title, sentence } = BUILT_IN_COMMANDS[id];
-    return {
-      id,
-      title,
-      sentence,
-      words: commandWords(
+  commands: [
+    ...BUILT_IN_COMMAND_IDS.map((id) => {
+      const { title, sentence } = BUILT_IN_COMMANDS[id];
+      return {
         id,
-        builtInTargets.map((bundle) => bundle.target.mcVersion),
+        title,
+        sentence,
+        words: commandWords(
+          id,
+          builtInTargets.map((bundle) => bundle.target.mcVersion),
+        ),
+      };
+    }),
+    // The game types not built yet (B735): found by their words, they open the catalogue.
+    ...gameTypeCommandLines(
+      new Set(
+        builtInPlugins.flatMap((plugin) =>
+          (plugin.contributes.projectStarters ?? []).map((starter) => starter.id),
+        ),
       ),
-    };
-  }),
+    ),
+  ],
   settings: SETTINGS_CATALOGUE,
   kinds: {
     label: (kind) => GROUP_LABELS[kind],
@@ -507,7 +565,12 @@ type DialogState =
   | { type: 'make-choice'; title: string; choices: readonly MakeChoice[] }
   | { type: 'rename-thing'; id: ResourceLocation; name: string }
   | { type: 'import'; namespace?: string }
-  | { type: 'import-files'; mode: ImportMode }
+  | {
+      type: 'import-files';
+      mode: ImportMode;
+      /** Opens on "From my test worlds" (the Game and map Studio's Bring builds, B735). */
+      testWorlds?: boolean;
+    }
   | { type: 'remove-asset'; namespace: string; path: string }
   | {
       /** A delete that removes exported ids (ADR 0102 D5): confirm first. */
@@ -562,7 +625,9 @@ type DialogState =
       choices: readonly Choice[];
       resolve(id: string | null): void;
     }
-  | { type: 'guide'; page: string; anchor?: string };
+  | { type: 'guide'; page: string; anchor?: string }
+  /** A game type's name, for the open mod with no game yet (ADR 0132 D7; B735). */
+  | { type: 'game-name'; starterId: string };
 
 /**
  * Where the caret is: the `data-pointer` of the focused form field, or `/lines/<n>` and the
@@ -1062,6 +1127,37 @@ export function App({
   );
   const playConnected = usePlayStore((state) => state.host !== null);
   const tryItOpen = useTryItStore((state) => state.open);
+  const hubOpen = useHubStore((state) => state.open);
+  // Whether the whole mod plays without mods (B735: the Game and map Studio's Export as a data
+  // pack shows only then), worked out while the Studio is open and again after an edit, as the
+  // Game Studio's "What it is made of" does for the game: every file in the two packs.
+  const [hubWithoutMods, setHubWithoutMods] = useState(false);
+  useEffect(() => {
+    if (!hubOpen || project === null) {
+      setHubWithoutMods(false);
+      return;
+    }
+    let live = true;
+    const timer = setTimeout(() => {
+      session.lowerExpandedProject().then(
+        (lowered) => {
+          if (!live) return;
+          setHubWithoutMods(
+            lowered.files.every(
+              (file) => file.layer === 'datapack' || file.layer === 'resourcepack',
+            ),
+          );
+        },
+        () => {
+          if (live) setHubWithoutMods(false);
+        },
+      );
+    }, HUB_PACKS_DELAY_MS);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [hubOpen, project, session]);
   // Try it's area belongs to one project (ADR 0085 D13): a new root, or none, resets it.
   const projectRoot = snapshot.root;
   useEffect(() => {
@@ -2160,6 +2256,7 @@ export function App({
 
   const goHome = (): void => {
     useTryItStore.getState().close();
+    useHubStore.getState().hide();
     select(null);
   };
   const playNow = (): void => {
@@ -2540,6 +2637,15 @@ export function App({
   );
   /** A gallery card's **Make this**: its flow or starter, as its Home tile would open it. */
   const makeGalleryCard = (card: GalleryCard): void => {
+    // Games and maps' lead card opens the Game and map Studio; a game type is made through it.
+    if (card.lead === 'game-hub') {
+      openGameHub('game');
+      return;
+    }
+    if (card.game === true) {
+      makeGameType(card.starterId);
+      return;
+    }
     if (tileAvailability === null) return;
     const tile: MakeTile = {
       id: `gallery-${card.id}`,
@@ -2552,6 +2658,117 @@ export function App({
     if (shown === undefined) return;
     makeShownTile(shown, galleryModName(card));
   };
+  // The Game and map Studio (ADR 0132 D1, D2, D7; B735) -------------------------------------
+
+  /**
+   * Opens the Game and map Studio for the open mod (or for no mod: the catalogue) on `tab`, over
+   * Try it and any dialog; `catalogue` shows the game types (the palette's Game types and the
+   * search's lines for the types not built yet).
+   */
+  const openGameHub = (tab: HubTabId = 'game', catalogue = false): void => {
+    const current = session.snapshot;
+    useTryItStore.getState().close();
+    setDialog(null);
+    useHubStore.getState().show(hubProjectKey(current.root, current.project?.name ?? null), tab);
+    if (catalogue) useHubStore.getState().setCatalogue(true);
+  };
+  /**
+   * The catalogue's **Make this** (and a game type's gallery card): in the open mod with no game,
+   * asks the game's name and adds it; with no mod, or a mod that has a game already (D2: one per
+   * mod), makes a new mod named in the New mod dialog, whose name the game takes. Then the Game
+   * and map Studio opens on the game (D7).
+   */
+  const makeGameType = (starterId: string): void => {
+    const starter = session.library.starters.find((entry) => entry.id === starterId);
+    if (starter === undefined) {
+      setMessage({ kind: 'error', text: 'That game type is not available here.' });
+      return;
+    }
+    const current = session.snapshot.project;
+    if (current !== null && !hasGame(current) && ownNamespace !== undefined) {
+      setDialog({ type: 'game-name', starterId });
+      return;
+    }
+    newModForGame(starter);
+  };
+  /** Makes a game type in a new mod; the mod's name is the game's when it fits. */
+  const newModForGame = (starter: ProjectStarter): void => {
+    const parameter = gameNameParameter(starter);
+    const name = typeof parameter?.default === 'string' ? parameter.default : starter.title;
+    const valuesFor = (folder: string): Record<string, Json> => {
+      const base =
+        folder
+          .split(/[\\/]/)
+          .filter((part) => part !== '')
+          .pop() ?? '';
+      return parameter !== undefined && fitsGameName(starter, base) ? { [parameter.id]: base } : {};
+    };
+    const fallback = (): void => {
+      setDialog(null);
+      void openWith('New mod', () => session.newProject({ starter })).then(() => {
+        if (session.snapshot.project !== null) openGameHub('game');
+      });
+    };
+    const ask = bridge.project.defaultParent;
+    if (ask === undefined) {
+      fallback();
+      return;
+    }
+    ask().then(
+      (parent) =>
+        parent === ''
+          ? fallback()
+          : setDialog({
+              type: 'new-mod',
+              parent,
+              name,
+              search: {
+                options: (folder) => ({ folder, starter, values: valuesFor(folder) }),
+                resolve: (made) => {
+                  if (made) openGameHub('game');
+                },
+              },
+            }),
+      fallback,
+    );
+  };
+  /** Adds a game type named `name` to the open mod, then opens the Studio on it. */
+  const addGameType = (starterId: string, name: string): void => {
+    const starter = session.library.starters.find((entry) => entry.id === starterId);
+    setDialog(null);
+    if (starter === undefined || ownNamespace === undefined) return;
+    const parameter = gameNameParameter(starter);
+    const source: ProjectStarter =
+      parameter === undefined
+        ? starter
+        : {
+            ...starter,
+            build: (context) =>
+              starter.build({ ...context, values: { ...context.values, [parameter.id]: name } }),
+          };
+    session.addBundle(source, { namespace: ownNamespace, label: `Make ${starter.title}` }).then(
+      (result) => {
+        setAssetRevision((revision) => revision + 1);
+        setMessage({
+          kind: 'info',
+          text: `Made ${name}: ${result.added.length} thing(s). Undo takes it back.`,
+        });
+        openGameHub('game');
+      },
+      (error: unknown) =>
+        setMessage({ kind: 'error', text: `Make ${starter.title}: ${messageOf(error)}` }),
+    );
+  };
+  /** What the catalogue of game types is made from (B731). */
+  const hubLibrary = useMemo<HubLibrary>(
+    () => ({
+      starters: session.library.starters,
+      examples: session.library.examples,
+      target,
+    }),
+    [session, target, externalPlugins],
+  );
+
   /** The first Showcase card's example, for the hero's picture. */
   const heroExample = useMemo(() => {
     const first = showcaseList[0];
@@ -3007,6 +3224,18 @@ export function App({
     showcase: showShowcase,
     moreIdeas: target === null ? null : showMoreIdeas,
     yourMods: showYourMods,
+    gameHub: () => openGameHub('game'),
+    gameTypes: () => openGameHub('game', true),
+    gameHubTeams: () => openGameHub('teams'),
+    gameHubTimers: () => openGameHub('timers'),
+    gameHubAreas: () => openGameHub('areas'),
+    gameHubCommandBlocks: () => openGameHub('command-blocks'),
+    gameHubMap: () => openGameHub('map'),
+    gameHubStory: () => openGameHub('story'),
+    gameHubLobby: () => openGameHub('lobby'),
+    gameHubTestShare: () => openGameHub('test-share'),
+    playWithFriends:
+      project !== null && playConnected && playWithFriendsAvailable() ? openPlayWithFriends : null,
     searchEverything: handlers.search,
   } satisfies Record<BuiltInCommandId, Action | null>;
 
@@ -3551,6 +3780,11 @@ export function App({
     seeExample,
     openSettings: (setting) => openSettings(undefined, setting),
     runCommand: (command) => {
+      // A game type not built yet (B735): the catalogue, where it shows as coming soon.
+      if (command.startsWith(GAME_TYPE_COMMAND_PREFIX)) {
+        openGameHub('game', true);
+        return;
+      }
       const found = palette.find((entry) => entry.id === command);
       if (found === undefined) {
         setMessage({ kind: 'error', text: 'That cannot be done right now.' });
@@ -4176,12 +4410,64 @@ export function App({
       </Suspense>
     ) : undefined;
 
+  // The Map and Test and share tabs' buttons (B734): a handler only where it can run now.
+  const hubActions: HubActions = {
+    ...(project === null ? {} : { onTryIt: () => useTryItStore.getState().openView() }),
+    // Try it's practice players hold Watch a round (B728).
+    ...(hasGame(project) ? { onWatchRound: () => useTryItStore.getState().openView() } : {}),
+    ...(project !== null && playConnected && playGameSettings(project) !== null
+      ? { onPlayMyGame: () => void usePlayStore.getState().playMyGame() }
+      : {}),
+    ...(project !== null && playConnected && playWithFriendsAvailable()
+      ? { onPlayWithFriends: openPlayWithFriends }
+      : {}),
+    ...(hubWithoutMods && dataExportReason === null ? { onExportDataPack: exportDataZip } : {}),
+    ...(project !== null && bridge.maps !== undefined ? { onExportMap: handlers.exportMap } : {}),
+    ...(bridge.modpacks !== undefined ? { onAddToModpack: handlers.modpacks } : {}),
+    ...(canAddElement && bridge.maps !== undefined && importersFor('structure').length > 0
+      ? {
+          onBringBuilds: () =>
+            setDialog({ type: 'import-files', mode: 'structure', testWorlds: true }),
+        }
+      : {}),
+    // With no building yet, Chests and containers starts one (its Studio holds them).
+    ...(canAddElement && !hasBuilding(project)
+      ? { onChests: () => setDialog({ type: 'element', kind: BUILDING_KIND }) }
+      : {}),
+    onMakeGameType: makeGameType,
+  };
+  const hubView = hubOpen ? (
+    <Suspense
+      fallback={
+        <p className="grid size-full place-items-center text-sm text-muted">
+          Loading the Game and map Studio…
+        </p>
+      }
+    >
+      <GameHub
+        project={project}
+        root={snapshot.root}
+        studio={form}
+        onMakeNew={(kind) => setDialog({ type: 'element', kind })}
+        library={hubLibrary}
+        actions={hubActions}
+      />
+    </Suspense>
+  ) : undefined;
+  // Try it covers the Game and map Studio while it is open; closing it shows the Studio again.
+  const centreView = tryItView ?? hubView;
+
   // Whether nothing covers Home, so its one clip may play.
   const homeClipsVisible =
-    dialog === null && settings === null && !tryItOpen && !paletteOpen && searchDoor === null;
+    dialog === null &&
+    settings === null &&
+    !tryItOpen &&
+    !hubOpen &&
+    !paletteOpen &&
+    searchDoor === null;
   const editorArea = (
     <EditorArea
-      {...(tryItView === undefined ? {} : { tryIt: tryItView })}
+      {...(centreView === undefined ? {} : { tryIt: centreView })}
       element={selected}
       form={form}
       tab={activeTab}
@@ -4337,6 +4623,7 @@ export function App({
                     onExamples={handlers.examples}
                     {...(aiController === null ? {} : { onNewWithAi: buildWithAi })}
                     onHome={goHome}
+                    onGameHub={() => openGameHub('game')}
                     onShare={shareMyMod}
                     onTryIt={handlers.tryIt}
                     tryItOpen={tryItOpen}
@@ -4435,7 +4722,14 @@ export function App({
                     <ElementSidebar
                       project={project}
                       selectedId={selectedId}
-                      onSelect={(id) => select(id)}
+                      onSelect={(id) => {
+                        useHubStore.getState().hide();
+                        select(id);
+                      }}
+                      onOpenGame={(id) => {
+                        select(id);
+                        openGameHub('game');
+                      }}
                       onRemove={(id: ResourceLocation) => {
                         const remove = () => run('Remove element', () => session.removeElement(id));
                         const warning = session.deleteExportedIdsWarning([id]);
@@ -5069,6 +5363,7 @@ export function App({
                   note={dialog.mode === 'blockbench' ? BLOCKBENCH_IMPORT_NOTE : undefined}
                   onImport={(namespace) => importFiles(namespace, dialog.mode)}
                   onCancel={() => setDialog(null)}
+                  {...(dialog.testWorlds === true ? { initialTab: 'test-worlds' as const } : {})}
                   testWorlds={
                     dialog.mode === 'structure' && bridge.maps !== undefined && target !== null
                       ? testWorldBuilds(bridge.maps, target.id)
@@ -5133,6 +5428,24 @@ export function App({
                     return outcome.reason;
                   }}
                 />
+              )}
+              {dialog?.type === 'game-name' && (
+                <Suspense fallback={null}>
+                  <GameNameDialog
+                    typeTitle={
+                      session.library.starters.find((entry) => entry.id === dialog.starterId)
+                        ?.title ?? 'a game'
+                    }
+                    parameter={(() => {
+                      const starter = session.library.starters.find(
+                        (entry) => entry.id === dialog.starterId,
+                      );
+                      return starter === undefined ? undefined : gameNameParameter(starter);
+                    })()}
+                    onCancel={() => setDialog(null)}
+                    onSubmit={(name) => addGameType(dialog.starterId, name)}
+                  />
+                </Suspense>
               )}
               {dialog?.type === 'rename-thing' && (
                 <RenameThingDialog

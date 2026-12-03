@@ -32,6 +32,7 @@ import {
 } from '../../src/renderer/src/components/ExportJavaProjectDialog';
 import { registerCaretReader } from '../../src/renderer/src/components/function-editor/caret';
 import { BLOCKBENCH_IMPORT_NOTE } from '../../src/renderer/src/components/ImportFilesDialog';
+import { useHubStore } from '../../src/renderer/src/gamehub/hub-store';
 import { builtInPlugins } from '../../src/renderer/src/plugins/built-in';
 import { HINTS_LEAD, NO_KEY_LINE } from '../../src/renderer/src/search/ask-ai';
 import { recordInstallBackups } from '../../src/renderer/src/session/install-backups';
@@ -2270,5 +2271,126 @@ describe('templatesFirst (the search: Make a new one)', () => {
     expect(templatesFirst(list, 'msm:item').map((entry) => entry.id)).toEqual(['b', 'c', 'a']);
     expect(templatesFirst(list, 'msm:item', 'c').map((entry) => entry.id)).toEqual(['c', 'a', 'b']);
     expect(templatesFirst(list, 'unknown').map((entry) => entry.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('the Game and map Studio (ADR 0132 D1; B735)', () => {
+  beforeEach(() => {
+    useHubStore.setState({
+      open: false,
+      projectKey: null,
+      tab: 'game',
+      catalogue: false,
+      chosen: {},
+    });
+  });
+
+  /** Adds a game to the open mod. */
+  function addGame(harness: Harness): void {
+    act(() => {
+      harness.session.addElement({ id: 'demo:heart_thieves', kind: 'msm:game', data: {} });
+    });
+  }
+
+  /** Closes the Studio and waits for it to go. */
+  async function closeHub(): Promise<void> {
+    fireEvent.click(await screen.findByTestId('game-hub-close'));
+    await waitFor(() => expect(screen.queryByTestId('game-hub')).toBeNull());
+  }
+
+  it('opens for a mod with a game from its row, More, the palette and Home’s row', async () => {
+    const harness = await renderApp();
+    const user = userEvent.setup();
+    addGame(harness);
+
+    // A game's row in the element list.
+    await user.click(await screen.findByTestId('element-row-demo:heart_thieves'));
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+    expect(useHubStore.getState().tab).toBe('game');
+    expect((await screen.findByTestId('game-hub-game-name')).textContent).toContain('Your game');
+    await closeHub();
+
+    // More > Make a game or map….
+    await openToolbarMenu();
+    expect(screen.getByTestId('toolbar-game-hub').textContent).toBe('Make a game or map…');
+    fireEvent.click(screen.getByTestId('toolbar-game-hub'));
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+    await closeHub();
+
+    // The palette, on a tab.
+    await harness.menu('commandPalette');
+    const palette = await screen.findByTestId('command-palette');
+    await user.click(within(palette).getByTestId('command-gameHubTeams'));
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+    expect(useHubStore.getState().tab).toBe('teams');
+    await closeHub();
+    await harness.menu('commandPalette');
+    await user.click(
+      within(await screen.findByTestId('command-palette')).getByTestId('command-gameHub'),
+    );
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+    expect(useHubStore.getState().tab).toBe('game');
+    await closeHub();
+
+    // Home's Games and maps row: its lead card.
+    act(() => useUiStore.getState().select(null));
+    const gallery = await screen.findByTestId('home-gallery');
+    const games = within(gallery).getByTestId('gallery-group-games');
+    await user.click(within(games).getByTestId('gallery-make-lead-game-hub'));
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+  });
+
+  it('lets another row of the element list leave the Studio', async () => {
+    const harness = await renderApp();
+    const user = userEvent.setup();
+    addGame(harness);
+    act(() => {
+      harness.session.addElement({ id: 'demo:lamp', kind: 'msm:block', data: {} });
+    });
+    await user.click(await screen.findByTestId('element-row-demo:heart_thieves'));
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+    await user.click(screen.getByTestId('element-row-demo:lamp'));
+    await waitFor(() => expect(screen.queryByTestId('game-hub')).toBeNull());
+    expect(useUiStore.getState().selectedId).toBe('demo:lamp');
+  });
+
+  it('makes a game type in a mod with no game: asks its name, adds it, opens the Studio', async () => {
+    const harness = await renderApp();
+    const user = userEvent.setup();
+    const gallery = await screen.findByTestId('home-gallery');
+    const games = within(gallery).getByTestId('gallery-group-games');
+    await user.click(within(games).getByTestId('gallery-make-starter-spleef'));
+    const dialog = await screen.findByTestId('game-name-dialog');
+    const field = within(dialog).getByTestId('game-name-field') as HTMLInputElement;
+    expect(field.value).toBe('Spleef');
+    await user.clear(field);
+    await user.type(field, 'Snow Pit');
+    await user.click(within(dialog).getByTestId('game-name-dialog-submit'));
+    expect(await screen.findByTestId('game-hub')).toBeTruthy();
+    const game = harness.session.snapshot.project?.namespaces
+      .flatMap((namespace) => namespace.elements)
+      .find((element) => element.kind === 'msm:game');
+    expect(game?.id).toBe('demo:snow_pit');
+    expect(harness.session.snapshot.undoLabel).toBe('Make Spleef');
+  });
+
+  it('finds Play with friends and the Studio’s tabs in the palette', async () => {
+    const harness = await renderApp();
+    await harness.menu('commandPalette');
+    const palette = await screen.findByTestId('command-palette');
+    for (const id of [
+      'gameHub',
+      'gameTypes',
+      'gameHubTeams',
+      'gameHubTimers',
+      'gameHubAreas',
+      'gameHubCommandBlocks',
+      'gameHubMap',
+      'gameHubStory',
+      'gameHubLobby',
+      'gameHubTestShare',
+    ]) {
+      expect(within(palette).getByTestId(`command-${id}`), id).toBeTruthy();
+    }
   });
 });
