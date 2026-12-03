@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 import { minify, type Plugin } from 'vite';
+import { dropTypeScriptLibs, MONACO_TS_LIB_MODULE } from './monaco-trims';
 
 // The renderer CSP keeps style-src 'unsafe-inline' in production: Monaco and Radix inject
 // runtime <style> elements without nonce support. Scripts stay 'self' only (DEVLOG 2026-11-04).
@@ -151,6 +152,22 @@ function mainChunkFileName(chunk: {
 }
 
 /**
+ * Worker-only: drops the browser and Windows Script Host libs from Monaco's TypeScript lib
+ * files, which the `ts.worker` chunk bundles as strings (B867). The script editor checks scripts
+ * against the curated ES `lib` set (ADR 0032 D5, no DOM: Rhino has none), so the worker never
+ * reads them; every ES lib stays. The removal is in `monaco-trims.ts`.
+ */
+function dropHostTypeScriptLibs(): Plugin {
+  return {
+    name: 'msm:drop-host-typescript-libs',
+    apply: 'build',
+    transform(code, id) {
+      return MONACO_TS_LIB_MODULE.test(id) ? { code: dropTypeScriptLibs(code), map: null } : null;
+    },
+  };
+}
+
+/**
  * Tree-shaking rules for deepslate in the renderer and its workers (ADR 0123 D3). deepslate's
  * package declares no `sideEffects`, so the bundler kept every deepslate module reachable from
  * an import, and three of its modules import the package root (`RandomState`, `Mesh` and
@@ -209,6 +226,7 @@ export default defineConfig({
     // as ES module workers.
     worker: {
       format: 'es',
+      plugins: () => [dropHostTypeScriptLibs()],
       rolldownOptions: { treeshake: { moduleSideEffects: DEEPSLATE_SIDE_EFFECTS } },
     },
   },
