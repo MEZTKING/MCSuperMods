@@ -35,6 +35,8 @@ ADR 0130 folds Very easy, Easy and Advanced into one mode: plain by default, the
 | How my world starts | `msm:world_setup` | every section |
 | One block | `msm:one_block` | every section |
 | Team, Score, Timer, Area | `msm:team`, `msm:objective`, `msm:timer`, `msm:area` | every section |
+| Game | `msm:game` | every section (B732, `studios/games/game-sections/common.ts`): A round, played as you edit, then the game's mechanics in a fixed order (Lifesteal: Hearts; When someone has no hearts left; Heart items; World and border), Roles, Lobby, Players and rounds, Add something to this game; each section's rarer settings in its More options. Swept with `expectPlain` by `app/test/components/studios/games/game-studio.test.tsx` |
+| Kit | `msm:kit` | every section (B732): The kit on a player, Kit, Items, Armour and off hand, Effects; swept by `kit-studio.test.tsx` |
 
 ## Not split yet (every field in the main area)
 
@@ -65,6 +67,10 @@ The Studios' default views are swept; these other surfaces keep words that can n
 - The sidebar's asset list (picture and sound paths under each namespace).
 - The **Problems** tab (problem messages with ids and paths; **Things to fix** is the plain list).
 - The search engine (`@msm/search`) still has its three modes inside; the app always asks it in the plainest one (`SEARCH_MODE`), and the prefixes `@`, `#`, `>` and `?` work for everyone.
+
+## The Game and map Studio (ADR 0132, batch 1, B730 to B735)
+
+The hub's nine tabs, the catalogue and the name dialog were made plain from the start: each tab has **New here?**, a one-line why and an empty state in plain words, and its default view passes `expectPlain` for three example mods and an empty one (`app/test/components/gamehub/GameHub.test.tsx`); the catalogue's default view too (`Catalogue.test.tsx`). The game's name dialog (`gamehub/GameNameDialog.tsx`, **Make <type>**) asks for a name only. Still to come: the Command blocks and Story tabs (batch 2), which today say what is coming. Left: the Areas tab's place fields share PosField, whose legend and axis labels a screen reader reads twice (ADR 0132 follow-ups).
 
 ## Dialogs swept (B716)
 

@@ -12719,3 +12719,19 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 
 **Next**
 - The orchestrator: the Game tab's selection after Make this in a new mod (`App.tsx` `openWith` or `GameHub`'s select effect); then drop the click in `game-types-path`.
+
+## 2026-12-03 — executor — B739 close of the Game and map Studio's batch 1
+
+**What**
+- [ADR 0132](adr/0132-game-and-map-studio.md) is accepted with findings for batch 1: the decisions kept with "(as built)" notes, a findings line for each brief B720 to B739, the measured figures, the spike's answers K1 to K21 as a table, limits GL1 to GL14, the open follow-ups collected from the plan's notes and the DEVLOG, and the Status with the vetoable defaults. The earlier findings lines stay under "Findings recorded during batch 1".
+- Audits: `LIVE-VIEW-AUDIT.md` (the close in its opening, the games section no longer waiting for B732, Try it's games grounds with practice players, a row for the hub); `COVERAGE-AUDIT.md` (the live view count at 117 of 126, the game modes row with `msm:game`, `msm:kit`, the four types and what batches 2 and 3 add); `ONE-MODE-AUDIT.md` (the Game and Kit Studios as split, a section for the hub, the catalogue and the name dialog).
+- `ROADMAP.md`: B720 to B739 ticked, the section's heading pointing at the ADR, a line with the figures and follow-ups, batch 2 marked next. `HANDOFF.md`: "Waiting on the user" item 35, the in-app and in-game checks of batch 1 (from `fixtures/sample-community-games/README.md` and the hub's entry points). `PLAN-game-studio.md`: batch 1 marked closed at its top (kept for batch 2 onward). Root `CLAUDE.md`: one sentence in the status line (still 70 lines).
+- Measured: **from Home to a playing Lifesteal in 3 clicks, no key presses and 1.5 s** (lead card Make this, Lifesteal's Make this, Make it with the default name; the round view's players drawn at 1.30, 1.47 and 1.57 s after the first click over three runs; the animated round reaches its result about 35 s later), by a throwaway Playwright script based on `app/e2e/game-hub-path.spec.ts` under `xvfb-run -a` on the built app, kept in the scratchpad. `app.asar` **29.8 MB of 32** (stop line 31) by B700's method (`dist:dir`, then `node tools/check-size/index.ts`); renderer 20.6 MB of 21 (stop line 20.8), first paint 5.4 MB of 6.
+
+**Decisions**
+- The goal line counts from Home with a mod open that has no game; starting with no mod adds Start a new mod (one click, the name, one click). "Playing" is the Game tab's round view drawing the round's players, not the round's end.
+- The limits are numbered GL1 to GL14 so they do not clash with the K answers or ADR 0117's M limits.
+
+**Next**
+- Batch 2 from B740 (spike 2) in `docs/PLAN-game-studio.md`; the follow-ups in ADR 0132, starting with Watch a round starting a round and the kept-out wording.
+- The user's checks: HANDOFF item 35.

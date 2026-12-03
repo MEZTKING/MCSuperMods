@@ -1064,29 +1064,30 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [ ] **Forge (legacy)**: only for older Minecraft versions if a target for them is ever added; not for 26.x.
 - [ ] Per loader: what Fabric cannot do that it can (to be listed in the ADR from evidence), the Studios that change (export dialog, Play/Test in Minecraft, modpacks), and the coverage audit's new column.
 
-### Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md`, 2026-11-23)
+### Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md`, 2026-11-23; batch 1 accepted with findings at close B739, 2026-12-03; batch 2 next, B740 onward)
 
-- [ ] B720 Spike: community games on a data pack (wave A0; Opus, high)
-- [ ] B721 Scaffold and stubs (wave A1; Opus, medium)
-- [ ] B722 Format: `msm:game` and `msm:kit` (wave A1; Opus, medium)
-- [ ] B723 Plugin API 1.27.0 and the facts (wave A1; Opus, medium)
-- [ ] B724 The round engine and kits (wave A2; Opus, high)
-- [ ] B725 Mechanics: hearts, the tracker and the head start (wave A2; Opus, high)
-- [ ] B726 Mechanics: the floor, falling out, team bases, generators and shops (wave A2; Opus, high)
-- [ ] B727 Try it runs the commands games use (wave A2; Opus, medium)
-- [ ] B728 Practice players and round scripts (wave A3; Opus, high; after B727)
-- [ ] B729 Rules 4 for games (wave A2; Opus, medium)
-- [ ] B730 The hub's shell (wave A3; Opus, high)
-- [ ] B731 The catalogue (wave A3; Opus, medium)
-- [ ] B732 The Game Studio and the Kit Studio (wave A3; Opus, high)
-- [ ] B733 Four types: starters, examples, arenas and art (wave A3; Opus, high; art recipes by Sonnet from a designer brief)
-- [ ] B734 The Map tab and the Test and share tab (wave A4; Opus, medium)
-- [ ] B735 Wiring: the app, Home, More, the palette and search (wave A4; Opus, medium)
-- [ ] B736 Fixture, parity tests and CI (wave A4; Opus, high; after B733)
-- [ ] B737 e2e (wave A5; Opus, medium)
-- [ ] B738 AI helper topic, guide and changelog lines (wave A5; Opus for the prompt, Sonnet for the guide)
-- [ ] B739 Close of batch 1 (wave A6; main session)
-- [ ] Batch 2: stories, the command builder and Command blocks tab, Lobby 2, eight more types
+- [x] B720 Spike: community games on a data pack (wave A0; Opus, high)
+- [x] B721 Scaffold and stubs (wave A1; Opus, medium)
+- [x] B722 Format: `msm:game` and `msm:kit` (wave A1; Opus, medium)
+- [x] B723 Plugin API 1.27.0 and the facts (wave A1; Opus, medium)
+- [x] B724 The round engine and kits (wave A2; Opus, high)
+- [x] B725 Mechanics: hearts, the tracker and the head start (wave A2; Opus, high)
+- [x] B726 Mechanics: the floor, falling out, team bases, generators and shops (wave A2; Opus, high)
+- [x] B727 Try it runs the commands games use (wave A2; Opus, medium)
+- [x] B728 Practice players and round scripts (wave A3; Opus, high; after B727)
+- [x] B729 Rules 4 for games (wave A2; Opus, medium)
+- [x] B730 The hub's shell (wave A3; Opus, high)
+- [x] B731 The catalogue (wave A3; Opus, medium)
+- [x] B732 The Game Studio and the Kit Studio (wave A3; Opus, high)
+- [x] B733 Four types: starters, examples, arenas and art (wave A3; Opus, high; art recipes by Sonnet from a designer brief)
+- [x] B734 The Map tab and the Test and share tab (wave A4; Opus, medium)
+- [x] B735 Wiring: the app, Home, More, the palette and search (wave A4; Opus, medium)
+- [x] B736 Fixture, parity tests and CI (wave A4; Opus, high; after B733)
+- [x] B737 e2e (wave A5; Opus, medium)
+- [x] B738 AI helper topic, guide and changelog lines (wave A5; Opus for the prompt, Sonnet for the guide)
+- [x] B739 Close of batch 1 (wave A6; main session)
+- Batch 1's findings, the spike's answers K1 to K21, limits GL1 to GL14 and open follow-ups are in [ADR 0132](adr/0132-game-and-map-studio.md); the plan stays open for batch 2 onward. Measured at the close: from Home to a playing Lifesteal in 3 clicks and 1.5 s; `app.asar` 29.8 MB of 32. Open follow-ups (the same list is in ADR 0132 "Open follow-ups"): Lifesteal's kept-out message in whole minutes, `floorGeneratedIds` reading the floor before its expander, Watch a round starting a round, Try a game type over its example, the lead card's Make this, card pictures from `communityGameArtPng`, the last picture of a practice round, overlapping dots and names, PosField read twice, Map step 3 without a world setup, two search lines, the AI prompt's trim pass. Awaits the user's in-game and in-app checks (`docs/HANDOFF.md` "Waiting on the user", item 35).
+- [ ] Batch 2 (B740–B749, next): stories, the command builder and Command blocks tab, Lobby 2, eight more types
 - [ ] Modpack Studio (B750–B752)
 - [ ] Batch 3: the last types, several games behind one lobby
 - [ ] Batch 4: a signal engine in the sim, then the Redstone showroom

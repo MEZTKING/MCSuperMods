@@ -1,21 +1,117 @@
 # ADR 0132: The Game and map Studio, game types and the kinds behind them
 
-Drafted by the orchestrator (Fable) on 2026-11-23 in its plan; filed by the main session. The plan holds the briefs.
+Drafted by the orchestrator (Fable) on 2026-11-23 in its plan; filed by the main session. Batch 1 (B720 to B738) closed at B739 (2026-12-03): its spike's answers, limits and notes moved here. The plan `docs/PLAN-game-studio.md` stays open for batch 2 (B740 onward), the Modpack Studio and batches 3 and 4.
 
-**ADR 0132: The Game and map Studio, game types and the kinds behind them** (Proposed)
+**ADR 0132: The Game and map Studio, game types and the kinds behind them** (batch 1 accepted with findings; the defaults are vetoable)
 
 - *Context.* The games kinds (ADRs 0113 to 0117) are loose pieces: nothing holds a whole game, a flow's answers are lost once it is made, round logic is hand-written per flow, Rules need the jar, and Try it has one player. The user asked for a place to make the game modes the community plays, with timers, command blocks, maps, stories, modpacks and a redstone showroom, and approved the mock-up of 2026-11-23.
-- *D1 (the user's choice).* One hub, the **Game and map Studio**, reached from Home's row **Games and maps**, the More menu's **Make a game or map…**, the palette, search and a game's row in the element list. Tabs: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share. Its front page is a catalogue of 18 game types under community genre names, each a working game to start from, each marked "Plays without mods" or "Needs MSM's mod".
-- *D2.* A game is one element of the new kind `msm:game`: type, round, lobby, roles and mechanics. It lowers to data pack files only. One per mod until batch 3.
-- *D3.* A type is a set of mechanics with defaults; a mechanic is one lowering file, one validator and one Studio section. The catalogue is the library's starters carrying `ProjectStarter.game` (plugin API 1.27.0).
-- *D4.* `msm:kit` is a kind; `msm:story` (batch 2) lowers to advancements, reward functions and dialogs.
-- *D5.* Data pack first: a type marked "Plays without mods" passes its parity tests as a vanilla data pack on both targets. The mark is computed from the project, never typed. The mod's better forms and Paper's (ADR 0134) are named in the Studio.
-- *D6.* Try it gains practice players and round scripts; the Game tab's live view plays a round on the real lowered files (amends ADR 0117 limit M14). Every mechanic has something drawn.
-- *D7.* Command blocks are built and edited (a command builder in plain words, the blocks inside buildings, chains), and run in Try it as functions; functions are recommended.
-- *D8.* The map maker is one checklist over what exists (ADR 0116). The Modpack Studio is the Modpacks dialog as a view with a Home row; modpacks stay files (ADR 0046). The redstone showroom follows a signal engine in `@msm/sim` and comes last.
-- *D9.* No server's name, branding, map or art is used; genre names only.
+- *D1 (the user's choice).* One hub, the **Game and map Studio**, reached from Home's row **Games and maps**, the More menu's **Make a game or map…**, the palette, search and a game's row in the element list. Tabs: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share. Its front page is a catalogue of 18 game types under community genre names, each a working game to start from, each marked "Plays without mods" or "Needs MSM's mod". (As built, B730, B731 and B735: the hub is a lazy view in `app/src/renderer/src/gamehub/` shown while `useHubStore.open` is set; Home's lead card **Open the Game and map Studio** (`lead-game-hub`) heads the Games and maps row; the palette has one command a tab; opening Home, Try it or another row closes it. The catalogue lists the 18 types in the mock-up's order, the four built in batch 1 and Skyblock and One block (through their flows) with **Make this**; the other twelve read "Coming soon" with no pill and are still found by search; the six older flows follow under "More to start from". Command blocks and Story say in one sentence what is coming and what works today.)
+- *D2.* A game is one element of the new kind `msm:game`: type, round, lobby, roles and mechanics. It lowers to data pack files only. One per mod until batch 3. (As built, B722 and B724: `::msm::games::Game` with the dispatchers `msm:game_win` (`last_standing`, `role_dies`, `advancement`, `score_target`, `timer_ends`) and `msm:game_mechanic` (eleven mechanics); the round engine is a state machine (waiting, countdown, playing, ending) under `<ns>:msm_games/game/<path>/` with fifteen hook tags the mechanics, Rules and stories attach to; 20 validator codes, among them `games.too-many-games` and `games.game.never-ends`. Make this in a mod that already has a game makes a new mod from the starter.)
+- *D3.* A type is a set of mechanics with defaults; a mechanic is one lowering file, one validator and one Studio section. The catalogue is the library's starters carrying `ProjectStarter.game` (plugin API 1.27.0). (As built, B723, B725, B726, B732 and B733: `ProjectStarter.game` is `{ category, players }`; the mechanics share `kill-pair.ts` (the killer's `player_killed_entity` advancement and the round's `deathCount` score); the Game Studio's sections come from the game's mechanics in a fixed order, 23 whys; the starters `lifesteal`, `manhunt`, `bed-wars` and `spleef` each make a pack element, a vanilla world setup and the arena of vanilla block names.)
+- *D4.* `msm:kit` is a kind; `msm:story` (batch 2) lowers to advancements, reward functions and dialogs. (As built, B724 and B729: a kit lowers to `<ns>:msm_games/kit/<path>/give`; Rules 4 gives it a step **Give a kit**; `msm:story` is batch 2's B741.)
+- *D5.* Data pack first: a type marked "Plays without mods" passes its parity tests as a vanilla data pack on both targets. The mark is computed from the project, never typed. The mod's better forms and Paper's (ADR 0134) are named in the Studio. (As built, B736: all four types pass `SampleCommunityGamesParityTest` on the content jar and on the vanilla data pack on 26.3 and 26.4, 16 runs; the pill reads the host's `needsMod`, else the starter's layers; Hide and seek is "Plays without mods" in a simpler form on the spike's evidence (K18), the question's default.)
+- *D6.* Try it gains practice players and round scripts; the Game tab's live view plays a round on the real lowered files (amends ADR 0117 limit M14). Every mechanic has something drawn. (As built, B727, B728 and B732: Try it runs every line the sample games lower (2641 of 2641); up to seven practice players are a fourth kind of command actor in `packages/sim/src/players/`; one round script a type in `gamehub/rounds/`; the Game tab's **A round, played as you edit** plays it headless in the Studio's lazy chunk (10 to 117 ms) and again 120 ms after an edit; **Watch a round** opens Try it but does not yet start the round, see the follow-ups.)
+- *D7.* Command blocks are built and edited (a command builder in plain words, the blocks inside buildings, chains), and run in Try it as functions; functions are recommended. (Batch 2, B743 and B744; not built in batch 1.)
+- *D8.* The map maker is one checklist over what exists (ADR 0116). The Modpack Studio is the Modpacks dialog as a view with a Home row; modpacks stay files (ADR 0046). The redstone showroom follows a signal engine in `@msm/sim` and comes last. (As built, B734: the Map tab's six steps are read from the mod, nothing stored; Test and share has eight rows, each shown only when the hub has its handler (Export as a Paper plugin waits for ADR 0134's B788). The Modpack Studio (B750 to B752) and the showroom (B756 to B759) are later batches.)
+- *D9.* No server's name, branding, map or art is used; genre names only. (As built: "Bed Wars-style" in labels; the seven pictures drawn by the art generator, `COMMUNITY_GAME_ART`; the AI helper's topic uses the genre names.)
 - *Consequences.* Three new kinds (`msm:game`, `msm:kit`, later `msm:story`) with Studios and live views; the audits grow; the renderer gains a lazy hub chunk; game flows written as function text (Arena game, Race) can later be re-made as types. Rules gain a death trigger and health steps. The spike's answers K1 to K21 and the limits join this ADR at the close of batch 1.
-- *Status.* Proposed. D1 and D9 are the user's; D2 to D8 are vetoable defaults.
+- *Consequences (added at the close of batch 1).* 126 kinds; plugin API 1.27.0; Rules 4 (69 triggers, 68 steps, 26 conditions, 17 values) and Script API 1.8 (`EntityDeathEvent.killer`, no Mixin); the renderer at 20.6 MB of 21 with the stop line moved to 20.8 MB (ADR 0126 D4 amendment of 2026-12-03); the AI prompt at 108,906 of 109,000 characters (ADR 0125 D7).
+
+## Findings at the close of batch 1 (B739, 2026-12-03)
+
+What each brief delivered:
+
+- **B720** the spike, `docs/reference/spikes/b720/README.md`: K1 to K21 below on 26.3 and 26.4-snapshot-7 with stand-in players on a dedicated server; all four types play as a data pack at 0.004 to 0.1 ms a tick with 16 players.
+- **B721** every shared registration point and the stubs (the kinds behind flags, the hub's folder, the starters' files, the fixture's folder, CI lines, the parity class, empty specs).
+- **B722** `::msm::games::Game` and `::msm::games::Kit` in `games.mcdoc` with a plain doc comment on every field; a valid and an invalid case per mechanic and win; the fall-out mechanic's field is `action`.
+- **B723** plugin API 1.27.0: `ProjectStarter.game`, criteria, team and stat criteria, game rules for games, 37 command forms, fragments and four data forms, each checked against the vendored command tree and mcdoc.
+- **B724** the round engine and kits: the state machine, roles, lobby, late joiners, the win conditions, the kit's `give`; 20 validator codes; the kinds listed.
+- **B725** hearts, the tracker and the head start; the shared kill pair; generated ids from the names.
+- **B726** elimination, fall-out, the floor (with `floorAreaExpander`), team bases, generators, shops (a still trader or a dialog menu), the border, `kit_on`; 24 codes; a four-team, twelve-generator game at about 4.5 lines a tick.
+- **B727** Try it runs the commands games use (`gamemode`, `attribute`, `bossbar`, `worldborder`, `spreadplayers`, `item`, `trigger` and more): 2641 of 2641 lines of the sample games.
+- **B728** practice players (up to seven) and a round script per type; the skipped play-throughs un-skipped; 0.149 ms a tick with seven players.
+- **B729** Rules 4: **A player dies**, **The game starts**, **The game ends**, six steps (hearts, kits, start, end, take out), **Only one is left**; Script API 1.8.
+- **B730** the hub's shell: nine tabs, lists and Studios through the registry, **New here?**, empty states; hub chunk 19.4 kB.
+- **B731** the catalogue: chips, cards, pills read not typed, Coming soon, More to start from.
+- **B732** the Game and Kit Studios with **A round, played as you edit**, **What it is made of** and **The kit on a player**; Game Studio chunk 62 kB, Kit Studio 14 kB.
+- **B733** the four starters and examples (Heart Thieves, Dragon Run, Two Beds, Snow Pit), arenas, seven drawn pictures; library at 86 starters and 269 examples.
+- **B734** the Map tab (six steps read from the mod) and Test and share (eight rows).
+- **B735** wiring: Home's lead card, More, the palette, the element row, the name dialog, search words and 56 golden queries (319; 98.0 % first); renderer 20.546 MB, which moved the stop line to 20.8 MB.
+- **B736** `fixtures/sample-community-games/` (four projects), `SampleCommunityGamesParityTest` 4 of 4 on both versions and both forms, CI export, server check and parity, the in-game check list in its README.
+- **B737** e2e `game-hub-path` and `game-types-path`, 3 of 3 green; found and fixed the Game tab opening with nothing selected after a new mod.
+- **B738** the AI topic `game-studio.ts` (2,969 characters; prompt 108,906 of 109,000), guide page `game-studio.md` and changes to `game-modes.md`, `maps.md`, `rules.md`, `try-it.md`; changelog lines.
+- **B739** this close: the audits, ROADMAP, HANDOFF and the figures below.
+
+### Measured at the close
+
+- **From Home to a playing Lifesteal: 3 clicks, no key presses, 1.5 seconds.** Measured on the built app under `xvfb-run -a` with a throwaway Playwright script (based on `app/e2e/game-hub-path.spec.ts`, kept outside the repository), three runs, from an open mod with no game on Home: Home's lead card **Make this** (the hub opens on the catalogue, 0.08 to 0.39 s), Lifesteal's **Make this** (the name dialog, 0.58 to 0.87 s), **Make it** with the default name "Lifesteal" (0.88 to 1.17 s), and the Game tab's round view drawing the round's players at 1.30, 1.47 and 1.57 s after the first click (median 1.47 s). The animated round itself then plays to its result in about 35 s (36.9 to 37.3 s after the first click). Starting with no mod open adds **Start a new mod** with its name (one click, the name typed, one click).
+- **`app.asar` 29.8 MB of 32** (stop line 31), B700's method (`pnpm --filter @msm/app dist:dir`, then `node tools/check-size/index.ts`; 31,287,031 bytes); renderer 20.6 MB of 21 (stop line 20.8), first paint 5.4 MB of 6 (stop line 5.5).
+
+### The spike's answers (K1 to K21)
+
+Both targets answered every question the same way; the evidence is in `docs/reference/spikes/b720/` (`results/server-26.3.json`, `server-26.4.json` and the reruns).
+
+| # | Question | Answer | Used by |
+|---|---|---|---|
+| K1 | Scoreboard criteria and when they update | Go: `deathCount`, `playerKillCount`, `totalKillCount`, `health`, `trigger`, `killedByTeam.<colour>`, `teamkill.<colour>` and the four custom statistics all move at the death (health at the next tick), before that tick's tick function; unset holders read as unset, so `add @a <obj> 0` first. | B723 facts, B724, B725 |
+| K2 | Most health from a score through a macro | Go: `attribute ... minecraft:max_health base set $(hp)` from storage; holds through death, leaving and joining; clamps 1 to 1024; a heart adds room, not health. | B725 `hearts` |
+| K3 | Who killed whom in one tick | Go with the 26.x forms: an advancement's `entity` is one loot condition and an entity predicate a sub-predicate map (the old forms stop the server loading the pack); the victim's reward runs first, `execute on attacker` is the killer; a knock into the void within about 10 ticks counts for the hitter. | B723 data forms, B725 kill pair |
+| K4 | The Heart item and the revive item | Go: a shaped recipe whose result carries `custom_name`, `item_model`, `custom_data` and `consumable`; found by a `consume_item` advancement with a `custom_data` predicate, revoked to arm again; the revive brings back the player out longest of those online. | B725 |
+| K5 | `/trigger` | Go: enable each tick, one trigger per enable, set back to 0 after acting; 0.015 ms a tick for 16 players. | B725 withdraw, B724 team pick, B726 shop |
+| K6 | Kept out for a time | Go with this change: the time is server running time (game time), kept across leaving, joining and a restart; vanilla has no wall clock. | B725, limit GL1 |
+| K7 | The tracking compass | Go: one read of the runner's `Pos` into storage and one macro `item modify` for all holders, once a second (about 0.03 to 0.05 ms a tick on average); found anywhere with `execute if items`; what a hunter in another dimension sees is an in-game check. | B725 `tracker` |
+| K8 | Winning a hunt | Go: a project `player_killed_entity` advancement for the dragon at the killing blow; the runner's death by the deaths score. | B724 `advancement`, `role_dies` |
+| K9 | Holding hunters for a head start | Go: `movement_speed` and `jump_strength` modifiers of `-1 add_multiplied_total` (cheapest, nothing each tick); effects, a barrier box and a teleport each tick measured and set aside. | B725 `head_start` |
+| K10 | Spleef | Go: adventure mode with a diamond or netherite shovel with `can_break` breaks snow at once; game rule `block_drops`; fall-out by a selector box (a sixth of a predicate's cost); the floor rebuilt by `fill` (32,768 blocks a call) or `place template`. | B726 `floor`, `fall_out` |
+| K11 | Beds, respawns and the void | Go with this change: the bed test is both halves of `#minecraft:beds`; `spawnpoint` outlives a broken bed, so the game decides "no bed, out"; `immediate_respawn`; a respawn wait by spectator and the clock. | B726 `team_base` |
+| K12 | Generators | Go: one more item summoned below the cap counted by the nearby stack's `Item.count`; twelve at 0.027 ms a tick. | B726 `generators` |
+| K13 | Shops | Go with `Offers` NBT on a still, unhurtable villager, or a dialog with buy buttons through `/trigger`; no-go for a game's own shop from `trade_set` data alone. | B726 `shop` |
+| K14 | Last one standing | Go: counts of players and teams still in by `execute store ... if entity`; a round started with one player ends when that player is out. | B724 `last_standing` |
+| K15 | The round across `/reload`, a restart and a late join | Go: state on scores and storage with a load guard; a late joiner is told apart by the round number and watches. | B724 |
+| K16 | The lobby | Go: a countdown once enough are in; an even random split by `sort=random`; 0.5 to 1.0 ms once for 17 players. | B724 `lobby.ts` |
+| K17 | Protection without cancelling | Adventure mode stops placing, breaking, buckets, fire, TNT and placed entities by hand; not thrown things (limit GL2). | Every type's limit line |
+| K18 | Hide and seek | Go without mods in a simpler form: a block display follows by teleport (a display cannot ride a player), invisibility, an interaction entity catches hits; 0.25 to 0.4 ms for 8 hiders. Mark "Plays without mods". | Batch 2 (B748) |
+| K19 | Each game's tick with 16 players | Lifesteal 0.015 to 0.017 ms, Manhunt 0.004 to 0.007 (the compass refresh once a second), Bed Wars-style 0.035 to 0.038, Spleef 0.063 to 0.099; all far under the 1.0 ms bar. | Every type |
+| K20 | Two or more players in a GameTest | Go: the parity mod's stand-in players with load acceptance, teleport confirmation, the connection's tick with keep-alives and saved data on rejoin; restart-free behaviour only. | B736 |
+| K21 | Rules: a player's death | Go with this change: `entity.death` fires for players but names no attacker for a knock into the void; `EntityDeathEvent.killer` from `getKillCredit()` (Script API 1.8, no Mixin) and a player-only trigger. | B729 |
+
+### Limits (GL1 to GL14, said in the guide or the Studio)
+
+1. **GL1** "Kept out for a time" counts the server's running time, not the clock; a real timed ban needs the mod or Paper (ADR 0134).
+2. **GL2** Adventure mode keeps blocks and placed entities safe from players' hands, not from thrown things: ender pearls can leave an arena, snowballs, eggs, splash potions and wind charges still work. Unmeasured: arrows and tridents on buttons, targets or TNT; trampled farmland; mobs and explosions; fire from lava already in the map.
+3. **GL3** A block display cannot ride a player, so Hide and seek's block follows by teleport (batch 2).
+4. **GL4** In-game checks only (no client in the spike): that a held hunter cannot move, what a tracker shows in another dimension, `immediate_respawn` skipping the death screen, what a seeker still sees.
+5. **GL5** When two players die in one tick, one killed by a player and one not, the one nearer the killer counts as the kill (B725).
+6. **GL6** Most health clamps to 1 to 1024; a heart from the Heart item adds room, not health.
+7. **GL7** A round's `play_area` does not spread players yet (the target has no `spreadplayers` form), and a kit cannot clear effects (no bare `effect clear` form) (B724; verify at implementation).
+8. **GL8** A shop's menu opens by a hit, not a right-click; a trader shows no name and serves every team (B726).
+9. **GL9** One game per mod (`games.too-many-games`) until batch 3's lobby.
+10. **GL10** "Only one is left" on **A player dies** still counts the dying player, who keeps the tag `in` until the round engine's next tick (B729).
+11. **GL11** In Try it: a dead player comes back after one second whatever `immediate_respawn` says, and only keep-inventory of the game rules is obeyed; dropped things are not drawn; `/kill` gives no kill credit (whether the game credits a recent hitter for `/kill` is unmeasured, verify at implementation); practice players are at most seven, fall into the void only below the area, and their deaths do not fire scripts (B727, B728).
+12. **GL12** The parity tests cover restart-free behaviour; a restart was seen only in the spike (K6, K15).
+13. **GL13** The 26.4 offline checker refuses one `summon minecraft:block_display` line the 26.4 server runs, and warns "Unknown key" on the inline item modifier of `item modify` (excused by message in the tests); macro lines are checked after filling in example values.
+14. **GL14** An endless Lifesteal never ends a round, so its round script stops after the knock-outs; the starter plays in rounds.
+
+### Open follow-ups
+
+- Lifesteal's kept-out message rounds up to whole minutes (`hearts.ts`, `Math.ceil(keptOutSeconds / 60)`), so 5 seconds reads "a minute"; say seconds for short times.
+- `floorGeneratedIds` and `schema-context.ts` read the floor before its expander runs, so a floor with only an `area` gets "Unknown function id .../floor/rebuild" at export; count the area or read the expanded element.
+- **Watch a round** (the Game tab and Test and share) opens Try it but does not start a round; it should.
+- **Try it** on a catalogue card (`onTryGameType`) is not wired: Try a game type over its example without adding it to a mod (an example source in `tryit-store`).
+- The lead card's button reads **Make this** (HomeGallery); it should say what it does (open the Studio).
+- Card pictures could come from `communityGameArtPng('card_*')`; the four `FLOW_CARDS` have placeholder looks.
+- After a Lifesteal practice round the last picture shows everyone at their starting hearts.
+- With many players the round view's dots and names overlap.
+- PosField's legend and axis labels are read twice by a screen reader (a shared field).
+- Map step 3's adventure part has no button without a world setup (it could offer the lobby).
+- Search: "how do I make a game" and "how do rules work" do not find the Studio and the Rules guide first.
+- The AI prompt is at 108,906 of 109,000 characters: the trim pass is due before any further raise (ADR 0125 D7).
+- The victim's `entity_killed_player` with an `entity` condition is unmeasured and unused; `spreadplayers` and `schedule` forms are not in the facts (B723; verify at implementation).
+- A parity test of **A player dies** with a knock into the void on the stand-in players (B729's note); the runtime part is covered by a GameTest.
+- `ParityEars`-style stand-ins could follow the round scripts in the parity tests (B728's note).
+- `onExportPaperPlugin` waits for ADR 0134's B788.
+
+## Findings recorded during batch 1
 
 **Spike answers (B720, 2026-11-23):** all four batch 1 types play as a plain data pack on both targets; see `docs/PLAN-game-studio.md` "B720's answers" and `docs/reference/spikes/b720/README.md`. D5 gains the 26.x data pack forms; Hide and seek is "Plays without mods" in a simpler form (D1 mark follows the evidence); limits: "kept out" is server running time, adventure mode does not stop thrown things, displays cannot ride players, movement freezes and cross-dimension compasses are in-game checks.
 
@@ -24,3 +120,7 @@ Finding (B723, 2026-11-23): data forms are 26.x forms: an advancement's `entity`
 Finding (B725, 2026-11-23): the kill pair is made from the killer's `player_killed_entity` advancement (the 26.x one-condition data form) plus `<ns>.msm_deaths`; the victim's `entity_killed_player` is unused. Limit: when two players die in one tick, one killed by a player and one not, the one nearer the killer counts as the kill.
 
 Finding (B729, 2026-11-25): K21 is met by Script API 1.8 (`EntityDeathEvent.killer` from the kill credit), no Mixin. "Only one is left" counts the tag `in`, which a dying player keeps until the round engine's next tick, so on "A player dies" the dying player still counts.
+
+## Status
+
+Batch 1 accepted with findings (2026-12-03, close B739; briefs B720 to B738). D1 and D9 are the user's; D2 to D8 are vetoable defaults, and so are: Hide and seek marked "Plays without mods" on the spike's evidence; Lifesteal's kept-out time as server running time; the kill pair from the killer's advancement; practice players as a fourth kind of command actor; Make this into a new mod when the open mod already has a game; the lead card on Home. Batches 2 to 4 and the Modpack Studio stay in `docs/PLAN-game-studio.md` (B740 onward). The in-game and in-app checks are in `docs/HANDOFF.md` "Waiting on the user".
