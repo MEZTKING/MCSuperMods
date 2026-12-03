@@ -1,0 +1,42 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Two Beds! Wait on the middle island; a round starts when two players are here. Guard your team's bed, buy gear from your island's trader with the iron and gold it drops, and break the others' beds."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -23,
+        98,
+        -23
+      ],
+      "spawn": [
+        23,
+        3,
+        23
+      ],
+      "structure": "msm_examples:two_beds/arena"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:two_beds/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the islands msm_examples:two_beds/arena are placed with their corner at -23 98 -23, high above the spawn, and the world spawn is set on the middle island. Players wait in adventure mode on normal difficulty (the round puts them in survival), monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

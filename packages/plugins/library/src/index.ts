@@ -46,6 +46,15 @@ export {
 } from './art/info';
 export { hashSeed } from './art/noise';
 export {
+  COMMUNITY_GAME_ART,
+  COMMUNITY_GAME_ART_IDS,
+  type CommunityGameArtId,
+  type CommunityGameArtInfo,
+  type CommunityGameArtLook,
+  communityGameArtPixels,
+  communityGameArtPng,
+} from './art/recipes/community-games';
+export {
   ALPHA_LEVELS,
   type ArtRulesImage,
   COLOUR_CAPS,
@@ -93,6 +102,7 @@ export { type DecodedPng, decodePngDataUrl, PNG_DATA_URL_PREFIX } from './conten
 export {
   behaviourExamples,
   categoryTag,
+  communityGameExamples,
   entityBehaviourExamples,
   FLOW_EXAMPLE_IDS,
   FLOW_EXAMPLE_PREFIX,

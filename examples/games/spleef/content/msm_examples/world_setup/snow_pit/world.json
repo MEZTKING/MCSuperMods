@@ -1,0 +1,42 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Snow Pit! Wait on the balcony; a round starts when two players are here. Break the snow under the others with your shovel: the last one up wins."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -9,
+        95,
+        -13
+      ],
+      "spawn": [
+        9,
+        8,
+        1
+      ],
+      "structure": "msm_examples:snow_pit/arena"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:snow_pit/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the arena msm_examples:snow_pit/arena is placed with its corner at -9 95 -13, high above the spawn, and the world spawn is set on its balcony. Players are in adventure mode on normal difficulty, monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

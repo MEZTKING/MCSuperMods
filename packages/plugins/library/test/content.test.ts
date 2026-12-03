@@ -115,6 +115,10 @@ const STARTER_IDS = [
   'custom-command',
   'creative-tab',
   'game-rule',
+  'lifesteal',
+  'manhunt',
+  'bed-wars',
+  'spleef',
   'skyblock',
   'one-block',
   'sky-islands',
@@ -260,9 +264,11 @@ const KIND_IDS = [
 
 /**
  * Kinds the starters use before their per-kind example exists (B461 adds them to
- * {@link KIND_IDS}): commands and creative tabs (ADR 0096), used by the B459 flows.
+ * {@link KIND_IDS}): commands and creative tabs (ADR 0096), used by the B459 flows; and the
+ * game and the kit of the Game and map Studio (ADR 0132), used by the four game types (B733),
+ * whose own examples show them until each kind has a per-kind example of its own.
  */
-const KINDS_AWAITING_EXAMPLES: readonly string[] = [];
+const KINDS_AWAITING_EXAMPLES: readonly string[] = ['msm:game', 'msm:kit'];
 
 const entries: readonly (ProjectStarter | ExampleProject)[] = [
   ...libraryStarters,
@@ -271,8 +277,11 @@ const entries: readonly (ProjectStarter | ExampleProject)[] = [
 
 const target = (builtInTargets[0] as (typeof builtInTargets)[number]).target;
 
-/** Default builds are cached: a dozen tests walk every entry, and the bundles are only read. */
-const defaultBuilds = new Map<string, ContentBundle>();
+/**
+ * Default builds are cached by entry (a game type's example shares its starter's id, B733): a
+ * dozen tests walk every entry, and the bundles are only read.
+ */
+const defaultBuilds = new Map<ProjectStarter | ExampleProject, ContentBundle>();
 
 const build = (
   entry: ProjectStarter | ExampleProject,
@@ -280,11 +289,11 @@ const build = (
   values: Record<string, Json> = {},
 ): ContentBundle => {
   const cacheable = namespace === 'demo' && Object.keys(values).length === 0;
-  const cached = cacheable ? defaultBuilds.get(entry.id) : undefined;
+  const cached = cacheable ? defaultBuilds.get(entry) : undefined;
   if (cached !== undefined) return cached;
   const bundle = entry.build({ namespace, projectName: 'Demo Project', target, values });
   if (bundle instanceof Promise) throw new Error(`${entry.id} builds asynchronously.`);
-  if (cacheable) defaultBuilds.set(entry.id, bundle);
+  if (cacheable) defaultBuilds.set(entry, bundle);
   return bundle;
 };
 
@@ -339,7 +348,7 @@ const PLACEHOLDERS = new Set([
 ]);
 
 describe('project starters', () => {
-  it('lists the eighty-two starters in order', () => {
+  it('lists the eighty-six starters in order', () => {
     expect(libraryStarters.map((starter) => starter.id)).toEqual(STARTER_IDS);
   });
 
@@ -349,7 +358,7 @@ describe('project starters', () => {
       'pack',
       'pack',
       'pack',
-      ...Array<string>(78).fill('content'),
+      ...Array<string>(82).fill('content'),
     ]);
   });
 
@@ -885,7 +894,7 @@ describe('examples', () => {
       expect(example.category).toBe(POPULAR_CATEGORY);
       expect(example.description, example.id).toMatch(/ Inspired by: [a-z][^.]*\.$/);
     }
-    expect(libraryExamples).toHaveLength(265);
+    expect(libraryExamples).toHaveLength(269);
   });
 
   it('reuses the starter builders for the starter projects', () => {
@@ -925,8 +934,18 @@ describe('examples', () => {
 
 describe('every starter and example', () => {
   it('has a unique id', () => {
-    const ids = entries.map((entry) => entry.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    const starterIds = libraryStarters.map((entry) => entry.id);
+    const exampleIds = libraryExamples.map((entry) => entry.id);
+    expect(new Set(starterIds).size).toBe(starterIds.length);
+    expect(new Set(exampleIds).size).toBe(exampleIds.length);
+    // A game type's example has its starter's id, so the host's `exampleForStarter` finds it
+    // (B733); no other example shares a starter's id.
+    expect(exampleIds.filter((id) => starterIds.includes(id))).toEqual([
+      'lifesteal',
+      'manhunt',
+      'bed-wars',
+      'spleef',
+    ]);
   });
 
   // This test and the texture test below build every starter and example (with their probes),
@@ -1198,6 +1217,9 @@ describe('structure and worldgen content', () => {
       'jigsaw_structure',
       'worldgen_pack',
       'scripted_ore',
+      // The game types whose arenas are structure templates (B733).
+      'bed-wars',
+      'spleef',
       // The game flows whose islands, starts and arenas are structure templates (B557).
       'skyblock',
       'one-block',
@@ -1228,6 +1250,8 @@ describe('structure and worldgen content', () => {
       'example_game_blossom_isles',
       'example_game_star_block',
       'example_game_four_kingdoms',
+      'bed-wars',
+      'spleef',
       'example_flow_frost_realm',
       'example_popular_glowshard',
       'example_popular_sunken_crypt',

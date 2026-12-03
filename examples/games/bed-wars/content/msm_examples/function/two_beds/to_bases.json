@@ -1,0 +1,20 @@
+{
+  "data": {
+    "lines": [
+      "# Sends each team of a round of Two Beds to its island (the game's started hook).",
+      "tp @a[tag=msm_examples.game.two_beds.in,team=msm_examples.two_beds.red] 18.5 101 0.5",
+      "tp @a[tag=msm_examples.game.two_beds.in,team=msm_examples.two_beds.blue] -17.5 101 0.5"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:two_beds/to_bases",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Sends each team's players to their island when the round starts: the game runs it from its started hook (the function tag beside it), after splitting the teams.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

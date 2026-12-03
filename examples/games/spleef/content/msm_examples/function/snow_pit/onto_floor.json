@@ -1,0 +1,19 @@
+{
+  "data": {
+    "lines": [
+      "# Spreads the players of a round of Snow Pit over the floor (the game's started hook).",
+      "spreadplayers 0 0 3 6 under 102 false @a[tag=msm_examples.game.snow_pit.in]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:snow_pit/onto_floor",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Spreads everyone in the round over the floor, at least three blocks apart, when the round starts: the game runs it from its started hook (the function tag beside it).",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

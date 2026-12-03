@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -8,
+      100,
+      -8
+    ],
+    "name": "Floor",
+    "to": [
+      7,
+      100,
+      7
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:snow_pit/floor",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The floor: the 16 by 16 layer of snow at height 100. The game fills it with snow again at the start of every round.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

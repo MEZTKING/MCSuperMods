@@ -1,0 +1,69 @@
+{
+  "data": {
+    "mechanics": [
+      {
+        "every_seconds": 1,
+        "holder": "hunter",
+        "name": "Tracker",
+        "other_dimension": "last_place",
+        "target": "runner",
+        "type": "tracker"
+      },
+      {
+        "blind": false,
+        "held": "hunter",
+        "seconds": 30,
+        "type": "head_start"
+      }
+    ],
+    "name": "Dragon Run",
+    "players": {
+      "max": 10,
+      "min": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "id": "runner",
+        "name": "Runner",
+        "team": "msm_examples:dragon_run/runner"
+      },
+      {
+        "count": "rest",
+        "id": "hunter",
+        "name": "Hunters",
+        "team": "msm_examples:dragon_run/hunters"
+      }
+    ],
+    "round": {
+      "after": "stay",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "command",
+      "win": [
+        {
+          "role": "runner",
+          "type": "role_dies",
+          "winner": "hunter"
+        },
+        {
+          "advancement": "minecraft:end/kill_dragon",
+          "role": "runner",
+          "type": "advancement"
+        }
+      ]
+    },
+    "type": "manhunt"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:dragon_run",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Dragon Run, made by the Manhunt type. An operator starts a round with /function msm_examples:msm_games/game/dragon_run/start once everyone is on; after a ten second countdown one player is dealt the runner and the rest the hunters. The hunters are held still for 30 seconds while the runner gets away, then their Tracker compass points at the runner, pointed again every second (at the runner's last place here when the runner is in another dimension). The runner wins by killing the ender dragon; the hunters win when the runner dies. Everyone stays where they are when it ends. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

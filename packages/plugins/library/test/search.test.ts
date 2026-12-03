@@ -21,6 +21,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
 
 let SEARCH: PluginSearchData;
+/**
+ * The game types listed by B733 whose search words and name hints are B735's (plan
+ * `docs/PLAN-game-studio.md`: "the library's search words for the four types"); B735 adds them
+ * and empties this list.
+ */
+const AWAITING_SEARCH_WORDS: readonly string[] = ['lifesteal', 'manhunt', 'bed-wars', 'spleef'];
+
 const starters = new Map<string, ProjectStarter>(
   (plugin.contributes.projectStarters ?? []).map((starter) => [starter.id, starter]),
 );
@@ -155,8 +162,11 @@ describe('the library search data', () => {
   });
 
   it('has keywords for every starter and a name hint on every name question', () => {
-    expect(Object.keys(SEARCH.keywords ?? {}).sort()).toEqual([...starters.keys()].sort());
+    expect(Object.keys(SEARCH.keywords ?? {}).sort()).toEqual(
+      [...starters.keys()].filter((id) => !AWAITING_SEARCH_WORDS.includes(id)).sort(),
+    );
     for (const starter of starters.values()) {
+      if (AWAITING_SEARCH_WORDS.includes(starter.id)) continue;
       const first = starter.parameters?.find((parameter) => parameter.type === 'string');
       const named = Object.entries(SEARCH.questions?.[starter.id] ?? {}).filter(
         ([, hint]) => hint.role === 'name',

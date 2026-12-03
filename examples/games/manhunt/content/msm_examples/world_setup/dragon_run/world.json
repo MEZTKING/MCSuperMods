@@ -1,0 +1,27 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "survival",
+    "game_rules": {},
+    "new_player": {
+      "message": "Welcome to Dragon Run! When everyone is here, an operator starts the hunt with /function msm_examples:msm_games/game/dragon_run/start."
+    },
+    "spawn_radius": 0,
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:dragon_run/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own survival world (no World Type to pick), survival mode on normal difficulty, and a welcome for each new player, once, saying how to start a hunt (/function msm_examples:msm_games/game/dragon_run/start, for an operator). It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

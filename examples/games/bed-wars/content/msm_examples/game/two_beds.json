@@ -1,0 +1,507 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        0
+      ],
+      "teams": "auto"
+    },
+    "mechanics": [
+      {
+        "bases": [
+          {
+            "bed": [
+              20,
+              101,
+              0
+            ],
+            "spawn": [
+              18,
+              101,
+              0
+            ],
+            "team": "msm_examples:two_beds/red"
+          },
+          {
+            "bed": [
+              -20,
+              101,
+              0
+            ],
+            "spawn": [
+              -18,
+              101,
+              0
+            ],
+            "team": "msm_examples:two_beds/blue"
+          }
+        ],
+        "respawn_seconds": 5,
+        "type": "team_base"
+      },
+      {
+        "generators": [
+          {
+            "at": [
+              19,
+              101,
+              2
+            ],
+            "cap": 32,
+            "every_seconds": 2,
+            "item": "minecraft:iron_ingot",
+            "team": "msm_examples:two_beds/red"
+          },
+          {
+            "at": [
+              19,
+              101,
+              -2
+            ],
+            "cap": 16,
+            "every_seconds": 8,
+            "item": "minecraft:gold_ingot",
+            "team": "msm_examples:two_beds/red"
+          },
+          {
+            "at": [
+              -19,
+              101,
+              -2
+            ],
+            "cap": 32,
+            "every_seconds": 2,
+            "item": "minecraft:iron_ingot",
+            "team": "msm_examples:two_beds/blue"
+          },
+          {
+            "at": [
+              -19,
+              101,
+              2
+            ],
+            "cap": 16,
+            "every_seconds": 8,
+            "item": "minecraft:gold_ingot",
+            "team": "msm_examples:two_beds/blue"
+          },
+          {
+            "at": [
+              3,
+              101,
+              3
+            ],
+            "cap": 4,
+            "every_seconds": 30,
+            "item": "minecraft:diamond"
+          },
+          {
+            "at": [
+              -3,
+              101,
+              -3
+            ],
+            "cap": 4,
+            "every_seconds": 30,
+            "item": "minecraft:diamond"
+          },
+          {
+            "at": [
+              3,
+              101,
+              -3
+            ],
+            "cap": 2,
+            "every_seconds": 60,
+            "item": "minecraft:emerald"
+          }
+        ],
+        "type": "generators"
+      },
+      {
+        "shops": [
+          {
+            "at": [
+              17,
+              101,
+              2
+            ],
+            "name": "Red shop",
+            "offers": [
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 16,
+                  "item": "minecraft:red_wool"
+                }
+              },
+              {
+                "cost": {
+                  "count": 12,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 16,
+                  "item": "minecraft:oak_planks"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 12,
+                  "item": "minecraft:end_stone"
+                }
+              },
+              {
+                "cost": {
+                  "count": 10,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:stone_sword"
+                }
+              },
+              {
+                "cost": {
+                  "count": 7,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:iron_sword"
+                }
+              },
+              {
+                "cost": {
+                  "count": 3,
+                  "item": "minecraft:emerald"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:diamond_sword"
+                }
+              },
+              {
+                "cost": {
+                  "count": 20,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:shears"
+                }
+              },
+              {
+                "cost": {
+                  "count": 10,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:wooden_pickaxe"
+                }
+              },
+              {
+                "cost": {
+                  "count": 6,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:iron_pickaxe"
+                }
+              },
+              {
+                "cost": {
+                  "count": 12,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:chainmail_chestplate"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:diamond"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:iron_chestplate"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:bow"
+                }
+              },
+              {
+                "cost": {
+                  "count": 2,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 8,
+                  "item": "minecraft:arrow"
+                }
+              },
+              {
+                "cost": {
+                  "count": 3,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:golden_apple"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:iron_ingot"
+                },
+                "cost_b": {
+                  "count": 1,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 8,
+                  "item": "minecraft:ladder"
+                }
+              }
+            ],
+            "way": "trader"
+          },
+          {
+            "at": [
+              -17,
+              101,
+              -2
+            ],
+            "name": "Blue shop",
+            "offers": [
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 16,
+                  "item": "minecraft:blue_wool"
+                }
+              },
+              {
+                "cost": {
+                  "count": 12,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 16,
+                  "item": "minecraft:oak_planks"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 12,
+                  "item": "minecraft:end_stone"
+                }
+              },
+              {
+                "cost": {
+                  "count": 10,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:stone_sword"
+                }
+              },
+              {
+                "cost": {
+                  "count": 7,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:iron_sword"
+                }
+              },
+              {
+                "cost": {
+                  "count": 3,
+                  "item": "minecraft:emerald"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:diamond_sword"
+                }
+              },
+              {
+                "cost": {
+                  "count": 20,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:shears"
+                }
+              },
+              {
+                "cost": {
+                  "count": 10,
+                  "item": "minecraft:iron_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:wooden_pickaxe"
+                }
+              },
+              {
+                "cost": {
+                  "count": 6,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:iron_pickaxe"
+                }
+              },
+              {
+                "cost": {
+                  "count": 12,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:chainmail_chestplate"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:diamond"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:iron_chestplate"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:bow"
+                }
+              },
+              {
+                "cost": {
+                  "count": 2,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 8,
+                  "item": "minecraft:arrow"
+                }
+              },
+              {
+                "cost": {
+                  "count": 3,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 1,
+                  "item": "minecraft:golden_apple"
+                }
+              },
+              {
+                "cost": {
+                  "count": 4,
+                  "item": "minecraft:iron_ingot"
+                },
+                "cost_b": {
+                  "count": 1,
+                  "item": "minecraft:gold_ingot"
+                },
+                "gives": {
+                  "count": 8,
+                  "item": "minecraft:ladder"
+                }
+              }
+            ],
+            "way": "trader"
+          }
+        ],
+        "type": "shop"
+      },
+      {
+        "respawn": "msm_examples:two_beds/starter_kit",
+        "start": "msm_examples:two_beds/starter_kit",
+        "type": "kit_on"
+      },
+      {
+        "centre": [
+          0,
+          0
+        ],
+        "size": 80,
+        "type": "border"
+      },
+      {
+        "action": "die",
+        "below_y": 80,
+        "type": "fall_out"
+      }
+    ],
+    "name": "Two Beds",
+    "players": {
+      "max": 8,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "teams",
+          "type": "last_standing"
+        }
+      ]
+    },
+    "type": "bed_wars"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:two_beds",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Two Beds, made by the Bed Wars-style type, for 2 teams of up to 4. Players wait on the middle island; ten seconds after two are there a round starts, they are split evenly into the teams and sent to their islands with the starter kit. Each island drops iron every 2 seconds and gold every 8, the middle diamonds every 30 seconds and an emerald every 60, and each island's trader sells wool of its colour, tools, swords, armour, a bow and golden apples for them. While a team's bed stands its players come back on their island 5 seconds after dying; once it is broken, a player of that team who dies is out. Falling below height 80 kills. The last team with a player in wins, and everyone goes back to the middle island, where the islands are placed again for the next round. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

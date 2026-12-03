@@ -76,6 +76,7 @@ import entitiesPlugin, { bucketItemId } from '@msm/plugin-entities';
 import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/plugin-games';
 import libraryPlugin, {
   behaviourExamples,
+  communityGameExamples,
   EXTRA_DROP_TABLES,
   encodePng,
   entityBehaviourExamples,
@@ -1102,6 +1103,17 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
     { rule_name: 'Odd Range', kind: 'number', number_min: 8, number_max: 2, number_default: 99 },
     { rule_name: 'Count Me', counts: true, greeting: '', description: '' },
   ],
+  // The game types (ADR 0132; B733): another name, every team count and every floor size.
+  lifesteal: [{ game_name: 'Last Heart' }],
+  manhunt: [{ game_name: 'The Chase' }],
+  'bed-wars': [
+    { game_name: 'Island Beds', teams: '2' },
+    { game_name: 'Three Beds', teams: '3' },
+  ],
+  spleef: [
+    { game_name: 'Tiny Spleef', size: 'small' },
+    { game_name: 'Wide Spleef', size: 'large' },
+  ],
   // The game flows (ADR 0117 D2; B557): every island, the generator, no extras, other phases,
   // the End-like islands, every outcome alone, the welcome screen, four teams, a count down.
   skyblock: [
@@ -2119,6 +2131,14 @@ const MIRROR: readonly MirrorProject[] = [
   })),
   ...gameExamples.map((example) => ({
     folder: `games/${example.id.replace(/^example_game_/, '')}`,
+    build: () =>
+      buildProject(example.title, 'msm_examples', [
+        buildEntry(example, 'msm_examples', example.title),
+      ]),
+  })),
+  // The game types' examples have their starters' ids (B733).
+  ...communityGameExamples.map((example) => ({
+    folder: `games/${example.id}`,
     build: () =>
       buildProject(example.title, 'msm_examples', [
         buildEntry(example, 'msm_examples', example.title),

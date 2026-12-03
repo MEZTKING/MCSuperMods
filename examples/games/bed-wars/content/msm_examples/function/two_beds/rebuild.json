@@ -1,0 +1,21 @@
+{
+  "data": {
+    "lines": [
+      "# Clears the islands of Two Beds and places them again, with every bed (the game's lobby hook).",
+      "fill -23 98 -23 23 109 23 minecraft:air",
+      "place template msm_examples:two_beds/arena -23 98 -23",
+      "kill @e[type=minecraft:item,x=-23,y=98,z=-23,dx=46,dy=11,dz=46]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:two_beds/rebuild",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Clears the islands, with the bridges and anything else built on them, and places them again whole, beds and all; then removes the items left lying there. The game runs it from its lobby hook, once everyone is back on the middle island after a round. The islands are near the spawn, so their chunks are loaded while players wait there.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

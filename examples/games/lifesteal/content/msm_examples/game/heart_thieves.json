@@ -1,0 +1,70 @@
+{
+  "data": {
+    "mechanics": [
+      {
+        "at_zero": "spectate",
+        "heart_item": {
+          "item": "minecraft:red_dye",
+          "name": "Heart",
+          "recipe": {
+            "key": {
+              "D": "minecraft:diamond_block",
+              "N": "minecraft:netherite_scrap",
+              "T": "minecraft:totem_of_undying"
+            },
+            "pattern": [
+              "DND",
+              "NTN",
+              "DND"
+            ]
+          }
+        },
+        "most": 20,
+        "per_kill": 1,
+        "revive": {
+          "hearts": 3,
+          "item": {
+            "item": "minecraft:beacon",
+            "name": "Revive beacon"
+          }
+        },
+        "start": 10,
+        "type": "hearts",
+        "withdraw": true
+      },
+      {
+        "size": 5000,
+        "type": "border"
+      }
+    ],
+    "name": "Heart Thieves",
+    "players": {
+      "max": 100,
+      "min": 2
+    },
+    "round": {
+      "after": "next_round",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        }
+      ]
+    },
+    "type": "lifesteal"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:heart_thieves",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Heart Thieves, made by the Lifesteal type. A round starts ten seconds after two players are on. Everyone starts with 10 hearts and can have up to 20; a kill by another player moves a heart from the loser to the winner, and falling or lava takes a heart away without giving it to anyone. A player with no hearts left watches as a spectator until the next round, and the last one with hearts wins; the next round then counts down at once and everyone starts again with 10. The Heart (4 diamond blocks, 4 netherite scraps and a totem) adds a heart when used, /trigger msm_examples.msm_withdraw turns one of your hearts into a Heart (never below 1), and the Revive beacon (a beacon of that name; it has no recipe until you give it one in the Game Studio) brings back the player out longest with 3 hearts. A world border 5,000 blocks across stands round the spawn. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}
