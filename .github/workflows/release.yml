@@ -6,7 +6,7 @@
 # MEZTKING/MCSuperMods named after the version in app/package.json, with the CHANGELOG.md
 # section for that version as its body, then electron-builder
 # publishes into it (ADR 0018): the installer, its `.blockmap` and `latest.yml`, plus the
-# `@msm/plugin-api` tarball `msm-plugin-api-<version>.tgz` for third-party plugin authors
+# `@msm/plugin-api` and `@msm/plugin-kit` tarballs (`msm-plugin-api-<version>.tgz`, `msm-plugin-kit-<version>.tgz`) for third-party plugin authors
 # (ADR 0036), which a last step checks. Once the assets and the installer size pass, the run
 # publishes the release itself (user, 2026-11-23: "publish them straight away from now on"), since
 # the in-app updater only sees published releases; a failed check leaves the draft unpublished.
@@ -166,6 +166,21 @@ jobs:
             exit 1
           fi
           echo "PLUGIN_API_TARBALL=$tarball" >> "$GITHUB_ENV"
+      # The plugin kit tarball beside it (ADR 0137, B861): neither package is on npm, so makers
+      # install both files from the release.
+      - name: Pack the plugin kit tarball
+        shell: bash
+        run: |
+          pnpm --filter @msm/plugin-kit build
+          pnpm --filter @msm/plugin-kit pack:tarball
+          version=$(node -p "require('./packages/plugin-kit/package.json').version")
+          tarball="packages/plugin-kit/dist/msm-plugin-kit-${version}.tgz"
+          if [ ! -f "$tarball" ]; then
+            echo "::error::Expected $tarball after pack:tarball."
+            ls packages/plugin-kit/dist
+            exit 1
+          fi
+          echo "PLUGIN_KIT_TARBALL=$tarball" >> "$GITHUB_ENV"
       # One draft per tag. electron-builder's own parallel uploads split assets over two drafts
       # (seen on v0.2.2 and v0.6.0), so it builds without publishing and the files are uploaded
       # here. A re-run first deletes leftover unpublished drafts for the tag; a published
@@ -205,9 +220,10 @@ jobs:
             "app/dist/MCSuperMods-${version}-win-x64.exe" \
             "app/dist/MCSuperMods-${version}-win-x64.exe.blockmap" \
             app/dist/latest.yml \
-            "${PLUGIN_API_TARBALL}" --clobber
-      # The draft holds exactly four files: the installer, its `.blockmap` and `latest.yml` (the
-      # updater needs all three on one release) and the plugin API tarball. Upload `latest.yml`
+            "${PLUGIN_API_TARBALL}" \
+            "${PLUGIN_KIT_TARBALL}" --clobber
+      # The draft holds exactly five files: the installer, its `.blockmap` and `latest.yml` (the
+      # updater needs all three on one release) and the plugin API and plugin kit tarballs. Upload `latest.yml`
       # again if it is missing; fail on anything else.
       - name: Check the draft release assets
         if: env.RELEASE_TAG != ''
@@ -230,15 +246,16 @@ jobs:
           echo "$names"
           missing=0
           tarball=$(basename "${PLUGIN_API_TARBALL}")
-          for name in "MCSuperMods-${version}-win-x64.exe" "MCSuperMods-${version}-win-x64.exe.blockmap" "latest.yml" "$tarball"; do
+          kit=$(basename "${PLUGIN_KIT_TARBALL}")
+          for name in "MCSuperMods-${version}-win-x64.exe" "MCSuperMods-${version}-win-x64.exe.blockmap" "latest.yml" "$tarball" "$kit"; do
             if ! grep -qx "$name" <<< "$names"; then
               echo "::error::The draft release ${RELEASE_TAG} is missing $name."
               missing=1
             fi
           done
           total=$(grep -c . <<< "$names" || true)
-          if [ "$total" -ne 4 ]; then
-            echo "::error::The draft release ${RELEASE_TAG} must hold exactly four assets, found $total."
+          if [ "$total" -ne 5 ]; then
+            echo "::error::The draft release ${RELEASE_TAG} must hold exactly five assets, found $total."
             missing=1
           fi
           exit $missing
@@ -271,4 +288,5 @@ jobs:
             app/dist/*.blockmap
             app/dist/latest.yml
             packages/plugin-api/dist/msm-plugin-api-*.tgz
+            packages/plugin-kit/dist/msm-plugin-kit-*.tgz
           if-no-files-found: error
