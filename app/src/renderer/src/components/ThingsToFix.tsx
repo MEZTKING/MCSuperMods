@@ -15,6 +15,12 @@
  * sit above everything (the notice that a newer Minecraft is ready, ADR 0136 D5, B817); it is
  * never an error.
  *
+ * Plugins (ADR 0137 D2 `fixes` and `hooks`, D5, D14; B847): a problem whose code a running
+ * plugin explains (`pluginFixes`) reads as the plugin's own sentence, says which plugin it comes
+ * from, and has Show me and the plugin's Fix it (`onPluginFix`). What plugins' hooks suggest
+ * (`suggestions`) is listed as "<plugin> suggests …" with **Do it** and **No thanks**; it is never
+ * applied by itself and is not counted as something to fix.
+ *
  * @packageDocumentation
  */
 
@@ -24,10 +30,27 @@ import { type ReactNode, useState } from 'react';
 import {
   PLAIN_FIX_LABELS,
   type PlainFix,
+  type PlainProblem,
   plainProblem,
   problemThingName,
 } from '../session/plain-problems';
 import { todoItemHint, todoItemText } from './upgrade/sentences';
+
+/** A plugin's words and Fix it for one of its own problem codes (`collectPluginFixes`). */
+export interface PluginFixRow {
+  readonly pluginName: string;
+  /** What is wrong, in one plain sentence. */
+  readonly sentence: string;
+  /** The Fix it button's label. */
+  readonly button: string;
+}
+
+/** A suggestion of a plugin's hook waiting for the user. */
+export interface PluginSuggestionRow {
+  readonly id: string;
+  /** "<plugin> suggests …" (`suggestionLine`). */
+  readonly line: string;
+}
 
 /**
  * The After moving group (ADR 0136 D6): the open items of the newest saved move, as
@@ -61,6 +84,14 @@ export interface ThingsToFixProps {
   onOpenMoveReport?(folder: string): void;
   /** One note above the list (ADR 0136 D5: a newer Minecraft is ready); never an error. */
   note?: ReactNode;
+  /** Plugins' words for their own problem codes, by code (B847). */
+  pluginFixes?: ReadonlyMap<string, PluginFixRow>;
+  /** Fix it on a plugin's problem; without it a plugin's problem has no Fix it. */
+  onPluginFix?(problem: Problem): void;
+  /** What plugins' hooks suggest, oldest first (B847). */
+  suggestions?: readonly PluginSuggestionRow[];
+  /** **Do it** (`true`) or **No thanks** (`false`) on a suggestion. */
+  onSuggestion?(id: string, doIt: boolean): void;
 }
 
 /**
@@ -108,6 +139,9 @@ function Row(props: {
   onShow(problem: Problem): void;
   onFix?: ((problem: Problem, fix: PlainFix) => void) | undefined;
   onAsk?: ((problem: Problem) => void) | undefined;
+  /** The plugin's words and Fix it, when a plugin explains this problem's code. */
+  pluginFix?: PluginFixRow | undefined;
+  onPluginFix?: ((problem: Problem) => void) | undefined;
   /** Words in place of the problem table's (the After moving group's own). */
   text?: string;
   /** More under the row's line (a hint, a Done box). */
@@ -116,7 +150,13 @@ function Row(props: {
   const { problem, testId } = props;
   const [details, setDetails] = useState(false);
   const table = plainProblem(problem, problemThingName(props.project, problem));
-  const plain = props.text === undefined ? table : { ...table, text: props.text };
+  const pluginFix = props.text === undefined ? props.pluginFix : undefined;
+  const plain: PlainProblem =
+    props.text !== undefined
+      ? { ...table, text: props.text }
+      : pluginFix !== undefined
+        ? { text: `${pluginFix.sentence} (from ${pluginFix.pluginName})`, known: true }
+        : table;
   return (
     <li className="flex flex-col gap-0.5" data-testid={testId} data-code={problem.code}>
       <div className="flex flex-wrap items-center gap-1">
@@ -133,7 +173,18 @@ function Row(props: {
             Show me
           </button>
         )}
-        {plain.fix !== undefined && props.onFix !== undefined && (
+        {pluginFix !== undefined && props.onPluginFix !== undefined && (
+          <button
+            type="button"
+            className={linkClass}
+            data-testid={`${testId}-fix`}
+            data-plugin-fix="true"
+            onClick={() => props.onPluginFix?.(problem)}
+          >
+            Fix it: {pluginFix.button}
+          </button>
+        )}
+        {pluginFix === undefined && plain.fix !== undefined && props.onFix !== undefined && (
           <button
             type="button"
             className={linkClass}
@@ -305,9 +356,53 @@ export function ThingsToFix(props: ThingsToFixProps) {
               onShow={props.onShow}
               onFix={props.onFix}
               onAsk={props.onAsk}
+              pluginFix={props.pluginFixes?.get(problem.code)}
+              onPluginFix={props.onPluginFix}
             />
           ))}
         </ul>
+      )}
+      {props.suggestions !== undefined && props.suggestions.length > 0 && (
+        <section
+          aria-label="Suggestions"
+          className="flex flex-col gap-1"
+          data-testid="things-to-fix-suggestions"
+        >
+          <ul className="flex flex-col gap-1">
+            {props.suggestions.map((suggestion, index) => (
+              <li
+                key={suggestion.id}
+                className="flex flex-wrap items-center gap-1"
+                data-testid={`things-to-fix-suggestion-${index}`}
+              >
+                <Lightbulb size={12} aria-hidden />
+                <span className="text-sm" data-testid={`things-to-fix-suggestion-${index}-text`}>
+                  {suggestion.line}
+                </span>
+                {props.onSuggestion !== undefined && (
+                  <>
+                    <button
+                      type="button"
+                      className={linkClass}
+                      data-testid={`things-to-fix-suggestion-${index}-do`}
+                      onClick={() => props.onSuggestion?.(suggestion.id, true)}
+                    >
+                      Do it
+                    </button>
+                    <button
+                      type="button"
+                      className={linkClass}
+                      data-testid={`things-to-fix-suggestion-${index}-no`}
+                      onClick={() => props.onSuggestion?.(suggestion.id, false)}
+                    >
+                      No thanks
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {tips.length > 0 && (
         <details data-testid="things-to-fix-tips">
@@ -325,6 +420,8 @@ export function ThingsToFix(props: ThingsToFixProps) {
                 onShow={props.onShow}
                 onFix={props.onFix}
                 onAsk={props.onAsk}
+                pluginFix={props.pluginFixes?.get(problem.code)}
+                onPluginFix={props.onPluginFix}
               />
             ))}
           </ul>
