@@ -284,10 +284,6 @@ export function recipeView(recipe: RunRecipe): InstanceRecipeView {
   };
 }
 
-function notYet(what: string): InstanceFailure {
-  return failure('not-yet', `${what} comes in a later version of MCSuperMods.`);
-}
-
 const NO_PRISM_MESSAGE =
   'Prism Launcher was not found. Install it and start it once, then try again.';
 
