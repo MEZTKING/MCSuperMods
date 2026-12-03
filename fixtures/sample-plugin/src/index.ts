@@ -10,7 +10,7 @@
  * finds the greeting by words such as "howdy" or "welcome message".
  *
  * Like every external plugin it imports nothing but `@msm/plugin-api`, and esbuild bundles that
- * into `dist/main.js` (see `build.ts`). The app runs the bundle in a sandboxed worker
+ * into `dist/main.js` (`msm-plugin build`, from `@msm/plugin-kit`). The app runs the bundle in a sandboxed worker
  * (ADR 0035), so the code must stay free of Node, DOM and network APIs.
  */
 import {

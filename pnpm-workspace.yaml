@@ -6,6 +6,7 @@ packages:
   - tools
   - docs/site
   - fixtures/sample-plugin
+  - fixtures/sample-app-plugin
   - vendor/*
 
 catalog:

@@ -1,0 +1,51 @@
+{
+  "homeRows": [
+    {
+      "cards": [
+        {
+          "opens": { "id": "sample.welcome.add", "type": "command" },
+          "sentence": "A message every player reads when the world loads.",
+          "title": "Add a welcome"
+        },
+        {
+          "opens": { "id": "sample.welcome.open-board", "type": "command" },
+          "sentence": "Every welcome in your mod, and what it says.",
+          "title": "Welcome board"
+        },
+        {
+          "opens": { "id": "sample-welcome-example", "type": "example" },
+          "sentence": "A finished welcome to start from.",
+          "title": "Welcome example"
+        }
+      ],
+      "title": "Welcome kit"
+    }
+  ],
+  "shortcuts": [{ "command": "sample.welcome.open-board", "keys": "Mod+Alt+W" }],
+  "themes": [
+    {
+      "dark": {
+        "accent": "#ffb454",
+        "bg": "#1d1712",
+        "border": "#4a3b2c",
+        "error": "#ff8a80",
+        "muted": "#c2b29d",
+        "panel": "#2a211a",
+        "text": "#f6ecdf",
+        "warning": "#ffd27a"
+      },
+      "id": "sample.welcome.sunrise",
+      "light": {
+        "accent": "#8a4b00",
+        "bg": "#fdf6ec",
+        "border": "#d9c9b3",
+        "error": "#b3261e",
+        "muted": "#6b5a45",
+        "panel": "#ffffff",
+        "text": "#22190f",
+        "warning": "#7a5200"
+      },
+      "name": "Sunrise"
+    }
+  ]
+}

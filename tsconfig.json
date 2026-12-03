@@ -4,6 +4,7 @@
     { "path": "app/tsconfig.node.json" },
     { "path": "app/tsconfig.web.json" },
     { "path": "docs/site" },
+    { "path": "fixtures/sample-app-plugin" },
     { "path": "fixtures/sample-plugin" },
     { "path": "packages/ai" },
     { "path": "packages/core" },

@@ -1,0 +1,22 @@
+{
+  "name": "@msm/sample-app-plugin",
+  "version": "0.0.0",
+  "description": "The sample app plugin of MCSuperMods: a welcome message that uses all fifteen app points and every permission once, built, checked, packed and tested with @msm/plugin-kit.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "msm-plugin build",
+    "check": "msm-plugin check",
+    "pack": "msm-plugin pack --out release",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@msm/plugin-api": "workspace:*",
+    "@msm/plugin-kit": "workspace:*",
+    "@spyglassmc/mcdoc-cli": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

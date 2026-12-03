@@ -75,14 +75,15 @@ export const samplePluginDist = resolve(appDir, '..', 'fixtures', 'sample-plugin
 
 /**
  * Makes sure `fixtures/sample-plugin/dist/` exists: `pnpm build` builds it through turbo; a
- * local run without it builds the plugin once with its own `build.ts`.
+ * local run without it builds the plugin once with the kit's `msm-plugin build` (B860).
  */
 export function ensureSamplePluginBuilt(): void {
   if (existsSync(join(samplePluginDist, 'msm-plugin.json'))) return;
-  execFileSync(process.execPath, ['build.ts'], {
-    cwd: dirname(samplePluginDist),
-    stdio: 'inherit',
-  });
+  execFileSync(
+    process.execPath,
+    [resolve(appDir, '..', 'packages', 'plugin-kit', 'src', 'workspace-bin.ts'), 'build'],
+    { cwd: dirname(samplePluginDist), stdio: 'inherit' },
+  );
 }
 
 /**

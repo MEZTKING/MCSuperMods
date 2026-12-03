@@ -6,14 +6,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.ts",
+    "build": "msm-plugin build",
+    "check": "msm-plugin check",
+    "pack": "msm-plugin pack --out release",
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
     "@msm/plugin-api": "workspace:*",
+    "@msm/plugin-kit": "workspace:*",
     "@spyglassmc/mcdoc-cli": "catalog:",
     "@types/node": "catalog:",
-    "esbuild": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

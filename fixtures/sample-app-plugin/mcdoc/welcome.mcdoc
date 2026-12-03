@@ -1,0 +1,19 @@
+// The data of a `sample:welcome` element. `msm-plugin build` exports this folder with
+// `@spyglassmc/mcdoc-cli` to `dist/symbols.json`; the module path comes from the plugin's
+// namespace (`sample`) and the file name, so the type is `::sample::welcome::Welcome`.
+
+/// A welcome every player reads in the chat when the world loads.
+struct Welcome {
+	/// The first line, in bold.
+	title: string,
+	/// The lines under it.
+	lines?: [Line],
+	/// A text colour name such as `gold`. White when omitted.
+	colour?: string,
+}
+
+/// One line of a welcome.
+struct Line {
+	/// What it says.
+	text: string,
+}

@@ -539,7 +539,12 @@ function checkDescription(
   }
   for (const capability of manifest.capabilities) {
     const fromCode = description.contributes[capability]?.length ?? 0;
-    if (fromCode === 0 && !DATA_FILE_POINTS.includes(capability as AppPointName)) {
+    // A plugin's words come from its locale files (`text` in code is the built-ins' form).
+    const fromLocales =
+      capability === 'text' &&
+      manifest.manifestVersion === 2 &&
+      (manifest.locales?.length ?? 0) > 0;
+    if (fromCode === 0 && !fromLocales && !DATA_FILE_POINTS.includes(capability as AppPointName)) {
       add(
         'info',
         'kit.capability-unused',
