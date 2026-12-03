@@ -12451,3 +12451,25 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B735: pass `onPlayWithFriends={openPlayWithFriends}` (from `components/instances/server-words.ts`) to the Test and share tab.
 - Main: the quit question in `close-guard.ts`; a data pack (or world) for a server of a game that plays without mods.
 - B770: e2e through `play-menu-friends`, `server-make`, `server-eula-tick`, `server-start`, `server-state`, `server-join`, `server-stop`. B771: guide words as in `SERVER_WORDS`.
+## 2026-12-03 — executor — B767 a modpack's and a map's own instance
+
+**What**
+- **Test modpack** now runs in the modpack's own Prism instance, `MCSuperMods Pack <name> (<mc>)`. It holds the modpack's jars, its Modrinth mods (cached and checked as before) and Fabric API. MSM makes it, or brings it up to date, with `ensureInstance` in the shared launcher-folder queue (`test-in-minecraft.ts` `runModpack`, now with the modpack's name). The shared test instance is no longer cleared. Without Prism Launcher the mods go into the selected location as before, but never into MCSuperMods Test, which is refused in words. The Modpacks dialog asks `instances.plan` first. When the instance has to be made, it shows the offer card with **Make it and test**. The status line gives the instance's name, not a folder.
+- **Open in my launcher** sits on the status line of a saved map (`ExportMapDialog.tsx`). A map that plays without mods opens in the Plain instance, as B766 did. A map that needs its mod gets its own instance, `MCSuperMods Map <name> (<mc>)`, with the mod, Fabric API and a copy of the world it was exported from, and Prism starts on that world (`instances.ts` `openMap`; `plan` and `ensure` accept the `map` action). Either way the offer card shows first.
+- Tests: `app/test/main/modpack-instance.test.ts` (9), `app/test/main/map-instance.test.ts` (6) and `app/test/components/instances/modpack-map-instances.test.tsx` (10). Each main test has the D5 check: ten foreign instances and a same-named unmarked folder stay byte for byte the same, and every write is inside MSM's instance, its staging folder, the cache or the MSM home. The test instance's `mods/` is unchanged after a modpack test. `instances.test.ts` and `plain-play.test.ts` were updated where they expected "not yet".
+
+**Checks**
+- `pnpm lint` (with check-deps) and `pnpm typecheck` pass.
+- App tests: 5,395 of 5,396 pass. The one failure, `upgrade-before-after.test.tsx` "draws noise settings…", ran out of time under load and passes on its own. It is unrelated to this work.
+- The e2e specs (`modpacks-path`, `maps-path`) and the app build were not run here (no build, to save disk).
+
+**Decisions**
+- `runModpack` takes an optional fourth argument, `name`, and its result has an optional `instanceName`. This needed small additive edits to `shared/platform.ts`, `ipc-contract.ts`, the preload and `ipc.ts`.
+- The card for a modpack makes the instance with the jars and Fabric API. `runModpack` then adds the Modrinth mods, because the `modpack` channel action carries no Modrinth files.
+- A map's `plan` names its world for the card's sentence. `ensure` makes a map instance without the world, and `openMap` copies the world in.
+- Open in my launcher is a status-line action: `App.tsx` closes the dialog after an export, and the e2e expects that.
+
+**Next**
+- B770: e2e for Test modpack (the card, then Pack instance) and Open in my launcher (the toast's action button, `status-toast-action`).
+- B771: drop "in a later version" from `docs/guide/maps.md`; describe the modpack's own instance in `modpacks.md`.
+- The modpack card has no "Use one of mine instead…".
