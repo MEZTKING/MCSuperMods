@@ -455,11 +455,15 @@ export class PluginRegistry implements ExternalPluginSet {
     return out;
   }
 
-  /** Sends one app point request to a running plugin. */
+  /**
+   * Sends one app point request to a running plugin. `options` (B846): the request's hooks (a
+   * command's **Stop** signal, `keepOnDeadline`) and a deadline other than the method's.
+   */
   callApp<M extends AppSandboxMethod>(
     pluginId: string,
     method: M,
     args: AppSandboxArgs[M],
+    options: { hooks?: CallHooks; deadlineMs?: number } = {},
   ): Promise<unknown> {
     const entry = this.#entries.get(pluginId);
     if (entry === undefined) {
@@ -471,7 +475,7 @@ export class PluginRegistry implements ExternalPluginSet {
     if (last !== undefined && typeof last === 'object' && last?.target !== undefined) {
       list[list.length - 1] = { ...last, target: toTargetFacts(last.target) };
     }
-    return entry.slot.call(method, list);
+    return entry.slot.call(method, list, options.deadlineMs, options.hooks);
   }
 
   /** Hands a canvas to a running plugin (a `Canvas` node or a canvas live view). */

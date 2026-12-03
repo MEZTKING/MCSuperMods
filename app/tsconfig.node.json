@@ -32,6 +32,8 @@
     "src/renderer/src/session/upgrade/move-back.ts",
     "src/renderer/src/session/upgrade/saved-report.ts",
     "src/renderer/src/plugins",
+    "src/renderer/src/commands/plugin-commands.ts",
+    "src/renderer/src/shortcuts.ts",
     "src/renderer/src/changeset",
     "src/renderer/src/modpacks",
     "src/renderer/src/wishlist",

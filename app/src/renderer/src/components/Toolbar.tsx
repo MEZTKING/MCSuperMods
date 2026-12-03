@@ -165,6 +165,27 @@ export interface ToolbarProps {
   installTargets?: readonly InstallTargetOption[];
   /** Makes the target with this id the install target. */
   onChooseInstallTarget?(id: string): void;
+  /**
+   * The running plugins' commands for More, Help and More > Export (ADR 0137 D2, D14; B846),
+   * each under its plugin's name.
+   */
+  pluginCommands?: readonly ToolbarPluginCommand[];
+}
+
+/** A plugin's command in one of the toolbar's menus. */
+export interface ToolbarPluginCommand {
+  /** The command id; the entry's test id is `plugin-command-<place>-<id>`. */
+  id: string;
+  label: string;
+  /** The plugin's name, heading its commands. */
+  pluginName: string;
+  /** `more`: the More menu; `help`: Help; `export`: More > Export. */
+  place: 'more' | 'help' | 'export';
+  /** Why it cannot run now, or `null`. */
+  reason: string | null;
+  /** Its keys as shown (`Ctrl+Shift+H`). */
+  shortcut?: string;
+  onSelect(): void;
 }
 
 /** A plugin exporter offered in the Export submenu. */
@@ -243,6 +264,48 @@ function Entry({ entry }: { entry: MenuEntry }) {
         </span>
       )}
     </DropdownMenu.Item>
+  );
+}
+
+/**
+ * The plugins' commands of one menu, under "From <plugin>" (ADR 0137 D14), after a separator;
+ * nothing when there are none.
+ */
+function PluginEntries(props: {
+  commands: readonly ToolbarPluginCommand[] | undefined;
+  place: ToolbarPluginCommand['place'];
+}) {
+  const shown = (props.commands ?? []).filter((command) => command.place === props.place);
+  if (shown.length === 0) return null;
+  const groups = new Map<string, ToolbarPluginCommand[]>();
+  for (const command of shown) {
+    const group = groups.get(command.pluginName);
+    if (group === undefined) groups.set(command.pluginName, [command]);
+    else group.push(command);
+  }
+  return (
+    <>
+      {[...groups.entries()].map(([pluginName, commands]) => (
+        <DropdownMenu.Group key={pluginName} aria-label={`From ${pluginName}`}>
+          {menuSeparator}
+          <DropdownMenu.Label className="px-2 pt-1 text-muted text-xs">
+            From {pluginName}
+          </DropdownMenu.Label>
+          {commands.map((command) => (
+            <Entry
+              key={command.id}
+              entry={{
+                label: command.label,
+                testId: `plugin-command-${props.place}-${command.id}`,
+                reason: command.reason,
+                onSelect: command.onSelect,
+                ...(command.shortcut === undefined ? {} : { shortcut: command.shortcut }),
+              }}
+            />
+          ))}
+        </DropdownMenu.Group>
+      ))}
+    </>
   );
 }
 
@@ -844,6 +907,7 @@ function MoreMenu(props: ToolbarProps) {
         {moreExports.map((entry) => (
           <Entry key={entry.testId} entry={entry} />
         ))}
+        <PluginEntries commands={props.pluginCommands} place="export" />
       </SubMenu>
       <SubMenu
         label="Install"
@@ -894,6 +958,7 @@ function MoreMenu(props: ToolbarProps) {
           }}
         />
       )}
+      <PluginEntries commands={props.pluginCommands} place="more" />
       {menuSeparator}
       <Entry
         entry={{
@@ -913,7 +978,8 @@ function MoreMenu(props: ToolbarProps) {
  * search field, the AI helper, Help and More. More holds everything else (new, open and recent
  * mods, Make something, Add from the full list, Bring in pictures or sounds, Export, Install,
  * Test in Minecraft, Modpacks and Settings); the native menus and the command palette have the
- * same. Every shortcut stays.
+ * same. Every shortcut stays. The running plugins' commands follow the app's own in More, Help and
+ * More > Export, each under "From <plugin>" (B846).
  */
 export function Toolbar(props: ToolbarProps) {
   const iconSize = 16;
@@ -1050,6 +1116,7 @@ export function Toolbar(props: ToolbarProps) {
             }}
           />
         )}
+        <PluginEntries commands={props.pluginCommands} place="help" />
       </ToolMenu>
       <ToolMenu
         label="More"

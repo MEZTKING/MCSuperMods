@@ -24,9 +24,17 @@ export interface CommandLine {
   readonly title: string;
   readonly sentence?: string;
   readonly words?: readonly string[];
+  /**
+   * The id of the third-party plugin the command is from (B846: the app hands in the running
+   * plugins' commands, from `commands/plugin-commands.ts`, with their titles and words).
+   */
+  readonly plugin?: string;
 }
 
-/** The command entries: `builtIn` (the shell's) then every plugin's commands. */
+/**
+ * The command entries: `builtIn` (the shell's, then the running third-party plugins' the app
+ * adds) then every registered plugin's own `commands`.
+ */
 export function commandEntries(
   input: Pick<StaticSourceInput, 'plugins'>,
   builtIn: readonly CommandLine[],
@@ -49,7 +57,7 @@ export function commandEntries(
       preview: asPreview(action),
     });
   };
-  for (const line of builtIn) add(line);
+  for (const line of builtIn) add(line, line.plugin);
   for (const plugin of input.plugins) {
     for (const command of plugin.contributes.commands ?? []) {
       add({ id: command.id, title: command.title }, plugin.id);

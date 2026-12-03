@@ -30,7 +30,7 @@ import type { ThingPictures } from '../thing-picker/ThingPicker';
 import { Button } from '../ui/Button';
 import { storeTagClass } from './gallery/card-style';
 import { MakeTiles } from './MakeTiles';
-import { MyThings } from './MyThings';
+import { MyThings, type ThingPluginItem } from './MyThings';
 import type { ThingCard } from './things';
 import type { ShownTile } from './tiles';
 import { YourMods } from './YourMods';
@@ -49,6 +49,8 @@ export interface HomeProps {
   onRenameThing(card: ThingCard): void;
   onDuplicateThing(card: ThingCard): void;
   onDeleteThing(card: ThingCard): void;
+  /** The plugins' commands in a thing's menu (B846). */
+  thingPluginItems?(card: ThingCard): readonly ThingPluginItem[];
   /** Starts a new mod (asks only for a name). */
   onNewProject(): void;
   /** "Surprise me": a random mod (ADR 0086); without a mod open it starts a new one. */
@@ -234,6 +236,7 @@ export function Home(props: HomeProps) {
         onRename={props.onRenameThing}
         onDuplicate={props.onDuplicateThing}
         onDelete={props.onDeleteThing}
+        {...(props.thingPluginItems === undefined ? {} : { pluginItems: props.thingPluginItems })}
       />
     </section>
   );

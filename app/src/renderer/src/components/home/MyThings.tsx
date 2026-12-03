@@ -44,6 +44,21 @@ export interface MyThingsProps {
   onRename(card: ThingCard): void;
   onDuplicate(card: ThingCard): void;
   onDelete(card: ThingCard): void;
+  /**
+   * The running plugins' commands for the card's thing (ADR 0137 D2 `element-menu`; B846),
+   * shown at the end of its menu with the plugin's name.
+   */
+  pluginItems?(card: ThingCard): readonly ThingPluginItem[];
+}
+
+/** A plugin's command in a thing's menu. */
+export interface ThingPluginItem {
+  /** The command id; the item's test id is `my-thing-plugin-<id>`. */
+  id: string;
+  label: string;
+  /** The plugin's name, shown beside the label. */
+  pluginName: string;
+  onSelect(): void;
 }
 
 const NO_IDS = { ids: () => [] as readonly string[] };
@@ -366,6 +381,19 @@ export function MyThings(props: MyThingsProps) {
                       >
                         Delete
                       </DropdownMenu.Item>
+                      {(props.pluginItems?.(card) ?? []).map((item) => (
+                        <DropdownMenu.Item
+                          key={item.id}
+                          className={menuItemClass}
+                          data-testid={`my-thing-plugin-${item.id}`}
+                          onSelect={() => item.onSelect()}
+                        >
+                          <span className="flex items-baseline gap-2">
+                            <span>{item.label}</span>
+                            <span className="text-muted text-xs">{item.pluginName}</span>
+                          </span>
+                        </DropdownMenu.Item>
+                      ))}
                     </DropdownMenu.Content>
                   </DropdownMenu.Portal>
                 </DropdownMenu.Root>

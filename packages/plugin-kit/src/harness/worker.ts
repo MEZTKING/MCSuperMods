@@ -189,6 +189,8 @@ export function createWorkerSide(
       text: (key: unknown, values?: Obj) => fill(lookUp(language, String(key)), values),
     };
     if (data.selection !== undefined) context.selection = data.selection;
+    // A command chosen from an element's menu (B846): that element.
+    if (typeof data.elementId === 'string') context.elementId = data.elementId;
     return context;
   };
 

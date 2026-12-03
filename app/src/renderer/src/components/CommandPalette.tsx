@@ -6,7 +6,8 @@
  * search engine with the commands scope, and its order leads (then the fuzzy matches it did not
  * name), so "texture pack" finds Export resource pack; an empty query keeps the given order, and
  * only the given commands are ever shown (an unavailable one stays out). The same component
- * serves the quick picks without `rank`.
+ * serves the quick picks without `rank`. A plugin's command shows the plugin's name beside its
+ * title (ADR 0137 D14; B846).
  *
  * @packageDocumentation
  */
@@ -21,6 +22,8 @@ export interface PaletteCommand {
   title: string;
   /** Display text such as `Ctrl+S`. */
   shortcut?: string;
+  /** The plugin it comes from, shown beside it (ADR 0137 D14; B846); absent for the app's own. */
+  source?: string;
   run(): void;
 }
 
@@ -226,7 +229,14 @@ export function CommandPalette({
                   run(command);
                 }}
               >
-                <span>{command.title}</span>
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span>{command.title}</span>
+                  {command.source !== undefined && (
+                    <span className="truncate text-muted text-xs" data-testid="command-source">
+                      {command.source}
+                    </span>
+                  )}
+                </span>
                 {command.shortcut !== undefined && (
                   <kbd className="text-muted text-xs">{command.shortcut}</kbd>
                 )}

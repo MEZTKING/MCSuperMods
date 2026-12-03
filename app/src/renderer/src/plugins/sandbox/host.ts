@@ -156,6 +156,16 @@ export class SandboxError extends Error {
 export interface CallHooks {
   writeFile?(path: string, contents: Uint8Array): void | Promise<void>;
   report?(problem: unknown): void;
+  /**
+   * Drops the request when aborted (a command's **Stop**, B846): it rejects with
+   * `plugin.timeout` and the worker keeps running; an answer that comes later is ignored.
+   */
+  signal?: AbortSignal;
+  /**
+   * At the deadline, drop the request instead of stopping the plugin (a command that never
+   * answers, ADR 0137 D7, B846). The idle heartbeat then finds a plugin that is really busy.
+   */
+  keepOnDeadline?: boolean;
 }
 
 /** A running plugin worker. */
@@ -314,6 +324,7 @@ interface Pending {
   timer: ReturnType<typeof setTimeout> | undefined;
   /** The method, its deadline and the plugin's time left on it. */
   method: SandboxMethod;
+  deadlineMs: number;
   remainingMs: number;
   startedAt: number;
   /** Protocol 2: the host calls of this request still out (its deadline stands still). */
@@ -435,12 +446,25 @@ export function createPluginWorker(
       if (pending.get(id) !== entry) return;
       const error = new SandboxError(
         'plugin.timeout',
-        `${entry.method} did not answer within ${SANDBOX_DEADLINES[entry.method]} ms.`,
+        `${entry.method} did not answer within ${entry.deadlineMs} ms.`,
       );
+      if (entry.hooks?.keepOnDeadline === true) {
+        drop(id, entry, error);
+        return;
+      }
       pending.delete(id);
       entry.reject(error);
       stop(error, 'failed');
     }, entry.remainingMs);
+  };
+
+  /** Gives up on one request and leaves the worker running (B846). */
+  const drop = (id: number, entry: Pending, error: SandboxError): void => {
+    if (pending.get(id) !== entry) return;
+    pending.delete(id);
+    clearTimeout(entry.timer);
+    entry.reject(error);
+    scheduleHeartbeat();
   };
 
   const noteViewTime = (entry: Pending): void => {
@@ -741,6 +765,7 @@ export function createPluginWorker(
           reject,
           timer: undefined,
           method,
+          deadlineMs,
           remainingMs: deadlineMs,
           startedAt: Date.now(),
           outstanding: 0,
@@ -750,8 +775,19 @@ export function createPluginWorker(
           writes: [],
           hookError: null,
         };
+        const signal = hooks?.signal;
+        if (signal?.aborted === true) {
+          reject(new SandboxError('plugin.timeout', 'The request was stopped.'));
+          scheduleHeartbeat();
+          return;
+        }
         pending.set(id, entry);
         armDeadline(id, entry);
+        signal?.addEventListener(
+          'abort',
+          () => drop(id, entry, new SandboxError('plugin.timeout', 'The request was stopped.')),
+          { once: true },
+        );
         const request: SandboxRequest = { type: 'request', id, method, args };
         try {
           worker.postMessage(request);

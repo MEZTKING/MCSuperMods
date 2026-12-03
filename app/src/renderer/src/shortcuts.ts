@@ -31,6 +31,8 @@ export interface ShortcutKeyEvent {
   shiftKey: boolean;
   altKey: boolean;
   defaultPrevented: boolean;
+  /** The key's place on the keyboard (`KeyH`), when known. */
+  code?: string;
 }
 
 /**
@@ -60,6 +62,166 @@ export function shortcutFor(event: ShortcutKeyEvent): ShortcutCommand | null {
   if (key === 'n' && !event.shiftKey) return 'newElement';
   if (key === 'r' && !event.shiftKey) return 'reloadGame';
   return null;
+}
+
+// Keys as names, for plugin shortcuts (ADR 0137 D2 `shortcuts`, B846) --------------------------
+
+/** The named keys a shortcut may end in, besides `A` to `Z`, `0` to `9` and `F1` to `F12`. */
+const NAMED_KEYS: Readonly<Record<string, string>> = Object.freeze({
+  enter: 'Enter',
+  space: 'Space',
+  tab: 'Tab',
+  escape: 'Escape',
+  esc: 'Escape',
+  backspace: 'Backspace',
+  delete: 'Delete',
+  insert: 'Insert',
+  home: 'Home',
+  end: 'End',
+  pageup: 'PageUp',
+  pagedown: 'PageDown',
+  arrowup: 'ArrowUp',
+  arrowdown: 'ArrowDown',
+  arrowleft: 'ArrowLeft',
+  arrowright: 'ArrowRight',
+  up: 'ArrowUp',
+  down: 'ArrowDown',
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+  plus: 'Plus',
+  minus: 'Minus',
+  comma: 'Comma',
+  period: 'Period',
+  slash: 'Slash',
+});
+
+/** The one key of a shortcut, written the one way, or `null` when it is not a key. */
+function keyName(key: string): string | null {
+  if (/^[a-z0-9]$/i.test(key)) return key.toUpperCase();
+  if (/^f([1-9]|1[0-2])$/i.test(key)) return key.toUpperCase();
+  return NAMED_KEYS[key.toLowerCase()] ?? null;
+}
+
+/**
+ * Keys such as `mod+shift+h` written the one way (`Mod+Shift+H`: `Mod`, `Alt`, `Shift`, then
+ * the key), or `null` when they are not keys. `Ctrl`, `Cmd`, `Control`, `Meta` and `Command`
+ * all count as `Mod`.
+ */
+export function normaliseKeys(keys: string): string | null {
+  const parts = keys
+    .split('+')
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+  // `Mod++` would split into nothing for its key: name it `Plus`.
+  if (keys.trim().endsWith('++')) parts.push('Plus');
+  const key = parts.pop();
+  if (key === undefined) return null;
+  const name = keyName(key);
+  if (name === null) return null;
+  let mod = false;
+  let alt = false;
+  let shift = false;
+  for (const part of parts) {
+    const lower = part.toLowerCase();
+    if (['mod', 'ctrl', 'control', 'cmd', 'command', 'meta'].includes(lower)) mod = true;
+    else if (lower === 'alt' || lower === 'option') alt = true;
+    else if (lower === 'shift') shift = true;
+    else return null;
+  }
+  return [mod ? 'Mod' : '', alt ? 'Alt' : '', shift ? 'Shift' : '', name]
+    .filter((part) => part !== '')
+    .join('+');
+}
+
+/** A key press as {@link normaliseKeys} writes keys, or `null` for a modifier alone. */
+export function keysOfEvent(event: ShortcutKeyEvent): string | null {
+  // Letters and digits by their place on the keyboard, so Shift+1 is `Shift+1`, not `!`.
+  const code = event.code ?? '';
+  const fromCode = /^Key([A-Z])$/.exec(code)?.[1] ?? /^Digit([0-9])$/.exec(code)?.[1];
+  const key = fromCode ?? (event.key === ' ' ? 'Space' : event.key === '+' ? 'Plus' : event.key);
+  const name = keyName(key);
+  if (name === null) return null;
+  return [
+    event.ctrlKey || event.metaKey ? 'Mod' : '',
+    event.altKey ? 'Alt' : '',
+    event.shiftKey ? 'Shift' : '',
+    name,
+  ]
+    .filter((part) => part !== '')
+    .join('+');
+}
+
+/**
+ * The app's own keys (the {@link shortcutFor} table and the menu's accelerators), with what
+ * each does: a plugin's shortcut never takes one.
+ */
+export const APP_SHORTCUT_KEYS: Readonly<Record<string, string>> = Object.freeze({
+  'Mod+S': 'Save',
+  'Mod+Z': 'Undo',
+  'Mod+Shift+Z': 'Redo',
+  'Mod+Y': 'Redo',
+  'Mod+N': 'Add from the full list',
+  'Mod+Shift+N': 'New mod',
+  'Mod+O': 'Open a mod',
+  'Mod+Shift+P': 'the command palette',
+  'Mod+Shift+A': 'the AI helper',
+  'Mod+K': 'Search',
+  'Mod+R': 'Reload in the game',
+  F2: 'Rename',
+  F5: 'Play',
+  F6: 'Try it',
+});
+
+/**
+ * Keys no plugin may take whatever the app does with them (ADR 0137 D8): editing text, the
+ * window, zoom, the developer tools and moving around the screen.
+ */
+export const RESERVED_SHORTCUT_KEYS: Readonly<Record<string, string>> = Object.freeze({
+  'Mod+A': 'select all',
+  'Mod+C': 'copy',
+  'Mod+X': 'cut',
+  'Mod+V': 'paste',
+  'Mod+Shift+V': 'paste',
+  'Mod+F': 'find',
+  'Mod+H': 'replace',
+  'Mod+W': 'closing the window',
+  'Mod+Q': 'quitting',
+  'Mod+Shift+R': 'reloading the window',
+  'Mod+Shift+I': 'the developer tools',
+  'Mod+Plus': 'zoom',
+  'Mod+Minus': 'zoom',
+  'Mod+0': 'zoom',
+  'Mod+Tab': 'moving between windows',
+  'Alt+F4': 'closing the window',
+  F1: 'help',
+  F11: 'full screen',
+  F12: 'the developer tools',
+  Tab: 'moving between controls',
+  'Shift+Tab': 'moving between controls',
+  Enter: 'choosing',
+  Space: 'choosing',
+  Escape: 'closing',
+});
+
+/**
+ * Why `keys` (as {@link normaliseKeys} writes them) cannot be a plugin's shortcut, in plain
+ * words, or `null` when it can. Keys without `Mod` or `Alt` are refused, but for F1 to F12, so
+ * typing is never taken.
+ */
+export function shortcutRefusal(keys: string): string | null {
+  const own = APP_SHORTCUT_KEYS[keys];
+  if (own !== undefined) return `the app uses it for ${own}`;
+  const reserved = RESERVED_SHORTCUT_KEYS[keys];
+  if (reserved !== undefined) return `it is kept for ${reserved}`;
+  if (!/^(Mod|Alt)\+/.test(keys) && !/^(Shift\+)?F([1-9]|1[0-2])$/.test(keys)) {
+    return 'it would take a key used for typing';
+  }
+  return null;
+}
+
+/** Keys as shown on screen: `Mod` becomes `Ctrl` or `Cmd`. */
+export function keysLabel(keys: string, modKey: string): string {
+  return keys.replace(/^Mod(?=\+)/, modKey);
 }
 
 /** Where a command came from. */
