@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { syncFeatureOrder } from '../sync-feature-order/index.ts';
 import { syncMcdoc } from '../sync-mcdoc/index.ts';
-import { type FetchFile, syncMcmeta } from '../sync-mcmeta/index.ts';
+import { type FetchFile, type ReadTree, syncMcmeta } from '../sync-mcmeta/index.ts';
 import { releaseLine, VERSION_PATTERN } from './derive.ts';
 
 const run = promisify(execFile);
@@ -219,12 +219,19 @@ export interface Syncers {
   latestMcdocRef(log: (line: string) => void): Promise<string>;
 }
 
-/** The real vendoring steps; `fetchFile` reaches `sync-mcmeta` and `sync-feature-order`. */
-export function defaultSyncers(options: { fetchFile?: FetchFile } = {}): Syncers {
+/**
+ * The real vendoring steps; `fetchFile` reaches `sync-mcmeta` and `sync-feature-order`, and
+ * `readTree` reaches `sync-mcmeta`'s file index (`files.json`), which a run given only
+ * `fetchFile` skips.
+ */
+export function defaultSyncers(
+  options: { fetchFile?: FetchFile; readTree?: ReadTree } = {},
+): Syncers {
   const fetchFile = options.fetchFile === undefined ? {} : { fetchFile: options.fetchFile };
+  const readTree = options.readTree === undefined ? {} : { readTree: options.readTree };
   return {
     async mcmeta(version, out, log) {
-      await syncMcmeta({ version, out, log, ...fetchFile });
+      await syncMcmeta({ version, out, log, ...fetchFile, ...readTree });
     },
     async mcdoc(ref, out, log) {
       await syncMcdoc({ ref, out, fromGenerated: false, log });

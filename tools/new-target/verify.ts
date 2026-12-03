@@ -226,6 +226,8 @@ export interface ChangeSetSummary {
   manual: number;
   /** Registries and resources a change names, to flag rows whose data changed nearby. */
   subjects: string[];
+  /** How many vanilla file paths the list beside the set names, by kind (B823). */
+  vanillaFiles?: Record<string, number>;
 }
 
 export interface VerifyInput {
@@ -286,6 +288,13 @@ export function verifyText(input: VerifyInput): string {
   if (input.changeSet !== undefined) {
     push(
       `The generated change set (\`src/changes/generated.json\`, words in \`CHANGES-draft.md\`) runs from ${code(input.changeSet.from)} to ${code(input.changeSet.to)}: ${input.changeSet.changes} changes, ${input.changeSet.manual} of them needing a person. Confirm renames, and write sentences, hints and in-game checks, in the curated change file; never edit the generated one.`,
+      '',
+    );
+    const files = input.changeSet.vanillaFiles;
+    push(
+      files === undefined
+        ? 'No vanilla files list was written: one of the two targets has no file index for its version (`vendor/mcmeta/files.json`).'
+        : `The vanilla files list beside it (\`src/changes/generated.vanilla-files.json\`, paths only) names ${files.added ?? 0} added, ${files.removed ?? 0} removed, ${files.moved ?? 0} moved and ${files.changed ?? 0} changed files.`,
       '',
     );
   } else {

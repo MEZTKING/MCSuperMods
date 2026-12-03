@@ -14,13 +14,14 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { releaseLine } from '../derive.ts';
-import { type RunResult, runNewTarget } from '../make.ts';
+import { REPIN_OUTPUTS, type RunResult, runNewTarget, VANILLA_FILES_LIST } from '../make.ts';
 import { changesRows } from '../verify.ts';
 import {
   FIXTURE_MCDOC_REF,
   fixtureFetcher,
   fixtureRepo,
   fixtureSyncers,
+  PLANTED_FILES,
   REPO,
 } from './fixture-upstream.ts';
 
@@ -175,6 +176,24 @@ describe('--from: a new target', () => {
     expect(await text('src/changes/generated.additions.json')).toContain('fixture_block');
   });
 
+  it('writes the vanilla files list beside the change set from both file indexes', async () => {
+    const list = JSON.parse(await text(VANILLA_FILES_LIST)) as {
+      from: string;
+      to: string;
+      refs: { from: string; to: string };
+      added: string[];
+      removed: string[];
+      changed: string[];
+    };
+    expect([list.from, list.to]).toEqual(['mc-26.4', 'mc-99.0']);
+    expect(list.refs.to).toBe('99.0');
+    expect(list.added).toEqual([PLANTED_FILES.added]);
+    expect(list.removed).toEqual([PLANTED_FILES.removed]);
+    expect(list.changed).toEqual([PLANTED_FILES.changed]);
+    expect(JSON.parse(await text('vendor/mcmeta/files.json')).version).toBe('99.0');
+    expect(await text('VERIFY.md')).toContain('names 1 added, 1 removed, 0 moved and 1 changed');
+  });
+
   it('drafts the engine-mod properties and the Fabric facts, each to be verified', async () => {
     const properties = await text('drafts/engine-mod.properties');
     expect(properties).toContain('minecraft_version=99.0');
@@ -217,6 +236,34 @@ describe('--from: a new target', () => {
 });
 
 describe('--repin', () => {
+  it('copies the vanilla files list back with the change set (B823)', () => {
+    expect(REPIN_OUTPUTS).toContain(VANILLA_FILES_LIST);
+  });
+
+  it('refuses, writing nothing, when the new file index cannot be read', async () => {
+    const folder = join(root, 'packages/targets/mc-26.4');
+    const before = await files(folder);
+    const pinned = (
+      JSON.parse(await readFile(join(folder, 'vendor/mcmeta/version.json'), 'utf8')) as {
+        id: string;
+      }
+    ).id;
+    const version = `${releaseLine(pinned)}-pre-9`;
+    await expect(
+      runNewTarget({
+        root,
+        mode: 'repin',
+        base: 'mc-26.4',
+        version,
+        date: DATE,
+        mcdocRef: FIXTURE_MCDOC_REF,
+        syncers: fixtureSyncers(folder, { version, type: 'snapshot' }, { fileIndex: false }),
+        fetcher: fixtureFetcher,
+      }),
+    ).rejects.toThrow(/generated\.vanilla-files\.json stale/);
+    expect(await files(folder)).toEqual(before);
+  }, 120_000);
+
   it('changes only the vendored data, the generated change set and the drafts', async () => {
     const folder = join(root, 'packages/targets/mc-26.4');
     const before = await files(folder);
@@ -244,7 +291,7 @@ describe('--repin', () => {
     expect(touched.length).toBeGreaterThan(3);
     const allowed = [
       /^vendor\//,
-      /^src\/changes\/generated(\.additions)?\.json$/,
+      /^src\/changes\/generated(\.additions|\.vanilla-files)?\.json$/,
       /^CHANGES-draft\.md$/,
       /^VERIFY\.md$/,
       /^drafts\//,
@@ -261,6 +308,15 @@ describe('--repin', () => {
     };
     expect([set.from, set.to]).toEqual(['mc-26.3', 'mc-26.4']);
     expect(touched).toContain(`drafts/since-${pinned}.md`);
+    expect(touched).toContain(VANILLA_FILES_LIST);
+    const list = JSON.parse(await readFile(join(folder, VANILLA_FILES_LIST), 'utf8')) as {
+      from: string;
+      to: string;
+      refs: { from: string; to: string };
+      added: string[];
+    };
+    expect([list.from, list.to, list.refs.to]).toEqual(['mc-26.3', 'mc-26.4', version]);
+    expect(list.added).toContain(PLANTED_FILES.added);
     const verify = await readFile(join(folder, 'VERIFY.md'), 'utf8');
     expect(verify).toContain('Re-pinned by `tools/new-target`');
     // The fixture fetcher knows no Fabric build for this version: said, and the run went on.

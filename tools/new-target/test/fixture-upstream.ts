@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringifySorted } from '../../shared/download.ts';
-import type { FetchFile } from '../../sync-mcmeta/index.ts';
+import type { FetchFile, ReadTree } from '../../sync-mcmeta/index.ts';
 import { FABRIC_API_METADATA, FABRIC_META, LOOM_METADATA } from '../fabric-meta.ts';
 import { defaultSyncers, type FetchText, MANIFEST_URL, type Syncers } from '../upstream.ts';
 
@@ -70,13 +70,47 @@ export interface Plant {
   type: 'release' | 'snapshot';
 }
 
+/** The vanilla files the fixture upstream adds, removes and changes, against `source`'s index. */
+export const PLANTED_FILES = {
+  added: 'data/minecraft/loot_table/blocks/fixture_block.json',
+  removed: 'assets/minecraft/lang/en_us.json',
+  changed: 'data/minecraft/loot_table/blocks/stone.json',
+} as const;
+
+/**
+ * A tree reader serving `source`'s own file index (`vendor/mcmeta/files.json`) as both mcmeta
+ * file trees of `version`, with the {@link PLANTED_FILES} changes: short hashes are padded back
+ * to 40 hex digits.
+ */
+export function fixtureReadTree(source: string, version: string): ReadTree {
+  return async (_repository, tag) => {
+    const side = tag === `${version}-assets` ? 'assets' : tag === `${version}-data` ? 'data' : '';
+    if (side === '') throw new Error(`no tag ${tag}`);
+    const index = JSON.parse(
+      await readFile(join(source, 'vendor', 'mcmeta', 'files.json'), 'utf8'),
+    ) as { files: Record<string, string> };
+    const files: Record<string, string> = { ...index.files };
+    delete files[PLANTED_FILES.removed];
+    files[PLANTED_FILES.added] = 'f'.repeat(12);
+    files[PLANTED_FILES.changed] = 'e'.repeat(12);
+    return Object.entries(files)
+      .filter(([path]) => path.startsWith(`${side}/`))
+      .map(([path, hash]) => ({ path, hash: hash.padEnd(40, '0') }));
+  };
+}
+
 /**
  * Vendoring steps serving `plant.version` from `source`'s own vendored files, with one
- * environment attribute removed, one block id added and the data version and pack formats
- * raised. The mcmeta step is the real `sync-mcmeta`, given a fixture `fetchFile`; the mcdoc and
+ * environment attribute removed, one block id added, the data version and pack formats raised
+ * and, unless `options.fileIndex` is false, the file index with {@link PLANTED_FILES}. The mcmeta
+ * step is the real `sync-mcmeta`, given a fixture `fetchFile` and tree reader; the mcdoc and
  * feature order steps copy the files with the fixture ref.
  */
-export function fixtureSyncers(source: string, plant: Plant): Syncers {
+export function fixtureSyncers(
+  source: string,
+  plant: Plant,
+  options: { fileIndex?: boolean } = {},
+): Syncers {
   const mcmeta = join(source, 'vendor', 'mcmeta');
   const read = async (name: string) =>
     JSON.parse(await readFile(join(mcmeta, name), 'utf8')) as Record<string, unknown>;
@@ -110,7 +144,10 @@ export function fixtureSyncers(source: string, plant: Plant): Syncers {
     return { text: JSON.stringify(value), url: `fixture:${ref}/${path}` };
   };
   return {
-    ...defaultSyncers({ fetchFile }),
+    ...defaultSyncers({
+      fetchFile,
+      ...(options.fileIndex === false ? {} : { readTree: fixtureReadTree(source, plant.version) }),
+    }),
     async mcdoc(ref, out) {
       const symbols = JSON.parse(
         await readFile(join(source, 'vendor', 'vanilla-mcdoc', 'symbols.json'), 'utf8'),

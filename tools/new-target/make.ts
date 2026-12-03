@@ -16,6 +16,12 @@ import { pathToFileURL } from 'node:url';
 import { additionsText, changeSetText, diffTargets, readTarget } from '../diff-targets/diff.ts';
 import { draftText } from '../diff-targets/draft.ts';
 import {
+  diffVanillaFiles,
+  readFileIndex,
+  vanillaFilesCounts,
+  vanillaFilesText,
+} from '../diff-targets/vanilla-files.ts';
+import {
   compareFacts,
   type FactComparison,
   factDiffLines,
@@ -49,11 +55,15 @@ export const STEP_FILES = [
   'drafts',
 ];
 
+/** The vanilla files list beside the generated change set (B823). */
+export const VANILLA_FILES_LIST = 'src/changes/generated.vanilla-files.json';
+
 /** What a re-pin copies back into the real folder: everything else stays as it was. */
 export const REPIN_OUTPUTS = [
   'vendor',
   'src/changes/generated.json',
   'src/changes/generated.additions.json',
+  VANILLA_FILES_LIST,
   'CHANGES-draft.md',
   'VERIFY.md',
   'drafts',
@@ -418,11 +428,32 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
     let changeSet: ChangeSetSummary | undefined;
     const newData = await readTarget(work);
     if (previous !== undefined && (await exists(join(targets, previous, 'vendor')))) {
-      const diff = diffTargets(await readTarget(join(targets, previous)), newData);
+      const previousData = await readTarget(join(targets, previous));
+      const diff = diffTargets(previousData, newData);
       await write(work, 'src/changes/generated.json', changeSetText(diff), written);
       await write(work, 'src/changes/generated.additions.json', additionsText(diff), written);
       await write(work, 'CHANGES-draft.md', draftText(diff), written);
       const set = diff.changeSet;
+      // The vanilla files list (B823), from both targets' file indexes; an index read for
+      // another version (a copied folder not re-synced) counts as none.
+      const beforeIndex = await readFileIndex(join(targets, previous), previousData.version);
+      const afterIndex = await readFileIndex(work, newData.version);
+      let vanillaFiles: Record<string, number> | undefined;
+      if (beforeIndex !== undefined && afterIndex !== undefined) {
+        const list = diffVanillaFiles(set.from, set.to, beforeIndex, afterIndex);
+        await write(work, VANILLA_FILES_LIST, vanillaFilesText(list), written);
+        vanillaFiles = vanillaFilesCounts(list);
+        log(
+          `vanilla files ${set.from} to ${set.to}: ${vanillaFiles.added} added, ${vanillaFiles.removed} removed, ${vanillaFiles.moved} moved, ${vanillaFiles.changed} changed`,
+        );
+      } else if (mode === 'repin' && (await exists(join(baseFolder, VANILLA_FILES_LIST)))) {
+        throw new Error(
+          `no file index for ${afterIndex === undefined ? version : previousData.version} (vendor/mcmeta/files.json): a re-pin would leave ${VANILLA_FILES_LIST} stale`,
+        );
+      } else {
+        await rm(join(work, VANILLA_FILES_LIST), { force: true });
+        log('no file index for both targets (vendor/mcmeta/files.json): no vanilla files list');
+      }
       changeSet = {
         from: set.from,
         to: set.to,
@@ -431,6 +462,7 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         subjects: [
           ...new Set(set.changes.flatMap((c) => [c.registry ?? '', c.subject.split('/')[0] ?? ''])),
         ].filter((s) => s.length > 2),
+        ...(vanillaFiles === undefined ? {} : { vanillaFiles }),
       };
       log(`change set ${set.from} to ${set.to}: ${set.changes.length} changes`);
     } else log('no previous target folder: no change set');
