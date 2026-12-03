@@ -29,6 +29,7 @@ export type PluginLiveViewSource = Pick<
   | 'handCanvas'
   | 'userAction'
   | 'reload'
+  | 'granted'
 >;
 
 /** What is read of the project session. */
@@ -178,6 +179,7 @@ export function pluginLiveViewHost(
     handCanvas: (pluginId, instance, nodeId, canvas) =>
       source.handCanvas(pluginId, instance, nodeId, canvas),
     viewChannel: (pluginId, viewId) => registryViewChannel(source, pluginId, viewId),
+    mayReadProject: (pluginId) => source.granted(pluginId)?.codes.has('project:read') ?? false,
     context,
     running: (pluginId) =>
       source.states.some(

@@ -67,6 +67,8 @@ export interface PluginLiveViewHost {
   handCanvas(pluginId: string, instance: string, nodeId: string, canvas: unknown): void;
   /** How a `view` live view reaches its plugin. */
   viewChannel(pluginId: string, viewId: string): ViewChannel;
+  /** Whether the plugin was granted `project:read` (a `LiveView` node may show other things). */
+  mayReadProject?(pluginId: string): boolean;
   /** The request context (target facts, settings, language), or `null` without a mod. */
   context(): CallContextData | null;
   /** Whether the plugin runs now. */

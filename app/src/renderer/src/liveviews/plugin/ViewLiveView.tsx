@@ -58,7 +58,7 @@ export default function ViewLiveView(props: LiveViewProps) {
           channel={channel}
           element={element}
           context={() => host.context() ?? NO_CONTEXT}
-          mayReadProject={false}
+          mayReadProject={host.mayReadProject?.(entry.pluginId) ?? false}
           renderLiveView={(elementId) => {
             // The host's own view of the element, or of another one of the project with a
             // built-in view (a plugin view inside a plugin view is not drawn).
