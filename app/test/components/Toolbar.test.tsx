@@ -460,6 +460,24 @@ describe('reasons on disabled entries', () => {
 });
 
 describe('the optional entries', () => {
+  it('offers Make a game or map… after Make something… only with its handler (B735)', async () => {
+    renderToolbar(everything());
+    await openToolbarMenu();
+    expect(screen.queryByTestId('toolbar-game-hub')).toBeNull();
+    cleanup();
+    const onGameHub = vi.fn();
+    renderToolbar(everything({ onGameHub, hasProject: false }));
+    await openToolbarMenu();
+    const ids = screen.getAllByRole('menuitem').map((entry) => entry.getAttribute('data-testid'));
+    expect(ids.indexOf('toolbar-game-hub')).toBe(ids.indexOf('toolbar-creator') + 1);
+    const entry = screen.getByTestId('toolbar-game-hub');
+    expect(entry.textContent).toBe('Make a game or map…');
+    // With no mod, the Studio opens on its catalogue: the entry needs nothing.
+    expect(entry.hasAttribute('data-disabled')).toBe(false);
+    fireEvent.click(entry);
+    expect(onGameHub).toHaveBeenCalledOnce();
+  });
+
   it('render nothing while their props are absent', async () => {
     renderToolbar(props({ onExportZip: vi.fn() }));
     await openToolbarMenu('toolbar-export-menu');

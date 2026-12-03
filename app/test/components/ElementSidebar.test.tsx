@@ -35,6 +35,44 @@ const rowsOf = (root: HTMLElement): HTMLElement[] => [
 ];
 
 describe('ElementSidebar', () => {
+  it('opens a game’s row in the Game and map Studio, and selects every other row (B735)', async () => {
+    const onSelect = vi.fn();
+    const onOpenGame = vi.fn();
+    const base = sampleProject();
+    const project = {
+      ...base,
+      namespaces: [
+        {
+          name: 'demo',
+          elements: [element('demo:heart_thieves', 'msm:game'), element('demo:starter', 'msm:kit')],
+          assets: [],
+        },
+      ],
+    };
+    const { rerender } = render(
+      <ElementSidebar
+        project={project}
+        selectedId={null}
+        onSelect={onSelect}
+        onRemove={vi.fn()}
+        onOpenGame={onOpenGame}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('element-row-demo:heart_thieves'));
+    expect(onOpenGame).toHaveBeenCalledWith('demo:heart_thieves');
+    expect(onSelect).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId('element-row-demo:starter'));
+    expect(onSelect).toHaveBeenCalledWith('demo:starter');
+    // Without the handler a game's row selects it.
+    rerender(
+      <ElementSidebar project={project} selectedId={null} onSelect={onSelect} onRemove={vi.fn()} />,
+    );
+    await user.click(screen.getByTestId('element-row-demo:heart_thieves'));
+    expect(onSelect).toHaveBeenLastCalledWith('demo:heart_thieves');
+    expect(onOpenGame).toHaveBeenCalledTimes(1);
+  });
+
   it('asks for a project when none is open', () => {
     render(
       <ElementSidebar project={null} selectedId={null} onSelect={vi.fn()} onRemove={vi.fn()} />,

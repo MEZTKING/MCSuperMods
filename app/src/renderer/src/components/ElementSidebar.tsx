@@ -29,7 +29,15 @@ export interface ElementSidebarProps {
   onToggleGroup?(key: string): void;
   /** Creator flow titles by flow id, for naming sets. */
   flowTitles?: Readonly<Record<string, string>>;
+  /**
+   * Opens a game's row (`msm:game`) in the Game and map Studio (ADR 0132 D1; B735); without it,
+   * a game's row selects it as any other row does.
+   */
+  onOpenGame?(id: ResourceLocation): void;
 }
+
+/** The kind whose rows open the Game and map Studio (ADR 0132 D2). */
+const GAME_KIND = 'msm:game';
 
 /** Friendly sidebar headings per kind (ADR 0047 D2); other kinds show words of their id. */
 export const GROUP_LABELS: Readonly<Record<string, string>> = {
@@ -702,8 +710,17 @@ export function ElementSidebar({
   collapsed = NO_COLLAPSED,
   onToggleGroup = () => undefined,
   flowTitles = {},
+  onOpenGame,
 }: ElementSidebarProps) {
   const [query, setQuery] = useState('');
+  // A game's row opens the Game and map Studio (B735).
+  const choose = (id: ResourceLocation): void => {
+    const kind = project?.namespaces
+      .flatMap((namespace) => namespace.elements)
+      .find((element) => element.id === id)?.kind;
+    if (kind === GAME_KIND && onOpenGame !== undefined) onOpenGame(id);
+    else onSelect(id);
+  };
   return (
     <ScrollArea.Root className="min-h-0 overflow-hidden border-r border-border">
       <ScrollArea.Viewport className="size-full">
@@ -739,7 +756,7 @@ export function ElementSidebar({
                 key={namespace.name}
                 namespace={namespace}
                 selectedId={selectedId}
-                onSelect={onSelect}
+                onSelect={choose}
                 onRemove={onRemove}
                 assetActions={assetActions}
                 headed={project.namespaces.length > 1}

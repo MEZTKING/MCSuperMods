@@ -156,6 +156,8 @@ export interface ToolbarProps {
   onAiHelper?(): void;
   /** More > Make something… (the Creator, ADR 0043 D3); hidden without it. */
   onCreator?(): void;
+  /** More > Make a game or map… (the Game and map Studio, ADR 0132 D1); hidden without it. */
+  onGameHub?(): void;
   /**
    * Where installs go. When given (also as `null`), the Install submenu opens with a sentence
    * naming the target; `null` means none is chosen or found.
@@ -878,6 +880,16 @@ function MoreMenu(props: ToolbarProps) {
             testId: 'toolbar-creator',
             reason: props.hasProject ? null : NO_MOD_REASON,
             onSelect: props.onCreator,
+          }}
+        />
+      )}
+      {props.onGameHub !== undefined && (
+        <Entry
+          entry={{
+            label: 'Make a game or map…',
+            testId: 'toolbar-game-hub',
+            reason: null,
+            onSelect: props.onGameHub,
           }}
         />
       )}
