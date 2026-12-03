@@ -381,3 +381,12 @@ A plugin kind's coded Studio shares the lazy entry `msm.plugin-layout` (`LayoutS
 - `CATALOGUE_PUBLIC_KEY` is `''` until HANDOFF 36: with no key Get more says the catalogue is not open yet and makes no request.
 - Left for B862: an e2e that installs from the catalogue needs a seam for the index URL, hosts, key and CA (the deps exist on `createPluginCatalogue`); pick-file now honours `MSM_E2E_PICK_FILES`.
 - Follow-ups: `newProject` lists plugins by bare id until the next save; the Settings navigation shows no update count.
+
+### B860's notes
+
+- Merged after B858; the root CLAUDE.md line now leads with plugin API 1.32.0 (`AppContributions.devState?`), kept at 70 lines.
+- devState reached past `registry.ts` into the protocol (plugin API and app), the sandbox host (1 s deadline), the worker bootstrap and the kit's harness; it is handed over only when the plugin's description has it, and a failure is ignored.
+- Every app scaffold of `tools/new-plugin --with` gets `liveViews` (the kit's `kit.no-live-view` and "Everything visible live"); scaffolds depend on `@msm/plugin-kit` instead of esbuild, and the kit's tarball (`pack:tarball`) must go out with a release beside the plugin API's (B861 and the release notes).
+- For B861: write `pnpm run pack`, not `pnpm pack`; the sample app plugin's README holds the point and permission tables.
+- For B862: build `fixtures/sample-app-plugin` with `node packages/plugin-kit/src/workspace-bin.ts build`; `msm-plugin build` empties `dist/` first, so check the dev watcher survives it.
+- Follow-ups: `CommandContext.elementId` is `string` while `SetValueChange.elementId` is `ResourceLocation` (plugins carry a guard); the kit's CLAUDE.md still says the hosts do not check changesets against `project:write` (B847 did); the Windows job's new steps first run on the next CI push.
