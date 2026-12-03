@@ -107,6 +107,7 @@ Set at 96,000 characters by B682 and B683 (the prompt then 95,918). Each raise h
 | to 103,000 | Try it's `team`, `spawnpoint`, `advancement` (confirmed at B562) | three command names in the Try it commands list | 102,025 |
 | to 104,000 | B632 (confirmed at merge) | the looks and sounds topic `looks.ts`, 1,630 characters | 103,655 |
 | to 105,000 | B825 (confirmed by the main session, 2026-11-25) | the moving-to-a-newer-Minecraft topic `upgrade.ts`, 906 characters (ADR 0136 D15) | 104,901 |
+| to 106,000 | B771 (to be confirmed at review) | the instances paragraph of `app-map.ts`, 889 characters (ADR 0133: the instances MSM makes, Play without mods, Play with friends, Open in my launcher) | 105,790 |
 
 Eight thousand characters (8 %) in one day, all of it true words pinned by tests; the fixed part of a request rose from 118,324 to 126,090 characters (`PROMPT_PREFIX_CHARS`), about 2,000 tokens, which moved the typical first question on Opus 5.5 from about $0.27 to $0.29. 345 characters of room are left.
 

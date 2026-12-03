@@ -77,6 +77,21 @@ export const APP_MAP_LABELS = Object.freeze({
   wishlist: 'Wishlist…',
   /** The export of the mod jar (`main/menu.ts` and the toolbar's Export). */
   exportJar: 'Fabric mod (.jar)…',
+  /** Play's menu entries of ADR 0133 (`PlainPlay.tsx` `PLAIN_PLAY_WORDS`, `server-words.ts` `SERVER_WORDS`). */
+  playWithoutMods: 'Play without mods',
+  playWithFriends: 'Play with friends',
+  /** The card before an instance is made (`instances/words.ts`). */
+  instanceOffer: Object.freeze([
+    'Make it and play',
+    'Use one of mine instead…',
+    'Do this by itself next time',
+  ]),
+  /** The Play with friends panel (`server-words.ts` `SERVER_WORDS`). */
+  serverButtons: Object.freeze(['Join', 'Restart the server', 'Stop']),
+  /** The status line after a map export (`ExportMapDialog.tsx` `OPEN_MAP_WORDS`). */
+  openInLauncher: 'Open in my launcher',
+  /** Settings' list of MSM's instances and its ask setting (`instances/words.ts`). */
+  instancesMade: 'Instances MSM made',
 } as const);
 
 /**
@@ -117,4 +132,5 @@ export const APP_MAP_TILES = Object.freeze([
 
 const M = APP_MAP_LABELS;
 
-export const APP_MAP = `- The app, by its labels: one view for everyone. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). Every part of an open thing ends in "${M.moreOptions}" with its rarer settings, ids and raw values; its last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator (plain questions with a live picture) or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing, which opens it, with a menu of ${quoted(M.thingMenu)} (the first only for things a Creator flow made). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". "${M.surprise}" makes a random mod to start from. Problems are listed under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)} ("Preview" is the live view: models, pictures, the world map). "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes into the running game and says when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", MSM's own drawing, and "${M.makeWithAi}", which asks the AI picture service set up in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").`;
+export const APP_MAP = `- The app, by its labels: one view for everyone. The toolbar is one row, ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). Every part of an open thing ends in "${M.moreOptions}" with its rarer settings, ids and raw values; its last part "${M.whereItGoes}" holds what uses it and, under its "${M.moreOptions}", "${M.editAsRawText}". Home has "${M.makeSomething}", tiles that open the Creator (plain questions with a live picture) or another maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing, which opens it, with a menu of ${quoted(M.thingMenu)} (the first only for things a Creator flow made). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, later folded under "${M.showShowcase}". "${M.surprise}" makes a random mod to start from. Problems are listed under "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs are ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)} ("Preview" is the live view: models, pictures, the world map). "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes into the running game and says when one needs a restart. "Share my mod" saves the mod as one file friends put in their mods folder next to Fabric API. Picture fields have "${M.draw}", MSM's own drawing, and "${M.makeWithAi}", which asks the AI picture service set up in Settings, "${M.aiPictures}" (${M.aiPictureService} by default; its own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures yourself. What note_missing_feature notes is in the Wishlist (Help, "${M.wishlist}").
+- Instances: MSM makes the instance an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (a game of data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map that needs its mod ("${M.openInLauncher}" after a map export). A card says first what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the Minecraft EULA, it runs only while MSM is open, friends on the same network join, and Reload does not reach it. MultiMC or PolyMC only in a folder added in Settings; CurseForge and the official launcher are install-only. Settings, "${M.instancesMade}", lists them.`;

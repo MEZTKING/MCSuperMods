@@ -538,6 +538,11 @@ function checkAppMap(sources: TruthSources): string[] {
   if (!/label: 'Help',\s*submenu: \[[^\]]*'Wishlist…'/.test(file(F.menu))) {
     problems.push('the Wishlist is not in the Help menu');
   }
+  // Instances and Play with friends (ADR 0133, B771).
+  inMarkup(M.playWithoutMods, F.plainPlay);
+  inMarkup([M.playWithFriends, ...M.serverButtons], F.serverWords);
+  inMarkup([...M.instanceOffer, M.instancesMade], F.instanceWords);
+  inMarkup(M.openInLauncher, F.exportMapDialog);
   // Home's tiles, in Home's order.
   const tiles = MAKE_TILES.map((tile) => tile.label);
   if (JSON.stringify(APP_MAP_TILES) !== JSON.stringify(tiles)) {
@@ -910,10 +915,10 @@ describe('the prompt as a whole (ADR 0125 D2, D7)', () => {
     expect(systemPrompt('chat')).toBe(systemPrompt('build'));
   });
 
-  it('stays within its budget of 105,000 characters', () => {
+  it('stays within its budget of 106,000 characters', () => {
     // The budget of ADR 0125 D7: raise it only with a line in ADR 0125 (raised from 96,000 by B617,
-    // B553, B561, the Try it commands, B632 and B825).
-    expect(systemPrompt().length).toBeLessThanOrEqual(105_000);
+    // B553, B561, the Try it commands, B632, B825 and B771).
+    expect(systemPrompt().length).toBeLessThanOrEqual(106_000);
   });
 });
 

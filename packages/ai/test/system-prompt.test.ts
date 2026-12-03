@@ -933,7 +933,9 @@ describe('the prompt in topic files (B681)', () => {
   // B825 moved it for the topic of moving to a newer Minecraft (`src/prompt/upgrade.ts`: the
   // notice, the report's parts, the move, After moving, moving back and upgrade_report; ADR 0136
   // D15).
-  const PINNED = '0543d0ed75a36c85f73c841289f9ed2ab644428ccf9a8db683d7c3288d436f47';
+  // B771 moved it for the app map's instances paragraph (ADR 0133: the instances MSM makes, the
+  // card, Play without mods, Play with friends, Open in my launcher, Instances MSM made).
+  const PINNED = '03ef7b1070e65a6a819787b87aa425239e036ea90af23e604fcfbf45f27fffdd';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -972,8 +974,8 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     expect(text).not.toMatch(/build mode|chat mode|switch to/i);
   });
 
-  it('stays within its size budget of 105,000 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632 and B825)', () => {
-    expect(text.length).toBeLessThanOrEqual(105_000);
+  it('stays within its size budget of 106,000 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825 and B771)', () => {
+    expect(text.length).toBeLessThanOrEqual(106_000);
   });
 
   it('searches the library before listing starters or templates (ADR 0124 D12, B669)', () => {
