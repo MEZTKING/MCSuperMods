@@ -12473,3 +12473,45 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B770: e2e for Test modpack (the card, then Pack instance) and Open in my launcher (the toast's action button, `status-toast-action`).
 - B771: drop "in a later version" from `docs/guide/maps.md`; describe the modpack's own instance in `modpacks.md`.
 - The modpack card has no "Use one of mine instead…".
+## 2026-12-03 — executor — B736 Community games fixture, parity tests and CI
+
+**What**
+- `fixtures/sample-community-games/` holds four projects, one per game type: Lifesteal, Manhunt, Bed Wars-style and Spleef. Each is made by its library starter with the default answers, under its own namespace (`msm_sample_<game>`).
+  - A mod has one game (ADR 0132 D6), so the four types cannot share one project.
+  - The one change from the defaults: Lifesteal keeps a player with no hearts out for 5 seconds instead of sending them to watch, so the parity test can see the return.
+- `packages/exporters/test/sample-community-games.golden.test.ts` builds the four projects and checks the folders against them. It validates, expands and checks each project, exports the content jar (round functions present, no runtime files, SHA-256 pinned per target) and exports the vanilla data pack.
+  - With `MSM_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT` it also writes, for each game, the content jar, the data pack zip and the pack as a mod. It writes `fabric-facts.json`, `packs.json` and `games.txt` (folder, namespace, test prefix) once.
+- `SampleCommunityGamesParityTest` has four tests, one per game. Each test plays a whole round with the B720 stand-in players (K20).
+  - Each stand-in confirms loading after joining and after respawning, confirms teleports, runs its connection's tick and answers keep-alives. It respawns by the client command and breaks blocks by the client's action.
+  - A stand-in can also say it stands on the ground. This is new: a player off the ground breaks blocks at a fifth of the speed.
+  - A kill is a melee hit's damage, repeated while the victim is still protected after spawning.
+  - Lifesteal: a kill moves a heart and the most health follows; a player at zero is kept out and returns after about 100 ticks with 3 hearts; the last one with hearts wins and the next round counts down.
+  - Manhunt: the Tracker follows the runner within a second; the hunter is held for the head start; the runner's death wins the hunt.
+  - Bed Wars-style: the iron generator fills to 32 and stays there; a player whose bed stands comes back at the base with the kit; a broken bed stops that; the last team wins; the lobby follows and the islands are rebuilt (bed back, bridge and items gone).
+  - Spleef: the floor is rebuilt at the start; the shovel breaks snow at once with no drop and does not break stone; a player who falls is out; the last one up wins; everyone returns to the balcony and the hole is refilled next round.
+- CI (job `engine-mod`):
+  - The export step checks all eight jars.
+  - The Fabric server check loads the four content jars together.
+  - The vanilla check loads the four packs.
+  - The two parity steps loop over `games.txt`, one run per game with that game's jar and its test filter.
+  - The artefact holds the four jars and zips.
+- The fixture README has the contents, the parity table and an in-game check list for each game.
+
+**Decisions**
+- Each game runs alone, in its own run with its own jar and test. Every game acts on `@a`, so two games, or two tests in one batch, would play each other's rounds.
+- Positions in the tests are world positions. The tests move stand-ins where a player would walk or fall, because nothing simulates their movement. A 10 second countdown is cut to its last second; the round itself is never shortened.
+- Bed Wars-style: blue is killed on the middle island, not at its spawn. Dying at the spawn dropped the sword where blue comes back, and whether blue picked it up before the check depended on the tick.
+
+**Checks**
+- All 16 runs are green: 4 tests × 2 forms (content jar, vanilla data pack as a mod) × 2 versions (26.3, 26.4-snapshot-7). The 26.3 runs passed twice.
+- `./gradlew -p parity build` passes for 26.3 and 26.4.
+- The Fabric server check with the four jars passes on both versions, with no `[msm_runtime]` error. The vanilla server check with the four packs passes on both versions.
+- The golden test passes. `pnpm lint` and `pnpm typecheck` pass.
+- `pnpm test` has three failures, none from this work:
+  - Two Try it tests in `@msm/plugin-games` (`sim-b726`, `sim`) hit their 5 second limit during the full run and pass when run on their own.
+  - `tools/community-repo` fails on its own too: it does not know B733's mirror folder `examples/games/bed-wars`.
+
+**Next**
+- Lifesteal: the "kept out" message rounds up to whole minutes. With the fixture's 5 seconds it says "a minute" (`mechanics/hearts.ts`). The defaults are not affected.
+- `tools/community-repo/examples.ts` should learn the four game-type mirror folders (`examples/games/<id>/`, B733).
+- The user's in-game checks, from the README.
