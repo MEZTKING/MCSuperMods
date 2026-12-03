@@ -1,0 +1,77 @@
+/**
+ * The hostile plugin (`fixtures/hostile-plugin`, B842) in the kit's test host: the same bundle
+ * and manifest the app's `plugins-hostile.test.ts` loads, with no mod open, and the same refusal
+ * table (`fixtures/hostile-plugin/refusals.json`), so the test host refuses what the app's
+ * sandbox refuses, with the same codes, and counts each refusal.
+ */
+
+import { readFileSync } from 'node:fs';
+import { type PluginManifest, validateManifest } from '@msm/plugin-api';
+import { describe, expect, it } from 'vitest';
+import { createTestHost } from '../src/index.ts';
+
+const folder = new URL('../../../fixtures/hostile-plugin/', import.meta.url);
+const validation = validateManifest(
+  JSON.parse(readFileSync(new URL('msm-plugin.json', folder), 'utf8')),
+);
+if (!validation.ok) throw new Error('The hostile manifest no longer validates.');
+const manifest: PluginManifest = validation.manifest;
+const code = readFileSync(new URL('main.js', folder), 'utf8');
+const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8')) as {
+  'hostile.protocol': Record<string, string>;
+  'hostile.late': string;
+  'hostile.huge': string;
+};
+
+/** As the app's test: no mod open, and a command that answers no user action. */
+const hostile = () => createTestHost({ code, filename: 'main.js' }, { manifest, project: null });
+
+describe('the hostile plugin in the test host', () => {
+  it('has every attack refused with the app’s code, and each one counted', async () => {
+    const host = hostile();
+    const answers = await host.runCommand('hostile.protocol', { action: false });
+    expect(answers).toEqual(REFUSALS['hostile.protocol']);
+    const refused = Object.values(REFUSALS['hostile.protocol']).filter(
+      (outcome) => outcome !== 'allowed',
+    );
+    expect(host.refused()).toBe(refused.length);
+    for (const outcome of new Set(refused)) {
+      expect(host.refused(outcome as never)).toBe(
+        refused.filter((entry) => entry === outcome).length,
+      );
+    }
+    // The one allowed call reached only the plugin's own app-wide store.
+    expect(host.storage.app).toEqual({ seen: true });
+    expect(
+      host.calls.filter((call) => call.outcome === 'allowed').map((call) => call.name),
+    ).toEqual(['storage.set']);
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
+  });
+
+  it('cannot call with the context of a command that has returned', async () => {
+    const host = hostile();
+    await host.runCommand('hostile.protocol', { action: false });
+    const before = host.refused('plugin.bad-request');
+    expect(await host.runCommand('hostile.late', { action: false })).toBe(REFUSALS['hostile.late']);
+    expect(host.refused('plugin.bad-request')).toBe(before + 1);
+  });
+
+  it('cannot answer past the message limit, and keeps running', async () => {
+    const host = hostile();
+    await expect(host.runCommand('hostile.huge')).rejects.toMatchObject({
+      code: REFUSALS['hostile.huge'],
+    });
+    expect(host.state).toBe('ready');
+    expect(await host.runCommand('hostile.protocol', { action: false })).toEqual(
+      REFUSALS['hostile.protocol'],
+    );
+  });
+
+  it('copies text only on a user action, as the app does', async () => {
+    const host = createTestHost({ code }, { manifest, project: null });
+    const answers = (await host.runCommand('hostile.protocol')) as Record<string, string>;
+    // With the user's action the declared clipboard permission works.
+    expect(answers['clipboard:write (no action)']).toBe('allowed');
+    expect(host.copied).toEqual(['hostile']);
+  });
+});

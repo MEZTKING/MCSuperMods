@@ -1,0 +1,265 @@
+/**
+ * The app's rules for a plugin, as the kit applies them: the limits main puts on a plugin's
+ * files and packages (B843, `app/src/shared/ipc-channels.ts` and `plugin-packages.ts`), the
+ * rules the renderer checks a plugin's description with (`app/src/renderer/src/plugins/
+ * manifest.ts`) and the host's rules for protocol 2 (B842, `sandbox/host.ts`).
+ *
+ * The kit may import only `@msm/plugin-api`, so what the app keeps outside it is mirrored here;
+ * `test/contract.test.ts` compares every table with the app's own, so the two cannot drift
+ * without a failing test.
+ *
+ * @packageDocumentation
+ */
+
+import {
+  APP_PLUGIN_DEADLINES_MS,
+  APP_PLUGIN_LIMITS,
+  type AppPointName,
+  type AppSandboxMethod,
+  type ContentCapability,
+  type HostCallName,
+} from '@msm/plugin-api';
+
+/** The limits main puts on a plugin's files and on a `.msmplugin` package. */
+export const PLUGIN_FILE_LIMITS = Object.freeze({
+  /** The bundle (`main`), in bytes. */
+  mainBytes: 4 * 1024 * 1024,
+  /** One schema file, in bytes. */
+  schemaBytes: 8 * 1024 * 1024,
+  /** Schema files in one manifest. */
+  schemas: 16,
+  /** The manifest's `data` file, in bytes. */
+  dataBytes: 1024 * 1024,
+  /** One `locales/<language>.json` file, in bytes. */
+  localeBytes: 256 * 1024,
+  /** Locale files in one manifest. */
+  locales: 32,
+  /** The manifest, in bytes. */
+  manifestBytes: 64 * 1024,
+  /** A package, packed, in bytes. */
+  packageBytes: 20 * 1024 * 1024,
+  /** A package, unpacked (every file together), in bytes. */
+  unpackedBytes: 60 * 1024 * 1024,
+  /** Files and folders in one package. */
+  packageFiles: 2000,
+  /** Characters of one path inside a package. */
+  pathLength: 512,
+} as const);
+
+/** The file extension of a plugin package (ADR 0137 D8, D9). */
+export const PACKAGE_EXTENSION = 'msmplugin';
+
+/** The manifest's file name, at the plugin folder's and the package's root. */
+export const MANIFEST_FILE = 'msm-plugin.json';
+
+const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it refuses.
+const BAD_CHARACTERS = /[\u0000-\u001f\u007f<>:"|?*\\]/;
+
+/**
+ * Whether `name` is a path main accepts inside a package (as main's `isSafePackagePath`):
+ * relative, `/` separated, no `.`, `..` or empty segment, nothing Windows refuses, no segment
+ * ending in a dot or a space. A trailing `/` marks a folder.
+ */
+export function isSafePackagePath(name: string): boolean {
+  if (name.length === 0 || name.length > PLUGIN_FILE_LIMITS.pathLength) return false;
+  const path = name.endsWith('/') ? name.slice(0, -1) : name;
+  if (path.length === 0 || path.startsWith('/') || BAD_CHARACTERS.test(path)) return false;
+  return path
+    .split('/')
+    .every(
+      (segment) =>
+        segment.length > 0 &&
+        segment !== '.' &&
+        segment !== '..' &&
+        !segment.endsWith('.') &&
+        !segment.endsWith(' ') &&
+        !WINDOWS_RESERVED.test(segment),
+    );
+}
+
+/** For each app point: the field that names an entry and the function it must have (the app's `APP_POINT_RULES`). */
+export const APP_POINT_RULES: Readonly<
+  Record<AppPointName, { key: string | null; fn: string | null; namespaced: boolean }>
+> = Object.freeze({
+  commands: { key: 'id', fn: 'run', namespaced: true },
+  shortcuts: { key: 'command', fn: null, namespaced: true },
+  homeRows: { key: null, fn: null, namespaced: false },
+  settingsPages: { key: 'id', fn: null, namespaced: true },
+  studioLayouts: { key: 'kind', fn: null, namespaced: true },
+  studioSections: { key: 'id', fn: null, namespaced: true },
+  views: { key: 'id', fn: 'render', namespaced: true },
+  liveViews: { key: 'kind', fn: null, namespaced: true },
+  fixes: { key: 'code', fn: 'fix', namespaced: true },
+  aiTools: { key: 'name', fn: 'run', namespaced: false },
+  themes: { key: 'id', fn: null, namespaced: true },
+  tryItTools: { key: 'id', fn: 'use', namespaced: true },
+  exportSteps: { key: 'id', fn: 'step', namespaced: true },
+  hooks: { key: 'id', fn: 'run', namespaced: true },
+  text: { key: 'language', fn: null, namespaced: false },
+});
+
+/** The function each content point's entry must have (the app's `REQUIRED_FUNCTIONS`). */
+export const REQUIRED_FUNCTIONS: Readonly<Record<ContentCapability, string>> = Object.freeze({
+  elementKinds: 'lower',
+  elementTemplates: 'data',
+  projectStarters: 'build',
+  examples: 'build',
+  validators: 'validate',
+  exporters: 'run',
+  importers: 'import',
+});
+
+/** String fields each content point's entry must have. */
+export const REQUIRED_STRINGS: Readonly<Record<ContentCapability, readonly string[]>> =
+  Object.freeze({
+    elementKinds: ['id', 'schema', 'folder'],
+    elementTemplates: ['id', 'kind', 'title', 'description', 'category'],
+    projectStarters: ['id', 'title', 'description', 'category'],
+    examples: ['id', 'title', 'description', 'kind', 'category'],
+    validators: ['id'],
+    exporters: ['id', 'displayName'],
+    importers: ['id', 'displayName'],
+  });
+
+/** String-list fields each content point's entry must have. */
+export const REQUIRED_STRING_ARRAYS: Readonly<Record<ContentCapability, readonly string[]>> =
+  Object.freeze({
+    elementKinds: [],
+    elementTemplates: [],
+    projectStarters: ['layers', 'requiresKinds'],
+    examples: ['requiresKinds'],
+    validators: ['kinds'],
+    exporters: ['layers'],
+    importers: ['extensions'],
+  });
+
+/** Points a third-party plugin cannot use: ignored with a warning (version 1 also `commands`). */
+export const UNSUPPORTED_POINTS_V1: readonly string[] = Object.freeze([
+  'editors',
+  'commands',
+  'targets',
+]);
+
+/** The same for a version 2 manifest. */
+export const UNSUPPORTED_POINTS_V2: readonly string[] = Object.freeze(['editors', 'targets']);
+
+/**
+ * The namespace a contribution id starts with: the text before the first `:`, `.`, `-`, `_` or
+ * `/` (`sample:greeting`, `sample.empty-message` and `sample-greeting` are all `sample`).
+ */
+export function contributionNamespace(id: string): string {
+  return id.split(/[:./_-]/)[0] ?? id;
+}
+
+/** The namespace of a plugin id: its first `.`-separated segment. */
+export function pluginIdNamespace(id: string): string {
+  return id.split('.')[0] ?? id;
+}
+
+/** A request a host sends a plugin: the content methods of protocol 1 and the app methods of protocol 2. */
+export type SandboxMethod =
+  | 'lower'
+  | 'data'
+  | 'build'
+  | 'validate'
+  | 'import'
+  | 'run'
+  | 'supports'
+  | 'searchData'
+  | AppSandboxMethod;
+
+/** Request deadlines in milliseconds (the app's `SANDBOX_DEADLINES`, ADR 0035 D4 and ADR 0137 D7). */
+export const SANDBOX_DEADLINES: Readonly<Record<SandboxMethod, number>> = Object.freeze({
+  lower: 2000,
+  data: 2000,
+  validate: 5000,
+  build: 5000,
+  import: 30_000,
+  run: 120_000,
+  supports: 1000,
+  searchData: 2000,
+  command: APP_PLUGIN_DEADLINES_MS.command,
+  render: 2000,
+  viewEvent: 2000,
+  fix: APP_PLUGIN_DEADLINES_MS.command,
+  aiTool: 30_000,
+  tryItTool: 2000,
+  exportStep: APP_PLUGIN_DEADLINES_MS.exportStep,
+  hook: APP_PLUGIN_DEADLINES_MS.hook,
+  liveViewDraw: 1000,
+});
+
+/** The app methods of protocol 2. */
+export const APP_METHODS: ReadonlySet<string> = new Set<AppSandboxMethod>([
+  'command',
+  'render',
+  'viewEvent',
+  'fix',
+  'aiTool',
+  'tryItTool',
+  'exportStep',
+  'hook',
+  'liveViewDraw',
+]);
+
+/** How long the host may take to answer one of the plugin's calls (the app's `HOST_CALL_DEADLINES_MS`). */
+export const HOST_CALL_DEADLINES_MS: Readonly<Record<HostCallName, number>> = Object.freeze({
+  'project.info': 5000,
+  'project.list': 5000,
+  'project.get': 5000,
+  'project.problems': 5000,
+  'assets.list': 10_000,
+  'assets.read': 10_000,
+  'storage.get': 5000,
+  'storage.set': 5000,
+  'storage.remove': 5000,
+  'storage.keys': 5000,
+  'network.fetch': APP_PLUGIN_DEADLINES_MS.fetch + 5000,
+  'files.pick': 10 * 60_000,
+  'files.save': 10 * 60_000,
+  'clipboard.copyText': 5000,
+});
+
+/** Calls that work only while the plugin answers something the user just did (the app's `USER_ACTION_CALLS`). */
+export const USER_ACTION_CALLS: ReadonlySet<HostCallName> = new Set<HostCallName>([
+  'files.pick',
+  'files.save',
+  'clipboard.copyText',
+]);
+
+/** Calls that carry more than the usual 256 KB message (the app's `HOST_CALL_MESSAGE_BYTES`). */
+export const HOST_CALL_MESSAGE_BYTES: Readonly<Partial<Record<HostCallName, number>>> =
+  Object.freeze({
+    'files.save': 32 * 1024 * 1024 + 64 * 1024,
+    'network.fetch': APP_PLUGIN_LIMITS.fetchResponseBytes + 64 * 1024,
+    'storage.set': APP_PLUGIN_LIMITS.storageBytes + 64 * 1024,
+  });
+
+/** How many of a plugin's calls may be out at once (the app's `HOST_CALLS_IN_FLIGHT`). */
+export const HOST_CALLS_IN_FLIGHT = 16;
+
+/** The host services' own limits (the app's `host-services/`). */
+export const SERVICE_LIMITS = Object.freeze({
+  /** The longest storage key. */
+  storageKey: 256,
+  /** The largest asset read in one call. */
+  assetReadBytes: 16 * 1024 * 1024,
+  /** The largest file saved in one call. */
+  saveFileBytes: 32 * 1024 * 1024,
+  /** The longest text copied in one call. */
+  copyTextLength: 1024 * 1024,
+  /** The largest request body sent through the broker. */
+  fetchBodyBytes: 10 * 1024 * 1024,
+} as const);
+
+/** The Tier 1 points a manifest's `data` file may hold (the app's `DATA_FILE_POINTS`). */
+export const DATA_FILE_POINTS: readonly AppPointName[] = Object.freeze([
+  'shortcuts',
+  'homeRows',
+  'settingsPages',
+  'studioLayouts',
+  'studioSections',
+  'themes',
+  'liveViews',
+]);

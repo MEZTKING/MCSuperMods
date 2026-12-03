@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist-types",
+    "types": ["node"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "test", "vitest.config.ts", "tsup.config.ts"],
+  "exclude": ["test/fixtures"],
+  "references": [{ "path": "../plugin-api" }, { "path": "../../app/tsconfig.node.json" }]
+}

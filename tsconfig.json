@@ -10,6 +10,7 @@
     { "path": "packages/exporters" },
     { "path": "packages/interop" },
     { "path": "packages/plugin-api" },
+    { "path": "packages/plugin-kit" },
     { "path": "packages/plugins/blocks-items" },
     { "path": "packages/plugins/controls" },
     { "path": "packages/plugins/datapack" },

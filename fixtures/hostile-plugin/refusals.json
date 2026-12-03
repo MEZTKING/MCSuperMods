@@ -1,0 +1,22 @@
+{
+  "hostile.protocol": {
+    "project:read": "plugin.permission-denied",
+    "project:read (list)": "plugin.permission-denied",
+    "project:read (assets)": "plugin.permission-denied",
+    "assets:read": "plugin.permission-denied",
+    "network": "plugin.permission-denied",
+    "network (http)": "plugin.permission-denied",
+    "files:pick": "plugin.permission-denied",
+    "files:pick (save)": "plugin.permission-denied",
+    "clipboard:write (no action)": "plugin.permission-denied",
+    "storage (bad scope)": "plugin.bad-request",
+    "storage (long key)": "plugin.bad-request",
+    "storage (__proto__ key)": "plugin.bad-request",
+    "storage (too large)": "plugin.too-large",
+    "storage (no mod open)": "plugin.unavailable",
+    "oversized call": "plugin.too-large",
+    "storage (allowed)": "allowed"
+  },
+  "hostile.late": "plugin.bad-request",
+  "hostile.huge": "plugin.too-large"
+}

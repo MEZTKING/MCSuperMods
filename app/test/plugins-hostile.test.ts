@@ -21,25 +21,18 @@ const manifest = pluginManifestSchema.parse(
 ) as PluginManifest;
 const main = readFileSync(new URL('main.js', folder), 'utf8');
 
-/** What `hostile.protocol` answers for each attack. */
-const EXPECTED: Record<string, string> = {
-  'project:read': 'plugin.permission-denied',
-  'project:read (list)': 'plugin.permission-denied',
-  'project:read (assets)': 'plugin.permission-denied',
-  'assets:read': 'plugin.permission-denied',
-  network: 'plugin.permission-denied',
-  'network (http)': 'plugin.permission-denied',
-  'files:pick': 'plugin.permission-denied',
-  'files:pick (save)': 'plugin.permission-denied',
-  'clipboard:write (no action)': 'plugin.permission-denied',
-  'storage (bad scope)': 'plugin.bad-request',
-  'storage (long key)': 'plugin.bad-request',
-  'storage (__proto__ key)': 'plugin.bad-request',
-  'storage (too large)': 'plugin.too-large',
-  'storage (no mod open)': 'plugin.unavailable',
-  'oversized call': 'plugin.too-large',
-  'storage (allowed)': 'allowed',
+/**
+ * What each attack is answered with: the refusal table shared with `@msm/plugin-kit`'s test host
+ * (B844), whose `test/hostile.test.ts` expects the same answers from the same plugin.
+ */
+const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8')) as {
+  'hostile.protocol': Record<string, string>;
+  'hostile.late': string;
+  'hostile.huge': string;
 };
+
+/** What `hostile.protocol` answers for each attack. */
+const EXPECTED: Record<string, string> = REFUSALS['hostile.protocol'];
 
 const context = { target: { id: 'mc-test' }, settings: {}, language: 'en' } as never;
 
@@ -95,7 +88,7 @@ describe('the hostile plugin, protocol 2', () => {
     await registry.callApp('hostile.probe', 'command', ['hostile.protocol', context]);
     const before = registry.permissionLog('hostile.probe')?.count('plugin.bad-request') ?? 0;
     expect(await registry.callApp('hostile.probe', 'command', ['hostile.late', context])).toBe(
-      'plugin.bad-request',
+      REFUSALS['hostile.late'],
     );
     expect(registry.permissionLog('hostile.probe')?.count('plugin.bad-request')).toBe(before + 1);
     registry.terminate();
@@ -105,7 +98,7 @@ describe('the hostile plugin, protocol 2', () => {
     const { registry } = await hostile();
     await expect(
       registry.callApp('hostile.probe', 'command', ['hostile.huge', context]),
-    ).rejects.toMatchObject({ code: 'plugin.too-large' });
+    ).rejects.toMatchObject({ code: REFUSALS['hostile.huge'] });
     expect(registry.states[0]?.state).toBe('loaded');
     registry.terminate();
   });
