@@ -12369,3 +12369,19 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B861: `docs/guide/plugins.md` still says to copy a folder and restart, and names the old states.
 - B846: `App` takes the `pluginRegistry` prop; Turn it back on calls `registry.reload`.
 - B859: the card shows `permissionLog(id).recent` under More options; dev mode is not done.
+## 2026-12-03 — executor — B734 the Map tab and the Test and share tab
+
+**What**
+- The Game and map Studio's **Map** tab is the map maker as one checklist (`gamehub/map-steps.ts`, `tabs/MapTab.tsx`): 1 The world (the world setup's Studio, or Set up the world), 2 Buildings (Bring builds from my test worlds; Chests and containers opens a building with its chests, else the host's handler), 3 Where players start and what they may break (three parts: the start place from the lobby, team bases or the world setup's start; adventure mode as set by the world, the lobby or the floor; tools with `can_break`, counted anywhere in the mod and the floor's tool), 4 The story (the Story tab, Make a goal, Make a dialog), 5 Try it and Play my game, 6 Export as a map. Steps 1 to 4 say done or not from the mod ("2 of 4 steps done"); 5 and 6 say ready or not. A thing a step opens shows its Studio beside the list.
+- **Test and share** (`tabs/TestShareTab.tsx`): Try it, Watch a round, Play my game, Play with friends, Export as a data pack, Export as a map, Add to a modpack, Export as a Paper plugin, each with one sentence and its state; a row shows only when the host provides its handler; Watch a round and the Paper plugin are turned off with "Needs a game" in a mod without one.
+- Tests: `map-steps.test.ts` (14: the Adventure map and Skyblock starters, the Blossom isles example and a Bed Wars-style game, plus Spleef and an empty mod; every word plain) and `MapTab.test.tsx` (10: each button's effect, hidden buttons, the share rows, `expectPlain` over six mods with and without handlers).
+- Checks: `pnpm lint`, `pnpm typecheck`, the app's tests, `pnpm --filter @msm/app build`, check-size (renderer 20.4 MB of 21; the hub is not wired yet, so unchanged by this work). Screenshots at 1280 and 1920, scale 2, through a temporary harness (removed), in the scratchpad's `shots/B734/`.
+
+**Decisions**
+- No new handlers: the tabs use the ones B730 declared. Export as a data pack is shown when the host passes `onExportDataPack`, which it does only while the game plays without mods (the tab cannot lower the mod itself).
+- Step 3 is done once a start place is set; adventure mode and Can break are shown as parts, since a game may rightly leave either off.
+- Chests and containers opens the mod's first building with a filled chest (else its first building) in the Structure Studio; only a mod with no buildings uses `onChests`.
+
+**Next**
+- B735: pass `actions` (see the plan's notes) and the search words "map maker", "export as a map", "test and share", "share my game".
+- B737: e2e over both tabs.
