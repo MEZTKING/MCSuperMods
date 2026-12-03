@@ -12165,3 +12165,15 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - B735 renders `lazy(() => import('./gamehub/GameHub'))` when `useHubStore` is `open`, with `project`, `root` (`snapshot.root`), `studio={form}`, `onMakeNew={(kind) => setDialog({ type: 'element', kind })}` and `actions`. It calls `useHubStore.getState().show(hubProjectKey(root, name), 'game')` from Make this, Home's row, More, the palette and a game's row.
 - B731 fills `Catalogue` (shown on the Game tab with no game, and by All game types). B732 fills `GameTab` and `LobbyTab` with `useHub().game` (the game is already selected, so `useHub().studio` is the Game Studio). B734 fills `MapTab` and `TestShareTab` from `useHub().actions`.
+## 2026-11-25 — main session — Joined the Roundtable Hold hub
+
+**What**
+- `.mcp.json`: the `roundtable` MCP server (Roundtable Hold, the user's agent hub) as project `mcsupermods`, so sessions here can read and message the user's other repositories' sessions (Blockloom among them) and keep a shared journal: `hub_where`, `hub_inbox`, `hub_send`, `hub_reply`, `hub_log`, `hub_session_end`.
+- `.claude/settings.json`: three hooks. Session start adds the project's briefing and unread hub messages to the context; once a session has changed files it is reminded, once, to log a handoff with `hub_session_end`; a session that ends without one gets an auto-logged note listing the changed files.
+
+**Decisions**
+- The user asked for it (2026-11-25: "connect MSE-Studio-Engine, MCSuperMods, blockloom and cutline-studio"). `docs/HANDOFF.md` and this devlog stay the record for this repository; the hub holds short cross-repo notes only.
+- The hooks need the `roundtable` command (`pip install "git+https://github.com/MEZTKING/agent-harness@main"`; the user's cloud environment installs it) and the private `agent-hub-data` repository next to this one or in the home folder. Without them a session carries on and is told the hub is unavailable.
+
+**Next**
+- Claude Code asks once to approve the `roundtable` server in this repository.
