@@ -1829,6 +1829,40 @@
       "expect": "command:upgradeTarget",
       "same": ["guide:targets#moving-back"],
       "reason": "B825 (ADR 0136 D15): the move to a newer Minecraft is found by the words people use for it (update, upgrade, new version, port, move back); a version number is checked apart, from the targets, in move-words.test.ts."
+    },
+    {
+      "q": "make an instance",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "guide:instances#make-an-instance",
+      "same": ["setting:instances-ask"],
+      "top3": ["guide:playing-and-testing#instances-msm-made"],
+      "needs": "A search line in app source for making an instance (a command or Home entry for the offer card) that ranks above the vanilla test instance's example: on a make query the search puts examples first, so the guide section is second today.",
+      "reason": "B771 (ADR 0133): the instances MSM makes are found by the words people use for them; the guide page Instances and servers answers them."
+    },
+    {
+      "q": "test without mods",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:instances#test-without-mods",
+      "same": ["guide:playing-and-testing#play-without-mods"],
+      "reason": "B771 (ADR 0133): the instances MSM makes are found by the words people use for them; the guide page Instances and servers answers them."
+    },
+    {
+      "q": "curseforge profile",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:instances#curseforge",
+      "top3": ["setting:launcher-folders"],
+      "reason": "B771 (ADR 0133): the instances MSM makes are found by the words people use for them; the guide page Instances and servers answers them. A CurseForge profile file from MCSuperMods has no button yet, so the guide's CurseForge section is the answer."
+    },
+    {
+      "q": "multimc",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "guide:instances#multimc-and-polymc",
+      "same": ["setting:launcher-folders"],
+      "reason": "B771 (ADR 0133): the instances MSM makes are found by the words people use for them; the guide page Instances and servers answers them. Adding a MultiMC folder in Settings is the same answer."
     }
   ]
 }
