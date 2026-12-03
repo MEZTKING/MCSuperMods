@@ -48,6 +48,11 @@ export interface ViewHostProps {
   channel: ViewChannel;
   /** The element the view is about (a Studio's, a section's, a live view's); a change renders. */
   element?: Element | undefined;
+  /**
+   * Anything else whose change renders the view again (B852: the mod, for a panel or dialog of a
+   * plugin that may read it).
+   */
+  refresh?: unknown;
   /** The request context (target facts, settings, language, selection), read at each request. */
   context(): CallContextData;
   /** Whether the plugin may read the whole project (`project:read`), for `LiveView`. */
@@ -146,6 +151,14 @@ export default function ViewHost(props: ViewHostProps) {
     shownElement.current = props.element;
     loop?.rerender();
   }, [loop, props.element]);
+
+  // Something else the view follows changed (B852): render again (not on the first).
+  const shownRefresh = useRef(props.refresh);
+  useEffect(() => {
+    if (Object.is(shownRefresh.current, props.refresh)) return;
+    shownRefresh.current = props.refresh;
+    loop?.rerender();
+  }, [loop, props.refresh]);
 
   // "This is slow": the paint of each new tree is measured after the frame that shows it.
   useLayoutEffect(() => {

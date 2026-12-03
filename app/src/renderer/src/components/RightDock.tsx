@@ -1,11 +1,16 @@
 import { Box, ListChecks, Sparkles } from 'lucide-react';
 import { ScrollArea, Tabs } from 'radix-ui';
-import { type ReactNode, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useRef, useState } from 'react';
+import { hasPanels as anyPanels } from '../studios/plugin/plugin-studio-host';
+import { usePluginStudioData } from '../studios/plugin/use-plugin-studio-data';
 import { ProblemsPanel, type ProblemsPanelProps } from './ProblemsPanel';
 import { tabTriggerClass } from './ui/Button';
 
-/** The right dock's tabs. */
-export type DockTab = 'preview' | 'problems' | 'assistant';
+/** The Plugins tab's trigger and content (B852), from a chunk of their own. */
+const PluginDock = lazy(() => import('./plugins/PluginDock'));
+
+/** The right dock's tabs (`plugins`: the plugins' panels, shown when a plugin has one; B852). */
+export type DockTab = 'preview' | 'problems' | 'assistant' | 'plugins';
 
 /** Props of {@link RightDock}. */
 export interface RightDockProps extends ProblemsPanelProps {
@@ -34,24 +39,37 @@ function Scrolling({ children }: { children: ReactNode }) {
   );
 }
 
-function dockTab(value: string, hasAssistant: boolean, hideProblems = false): DockTab {
+function dockTab(
+  value: string,
+  hasAssistant: boolean,
+  hideProblems = false,
+  hasPanels = false,
+): DockTab {
   if (value === 'preview') return 'preview';
+  if (value === 'plugins' && hasPanels) return 'plugins';
   if (value === 'assistant' && hasAssistant) return 'assistant';
   return hideProblems ? (hasAssistant ? 'assistant' : 'preview') : 'problems';
 }
 
-/** The right dock: Preview, Problems and (when given) the AI helper. */
+/**
+ * The right dock: Preview, Problems, (when given) the AI helper and (when a running plugin has a
+ * panel) Plugins, the slot for the plugins' panels (ADR 0137 D2 `views`, B852).
+ */
 export function RightDock(props: RightDockProps) {
   const { preview, assistant, onTabChange, tab: controlled, hideProblems, ...problems } = props;
   const [ownTab, setOwnTab] = useState<DockTab>('problems');
   const hasAssistant = assistant !== undefined;
-  const tab = dockTab(controlled ?? ownTab, hasAssistant, hideProblems === true);
+  const hasPanels = anyPanels(usePluginStudioData());
+  const tab = dockTab(controlled ?? ownTab, hasAssistant, hideProblems === true, hasPanels);
+  // Once shown, the panels stay mounted (hidden) so a panel keeps what was typed into it.
+  const panelsShown = useRef(false);
+  if (tab === 'plugins') panelsShown.current = true;
   const count = props.problems.length + (props.exportProblems?.length ?? 0);
   return (
     <Tabs.Root
       value={tab}
       onValueChange={(value) => {
-        const next = dockTab(value, hasAssistant, hideProblems === true);
+        const next = dockTab(value, hasAssistant, hideProblems === true, hasPanels);
         setOwnTab(next);
         onTabChange?.(next);
       }}
@@ -82,6 +100,11 @@ export function RightDock(props: RightDockProps) {
             AI helper
           </Tabs.Trigger>
         )}
+        {hasPanels && (
+          <Suspense fallback={null}>
+            <PluginDock part="tab" />
+          </Suspense>
+        )}
       </Tabs.List>
       <Tabs.Content value="preview" className="min-h-0 flex-1" data-testid="preview-panel">
         <Scrolling>
@@ -104,6 +127,11 @@ export function RightDock(props: RightDockProps) {
         >
           {assistant}
         </Tabs.Content>
+      )}
+      {hasPanels && (
+        <Suspense fallback={null}>
+          <PluginDock part="content" keepMounted={panelsShown.current} />
+        </Suspense>
       )}
     </Tabs.Root>
   );

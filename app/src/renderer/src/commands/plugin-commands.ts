@@ -342,6 +342,17 @@ export interface PluginCommandRunnerOptions {
   applyChangeset(request: PluginChangesetRequest): Promise<PluginCommandMessage>;
   /** Shows the runner's words. */
   say(message: PluginCommandMessage): void;
+  /**
+   * Opens one of the plugin's views a command named (`CommandResult.openView`, B852): a dialog
+   * or a right-dock panel. Resolves with the words to say when nothing was opened, `null` when
+   * it was. Called only for a command the user ran, whose answer the host let through (a command
+   * answering no user action may not open anything). Without it the runner says the window
+   * cannot be shown.
+   */
+  openView?(
+    command: PluginCommand,
+    viewId: string,
+  ): PluginCommandMessage | null | Promise<PluginCommandMessage | null>;
   /** The plugin's time a command has (default {@link APP_PLUGIN_DEADLINES_MS}`.command`). */
   readonly deadlineMs?: number;
   /** When "Working… Stop" shows (default {@link APP_PLUGIN_DEADLINES_MS}`.commandStopShown`). */
@@ -483,10 +494,17 @@ export class PluginCommandRunner {
       }
     }
     if (typeof result.openView === 'string') {
-      options.say({
-        kind: 'info',
-        text: `${name} wants to open a window of its own, which this version cannot show yet.`,
-      });
+      const words =
+        options.openView === undefined
+          ? {
+              kind: 'info' as const,
+              text: `${name} wants to open a window of its own, which this version cannot show yet.`,
+            }
+          : await options.openView(command, result.openView);
+      if (words !== null) {
+        options.say(words);
+        return this.#end(timer, 'refused');
+      }
     }
     return this.#end(timer, 'done');
   }

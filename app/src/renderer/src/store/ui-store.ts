@@ -22,8 +22,8 @@ export interface StatusMessage {
 /** The editor area's tabs. */
 export type EditorTab = 'form' | 'json';
 
-/** The right dock's tabs. */
-export type RightDockTab = 'preview' | 'problems' | 'assistant';
+/** The right dock's tabs (`plugins`: the plugins' panels, B852). */
+export type RightDockTab = 'preview' | 'problems' | 'assistant' | 'plugins';
 
 /** What the UI knows about the Minecraft installation and asset extraction. */
 export interface MinecraftUiState {

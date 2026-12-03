@@ -28,7 +28,7 @@ import { LangStudio } from './LangStudio';
 import { PackSettings } from './PackSettings';
 import { CommonSectionsContext } from './plain';
 import { type PlainThings, PlainThingsContext } from './plain-things';
-import { sectionEntriesFor } from './plugin/plugin-studio-host';
+import { sectionEntriesFor, viewSectionsFor } from './plugin/plugin-studio-host';
 import { usePluginStudioData } from './plugin/use-plugin-studio-data';
 import { RECIPE_GRID_COALESCE, RecipeStudio, recipeLayout } from './RecipeStudio';
 import { DISCOVERED_STUDIOS, mergeStudios, studioFor } from './studio-registry';
@@ -286,6 +286,10 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
     () => sectionEntriesFor(pluginStudios, element.kind),
     [pluginStudios, element.kind],
   );
+  const viewSectionEntries = useMemo(
+    () => viewSectionsFor(pluginStudios, element.kind),
+    [pluginStudios, element.kind],
+  );
 
   const node = useMemo<SchemaNode | Error | null>(() => {
     if (schema.status !== 'ready' || kind === undefined) return null;
@@ -382,9 +386,10 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
   );
 
   // The section slot (ADR 0137 D2 `studioSections`, B850): the plugins' sections on this kind, at
-  // the end of the Studio and above Every setting. This is the one place they are drawn.
+  // the end of the Studio and above Every setting. This is the one place they are drawn: the
+  // data sections (Tier 1), then the coded ones (Tier 3, B852).
   const pluginSections =
-    sectionEntries.length === 0 ? null : (
+    sectionEntries.length === 0 && viewSectionEntries.length === 0 ? null : (
       <Suspense fallback={null}>
         <PluginSections
           project={project}
@@ -394,6 +399,7 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
           onChange={change}
           setPluginValue={pluginStudios.setPluginValue}
           entries={sectionEntries}
+          viewEntries={viewSectionEntries}
         />
       </Suspense>
     );

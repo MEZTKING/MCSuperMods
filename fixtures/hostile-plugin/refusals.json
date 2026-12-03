@@ -42,5 +42,11 @@
   },
   "app requests": {
     "aiTool (no ai:tools)": "plugin.permission-denied"
+  },
+  "dialogs": {
+    "hostile.dialog (no action)": "plugin.change-not-asked",
+    "hostile.dialog (over the question before install)": "not opened",
+    "hostile.dialog-foreign": "not opened",
+    "hostile.dialog": "opened"
   }
 }

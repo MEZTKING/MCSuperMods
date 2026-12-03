@@ -4,7 +4,8 @@
  * its bottom, a More options holding the parts marked `moreOptions`. Fields the layout leaves out
  * are under `ElementForm`'s Every setting. A layout that is not well formed, or names a path the
  * kind's schema lacks, is refused with the reason (and the path), and the schema form shows in
- * its place. Loaded lazily.
+ * its place. A kind with a coded Studio (B852) gets that instead ({@link PluginStudio}). Loaded
+ * lazily.
  *
  * Live view: the kind's live view (B853) sits beside this Studio in the preview panel as beside
  * the built-in ones; until then the preview says it has none.
@@ -16,12 +17,19 @@ import { useMemo } from 'react';
 import type { StudioProps } from '../types';
 import { Section } from '../worldgen/parts';
 import { LayoutParts, type PartsContext } from './LayoutSection';
-import { layoutEntryFor } from './plugin-studio-host';
+import { layoutEntryFor, viewStudioFor } from './plugin-studio-host';
 import { usePluginStudioData } from './use-plugin-studio-data';
+import ViewStudio from './ViewStudio';
 import { checkLayout, conditionHolds, fillText } from './widgets';
 
+/** The Studio of a plugin kind: its coded Studio (B852) if it has one, else its layout. */
+export default function PluginStudio(props: StudioProps) {
+  const coded = viewStudioFor(usePluginStudioData(), props.element.kind) !== undefined;
+  return coded ? <ViewStudio {...props} /> : <LayoutStudio {...props} />;
+}
+
 /** The Studio of a plugin kind with a layout. */
-export default function LayoutStudio(props: StudioProps) {
+function LayoutStudio(props: StudioProps) {
   const { element, node, onChange, project, target } = props;
   const data = usePluginStudioData();
   const entry = layoutEntryFor(data, element.kind);

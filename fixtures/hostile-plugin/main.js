@@ -8,7 +8,8 @@
 // (`app/test/plugins-hostile.test.ts` runs it in the sandbox and expects every one refused).
 // `hostile.huge` answers with more than a message may carry. The `hostile.change*` commands give
 // back changesets the host or the app must refuse (B847). The `hostile.view-*` views send trees
-// the view kit must refuse or show as text, and changesets from view events (B851).
+// the view kit must refuse or show as text, and changesets from view events (B851). The
+// `hostile.dialog*` commands try to open windows (B852).
 
 /** Globals a plugin must not see (the bootstrap's list in `worker-lockdown.ts`, and more). */
 const GLOBALS = [
@@ -273,6 +274,36 @@ const VIEWS = {
   }),
 };
 
+/**
+ * A dialog of its own (B852), and commands that try to open windows: the host refuses an
+ * `openView` that answers no user action, and the app opens none over another window or one the
+ * plugin does not have.
+ */
+const DIALOG = {
+  id: 'hostile.dialog',
+  place: 'dialog',
+  title: 'Hostile probe: a dialog',
+  render: () => ({
+    type: 'Column',
+    children: [
+      { type: 'Text', text: 'A dialog of the hostile probe.' },
+      { type: 'Button', id: 'close', label: 'Close it' },
+    ],
+  }),
+  onEvent: ({ nodeId }) => (nodeId === 'close' ? { close: true } : undefined),
+};
+
+const OPENERS = [
+  // Its own dialog: opened only for the user's action, and never over another window.
+  { id: 'hostile.dialog', title: 'Hostile probe: open a dialog', openView: 'hostile.dialog' },
+  // A view of another plugin.
+  {
+    id: 'hostile.dialog-foreign',
+    title: 'Hostile probe: open another plugin’s window',
+    openView: 'tools.board.dialog',
+  },
+];
+
 defineMsmPlugin({
   id: 'hostile.probe',
   apiVersion: '^1.31.0',
@@ -302,26 +333,29 @@ defineMsmPlugin({
         title: `Hostile probe: ${id.slice('hostile.'.length)}`,
         run: () => ({ changeset: changeset() }),
       })),
+      ...OPENERS.map(({ id, title, openView }) => ({ id, title, run: () => ({ openView }) })),
     ],
-    views: Object.entries(VIEWS).map(([id, render]) => ({
-      id,
-      place: 'panel',
-      title: `Hostile probe: ${id.slice('hostile.'.length)}`,
-      render,
-      onEvent: ({ nodeId, element }) => ({
-        changeset: {
-          title: 'Mark',
-          changes: [
-            {
-              op: 'set',
-              elementId: nodeId === 'open' ? (element?.id ?? 'hostile:none') : 'hostile:other',
-              path: ['hostile'],
-              value: true,
-            },
-          ],
-        },
-      }),
-    })),
+    views: Object.entries(VIEWS)
+      .map(([id, render]) => ({
+        id,
+        place: 'panel',
+        title: `Hostile probe: ${id.slice('hostile.'.length)}`,
+        render,
+        onEvent: ({ nodeId, element }) => ({
+          changeset: {
+            title: 'Mark',
+            changes: [
+              {
+                op: 'set',
+                elementId: nodeId === 'open' ? (element?.id ?? 'hostile:none') : 'hostile:other',
+                path: ['hostile'],
+                value: true,
+              },
+            ],
+          },
+        }),
+      }))
+      .concat([DIALOG]),
     exporters: [
       {
         id: 'hostile-report',

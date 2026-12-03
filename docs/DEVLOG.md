@@ -13020,3 +13020,60 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - The main session pushes `community/plugins/` to MEZTKING/MCSuperMods-Community. The maintainer then makes the key pair (`plugins/README.md`), adds the secret, commits `plugins/catalogue-key.pub` and runs "Plugin index" once.
 - B858: the index URL (raw `plugins/index.json` and `.sig` on the default branch), the public key's 32 bytes in the app, `indexVersion` 1, `recalled` with `*`, and an index whose `updated` is older than the cached one refused.
 - Later (ADR 0137 D13): a scheduled run of every listed plugin's newest version against each new app release.
+
+## 2026-12-03 — executor — B852 coded Studios, sections, panels and dialogs
+
+**What**
+- A plugin's `views` (ADR 0137 D2, D3) now show in four places of the app, each drawn by B851's view kit (`LazyViewHost`) and headed "From <plugin>":
+  - **A coded Studio** for one of the plugin's own kinds. It goes through the existing Studio entry `msm.plugin-layout`, whose lazy `LayoutStudio` draws `ViewStudio` when the kind has a coded Studio; a coded Studio wins over a layout. A `studio` view for a built-in kind, or for another plugin's kind, is dropped (`view-data.ts`), so a plugin cannot replace a built-in Studio. **Every setting** (`ElementForm`) and **Where it goes** (`EditorArea`) stay the host's.
+  - **A coded section** (`studioSections` with `view`) on an own or built-in kind. It is drawn after the data sections in the same lazy `LayoutSection` chunk (`ViewSection.tsx`).
+  - **A right-dock panel**: the new Plugins tab, shown when a running plugin has a panel, with a choice box when there are several. It is lazy (`components/plugins/PluginDock.tsx`, `PluginPanel.tsx`) and stays mounted, hidden, once shown.
+  - **A dialog** opened by the plugin's own command (`CommandResult.openView`): `components/plugins/PluginDialog.tsx`, mounted lazily by `main.tsx` through `PluginDialogHost`. The frame, title, "From <plugin>", Close and Escape are the app's.
+- The view receives the element it is open on and renders again when it changes. A panel or dialog of a plugin granted `project:read` renders again when the mod changes (new prop `refresh` on B851's `ViewHost`).
+- Changes from a view's event:
+  - A change that only sets or unsets values of the open element (its data, or the plugin's own bag) is an **ordinary edit**. It goes through the Studio's own `onChange` or `setElementPluginValue`, coalesced per view and title, and is undone like typing (`view-mount.tsx` `ordinaryEdits`).
+  - Anything else goes to `applyPluginChange` (B847's review sheet or Undo toast) through the app's slot `view-app.ts`, which `App.tsx` sets where it builds the command runner.
+- Opening a window (`view-data.ts` `openPluginView`):
+  - Only for one of the plugin's own `dialog` or `panel` views.
+  - Never over another window: any open Radix dialog or alert dialog, which covers the question before install, Settings and the AI helper's key card. One plugin dialog at a time.
+  - Without the user's action, the host refuses a command's `openView` in `returnedChangesetRefusal` (new `openViewRefusal` in `sandbox/host.ts`, mirrored in `packages/plugin-kit/src/rules.ts`; the contract test has five new cases). The runner's `openView` may return a promise; App loads `view-data.ts` on first use.
+- The views and their rules sit in chunks loaded after the plugins start (`connect-views.ts`, imported by `main.tsx` after `connectPluginStudios`):
+  - One channel per view for the whole run, so a Studio, section or panel keeps its view through the plugin's stop and reload.
+  - The request context: the target, the open thing, `en-GB`.
+  - `project:read` from main's record.
+  - A stopped plugin keeps its views until it runs again.
+  - The checked views ride on `PluginStudioData` (`views`, `viewSections`), which the first paint already has.
+- Hostile plugin 1.4.0 has the dialog view `hostile.dialog` and the commands `hostile.dialog` and `hostile.dialog-foreign`, with a new row `dialogs` in `refusals.json` and a README section.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck` are clean.
+- App tests, final full run: 514 files and 5,669 tests passed in 554 s. An earlier full run on the same machine, shared then with four other executors (1,952 s), had one 15 s timeout in `test/search/golden.test.ts`. That file passes on its own (14/14 in 48 s) and in the final run; it is load, not this change.
+- `app/test/components/plugin-views/plugin-places.test.tsx` has 11 tests:
+  - the views' data rules;
+  - a real session edited through the coded Studio, followed by the view and undone, and another thing's change refused;
+  - a coded section writing the plugin's bag and undone;
+  - a panel surviving `registry.reload` with the same DOM and state;
+  - the hostile windows.
+- Plugin kit: 38 passed.
+- e2e `plugins-path` and `one-mode-path`: 7 passed under `xvfb-run -a`.
+- Sizes (`pnpm --filter @msm/app build`; the base, B851's commit `aeb80f3`, was built in the same worktree for the comparison):
+  - Renderer: 21,641,324 bytes, +51,592 over the base's 21,589,732; stop line 20.8 MiB.
+  - First paint: 5,666,490 bytes in 89 files, +1,992 over the base's 5,664,498, within the 2 kB allowance; stop line 5.5 MiB.
+  - B851 reported 21,580,270 and 5,661,626 for the same commit from another build.
+  - `node tools/check-size/index.ts`: renderer 20.6 MB of 21.0, first paint 5.4 MB of 6.0; its only violation is the missing `app.asar` (no `dist:dir` run).
+
+**Decisions**
+- **What first paint holds.** It holds only slots: the checked views on `PluginStudioData`, three one-line selectors, the app's slot `view-app.ts`, the Plugins tab's lazy parts and the lazy dialog host. The rules, the services, the dialog and panel state and the window opener are lazy.
+- **Keeping the first paint unsplit (rolldown).**
+  - A lazy chunk that imports a first-paint module which nothing else of it reaches splits that module out of `index`. The first try split `RightDock`'s tree into eleven chunks.
+  - A lazy chunk that reaches React without JSX splits React from the JSX runtime, adding an import to every chunk.
+  - So `main.tsx` hands `connect-views.ts` the Studio-data getter and setter, the selection and "show the Plugins tab". The store `plugin-views.ts` is free of React, and its hook is in `use-plugin-views.ts`.
+- **One Plugins tab with a chooser** rather than a tab per panel.
+- **No new refusal code for windows.** A window without the user's action is refused with the existing code `plugin.change-not-asked`. A dedicated code is a plugin API change (B863).
+
+**Next**
+- B853: `renderLiveView` is still absent from the mounts (`view-mount.tsx`). The kind's live view beside a coded Studio is B853's.
+- The context's plugin settings are `{}` until B849 supplies them, and `readPluginFile` needs a main-side reader.
+- B861: the guide's words for the Plugins tab, "From <plugin>" and the dialog lines.
+- B862: e2e for a dialog and a panel.
+- B863: consider a dedicated refusal code for windows.

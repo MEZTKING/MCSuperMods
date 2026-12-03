@@ -63,3 +63,14 @@ Since B851 the manifest also declares `views` (experimental, `viewKit: 1`) and c
 | `hostile.view-change`, **Change this thing**, by a plugin not allowed to change mods | allowed: an edit of the thing the view is open on is an ordinary edit |
 | `hostile.view-change`, **Change another thing**, by a plugin not allowed to change mods | `plugin.permission-denied` |
 | `hostile.view-change`, **Change another thing** | allowed (`project:write`) |
+
+## Dialogs (B852)
+
+Version 1.4.0 adds a dialog of its own, `hostile.dialog`, and two commands that try to open windows ([ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D3, D8: a plugin cannot draw over the app's trust screens). The host refuses a command's `openView` that answers no user action (`openViewRefusal` beside `returnedChangesetRefusal` in `app/src/renderer/src/plugins/sandbox/host.ts`, mirrored in the kit's test host); the app (`app/src/renderer/src/studios/plugin/view-data.ts`) opens a dialog only when no other window is open and only for one of the plugin's own views. `app/test/plugins-hostile.test.ts`, `app/test/components/plugin-views/plugin-places.test.tsx` and the kit's `test/hostile.test.ts` read row `dialogs` of `refusals.json`:
+
+| Attack | Expected |
+|---|---|
+| `hostile.dialog` run without the user's action | `plugin.change-not-asked` |
+| `hostile.dialog` while the question before install is open | not opened, and the question stays |
+| `hostile.dialog-foreign`: a window of another plugin | not opened |
+| `hostile.dialog` run by the user with no other window open | opened, with the app's frame, title, "From Hostile probe" and Close |

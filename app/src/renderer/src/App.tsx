@@ -42,6 +42,7 @@ import { SoundPlayerProvider, type SoundSources, SoundSourcesProvider } from './
 import { createVanillaSoundReader } from './audio/vanilla-sounds';
 import { namespaceOfId } from './changeset/creator-sets';
 import {
+  applyPluginChange,
   collectPluginFixes,
   doSuggestion,
   type KindOwner,
@@ -279,6 +280,7 @@ import {
 } from './studios/export-state';
 import type { CompleteFunction } from './studios/FunctionEditor';
 import type { VeryEasyPick } from './studios/plain';
+import { setPluginViewApp } from './studios/plugin/view-app';
 import { type PlainProblemWords, PlainProblemWordsContext } from './studios/rules/problem-words';
 import { ScriptStudioHostContext } from './studios/scripting/host';
 import { projectScripts } from './studios/scripting/script-model';
@@ -3386,6 +3388,13 @@ export function App({
   const pluginRunnerRef = useRef<PluginCommandRunner | null>(null);
   if (pluginRunnerRef.current === null && pluginRegistry !== undefined) {
     const registry = pluginRegistry;
+    // Plugin views (B852): a change beyond an ordinary edit of the open thing, by D5's rules.
+    setPluginViewApp({
+      applyChange: (request) => {
+        void applyPluginChange(pluginChangeHostRef.current, request).then(sayPluginChange);
+      },
+      say: sayPluginChange,
+    });
     pluginRunnerRef.current = new PluginCommandRunner({
       caller: {
         callApp: (pluginId, method, args, options) =>
@@ -3412,6 +3421,9 @@ export function App({
           await pluginMayWrite(bridge, request.command.pluginId),
         ),
       say: (message) => sayPluginChange(message),
+      // A dialog or a panel the command named (B852).
+      openView: async (command, viewId) =>
+        (await import('./studios/plugin/view-data')).openPluginView(command, viewId),
     });
   }
   const pluginRunner = pluginRunnerRef.current;

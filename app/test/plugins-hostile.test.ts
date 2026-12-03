@@ -39,6 +39,7 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   views: Record<string, string>;
   'view changesets': Record<string, string>;
   'app requests': Record<string, string>;
+  dialogs: Record<string, string>;
 };
 
 /** What `hostile.protocol` answers for each attack. */
@@ -72,6 +73,8 @@ describe('the hostile plugin, protocol 2', () => {
       'hostile.change-outside',
       'hostile.change-many',
       'hostile.change-other-plugin',
+      'hostile.dialog',
+      'hostile.dialog-foreign',
     ]);
     registry.terminate();
   });
@@ -217,7 +220,7 @@ describe('the hostile plugin’s views (B851)', () => {
   it('has each tree refused by the host or the view session with the table’s code', async () => {
     const { registry } = await hostile();
     expect(registry.appPoints('views').map((item) => item.entry.data.id)).toEqual(
-      Object.keys(REFUSALS.views).concat('hostile.view-change'),
+      Object.keys(REFUSALS.views).concat('hostile.view-change', 'hostile.dialog'),
     );
     for (const [viewId, expected] of Object.entries(REFUSALS.views)) {
       let outcome: string;
@@ -236,6 +239,31 @@ describe('the hostile plugin’s views (B851)', () => {
       }
       expect(outcome, viewId).toBe(expected);
     }
+    expect(registry.states[0]?.state).toBe('loaded');
+    registry.terminate();
+  });
+});
+
+describe('the hostile plugin’s windows (B852)', () => {
+  it('cannot open a window when nobody asked it to', async () => {
+    const { registry } = await hostile();
+    const table = REFUSALS.dialogs;
+    const run = async (withAction: boolean) => {
+      try {
+        return await registry.callApp('hostile.probe', 'command', [
+          'hostile.dialog',
+          withAction
+            ? ({ ...(context as object), action: registry.userAction() } as never)
+            : context,
+        ]);
+      } catch (error) {
+        return String((error as { code?: unknown }).code);
+      }
+    };
+    expect(await run(false)).toBe(table['hostile.dialog (no action)']);
+    // With the user's action the answer goes on to the app, which decides what opens.
+    expect(await run(true)).toEqual({ openView: 'hostile.dialog' });
+    expect(registry.permissionLog('hostile.probe')?.count('plugin.change-not-asked')).toBe(1);
     expect(registry.states[0]?.state).toBe('loaded');
     registry.terminate();
   });

@@ -25,6 +25,7 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   'hostile.huge': string;
   changesets: Record<string, string>;
   'app requests': Record<string, string>;
+  dialogs: Record<string, string>;
 };
 
 /** As the app's test: no mod open, and a command that answers no user action. */
@@ -158,5 +159,17 @@ describe('the hostile plugin in the test host', () => {
       table['hostile.view-change (another thing, not allowed to write)'],
     );
     expect(await outcome(hostile(), 'other')).toBe(table['hostile.view-change (another thing)']);
+  });
+
+  it('cannot open a window when nobody asked it to, as in the app (B852)', async () => {
+    const host = hostile();
+    await expect(host.runCommand('hostile.dialog', { action: false })).rejects.toMatchObject({
+      code: REFUSALS.dialogs['hostile.dialog (no action)'],
+    });
+    expect(await host.runCommand('hostile.dialog', { action: true })).toEqual({
+      openView: 'hostile.dialog',
+    });
+    expect(host.refused('plugin.change-not-asked')).toBe(1);
+    expect(host.state).toBe('ready');
   });
 });

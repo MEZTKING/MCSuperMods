@@ -4,7 +4,8 @@
  * widgets, groups, notes, lists, one of several shapes, optional parts) at a place in the
  * element's data or a plugin's own bag; a part with `moreOptions` goes to its section's More
  * options. The default export, {@link PluginSections}, is the slot `ElementForm` fills at the end
- * of every Studio, above Every setting: each section headed "From <plugin>". Loaded lazily.
+ * of every Studio, above Every setting: each section headed "From <plugin>", then the coded
+ * sections (Tier 3, `ViewSection.tsx`, B852). Loaded lazily.
  *
  * Edits are the session's ordinary undoable edits: the element's data through the Studio's
  * `onChange`, a plugin's bag through `ProjectSession.setElementPluginValue`.
@@ -25,7 +26,8 @@ import { CommonSectionsContext } from '../plain';
 import { PlainIdField, PlainThingsContext, plainIdWords } from '../plain-things';
 import type { StudioSectionSlotProps } from '../types';
 import { Section } from '../worldgen/parts';
-import type { PluginSectionEntry } from './plugin-studio-host';
+import type { PluginSectionEntry, PluginViewSectionEntry } from './plugin-studio-host';
+import ViewSections from './ViewSection';
 import {
   checkDataSection,
   colourHex,
@@ -616,20 +618,30 @@ function PluginSection(props: StudioSectionSlotProps & { entry: PluginSectionEnt
  * setting (ADR 0137 D2 `studioSections`): `ElementForm`'s section slot.
  */
 export default function PluginSections(
-  props: StudioSectionSlotProps & { entries: readonly PluginSectionEntry[] },
+  props: StudioSectionSlotProps & {
+    entries: readonly PluginSectionEntry[];
+    /** The coded sections (Tier 3, B852), drawn after the data sections. */
+    viewEntries?: readonly PluginViewSectionEntry[];
+  },
 ) {
+  const { viewEntries, ...rest } = props;
   return (
     // A built-in Studio's common sections do not name the plugins' sections: show them whole.
     <CommonSectionsContext.Provider value={null}>
-      <div className="flex flex-col gap-3" data-testid="plugin-sections">
-        {props.entries.map((entry) => (
-          <PluginSection
-            key={`${entry.pluginId}:${String(entry.data.id)}`}
-            {...props}
-            entry={entry}
-          />
-        ))}
-      </div>
+      {props.entries.length > 0 && (
+        <div className="flex flex-col gap-3" data-testid="plugin-sections">
+          {props.entries.map((entry) => (
+            <PluginSection
+              key={`${entry.pluginId}:${String(entry.data.id)}`}
+              {...rest}
+              entry={entry}
+            />
+          ))}
+        </div>
+      )}
+      {viewEntries !== undefined && viewEntries.length > 0 && (
+        <ViewSections {...rest} entries={viewEntries} />
+      )}
     </CommonSectionsContext.Provider>
   );
 }

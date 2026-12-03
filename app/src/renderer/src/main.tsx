@@ -1,6 +1,6 @@
 import type { Plugin } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { PluginSuggestions } from './changeset/plugin-changeset';
@@ -11,9 +11,17 @@ import { bridge, createBridgeFileSystem } from './session/bridge-fs';
 import { recordInstallBackups } from './session/install-backups';
 import { mcfunctionCheckerFromPlatform } from './session/mcfunction-problems';
 import { ProjectSession } from './session/project-session';
-import { connectPluginStudios } from './studios/plugin/plugin-studio-host';
+import { useUiStore } from './store/ui-store';
+import {
+  connectPluginStudios,
+  pluginStudioData,
+  setPluginStudioData,
+} from './studios/plugin/plugin-studio-host';
 import { startLooks } from './themes/apply';
 import './styles.css';
+
+/** A plugin's dialog, opened by its command (B852), from a chunk of its own. */
+const PluginDialogHost = lazy(() => import('./components/plugins/PluginDialogHost'));
 
 const container = document.getElementById('root');
 if (container === null) throw new Error('Missing #root element');
@@ -64,6 +72,10 @@ function start(root: HTMLElement): void {
         />
         {/* B870: after main started this page again because it stopped. */}
         <RecoveryNoticeDialog bridge={msm} />
+        {/* B852: a plugin's dialog, opened by its command. */}
+        <Suspense fallback={null}>
+          <PluginDialogHost />
+        </Suspense>
       </StrictMode>,
     );
   };
@@ -111,6 +123,20 @@ function start(root: HTMLElement): void {
       // Live views of the plugins' kinds (B853, ADR 0137 D12), from a chunk of their own.
       void import('./liveviews/plugin-connect').then(({ connectPluginLiveViews }) =>
         connectPluginLiveViews(registry, session),
+      );
+      // Their coded Studios, sections, panels and dialogs (B852) reach the plugins.
+      void import('./studios/plugin/connect-views').then(({ connectPluginViews }) =>
+        connectPluginViews(
+          registry,
+          session,
+          {
+            get: pluginStudioData,
+            set: setPluginStudioData,
+            selectedId: () => useUiStore.getState().selectedId,
+            showPanels: () => useUiStore.getState().setRightDock('plugins'),
+          },
+          msm.plugins,
+        ),
       );
       // Themes from the plugins' data (B848), after the host's contrast check.
       void import('./themes/connect').then(({ connectLooks }) => connectLooks(registry));

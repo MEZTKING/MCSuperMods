@@ -394,7 +394,9 @@ function editsOpenElementOnly(
  * are ordinary edits and need none, B851), a command's or a fix's answer to no user action
  * (`plugin.change-not-asked`), more than {@link CHANGESET_MAX_CHANGES} changes
  * (`plugin.too-large`), a change the app does not know or a file outside the mod
- * (`plugin.bad-request`); `null` when the answer may go on.
+ * (`plugin.bad-request`), a command's `openView` that answers no user action
+ * (`plugin.change-not-asked`) or names no view (`plugin.bad-request`, B852); `null` when the
+ * answer may go on.
  */
 export function returnedChangesetRefusal(
   method: SandboxMethod,
@@ -432,6 +434,34 @@ export function returnedChangesetRefusal(
       const reason = changeShapeRefusal(change);
       if (reason !== undefined) return { code: 'plugin.bad-request', message: reason };
     }
+  }
+  return openViewRefusal(method, value, action);
+}
+
+/** The longest view id a command's `openView` may name. */
+const OPEN_VIEW_ID_MAX = 256;
+
+/**
+ * A command's `openView` (B852): a window opens only as the answer to the user's action, never
+ * from a command the host ran on its own (`plugin.change-not-asked`), and it names a view by its
+ * id (`plugin.bad-request`). Which view, and whether another window is open, the app decides.
+ */
+function openViewRefusal(
+  method: SandboxMethod,
+  value: unknown,
+  action: string | undefined,
+): { code: PluginCallErrorCode; message: string } | null {
+  if (method !== 'command') return null;
+  const openView = objectOf(value)?.openView;
+  if (openView === undefined) return null;
+  if (typeof openView !== 'string' || openView === '' || openView.length > OPEN_VIEW_ID_MAX) {
+    return { code: 'plugin.bad-request', message: 'It asked to open a window without naming one.' };
+  }
+  if (action === undefined) {
+    return {
+      code: 'plugin.change-not-asked',
+      message: 'It tried to open a window when nobody asked it to.',
+    };
   }
   return null;
 }

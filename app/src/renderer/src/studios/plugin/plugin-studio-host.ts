@@ -2,7 +2,9 @@
  * What the Studios read of the third-party plugins' Tier 1 Studio data (ADR 0137 D2
  * `studioLayouts` and `studioSections`, B850): the layouts of the plugins' own kinds and the data
  * sections on any kind, with each plugin's name, and the one way a section writes a plugin's own
- * bag (`meta.plugins.<pluginId>`). Kept small and free of the registry's code, so it sits in the
+ * bag (`meta.plugins.<pluginId>`). Since B852 it also carries the plugins' Tier 3 `views`
+ * (coded Studios of their own kinds, coded sections, right-dock panels and dialogs) as data, set
+ * by `connect-views.ts` by `view-data.ts`'s rules; their code stays in the plugin's worker. Kept small and free of the registry's code, so it sits in the
  * first paint: `main.tsx` connects the registry after the first paint
  * ({@link connectPluginStudios}); until then, and without plugins, it is empty.
  *
@@ -35,6 +37,37 @@ export interface PluginSectionEntry {
   data: Readonly<Record<string, unknown>>;
 }
 
+/** Where a plugin's view is shown (B852; live views are B853's). */
+export type PluginViewPlace = 'studio' | 'section' | 'panel' | 'dialog';
+
+/** One of a plugin's views (ADR 0137 D2 `views`), checked: what the host needs to mount it. */
+export interface PluginViewEntry {
+  pluginId: string;
+  /** The plugin's name, shown on everything the view adds (ADR 0137 D14). */
+  pluginName: string;
+  /** The view's id (in the plugin's namespace). */
+  id: string;
+  place: PluginViewPlace;
+  /** A dialog's or panel's heading. */
+  title: string;
+  /** For place `studio`: the plugin's own kind it is the Studio of. */
+  kind?: string;
+  /** The state the view starts with. */
+  initialState?: Json;
+}
+
+/** One plugin's coded section on a kind (`studioSections` with `view`, Tier 3). */
+export interface PluginViewSectionEntry {
+  pluginId: string;
+  pluginName: string;
+  /** The kind whose Studio shows it. */
+  kind: string;
+  /** The section's id, title and help as the plugin gave them, unchecked. */
+  data: Readonly<Record<string, unknown>>;
+  /** The view it names, or `undefined` when the plugin has no section view by that id. */
+  view: PluginViewEntry | undefined;
+}
+
 /** Writes one value in a plugin's own bag on an element: one ordinary undoable edit. */
 export type PluginValueWriter = (
   elementId: ResourceLocation,
@@ -50,6 +83,10 @@ export interface PluginStudioData {
   readonly sections: readonly PluginSectionEntry[];
   /** Absent: a section with `where: 'meta'` is shown but cannot change anything. */
   readonly setPluginValue?: PluginValueWriter;
+  /** The plugins' views (B852, `connect-views.ts`); absent counts as none. */
+  readonly views?: readonly PluginViewEntry[];
+  /** The plugins' coded sections (B852, `connect-views.ts`); absent counts as none. */
+  readonly viewSections?: readonly PluginViewSectionEntry[];
 }
 
 const EMPTY: PluginStudioData = Object.freeze({ layouts: [], sections: [] });
@@ -92,6 +129,24 @@ export function sectionEntriesFor(
   return data.sections.filter((entry) => entry.kind === kind);
 }
 
+/** The coded Studio of `kind` (B852): only a plugin's own kind has one (`view-data.ts`). */
+export function viewStudioFor(data: PluginStudioData, kind: string): PluginViewEntry | undefined {
+  return data.views?.find((view) => view.place === 'studio' && view.kind === kind);
+}
+
+/** The coded sections on `kind`, in plugin order (B852). */
+export function viewSectionsFor(
+  data: PluginStudioData,
+  kind: string,
+): readonly PluginViewSectionEntry[] {
+  return data.viewSections?.filter((entry) => entry.kind === kind) ?? [];
+}
+
+/** Whether a running plugin has a right-dock panel (B852). */
+export function hasPanels(data: PluginStudioData): boolean {
+  return data.views?.some((view) => view.place === 'panel') === true;
+}
+
 /** What {@link connectPluginStudios} reads of the plugin registry. */
 export interface PluginStudioSource {
   appPoints(point: 'studioLayouts' | 'studioSections'): readonly {
@@ -129,7 +184,7 @@ export function pluginStudioDataFrom(
   const sections: PluginSectionEntry[] = [];
   for (const { pluginId, entry } of source.appPoints('studioSections')) {
     const kind = entry.data.kind;
-    // Tier 3 sections (`view`) are drawn by the view kit (B852), not here.
+    // Tier 3 sections (`view`) are drawn by the view kit (B852, `view-data.ts`), not here.
     if (typeof kind !== 'string' || !Array.isArray(entry.data.items)) continue;
     sections.push({ pluginId, pluginName: nameOf(pluginId), kind, data: entry.data });
   }
@@ -153,7 +208,8 @@ export function connectPluginStudios(
 ): () => void {
   const writer: PluginValueWriter = (elementId, pluginId, pointer, value, options) =>
     session.setElementPluginValue(elementId, pluginId, pointer, value, options);
-  const update = () => setPluginStudioData(pluginStudioDataFrom(source, writer));
+  // The views (B852) are set by `connect-views.ts`; they are kept here.
+  const update = () => setPluginStudioData({ ...current, ...pluginStudioDataFrom(source, writer) });
   update();
   const stop = source.subscribe(update);
   return () => {

@@ -210,6 +210,12 @@ describe('the tables the kit mirrors', () => {
     const cases: [SandboxMethod, unknown, string[], string | undefined, (string | undefined)?][] = [
       ['command', null, [], undefined],
       ['command', { openView: 'x' }, [], undefined],
+      // A command's window opens only for the user's action, and names a view (B852).
+      ['command', { openView: 'x' }, [], 'token'],
+      ['command', { openView: 42 }, [], 'token'],
+      ['command', { openView: '' }, [], 'token'],
+      ['command', { openView: 'x'.repeat(300) }, [], 'token'],
+      ['render', { openView: 'x' }, [], undefined],
       ['command', set([add]), ['project:write'], 'token'],
       ['command', set([add]), ['project:write'], undefined],
       ['command', set([add]), [], 'token'],
