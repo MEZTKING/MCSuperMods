@@ -4,7 +4,7 @@
  * one undo step), a view to open, or nothing. Four of the plugin's permissions are used here:
  * `project:read`, `project:write`, `network`, `files:pick` and `clipboard:write`.
  */
-import type { Command, CommandContext } from '@msm/plugin-api';
+import type { Command, CommandContext, ResourceLocation } from '@msm/plugin-api';
 import { addWelcome, readWelcome, WELCOME_KIND, welcomeCommands } from '../welcome';
 
 /** The ideas fetched this session, newest last; dev mode keeps them across a restart (`devState`). */
@@ -19,10 +19,13 @@ async function namespaceOf(context: CommandContext): Promise<string> {
   return info.namespaces[0] ?? 'my_mod';
 }
 
+const isId = (id: string): id is ResourceLocation => id.includes(':');
+
 /** The open welcome, if the open thing is one. */
 async function openWelcome(context: CommandContext) {
   const id = context.elementId ?? context.selection?.openElementId;
-  if (id === undefined) return undefined;
+  // `elementId` is a plain string in the type; an element id always has its namespace.
+  if (id === undefined || !isId(id)) return undefined;
   const [element] = await context.project.get([id]);
   return element?.kind === WELCOME_KIND ? element : undefined;
 }

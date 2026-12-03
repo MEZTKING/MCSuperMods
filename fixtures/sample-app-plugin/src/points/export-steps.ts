@@ -20,7 +20,10 @@ export const exportSteps: ExportStepContribution[] = [
         );
         if (match === null) continue;
         const [, namespace = '', name = ''] = match;
-        byNamespace.set(namespace, [...(byNamespace.get(namespace) ?? []), `function ${namespace}:${name}`]);
+        byNamespace.set(namespace, [
+          ...(byNamespace.get(namespace) ?? []),
+          `function ${namespace}:${name}`,
+        ]);
       }
       return {
         add: [...byNamespace].map(([namespace, lines]) => ({

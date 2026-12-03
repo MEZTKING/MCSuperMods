@@ -13211,3 +13211,23 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - HANDOFF 36: make the key pair and set `CATALOGUE_PUBLIC_KEY`, then check the hosts against the live repository.
 - B862: an e2e catalogue path needs a download seam (an env hook to a local fixture server and key); none was added here.
 - A main-session line in ADR 0137 D9 recording the `"id@range"` encoding.
+## 2026-12-03 — executor — B860 templates and `fixtures/sample-app-plugin`
+
+**What**
+- Plugin API 1.32.0: `AppContributions.devState?` (`DevStateContribution`, `@experimental`), dev mode's state handover. The app's registry hands `save` in the old worker to `restore` in the new one around `restart(id)` (`handOverDevState`, small and additive), only when the description says the plugin has one; protocol 2 gains the `devState` method (deadline 1 s) in the app's bootstrap and the kit's mirror. `app/test/plugins-dev-session.test.ts` shows a counter surviving an edit. The kit's `api-stability.ts` is regenerated and the app's copy pinned; the root `CLAUDE.md` line names 1.32.0.
+- `fixtures/sample-app-plugin` (`sample.welcome`, "Welcome kit"): one kind `sample:welcome` (a bold title and lines every player reads when the world loads), all fifteen app points and each of the nine permissions once, one file per point under `src/points/`, Tier 1 data in `data.json`, German words in `locales/de.json`, 18 tests in the kit's test host. It is the docs' running example; its README maps each point and permission to its file.
+- `fixtures/sample-plugin` is built, checked and packed by the kit (`msm-plugin build|check|pack`); its `build.ts` is gone.
+- `tools/new-plugin --external <dir> --with <points>|all`: the project uses the kit (scripts build, check, pack, test, typecheck; no `scripts/build.mjs`). Without `--with` it stays a content plugin (manifest version 1). With `--with` it is manifest version 2 with one commented example and one test per point and only the permissions the examples need (`project:write` for commands and fixes, `ai:tools`, `game:hooks` for export steps). New modules `names.ts`, `points.ts`, `external.ts`.
+- Tests: `tools/new-plugin/new-plugin.test.ts` scaffolds every point alone, all together and none, builds each with the kit, checks it (no errors; no warnings with app points) and runs all seventeen scaffolds' own tests in one Vitest run; it packs the all-points plugin. `tools/new-plugin/samples.test.ts` builds, checks and packs both samples and runs the catalogue's `checkPullRequest` on the sample app plugin's package (no errors, verdict review).
+- CI: the Windows job builds, checks and packs both samples (`run pack`: `pnpm pack` is pnpm's own command), runs the sample app plugin's tests and checks both schema exports.
+- `pnpm lint`, `pnpm typecheck`, the tools (345), kit (42), plugin API (187) and both samples' tests and the app's plugin tests pass.
+
+**Decisions**
+- Every scaffold with app points also gets `liveViews` (`fromFiles` for its own kind: "everything visible live"), `shortcuts` brings `commands`, `homeRows` an example project to open, `fixes` a validator.
+- The scaffold's own `validateManifest` copy (version 1 only) is gone: the tests use `@msm/plugin-api`'s, and the kit's check covers the rest.
+- `kit.capability-unused` is not noted for `text` when the manifest lists locales.
+- The scaffold declares `^1.31.0`; `devState` stays a comment, since it needs `^1.32.0`.
+
+**Next**
+- B861: the docs, with the sample app plugin as the running example.
+- B862: e2e with the sample app plugin loaded in dev mode.

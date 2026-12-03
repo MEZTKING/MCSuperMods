@@ -277,6 +277,8 @@ describe('plugin sandbox host', () => {
       exportStep: 30_000,
       hook: 2000,
       liveViewDraw: 1000,
+      // Dev mode's state handover (plugin API 1.32.0, B860).
+      devState: 1000,
     });
   });
 

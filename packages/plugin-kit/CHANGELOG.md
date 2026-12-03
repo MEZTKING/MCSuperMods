@@ -4,6 +4,8 @@ All changes to `@msm/plugin-kit`. The package follows semver.
 
 ## Unreleased
 
+- `createTestHost` speaks dev mode's state handover (plugin API 1.32.0, B860): `saveDevState()` and `restoreDevState(value)` send the `devState` request (`save`, then `restore` in the new worker) with the app's one-second deadline, and the plugin's description says whether it has `contributes.devState` (`devState`).
+- `msm-plugin check` no longer notes `kit.capability-unused` for `text` when a version 2 manifest lists `locales`: the locale files are the point (B860).
 - `createTestHost` gates a returned changeset as the app's host does (ADR 0137 D5, B847): a command's or a fix's changeset without the user's action is refused with `plugin.change-not-asked`, any changeset without `project:write` with `plugin.permission-denied`, more than 1,000 changes with `plugin.too-large`, and an unknown change or a file outside the mod with `plugin.bad-request` (`returnedChangesetRefusal` and `CHANGESET_MAX_CHANGES` in `rules.ts`, pinned by the contract test).
 - `createTestHost` runs an AI tool (`runTool`, the `aiTool` request) only for a plugin granted `ai:tools`, as the app's host does (B854); otherwise `plugin.permission-denied`, counted (`APP_REQUEST_PERMISSIONS` and `appRequestRefusal` in `rules.ts`, pinned by the contract test). The test host does not check the tool's input against its schema; the AI helper does that before the app sends the request.
 

@@ -1,20 +1,46 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  APP_POINT_NAMES,
+  PLUGIN_PERMISSION_CODES,
+  POINT_PERMISSIONS,
+  validateManifest,
+} from '@msm/plugin-api';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  buildPlugin,
+  type CheckReport,
+  checkPlugin,
+  packPlugin,
+} from '../../packages/plugin-kit/src/index.ts';
+import {
+  APP_API_RANGE,
   addTsconfigReference,
-  BUILD_STEPS_MARKER,
-  EXTERNAL_BUILD_STEPS,
+  CONTENT_API_RANGE,
   EXTERNAL_DEV_DEPENDENCIES,
+  EXTERNAL_SCRIPTS,
   externalPluginFiles,
-  isPluginRelativePath,
   NewPluginError,
+  PERMISSION_ORDER,
+  parsePoints,
+  planScaffold,
   pluginFiles,
+  SCAFFOLD_POINTS,
+  type ScaffoldPoint,
   scaffoldExternalPlugin,
   scaffoldPlugin,
   validateExternalPluginName,
-  validateManifest,
   validatePluginName,
 } from './index.ts';
 
@@ -136,77 +162,77 @@ describe('validateExternalPluginName', () => {
   });
 });
 
-describe('validateManifest', () => {
-  const valid = {
-    manifestVersion: 1,
-    id: 'example.greetings',
-    name: 'Greetings',
-    version: '1.0.0',
-    apiVersion: '^1.0.0',
-    main: 'main.js',
-    schemas: ['symbols.json'],
-    capabilities: ['elementKinds', 'elementTemplates', 'examples', 'validators'],
-    licence: 'MIT',
-  };
-
-  it("accepts a valid manifest and the sample plugin's", () => {
-    expect(validateManifest(valid)).toEqual([]);
-    const sample = JSON.parse(
-      readFileSync(join(REPO_ROOT, 'fixtures/sample-plugin/msm-plugin.json'), 'utf8'),
-    ) as unknown;
-    expect(validateManifest(sample)).toEqual([]);
+describe('the app points', () => {
+  it('follow the plugin API: the fifteen points and the nine permissions, in order', () => {
+    expect([...SCAFFOLD_POINTS]).toEqual([...APP_POINT_NAMES]);
+    expect([...PERMISSION_ORDER]).toEqual([...PLUGIN_PERMISSION_CODES]);
   });
 
-  it.each([
-    ['a bad id', { id: 'Bad_Id' }, 'id:'],
-    ['an msm. id', { id: 'msm.greetings' }, 'id: must not start with "msm."'],
-    ['another manifest version', { manifestVersion: 2 }, 'manifestVersion:'],
-    ['a bad version', { version: '1.0' }, 'version:'],
-    ['a bad range', { apiVersion: '^1.0.0; rm' }, 'apiVersion:'],
-    ['an absolute main', { main: '/tmp/main.js' }, 'main:'],
-    ['a main outside the folder', { main: '../main.js' }, 'main:'],
-    ['a schema outside the folder', { schemas: ['a/../../b.json'] }, 'schemas/0:'],
-    ['an unknown capability', { capabilities: ['editors'] }, 'capabilities/0:'],
-    ['an empty name', { name: ' ' }, 'name:'],
-    ['a reserved namespace', { id: 'minecraft.extra' }, 'id: must not use'],
-    ['an unknown field', { extra: true }, 'extra: unknown field'],
-    ['an http homepage', { homepage: 'http://example.com' }, 'homepage:'],
-    [
-      'too many schemas',
-      { schemas: Array.from({ length: 17 }, (_, i) => `s${i}.json`) },
-      'schemas:',
-    ],
-  ])('rejects %s', (_label, change, problem) => {
-    const problems = validateManifest({ ...valid, ...change });
-    expect(problems.some((entry) => entry.startsWith(problem))).toBe(true);
+  it('reads --with: a list, all, or a refusal', () => {
+    expect(parsePoints('views, commands')).toEqual(['commands', 'views']);
+    expect(parsePoints('all')).toEqual([...SCAFFOLD_POINTS]);
+    expect(() => parsePoints('')).toThrow(NewPluginError);
+    expect(() => parsePoints('commands,editors')).toThrow(/Unknown point "editors"/);
   });
 
-  it('rejects a non-object', () => {
-    expect(validateManifest([])).toEqual(['the manifest must be a JSON object']);
-  });
-
-  it('checks relative paths like the app', () => {
-    expect(isPluginRelativePath('dist/main.js')).toBe(true);
-    for (const path of ['', '/a', 'C:/a', 'a\\b', './a', 'a//b', 'a/..']) {
-      expect(isPluginRelativePath(path)).toBe(false);
+  it('adds what a point needs and asks only for the permissions the examples use', () => {
+    expect(planScaffold(['views'])).toEqual({
+      chosen: ['views'],
+      points: ['views', 'liveViews'],
+      content: ['elementKinds', 'elementTemplates'],
+      permissions: [],
+    });
+    expect(planScaffold(['shortcuts']).points).toEqual(['commands', 'shortcuts', 'liveViews']);
+    expect(planScaffold(['homeRows']).content).toContain('examples');
+    expect(planScaffold(['fixes']).content).toContain('validators');
+    const all = planScaffold(SCAFFOLD_POINTS);
+    expect(all.points).toEqual([...SCAFFOLD_POINTS]);
+    expect(all.permissions).toEqual(['project:write', 'ai:tools', 'game:hooks']);
+    // The points that cannot work without a permission get it.
+    for (const [point, permission] of Object.entries(POINT_PERMISSIONS)) {
+      expect(planScaffold([point as ScaffoldPoint]).permissions).toContain(permission);
     }
   });
 });
 
 describe('externalPluginFiles', () => {
-  const files = externalPluginFiles('greetings');
+  const content = externalPluginFiles('greetings');
+  const app = externalPluginFiles('greetings', ['commands', 'views', 'text']);
+  const manifestOf = (files: Record<string, string>) =>
+    JSON.parse(files['msm-plugin.json'] ?? '{}') as Record<string, unknown>;
 
-  it('writes a manifest the app accepts, with the capabilities the scaffold uses', () => {
-    const manifest = JSON.parse(files['msm-plugin.json'] ?? '{}') as Record<string, unknown>;
-    expect(validateManifest(manifest)).toEqual([]);
-    expect(manifest.id).toBe('greetings');
-    expect(manifest.apiVersion).toBe('^1.0.0');
+  it('writes a version 1 manifest without --with, with the capabilities the scaffold uses', () => {
+    const manifest = manifestOf(content);
+    expect(validateManifest(manifest).ok).toBe(true);
+    expect(manifest.manifestVersion).toBe(1);
+    expect(manifest.apiVersion).toBe(CONTENT_API_RANGE);
     expect(manifest.capabilities).toEqual(['elementKinds', 'elementTemplates']);
     expect(Object.keys(manifest)).toEqual([...Object.keys(manifest)].sort());
   });
 
-  it('declares a public module package with the build, test and check scripts', () => {
-    const pkg = JSON.parse(files['package.json'] ?? '{}') as {
+  it('writes a version 2 manifest with --with: experimental, viewKit, locales, permissions', () => {
+    const manifest = manifestOf(app);
+    expect(validateManifest(manifest).ok).toBe(true);
+    expect(manifest).toMatchObject({
+      manifestVersion: 2,
+      apiVersion: APP_API_RANGE,
+      capabilities: ['elementKinds', 'elementTemplates', 'commands', 'views', 'liveViews', 'text'],
+      experimental: ['commands', 'views', 'liveViews', 'text'],
+      permissions: ['project:write'],
+      viewKit: 1,
+      locales: ['locales/de.json'],
+    });
+    expect(manifest.data).toBeUndefined();
+    expect(Object.keys(manifest)).toEqual([...Object.keys(manifest)].sort());
+    expect(Object.keys(app).filter((path) => path.startsWith('src/points/'))).toEqual([
+      'src/points/commands.ts',
+      'src/points/views.ts',
+      'src/points/live-views.ts',
+    ]);
+  });
+
+  it('declares a public module package that builds, checks, packs and tests with the kit', () => {
+    const pkg = JSON.parse(content['package.json'] ?? '{}') as {
       name: string;
       private: boolean;
       type: string;
@@ -216,16 +242,20 @@ describe('externalPluginFiles', () => {
     expect(pkg.name).toBe('msm-plugin-greetings');
     expect(pkg.private).toBe(false);
     expect(pkg.type).toBe('module');
-    expect(Object.keys(pkg.scripts).sort()).toEqual(['build', 'check', 'test']);
-    expect(pkg.scripts.build).toBe('node scripts/build.mjs');
-    expect(Object.keys(pkg.devDependencies).sort()).toEqual([
+    expect(pkg.scripts).toEqual(EXTERNAL_SCRIPTS);
+    expect(pkg.scripts.build).toBe('msm-plugin build');
+    expect(Object.keys(pkg.devDependencies)).toEqual([
       '@msm/plugin-api',
+      '@msm/plugin-kit',
       '@spyglassmc/mcdoc-cli',
-      'esbuild',
       'typescript',
       'vitest',
     ]);
     expect(pkg.devDependencies['@msm/plugin-api']).toBe('^1.0.0');
+    const appPkg = JSON.parse(app['package.json'] ?? '{}') as {
+      devDependencies: Record<string, string>;
+    };
+    expect(appPkg.devDependencies['@msm/plugin-api']).toBe(APP_API_RANGE);
   });
 
   it('follows the repository catalog for its tool versions', () => {
@@ -235,13 +265,17 @@ describe('externalPluginFiles', () => {
     expect(EXTERNAL_DEV_DEPENDENCIES['@spyglassmc/mcdoc-cli']).toBe(
       catalog('@spyglassmc/mcdoc-cli'),
     );
-    for (const name of ['esbuild', 'typescript', 'vitest']) {
+    for (const name of ['typescript', 'vitest']) {
       expect(EXTERNAL_DEV_DEPENDENCIES[name]).toBe(`^${catalog(name) ?? '?'}`);
     }
+    const kit = JSON.parse(
+      readFileSync(join(REPO_ROOT, 'packages/plugin-kit/package.json'), 'utf8'),
+    ) as { version: string };
+    expect(EXTERNAL_DEV_DEPENDENCIES['@msm/plugin-kit']).toBe(`^${kit.version}`);
   });
 
   it('compiles strictly without DOM or Node types', () => {
-    const tsconfig = JSON.parse(files['tsconfig.json'] ?? '{}') as {
+    const tsconfig = JSON.parse(content['tsconfig.json'] ?? '{}') as {
       compilerOptions: Record<string, unknown>;
     };
     expect(tsconfig.compilerOptions.strict).toBe(true);
@@ -251,37 +285,21 @@ describe('externalPluginFiles', () => {
   });
 
   it('contributes one kind and one template under its own namespace', () => {
-    const source = files['src/index.ts'] ?? '';
+    const source = content['src/example.ts'] ?? '';
     expect(source).toContain("export const EXAMPLE_KIND = 'greetings:example';");
     expect(source).toContain("export const EXAMPLE_SCHEMA = '::greetings::greetings::Example';");
     expect(source).toContain("id: 'greetings-example'");
-    expect(source).toContain("apiVersion: '^1.0.0'");
-    expect(source).not.toContain('\\`');
+    const index = content['src/index.ts'] ?? '';
+    expect(index).toContain("apiVersion: '^1.0.0'");
+    expect(index).not.toContain('\\`');
     // The search data example stays a comment: the template builds on any 1.x plugin API.
-    expect(source).toContain('//   entries: [');
-    expect(source).toContain("//       opens: { type: 'template', id: 'greetings-example' },");
-    expect(source).not.toMatch(/^\s*searchData:/m);
-    expect(files['mcdoc/greetings.mcdoc']).toContain('struct Example {');
-  });
-
-  it('bundles as an IIFE for the neutral platform and exports the mcdoc folder', () => {
-    const build = files['scripts/build.mjs'] ?? '';
-    expect(build).toContain("format: 'iife'");
-    expect(build).toContain("target: 'es2022'");
-    expect(build).toContain("platform: 'neutral'");
-    expect(build).toContain("'export', output, '--source', source");
-    expect(build).toContain(
-      "copyFile(join(root, 'msm-plugin.json'), join(dist, 'msm-plugin.json'))",
-    );
-  });
-
-  it('shares its build steps with the sample plugin', () => {
-    const sample = readFileSync(join(REPO_ROOT, 'fixtures/sample-plugin/build.ts'), 'utf8');
-    const [, steps] = sample.split(`${BUILD_STEPS_MARKER}\n`);
-    expect(steps).toBe(EXTERNAL_BUILD_STEPS);
-    expect(
-      files['scripts/build.mjs']?.endsWith(`${BUILD_STEPS_MARKER}\n${EXTERNAL_BUILD_STEPS}`),
-    ).toBe(true);
+    expect(index).toContain("//       opens: { type: 'template', id: 'greetings-example' },");
+    expect(index).not.toMatch(/^\s*searchData:/m);
+    // devState is only offered as a comment with app points (it needs 1.32.0).
+    expect(index).not.toContain('devState');
+    expect(app['src/index.ts']).toContain('// devState: {');
+    expect(content['mcdoc/greetings.mcdoc']).toContain('struct Example {');
+    expect(content['scripts/build.mjs']).toBeUndefined();
   });
 });
 
@@ -308,14 +326,22 @@ describe('scaffoldExternalPlugin', () => {
       'msm-plugin.json',
       'package.json',
       'pnpm-workspace.yaml',
-      'scripts/build.mjs',
+      'src/example.ts',
       'src/index.ts',
       'test/plugin.test.ts',
       'tsconfig.json',
     ]);
+    expect(result.points).toEqual([]);
     for (const file of result.files) expect(existsSync(join(dir, file))).toBe(true);
-    const manifest = JSON.parse(readFileSync(join(dir, 'msm-plugin.json'), 'utf8')) as unknown;
-    expect(validateManifest(manifest)).toEqual([]);
+  });
+
+  it('writes every point with --with all', () => {
+    const result = scaffoldExternalPlugin(join(parent, 'all'), 'greetings', [...SCAFFOLD_POINTS]);
+    expect(result.points).toEqual([...SCAFFOLD_POINTS]);
+    expect(result.permissions).toEqual(['project:write', 'ai:tools', 'game:hooks']);
+    expect(result.files).toContain('data.json');
+    expect(result.files).toContain('locales/de.json');
+    expect(result.files.filter((file) => file.startsWith('src/points/'))).toHaveLength(11);
   });
 
   it('refuses a folder that exists', () => {
@@ -327,4 +353,115 @@ describe('scaffoldExternalPlugin', () => {
     expect(() => scaffoldExternalPlugin(dir, 'minecraft')).toThrow(NewPluginError);
     expect(existsSync(dir)).toBe(false);
   });
+});
+
+/**
+ * The exit criterion of B860: every point alone, all together and none (a content plugin), each
+ * scaffolded, built with the kit, passing `msm-plugin check` and its own tests. The scaffolds
+ * share one `node_modules` with links to the workspace's kit, plugin API, mcdoc-cli and Vitest,
+ * as a maker's `pnpm install` would give them.
+ */
+describe('every scaffold builds, checks and passes its own tests with the kit', () => {
+  const choices: [string, ScaffoldPoint[]][] = [
+    ['content', []],
+    ...SCAFFOLD_POINTS.map((point): [string, ScaffoldPoint[]] => [point.toLowerCase(), [point]]),
+    ['all', [...SCAFFOLD_POINTS]],
+  ];
+  const reports = new Map<string, CheckReport>();
+  let parent: string;
+
+  beforeAll(async () => {
+    parent = mkdtempSync(join(tmpdir(), 'msm-new-plugin-points-'));
+    const modules = join(parent, 'node_modules');
+    const link = (name: string, target: string): void => {
+      mkdirSync(join(modules, name, '..'), { recursive: true });
+      symlinkSync(realpathSync(target), join(modules, name), 'junction');
+    };
+    link('@msm/plugin-api', join(REPO_ROOT, 'packages/plugin-api'));
+    link('@msm/plugin-kit', join(REPO_ROOT, 'packages/plugin-kit'));
+    link(
+      '@spyglassmc/mcdoc-cli',
+      join(import.meta.dirname, '..', 'node_modules/@spyglassmc/mcdoc-cli'),
+    );
+    link('vitest', join(import.meta.dirname, '..', 'node_modules/vitest'));
+    for (const [folder, points] of choices) {
+      const dir = join(parent, folder);
+      scaffoldExternalPlugin(dir, 'greetings', points);
+      await buildPlugin({ root: dir });
+      reports.set(folder, checkPlugin({ folder: join(dir, 'dist'), sources: join(dir, 'src') }));
+    }
+  }, 240_000);
+
+  afterAll(() => {
+    if (parent !== undefined) rmSync(parent, { recursive: true, force: true });
+  });
+
+  it.each(choices.map(([folder]) => folder))('%s passes msm-plugin check', (folder) => {
+    const report = reports.get(folder);
+    const errors = report?.problems.filter((problem) => problem.severity === 'error');
+    expect(errors).toEqual([]);
+    // With app points the scaffold names its kind's live view, so nothing is even a warning.
+    // A content plugin (manifest version 1) cannot, which the check says.
+    const warnings = report?.problems.filter((problem) => problem.severity === 'warning');
+    expect(warnings?.map((problem) => problem.code)).toEqual(
+      folder === 'content' ? ['kit.no-live-view'] : [],
+    );
+  });
+
+  it('packs the plugin with every point', async () => {
+    const dir = join(parent, 'all');
+    const result = await packPlugin({
+      folder: join(dir, 'dist'),
+      out: join(dir, 'release'),
+      sources: join(dir, 'src'),
+    });
+    expect(result.file.endsWith('greetings-0.1.0.msmplugin')).toBe(true);
+    expect(result.files).toEqual([
+      'msm-plugin.json',
+      'data.json',
+      'locales/de.json',
+      'main.js',
+      'symbols.json',
+    ]);
+  });
+
+  it('each passes its own tests, one test per point', () => {
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('VITEST')),
+    );
+    const report = join(parent, 'vitest-report.json');
+    const run = spawnSync(
+      process.execPath,
+      [
+        join(parent, 'node_modules/vitest/vitest.mjs'),
+        'run',
+        '--reporter=json',
+        `--outputFile=${report}`,
+      ],
+      { cwd: parent, env, encoding: 'utf8', timeout: 240_000 },
+    );
+    expect(run.status, `${run.stdout}\n${run.stderr}`).toBe(0);
+    const results = JSON.parse(readFileSync(report, 'utf8')) as {
+      numFailedTests: number;
+      testResults: { name: string; assertionResults: { title: string; status: string }[] }[];
+    };
+    expect(results.numFailedTests).toBe(0);
+    const byFolder = new Map(
+      results.testResults.map((file) => [
+        file.name.slice(parent.length + 1).split(/[\\/]/)[0],
+        file.assertionResults,
+      ]),
+    );
+    for (const [folder, points] of choices) {
+      const tests = byFolder.get(folder) ?? [];
+      expect(tests.every((test) => test.status === 'passed')).toBe(true);
+      // Three tests of the content, and one for each point in the plugin.
+      expect(tests).toHaveLength(
+        3 + (points.length === 0 ? 0 : planScaffold(points).points.length),
+      );
+      for (const point of points) {
+        expect(tests.some((test) => test.title.startsWith(`${point}:`))).toBe(true);
+      }
+    }
+  }, 240_000);
 });

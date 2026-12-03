@@ -54,9 +54,10 @@ jobs:
       - run: xvfb-run -a pnpm --filter @msm/app smoke:packaged
       - run: node tools/check-size/index.ts
 
-  # The external plugin build on Windows: `fixtures/sample-plugin/build.ts` runs the same steps
-  # that `tools/new-plugin --external` writes for plugin authors, whose machines are mostly
-  # Windows (drive-letter file URLs, `\` paths).
+  # The plugin samples with the kit on Windows (B860): `msm-plugin build`, `check` and `pack`
+  # are what `tools/new-plugin --external` scaffolds for plugin makers, whose machines are mostly
+  # Windows (drive-letter file URLs, `\` paths). `fixtures/sample-plugin` is the content sample,
+  # `fixtures/sample-app-plugin` the one with every app point and permission.
   windows-plugin:
     runs-on: windows-latest
     env:
@@ -68,12 +69,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter @msm/sample-plugin...
-      - run: pnpm --filter @msm/sample-plugin build
-      - name: Check the schema export
+      - run: pnpm install --frozen-lockfile --filter @msm/sample-plugin... --filter @msm/sample-app-plugin...
+      - run: pnpm --filter @msm/sample-plugin --filter @msm/sample-app-plugin build
+      - run: pnpm --filter @msm/sample-plugin --filter @msm/sample-app-plugin check
+      - run: pnpm --filter @msm/sample-plugin --filter @msm/sample-app-plugin run pack
+      - run: pnpm --filter @msm/sample-app-plugin test
+      - name: Check the schema exports
         shell: bash
         run: |
-          node -e 'const s = JSON.parse(require("node:fs").readFileSync("fixtures/sample-plugin/dist/symbols.json", "utf8")); const n = Object.keys(s.mcdoc).length; console.log(`${n} type(s)`); if (n === 0) process.exit(1);'
+          for sample in sample-plugin sample-app-plugin; do
+            node -e 'const s = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); const n = Object.keys(s.mcdoc).length; console.log(`${process.argv[1]}: ${n} type(s)`); if (n === 0) process.exit(1);' "fixtures/$sample/dist/symbols.json"
+          done
 
   # The msm_runtime Fabric mod (ADR 0024, ADR 0026 D6), once per Minecraft version (ADR 0038 D5):
   # JUnit and GameTests through `./gradlew build -Pmc=<mc>`, then the samples exported for target

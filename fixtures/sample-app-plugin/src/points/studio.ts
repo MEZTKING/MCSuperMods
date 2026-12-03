@@ -40,7 +40,10 @@ export const studioLayouts: StudioLayout[] = [
               ],
             },
           },
-          { type: 'note', text: 'Players run /function {namespace}:welcome_{name} to read it again.' },
+          {
+            type: 'note',
+            text: 'Players run /function {namespace}:welcome_{name} to read it again.',
+          },
         ],
       },
     ],

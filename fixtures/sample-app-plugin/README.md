@@ -53,7 +53,7 @@ Its content is one kind, `sample:welcome`: a bold title and lines every player r
 ```sh
 pnpm --filter @msm/sample-app-plugin build   # msm-plugin build: dist/
 pnpm --filter @msm/sample-app-plugin check   # msm-plugin check: the app's and the catalogue's checks
-pnpm --filter @msm/sample-app-plugin pack    # msm-plugin pack: release/sample.welcome-1.0.0.msmplugin
+pnpm --filter @msm/sample-app-plugin run pack    # msm-plugin pack: release/sample.welcome-1.0.0.msmplugin
 pnpm --filter @msm/sample-app-plugin test
 ```
 

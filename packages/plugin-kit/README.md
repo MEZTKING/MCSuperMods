@@ -48,7 +48,7 @@ it('counts the items', async () => {
 
 What the host offers:
 
-- `runCommand(id, options)`, `render(viewId, options)`, `send(event, options)` (a click or a change; changes are held as the app holds field values), `view(instance)`, `runFix(code, problem)`, `runTool(name, input)`, `useTryItTool(id, hit)`, `runExportStep(id, input)`, `fire(hook)`, and `request(method, args)` for anything else.
+- `runCommand(id, options)`, `render(viewId, options)`, `send(event, options)` (a click or a change; changes are held as the app holds field values), `view(instance)`, `runFix(code, problem)`, `runTool(name, input)`, `useTryItTool(id, hit)`, `runExportStep(id, input)`, `fire(hook)`, `saveDevState()` and `restoreDevState(value)` (dev mode's state handover, plugin API 1.32.0), and `request(method, args)` for anything else.
 - `calls`: every call your plugin made, with the outcome (`allowed`, or the code it was refused with); `refused(code?)` counts them. `storage`, `copied` and, with `record: true`, `exchange` (every message both ways).
 - `ready` (your plugin's description), `state` and `terminate()`.
 

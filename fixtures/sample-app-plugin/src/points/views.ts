@@ -43,7 +43,14 @@ async function boardTree(context: PluginContext, filter: string): Promise<ViewNo
       },
       ...(picture === null
         ? []
-        : [{ type: 'Text' as const, text: context.text('The welcome picture is {bytes} bytes.', { bytes: picture.length }) }]),
+        : [
+            {
+              type: 'Text' as const,
+              text: context.text('The welcome picture is {bytes} bytes.', {
+                bytes: picture.length,
+              }),
+            },
+          ]),
       { type: 'TextField', id: 'filter', label: 'Find', value: filter, placeholder: 'rules' },
       { type: 'List', id: 'welcomes', rows, empty: 'No welcomes yet.' },
       ...(named.length === 0

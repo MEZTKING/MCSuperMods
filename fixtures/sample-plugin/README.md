@@ -29,7 +29,7 @@ The kind has no custom editor (external plugins cannot add editors in 1.0): the 
 ```sh
 pnpm --filter @msm/sample-plugin build   # msm-plugin build: dist/main.js, dist/symbols.json, dist/msm-plugin.json
 pnpm --filter @msm/sample-plugin check   # msm-plugin check: what the app and the catalogue check
-pnpm --filter @msm/sample-plugin pack    # msm-plugin pack: release/sample.greetings-1.0.0.msmplugin and its .sha256
+pnpm --filter @msm/sample-plugin run pack    # msm-plugin pack: release/sample.greetings-1.0.0.msmplugin and its .sha256
 pnpm --filter @msm/sample-plugin test
 ```
 

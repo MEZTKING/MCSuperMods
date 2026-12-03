@@ -133,7 +133,8 @@ export const welcomeTemplate: ElementTemplate = {
   description: 'A bold title and a line under it, shown to every player when the world loads.',
   category: 'Welcome kit',
   defaultName: 'welcome',
-  data: ({ path }) => welcomeData({ title: `Welcome to ${path}!`, lines: ['Have fun.'], colour: 'gold' }),
+  data: ({ path }) =>
+    welcomeData({ title: `Welcome to ${path}!`, lines: ['Have fun.'], colour: 'gold' }),
 };
 
 export const welcomeExample: ExampleProject = {

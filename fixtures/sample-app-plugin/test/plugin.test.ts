@@ -8,6 +8,7 @@ import {
   type Element,
   type Json,
   type PluginManifest,
+  type ResourceLocation,
   type TargetFacts,
   THEME_TOKEN_NAMES,
   validateManifest,
@@ -15,7 +16,7 @@ import {
 import { createTestHost, type TestHostOptions, testProject } from '@msm/plugin-kit';
 import { describe, expect, it } from 'vitest';
 import plugin from '../src/index';
-import { ideas, IDEA_URL } from '../src/points/commands';
+import { IDEA_URL, ideas } from '../src/points/commands';
 import { PICTURE_PATH } from '../src/points/views';
 import { lowerWelcome, NO_TITLE, WELCOME_KIND } from '../src/welcome';
 
@@ -38,7 +39,7 @@ const TARGET = {
   folders: { data: { function: 'function', tags: 'tags' }, resource: {} },
 } as unknown as TargetFacts;
 
-const welcome = (id: string, value: Json): Element => ({
+const welcome = (id: ResourceLocation, value: Json): Element => ({
   formatVersion: 1,
   id,
   kind: WELCOME_KIND,
@@ -52,7 +53,12 @@ const project = testProject({
   name: 'Demo mod',
   elements: [
     { id: 'demo:rules', kind: WELCOME_KIND, data: { title: 'Hi', lines: [{ text: 'Be kind.' }] } },
-    { id: 'demo:ruby', kind: 'msm:item', data: {}, meta: { createdAt: '', plugins: { 'sample.welcome': { mention: true } } } },
+    {
+      id: 'demo:ruby',
+      kind: 'msm:item',
+      data: {},
+      meta: { createdAt: '', plugins: { 'sample.welcome': { mention: true } } },
+    },
   ],
   assets: PICTURE,
 });
@@ -117,7 +123,11 @@ describe('the Welcome kit', () => {
     expect(result).toMatchObject({
       changeset: {
         changes: [
-          { op: 'set', path: ['lines'], value: [{ text: 'Be kind.' }, { text: 'One' }, { text: 'Two' }] },
+          {
+            op: 'set',
+            path: ['lines'],
+            value: [{ text: 'Be kind.' }, { text: 'One' }, { text: 'Two' }],
+          },
         ],
       },
     });
@@ -128,7 +138,12 @@ describe('the Welcome kit', () => {
     const test = host({
       network: (request) => {
         asked.push(request.url);
-        return { url: request.url, status: 200, headers: {}, body: new TextEncoder().encode('Mind the creepers.') };
+        return {
+          url: request.url,
+          status: 200,
+          headers: {},
+          body: new TextEncoder().encode('Mind the creepers.'),
+        };
       },
     });
     ideas.length = 0;
@@ -241,7 +256,10 @@ describe('the Welcome kit', () => {
   it('exportSteps: adds one function that runs every welcome (game:hooks)', async () => {
     const result = await host().runExportStep('sample.welcome.everyone', {
       files: [],
-      ownFiles: ['data/demo/function/welcome_rules.mcfunction', 'data/demo/tags/function/load.json'],
+      ownFiles: [
+        'data/demo/function/welcome_rules.mcfunction',
+        'data/demo/tags/function/load.json',
+      ],
       target: TARGET,
       exporterId: 'msm:datapack',
     });

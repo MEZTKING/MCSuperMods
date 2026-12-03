@@ -10,6 +10,10 @@ export const devState: DevStateContribution = {
   save: () => [...ideas],
   restore: (value) => {
     if (!Array.isArray(value)) return;
-    ideas.splice(0, ideas.length, ...value.filter((idea): idea is string => typeof idea === 'string'));
+    ideas.splice(
+      0,
+      ideas.length,
+      ...value.filter((idea): idea is string => typeof idea === 'string'),
+    );
   },
 };

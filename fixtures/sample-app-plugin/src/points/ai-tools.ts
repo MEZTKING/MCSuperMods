@@ -23,7 +23,8 @@ export const aiTools: AiToolContribution[] = [
       additionalProperties: false,
     },
     run: async (input, context) => {
-      const object = typeof input === 'object' && input !== null && !Array.isArray(input) ? input : {};
+      const object =
+        typeof input === 'object' && input !== null && !Array.isArray(input) ? input : {};
       const info = await context.project.info();
       return {
         changeset: addWelcome(info.namespaces[0] ?? 'my_mod', 'welcome', {
