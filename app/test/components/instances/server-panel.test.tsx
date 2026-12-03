@@ -524,6 +524,20 @@ describe('what stops it, in words', () => {
 });
 
 describe('the keyboard', () => {
+  it('puts the focus on each step’s main button', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = hostFor(stub);
+    renderPanel(f.host);
+    await waitFor(() => expect(view()).toBe('offer'));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByTestId('server-make')));
+    await userEvent.setup().keyboard('{Enter}');
+    await waitFor(() => expect(view()).toBe('eula'));
+    // Start is off until the tick, so the tick takes the focus.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByTestId('server-eula-tick')),
+    );
+  });
+
   it('reaches the tick and Start from the keyboard alone', async () => {
     const stub = stubServer('mc-26.3');
     const f = hostFor(stub, { ask: false });

@@ -417,6 +417,16 @@ export default function ServerPanel(props: ServerPanelProps) {
     }
   }, [own, status, view.kind, busy]);
 
+  // Each new step's main button takes the focus (the one that opened it is gone or off).
+  useEffect(() => {
+    if (view.kind === 'loading') return;
+    const primary =
+      content.current?.querySelector<HTMLElement>('[data-primary]:not(:disabled)') ??
+      content.current?.querySelector<HTMLElement>('[data-testid="server-eula-tick"]') ??
+      content.current?.querySelector<HTMLElement>('[data-testid="server-close"]');
+    primary?.focus();
+  }, [view.kind]);
+
   /** Runs one step of the panel; its failure is said in the panel. */
   const step = async (line: string, run: () => Promise<void>): Promise<void> => {
     if (busy !== null) return;
