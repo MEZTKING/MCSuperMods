@@ -12177,3 +12177,28 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 
 **Next**
 - Claude Code asks once to approve the `roundtable` server in this repository.
+
+## 2026-12-03 — executor — B843 Main: packages, the lock file, the broker, safe mode
+
+**What**
+- The seam first (7832e12, then 485ae29): thirteen `msm:v1:plugins:*` invoke channels (state, safe mode and leaving it, pick, stage and discard a package, install, remove, restore the previous version, on and off, all off, off for a project, fetch) and the event `msm:v1:plugins:started`; their zod contracts, `PluginManifestV2` in the app's schema (a discriminated union on `manifestVersion`, mirroring `validateManifest`; `main-plugin-manifest.test.ts` checks the two agree on 35 cases), `InstalledPlugin`, `PluginsOverview`, `StagedPluginPackage`, `PluginFetchOutcome`, the limits and refusal names in `ipc-channels.ts`; the preload's methods (and `pathForFile` by `webUtils` for drops); `pluginsRead` also returns `granted`, `data` and `locales`.
+- `main/platform/plugin-packages.ts`: a `.msmplugin` read by hand (end record and central directory; no zip64, split or password-locked entries), only plain files and folders, safe relative paths (no `..`, `.`, empty parts, drive letters, reserved Windows names or characters, trailing dot or space), case-blind duplicates and file-under-file clashes refused, each entry inflated no further than its stated size and its CRC checked, at most 20 MB packed, 60 MB unpacked and 2000 files, `msm-plugin.json` at the top and every file it names present; the package's SHA-256; `verifyIndexSignature` for the catalogue index (Ed25519, S8's format, the spike's fixture).
+- `main/platform/plugin-lock.ts`: `<msmHome>/plugins.lock.json` (version 1, sorted keys, written atomically): per plugin the version, folder, source, package hash, each file's SHA-256, size and time, the granted permissions and the previous version; a folder is checked at every start (size and time first, the hash when the time moved; a link or a special file counts as a change).
+- `main/platform/plugins.ts`: install stages into `.staging`, keeps the old folder in `.previous/<id>`, swaps it in and records the lock; remove, restore the previous version, the switches in `<msmHome>/plugin-switches.json` (all off, per plugin, off for projects); statuses on, off, all off, safe mode, off for this run, changed, invalid, missing; a changed or missing pinned file blocks the plugin (`plugin.changed-since-install`) and `read()` checks the served bytes again; hand-copied folders still load, unpinned and granted nothing.
+- `main/platform/plugin-broker.ts`: `fetch` for plugins on `node:https` only, to hosts the manifest lists and the user granted; every resolved address checked in the socket's `lookup` (loopback, private, link-local, CGNAT, multicast, unique-local and the IPv4 inside NAT64 and 6to4 refused), address literals refused, same-host redirects only (at most 5), refused headers, a 10 MB answer cap, 30 s, 60 requests a minute per plugin, no proxy and no cookies.
+- `main/platform/safe-mode.ts`, on `crash-recovery.ts`: `--safe-mode` or two failed starts in a row turn plugins off for one run (`<msmHome>/safe-mode.json`); a start counts as failed when the page stopped or stopped answering before it was usable, or when the app never got that far; usable is the page answering 3 s after it loaded and its plugins started. A clean quit is not a failure. `leaveSafeMode` also turns plugins back on after the crash recovery's two stops (`CrashRecovery.turnPluginsBackOn`).
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`, `node tools/check-deps/index.ts`; new tests `main-plugin-packages` (37), `main-plugin-install` (16), `main-plugin-broker` (72, against local TLS servers with a test certificate), `main-safe-mode` (13), `main-plugin-manifest` (35), `main-crash-recovery` (6), `ipc-contract`; the whole app suite once (476 files, 5139 tests); `pnpm --filter @msm/app build`; `dist:dir`; check-size: renderer 21,246,657 bytes (20.3 MB of 21; stop line 20.5; the renderer imports none of this), first paint 5.3 MB of 6 (stop line 5.5), `app.asar` 29.5 MB of 32 (stop line 31); e2e `plugins-path` (5 of 5) under `xvfb-run -a`. `app/out` and `app/dist` deleted after.
+
+**Decisions**
+- The switches live in their own file beside the lock rather than in the app's settings, so safe mode and a broken settings file never touch each other.
+- A hand-copied folder is never pinned and gets no permissions; install refuses when one holds the same id, so the user removes it first.
+- The broker's rate limit answers `plugin.too-large` and network failures `plugin.unavailable` (the closest `PluginCallErrorCode`s); the refusal's own name is in `BROKER_REFUSALS`.
+- Any port on an approved host is allowed (the manifest lists hosts, not ports).
+- Safe mode keeps no marks in test runs unless `MSM_E2E_SAFE_MODE_MARKS=1`, so the suites' many short runs never turn it on.
+
+**Next**
+- B842: bundle `granted`, `data` and `locales` from `read()`; call `started()` once plugins have started (the usable watch waits for it); apply off-for-project from `state().plugins[].offForProjects`; `list()` returns a blocked plugin with a null manifest and its problem; `fetch` goes through IPC and answers the outcome union.
+- B845: `state()` and the statuses; stage, show `newPermissions` and `replaces`, then `install` or `discardStaged`; `pathForFile` for drops; `safeMode`/`leaveSafeMode` for the bar; `restorePrevious` and `remove`.
+- B858: `install(stageId, { source, sourceUrl, expectedSha256 })` and `verifyIndexSignature` with the real key. Packaging: the Windows shortcut "MCSuperMods (plugins off)" with `--safe-mode`.
