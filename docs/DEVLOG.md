@@ -12403,3 +12403,32 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - The Windows checks: MultiMC lists and starts the instance and which Java it uses for 26.3; PolyMC starts it and the world is chosen by hand; CurseForge imports the profile with All Files and its tick, the click count, and whether Fabric for 26.3 and the 26.4 snapshot is offered (N16 items 9 to 11). The manifest fields are third-party descriptions (verify at implementation).
 - The renderer: a **Make a CurseForge profile** button (Play menu or the install target's CurseForge note) showing `describeCurseForgeProfile` and the steps; the Plain play notice showing the launch note when it is set.
 - Play and Test in Minecraft still run only in Prism (`findPrismRoot` in `test-in-minecraft.ts`).
+
+## 2026-12-03 — executor — B846 plugin commands, menus, toolbar More and shortcuts
+
+**What**
+- A third-party plugin's commands now run in the app (ADR 0137 D2 `commands` and `shortcuts`, D5, D7, D14). `commands/plugin-commands.ts` (new) reads the registry's `commands` and `shortcuts` points: every command is in the command palette with its plugin's name and keys beside the title; `toolbar-more` puts it in More, `menu:help` in Help and `menu:export` in More > Export, each under "From <plugin>"; `element-menu` puts it in the menu of a thing on Home (My things) whose kind it names. At most 50 commands a plugin.
+- Keys: a plugin's shortcut is given only when the app does not use the keys (`APP_SHORTCUT_KEYS`), they are not reserved (`RESERVED_SHORTCUT_KEYS`: copy, paste, select all, zoom, the window, the developer tools, Tab, Enter, Escape and more), they are not a plain typing key (only F1 to F12 go without Ctrl or Alt), the user did not choose them and no plugin before it took them. Everything left out (keys, a menu the app does not have, commands past 50) is listed on the plugin's card in Settings > Plugins, in plain words, with its code under More options.
+- Running: a fresh user action token, `elementId` when chosen from a thing's menu, 10 s of the plugin's time, and "<command> (from <plugin>): Working… Stop" under the toolbar after 1 s. At the deadline or on Stop the request is dropped and the plugin stays on; a plugin that is really busy is still stopped by the idle heartbeat. One command runs at a time.
+- A returned changeset goes through one named seam, `PluginCommandRunnerOptions.applyChangeset`. Until B847 it is applied directly by `applyPluginChangeset`: refused without `project:write` (from main's record of what the user granted) or when any change does not fit, otherwise one undo step "<plugin>: <title>" through `session.applyChangeset`.
+- Search finds plugin commands by title, sentence and words through the commands door rows (`CommandLine.plugin`); the palette's ranking uses the same rows.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: OK.
+- App tests touched and around them: 52 files, 837 tests (plugins, search with the golden queries, palette, toolbar, Home, Settings > Plugins, shortcuts), then `plugin-commands` (15) and `app-plugins` (7) again: all passed. New: `plugin-commands.test.ts` (each place, the 50 limit, every key refusal, a command run through the real registry and sandbox, a command that never returns stopped with the plugin still loaded, Stop, a change on the element of its menu as one undo step, turning the plugin off), `components/plugin-command-places.test.tsx` (palette, More, Help, Export, a thing's menu), and two App tests in `app-plugins.test.tsx` (palette, keys, More, off at once).
+- `@msm/plugin-kit` `contract` and `harness` tests: 18 passed.
+- e2e `plugins-path` under xvfb: 5 of 5.
+- `pnpm --filter @msm/app build` and check-size, measured against a build of the base commit f9bb757 in the same tree: renderer 21,439,871 bytes (20.45 MB of 21, stop line 20.5; +16.5 kB), first paint 5,621,602 bytes (5.36 MB, stop line 5.5; +15.8 kB). The asar was not built.
+
+**Decisions**
+- The host's named menus are `help` (Help) and `export` (More > Export); an unknown `menu:<name>` is dropped with a line on the card and the command stays in the palette.
+- An element's menu is Home's My things card menu: the element list in the editor has no menu yet.
+- `sandbox/host.ts` gained two request hooks, `signal` (Stop) and `keepOnDeadline` (drop the request, keep the worker), and `registry.callApp` passes hooks and a deadline. Without them a command past 10 s would stop the whole plugin.
+- There is no screen to choose keys, so the user's choices are an empty list for now (`PluginCommandsInput.userKeys`).
+- Until B847 the direct apply refuses a plugin's own bag on a thing (`where: 'meta'`, `pluginMeta`) and removed pictures (`remove-asset`), which the session's changeset path cannot do.
+
+**Next**
+- B847: replace the body of the seam (`applyChangeset` in `App.tsx`, `applyPluginChangeset` in `plugin-commands.ts`) with the review sheet; gate `project:write` in both hosts with a row in `refusals.json`; add the plugin bag and asset removal.
+- A key rebinding screen (none exists) would fill `userKeys`.
+- The hostile plugin could add a command asking for Ctrl+C and 51 commands (B862).
+- The renderer is 52 kB under its stop line.
