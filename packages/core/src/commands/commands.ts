@@ -412,6 +412,58 @@ export const commands = {
   },
 
   /**
+   * Sets (or with `undefined`, deletes) one value in a plugin's own bag on an element,
+   * `meta.plugins.<pluginId>` (ADR 0137 D2 `studioSections` with `where: 'meta'`): an ordinary
+   * edit, coalesced like {@link commands.setElementValue}. A bag left empty is removed, and
+   * `meta.plugins` with it when no bag is left. The empty pointer replaces the whole bag, which
+   * must then be an object.
+   *
+   * @throws Error If the plugin id is empty, or the empty pointer is given a value that is not an
+   *   object (immediately).
+   * @throws {@link ElementNotFoundError} On execute, if the element does not exist.
+   */
+  setElementPluginValue(
+    id: ResourceLocation,
+    pluginId: string,
+    pointer: string,
+    value: Json | undefined,
+    options: EditOptions = {},
+  ): ProjectCommand {
+    if (pluginId === '') throw new Error('A plugin bag needs the plugin id.');
+    const segments = parseJsonPointer(pointer);
+    if (
+      segments.length === 0 &&
+      value !== undefined &&
+      (typeof value !== 'object' || value === null || Array.isArray(value))
+    ) {
+      throw new Error(`The bag of ${pluginId} must be an object.`);
+    }
+    const copy = value === undefined ? undefined : structuredClone(value);
+    return {
+      id: 'core.set-element-plugin-value',
+      label: `Edit ${id}`,
+      ...(options.coalesce === undefined ? {} : { coalesce: options.coalesce }),
+      apply(draft) {
+        const { namespace, index } = locate(draft, id);
+        const meta = (namespace.elements[index] as Draft<Element>).meta;
+        const bags = (meta.plugins ?? {}) as Record<string, JsonObject>;
+        if (segments.length === 0) {
+          if (copy === undefined) delete bags[pluginId];
+          else bags[pluginId] = structuredClone(copy) as JsonObject;
+        } else {
+          const bag = (bags[pluginId] ?? {}) as JsonObject;
+          setAt(bag, segments, copy === undefined ? undefined : structuredClone(copy));
+          bags[pluginId] = bag;
+        }
+        const left = bags[pluginId];
+        if (left !== undefined && Object.keys(left).length === 0) delete bags[pluginId];
+        if (Object.keys(bags).length === 0) delete meta.plugins;
+        else meta.plugins = bags;
+      },
+    };
+  },
+
+  /**
    * Adds an asset record to a namespace, keeping assets sorted by path. The bytes are
    * written by the host before this command runs; this command only records them.
    *

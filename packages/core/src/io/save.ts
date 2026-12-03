@@ -57,6 +57,16 @@ export function elementDocument(element: Element): JsonObject {
       ),
     };
   }
+  // Plugins' own bags (ADR 0137 D2): saved as they are; an empty bag is not written.
+  const bags = element.meta.plugins;
+  if (bags !== undefined) {
+    const kept = Object.entries(bags).filter(([, bag]) => Object.keys(bag).length > 0);
+    if (kept.length > 0) {
+      meta.plugins = Object.fromEntries(
+        kept.map(([pluginId, bag]) => [pluginId, structuredClone(bag) as JsonObject]),
+      );
+    }
+  }
   return {
     data: element.data as Json,
     formatVersion: ELEMENT_FORMAT_VERSION,

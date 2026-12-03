@@ -12629,3 +12629,27 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - Watch a round should start a round in Try it, not only open it; Try a game type over its example or clip.
 - The lead card still says **Make this** (HomeGallery's button); card pictures for the game types.
 - B737: e2e for the entry points; B738: the AI helper's topic and the guide for them.
+
+## 2026-12-03 — executor — B850 Studio layouts and sections from data
+
+**What**
+- ADR 0137 D2's `studioLayouts` and `studioSections` (Tier 1, data only) now show in the app. No plugin API change: the types of API 1.31.0 (`packages/plugin-api/src/app/layouts.ts`) were enough.
+- `app/src/renderer/src/studios/plugin/`: `widgets.ts` (pure: reads a plugin's untrusted layout with "where" messages such as `sections[0].items[0].widget`, limits of 500 parts, depth 12 and 2,000 characters, checks every path against the kind's schema and refuses with `It names <path>, which this kind does not have.`, conditions, choices, shapes, displays, text with values), `LayoutSection.tsx` (the parts: text, number, slider, toggle, choice, colour, thing picker, texture picker, list, group, note, optional, one of several shapes, More options), `LayoutStudio.tsx` (a whole Studio for a plugin's own kind, Every setting below it as for any Studio), `studios.tsx` (the registry entry `msm.plugin-layout`, lazy), `plugin-studio-host.ts` (a small store the registry fills, connected in `main.tsx`, so no `App.tsx` hook was needed) and `use-plugin-studio-data.ts` (its React hook, kept apart so the store type-checks with the session code).
+- Data sections render in `studios/ElementForm.tsx`, the one place every Studio renders: on a plugin's own kind or a built-in kind, after the Studio and above Every setting, headed "From <plugin>". `where: 'data'` edits the element's data; `where: 'meta'` edits `meta.plugins.<pluginId>`.
+- `packages/core`: `commands.setElementPluginValue` (one plugin's bag, coalescing, an empty bag and an empty map removed); save writes `meta.plugins` with sorted keys and load drops malformed bags. `ProjectSession.setElementPluginValue` runs it as an ordinary undoable edit.
+- S12: Objective (92.3 % of its parts as a layout), Potion (81.5 %) and Block (74.5 %) written as layouts in `app/test/components/studios/plugin/layout-fixtures.ts`, each checked against the real schema; the seven additions each have a test.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: clean.
+- Tests: app 5,492 in 506 files, core 236, plugin-kit 35, all passed. New: `plugin-layout-widgets.test.ts` (10), `session-plugin-sections.test.ts` (1: a meta section on `msm:block`, coalesced typing, the same plugin's expander reading the bag, save, one undo), `components/studios/plugin/layout-studio.test.tsx` (12: the greeting kind with More options and `expectPlain`, refusals, the three layouts, data sections on a built-in kind), `packages/core/test/model-plugin-bags.test.ts` (5).
+- e2e under xvfb: `one-mode-path` 2 of 2, `plugins-path` 5 of 5.
+- Sizes from an empty `app/out`: renderer 21,511,077 bytes (20.51 MB), first paint 5,639,725 bytes (5.38 MB). Main measured the same way: 21,482,153 and 5,636,144. B850 adds 28,924 bytes (the lazy `LayoutSection` chunk 23,978, `LayoutStudio` 1,365) and 3,581 to first paint. **The renderer is 15 kB over the 20.5 MB stop line** (main was 13.6 kB under it); budgets not changed. The asar was not built.
+
+**Decisions**
+- The layout of a kind counts only from the plugin that declares that kind, first one wins; sections with `view` (Tier 3) are left to B852.
+- Plugin sections inside a built-in Studio are not folded by the Studio's common-sections context.
+- `app/tsconfig.node.json` lists `forms/pointer.ts`, `forms/schema-utils.ts` and the two plain plugin files so the node tests can import them.
+
+**Next**
+- The orchestrator: the renderer stop line (trim or raise).
+- B851/B852 reuse `LayoutParts`, `StudioSectionSlotProps` and the store; B847's `where: 'meta'` changesets can use `session.setElementPluginValue`.

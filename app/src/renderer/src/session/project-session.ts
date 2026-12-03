@@ -2174,6 +2174,31 @@ export class ProjectSession {
     );
   }
 
+  /**
+   * Sets (or with `undefined`, deletes) one value in a plugin's own bag on an element,
+   * `meta.plugins.<pluginId>` (ADR 0137 D2, B850: a data section with `where: 'meta'`): one
+   * ordinary undoable edit, coalesced like {@link setElementValue}. A bag left empty is removed.
+   *
+   * @throws Error If no project is open or the element does not exist.
+   */
+  setElementPluginValue(
+    id: ResourceLocation,
+    pluginId: string,
+    pointer: string,
+    value: Json | undefined,
+    options: { coalesce?: string } = {},
+  ): void {
+    this.#requireStack().execute(
+      commands.setElementPluginValue(
+        id,
+        pluginId,
+        pointer,
+        value,
+        options.coalesce === undefined ? {} : { coalesce: options.coalesce },
+      ),
+    );
+  }
+
   // References ---------------------------------------------------------------------------
 
   /**

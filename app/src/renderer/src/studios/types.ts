@@ -84,3 +84,34 @@ export interface StudioEntry {
    */
   common?: readonly string[];
 }
+
+/**
+ * What the section slot at the end of every Studio receives (ADR 0137 D2 `studioSections`,
+ * B850): `ElementForm` fills it, above Every setting, with the plugins' data sections on the
+ * element's kind, each headed "From <plugin>". A section edits the element's data through
+ * {@link onChange} or the plugin's own bag (`meta.plugins.<pluginId>`) through
+ * {@link setPluginValue}; both are ordinary undoable edits.
+ */
+export interface StudioSectionSlotProps {
+  project: Project;
+  element: Element;
+  /** The resolved schema node of the kind. */
+  node: SchemaNode;
+  /** The target the project exports for (its facts feed choices from the facts). */
+  target: Target;
+  /** Applies one edit to the element's data. */
+  onChange(pointer: string, value: Json | undefined, options?: ChangeOptions): void;
+  /**
+   * Writes one value in a plugin's own bag on an element; absent where the host cannot (the
+   * section is then shown but cannot change anything).
+   */
+  setPluginValue?:
+    | ((
+        elementId: Element['id'],
+        pluginId: string,
+        pointer: string,
+        value: Json | undefined,
+        options?: { coalesce?: string },
+      ) => void)
+    | undefined;
+}

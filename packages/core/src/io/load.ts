@@ -151,6 +151,20 @@ function toCreatorMeta(value: Json | undefined): ElementCreatorMeta | undefined 
 }
 
 /**
+ * `meta.plugins` (ADR 0137 D2): plugins' own bags by plugin id. A bag that is not an object, or
+ * is empty, is dropped like an unknown field: the element still loads.
+ */
+function toPluginBags(value: Json | undefined): Record<string, JsonObject> | undefined {
+  if (!isObject(value)) return undefined;
+  const out: Record<string, JsonObject> = {};
+  for (const [pluginId, bag] of Object.entries(value)) {
+    if (pluginId === '' || !isObject(bag) || Object.keys(bag).length === 0) continue;
+    out[pluginId] = structuredClone(bag);
+  }
+  return Object.keys(out).length === 0 ? undefined : out;
+}
+
+/**
  * Checks a migrated element document and builds the element, or returns why it is invalid.
  */
 function toElement(document: JsonObject): Element | string {
@@ -171,6 +185,8 @@ function toElement(document: JsonObject): Element | string {
   }
   const creator = toCreatorMeta(meta.creator);
   if (creator !== undefined) elementMeta.creator = creator;
+  const plugins = toPluginBags(meta.plugins);
+  if (plugins !== undefined) elementMeta.plugins = plugins;
   return {
     data,
     formatVersion: ELEMENT_FORMAT_VERSION,

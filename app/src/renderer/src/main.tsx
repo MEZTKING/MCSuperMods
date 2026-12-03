@@ -10,6 +10,7 @@ import { bridge, createBridgeFileSystem } from './session/bridge-fs';
 import { recordInstallBackups } from './session/install-backups';
 import { mcfunctionCheckerFromPlatform } from './session/mcfunction-problems';
 import { ProjectSession } from './session/project-session';
+import { connectPluginStudios } from './studios/plugin/plugin-studio-host';
 import './styles.css';
 
 const container = document.getElementById('root');
@@ -87,6 +88,8 @@ function start(root: HTMLElement): void {
       // Settings > Plugins turns plugins on and off through the registry (B845), with or
       // without any plugin running.
       render(registry.plugins, registry);
+      // Studio layouts and sections from the plugins' data (B850) follow the registry.
+      connectPluginStudios(registry, session);
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;
       session.subscribe((snapshot) => {

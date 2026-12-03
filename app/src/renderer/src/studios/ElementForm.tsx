@@ -13,7 +13,7 @@
 import type { Element, Json, Problem, Project } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
 import type { SchemaNode } from '@msm/schemas';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MoreOptions } from '../components/ui/MoreOptions';
 import { type ChangeOptions, type FormProblem, SchemaForm, type SchemaFormHandle } from '../forms';
 import { literalChoices, resolveNode, structShape } from '../forms/schema-utils';
@@ -28,6 +28,8 @@ import { LangStudio } from './LangStudio';
 import { PackSettings } from './PackSettings';
 import { CommonSectionsContext } from './plain';
 import { type PlainThings, PlainThingsContext } from './plain-things';
+import { sectionEntriesFor } from './plugin/plugin-studio-host';
+import { usePluginStudioData } from './plugin/use-plugin-studio-data';
 import { RECIPE_GRID_COALESCE, RecipeStudio, recipeLayout } from './RecipeStudio';
 import { DISCOVERED_STUDIOS, mergeStudios, studioFor } from './studio-registry';
 import { TagStudio } from './TagStudio';
@@ -267,6 +269,9 @@ const SHOWS_OWN_FORM: ReadonlySet<string> = new Set([
   'msm.tag',
 ]);
 
+/** The plugins' data sections (ADR 0137 D2 `studioSections`, B850), from a chunk of their own. */
+const PluginSections = lazy(() => import('./plugin/LayoutSection'));
+
 /** The built-in Studios, then the discovered area Studios. */
 const ALL_STUDIOS: readonly StudioEntry[] = mergeStudios(BUILT_IN_STUDIOS, DISCOVERED_STUDIOS);
 
@@ -275,6 +280,12 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
   const { project, element, kind, schema, focusPointer, onFocused } = props;
   const formRef = useRef<SchemaFormHandle>(null);
   const studios = props.studios ?? ALL_STUDIOS;
+  // The plugins' layouts and sections (B850): the Studio choice and the section slot follow them.
+  const pluginStudios = usePluginStudioData();
+  const sectionEntries = useMemo(
+    () => sectionEntriesFor(pluginStudios, element.kind),
+    [pluginStudios, element.kind],
+  );
 
   const node = useMemo<SchemaNode | Error | null>(() => {
     if (schema.status !== 'ready' || kind === undefined) return null;
@@ -370,7 +381,31 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
     />
   );
 
-  if (studio === undefined) return <div data-testid="schema-form">{form}</div>;
+  // The section slot (ADR 0137 D2 `studioSections`, B850): the plugins' sections on this kind, at
+  // the end of the Studio and above Every setting. This is the one place they are drawn.
+  const pluginSections =
+    sectionEntries.length === 0 ? null : (
+      <Suspense fallback={null}>
+        <PluginSections
+          project={project}
+          element={element}
+          node={node}
+          target={schema.context.target}
+          onChange={change}
+          setPluginValue={pluginStudios.setPluginValue}
+          entries={sectionEntries}
+        />
+      </Suspense>
+    );
+
+  if (studio === undefined) {
+    return (
+      <>
+        <div data-testid="schema-form">{form}</div>
+        {pluginSections}
+      </>
+    );
+  }
   const Studio = studio.component;
   // Every setting of the kind in one list (ADR 0130 D3: before it, a Studio's "Advanced (all
   // fields)"), for Studios that do not show the list themselves.
@@ -423,6 +458,7 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
           onFocused={onFocused}
           complete={props.complete}
         />
+        {pluginSections}
         {everySetting}
       </PlainThingsContext.Provider>
     </CommonSectionsContext.Provider>
