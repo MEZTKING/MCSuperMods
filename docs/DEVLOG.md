@@ -12078,3 +12078,22 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - The orchestrator confirms the budget raise to 105,000 (ADR 0125 D7).
 - A search follow-up: a whole phrase of a command's words ("update my mod") could count like a whole title in `@msm/search`, so "update my mod" finds the move rather than the app's updater.
 - `docs/guide/getting-started.md`, `templates-and-examples.md` still link `targets.md` as "Minecraft versions" (the link works; the words could follow the new title).
+
+## 2026-12-03 — executor — B826 The 26.4 run of the tools, before the release (dry run on 26.4-pre-3)
+
+**What**
+- `tools/new-target` now writes the vanilla files list `src/changes/generated.vanilla-files.json` (B823's note) with `diffVanillaFiles` from both targets' file indexes, logs and states its counts in `VERIFY.md`, and a re-pin copies it back (`REPIN_OUTPUTS`, `VANILLA_FILES_LIST` in `make.ts`). A re-pin of a target that has the list stops, writing nothing, when the new version's file index could not be read, rather than leaving the list stale. `defaultSyncers` takes a `readTree` for `sync-mcmeta`'s index; the tests' fixture upstream serves one (`fixtureReadTree`, planted added, removed and changed files); new tests for the list on a new target and a re-pin and for the refusal. README step 6 and 9.
+- Ran `--check` (suggests `--repin mc-26.4 --version 26.4-pre-3`) and `--repin mc-26.4 --version 26.4-pre-3 --dry-run` (13 s, exit 0): 6 derived facts change (version, data version 5133, data pack 128.2, resource pack 104.0, both refs); the change set 26.3 to 26.4 grows from 124 to 162 changes (44 manual), the vanilla files list to 866 added, 28 removed, 4 moved, 333 changed. The dry-run data was laid over a throwaway export of the branch outside the repository to run the tests and `check-project --upgrade-report`; Modrinth read by hand for Fabric API and GeckoLib.
+- `docs/reference/spikes/b826/README.md`: the fact diff, the change set, the `commands.argumentTypes` mapping (9 of 44 parsers renamed or merged), the vanilla files, the Fabric drafts, what the data breaks (target tests 13 of 168, targets 5 of 88, exporters 1, the rest green), the report a 26.3 project gets (same needs on all 167 moves; all 146 examples need nothing), `VERIFY.md` in numbers, findings for ADR 0136 and what the release re-pin needs. Spikes index line. The dry run and probe folders were deleted.
+
+**Checks**
+- `pnpm exec vitest run new-target` in `tools/` (33 tests), `pnpm exec tsc -b tools` (clean), `pnpm exec biome check` on the touched files; `pnpm lint` (Biome and check-deps) clean; tools tests for new-target, diff-targets and sync-mcmeta 87 of 87.
+
+**Decisions**
+- `packages/targets/mc-26.4` is not re-pinned (26.4 not released; plan question 6).
+- The refusal on a missing index applies only to a re-pin whose target already has the list; a new target or an old-style target without one only logs it.
+
+**Next**
+- At the release: the steps in the README's section 10 (target facts, the argument type mapping and the `keyOnly` test, curated `none` for the eight argument type renames, the tests typed to snapshot-7, the runtime's key-only arguments, Gradle, parity, goldens).
+- Tool follow-ups from the findings: Fabric API drafted by the build's own Minecraft version, not the newest `+<line>`; a nested enum change reported once rather than at every type that reaches it; argument type renames read from B831's tables; `VERIFY.md`'s word flags ignoring short generic words, `blocks.soundTypes` classed derived, `fixtures/sample-plugin` not listed as a parity fixture, `@msm/terrain` and `@msm/sim` listed when noise settings change.
+- Coverage: `dispense_behavior` (data pack kind and item component) is new in 26.4.
