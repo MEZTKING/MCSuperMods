@@ -22,6 +22,8 @@ import {
 import {
   FEATURED_GROUP,
   firstSentence,
+  GAME_HUB_LEAD_ID,
+  GAME_TYPE_ORDER,
   type GalleryGroup,
   galleryGroups,
   galleryModName,
@@ -36,6 +38,7 @@ import {
 } from '../../../src/renderer/src/components/home/gallery/HomeGallery';
 import { Home, type HomeProps } from '../../../src/renderer/src/components/home/Home';
 import { shownTiles } from '../../../src/renderer/src/components/home/tiles';
+import { GAME_TYPES } from '../../../src/renderer/src/gamehub/catalogue-model';
 import type { StillCodec } from '../../../src/renderer/src/showcase/drawn-still';
 import { SHOWCASES, showcasesFor } from '../../../src/renderer/src/showcase/showcases';
 
@@ -127,7 +130,10 @@ describe('the gallery model', () => {
     'has one card for every flow and starter available on %s',
     (_id, target) => {
       const groups = groupsOn(target);
-      const cards = groups.flatMap((group) => group.cards);
+      // The lead card of Games and maps makes nothing (B735).
+      const cards = groups
+        .flatMap((group) => group.cards)
+        .filter((card) => card.lead === undefined);
       const ids = cards.map((card) => card.starterId);
       expect(new Set(ids).size).toBe(ids.length);
       const available = starters().filter(
@@ -136,10 +142,14 @@ describe('the gallery model', () => {
       const missing = available.filter((starter) => !ids.includes(starter.id));
       expect(missing.map((starter) => starter.id)).toEqual([]);
       expect(cards.length).toBe(available.length);
-      // Flows sit under their Creator group, the rest under the starters.
+      // Flows sit under their Creator group, game types with the games (B735), the rest under
+      // the starters.
       for (const card of cards) {
         const starter = available.find((one) => one.id === card.starterId);
-        expect(card.group).toBe(starter?.creator?.group ?? STARTERS_GROUP);
+        expect(card.group).toBe(
+          starter?.creator?.group ?? (starter?.game !== undefined ? 'games' : STARTERS_GROUP),
+        );
+        expect(card.game === true, card.starterId).toBe(starter?.game !== undefined);
       }
     },
   );
@@ -156,6 +166,27 @@ describe('the gallery model', () => {
     }
   });
 
+  it('leads Games and maps with the Game and map Studio, then the game types in the catalogue’s order (B735)', () => {
+    expect(GAME_TYPE_ORDER).toEqual(GAME_TYPES.map((type) => type.id));
+    const games = groupsOn(TARGET).find((group) => group.id === 'games') as GalleryGroup;
+    expect(games.title).toBe('Games and maps');
+    const [lead, ...rest] = games.cards;
+    expect(lead?.id).toBe(GAME_HUB_LEAD_ID);
+    expect(lead?.lead).toBe('game-hub');
+    expect(lead?.title).toBe('Open the Game and map Studio');
+    expect(lead?.exampleId).toBeUndefined();
+    // Its picture is the first type's.
+    expect(lead?.starterId).toBe(rest[0]?.starterId);
+    const typed = rest.filter((card) => GAME_TYPE_ORDER.includes(card.starterId));
+    expect(rest.slice(0, typed.length)).toEqual(typed);
+    expect(typed.map((card) => card.starterId)).toEqual(
+      GAME_TYPE_ORDER.filter((id) => typed.some((card) => card.starterId === id)),
+    );
+    for (const id of ['lifesteal', 'manhunt', 'bed-wars', 'spleef']) {
+      expect(typed.find((card) => card.starterId === id)?.game, id).toBe(true);
+    }
+  });
+
   it('says no ids on any card or heading (Very easy and Easy)', () => {
     const texts = groupsOn(TARGET).flatMap((group) => [
       group.title,
@@ -168,7 +199,9 @@ describe('the gallery model', () => {
   });
 
   it('makes a flow card open its flow, and a starter card its starter, as a tile would', () => {
-    const cards = groupsOn(TARGET).flatMap((group) => group.cards);
+    const cards = groupsOn(TARGET)
+      .flatMap((group) => group.cards)
+      .filter((card) => card.lead === undefined);
     const flow = cards.find((card) => card.flow);
     const starter = cards.find((card) => !card.flow);
     if (flow === undefined || starter === undefined) throw new Error('no cards');

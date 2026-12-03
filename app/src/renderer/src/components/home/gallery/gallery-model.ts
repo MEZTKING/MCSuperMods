@@ -5,6 +5,9 @@
  * **Whole mods and packs**, after the first group, **Featured**, which holds the Showcase's cards
  * (ADR 0118; the host renders it, so its one live clip and its stills stay as they are).
  *
+ * Games and maps (B735) leads with **Open the Game and map Studio** and lists the game types in the
+ * catalogue's order before its other flows; a game type's starter sits there too.
+ *
  * Generated from the session's library, so a new flow or starter has a card by itself. Each card
  * names the library example that shows it, when there is one (`flow-examples.ts`), for its
  * picture and **See the example**; else its picture is the flow's own bundle drawn with its
@@ -53,7 +56,54 @@ export interface GalleryCard {
   readonly exampleId?: string;
   /** What **Make this** opens, as a Home tile would. */
   readonly action: MakeTileAction;
+  /**
+   * A game type's starter (`ProjectStarter.game`, ADR 0132 D3): **Make this** asks for a name,
+   * makes the game and opens the Game and map Studio on it (B735), rather than adding it as a
+   * starter tile would.
+   */
+  readonly game?: true;
+  /**
+   * The lead card of a row (B735): `game-hub` is **Open the Game and map Studio**, first in Games
+   * and maps; it makes nothing, its **Make this** opens the Studio. Its `starterId` is the row's
+   * first game type, whose picture it shows.
+   */
+  readonly lead?: 'game-hub';
 }
+
+/**
+ * The game types in the Game and map Studio's catalogue order (`gamehub/catalogue-model.ts`
+ * `GAME_TYPES`, the approved mock-up's; a test keeps the two in step), ids only so Home's first
+ * paint takes none of the catalogue's words. Games and maps lists the types' cards first in
+ * this order, then its other flows in the library's order (B735).
+ */
+export const GAME_TYPE_ORDER: readonly string[] = Object.freeze([
+  'lifesteal',
+  'manhunt',
+  'bed-wars',
+  'sky-battles',
+  'spleef',
+  'tnt-run',
+  'hide-and-seek',
+  'murder-mystery',
+  'build-battle',
+  'parkour',
+  'survival-games',
+  'uhc',
+  'capture-the-flag',
+  'king-of-the-hill',
+  'duels',
+  'skyblock',
+  'one-block',
+  'prison',
+]);
+
+/** The id of Games and maps' lead card (`gallery-card-lead-game-hub`). */
+export const GAME_HUB_LEAD_ID = 'lead-game-hub';
+
+/** The lead card's words. */
+export const GAME_HUB_LEAD_TITLE = 'Open the Game and map Studio';
+export const GAME_HUB_LEAD_SENTENCE =
+  'Make a whole game in one place: pick a game type, then change its teams, timers, areas and map.';
 
 /** One group of cards, in display order. */
 export interface GalleryGroup {
@@ -127,18 +177,52 @@ export function galleryCard(
 ): GalleryCard {
   const flow = starter.creator !== undefined;
   const exampleId = input.exampleFor(starter.id, input.examples);
+  const game = starter.game !== undefined;
   return {
     id: `${flow ? 'flow' : 'starter'}-${starter.id}`,
     starterId: starter.id,
     flow,
     title: starter.title,
     sentence: sentenceOf(starter),
-    group: starter.creator?.group ?? STARTERS_GROUP,
+    // A game type that is not a Creator flow sits with the games (B735).
+    group: starter.creator?.group ?? (game ? 'games' : STARTERS_GROUP),
     ...(exampleId === undefined ? {} : { exampleId }),
     action: flow
       ? { type: 'flows', flowIds: [starter.id] }
       : { type: 'flows', flowIds: [], starterIds: [starter.id] },
+    ...(game ? { game: true as const } : {}),
   };
+}
+
+/** Games and maps' lead card, showing the picture of the row's first card. */
+export function gameHubLeadCard(first: GalleryCard): GalleryCard {
+  return {
+    id: GAME_HUB_LEAD_ID,
+    starterId: first.starterId,
+    flow: false,
+    title: GAME_HUB_LEAD_TITLE,
+    sentence: GAME_HUB_LEAD_SENTENCE,
+    group: 'games',
+    action: { type: 'flows', flowIds: [] },
+    lead: 'game-hub',
+  };
+}
+
+/**
+ * Games and maps in order (B735): the lead card, then the game types in {@link GAME_TYPE_ORDER},
+ * then the row's other cards in the library's order.
+ */
+function orderGames(cards: readonly GalleryCard[]): GalleryCard[] {
+  const rank = (card: GalleryCard): number => {
+    const index = GAME_TYPE_ORDER.indexOf(card.starterId);
+    return index === -1 ? GAME_TYPE_ORDER.length : index;
+  };
+  const ordered = cards
+    .map((card, index) => ({ card, index }))
+    .sort((a, b) => rank(a.card) - rank(b.card) || a.index - b.index)
+    .map((entry) => entry.card);
+  const first = ordered[0];
+  return first === undefined ? [] : [gameHubLeadCard(first), ...ordered];
 }
 
 /**
@@ -157,7 +241,8 @@ export function galleryGroups(input: GalleryInput): GalleryGroup[] {
   const groups: GalleryGroup[] = [];
   for (const { group, title } of CREATOR_GROUPS) {
     const inGroup = cards.filter((card) => card.group === group);
-    if (inGroup.length > 0) groups.push({ id: group, title, cards: inGroup });
+    const shown = group === 'games' ? orderGames(inGroup) : inGroup;
+    if (shown.length > 0) groups.push({ id: group, title, cards: shown });
   }
   const starters = cards.filter((card) => card.group === STARTERS_GROUP);
   if (starters.length > 0) {

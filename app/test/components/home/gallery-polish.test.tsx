@@ -140,6 +140,8 @@ function gallery(extra: Partial<HomeGalleryProps> = {}) {
 describe('the cards read FLOW_CARDS', () => {
   it('names the flow card’s example on every card, See the example on every vehicle', () => {
     for (const card of allCards) {
+      // Games and maps' lead card shows its first type's picture and has no example (B735).
+      if (card.lead !== undefined) continue;
       const flowCard = FLOW_CARDS[card.starterId];
       expect(flowCard, card.starterId).toBeDefined();
       if (flowCard?.exampleId !== null && examplesById.has(flowCard?.exampleId ?? '')) {
