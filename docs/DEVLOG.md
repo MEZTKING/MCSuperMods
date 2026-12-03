@@ -12280,3 +12280,29 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B733: the starters fill in what the Studio expects for the mock-up (Lifesteal: hearts with the Heart recipe, withdraw and revive, border 5,000).
 - B734: the Areas and Teams tabs focus places with `onOpen(gameId, '/mechanics/<i>/...')`; the Studio handles `focusPointer` itself.
 - B735: wire `actions.onTryIt`, `onPlayMyGame`, `onWatchRound` and `onBringBuilds`, which the Studio shows when present.
+
+## 2026-12-03 — executor — B844 `@msm/plugin-kit`
+
+**What**
+- New package `packages/plugin-kit/` (`@msm/plugin-kit` 0.1.0, own `CLAUDE.md`, `README.md`, `CHANGELOG.md`): the `msm-plugin` command and `createTestHost`. Imports only `@msm/plugin-api`, plus esbuild (the bundler the sample plugin already uses, catalogue 0.28.2); `tools/check-deps/layers.json` has its entry.
+- `msm-plugin build`: the sample plugin's `build.ts` steps (one iife bundle ending in `defineMsmPlugin(plugin)`, the mcdoc export with the project's own `mcdoc-cli`, the manifest; for version 2 its data and locale files). For `fixtures/sample-plugin` the three files are byte for byte what its own `build.ts` writes.
+- `msm-plugin check`: the manifest (`validateManifest` and main's id rule), file sizes and package limits, namespaces, the bundle loaded in `node:vm` and its description checked against capabilities as the app checks it, app point limits, live views (`kit.no-live-view`), labels that look like ids, permissions the bundle seems to need or never uses, the API range, experimental and deprecated members imported by the sources. A JSON report (`reportVersion` 1) or plain lines; exit codes 0, 1, 2.
+- `msm-plugin pack`: the check, then a deterministic `<id>-<version>.msmplugin` (manifest first) and `.sha256`; main's `readPluginPackage` accepts it.
+- `createTestHost(plugin, options)`: protocol 2 in process (the plugin's side mirrors `worker-bootstrap.ts`, the host side `sandbox/host.ts` and `host-services/`): fake project (`testProject`), calls checked in the app's order (request in flight, arguments, size, permission and `https` host, user action, 16 in flight), deadlines paused while a call is out, `runCommand`, `render`, `send`, `view`, `runFix`, `runTool`, `useTryItTool`, `runExportStep`, `fire`, `request`; every call recorded, `refused(code)`, and with `record` every message.
+- The hostile plugin's refusal table moved from `app/test/plugins-hostile.test.ts` to `fixtures/hostile-plugin/refusals.json`; both the app's test and the kit's `hostile.test.ts` read it, and the kit refuses each attack with the app's code.
+- Tests (33): `harness.test.ts`, `hostile.test.ts`, `contract.test.ts` (the mirrored tables equal the app's; one exchange recorded from the test host is answered message for message by the app's own bootstrap, and made again through the app's `createPluginWorker` it is sent the same by the app's host), `build-check-pack.test.ts` (the sample built, checked, packed and read by main's reader; failing checks; the CLI), `api-stability.test.ts`.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`, kit tests 33 of 33 (three runs), app `plugins-hostile`, `plugins-protocol2`, `main-plugin-packages` 54 of 54. `pnpm --filter @msm/plugin-kit build` and `pack:tarball` give `msm-plugin-kit-0.1.0.tgz`; installed with npm beside the plugin-api tarball in a scratch folder, `msm-plugin --version` and `check` ran and the module exports loaded. Build outputs deleted.
+
+**Decisions**
+- The app's tables are mirrored in `src/rules.ts` rather than moved into `@msm/plugin-api` (no API bump); `test/contract.test.ts` imports the app's modules and fails on any drift. The kit's `tsconfig.json` references `app/tsconfig.node.json` for that, and the root `tsconfig.json` references the kit so `pnpm typecheck` covers it.
+- The test host keeps the app's behaviour including its gaps: a command's context has no `elementId` (the bootstrap leaves it off), and a returned `Changeset` is not checked against `project:write`.
+- The workspace `msm-plugin` runs from `src/` through a small resolve hook (workspace packages import without extensions); the tarball runs `dist/cli.js`.
+
+**Next**
+- B846: pass `elementId` into the bootstrap's context for element-menu commands, and mirror it in `packages/plugin-kit/src/harness/worker.ts` (the contract test will insist).
+- B847: when the host gates changesets (`project:write`, the user's review), mirror it in `test-host.ts` and add the code to `refusals.json` if the hostile plugin tests it.
+- B845: Settings > Plugins can quote `msm-plugin check`'s codes; the kit's `plugin.*` codes are the app's.
+- B857: the catalogue's CI can run `msm-plugin check --json` and keep the report.
+- B860: the templates can use `msm-plugin build`, `check`, `pack` and `createTestHost`; the sample plugin's `build.ts` can then go.
