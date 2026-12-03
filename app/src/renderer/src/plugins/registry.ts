@@ -28,6 +28,8 @@ import type {
   AppSandboxArgs,
   AppSandboxMethod,
   ElementKind,
+  HostCallName,
+  Json,
   Plugin,
   PluginPermissionCode,
   Problem,
@@ -77,7 +79,9 @@ import {
   BUSY_MESSAGE,
   type CallHooks,
   type HeartbeatOptions,
+  type HostCallHandler,
   type PluginWorker,
+  SANDBOX_DEADLINES,
   SandboxError,
 } from './sandbox/host';
 import type { ContributionDescription, SandboxMethod } from './sandbox/protocol';
@@ -104,6 +108,67 @@ export interface PluginRegistryOptions extends Omit<LoadExternalPluginsOptions, 
   heartbeat?: HeartbeatOptions | false;
 }
 
+/** One request the host sent a plugin, as the inspector sees it (ADR 0137 D11, B859). */
+export interface TracedRequest {
+  pluginId: string;
+  method: SandboxMethod;
+  /** The request's arguments (not copied: read them, never change them). */
+  args: readonly unknown[];
+  /** Its deadline in milliseconds. */
+  deadlineMs: number;
+  /** When it was sent, in milliseconds since the epoch. */
+  at: number;
+  /** How long the answer took, in milliseconds. */
+  ms: number;
+  ok: boolean;
+  /** The answer (not copied), when `ok`. */
+  value?: unknown;
+  /** The `plugin.*` code and message, when not `ok`. */
+  code?: string;
+  message?: string;
+}
+
+/** One of a plugin's calls that passed the host's checks (a permission used). */
+export interface TracedHostCall {
+  pluginId: string;
+  name: HostCallName;
+  /** When, in milliseconds since the epoch. */
+  at: number;
+  /** How long the host took to answer, in milliseconds. */
+  ms: number;
+  ok: boolean;
+  /** The `plugin.*` code when the service refused it (a call refused by a permission is in the {@link PermissionLog}). */
+  code?: string;
+}
+
+/**
+ * The trace seam (B859): what the plugin inspector is told of every request and every call
+ * that reached a service. Set only in dev mode; nothing is recorded without it.
+ */
+export interface RegistryTrace {
+  request?(request: TracedRequest): void;
+  hostCall?(call: TracedHostCall): void;
+}
+
+/** What the inspector reads beside the registry, set by `main.tsx` (B855's hook log). */
+export interface InspectorSources {
+  hookLog?: {
+    linesOf(pluginId: string): readonly {
+      at: number;
+      id: string;
+      on: string;
+      outcome: string;
+      line: string;
+    }[];
+    subscribe(listener: () => void): () => void;
+  };
+}
+
+const codeOfError = (error: unknown): string | undefined => {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' ? code : undefined;
+};
+
 /**
  * A stand-in for a plugin's worker that always reaches the one running now: the facade's
  * functions call through it, so a reload keeps the kinds registered once working.
@@ -111,9 +176,12 @@ export interface PluginRegistryOptions extends Omit<LoadExternalPluginsOptions, 
 export class WorkerSlot implements Pick<PluginWorker, 'call'> {
   #worker: PluginWorker | null = null;
   readonly #pluginId: string;
+  readonly #trace: () => RegistryTrace | null;
 
-  constructor(pluginId: string) {
+  /** @param trace - The inspector's trace now, if any (B859). */
+  constructor(pluginId: string, trace: () => RegistryTrace | null = () => null) {
     this.#pluginId = pluginId;
+    this.#trace = trace;
   }
 
   /** The worker running now, or `null`. */
@@ -137,7 +205,35 @@ export class WorkerSlot implements Pick<PluginWorker, 'call'> {
         new SandboxError('plugin.unavailable', `${this.#pluginId} is off for this session.`),
       );
     }
-    return worker.call(method, args, deadlineMs, hooks);
+    const trace = this.#trace();
+    if (trace?.request === undefined) return worker.call(method, args, deadlineMs, hooks);
+    const pluginId = this.#pluginId;
+    const at = Date.now();
+    const start = performance.now();
+    const base = {
+      pluginId,
+      method,
+      args,
+      deadlineMs: deadlineMs ?? SANDBOX_DEADLINES[method],
+      at,
+    };
+    return worker.call(method, args, deadlineMs, hooks).then(
+      (value) => {
+        trace.request?.({ ...base, ms: performance.now() - start, ok: true, value });
+        return value;
+      },
+      (error: unknown) => {
+        const code = codeOfError(error);
+        trace.request?.({
+          ...base,
+          ms: performance.now() - start,
+          ok: false,
+          ...(code === undefined ? {} : { code }),
+          message: error instanceof Error ? error.message : String(error),
+        });
+        throw error;
+      },
+    );
   }
 }
 
@@ -221,6 +317,10 @@ export class PluginRegistry implements ExternalPluginSet {
   readonly #pictures = new Map<string, Readonly<Record<string, string>>>();
   /** The settings and language every app request carries (B849). */
   #callContext: CallContextSource | null = null;
+  /** The inspector's trace (B859), `null` outside dev mode. */
+  #trace: RegistryTrace | null = null;
+  /** What the inspector reads beside the registry (B859). */
+  readonly inspectorSources: InspectorSources = {};
 
   constructor(platform: Pick<PlatformAdapter, 'plugins'>, options: PluginRegistryOptions = {}) {
     this.#service = platform.plugins;
@@ -282,6 +382,92 @@ export class PluginRegistry implements ExternalPluginSet {
     return () => {
       this.#listeners.delete(listener);
     };
+  }
+
+  /**
+   * Sets the trace seam (ADR 0137 D11's inspector, B859): every request sent from now on and
+   * every call that reached a service is told to it. `null` stops it.
+   */
+  setTrace(trace: RegistryTrace | null): void {
+    this.#trace = trace;
+  }
+
+  #newSlot(pluginId: string): WorkerSlot {
+    return new WorkerSlot(pluginId, () => this.#trace);
+  }
+
+  /**
+   * What a plugin keeps, for the inspector (B859): its app-wide store, and the open mod's
+   * (`null` with no mod open). Read through the same service its calls use.
+   */
+  async storedValues(pluginId: string): Promise<{
+    app: Record<string, Json>;
+    project: Record<string, Json> | null;
+  }> {
+    const storage = this.#hostServices.storage;
+    const read = async (scope: 'app' | 'project'): Promise<Record<string, Json>> => {
+      const out: Record<string, Json> = {};
+      for (const key of await storage.keys(pluginId, [scope])) {
+        out[key] = (await storage.get(pluginId, [key, scope])) as Json;
+      }
+      return out;
+    };
+    const app = await read('app');
+    let project: Record<string, Json> | null = null;
+    try {
+      project = await read('project');
+    } catch {
+      project = null;
+    }
+    return { app, project };
+  }
+
+  /**
+   * Dev mode (B859): starts a plugin again from its files after they changed. The new worker
+   * starts while the old one still runs; then the old one stops and the listeners hear "stopped"
+   * and "running" in one task, so an open view draws itself afresh with its held values and
+   * state (`views/events.ts`) without a frame of "This plugin stopped". A plugin whose new files
+   * do not start stays stopped with its problems until the next change.
+   */
+  restart(pluginId: string): Promise<ExternalPluginState | undefined> {
+    return this.#enqueue(async () => {
+      const service = this.#service;
+      if (service === undefined) return undefined;
+      const record = this.#entries.get(pluginId);
+      if (record?.offForProject === true) return record.state;
+      let list: ExternalPluginEntry[];
+      try {
+        list = await service.list();
+      } catch {
+        return record?.state;
+      }
+      const old = record?.slot.worker ?? null;
+      const entry = list.find((item) => item.id === pluginId);
+      if (entry === undefined) {
+        if (record !== undefined && old !== null) {
+          this.#stop(record, 'off', `${pluginId} is gone.`, PluginProblemCodes.unavailable);
+          this.#publish(true);
+        }
+        return record?.state;
+      }
+      const started = await this.#start(service, entry);
+      record?.unwatch?.();
+      await this.#admit(started);
+      if (old !== null && this.#entries.get(pluginId)?.slot.worker !== old) old.terminate();
+      this.#order(list);
+      const now = this.#entries.get(pluginId);
+      if (now !== undefined && now.slot.worker !== null && old !== null) {
+        const running = now.state;
+        now.state = {
+          ...running,
+          stopped: { reason: 'off', message: `${running.name} is starting again.` },
+        };
+        this.#publish(false);
+        now.state = running;
+      }
+      this.#publish(true);
+      return now?.state;
+    });
   }
 
   /** The refused calls of a plugin (ADR 0137 D11's inspector, the tests). */
@@ -432,7 +618,7 @@ export class PluginRegistry implements ExternalPluginSet {
     const record: Entry = previous ?? {
       entry: item,
       state: base,
-      slot: new WorkerSlot(item.id),
+      slot: this.#newSlot(item.id),
       symbols: [],
       appPoints: {},
       log: new PermissionLog(),
@@ -592,12 +778,44 @@ export class PluginRegistry implements ExternalPluginSet {
         this.#granted.set(manifest.id, granted);
         return {
           granted,
-          hostCalls: hostCallsFor(this.#hostServices, { id: manifest.id, name: manifest.name }),
+          hostCalls: this.#traced(
+            manifest.id,
+            hostCallsFor(this.#hostServices, { id: manifest.id, name: manifest.name }),
+          ),
           log,
           ...(options.heartbeat === undefined ? {} : { heartbeat: options.heartbeat }),
         };
       },
     });
+  }
+
+  /** `calls` telling the trace of each call that reached a service (B859). */
+  #traced(pluginId: string, calls: HostCallHandler): HostCallHandler {
+    return (input) => {
+      const trace = this.#trace;
+      if (trace?.hostCall === undefined) return calls(input);
+      const at = Date.now();
+      const start = performance.now();
+      const told = (ok: boolean, code?: string): void =>
+        trace.hostCall?.({
+          pluginId,
+          name: input.name,
+          at,
+          ms: performance.now() - start,
+          ok,
+          ...(code === undefined ? {} : { code }),
+        });
+      return calls(input).then(
+        (value) => {
+          told(true);
+          return value;
+        },
+        (error: unknown) => {
+          told(false, codeOfError(error));
+          throw error;
+        },
+      );
+    };
   }
 
   /** The permission logs by plugin id, from the first start. */
@@ -664,7 +882,7 @@ export class PluginRegistry implements ExternalPluginSet {
   async #admit(item: Started): Promise<void> {
     const id = item.entry.id;
     const previous = this.#entries.get(id);
-    const slot = previous?.slot ?? new WorkerSlot(id);
+    const slot = previous?.slot ?? this.#newSlot(id);
     const record: Entry = {
       entry: item.entry,
       state: item.state,

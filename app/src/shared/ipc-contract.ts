@@ -48,6 +48,7 @@ import {
   InvokeChannels,
   PLUGIN_CAPABILITIES,
   PLUGIN_DATA_MAX_BYTES,
+  PLUGIN_DEV_FOLDERS_MAX,
   PLUGIN_FETCH_BODY_MAX_BYTES,
   PLUGIN_FETCH_HEADERS_MAX,
   PLUGIN_FETCH_RESPONSE_MAX_BYTES,
@@ -1006,6 +1007,23 @@ const pluginsOverviewSchema = z
     plugins: z.array(installedPluginSchema).max(PLUGINS_MAX * 2),
   })
   .strict();
+
+/** A folder loaded in dev mode (B859): its id may be a folder's name while its manifest is unusable. */
+const devPluginIdSchema = z.string().min(1).max(255);
+
+const devPluginSchema = z
+  .object({
+    id: devPluginIdSchema,
+    path: z.string().min(1).max(4096),
+    manifest: pluginManifestSchema.nullable(),
+    problems: z.array(ipcProblem).max(64),
+    granted: grantedPermissions,
+    newPermissions: grantedPermissions,
+    apiNames: z.array(z.string().max(128)).max(1024),
+  })
+  .strict();
+
+const devPluginsSchema = z.array(devPluginSchema).max(PLUGIN_DEV_FOLDERS_MAX);
 
 /** A staged package's id: 32 hex characters main made up. */
 const stageIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
@@ -2291,6 +2309,26 @@ export const ipcContract = {
   [InvokeChannels.pluginsFetch]: {
     request: z.object({ pluginId: pluginIdSchema, request: pluginFetchRequestSchema }).strict(),
     response: pluginFetchOutcomeSchema,
+  },
+  [InvokeChannels.pluginsDevList]: { request: noRequest, response: devPluginsSchema },
+  [InvokeChannels.pluginsDevAdd]: {
+    request: noRequest,
+    response: z
+      .discriminatedUnion('ok', [
+        z.object({ ok: z.literal(true), plugin: devPluginSchema }).strict(),
+        pluginResultFailure,
+      ])
+      .nullable(),
+  },
+  [InvokeChannels.pluginsDevAnswer]: {
+    request: z
+      .object({ id: devPluginIdSchema, permissions: grantedPermissions, agreed: z.boolean() })
+      .strict(),
+    response: devPluginsSchema,
+  },
+  [InvokeChannels.pluginsDevRemove]: {
+    request: z.object({ id: devPluginIdSchema }).strict(),
+    response: devPluginsSchema,
   },
   [InvokeChannels.aiKeyStatus]: {
     request: noRequest,

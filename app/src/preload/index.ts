@@ -17,10 +17,12 @@ import {
   isMenuPluginExport,
   isMinecraftProgress,
   isPlayStatusPayload,
+  isPluginDevChangePayload,
   isUpdateStatus,
 } from '../shared/ipc-channels';
 import type {
   AiPlatform,
+  DevPluginChange,
   InstanceAction,
   InstanceJar,
   InstancePlanRequest,
@@ -521,6 +523,21 @@ const bridge: MsmBridge = {
     fetch: (pluginId, request) =>
       ipcRenderer.invoke(InvokeChannels.pluginsFetch, { pluginId, request }),
     started: () => ipcRenderer.send(EventChannels.pluginsStarted),
+    // B859: dev mode.
+    devList: () => ipcRenderer.invoke(InvokeChannels.pluginsDevList),
+    devAdd: () => ipcRenderer.invoke(InvokeChannels.pluginsDevAdd),
+    devAnswer: (id, permissions, agreed) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsDevAnswer, { id, permissions, agreed }),
+    devRemove: (id) => ipcRenderer.invoke(InvokeChannels.pluginsDevRemove, { id }),
+    onDevChange(listener) {
+      const handler = (_event: unknown, change: unknown): void => {
+        if (isPluginDevChangePayload(change)) listener(change as DevPluginChange);
+      };
+      ipcRenderer.on(EventChannels.pluginsDevChanged, handler);
+      return () => {
+        ipcRenderer.removeListener(EventChannels.pluginsDevChanged, handler);
+      };
+    },
   },
   aiPictures: {
     status: () => ipcRenderer.invoke(InvokeChannels.aiPicturesStatus),

@@ -189,7 +189,7 @@ function isInside(parent: string, child: string): boolean {
  * @throws {@link PluginReadError} `plugin.too-large` over the limit, `plugin.manifest-invalid`
  *   when the file is missing, outside the folder or not UTF-8.
  */
-async function readContained(
+export async function readContained(
   folder: string,
   relativePath: string,
   limit: number,
@@ -286,7 +286,7 @@ export function homePicturePaths(data: string | null): string[] {
 }
 
 /** Reads and validates one folder's manifest. */
-async function readEntry(dir: string, folder: string): Promise<ExternalPluginEntry> {
+export async function readEntry(dir: string, folder: string): Promise<ExternalPluginEntry> {
   const fallback = (problem: Problem): ExternalPluginEntry => ({
     id: folder,
     folder,

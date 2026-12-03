@@ -155,6 +155,16 @@ const pluginsOverview = {
   plugins: [installedPlugin],
 };
 
+const devPlugin = {
+  id: 'sample.tools',
+  path: '/home/a/build/tools',
+  manifest: pluginManifestV2,
+  problems: [],
+  granted: ['project:read'],
+  newPermissions: [{ code: 'network', hosts: ['api.example.com'] }],
+  apiNames: ['ViewNode'],
+};
+
 const stagedPackage = {
   stageId: '0123456789abcdef0123456789abcdef',
   fileName: 'tools.msmplugin',
@@ -980,6 +990,25 @@ const samples: Record<
       },
       { ok: false, code: 'plugin.nope', reason: 'rate-limit', message: 'x' },
     ],
+  },
+  [InvokeChannels.pluginsDevList]: {
+    request: [undefined, { all: true }],
+    response: [[devPlugin], [{ ...devPlugin, path: 7 }]],
+  },
+  [InvokeChannels.pluginsDevAdd]: {
+    request: [undefined, { path: '/x' }],
+    response: [{ ok: true, plugin: devPlugin }, { ok: true }],
+  },
+  [InvokeChannels.pluginsDevAnswer]: {
+    request: [
+      { id: 'sample.tools', permissions: ['storage'], agreed: true },
+      { id: 'sample.tools', permissions: ['everything'], agreed: true },
+    ],
+    response: [[devPlugin], [{ ...devPlugin, granted: ['root'] }]],
+  },
+  [InvokeChannels.pluginsDevRemove]: {
+    request: [{ id: 'My Plugin' }, { id: '' }],
+    response: [[], [{ id: 'x' }]],
   },
   [InvokeChannels.aiKeyStatus]: {
     request: [undefined, { reveal: true }],

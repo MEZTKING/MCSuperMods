@@ -40,6 +40,7 @@ import { installMenu, registerMenuIpc } from './menu';
 import { appOrigins, installPermissionHandlers } from './permissions';
 import { processJavaEnv } from './platform/local-server';
 import { createNodePlatform, type NativeDialogs } from './platform/node-platform';
+import { withPluginDev } from './platform/plugin-dev';
 import { createPluginsService } from './platform/plugins';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
 import { resolveMsmHome } from './platform/settings';
@@ -181,7 +182,22 @@ const pluginFolders = createPluginsService({
   pickPackageFile: () => pickPluginPackage(),
   trashItem: (path) => shell.trashItem(path),
 });
-const plugins = recovery === undefined ? pluginFolders : withCrashRecovery(pluginFolders, recovery);
+// Dev mode (ADR 0137 D11, B859): folders of plugins being built, watched, outside the lock file.
+const pluginDev = withPluginDev(pluginFolders, {
+  msmHome,
+  pickFolder: () =>
+    applyE2eHooks(electronDialogs, readE2eHooks(process.env)).pickDirectory({
+      title: 'Load a plugin I am building',
+    }),
+});
+pluginDev.onDevChange((change) => {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.webContents.isDestroyed()) {
+      window.webContents.send(EventChannels.pluginsDevChanged, change);
+    }
+  }
+});
+const plugins = recovery === undefined ? pluginDev : withCrashRecovery(pluginDev, recovery);
 let usableWatch: UsableWatch | null = null;
 
 /** Asks for a `.msmplugin` with the system dialog. */
@@ -424,7 +440,10 @@ void app.whenReady().then(() => {
 });
 
 // A clean quit before the window was usable does not count toward safe mode.
-app.on('will-quit', () => safeMode.cleanQuit());
+app.on('will-quit', () => {
+  safeMode.cleanQuit();
+  pluginDev.closeDev();
+});
 
 app.on('window-all-closed', () => {
   // After "Restart to update" every window has closed: start the silent installer, which

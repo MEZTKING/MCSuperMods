@@ -149,9 +149,23 @@ function start(root: HTMLElement): void {
         connectPluginHome(registry),
       );
       // Hooks and export steps (B855): the session calls them; suggestions wait in Things to fix.
-      void import('./plugins/hooks').then(({ connectPluginHooks }) =>
-        connectPluginHooks(registry, session, pluginSuggestions),
-      );
+      void import('./plugins/hooks').then(({ connectPluginHooks }) => {
+        // The inspector reads the hooks skipped and failed (B859).
+        registry.inspectorSources.hookLog = connectPluginHooks(
+          registry,
+          session,
+          pluginSuggestions,
+        ).log;
+      });
+      // Dev mode (B859, ADR 0137 D11): its chunk loads only when a folder is loaded in it.
+      void msm.plugins
+        ?.devList?.()
+        .then(async (folders) => {
+          if (folders.length === 0) return;
+          const { connectDevMode } = await import('./components/plugins/dev/connect');
+          connectDevMode(registry, msm.plugins ?? {});
+        })
+        .catch(() => undefined);
       // Skills for the AI helper (B854): the running plugins' tools granted `ai:tools`, under
       // the caps; the host fills each request's settings and language.
       void import('./ai/plugin-ai-tools').then(({ connectPluginAiTools }) =>

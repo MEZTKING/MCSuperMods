@@ -42,7 +42,10 @@ export type IpcPlugins = Pick<PluginsService, 'list' | 'read' | 'openFolder'> & 
   /** B870: the crash recovery's notice for the reloaded page, once (`crash-recovery.ts`). */
   recoveryNotice?(): RecoveryNotice | null;
 } & Partial<
-    Omit<Required<PluginsPlatform>, 'list' | 'read' | 'openFolder' | 'pathForFile' | 'started'>
+    Omit<
+      Required<PluginsPlatform>,
+      'list' | 'read' | 'openFolder' | 'pathForFile' | 'started' | 'onDevChange'
+    >
   >;
 
 /** The AI helper operations the IPC layer serves (ADR 0041 D3). */
@@ -252,6 +255,12 @@ export function createIpcHandlers(
     [InvokeChannels.pluginsSetAllOff]: (req) => need(plugins.setAllOff)(req.off),
     [InvokeChannels.pluginsSetOffForProject]: (req) =>
       need(plugins.setOffForProject)(req.id, req.root, req.off),
+    // B859: dev mode (ADR 0137 D11).
+    [InvokeChannels.pluginsDevList]: () => need(plugins.devList)(),
+    [InvokeChannels.pluginsDevAdd]: () => need(plugins.devAdd)(),
+    [InvokeChannels.pluginsDevAnswer]: (req) =>
+      need(plugins.devAnswer)(req.id, req.permissions, req.agreed),
+    [InvokeChannels.pluginsDevRemove]: (req) => need(plugins.devRemove)(req.id),
     [InvokeChannels.pluginsFetch]: (req) => {
       const { url, method, headers, body } = req.request;
       return need(plugins.fetch)(req.pluginId, {

@@ -11,7 +11,15 @@
  * @packageDocumentation
  */
 
-import { useCallback, useEffect, useId, useState, useSyncExternalStore } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type {
   PluginChangeResult,
   PluginsOverview,
@@ -30,6 +38,7 @@ import {
 import { pluginLanguage, translate } from '../../plugins/text';
 import { usePluginHomeNotes } from '../home/plugin-rows-store';
 import { Button } from '../ui/Button';
+import { MoreOptions } from '../ui/MoreOptions';
 import { InstallQuestion } from './InstallQuestion';
 import { PluginCard } from './PluginCard';
 import { PluginSettingsPage } from './PluginSettingsPage';
@@ -45,6 +54,9 @@ import {
   setPluginOn,
 } from './plugin-actions';
 import { SAFE_MODE_WORDS } from './SafeModeBar';
+
+/** Dev mode (B859): its own chunk, loaded when More options opens. */
+const DevSection = lazy(() => import('./dev/DevSection'));
 
 /** Props of {@link PluginsPage}. */
 export interface PluginsPageProps {
@@ -325,6 +337,12 @@ export function PluginsPage(props: PluginsPageProps) {
           Open plugins folder
         </Button>
       </div>
+
+      <MoreOptions storageKey="plugins-page" autoOpen={false}>
+        <Suspense fallback={null}>
+          <DevSection platform={platform} registry={registry} onChanged={() => void refresh()} />
+        </Suspense>
+      </MoreOptions>
 
       {notice !== null && (
         <p className="text-sm" role="status" data-testid="plugins-notice">

@@ -13077,3 +13077,58 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B861: the guide's words for the Plugins tab, "From <plugin>" and the dialog lines.
 - B862: e2e for a dialog and a panel.
 - B863: consider a dedicated refusal code for windows.
+## 2026-12-03 — executor — B859 dev mode and the inspector
+
+**What**
+- Dev mode (ADR 0137 D11). Settings > Plugins > More options has **Load a plugin I am building…** (`components/plugins/dev/DevSection.tsx`, a lazy chunk).
+  - Main's `platform/plugin-dev.ts` (`withPluginDev`, wrapping the plugins service like `withCrashRecovery`) keeps up to eight folders in `<msm home>/plugin-dev.json`, never in the lock file and never offered updates (`source: 'dev'`, not pinned).
+  - It refuses the plugins folder, a folder inside or around it, a folder without `msm-plugin.json` and a second copy of an installed or loaded id.
+  - The folders holding the manifest's files (the top folder and, say, `dist/`) are watched with `fs.watch`, not recursively, so `node_modules` and `src/` are not. A burst of events is folded into one notice: a trailing debounce of 50 ms (`PLUGIN_DEV_DEBOUNCE_MS`) and at most 250 ms after the first event.
+  - The notice (`msm:v1:plugins:devChanged`) carries the folder re-read, with the API names its `src/` imports from `@msm/plugin-api`.
+  - Four invoke channels: `msm:v1:plugins:devList`, `devAdd`, `devAnswer` and `devRemove`.
+- The registry's `restart(pluginId)` starts the new worker while the old one runs, then stops the old one. The listeners hear "stopped" and "running" in one task, so the open Studio and the host-held field values and view state stay without a frame of "This plugin stopped".
+- The permission question is asked once for each new permission ("Not now" also counts as asked). Until a permission is allowed, a call needing it is refused and listed.
+- The badge **Being built** appears on the plugin's card and in the list.
+- The inspector (`components/plugins/dev/Inspector.tsx`, `parts.tsx`, `report.ts`, `trace.ts`) is a panel at the window's lower right with these sections:
+  - contributions found and refused;
+  - starts after a change, with the time from the save;
+  - messages, each with its time against its deadline, slow over 100 ms for a view, late past the deadline;
+  - permissions granted, used and denied, with the denied calls;
+  - view trees, followed from the render and event answers;
+  - storage;
+  - problems, with the hooks' log;
+  - the experimental and deprecated members used;
+  - **Copy as a report**.
+- The registry's trace seam (`setTrace`) times every request and counts the host calls. It is empty unless dev mode is on.
+- `components/plugins/dev/api-stability.ts` copies the kit's `API_STABILITY`, and the kit's contract test pins the copy.
+
+**Checks**
+- `app/test/plugins-dev-session.test.ts` (exit criterion) uses the real service, the real `fs.watch` and the registry in the real worker bootstrap. Five edits of a watched bundle each showed the new command after 59.9, 60.2, 62.7, 63.1 and 63.3 ms (median 62.7), against S10's 91 ms. The test asserts that the median is at most 91 ms.
+- `app/test/components/plugin-inspector.test.tsx` (exit criterion) has a command that reads the project without `project:read` and a view whose render takes 130 ms. The inspector lists the denied `project.info` and marks the render slow, and **Copy as a report** carries both.
+- `app/test/plugins-dev-lazy.test.ts` (exit criterion) checks that the renderer reaches `components/plugins/dev/` only by `import()` (in `PluginsPage.tsx` and `main.tsx`) or `import type`.
+- `app/test/main-plugin-dev.test.ts` has 7 tests: no lock file, asked once, a burst folded into one notice, the refusals, on and off, Remove keeps the files, and the helpers.
+- The kit's contract test also checks the copied stability table.
+- `pnpm lint`, `pnpm typecheck`, the app tests (530 files, 5757 tests) and the kit tests (40) pass. e2e `plugins-path` passes under `xvfb-run -a`.
+- Sizes. The base is this branch's HEAD built with the new `ipc-channels.ts`; the page tree-shakes those constants away.
+
+  | | Now (bytes) | Change (bytes) | Stop line |
+  |---|---|---|---|
+  | Renderer | 21,757,404 | +35,945 | 20.8 MB |
+  | First paint | 5,688,147 | +494 | 5.5 MB |
+
+  The renderer's change is mostly two new lazy chunks: `DevSection` (5,944 bytes) and `connect` (25,272 bytes, which holds the inspector, the trace and the report). The first paint's change is the few lines in `main.tsx` and the registry's trace seam and `restart`.
+
+**Decisions**
+- No module replacement: the worker is started again on each change (S10).
+- The watch covers the manifest's folders only. Rebuilding `dist/` from `src/` is the plugin's own build's job.
+- Stop loading forgets the folder and leaves its files.
+- The kit cannot be imported by the app, so the inspector reads the experimental and deprecated table from a copy that the kit's contract test pins.
+- `DevMode` (`dev-mode.ts`) has no JSX, so main-side tests can run it. `connect.tsx` draws the panel in a root of its own.
+
+**Not done**
+- Handing over the plugin's own memory across a restart. The host-held values and the view's `state` already survive; a plugin's module-level memory needs a plugin API member. Proposed: an `@experimental` `AppContributions.devState?: { save(): Json; restore(value: Json): void }` in plugin API 1.32.0, called only in dev mode around `restart`.
+
+**Next**
+- B860: templates can say "Load a plugin I am building…" and use `devAddPath` in their own tests.
+- B861: guide words and a search line for dev mode; check `fs.watch` on Windows (the debounce's 50 ms is to be verified at implementation there).
+- B862: an e2e hook for the dev folder picker (the e2e picker returns `MSM_E2E_PROJECT_DIR`), the inspector's test ids, and a view caught mid-request by a restart.

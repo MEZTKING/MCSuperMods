@@ -114,6 +114,16 @@ export const InvokeChannels = {
   pluginsSetOffForProject: 'msm:v1:plugins:setOffForProject',
   /** A plugin's request through the network broker (ADR 0137 D6). */
   pluginsFetch: 'msm:v1:plugins:fetch',
+  // ADR 0137 D11 (B859): dev mode, a plugin being built loaded from its own folder and watched.
+  // Dev folders are not in the lock file and are never offered updates.
+  /** The folders loaded in dev mode, each with its manifest and the permissions not yet asked. */
+  pluginsDevList: 'msm:v1:plugins:devList',
+  /** **Load a plugin I am building…**: asks for a folder and starts watching it. */
+  pluginsDevAdd: 'msm:v1:plugins:devAdd',
+  /** Answers the question about a dev folder's new permissions (asked once for each). */
+  pluginsDevAnswer: 'msm:v1:plugins:devAnswer',
+  /** Stops loading a dev folder; its files stay where they are. */
+  pluginsDevRemove: 'msm:v1:plugins:devRemove',
   aiKeyStatus: 'msm:v1:ai:keyStatus',
   aiSetKey: 'msm:v1:ai:setKey',
   aiClearKey: 'msm:v1:ai:clearKey',
@@ -201,6 +211,11 @@ export const EventChannels = {
    * Safe mode's start mark is cleared once the page still answers 3 s after this (ADR 0137 D8).
    */
   pluginsStarted: 'msm:v1:plugins:started',
+  /**
+   * Main to renderer: a folder loaded in dev mode changed (B859; debounced by
+   * `PLUGIN_DEV_DEBOUNCE_MS`), payload `DevPluginChange`; the page starts that plugin again.
+   */
+  pluginsDevChanged: 'msm:v1:plugins:devChanged',
   /** Renderer to main: whether the open project has unsaved changes, payload `boolean`. */
   setDirty: 'msm:v1:app:setDirty',
   /**
@@ -635,9 +650,36 @@ export const PLUGIN_FETCH_URL_MAX = 2048;
 /**
  * Where a plugin came from: a package file, a link, the catalogue, or a folder copied into
  * `<msmHome>/plugins/` by hand (not pinned and granted no permissions; how plugins were added
- * before ADR 0137).
+ * before ADR 0137), or a folder loaded in `dev` mode (ADR 0137 D11: a plugin being built,
+ * watched, not in the lock file and never offered updates).
  */
-export const PLUGIN_SOURCES = ['file', 'link', 'catalogue', 'folder'] as const;
+export const PLUGIN_SOURCES = ['file', 'link', 'catalogue', 'folder', 'dev'] as const;
+
+/**
+ * How long main waits after the last file event of a folder loaded in dev mode before it tells
+ * the page (ADR 0137 D11, B859): one save can come as several events (Windows' `fs.watch`
+ * reports a save more than once; verify at implementation), and a build writes several files.
+ */
+export const PLUGIN_DEV_DEBOUNCE_MS = 50;
+
+/** Folders that can be loaded in dev mode at once. */
+export const PLUGIN_DEV_FOLDERS_MAX = 8;
+
+/** Whether a payload of `pluginsDevChanged` has the shape of a `DevPluginChange`. */
+export function isPluginDevChangePayload(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+  const plugin = record.plugin as Record<string, unknown> | null | undefined;
+  return (
+    typeof record.id === 'string' &&
+    typeof record.changedAt === 'number' &&
+    typeof record.events === 'number' &&
+    typeof plugin === 'object' &&
+    plugin !== null &&
+    typeof plugin.id === 'string' &&
+    typeof plugin.path === 'string'
+  );
+}
 
 /** One of {@link PLUGIN_SOURCES}. */
 export type PluginSource = (typeof PLUGIN_SOURCES)[number];

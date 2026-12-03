@@ -1762,6 +1762,44 @@ export type PluginFetchOutcome =
   | { ok: true; response: PluginFetchResponse }
   | { ok: false; code: PluginCallErrorCode; reason: BrokerRefusal; message: string };
 
+/**
+ * A folder loaded in dev mode (ADR 0137 D11, B859): a plugin being built, outside the plugins
+ * folder. Main watches it; it is not in the lock file and is never offered updates.
+ */
+export interface DevPlugin {
+  /** The manifest's id, or the folder's name while its manifest is unusable. */
+  id: string;
+  /** The folder, absolute. */
+  path: string;
+  /** The manifest, or `null` while it is unusable (`problems` says why). */
+  manifest: PluginManifest | null;
+  /** Why it cannot start, in plain words (`plugin.*` codes). */
+  problems: Problem[];
+  /** The permissions the user allowed for it. */
+  granted: PluginPermission[];
+  /** What its manifest asks for that was not asked yet: the question is asked once for each. */
+  newPermissions: PluginPermission[];
+  /** The names its sources (`src/`) import from `@msm/plugin-api`, sorted. */
+  apiNames: string[];
+}
+
+/** The outcome of **Load a plugin I am building…**. */
+export type DevPluginAddResult =
+  | { ok: true; plugin: DevPlugin }
+  | { ok: false; code: string; message: string };
+
+/** A folder loaded in dev mode changed (after `PLUGIN_DEV_DEBOUNCE_MS` of quiet). */
+export interface DevPluginChange {
+  /** The plugin's id as it was before the change. */
+  id: string;
+  /** When the first file event of this change came, in milliseconds since the epoch. */
+  changedAt: number;
+  /** How many file events were folded into this one notice. */
+  events: number;
+  /** The folder as it is now. */
+  plugin: DevPlugin;
+}
+
 /** The plugins part of {@link PlatformAdapter}. */
 export interface PluginsPlatform {
   /** Every plugin folder (sorted by folder name) with its manifest or problems. */
@@ -1805,6 +1843,17 @@ export interface PluginsPlatform {
   fetch?(pluginId: string, request: PluginFetchRequest): Promise<PluginFetchOutcome>;
   /** Tells main the page has started its plugins (safe mode's usable mark). */
   started?(): void;
+  // B859 (ADR 0137 D11): dev mode.
+  /** The folders loaded in dev mode. */
+  devList?(): Promise<DevPlugin[]>;
+  /** Asks for a folder and loads it in dev mode; `null` when cancelled. */
+  devAdd?(): Promise<DevPluginAddResult | null>;
+  /** Answers the question about `permissions` (each asked once); resolves with the folders. */
+  devAnswer?(id: string, permissions: PluginPermission[], agreed: boolean): Promise<DevPlugin[]>;
+  /** Stops loading a dev folder (its files stay); resolves with the folders left. */
+  devRemove?(id: string): Promise<DevPlugin[]>;
+  /** Tells `listener` when a dev folder changed; returns the undo. */
+  onDevChange?(listener: (change: DevPluginChange) => void): () => void;
 }
 
 /**

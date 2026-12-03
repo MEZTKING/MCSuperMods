@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { type PluginManifest, validateManifest } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
+import { API_STABILITY as APP_API_STABILITY } from '../../../app/src/renderer/src/components/plugins/dev/api-stability.ts';
 import { permissionsOf } from '../../../app/src/renderer/src/plugins/host-services/permissions.ts';
 import {
   APP_POINT_RULES as APP_APP_POINT_RULES,
@@ -41,6 +42,7 @@ import {
   bootstrapSource,
 } from '../../../app/src/renderer/src/plugins/sandbox/worker-bootstrap.ts';
 import { vmWorkers } from '../../../app/test/helpers/plugins-fixtures.ts';
+import { API_STABILITY } from '../src/api-stability.ts';
 import { loadBundle } from '../src/bundle.ts';
 import { createServices, HostCallError } from '../src/harness/services.ts';
 import { createTestHost, type ExchangeEntry, testProject } from '../src/harness/test-host.ts';
@@ -178,6 +180,12 @@ describe('the tables the kit mirrors', () => {
     expect(REGISTRY_SNAPSHOTS_KEPT).toBe(APP_REGISTRY_SNAPSHOTS_KEPT);
     expect(CHANGESET_MAX_CHANGES).toBe(APP_CHANGESET_MAX_CHANGES);
     expect(APP_REQUEST_PERMISSIONS).toEqual(APP_APP_REQUEST_PERMISSIONS);
+  });
+
+  it('give the app’s plugin inspector the same experimental and deprecated members (B859)', () => {
+    // On a difference, copy `src/api-stability.ts`'s table into the app's
+    // `components/plugins/dev/api-stability.ts` (its comment says how).
+    expect(APP_API_STABILITY).toEqual(API_STABILITY);
   });
 
   it('refuse an app request without its permission as the app’s host does (B854)', () => {

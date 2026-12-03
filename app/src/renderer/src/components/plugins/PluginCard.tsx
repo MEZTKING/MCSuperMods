@@ -39,6 +39,7 @@ const SOURCE_WORDS = {
   link: 'Added from a link',
   catalogue: 'Added from the catalogue',
   folder: 'Copied into the plugins folder by hand',
+  dev: 'Loaded from a folder you are building (not pinned, watched for changes)',
 } as const;
 
 /** Props of {@link PluginCard}. */
@@ -104,6 +105,11 @@ export function PluginCard(props: PluginCardProps) {
         <span className={badgeClass} data-testid={`plugin-${id}-state`}>
           {badge}
         </span>
+        {model.installed?.source === 'dev' && (
+          <span className={badgeClass} data-testid={`plugin-${id}-being-built`}>
+            Being built
+          </span>
+        )}
       </span>
       {manifest?.description !== undefined && manifest.description !== '' && (
         <p className="text-sm">{manifest.description}</p>
