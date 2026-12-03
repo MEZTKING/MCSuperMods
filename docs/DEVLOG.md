@@ -13275,3 +13275,24 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - `app/CLAUDE.md`'s env line could name `MSM_E2E_CATALOGUE` and `MSM_E2E_SAFE_MODE_MARKS`; its e2e count is now 55 spec files.
 - The heap case runs with V8's default limits; watch its time on CI's smaller machines.
+## 2026-12-03 — orchestrator — B863 close of app plugins
+
+**What**
+- Reviewed the app plugins work (B840–B862, with B870 ahead of the plan and B867's size trims) against ADR 0137 decision by decision, reading the code where a note was unclear (`plugin-changeset.ts` still refuses `where: 'meta'` and `remove-asset`; `CATALOGUE_PUBLIC_KEY` is `''`; safe mode counts `unresponsive`; `readPluginFile` has no main-side reader; both tarballs are now attached by `release.yml`).
+- ADR 0137: "Findings at the close (B863)" with what each brief delivered, findings F1–F17, the stability decision and the open follow-ups; status **Accepted with findings (B863, 2026-12-03)**, the plan's eight questions recorded as vetoable defaults; the spike's history and B870's finding kept.
+- DESIGN §7 rewritten: the content points table kept, a new "App points" table (the fifteen points with tier, what the host does, permission and limits, `devState`), the permissions and changeset rules, the loading model (packages and the lock file, sandboxed workers on protocol 2, the broker, off switches, safe mode and crash recovery, dev mode, the kit) and versioning (plugin API 1.32.0, manifest v2, stable and experimental, view kit and index versions, the signed catalogue). The "Proposed" pointer line is gone; still 19 H2 headings.
+- ROADMAP: "App plugins" ticked (B840–B863), its reserves and open follow-ups; a Milestone Log row. `docs/LIVE-VIEW-AUDIT.md` (plugin kinds at the close) and `docs/ONE-MODE-AUDIT.md` (plugin layouts and sections) one paragraph each. Root `CLAUDE.md` status (still 70 lines), `app/CLAUDE.md` (main's plugin files, the `plugins:*` channels, the renderer's plugin folders; still 59 lines), `packages/plugin-kit/CLAUDE.md` (the stale "hosts do not check changesets" and "no `elementId`" lines replaced).
+- HANDOFF: item 37 (what to try with the sample app plugin, safe mode and dev mode; the vetoable defaults), item 36 (the catalogue key) kept as the open user action, an "App plugins" line in Open follow-ups.
+- `docs/PLAN-app-plugins.md` deleted (`git rm`); its references in the spike READMEs, the ADR and the kit's CLAUDE.md fixed (DEVLOG history left as written).
+
+**Decisions**
+- Every app point, `devState` and the other 1.31.0 and 1.32.0 members stay `@experimental` (F15): no user or third-party plugin has used them, the catalogue is not open, and open follow-ups touch their shapes. A point becomes stable by its own line in ADR 0137 once the catalogue lists a plugin from someone else that uses it and it has gone one app release unchanged. Tags, the kit's `api-stability.ts` and `make-a-plugin/stability.md` unchanged (its sentence "become stable when the app plugins work is closed" is now a follow-up for the next guide brief).
+- D9's project plugin map is read as the shipped `string[]` of `"id@^version"` (F10); a refused export step is a warning (F2); any port on an approved host (F6); the kit's view chunk at 31 kB (F3): all recorded as accepted deviations.
+- `EditorContribution` is not deprecated here (that is a plugin API change); it is the first candidate at the next minor.
+
+**Checks**
+- `pnpm lint` clean; the app test that reads HANDOFF's item number (`app/test/main-plugin-catalogue.test.ts`) passes; no other test reads the changed docs.
+
+**Next**
+- The user: HANDOFF items 36 (catalogue key) and 37 (the app plugins' checks and vetoable defaults).
+- Small briefs from ADR 0137 "Open follow-ups" beside the running plans; Live views batch 4 (B635 onward) stays next.

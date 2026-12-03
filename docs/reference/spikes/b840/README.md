@@ -1,6 +1,6 @@
 # B840 spike: can the wall hold the new surface, measured
 
-Answers S1 to S13 and T1 to T3 of `docs/PLAN-app-plugins.md` (brief B840) for proposed [ADR 0137](../../../adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md), found on 2026-11-25 in a cloud container (Linux, 4 cores of an Intel Xeon at 2.1 GHz, 16 GB, no GPU, Node 24.22.2, Electron 45.2.2 with Chromium's own sandbox off because the container runs as root, as e2e does) from `8dc2f95`. Nothing here is built, linted or shipped; no code outside this folder was changed.
+Answers S1 to S13 and T1 to T3 of the app plugins plan (brief B840; the plan was deleted at the close B863, its notes moved to the ADR) for [ADR 0137](../../../adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md), found on 2026-11-25 in a cloud container (Linux, 4 cores of an Intel Xeon at 2.1 GHz, 16 GB, no GPU, Node 24.22.2, Electron 45.2.2 with Chromium's own sandbox off because the container runs as root, as e2e does) from `8dc2f95`. Nothing here is built, linted or shipped; no code outside this folder was changed.
 
 ## What was run
 

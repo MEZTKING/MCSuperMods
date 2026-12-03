@@ -59,6 +59,8 @@ These show all their sections in the main area. Their id fields are plain (names
 | Function | `minecraft:function` | The function editor is the Studio, unchanged (ADR 0130 D4) |
 | Every kind without a Studio | the other vanilla data and resource pack kinds, plugin kinds | The schema form shows field names as the schema writes them |
 
+Plugin kinds and sections (ADR 0137, closed at B863, 2026-12-03): a plugin kind with `studioLayouts` or a coded Studio (`studios/plugin/`, entry `msm.plugin-layout`) gets a Studio in plain labels with More options as a kit node and the host's Every setting and Where it goes; a section a plugin adds to any Studio is headed "From <plugin>" and sits above Every setting. The plugin writes the labels, so plain words there are checked only by `msm-plugin check` and the catalogue's label lint (labels that look like ids), not by `expectPlain`; a plugin kind without a layout keeps the schema form (the row above).
+
 ## Surfaces not swept yet
 
 The Studios' default views are swept; these other surfaces keep words that can name ids or files. They are expert surfaces reached from menus, Settings or a More options, or lists that will move to plain words next.

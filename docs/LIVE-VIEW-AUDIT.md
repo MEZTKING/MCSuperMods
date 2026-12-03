@@ -214,6 +214,8 @@ Added by B853 (2026-12-03; [ADR 0137](adr/0137-app-plugins-extension-points-perm
 
 **Reported** means a `plugin.no-live-view` warning on the plugin's card in Settings > Plugins (`pluginStatesWithNotes` in `App.tsx`), one a kind. `msm-plugin check` already warns about an own kind with no `liveViews` entry (`kit.no-live-view`) and checks `none` reasons, view places and canvas sizes; whether a `fromFiles` kind's files are ones the host can show is the rule's data in `fromFilesRule` and `FROM_FILES_RULE` (`from-files-index.ts`), for B844's follow-up to mirror into the kit and the catalogue's CI to run on each kind's default data. A transferred canvas cannot be paused by the host, so the host does not hand frames to a hidden canvas live view; a `Canvas` node in a plugin's own view (B851) draws whenever the plugin likes and has no visibility message yet (B852 or later).
 
+At the app plugins' close (B863, 2026-12-03; ADR 0137 accepted with findings, F14): every plugin kind gets a live view or a stated `none`; `msm-plugin check` and the catalogue report a visible kind without one (`kit.no-live-view`, "No live preview" on the card). Still open: models, item files and textures a plugin invents have no `fromFiles` view, and a coded view's `LiveView` node does not yet draw the preview's live view (`renderLiveView` in `studios/plugin/view-mount.tsx`).
+
 ## Surfaces that are not kinds
 
 | Surface | What it shows today | Follows an edit | Verdict | Note |

@@ -27,5 +27,5 @@
 ## Read next
 
 - [ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D8, D9, D11 to D13; [DESIGN §7 Plugin System](../../docs/DESIGN.md#7-plugin-system)
-- `docs/PLAN-app-plugins.md` (B844, and B860 for the templates that use the kit)
-- Known gaps shared with the app: the bootstrap leaves `elementId` off a command's context; neither host checks a returned `Changeset` against `project:write` yet (B847).
+- ADR 0137's findings F13 and F15 and its "Open follow-ups" (the plan was deleted at B863): mirror `FROM_FILES_RULE` with a contract test; run `selectPluginTools` and `pluginToolSchemaRefusal` in `check`.
+- Both hosts give a command's context `elementId` (B846) and gate a returned `Changeset` against `project:write` (B847, rows in `refusals.json`). Shared gaps: changesets with `where: 'meta'` and `remove-asset` are refused; every app point is `@experimental` (regenerate `api-stability.ts` with `UPDATE_API_STABILITY=1` when a tag changes).

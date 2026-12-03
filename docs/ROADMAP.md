@@ -1028,6 +1028,7 @@ Not committed; each needs an ADR before work starts.
 | 2026-11-23 | AI helper 2: clarity (ADR 0125) | ADR 0125 accepted with findings at B693 (B680–B692; the later topics B617, B561, B632, the B553 merge and Try it's commands; reserves B694–B696 not run; plan deleted, findings F1–F21 with their outcome in the ADR); ADR 0041 amended (D6 modes, D7 limits, D8 the panel). One system prompt in 26 topic files under `packages/ai/src/prompt/`, pinned to the code by `ai-prompt-truth` tests (and three siblings), its budget 104,000 characters (from 96,000 in five raises, each with its line); no Chat or Build switch, the run's size from where the user started; the state line, the plan in the conversation, the tray of things with See it and cards, Show me, Undo and Put back; the three-step key card with Save and check; failures as sentences with one button; the typical cost derived (about $0.29 for a first question on Opus 5.5 at the close); Ask the helper on Things to fix; words per view mode swept for ids; e2e `ai-clarity-path`; guide pages `ai-helper.md` (rewritten) and `ai-helper-check.md`. Unreleased; the user's check with a real key pending. |
 | 2026-11-23 | Live views 3: looks and sounds (ADR 0121) | ADR 0121 accepted with findings at B633 (B619–B632; reserve B646 not run; batch 3's facts 3F1–3F12, spike answers 3S1–3S12 and limits 3L1–3L12 moved into the ADR; batch 4 stays in the plan). **Play** beside every place a sound is picked or defined (25 places in `SOUND_PICKERS`, one app-level player in `app/src/renderer/src/audio/`, long sounds streamed), Minecraft's own sounds and unifont read in place from the user's asset store (`asset-index.ts`, `msm:v1:minecraft:assetObject`, never cached); the looks registry `liveviews/looks/` (32 kinds): eighteen stand-in bodies from MSM's own measurements for the mob variants, villagers and the sulfur cube (the zombie nautilus a flat sheet), paintings, banners and shields, trims on the armour figure, pots, fonts (bitmap, space and reference checked), particle sprites, waypoint styles, potions, creative tabs, effect frames, the day strip, shaders and post effects (seven translation rules; post 9 of 9 compile; MSM's own test picture), songs with their length and comparator, horn calls with their range; the Creator's Live tab for seven more flows; My things' Particles and sounds; plugin API 1.25.0 `TargetFacts.dyes`; cache schema 6 (+1,408 and +1,559 files); e2e `live-views-looks-path` and `live-views-shaders-path`; guide `live-views.md` Looks and sounds; the AI helper's topic file (prompt budget 104,000). Audit: 112 kinds with a live view, 3 waiting, 9 exempt. Sizes: renderer 18.8 of 21 MB (stop 20.5), first paint 4.7 of 6 MB (stop 5.5), through ADR 0126 and its first-paint budget. Unreleased; the user's look and the real-folder sound checks pending. |
 | 2026-11-23 | Search everything (ADR 0124) | ADR 0124 accepted with findings at B673 (B650–B672 and the follow-ups "Ask the helper from search" and "Unavailable flows never hidden"; reserves B674–B676 not run; plan deleted, facts SF1–SF26 with a "Since" column, limits SL1–SL17 with their outcome and the spike's answers SQ1–SQ16 in the ADR). One offline search over flows, starters, templates, examples, Showcase cards, kinds, the mod's things, vanilla ids, Rules lines, settings, commands, the guide and Things to fix: the package `@msm/search` (trigram typos, a dictionary-aware stemmer, British and American folding, intent words, BM25F, answers from words, one behaviour clause), plugin API 1.23.0 `searchData` in every built-in plugin, layers built in about 0.1 s in a worker with 95th-centile queries under 16 ms, the panel with chips, Best matches and sections, one action per result and a live picture first, the doors (Home, the empty editor area, the toolbar, Ctrl/Cmd+K, Edit > Search…, the palette ranked by the engine), one matcher in the four filter boxes, the guide read in the app, `search_library` for the AI helper and **Ask the AI helper**, third-party search data through the sandbox, Settings > Search. 241 hand-written queries: 97.0 % first and 99.1 % in the top three on the sample mod, every bar met on both targets; e2e `search-path` and `search-keyboard-path` with no network; guide page `search.md`. In 1.5.6 (search with its doors, the AI helper's library search, one matcher everywhere); awaiting the user's look and a screen reader check. |
+| 2026-12-03 | App plugins (ADR 0137) | ADR 0137 accepted with findings at B863 (B840–B862, with B870 ahead of the plan and B867's size trims; reserves B864–B866, B868, B869 not run; plan deleted, findings F1–F17, the delivery list and the open follow-ups in the ADR). Plugin API 1.31.0 and 1.32.0: fifteen app points in three tiers (commands, shortcuts, Home rows, Settings pages, Studio layouts and sections, views from a 23-node kit drawn by the host, live views, fixes, AI tools, themes, Try it tools, export steps, hooks, text), all `@experimental`; manifest version 2 with nine permissions in plain words; protocol 2 with host calls checked in the host; changesets as one undo step; main's network broker; `.msmplugin` packages pinned in `plugins.lock.json`; safe mode after two bad starts and `--safe-mode`; Settings > Plugins and Looks, Get more, links, updates, Go back, recall; the signed catalogue in `tools/community-repo/plugins/` (not open until the user's key); `@msm/plugin-kit` 0.1.0, templates, dev mode and the inspector, `fixtures/sample-app-plugin`, `fixtures/hostile-plugin`; e2e `plugins-app-path`, `plugins-safety-path`, `plugins-catalogue-path`; renderer 18.0 of 21 MiB, first paint 5.43 of 6. Awaits the user's checks. |
 
 ### One mode: the rest (ADR 0131, `docs/PLAN-one-mode-rest.md`, 2026-11-23)
 
@@ -1153,32 +1154,32 @@ The app notices a newer Minecraft for the open mod, tries the move on a copy, mo
 - [ ] B827 Close (wave V6; main session)
 - Reserve: B828 migration-only records for a dropped target, B829 Check all my mods on Home, B830 a quick fix for projects moved before a migration was corrected; B831 to B839 free.
 
-### App plugins (ADR 0137 proposed, `docs/PLAN-app-plugins.md`, user 2026-11-25: "Make a plugin support system so anybody can add plugins to modify this application")
+### App plugins (ADR 0137, accepted with findings at close B863, 2026-12-03; plan deleted; user 2026-11-25: "Make a plugin support system so anybody can add plugins to modify this application")
 
-Plugins may change the app itself, not only add content: fifteen extension points in three tiers (data, code without a screen, code whose screen the app draws from a fixed kit), permissions in plain words before install, changes to a mod only as one undo step, the network only through main to named hosts, off switches and safe mode, hash pinning, a reviewed and signed catalogue in the community repository with updates on a click, and a developer kit (`@msm/plugin-kit`, templates, a test harness, hot reload, an inspector). Eight questions for the user in the plan's section 2.
+Plugins may change the app itself, not only add content: fifteen extension points in three tiers (data, code without a screen, code whose screen the app draws from a fixed kit), permissions in plain words before install, changes to a mod only as one undo step, the network only through main to named hosts, off switches and safe mode, hash pinning, a reviewed and signed catalogue in the community repository with updates on a click, and a developer kit (`@msm/plugin-kit`, templates, a test harness, hot reload, an inspector). The eight questions for the user went ahead on their defaults and are the vetoable defaults in ADR 0137's Status; every app point stays `@experimental` (F15).
 
-- [ ] B840 Spike: can the wall hold the new surface, measured (wave P0; Opus, high)
-- [ ] B841 Plugin API: the app surface (wave P1; Opus, high)
-- [ ] B842 Sandbox 2 in the renderer, with `fixtures/hostile-plugin` (wave P1; Opus, high)
-- [ ] B843 Main: packages, the lock file, the broker, safe mode (wave P1; Opus, high)
-- [ ] B844 `@msm/plugin-kit`: build, check, pack and the test harness (wave P2; Opus, medium)
-- [ ] B845 Settings > Plugins and the question before install (wave P2; Opus, high)
-- [ ] B846 Commands, menus, toolbar More and shortcuts (wave P2; Opus, medium)
-- [ ] B847 Changes by plugins: the review sheet, fixes and suggestions (wave P2; Opus, medium)
-- [ ] B848 Themes (wave P3; Opus, medium)
-- [ ] B849 Home rows, Settings pages and the plugin's own words (wave P3; Opus, medium)
-- [ ] B850 Studio layouts and sections from data (wave P3; Opus, high)
-- [ ] B851 The view kit (wave P4; Opus, high)
-- [ ] B852 Coded Studios, sections, panels and dialogs (wave P4; Opus, high)
-- [ ] B853 Live views for plugin kinds (wave P4; Opus, high)
-- [ ] B854 AI helper tools from plugins (wave P5; Opus, high)
-- [ ] B855 Hooks and export steps (wave P5; Opus, medium)
-- [ ] B856 Try it tools (wave P5; Opus, medium)
-- [ ] B857 The catalogue: format, CI and review tools (wave P6; Opus, high)
-- [ ] B858 Get more, links, updates and recall in the app (wave P6; Opus, high)
-- [ ] B859 Dev mode and the inspector (wave P7; Opus, high)
-- [ ] B860 Templates and `fixtures/sample-app-plugin` (wave P7; Opus, medium)
-- [ ] B861 Docs, guide, search words, AI helper lines and changelog (wave P7; Sonnet, Opus for the prompt lines)
-- [ ] B862 e2e and the safety run (wave P7; Opus, high)
-- [ ] B863 Close (wave P8; main session)
-- Reserve: B864 plugin workers in a process of their own, B865 the app's own words as a string list and language packs, B866 author signatures, B867 a sandboxed frame for the Canvas node, B868 a size brief, B869 Get the plugin rows in search; B870 to B879 free.
+- [x] B840 Spike: can the wall hold the new surface, measured (wave P0; Opus, high)
+- [x] B841 Plugin API: the app surface (wave P1; Opus, high)
+- [x] B842 Sandbox 2 in the renderer, with `fixtures/hostile-plugin` (wave P1; Opus, high)
+- [x] B843 Main: packages, the lock file, the broker, safe mode (wave P1; Opus, high)
+- [x] B844 `@msm/plugin-kit`: build, check, pack and the test harness (wave P2; Opus, medium)
+- [x] B845 Settings > Plugins and the question before install (wave P2; Opus, high)
+- [x] B846 Commands, menus, toolbar More and shortcuts (wave P2; Opus, medium)
+- [x] B847 Changes by plugins: the review sheet, fixes and suggestions (wave P2; Opus, medium)
+- [x] B848 Themes (wave P3; Opus, medium)
+- [x] B849 Home rows, Settings pages and the plugin's own words (wave P3; Opus, medium)
+- [x] B850 Studio layouts and sections from data (wave P3; Opus, high)
+- [x] B851 The view kit (wave P4; Opus, high)
+- [x] B852 Coded Studios, sections, panels and dialogs (wave P4; Opus, high)
+- [x] B853 Live views for plugin kinds (wave P4; Opus, high)
+- [x] B854 AI helper tools from plugins (wave P5; Opus, high)
+- [x] B855 Hooks and export steps (wave P5; Opus, medium)
+- [x] B856 Try it tools (wave P5; Opus, medium)
+- [x] B857 The catalogue: format, CI and review tools (wave P6; Opus, high)
+- [x] B858 Get more, links, updates and recall in the app (wave P6; Opus, high)
+- [x] B859 Dev mode and the inspector (wave P7; Opus, high)
+- [x] B860 Templates and `fixtures/sample-app-plugin` (wave P7; Opus, medium)
+- [x] B861 Docs, guide, search words, AI helper lines and changelog (wave P7; Sonnet, Opus for the prompt lines)
+- [x] B862 e2e and the safety run (wave P7; Opus, high)
+- [x] B863 Close (wave P8; main session)
+- Also run: B870 (hardening of today's workers, ahead of the plan) and B867 (the plan's dropped frame brief's number reused for the Monaco size trims). Reserves not run: B864 plugin workers in a process of their own, B865 the app's own words as a string list and language packs, B866 author signatures, B868 a size brief, B869 Get the plugin rows in search; B872 to B879 free. Open follow-ups (the same list is in ADR 0137 "Open follow-ups"): the user's catalogue key (HANDOFF item 36), the Windows shortcut "MCSuperMods (plugins off)", changesets with `where: 'meta'` and `remove-asset`, a reader of a plugin's package files for pictures, `renderLiveView` in coded views and a pause for the kit's `Canvas` node, a refusal code for dialogs, `checkAppEntries` for steps and hooks, kit mirrors of `FROM_FILES_RULE` and the AI tool checks, `CommandContext.elementId` as a `ResourceLocation`, translated command titles, the element list's menu, a rebinding screen, forget reaching per-project storage, the update count, dev-mode e2e, subfolder guide pages in the app, the stability page's wording, the catalogue's re-check per app release, `EditorContribution` deprecated. Awaits the user's checks (HANDOFF item 37).
