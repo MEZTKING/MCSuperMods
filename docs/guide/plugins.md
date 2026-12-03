@@ -1,154 +1,188 @@
 # Plugins
 
-Plugins add new kinds of content to MCSuperMods: an element kind with its own form, templates for **Add from the full list…**, starters and wizards for the **New project** dialog, examples for the Examples gallery, checks that show in **Problems**, and importers for new file types. Everything MCSuperMods makes itself (resource packs, data packs, blocks and items, worldgen, mobs, scripts) is built from the same plugin API; plugins made by other people use that API too.
+Plugins are extras for MCSuperMods, made by other people. A plugin can add new kinds of things to make, templates, starters and examples, and it can change the app itself: commands, a row on Home, a page in Settings, Studios and parts of Studios, panels and windows, live previews, fixes in Things to fix, skills for the AI helper, colour themes, tools in Try it, and steps when you export or press Play.
 
-Plugins are code written by third parties. MCSuperMods runs each one in a sandbox, but install plugins only from sources you trust (see [Trust and the sandbox](#trust-and-the-sandbox)).
+Everything MCSuperMods makes itself is built from the same plugin API. Plugins made by other people use that API too, but each runs on its own, apart from the app, and can reach only what it asked for when you added it. Add plugins only from people you trust (see [What a plugin can never do](#what-a-plugin-can-never-do) and [What checking does not promise](#what-checking-does-not-promise)).
 
-## What a plugin can and cannot add
+Your plugins live under **Settings → Plugins**: open **More → Settings…** on the toolbar (or **File → Settings…**) and scroll to **Plugins**.
 
-In plugin API 1.x a plugin can contribute:
+## Get a plugin
 
-| Contribution | Where you see it |
+There are four ways to add a plugin. Each one asks you first (see [The question before adding](#the-question-before-adding)); nothing of the plugin runs before you say yes.
+
+- **From a file.** A plugin comes as one file ending in `.msmplugin`. Choose **Add a plugin from a file…** under **Yours**, or drop the file on the MCSuperMods window.
+- **From a link.** Choose **Add from a link…**, paste the plugin's link (it must start with `https://`) into **The plugin's link** and choose **Get it**. MCSuperMods downloads the file and asks you as for a file.
+- **From the catalogue.** Choose **Get more** to see the plugins of MCSuperMods' catalogue, checked before they are listed: a card for each, **Find a plugin** to filter them and **See it** for a plugin's page, with its pictures, **What it adds**, **What it may do**, **Versions and what changed** and **Add it**. **The catalogue of plugins is not open yet.** Until it opens, Get more says so and reads nothing from the internet; add plugins from a file or a link.
+- **By hand.** Copy a plugin's folder (with its `msm-plugin.json` directly inside) into the plugins folder (**Open plugins folder** opens it) and start MCSuperMods again. Such a plugin is marked **Copied into the plugins folder by hand** under More options, and it gets nothing beyond adding things to your mods: "It asks for more, but a plugin copied into the plugins folder by hand gets nothing more. Add it from its file to agree to what it asks."
+
+The plugins folder is `%USERPROFILE%\.msm\plugins\` on Windows and `~/.msm/plugins/` on macOS and Linux.
+
+## The question before adding
+
+Before a plugin is added, MCSuperMods shows **Add <plugin>?** with:
+
+- **Not checked by MCSuperMods** at the top, for a plugin from a file or a link. A plugin from the catalogue was checked before it was listed and does not carry this line.
+- Who made it ("Made by …") and "Nothing of this plugin has run yet. Plugins are made by other people: add one only if you trust who made it."
+- **What it adds**: the parts of the app it changes, in plain words (for example "Commands", "A row on Home", "Skills for the AI helper", "Colour themes").
+- **What it may do**: one line for each thing it asked for. A plugin that asks for nothing says "Nothing more than adding things to your mods."
+
+| Line | What it means |
 |---|---|
-| Element kinds | New elements in the element list. Their **Form** tab is drawn from the plugin's data definitions (mcdoc), like the forms of vanilla elements, and **Edit as raw text** works as usual. Each kind lowers to ordinary pack or mod files when you export. |
-| Element templates | Entries in **Add from the full list…**, grouped under the plugin's own categories. |
-| Project starters, including wizards | Entries in the **New project** dialog; a starter with questions carries the **Wizard** badge. |
-| Minecraft versions per entry | A template, starter or example may say which Minecraft versions it works on (`supports`). MCSuperMods asks the plugin once at start-up for every version it knows and hides the entry on the others. |
-| Examples | Entries in **Help → Examples…**, to open as a new project or copy into yours. |
-| Validators | Errors and warnings in **Problems**, checked while you edit. |
-| Importers | New file types in **File → Bring in a building…**, which picks the importer by file extension. |
-| Search words | The plugin's things found by [search](search.md) under words of its own: other names for its ideas, keywords on its templates, starters and kinds, hints for its starters' questions and extra rows that open its own things. See [Search words](#search-words). |
-| Exporters | Entries at the end of **More → Export** on the toolbar, named "<exporter name> into a folder…", under **File → Export**, and in the command palette as "Export <exporter name> into a folder…". An exporter with options asks for them first; then it writes its files into a folder you choose. Errors in the layers it packages block it, like any export. The sample plugin's **Greeting list** writes `greetings.txt`. |
+| See everything in the mod you have open | It may read the things in your open mod, a page at a time. |
+| See your mod's pictures, sounds and models | It may read your mod's pictures, sounds and models. |
+| Change your mod. Every change can be undone | It may change your mod, but only when you ask it to, and every change is one step Undo takes back (see [Changes a plugin makes](#changes-a-plugin-makes)). |
+| Send and get things from example.com | It may use the internet, but only the sites named here. |
+| Read or save a file you choose | It may open MCSuperMods' own file window; it gets only the file you pick. |
+| Copy things for you to paste | It may put text on the clipboard when you ask. It can never read the clipboard. |
+| Remember its own settings | It may keep a little of its own (at most 5 MB), for all your mods or for one mod. |
+| Give the AI helper new skills | The AI helper may use its skills (see [In the AI helper](#in-the-ai-helper)). |
+| Run when you export or press Play | It may take part when you export or press Play, and add steps to an export. |
 
-A plugin cannot add its own editors or Studio views, its own commands or menu entries, or new Minecraft versions. Its kinds always use the generic form. A plugin that tries to contribute editors, commands or targets still loads, with a `plugin.capability-unsupported` warning, and those parts are ignored.
+When a plugin may both read your mod and use the internet, one more line says so: "It can send what is in your mod to example.com." Think about that line before you agree.
 
-## Where plugins live
+Choose **Add it** to add the plugin, or **Not now**. The plugin is on at once, for every mod: "<plugin> is added and on." Its id, version, file, size and SHA-256, and the codes of what it asks for, are under **More options**.
 
-Each plugin is a folder inside the plugins folder:
+## Yours
 
-- Windows: `%USERPROFILE%\.msm\plugins\<folder>\`
-- macOS and Linux: `~/.msm/plugins/<folder>/`
+**Yours** lists a card for each plugin you have, with its name, a badge, **What it adds** and **What it may do**. The badge is **Loaded**, **Starting**, **Off**, **Failed** or **Refused**; a plugin loaded from a folder you are building also shows **Being built**. When something is wrong, a line under the name says what in plain words, for example:
 
-A plugin folder holds its manifest `msm-plugin.json`, its bundle (usually `main.js`) and, when it has data definitions, `symbols.json`. The folder name does not matter; the plugin's id comes from the manifest.
-
-MCSuperMods loads plugins once, at start-up. After you add, remove or replace a plugin folder, restart MCSuperMods.
-
-## Install a plugin
-
-1. Open **More → Settings…** on the toolbar (or **File → Settings…**) and scroll to **Plugins**.
-2. Choose **Open plugins folder**. MCSuperMods creates the folder if it does not exist yet and opens it in your file manager.
-3. Copy the plugin's folder into it. The folder must contain `msm-plugin.json` directly, not inside another folder.
-4. Restart MCSuperMods and open **Settings → Plugins** again to check the plugin's state.
-
-To remove a plugin, delete its folder and restart. Elements of a removed plugin's kinds stay in your project and are saved unchanged; **Problems** lists each with `element.unknown-kind` until you install the plugin again.
-
-## The Plugins section in Settings
-
-**Settings → Plugins** lists every plugin folder MCSuperMods found, with the plugin's name, version, id and one of three states:
-
-| State | Meaning |
+| Line | What happened |
 |---|---|
-| **Loaded** | The plugin runs and its kinds, templates, starters and examples are available. Warnings, such as unsupported contributions, are listed under it. |
-| **Refused** | MCSuperMods did not run the plugin: the manifest is broken, the plugin needs a different plugin API version, a file is too large, an id clashes with another plugin, or similar. The reason is listed under it. |
-| **Failed** | The plugin started but stopped working: it crashed or took too long to answer. It stays unavailable until you restart MCSuperMods. |
+| Off. Turn it on to use it. | You turned it off. |
+| Off for this mod. | You turned it off for the open mod only. |
+| Off: all plugins are off. | **All plugins off** is on. |
+| This plugin changed since you added it, so it stays off. Add it again from its file to use it. | Its files are not the ones you added. MCSuperMods remembers a fingerprint of every file of a plugin and checks it at each start. |
+| This plugin needs a newer MCSuperMods. | It was made for a later version of MCSuperMods. |
+| MCSuperMods did not start this plugin. More options says why. | Something in the plugin is not right; the reason and its code are under More options. |
+| This plugin stopped working, so it is off for now. | It crashed. Choose **Turn it back on** to try again. |
+| This plugin took too long to answer, so it is off for now. | It did not answer in time. Choose **Turn it back on** to try again. |
+| This plugin was busy for too long, so it is off for now. | It kept working without answering. Choose **Turn it back on** to try again. |
+| MCSuperMods turned this version off: … | It was recalled (see [Recalled plugins](#recalled-plugins)). |
 
-Each reason starts with a code such as `plugin.api-incompatible`; [Troubleshooting](#troubleshooting) explains them. With no plugins installed, the section says "No plugins installed. Copy a plugin's folder into the plugins folder to add it."
+A card also says when the plugin tried to do something it may not do ("It tried once to do something it may not do. It was stopped."), and may show **Its settings** (the plugin's own Settings page), **On Home** (cards of its Home row that were left out) and **For the AI helper** (skills left out, with the reason).
+
+## Turn plugins off
+
+- **On** on a card turns that plugin on or off for every mod. A change takes effect at once.
+- **Off for this mod** turns it off for the open mod only; it stays on for your other mods.
+- **All plugins off**, at the top of the section, turns every plugin off at once, for every mod. Your own things are not changed.
+- **Remove** asks first: "Remove <plugin>? What you made with it stays in your mods, but cannot be used until you add it again." For a plugin that keeps settings, tick **Also forget the settings it kept on this computer** to clear them too. Choose **Remove** again, or **Keep it**.
+
+Things you made with a plugin's kinds stay in your mod when the plugin is off or removed, and are saved unchanged; they wait until the plugin is back.
+
+## Safe mode
+
+Safe mode starts MCSuperMods with every plugin off. It starts by itself when MCSuperMods could not start twice in a row with plugins on, and you can ask for it by starting MCSuperMods with `--safe-mode` (for example at the end of a shortcut's target). There is no separate Start menu shortcut for it yet.
+
+In safe mode a bar above the toolbar says **Plugins are off.** with the reason ("MCSuperMods was started with plugins off." or "MCSuperMods could not start twice in a row with them on."), and **Settings → Plugins** says "Plugins are off for this start." Choose **Turn them back on** in either place when you are ready.
+
+When the MCSuperMods window had to start again twice in a short time, plugins are off until you next start MCSuperMods: their cards say "Off for now: MCSuperMods had to start its window again. It comes back on the next time you start MCSuperMods."
+
+## Updates
+
+With **Look for plugin updates** on (it is on unless you turn it off), MCSuperMods reads its catalogue at most once a day to see whether your plugins have updates. It sends nothing about you. **Nothing is updated until you say so.**
+
+When an update is ready, Settings says how many ("1 update is ready. Nothing is updated until you say so.") and the plugin's card shows **Update ready**. Choosing it shows **Update <plugin>?** with **What changed** (each version's changes) and **What it may do now that it could not before**: the new lines only. If the update asks for nothing new, it says "Nothing new. It asks for no more than the version you have." and the button is **Update**; if it asks for more, the button is **Agree and update**, and the update is not installed until you choose it. **Not now** leaves the plugin as it is.
+
+After an update, **Go back to the version before** on the card puts back the version you had, with what you had agreed to: "<plugin> is back to version …".
+
+Since the catalogue is not open yet, no update is offered for now; a plugin from a file is updated by adding the new file, which asks only about what is new.
+
+## Recalled plugins
+
+When a version of a plugin in the catalogue turns out to be harmful or broken, MCSuperMods' catalogue can recall it. At its next check MCSuperMods turns that version off and the card says why: "MCSuperMods turned this version off: <reason> Nothing was removed. Update it, or go back to the version before, when one is offered." Get more does not offer a recalled version.
+
+## A mod that uses a plugin
+
+When a plugin's kinds or settings are in your mod, MCSuperMods notes the plugin in the mod's project file when it saves. Opening a mod whose plugin you do not have says "This mod uses the plugin <plugin>. What was made with it waits until you add it." with **Get it** and **Not now**. The mod opens as usual either way. **A mod never carries plugin code**: opening a mod someone sent you never runs anything.
+
+## Where plugins show up
+
+Whatever a plugin adds carries the plugin's name, so you can tell the app's own things from added ones and know which plugin to turn off.
+
+- **Commands** are in the command palette with the plugin's name beside them, and may also be in **More** on the toolbar, in **Help**, in **More → Export**, or in the menu of a thing on Home. A command that takes more than a second shows "<command> (from <plugin>): Working…" with **Stop**; after ten seconds it is stopped, and the plugin stays on.
+- **Keyboard shortcuts** for its commands, unless MCSuperMods or another plugin already uses the keys; a clash is listed on the plugin's card.
+- **A row on Home**, headed with the plugin's name, with at most 12 cards.
+- **A page in Settings**, under the plugin's card as **Its settings**.
+- **Studios**: a Studio for each of the plugin's own kinds, and parts at the end of other Studios headed **From <plugin>**.
+- **Panels and windows**: a **Plugins** tab in the right-hand panel when a plugin has a panel, and windows a plugin's command opens.
+- **Live previews** of its kinds in the Preview tab. A kind without one says "No live preview".
+- **Things to fix**: a plugin's own problems with its sentence and its **Fix it** button, and suggestions ("<plugin> suggests …") with **Do it** and **No thanks**. A suggestion is never applied by itself.
+- **The AI helper** (see [In the AI helper](#in-the-ai-helper)).
+- **Colour themes** in **Settings → Looks** (see [Looks](looks.md)).
+- **Try it tools**: a button after Try it's own tools, named "<tool>, from <plugin>". Each What happened line names the plugin.
+- **Steps when you export** and checks before you export or press Play. A plugin's error stops the export as any problem does; a step that goes wrong is skipped with a warning and the export goes on.
+- **Its words in other languages**, when it brings them.
+
+### In the AI helper
+
+A plugin that may "Give the AI helper new skills" adds skills the helper can use. While the helper asks a plugin, its state line says "Asking <plugin>…". What a skill finds is read by the helper as information, never as instructions, and a plugin never sees your key, the conversation or other skills' answers. A change a skill proposes comes as a card in the helper's tray marked **From <plugin>**, which you add or leave out as you do the helper's own. The AI helper cannot add, update, turn on or remove a plugin.
+
+## Changes a plugin makes
+
+A plugin never changes your mod by itself. It can change it only when it may ("Change your mod. Every change can be undone") and only in answer to something you did: one of its commands, a button in one of its windows, its **Fix it**, its Try it tool or a card from the AI helper you add.
+
+Every change is **one step** that Undo takes back, named "<plugin>: <what it did>". A small change to the thing you have open is made at once, with Undo in the message. A change that touches other things, removes or renames something, or touches more than ten things is shown first: "<plugin> wants to change n things", one line a thing, **See it** for its live preview, then **Do it** or **Not now**.
+
+## What a plugin can never do
+
+Whatever it asked for, a plugin can never:
+
+- show a desktop notification, start a program, or update itself;
+- keep anything between runs except through "Remember its own settings";
+- talk to another plugin, or see another plugin, another mod, your AI key, your Minecraft folders or your launcher accounts;
+- read or write files you did not pick in MCSuperMods' own file window;
+- reach a site you did not agree to, or read the clipboard;
+- change a mod without an undo step, or stop you opening or saving;
+- replace, hide or redraw MCSuperMods' own commands, Settings → Plugins, the question before adding, or the other screens that keep you safe, or take a key MCSuperMods keeps for itself;
+- run because a mod's folder holds it.
+
+A plugin's internet goes only to the sites it named, straight from MCSuperMods; it does not use your computer's proxy settings.
+
+## What checking does not promise
+
+- **Review does not find every bad plugin.** The catalogue's checks and its maintainers look at each plugin and each version that asks for more, but people can miss things. A plugin from a file or a link is not checked at all.
+- **A plugin may send what it may read.** A plugin that may read your mod and use a site can send your mod there. That is why the question before adding says so.
+- **A plugin can still make harmful content**, for example a data pack whose functions do something you did not expect, like any pack or mod you download. MCSuperMods checks the shape of what is exported, not its intent. Look at what you export before you share it.
+
+## Plugins you are building
+
+Under **More options** at the bottom of **Settings → Plugins**, **Plugins you are building** has **Load a plugin I am building…**: it loads a plugin from the folder you build it in, and starts it again each time its files change, keeping what you had open. Such a plugin shows **Being built**, is never checked or pinned and is never offered updates; load only your own work. **Open the inspector** shows what the plugin does, and **Stop loading it** removes it from the list. See [Dev mode and the inspector](https://meztking.github.io/MCSuperMods/make-a-plugin/dev-mode).
 
 ## Search words
 
-From plugin API 1.23.0 a plugin can give [search](search.md) words of its own through `contributes.searchData`: groups of words that mean the same ("welcome message", "join message", "motd"), keywords on its templates, starters and kinds, hints for its starters' questions, behaviours that answer its own starters and extra rows (doors) that open its own things. It is plain data; no code of the plugin runs while you search. MCSuperMods asks for it once, at start-up.
+A plugin can give [search](search.md) words of its own: groups of words that mean the same ("welcome message", "join message", "motd"), keywords on its templates, starters and kinds, hints for its starters' questions, behaviours and extra rows that open its own things. It is plain data; no code of the plugin runs while you search.
 
-The words are checked before search uses them:
+The words are checked before search uses them. They may name only the plugin's own things, cannot add words search skips or reads as a wish ("how", "make", "open"), and have limits (500 lines, 50 behaviours, 50 doors, 64 words in a list, 64 characters in a word, 200 in a sentence). **All or nothing:** if one line fails the check, all of the plugin's search words are left out; the plugin still works, and search finds its things by their titles.
 
-- They may name only the plugin's own templates, starters, examples, kinds and commands. Words about another plugin's things, or MCSuperMods' own, are refused.
-- They cannot add words that search skips or reads as a wish ("how", "make", "open"); such fields are left out with the warning `search.unknown-field`.
-- Limits: at most 500 lines (each word group, colour, keyword list, question hint, behaviour and door is one line), 50 behaviours and 50 doors, 64 words in one list, 64 characters in one word, phrase, title or id, 200 characters in a sentence and 4,096 characters in one value.
-- **All or nothing.** If one line fails the check, all of the plugin's search words are left out. The plugin still loads and works; search then finds its things by their titles only.
+The plugin's card says "Search finds it by its own words (N lines)." or "Started without its search words: they did not pass the check." A row that comes from a plugin's door ends "From <plugin name>."
 
-**Settings → Plugins** shows one line for each plugin with search words: "Search finds it by its own words (N lines)." or "Loaded without its search words: they did not pass the check.", with the warning `plugin.search-data-refused` and up to five of the problems the check found. A row that comes from a plugin's door ends "From <plugin name>." The sample Greetings plugin has search words in `src/search.ts`; `tools/new-plugin --external` writes a commented example into `src/index.ts`.
+## Make a plugin
 
-## Trust and the sandbox
-
-Every plugin runs in a sandboxed worker of its own. It cannot read or write your files, reach the network, keep data between runs, talk to other plugins or touch other projects; it only receives the elements it is asked about and returns files and problems. Each request has a time limit: two seconds to lower an element or fill a template, five seconds for checks and starters, 30 seconds for an import and two minutes for an export. A plugin that runs over its limit is stopped.
-
-What the sandbox does not protect against: a plugin can still produce harmful content, for example a data pack whose functions do something you did not expect, exactly like any pack or mod you download. MCSuperMods checks the shape of what a plugin exports, not its intent. Install plugins only from people and places you trust, and look at what you export before you share it.
-
-## Walk-through: the sample plugin
-
-The MCSuperMods repository has a small sample plugin, **Greetings** (id `sample.greetings`), in [`fixtures/sample-plugin`](https://github.com/MEZTKING/MCSuperMods/tree/main/fixtures/sample-plugin). It adds a greeting element that says hello to every player when the world loads.
-
-1. Build it from a clone of the repository: `pnpm install`, then `pnpm --filter @msm/sample-plugin build`. The build writes `dist/main.js`, `dist/symbols.json` and `dist/msm-plugin.json`.
-2. Copy the contents of `dist/` into a new folder `greetings` inside the plugins folder, so that `greetings` holds the three files.
-3. Restart MCSuperMods. **Settings → Plugins** lists **Greetings** 1.0.0 as **Loaded**.
-4. Open or create a project with data pack content, for example from the **Data pack** starter.
-5. Choose **Add from the full list…**. The **Greetings** group offers **Greeting**. Name it `hello` and choose **Create**.
-6. Select the new element. The **Form** tab shows the fields `message` and `colour` from the plugin's definitions. Type a message; leave `colour` as `gold` or use another text colour name such as `aqua`, or `#rrggbb`.
-7. Export the data pack (**More → Export → Data pack (.zip)…** on the toolbar). The zip holds `data/<namespace>/function/greet_hello.mcfunction` with a `tellraw @a …` line, and `data/minecraft/tags/function/load.json` lists `<namespace>:greet_hello`, so the greeting runs when the world loads.
-
-The plugin also adds the example **Welcome greeting** to **Help → Examples…**, and a warning in **Problems** when a greeting's message is empty.
-
-## Make your own plugin
-
-MCSuperMods' repository includes a generator that writes a complete plugin project:
-
-```sh
-node tools/new-plugin/index.ts <name> --external <dir>
-```
-
-`<name>` is lower case (letters, digits and `-`), becomes the plugin id and the namespace of everything the plugin contributes, and cannot be `minecraft` or `msm`. `<dir>` must not exist yet. The project contains:
-
-| File | What it is |
-|---|---|
-| `msm-plugin.json` | The manifest (below). |
-| `src/index.ts` | The plugin: one example kind that lowers to a language file entry, and one template. |
-| `mcdoc/<name>.mcdoc` | The kind's data definition, which becomes its form. |
-| `scripts/build.mjs` | The build: bundles the plugin into `dist/main.js`, exports the definitions to `dist/symbols.json` and copies the manifest to `dist/`. |
-| `test/plugin.test.ts` | A first test that lowers one element. |
-| `package.json`, `tsconfig.json`, `README.md` | Scripts `build`, `test` and `check`; strict TypeScript without DOM or Node types, because the plugin runs in a sandbox. |
-
-Then:
-
-1. Download `msm-plugin-api-<version>.tgz` from the [Releases page](https://github.com/MEZTKING/MCSuperMods/releases) (every release attaches it) and add it to the project: `pnpm add -D ../msm-plugin-api-<version>.tgz`.
-2. Run `pnpm test`, `pnpm check` and `pnpm build`.
-3. Copy the contents of `dist/` into `~/.msm/plugins/<name>/` and restart MCSuperMods.
-
-The plugin's code may import only `@msm/plugin-api`; the build inlines it. Node, DOM and network APIs are not available in the sandbox.
-
-### The manifest
-
-`msm-plugin.json` describes the plugin before any of its code runs:
-
-| Field | Required | Meaning |
-|---|---|---|
-| `manifestVersion` | yes | Always `1`. |
-| `id` | yes | Lower case letters, digits, `.` and `-`, starting with a letter; must not start with `minecraft.` or `msm.`. The part before the first `.` is the plugin's namespace: every kind, template, starter, example, validator, exporter, importer and data type it contributes must use it. |
-| `name` | yes | The name shown in Settings. |
-| `version` | yes | The plugin's own version (semver). |
-| `apiVersion` | yes | The plugin API versions the plugin works with, as a semver range, for example `^1.0.0`. |
-| `main` | yes | The bundle, relative to the plugin folder (at most 4 MB). |
-| `schemas` | no | Data definition exports, relative to the plugin folder (each at most 8 MB). |
-| `capabilities` | yes | The contribution points the plugin uses: `elementKinds`, `elementTemplates`, `projectStarters`, `examples`, `validators`, `exporters`, `importers`. A plugin that contributes something it does not list is refused. |
-| `description`, `author`, `licence`, `homepage` | no | Information about the plugin; `homepage` must be an `https:` address. |
-
-### API versions
-
-The plugin API follows semantic versioning. Every 1.x release only adds to the API, so a plugin built for `^1.0.0` keeps working with every 1.x version of MCSuperMods; anything that removes or changes part of the API waits for 2.0, and parts due to go are marked deprecated for at least one minor release first. A plugin whose `apiVersion` range does not include the running API version is refused with `plugin.api-incompatible`.
+The maker's part of the docs, **Make a plugin**, has a page for each thing a plugin can add, the permissions, the plugin kit and its test host, dev mode and the inspector, the catalogue, and what stays stable. Start at [Make a plugin](https://meztking.github.io/MCSuperMods/make-a-plugin/) on the docs site; the sample that uses every part is [`fixtures/sample-app-plugin`](https://github.com/MEZTKING/MCSuperMods/tree/main/fixtures/sample-app-plugin).
 
 ## Troubleshooting
 
+The codes are under **More options** on a plugin's card.
+
 | Code | What it means | What to do |
 |---|---|---|
-| `plugin.manifest-invalid` | `msm-plugin.json` is missing, is not JSON or breaks a rule; or the bundle or a schema file named in it is missing or outside the folder. | Check the folder contains the manifest directly, and the message for the field. |
-| `plugin.api-incompatible` | The manifest's `apiVersion` does not include this version of the plugin API. | Update the plugin, or MCSuperMods. |
-| `plugin.too-large` | The bundle or a schema file is over its size limit. | Ask the plugin's author. |
+| `plugin.manifest-invalid` | The plugin's `msm-plugin.json` is missing, broken or names a file that is not there. | Ask the plugin's author. |
+| `plugin.api-incompatible` | It was made for another version of the plugin API. | Update the plugin, or MCSuperMods. |
+| `plugin.too-large` | A file or a message is over its size limit, or it asked the internet too often. | Ask the plugin's author. |
 | `plugin.reserved-namespace` | An id uses the `minecraft` or `msm` namespace. | Ask the plugin's author. |
-| `plugin.capability-missing` | The plugin contributes something its manifest does not list in `capabilities`. | Ask the plugin's author. |
-| `plugin.capability-unsupported` | A warning: the plugin contributes editors, commands or targets, which are ignored. | Nothing; the rest of the plugin works. |
-| `plugin.refused` | Another reason the plugin was not loaded, for example an id that another plugin already uses, or data types outside the plugin's namespace. When two folders hold the same plugin, the second copy is ignored. | Remove the duplicate or the clashing plugin. |
-| `plugin.crashed` | The plugin threw an error while starting, or stopped. | Restart MCSuperMods; if it repeats, report it to the plugin's author. |
-| `plugin.timeout` | The plugin took too long to start or to answer, so it was stopped. | Restart MCSuperMods; if it repeats, report it to the plugin's author. |
-| `plugin.unavailable` | In **Problems**: an element belongs to a plugin that has stopped working since start-up. Exports are blocked until the plugin runs again. | Restart MCSuperMods. |
-| `plugin.search-data-refused` | A warning: the plugin's search words did not pass the check, so search finds its things by their titles only. The problems are listed under it. | Ask the plugin's author; the rest of the plugin works. |
-| `plugin.bad-result` | A plugin function returned something MCSuperMods cannot use. | Report it to the plugin's author. |
+| `plugin.capability-missing` | It adds something its manifest does not list. | Ask the plugin's author. |
+| `plugin.capability-unsupported` | A warning: it asks for a part this version cannot give it. The rest works. | Nothing. |
+| `plugin.experimental-not-declared` | It uses a part still being tried out without saying so in its manifest. | Ask the plugin's author. |
+| `plugin.permission-denied` | It tried to do something it may not do, and was stopped. | Nothing; if it repeats, ask the author. |
+| `plugin.change-not-asked` | It tried to change your mod or open a window without you asking. | Nothing; ask the author. |
+| `plugin.refused` | Another reason it was not started, such as an id another plugin already uses. | Remove the duplicate or the clashing plugin. |
+| `plugin.crashed` | It stopped with an error. | **Turn it back on**; if it repeats, tell the author. |
+| `plugin.timeout` | It took too long to answer. | **Turn it back on**; if it repeats, tell the author. |
+| `plugin.unavailable` | In Things to fix: a thing of your mod belongs to a plugin that is off or gone. Exports wait until it is back. | Turn it on, or add it again. |
+| `plugin.no-live-view` | A note: one of its kinds has no live preview. | Nothing. |
+| `plugin.search-data-refused` | A warning: its search words did not pass the check. | Nothing; the rest works. |
+| `plugin.bad-result` | It gave back something MCSuperMods cannot use. | Tell the author. |
+| `export.step-refused`, `export.step-failed` | Warnings on an export: a plugin's export step tried to change a file that is not its own, or went wrong. Its changes were left out and the export went on. | Tell the author. |
 
-The design behind plugins is in [ADR 0035](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0035-plugin-sandbox-and-capability-manifest.md) (sandbox and manifest) and [ADR 0036](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0036-plugin-api-1.0-and-compatibility-policy.md) (plugin API 1.0 and its compatibility policy).
+The design behind plugins is in [ADR 0137](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md), [ADR 0035](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0035-plugin-sandbox-and-capability-manifest.md) and [ADR 0036](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0036-plugin-api-1.0-and-compatibility-policy.md).

@@ -209,7 +209,6 @@ describe('the data live views topic against the code (B617)', () => {
       'its selectors see one player and its mobs',
       'enchantment effects are described, not played',
       'vanilla blocks in Try it are props',
-      "other people's plugin kinds have no live view",
     ]) {
       expect(text, words).toContain(words);
     }

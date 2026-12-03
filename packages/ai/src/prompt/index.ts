@@ -19,6 +19,7 @@ import { MOBS_AND_COMMANDS } from './mobs-commands';
 import { HOW_TO_WORK } from './modes';
 import { PARTICLES, SCRIPT_API_13 } from './particles';
 import { PLANTS_AND_STORAGE } from './plants-storage';
+import { PLUGINS } from './plugins';
 import { PORTALS } from './portals';
 import { RULES } from './rules';
 import {
@@ -59,6 +60,7 @@ export * from './mobs-commands';
 export { HOW_TO_WORK, PLAN_FIRST_ABOVE } from './modes';
 export * from './not-available';
 export * from './plants-storage';
+export { PLUGINS_PROMPT_LABELS, PLUGINS_PROMPT_TOOL_NAME } from './plugins';
 export * from './rules';
 export { SCRIPT_API_PROMPT_VERSIONS, type ScriptApiPromptVersion } from './scripts';
 export * from './speaking';
@@ -121,6 +123,7 @@ const PARAGRAPHS = [
   LOOKS,
   APP_MAP,
   UPGRADE,
+  PLUGINS,
   CORE_TAIL,
 ].join('\n');
 

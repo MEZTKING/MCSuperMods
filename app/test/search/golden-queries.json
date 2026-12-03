@@ -1380,7 +1380,8 @@
       "class": "setting",
       "mode": "easy",
       "expect": "setting:plugins-all-off",
-      "reason": "B845: All plugins off, and safe mode's Turn them back on."
+      "same": ["guide:plugins#turn-plugins-off"],
+      "reason": "B845: All plugins off, and safe mode's Turn them back on. B861: the guide's section Turn plugins off (On, Off for this mod, All plugins off, Remove) answers the same question."
     },
     {
       "q": "how many backups to keep",
@@ -2267,6 +2268,90 @@
       "mode": "easy",
       "expect": "command:gameType:prison",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+    },
+    {
+      "q": "add plugin",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "guide:plugins#plugins",
+      "same": ["guide:plugins#get-a-plugin", "setting:plugins-add-file"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. The Plugins page answers first, as before B861; its Get a plugin section and Add a plugin from a file… count as the same result."
+    },
+    {
+      "q": "turn off plugins",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-all-off",
+      "same": ["guide:plugins#turn-plugins-off"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. All plugins off, or the guide's Turn plugins off."
+    },
+    {
+      "q": "safe mode",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-all-off",
+      "same": ["guide:plugins#safe-mode"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. Safe mode's Turn them back on sits in the All plugins off line; the guide's Safe mode explains it."
+    },
+    {
+      "q": "theme",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:looks",
+      "same": ["guide:looks#looks", "guide:looks#themes-from-plugins"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. Settings > Looks, or the Looks page."
+    },
+    {
+      "q": "dark colours",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:looks",
+      "same": ["guide:looks#looks"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use."
+    },
+    {
+      "q": "light mode",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:looks",
+      "same": ["guide:looks#looks"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use."
+    },
+    {
+      "q": "plugin updates",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-look-for-updates",
+      "same": ["guide:plugins#updates"],
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use."
+    },
+    {
+      "q": "plugin catalogue",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-get-more",
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. Get more is the catalogue."
+    },
+    {
+      "q": "install plugin from link",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-add-link",
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use."
+    },
+    {
+      "q": "load a plugin i am building",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:plugins#plugins-you-are-building",
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. Load a plugin I am building… sits under More options, which the settings catalogue does not list; the guide's section names it."
+    },
+    {
+      "q": "what can a plugin never do",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:plugins#what-a-plugin-can-never-do",
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use."
     }
   ]
 }

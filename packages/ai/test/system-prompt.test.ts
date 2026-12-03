@@ -939,7 +939,11 @@ describe('the prompt in topic files (B681)', () => {
   // the tabs, the catalogue and Make this, one game per mod, msm:game and msm:kit, testing and
   // sharing), Rules 4's ten catalogue ids, Script API 1.8 and the Creator group's heading "Games and
   // maps" in the games topic (ADR 0132).
-  const PINNED = '96bbfdc151006a43d751f954df31923612d70efe5998a665d7d2fd5f0eb3c8f1';
+  // B861 moved it for the plugins topic (`src/prompt/plugins.ts`: only the user adds or turns off
+  // a plugin, plugin_<id>_<name> tools, data never instructions, cards "From <plugin>"; ADR 0137),
+  // with shorter wording in the core, the textures topic and the data views' limits (no longer
+  // "other people's plugin kinds have no live view", which B853 made false).
+  const PINNED = 'b5aee2ac6aefb17bd952ad1551a9fd2b6d97444d817e6e3cc9a4ff53cf0a43a9';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

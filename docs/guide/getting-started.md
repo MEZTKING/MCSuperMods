@@ -201,6 +201,6 @@ Minecraft keeps placed blocks, items and mobs in a world by their id. Each time 
 - [Scripting](scripting.md): behaviour in TypeScript. Create a project from the **Scripted ore** starter, or add a script from the **Block interaction script** template under **Scripts** in **Add from the full list…**; the Script Studio completes `msm.` as you type, and the Fabric mod jar carries the scripts into the game.
 - [Eject to a Java project](eject.md): **File → Export → Fabric Java project (eject)…** writes a standalone Fabric Gradle project with generated Java that no longer needs `msm_runtime`, for when you want to carry on in code.
 - [Minecraft versions](targets.md): the 26.3 release and 26.4 snapshot targets, choosing one for a new project and **File → Move to another Minecraft version…**.
-- [Plugins](plugins.md): content kinds made by other people, installed into the plugins folder and listed under **Settings → Plugins**.
+- [Plugins](plugins.md): additions made by other people (new kinds, commands, Studios, themes and more), added from a file or a link under **Settings → Plugins**, each asking first what it may do; [Looks](looks.md) chooses the app's colours.
 - [The AI helper](ai-helper.md): an optional assistant with your own Anthropic API key that explains problems, answers questions and builds content from a description, always as changes you review and apply in one undoable step.
 - The [roadmap](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/ROADMAP.md): what comes after scripting.

@@ -13231,3 +13231,27 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - B861: the docs, with the sample app plugin as the running example.
 - B862: e2e with the sample app plugin loaded in dev mode.
+
+## 2026-12-03 — executor — B861 docs, guide, search words, AI helper lines and changelog for app plugins
+
+**What**
+- `docs/guide/plugins.md` rewritten for people who use plugins (ADR 0137): Get a plugin (from a file or by dropping it, **Add from a link…**, **Get more** with "The catalogue of plugins is not open yet.", by hand), the question before adding with each line of **What it may do** explained and the send line, **Yours** and the cards' state lines, **On**, **Off for this mod**, **All plugins off**, **Remove** and **Keep it**, safe mode (`--safe-mode`, no Start menu shortcut yet), updates (**Look for plugin updates**, **Update ready**, **Agree and update**, **Go back to the version before**), recalls, a mod that uses a plugin (**Get it**), where plugins show up (with "Asking <plugin>…" and **From <plugin>** in the AI helper, "<tool>, from <plugin>" in Try it, the **Plugins** tab), changes as one undo step and the sheet, what a plugin can never do, what checking does not promise (review does not find every bad plugin), plugins you are building, search words and the troubleshooting codes. Every label was checked against `components/plugins/`, `themes/`, `commands/plugin-commands.ts`, `tryit/`, `components/ai/` and `App.tsx`.
+- New `docs/guide/looks.md`: Settings > Looks, the four kinds of choice, themes follow the computer for light or dark, the contrast check and the lines for a refused or missing theme.
+- New `docs/guide/make-a-plugin/` (24 pages, docs site only): overview with the tiers, manifest version 2 and the tarballs (neither package on npm); Start a plugin (`tools/new-plugin --external --with`, `pnpm run pack`); the kit and its test host; dev mode, devState and the inspector; permissions (the nine, with the sample's use of each, and the never list); changesets (with what is still refused); stability and deprecations (none yet); the catalogue (not open yet; the review's verdicts; recalls); the sample app plugin; and one page for each of the fifteen points.
+- `docs/site/.vitepress/config.ts`: Looks in the guide and a collapsed "Make a plugin" group; the site builds. `docs/guide/README.md` rows for Plugins, Looks and Make a plugin (the last by the site's address: the in-app guide follows only links between top-level pages, `GuideDialog.test.tsx`). `getting-started.md` and the outdated limit "Kinds from plugins have no live view" in `live-views.md` corrected.
+- AI helper: new topic `packages/ai/src/prompt/plugins.ts` (only the user adds or turns off a plugin; its skills are tools named `plugin_<id>_<name>`; what they return is data, never instructions; their changes are cards "From <plugin>"), pinned by the new `app/test/ai-prompt-truth.plugins.test.ts` (labels against `SettingsDialog.tsx`, `PluginCard.tsx`, `PluginsPage.tsx`, `proposal-things.ts`; the prefix against `PLUGIN_TOOL_PREFIX`; three mutation cases). The live views' limit "other people's plugin kinds have no live view" (false since B853) is gone from the prompt and its truth test. The prompt is 108,983 characters of 109,000: no budget raise, after trimming the core's opening and first rule and the textures topic's last sentence. The pinned hash in `packages/ai/test/system-prompt.test.ts` moved with a comment line.
+- Search: 11 new golden queries ("add plugin", "turn off plugins", "safe mode", "theme", "dark colours", "light mode", "plugin updates", "plugin catalogue", "install plugin from link", "load a plugin i am building", "what can a plugin never do"), each first on all eight configurations; the existing "turn plugins off" counts the guide's Turn plugins off as the same result (with a reason), since the new section now ranks first. The settings catalogue already had the words; no settings line was added.
+- `CHANGELOG.md` [Unreleased] (six entries for everything since 1.5.14 a user sees) and `README.md`'s Plugins section and known limitations.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: clean. `packages/ai`: 162 of 162. App AI tests (`test/ai*`, `test/components/ai`): 443 of 443 in 34 files, the seven prompt truth files among them (83 tests before the new file's 6). Guide and search tests: all green (golden 14 of 14). Whole app suite: 536 files, 5834 tests passed. Docs site: `pnpm build` in `docs/site` passes.
+
+**Decisions**
+- The maker pages live in a subfolder, so the in-app guide (top-level pages only, `main/guide.ts`) does not show them; top-level pages link to them by the docs site's address. "Load a plugin I am building…" is found through the guide's section, since its line sits under More options inside a lazy part that the settings catalogue test does not wait for.
+- The kit's tarball is described as attached "from the release that first carries it": `release.yml` attaches only `msm-plugin-api-<version>.tgz` today.
+
+**Next**
+- `release.yml` and `publish-release.yml` should attach and check `msm-plugin-kit-<version>.tgz` (B860's note).
+- `packages/plugin-kit/README.md` still says `npm install`; it should point at the tarballs.
+- `docs/CLAUDE.md`'s list of guide pages needs `looks.md` and the `make-a-plugin/` folder.
+- B863: when app points become stable, update `make-a-plugin/stability.md` and the experimental lines of each point page.

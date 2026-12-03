@@ -172,7 +172,7 @@ The views are previews, not the game. **Play** is the real check.
 | **Selectors see one player and Try it's mobs** | Try it has one player in an area 48 by 48 blocks and 32 high: `@a` is that one player, and places outside the area are said. |
 | **An enchantment's effects are described, not played** | Fights and movement are not simulated, so **What it does** lists them in words. |
 | **Vanilla blocks in Try it are props** | A transformer or a rule for a vanilla block changes the prop; the block's other behaviour is not there. |
-| **Kinds from plugins have no live view** | Elements of kinds that third-party plugins add keep their form, as before. |
+| **Kinds from plugins show what their plugin gives** | A kind a plugin adds shows the live views of the files it makes, a picture or screen its plugin draws, or "No live preview" when the plugin gives none ([Plugins](plugins.md#where-plugins-show-up)). |
 
 ## Limits of looks and sounds
 
