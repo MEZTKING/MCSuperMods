@@ -1709,6 +1709,11 @@ export interface InstalledPlugin {
   packageSha256: string | null;
   /** The version kept for "Go back to the version before", if any. */
   previousVersion: string | null;
+  /**
+   * Since B858: why the catalogue turned this version off (status `recalled`, ADR 0137 D8), with
+   * the link to its note; absent or `null` when it is not recalled.
+   */
+  recall?: PluginRecallInfo | null;
   /** Why it does not start, in plain words (`plugin.*` codes). */
   problems: Problem[];
 }
@@ -1745,6 +1750,11 @@ export interface StagedPluginPackage {
   replaces: { version: string; granted: PluginPermission[] } | null;
   /** The permissions it asks for that the installed version was not granted (all, when new). */
   newPermissions: PluginPermission[];
+  /**
+   * Since B858: where it comes from. Only `catalogue` was checked by MCSuperMods; a file or a
+   * link says "Not checked by MCSuperMods". Absent means a file.
+   */
+  source?: Exclude<PluginSource, 'folder'>;
 }
 
 /** The outcome of checking a package. */
@@ -1798,6 +1808,104 @@ export interface DevPluginChange {
   events: number;
   /** The folder as it is now. */
   plugin: DevPlugin;
+}
+
+// --- The catalogue (ADR 0137 D8, D9; B858) ---------------------------------------------------
+
+/** Why a version of a plugin was turned off by the catalogue (its recall list). */
+export interface PluginRecallInfo {
+  /** Why, in plain words. */
+  reason: string;
+  /** An `https:` page that says more, or `null`. */
+  note: string | null;
+  /** When, `YYYY-MM-DD`. */
+  date: string;
+}
+
+/** One version of a plugin, as the catalogue's index lists it (format version 1). */
+export interface CatalogueVersion {
+  version: string;
+  /** The package's `https:` URL. */
+  url: string;
+  /** The SHA-256 of the package that the catalogue's review saw. */
+  sha256: string;
+  /** The package's size in bytes. */
+  size: number;
+  /** The plugin API range. */
+  api: string;
+  /** What it may do. */
+  permissions: PluginPermission[];
+  /** The points it contributes ("What it adds"). */
+  capabilities: string[];
+  /** The experimental points it uses. */
+  experimental: string[];
+  /** Whether every kind a player can see or hear has a live view. */
+  livePreview: boolean;
+  /** What changed, in plain words. */
+  changelog: string;
+  /** When it was listed, `YYYY-MM-DD`. */
+  date: string;
+}
+
+/** One plugin of the catalogue's index. */
+export interface CataloguePlugin {
+  id: string;
+  name: string;
+  sentence: string;
+  author: string;
+  source: string;
+  licence: string;
+  /** Paths relative to the index's folder: `<id>/pictures/<name>.png`. */
+  pictures: string[];
+  /** Newest first. */
+  versions: CatalogueVersion[];
+}
+
+/** One recalled version (`*`: every version). */
+export interface CatalogueRecall {
+  id: string;
+  version: string;
+  reason: string;
+  date: string;
+  note?: string;
+}
+
+/** The catalogue's `plugins/index.json`, version 1, checked against its signature. */
+export interface CatalogueIndex {
+  indexVersion: 1;
+  plugins: CataloguePlugin[];
+  recalled: CatalogueRecall[];
+  /** The newest date in it, `null` when empty. */
+  updated: string | null;
+}
+
+/**
+ * When main reads the index again: `never` (the cached one), `auto` (the daily look for
+ * updates: only when its switch is on and a day has passed) or `open` (Get more was opened).
+ */
+export type CatalogueRefresh = 'never' | 'auto' | 'open';
+
+/**
+ * What main knows of the catalogue: `not-open` (no key ships yet), `ok` (a checked index),
+ * `offline`, `refused` (the index did not pass its check or is older than the one kept) or
+ * `not-checked` (none read yet).
+ */
+export type CatalogueState = 'not-open' | 'ok' | 'offline' | 'refused' | 'not-checked';
+
+/** The catalogue as Settings > Plugins shows it. */
+export interface CatalogueView {
+  /** Whether the app carries the catalogue's key (the catalogue is open). */
+  open: boolean;
+  /** The outcome of this ask. */
+  state: CatalogueState;
+  /** A plain sentence for `offline`, `refused` and `not-open`; otherwise `null`. */
+  message: string | null;
+  /** Settings > Plugins > Look for plugin updates. */
+  lookForUpdates: boolean;
+  /** When the index kept was read (ISO 8601), `null` before the first. */
+  checkedAt: string | null;
+  /** The checked index kept (even when offline), `null` when there is none. */
+  index: CatalogueIndex | null;
 }
 
 /** The plugins part of {@link PlatformAdapter}. */
@@ -1854,6 +1962,17 @@ export interface PluginsPlatform {
   devRemove?(id: string): Promise<DevPlugin[]>;
   /** Tells `listener` when a dev folder changed; returns the undo. */
   onDevChange?(listener: (change: DevPluginChange) => void): () => void;
+  // B858 (ADR 0137 D8, D9): the catalogue, links, updates and recall.
+  /** The catalogue's checked index, read again when `refresh` says it is due. */
+  catalogue?(refresh: CatalogueRefresh): Promise<CatalogueView>;
+  /** One picture of a listed plugin (a PNG as base64), or `null` when it cannot be shown. */
+  cataloguePicture?(id: string, path: string): Promise<string | null>;
+  /** Downloads a listed version, checks it against the signed index and stages it. */
+  stageFromCatalogue?(id: string, version: string): Promise<StagePluginResult>;
+  /** Downloads a package from an `https:` link and stages it. */
+  stageFromLink?(url: string): Promise<StagePluginResult>;
+  /** Settings > Plugins > Look for plugin updates. */
+  setLookForUpdates?(on: boolean): Promise<void>;
 }
 
 /**

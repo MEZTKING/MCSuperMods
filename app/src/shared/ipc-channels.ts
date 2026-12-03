@@ -124,6 +124,18 @@ export const InvokeChannels = {
   pluginsDevAnswer: 'msm:v1:plugins:devAnswer',
   /** Stops loading a dev folder; its files stay where they are. */
   pluginsDevRemove: 'msm:v1:plugins:devRemove',
+  // B858 (ADR 0137 D8, D9): Get more, links, updates and recall. Main reads the catalogue's
+  // signed index, checks and keeps it; the renderer never reaches the internet itself.
+  /** The catalogue's checked index (kept, or read again when due) and its switch. */
+  pluginsCatalogue: 'msm:v1:plugins:catalogue',
+  /** One picture of a listed plugin, read by main (a PNG as base64). */
+  pluginsCataloguePicture: 'msm:v1:plugins:cataloguePicture',
+  /** Downloads a listed version, checks it against the signed index and stages it. */
+  pluginsStageFromCatalogue: 'msm:v1:plugins:stageFromCatalogue',
+  /** Downloads a package from an `https:` link and stages it ("Not checked by MCSuperMods"). */
+  pluginsStageFromLink: 'msm:v1:plugins:stageFromLink',
+  /** Settings > Plugins > Look for plugin updates (at most once a day, ADR 0137 D9). */
+  pluginsSetLookForUpdates: 'msm:v1:plugins:setLookForUpdates',
   aiKeyStatus: 'msm:v1:ai:keyStatus',
   aiSetKey: 'msm:v1:ai:setKey',
   aiClearKey: 'msm:v1:ai:clearKey',
@@ -687,8 +699,8 @@ export type PluginSource = (typeof PLUGIN_SOURCES)[number];
 /**
  * A plugin's state as main sees it: `on`, or the first reason it does not start: turned `off`
  * by the user, `all-off`, `safe-mode`, `off-for-this-run` (the window stopped twice), `changed`
- * since it was installed, `invalid` (its manifest), or `missing` (in the lock file, but its
- * folder is gone).
+ * since it was installed, `recalled` by the catalogue (B858), `invalid` (its manifest), or
+ * `missing` (in the lock file, but its folder is gone).
  */
 export const PLUGIN_STATUSES = [
   'on',
@@ -697,6 +709,7 @@ export const PLUGIN_STATUSES = [
   'safe-mode',
   'off-for-this-run',
   'changed',
+  'recalled',
   'invalid',
   'missing',
 ] as const;
@@ -772,6 +785,8 @@ export const PluginProblemCodes = {
   off: 'plugin.off',
   /** Safe mode is on: every third-party plugin is off for this run. */
   safeMode: 'plugin.safe-mode',
+  /** The catalogue recalled this version (ADR 0137 D8, B858): it stays off, nothing is removed. */
+  recalled: 'plugin.recalled',
 } as const;
 
 /** One of the `plugin.*` problem codes. */

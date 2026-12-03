@@ -318,6 +318,8 @@ export function joinProjectPath(root: string, relative: string): string {
 const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
 /** The question before install for a plugin file dropped on the window (ADR 0137 D4; B845). */
 const InstallQuestion = lazy(() => import('./components/plugins/InstallQuestion'));
+/** "This mod uses the plugin X. Get it" (B858), loaded only when the mod names a plugin. */
+const NeededPlugins = lazy(() => import('./components/plugins/NeededPlugins'));
 /** The review sheet for a plugin's changes (ADR 0137 D5; B847), loaded when one must be shown. */
 const ChangeSheet = lazy(() => import('./components/plugins/ChangeSheet'));
 
@@ -4623,6 +4625,17 @@ export function App({
                           );
                         }}
                         onChange={setSafeMode}
+                      />
+                    </Suspense>
+                  )}
+                  {project?.plugins.some((entry) => !/^(?:msm|minecraft)(?:[.@]|$)/.test(entry)) ===
+                    true && (
+                    <Suspense fallback={null}>
+                      <NeededPlugins
+                        list={project.plugins}
+                        platform={bridge.plugins}
+                        revision={pluginStates}
+                        onGetIt={() => openSettings(undefined, 'plugins-get-more')}
                       />
                     </Suspense>
                   )}

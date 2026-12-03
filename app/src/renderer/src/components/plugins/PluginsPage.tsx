@@ -1,7 +1,10 @@
 /**
  * Settings > Plugins (ADR 0137 D8, D9, D14; B845): **All plugins off**, **Yours** with a card
  * per plugin, **Add a plugin from a file…** (or dropping a `.msmplugin` on the window) with the
- * question before install, and **Open plugins folder**. Every change takes effect at once: main
+ * question before install, and **Open plugins folder**. Since B858: **Add from a link…**, **Get
+ * more** (the catalogue, a lazy chunk of its own), **Look for plugin updates**, the updates ready
+ * with their count, the question before an update (lazy too) and **Go back to the version
+ * before**. Every change takes effect at once: main
  * keeps the switches, the grants and the packages (B843), and the running plugins start and
  * stop through the registry (B842).
  *
@@ -21,6 +24,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type {
+  CatalogueView,
   PluginChangeResult,
   PluginsOverview,
   PluginsPlatform,
@@ -39,11 +43,14 @@ import { pluginLanguage, translate } from '../../plugins/text';
 import { usePluginHomeNotes } from '../home/plugin-rows-store';
 import { Button } from '../ui/Button';
 import { MoreOptions } from '../ui/MoreOptions';
+import { type UpdateReady, updatesReady } from './catalogue-model';
+import { takeGetMoreRequest } from './get-more-request';
 import { InstallQuestion } from './InstallQuestion';
 import { PluginCard } from './PluginCard';
 import { PluginSettingsPage } from './PluginSettingsPage';
 import {
   cardModels,
+  goBackPlugin,
   installStaged,
   isFullPlatform,
   leaveSafeMode,
@@ -57,6 +64,11 @@ import { SAFE_MODE_WORDS } from './SafeModeBar';
 
 /** Dev mode (B859): its own chunk, loaded when More options opens. */
 const DevSection = lazy(() => import('./dev/DevSection'));
+/** Get more, loaded when it is opened (B858). */
+const GetMore = lazy(() => import('./GetMore'));
+
+/** The question before an update, loaded when one is opened (B858). */
+const UpdateQuestion = lazy(() => import('./UpdateQuestion'));
 
 /** Props of {@link PluginsPage}. */
 export interface PluginsPageProps {
@@ -95,6 +107,20 @@ export function PluginsPage(props: PluginsPageProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const lookId = useId();
+  const linkId = useId();
+  const [catalogue, setCatalogue] = useState<CatalogueView | null>(null);
+  // A mod's **Get it** opens Get more at that plugin's page (B858).
+  const [getMore, setGetMore] = useState<{ focusId: string | null } | null>(() => {
+    const id = takeGetMoreRequest();
+    return id === null ? null : { focusId: id };
+  });
+  const [linking, setLinking] = useState(false);
+  const [link, setLink] = useState('');
+  const [updating, setUpdating] = useState<{
+    update: UpdateReady;
+    staged: StagedPluginPackage;
+  } | null>(null);
 
   const refresh = useCallback(async (): Promise<void> => {
     if (full === null) return;
@@ -109,6 +135,21 @@ export function PluginsPage(props: PluginsPageProps) {
   useEffect(() => {
     void refresh();
   }, [refresh, states]);
+
+  // The index main kept (no request): the updates ready and the switch (B858).
+  const readCatalogue = platform?.catalogue;
+  useEffect(() => {
+    if (readCatalogue === undefined) return;
+    let live = true;
+    readCatalogue('never')
+      .then((view) => {
+        if (live) setCatalogue(view);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [readCatalogue]);
 
   /** Runs one change, then reads main's state again. */
   const change = async (task: () => Promise<PluginsOverview | unknown>): Promise<void> => {
@@ -140,6 +181,43 @@ export function PluginsPage(props: PluginsPageProps) {
     } catch (problem) {
       setError(`This file cannot be added as a plugin. ${errorText(problem)}`);
     }
+  };
+
+  /** Downloads a package from a link and opens the question before install (B858). */
+  const addFromLink = async (): Promise<void> => {
+    const stage = platform?.stageFromLink;
+    if (stage === undefined) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const answer = await stage(link.trim());
+      if (answer.ok) {
+        setStaged(answer.staged);
+        setLinking(false);
+        setLink('');
+      } else setError(`This link cannot be added as a plugin. ${answer.message}`);
+    } catch (problem) {
+      setError(`This link cannot be added as a plugin. ${errorText(problem)}`);
+    }
+    setBusy(false);
+  };
+
+  /** Downloads the update, checks it against the catalogue and opens its question (B858). */
+  const openUpdate = async (update: UpdateReady): Promise<void> => {
+    const stage = platform?.stageFromCatalogue;
+    if (stage === undefined) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const answer = await stage(update.id, update.to.version);
+      if (answer.ok) setUpdating({ update, staged: answer.staged });
+      else setError(`The update could not be read. ${answer.message}`);
+    } catch (problem) {
+      setError(`The update could not be read. ${errorText(problem)}`);
+    }
+    setBusy(false);
   };
 
   const settingsStore = props.settingsStore ?? pluginSettingsStore();
@@ -206,6 +284,11 @@ export function PluginsPage(props: PluginsPageProps) {
   const safeMode: SafeModeInfo | null = overview?.safeMode ?? null;
   const models = cardModels(full === null ? null : overview, states);
   const canChange = full !== null && overview !== null;
+  const updates = updatesReady(catalogue?.index ?? null, full === null ? null : overview);
+  const catalogueOk =
+    platform?.catalogue !== undefined &&
+    platform.cataloguePicture !== undefined &&
+    platform.stageFromCatalogue !== undefined;
 
   return (
     <div className="flex flex-col gap-2" data-testid="plugins-page">
@@ -258,6 +341,13 @@ export function PluginsPage(props: PluginsPageProps) {
 
       <div className="flex flex-col gap-1.5" data-setting="plugins-add-file">
         <h4 className="text-sm font-semibold">Yours</h4>
+        {updates.length > 0 && (
+          <p className="text-sm" data-testid="plugins-updates-count">
+            {updates.length === 1
+              ? '1 update is ready. Nothing is updated until you say so.'
+              : `${updates.length} updates are ready. Nothing is updated until you say so.`}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             data-setting-label
@@ -277,6 +367,8 @@ export function PluginsPage(props: PluginsPageProps) {
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0" data-testid="plugins-yours">
             {models.map((model) => {
               const { pages, extra } = extraOf(model.id, model.name);
+              const update = updates.find((entry) => entry.id === model.id) ?? null;
+              const restore = full?.restorePrevious;
               return (
                 <PluginCard
                   key={model.id}
@@ -301,6 +393,26 @@ export function PluginsPage(props: PluginsPageProps) {
                     }
                   }}
                   onAgain={() => void change(async () => registry?.reload(model.id))}
+                  updateTo={update?.to.version ?? null}
+                  onUpdate={() => {
+                    if (update !== null) void openUpdate(update);
+                  }}
+                  {...(restore === undefined || full === null
+                    ? {}
+                    : {
+                        onGoBack: () =>
+                          void change(async () => {
+                            const before = model.installed?.previousVersion;
+                            const result = await goBackPlugin(
+                              { restorePrevious: restore },
+                              registry,
+                              model,
+                            );
+                            if (!result.ok) throw new Error(result.message);
+                            setNotice(`${model.name} is back to version ${before ?? ''}.`);
+                            return null;
+                          }),
+                      })}
                   onRemove={(forget) => {
                     if (full === null) return;
                     void change(async () => {
@@ -320,6 +432,119 @@ export function PluginsPage(props: PluginsPageProps) {
             })}
           </ul>
         )}
+      </div>
+
+      <div className="flex flex-col gap-1" data-setting="plugins-add-link">
+        <div>
+          <Button
+            data-setting-label
+            data-testid="plugins-add-link"
+            disabled={platform?.stageFromLink === undefined || busy}
+            onClick={() => setLinking((open) => !open)}
+          >
+            Add from a link…
+          </Button>
+        </div>
+        {linking && (
+          <form
+            className="flex flex-wrap items-center gap-1.5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void addFromLink();
+            }}
+          >
+            <label htmlFor={linkId} className="text-sm">
+              The plugin's link
+            </label>
+            <input
+              id={linkId}
+              type="url"
+              placeholder="https://"
+              className="min-w-0 flex-1 rounded border border-border bg-bg px-1.5 py-0.5 text-sm"
+              data-testid="plugins-link"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+            />
+            <Button
+              type="submit"
+              data-testid="plugins-link-get"
+              disabled={busy || link.trim() === ''}
+            >
+              Get it
+            </Button>
+            <span className="w-full text-xs text-muted">
+              A plugin from a link is not checked by MCSuperMods. You see what it may do before
+              anything of it runs.
+            </span>
+          </form>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5" data-setting="plugins-get-more">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            data-setting-label
+            data-testid="plugins-get-more"
+            disabled={!catalogueOk}
+            onClick={() => setGetMore((open) => (open === null ? { focusId: null } : null))}
+          >
+            Get more
+          </Button>
+          <span className="text-xs text-muted">
+            Plugins from MCSuperMods' catalogue, checked before they are listed.
+          </span>
+        </div>
+        {getMore !== null && catalogueOk && platform !== undefined && (
+          <Suspense
+            fallback={
+              <p className="text-sm text-muted" data-testid="get-more-loading">
+                Reading the catalogue…
+              </p>
+            }
+          >
+            <GetMore
+              platform={{
+                catalogue: platform.catalogue as NonNullable<PluginsPlatform['catalogue']>,
+                cataloguePicture: platform.cataloguePicture as NonNullable<
+                  PluginsPlatform['cataloguePicture']
+                >,
+                stageFromCatalogue: platform.stageFromCatalogue as NonNullable<
+                  PluginsPlatform['stageFromCatalogue']
+                >,
+              }}
+              overview={full === null ? null : overview}
+              focusId={getMore.focusId}
+              onStaged={(answer) => {
+                setStaged(answer);
+                void platform.catalogue?.('never').then(setCatalogue, () => undefined);
+              }}
+            />
+          </Suspense>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-0.5" data-setting="plugins-look-for-updates">
+        <span className="flex items-center gap-1.5">
+          <input
+            id={lookId}
+            type="checkbox"
+            data-testid="plugins-look-for-updates"
+            checked={catalogue?.lookForUpdates ?? true}
+            disabled={platform?.setLookForUpdates === undefined || catalogue === null}
+            onChange={(event) => {
+              const on = event.target.checked;
+              const set = platform?.setLookForUpdates;
+              if (set === undefined) return;
+              setCatalogue((view) => (view === null ? view : { ...view, lookForUpdates: on }));
+              set(on).catch((problem: unknown) => setError(errorText(problem)));
+            }}
+          />
+          <label htmlFor={lookId}>Look for plugin updates</label>
+        </span>
+        <p className="text-xs text-muted">
+          Once a day at most, MCSuperMods reads its catalogue to see whether your plugins have
+          updates. Nothing is updated until you say so.
+        </p>
       </div>
 
       <div data-setting="plugins-folder">
@@ -358,6 +583,7 @@ export function PluginsPage(props: PluginsPageProps) {
       {staged !== null && full !== null && (
         <InstallQuestion
           staged={staged}
+          checked={staged.source === 'catalogue'}
           onAdd={() => installStaged(full, registry, staged)}
           onNotNow={() => {
             void full.discardStaged(staged.stageId);
@@ -369,6 +595,25 @@ export function PluginsPage(props: PluginsPageProps) {
             void refresh();
           }}
         />
+      )}
+
+      {updating !== null && full !== null && (
+        <Suspense fallback={null}>
+          <UpdateQuestion
+            update={updating.update}
+            staged={updating.staged}
+            onUpdate={() => installStaged(full, registry, updating.staged)}
+            onNotNow={() => {
+              void full.discardStaged(updating.staged.stageId);
+              setUpdating(null);
+            }}
+            onUpdated={() => {
+              setNotice(`${updating.update.name} is updated to ${updating.update.to.version}.`);
+              setUpdating(null);
+              void refresh();
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

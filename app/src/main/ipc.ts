@@ -270,6 +270,14 @@ export function createIpcHandlers(
         ...(body === undefined ? {} : { body }),
       });
     },
+    // B858 (ADR 0137 D8, D9): the catalogue, links, updates and recall.
+    [InvokeChannels.pluginsCatalogue]: (req) => need(plugins.catalogue)(req.refresh),
+    [InvokeChannels.pluginsCataloguePicture]: (req) =>
+      need(plugins.cataloguePicture)(req.id, req.path),
+    [InvokeChannels.pluginsStageFromCatalogue]: (req) =>
+      need(plugins.stageFromCatalogue)(req.id, req.version),
+    [InvokeChannels.pluginsStageFromLink]: (req) => need(plugins.stageFromLink)(req.url),
+    [InvokeChannels.pluginsSetLookForUpdates]: (req) => need(plugins.setLookForUpdates)(req.on),
     [InvokeChannels.aiKeyStatus]: () => ai.keyStatus(),
     [InvokeChannels.aiSetKey]: (req) => ai.setKey(req.key),
     [InvokeChannels.aiClearKey]: () => ai.clearKey(),

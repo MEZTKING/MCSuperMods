@@ -165,6 +165,47 @@ const devPlugin = {
   apiNames: ['ViewNode'],
 };
 
+const catalogueIndex = {
+  indexVersion: 1,
+  plugins: [
+    {
+      id: 'bo.tidy',
+      name: 'Tidy count',
+      sentence: 'Counts things.',
+      author: 'Bo',
+      source: 'https://github.com/bo/bo.tidy',
+      licence: 'MIT',
+      pictures: ['bo.tidy/pictures/card.png'],
+      versions: [
+        {
+          version: '1.0.0',
+          url: 'https://example.org/releases/bo.tidy-1.0.0.msmplugin',
+          sha256: 'c'.repeat(64),
+          size: 696,
+          api: '^1.31.0',
+          permissions: ['project:read'],
+          capabilities: ['commands'],
+          experimental: ['commands'],
+          livePreview: true,
+          changelog: 'First version.',
+          date: '2026-11-30',
+        },
+      ],
+    },
+  ],
+  recalled: [{ id: 'bo.tidy', version: '*', reason: 'It broke.', date: '2026-12-01' }],
+  updated: '2026-12-01',
+};
+
+const catalogueView = {
+  open: true,
+  state: 'ok',
+  message: null,
+  lookForUpdates: true,
+  checkedAt: '2026-12-03T10:00:00.000Z',
+  index: catalogueIndex,
+};
+
 const stagedPackage = {
   stageId: '0123456789abcdef0123456789abcdef',
   fileName: 'tools.msmplugin',
@@ -1009,6 +1050,38 @@ const samples: Record<
   [InvokeChannels.pluginsDevRemove]: {
     request: [{ id: 'My Plugin' }, { id: '' }],
     response: [[], [{ id: 'x' }]],
+  },
+  [InvokeChannels.pluginsCatalogue]: {
+    request: [{ refresh: 'open' }, { refresh: 'always' }],
+    response: [catalogueView, { ...catalogueView, index: { ...catalogueIndex, indexVersion: 2 } }],
+  },
+  [InvokeChannels.pluginsCataloguePicture]: {
+    request: [
+      { id: 'bo.tidy', path: 'bo.tidy/pictures/card.png' },
+      { id: 'bo.tidy', path: '../secret.png' },
+    ],
+    response: ['iVBORw0KGgo=', 7],
+  },
+  [InvokeChannels.pluginsStageFromCatalogue]: {
+    request: [
+      { id: 'bo.tidy', version: '1.0.0' },
+      { id: 'bo.tidy', version: 'latest' },
+    ],
+    response: [
+      { ok: true, staged: { ...stagedPackage, source: 'catalogue' } },
+      { ok: true, staged: { ...stagedPackage, source: 'folder' } },
+    ],
+  },
+  [InvokeChannels.pluginsStageFromLink]: {
+    request: [{ url: 'https://example.org/a.msmplugin' }, { url: '' }],
+    response: [
+      { ok: false, code: 'plugin.package-invalid', message: 'Only https: addresses can be used.' },
+      { ok: false, message: 'x' },
+    ],
+  },
+  [InvokeChannels.pluginsSetLookForUpdates]: {
+    request: [{ on: false }, { on: 'no' }],
+    response: [undefined, true],
   },
   [InvokeChannels.aiKeyStatus]: {
     request: [undefined, { reveal: true }],

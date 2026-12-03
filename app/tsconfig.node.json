@@ -11,6 +11,7 @@
     "src/preload",
     "src/shared",
     "src/renderer/src/session/project-session.ts",
+    "src/renderer/src/session/project-plugins.ts",
     "src/renderer/src/session/asset-files.ts",
     "src/renderer/src/session/element-defaults.ts",
     "src/renderer/src/session/exported-ids.ts",

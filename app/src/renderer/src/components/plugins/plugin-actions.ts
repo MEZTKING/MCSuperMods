@@ -151,6 +151,13 @@ export function stateLine(
         text: 'Its files are gone. Remove it, or add it again from its file.',
         tone: 'problem',
       };
+    case 'recalled':
+      return {
+        text: `MCSuperMods turned this version off: ${
+          model.installed?.recall?.reason ?? 'it was recalled.'
+        } Nothing was removed. Update it, or go back to the version before, when one is offered.`,
+        tone: 'problem',
+      };
     case 'safe-mode':
       return {
         text:
@@ -277,6 +284,44 @@ export async function installStaged(
     else await registry.reload(result.id);
   }
   return result;
+}
+
+/**
+ * Goes back to the version before the last update (B858): main puts back its files, its lock
+ * entry and its grants, and the plugin starts again as that version.
+ */
+export async function goBackPlugin(
+  platform: Required<Pick<PluginsPlatform, 'restorePrevious'>>,
+  registry: PluginRegistryLike | undefined,
+  model: PluginCardModel,
+): Promise<PluginChangeResult> {
+  await registry?.unload(model.id);
+  const result = await platform.restorePrevious(model.id);
+  await registry?.load(model.id);
+  return result;
+}
+
+/**
+ * Turns off the running plugins whose version the catalogue recalled (ADR 0137 D8; B858): the
+ * daily look for updates reads the index, main's state marks them `recalled`, and they stop at
+ * once. Nothing is removed. Resolves with the ids stopped.
+ */
+export async function stopRecalled(
+  platform: Pick<PluginsPlatform, 'catalogue' | 'state'>,
+  registry: Pick<PluginRegistryLike, 'unload'> | undefined,
+  running: readonly { id: string; state: string }[],
+): Promise<string[]> {
+  if (platform.catalogue === undefined || platform.state === undefined) return [];
+  await platform.catalogue('auto');
+  const overview = await platform.state();
+  const stopped: string[] = [];
+  for (const plugin of overview.plugins) {
+    if (plugin.status !== 'recalled') continue;
+    if (!running.some((state) => state.id === plugin.id && state.state === 'loaded')) continue;
+    await registry?.unload(plugin.id);
+    stopped.push(plugin.id);
+  }
+  return stopped;
 }
 
 /** Turns one plugin on or off, at once. */

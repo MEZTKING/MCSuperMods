@@ -21,6 +21,11 @@
  *   for the run;
  * - **the broker** (`plugin-broker.ts`): a plugin's `fetch`, to the hosts it was granted only.
  *
+ * Since B858 a package can also come from a link or the catalogue (`plugin-catalogue.ts`
+ * downloads it and stages its bytes with {@link PluginsService.stageBytes}; where it came from
+ * is kept with the staged package, never taken from the renderer), and a version the catalogue
+ * recalled stays off (`recalled`) with the reason, removing nothing.
+ *
  * @packageDocumentation
  */
 
@@ -52,6 +57,7 @@ import type {
   PluginChangeResult,
   PluginFetchOutcome,
   PluginManifest,
+  PluginRecallInfo,
   PluginsOverview,
   SafeModeInfo,
   StagedPluginPackage,
@@ -107,6 +113,15 @@ export interface InstallOptions {
   expectedSha256?: string;
 }
 
+/** A recalled version, as the catalogue's checked index lists it (`*`: every version). */
+export interface RecalledVersion {
+  id: string;
+  version: string;
+  reason: string;
+  date: string;
+  note?: string;
+}
+
 /** The plugin service main serves over IPC (`msm:v1:plugins:*`). */
 export interface PluginsService {
   /** The plugins folder (absolute). */
@@ -119,6 +134,15 @@ export interface PluginsService {
   leaveSafeMode(): Promise<SafeModeInfo>;
   pickPackage(): Promise<StagePluginResult | null>;
   stagePackage(path: string): Promise<StagePluginResult>;
+  /**
+   * Checks a downloaded package (B858); `options` say where it came from and, for the
+   * catalogue, the SHA-256 its signed index names. They are kept with the staged package.
+   */
+  stageBytes(
+    bytes: Uint8Array,
+    fileName: string,
+    options: InstallOptions,
+  ): Promise<StagePluginResult>;
   discardStaged(stageId: string): Promise<void>;
   install(stageId: string, options?: InstallOptions): Promise<PluginChangeResult>;
   remove(id: string): Promise<PluginChangeResult>;
@@ -147,6 +171,11 @@ export interface PluginsServiceDeps {
   trashItem?: (path: string) => Promise<void>;
   /** Test seams of the broker. */
   broker?: Omit<PluginBrokerDeps, 'hostsFor'>;
+  /**
+   * The versions the catalogue recalled, from its last checked index (B858). A plugin whose id
+   * and version are listed stays off (`recalled`); nothing is removed.
+   */
+  recalls?: () => Promise<readonly RecalledVersion[]>;
   /** The clock. */
   now?: () => Date;
 }
@@ -424,6 +453,8 @@ interface Scanned {
   check: FolderCheck | null;
   status: PluginStatus;
   problems: Problem[];
+  /** The catalogue's recall of its version (B858), if any. */
+  recall: RecalledVersion | undefined;
 }
 
 /** What one scan of the plugins folder found. */
@@ -435,6 +466,21 @@ interface Scan {
 
 const problem = (code: string, message: string): Problem => ({ severity: 'error', code, message });
 
+/** The recall that applies to a plugin's id and version, if any. */
+export function recallFor(
+  recalls: readonly RecalledVersion[],
+  id: string,
+  version: string | undefined,
+): RecalledVersion | undefined {
+  return recalls.find(
+    (line) => line.id === id && (line.version === '*' || line.version === version),
+  );
+}
+
+/** A recall as Settings > Plugins shows it. */
+const recallInfo = (line: RecalledVersion | undefined): PluginRecallInfo | null =>
+  line === undefined ? null : { reason: line.reason, note: line.note ?? null, date: line.date };
+
 /**
  * The plugin service over `<msmHome>/plugins/`.
  *
@@ -445,7 +491,10 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
   const lockPath = join(deps.msmHome, PLUGIN_LOCK_FILE);
   const switchesPath = join(deps.msmHome, PLUGIN_SWITCHES_FILE);
   const now = deps.now ?? (() => new Date());
-  const staged = new Map<string, { pkg: PluginPackage; fileName: string; at: number }>();
+  const staged = new Map<
+    string,
+    { pkg: PluginPackage; fileName: string; at: number; options: InstallOptions }
+  >();
 
   // Changes run one at a time (install, remove, switches, lock writes).
   let queue: Promise<unknown> = Promise.resolve();
@@ -464,6 +513,13 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
 
   const statusProblem = (status: PluginStatus, info: SafeModeInfo, reason: string): Problem[] => {
     switch (status) {
+      case 'recalled':
+        return [
+          problem(
+            PluginProblemCodes.recalled,
+            `MCSuperMods turned this version off: ${reason} Nothing was removed; update it or go back to the version before when one is offered.`,
+          ),
+        ];
       case 'changed':
         return [
           problem(
@@ -506,7 +562,11 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
 
   /** Lists the folders, matches the lock file, checks pinned folders and works out states. */
   const scan = async (): Promise<Scan> => {
-    const [lock, switches] = await Promise.all([readLock(lockPath), readSwitches(switchesPath)]);
+    const [lock, switches, recalls] = await Promise.all([
+      readLock(lockPath),
+      readSwitches(switchesPath),
+      (deps.recalls?.() ?? Promise.resolve([])).catch((): readonly RecalledVersion[] => []),
+    ]);
     const info = safeModeInfo();
     let names: string[];
     try {
@@ -561,11 +621,19 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
       }
       let status: PluginStatus;
       let reason = '';
+      const recall =
+        entry.manifest === null
+          ? undefined
+          : recallFor(recalls, entry.manifest.id, entry.manifest.version);
       if (check !== null && !check.ok) {
         status = 'changed';
         reason = check.reason;
       } else if (entry.manifest === null) status = 'invalid';
-      else if (info.on) status = info.reason === 'stopped-twice' ? 'off-for-this-run' : 'safe-mode';
+      else if (recall !== undefined) {
+        status = 'recalled';
+        reason = recall.reason;
+      } else if (info.on)
+        status = info.reason === 'stopped-twice' ? 'off-for-this-run' : 'safe-mode';
       else if (switches.allOff) status = 'all-off';
       else if (switches.off.includes(entry.manifest.id)) status = 'off';
       else status = 'on';
@@ -575,6 +643,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
         check,
         status,
         problems: status === 'invalid' ? entry.problems : statusProblem(status, info, reason),
+        recall,
       });
     }
     if (times.size > 0) persistTimes(times);
@@ -626,6 +695,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
       installedAt: locked?.installedAt ?? null,
       packageSha256: locked?.packageSha256 ?? null,
       previousVersion: locked?.previous?.version ?? null,
+      recall: recallInfo(scanned.recall),
       problems: scanned.problems,
     };
   };
@@ -805,6 +875,15 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
     } catch {
       return failure(PluginProblemCodes.packageInvalid, 'The file could not be read.');
     }
+    return stageBytes(bytes, basename(path), {});
+  };
+
+  const stageBytes = async (
+    bytes: Uint8Array,
+    fileName: string,
+    options: InstallOptions,
+  ): Promise<StagePluginResult> => {
+    dropExpired();
     let pkg: PluginPackage;
     try {
       pkg = readPluginPackage(bytes);
@@ -815,8 +894,14 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
     const lock = await readLock(lockPath);
     const before = lock.plugins[pkg.manifest.id];
     const permissions = askedPermissions(pkg.manifest);
+    if (options.expectedSha256 !== undefined && options.expectedSha256 !== pkg.sha256) {
+      return failure(
+        PluginProblemCodes.packageInvalid,
+        'The downloaded file is not the one the catalogue checked, so it was not added.',
+      );
+    }
     const stageId = randomBytes(16).toString('hex');
-    staged.set(stageId, { pkg, fileName: basename(path), at: now().getTime() });
+    staged.set(stageId, { pkg, fileName, at: now().getTime(), options });
     while (staged.size > STAGED_MAX) {
       const oldest = staged.keys().next().value;
       if (oldest === undefined) break;
@@ -824,7 +909,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
     }
     const result: StagedPluginPackage = {
       stageId,
-      fileName: basename(path),
+      fileName,
       manifest: pkg.manifest,
       packageSha256: pkg.sha256,
       packedBytes: pkg.packedBytes,
@@ -834,6 +919,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
       replaces:
         before === undefined ? null : { version: before.version, granted: [...before.permissions] },
       newPermissions: permissionsAdded(permissions, before?.permissions ?? []),
+      source: options.source ?? 'file',
     };
     return { ok: true, staged: result };
   };
@@ -849,7 +935,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
     }
   };
 
-  const install = (stageId: string, options: InstallOptions = {}): Promise<PluginChangeResult> =>
+  const install = (stageId: string, extra: InstallOptions = {}): Promise<PluginChangeResult> =>
     exclusive(async () => {
       dropExpired();
       const item = staged.get(stageId);
@@ -860,6 +946,8 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
         );
       }
       const { pkg } = item;
+      // Where it came from is what main recorded when it staged the package.
+      const options: InstallOptions = { ...extra, ...item.options };
       if (options.expectedSha256 !== undefined && options.expectedSha256 !== pkg.sha256) {
         return failure(
           PluginProblemCodes.packageInvalid,
@@ -1041,6 +1129,7 @@ export function createPluginsService(deps: PluginsServiceDeps): PluginsService {
       return path === null ? null : stagePackage(path);
     },
     stagePackage,
+    stageBytes,
     async discardStaged(stageId) {
       staged.delete(stageId);
     },

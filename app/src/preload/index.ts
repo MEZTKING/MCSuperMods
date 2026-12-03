@@ -538,6 +538,14 @@ const bridge: MsmBridge = {
         ipcRenderer.removeListener(EventChannels.pluginsDevChanged, handler);
       };
     },
+    // B858 (ADR 0137 D8, D9): main reads the catalogue and downloads; the page only asks.
+    catalogue: (refresh) => ipcRenderer.invoke(InvokeChannels.pluginsCatalogue, { refresh }),
+    cataloguePicture: (id, path) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsCataloguePicture, { id, path }),
+    stageFromCatalogue: (id, version) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsStageFromCatalogue, { id, version }),
+    stageFromLink: (url) => ipcRenderer.invoke(InvokeChannels.pluginsStageFromLink, { url }),
+    setLookForUpdates: (on) => ipcRenderer.invoke(InvokeChannels.pluginsSetLookForUpdates, { on }),
   },
   aiPictures: {
     status: () => ipcRenderer.invoke(InvokeChannels.aiPicturesStatus),

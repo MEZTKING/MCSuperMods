@@ -13148,3 +13148,66 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 
 **Next**
 - The renderer has about 2.7 MiB under the 20.8 MiB stop line for B858 to B862.
+## 2026-12-03 — executor — B858 Get more, links, updates and recall in the app
+
+**What**
+- Main reads the plugin catalogue (`app/src/main/platform/plugin-catalogue.ts`, facts in `plugin-catalogue-facts.ts`):
+  - It reads `plugins/index.json` and `index.json.sig` over https, from the one host in the facts file.
+  - It checks the Ed25519 signature with the key shipped in the app, the index version and its shape.
+  - It refuses an index older than the one it keeps, and keeps the checked one under `<msmHome>/plugin-catalogue/`.
+  - The daily look for updates is at most once a day, only with **Look for plugin updates** on (default on). Opening Get more reads again at most once a minute.
+  - Test runs and smoke runs never reach the network.
+- The public key is a marked placeholder, `CATALOGUE_PUBLIC_KEY = ''` ("(verify at implementation): set from HANDOFF 36"). Without it Get more says the catalogue is not open yet, makes no request and never accepts an index.
+- Downloads go through `downloadHttps` in `plugin-packages.ts`:
+  - https only, with a byte cap and a timeout;
+  - every resolved address is checked against the broker's private-address rule;
+  - at most five redirects.
+- A catalogue package must match the signed index's size and SHA-256 before it is staged. A staged package keeps its source (catalogue, link or file) on the main side, so the page cannot claim "checked".
+- The plugins service has a new status `recalled`, from the kept index's `recalled` list. A recalled version is turned off at the next check, with its reason and the catalogue's note, and nothing is removed. On start, after the plugins load, `stopRecalled` runs the daily check and stops any running recalled plugin.
+- Settings > Plugins now has:
+  - **Add from a link…**: the question before install says "Not checked by MCSuperMods".
+  - **Get more** (lazy): cards, the filter box with the one matcher (`exactFirst`), and a plugin's page. The page has pictures, What it adds, What it may do, versions and what changed, and **Add it** or **Update**. A version that is recalled or needs a newer MCSuperMods is not offered.
+  - **Look for plugin updates**.
+  - The count of updates ready, and **Update ready** on the card.
+  - The question before an update (lazy, `UpdateQuestion.tsx`): the changelogs, and the new permission lines with **Agree and update**.
+  - **Go back to the version before**.
+- The project's `plugins` list is written by the host on save (`session/project-plugins.ts`).
+  - When a third-party plugin's kind or section data is in the mod, the list names it as `"<id>@^<version>"`.
+  - Entries the run does not know are kept as they are.
+  - Opening a mod that names a missing plugin shows "This mod uses the plugin X. **Get it**" (`NeededPlugins.tsx`, lazy). The mod opens as before.
+- The e2e hook `MSM_E2E_PICK_FILES` now also reaches **Add a plugin from a file…**.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck` and `node tools/check-deps/index.ts`: clean.
+- `pnpm --filter @msm/app test`: 5784 of 5784 tests, 529 files. `@msm/plugin-kit`: 39 of 39.
+- New: `main-plugin-catalogue.test.ts` (19 tests) runs over a local HTTPS fixture server with a fixture key pair. It covers:
+  - a tampered index, an unsigned index, another key, an unknown version and an older index;
+  - the wrong hash and the wrong size;
+  - an update with a new permission not installed until agreed;
+  - going back restoring the files and the lock entry;
+  - recall turning a plugin off without removing it;
+  - offline, where Yours works;
+  - http, literal and private addresses refused.
+- Also new: `components/plugins-get-more.test.tsx` (13 tests) and `session-project-plugins.test.ts` (4 tests).
+- e2e `plugins-path`: 5 of 5 under `xvfb-run -a`.
+- Sizes after `pnpm --filter @msm/app build`, against a build of the base commit:
+
+  | Measure | Base | B858 | Change | Budget or stop line |
+  |---|---|---|---|---|
+  | Renderer | 21,721,357 B | 21,749,780 B (20.74 MB) | +28,423 B | stop line 20.8 MB |
+  | First paint | 5,687,551 B | 5,690,483 B (5.43 MB) | +2,932 B | stop line 5.5 MB |
+  | Main `index.js` | — | 1.8 MB | — | reported only |
+
+  - The new lazy chunks: GetMore 8,792 B, UpdateQuestion 4,103 B, NeededPlugins 1,288 B. PluginsPage grew from 20,366 to 28,910 B.
+  - `app.asar` was not measured, since `dist:dir` was not run.
+
+**Decisions**
+- ADR 0137 D9's `{id: range}` map is kept in the existing `Project.plugins: string[]`, a stable plugin API member, as `"id@range"` entries. A bare id means any version. Core and older apps read it unchanged. It is written at save time and is not an undo step.
+- Recall is a status read from the kept, verified index, so it takes effect at the next check, with no separate push.
+- Packages may come from any public https host, since they are pinned by the signed hash. The index and pictures come only from `CATALOGUE_HOSTS`.
+- `app/tsconfig.node.json` lists `session/project-plugins.ts`, because the session imports it.
+
+**Next**
+- HANDOFF 36: make the key pair and set `CATALOGUE_PUBLIC_KEY`, then check the hosts against the live repository.
+- B862: an e2e catalogue path needs a download seam (an env hook to a local fixture server and key); none was added here.
+- A main-session line in ADR 0137 D9 recording the `"id@range"` encoding.

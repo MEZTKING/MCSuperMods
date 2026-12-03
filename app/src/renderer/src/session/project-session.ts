@@ -166,6 +166,7 @@ import {
   mcfunctionTextValidator,
 } from './mcfunction-problems';
 import { flushPendingEdits } from './pending-edits';
+import { pluginsInUse } from './project-plugins';
 import {
   buildSessionReferenceIndex,
   referencesForRename,
@@ -1962,7 +1963,7 @@ export class ProjectSession {
     const initial = new CommandStack(project);
     initial.execute(bundleCommand(prepared, 'New project'));
     const state = initial.state;
-    const saved = await saveProject(this.#fs, state, this.registry);
+    const saved = await saveProject(this.#fs, this.#withPluginsInUse(state), this.registry);
     this.#adopt(path, state, [], saved.manifest);
     await this.#fillKindDefaults(this.#currentTarget());
     await this.#emptyTrash();
@@ -2138,7 +2139,7 @@ export class ProjectSession {
     const state = stack.state;
     const result = await saveProject(
       this.#fs,
-      state,
+      this.#withPluginsInUse(state),
       this.registry,
       this.#manifest === undefined ? {} : { manifest: this.#manifest },
     );
@@ -2153,6 +2154,30 @@ export class ProjectSession {
     this.#publish();
     // B855: sent, never waited for (ADR 0137 D2: hooks cannot delay saving).
     this.#notifyHooks({ hook: 'saved' });
+  }
+
+  /**
+   * The project as it is saved: its `plugins` list names the third-party plugins whose kinds or
+   * section data are in it (ADR 0137 D9, B858; `session/project-plugins.ts`), so that opening it
+   * without one of them offers it. Written by the host on every save, never an undo step.
+   */
+  #withPluginsInUse(project: Project): Project {
+    const external = this.#externalPluginIds;
+    const plugins = pluginsInUse(
+      {
+        elements: project.namespaces.flatMap((namespace) => namespace.elements),
+        list: project.plugins,
+      },
+      {
+        kindPlugins: this.#kindPlugins,
+        externalIds: external,
+        versionOf: (id) => this.externalPlugins.find((state) => state.id === id)?.version ?? '',
+      },
+    );
+    const same =
+      plugins.length === project.plugins.length &&
+      plugins.every((entry, index) => entry === project.plugins[index]);
+    return same ? project : { ...project, plugins };
   }
 
   /** Adds an empty namespace. */

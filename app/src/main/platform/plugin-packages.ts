@@ -11,10 +11,18 @@
  * Ed25519 signature over the exact bytes of `index.json`, checked with Node's `crypto` against
  * the 32 bytes of the public key that ship in the app.
  *
+ * And since B858 the download of a package, the catalogue's index or a picture
+ * ({@link downloadHttps}): `https:` only, every resolved address checked before connecting as the
+ * plugins' broker does, a size cap, a deadline, at most five redirects, no cookies, nothing sent
+ * but the request.
+ *
  * @packageDocumentation
  */
 
 import { createHash, createPublicKey, verify } from 'node:crypto';
+import type { IncomingMessage } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { isIP, type LookupFunction } from 'node:net';
 import { crc32, inflateRawSync } from 'node:zlib';
 import {
   PLUGIN_PACKAGE_FILES_MAX,
@@ -24,6 +32,7 @@ import {
 } from '../../shared/ipc-channels';
 import { pluginManifestSchema } from '../../shared/ipc-contract';
 import type { PluginManifest } from '../../shared/platform';
+import { isNonPublicAddress, type Resolver } from './plugin-broker';
 
 /** The manifest's file name, at the package's root. */
 export const PACKAGE_MANIFEST_FILE = 'msm-plugin.json';
@@ -354,4 +363,229 @@ export function verifyIndexSignature(
   } catch {
     return false;
   }
+}
+
+// --- Downloads (B858) ------------------------------------------------------------------------
+
+/** Redirects a download follows. */
+export const DOWNLOAD_MAX_REDIRECTS = 5;
+
+/** How a download went wrong, for the plain sentence the caller shows. */
+export type DownloadFailure =
+  /** The computer is offline, or the host cannot be reached. */
+  | 'unreachable'
+  /** The address is not allowed (not `https:`, an address literal, a host not on the list). */
+  | 'refused'
+  /** The server answered with something other than 200. */
+  | 'not-found'
+  | 'too-large'
+  | 'timeout';
+
+/** The outcome of {@link downloadHttps}. */
+export type DownloadResult =
+  | { ok: true; bytes: Uint8Array; url: string }
+  | { ok: false; failure: DownloadFailure; message: string };
+
+/** Options of {@link downloadHttps}. */
+export interface DownloadOptions {
+  /** The most bytes the answer may have. */
+  maxBytes: number;
+  /** The deadline of the whole download, redirects included. */
+  timeoutMs: number;
+  /** The hosts the address and every redirect must be on; `null`: any public host. */
+  hosts: readonly string[] | null;
+  /** The user agent. */
+  userAgent: string;
+  /** Name resolution (tests give their own). */
+  resolve?: Resolver;
+  /** Which resolved addresses are refused (tests let loopback stand for a public address). */
+  isForbiddenAddress?: (address: string, hostname: string) => boolean;
+  /** Extra certificate authorities (tests only). */
+  ca?: string | Buffer;
+}
+
+/** Network errors that mean "offline, or the host cannot be reached". */
+const UNREACHABLE = new Set([
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'ENETUNREACH',
+  'EHOSTUNREACH',
+  'ETIMEDOUT',
+  'ENETDOWN',
+]);
+
+/** A refusal raised in the lookup hook. */
+class DownloadRefused extends Error {}
+
+/** Why an address may not be downloaded from, or `null` when it may. */
+export function downloadUrlProblem(text: string, hosts: readonly string[] | null): string | null {
+  let url: URL;
+  try {
+    url = new URL(text);
+  } catch {
+    return 'This is not a web address.';
+  }
+  if (url.protocol !== 'https:') return 'Only https: addresses can be used.';
+  if (url.username !== '' || url.password !== '') {
+    return 'The address may not carry a name or password.';
+  }
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (isIP(host) !== 0) return 'The address must name a host, not a number.';
+  if (hosts !== null && !hosts.includes(host.toLowerCase())) {
+    return `${host} is not where MCSuperMods reads its catalogue.`;
+  }
+  return null;
+}
+
+/**
+ * Downloads one file over `https:`. Every address the name resolves to is checked before Node
+ * connects (no loopback, private, link-local or other non-public address); redirects stay on
+ * `https:` and, with `hosts`, on those hosts; the answer is capped at `maxBytes` and the whole
+ * download at `timeoutMs`. No cookies or credentials are sent.
+ *
+ * @param address - The `https:` address.
+ * @param options - Limits, hosts and test seams.
+ */
+export async function downloadHttps(
+  address: string,
+  options: DownloadOptions,
+): Promise<DownloadResult> {
+  const forbidden = options.isForbiddenAddress ?? isNonPublicAddress;
+  const resolve =
+    options.resolve ??
+    (async (hostname: string) => {
+      const { lookup } = await import('node:dns/promises');
+      return lookup(hostname, { all: true, verbatim: true });
+    });
+  const checkedLookup: LookupFunction = (hostname, lookupOptions, callback) => {
+    resolve(hostname).then(
+      (addresses) => {
+        const bad = addresses.find((entry) => forbidden(entry.address, hostname));
+        if (addresses.length === 0 || bad !== undefined) {
+          callback(
+            new DownloadRefused(
+              `${hostname} leads to an address inside this computer or its network.`,
+            ) as NodeJS.ErrnoException,
+            '',
+            0,
+          );
+          return;
+        }
+        if (lookupOptions.all) callback(null, addresses);
+        else {
+          const first = addresses[0];
+          if (first === undefined) callback(new Error('No address.'), '', 0);
+          else callback(null, first.address, first.family);
+        }
+      },
+      (error: NodeJS.ErrnoException) => callback(error, '', 0),
+    );
+  };
+  const deadline = Date.now() + options.timeoutMs;
+  let current = address;
+  for (let hop = 0; hop <= DOWNLOAD_MAX_REDIRECTS; hop += 1) {
+    const problem = downloadUrlProblem(current, options.hosts);
+    if (problem !== null) return { ok: false, failure: 'refused', message: problem };
+    const answer = await new Promise<DownloadResult | { redirect: string | null; status: number }>(
+      (settle) => {
+        let done = false;
+        const finish = (value: DownloadResult | { redirect: string | null; status: number }) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          settle(value);
+        };
+        const request = httpsRequest(
+          new URL(current),
+          {
+            method: 'GET',
+            headers: { 'user-agent': options.userAgent, 'accept-encoding': 'identity' },
+            lookup: checkedLookup,
+            agent: false,
+            ...(options.ca === undefined ? {} : { ca: options.ca }),
+          },
+          (response: IncomingMessage) => {
+            const status = response.statusCode ?? 0;
+            if (status >= 300 && status < 400 && status !== 304) {
+              response.resume();
+              request.destroy();
+              const location = response.headers.location;
+              finish({ redirect: typeof location === 'string' ? location : null, status });
+              return;
+            }
+            if (status !== 200) {
+              response.resume();
+              request.destroy();
+              finish({
+                ok: false,
+                failure: 'not-found',
+                message: `The server answered ${status}.`,
+              });
+              return;
+            }
+            const tooLarge: DownloadResult = {
+              ok: false,
+              failure: 'too-large',
+              message: `The file is larger than ${options.maxBytes} bytes.`,
+            };
+            const declared = Number(response.headers['content-length']);
+            if (Number.isFinite(declared) && declared > options.maxBytes) {
+              request.destroy();
+              finish(tooLarge);
+              return;
+            }
+            const chunks: Buffer[] = [];
+            let received = 0;
+            response.on('data', (chunk: Buffer) => {
+              received += chunk.byteLength;
+              if (received > options.maxBytes) {
+                request.destroy();
+                finish(tooLarge);
+                return;
+              }
+              chunks.push(chunk);
+            });
+            response.on('error', () =>
+              finish({ ok: false, failure: 'unreachable', message: 'The download broke off.' }),
+            );
+            response.on('end', () =>
+              finish({ ok: true, bytes: new Uint8Array(Buffer.concat(chunks)), url: current }),
+            );
+          },
+        );
+        const timer = setTimeout(
+          () => {
+            request.destroy();
+            finish({
+              ok: false,
+              failure: 'timeout',
+              message: `No answer within ${Math.round(options.timeoutMs / 1000)} s.`,
+            });
+          },
+          Math.max(0, deadline - Date.now()),
+        );
+        request.on('error', (error: NodeJS.ErrnoException) => {
+          if (error instanceof DownloadRefused) {
+            finish({ ok: false, failure: 'refused', message: error.message });
+          } else if (error.code !== undefined && UNREACHABLE.has(error.code)) {
+            finish({ ok: false, failure: 'unreachable', message: 'It could not be reached.' });
+          } else {
+            finish({ ok: false, failure: 'unreachable', message: `It failed: ${error.message}` });
+          }
+        });
+        request.end();
+      },
+    );
+    if ('ok' in answer) return answer;
+    let next: URL;
+    try {
+      next = new URL(answer.redirect ?? '', current);
+    } catch {
+      return { ok: false, failure: 'refused', message: 'The redirect is not an address.' };
+    }
+    current = next.href;
+  }
+  return { ok: false, failure: 'refused', message: 'Too many redirects.' };
 }

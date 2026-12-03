@@ -175,6 +175,11 @@ function start(root: HTMLElement): void {
           language: 'en',
         })),
       );
+      // The daily look for plugin updates (B858): at most once a day, only with its switch on;
+      // a version the catalogue recalled stops at once (nothing is removed).
+      void import('./components/plugins/plugin-actions')
+        .then(({ stopRecalled }) => stopRecalled(msm.plugins ?? {}, registry, registry.states))
+        .catch(() => undefined);
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;
       session.subscribe((snapshot) => {

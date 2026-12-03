@@ -40,6 +40,8 @@ import { installMenu, registerMenuIpc } from './menu';
 import { appOrigins, installPermissionHandlers } from './permissions';
 import { processJavaEnv } from './platform/local-server';
 import { createNodePlatform, type NativeDialogs } from './platform/node-platform';
+import { createPluginCatalogue } from './platform/plugin-catalogue';
+import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
 import { withPluginDev } from './platform/plugin-dev';
 import { createPluginsService } from './platform/plugins';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
@@ -173,6 +175,14 @@ const recovery: CrashRecovery | undefined =
           return crashes.onGone(reason);
         },
       };
+// B858 (ADR 0137 D8, D9): the catalogue's signed index, links, updates and recall. Test runs
+// never reach the network.
+const catalogue = createPluginCatalogue({
+  msmHome,
+  publicKey: cataloguePublicKey(),
+  installer: () => pluginFolders,
+  network: !smoke && !isTestRun(process.env),
+});
 const pluginFolders = createPluginsService({
   msmHome,
   openPath: (path) => shell.openPath(path),
@@ -181,6 +191,7 @@ const pluginFolders = createPluginsService({
   turnBackOnAfterStops: () => crashes?.turnPluginsBackOn(),
   pickPackageFile: () => pickPluginPackage(),
   trashItem: (path) => shell.trashItem(path),
+  recalls: () => catalogue.recalls(),
 });
 // Dev mode (ADR 0137 D11, B859): folders of plugins being built, watched, outside the lock file.
 const pluginDev = withPluginDev(pluginFolders, {
@@ -197,12 +208,22 @@ pluginDev.onDevChange((change) => {
     }
   }
 });
-const plugins = recovery === undefined ? pluginDev : withCrashRecovery(pluginDev, recovery);
+const pluginsAndCatalogue = {
+  ...pluginDev,
+  catalogue: catalogue.view,
+  cataloguePicture: catalogue.picture,
+  stageFromCatalogue: catalogue.stage,
+  stageFromLink: catalogue.stageLink,
+  setLookForUpdates: catalogue.setLookForUpdates,
+};
+const plugins =
+  recovery === undefined ? pluginsAndCatalogue : withCrashRecovery(pluginsAndCatalogue, recovery);
 let usableWatch: UsableWatch | null = null;
 
 /** Asks for a `.msmplugin` with the system dialog. */
 async function pickPluginPackage(): Promise<string | null> {
-  const [path] = await electronDialogs.openFiles({
+  // Through the e2e hooks too (`MSM_E2E_PICK_FILES`), so a spec can add a plugin from a file.
+  const [path] = await applyE2eHooks(electronDialogs, readE2eHooks(process.env)).openFiles({
     title: 'Add a plugin',
     filters: [{ name: 'MCSuperMods plugins', extensions: ['msmplugin'] }],
   });

@@ -1,7 +1,8 @@
 /**
  * One plugin in Settings > Plugins (ADR 0137 D8, D9, D14): its name and sentence, a state line
  * in plain words, **What it adds**, **What it may do**, **On**, **Off for this mod** and
- * **Remove**. Its id, version, where it came from, the package's fingerprint, the permission
+ * **Remove**, and since B858 **Update ready**, **Go back to the version before** and the reason a
+ * recalled version was turned off, with the catalogue's note. Its id, version, where it came from, the package's fingerprint, the permission
  * codes and hosts in full and the problem codes are under More options.
  *
  * The card holds no list items but its problems (the e2e `plugins-path` counts them).
@@ -66,6 +67,12 @@ export interface PluginCardProps {
   extra?: ReactNode;
   /** It has Settings pages: Remove offers to forget their values too (B849). */
   remembersSettings?: boolean;
+  /** The catalogue offers a newer version (B858): the card shows **Update ready**. */
+  updateTo?: string | null;
+  /** Opens the question before the update. */
+  onUpdate?: () => void;
+  /** Puts back the version before the last update; absent: the button is not shown. */
+  onGoBack?: () => void;
 }
 
 /** One plugin's card. */
@@ -121,6 +128,32 @@ export function PluginCard(props: PluginCardProps) {
         >
           {line.text}
         </p>
+      )}
+      {model.installed?.recall?.note != null && (
+        <p className="text-xs" data-testid={`plugin-${id}-recall-note`}>
+          <a
+            href={model.installed.recall.note}
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent underline"
+          >
+            Read the catalogue's note
+          </a>
+        </p>
+      )}
+      {props.updateTo != null && props.onUpdate !== undefined && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={badgeClass} data-testid={`plugin-${id}-update-ready`}>
+            Update ready
+          </span>
+          <Button
+            data-testid={`plugin-${id}-update`}
+            disabled={!props.canChange || props.busy}
+            onClick={props.onUpdate}
+          >
+            See the update to {props.updateTo}
+          </Button>
+        </div>
       )}
       {line?.again === true && props.canChange && status !== 'off' && (
         <div>
@@ -199,6 +232,17 @@ export function PluginCard(props: PluginCardProps) {
             </label>
           </span>
         )}
+        {props.onGoBack !== undefined &&
+          model.installed?.previousVersion != null &&
+          model.installed.source !== 'folder' && (
+            <Button
+              data-testid={`plugin-${id}-go-back`}
+              disabled={!props.canChange || props.busy}
+              onClick={props.onGoBack}
+            >
+              Go back to the version before
+            </Button>
+          )}
         {!confirming && (
           <Button
             data-testid={`plugin-${id}-remove`}

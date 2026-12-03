@@ -288,6 +288,38 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     ],
   },
   {
+    id: 'plugins-add-link',
+    title: 'Add from a link…',
+    sentence: 'Add a plugin from its link on the internet, after seeing what it may do.',
+    section: 'Plugins',
+    words: ['plugin link', 'plugin url', 'download plugin', 'add plugin', 'install plugin'],
+  },
+  {
+    id: 'plugins-get-more',
+    title: 'Get more',
+    sentence: "Find plugins in MCSuperMods' catalogue, see what each adds and may do, and add one.",
+    section: 'Plugins',
+    words: [
+      'catalogue',
+      'catalog',
+      'more plugins',
+      'find plugins',
+      'browse plugins',
+      'plugin store',
+      'marketplace',
+      'add-ons',
+      'extensions',
+    ],
+  },
+  {
+    id: 'plugins-look-for-updates',
+    title: 'Look for plugin updates',
+    sentence:
+      'Let MCSuperMods look once a day for updates to your plugins, which are never added without your say.',
+    section: 'Plugins',
+    words: ['plugin updates', 'update plugins', 'check for updates', 'updates ready', 'recall'],
+  },
+  {
     id: 'plugins-folder',
     title: 'Open plugins folder',
     sentence: 'Open the folder where plugins made by other people are installed.',

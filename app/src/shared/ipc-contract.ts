@@ -56,6 +56,7 @@ import {
   PLUGIN_LOCALE_MAX_BYTES,
   PLUGIN_LOCALES_MAX,
   PLUGIN_MAIN_MAX_BYTES,
+  PLUGIN_PACKAGE_MAX_BYTES,
   PLUGIN_SCHEMA_MAX_BYTES,
   PLUGIN_SCHEMAS_MAX,
   PLUGIN_SOURCES,
@@ -979,6 +980,119 @@ const safeModeInfoSchema = z
   .object({ on: z.boolean(), reason: z.enum(SAFE_MODE_REASONS).nullable() })
   .strict();
 
+// --- The catalogue (ADR 0137 D8, D9; B858) ---------------------------------------------------
+
+/** The longest URL the catalogue's index holds. */
+const CATALOGUE_URL_MAX = 512;
+/** The longest text (a changelog, a recall's reason) the catalogue's index holds. */
+const CATALOGUE_TEXT_MAX = 4000;
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+const CATALOGUE_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CATALOGUE_SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const CATALOGUE_PICTURE = /^[a-z][a-z0-9.-]*\/pictures\/[a-z0-9][a-z0-9_-]*\.png$/;
+
+/** An `https:` URL with a host name: no credentials, no address literal. */
+const catalogueUrl = z
+  .string()
+  .min(1)
+  .max(CATALOGUE_URL_MAX)
+  .refine(
+    (text) => {
+      try {
+        const url = new URL(text);
+        return (
+          url.protocol === 'https:' &&
+          url.username === '' &&
+          url.password === '' &&
+          url.hostname.includes('.') &&
+          !/^[\d.]+$/.test(url.hostname) &&
+          !url.hostname.startsWith('[')
+        );
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Must be an https: address with a host name.' },
+  );
+
+const catalogueVersionSchema = z
+  .object({
+    version: z.string().max(64).regex(CATALOGUE_SEMVER),
+    url: catalogueUrl,
+    sha256: z.string().regex(SHA256_HEX),
+    size: z.number().int().min(1).max(PLUGIN_PACKAGE_MAX_BYTES),
+    api: z.string().min(1).max(64),
+    permissions: z.array(pluginPermissionSchema).max(32),
+    capabilities: z
+      .array(
+        z
+          .string()
+          .regex(/^[A-Za-z]+$/)
+          .max(64),
+      )
+      .max(64),
+    experimental: z
+      .array(
+        z
+          .string()
+          .regex(/^[A-Za-z]+$/)
+          .max(64),
+      )
+      .max(64),
+    livePreview: z.boolean(),
+    changelog: z.string().min(1).max(CATALOGUE_TEXT_MAX),
+    date: z.string().regex(CATALOGUE_DATE),
+  })
+  .strict();
+
+const cataloguePluginSchema = z
+  .object({
+    id: pluginIdSchema,
+    name: z.string().min(1).max(80),
+    sentence: z.string().min(1).max(200),
+    author: z.string().min(1).max(200),
+    source: catalogueUrl,
+    licence: z.string().min(1).max(100),
+    pictures: z.array(z.string().max(200).regex(CATALOGUE_PICTURE)).max(4),
+    versions: z.array(catalogueVersionSchema).min(1).max(200),
+  })
+  .strict();
+
+const catalogueRecallSchema = z
+  .object({
+    id: z.string().min(1).max(64).regex(PLUGIN_ID),
+    version: z.union([z.literal('*'), z.string().max(64).regex(CATALOGUE_SEMVER)]),
+    reason: z.string().min(1).max(CATALOGUE_TEXT_MAX),
+    date: z.string().regex(CATALOGUE_DATE),
+    note: catalogueUrl.optional(),
+  })
+  .strict();
+
+/**
+ * The catalogue's `plugins/index.json`, version 1 (B857's `format.ts`): main reads the signed
+ * index with it, and the renderer's answers are checked with it. An unknown `indexVersion` or
+ * field is refused.
+ */
+export const catalogueIndexSchema = z
+  .object({
+    indexVersion: z.literal(1),
+    plugins: z.array(cataloguePluginSchema).max(2000),
+    recalled: z.array(catalogueRecallSchema).max(10_000),
+    updated: z.string().regex(CATALOGUE_DATE).nullable(),
+  })
+  .strict();
+
+const catalogueViewSchema = z
+  .object({
+    open: z.boolean(),
+    state: z.enum(['not-open', 'ok', 'offline', 'refused', 'not-checked']),
+    message: z.string().max(1000).nullable(),
+    lookForUpdates: z.boolean(),
+    checkedAt: z.string().max(64).nullable(),
+    index: catalogueIndexSchema.nullable(),
+  })
+  .strict();
+
 const installedPluginSchema = z
   .object({
     id: z.string().min(1).max(255),
@@ -995,6 +1109,15 @@ const installedPluginSchema = z
       .regex(/^[0-9a-f]{64}$/)
       .nullable(),
     previousVersion: z.string().max(64).nullable(),
+    recall: z
+      .object({
+        reason: z.string().max(CATALOGUE_TEXT_MAX),
+        note: z.string().max(CATALOGUE_URL_MAX).nullable(),
+        date: z.string().max(10),
+      })
+      .strict()
+      .nullable()
+      .optional(),
     problems: z.array(ipcProblem).max(64),
   })
   .strict();
@@ -1051,6 +1174,7 @@ const stagePluginResultSchema = z.discriminatedUnion('ok', [
             .strict()
             .nullable(),
           newPermissions: grantedPermissions,
+          source: z.enum(['file', 'link', 'catalogue', 'dev']).optional(),
         })
         .strict(),
     })
@@ -2329,6 +2453,34 @@ export const ipcContract = {
   [InvokeChannels.pluginsDevRemove]: {
     request: z.object({ id: devPluginIdSchema }).strict(),
     response: devPluginsSchema,
+  },
+  [InvokeChannels.pluginsCatalogue]: {
+    request: z.object({ refresh: z.enum(['never', 'auto', 'open']) }).strict(),
+    response: catalogueViewSchema,
+  },
+  [InvokeChannels.pluginsCataloguePicture]: {
+    request: z
+      .object({ id: pluginIdSchema, path: z.string().max(200).regex(CATALOGUE_PICTURE) })
+      .strict(),
+    // At most 512 KB of PNG, as base64.
+    response: z
+      .string()
+      .max(Math.ceil((512 * 1024) / 3) * 4)
+      .nullable(),
+  },
+  [InvokeChannels.pluginsStageFromCatalogue]: {
+    request: z
+      .object({ id: pluginIdSchema, version: z.string().max(64).regex(CATALOGUE_SEMVER) })
+      .strict(),
+    response: stagePluginResultSchema,
+  },
+  [InvokeChannels.pluginsStageFromLink]: {
+    request: z.object({ url: z.string().min(1).max(PLUGIN_FETCH_URL_MAX) }).strict(),
+    response: stagePluginResultSchema,
+  },
+  [InvokeChannels.pluginsSetLookForUpdates]: {
+    request: z.object({ on: z.boolean() }).strict(),
+    response: voidResponse,
   },
   [InvokeChannels.aiKeyStatus]: {
     request: noRequest,
