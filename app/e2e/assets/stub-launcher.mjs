@@ -16,6 +16,9 @@
  *   `reopen` are handled in the world; `quit` writes `handled` once and stops;
  * - appends one JSON line per event to `<prismRoot>/stub-log.jsonl` (what it saw, for the test).
  *
+ * An instance with no `msm-dev` folder (no runtime: the Plain, a map's or a modpack's own
+ * instance) only logs `start` with `dev: false` and stops at once.
+ *
  * It stops by itself when `<prismRoot>/stop` appears or after five minutes. Plain Node, no
  * dependencies.
  */
@@ -87,6 +90,17 @@ function filesUnder(dir) {
   };
   walk(dir);
   return out.sort();
+}
+
+// An instance without the runtime's dev files (Play without mods, a map's or a modpack's own
+// instance, B770) has nothing for the stub to play: it says what it was started with and stops.
+if (!existsSync(devDir)) {
+  log('start', {
+    args,
+    dev: false,
+    mods: existsSync(join(gameDir, 'mods')) ? readdirSync(join(gameDir, 'mods')).sort() : [],
+  });
+  process.exit(0);
 }
 
 const previous = readJson(paths.status);
