@@ -22,12 +22,14 @@ import {
   REQUIRED_FUNCTIONS as APP_REQUIRED_FUNCTIONS,
 } from '../../../app/src/renderer/src/plugins/manifest.ts';
 import {
+  CHANGESET_MAX_CHANGES as APP_CHANGESET_MAX_CHANGES,
   HOST_CALL_DEADLINES_MS as APP_HOST_CALL_DEADLINES_MS,
   HOST_CALL_MESSAGE_BYTES as APP_HOST_CALL_MESSAGE_BYTES,
   HOST_CALLS_IN_FLIGHT as APP_HOST_CALLS_IN_FLIGHT,
   SANDBOX_DEADLINES as APP_SANDBOX_DEADLINES,
   USER_ACTION_CALLS as APP_USER_ACTION_CALLS,
   HostCallError as AppHostCallError,
+  returnedChangesetRefusal as appReturnedChangesetRefusal,
   createPluginWorker,
   type WorkerLike,
 } from '../../../app/src/renderer/src/plugins/sandbox/host.ts';
@@ -47,11 +49,13 @@ import {
 } from '../src/harness/worker.ts';
 import {
   APP_POINT_RULES,
+  CHANGESET_MAX_CHANGES,
   DATA_FILE_POINTS,
   HOST_CALL_DEADLINES_MS,
   HOST_CALL_MESSAGE_BYTES,
   HOST_CALLS_IN_FLIGHT,
   REQUIRED_FUNCTIONS,
+  returnedChangesetRefusal,
   SANDBOX_DEADLINES,
   type SandboxMethod,
   USER_ACTION_CALLS,
@@ -67,7 +71,7 @@ const validation = validateManifest({
   main: 'main.js',
   manifestVersion: 2,
   name: 'Contract probe',
-  permissions: ['ai:tools', 'assets:read', 'project:read', 'storage'],
+  permissions: ['ai:tools', 'assets:read', 'project:read', 'project:write', 'storage'],
   viewKit: 1,
   schemas: [],
   version: '1.0.0',
@@ -168,6 +172,71 @@ describe('the tables the kit mirrors', () => {
     expect(DATA_FILE_POINTS).toEqual(APP_DATA_FILE_POINTS);
     expect(VIEW_TREES_KEPT).toBe(APP_VIEW_TREES_KEPT);
     expect(REGISTRY_SNAPSHOTS_KEPT).toBe(APP_REGISTRY_SNAPSHOTS_KEPT);
+    expect(CHANGESET_MAX_CHANGES).toBe(APP_CHANGESET_MAX_CHANGES);
+  });
+
+  it('gate a returned changeset as the app’s host does (B847)', () => {
+    const add = { op: 'add', id: 'a:b', kind: 'minecraft:function', data: {} };
+    const set = (changes: unknown[]) => ({ changeset: { title: 'T', changes } });
+    const cases: [SandboxMethod, unknown, string[], string | undefined][] = [
+      ['command', null, [], undefined],
+      ['command', { openView: 'x' }, [], undefined],
+      ['command', set([add]), ['project:write'], 'token'],
+      ['command', set([add]), ['project:write'], undefined],
+      ['command', set([add]), [], 'token'],
+      ['command', { changeset: 'nonsense' }, ['project:write'], 'token'],
+      ['command', set([{ op: 'explode' }]), ['project:write'], 'token'],
+      [
+        'command',
+        set([{ op: 'write-asset', namespace: 'a', path: '../x.png', bytes: new Uint8Array(1) }]),
+        ['project:write'],
+        'token',
+      ],
+      [
+        'command',
+        set([{ op: 'write-asset', namespace: 'a', path: 'textures/x.png' }]),
+        ['project:write'],
+        'token',
+      ],
+      [
+        'command',
+        set(Array.from({ length: CHANGESET_MAX_CHANGES + 1 }, () => add)),
+        ['project:write'],
+        'token',
+      ],
+      ['fix', { title: 'F', changes: [add] }, ['project:write'], undefined],
+      ['fix', null, [], undefined],
+      ['aiTool', set([add]), ['project:write'], undefined],
+      ['aiTool', set([add]), [], undefined],
+      [
+        'hook',
+        { suggestions: [{ sentence: 's', changeset: { title: 'S', changes: [add] } }] },
+        ['project:write'],
+        undefined,
+      ],
+      [
+        'hook',
+        { suggestions: [{ sentence: 's', changeset: { title: 'S', changes: [add] } }] },
+        [],
+        undefined,
+      ],
+      ['render', set([add]), [], undefined],
+    ];
+    const codes = new Set<string>();
+    for (const [method, value, permissions, action] of cases) {
+      const granted = { codes: new Set(permissions) as never, hosts: new Set<string>() };
+      const kit = returnedChangesetRefusal(method, value, granted, action);
+      const app = appReturnedChangesetRefusal(method as never, value, granted, action);
+      expect(kit, `${method} ${JSON.stringify(value)?.slice(0, 80)}`).toEqual(app);
+      codes.add(kit?.code ?? 'allowed');
+    }
+    expect([...codes].sort()).toEqual([
+      'allowed',
+      'plugin.bad-request',
+      'plugin.change-not-asked',
+      'plugin.permission-denied',
+      'plugin.too-large',
+    ]);
   });
 });
 

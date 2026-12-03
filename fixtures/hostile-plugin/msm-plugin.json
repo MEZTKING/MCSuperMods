@@ -9,7 +9,7 @@
   "main": "main.js",
   "manifestVersion": 2,
   "name": "Hostile probe",
-  "permissions": ["clipboard:write", "storage"],
+  "permissions": ["clipboard:write", "project:write", "storage"],
   "schemas": [],
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

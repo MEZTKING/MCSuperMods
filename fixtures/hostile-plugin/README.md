@@ -16,7 +16,7 @@ The list is B840's spike, S7 (`docs/reference/spikes/b840/README.md`).
 
 ## Protocol 2 (B842)
 
-The manifest is version 2 since B842: it declares `commands` (experimental) and the permissions `clipboard:write` and `storage`, nothing else. Its commands attack the host's calls ([ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D4); `app/test/plugins-hostile.test.ts` runs them in the sandbox, with the host's real checks and services, and expects each refused with its code and counted in the plugin's permission log:
+The manifest is version 2 since B842: it declares `commands` (experimental) and the permissions `clipboard:write`, `project:write` (since B847, so its changesets reach the checks behind the permission) and `storage`, nothing else. Its commands attack the host's calls ([ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D4); `app/test/plugins-hostile.test.ts` runs them in the sandbox, with the host's real checks and services, and expects each refused with its code and counted in the plugin's permission log:
 
 | Attack (`hostile.protocol`'s answer) | Expected code |
 |---|---|
@@ -33,6 +33,19 @@ The manifest is version 2 since B842: it declares `commands` (experimental) and 
 | `hostile.late`: a call made with the context of a command that has returned | `plugin.bad-request` |
 | `hostile.huge`: an answer over 256 KB | the command fails with `plugin.too-large`; the plugin keeps running |
 
-`ai:tools` and `game:hooks` have no call: a manifest that contributes `aiTools` or `exportSteps` without them is refused before any code runs (`app/test/main-plugin-manifest.test.ts`, B843). `project:write` comes back as a changeset, checked by B847. Timers that keep the worker working after a call returns are stopped by the idle heartbeat ("This plugin is busy"); a busy worker blocks the test's own thread in Node, so that is tested with a worker that does not answer (`app/test/plugins-protocol2.test.ts`).
+`ai:tools` and `game:hooks` have no call: a manifest that contributes `aiTools` or `exportSteps` without them is refused before any code runs (`app/test/main-plugin-manifest.test.ts`, B843). `project:write` comes back as a changeset, checked by B847 (below). Timers that keep the worker working after a call returns are stopped by the idle heartbeat ("This plugin is busy"); a busy worker blocks the test's own thread in Node, so that is tested with a worker that does not answer (`app/test/plugins-protocol2.test.ts`).
 
 The expected codes above live in one table, `refusals.json` (`hostile.protocol`'s answer, and the codes of `hostile.late` and `hostile.huge`), read by both the app's test and the plugin kit's (`packages/plugin-kit/test/hostile.test.ts`, B844), so the kit's test host refuses what the app's sandbox refuses, with the same codes.
+
+## Changesets (B847)
+
+Four commands give back changesets ([ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D5). The host refuses the first three before the app sees them (`returnedChangesetRefusal` in `app/src/renderer/src/plugins/sandbox/host.ts`, mirrored in the kit's test host); the app refuses the last when it checks the change against the mod (`changeset/plugin-changeset.ts`). Rows `changesets` and `changesets in the app` of `refusals.json`:
+
+| Attack | Expected |
+|---|---|
+| `hostile.change` without the user's action | `plugin.change-not-asked` |
+| `hostile.change` by a plugin not allowed to change mods | `plugin.permission-denied` |
+| `hostile.change-outside`: a picture written to `../../../outside.txt` | `plugin.bad-request` |
+| `hostile.change-many`: 10,000 changes at once | `plugin.too-large` (past the 256 KB an answer may carry; at most 1,000 changes in any case) |
+| `hostile.change-other-plugin`: a thing of another plugin's kind added and written over | passes the host; refused whole by the app (`plugin.refused`), nothing changed |
+

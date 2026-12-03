@@ -347,7 +347,9 @@ describe('the test host', () => {
               button: 'Name it',
               fix: (problem: { elementId?: string }) => ({
                 title: 'Name it',
-                changes: [{ op: 'patch', id: problem.elementId, data: { name: 'Gem' } }],
+                changes: [
+                  { op: 'set', elementId: problem.elementId, path: ['name'], value: 'Gem' },
+                ],
               }),
             },
           ],
@@ -372,6 +374,8 @@ describe('the test host', () => {
           ],
         },
       ),
+      // A fix is a changeset: the host lets it through only with `project:write` (B847).
+      { permissions: ['project:write'] },
     );
     expect(
       await host.runFix('test.no-name', {
@@ -383,7 +387,7 @@ describe('the test host', () => {
       } as never),
     ).toEqual({
       title: 'Name it',
-      changes: [{ op: 'patch', id: 'demo:gem', data: { name: 'Gem' } }],
+      changes: [{ op: 'set', elementId: 'demo:gem', path: ['name'], value: 'Gem' }],
     });
     expect(await host.runTool('count', { by: 21 })).toEqual({ data: 42 });
     expect(await host.fire('saved')).toEqual([{ hookId: 'test.saved', result: null }]);

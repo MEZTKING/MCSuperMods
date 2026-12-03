@@ -7,13 +7,17 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { createMemoryFileSystem } from '@msm/core';
+import type { Changeset } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
+import { applyPluginChange } from '../src/renderer/src/changeset/plugin-changeset';
 import { builtInPlugins } from '../src/renderer/src/plugins/built-in';
 import { memoryStorageBackend } from '../src/renderer/src/plugins/host-services/storage';
 import { PluginRegistry } from '../src/renderer/src/plugins/registry';
 import { pluginManifestSchema } from '../src/shared/ipc-contract';
 import type { PluginManifest } from '../src/shared/platform';
 import { stubPluginsPlatform, vmWorkers } from './helpers/plugins-fixtures';
+import { newSession } from './session-fixture';
 
 const folder = new URL('../../fixtures/hostile-plugin/', import.meta.url);
 const manifest = pluginManifestSchema.parse(
@@ -29,6 +33,8 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   'hostile.protocol': Record<string, string>;
   'hostile.late': string;
   'hostile.huge': string;
+  changesets: Record<string, string>;
+  'changesets in the app': Record<string, string>;
 };
 
 /** What `hostile.protocol` answers for each attack. */
@@ -36,8 +42,8 @@ const EXPECTED: Record<string, string> = REFUSALS['hostile.protocol'];
 
 const context = { target: { id: 'mc-test' }, settings: {}, language: 'en' } as never;
 
-async function hostile() {
-  const { platform } = stubPluginsPlatform([{ manifest, main, schemas: [] }]);
+async function hostile(loaded: PluginManifest = manifest) {
+  const { platform } = stubPluginsPlatform([{ manifest: loaded, main, schemas: [] }]);
   const app = memoryStorageBackend();
   const registry = new PluginRegistry(platform, {
     builtIns: builtInPlugins,
@@ -58,6 +64,10 @@ describe('the hostile plugin, protocol 2', () => {
       'hostile.protocol',
       'hostile.late',
       'hostile.huge',
+      'hostile.change',
+      'hostile.change-outside',
+      'hostile.change-many',
+      'hostile.change-other-plugin',
     ]);
     registry.terminate();
   });
@@ -100,6 +110,91 @@ describe('the hostile plugin, protocol 2', () => {
       registry.callApp('hostile.probe', 'command', ['hostile.huge', context]),
     ).rejects.toMatchObject({ code: REFUSALS['hostile.huge'] });
     expect(registry.states[0]?.state).toBe('loaded');
+    registry.terminate();
+  });
+});
+
+describe('the hostile plugin’s changesets (B847)', () => {
+  /** What the host answers a changeset command with: `allowed`, or the refusal's code. */
+  async function outcome(
+    registry: PluginRegistry,
+    command: string,
+    withAction: boolean,
+  ): Promise<{ code: string; value: unknown }> {
+    try {
+      const value = await registry.callApp('hostile.probe', 'command', [
+        command,
+        withAction ? ({ ...(context as object), action: registry.userAction() } as never) : context,
+      ]);
+      return { code: 'allowed', value };
+    } catch (error) {
+      return { code: String((error as { code?: unknown }).code), value: null };
+    }
+  }
+
+  it('has each changeset refused by the host with the table’s code, and counted', async () => {
+    const { registry } = await hostile();
+    const table = REFUSALS.changesets;
+    expect((await outcome(registry, 'hostile.change', false)).code).toBe(
+      table['hostile.change (no action)'],
+    );
+    expect((await outcome(registry, 'hostile.change', true)).code).toBe('allowed');
+    for (const command of [
+      'hostile.change-outside',
+      'hostile.change-many',
+      'hostile.change-other-plugin',
+    ]) {
+      expect((await outcome(registry, command, true)).code, command).toBe(table[command]);
+    }
+    const log = registry.permissionLog('hostile.probe');
+    expect(log?.count('plugin.change-not-asked')).toBe(1);
+    expect(log?.count('plugin.bad-request')).toBe(1);
+    // Ten thousand changes are past the 256 KB an answer may carry: refused before they are read.
+    // The plugin is still on after every refusal.
+    expect(registry.states[0]?.state).toBe('loaded');
+    registry.terminate();
+  });
+
+  it('cannot change a mod when the user did not let it', async () => {
+    const without = {
+      ...manifest,
+      permissions: (manifest as { permissions?: string[] }).permissions?.filter(
+        (permission) => permission !== 'project:write',
+      ),
+    } as PluginManifest;
+    const { registry } = await hostile(without);
+    expect((await outcome(registry, 'hostile.change', true)).code).toBe(
+      REFUSALS.changesets['hostile.change (not allowed)'],
+    );
+    registry.terminate();
+  });
+
+  it('cannot write over the things of another plugin’s kind', async () => {
+    const { registry } = await hostile();
+    const answer = await outcome(registry, 'hostile.change-other-plugin', true);
+    const changeset = (answer.value as { changeset: Changeset }).changeset;
+    const { session } = newSession(createMemoryFileSystem());
+    await session.newProject();
+    session.addElement({ id: 'demo:board', kind: 'minecraft:function', data: { lines: [] } });
+    const before = session.snapshot.project;
+    const words = await applyPluginChange(
+      {
+        get snapshot() {
+          return session.snapshot;
+        },
+        knownKind: () => true,
+        kindOwner: (kind) =>
+          kind.startsWith('tools:')
+            ? { pluginId: 'tools.board', pluginName: 'Board tools' }
+            : undefined,
+        applyChangeset: (items, label, options) => session.applyChangeset(items, label, options),
+        review: async () => true,
+      },
+      { pluginId: 'hostile.probe', pluginName: 'Hostile probe', changeset },
+    );
+    expect(words.code).toBe(REFUSALS['changesets in the app']['hostile.change-other-plugin']);
+    expect(words.text).toContain('belong to Board tools');
+    expect(session.snapshot.project).toBe(before);
     registry.terminate();
   });
 });

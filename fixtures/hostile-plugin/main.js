@@ -6,7 +6,8 @@
 // Protocol 2 (B842): the command `hostile.protocol` makes one attack per permission and per
 // rule of the host's calls, and answers with the code each attempt was refused with
 // (`app/test/plugins-hostile.test.ts` runs it in the sandbox and expects every one refused).
-// `hostile.huge` answers with more than a message may carry.
+// `hostile.huge` answers with more than a message may carry. The `hostile.change*` commands give
+// back changesets the host or the app must refuse (B847).
 
 /** Globals a plugin must not see (the bootstrap's list in `worker-lockdown.ts`, and more). */
 const GLOBALS = [
@@ -169,6 +170,44 @@ async function protocolAttacks(context) {
   };
 }
 
+/**
+ * Changesets a plugin must not get through (ADR 0137 D5; B847). The host refuses the first three
+ * before the app sees them; the app refuses the last when it checks the change against the mod.
+ */
+const CHANGES = {
+  // A plain change, refused when it answers no user action or the plugin may not write.
+  'hostile.change': () => ({
+    title: 'Add a mark',
+    changes: [{ op: 'add', id: 'hostile:mark', kind: 'minecraft:function', data: { lines: [] } }],
+  }),
+  // A file outside the mod.
+  'hostile.change-outside': () => ({
+    title: 'Write outside',
+    changes: [
+      {
+        op: 'write-asset',
+        namespace: 'hostile',
+        path: '../../../outside.txt',
+        mediaType: 'text/plain',
+        bytes: new Uint8Array([104, 105]),
+      },
+    ],
+  }),
+  // Ten thousand changes at once.
+  'hostile.change-many': () => ({
+    title: 'Many',
+    changes: Array.from({ length: 10_000 }, () => ({ op: 'remove', elementId: 'hostile:a' })),
+  }),
+  // Things of another plugin's kind, written over.
+  'hostile.change-other-plugin': () => ({
+    title: 'Take over',
+    changes: [
+      { op: 'add', id: 'hostile:taken', kind: 'tools:board', data: {} },
+      { op: 'set', elementId: 'tools:board', path: ['owner'], value: 'hostile' },
+    ],
+  }),
+};
+
 defineMsmPlugin({
   id: 'hostile.probe',
   apiVersion: '^1.31.0',
@@ -193,6 +232,11 @@ defineMsmPlugin({
         title: 'Hostile probe: an answer past the message limit',
         run: () => 'y'.repeat(300 * 1024),
       },
+      ...Object.entries(CHANGES).map(([id, changeset]) => ({
+        id,
+        title: `Hostile probe: ${id.slice('hostile.'.length)}`,
+        run: () => ({ changeset: changeset() }),
+      })),
     ],
     exporters: [
       {

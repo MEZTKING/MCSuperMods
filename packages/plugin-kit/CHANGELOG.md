@@ -2,6 +2,10 @@
 
 All changes to `@msm/plugin-kit`. The package follows semver.
 
+## Unreleased
+
+- `createTestHost` gates a returned changeset as the app's host does (ADR 0137 D5, B847): a command's or a fix's changeset without the user's action is refused with `plugin.change-not-asked`, any changeset without `project:write` with `plugin.permission-denied`, more than 1,000 changes with `plugin.too-large`, and an unknown change or a file outside the mod with `plugin.bad-request` (`returnedChangesetRefusal` and `CHANGESET_MAX_CHANGES` in `rules.ts`, pinned by the contract test).
+
 ## 0.1.0 — 2026-12-03
 
 The first version (ADR 0137 D11, brief B844), for `@msm/plugin-api` `^1.31.0`.

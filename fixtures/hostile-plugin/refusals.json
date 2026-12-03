@@ -18,5 +18,15 @@
     "storage (allowed)": "allowed"
   },
   "hostile.late": "plugin.bad-request",
-  "hostile.huge": "plugin.too-large"
+  "hostile.huge": "plugin.too-large",
+  "changesets": {
+    "hostile.change (no action)": "plugin.change-not-asked",
+    "hostile.change (not allowed)": "plugin.permission-denied",
+    "hostile.change-outside": "plugin.bad-request",
+    "hostile.change-many": "plugin.too-large",
+    "hostile.change-other-plugin": "allowed"
+  },
+  "changesets in the app": {
+    "hostile.change-other-plugin": "plugin.refused"
+  }
 }

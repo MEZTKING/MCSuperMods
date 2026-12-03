@@ -17,7 +17,10 @@
  * any service sees them; a refused call is answered with its code and counted in the
  * {@link PermissionLog}), canvas handovers, and an idle heartbeat: a plugin that does not
  * answer it while nothing was asked of it is busy on its own and is stopped ("This plugin is
- * busy"). Protocol 1 plugins are unchanged: they never make calls, and the heartbeat is
+ * busy"). A changeset in an answer is gated here too, before the app sees it
+ * ({@link returnedChangesetRefusal}, B847): `project:write`, the user's action for a command or a
+ * fix, at most {@link CHANGESET_MAX_CHANGES} changes, no file outside the mod. Protocol 1 plugins
+ * are unchanged: they never make calls, and the heartbeat is
  * answered by the bootstrap, not by the plugin.
  *
  * @packageDocumentation
@@ -105,6 +108,140 @@ export const HOST_CALL_MESSAGE_BYTES: Readonly<Partial<Record<HostCallName, numb
 
 /** How many of a plugin's calls may be out at once. */
 export const HOST_CALLS_IN_FLIGHT = 16;
+
+/** Changes one returned changeset may hold (ADR 0137 D5; B847); more is `plugin.too-large`. */
+export const CHANGESET_MAX_CHANGES = 1000;
+
+/** The operations of a changeset change (`ChangeSetChange`). */
+const CHANGE_OPS: ReadonlySet<string> = new Set([
+  'add',
+  'set',
+  'unset',
+  'rename',
+  'remove',
+  'write-asset',
+  'remove-asset',
+]);
+
+/** A namespace of a project (`@msm/core`'s `NAMESPACE_PATTERN`). */
+const NAMESPACE = /^[a-z0-9_.-]+$/;
+
+/** One changeset in an app point's answer, and whether it may only answer a user action. */
+interface ReturnedChangeset {
+  readonly changeset: unknown;
+  /** A command's or a fix's: applied only as the answer to a user action (D5). */
+  readonly asked: boolean;
+}
+
+const objectOf = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+
+/**
+ * The changesets an app point's answer carries (ADR 0137 D5): a command's `changeset`, a fix's
+ * answer, an AI tool's `changeset` (a card in the helper's tray) and a hook's suggestions. A
+ * view's changeset is the view kit's (B851, B852) and is not looked at here.
+ */
+function returnedChangesets(method: SandboxMethod, value: unknown): ReturnedChangeset[] {
+  const answer = objectOf(value);
+  switch (method) {
+    case 'command':
+      return answer?.changeset === undefined ? [] : [{ changeset: answer.changeset, asked: true }];
+    case 'fix':
+      return value === null || value === undefined ? [] : [{ changeset: value, asked: true }];
+    case 'aiTool':
+      return answer?.changeset === undefined ? [] : [{ changeset: answer.changeset, asked: false }];
+    case 'hook': {
+      const suggestions = answer?.suggestions;
+      if (!Array.isArray(suggestions)) return [];
+      return suggestions.map((suggestion) => ({
+        changeset: objectOf(suggestion)?.changeset,
+        asked: false,
+      }));
+    }
+    default:
+      return [];
+  }
+}
+
+/** Why one change cannot be applied whatever the project holds, or `undefined`. */
+function changeShapeRefusal(change: unknown): string | undefined {
+  const entry = objectOf(change);
+  if (entry === undefined || typeof entry.op !== 'string' || !CHANGE_OPS.has(entry.op)) {
+    return 'A change is not one MCSuperMods knows.';
+  }
+  if (entry.op === 'write-asset' || entry.op === 'remove-asset') {
+    const namespace = entry.namespace;
+    const path = entry.path;
+    if (
+      typeof namespace !== 'string' ||
+      !NAMESPACE.test(namespace) ||
+      typeof path !== 'string' ||
+      !isProjectRelativePath(path)
+    ) {
+      return `A change names a file outside the mod (${JSON.stringify(`${String(namespace)}/${String(path)}`)}).`;
+    }
+    const bytes = entry.bytes;
+    if (
+      entry.op === 'write-asset' &&
+      !(
+        ArrayBuffer.isView(bytes) && Object.prototype.toString.call(bytes) === '[object Uint8Array]'
+      )
+    ) {
+      return 'A picture or sound has no bytes.';
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The host's gate on the changesets an answer carries (ADR 0137 D4, D5; B847), the same in the
+ * plugin kit's test host: not a changeset (`plugin.bad-request`), no `project:write`
+ * (`plugin.permission-denied`), a command's or a fix's answer that answers no user action
+ * (`plugin.change-not-asked`), more than {@link CHANGESET_MAX_CHANGES} changes
+ * (`plugin.too-large`), a change MCSuperMods does not know or a file outside the mod
+ * (`plugin.bad-request`). `null` when the answer may go on (it is still checked against the
+ * project before anything is changed).
+ *
+ * @param action - The request's user action token, when it answers one.
+ */
+export function returnedChangesetRefusal(
+  method: SandboxMethod,
+  value: unknown,
+  granted: GrantedPermissions,
+  action: string | undefined,
+): CallRefusal | null {
+  for (const { changeset, asked } of returnedChangesets(method, value)) {
+    const shape = objectOf(changeset);
+    if (shape === undefined || typeof shape.title !== 'string' || !Array.isArray(shape.changes)) {
+      return { code: 'plugin.bad-request', message: 'A change it gave back is not a changeset.' };
+    }
+    if (!granted.codes.has('project:write')) {
+      return {
+        code: 'plugin.permission-denied',
+        message: 'It may not change your mod: it was not allowed to when it was added.',
+      };
+    }
+    if (asked && action === undefined) {
+      return {
+        code: 'plugin.change-not-asked',
+        message: 'It tried to change your mod when nobody asked it to.',
+      };
+    }
+    if (shape.changes.length > CHANGESET_MAX_CHANGES) {
+      return {
+        code: 'plugin.too-large',
+        message: `It tried to make ${shape.changes.length} changes at once; at most ${CHANGESET_MAX_CHANGES} are allowed.`,
+      };
+    }
+    for (const change of shape.changes) {
+      const reason = changeShapeRefusal(change);
+      if (reason !== undefined) return { code: 'plugin.bad-request', message: reason };
+    }
+  }
+  return null;
+}
 
 /** The idle heartbeat: a ping after `intervalMs` of nothing asked, answered within `answerMs`. */
 export interface HeartbeatOptions {
@@ -712,7 +849,16 @@ export function createPluginWorker(
             ),
           );
         } else {
-          settle(message.id, { value: message.value });
+          const refusal =
+            entry === undefined
+              ? null
+              : returnedChangesetRefusal(entry.method, message.value, granted, entry.action);
+          if (refusal !== null && entry !== undefined) {
+            options.log?.record(entry.method, refusal.code);
+            settle(message.id, new SandboxError(refusal.code, refusal.message));
+          } else {
+            settle(message.id, { value: message.value });
+          }
         }
         return;
       }

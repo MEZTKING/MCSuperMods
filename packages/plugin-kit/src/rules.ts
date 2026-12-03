@@ -18,6 +18,9 @@ import {
   type AppSandboxMethod,
   type ContentCapability,
   type HostCallName,
+  isProjectRelativePath,
+  type PluginCallErrorCode,
+  type PluginPermissionCode,
 } from '@msm/plugin-api';
 
 /** The limits main puts on a plugin's files and on a `.msmplugin` package. */
@@ -263,3 +266,123 @@ export const DATA_FILE_POINTS: readonly AppPointName[] = Object.freeze([
   'themes',
   'liveViews',
 ]);
+
+/** Changes one returned changeset may hold (the app's `CHANGESET_MAX_CHANGES`, ADR 0137 D5). */
+export const CHANGESET_MAX_CHANGES = 1000;
+
+const CHANGE_OPS: ReadonlySet<string> = new Set([
+  'add',
+  'set',
+  'unset',
+  'rename',
+  'remove',
+  'write-asset',
+  'remove-asset',
+]);
+
+const NAMESPACE = /^[a-z0-9_.-]+$/;
+
+const objectOf = (value: unknown): Record<string, unknown> | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+
+/** The changesets an app point's answer carries, and whether each may only answer a user action. */
+function returnedChangesets(
+  method: SandboxMethod,
+  value: unknown,
+): { changeset: unknown; asked: boolean }[] {
+  const answer = objectOf(value);
+  switch (method) {
+    case 'command':
+      return answer?.changeset === undefined ? [] : [{ changeset: answer.changeset, asked: true }];
+    case 'fix':
+      return value === null || value === undefined ? [] : [{ changeset: value, asked: true }];
+    case 'aiTool':
+      return answer?.changeset === undefined ? [] : [{ changeset: answer.changeset, asked: false }];
+    case 'hook': {
+      const suggestions = answer?.suggestions;
+      if (!Array.isArray(suggestions)) return [];
+      return suggestions.map((suggestion) => ({
+        changeset: objectOf(suggestion)?.changeset,
+        asked: false,
+      }));
+    }
+    default:
+      return [];
+  }
+}
+
+function changeShapeRefusal(change: unknown): string | undefined {
+  const entry = objectOf(change);
+  if (entry === undefined || typeof entry.op !== 'string' || !CHANGE_OPS.has(entry.op)) {
+    return 'A change is not one MCSuperMods knows.';
+  }
+  if (entry.op === 'write-asset' || entry.op === 'remove-asset') {
+    const namespace = entry.namespace;
+    const path = entry.path;
+    if (
+      typeof namespace !== 'string' ||
+      !NAMESPACE.test(namespace) ||
+      typeof path !== 'string' ||
+      !isProjectRelativePath(path)
+    ) {
+      return `A change names a file outside the mod (${JSON.stringify(`${String(namespace)}/${String(path)}`)}).`;
+    }
+    const bytes = entry.bytes;
+    if (
+      entry.op === 'write-asset' &&
+      !(
+        ArrayBuffer.isView(bytes) && Object.prototype.toString.call(bytes) === '[object Uint8Array]'
+      )
+    ) {
+      return 'A picture or sound has no bytes.';
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The host's gate on the changesets an answer carries (the app's `returnedChangesetRefusal` in
+ * `sandbox/host.ts`, ADR 0137 D4, D5; B847): not a changeset (`plugin.bad-request`), no
+ * `project:write` (`plugin.permission-denied`), a command's or a fix's answer to no user action
+ * (`plugin.change-not-asked`), more than {@link CHANGESET_MAX_CHANGES} changes
+ * (`plugin.too-large`), a change the app does not know or a file outside the mod
+ * (`plugin.bad-request`); `null` when the answer may go on.
+ */
+export function returnedChangesetRefusal(
+  method: SandboxMethod,
+  value: unknown,
+  granted: { readonly codes: ReadonlySet<PluginPermissionCode> },
+  action: string | undefined,
+): { code: PluginCallErrorCode; message: string } | null {
+  for (const { changeset, asked } of returnedChangesets(method, value)) {
+    const shape = objectOf(changeset);
+    if (shape === undefined || typeof shape.title !== 'string' || !Array.isArray(shape.changes)) {
+      return { code: 'plugin.bad-request', message: 'A change it gave back is not a changeset.' };
+    }
+    if (!granted.codes.has('project:write')) {
+      return {
+        code: 'plugin.permission-denied',
+        message: 'It may not change your mod: it was not allowed to when it was added.',
+      };
+    }
+    if (asked && action === undefined) {
+      return {
+        code: 'plugin.change-not-asked',
+        message: 'It tried to change your mod when nobody asked it to.',
+      };
+    }
+    if (shape.changes.length > CHANGESET_MAX_CHANGES) {
+      return {
+        code: 'plugin.too-large',
+        message: `It tried to make ${shape.changes.length} changes at once; at most ${CHANGESET_MAX_CHANGES} are allowed.`,
+      };
+    }
+    for (const change of shape.changes) {
+      const reason = changeShapeRefusal(change);
+      if (reason !== undefined) return { code: 'plugin.bad-request', message: reason };
+    }
+  }
+  return null;
+}

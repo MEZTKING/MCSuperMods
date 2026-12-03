@@ -21,6 +21,7 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   'hostile.protocol': Record<string, string>;
   'hostile.late': string;
   'hostile.huge': string;
+  changesets: Record<string, string>;
 };
 
 /** As the app's test: no mod open, and a command that answers no user action. */
@@ -73,5 +74,36 @@ describe('the hostile plugin in the test host', () => {
     // With the user's action the declared clipboard permission works.
     expect(answers['clipboard:write (no action)']).toBe('allowed');
     expect(host.copied).toEqual(['hostile']);
+  });
+
+  it('refuses the changesets the app’s host refuses, with the same codes (B847)', async () => {
+    const outcome = async (host: ReturnType<typeof hostile>, id: string, action: boolean) => {
+      try {
+        await host.runCommand(id, { action });
+        return 'allowed';
+      } catch (error) {
+        return String((error as { code?: unknown }).code);
+      }
+    };
+    const table = REFUSALS.changesets;
+    const host = hostile();
+    expect(await outcome(host, 'hostile.change', false)).toBe(table['hostile.change (no action)']);
+    expect(await outcome(host, 'hostile.change', true)).toBe('allowed');
+    for (const id of [
+      'hostile.change-outside',
+      'hostile.change-many',
+      'hostile.change-other-plugin',
+    ]) {
+      expect(await outcome(host, id, true), id).toBe(table[id]);
+    }
+    expect(host.refused('plugin.change-not-asked')).toBe(1);
+    expect(host.state).toBe('ready');
+    const without = createTestHost(
+      { code, filename: 'main.js' },
+      { manifest, project: null, permissions: ['clipboard:write', 'storage'] },
+    );
+    expect(await outcome(without, 'hostile.change', true)).toBe(
+      table['hostile.change (not allowed)'],
+    );
   });
 });

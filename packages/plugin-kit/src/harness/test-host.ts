@@ -61,6 +61,7 @@ import {
   HOST_CALL_DEADLINES_MS,
   HOST_CALL_MESSAGE_BYTES,
   HOST_CALLS_IN_FLIGHT,
+  returnedChangesetRefusal,
   SANDBOX_DEADLINES,
   type SandboxMethod,
   USER_ACTION_CALLS,
@@ -736,7 +737,16 @@ export function createTestHost(
             ),
           );
         } else {
-          settle(message.id, { value: message.value });
+          const refusal =
+            entry === undefined
+              ? null
+              : returnedChangesetRefusal(entry.method, message.value, granted, entry.action);
+          if (refusal !== null && entry !== undefined) {
+            refusals.set(refusal.code, (refusals.get(refusal.code) ?? 0) + 1);
+            settle(message.id, new PluginTestError(refusal.code, refusal.message));
+          } else {
+            settle(message.id, { value: message.value });
+          }
         }
         return;
       }
