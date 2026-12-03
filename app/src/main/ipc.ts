@@ -23,6 +23,7 @@ import type {
   LocalServerRequest,
   PlayInput,
   PlayOutputFile,
+  PluginsPlatform,
 } from '../shared/platform';
 import type { RecoveryNotice } from '../shared/recovery-notice';
 import type { AiSender, AiService } from './ai/ai-service';
@@ -40,7 +41,9 @@ export type IpcUpdates = Pick<Updater, 'check' | 'install' | 'status'>;
 export type IpcPlugins = Pick<PluginsService, 'list' | 'read' | 'openFolder'> & {
   /** B870: the crash recovery's notice for the reloaded page, once (`crash-recovery.ts`). */
   recoveryNotice?(): RecoveryNotice | null;
-};
+} & Partial<
+    Omit<Required<PluginsPlatform>, 'list' | 'read' | 'openFolder' | 'pathForFile' | 'started'>
+  >;
 
 /** The AI helper operations the IPC layer serves (ADR 0041 D3). */
 export type IpcAi = Pick<
@@ -92,6 +95,15 @@ export type MainHandlers = {
     context: HandlerContext,
   ) => Promise<IpcResponse<C>>;
 };
+
+/** A plugins method main serves, or a rejection naming the missing one (older doubles). */
+function need<F extends (...args: never[]) => unknown>(method: F | undefined): F {
+  if (method === undefined) {
+    return (() =>
+      Promise.reject(new Error('plugin.unavailable: not served here.'))) as unknown as F;
+  }
+  return method;
+}
 
 /** Maps every channel to the platform method that serves it. */
 export function createIpcHandlers(
@@ -226,6 +238,29 @@ export function createIpcHandlers(
     [InvokeChannels.pluginsList]: () => plugins.list(),
     [InvokeChannels.pluginsRead]: (req) => plugins.read(req.id),
     [InvokeChannels.pluginsOpenFolder]: () => plugins.openFolder(),
+    // B843 (ADR 0137 D4, D6, D8): packages, switches, safe mode and the broker.
+    [InvokeChannels.pluginsState]: () => need(plugins.state)(),
+    [InvokeChannels.pluginsSafeMode]: () => need(plugins.safeMode)(),
+    [InvokeChannels.pluginsLeaveSafeMode]: () => need(plugins.leaveSafeMode)(),
+    [InvokeChannels.pluginsPickPackage]: () => need(plugins.pickPackage)(),
+    [InvokeChannels.pluginsStagePackage]: (req) => need(plugins.stagePackage)(req.path),
+    [InvokeChannels.pluginsDiscardStaged]: (req) => need(plugins.discardStaged)(req.stageId),
+    [InvokeChannels.pluginsInstall]: (req) => need(plugins.install)(req.stageId),
+    [InvokeChannels.pluginsRemove]: (req) => need(plugins.remove)(req.id),
+    [InvokeChannels.pluginsRestorePrevious]: (req) => need(plugins.restorePrevious)(req.id),
+    [InvokeChannels.pluginsSetEnabled]: (req) => need(plugins.setEnabled)(req.id, req.enabled),
+    [InvokeChannels.pluginsSetAllOff]: (req) => need(plugins.setAllOff)(req.off),
+    [InvokeChannels.pluginsSetOffForProject]: (req) =>
+      need(plugins.setOffForProject)(req.id, req.root, req.off),
+    [InvokeChannels.pluginsFetch]: (req) => {
+      const { url, method, headers, body } = req.request;
+      return need(plugins.fetch)(req.pluginId, {
+        url,
+        ...(method === undefined ? {} : { method }),
+        ...(headers === undefined ? {} : { headers }),
+        ...(body === undefined ? {} : { body }),
+      });
+    },
     [InvokeChannels.aiKeyStatus]: () => ai.keyStatus(),
     [InvokeChannels.aiSetKey]: (req) => ai.setKey(req.key),
     [InvokeChannels.aiClearKey]: () => ai.clearKey(),

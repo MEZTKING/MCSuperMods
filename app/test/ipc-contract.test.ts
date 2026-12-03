@@ -122,6 +122,52 @@ const pluginManifest = {
   capabilities: ['elementKinds', 'validators'],
 };
 
+const pluginManifestV2 = {
+  manifestVersion: 2,
+  id: 'sample.tools',
+  name: 'Tools',
+  version: '2.0.0',
+  apiVersion: '^1.31.0',
+  main: 'main.js',
+  capabilities: ['elementKinds', 'commands'],
+  experimental: ['commands'],
+  permissions: ['project:read', { code: 'network', hosts: ['api.example.com'] }],
+};
+
+const installedPlugin = {
+  id: 'sample.tools',
+  folder: 'sample.tools',
+  manifest: pluginManifestV2,
+  source: 'file',
+  pinned: true,
+  status: 'on',
+  granted: ['project:read', { code: 'network', hosts: ['api.example.com'] }],
+  offForProjects: [],
+  installedAt: '2026-12-03T10:00:00.000Z',
+  packageSha256: 'a'.repeat(64),
+  previousVersion: '1.0.0',
+  problems: [],
+};
+
+const pluginsOverview = {
+  safeMode: { on: false, reason: null },
+  allOff: false,
+  plugins: [installedPlugin],
+};
+
+const stagedPackage = {
+  stageId: '0123456789abcdef0123456789abcdef',
+  fileName: 'tools.msmplugin',
+  manifest: pluginManifestV2,
+  packageSha256: 'b'.repeat(64),
+  packedBytes: 1000,
+  unpackedBytes: 4000,
+  files: 3,
+  permissions: ['project:read'],
+  replaces: { version: '1.0.0', granted: [] },
+  newPermissions: ['project:read'],
+};
+
 const aiStart = {
   runId: 'run-1',
   conversationId: 'conv-1',
@@ -844,6 +890,96 @@ const samples: Record<
   [InvokeChannels.pluginsOpenFolder]: {
     request: [undefined, 'path'],
     response: [undefined, 'opened'],
+  },
+  [InvokeChannels.pluginsState]: {
+    request: [undefined, { id: 'x' }],
+    response: [pluginsOverview, { ...pluginsOverview, allOff: 'yes' }],
+  },
+  [InvokeChannels.pluginsSafeMode]: {
+    request: [undefined, true],
+    response: [
+      { on: true, reason: 'failed-starts' },
+      { on: true, reason: 'because' },
+    ],
+  },
+  [InvokeChannels.pluginsLeaveSafeMode]: {
+    request: [undefined, { now: true }],
+    response: [{ on: false, reason: null }, { on: false }],
+  },
+  [InvokeChannels.pluginsPickPackage]: {
+    request: [undefined, 'a.msmplugin'],
+    response: [
+      { ok: true, staged: stagedPackage },
+      { ok: true, staged: { stageId: 'x' } },
+    ],
+  },
+  [InvokeChannels.pluginsStagePackage]: {
+    request: [{ path: '/home/a/tools.msmplugin' }, { path: '' }],
+    response: [
+      { ok: false, code: 'plugin.package-invalid', message: 'The package holds ../x.' },
+      { ok: false, code: '', message: 'x' },
+    ],
+  },
+  [InvokeChannels.pluginsDiscardStaged]: {
+    request: [{ stageId: '0123456789abcdef0123456789abcdef' }, { stageId: '../x' }],
+    response: [undefined, 'gone'],
+  },
+  [InvokeChannels.pluginsInstall]: {
+    request: [{ stageId: '0123456789abcdef0123456789abcdef' }, { stageId: 7 }],
+    response: [
+      { ok: true, id: 'sample.tools', version: '2.0.0' },
+      { ok: true, id: 'msm.core', version: '1.0.0' },
+    ],
+  },
+  [InvokeChannels.pluginsRemove]: {
+    request: [{ id: 'sample.tools' }, { id: 'minecraft.x' }],
+    response: [{ ok: true, id: 'sample.tools', version: null }, { ok: true }],
+  },
+  [InvokeChannels.pluginsRestorePrevious]: {
+    request: [{ id: 'sample.tools' }, {}],
+    response: [
+      { ok: true, id: 'sample.tools', version: '1.0.0' },
+      { ok: false, code: 'x', message: 'y', extra: 1 },
+    ],
+  },
+  [InvokeChannels.pluginsSetEnabled]: {
+    request: [
+      { id: 'sample.tools', enabled: false },
+      { id: 'sample.tools', enabled: 'no' },
+    ],
+    response: [pluginsOverview, { ...pluginsOverview, plugins: [{ id: 'x' }] }],
+  },
+  [InvokeChannels.pluginsSetAllOff]: {
+    request: [{ off: true }, { off: 1 }],
+    response: [pluginsOverview, null],
+  },
+  [InvokeChannels.pluginsSetOffForProject]: {
+    request: [
+      { id: 'sample.tools', root: '/home/a/mods/ruby', off: true },
+      { id: 'sample.tools', off: true },
+    ],
+    response: [pluginsOverview, {}],
+  },
+  [InvokeChannels.pluginsFetch]: {
+    request: [
+      {
+        pluginId: 'sample.tools',
+        request: { url: 'https://api.example.com/x', method: 'POST', body: bytes },
+      },
+      { pluginId: 'sample.tools', request: { url: 'https://api.example.com/x', method: 'TRACE' } },
+    ],
+    response: [
+      {
+        ok: true,
+        response: {
+          url: 'https://api.example.com/x',
+          status: 200,
+          headers: { 'content-type': 'text/plain' },
+          body: bytes,
+        },
+      },
+      { ok: false, code: 'plugin.nope', reason: 'rate-limit', message: 'x' },
+    ],
   },
   [InvokeChannels.aiKeyStatus]: {
     request: [undefined, { reveal: true }],

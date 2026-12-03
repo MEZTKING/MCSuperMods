@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 
-import { contextBridge, type IpcRendererEvent, ipcRenderer } from 'electron';
+import { contextBridge, type IpcRendererEvent, ipcRenderer, webUtils } from 'electron';
 import {
   EventChannels,
   InvokeChannels,
@@ -495,6 +495,27 @@ const bridge: MsmBridge = {
     list: () => ipcRenderer.invoke(InvokeChannels.pluginsList),
     read: (id) => ipcRenderer.invoke(InvokeChannels.pluginsRead, { id }),
     openFolder: () => ipcRenderer.invoke(InvokeChannels.pluginsOpenFolder),
+    // B843 (ADR 0137 D4, D6, D8): main keeps the packages, the lock file, the switches, safe
+    // mode and the broker; the page only asks.
+    state: () => ipcRenderer.invoke(InvokeChannels.pluginsState),
+    safeMode: () => ipcRenderer.invoke(InvokeChannels.pluginsSafeMode),
+    leaveSafeMode: () => ipcRenderer.invoke(InvokeChannels.pluginsLeaveSafeMode),
+    pickPackage: () => ipcRenderer.invoke(InvokeChannels.pluginsPickPackage),
+    stagePackage: (path) => ipcRenderer.invoke(InvokeChannels.pluginsStagePackage, { path }),
+    pathForFile: (file) => webUtils.getPathForFile(file),
+    discardStaged: (stageId) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsDiscardStaged, { stageId }),
+    install: (stageId) => ipcRenderer.invoke(InvokeChannels.pluginsInstall, { stageId }),
+    remove: (id) => ipcRenderer.invoke(InvokeChannels.pluginsRemove, { id }),
+    restorePrevious: (id) => ipcRenderer.invoke(InvokeChannels.pluginsRestorePrevious, { id }),
+    setEnabled: (id, enabled) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsSetEnabled, { id, enabled }),
+    setAllOff: (off) => ipcRenderer.invoke(InvokeChannels.pluginsSetAllOff, { off }),
+    setOffForProject: (id, root, off) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsSetOffForProject, { id, root, off }),
+    fetch: (pluginId, request) =>
+      ipcRenderer.invoke(InvokeChannels.pluginsFetch, { pluginId, request }),
+    started: () => ipcRenderer.send(EventChannels.pluginsStarted),
   },
   aiPictures: {
     status: () => ipcRenderer.invoke(InvokeChannels.aiPicturesStatus),

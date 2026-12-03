@@ -86,6 +86,34 @@ export const InvokeChannels = {
   pluginsList: 'msm:v1:plugins:list',
   pluginsRead: 'msm:v1:plugins:read',
   pluginsOpenFolder: 'msm:v1:plugins:openFolder',
+  // ADR 0137 D4, D6, D8, D9 (B843): packages, the lock file, the off switches, safe mode and the
+  // network broker. Granted permissions live in main; the renderer asks, never tells.
+  /** Every installed or hand-copied plugin with its state, the switches and safe mode. */
+  pluginsState: 'msm:v1:plugins:state',
+  /** Safe mode alone, cheap enough for first paint (the bar). */
+  pluginsSafeMode: 'msm:v1:plugins:safeMode',
+  /** Turns third-party plugins back on for this run (leaves safe mode). */
+  pluginsLeaveSafeMode: 'msm:v1:plugins:leaveSafeMode',
+  /** Asks for a `.msmplugin` with the system dialog and checks it; nothing is installed yet. */
+  pluginsPickPackage: 'msm:v1:plugins:pickPackage',
+  /** Checks a `.msmplugin` dropped on the window (its path); nothing is installed yet. */
+  pluginsStagePackage: 'msm:v1:plugins:stagePackage',
+  /** Forgets a checked package the user did not add ("Not now"). */
+  pluginsDiscardStaged: 'msm:v1:plugins:discardStaged',
+  /** Installs a checked package with the permissions its question showed. */
+  pluginsInstall: 'msm:v1:plugins:install',
+  /** Removes an installed plugin's package (the version before is removed too). */
+  pluginsRemove: 'msm:v1:plugins:remove',
+  /** Puts back the version installed before the last update. */
+  pluginsRestorePrevious: 'msm:v1:plugins:restorePrevious',
+  /** One plugin On or Off, for every mod. */
+  pluginsSetEnabled: 'msm:v1:plugins:setEnabled',
+  /** All plugins off (one switch). */
+  pluginsSetAllOff: 'msm:v1:plugins:setAllOff',
+  /** One plugin off for one mod (by the mod's folder). */
+  pluginsSetOffForProject: 'msm:v1:plugins:setOffForProject',
+  /** A plugin's request through the network broker (ADR 0137 D6). */
+  pluginsFetch: 'msm:v1:plugins:fetch',
   aiKeyStatus: 'msm:v1:ai:keyStatus',
   aiSetKey: 'msm:v1:ai:setKey',
   aiClearKey: 'msm:v1:ai:clearKey',
@@ -168,6 +196,11 @@ export const EventChannels = {
   minecraftProgress: 'msm:v1:minecraft:progress',
   /** Renderer to main: the renderer has rendered its first frame (used by smoke mode). */
   smokeReady: 'msm:v1:app:smokeReady',
+  /**
+   * Renderer to main: the page has started its third-party plugins (none is fine), no payload.
+   * Safe mode's start mark is cleared once the page still answers 3 s after this (ADR 0137 D8).
+   */
+  pluginsStarted: 'msm:v1:plugins:started',
   /** Renderer to main: whether the open project has unsaved changes, payload `boolean`. */
   setDirty: 'msm:v1:app:setDirty',
   /**
@@ -566,6 +599,105 @@ export const PLUGIN_SCHEMAS_MAX = 16;
 /** The most plugin folders main lists. */
 export const PLUGINS_MAX = 64;
 
+/** The largest manifest `data` file (Tier 1 points, ADR 0137 D1) main reads, in bytes. */
+export const PLUGIN_DATA_MAX_BYTES = 1024 * 1024;
+
+/** The largest `locales/<language>.json` file main reads, in bytes. */
+export const PLUGIN_LOCALE_MAX_BYTES = 256 * 1024;
+
+/** The most locale files one manifest may list (as `MANIFEST_LIMITS.locales`). */
+export const PLUGIN_LOCALES_MAX = 32;
+
+/** The file extension of a plugin package (ADR 0137 D8, D9): a zip with the manifest at its root. */
+export const PLUGIN_PACKAGE_EXTENSION = 'msmplugin';
+
+/** The largest package, packed, in bytes. */
+export const PLUGIN_PACKAGE_MAX_BYTES = 20 * 1024 * 1024;
+
+/** The largest package, unpacked (every file together), in bytes. */
+export const PLUGIN_PACKAGE_UNPACKED_MAX_BYTES = 60 * 1024 * 1024;
+
+/** The most files (and folders) one package may hold. */
+export const PLUGIN_PACKAGE_FILES_MAX = 2000;
+
+/** The largest request body a plugin may send through the broker, in bytes. */
+export const PLUGIN_FETCH_BODY_MAX_BYTES = 256 * 1024;
+
+/** The largest answer the broker hands back, in bytes (as `APP_PLUGIN_LIMITS.fetchResponseBytes`). */
+export const PLUGIN_FETCH_RESPONSE_MAX_BYTES = 10 * 1024 * 1024;
+
+/** The most request headers a plugin may send through the broker. */
+export const PLUGIN_FETCH_HEADERS_MAX = 32;
+
+/** The longest URL the broker takes, in characters. */
+export const PLUGIN_FETCH_URL_MAX = 2048;
+
+/**
+ * Where a plugin came from: a package file, a link, the catalogue, or a folder copied into
+ * `<msmHome>/plugins/` by hand (not pinned and granted no permissions; how plugins were added
+ * before ADR 0137).
+ */
+export const PLUGIN_SOURCES = ['file', 'link', 'catalogue', 'folder'] as const;
+
+/** One of {@link PLUGIN_SOURCES}. */
+export type PluginSource = (typeof PLUGIN_SOURCES)[number];
+
+/**
+ * A plugin's state as main sees it: `on`, or the first reason it does not start: turned `off`
+ * by the user, `all-off`, `safe-mode`, `off-for-this-run` (the window stopped twice), `changed`
+ * since it was installed, `invalid` (its manifest), or `missing` (in the lock file, but its
+ * folder is gone).
+ */
+export const PLUGIN_STATUSES = [
+  'on',
+  'off',
+  'all-off',
+  'safe-mode',
+  'off-for-this-run',
+  'changed',
+  'invalid',
+  'missing',
+] as const;
+
+/** One of {@link PLUGIN_STATUSES}. */
+export type PluginStatus = (typeof PLUGIN_STATUSES)[number];
+
+/**
+ * Why safe mode is on: the `--safe-mode` flag, two `failed-starts` in a row (ADR 0137 D8), or
+ * the window `stopped-twice` in this run (B870's crash recovery).
+ */
+export const SAFE_MODE_REASONS = ['flag', 'failed-starts', 'stopped-twice'] as const;
+
+/** One of {@link SAFE_MODE_REASONS}. */
+export type SafeModeReason = (typeof SAFE_MODE_REASONS)[number];
+
+/**
+ * Why the broker refused a request (ADR 0137 D6), beside its `PluginCallErrorCode`:
+ * `not-https`, `bad-url`, `address-literal`, `host-not-approved`, `private-address` (a name that
+ * resolves to loopback, a private range and the like), `redirect-other-host`, `too-many-redirects`,
+ * `bad-header`, `body-too-large`, `response-too-large`, `rate-limit`, `timeout`, `network-error`,
+ * `plugin-off` (the plugin is not running or has no `network` permission).
+ */
+export const BROKER_REFUSALS = [
+  'not-https',
+  'bad-url',
+  'address-literal',
+  'host-not-approved',
+  'private-address',
+  'redirect-other-host',
+  'too-many-redirects',
+  'bad-header',
+  'body-too-large',
+  'response-too-large',
+  'rate-limit',
+  'timeout',
+  'network-error',
+  'plugin-off',
+] as const;
+
+/** One of {@link BROKER_REFUSALS}. */
+export type BrokerRefusal = (typeof BROKER_REFUSALS)[number];
+
 /** Problem codes of external plugin loading and calls (ADR 0035; Phase 7 plan). */
 export const PluginProblemCodes = {
   /** `msm-plugin.json` is missing, not JSON, or breaks the manifest rules. */
@@ -590,6 +722,14 @@ export const PluginProblemCodes = {
   unavailable: 'plugin.unavailable',
   /** A plugin function returned something other than JSON or `Uint8Array`. */
   badResult: 'plugin.bad-result',
+  /** A `.msmplugin` is not a package main accepts (ADR 0137 D8: paths, links, limits, manifest). */
+  packageInvalid: 'plugin.package-invalid',
+  /** An installed plugin's files differ from those recorded at install (it stays off). */
+  changedSinceInstall: 'plugin.changed-since-install',
+  /** The user turned the plugin off, or all plugins off. */
+  off: 'plugin.off',
+  /** Safe mode is on: every third-party plugin is off for this run. */
+  safeMode: 'plugin.safe-mode',
 } as const;
 
 /** One of the `plugin.*` problem codes. */

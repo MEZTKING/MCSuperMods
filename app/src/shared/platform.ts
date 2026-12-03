@@ -10,7 +10,16 @@ import type { AiEvent, AiKeyTestResult, AiSettings, AiStartRequest, AiToolResult
 import type { Modpack, ModpackMod, ProjectFileSystem } from '@msm/core';
 // Type-only: the service itself runs in main (ADR 0014); these are plain MSM shapes.
 import type { JavaProjectScan } from '@msm/exporters';
-import type { Json, Problem } from '@msm/plugin-api';
+import type {
+  AppPointName,
+  Json,
+  PluginCallErrorCode,
+  PluginCapabilityName,
+  PluginFetchRequest,
+  PluginFetchResponse,
+  PluginPermission,
+  Problem,
+} from '@msm/plugin-api';
 import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfunction';
 // Type-only: the AI helper's protocol (ADR 0041); the SDK itself runs only in main.
 import type { AiPicturesPlatform } from './ai-pictures';
@@ -19,9 +28,13 @@ import type { AiPicturesPlatform } from './ai-pictures';
 export type { McfunctionCompletion, McfunctionProblem };
 
 import type {
+  BrokerRefusal,
   MenuCommand,
   MinecraftProgress,
   PluginCapability,
+  PluginSource,
+  PluginStatus,
+  SafeModeReason,
   UpdateStatus,
   VendoredKeyName,
 } from './ipc-channels';
@@ -1562,10 +1575,10 @@ export type WriteTreeResult =
   | { ok: false; reason: 'folder-not-empty'; root: string };
 
 /**
- * A third-party plugin's manifest, `msm-plugin.json` (ADR 0035 D2), as main validated it.
- * `main` and `schemas` are relative paths inside the plugin folder.
+ * A third-party plugin's manifest version 1, `msm-plugin.json` (ADR 0035 D2), as main validated
+ * it. `main` and `schemas` are relative paths inside the plugin folder.
  */
-export interface PluginManifest {
+export interface PluginManifestV1 {
   manifestVersion: 1;
   /** `/^[a-z][a-z0-9.-]*$/`; its first `.`-separated segment is the plugin's namespace. */
   id: string;
@@ -1586,15 +1599,43 @@ export interface PluginManifest {
   homepage?: string | undefined;
 }
 
+/**
+ * A manifest version 2 (ADR 0137 D4, D13), as main validated it with the same rules as
+ * `validateManifest` of `@msm/plugin-api`: app points in `capabilities`, `permissions`,
+ * `experimental`, `viewKit`, `locales` and `data`.
+ */
+export interface PluginManifestV2
+  extends Omit<PluginManifestV1, 'manifestVersion' | 'capabilities'> {
+  manifestVersion: 2;
+  /** The content and app points the bundle uses. */
+  capabilities: PluginCapabilityName[];
+  /** What it asks to reach; none when absent. Granted ones are in the lock file, not here. */
+  permissions?: PluginPermission[] | undefined;
+  /** The experimental points it uses. */
+  experimental?: AppPointName[] | undefined;
+  /** The view kit version its views are written for. */
+  viewKit?: number | undefined;
+  /** Its `locales/<language>.json` files. */
+  locales?: string[] | undefined;
+  /** Its Tier 1 data file (`PluginDataFile`). */
+  data?: string | undefined;
+}
+
+/** A plugin's manifest, either version. */
+export type PluginManifest = PluginManifestV1 | PluginManifestV2;
+
 /** One folder under `<msmHome>/plugins/`, with its manifest when it is valid. */
 export interface ExternalPluginEntry {
   /** The manifest's `id`, or the folder name when the manifest is unusable. */
   id: string;
   /** The folder name (one path segment). */
   folder: string;
-  /** The validated manifest, or `null` (then `problems` says why). */
+  /**
+   * The validated manifest, or `null` (then `problems` says why: the manifest, or since B843 a
+   * plugin that is off, changed since it was installed, or off in safe mode).
+   */
   manifest: PluginManifest | null;
-  /** `plugin.manifest-invalid` problems; empty for a usable manifest. */
+  /** `plugin.*` problems; empty for a usable manifest. */
   problems: Problem[];
 }
 
@@ -1605,6 +1646,145 @@ export interface ExternalPluginBundle {
   main: string;
   /** Each `schemas` file's text, in manifest order. */
   schemas: string[];
+  /**
+   * The permissions the user granted at install (from `<msmHome>/plugins.lock.json`, ADR 0137
+   * D4); none for a folder copied by hand. Main always sends it; optional for older doubles.
+   */
+  granted?: PluginPermission[];
+  /** The manifest's `data` file as text, or `null` when it has none (since B843). */
+  data?: string | null;
+  /** Each `locales` file's text, by its path in the manifest (since B843). */
+  locales?: Record<string, string>;
+}
+
+/** Safe mode (ADR 0137 D8): whether third-party plugins are off for this run, and why. */
+export interface SafeModeInfo {
+  /** Whether every third-party plugin is off for this run. */
+  on: boolean;
+  /** Why; `null` when off. */
+  reason: SafeModeReason | null;
+}
+
+/** One plugin as Settings > Plugins shows it (ADR 0137 D8, D9; B843). */
+export interface InstalledPlugin {
+  /** The manifest's id, or the folder name when the manifest is unusable. */
+  id: string;
+  /** The folder under `<msmHome>/plugins/`. */
+  folder: string;
+  /** The manifest, even while the plugin is off; `null` when it is unusable or missing. */
+  manifest: PluginManifest | null;
+  /** Where it came from. */
+  source: PluginSource;
+  /** Whether its files are pinned to the hashes recorded at install (not for `folder`). */
+  pinned: boolean;
+  /** `on`, or the first reason it does not start. */
+  status: PluginStatus;
+  /** The permissions the user granted at install; none for a folder copied by hand. */
+  granted: PluginPermission[];
+  /** The mods (their folders) it is off for. */
+  offForProjects: string[];
+  /** When it was installed (ISO 8601), `null` for a folder copied by hand. */
+  installedAt: string | null;
+  /** The SHA-256 (hex) of the package it was installed from, `null` for a folder. */
+  packageSha256: string | null;
+  /** The version kept for "Go back to the version before", if any. */
+  previousVersion: string | null;
+  /** Why it does not start, in plain words (`plugin.*` codes). */
+  problems: Problem[];
+}
+
+/** Everything Settings > Plugins needs from main. */
+export interface PluginsOverview {
+  /** Safe mode. */
+  safeMode: SafeModeInfo;
+  /** The "All plugins off" switch. */
+  allOff: boolean;
+  /** Every plugin folder and every plugin in the lock file, sorted by id. */
+  plugins: InstalledPlugin[];
+}
+
+/** A checked package, not installed yet: what the question before install shows. */
+export interface StagedPluginPackage {
+  /** Hands the package to {@link PluginsPlatform.install}; valid for ten minutes. */
+  stageId: string;
+  /** The package's file name. */
+  fileName: string;
+  /** The package's manifest. */
+  manifest: PluginManifest;
+  /** The SHA-256 (hex) of the package's bytes. */
+  packageSha256: string;
+  /** Its size, packed, in bytes. */
+  packedBytes: number;
+  /** Its size, unpacked, in bytes. */
+  unpackedBytes: number;
+  /** Its number of files. */
+  files: number;
+  /** What it asks to reach (the manifest's `permissions`, none for version 1). */
+  permissions: PluginPermission[];
+  /** The installed version it would replace, and what that one was granted. */
+  replaces: { version: string; granted: PluginPermission[] } | null;
+  /** The permissions it asks for that the installed version was not granted (all, when new). */
+  newPermissions: PluginPermission[];
+}
+
+/** The outcome of checking a package. */
+export type StagePluginResult =
+  | { ok: true; staged: StagedPluginPackage }
+  | { ok: false; code: string; message: string };
+
+/** The outcome of installing, removing or going back. */
+export type PluginChangeResult =
+  | { ok: true; id: string; version: string | null }
+  | { ok: false; code: string; message: string };
+
+/** The broker's answer (ADR 0137 D6). */
+export type PluginFetchOutcome =
+  | { ok: true; response: PluginFetchResponse }
+  | { ok: false; code: PluginCallErrorCode; reason: BrokerRefusal; message: string };
+
+/** The plugins part of {@link PlatformAdapter}. */
+export interface PluginsPlatform {
+  /** Every plugin folder (sorted by folder name) with its manifest or problems. */
+  list(): Promise<ExternalPluginEntry[]>;
+  /**
+   * Reads one plugin's bundle and schema files. Rejects with a message starting with
+   * `plugin.too-large`, `plugin.manifest-invalid`, `plugin.changed-since-install`, `plugin.off`
+   * or `plugin.safe-mode` when they cannot be served.
+   */
+  read(id: string): Promise<ExternalPluginBundle>;
+  /** Creates `<msmHome>/plugins/` when missing and opens it in the OS file manager. */
+  openFolder(): Promise<void>;
+  // B843 (ADR 0137): optional so that test doubles written before it may omit them.
+  /** Every plugin with its state, the switches and safe mode. */
+  state?(): Promise<PluginsOverview>;
+  /** Safe mode alone (first paint). */
+  safeMode?(): Promise<SafeModeInfo>;
+  /** Turns third-party plugins back on for this run. */
+  leaveSafeMode?(): Promise<SafeModeInfo>;
+  /** Asks for a `.msmplugin` with the system dialog and checks it; `null` when cancelled. */
+  pickPackage?(): Promise<StagePluginResult | null>;
+  /** Checks a `.msmplugin` at a path (a file dropped on the window). */
+  stagePackage?(path: string): Promise<StagePluginResult>;
+  /** The path of a file dropped on the window (Electron's `webUtils`), `''` when it has none. */
+  pathForFile?(file: File): string;
+  /** Forgets a checked package. */
+  discardStaged?(stageId: string): Promise<void>;
+  /** Installs a checked package, granting the permissions it asks for. */
+  install?(stageId: string): Promise<PluginChangeResult>;
+  /** Removes an installed plugin's package and its version before. */
+  remove?(id: string): Promise<PluginChangeResult>;
+  /** Puts back the version installed before the last update. */
+  restorePrevious?(id: string): Promise<PluginChangeResult>;
+  /** One plugin On or Off. */
+  setEnabled?(id: string, enabled: boolean): Promise<PluginsOverview>;
+  /** All plugins off, or back on. */
+  setAllOff?(off: boolean): Promise<PluginsOverview>;
+  /** One plugin off for one mod (its folder), or back on. */
+  setOffForProject?(id: string, root: string, off: boolean): Promise<PluginsOverview>;
+  /** A plugin's request through the broker; main checks the plugin's granted hosts. */
+  fetch?(pluginId: string, request: PluginFetchRequest): Promise<PluginFetchOutcome>;
+  /** Tells main the page has started its plugins (safe mode's usable mark). */
+  started?(): void;
 }
 
 /**
@@ -1962,17 +2142,7 @@ export interface PlatformAdapter {
    * Third-party plugins in `<msmHome>/plugins/` (ADR 0035). The preload always provides it;
    * optional so that test doubles written before Phase 7 may omit it (no external plugins).
    */
-  plugins?: {
-    /** Every plugin folder (sorted by folder name) with its manifest or problems. */
-    list(): Promise<ExternalPluginEntry[]>;
-    /**
-     * Reads one plugin's bundle and schema files. Rejects with a message starting with
-     * `plugin.too-large` or `plugin.manifest-invalid` when they cannot be served.
-     */
-    read(id: string): Promise<ExternalPluginBundle>;
-    /** Creates `<msmHome>/plugins/` when missing and opens it in the OS file manager. */
-    openFolder(): Promise<void>;
-  };
+  plugins?: PluginsPlatform;
   /**
    * The AI helper (ADR 0041). The preload always provides it; optional so that test doubles
    * written before the helper may omit it.

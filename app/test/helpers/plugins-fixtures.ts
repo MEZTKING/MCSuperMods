@@ -14,6 +14,7 @@ import type {
   ExternalPluginEntry,
   PlatformAdapter,
   PluginManifest,
+  PluginManifestV1,
 } from '../../src/shared/platform';
 
 type Listener = (event: { data?: unknown; message?: string }) => void;
@@ -180,7 +181,7 @@ defineMsmPlugin({
 }
 
 /** The manifest of {@link sampleBundle}. */
-export function sampleManifest(overrides: Partial<PluginManifest> = {}): PluginManifest {
+export function sampleManifest(overrides: Partial<PluginManifestV1> = {}): PluginManifestV1 {
   return {
     manifestVersion: 1,
     id: 'sample.greetings',

@@ -13,7 +13,21 @@ import {
   aiRunLimitsSchema,
   aiSettingsSchema,
 } from '@msm/ai';
-import { isProjectRelativePath } from '@msm/plugin-api';
+import {
+  APP_POINT_NAMES,
+  type AppPointName,
+  CONTENT_CAPABILITIES,
+  EXPERIMENTAL_POINTS,
+  isPermittedHost,
+  isProjectRelativePath,
+  MANIFEST_LIMITS,
+  PLUGIN_PERMISSION_CODES,
+  type PluginCallErrorCode,
+  type PluginCapabilityName,
+  type PluginPermissionCode,
+  POINT_PERMISSIONS,
+  VIEW_KIT_VERSION,
+} from '@msm/plugin-api';
 import { z } from 'zod';
 import {
   AI_PICTURE_SERVICES,
@@ -27,13 +41,24 @@ import {
   AI_PICTURES_REFERENCE_MAX_EDGE,
 } from './ai-pictures';
 import {
+  BROKER_REFUSALS,
   type InvokeChannel,
   InvokeChannels,
   PLUGIN_CAPABILITIES,
+  PLUGIN_DATA_MAX_BYTES,
+  PLUGIN_FETCH_BODY_MAX_BYTES,
+  PLUGIN_FETCH_HEADERS_MAX,
+  PLUGIN_FETCH_RESPONSE_MAX_BYTES,
+  PLUGIN_FETCH_URL_MAX,
+  PLUGIN_LOCALE_MAX_BYTES,
+  PLUGIN_LOCALES_MAX,
   PLUGIN_MAIN_MAX_BYTES,
   PLUGIN_SCHEMA_MAX_BYTES,
   PLUGIN_SCHEMAS_MAX,
+  PLUGIN_SOURCES,
+  PLUGIN_STATUSES,
   PLUGINS_MAX,
+  SAFE_MODE_REASONS,
   UPDATE_DISABLED_REASONS,
   UPDATE_NOTES_MAX,
   UPDATE_STATUS_MESSAGE_MAX,
@@ -43,18 +68,23 @@ import { RECOVERY_NOTICE_PLUGINS_MAX } from './recovery-notice';
 
 export type {
   AiEventPayload,
+  BrokerRefusal,
   InvokeChannel,
   MenuCommand,
   MenuOpenRecent,
   MinecraftProgress,
   PluginCapability,
   PluginProblemCode,
+  PluginSource,
+  PluginStatus,
+  SafeModeReason,
   UpdateDisabledReason,
   UpdateStatus,
   VendoredKeyName,
 } from './ipc-channels';
 export {
   AI_EVENT_TYPES,
+  BROKER_REFUSALS,
   EventChannels,
   InvokeChannels,
   IPC_VERSION,
@@ -66,11 +96,25 @@ export {
   MENU_COMMANDS,
   MINECRAFT_PROGRESS_PHASES,
   PLUGIN_CAPABILITIES,
+  PLUGIN_DATA_MAX_BYTES,
+  PLUGIN_FETCH_BODY_MAX_BYTES,
+  PLUGIN_FETCH_HEADERS_MAX,
+  PLUGIN_FETCH_RESPONSE_MAX_BYTES,
+  PLUGIN_FETCH_URL_MAX,
+  PLUGIN_LOCALE_MAX_BYTES,
+  PLUGIN_LOCALES_MAX,
   PLUGIN_MAIN_MAX_BYTES,
+  PLUGIN_PACKAGE_EXTENSION,
+  PLUGIN_PACKAGE_FILES_MAX,
+  PLUGIN_PACKAGE_MAX_BYTES,
+  PLUGIN_PACKAGE_UNPACKED_MAX_BYTES,
   PLUGIN_SCHEMA_MAX_BYTES,
   PLUGIN_SCHEMAS_MAX,
+  PLUGIN_SOURCES,
+  PLUGIN_STATUSES,
   PLUGINS_MAX,
   PluginProblemCodes,
+  SAFE_MODE_REASONS,
   UNSUPPORTED_PLUGIN_CAPABILITIES,
   UPDATE_DISABLED_REASONS,
   UPDATE_NOTES_MAX,
@@ -752,32 +796,153 @@ const pluginRelativePath = z.string().min(1).max(512).refine(isProjectRelativePa
   message: 'The path must be relative, use "/" and stay inside the plugin folder.',
 });
 
-/** The manifest `msm-plugin.json` (ADR 0035 D2). Unknown fields are refused. */
-export const pluginManifestSchema = z
+const pluginManifestBaseShape = {
+  id: pluginIdSchema,
+  name: z.string().trim().min(1).max(80),
+  version: z.string().max(64).regex(PLUGIN_VERSION, { message: 'The version must be semver.' }),
+  apiVersion: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(PLUGIN_API_RANGE, { message: 'The apiVersion must be a semver range.' }),
+  main: pluginRelativePath,
+  schemas: z.array(pluginRelativePath).max(PLUGIN_SCHEMAS_MAX).default([]),
+  description: z.string().max(1000).optional(),
+  author: z.string().max(200).optional(),
+  licence: z.string().max(100).optional(),
+  homepage: z
+    .string()
+    .max(512)
+    .regex(/^https:\/\/\S+$/, { message: 'The homepage must be an https: URL.' })
+    .optional(),
+};
+
+/** The manifest version 1 (ADR 0035 D2). Unknown fields are refused. */
+export const pluginManifestV1Schema = z
   .object({
     manifestVersion: z.literal(1),
-    id: pluginIdSchema,
-    name: z.string().trim().min(1).max(80),
-    version: z.string().max(64).regex(PLUGIN_VERSION, { message: 'The version must be semver.' }),
-    apiVersion: z
-      .string()
-      .trim()
-      .min(1)
-      .max(64)
-      .regex(PLUGIN_API_RANGE, { message: 'The apiVersion must be a semver range.' }),
-    main: pluginRelativePath,
-    schemas: z.array(pluginRelativePath).max(PLUGIN_SCHEMAS_MAX).default([]),
+    ...pluginManifestBaseShape,
     capabilities: z.array(z.enum(PLUGIN_CAPABILITIES)).max(PLUGIN_CAPABILITIES.length),
-    description: z.string().max(1000).optional(),
-    author: z.string().max(200).optional(),
-    licence: z.string().max(100).optional(),
-    homepage: z
-      .string()
-      .max(512)
-      .regex(/^https:\/\/\S+$/, { message: 'The homepage must be an https: URL.' })
-      .optional(),
   })
   .strict();
+
+/** Every point a version 2 manifest may declare: the content points and the app points. */
+const PLUGIN_V2_CAPABILITIES = [...CONTENT_CAPABILITIES, ...APP_POINT_NAMES] as [
+  PluginCapabilityName,
+  ...PluginCapabilityName[],
+];
+
+const LOCALE_FILE = /^locales\/[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\.json$/;
+
+/** The `network` permission with its hosts (ADR 0137 D6): exact host names, no wildcard. */
+const networkPermissionSchema = z
+  .object({
+    code: z.literal('network'),
+    hosts: z
+      .array(
+        z.string().refine(isPermittedHost, {
+          message: 'Not an exact host name (no wildcard, address, port or scheme).',
+        }),
+      )
+      .min(1)
+      .max(MANIFEST_LIMITS.networkHosts)
+      .refine((hosts) => new Set(hosts).size === hosts.length, {
+        message: 'A host is listed twice.',
+      })
+      .readonly(),
+  })
+  .strict();
+
+const plainPermissionCodes = PLUGIN_PERMISSION_CODES.filter((code) => code !== 'network') as [
+  Exclude<PluginPermissionCode, 'network'>,
+  ...Exclude<PluginPermissionCode, 'network'>[],
+];
+
+/** One entry of a version 2 manifest's `permissions` (ADR 0137 D4). */
+export const pluginPermissionSchema = z.union([
+  z.enum(plainPermissionCodes),
+  networkPermissionSchema,
+]);
+
+const permissionCodeOf = (permission: z.output<typeof pluginPermissionSchema>): string =>
+  typeof permission === 'string' ? permission : permission.code;
+
+/**
+ * The manifest version 2 (ADR 0137 D4, D13), with the rules of `validateManifest` in
+ * `@msm/plugin-api` (a test compares the two). Unknown fields are refused.
+ */
+export const pluginManifestV2Schema = z
+  .object({
+    manifestVersion: z.literal(2),
+    ...pluginManifestBaseShape,
+    capabilities: z.array(z.enum(PLUGIN_V2_CAPABILITIES)).max(PLUGIN_V2_CAPABILITIES.length),
+    permissions: z
+      .array(pluginPermissionSchema)
+      .refine((list) => new Set(list.map(permissionCodeOf)).size === list.length, {
+        message: 'A permission is listed twice.',
+      })
+      .optional(),
+    experimental: z
+      .array(z.enum(APP_POINT_NAMES as unknown as [AppPointName, ...AppPointName[]]))
+      .refine((list) => new Set(list).size === list.length, {
+        message: 'A point is listed twice.',
+      })
+      .optional(),
+    viewKit: z.number().int().min(1).max(VIEW_KIT_VERSION).optional(),
+    locales: z
+      .array(
+        z.string().regex(LOCALE_FILE, { message: 'A locale file is locales/<language>.json.' }),
+      )
+      .max(PLUGIN_LOCALES_MAX)
+      .refine((list) => new Set(list).size === list.length, {
+        message: 'A locale file is listed twice.',
+      })
+      .optional(),
+    data: pluginRelativePath.optional(),
+  })
+  .strict()
+  .superRefine((manifest, context) => {
+    const capabilities = manifest.capabilities as readonly string[];
+    const experimental = new Set<string>(manifest.experimental ?? []);
+    for (const capability of capabilities) {
+      if ((EXPERIMENTAL_POINTS as readonly string[]).includes(capability)) {
+        if (!experimental.has(capability)) {
+          context.addIssue({
+            code: 'custom',
+            path: ['experimental'],
+            message: `The point ${capability} is experimental: list it in "experimental" to use it.`,
+          });
+        }
+      }
+    }
+    const granted = new Set((manifest.permissions ?? []).map(permissionCodeOf));
+    for (const [point, permission] of Object.entries(POINT_PERMISSIONS)) {
+      if (capabilities.includes(point) && !granted.has(permission)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['permissions'],
+          message: `The point ${point} needs the permission ${permission}.`,
+        });
+      }
+    }
+    if (manifest.viewKit === undefined && capabilities.includes('views')) {
+      context.addIssue({
+        code: 'custom',
+        path: ['viewKit'],
+        message: 'A plugin with views must name the viewKit it is written for.',
+      });
+    }
+  });
+
+/**
+ * The manifest `msm-plugin.json`, version 1 (ADR 0035 D2) or 2 (ADR 0137 D4, D13). Unknown
+ * fields are refused.
+ */
+export const pluginManifestSchema = z.discriminatedUnion('manifestVersion', [
+  pluginManifestV1Schema,
+  pluginManifestV2Schema,
+]);
 
 const ipcProblem = z
   .object({
@@ -797,6 +962,142 @@ const externalPluginEntry = z
     problems: z.array(ipcProblem).max(64),
   })
   .strict();
+
+const grantedPermissions = z.array(pluginPermissionSchema).max(PLUGIN_PERMISSION_CODES.length);
+
+const safeModeInfoSchema = z
+  .object({ on: z.boolean(), reason: z.enum(SAFE_MODE_REASONS).nullable() })
+  .strict();
+
+const installedPluginSchema = z
+  .object({
+    id: z.string().min(1).max(255),
+    folder: z.string().min(1).max(255),
+    manifest: pluginManifestSchema.nullable(),
+    source: z.enum(PLUGIN_SOURCES),
+    pinned: z.boolean(),
+    status: z.enum(PLUGIN_STATUSES),
+    granted: grantedPermissions,
+    offForProjects: z.array(z.string().max(4096)).max(256),
+    installedAt: z.string().max(64).nullable(),
+    packageSha256: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .nullable(),
+    previousVersion: z.string().max(64).nullable(),
+    problems: z.array(ipcProblem).max(64),
+  })
+  .strict();
+
+const pluginsOverviewSchema = z
+  .object({
+    safeMode: safeModeInfoSchema,
+    allOff: z.boolean(),
+    // The folders main lists and the lock file's entries whose folders are gone.
+    plugins: z.array(installedPluginSchema).max(PLUGINS_MAX * 2),
+  })
+  .strict();
+
+/** A staged package's id: 32 hex characters main made up. */
+const stageIdSchema = z.string().regex(/^[0-9a-f]{32}$/);
+
+const pluginResultFailure = z
+  .object({ ok: z.literal(false), code: z.string().min(1).max(128), message: z.string().max(4096) })
+  .strict();
+
+const stagePluginResultSchema = z.discriminatedUnion('ok', [
+  z
+    .object({
+      ok: z.literal(true),
+      staged: z
+        .object({
+          stageId: stageIdSchema,
+          fileName: z.string().min(1).max(255),
+          manifest: pluginManifestSchema,
+          packageSha256: z.string().regex(/^[0-9a-f]{64}$/),
+          packedBytes: z.number().int().min(0),
+          unpackedBytes: z.number().int().min(0),
+          files: z.number().int().min(0),
+          permissions: grantedPermissions,
+          replaces: z
+            .object({ version: z.string().max(64), granted: grantedPermissions })
+            .strict()
+            .nullable(),
+          newPermissions: grantedPermissions,
+        })
+        .strict(),
+    })
+    .strict(),
+  pluginResultFailure,
+]);
+
+const pluginChangeResultSchema = z.discriminatedUnion('ok', [
+  z
+    .object({ ok: z.literal(true), id: pluginIdSchema, version: z.string().max(64).nullable() })
+    .strict(),
+  pluginResultFailure,
+]);
+
+const FETCH_HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}$/;
+
+/** `PluginFetchRequest` with the broker's bounds (ADR 0137 D6). */
+const pluginFetchRequestSchema = z
+  .object({
+    url: z.string().min(1).max(PLUGIN_FETCH_URL_MAX),
+    method: z.enum(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']).optional(),
+    headers: z
+      .record(z.string().regex(FETCH_HEADER_NAME), z.string().max(8192))
+      .refine((headers) => Object.keys(headers).length <= PLUGIN_FETCH_HEADERS_MAX, {
+        message: `At most ${PLUGIN_FETCH_HEADERS_MAX} headers.`,
+      })
+      .optional(),
+    body: z
+      .union([
+        z.string().max(PLUGIN_FETCH_BODY_MAX_BYTES),
+        bytes.refine((value) => value.byteLength <= PLUGIN_FETCH_BODY_MAX_BYTES, {
+          message: `The body is over ${PLUGIN_FETCH_BODY_MAX_BYTES} bytes.`,
+        }),
+      ])
+      .optional(),
+  })
+  .strict();
+
+const PLUGIN_CALL_ERROR_CODES = [
+  'plugin.permission-denied',
+  'plugin.change-not-asked',
+  'plugin.timeout',
+  'plugin.too-large',
+  'plugin.bad-request',
+  'plugin.unavailable',
+  'plugin.deprecated-api',
+  'plugin.experimental-not-declared',
+] as const satisfies readonly PluginCallErrorCode[];
+
+const pluginFetchOutcomeSchema = z.discriminatedUnion('ok', [
+  z
+    .object({
+      ok: z.literal(true),
+      response: z
+        .object({
+          url: z.string().max(PLUGIN_FETCH_URL_MAX),
+          status: z.number().int().min(100).max(999),
+          headers: z.record(z.string().max(256), z.string().max(16_384)),
+          body: bytes.refine((value) => value.byteLength <= PLUGIN_FETCH_RESPONSE_MAX_BYTES, {
+            message: `The answer is over ${PLUGIN_FETCH_RESPONSE_MAX_BYTES} bytes.`,
+          }),
+        })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({
+      ok: z.literal(false),
+      code: z.enum(PLUGIN_CALL_ERROR_CODES),
+      reason: z.enum(BROKER_REFUSALS),
+      message: z.string().max(4096),
+    })
+    .strict(),
+]);
 
 /** The longest user message of one AI helper run (characters). */
 export const AI_TEXT_MAX = 64 * 1024;
@@ -1915,10 +2216,63 @@ export const ipcContract = {
         manifest: pluginManifestSchema,
         main: z.string().max(PLUGIN_MAIN_MAX_BYTES),
         schemas: z.array(z.string().max(PLUGIN_SCHEMA_MAX_BYTES)).max(PLUGIN_SCHEMAS_MAX),
+        granted: z.array(pluginPermissionSchema).max(PLUGIN_PERMISSION_CODES.length).optional(),
+        data: z.string().max(PLUGIN_DATA_MAX_BYTES).nullable().optional(),
+        locales: z
+          .record(z.string().max(512), z.string().max(PLUGIN_LOCALE_MAX_BYTES))
+          .refine((record) => Object.keys(record).length <= PLUGIN_LOCALES_MAX, {
+            message: `At most ${PLUGIN_LOCALES_MAX} locale files.`,
+          })
+          .optional(),
       })
       .strict(),
   },
   [InvokeChannels.pluginsOpenFolder]: { request: noRequest, response: voidResponse },
+  [InvokeChannels.pluginsState]: { request: noRequest, response: pluginsOverviewSchema },
+  [InvokeChannels.pluginsSafeMode]: { request: noRequest, response: safeModeInfoSchema },
+  [InvokeChannels.pluginsLeaveSafeMode]: { request: noRequest, response: safeModeInfoSchema },
+  [InvokeChannels.pluginsPickPackage]: {
+    request: noRequest,
+    response: stagePluginResultSchema.nullable(),
+  },
+  [InvokeChannels.pluginsStagePackage]: {
+    request: z.object({ path: z.string().min(1).max(4096) }).strict(),
+    response: stagePluginResultSchema,
+  },
+  [InvokeChannels.pluginsDiscardStaged]: {
+    request: z.object({ stageId: stageIdSchema }).strict(),
+    response: voidResponse,
+  },
+  [InvokeChannels.pluginsInstall]: {
+    request: z.object({ stageId: stageIdSchema }).strict(),
+    response: pluginChangeResultSchema,
+  },
+  [InvokeChannels.pluginsRemove]: {
+    request: z.object({ id: pluginIdSchema }).strict(),
+    response: pluginChangeResultSchema,
+  },
+  [InvokeChannels.pluginsRestorePrevious]: {
+    request: z.object({ id: pluginIdSchema }).strict(),
+    response: pluginChangeResultSchema,
+  },
+  [InvokeChannels.pluginsSetEnabled]: {
+    request: z.object({ id: pluginIdSchema, enabled: z.boolean() }).strict(),
+    response: pluginsOverviewSchema,
+  },
+  [InvokeChannels.pluginsSetAllOff]: {
+    request: z.object({ off: z.boolean() }).strict(),
+    response: pluginsOverviewSchema,
+  },
+  [InvokeChannels.pluginsSetOffForProject]: {
+    request: z
+      .object({ id: pluginIdSchema, root: z.string().min(1).max(4096), off: z.boolean() })
+      .strict(),
+    response: pluginsOverviewSchema,
+  },
+  [InvokeChannels.pluginsFetch]: {
+    request: z.object({ pluginId: pluginIdSchema, request: pluginFetchRequestSchema }).strict(),
+    response: pluginFetchOutcomeSchema,
+  },
   [InvokeChannels.aiKeyStatus]: {
     request: noRequest,
     response: z
