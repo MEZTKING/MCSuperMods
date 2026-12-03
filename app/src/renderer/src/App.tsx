@@ -22,6 +22,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import type { MenuCommand } from '../../shared/ipc-channels';
 import type {
@@ -51,6 +52,15 @@ import {
   paletteCommands,
   referenceAt,
 } from './commands/built-in-commands';
+import {
+  applyPluginChangeset,
+  collectPluginCommands,
+  commandForKeys,
+  elementMenuCommands,
+  type PluginCommand,
+  type PluginCommandList,
+  PluginCommandRunner,
+} from './commands/plugin-commands';
 import { AiStartDialog } from './components/AiStartDialog';
 import { AiPanel } from './components/ai/AiPanel';
 import { AiController, useAiPanelStore } from './components/ai/ai-controller';
@@ -167,6 +177,7 @@ import type { ChangeOptions } from './forms';
 import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
 import type { PackMove } from './modpacks/upgrade';
 import { builtInPlugins } from './plugins/built-in';
+import type { ExternalPluginState } from './plugins/external-plugins';
 import type { PluginRegistry } from './plugins/registry';
 import { PreviewPanel, type VanillaAssetReader } from './preview';
 import type { SearchActionHost, SearchStartMod } from './search/actions';
@@ -211,7 +222,13 @@ import {
 } from './session/project-session';
 import { createRenderLowering } from './session/render-lowering';
 import { kindRegistry } from './session/schema-context';
-import { type CommandSource, createCommandDeduper, shortcutFor } from './shortcuts';
+import {
+  type CommandSource,
+  createCommandDeduper,
+  keysLabel,
+  keysOfEvent,
+  shortcutFor,
+} from './shortcuts';
 import type { ShowcaseClip } from './showcase/clip';
 import { ShowcaseGallery } from './showcase/ShowcaseGallery';
 import { showcaseModName, showcasesFor } from './showcase/showcases';
@@ -627,6 +644,24 @@ export function redoAiStep(session: AiStack): boolean {
 }
 
 const NO_WORLDS: readonly WorldInfo[] = [];
+const NO_PLUGIN_STATES: readonly ExternalPluginState[] = Object.freeze([]);
+const NO_PLUGIN_COMMANDS: PluginCommandList = Object.freeze({ commands: [], notes: [] });
+
+/**
+ * Whether the user let the plugin change a mod when it was added (`project:write`, from main's
+ * record; B843). No record, no change.
+ */
+async function pluginMayWrite(bridge: MsmBridge, pluginId: string): Promise<boolean> {
+  try {
+    const overview = await bridge.plugins?.state?.();
+    const installed = overview?.plugins.find((plugin) => plugin.id === pluginId);
+    if (installed?.manifest == null) return false;
+    const { grantedPermissions } = await import('./plugins/host-services/permissions');
+    return grantedPermissions(installed.manifest, installed.granted).codes.has('project:write');
+  } catch {
+    return false;
+  }
+}
 
 const NO_LAUNCHERS: LauncherSettings = { prismDataDirs: [], multimcRoots: [], curseForgeRoots: [] };
 
@@ -2959,6 +2994,127 @@ export function App({
     searchEverything: handlers.search,
   } satisfies Record<BuiltInCommandId, Action | null>;
 
+  // Plugin commands (ADR 0137 D2, D5, D7; B846) ---------------------------------------------
+
+  /** The running plugins' states: a new list whenever one starts, stops or changes. */
+  const pluginStates = useSyncExternalStore(
+    useCallback(
+      (listener: () => void) => pluginRegistry?.subscribe(listener) ?? (() => {}),
+      [pluginRegistry],
+    ),
+    () => pluginRegistry?.states ?? NO_PLUGIN_STATES,
+  );
+  const pluginCommandList = useMemo<PluginCommandList>(() => {
+    if (pluginRegistry === undefined || pluginStates.length === 0) return NO_PLUGIN_COMMANDS;
+    return collectPluginCommands({
+      commands: pluginRegistry.appPoints('commands'),
+      shortcuts: pluginRegistry.appPoints('shortcuts'),
+      names: new Map(pluginStates.map((state) => [state.id, state.name])),
+      modKey,
+    });
+  }, [pluginRegistry, pluginStates]);
+  /** What the runner reads at the moment a command runs. */
+  const pluginRunLatest = useRef({ selected, target });
+  pluginRunLatest.current = { selected, target };
+  const pluginRunnerRef = useRef<PluginCommandRunner | null>(null);
+  if (pluginRunnerRef.current === null && pluginRegistry !== undefined) {
+    const registry = pluginRegistry;
+    pluginRunnerRef.current = new PluginCommandRunner({
+      caller: {
+        callApp: (pluginId, method, args, options) =>
+          registry.callApp(pluginId, method, args, options),
+        userAction: () => registry.userAction(),
+      },
+      context: () => {
+        const { selected: element, target: facts } = pluginRunLatest.current;
+        if (facts === null) return null;
+        return {
+          target: facts,
+          settings: {},
+          language: 'en-GB',
+          selection:
+            element === null
+              ? { elementIds: [] }
+              : { openElementId: element.id, elementIds: [element.id] },
+        };
+      },
+      applyChangeset: async (request) =>
+        applyPluginChangeset(
+          {
+            snapshot: session.snapshot,
+            knownKind: (kind) => session.registry.get(kind) !== undefined,
+            applyChangeset: (items, label, options) =>
+              session.applyChangeset(items, label, options),
+          },
+          request,
+          await pluginMayWrite(bridge, request.command.pluginId),
+        ),
+      say: (message) => setMessage(message),
+    });
+  }
+  const pluginRunner = pluginRunnerRef.current;
+  const runningPluginCommand = useSyncExternalStore(
+    useCallback(
+      (listener: () => void) => pluginRunner?.subscribe(listener) ?? (() => {}),
+      [pluginRunner],
+    ),
+    () => pluginRunner?.running ?? null,
+  );
+  /** Runs a plugin command; `elementId` when chosen from that element's menu. */
+  const runPluginCommand = (command: PluginCommand, elementId?: ResourceLocation): void => {
+    void pluginRunner?.run(command, elementId);
+  };
+  /** From the palette or a key: on the selected element when the command is for its kind. */
+  const runPluginCommandHere = (command: PluginCommand): void => {
+    const element = pluginRunLatest.current.selected;
+    runPluginCommand(
+      command,
+      element !== null && command.elementKinds.includes(element.kind) ? element.id : undefined,
+    );
+  };
+  const pluginPalette: PaletteCommand[] = pluginCommandList.commands.map((command) => ({
+    id: command.id,
+    title: command.title,
+    source: command.pluginName,
+    ...(command.keys === undefined ? {} : { shortcut: keysLabel(command.keys, modKey) }),
+    run: () => runPluginCommandHere(command),
+  }));
+  const toolbarPluginCommands = pluginCommandList.commands.flatMap((command) => {
+    const places: ('more' | 'help' | 'export')[] = [
+      ...(command.toolbarMore ? (['more'] as const) : []),
+      ...command.menus,
+    ];
+    return places.map((place) => ({
+      id: command.id,
+      label: command.title,
+      pluginName: command.pluginName,
+      place,
+      reason: null,
+      ...(command.keys === undefined ? {} : { shortcut: keysLabel(command.keys, modKey) }),
+      onSelect: () => runPluginCommandHere(command),
+    }));
+  });
+  /** Settings > Plugins lists on each card what of its commands was left out (B845, B846). */
+  const pluginStatesWithNotes = useMemo(() => {
+    const states = session.externalPlugins;
+    if (pluginCommandList.notes.length === 0) return states;
+    return states.map((state) => {
+      const notes = pluginCommandList.notes.filter((note) => note.pluginId === state.id);
+      if (notes.length === 0) return state;
+      return {
+        ...state,
+        problems: [
+          ...state.problems,
+          ...notes.map((note) => ({
+            severity: 'warning' as const,
+            code: note.code,
+            message: note.message,
+          })),
+        ],
+      };
+    });
+  }, [session.externalPlugins, pluginCommandList]);
+
   const palette = [
     ...paletteCommands(commandHandlers, session.pluginCommands, {
       modKey,
@@ -2973,6 +3129,7 @@ export function App({
         title: `Export ${entry.label}`,
         run: entry.onSelect,
       })),
+    ...pluginPalette,
   ];
 
   // Search (ADR 0124 D3, D9, D10; B667) ----------------------------------------------------
@@ -2981,6 +3138,26 @@ export function App({
   const searchPlugins = useMemo(
     () => [...builtInPlugins, ...(externalPlugins ?? [])],
     [externalPlugins],
+  );
+  /** The app's lists with the running plugins' commands (found by title and words; B846). */
+  const pluginCommandLines = JSON.stringify(
+    pluginCommandList.commands.map((command) => ({
+      id: command.id,
+      title: command.title,
+      ...(command.description === undefined ? {} : { sentence: command.description }),
+      words: command.words,
+      plugin: command.pluginId,
+    })),
+  );
+  const searchLists = useMemo<AppLists>(
+    () =>
+      pluginCommandLines === '[]'
+        ? SEARCH_LISTS
+        : {
+            ...SEARCH_LISTS,
+            commands: [...SEARCH_LISTS.commands, ...JSON.parse(pluginCommandLines)],
+          },
+    [pluginCommandLines],
   );
   const searchRuntime = useRef<Promise<SearchRuntime> | null>(null);
   const searchClient = useRef<SearchClient | null>(null);
@@ -2994,7 +3171,7 @@ export function App({
         const feed = new sourcesModule.SearchFeed({
           client,
           plugins: () => searchPlugins,
-          lists: SEARCH_LISTS,
+          lists: searchLists,
           defaultTargetId: session.defaultTargetId ?? '',
           targetFacts,
           session,
@@ -3009,7 +3186,7 @@ export function App({
     );
     searchRuntime.current = made;
     return made;
-  }, [session, searchPlugins]);
+  }, [session, searchPlugins, searchLists]);
   // The client starts after the first paint, so typing never waits on the static layer.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -3482,8 +3659,25 @@ export function App({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       const command = shortcutFor(event);
+      if (command === null) {
+        // A plugin's key (B846): only when nothing else has the keyboard.
+        const plugin = commandForKeys(pluginCommandList.commands, keysOfEvent(event));
+        if (
+          plugin === undefined ||
+          event.defaultPrevented ||
+          dialog !== null ||
+          settings !== null ||
+          paletteOpen ||
+          recentPickerOpen ||
+          searchDoor !== null
+        ) {
+          return;
+        }
+        event.preventDefault();
+        runPluginCommandHere(plugin);
+        return;
+      }
       if (
-        command === null ||
         dialog !== null ||
         settings !== null ||
         paletteOpen ||
@@ -3903,6 +4097,14 @@ export function App({
             onRenameThing={renameThing}
             onDuplicateThing={duplicateThing}
             onDeleteThing={deleteThing}
+            thingPluginItems={(card) =>
+              elementMenuCommands(pluginCommandList.commands, card.main.kind).map((command) => ({
+                id: command.id,
+                label: command.title,
+                pluginName: command.pluginName,
+                onSelect: () => runPluginCommand(command, card.main.id),
+              }))
+            }
             onNewProject={handlers.new}
             onSurprise={handlers.surpriseMe}
             onOpenProject={handlers.open}
@@ -4044,7 +4246,28 @@ export function App({
                     installTarget={installTarget}
                     installTargets={installTargets}
                     onChooseInstallTarget={(id) => void chooseInstallTarget(id)}
+                    pluginCommands={toolbarPluginCommands}
                   />
+                  {runningPluginCommand?.showStop === true && (
+                    <div
+                      role="status"
+                      data-testid="plugin-command-working"
+                      className="flex flex-wrap items-center gap-2 border-b border-border bg-panel px-3 py-1.5 text-sm"
+                    >
+                      <span>
+                        {runningPluginCommand.command.title} (from{' '}
+                        {runningPluginCommand.command.pluginName}): Working…
+                      </span>
+                      <button
+                        type="button"
+                        className="cursor-pointer text-accent underline-offset-2 hover:underline"
+                        data-testid="plugin-command-stop"
+                        onClick={() => runningPluginCommand.stop()}
+                      >
+                        Stop
+                      </button>
+                    </div>
+                  )}
                   {sharedJar !== null && (
                     <div
                       role="status"
@@ -5092,7 +5315,7 @@ export function App({
                   manualRoots={manualRoots}
                   onAddLauncherRoot={addLauncherRoot}
                   onRemoveLauncherRoot={removeLauncherRoot}
-                  plugins={session.externalPlugins}
+                  plugins={pluginStatesWithNotes}
                   onOpenPluginsFolder={bridge.plugins?.openFolder}
                   pluginsPlatform={bridge.plugins}
                   pluginRegistry={pluginRegistry}

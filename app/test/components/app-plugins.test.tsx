@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createMemoryFileSystem } from '@msm/core';
 import { builtInTargets } from '@msm/targets';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/renderer/src/App';
@@ -95,15 +95,42 @@ function pluginsPlatform(safeMode: SafeModeInfo) {
   } satisfies PluginsPlatform;
 }
 
-function fakeRegistry() {
-  return {
+/** A registry with the app points of its running plugins (B846: commands and shortcuts). */
+function fakeRegistry(
+  points: Record<string, { pluginId: string; entry: { data: Record<string, unknown> } }[]> = {},
+  states: { id: string; name: string }[] = [],
+) {
+  const listeners = new Set<() => void>();
+  const registry = {
     load: vi.fn(async () => undefined),
     reload: vi.fn(async () => undefined),
     loadAll: vi.fn(async () => undefined),
+    states: Object.freeze([...states]),
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    appPoints: (point: string) => points[point] ?? [],
+    callApp: vi.fn(async (..._args: unknown[]) => null),
+    userAction: () => 'action-1',
+    /** Turns every plugin off, as the real registry publishes it. */
+    allOff: () => {
+      points = {};
+      registry.states = Object.freeze(
+        states.map((state) => ({ ...state, state: 'failed', stopped: { reason: 'off' } })),
+      );
+      for (const listener of listeners) listener();
+    },
   };
+  return registry;
 }
 
-async function renderApp(safeMode: SafeModeInfo = { on: false, reason: null }) {
+async function renderApp(
+  safeMode: SafeModeInfo = { on: false, reason: null },
+  registry = fakeRegistry(),
+) {
   const platform: PlatformAdapter = {
     app: {
       info: async () => ({ version: '0.1.0-test', electron: '0', platform: 'test' }),
@@ -189,7 +216,6 @@ async function renderApp(safeMode: SafeModeInfo = { on: false, reason: null }) {
     mcfunction: { check: async () => [] },
   });
   const plugins = pluginsPlatform(safeMode);
-  const registry = fakeRegistry();
   const bridge: MsmBridge = {
     ...platform,
     plugins,
@@ -272,5 +298,70 @@ describe('a plugin file dropped on the window (ADR 0137 D9)', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(plugins.stagePackage).not.toHaveBeenCalled();
     expect(screen.queryByTestId('plugin-install-question')).toBeNull();
+  });
+});
+
+describe('plugin commands in the window (ADR 0137 D2, D7; B846)', () => {
+  const board = () =>
+    fakeRegistry(
+      {
+        commands: [
+          {
+            pluginId: 'tools.board',
+            entry: {
+              data: {
+                id: 'tools.board.hello',
+                title: 'Say hello',
+                placement: ['palette', 'toolbar-more'],
+              },
+            },
+          },
+        ],
+        shortcuts: [
+          {
+            pluginId: 'tools.board',
+            entry: { data: { command: 'tools.board.hello', keys: 'Mod+Shift+H' } },
+          },
+        ],
+      },
+      [{ id: 'tools.board', name: 'Board tools' }],
+    );
+  const press = (key: string, code: string) =>
+    fireEvent.keyDown(window, { key, code, ctrlKey: true, shiftKey: true });
+
+  it('lists a plugin command in the palette with its plugin and runs it on a user action', async () => {
+    const registry = board();
+    await renderApp(undefined, registry);
+    press('P', 'KeyP');
+    const option = await screen.findByTestId('command-tools.board.hello');
+    expect(option.textContent).toContain('Board tools');
+    fireEvent.mouseDown(option);
+    await waitFor(() => expect(registry.callApp).toHaveBeenCalledOnce());
+    const [pluginId, method, args, options] = registry.callApp.mock.calls[0] as [
+      string,
+      string,
+      [string, { action?: string; language?: string }],
+      { hooks?: { keepOnDeadline?: boolean }; deadlineMs?: number },
+    ];
+    expect([pluginId, method, args[0]]).toEqual(['tools.board', 'command', 'tools.board.hello']);
+    expect(args[1]).toMatchObject({ action: 'action-1', language: 'en-GB' });
+    expect(options).toMatchObject({ hooks: { keepOnDeadline: true }, deadlineMs: 10_000 });
+  });
+
+  it('runs it from its keys and from More, and drops it at once when the plugin is off', async () => {
+    const registry = board();
+    await renderApp(undefined, registry);
+    press('H', 'KeyH');
+    await waitFor(() => expect(registry.callApp).toHaveBeenCalledOnce());
+    await userEvent.setup().click(screen.getByTestId('toolbar-more'));
+    fireEvent.click(await screen.findByTestId('plugin-command-more-tools.board.hello'));
+    await waitFor(() => expect(registry.callApp).toHaveBeenCalledTimes(2));
+    fireEvent.keyDown(document.activeElement ?? window, { key: 'Escape' });
+    act(() => registry.allOff());
+    press('H', 'KeyH');
+    press('P', 'KeyP');
+    await screen.findByTestId('command-palette');
+    expect(screen.queryByTestId('command-tools.board.hello')).toBeNull();
+    expect(registry.callApp).toHaveBeenCalledTimes(2);
   });
 });
