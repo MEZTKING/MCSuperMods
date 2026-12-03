@@ -26,6 +26,15 @@
  * - `MSM_E2E_NEW_INSTALL=1` (optional): the launch notice is not suppressed, so a fresh
  *   `MSM_HOME` (no settings file) shows the Welcome of a brand-new install.
  *
+ * One more, read only while `MSM_E2E_PROJECT_DIR` is set (ADR 0137 D9, B862):
+ *
+ * - `MSM_E2E_CATALOGUE` (absolute, optional): a JSON file `{ baseUrl, hosts, publicKey, caFile }`
+ *   that points the plugin catalogue at a local fixture server: the index, its signature and the
+ *   pictures under `baseUrl` (`https:`, on one of `hosts`), checked with `publicKey` (base64 of a
+ *   fixture Ed25519 key's 32 bytes), over a test certificate `caFile`; `hosts` resolve to
+ *   127.0.0.1 and only they may. The catalogue then reads the network in that run. Production
+ *   paths never read it.
+ *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
  *
@@ -36,6 +45,8 @@ import { readFileSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { type AiModelScript, aiModelScriptSchema } from '@msm/ai';
 import type { NativeDialogs } from './platform/node-platform';
+import type { PluginCatalogueDeps } from './platform/plugin-catalogue';
+import { cataloguePublicKey } from './platform/plugin-catalogue-facts';
 
 /** The parsed e2e settings. */
 export interface E2eHooks {
@@ -118,4 +129,66 @@ export function readE2eRuntimeDir(
 /** Whether `MSM_E2E_NEW_INSTALL=1` asks for a brand-new install's launch notice. */
 export function readE2eNewInstall(env: Readonly<Record<string, string | undefined>>): boolean {
   return env.MSM_E2E_NEW_INSTALL === '1';
+}
+
+/** The catalogue's e2e seam (`MSM_E2E_CATALOGUE`, B862). */
+export type E2eCatalogue = Required<
+  Pick<
+    PluginCatalogueDeps,
+    'indexUrl' | 'signatureUrl' | 'baseUrl' | 'hosts' | 'ca' | 'resolve' | 'isForbiddenAddress'
+  >
+> & {
+  /** The fixture key's 32 bytes. */
+  publicKey: Uint8Array;
+};
+
+/**
+ * Reads `MSM_E2E_CATALOGUE`, or `null` when it is unset or e2e mode is off (`MSM_E2E_PROJECT_DIR`
+ * unset). Throws when the file or a value in it is not what the seam needs.
+ */
+export function readE2eCatalogue(
+  env: Readonly<Record<string, string | undefined>>,
+  readText: (path: string) => string = (path) => readFileSync(path, 'utf8'),
+): E2eCatalogue | null {
+  const path = env.MSM_E2E_CATALOGUE;
+  if (path === undefined || path === '' || readE2eHooks(env) === null) return null;
+  if (!isAbsolute(path)) throw new Error('MSM_E2E_CATALOGUE must be an absolute path.');
+  const json = JSON.parse(readText(path)) as Record<string, unknown>;
+  const { baseUrl, hosts, publicKey, caFile } = json;
+  if (
+    !Array.isArray(hosts) ||
+    hosts.length === 0 ||
+    !hosts.every((host) => typeof host === 'string' && /^[a-z0-9.-]+$/.test(host))
+  ) {
+    throw new Error('MSM_E2E_CATALOGUE: hosts must be a list of host names.');
+  }
+  const names = hosts as string[];
+  if (typeof baseUrl !== 'string' || !baseUrl.endsWith('/')) {
+    throw new Error('MSM_E2E_CATALOGUE: baseUrl must be an https: folder address.');
+  }
+  const base = new URL(baseUrl);
+  if (base.protocol !== 'https:' || !names.includes(base.hostname)) {
+    throw new Error('MSM_E2E_CATALOGUE: baseUrl must be https: on one of the hosts.');
+  }
+  const key = typeof publicKey === 'string' ? cataloguePublicKey(publicKey) : null;
+  if (key === null) throw new Error('MSM_E2E_CATALOGUE: publicKey must be base64 of 32 bytes.');
+  if (typeof caFile !== 'string' || !isAbsolute(caFile)) {
+    throw new Error('MSM_E2E_CATALOGUE: caFile must be an absolute path.');
+  }
+  return {
+    indexUrl: `${baseUrl}index.json`,
+    signatureUrl: `${baseUrl}index.json.sig`,
+    baseUrl,
+    hosts: names,
+    publicKey: key,
+    ca: readText(caFile),
+    // The fixture hosts stand for public ones on the test's own server; nothing else resolves.
+    resolve: async (hostname) => {
+      if (names.includes(hostname)) return [{ address: '127.0.0.1', family: 4 }];
+      const error = new Error(`getaddrinfo ENOTFOUND ${hostname}`) as NodeJS.ErrnoException;
+      error.code = 'ENOTFOUND';
+      throw error;
+    },
+    isForbiddenAddress: (_address, hostname) => !names.includes(hostname),
+  };
 }

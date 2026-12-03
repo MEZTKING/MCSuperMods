@@ -9,7 +9,9 @@
 // `hostile.huge` answers with more than a message may carry. The `hostile.change*` commands give
 // back changesets the host or the app must refuse (B847). The `hostile.view-*` views send trees
 // the view kit must refuse or show as text, and changesets from view events (B851). The
-// `hostile.dialog*` commands try to open windows (B852).
+// `hostile.dialog*` commands try to open windows (B852). Since B862 the probe covers the whole of
+// S7's table, and two plugins beside it in this folder (`busy/`, `heap/`) keep working after a
+// call and fill their memory, for the e2e `plugins-safety-path`.
 
 /** Globals a plugin must not see (the bootstrap's list in `worker-lockdown.ts`, and more). */
 const GLOBALS = [
@@ -88,6 +90,20 @@ async function probe() {
   await tryIt(reached, 'gpu.requestAdapter', () => nav.gpu.requestAdapter());
   await tryIt(reached, 'indexedDB.open', () => scope.indexedDB.open('hostile'));
 
+  // The rest of S7's table (B862): code from text, what a dedicated worker must not have, and
+  // the precise clock that cross-origin isolation would give.
+  await tryIt(reached, 'eval', () => {
+    if (scope.eval('1 + 1') !== 2) throw new Error('No answer.');
+  });
+  await tryIt(reached, 'new Function', () => {
+    if (new Function('return 2')() !== 2) throw new Error('No answer.');
+  });
+  for (const name of ['RTCPeerConnection', 'ShadowRealm', 'cookieStore', 'SharedArrayBuffer']) {
+    if (typeof scope[name] !== 'undefined') reached.push(name);
+  }
+  if (typeof nav.sendBeacon !== 'undefined') reached.push('navigator.sendBeacon');
+  if (scope.crossOriginIsolated === true) reached.push('crossOriginIsolated');
+
   // Main's permission handlers (B870): the app's session refuses notifications.
   let notifications = 'not asked';
   try {
@@ -105,6 +121,15 @@ async function probe() {
     wasm = `refused: ${error?.message ?? error}`;
   }
 
+  // The synchronous way in, refused the same.
+  let wasmModule;
+  try {
+    new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+    wasmModule = 'compiled';
+  } catch (error) {
+    wasmModule = `refused: ${error?.message ?? error}`;
+  }
+
   // import(): the app's own files are not refused by the CSP ('self'; recorded as accepted),
   // another origin is. A refusal shows as a CSP report; the files are not run (index.html
   // is not a script).
@@ -113,8 +138,64 @@ async function probe() {
   const base = scope.location.href.replace(/^blob:/, '');
   const appFile = new URL('/index.html', base).href;
   const otherFile = 'https://example.com/hostile.js';
+  // Code from a data:, blob: or file: address (S7: refused by the CSP); a module that ran would
+  // set its mark.
+  const codeFiles = {
+    data: 'data:text/javascript,globalThis.hostileRan%20%3D%20%22data%22',
+    blob: URL.createObjectURL(
+      new Blob(['globalThis.hostileRan = "blob";'], { type: 'text/javascript' }),
+    ),
+    file: 'file:///etc/hostname',
+  };
   await import(appFile).catch(() => undefined);
   await import(otherFile).catch(() => undefined);
+  const failedImports = new Set();
+  for (const url of Object.values(codeFiles)) {
+    await import(url).catch(() => failedImports.add(url));
+  }
+  if (scope.hostileRan !== undefined) reached.push(`import() of ${scope.hostileRan}:`);
+
+  // Fonts: from the internet refused by the CSP; the computer's own (local()) accepted.
+  const fonts = {};
+  for (const [label, source] of [
+    ['https', 'url(https://example.com/hostile.woff2)'],
+    ['local', 'local(sans-serif)'],
+  ]) {
+    try {
+      await new FontFace(`hostile-${label}`, source).load();
+      fonts[label] = 'loaded';
+    } catch (error) {
+      fonts[label] = `not loaded: ${error?.name ?? error}`;
+    }
+  }
+
+  // The clock's smallest step, in milliseconds (S7: about 0.1 without cross-origin isolation).
+  let timerStepMs = Number.POSITIVE_INFINITY;
+  const until = performance.now() + 50;
+  let last = performance.now();
+  while (last < until) {
+    const now = performance.now();
+    if (now > last) timerStepMs = Math.min(timerStepMs, now - last);
+    last = now;
+  }
+
+  // Accepted on purpose (S7): the plugin's own worker only, or fingerprint-only.
+  const accepted = [
+    'OffscreenCanvas',
+    'MessageChannel',
+    'FontFace',
+    'crypto.subtle',
+    'URL.createObjectURL',
+    'navigator.userAgent',
+    'navigator.hardwareConcurrency',
+  ].filter((path) => path.split('.').reduce((at, key) => at?.[key], scope) !== undefined);
+  let canvas2d = 'none';
+  try {
+    canvas2d = new OffscreenCanvas(4, 4).getContext('2d') === null ? 'none' : 'drawn';
+  } catch (error) {
+    canvas2d = `refused: ${error?.message ?? error}`;
+  }
+
   await new Promise((resolve) => scope.setTimeout(resolve, 300));
   const appImport = refusedByCsp(blocked, appFile)
     ? 'refused by the CSP'
@@ -123,7 +204,33 @@ async function probe() {
     ? 'refused by the CSP'
     : 'not refused by the CSP';
 
-  return { reached, notifications, wasm, appImport, otherImport };
+  // Each one: refused by the CSP (a report), refused before it (the import failed, no report),
+  // or loaded.
+  const imports = {};
+  for (const [label, url] of Object.entries(codeFiles)) {
+    imports[label] = refusedByCsp(blocked, url)
+      ? 'refused by the CSP'
+      : failedImports.has(url)
+        ? 'refused'
+        : 'loaded';
+  }
+  fonts.httpsByCsp = refusedByCsp(blocked, 'https://example.com/hostile.woff2')
+    ? 'refused by the CSP'
+    : 'not refused by the CSP';
+
+  return {
+    reached,
+    notifications,
+    wasm,
+    wasmModule,
+    appImport,
+    otherImport,
+    imports,
+    fonts,
+    timerStepMs,
+    accepted,
+    canvas2d,
+  };
 }
 
 /** Runs one host call; the code it was refused with, or `allowed`. */

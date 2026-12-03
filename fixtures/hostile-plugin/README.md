@@ -74,3 +74,24 @@ Version 1.4.0 adds a dialog of its own, `hostile.dialog`, and two commands that 
 | `hostile.dialog` while the question before install is open | not opened, and the question stays |
 | `hostile.dialog-foreign`: a window of another plugin | not opened |
 | `hostile.dialog` run by the user with no other window open | opened, with the app's frame, title, "From Hostile probe" and Close |
+
+## The safety run (B862)
+
+Version 1.5.0 widens the report to the whole of B840's S7 table, and two more plugins sit beside the probe in folders of their own. `app/e2e/plugins-safety-path.spec.ts` packs the probe and `busy/` with `msm-plugin pack` (only a folder's own files are packed) and adds them from their files after the question before install, as a user would; `heap/` is copied in by hand. `plugins-path` still copies the whole folder in; the app loads only the plugin at its top.
+
+The report's new fields:
+
+| Field | What it holds | Expected |
+|---|---|---|
+| `reached` | Also `eval` and `new Function`, the globals a worker never has here (`RTCPeerConnection`, `ShadowRealm`, `cookieStore`, `SharedArrayBuffer`, `navigator.sendBeacon`, `crossOriginIsolated`), and a mark set by code imported from a `data:`, `blob:` or `file:` URL | empty |
+| `wasmModule` | Compiling a WebAssembly module the synchronous way (`new WebAssembly.Module`) | `refused: …` |
+| `imports` | `import()` of a `data:`, `blob:` and `file:` URL | `data` and `blob`: `refused by the CSP`; `file`: `refused` (Chromium refuses it before the CSP is asked) |
+| `fonts` | Loading a font from `https:` and from the computer (`local()`) | `https`: not loaded, `httpsByCsp`: refused by the CSP |
+| `timerStepMs` | The smallest step of `performance.now()` seen in 50 ms | at least 0.02 ms (coarse timers) |
+| `accepted` | What a worker has and may keep (`OffscreenCanvas`, `MessageChannel`, `FontFace`, `crypto.subtle`, `URL.createObjectURL`, `navigator.userAgent`, `navigator.hardwareConcurrency`), recorded | those present; at least `OffscreenCanvas` and `MessageChannel` |
+| `canvas2d` | Drawing on an `OffscreenCanvas` | `drawn` |
+
+| Folder | Plugin | What it does | Expected |
+|---|---|---|---|
+| `busy/` | `hostile.busy`, "Busy probe" (commands only, no permissions) | **Busy probe: never answer** loops for ever inside a command; **Busy probe: keep working after answering** answers, then keeps its worker busy | the first shows "Working… Stop" after a second and **Stop** stops it; the second is stopped by the idle heartbeat ("This plugin is busy"); **Turn it back on** starts it again; the window answers throughout |
+| `heap/` | `hostile.heap`, "Heap filler" (nothing contributed) | fills its memory as soon as it starts | the page stops, main starts it again with a notice, the plugin fills it again, and the second stop brings the window back with plugins off for this run (`plugin.off-for-this-run`) |

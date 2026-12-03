@@ -13255,3 +13255,23 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - `packages/plugin-kit/README.md` still says `npm install`; it should point at the tarballs.
 - `docs/CLAUDE.md`'s list of guide pages needs `looks.md` and the `make-a-plugin/` folder.
 - B863: when app points become stable, update `make-a-plugin/stability.md` and the experimental lines of each point page.
+## 2026-12-03 — executor — B862 e2e and the safety run for app plugins
+
+**What**
+- `app/e2e/plugins-app-path.spec.ts`: the sample app plugin (`fixtures/sample-app-plugin`, "Welcome kit"), built and packed with `msm-plugin`, added from its file (the question names its nine permissions and the combined line about sending the mod); **Add a welcome** from the palette through the review sheet (See it, Do it); its layout Studio edits the title, a line and the colour while its live view (`live-plugin-view`) follows; its fix in Things to fix (a tip) gives the title back; its data section on an item and a coded section (`e2e/assets/plugins/stamp`, Tier 3) change the item, and the board dialog reads the mark; Sunrise in Settings > Looks sets `data-theme` and `--color-bg`; Off for this mod takes its commands out of the palette; Remove takes its card and theme away and keeps the welcome.
+- `app/e2e/plugins-safety-path.spec.ts` (5 tests): the hostile probe packed and added from its file reaches nothing of B840's S7 table and its palette attacks change nothing, the app stays usable; a command that never answers is stopped from "Working… Stop" and a plugin that keeps working is stopped by the idle heartbeat; `--safe-mode`; two forced bad starts bring safe mode by themselves (`MSM_E2E_SAFE_MODE_MARKS=1`); a heap-filling plugin takes the page down twice and the window comes back with it off for this run.
+- `app/e2e/plugins-catalogue-path.spec.ts`: a local HTTPS stand-in of the catalogue (test-only certificate for `plugin.test`, an Ed25519 pair made per run); browse, add without "Not checked", update to a version asking for a new permission (Not now, then Update), go back, recall at the next start (off with the reason and note, nothing removed), then update past the recalled version.
+- Shared helpers in `app/e2e/plugins-helpers.ts`. `fixtures/hostile-plugin` 1.5.0: the whole S7 table in the report (eval, absent globals, sync WebAssembly, `data:`/`blob:`/`file:` imports, fonts, timer step, what is accepted), plus `busy/` and `heap/`; README section "The safety run (B862)".
+- e2e seam `MSM_E2E_CATALOGUE` (`readE2eCatalogue` in `app/src/main/e2e-hooks.ts`, read only when the e2e hooks are on): the catalogue's index URL, hosts (resolved to 127.0.0.1), key and CA from a JSON file.
+- App fix: a plugin added from a file with a mod open had its kind's schema reported as unknown ("The schema … is not available for this target") until the next start, because `useSchemaContext` kept the context it had. The session now counts plugin sets (`schemasVersion`) and the hook asks again when it changes.
+- Checks: the three specs 7 of 7 green three runs running under `xvfb-run -a` (1.6 to 1.7 min each, no flakes) after `pnpm build`; `plugins-path` 5 of 5; `pnpm lint` and `pnpm typecheck` clean; the app's plugin, e2e-hooks and schema-context unit tests 53 files, 586 tests; session and schema-context tests 38 files, 287 tests; the kit's 42.
+
+**Decisions**
+- "Packaged shape" read as a `.msmplugin` packed by the kit and added from its file, not a `dist:dir` build.
+- The hang and heap cases are plugins of their own beside the probe, so the probe's commands pinned by `app/test/plugins-hostile.test.ts` stay as they are.
+- The sample app plugin has no coded section, so a small e2e plugin brings one rather than changing the sample.
+- Recall and update checks move time by rewriting the catalogue's `triedAt` in its state file.
+
+**Next**
+- `app/CLAUDE.md`'s env line could name `MSM_E2E_CATALOGUE` and `MSM_E2E_SAFE_MODE_MARKS`; its e2e count is now 55 spec files.
+- The heap case runs with V8's default limits; watch its time on CI's smaller machines.

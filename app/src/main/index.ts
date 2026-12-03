@@ -31,6 +31,7 @@ import { type CrashRecovery, createCrashRecovery, withCrashRecovery } from './cr
 import {
   applyE2eHooks,
   readE2eAiScript,
+  readE2eCatalogue,
   readE2eHooks,
   readE2eNewInstall,
   readE2eRuntimeDir,
@@ -176,12 +177,14 @@ const recovery: CrashRecovery | undefined =
         },
       };
 // B858 (ADR 0137 D8, D9): the catalogue's signed index, links, updates and recall. Test runs
-// never reach the network.
+// never reach the network, but for an e2e run pointed at its local fixture server (B862).
+const e2eCatalogue = readE2eCatalogue(process.env);
 const catalogue = createPluginCatalogue({
   msmHome,
   publicKey: cataloguePublicKey(),
   installer: () => pluginFolders,
   network: !smoke && !isTestRun(process.env),
+  ...(e2eCatalogue === null ? {} : { ...e2eCatalogue, network: true }),
 });
 const pluginFolders = createPluginsService({
   msmHome,

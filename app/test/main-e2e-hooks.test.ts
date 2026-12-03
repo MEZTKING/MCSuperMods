@@ -2,6 +2,7 @@ import { delimiter } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   applyE2eHooks,
+  readE2eCatalogue,
   readE2eHooks,
   readE2eNewInstall,
   readE2eRuntimeDir,
@@ -70,5 +71,59 @@ describe('e2e hooks', () => {
     expect(readE2eNewInstall({})).toBe(false);
     expect(readE2eNewInstall({ MSM_E2E_NEW_INSTALL: '0' })).toBe(false);
     expect(readE2eNewInstall({ MSM_E2E_NEW_INSTALL: '1' })).toBe(true);
+  });
+
+  it('point the catalogue at a local server only in e2e mode (B862)', async () => {
+    const key = Buffer.alloc(32, 7).toString('base64');
+    const files: Record<string, string> = {
+      '/e2e/catalogue.json': JSON.stringify({
+        baseUrl: 'https://plugin.test:4443/plugins/',
+        hosts: ['plugin.test'],
+        publicKey: key,
+        caFile: '/e2e/cert.pem',
+      }),
+      '/e2e/cert.pem': 'CERT',
+    };
+    const read = (path: string): string => {
+      const text = files[path];
+      if (text === undefined) throw new Error(`No file ${path}`);
+      return text;
+    };
+    // Without e2e mode the variable is ignored.
+    expect(readE2eCatalogue({ MSM_E2E_CATALOGUE: '/e2e/catalogue.json' }, read)).toBeNull();
+    expect(readE2eCatalogue({ MSM_E2E_PROJECT_DIR: '/e2e/p' }, read)).toBeNull();
+    const seam = readE2eCatalogue(
+      { MSM_E2E_PROJECT_DIR: '/e2e/p', MSM_E2E_CATALOGUE: '/e2e/catalogue.json' },
+      read,
+    );
+    expect(seam).toMatchObject({
+      indexUrl: 'https://plugin.test:4443/plugins/index.json',
+      signatureUrl: 'https://plugin.test:4443/plugins/index.json.sig',
+      baseUrl: 'https://plugin.test:4443/plugins/',
+      hosts: ['plugin.test'],
+      ca: 'CERT',
+    });
+    expect(seam?.publicKey).toEqual(new Uint8Array(32).fill(7));
+    expect(await seam?.resolve('plugin.test')).toEqual([{ address: '127.0.0.1', family: 4 }]);
+    await expect(seam?.resolve('example.com')).rejects.toThrow(/ENOTFOUND/);
+    expect(seam?.isForbiddenAddress('127.0.0.1', 'plugin.test')).toBe(false);
+    expect(seam?.isForbiddenAddress('127.0.0.1', 'example.com')).toBe(true);
+    // An http: address, a base on another host and a bad key are refused.
+    for (const change of [
+      { baseUrl: 'http://plugin.test/plugins/' },
+      { baseUrl: 'https://example.com/plugins/' },
+      { publicKey: 'short' },
+    ]) {
+      files['/e2e/bad.json'] = JSON.stringify({
+        ...JSON.parse(files['/e2e/catalogue.json'] ?? '{}'),
+        ...change,
+      });
+      expect(() =>
+        readE2eCatalogue(
+          { MSM_E2E_PROJECT_DIR: '/e2e/p', MSM_E2E_CATALOGUE: '/e2e/bad.json' },
+          read,
+        ),
+      ).toThrow(/MSM_E2E_CATALOGUE/);
+    }
   });
 });

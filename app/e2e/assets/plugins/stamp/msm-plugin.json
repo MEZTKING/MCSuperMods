@@ -1,0 +1,16 @@
+{
+  "apiVersion": "^1.31.0",
+  "author": "MCSuperMods",
+  "capabilities": ["studioSections", "views"],
+  "description": "Stamps a word on an item, from a section of its own in the Item Studio.",
+  "experimental": ["studioSections", "views"],
+  "id": "e2e.stamp",
+  "licence": "MIT",
+  "main": "main.js",
+  "manifestVersion": 2,
+  "name": "Stamp",
+  "permissions": [],
+  "schemas": [],
+  "version": "1.0.0",
+  "viewKit": 1
+}
