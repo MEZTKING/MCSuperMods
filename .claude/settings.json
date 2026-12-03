@@ -1,11 +1,7 @@
 {
-  "enabledMcpjsonServers": [
-    "roundtable"
-  ],
+  "enabledMcpjsonServers": ["roundtable"],
   "permissions": {
-    "allow": [
-      "mcp__roundtable"
-    ]
+    "allow": ["mcp__roundtable"]
   },
   "hooks": {
     "SessionStart": [

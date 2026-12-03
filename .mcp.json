@@ -3,11 +3,7 @@
     "roundtable": {
       "type": "stdio",
       "command": "roundtable",
-      "args": [
-        "mcp",
-        "--agent",
-        "mcsupermods"
-      ]
+      "args": ["mcp", "--agent", "mcsupermods"]
     }
   }
 }
