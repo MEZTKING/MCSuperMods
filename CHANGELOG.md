@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.15.
+
+## [1.5.15] - 2026-12-03
+
 - **Plugins can change the app itself.** Besides new kinds of things to make, a plugin can now add commands (in the palette, **More**, **Help**, **More > Export** and a thing's menu on Home) with keyboard shortcuts, a row on Home, a page of its own settings, Studios and parts of Studios headed **From <plugin>**, panels in a new **Plugins** tab and windows, live previews of its kinds, fixes and suggestions in Things to fix, skills for the AI helper, colour themes, tools in Try it, and steps and checks when you export or press Play. Whatever a plugin adds carries its name. Its screens are drawn by MCSuperMods in its own look, so they follow your theme.
 - **Get plugins, and see what each may do first.** **Settings > Plugins** has **Add a plugin from a file…** (or drop the `.msmplugin` file on the window), **Add from a link…** and **Get more**, MCSuperMods' catalogue of checked plugins. Before anything of a plugin runs, **Add <plugin>?** lists **What it adds** and **What it may do** in plain sentences, such as "See everything in the mod you have open" or "Send and get things from example.com", with "Not checked by MCSuperMods" for a file or a link. The catalogue is not open yet: until it is, Get more says so and reads nothing from the internet.
 - **Turn plugins off your way.** Each plugin has **On**, **Off for this mod** and **Remove** (with **Also forget the settings it kept on this computer**), and **All plugins off** turns them all off at once. MCSuperMods starts in safe mode, with every plugin off, by itself after it could not start twice in a row with plugins on, or with `--safe-mode`; a bar says **Plugins are off.** with **Turn them back on**. A plugin whose files changed since you added it stays off.
