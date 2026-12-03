@@ -1,0 +1,23 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "survival",
+    "game_rules": {},
+    "new_player": {
+      "message": "Welcome to Lifesteal! Kill a player to take a heart; lose them all and you watch until the next round. Type /trigger msm_sample_lifesteal.msm_withdraw to turn a heart into a Heart item."
+    },
+    "spawn_radius": 0,
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_lifesteal:lifesteal/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "How the world starts: your own survival world (no World Type to pick), survival mode on normal difficulty, and a welcome for each new player, once, naming /trigger msm_sample_lifesteal.msm_withdraw. It lowers to plain data pack files."
+  }
+}

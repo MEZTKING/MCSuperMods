@@ -1,0 +1,18 @@
+{
+  "data": {
+    "collision": "pushOtherTeams",
+    "colour": "blue",
+    "friendly_fire": false,
+    "name": "Blue",
+    "name_tags": "always",
+    "prefix": "[Blue] ",
+    "see_invisible_friends": true
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bed_wars:bed_wars/blue",
+  "kind": "msm:team",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The Blue team: blue names with a [Blue] tag, and team mates cannot hurt each other. Its island is the blue one; the game splits the players into the teams when a round starts."
+  }
+}

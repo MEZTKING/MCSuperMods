@@ -1,0 +1,757 @@
+/**
+ * Golden over the committed community games projects (`fixtures/sample-community-games`, ADR 0132;
+ * plan `docs/PLAN-game-studio.md` B736): the Game and map Studio's first four game types, each
+ * made by its library starter as the Creator makes it, in a project of its own (a mod has one
+ * game, ADR 0132 D6 and `games.too-many-games`), each in a namespace of its own so that their
+ * jars can load side by side:
+ *
+ * - `lifesteal/` (`msm_sample_lifesteal`): the Lifesteal starter with its default answers, plus one
+ *   edit for the parity tests: a player with no hearts left is **kept out for 5 seconds** of the
+ *   server running and then comes back (the Hearts section's "kept out for a time"; the starter
+ *   has them watch until the next round).
+ * - `manhunt/` (`msm_sample_manhunt`): the Manhunt starter with its default answers.
+ * - `bed-wars/` (`msm_sample_bed_wars`): the Bed Wars-style starter with its default answers (four
+ *   teams; the islands' corner at -23 98 -23).
+ * - `spleef/` (`msm_sample_spleef`): the Spleef starter with its default answers (the medium floor;
+ *   the arena's corner at -13 95 -17).
+ *
+ * As the app does (ADR 0082 D9), each project is expanded before validating and exporting, and
+ * the mcfunction checker is told the ids the games lowering writes (`gamesGeneratedIds`).
+ *
+ * - The fixture equals the four projects built from the starters now; `UPDATE_GOLDENS=1` rewrites
+ *   it (the README is hand-written).
+ * - Every element validates with zero problems, the expansion has none and the plugins'
+ *   validators report nothing above info on every target.
+ * - The content jars export with zero problems above info; their SHA-256 are pinned per target.
+ * - The vanilla data packs export with no problem above info (all four play without mods) and
+ *   hold the game's round functions.
+ * - With `MSM_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT`, for the selected target, the folder
+ *   gets, for each game, `<namespace>.jar` (the real runtime nested), the vanilla data pack
+ *   `<namespace>.zip` and `<namespace>_pack.jar` (that data pack as a Fabric mod of its own, for
+ *   the parity GameTests "as a vanilla pack"), plus one `fabric-facts.json` for
+ *   `tools/run-fabric-server`, one `packs.json` for `vanilla-packs.ts` and `games.txt` (one line a
+ *   game: its folder, namespace and test prefix) for CI's loops.
+ */
+import { createHash } from 'node:crypto';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  createElement,
+  createEmptyProject,
+  createMemoryFileSystem,
+  type DirEntry,
+  ElementKindRegistry,
+  expandProject,
+  loadProject,
+  type MemoryFileSystem,
+  type ProjectFileSystem,
+  registerPlugin,
+  saveProject,
+  utf8,
+} from '@msm/core';
+import type {
+  ContentBundle,
+  Element,
+  Json,
+  Plugin,
+  Problem,
+  Project,
+  TargetFacts,
+} from '@msm/plugin-api';
+import dataPackPlugin from '@msm/plugin-datapack';
+import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/plugin-games';
+import { libraryStarters } from '@msm/plugin-library';
+import resourcePackPlugin from '@msm/plugin-resourcepack';
+import structuresPlugin from '@msm/plugin-structures';
+import worldgenPlugin from '@msm/plugin-worldgen';
+import {
+  createRegistryIndex,
+  createSchemaIndex,
+  parseVanillaMcdocSymbols,
+  type RegistryIndex,
+  type SchemaIndex,
+  validateJson,
+} from '@msm/schemas';
+import {
+  collectProjectObjectives,
+  createMcfunctionService,
+  type McfunctionService,
+} from '@msm/schemas/mcfunction';
+import { builtInTargets, readVendoredJson, type TargetBundle } from '@msm/targets';
+import { unzipSync, zipSync } from 'fflate';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  createFabricContentJarExporter,
+  createMemorySink,
+  createZipSink,
+  dataPackExporter,
+  type FabricContentJarOptions,
+  nestedRuntimePath,
+  runExport,
+} from '../src/index';
+import { defaultTarget, selectedTarget } from './selected-target';
+
+vi.setConfig({ testTimeout: 60_000 });
+
+const update = process.env.UPDATE_GOLDENS === '1';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const fixturesRoot = join(here, 'fixtures');
+const sampleRoot = join(here, '..', '..', '..', 'fixtures', 'sample-community-games');
+const NOW = '2026-12-03T00:00:00.000Z';
+/** Files of the fixture that the test does not generate. */
+const HAND_WRITTEN = new Set(['README.md']);
+/** Two zones on opposite sides of the date line, so a local-time leak changes the bytes. */
+const TIME_ZONES = ['Pacific/Kiritimati', 'America/Los_Angeles'] as const;
+
+/** The plugins the projects need, in the app's registration order. */
+const PLUGINS: readonly Plugin[] = [
+  resourcePackPlugin,
+  dataPackPlugin,
+  structuresPlugin,
+  worldgenPlugin,
+  gamesPlugin,
+];
+const VALIDATORS = PLUGINS.flatMap((plugin) => plugin.contributes.validators ?? []);
+
+const registry = new ElementKindRegistry();
+for (const plugin of PLUGINS) registerPlugin(registry, plugin);
+
+const meta = {
+  msmVersion: '1.5.12',
+  plugins: ['msm.datapack', 'msm.games', 'msm.structures'],
+};
+const stubRuntimeJar = utf8.encode('PK stub msm_runtime jar for the sample-community-games golden');
+
+type JsonRecord = { [key: string]: Json };
+
+/** One game of the fixture. */
+interface SampleGame {
+  /** The fixture's sub-folder, which is also the starter's id. */
+  readonly folder: string;
+  readonly namespace: string;
+  readonly projectName: string;
+  /** The game's id path (from the starter's default name). */
+  readonly game: string;
+  /** The parity test methods' prefix, as the GameTest names have it (snake case). */
+  readonly tests: string;
+  /** Answers over the starter's defaults. */
+  readonly values?: Record<string, Json>;
+  /** Hand-made changes after the starter, with the note they add. */
+  readonly edit?: (bundle: ContentBundle, namespace: string) => void;
+}
+
+/** The fixture's four games (ids the parity tests, `SampleCommunityGamesParityTest`, name). */
+const GAMES: readonly SampleGame[] = [
+  {
+    folder: 'lifesteal',
+    namespace: 'msm_sample_lifesteal',
+    projectName: 'MSM Sample Lifesteal',
+    game: 'lifesteal',
+    tests: 'lifesteal',
+    edit(bundle, namespace) {
+      const entry = bundle.elements.find((element) => element.id === `${namespace}:lifesteal`);
+      if (entry === undefined) throw new Error('no Lifesteal game');
+      const data = entry.data as JsonRecord;
+      const hearts = (data.mechanics as JsonRecord[]).find(
+        (mechanic) => mechanic.type === 'hearts',
+      );
+      if (hearts === undefined) throw new Error('no hearts mechanic');
+      hearts.at_zero = 'kept_out';
+      hearts.kept_out_seconds = KEPT_OUT_SECONDS;
+      entry.notes = `${entry.notes ?? ''} Changed for the fixture: a player with no hearts left is kept out for ${KEPT_OUT_SECONDS} seconds of the server running, then comes back with 3 hearts (the starter has them watch until the next round).`;
+    },
+  },
+  {
+    folder: 'manhunt',
+    namespace: 'msm_sample_manhunt',
+    projectName: 'MSM Sample Manhunt',
+    game: 'manhunt',
+    tests: 'manhunt',
+  },
+  {
+    folder: 'bed-wars',
+    namespace: 'msm_sample_bed_wars',
+    projectName: 'MSM Sample Bed Wars',
+    game: 'bed_wars',
+    tests: 'bed_wars',
+  },
+  {
+    folder: 'spleef',
+    namespace: 'msm_sample_spleef',
+    projectName: 'MSM Sample Spleef',
+    game: 'spleef',
+    tests: 'spleef',
+  },
+];
+
+/** How long the fixture's Lifesteal keeps a player with no hearts out, in seconds. */
+const KEPT_OUT_SECONDS = 5;
+
+/** The round functions every game's data pack must hold, by id path under its namespace. */
+const ROUND_FUNCTIONS = ['load', 'tick', 'start', 'stop', 'end', 'out', 'back'] as const;
+
+/** The game's starter bundle with its answers and edits, as the Creator builds it. */
+async function bundleOf(game: SampleGame): Promise<ContentBundle> {
+  const starter = libraryStarters.find((entry) => entry.id === game.folder);
+  if (starter === undefined) throw new Error(`no starter ${game.folder}`);
+  const defaults: Record<string, Json> = {};
+  for (const parameter of starter.parameters ?? []) {
+    if ('default' in parameter && parameter.default !== undefined) {
+      defaults[parameter.id] = parameter.default as Json;
+    }
+  }
+  const bundle = structuredClone(
+    await starter.build({
+      namespace: game.namespace,
+      projectName: game.projectName,
+      target: defaultTarget().target,
+      values: { ...defaults, ...(game.values ?? {}) },
+    }),
+  );
+  game.edit?.(bundle, game.namespace);
+  return bundle;
+}
+
+/** Builds one game into a project the way the app's `newProject` does, then saves it. */
+async function buildGame(game: SampleGame): Promise<MemoryFileSystem> {
+  const bundle = await bundleOf(game);
+  const project = createEmptyProject(game.projectName, {
+    targets: [defaultTarget().target.id],
+    plugins: PLUGINS.filter((plugin) => (plugin.contributes.elementKinds ?? []).length > 0).map(
+      (plugin) => plugin.id,
+    ),
+  });
+  const namespaces = new Map<string, Project['namespaces'][number]>();
+  const namespaceOf = (name: string) => {
+    let found = namespaces.get(name);
+    if (found === undefined) {
+      found = { name, elements: [], assets: [] };
+      namespaces.set(name, found);
+    }
+    return found;
+  };
+  namespaceOf(game.namespace);
+  for (const entry of bundle.elements) {
+    namespaceOf(entry.id.slice(0, entry.id.indexOf(':'))).elements.push(
+      createElement({
+        id: entry.id as Element['id'],
+        kind: entry.kind,
+        data: structuredClone(entry.data),
+        now: () => NOW,
+        ...(entry.notes === undefined ? {} : { notes: entry.notes }),
+        ...(entry.tags === undefined ? {} : { tags: entry.tags }),
+      }),
+    );
+  }
+  expect(bundle.assets).toEqual([]);
+  project.namespaces.push(...namespaces.values());
+  const fs = createMemoryFileSystem();
+  await saveProject(fs, project, registry);
+  return fs;
+}
+
+/** A read-only file system over one game's fixture folder. */
+function gameFs(game: SampleGame): ProjectFileSystem {
+  const resolvePath = (path: string): string =>
+    join(sampleRoot, game.folder, ...path.split('/').filter((part) => part !== ''));
+  const readOnly = async (): Promise<never> => {
+    throw new Error('The sample project is read-only in tests.');
+  };
+  return {
+    readFile: async (path) => new Uint8Array(await readFile(resolvePath(path))),
+    async readDir(path) {
+      const entries = await readdir(resolvePath(path), { withFileTypes: true });
+      return entries
+        .filter((entry) => entry.isFile() || entry.isDirectory())
+        .map(
+          (entry): DirEntry => ({
+            name: entry.name,
+            kind: entry.isDirectory() ? 'directory' : 'file',
+          }),
+        );
+    },
+    async exists(path) {
+      try {
+        await stat(resolvePath(path));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    writeFile: readOnly,
+    mkdirp: readOnly,
+    remove: readOnly,
+  };
+}
+
+async function listFiles(root: string, prefix = ''): Promise<string[]> {
+  let entries: import('node:fs').Dirent[];
+  try {
+    entries = await readdir(join(root, prefix), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  for (const entry of entries) {
+    const path = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
+    if (entry.isDirectory()) out.push(...(await listFiles(root, path)));
+    else if (entry.isFile()) out.push(path);
+  }
+  return out.sort();
+}
+
+async function loadGame(game: SampleGame): Promise<Project> {
+  const { project, problems } = await loadProject(gameFs(game), registry);
+  expect(problems).toEqual([]);
+  return project;
+}
+
+/** The project as the app's session validates and exports it: expanded, with no problems. */
+async function expandGame(game: SampleGame, target: TargetFacts): Promise<Project> {
+  const expansion = await expandProject(await loadGame(game), PLUGINS, target);
+  expect(expansion.problems).toEqual([]);
+  return expansion.project;
+}
+
+const elementsOf = (project: Project): Element[] =>
+  project.namespaces.flatMap((namespace) => namespace.elements);
+
+// Registries and checkers -------------------------------------------------------------------
+
+/**
+ * The project's own ids per registry, as the app derives them: element ids under their kind's
+ * registry and the ids the games lowering writes (B551b, its checker categories included).
+ */
+function projectIds(project: Project): Record<string, string[]> {
+  const ids: Record<string, string[]> = {};
+  const add = (name: string, id: string): void => {
+    ids[name] = [...(ids[name] ?? []), id];
+  };
+  for (const element of elementsOf(project)) {
+    for (const [category, list] of Object.entries(gamesGeneratedIds(element))) {
+      for (const id of list) add(category, id);
+    }
+    const name = registry.get(element.kind)?.registry;
+    if (name === undefined) {
+      if (element.kind.startsWith('minecraft:'))
+        add(element.kind.slice('minecraft:'.length), element.id);
+      continue;
+    }
+    if (name.includes(':') || element.kind === 'minecraft:pack_mcmeta') continue;
+    add(name, element.id);
+  }
+  for (const [name, list] of Object.entries(ids)) ids[name] = [...new Set(list)].sort();
+  return ids;
+}
+
+/** The ids the mcfunction checker declares, with the objectives the project's functions add. */
+function checkerIdsOf(project: Project, ids: Record<string, string[]>): Record<string, string[]> {
+  const out: Record<string, string[]> = {
+    ...ids,
+    'tag/function': [
+      ...new Set([...(ids['tag/function'] ?? []), 'minecraft:load', 'minecraft:tick']),
+    ].sort(),
+  };
+  const sources: string[] = [];
+  for (const element of elementsOf(project)) {
+    const lines = (element.data as { lines?: unknown }).lines;
+    if (element.kind === 'minecraft:function' && Array.isArray(lines)) {
+      sources.push(lines.filter((line) => typeof line === 'string').join('\n'));
+    }
+  }
+  const objective = [...new Set([...collectProjectObjectives(sources), ...(out.objective ?? [])])];
+  if (objective.length > 0) out.objective = objective.sort();
+  for (const category of GAMES_CHECKER_CATEGORIES) {
+    if (ids[category] !== undefined) out[category] = [...ids[category]];
+  }
+  return out;
+}
+
+const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
+
+interface GameContext {
+  registries: RegistryIndex;
+  checkerIds: Record<string, string[]>;
+}
+
+interface TargetContext {
+  schemaIndex: SchemaIndex;
+  mcfunction: McfunctionService;
+  games: Map<string, GameContext>;
+}
+
+async function contextFor(bundle: TargetBundle): Promise<TargetContext> {
+  const read = (key: Parameters<typeof readVendoredJson>[1]) =>
+    readVendoredJson(bundle, key, nodeReadFile);
+  const [symbols, vanilla, commands, blocks] = await Promise.all([
+    read('vanillaMcdocSymbols'),
+    read('mcmetaRegistries'),
+    read('mcmetaCommands'),
+    read('mcmetaBlocks'),
+  ]);
+  const games = new Map<string, GameContext>();
+  for (const game of GAMES) {
+    const project = await loadGame(game);
+    const ids = projectIds(project);
+    games.set(game.folder, {
+      registries: createRegistryIndex({
+        vanilla: vanilla as Record<string, string[]>,
+        project: ids,
+      }),
+      checkerIds: checkerIdsOf(project, ids),
+    });
+  }
+  return {
+    schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
+      mcVersion: bundle.target.mcVersion,
+    }),
+    mcfunction: await createMcfunctionService(
+      { commands, blocks, registries: vanilla as Record<string, string[]> },
+      { mcVersion: bundle.target.mcVersion },
+    ),
+    games,
+  };
+}
+
+const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+
+/** Runs `body` with `process.env.TZ` set to `zone`, restoring the previous value after. */
+async function inTimeZone<T>(zone: string, body: () => Promise<T>): Promise<T> {
+  const previous = process.env.TZ;
+  process.env.TZ = zone;
+  try {
+    return await body();
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+}
+
+/** The `version` of the `fabric.mod.json` inside a mod jar. */
+function jarModVersion(jar: Uint8Array): string {
+  const files = unzipSync(jar, { filter: (file) => file.name === 'fabric.mod.json' });
+  const modJson = files['fabric.mod.json'];
+  if (modJson === undefined) throw new Error('The runtime jar has no fabric.mod.json');
+  const version = (JSON.parse(utf8.decode(modJson)) as { version?: unknown }).version;
+  if (typeof version !== 'string') throw new Error('The runtime fabric.mod.json has no version');
+  return version;
+}
+
+const gameOf = (project: Project): JsonRecord => {
+  const games = elementsOf(project).filter((element) => element.kind === 'msm:game');
+  expect(games).toHaveLength(1);
+  return games[0]?.data as JsonRecord;
+};
+
+// Tests -------------------------------------------------------------------------------------
+
+describe('sample community games projects', () => {
+  it('equal the four starters saved as projects', async () => {
+    const generated: Record<string, Uint8Array> = {};
+    for (const game of GAMES) {
+      for (const [path, bytes] of Object.entries((await buildGame(game)).snapshot())) {
+        generated[`${game.folder}/${path}`] = bytes;
+      }
+    }
+    if (update) {
+      for (const path of await listFiles(sampleRoot)) {
+        if (!HAND_WRITTEN.has(path)) await rm(join(sampleRoot, ...path.split('/')));
+      }
+      for (const game of GAMES) {
+        await rm(join(sampleRoot, game.folder), { recursive: true, force: true });
+      }
+      for (const [path, bytes] of Object.entries(generated)) {
+        const file = join(sampleRoot, ...path.split('/'));
+        await mkdir(dirname(file), { recursive: true });
+        await writeFile(file, bytes);
+      }
+    }
+    const onDisk = (await listFiles(sampleRoot)).filter((path) => !HAND_WRITTEN.has(path));
+    expect(onDisk).toEqual(Object.keys(generated).sort());
+    for (const [path, bytes] of Object.entries(generated)) {
+      const file = new Uint8Array(await readFile(join(sampleRoot, ...path.split('/'))));
+      expect(Buffer.from(file).equals(Buffer.from(bytes)), path).toBe(true);
+    }
+  });
+
+  it.each(GAMES.map((game) => [game.folder, game] as const))(
+    '%s loads with zero problems and has one game of its type',
+    async (_folder, game) => {
+      const project = await loadGame(game);
+      expect(project.name).toBe(game.projectName);
+      expect(project.namespaces.map((namespace) => namespace.name)).toEqual([game.namespace]);
+      const data = gameOf(project);
+      expect(data.type).toBe(game.folder.replace('-', '_'));
+      const ofKind = (kind: string): number =>
+        elementsOf(project).filter((element) => element.kind === kind).length;
+      expect(ofKind('msm:world_setup')).toBe(1);
+    },
+  );
+
+  it('keeps the Lifesteal player with no hearts out for a short time', async () => {
+    const data = gameOf(await loadGame(GAMES[0] as SampleGame));
+    const hearts = (data.mechanics as JsonRecord[]).find((mechanic) => mechanic.type === 'hearts');
+    expect(hearts?.at_zero).toBe('kept_out');
+    expect(hearts?.kept_out_seconds).toBe(KEPT_OUT_SECONDS);
+  });
+});
+
+describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
+  'sample community games export (%s)',
+  (_id, bundle) => {
+    const { target } = bundle;
+    let context: TargetContext;
+
+    beforeAll(async () => {
+      context = await contextFor(bundle);
+    }, 120_000);
+
+    const gameContext = (game: SampleGame): GameContext => {
+      const found = context.games.get(game.folder);
+      if (found === undefined) throw new Error(`no context for ${game.folder}`);
+      return found;
+    };
+
+    function validateTextFor(game: SampleGame) {
+      return async (file: { language?: string; contents: unknown; path: string }) => {
+        if (file.language !== 'mcfunction') return [];
+        const source = utf8.decode(file.contents as Uint8Array).replace(/\n$/, '');
+        const found = await context.mcfunction.check(source, {
+          uri: `file:///msm/${file.path}`,
+          projectIds: gameContext(game).checkerIds,
+        });
+        return found.map(
+          (problem): Problem => ({
+            severity: problem.severity,
+            code: problem.code,
+            message: `line ${problem.line + 1}: ${problem.message}`,
+            file: file.path,
+          }),
+        );
+      };
+    }
+
+    async function exportJar(
+      game: SampleGame,
+      factory: FabricContentJarOptions = { loadRuntimeJar: async () => stubRuntimeJar },
+    ): Promise<Uint8Array> {
+      const sink = createZipSink();
+      const report = await runExport({
+        project: await expandGame(game, target),
+        registry,
+        target,
+        schemaIndex: context.schemaIndex,
+        registries: gameContext(game).registries,
+        exporter: createFabricContentJarExporter(factory),
+        sink,
+        readAsset: (namespace, path) => gameFs(game).readFile(`assets/${namespace}/${path}`),
+        meta,
+        validateText: validateTextFor(game),
+      });
+      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+      expect(report.ok).toBe(true);
+      return sink.finish();
+    }
+
+    /** The vanilla data pack as the app exports it. */
+    async function exportDataPack(game: SampleGame) {
+      const sink = createMemorySink();
+      const report = await runExport({
+        project: await expandGame(game, target),
+        registry,
+        target,
+        schemaIndex: context.schemaIndex,
+        registries: gameContext(game).registries,
+        exporter: dataPackExporter,
+        sink,
+        readAsset: (namespace, path) => gameFs(game).readFile(`assets/${namespace}/${path}`),
+        meta,
+        validateText: validateTextFor(game),
+      });
+      return { report, files: sink.files() };
+    }
+
+    describe.each(GAMES.map((game) => [game.folder, game] as const))('%s', (_folder, game) => {
+      it('validates every element with zero problems', async () => {
+        const problems: string[] = [];
+        for (const element of elementsOf(await loadGame(game))) {
+          const kind = registry.get(element.kind);
+          if (kind === undefined) throw new Error(`unknown kind ${element.kind}`);
+          const hidden = kind.hiddenPaths ?? [];
+          const node = context.schemaIndex.resolveSchemaRef(kind.schema);
+          for (const problem of validateJson(element.data, node, {
+            registries: gameContext(game).registries,
+          })) {
+            if (
+              hidden.some((path) => problem.path === path || problem.path.startsWith(`${path}/`))
+            ) {
+              continue;
+            }
+            problems.push(`${element.id} ${problem.path} ${problem.code}: ${problem.message}`);
+          }
+        }
+        expect(problems).toEqual([]);
+      });
+
+      it('expands with no problems and passes every validator with nothing above info', async () => {
+        const elements = elementsOf(await expandGame(game, target));
+        const found = (
+          await Promise.all(
+            VALIDATORS.map((validator) =>
+              validator.validate({ elements, target, registry: gameContext(game).registries }),
+            ),
+          )
+        ).flat();
+        expect(found.filter((problem) => problem.severity !== 'info')).toEqual([]);
+      });
+
+      it('exports the content jar with the round functions and no msm definitions', async () => {
+        const files = unzipSync(await exportJar(game));
+        const paths = Object.keys(files).sort();
+        const fn = target.folders.data.function;
+        for (const name of ROUND_FUNCTIONS) {
+          expect(paths, name).toContain(
+            `data/${game.namespace}/${fn}/msm_games/game/${game.game}/${name}.mcfunction`,
+          );
+        }
+        expect(paths.some((path) => path.startsWith('msm/'))).toBe(false);
+        const modJson = JSON.parse(utf8.decode(files['fabric.mod.json'] as Uint8Array)) as {
+          id: string;
+        };
+        expect(modJson.id).toBe(game.namespace);
+        expect(files[nestedRuntimePath(meta.msmVersion)]).toEqual(stubRuntimeJar);
+      });
+
+      it('exports the vanilla data pack with no problem above info', async () => {
+        const { report, files } = await exportDataPack(game);
+        expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+        expect(report.ok).toBe(true);
+        const paths = [...files.keys()];
+        const fn = target.folders.data.function;
+        for (const name of ROUND_FUNCTIONS) {
+          expect(paths, name).toContain(
+            `data/${game.namespace}/${fn}/msm_games/game/${game.game}/${name}.mcfunction`,
+          );
+        }
+        expect(paths.some((path) => path.startsWith('msm/'))).toBe(false);
+      });
+
+      describe('content jar', () => {
+        const hashFile = join(
+          fixturesRoot,
+          target.id,
+          `sample-community-games-${game.folder}-jar.sha256`,
+        );
+        const savedZone = process.env.TZ;
+        afterAll(() => {
+          expect(process.env.TZ).toBe(savedZone);
+        });
+
+        it('has the recorded SHA-256 in two time zones', async () => {
+          const offsets: number[] = [];
+          const hashes: string[] = [];
+          for (const zone of TIME_ZONES) {
+            await inTimeZone(zone, async () => {
+              offsets.push(new Date(2000, 0, 1).getTimezoneOffset());
+              hashes.push(sha256(await exportJar(game)));
+            });
+          }
+          expect(new Set(offsets).size).toBe(TIME_ZONES.length);
+          expect(new Set(hashes).size).toBe(1);
+          const actual = hashes[0] as string;
+          if (update) {
+            await mkdir(dirname(hashFile), { recursive: true });
+            await writeFile(hashFile, `${actual}\n`);
+          }
+          const expected = (await readFile(hashFile, 'utf8')).trim();
+          expect(actual).toBe(expected);
+        });
+      });
+    });
+
+    const runtimeJarPath = process.env.MSM_RUNTIME_JAR;
+    const outDir = process.env.MSM_SAMPLE_COMMUNITY_GAMES_OUT;
+    it.runIf(runtimeJarPath !== undefined && outDir !== undefined && bundle === selectedTarget())(
+      'writes the content jars, the vanilla data packs and the packs as mods for the server checks',
+      async () => {
+        const fabric = target.fabric;
+        if (fabric === undefined) throw new Error(`${target.id} has no Fabric facts`);
+        const out = outDir as string;
+        const runtimeJar = new Uint8Array(await readFile(runtimeJarPath as string));
+        const runtimeVersion = jarModVersion(runtimeJar);
+        await mkdir(out, { recursive: true });
+        const facts = {
+          expectBlocks: 0,
+          expectItems: 0,
+          fabricApi: fabric.api,
+          java: target.java,
+          loader: fabric.loader,
+          minecraft: target.mcVersion,
+          runtimeVersion,
+        };
+        await writeFile(join(out, 'fabric-facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
+        const packs: JsonRecord[] = [];
+        const lines: string[] = [];
+        for (const game of GAMES) {
+          const jar = await exportJar(game, {
+            loadRuntimeJar: async () => runtimeJar,
+            runtimeVersion,
+          });
+          expect(unzipSync(jar)[nestedRuntimePath(runtimeVersion)]).toEqual(runtimeJar);
+          await writeFile(join(out, `${game.namespace}.jar`), jar);
+
+          // The vanilla data pack, as the app exports it, for vanilla-packs.ts.
+          const { report, files } = await exportDataPack(game);
+          expect(report.ok).toBe(true);
+          const zip = createZipSink();
+          for (const [path, bytes] of files) await zip.writeFile(path, bytes);
+          await writeFile(join(out, `${game.namespace}.zip`), zip.finish());
+          packs.push({
+            zip: `${game.namespace}.zip`,
+            source: `fixtures/sample-community-games/${game.folder}`,
+            mod: false,
+            leftOut: 0,
+            skippedFunctions: [],
+          });
+
+          // The same data pack as a Fabric mod of its own, for the parity GameTests: the GameTest
+          // server makes its own world, so a world's datapacks folder is not read.
+          const modFiles: Record<string, Uint8Array> = {
+            'fabric.mod.json': utf8.encode(
+              `${JSON.stringify(
+                {
+                  schemaVersion: 1,
+                  id: `${game.namespace}_pack`,
+                  version: '1.0.0',
+                  name: `${game.projectName} (vanilla data pack)`,
+                  description:
+                    "The fixture's vanilla data pack as a mod, for the parity GameTests (B736).",
+                  environment: '*',
+                  depends: { fabricloader: '*', minecraft: '*' },
+                },
+                null,
+                2,
+              )}\n`,
+            ),
+          };
+          for (const [path, bytes] of files) {
+            if (path.startsWith('data/')) modFiles[path] = bytes;
+          }
+          await writeFile(
+            join(out, `${game.namespace}_pack.jar`),
+            zipSync(modFiles, { mtime: new Date(1980, 0, 1) }),
+          );
+          lines.push(`${game.folder} ${game.namespace} ${game.tests}`);
+        }
+        await writeFile(
+          join(out, 'packs.json'),
+          `${JSON.stringify({ minecraft: target.mcVersion, packs }, null, 2)}\n`,
+        );
+        await writeFile(join(out, 'games.txt'), `${lines.join('\n')}\n`);
+      },
+      240_000,
+    );
+  },
+);

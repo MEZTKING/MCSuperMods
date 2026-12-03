@@ -1,0 +1,18 @@
+{
+  "data": {
+    "collision": "pushOtherTeams",
+    "colour": "red",
+    "friendly_fire": false,
+    "name": "Hunters",
+    "name_tags": "always",
+    "prefix": "[Hunters] ",
+    "see_invisible_friends": true
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_manhunt:manhunt/hunters",
+  "kind": "msm:team",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The hunters' team: red names with a [Hunters] tag, and hunters cannot hurt each other. The game puts every hunter on it when a round starts."
+  }
+}

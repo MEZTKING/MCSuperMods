@@ -1,0 +1,18 @@
+{
+  "data": {
+    "lines": [
+      "# Sends each team of a round of Bed Wars to its island (the game's started hook).",
+      "tp @a[tag=msm_sample_bed_wars.game.bed_wars.in,team=msm_sample_bed_wars.bed_wars.red] 18.5 101 0.5",
+      "tp @a[tag=msm_sample_bed_wars.game.bed_wars.in,team=msm_sample_bed_wars.bed_wars.blue] -17.5 101 0.5",
+      "tp @a[tag=msm_sample_bed_wars.game.bed_wars.in,team=msm_sample_bed_wars.bed_wars.green] 0.5 101 18.5",
+      "tp @a[tag=msm_sample_bed_wars.game.bed_wars.in,team=msm_sample_bed_wars.bed_wars.yellow] 0.5 101 -17.5"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bed_wars:bed_wars/to_bases",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Sends each team's players to their island when the round starts: the game runs it from its started hook (the function tag beside it), after splitting the teams."
+  }
+}
