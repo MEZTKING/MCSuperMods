@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.14.
+
+## [1.5.14] - 2026-12-03
+
 - **The Game and map Studio.** One place for a whole game: open it from **Open the Game and map Studio** at the head of Home's **Games and maps**, from **More > Make a game or map…**, from the command palette or from a game's row in the list. Its tabs are **Game**, **Teams and players**, **Timers and scores**, **Areas**, **Command blocks**, **Map**, **Story**, **Lobby** and **Test and share**; each lists your things beside the chosen one's Studio and says in one line what it is for. Command blocks and Story are still to come and say what to use meanwhile.
 - **Pick a game type.** A mod with no game opens on a catalogue of 18 game types with chips for each kind of game, how many players each suits and whether it plays without mods. **Make this** asks only the game's name and adds a working game; Lifesteal, Manhunt, Bed Wars-style and Spleef are ready, Skyblock and One block come from their flows, and the rest say **Coming soon**. A mod holds one game, so with a game already **Make this** starts a new mod.
 - **The Game Studio and the Kit Studio.** A game shows one part for each thing it does (for Lifesteal: **Hearts**, **When someone has no hearts left**, **Heart items**, **World and border**), with **Players and rounds** and **Add something to this game**. Its live view, **A round, played as you edit**, has practice players play a round on your game's own files after every change, and **What it is made of** says whether it plays without mods. Kits are things of their own: the Kit Studio draws the kit on a player, and a game gives it at the start of a round or when a player comes back.
@@ -13,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **The AI helper knows the Game and map Studio**: where it opens, its tabs, the game types, kits and the rules for games, by the names the app shows. It can make a game type for you and change a game or a kit, and tells you which button to press for the rest.
 - **Plugins that change your mod ask first.** When a plugin wants to change more than the thing you have open, remove or rename something, or change many things, a sheet lists each change in plain words with **See it**, **Do it** and **Not now**. Whatever a plugin changes is one step that Undo takes back, pictures included, and a change that would touch something outside your mod is refused whole. A plugin can explain its own problems in Things to fix and offer **Fix it**.
 - **Plugins can shape Studios.** A plugin can now lay out the Studio of its own kind of thing, and add a section of its own to any Studio, headed with the plugin's name, without any code of its own running in the app.
+- **Looks.** **Settings > Looks** offers **Follow my computer**, **Light**, **Dark** and the looks your plugins bring, applied as you pick them. A plugin's look that would make text hard to read is refused, saying which colours clash; with the plugin off the app goes back to its own look.
 
 ## [1.5.13] - 2026-12-03
 
