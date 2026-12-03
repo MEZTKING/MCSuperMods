@@ -12538,3 +12538,22 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - A search line (command or Home entry) for making an instance, then drop `needs` from "make an instance".
 - A Make a CurseForge profile button (`describeCurseForgeProfile`, `CURSEFORGE_IMPORT_STEPS`), then the guide's CurseForge section.
 - `docs/CLAUDE.md`'s list of guide pages lacks `instances.md`.
+## 2026-12-03 — executor — B770 e2e for instances and the local server
+
+**What**
+- `app/e2e/instances-path.spec.ts`: a made-up Prism folder holding two instances of the user's own (one with Fabric, mods and a world; one vanilla with a `.minecraft` folder) and a copy of the Skyblock starter (data only). The first Play my game shows the offer card for `MCSuperMods Test (<mc>)` with nothing written before it is answered; after the game closes, the next Play my game starts without the card. Play without mods shows its card and makes `MCSuperMods Plain (<mc>)` (no loader, no mods, the game world copied with the data pack, started with `--world`). A modpack of the project, Test modpack in Minecraft, shows its card and makes `MCSuperMods Pack Ruby pack (<mc>)` with the jar and Fabric API; the test instance's mods are as before. After every step both foreign instances are the same file for file (size, time and SHA-256).
+- `app/e2e/local-server-path.spec.ts`: Play makes the test instance, then Play with friends: the card, Make the server (the folder in `<msmHome>/servers/` with the mod and Fabric API, the stub Java found), the EULA step (Start off and `eula.txt` not accepted until the tick; the stub Java never started before it), Start (the panel reads Running, the stub saw the accepted EULA, the log shows `Done`), Join (the launcher on the test instance with `--server 127.0.0.1:<port>`) and Stop (`stop` on the server's input, the panel reads Stopped).
+- New stub `app/e2e/assets/stub-java.mjs`: Java running a Fabric server, driven by its log lines; the test puts it in a fake Java home under Prism's `java/` folder with a `release` file. The Fabric server launcher and Fabric API are seeded into the download cache, so nothing is downloaded.
+- `stub-launcher.mjs`: an instance with no `msm-dev` folder (Plain, a map's or a modpack's own) only logs `start` with `dev: false` and stops, instead of failing on the missing folder.
+
+**Checks**
+- `instances-path`, `local-server-path`, `modpacks-path`, `maps-path` and `play-path`: green three runs in a row (built app, `xvfb-run -a`, `--trace off`). `modpacks-path` and `maps-path` (changed by B767, not run there) passed unchanged.
+- `pnpm lint` and `pnpm typecheck` pass.
+
+**Decisions**
+- Each spec keeps its own copies of the stub helpers, as `play-path` and `maps-path` do.
+- The "card once" check: a card would hold the second Play my game back, so the second `play` event, with the dialog absent and no "Made the test instance" in the toast, shows there was none.
+
+**Next**
+- Open in my launcher after Export as a map (the 4 s toast action) and a map that needs its mod are not covered by an e2e yet.
+- A MultiMC root without Prism and the CurseForge profile (B768's notes) have no e2e yet.
