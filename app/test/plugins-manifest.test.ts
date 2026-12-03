@@ -81,7 +81,8 @@ describe('pluginManifestSchema', () => {
     expect(issuePaths({ ...valid, capabilites: [] })).toEqual(['']);
     expect(issuePaths({ ...valid, version: '1.0' })).toContain('version');
     expect(issuePaths({ ...valid, apiVersion: 'latest; rm' })).toContain('apiVersion');
-    expect(issuePaths({ ...valid, manifestVersion: 2 })).toContain('manifestVersion');
+    // Version 2 is accepted since B843 (ADR 0137 D4); 3 is not a version.
+    expect(issuePaths({ ...valid, manifestVersion: 3 })).toContain('manifestVersion');
     expect(issuePaths({ ...valid, homepage: 'http://example.com' })).toContain('homepage');
   });
 });
