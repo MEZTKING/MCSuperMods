@@ -12202,3 +12202,29 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B842: bundle `granted`, `data` and `locales` from `read()`; call `started()` once plugins have started (the usable watch waits for it); apply off-for-project from `state().plugins[].offForProjects`; `list()` returns a blocked plugin with a null manifest and its problem; `fetch` goes through IPC and answers the outcome union.
 - B845: `state()` and the statuses; stage, show `newPermissions` and `replaces`, then `install` or `discardStaged`; `pathForFile` for drops; `safeMode`/`leaveSafeMode` for the bar; `restorePrevious` and `remove`.
 - B858: `install(stageId, { source, sourceUrl, expectedSha256 })` and `verifyIndexSignature` with the real key. Packaging: the Windows shortcut "MCSuperMods (plugins off)" with `--safe-mode`.
+
+## 2026-12-03 — executor — B731 The Game and map Studio's catalogue
+
+**What**
+- `app/src/renderer/src/gamehub/catalogue-model.ts` (pure): the eighteen game types of the approved mock-up in its order, with its names, sentences, kinds of game, players and a drawn look each, plus search words for B735. Each type is matched to the session library's starter of the same id. Its kind and players come from the starter's `game` when declared, else the mock-up's table. A game starter whose id is not one of the eighteen gets a card of its own after them. A type the library lacks is listed as **Coming soon**, with no mods pill. The pill is read, never typed (D5): from the host's computed marks (`needsMod`) when given, else from the starter's layers (`msm` means it needs the mod). **More to start from** lists the library's other `games` flows: Sky islands, Lucky block, Adventure map, Arena game, Race and Goals.
+- `Catalogue.tsx`: the heading and sentence, **Start from an empty game** (the new-thing dialog on `msm:game`; turned off, with a line saying why, while the mod has a game), and the chips All to Economy as a toolbar (one Tab stop, arrows, Home, End). Each card has the gallery's card look (`card-style.ts`), Home's drawn look as its picture, three pills, the name and sentence, and **Make this** and **Try it** (or Coming soon). Then More to start from. It takes no props, reads `useHub()` and leaves with `setCatalogue(false)` after Make this or Start from an empty game.
+- `tabs/shared/hub-context.tsx` (deviation, additive): `HubActions.onMakeGameType(starterId)` and `onTryGameType(starterId, exampleId)`, plus `HubLibrary` (starters, examples, target, optional `needsMod`) as an optional `library` on the context. `GameHub.tsx` (deviation, three lines): the optional `library` prop is passed through.
+- Tests: `app/test/components/gamehub/catalogue-model.test.ts` (the mock-up's table, Coming soon, the marks, a new type's card, `supports`, the chips, the real library on both targets) and `Catalogue.test.tsx` (pills, Coming soon, handlers, the empty game, the chips by mouse and keyboard, More to start from, pictures, `expectPlain` with and without a game).
+
+**Decisions**
+- **Try it** passes the type's library example to the app's handler, and is shown only where the type has an example. The catalogue does not play anything itself. Try it today plays only the open mod, and the hub context has no clip resources, so B735 wires it: either to Try it over an example (that needs an example source in `tryit-store`, which has an owner) or to the type's Showcase clip.
+- Coming soon cards show no mods pill: there is no bundle to read it from.
+- Skyblock and One block count as built: Make this opens their existing flows.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck` pass. The gamehub tests and the Home gallery test pass (7 files, 81 tests).
+- `pnpm --filter @msm/app build` with a temporary lazy hub in `App.tsx` (not committed): the GameHub chunk is 30.8 kB (B730's stub was 19.4 kB). The renderer is 21,284,596 bytes, 20.3 MB on check-size. First paint stays at 5.3 MB. The asar was not measured.
+- Screenshots at 1280 and 1920, scale 2, are in the scratchpad's `shots/B731/`.
+
+**Next**
+- B735 has three jobs:
+  - Pass `library` from `session.library` and `session.target`, plus `needsMod` worked out from each starter's default bundle.
+  - Wire `onMakeGameType`, which offers a new mod when the mod already has a game (D7).
+  - Wire `onTryGameType`.
+- B735 also adds search words from `GAME_TYPES[].words`.
+- B733: when the starters are listed, the four cards light up by themselves. B733's card pictures can replace the catalogue's looks through `FLOW_CARDS` entries, or B733 can edit `GAME_TYPES[].picture`.
