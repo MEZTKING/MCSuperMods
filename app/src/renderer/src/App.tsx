@@ -42,6 +42,18 @@ import { SoundPlayerProvider, type SoundSources, SoundSourcesProvider } from './
 import { createVanillaSoundReader } from './audio/vanilla-sounds';
 import { namespaceOfId } from './changeset/creator-sets';
 import {
+  collectPluginFixes,
+  doSuggestion,
+  type KindOwner,
+  type PluginChangeHost,
+  type PluginChangeMessage,
+  type PluginChangeReview,
+  type PluginFixWords,
+  PluginSuggestions,
+  runPluginFix,
+  suggestionLine,
+} from './changeset/plugin-changeset';
+import {
   BUILT_IN_COMMAND_IDS,
   BUILT_IN_COMMANDS,
   type BuiltInCommandId,
@@ -297,6 +309,8 @@ export function joinProjectPath(root: string, relative: string): string {
 const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
 /** The question before install for a plugin file dropped on the window (ADR 0137 D4; B845). */
 const InstallQuestion = lazy(() => import('./components/plugins/InstallQuestion'));
+/** The review sheet for a plugin's changes (ADR 0137 D5; B847), loaded when one must be shown. */
+const ChangeSheet = lazy(() => import('./components/plugins/ChangeSheet'));
 
 /** Try it's view (ADR 0085), a lazy chunk with the simulation and the renderer. */
 const TryItView = lazy(() => import('./tryit/TryItView'));
@@ -646,6 +660,8 @@ export function redoAiStep(session: AiStack): boolean {
 const NO_WORLDS: readonly WorldInfo[] = [];
 const NO_PLUGIN_STATES: readonly ExternalPluginState[] = Object.freeze([]);
 const NO_PLUGIN_COMMANDS: PluginCommandList = Object.freeze({ commands: [], notes: [] });
+/** No plugin explains a problem code. */
+const NO_PLUGIN_FIXES: ReadonlyMap<string, PluginFixWords> = new Map();
 
 /**
  * Whether the user let the plugin change a mod when it was added (`project:write`, from main's
@@ -3013,6 +3029,124 @@ export function App({
       modKey,
     });
   }, [pluginRegistry, pluginStates]);
+  // Changes by plugins (ADR 0137 D5; B847) --------------------------------------------------
+
+  /** The review sheet waiting for the user's Do it or Not now, if one is open. */
+  const [pluginReview, setPluginReview] = useState<{
+    review: PluginChangeReview;
+    done(agreed: boolean): void;
+  } | null>(null);
+  /** The plugins' names by kind namespace, for "belongs to <plugin>". */
+  const pluginOwnersRef = useRef(new Map<string, KindOwner>());
+  pluginOwnersRef.current = new Map(
+    pluginStates.map((state) => [
+      state.id.split('.')[0] ?? state.id,
+      { pluginId: state.id, pluginName: state.name },
+    ]),
+  );
+  /** The app's side of a plugin's change: the session, the owners of kinds and the sheet. */
+  const pluginChangeHostRef = useRef<PluginChangeHost>({
+    get snapshot() {
+      return session.snapshot;
+    },
+    knownKind: (kind) => session.registry.get(kind) !== undefined,
+    kindOwner: (kind) => pluginOwnersRef.current.get(kind.slice(0, kind.indexOf(':'))),
+    applyChangeset: (items, label, options) => session.applyChangeset(items, label, options),
+    review: (review) =>
+      new Promise<boolean>((resolve) => {
+        let settled = false;
+        setPluginReview({
+          review,
+          done: (agreed) => {
+            if (settled) return;
+            settled = true;
+            setPluginReview(null);
+            resolve(agreed);
+          },
+        });
+      }),
+  });
+  /** A plugin's words; an applied change offers Undo in the toast. */
+  const sayPluginChange = (message: PluginChangeMessage): void => {
+    setMessage({
+      kind: message.kind,
+      text: message.text,
+      ...(message.undo === true
+        ? {
+            action: {
+              label: 'Undo',
+              run: () => {
+                session.undo();
+              },
+            },
+          }
+        : {}),
+    });
+  };
+  /** The plugins' sentences and Fix it for their own problem codes. */
+  const pluginFixes = useMemo(
+    () =>
+      pluginRegistry === undefined || pluginStates.length === 0
+        ? NO_PLUGIN_FIXES
+        : collectPluginFixes(
+            pluginRegistry.appPoints('fixes'),
+            new Map(pluginStates.map((state) => [state.id, state.name])),
+          ),
+    [pluginRegistry, pluginStates],
+  );
+  /** What plugins' hooks suggest, waiting in Things to fix (hooks call `add`, B855). */
+  const pluginSuggestionsRef = useRef<PluginSuggestions | null>(null);
+  pluginSuggestionsRef.current ??= new PluginSuggestions();
+  const pluginSuggestions = pluginSuggestionsRef.current;
+  const suggestionList = useSyncExternalStore(
+    useCallback(
+      (listener: () => void) => pluginSuggestions.subscribe(listener),
+      [pluginSuggestions],
+    ),
+    () => pluginSuggestions.list,
+  );
+  const suggestionRows = useMemo(
+    () => suggestionList.map((entry) => ({ id: entry.id, line: suggestionLine(entry) })),
+    [suggestionList],
+  );
+  /** Fix it on a plugin's problem: the user's action, so its changeset is applied by D5. */
+  const runPluginProblemFix = (problem: Problem): void => {
+    const fix = pluginFixes.get(problem.code);
+    const facts = target;
+    if (fix === undefined || pluginRegistry === undefined || facts === null) return;
+    const registry = pluginRegistry;
+    void runPluginFix(
+      {
+        callApp: (pluginId, method, args) => registry.callApp(pluginId, method, args),
+        userAction: () => registry.userAction(),
+      },
+      pluginChangeHostRef.current,
+      fix,
+      problem,
+      {
+        target: facts,
+        settings: {},
+        language: 'en-GB',
+        selection:
+          selected === null
+            ? { elementIds: [] }
+            : { openElementId: selected.id, elementIds: [selected.id] },
+      },
+    ).then(sayPluginChange);
+  };
+  /** Do it or No thanks on a suggestion. */
+  const answerPluginSuggestion = (id: string, doIt: boolean): void => {
+    if (!doIt) {
+      pluginSuggestions.remove(id);
+      return;
+    }
+    void doSuggestion(pluginSuggestions, id, pluginChangeHostRef.current, selected?.id).then(
+      (words) => {
+        if (words !== null) sayPluginChange(words);
+      },
+    );
+  };
+
   /** What the runner reads at the moment a command runs. */
   const pluginRunLatest = useRef({ selected, target });
   pluginRunLatest.current = { selected, target };
@@ -3040,16 +3174,11 @@ export function App({
       },
       applyChangeset: async (request) =>
         applyPluginChangeset(
-          {
-            snapshot: session.snapshot,
-            knownKind: (kind) => session.registry.get(kind) !== undefined,
-            applyChangeset: (items, label, options) =>
-              session.applyChangeset(items, label, options),
-          },
+          pluginChangeHostRef.current,
           request,
           await pluginMayWrite(bridge, request.command.pluginId),
         ),
-      say: (message) => setMessage(message),
+      say: (message) => sayPluginChange(message),
     });
   }
   const pluginRunner = pluginRunnerRef.current;
@@ -4389,6 +4518,10 @@ export function App({
                       }}
                       onFix={fixProblem}
                       {...(aiController === null ? {} : { onAsk: explainWithAi })}
+                      pluginFixes={pluginFixes}
+                      onPluginFix={runPluginProblemFix}
+                      suggestions={suggestionRows}
+                      onSuggestion={answerPluginSuggestion}
                       afterMoving={afterMovingGroup(session.openUpgradeItems())}
                       onTickUpgradeItem={(folder, itemId, ticked) => {
                         session
@@ -5327,6 +5460,11 @@ export function App({
                   onAiPicturesChanged={() => aiPicturesHost?.refresh()}
                   worldBackups={bridge.worldBackups}
                 />
+              )}
+              {pluginReview !== null && (
+                <Suspense fallback={null}>
+                  <ChangeSheet review={pluginReview.review} onDone={pluginReview.done} />
+                </Suspense>
               )}
               {pluginQuestion !== null && bridge.plugins?.install !== undefined && (
                 <Suspense fallback={null}>
