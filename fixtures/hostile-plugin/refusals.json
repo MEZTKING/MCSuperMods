@@ -39,5 +39,8 @@
     "hostile.view-change (the open thing, not allowed to write)": "allowed",
     "hostile.view-change (another thing, not allowed to write)": "plugin.permission-denied",
     "hostile.view-change (another thing)": "allowed"
+  },
+  "app requests": {
+    "aiTool (no ai:tools)": "plugin.permission-denied"
   }
 }

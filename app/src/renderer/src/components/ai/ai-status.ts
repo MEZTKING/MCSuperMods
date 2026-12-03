@@ -96,6 +96,8 @@ export interface AiStatus {
   applied?: AiAppliedStep;
   /** Whether the conversation has no entries yet. */
   empty: boolean;
+  /** While a plugin's tool runs: the plugin's name, which the line names (B854). */
+  plugin?: string;
 }
 
 type Notice = Extract<AiDisplayMessage, { role: 'notice' }>;
@@ -189,6 +191,7 @@ export function conversationStatus(
       state: tool === undefined ? 'thinking' : toolState(tool.name),
       seconds: Math.max(0, Math.floor((now - run.turnStartedAt) / 1000)),
       action: 'stop',
+      ...(tool?.plugin === undefined ? {} : { plugin: tool.plugin }),
     };
   }
   const notice = newestNotice(conversation);

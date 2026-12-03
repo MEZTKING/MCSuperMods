@@ -8,7 +8,7 @@
  */
 
 import type { Element, Json, Project } from '@msm/plugin-api';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LiveViewClient } from '../../../../src/renderer/src/liveviews/client';
@@ -30,6 +30,12 @@ import { SIM_ENGINE } from '../../../../src/renderer/src/liveviews/worker';
 import { hostWorker } from '../frame/fakes';
 
 afterEach(cleanup);
+
+// Each case starts a new client, whose first answer runs the real evaluators of `@msm/sim` in this
+// thread. On a busy machine that first answer can take longer than Testing Library's 1 s default
+// (B854 saw the enchanted-book case fail once under a full parallel run), so every wait in this
+// file gets the 5 s the enchantment table's case already had.
+configure({ asyncUtilTimeout: 5000 });
 
 function element(kind: string, id: string, data: Json): Element {
   return { id, kind, data } as unknown as Element;
@@ -343,9 +349,8 @@ describe('an enchantment (B610)', () => {
         prefs={{ sampleItem: 'minecraft:book' }}
       />,
     );
-    await waitFor(
-      () => expect(screen.getByTestId('enchantment-table-total').textContent).toBe('100%'),
-      { timeout: 5000 },
+    await waitFor(() =>
+      expect(screen.getByTestId('enchantment-table-total').textContent).toBe('100%'),
     );
     expect(screen.getByTestId('enchantment-table-chances').textContent).toContain('Frost III');
     expect(screen.queryByTestId('live-view-set-up')).toBeNull();

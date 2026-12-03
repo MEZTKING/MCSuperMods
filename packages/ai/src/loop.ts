@@ -43,6 +43,12 @@ import type {
 } from './sdk-types';
 import { systemPrompt } from './system-prompt';
 import { parseToolInput, toolParams } from './tools/catalogue';
+import {
+  type AiPluginTool,
+  parsePluginToolInput,
+  pluginToolCandidates,
+  selectPluginTools,
+} from './tools/plugin-tools';
 
 /** `max_tokens` of every request. */
 export const MAX_TOKENS = 64_000;
@@ -114,13 +120,18 @@ export function acceptsPlan(toolName: string, content: string, isError: boolean)
   }
 }
 
-/** Builds the params of one request (exported for tests and for main's diagnostics). */
+/**
+ * Builds the params of one request (exported for tests and for main's diagnostics).
+ *
+ * @param pluginTools - The run's plugin tools (B854), offered after the catalogue's.
+ */
 export function buildRequest(
   conversation: ConversationState,
   mode: AiStartRequest['mode'],
   settings: AiSettings,
   limits: AiRunLimits,
   messages: BetaMessageParam[],
+  pluginTools: readonly AiPluginTool[] = [],
 ): ModelRequest {
   const betas: string[] = [];
   const useBudget = limits.taskBudget && limits.maxOutputTokens >= TASK_BUDGET_MIN;
@@ -137,7 +148,7 @@ export function buildRequest(
         cache_control: { type: 'ephemeral', ttl: SYSTEM_CACHE_TTL },
       },
     ],
-    tools: toolParams(),
+    tools: toolParams(pluginTools),
     tool_choice: { type: 'auto' },
     thinking: { type: 'adaptive', display: 'summarized' },
     output_config: {
@@ -200,6 +211,8 @@ export async function runAssistant(options: RunAssistantOptions): Promise<RunAss
   let toolTurns = 0;
   let outputErrors = 0;
   let requestSeq = 0;
+  // The plugin tools offered (B854), counted against the caps here too, whatever the host sent.
+  const pluginTools = selectPluginTools(pluginToolCandidates(request.pluginTools ?? [])).offered;
 
   // Pictures first, then the context and the message (ADR 0048).
   const userContent: (BetaImageBlockParam | BetaTextBlockParam)[] = [
@@ -244,10 +257,14 @@ export async function runAssistant(options: RunAssistantOptions): Promise<RunAss
   while (true) {
     if (signal.aborted) return finish('cancelled');
     host.emit({ type: 'turn_start' });
-    const params = buildRequest(conversation, request.mode, settings, limits, [
-      ...conversation.messages,
-      ...staged,
-    ]);
+    const params = buildRequest(
+      conversation,
+      request.mode,
+      settings,
+      limits,
+      [...conversation.messages, ...staged],
+      pluginTools,
+    );
 
     let message: BetaMessage;
     try {
@@ -331,7 +348,14 @@ export async function runAssistant(options: RunAssistantOptions): Promise<RunAss
       });
     }
 
-    const results = await runTools(uses, request.runId, () => ++requestSeq, host, signal);
+    const results = await runTools(
+      uses,
+      request.runId,
+      () => ++requestSeq,
+      host,
+      signal,
+      pluginTools,
+    );
     if (results === 'cancelled') return finish('cancelled');
     const accepted = results.some((result, i) =>
       acceptsPlan(
@@ -369,11 +393,14 @@ async function runTools(
   nextSeq: () => number,
   host: AiHost,
   signal: AbortSignal,
+  pluginTools: readonly AiPluginTool[],
 ): Promise<BetaToolResultBlockParam[] | 'cancelled'> {
   const aborted = abortPromise(signal);
   aborted.catch(() => {});
   const pending = uses.map(async (use): Promise<BetaToolResultBlockParam> => {
-    const parsed = parseToolInput(use.name, use.input);
+    // A plugin's tool is checked against its plugin's schema (B854), the rest by the catalogue.
+    const parsed =
+      parsePluginToolInput(use.name, use.input, pluginTools) ?? parseToolInput(use.name, use.input);
     if (!parsed.ok) {
       return {
         type: 'tool_result',
@@ -385,7 +412,7 @@ async function runTools(
     const toolRequest = {
       requestId: `${runId}:${nextSeq()}`,
       toolUseId: use.id,
-      name: parsed.name,
+      name: 'tool' in parsed ? parsed.tool.name : parsed.name,
       input: parsed.input,
     };
     host.emit({ type: 'tool_request', request: toolRequest });

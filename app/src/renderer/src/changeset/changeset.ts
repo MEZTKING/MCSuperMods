@@ -90,6 +90,11 @@ export interface ChangeItem {
   problems: Problem[];
   /** Why the item no longer fits the project; it is then not applied. */
   conflict?: string;
+  /**
+   * Who proposed the item when it is not the helper's own: the name of the plugin whose AI tool
+   * gave it (ADR 0137 D14; B854), shown on its card.
+   */
+  source?: string;
 }
 
 /** A new item before the changeset gives it an id. */

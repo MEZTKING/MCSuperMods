@@ -374,8 +374,9 @@ describe('the test host', () => {
           ],
         },
       ),
-      // A fix is a changeset: the host lets it through only with `project:write` (B847).
-      { permissions: ['project:write'] },
+      // A fix is a changeset: the host lets it through only with `project:write` (B847); an AI
+      // tool runs only with `ai:tools` (B854).
+      { permissions: ['project:write', 'ai:tools'] },
     );
     expect(
       await host.runFix('test.no-name', {

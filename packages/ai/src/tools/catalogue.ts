@@ -10,6 +10,7 @@ import type { BetaTool } from '../sdk-types';
 import { CHECK_TOOLS } from './check';
 import { DECIDE_TOOLS } from './decide';
 import { NOTE_TOOLS } from './note';
+import { type AiPluginTool, pluginToolParams } from './plugin-tools';
 import { PROPOSE_TOOLS } from './propose';
 import { READ_TOOLS } from './read';
 
@@ -113,10 +114,14 @@ function buildParams(): BetaTool[] {
 /**
  * The catalogue as API tool params: JSON Schema inputs and `eager_input_streaming: true` on each
  * (the loop validates every input itself). Returns a fresh copy of the same bytes on every call.
+ *
+ * @param plugins - The run's plugin tools (B854), offered after the catalogue's own so the
+ *   catalogue's bytes stay the cached prefix; none by default.
  */
-export function toolParams(): BetaTool[] {
+export function toolParams(plugins: readonly AiPluginTool[] = []): BetaTool[] {
   cachedParams ??= buildParams();
-  return structuredClone(cachedParams);
+  const params = structuredClone(cachedParams);
+  return plugins.length === 0 ? params : [...params, ...pluginToolParams(plugins)];
 }
 
 /** The outcome of {@link parseToolInput}. */

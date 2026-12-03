@@ -24,6 +24,7 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   'hostile.late': string;
   'hostile.huge': string;
   changesets: Record<string, string>;
+  'app requests': Record<string, string>;
 };
 
 /** As the app's test: no mod open, and a command that answers no user action. */
@@ -68,6 +69,15 @@ describe('the hostile plugin in the test host', () => {
     expect(await host.runCommand('hostile.protocol', { action: false })).toEqual(
       REFUSALS['hostile.protocol'],
     );
+  });
+
+  it('does not run an AI tool of a plugin not granted ai:tools (B854)', async () => {
+    const host = hostile();
+    await expect(host.runTool('anything', {})).rejects.toMatchObject({
+      code: REFUSALS['app requests']['aiTool (no ai:tools)'],
+    });
+    expect(host.refused('plugin.permission-denied')).toBe(1);
+    expect(host.state).toBe('ready');
   });
 
   it('copies text only on a user action, as the app does', async () => {

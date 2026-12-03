@@ -169,7 +169,7 @@ function combinations(): Combination[] {
   return all;
 }
 
-const WORKING_WORDS = /Thinking|Looking at|Making it|Checking it/;
+const WORKING_WORDS = /Thinking|Looking at|Making it|Checking it|Asking /;
 
 describe('conversationStatus', () => {
   const all = combinations();

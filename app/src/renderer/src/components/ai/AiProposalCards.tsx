@@ -4,7 +4,8 @@
  * file behind the thing. Its problems read as Things to fix says them; a file that no longer
  * fits reads "Not added: …". The files themselves are in the review's More options (ADR 0130).
  *
- * Test ids: `ai-thing-<n>` (from 1) with `-keep`, `-picture`, `-problems` and `-conflict`.
+ * Test ids: `ai-thing-<n>` (from 1) with `-keep`, `-picture`, `-problems`, `-conflict` and `-from`
+ * (the plugin whose tool proposed it, B854).
  *
  * @packageDocumentation
  */
@@ -77,6 +78,10 @@ function ThingCard(props: {
     }),
   );
   const what = thing.other ? CARD_WORDS.filesCount(thing.items.length) : thing.what;
+  // Proposed by a plugin's tool (B854): the card names the plugin.
+  const sources = unique(
+    thing.items.flatMap((item) => (item.source === undefined ? [] : [item.source])),
+  );
   return (
     <li
       className="flex flex-col gap-1 rounded border border-border p-1.5"
@@ -104,6 +109,11 @@ function ThingCard(props: {
           <span className="text-xs text-muted">
             {what} · {CARD_WORDS.op[thing.op]}
           </span>
+          {sources.length > 0 && (
+            <span className="text-xs text-muted" data-testid={`${testId}-from`}>
+              {CARD_WORDS.from(listOf(sources))}
+            </span>
+          )}
           {thing.parts.length > 0 && (
             <span className="text-xs text-muted">
               {CARD_WORDS.with}: {listOf(thing.parts)}

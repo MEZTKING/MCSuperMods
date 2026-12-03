@@ -215,6 +215,8 @@ export class PluginRegistry implements ExternalPluginSet {
   #projectRoot: string | null = null;
   /** Each plugin's words from its locale files, read with its bundle (B849). */
   readonly #localeWords = new Map<string, PluginWords>();
+  /** What each plugin was granted at its last start (B854: the AI helper offers by it). */
+  readonly #granted = new Map<string, GrantedPermissions>();
   /** Each plugin's Home pictures (base64 PNGs by path), read with its bundle (B849). */
   readonly #pictures = new Map<string, Readonly<Record<string, string>>>();
   /** The settings and language every app request carries (B849). */
@@ -480,6 +482,14 @@ export class PluginRegistry implements ExternalPluginSet {
     const fromCode = entry?.appPoints.text ?? [];
     if (files === undefined && fromCode.length === 0) return NO_WORDS;
     return joinWords(files, fromCode);
+  }
+
+  /**
+   * What a plugin was granted at its last start (the manifest's permissions cut down to the
+   * user's grant), or `undefined` before it started (B854).
+   */
+  granted(pluginId: string): GrantedPermissions | undefined {
+    return this.#granted.get(pluginId);
   }
 
   /** A plugin's Home pictures as main read them (base64 PNGs by path in its package). */

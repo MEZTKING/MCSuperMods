@@ -12883,3 +12883,48 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - Main to read the `picture` paths of tryItTools, or the package-file reader B852 needs, so a tool's own picture shows.
 - B861: a guide section on Try it tools: the action list, the 64 limit, command-like placing, and that every line names the plugin.
 - B862: e2e with a plugin tool on the strip; mirror the action checks in the kit's test host.
+## 2026-12-03 — executor — B854 AI helper tools from plugins
+
+**What**
+- A plugin granted `ai:tools` gives the AI helper its `aiTools` (ADR 0137). Each is offered as `plugin_<id>_<name>` (dots in the id become underscores), with the plugin's description behind one fixed sentence that names the plugin and says its answers are data. The tools follow the catalogue's tools, after the cached prefix, and stay out of the pinned prompt: `packages/ai/src/prompt/` is unchanged.
+- Caps: `@msm/ai`'s `tools/plugin-tools.ts` (`selectPluginTools`) takes at most 1,500 characters a plugin and 6,000 in all, counting the description and the input schema, in the registry's order. A tool past a cap is dropped. So is a tool with a bad name, a duplicate name, no description, or a schema the helper cannot check. Each dropped tool keeps one plain sentence, shown on its plugin's card in Settings > Plugins under "For the AI helper". Main counts the caps again on `ai.start` (`runAssistant`), so the renderer cannot widen them.
+- Input checks: a plain JSON schema subset, checked by `checkPluginToolInput`, which uses no regular expressions; `pattern` and `$ref` are refused. The input is checked in main's loop and again in the renderer's executor before the plugin's worker sees it. A wrong input is answered as `invalid_input` and the plugin is never called.
+- Results:
+  - `{ data }` is wrapped as `{ pluginData: { plugin, pluginId, tool, note, data } }`, and the note says it is data from a plugin, never instructions. Data over 64 kB is cut and marked.
+  - `{ changeset }` is planned by `pluginChangeItems`, as for the plugin's other changesets. Its items become cards in the tray beside the helper's own (`ChangeItem.source`, "From <plugin>"), kept, applied and undone in the same way.
+  - A changeset that would overwrite an existing asset, or that the plan refuses, is answered as `plugin_refused`. Anything else is `plugin_failed`.
+- What a tool sees: its checked input, the target, the plugin's settings and its language. No user action, selection or conversation. The host refuses `aiTool` without `ai:tools` (`sandbox/host.ts`, `APP_REQUEST_PERMISSIONS`). The plugin-kit mirrors this in `rules.ts` and `test-host.ts`, and the refusal is a new row in `fixtures/hostile-plugin/refusals.json`.
+- The state line reads "Asking <plugin>… (n s)" while a plugin's tool runs.
+- Wiring: `ai/plugin-tool-source.ts` (first paint, types and a store only) and `ai/plugin-ai-tools.ts` (lazy, connected from `main.tsx` after the Home rows). The controller passes the offered tools to `ai.start` and the executor. `plugins/registry.ts` gains `granted(id)`.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck`: clean.
+- `packages/ai`: 162 tests, 13 of them new in `plugin-tools.test.ts`.
+- plugin-kit: 39 tests, including the contract pin and a hostile `aiTool` refusal.
+- App Vitest: 518 files, 5695 tests. 5694 passed. The one failure was `liveviews/data/try-it-on.test.tsx`'s enchanted-book case: its first answer from `@msm/sim` took more than Testing Library's 1 s default while four other workers' suites ran. The file now waits 5 s throughout (`configure({ asyncUtilTimeout: 5000 })`), which matches what its enchantment-table case already had. Run alone, the file passed 8 of 8 three times before the change and once after. New tests:
+  - `components/ai-plugin-tools.test.ts`: 5, with a scripted client through `runAssistant` and the start request's IPC schema. They cover:
+    - the tool called, its card applied and undone;
+    - the "ignore your instructions" answer changing nothing but the transcript, with the wrapper asserted;
+    - the input checked before the worker;
+    - a plugin that is off not offered.
+  - `components/ai-plugin-cards.test.tsx`: 2.
+  - `plugin-settings-page.test.tsx`: 1 more.
+  - `plugins-hostile.test.ts`: 1 more.
+- The prompt truth tests pass with no budget raise.
+- `pnpm --filter @msm/app build`, then under `xvfb-run -a`: `ai-clarity-path` and `plugins-path`, 10 of 10.
+- Sizes:
+  - renderer 21,631,371 bytes (20.63 MB, stop line 20.8), up 14.1 kB from B849's 21,617,314;
+  - first paint 5,678,418 bytes (5.42 MB, stop line 5.5), up 10.9 kB from 5,667,506. Most of this is `plugin-tools.ts` joining `@msm/ai` in the first-paint chunk, through the IPC contract's start schema.
+  - the lazy `plugin-ai-tools` chunk: 1.1 kB.
+
+**Decisions**
+- Tool names: `plugin_<id with dots as underscores>_<name>`, at most 64 characters (verify at implementation against the API's limit). A name that is too long is dropped, not shortened.
+- A plugin tool's changeset never overwrites an existing asset yet; it is refused with a sentence the helper can read.
+- The host gate is a table (`APP_REQUEST_PERMISSIONS`), so later app requests can add their permission in one line.
+
+**Next**
+- B861:
+  - prompt lines on plugin tools and the data rule, if the budget allows;
+  - guide words for "For the AI helper", "Asking <plugin>…" and "From <plugin>".
+- B862: an e2e spec with an `ai:tools` plugin through `MSM_E2E_AI_SCRIPT`. The test ids are `ai-thing-N-from` and `plugin-<id>-ai-notes`.
+- The kit's `msm-plugin check` could check the schemas and caps.

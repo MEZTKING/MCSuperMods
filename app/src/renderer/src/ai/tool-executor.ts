@@ -13,6 +13,12 @@
  *   problems land on the rule book).
  * - `propose_plan` and `checkpoint` wait for the user through the {@link DecisionHost}.
  *
+ * - Plugin tools (`plugin_<id>_<name>`, ADR 0137 `aiTools`; B854) are checked against their
+ *   schema again, then run in their plugin's worker. Data comes back wrapped and marked as data
+ *   from the plugin (`pluginDataEnvelope`); a changeset is checked whole against the scratch
+ *   project (`pluginChangeItems`) and becomes change items, cards in the tray like the helper's
+ *   own proposals, carrying the plugin's name.
+ *
  * Every tool obeys the run's abort signal: a cancelled run answers `cancelled`. Calls run one
  * at a time in the order they arrive, so the parallel `tool_use` blocks of one assistant turn see
  * each other's proposals (three starters in one namespace share their `msm:mod` element, and an
@@ -22,16 +28,20 @@
  */
 
 import {
+  type AiPluginTool,
   type AiToolInputs,
   type AiToolName,
   type AiToolRequest,
   type AiToolResult,
   type CheckpointInput,
+  checkPluginToolInput,
+  isPluginToolName,
   LIST_PAGE_SIZE,
   type NoteMissingFeatureInput,
   type PlanDecision,
   type ProposePlanInput,
   parseToolInput,
+  pluginDataEnvelope,
   READ_ELEMENT_MAX_BYTES,
   SEARCH_LIBRARY_DEFAULT,
   SEARCH_LIBRARY_TOTAL,
@@ -65,6 +75,7 @@ import {
   planChangeItems,
 } from '../changeset/changeset';
 import { creatorValues, stampItems } from '../changeset/creator-sets';
+import { isChangesetShape, pluginChangeItems } from '../changeset/plugin-changeset';
 import { defaultRawValues, toValues, validateParameter } from '../components/wizard/wizard-model';
 import type { SearchActionDescriptor } from '../search/sources/shared';
 import { assetImportError } from '../session/asset-files';
@@ -73,6 +84,7 @@ import type { ProjectSession } from '../session/project-session';
 import { templateContext, templatesFor } from '../studios/templates';
 import { addWish } from '../wishlist/wishlist';
 import type { LibrarySearch } from './library-search';
+import type { PluginAiToolSource } from './plugin-tool-source';
 import { projectContextOf } from './project-context';
 import { kindSchemaSummary, kindSchemaSummaryOptions } from './schema-summary';
 import { UpgradeReportUnavailable, upgradeReportFor } from './upgrade-report-tool';
@@ -136,6 +148,10 @@ export const ToolErrorCodes = {
   templateFailed: 'template_failed',
   /** Some elements of a `create_elements` call were rejected (see `results`). */
   rejected: 'rejected',
+  /** A plugin's tool failed, was stopped or gave back something that cannot be read (B854). */
+  pluginFailed: 'plugin_failed',
+  /** A plugin tool's change does not fit the mod (B854). */
+  pluginRefused: 'plugin_refused',
   /** Anything else; the message says what. */
   internal: 'internal_error',
 } as const;
@@ -393,6 +409,19 @@ export interface ToolExecutorOptions {
    * imported when first asked, so the engine stays out of the first paint).
    */
   library?: () => Promise<LibrarySearch>;
+  /**
+   * The plugin tools the run offers (B854) and how to run them; without it a `plugin_` name is
+   * an unknown tool.
+   */
+  plugins?: {
+    tools: readonly AiPluginTool[];
+    source: Pick<PluginAiToolSource, 'run' | 'kindOwner'>;
+  };
+}
+
+/** The sentence the model reads after a plugin tool's change became cards. */
+export function pluginProposalMessage(pluginName: string, count: number): string {
+  return `${pluginName} proposed ${count === 1 ? '1 change' : `${count} changes`}; they wait in the tray as cards, like your own proposals, until the user keeps them.`;
 }
 
 /**
@@ -1319,6 +1348,86 @@ export function createToolExecutor(
     },
   };
 
+  /**
+   * Runs a plugin's tool (B854): its data wrapped as data from the plugin, its changeset checked
+   * whole against the scratch project and added as change items carrying the plugin's name.
+   */
+  const runPluginTool = async (
+    tool: AiPluginTool,
+    input: unknown,
+    signal: AbortSignal,
+  ): Promise<ToolOutcome> => {
+    const source = options.plugins?.source;
+    if (source === undefined) {
+      throw new ToolError(ToolErrorCodes.unknownTool, `Unknown tool ${JSON.stringify(tool.name)}.`);
+    }
+    let reply: unknown;
+    try {
+      reply = await source.run(tool, input, signal);
+    } catch (error) {
+      if (signal.aborted) throw new ToolError(ToolErrorCodes.cancelled, 'cancelled');
+      const code = (error as { code?: unknown }).code;
+      throw new ToolError(
+        ToolErrorCodes.pluginFailed,
+        `${tool.pluginName} could not answer: ${messageOf(error)}`,
+        typeof code === 'string' ? { pluginCode: code } : {},
+      );
+    }
+    const shape =
+      typeof reply === 'object' && reply !== null && !Array.isArray(reply)
+        ? (reply as Record<string, unknown>)
+        : undefined;
+    if (shape !== undefined && 'changeset' in shape) {
+      const proposed = shape.changeset;
+      if (!isChangesetShape(proposed)) {
+        throw new ToolError(
+          ToolErrorCodes.pluginFailed,
+          `${tool.pluginName} gave back a change MCSuperMods cannot read.`,
+        );
+      }
+      const planned = pluginChangeItems(
+        scratch(),
+        tool.pluginId,
+        proposed,
+        (kind) => session.registry.get(kind) !== undefined,
+        (kind) => source.kindOwner(kind),
+      );
+      if (!planned.ok) {
+        throw new ToolError(
+          ToolErrorCodes.pluginRefused,
+          `${tool.pluginName}'s change was not proposed: ${planned.reason}`,
+        );
+      }
+      if (planned.writes.length > 0) {
+        throw new ToolError(
+          ToolErrorCodes.pluginRefused,
+          `${tool.pluginName}'s change was not proposed: it writes over a picture or sound already in the mod, which the helper cannot propose yet.`,
+        );
+      }
+      const added = changeset.add(
+        ...planned.items.map(({ itemId: _id, accepted: _kept, problems: _found, ...item }) => ({
+          ...item,
+          source: tool.pluginName,
+        })),
+      );
+      return {
+        value: {
+          proposed: added.length,
+          itemIds: added.map((item) => item.itemId),
+          message: pluginProposalMessage(tool.pluginName, added.length),
+          ...pluginDataEnvelope(tool, { title: proposed.title }),
+        },
+      };
+    }
+    if (shape !== undefined && 'data' in shape) {
+      return { value: pluginDataEnvelope(tool, shape.data) };
+    }
+    throw new ToolError(
+      ToolErrorCodes.pluginFailed,
+      `${tool.pluginName} gave back an answer MCSuperMods cannot read.`,
+    );
+  };
+
   return async (request, signal) => {
     const answer = (value: unknown, isError: boolean): AiToolResult => ({
       requestId: request.requestId,
@@ -1327,6 +1436,20 @@ export function createToolExecutor(
     });
     const failure = (code: string, message: string, details: Record<string, unknown> = {}) =>
       answer({ error: { code, message, ...details } }, true);
+    if (isPluginToolName(request.name)) {
+      const tool = options.plugins?.tools.find((entry) => entry.name === request.name);
+      if (tool === undefined) {
+        return failure(ToolErrorCodes.unknownTool, `Unknown tool ${JSON.stringify(request.name)}.`);
+      }
+      // Checked again here, before the plugin's worker sees anything.
+      const issues = checkPluginToolInput(tool.inputSchema, request.input);
+      if (issues.length > 0) {
+        return failure(ToolErrorCodes.invalidInput, 'The input does not match the tool schema.', {
+          issues,
+        });
+      }
+      return queued(() => runPluginTool(tool, request.input, signal));
+    }
     const parsed = parseToolInput(request.name, request.input);
     if (!parsed.ok) {
       return 'UNKNOWN_TOOL' in parsed.error
@@ -1342,23 +1465,27 @@ export function createToolExecutor(
       input: unknown,
       signal: AbortSignal,
     ) => Promise<ToolOutcome>;
-    // One call at a time, in arrival order (see the module comment).
-    const previous = queue;
-    const work = withSignal(async () => {
-      await previous;
-      if (signal.aborted) throw new ToolError(ToolErrorCodes.cancelled, 'cancelled');
-      return handler(parsed.input, signal);
-    }, signal);
-    queue = work.then(
-      () => undefined,
-      () => undefined,
-    );
-    try {
-      const outcome = await work;
-      return answer(outcome.value, outcome.isError === true);
-    } catch (error) {
-      if (error instanceof ToolError) return failure(error.code, error.message, error.details);
-      return failure(ToolErrorCodes.internal, messageOf(error));
+    return queued(() => handler(parsed.input, signal));
+
+    /** Runs `work` after the calls before it (see the module comment) and answers with it. */
+    async function queued(work: () => Promise<ToolOutcome>): Promise<AiToolResult> {
+      const previous = queue;
+      const running = withSignal(async () => {
+        await previous;
+        if (signal.aborted) throw new ToolError(ToolErrorCodes.cancelled, 'cancelled');
+        return work();
+      }, signal);
+      queue = running.then(
+        () => undefined,
+        () => undefined,
+      );
+      try {
+        const outcome = await running;
+        return answer(outcome.value, outcome.isError === true);
+      } catch (error) {
+        if (error instanceof ToolError) return failure(error.code, error.message, error.details);
+        return failure(ToolErrorCodes.internal, messageOf(error));
+      }
     }
   };
 }

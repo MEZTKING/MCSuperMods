@@ -4,6 +4,7 @@
  * contract of `msm:v1:ai:*`.
  */
 import { z } from 'zod';
+import { type AiPluginTool, aiPluginToolSchema, PLUGIN_TOOLS_MAX } from './tools/plugin-tools';
 
 /** The Claude models the helper offers, by exact API id. */
 export type AiModelId = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5';
@@ -120,6 +121,11 @@ export interface AiStartRequest {
   images?: AiImage[];
   /** Limits for this run only; the mode's settings apply when omitted. */
   limits?: AiRunLimits;
+  /**
+   * The plugin tools this run offers (ADR 0137 `aiTools`, B854), after the catalogue's and
+   * outside the pinned prompt; main counts them against the caps again.
+   */
+  pluginTools?: AiPluginTool[];
 }
 
 export const aiStartRequestSchema = z.object({
@@ -130,6 +136,7 @@ export const aiStartRequestSchema = z.object({
   contextBlocks: z.array(z.string().max(200_000)).max(16),
   images: z.array(aiImageSchema).max(AI_IMAGES_MAX).optional(),
   limits: aiRunLimitsSchema.optional(),
+  pluginTools: z.array(aiPluginToolSchema).max(PLUGIN_TOOLS_MAX).optional(),
 });
 
 /** A validated tool call the host executes (in the app: the renderer, against the session). */

@@ -10,8 +10,10 @@ import {
   AI_IMAGES_MAX,
   aiImageSchema,
   aiModeSchema,
+  aiPluginToolSchema,
   aiRunLimitsSchema,
   aiSettingsSchema,
+  PLUGIN_TOOLS_MAX,
 } from '@msm/ai';
 import {
   APP_POINT_NAMES,
@@ -1131,6 +1133,8 @@ const aiStartRequest = z
     // Screenshots and pictures (ADR 0048), base64 within the API's size limit.
     images: z.array(aiImageSchema.strict()).max(AI_IMAGES_MAX).optional(),
     limits: aiRunLimitsSchema.strict().optional(),
+    // Skills from plugins (B854), outside the pinned prompt; main counts them again.
+    pluginTools: z.array(aiPluginToolSchema.strict()).max(PLUGIN_TOOLS_MAX).optional(),
   })
   .strict();
 /** `AppSettings.ai` as sent by the renderer. */

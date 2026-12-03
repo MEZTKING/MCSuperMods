@@ -10,6 +10,7 @@ import type { SchemaNode } from '@msm/schemas';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setPluginAiToolSource } from '../../src/renderer/src/ai/plugin-tool-source';
 import { setPluginHomeRows } from '../../src/renderer/src/components/home/plugin-rows-store';
 import { PluginSettingsPage } from '../../src/renderer/src/components/plugins/PluginSettingsPage';
 import { PluginsPage } from '../../src/renderer/src/components/plugins/PluginsPage';
@@ -361,5 +362,36 @@ describe('Settings > Plugins: a plugin’s own settings', () => {
     expect((await screen.findByTestId('plugin-notes.board-home-notes')).textContent).toContain(
       'A card without a title is left out.',
     );
+  });
+
+  it('lists the skills left out of the AI helper on its card (B854)', async () => {
+    setPluginAiToolSource(null, [
+      {
+        pluginId: 'notes.board',
+        pluginName: 'Notes board',
+        tool: 'count_notes',
+        reason: 'Not given to the AI helper: its name is not one the helper can use.',
+      },
+    ]);
+    try {
+      render(
+        <PluginsPage
+          platform={fakeService()}
+          registry={fakeRegistry([])}
+          states={[running]}
+          projectRoot={null}
+          settingsStore={createPluginSettingsStore(memoryStorageBackend())}
+          language="en"
+        />,
+      );
+      const notes = await screen.findByTestId('plugin-notes.board-ai-notes');
+      expect(notes.textContent).toContain('For the AI helper');
+      expect(notes.textContent).toContain(
+        '“count notes”: Not given to the AI helper: its name is not one the helper can use.',
+      );
+      expectPlain(notes);
+    } finally {
+      setPluginAiToolSource(null);
+    }
   });
 });

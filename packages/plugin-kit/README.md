@@ -54,7 +54,7 @@ What the host offers:
 
 What it enforces, as the app does:
 
-- **Permissions.** What the manifest declares is granted unless `permissions` says otherwise; a call without its permission is refused with `plugin.permission-denied`. `fetch` reaches only `https:` hosts you were granted, and only through the `network` function you give (by default the internet cannot be reached).
+- **Permissions.** What the manifest declares is granted unless `permissions` says otherwise; a call without its permission is refused with `plugin.permission-denied`. `runTool` needs `ai:tools`: without it the request is refused the same way and never reaches your plugin. `fetch` reaches only `https:` hosts you were granted, and only through the `network` function you give (by default the internet cannot be reached).
 - **User actions.** File dialogs and the clipboard work only in a request that answers something the user did: requests are user actions unless you pass `{ action: false }`; hooks never are.
 - **The request in flight.** A call made with the context of a request that has returned is refused with `plugin.bad-request`.
 - **Sizes.** A call or an answer past the app's message limits fails with `plugin.too-large`.

@@ -11,7 +11,7 @@
  * @packageDocumentation
  */
 
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState, useSyncExternalStore } from 'react';
 import type {
   PluginChangeResult,
   PluginsOverview,
@@ -19,6 +19,7 @@ import type {
   SafeModeInfo,
   StagedPluginPackage,
 } from '../../../../shared/platform';
+import { pluginAiToolNotes, subscribePluginAiToolNotes } from '../../ai/plugin-tool-source';
 import type { ExternalPluginState } from '../../plugins/external-plugins';
 import { appStorageBackend, createStorageService } from '../../plugins/host-services/storage';
 import {
@@ -132,12 +133,16 @@ export function PluginsPage(props: PluginsPageProps) {
   const settingsStore = props.settingsStore ?? pluginSettingsStore();
   const language = props.language ?? pluginLanguage();
   const homeNotes = usePluginHomeNotes();
-  /** A plugin's Settings pages and its Home notes, under its card (B849). */
+  const aiNotes = useSyncExternalStore(subscribePluginAiToolNotes, pluginAiToolNotes);
+  /** A plugin's Settings pages, its Home notes and its skills left out of the AI helper (B854). */
   const extraOf = (pluginId: string, name: string) => {
     const points = registry?.appPoints?.bind(registry);
     const pages = points === undefined ? [] : pluginSettingsPages({ appPoints: points }, pluginId);
     const notes = homeNotes.filter((note) => note.pluginId === pluginId);
-    if (pages.length === 0 && notes.length === 0) return { pages, extra: undefined };
+    const skills = aiNotes.filter((note) => note.pluginId === pluginId);
+    if (pages.length === 0 && notes.length === 0 && skills.length === 0) {
+      return { pages, extra: undefined };
+    }
     const words = registry?.words?.(pluginId);
     return {
       pages,
@@ -162,6 +167,16 @@ export function PluginsPage(props: PluginsPageProps) {
               {notes.map((note) => (
                 <p key={note.text} className="text-xs text-muted">
                   {note.text}
+                </p>
+              ))}
+            </div>
+          )}
+          {skills.length > 0 && (
+            <div className="flex flex-col gap-0.5" data-testid={`plugin-${pluginId}-ai-notes`}>
+              <h4 className="text-xs font-semibold">For the AI helper</h4>
+              {skills.map((note) => (
+                <p key={`${note.tool}\u0000${note.reason}`} className="text-xs text-muted">
+                  {`“${note.tool.replace(/_/g, ' ')}”: ${note.reason}`}
                 </p>
               ))}
             </div>

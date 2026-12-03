@@ -58,6 +58,8 @@ export type AiDisplayMessage =
       status: 'running' | 'done' | 'error';
       /** The result text, when the controller records it. */
       result?: string;
+      /** For a plugin's tool: the plugin's name, which the state line shows (B854). */
+      plugin?: string;
     }
   | {
       seq: number;
@@ -494,6 +496,23 @@ export function recordToolResult(
     messages: conversation.messages.map((message) =>
       message.role === 'tool' && message.runId === runId && message.requestId === requestId
         ? { ...message, result }
+        : message,
+    ),
+  };
+}
+
+/** Marks a tool call as a plugin's (B854): the state line names the plugin while it runs. */
+export function markPluginTool(
+  conversation: AiConversation,
+  runId: string,
+  requestId: string,
+  plugin: string,
+): AiConversation {
+  return {
+    ...conversation,
+    messages: conversation.messages.map((message) =>
+      message.role === 'tool' && message.runId === runId && message.requestId === requestId
+        ? { ...message, plugin }
         : message,
     ),
   };

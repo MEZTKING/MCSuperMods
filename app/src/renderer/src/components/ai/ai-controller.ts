@@ -40,6 +40,7 @@ import {
   problemChipLabel,
   problemContextBlock,
 } from '../../ai/context-blocks';
+import { pluginAiToolSource } from '../../ai/plugin-tool-source';
 import { projectContextOf } from '../../ai/project-context';
 import { createToolExecutor } from '../../ai/tool-executor';
 import type { ChangesetPlanOptions } from '../../changeset/changeset';
@@ -55,6 +56,7 @@ import {
   followAppliedNotice,
   isRunning,
   keepGoingRequest,
+  markPluginTool,
   pendingPlan,
   recordToolResult,
   tryAgainRequest,
@@ -180,6 +182,8 @@ interface ActiveRun {
   root: string;
   abort: AbortController;
   execute: ReturnType<typeof createToolExecutor>;
+  /** The plugin tools offered, by name: their plugin's name (B854). */
+  plugins: ReadonlyMap<string, string>;
 }
 
 /** The AI helper's controller; one per app window. */
@@ -454,12 +458,23 @@ export class AiController {
     const started = useAiStore.getState().conversations[root];
     const run = started?.run;
     if (started === undefined || run == null) return null;
-    const execute = createToolExecutor(this.#session, started.changeset, {
-      proposePlan: (plan) => useAiStore.getState().proposePlan(root, plan, runId),
-      checkpoint: (input) => useAiStore.getState().checkpoint(root, input, runId),
-    });
+    // The plugins' tools (B854): offered now, outside the pinned prompt and under the caps.
+    const source = pluginAiToolSource();
+    const pluginTools = source === null ? [] : [...source.offers()];
+    const execute = createToolExecutor(
+      this.#session,
+      started.changeset,
+      {
+        proposePlan: (plan) => useAiStore.getState().proposePlan(root, plan, runId),
+        checkpoint: (input) => useAiStore.getState().checkpoint(root, input, runId),
+      },
+      source === null || pluginTools.length === 0
+        ? {}
+        : { plugins: { tools: pluginTools, source } },
+    );
+    const plugins = new Map(pluginTools.map((tool) => [tool.name, tool.pluginName]));
     // Registered before `start`, whose first events may arrive before it resolves.
-    this.#runs.set(runId, { root, abort: new AbortController(), execute });
+    this.#runs.set(runId, { root, abort: new AbortController(), execute, plugins });
     const projectBlock = projectContextBlock(
       projectContextOf(this.#session, started.changeset, {
         openId: useUiStore.getState().selectedId,
@@ -478,6 +493,7 @@ export class AiController {
             }
           : {}),
         limits: run.limits,
+        ...(pluginTools.length === 0 ? {} : { pluginTools }),
       });
     } catch (error) {
       this.#onEvent(runId, { type: 'done', reason: 'error', message: messageOf(error) });
@@ -669,6 +685,12 @@ export class AiController {
     store.applyRunEvent(run.root, runId, event);
     if (event.type === 'tool_request') {
       const { request } = event;
+      const plugin = run.plugins.get(request.name);
+      if (plugin !== undefined) {
+        useAiStore
+          .getState()
+          .update(run.root, (current) => markPluginTool(current, runId, request.requestId, plugin));
+      }
       void run.execute(request, run.abort.signal).then(async (result) => {
         useAiStore
           .getState()

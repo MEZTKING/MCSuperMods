@@ -38,6 +38,7 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   'changesets in the app': Record<string, string>;
   views: Record<string, string>;
   'view changesets': Record<string, string>;
+  'app requests': Record<string, string>;
 };
 
 /** What `hostile.protocol` answers for each attack. */
@@ -104,6 +105,16 @@ describe('the hostile plugin, protocol 2', () => {
       REFUSALS['hostile.late'],
     );
     expect(registry.permissionLog('hostile.probe')?.count('plugin.bad-request')).toBe(before + 1);
+    registry.terminate();
+  });
+
+  it('is not asked to run an AI tool, since it was not granted ai:tools (B854)', async () => {
+    const { registry } = await hostile();
+    await expect(
+      registry.callApp('hostile.probe', 'aiTool', ['anything', {}, context]),
+    ).rejects.toMatchObject({ code: REFUSALS['app requests']['aiTool (no ai:tools)'] });
+    expect(registry.permissionLog('hostile.probe')?.count('plugin.permission-denied')).toBe(1);
+    expect(registry.states[0]?.state).toBe('loaded');
     registry.terminate();
   });
 

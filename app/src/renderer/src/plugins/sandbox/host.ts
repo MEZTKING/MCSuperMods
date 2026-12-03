@@ -32,6 +32,7 @@ import {
   type HostCallName,
   isProjectRelativePath,
   type PluginCallErrorCode,
+  type PluginPermissionCode,
 } from '@msm/plugin-api';
 import {
   type CallRefusal,
@@ -267,6 +268,30 @@ export function returnedChangesetRefusal(
     }
   }
   return null;
+}
+
+/**
+ * The app requests the host sends only to a plugin granted a permission (ADR 0137 D4; B854): an
+ * AI tool runs only with `ai:tools`. Mirrored in the plugin kit's `rules.ts`.
+ */
+export const APP_REQUEST_PERMISSIONS: Readonly<
+  Partial<Record<SandboxMethod, PluginPermissionCode>>
+> = Object.freeze({ aiTool: 'ai:tools' });
+
+/**
+ * Why the host does not send an app request to a plugin, or `null`: the request needs a
+ * permission the plugin was not granted ({@link APP_REQUEST_PERMISSIONS}).
+ */
+export function appRequestRefusal(
+  method: SandboxMethod,
+  granted: GrantedPermissions,
+): CallRefusal | null {
+  const permission = APP_REQUEST_PERMISSIONS[method];
+  if (permission === undefined || granted.codes.has(permission)) return null;
+  return {
+    code: 'plugin.permission-denied',
+    message: `It was not allowed to do this when it was added (${permission}).`,
+  };
 }
 
 /** The idle heartbeat: a ping after `intervalMs` of nothing asked, answered within `answerMs`. */
@@ -942,6 +967,12 @@ export function createPluginWorker(
               : `The plugin is not running: ${failure.message}`,
           ),
         );
+      }
+      // An app request that needs a permission it was not granted never reaches the worker.
+      const refused = appRequestRefusal(method, granted);
+      if (refused !== null) {
+        options.log?.record(method, refused.code);
+        return Promise.reject(new SandboxError(refused.code, refused.message));
       }
       const id = nextId++;
       // A request in flight is not idle: no heartbeat until it is answered.

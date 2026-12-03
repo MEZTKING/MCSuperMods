@@ -22,6 +22,7 @@ import {
   REQUIRED_FUNCTIONS as APP_REQUIRED_FUNCTIONS,
 } from '../../../app/src/renderer/src/plugins/manifest.ts';
 import {
+  APP_REQUEST_PERMISSIONS as APP_APP_REQUEST_PERMISSIONS,
   CHANGESET_MAX_CHANGES as APP_CHANGESET_MAX_CHANGES,
   HOST_CALL_DEADLINES_MS as APP_HOST_CALL_DEADLINES_MS,
   HOST_CALL_MESSAGE_BYTES as APP_HOST_CALL_MESSAGE_BYTES,
@@ -29,6 +30,7 @@ import {
   SANDBOX_DEADLINES as APP_SANDBOX_DEADLINES,
   USER_ACTION_CALLS as APP_USER_ACTION_CALLS,
   HostCallError as AppHostCallError,
+  appRequestRefusal as appAppRequestRefusal,
   returnedChangesetRefusal as appReturnedChangesetRefusal,
   createPluginWorker,
   type WorkerLike,
@@ -49,6 +51,8 @@ import {
 } from '../src/harness/worker.ts';
 import {
   APP_POINT_RULES,
+  APP_REQUEST_PERMISSIONS,
+  appRequestRefusal,
   CHANGESET_MAX_CHANGES,
   DATA_FILE_POINTS,
   HOST_CALL_DEADLINES_MS,
@@ -173,6 +177,25 @@ describe('the tables the kit mirrors', () => {
     expect(VIEW_TREES_KEPT).toBe(APP_VIEW_TREES_KEPT);
     expect(REGISTRY_SNAPSHOTS_KEPT).toBe(APP_REGISTRY_SNAPSHOTS_KEPT);
     expect(CHANGESET_MAX_CHANGES).toBe(APP_CHANGESET_MAX_CHANGES);
+    expect(APP_REQUEST_PERMISSIONS).toEqual(APP_APP_REQUEST_PERMISSIONS);
+  });
+
+  it('refuse an app request without its permission as the app’s host does (B854)', () => {
+    const cases: [SandboxMethod, string[]][] = [
+      ['aiTool', ['ai:tools']],
+      ['aiTool', ['project:read', 'project:write']],
+      ['command', []],
+      ['exportStep', []],
+    ];
+    for (const [method, permissions] of cases) {
+      const granted = { codes: new Set(permissions) as never, hosts: new Set<string>() };
+      expect(appRequestRefusal(method, granted), method).toEqual(
+        appAppRequestRefusal(method as never, granted),
+      );
+    }
+    expect(appRequestRefusal('aiTool', { codes: new Set() })?.code).toBe(
+      'plugin.permission-denied',
+    );
   });
 
   it('gate a returned changeset as the app’s host does (B847)', () => {

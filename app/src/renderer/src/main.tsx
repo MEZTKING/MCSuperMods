@@ -122,6 +122,15 @@ function start(root: HTMLElement): void {
       void import('./plugins/hooks').then(({ connectPluginHooks }) =>
         connectPluginHooks(registry, session, pluginSuggestions),
       );
+      // Skills for the AI helper (B854): the running plugins' tools granted `ai:tools`, under
+      // the caps; the host fills each request's settings and language.
+      void import('./ai/plugin-ai-tools').then(({ connectPluginAiTools }) =>
+        connectPluginAiTools(registry, () => ({
+          target: session.target,
+          settings: {},
+          language: 'en',
+        })),
+      );
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;
       session.subscribe((snapshot) => {

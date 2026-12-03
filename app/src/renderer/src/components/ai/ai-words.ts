@@ -339,6 +339,10 @@ export function statusWords(status: AiStatus): AiStatusWords {
       };
     }
     case 'thinking':
+      // A plugin's tool runs (B854): the line names the plugin (ADR 0137 D14).
+      if (status.plugin !== undefined) {
+        return { text: `Asking ${status.plugin}…${seconds(status)}`, action };
+      }
       return { text: `Thinking…${seconds(status)}`, action };
     case 'reading':
       return { text: `Looking at your mod…${seconds(status)}`, action };

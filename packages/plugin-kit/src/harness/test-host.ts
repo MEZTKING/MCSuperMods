@@ -58,6 +58,7 @@ import {
 import { loadBundle } from '../bundle.ts';
 import {
   APP_METHODS,
+  appRequestRefusal,
   HOST_CALL_DEADLINES_MS,
   HOST_CALL_MESSAGE_BYTES,
   HOST_CALLS_IN_FLIGHT,
@@ -780,6 +781,12 @@ export function createTestHost(
           ? 'The plugin is not running.'
           : `The plugin is not running: ${failure.message}`,
       );
+    }
+    // An app request that needs a permission that was not granted never reaches the worker.
+    const refused = appRequestRefusal(method, granted);
+    if (refused !== null) {
+      refusals.set(refused.code, (refusals.get(refused.code) ?? 0) + 1);
+      throw new PluginTestError(refused.code, refused.message);
     }
     const id = nextId++;
     const context = args[args.length - 1] as { action?: unknown } | undefined;

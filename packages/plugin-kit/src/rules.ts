@@ -267,6 +267,30 @@ export const DATA_FILE_POINTS: readonly AppPointName[] = Object.freeze([
   'liveViews',
 ]);
 
+/**
+ * The app requests the host sends only to a plugin granted a permission (the app's
+ * `APP_REQUEST_PERMISSIONS` in `sandbox/host.ts`, B854): an AI tool runs only with `ai:tools`.
+ */
+export const APP_REQUEST_PERMISSIONS: Readonly<
+  Partial<Record<SandboxMethod, PluginPermissionCode>>
+> = Object.freeze({ aiTool: 'ai:tools' });
+
+/**
+ * Why the host does not send an app request (the app's `appRequestRefusal`): it needs a
+ * permission that was not granted (`plugin.permission-denied`); `null` when it may go.
+ */
+export function appRequestRefusal(
+  method: SandboxMethod,
+  granted: { readonly codes: ReadonlySet<PluginPermissionCode> },
+): { code: PluginCallErrorCode; message: string } | null {
+  const permission = APP_REQUEST_PERMISSIONS[method];
+  if (permission === undefined || granted.codes.has(permission)) return null;
+  return {
+    code: 'plugin.permission-denied',
+    message: `It was not allowed to do this when it was added (${permission}).`,
+  };
+}
+
 /** Changes one returned changeset may hold (the app's `CHANGESET_MAX_CHANGES`, ADR 0137 D5). */
 export const CHANGESET_MAX_CHANGES = 1000;
 

@@ -459,6 +459,8 @@ export const CARD_WORDS = Object.freeze({
   discardMessage: (things: number) =>
     `Throw away ${things === 1 ? 'the thing' : `all ${things} things`} the helper made? Nothing has been added to your mod.`,
   noPicture: 'No picture',
+  /** A card of a plugin's proposal names the plugin (ADR 0137 D14; B854). */
+  from: (plugins: string) => `From ${plugins}`,
 });
 
 /**
