@@ -108,6 +108,10 @@ function start(root: HTMLElement): void {
       render(registry.plugins, registry);
       // Studio layouts and sections from the plugins' data (B850) follow the registry.
       connectPluginStudios(registry, session);
+      // Live views of the plugins' kinds (B853, ADR 0137 D12), from a chunk of their own.
+      void import('./liveviews/plugin-connect').then(({ connectPluginLiveViews }) =>
+        connectPluginLiveViews(registry, session),
+      );
       // Themes from the plugins' data (B848), after the host's contrast check.
       void import('./themes/connect').then(({ connectLooks }) => connectLooks(registry));
       // Home rows, Settings pages and the plugins' own words (B849): each request carries the

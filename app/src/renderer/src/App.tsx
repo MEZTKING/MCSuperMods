@@ -193,6 +193,7 @@ import type { HubTabId } from './gamehub/hub-model';
 import { hubProjectKey, useHubStore } from './gamehub/hub-store';
 import type { HubActions, HubLibrary } from './gamehub/tabs/shared/hub-context';
 import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
+import { usePluginLiveViews } from './liveviews/plugin-views';
 import type { PackMove } from './modpacks/upgrade';
 import { builtInPlugins } from './plugins/built-in';
 import type { ExternalPluginState } from './plugins/external-plugins';
@@ -3455,12 +3456,18 @@ export function App({
       onSelect: () => runPluginCommandHere(command),
     }));
   });
-  /** Settings > Plugins lists on each card what of its commands was left out (B845, B846). */
+  // Plugin kinds left without a live preview (B853, ADR 0137 D12), for the same cards.
+  const pluginLiveViewNotes = usePluginLiveViews().notes;
+  /**
+   * Settings > Plugins lists on each card what of its commands was left out (B845, B846) and
+   * its kinds without a live preview (B853).
+   */
   const pluginStatesWithNotes = useMemo(() => {
     const states = session.externalPlugins;
-    if (pluginCommandList.notes.length === 0) return states;
+    const all = [...pluginCommandList.notes, ...pluginLiveViewNotes];
+    if (all.length === 0) return states;
     return states.map((state) => {
-      const notes = pluginCommandList.notes.filter((note) => note.pluginId === state.id);
+      const notes = all.filter((note) => note.pluginId === state.id);
       if (notes.length === 0) return state;
       return {
         ...state,
@@ -3474,7 +3481,7 @@ export function App({
         ],
       };
     });
-  }, [session.externalPlugins, pluginCommandList]);
+  }, [session.externalPlugins, pluginCommandList, pluginLiveViewNotes]);
 
   const palette = [
     ...paletteCommands(commandHandlers, session.pluginCommands, {

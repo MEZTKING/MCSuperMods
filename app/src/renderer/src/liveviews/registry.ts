@@ -4,9 +4,13 @@
  * is a function of its props and reads nothing from the session store (a test checks).
  *
  * Only the kind ids and the loaders are here; a view's code loads when the view is first shown, so
- * nothing of the views is in the first-paint bundle. Third-party kinds are not served (ADR 0120 D2).
- * Batch 3 and 4 add their own `data/`-like index and one spread below; no brief edits a view's
- * entry but its own.
+ * nothing of the views is in the first-paint bundle. Batch 3 and 4 add their own `data/`-like index
+ * and one spread below; no brief edits a view's entry but its own.
+ *
+ * Third-party plugins' kinds (ADR 0137 D12, B853) are served at run time from `plugin-views.ts`:
+ * only for kinds without a built-in view, so a plugin never replaces one. Their views are the
+ * same few components for every plugin kind (from files, canvas, view, none), each reading its
+ * kind's entry.
  */
 
 import type { Element, Project } from '@msm/plugin-api';
@@ -16,6 +20,7 @@ import type { VanillaAssetReader } from '../preview/model-chain';
 import { DATA_VIEWS } from './data';
 import { EXISTING_VIEWS } from './existing';
 import { LOOKS_VIEWS } from './looks';
+import { type PluginLiveViewMode, pluginLiveViewEntry } from './plugin-views';
 import { STRUCTURES_VIEWS } from './structures';
 import type { VanillaDataReader } from './vanilla-data';
 import type { LiveViewPrefs } from './view-prefs';
@@ -71,12 +76,43 @@ export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freez
   ...STRUCTURES_VIEWS,
 });
 
-/** Whether a kind has a live view. */
-export function hasLiveView(kind: string): boolean {
-  return Object.hasOwn(LIVE_VIEWS, kind);
+/** The views of plugin kinds by mode; `none` and an unusable entry say why there is none. */
+const PLUGIN_VIEWS: Readonly<Record<PluginLiveViewMode | 'problem', LiveViewLoader>> =
+  Object.freeze({
+    fromFiles: () => import('./FromFilesLiveView'),
+    canvas: () => import('./plugin/CanvasLiveView'),
+    view: () => import('./plugin/ViewLiveView'),
+    none: () => import('./plugin/NoLivePreview'),
+    problem: () => import('./plugin/NoLivePreview'),
+  });
+
+/** How a plugin kind without a built-in view is served, or `null` for no plugin's kind. */
+function pluginMode(kind: string): PluginLiveViewMode | 'problem' | null {
+  if (Object.hasOwn(LIVE_VIEWS, kind)) return null;
+  const entry = pluginLiveViewEntry(kind);
+  if (entry === undefined) return null;
+  return entry.problem === undefined ? entry.mode : 'problem';
 }
 
-/** The kind ids that have a live view, in a stable order. */
+/**
+ * Whether a kind has a live view: a built-in one, or a running plugin's kind that a player can
+ * see or hear (not one marked as having nothing to see).
+ */
+export function hasLiveView(kind: string): boolean {
+  if (Object.hasOwn(LIVE_VIEWS, kind)) return true;
+  const mode = pluginMode(kind);
+  return mode !== null && mode !== 'none';
+}
+
+/**
+ * Whether the preview panel shows a plugin kind through the live view route (any entry, `none`
+ * included, so an exempt kind says why).
+ */
+export function isPluginLiveViewKind(kind: string): boolean {
+  return pluginMode(kind) !== null;
+}
+
+/** The built-in kind ids that have a live view, in a stable order. */
 export function liveViewKinds(): readonly string[] {
   return Object.keys(LIVE_VIEWS).sort();
 }
@@ -87,12 +123,16 @@ const lazyViews = new Map<string, LazyExoticComponent<ComponentType<LiveViewProp
 export function liveViewComponent(
   kind: string,
 ): LazyExoticComponent<ComponentType<LiveViewProps>> | null {
-  const loader = Object.hasOwn(LIVE_VIEWS, kind) ? LIVE_VIEWS[kind] : undefined;
+  const builtIn = Object.hasOwn(LIVE_VIEWS, kind) ? LIVE_VIEWS[kind] : undefined;
+  const mode = builtIn === undefined ? pluginMode(kind) : null;
+  const loader = builtIn ?? (mode === null ? undefined : PLUGIN_VIEWS[mode]);
   if (loader === undefined) return null;
-  let view = lazyViews.get(kind);
+  // Plugin views are shared by every plugin kind of a mode (they read their kind's entry).
+  const key = builtIn === undefined ? `\u0000plugin ${mode}` : kind;
+  let view = lazyViews.get(key);
   if (view === undefined) {
     view = lazy(loader);
-    lazyViews.set(kind, view);
+    lazyViews.set(key, view);
   }
   return view;
 }

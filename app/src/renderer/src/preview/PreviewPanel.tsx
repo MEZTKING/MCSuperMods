@@ -16,6 +16,8 @@ import type { Element, Project } from '@msm/plugin-api';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { RecipeGridView } from '../components/recipe-grid/RecipeGridView';
 import { Button } from '../components/ui/Button';
+import { usePluginLiveViews } from '../liveviews/plugin-views';
+import { isPluginLiveViewKind } from '../liveviews/registry';
 import type { WorldgenSession } from '../terrain/files';
 import { ArmourPreviewView } from './ArmourPreviewView';
 import { armourPreviewOf } from './armour-preview';
@@ -134,7 +136,13 @@ export function PreviewPanel(props: PreviewPanelProps) {
     () => (vanilla === null ? null : createVanillaJsonCache(vanilla)),
     [vanilla],
   );
-  const kind = isPreviewKind(previewKind) ? previewKind : null;
+  // A plugin's kind without a preview of its own is shown through its live view (ADR 0137 D12).
+  usePluginLiveViews();
+  const kind = isPreviewKind(previewKind)
+    ? previewKind
+    : element !== null && isPluginLiveViewKind(element.kind)
+      ? 'live_view'
+      : null;
   const subject = useMemo<PreviewSubject | null>(
     () =>
       element === null

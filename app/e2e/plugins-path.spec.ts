@@ -4,8 +4,9 @@
  *
  * 1. The sample plugin (`fixtures/sample-plugin/dist/`, built by `pnpm build`): Settings lists
  *    `sample.greetings` as loaded; New element lists "Greeting" under "Greetings"; the
- *    schema-driven form shows `message` and `colour`; the exported data pack holds the
- *    `tellraw` function and the `minecraft:load` tag entry.
+ *    schema-driven form shows `message` and `colour`; the live preview shows the function the
+ *    greeting lowers to and follows the edit (B853, from its files, no plugin code drawing); the
+ *    exported data pack holds the `tellraw` function and the `minecraft:load` tag entry.
  * 2. The same plugin with a manifest asking for `apiVersion: "^0.8.0"`: refused with
  *    `plugin.api-incompatible`, and its template is not offered.
  * 3. A hand-written bundle whose `lower` never returns: the worker is stopped at the `lower`
@@ -177,9 +178,22 @@ test('plugins: the sample plugin loads, its kind has a schema form and exports',
   await expect(message).toBeVisible();
   await expect(message).toHaveValue(`Hello from hello!`);
   await expect(colour).toHaveValue('gold');
+
+  // Its live view (B853, ADR 0137 D12): the sample plugin names none, so the host lowers the
+  // greeting in the plugin's worker and shows the function it makes in MSM's own view.
+  const live = window.getByTestId('editor-preview').getByTestId('live-from-files');
+  await expect(live).toBeVisible({ timeout: 30_000 });
+  const firstLine = live.getByTestId('function-view-line').first();
+  await expect(firstLine).toContainText(
+    'tellraw @a {"text": "Hello from hello!", "color": "gold"}',
+  );
+  await expect(live.getByTestId('function-view-self-run')).toContainText('#minecraft:load');
+
   await message.fill(MESSAGE);
   await message.press('Tab');
   await expect(message).toHaveValue(MESSAGE);
+  // The live view follows the edit by itself.
+  await expect(firstLine).toContainText(JSON.stringify(MESSAGE));
 
   await expect(await problemRows(window, 'error')).toHaveCount(0);
   await expectStatusAgrees(window);

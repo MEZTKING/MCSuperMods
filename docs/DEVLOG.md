@@ -12928,3 +12928,46 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
   - guide words for "For the AI helper", "Asking <plugin>…" and "From <plugin>".
 - B862: an e2e spec with an `ai:tools` plugin through `MSM_E2E_AI_SCRIPT`. The test ids are `ai-thing-N-from` and `plugin-<id>-ai-notes`.
 - The kit's `msm-plugin check` could check the schemas and caps.
+
+## 2026-12-03 — executor — B853 live views for plugin kinds
+
+**What**
+- Every third-party plugin kind now has a live view, a reason it has none, or a "No live preview" line that is reported (ADR 0137 D12). The views follow edits by themselves, keep the last good picture with "Catching up", and show "This is slow" after three late updates.
+- `liveviews/plugin-views.ts` is a small store in the first paint. It holds one entry per plugin kind: `fromFiles` by default, or the plugin's `canvas`, `view` or `none`. It also holds the host and the notes for Settings > Plugins. `registry.ts` reads it only for kinds with no built-in view, so a plugin never replaces one, and loads the views lazily.
+- `liveviews/plugin-connect.ts` (lazy, from `main.tsx`) turns the running plugins' contributions into entries. A `view` naming a view the plugin lacks, a `none` with no reason and an unknown mode become problems.
+- `fromFiles` (`FromFilesLiveView.tsx`, `plugin/from-files-index.ts`):
+  - A lowered-file index maps a file's folder and extension to a kind. There are 67 entries, among them data kinds, tags, functions, fonts, particles, shaders, models, item looks and block states, plus pictures under `textures/`.
+  - Each file is read back into a stand-in element, laid over the project (a merging tag joins the project's own), and shown with the built-in view, a model view (`plugin/ModelFileView.tsx`, the panel's 3D preview) or the picture, side by side.
+  - A reader serves the lowered files first.
+  - `FROM_FILES_RULE` and `fromFilesRule` are the rule's data for `msm-plugin check`.
+- `canvas` (`plugin/CanvasLiveView.tsx`, `plugin/canvas-driver.ts`): the canvas is handed to the worker once, and the host asks for frames. One frame is out at a time, at most 30 a second. None are asked for while the window is hidden or the view is scrolled out of sight. A failed frame stops moving frames until the next edit.
+- `view` (`plugin/ViewLiveView.tsx`): the view kit's `LazyViewHost` at the place `liveView`.
+- `none` and problems (`plugin/NoLivePreview.tsx`).
+- The preview panel shows plugin kinds as live views, so the Creator's Live tab and the changeset sheet's See it use the same views.
+- `docs/LIVE-VIEW-AUDIT.md` has a new section, "Plugin kinds".
+
+**Checks**
+- 26 new tests in `app/test/components/liveviews/plugin/`:
+  - The index round trip finds at least 64 built-in kinds on each target.
+  - The sample plugin's real lowering is bundled from its source, as its build does.
+  - A measured canvas repaint after an edit took about 34 ms through the real worker bootstrap.
+- e2e `plugins-path` shows the greeting's function live and following an edit; it and `one-mode-path` and `live-views-data-path` pass under `xvfb-run -a`.
+- `pnpm lint` and `pnpm typecheck` are clean.
+- Sizes:
+
+  | | Now (bytes) | Change (bytes) | Stop line |
+  |---|---|---|---|
+  | Renderer | 21,662,624 (20.66 MiB) | +72,892 | 20.8 MB |
+  | First paint | 5,668,724 (5.41 MiB) | +4,226 | 5.5 MB |
+
+  About 31 kB of the renderer's growth is B851's kit chunk, which now enters the build through `ViewLiveView`.
+
+**Decisions**
+- No protocol message for visibility: the host stops asking for canvas frames while hidden.
+- A plugin running again gets a fresh canvas, because a handed canvas cannot be handed twice.
+- `mayReadProject` is false for `view` live views, because the registry does not expose grants.
+
+**Next**
+- B844's follow-up: mirror `FROM_FILES_RULE` into the kit's `rules.ts` with a contract test.
+- B861: consider a `moves?: boolean` on canvas live views (moving frames run continuously while shown).
+- B862: e2e for canvas and view live views.
