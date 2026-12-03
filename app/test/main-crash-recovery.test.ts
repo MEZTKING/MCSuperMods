@@ -26,7 +26,7 @@ const manifest = (id: string, name: string): PluginManifest => ({
   capabilities: ['validators'],
 });
 
-function fakePlugins(): PluginsService {
+function fakePlugins(): Pick<PluginsService, 'dir' | 'list' | 'read' | 'openFolder'> {
   const entries: ExternalPluginEntry[] = [
     { id: 'a.one', folder: 'one', manifest: manifest('a.one', 'One'), problems: [] },
     { id: 'b.two', folder: 'two', manifest: manifest('b.two', 'Two'), problems: [] },
@@ -108,6 +108,23 @@ describe('crash recovery', () => {
     // A plugin that was already unusable keeps its own reason.
     expect(listed[2]?.problems[0]?.code).toBe('plugin.manifest-invalid');
     await expect(plugins.read('a.one')).rejects.toThrow(PLUGIN_OFF_FOR_THIS_RUN);
+  });
+
+  it('turns plugins back on when the user asks (safe mode bar, B843)', () => {
+    let clock = 0;
+    const recovery = createCrashRecovery(() => clock);
+    recovery.onGone('crashed');
+    clock += 1000;
+    recovery.onGone('crashed');
+    expect(recovery.pluginsOff()).toBe(true);
+    recovery.turnPluginsBackOn();
+    expect(recovery.pluginsOff()).toBe(false);
+  });
+
+  it('passes the rest of the plugins service through', () => {
+    const plugins = { ...fakePlugins(), state: async () => 'state' };
+    const wrapped = withCrashRecovery(plugins, createCrashRecovery());
+    expect(wrapped.state).toBe(plugins.state);
   });
 
   it('says in plain words what happened, that unsaved changes are lost, and who was running', () => {

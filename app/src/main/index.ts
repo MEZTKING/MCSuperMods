@@ -27,7 +27,7 @@ import { createAiService } from './ai/ai-service';
 import { aiPicturesKeyFile, createAiPicturesService } from './ai-pictures/ai-pictures-service';
 import { fakeProvider } from './ai-pictures/fake';
 import { registerAppSchemePrivileges } from './app-scheme';
-import { createCrashRecovery, withCrashRecovery } from './crash-recovery';
+import { type CrashRecovery, createCrashRecovery, withCrashRecovery } from './crash-recovery';
 import {
   applyE2eHooks,
   readE2eAiScript,
@@ -41,6 +41,7 @@ import { appOrigins, installPermissionHandlers } from './permissions';
 import { processJavaEnv } from './platform/local-server';
 import { createNodePlatform, type NativeDialogs } from './platform/node-platform';
 import { createPluginsService } from './platform/plugins';
+import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
 import { resolveMsmHome } from './platform/settings';
 import { createUpdateLog } from './update-log';
 import { type AutoUpdaterLike, createUpdater, updateDisabledReason } from './updater';
@@ -152,9 +153,66 @@ const msmHome = resolveMsmHome(process.env, app.getPath('home'));
 // B870: when the window's page stops, main starts it again and names the plugins that were
 // running; a second stop soon after turns third-party plugins off for the rest of this run.
 // Smoke runs end on a stop instead (`runSmoke`).
-const recovery = smoke ? undefined : createCrashRecovery();
-const pluginFolders = createPluginsService({ msmHome, openPath: (path) => shell.openPath(path) });
+// B843 (ADR 0137 D8): safe mode, by `--safe-mode` or after two starts in a row that never
+// reached a usable window; its marks are not kept in smoke and end-to-end runs.
+const safeMode = startSafeMode({
+  msmHome,
+  argv: process.argv,
+  keepMarks: !smoke && (!isTestRun(process.env) || process.env.MSM_E2E_SAFE_MODE_MARKS === '1'),
+});
+const crashes = smoke ? undefined : createCrashRecovery();
+// A stop of the page also counts toward safe mode while the run is not yet usable.
+const recovery: CrashRecovery | undefined =
+  crashes === undefined
+    ? undefined
+    : {
+        ...crashes,
+        onGone(reason) {
+          if (reason !== 'clean-exit') usableWatch?.gone(reason);
+          return crashes.onGone(reason);
+        },
+      };
+const pluginFolders = createPluginsService({
+  msmHome,
+  openPath: (path) => shell.openPath(path),
+  safeMode,
+  stoppedTwice: () => crashes?.pluginsOff() ?? false,
+  turnBackOnAfterStops: () => crashes?.turnPluginsBackOn(),
+  pickPackageFile: () => pickPluginPackage(),
+  trashItem: (path) => shell.trashItem(path),
+});
 const plugins = recovery === undefined ? pluginFolders : withCrashRecovery(pluginFolders, recovery);
+let usableWatch: UsableWatch | null = null;
+
+/** Asks for a `.msmplugin` with the system dialog. */
+async function pickPluginPackage(): Promise<string | null> {
+  const [path] = await electronDialogs.openFiles({
+    title: 'Add a plugin',
+    filters: [{ name: 'MCSuperMods plugins', extensions: ['msmplugin'] }],
+  });
+  return path ?? null;
+}
+
+/** Watches the first window for safe mode's usable mark (ADR 0137 D8, S11). */
+function watchWindow(window: BrowserWindow): void {
+  if (usableWatch !== null || smoke) return;
+  const watch = watchUsable(safeMode, () =>
+    window.webContents.isDestroyed()
+      ? Promise.resolve(false)
+      : window.webContents.executeJavaScript('1').then(
+          () => true,
+          () => false,
+        ),
+  );
+  usableWatch = watch;
+  const contentsId = window.webContents.id;
+  window.webContents.on('did-finish-load', () => watch.loaded());
+  window.on('unresponsive', () => watch.unresponsive());
+  window.on('closed', () => watch.closed());
+  ipcMain.on(EventChannels.pluginsStarted, (event) => {
+    if (event.sender.id === contentsId) watch.pluginsStarted();
+  });
+}
 
 const platform = createNodePlatform({
   async info() {
@@ -356,6 +414,7 @@ void app.whenReady().then(() => {
     ...(recovery === undefined ? {} : { recovery }),
   });
   if (smoke) runSmoke(window);
+  watchWindow(window);
   window.webContents.once('did-finish-load', () => updater.scheduleStartupCheck());
 
   app.on('activate', () => {
@@ -363,6 +422,9 @@ void app.whenReady().then(() => {
       createMainWindow(recovery === undefined ? {} : { recovery });
   });
 });
+
+// A clean quit before the window was usable does not count toward safe mode.
+app.on('will-quit', () => safeMode.cleanQuit());
 
 app.on('window-all-closed', () => {
   // After "Restart to update" every window has closed: start the silent installer, which

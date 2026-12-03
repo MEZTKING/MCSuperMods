@@ -6,8 +6,9 @@
  * changes not yet saved could not be kept (the page's memory is gone; nothing can save it).
  *
  * If the page stops again within {@link CRASH_REPEAT_WINDOW_MS} of the last time, the next
- * reload runs with every third-party plugin off for the rest of this run (a simple safe mode;
- * the full one, with its marks across starts, is B843). If it stops yet again so soon with
+ * reload runs with every third-party plugin off for the rest of this run (safe mode's reason
+ * `stopped-twice`; safe mode across starts, with its marks, is `platform/safe-mode.ts`, B843,
+ * and the user can turn plugins back on from its bar). If it stops yet again so soon with
  * plugins already off, main stops reloading and asks.
  *
  * {@link createCrashRecovery} is the state, without Electron; {@link withCrashRecovery} wraps
@@ -33,6 +34,8 @@ export interface CrashRecovery {
   noteStarted(name: string): void;
   /** Whether third-party plugins are off for the rest of this run. */
   pluginsOff(): boolean;
+  /** The user turned plugins back on (safe mode's bar, B843): they run again in this run. */
+  turnPluginsBackOn(): void;
   /**
    * The page stopped with Electron's `reason`: `'reload'` it, `'ask'` the user (it stopped
    * again so soon with plugins already off), or `'ignore'` (a clean exit).
@@ -61,6 +64,9 @@ export function createCrashRecovery(
       running.add(name);
     },
     pluginsOff: () => off,
+    turnPluginsBackOn() {
+      off = false;
+    },
     onGone(reason) {
       if (reason === 'clean-exit') return 'ignore';
       const at = now();
@@ -84,11 +90,13 @@ export function createCrashRecovery(
   };
 }
 
+/** What {@link withCrashRecovery} needs of the plugins service. */
+type PluginFolders = Pick<PluginsService, 'dir' | 'list' | 'read' | 'openFolder'>;
+
 /** The plugins service with the crash state's notice (what main serves over IPC). */
-export interface RecoveringPlugins
-  extends Pick<PluginsService, 'dir' | 'list' | 'read' | 'openFolder'> {
+export type RecoveringPlugins<P extends PluginFolders = PluginFolders> = P & {
   recoveryNotice(): RecoveryNotice | null;
-}
+};
 
 /**
  * Wraps the plugins service: `read` notes each plugin the page starts; while plugins are off
@@ -98,10 +106,10 @@ export interface RecoveringPlugins
  * @param plugins - The plugins service.
  * @param recovery - The crash state.
  */
-export function withCrashRecovery(
-  plugins: PluginsService,
+export function withCrashRecovery<P extends PluginFolders>(
+  plugins: P,
   recovery: CrashRecovery,
-): RecoveringPlugins {
+): RecoveringPlugins<P> {
   const offProblem: Problem = {
     severity: 'error',
     code: PLUGIN_OFF_FOR_THIS_RUN,
@@ -110,6 +118,9 @@ export function withCrashRecovery(
       'Plugins come back on the next time you start MCSuperMods.',
   };
   return {
+    // Everything else of the service (packages, switches, safe mode, the broker) as it is; the
+    // service reads `pluginsOff` itself where it needs it.
+    ...plugins,
     dir: plugins.dir,
     async list(): Promise<ExternalPluginEntry[]> {
       const entries = await plugins.list();
