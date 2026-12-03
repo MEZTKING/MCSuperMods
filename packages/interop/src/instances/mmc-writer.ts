@@ -10,6 +10,11 @@
  * `totalTimePlayed`), so MSM writes it only when it is missing and never compares it; the
  * marker is MSM's record. Prism's `ManagedPack*` keys are never used (they mean a modpack
  * platform's instance).
+ *
+ * The MultiMC differences (B760 N3, N5; B768): the same files and the same staging folder
+ * (`.msm-staging`) in all three; what differs is which launcher a data folder is
+ * ({@link mmcFlavourOf}), whether it opens a world with `--world` (PolyMC does not) and whether
+ * it brings its own Java (MultiMC and PolyMC do not, so the card says so).
  */
 
 import {
@@ -18,10 +23,17 @@ import {
   managedInstanceCfg,
 } from '../fabric/instance';
 import { SAFE_VERSION, stableJson } from '../fabric/types';
+import { MMC_CONFIG_FILES } from '../launchers/mmc';
 import { type InstallFileSystem, joinInstallPath } from '../minecraft-install/fs';
 import { type InstanceMarker, readInstanceMarker } from './marker';
 import { candidateName, candidateSuffix, isMadeName, MAX_NAME_SUFFIX } from './names';
-import { InstanceError, type RecipeLoader, type RecipeLoaderKind, type RunRecipe } from './recipe';
+import {
+  InstanceError,
+  type RecipeLauncher,
+  type RecipeLoader,
+  type RecipeLoaderKind,
+  type RunRecipe,
+} from './recipe';
 
 /** One row of the component table. */
 export interface LoaderComponent {
@@ -138,4 +150,71 @@ export async function placeInstance(
     );
   }
   return { kind: 'new', folder: free, instanceDir: joinInstallPath(instancesDir, free) };
+}
+
+/** What differs between the three launchers that share the MultiMC format. */
+export interface MmcFlavourFacts {
+  /** The launcher's name in plain words. */
+  name: string;
+  /** Which program family starts it (`findLauncherProgram`, `launchArguments`). */
+  program: 'prism' | 'multimc';
+  /**
+   * Whether `--world <folder>` opens a world at launch (B760 N3: Prism 9.0 and later and
+   * MultiMC yes, PolyMC no).
+   */
+  opensWorld: boolean;
+  /**
+   * Whether the launcher downloads the Java the game needs by itself (B760 N5, D9: Prism yes;
+   * MultiMC and PolyMC no, verify at implementation).
+   */
+  bringsJava: boolean;
+}
+
+/** The facts of each MultiMC-format launcher. */
+export const MMC_FLAVOURS: Readonly<Record<RecipeLauncher, MmcFlavourFacts>> = {
+  prism: { name: 'Prism Launcher', program: 'prism', opensWorld: true, bringsJava: true },
+  multimc: { name: 'MultiMC', program: 'multimc', opensWorld: true, bringsJava: false },
+  polymc: { name: 'PolyMC', program: 'multimc', opensWorld: false, bringsJava: false },
+};
+
+const FLAVOUR_OF_CONFIG: Readonly<Record<(typeof MMC_CONFIG_FILES)[number], RecipeLauncher>> = {
+  'prismlauncher.cfg': 'prism',
+  'polymc.cfg': 'polymc',
+  'multimc.cfg': 'multimc',
+};
+
+/**
+ * Which launcher a MultiMC-format data folder belongs to, by the first config file found in
+ * the order the reader uses (`prismlauncher.cfg`, `polymc.cfg`, `multimc.cfg`), or `null`
+ * when it has none (the launcher was never started there). Read-only.
+ */
+export async function mmcFlavourOf(
+  fs: InstallFileSystem,
+  root: string,
+): Promise<RecipeLauncher | null> {
+  for (const file of MMC_CONFIG_FILES) {
+    if (await fs.exists(joinInstallPath(root, file))) return FLAVOUR_OF_CONFIG[file];
+  }
+  return null;
+}
+
+/**
+ * The offer card's extra sentences for a launcher: MultiMC and PolyMC need a Java the user
+ * picks; PolyMC cannot open a copied world by itself. None for Prism.
+ */
+export function flavourSentences(recipe: RunRecipe, launcher: RecipeLauncher): string[] {
+  if (recipe.place.kind !== 'instance') return [];
+  const facts = MMC_FLAVOURS[launcher];
+  const out: string[] = [];
+  if (!facts.bringsJava) {
+    out.push(
+      `Minecraft ${recipe.mcVersion} needs Java ${recipe.java}. ${facts.name} does not download it, so if the game does not start, choose a Java ${recipe.java} in the instance's settings there.`,
+    );
+  }
+  if (!facts.opensWorld && recipe.world !== null && recipe.world.source !== null) {
+    out.push(
+      `${facts.name} cannot open the world by itself: choose "${recipe.world.folder}" from Singleplayer when the game starts.`,
+    );
+  }
+  return out;
 }

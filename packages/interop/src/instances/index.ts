@@ -1,9 +1,26 @@
 /**
  * Instances for anything (ADR 0133): run recipes, the names and marker of the instances MSM
- * makes, the MultiMC-format writer (Prism Launcher, MultiMC, PolyMC) and `ensureInstance`.
+ * makes, the MultiMC-format writer (Prism Launcher, MultiMC, PolyMC), `ensureInstance` and the
+ * CurseForge profile file.
  * Pure over an injected file system and hasher; nothing here starts a program or downloads.
  */
 
+export {
+  buildCurseForgeProfile,
+  CURSEFORGE_IMPORT_STEPS,
+  CURSEFORGE_MANIFEST_TYPE,
+  CURSEFORGE_MANIFEST_VERSION,
+  CURSEFORGE_OVERRIDES,
+  CURSEFORGE_PROFILE_AUTHOR,
+  type CurseForgeManifest,
+  type CurseForgeProfile,
+  type CurseForgeProfileOptions,
+  curseForgeLoaderId,
+  curseForgeManifest,
+  curseForgeProfileFileName,
+  curseForgeProfileName,
+  describeCurseForgeProfile,
+} from './curseforge-profile';
 export {
   type EnsuredInstance,
   type EnsureInstanceDeps,
@@ -21,10 +38,14 @@ export {
 } from './marker';
 export {
   assertLoaderSupported,
+  flavourSentences,
   type InstancePlacement,
   LOADER_COMPONENTS,
   type LoaderComponent,
+  MMC_FLAVOURS,
+  type MmcFlavourFacts,
   markerMatches,
+  mmcFlavourOf,
   placeInstance,
   recipeInstanceCfg,
   recipeMmcPack,
