@@ -148,7 +148,7 @@ export function SeatPlan(props: {
               cx={x}
               cy={y}
               r={9}
-              className={`stroke-current ${index === 0 ? 'fill-accent text-accent' : 'fill-panel text-fg'}`}
+              className={`stroke-current ${index === 0 ? 'fill-accent text-accent' : 'fill-panel text-text'}`}
             />
             <text
               x={x}

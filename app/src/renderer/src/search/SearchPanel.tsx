@@ -716,7 +716,7 @@ function ResultDetails({
                 type="button"
                 data-testid={`search-action-${button.key}`}
                 className={`rounded px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-                  i === 0 ? 'bg-accent font-semibold text-white' : 'border border-border'
+                  i === 0 ? 'bg-accent font-semibold text-panel' : 'border border-border'
                 }`}
                 onClick={() => onButton(button.key)}
               >
