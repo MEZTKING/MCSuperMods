@@ -44,12 +44,18 @@ export async function lowerProjectAsync(
 ): Promise<LowerResult> {
   if (options.plugins !== undefined) {
     const expansion = await expandProject(project, options.plugins, target);
-    return withExpansion(await lowerProjectAsync(expansion.project, registry, target), expansion);
+    const { plugins: _plugins, ...rest } = options;
+    return withExpansion(
+      await lowerProjectAsync(expansion.project, registry, target, rest),
+      expansion,
+    );
   }
   const problems: Problem[] = [];
   const entries: MergeEntry[] = [];
   for (const element of elementsInLoweringOrder(project)) {
-    for (const file of await lowerElement(element, registry, target, problems)) {
+    const files = await lowerElement(element, registry, target, problems);
+    if (files.length > 0) options.onLowered?.(element, files);
+    for (const file of files) {
       entries.push({ file, source: element.id, elementId: element.id });
     }
   }

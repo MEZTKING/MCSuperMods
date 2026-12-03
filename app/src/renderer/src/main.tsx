@@ -3,6 +3,7 @@ import { builtInTargets } from '@msm/targets';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { PluginSuggestions } from './changeset/plugin-changeset';
 import { RecoveryNoticeDialog } from './components/RecoveryNoticeDialog';
 import { builtInPlugins } from './plugins/built-in';
 import type { PluginRegistry } from './plugins/registry';
@@ -48,6 +49,8 @@ function start(root: HTMLElement): void {
     },
   );
 
+  // What plugins' hooks suggest, waiting in Things to fix (B855: shared with the hooks).
+  const pluginSuggestions = new PluginSuggestions();
   const reactRoot = createRoot(root);
   const render = (externalPlugins: readonly Plugin[], registry?: PluginRegistry): void => {
     reactRoot.render(
@@ -57,6 +60,7 @@ function start(root: HTMLElement): void {
           bridge={msm}
           externalPlugins={[...externalPlugins]}
           pluginRegistry={registry}
+          pluginSuggestions={pluginSuggestions}
         />
         {/* B870: after main started this page again because it stopped. */}
         <RecoveryNoticeDialog bridge={msm} />
@@ -113,6 +117,10 @@ function start(root: HTMLElement): void {
       );
       void import('./components/home/PluginRows').then(({ connectPluginHome }) =>
         connectPluginHome(registry),
+      );
+      // Hooks and export steps (B855): the session calls them; suggestions wait in Things to fix.
+      void import('./plugins/hooks').then(({ connectPluginHooks }) =>
+        connectPluginHooks(registry, session, pluginSuggestions),
       );
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;

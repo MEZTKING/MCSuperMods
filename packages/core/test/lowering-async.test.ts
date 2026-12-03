@@ -198,6 +198,32 @@ describe('lowerProject with asynchronous kinds', () => {
   });
 });
 
+describe('LowerProjectOptions.onLowered (B855)', () => {
+  it('tells each element its own files before the merge, in both drivers', async () => {
+    const input = project([
+      { id: 'a:a', kind: 'test:sync' },
+      { id: 'a:b', kind: 'test:lang', data: { one: '1' } },
+      { id: 'a:c', kind: 'test:lang', data: { two: '2' } },
+      { id: 'a:d', kind: 'test:throws' },
+    ]);
+    const seen: string[] = [];
+    const onLowered = (element: { id: string; kind: string }, files: readonly OutputFile[]) => {
+      for (const file of files) seen.push(`${element.kind} ${file.path}`);
+    };
+    await lowerProjectAsync(input, registry(), target, { onLowered });
+    const expected = [
+      'test:sync assets/a/models/a.json',
+      'test:lang assets/x/lang/en_us.json',
+      'test:lang assets/x/lang/en_us.json',
+    ];
+    expect(seen).toEqual(expected);
+    seen.length = 0;
+    // Synchronous lowering leaves out the asynchronous kind (and tells nothing for it).
+    lowerProject(input, registry(), target, { onLowered });
+    expect(seen).toEqual([expected[0]]);
+  });
+});
+
 describe('requireSyncResult', () => {
   it('returns values and refuses Promises', async () => {
     expect(requireSyncResult([1], 'test')).toEqual([1]);

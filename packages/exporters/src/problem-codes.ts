@@ -31,6 +31,14 @@ export const ExportProblemCodes = {
    * text was not checked. One info per language; the export goes ahead.
    */
   languageUnchecked: 'export.language-unchecked',
+  /**
+   * An export step (ADR 0137 D2 `exportSteps`, B855) was left out whole: it changed a file its
+   * own kinds did not make, added a file at a path already taken or unsafe, or answered with
+   * something that is not files. Warning; the export goes on without the step's changes.
+   */
+  stepRefused: 'export.step-refused',
+  /** An export step threw or did not answer in time; it was left out. Warning. */
+  stepFailed: 'export.step-failed',
   /** Fabric content jar: the target has no Fabric facts (`Target.fabric`). Nothing is written. */
   noFabricTarget: 'export.no-fabric-target',
   /**

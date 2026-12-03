@@ -147,7 +147,9 @@ export type PlaySession = Pick<
   | 'lowerExpandedProject'
   | 'subscribe'
   | 'recordPlayed'
->;
+> &
+  /** B855: the plugins' `beforePlay` hooks (absent from older test doubles). */
+  Partial<Pick<ProjectSession, 'pluginBeforePlay'>>;
 
 /** What Play needs from the host. */
 export interface PlayHost {
@@ -515,6 +517,10 @@ async function saveAndBuild(
   if (session.snapshot.dirty) await session.save();
   const project = session.snapshot.project;
   if (project === null) return null;
+  // B855: a plugin's `beforePlay` error blocks Play as a build error does.
+  const before = (await session.pluginBeforePlay?.()) ?? [];
+  if (before.some((problem) => problem.severity === 'error'))
+    return { ok: false, problems: before };
   setProgress(PLAY_CONTROL_LABELS.building);
   const built = await session.buildContentJar();
   if (built.data === undefined) return { ok: false, problems: built.report.problems };

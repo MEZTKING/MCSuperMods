@@ -94,6 +94,9 @@ export { type ExportProblemCode, ExportProblemCodes } from './problem-codes';
 export {
   type ExportReport,
   type ExportRequest,
+  type ExportStep,
+  type ExportStepOutcome,
+  type ExportStepRunInput,
   resolveExporterOptions,
   runExport,
 } from './run-export';

@@ -63,6 +63,7 @@ import {
   dataPackExporter,
   ExportProblemCodes,
   type ExportReport,
+  type ExportStep,
   FABRIC_MOD_ID_PATTERN,
   FABRIC_MOD_JSON_FILE,
   fluidProfessionIdsOf,
@@ -86,6 +87,7 @@ import type {
   ExampleProject,
   Exporter,
   ExporterOption,
+  HookEvent,
   ImportResult,
   MaybePromise,
   MigrationReport,
@@ -518,6 +520,24 @@ export interface ApplyChangesetResult {
   skipped: string[];
   /** Files `options.writes` changed, as `<namespace>:<path>`. */
   written: string[];
+}
+
+/**
+ * The plugins' hooks and export steps (ADR 0137 D2 `hooks` and `exportSteps`, B855), given by
+ * `plugins/hooks.ts` once the plugins have started ({@link ProjectSession.setPluginHooks}).
+ * Opening and saving never wait for a hook.
+ */
+export interface SessionPluginHooks {
+  /** `opened`, `saved`, `exported` or `playStarted`: sent, never waited for. */
+  notify(event: HookEvent): void;
+  /** Elements changed (each with its kind, or its kind before when it went). */
+  elementsChanged(changes: readonly { id: ResourceLocation; kind: string }[]): void;
+  /** `beforeExport` or `beforePlay`: the hooks' problems (an error blocks), 2 s a hook at most. */
+  before(
+    event: Extract<HookEvent, { hook: 'beforeExport' } | { hook: 'beforePlay' }>,
+  ): Promise<Problem[]>;
+  /** The plugins' export steps for one export, in folder order. */
+  exportSteps(exporterId: string, target: TargetFacts): readonly ExportStep[];
 }
 
 /** The undo label of {@link ProjectSession.applyChangeset} (ADR 0041 D5). */
@@ -982,6 +1002,8 @@ export class ProjectSession {
   #ruleScripts = new Map<string, RuleScriptSource>();
   /** Whether blocks, models or texture bytes changed since the last texture pass. */
   #texturesPending = false;
+  /** The plugins' hooks and export steps (B855), or `null` before the plugins start. */
+  #pluginHooks: SessionPluginHooks | null = null;
   #generation = 0;
   #snapshot: SessionSnapshot = EMPTY;
 
@@ -1148,6 +1170,36 @@ export class ProjectSession {
       this.#scheduleValidation(0);
     }
     this.#publish();
+  }
+
+  /**
+   * Takes the plugins' hooks and export steps (B855; `plugins/hooks.ts`), or `null` to drop
+   * them. Scratch sessions never have any.
+   */
+  setPluginHooks(hooks: SessionPluginHooks | null): void {
+    this.#pluginHooks = hooks;
+  }
+
+  /** Sends a hook notification; a failing hooks object never reaches the caller. */
+  #notifyHooks(event: HookEvent): void {
+    try {
+      this.#pluginHooks?.notify(event);
+    } catch {
+      // A notification is never the user's problem.
+    }
+  }
+
+  /**
+   * The plugins' `beforePlay` hooks (B855, `game:hooks`): their problems, 2 s a hook at most;
+   * an error blocks Play. Empty without plugins.
+   */
+  async pluginBeforePlay(): Promise<Problem[]> {
+    if (this.#pluginHooks === null || this.#stack === null) return [];
+    try {
+      return await this.#pluginHooks.before({ hook: 'beforePlay' });
+    } catch {
+      return [];
+    }
   }
 
   /**
@@ -1916,6 +1968,7 @@ export class ProjectSession {
     await this.#emptyTrash();
     await this.#writeScriptTypings();
     await this.#readExportedIds();
+    this.#notifyHooks({ hook: 'opened' });
     return { ok: true };
   }
 
@@ -2053,6 +2106,7 @@ export class ProjectSession {
       await this.#emptyTrash();
       await this.#writeScriptTypings();
       await this.#readExportedIds();
+      this.#notifyHooks({ hook: 'opened' });
       return { ok: true };
     } catch (error) {
       await this.#platform.project.closeRoot();
@@ -2097,6 +2151,8 @@ export class ProjectSession {
     // An edit made while the files were written is not on disk: the project stays unsaved.
     if (stack.state === state) stack.markSaved();
     this.#publish();
+    // B855: sent, never waited for (ADR 0137 D2: hooks cannot delay saving).
+    this.#notifyHooks({ hook: 'saved' });
   }
 
   /** Adds an empty namespace. */
@@ -3250,6 +3306,12 @@ export class ProjectSession {
    * @throws Error If no project is open, or the install fails in main.
    */
   async testInMinecraft(): Promise<TestInMinecraftOutcome> {
+    this.#requireStack();
+    // B855: the plugins' `beforePlay` hooks; an error blocks as an export error does.
+    const beforePlay = await this.pluginBeforePlay();
+    if (beforePlay.some((problem) => problem.severity === 'error')) {
+      return { ok: false, problems: beforePlay, files: [] };
+    }
     const sink = createMemorySink();
     const { report, project, target } = await this.#runPipeline(this.#contentJarExporter, sink, {});
     if (!report.ok) return report;
@@ -3258,6 +3320,7 @@ export class ProjectSession {
       modIdOf(written.get(FABRIC_MOD_JSON_FILE)) ?? sanitiseModId(project.name) ?? 'mod';
     const data = createZipBytes([...written].map(([path, bytes]) => ({ path, data: bytes })));
     const test = await this.#platform.testInMinecraft.run(target.id, modId, data);
+    if (test.launched) this.#notifyHooks({ hook: 'playStarted' });
     await this.#recordExport(project, target, 'jar', 'test-in-minecraft');
     return { ...report, test };
   }
@@ -3363,6 +3426,19 @@ export class ProjectSession {
     const project = stack.state;
     const exportedProject = exported(project);
     const context = await this.schemas();
+    // B855 (ADR 0137 D2, `game:hooks`): the plugins' `beforeExport` hooks (2 s each; an error
+    // blocks) and their export steps between lowering and the validation gate.
+    const hooks = this.#pluginHooks;
+    let hookProblems: Problem[] = [];
+    let steps: readonly ExportStep[] = [];
+    if (hooks !== null) {
+      try {
+        hookProblems = await hooks.before({ hook: 'beforeExport', exporterId: exporter.id });
+        steps = hooks.exportSteps(exporter.id, context.target);
+      } catch {
+        // A hook is never the user's problem.
+      }
+    }
     // ADR 0082 D9: the export lowers the expanded copy (rule events on their subjects, the
     // generated rule scripts on their books); the saved project is not changed.
     const expansion = await this.#expand(exportedProject, context.target);
@@ -3395,14 +3471,19 @@ export class ProjectSession {
       meta: { msmVersion: info.version, plugins: [...project.plugins] },
       ...(options === undefined ? {} : { options }),
       ...(validateText === undefined ? {} : { validateText }),
+      ...(steps.length === 0 ? {} : { steps }),
     });
     const report: ExportReport = {
       ...exportReport,
-      problems: mapProblemsToOrigins(exportReport.problems, expansion.origins),
+      problems: [
+        ...hookProblems.filter((problem) => problem.severity !== 'error'),
+        ...mapProblemsToOrigins(exportReport.problems, expansion.origins),
+      ],
     };
     // Expansion errors (`rules.*`, `core.expansion-*`) block like validator errors: rule books
     // count as `msm`, so they block the mod jar and the eject, not the vanilla packs.
     const blocking = [
+      ...hookProblems.filter((problem) => problem.severity === 'error'),
       ...this.#unavailablePluginProblems(project),
       ...(await blockingValidatorErrors(
         [
@@ -3418,6 +3499,11 @@ export class ProjectSession {
         exporter.layers,
       )),
     ];
+    this.#notifyHooks({
+      hook: 'exported',
+      exporterId: exporter.id,
+      ok: blocking.length === 0 && report.ok,
+    });
     if (blocking.length === 0) return { report, project, target: context.target, expansion };
     return {
       report: { ok: false, problems: [...blocking, ...report.problems], files: [] },
@@ -3878,6 +3964,23 @@ export class ProjectSession {
     ) {
       this.#texturesPending = true;
     }
+    if (this.#pluginHooks !== null) {
+      // B855: the plugins' `elementChanged` hooks (debounced in `plugins/hooks.ts`).
+      const changes: { id: ResourceLocation; kind: string }[] = [];
+      for (const [id, element] of after) {
+        if (before.get(id) !== element) changes.push({ id, kind: element.kind });
+      }
+      for (const [id, element] of before) {
+        if (!after.has(id)) changes.push({ id, kind: element.kind });
+      }
+      if (changes.length > 0) {
+        try {
+          this.#pluginHooks.elementsChanged(changes);
+        } catch {
+          // A hook is never the user's problem.
+        }
+      }
+    }
     this.#syncAssetFiles(this.#lastState, event.state);
     this.#replayAssetWrites(event);
     this.#replayModpackRepins(event);
@@ -4027,6 +4130,7 @@ export class ProjectSession {
     const stack = this.#stack;
     const target = this.#currentTarget();
     if (stack === null || target === undefined) return;
+    if (via === 'play') this.#notifyHooks({ hook: 'playStarted' });
     await this.#recordExport(stack.state, target, 'jar', via);
   }
 

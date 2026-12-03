@@ -12809,3 +12809,44 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B862: an e2e spec with a plugin that has a Home row from its data file, a picture and a settings page, then Remove with forget.
 - Command titles are not translated yet (B846).
 - Views do not re-render when settings change yet (B851/B852).
+## 2026-12-03 — executor — B855 Hooks and export steps
+
+**What**
+- Plugins' hooks (ADR 0137 D2 `hooks`) now fire from the open project. The new `app/src/renderer/src/plugins/hooks.ts` is lazy and is connected from `main.tsx` by `connectPluginHooks(registry, session, pluginSuggestions)`.
+  - `opened`, `saved`, `exported` and `playStarted` are sent and never waited for. Opening and saving take no longer with a hook that never answers.
+  - `elementChanged` is sent 500 ms after the last edit, only with the elements of the kinds the hook names.
+  - `beforeExport` and `beforePlay` are waited for, at most 2 s a hook. Their problems carry the plugin's name ("Lang helper: …"), and an error blocks the export or Play.
+  - The four game hooks and the export steps need `game:hooks`. The host checks it (`registry.mayUse`) before anything is sent.
+- Export steps (`exportSteps`) run inside the export. The seam is `runExport`'s new `steps` in `packages/exporters/src/run-export.ts`, between the merge and the validation gate.
+  - A step may add files and problems, and may replace only files that its own kinds made. Ownership comes from core's new `LowerProjectOptions.onLowered` and `registry.ownsKind`.
+  - A step that does anything else is left out whole, with the warning `export.step-refused`. A step that throws or misses its 30 s gets `export.step-failed`. The export goes on without them.
+  - A replaced file keeps its schema and language. An added `.json` file without a schema is still checked as JSON, and an added `.mcfunction` file as a function.
+- Slow and failing hooks and steps get a line in `PluginHooks.log` (`HookLog`), for the inspector (B859). The request is dropped at its deadline (`keepOnDeadline`) and the plugin keeps running.
+- Suggestions from hooks go to `PluginSuggestions.add`.
+  - `main.tsx` now creates the instance and hands it to App as a new prop, `pluginSuggestions` (3 lines in App).
+  - A stopped plugin's suggestions go (`removePlugin`).
+  - Every suggestion goes when a mod is opened again or closed (`clear`).
+- Where the hooks fire:
+  - `ProjectSession`: open, new project, save, after each command (`elementChanged`), every export pipeline (`beforeExport`, steps, `exported`), `testInMinecraft` (`beforePlay`, `playStarted`) and `recordPlayed('play')` (`playStarted`).
+  - `play-store.ts` asks `session.pluginBeforePlay()` before it builds.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck`: clean.
+- App Vitest: 517 files, 5697 tests; the new `plugin-hooks.test.ts` has 11.
+- Exporters: 60 files, 2442 passed and 206 skipped; the new `export-steps.test.ts` has 7.
+- Core: one new test (`onLowered`). plugin-kit: 37 of 37.
+- e2e `plugins-path` under `xvfb-run -a`: 5 of 5.
+- Sizes against this branch's base:
+  - renderer 21,627,919 bytes (20.6 MB), up 9.8 kB;
+  - first paint 5,672,338 bytes (5.4 MB), up 4.8 kB (the session and `runExport`);
+  - the hooks chunk is 4.7 kB.
+
+**Decisions**
+- A refused or failed step is a warning and does not block the export. Its changes are dropped whole, so nothing of another kind can change, and the user's export is not held up by a broken plugin. Errors a step reports itself still block.
+- `exported` fires at the end of every export pipeline, including Play's jar build. `ok` is whether the export passed its checks, not whether a file was saved.
+- A step's files of layers the exporter does not package are left out and counted in `export.layer-skipped`.
+
+**Next**
+- B859: show `PluginHooks.log` (returned by `connectPluginHooks` in `main.tsx`) in the inspector.
+- B861: guide lines for hooks, export steps and `game:hooks`.
+- B862: an e2e plugin with a `beforeExport` error and a refused step. Also add a hostile attack: a step replacing a built-in kind's file.

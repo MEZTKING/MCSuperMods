@@ -32,6 +32,12 @@ export interface LowerProjectOptions {
    * expanded (expanding twice would let expanders read their own patches as saved data).
    */
   plugins?: readonly Plugin[];
+  /**
+   * Told each element's own files as its kind lowered them, before any merge (B855: the export
+   * steps of ADR 0137 D2 may change only files their own kinds made). Not called for an
+   * element that failed to lower.
+   */
+  onLowered?(element: Element, files: readonly OutputFile[]): void;
 }
 
 /**
@@ -125,12 +131,15 @@ export function lowerProject(
 ): LowerResult {
   if (options.plugins !== undefined) {
     const expansion = expandProjectSync(project, options.plugins, target);
-    return withExpansion(lowerProject(expansion.project, registry, target), expansion);
+    const { plugins: _plugins, ...rest } = options;
+    return withExpansion(lowerProject(expansion.project, registry, target, rest), expansion);
   }
   const problems: Problem[] = [];
   const entries: MergeEntry[] = [];
   for (const element of elementsInLoweringOrder(project)) {
-    for (const file of lowerElement(element, registry, target, problems)) {
+    const files = lowerElement(element, registry, target, problems);
+    if (files.length > 0) options.onLowered?.(element, files);
+    for (const file of files) {
       entries.push({ file, source: element.id, elementId: element.id });
     }
   }

@@ -1,5 +1,5 @@
 /**
- * The export pipeline: lower → add assets → merge → validate → package.
+ * The export pipeline: lower → add assets → merge → steps → validate → package.
  *
  * @packageDocumentation
  */
@@ -80,6 +80,46 @@ export interface ExportRequest {
    * {@link resolveExporterOptions}); ids the exporter does not declare are ignored.
    */
   options?: Record<string, Json>;
+  /**
+   * Steps run between the merge and the validation gate, in order (ADR 0137 D2 `exportSteps`,
+   * B855: the app's plugins' steps). Each sees the files the exporter packages after the steps
+   * before it, and may add files and problems and replace only files its own kinds made; a
+   * step that does anything else is left out whole. Everything still passes the gate.
+   */
+  steps?: readonly ExportStep[];
+}
+
+/**
+ * What one {@link ExportStep} receives.
+ */
+export interface ExportStepRunInput {
+  /** The files the exporter packages, sorted by layer then path. Read only. */
+  files: readonly OutputFile[];
+  /** The paths of the files only the step's kinds made: the only files it may replace. */
+  ownFiles: readonly string[];
+}
+
+/**
+ * What one {@link ExportStep} gives back. A replaced file keeps the `schema` and `language` of
+ * the file it replaces, so the gate checks it as before.
+ */
+export interface ExportStepOutcome {
+  /** New files; a path already in the export refuses the whole step. */
+  add?: readonly OutputFile[];
+  /** Files replacing own files (same layer and path); any other refuses the whole step. */
+  replace?: readonly OutputFile[];
+  /** Problems; an error blocks the export as a validator's does. */
+  problems?: readonly Problem[];
+}
+
+/** A step between the merge and the validation gate ({@link ExportRequest.steps}). */
+export interface ExportStep {
+  /** Who runs it, as the user knows it: refusals and failures name it. */
+  name: string;
+  /** The element kinds whose files it may replace. */
+  kinds: readonly string[];
+  /** Runs the step. A throw (a deadline, a crash) leaves the step out with a warning. */
+  run(input: ExportStepRunInput): Promise<ExportStepOutcome>;
 }
 
 /** The outcome of one export run. */
@@ -126,6 +166,22 @@ function jsonContents(file: OutputFile): { value: Json } | { problem: Problem } 
         file: file.path,
         message: `${file.path} is validated against ${file.schema} but is not UTF-8 JSON: ${error instanceof Error ? error.message : String(error)}`,
       },
+    };
+  }
+}
+
+/** The problem of a `.json` file whose bytes are not UTF-8 JSON, or `undefined`. */
+function notJson(file: OutputFile): Problem | undefined {
+  if (!(file.contents instanceof Uint8Array)) return undefined;
+  try {
+    JSON.parse(utf8.decode(file.contents));
+    return undefined;
+  } catch (error) {
+    return {
+      severity: 'error',
+      code: ExportProblemCodes.invalidJson,
+      file: file.path,
+      message: `${file.path} is not UTF-8 JSON: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
 }
@@ -209,6 +265,147 @@ async function validateTextFiles(
   return problems;
 }
 
+/** One file's place in an export: its layer and path. */
+function fileKey(file: Pick<OutputFile, 'layer' | 'path'>): string {
+  return `${file.layer}\u0000${file.path}`;
+}
+
+function sortFiles(files: readonly OutputFile[]): OutputFile[] {
+  return [...files].sort((a, b) => comparePaths(a.layer, b.layer) || comparePaths(a.path, b.path));
+}
+
+/** Whether `value` has the shape of an {@link OutputFile} a step may give back. */
+function isStepFile(value: unknown): value is OutputFile {
+  if (typeof value !== 'object' || value === null) return false;
+  const file = value as Partial<OutputFile>;
+  return (
+    typeof file.path === 'string' &&
+    typeof file.layer === 'string' &&
+    file.contents !== undefined &&
+    (file.schema === undefined || typeof file.schema === 'string') &&
+    (file.language === undefined || typeof file.language === 'string')
+  );
+}
+
+/** What {@link runStep} shares with the export run. */
+interface StepState {
+  /** The kinds that made each file (steps' added files: the step's kinds). */
+  madeBy: Map<string, Set<string>>;
+  /** The files steps added. */
+  added: Set<string>;
+  /** The exporter's layers. */
+  layers: ReadonlySet<string>;
+  /** Files left out by layer; a step's files of other layers join the count. */
+  skipped: Map<string, number>;
+  problems: Problem[];
+}
+
+/**
+ * Runs one export step over `files` and returns the files after it: unchanged, with the
+ * problem saying why, when the step failed or was refused.
+ */
+async function runStep(
+  step: ExportStep,
+  files: OutputFile[],
+  state: StepState,
+): Promise<OutputFile[]> {
+  const mine = new Set(step.kinds);
+  const byKey = new Map(files.map((file) => [fileKey(file), file]));
+  const own = files.filter((file) => {
+    const kinds = state.madeBy.get(fileKey(file));
+    return kinds !== undefined && kinds.size > 0 && [...kinds].every((kind) => mine.has(kind));
+  });
+  const ownKeys = new Set(own.map(fileKey));
+  let outcome: ExportStepOutcome;
+  try {
+    outcome = await step.run({ files, ownFiles: own.map((file) => file.path) });
+  } catch (error) {
+    state.problems.push({
+      severity: 'warning',
+      code: ExportProblemCodes.stepFailed,
+      message: `${step.name}: its export step was left out: ${error instanceof Error ? error.message : String(error)}`,
+    });
+    return files;
+  }
+  const refuse = (reason: string): OutputFile[] => {
+    state.problems.push({
+      severity: 'warning',
+      code: ExportProblemCodes.stepRefused,
+      message: `${step.name}: its export step was left out, with all its changes: ${reason}`,
+    });
+    return files;
+  };
+  if (typeof outcome !== 'object' || outcome === null) {
+    return refuse('it gave back something that is not files.');
+  }
+  const add = outcome.add ?? [];
+  const replace = outcome.replace ?? [];
+  if (!Array.isArray(add) || !Array.isArray(replace) || ![...add, ...replace].every(isStepFile)) {
+    return refuse('it gave back something that is not files.');
+  }
+  const next = new Map(byKey);
+  for (const file of replace) {
+    const key = fileKey(file);
+    const before = byKey.get(key);
+    if (before === undefined || !ownKeys.has(key)) {
+      const kinds = [...(state.madeBy.get(key) ?? [])];
+      const maker =
+        before === undefined
+          ? 'no such file is in the export'
+          : kinds.length === 0
+            ? 'a project file made it'
+            : `${kinds.join(' and ')} made it`;
+      return refuse(`it tried to change ${file.layer} file ${file.path}, and ${maker}.`);
+    }
+    next.set(key, {
+      path: before.path,
+      layer: before.layer,
+      contents: file.contents,
+      ...(before.schema === undefined ? {} : { schema: before.schema }),
+      ...(before.language === undefined ? {} : { language: before.language }),
+    });
+  }
+  const adding: OutputFile[] = [];
+  const keys = new Set<string>();
+  for (const file of add) {
+    const key = fileKey(file);
+    if (byKey.has(key) || keys.has(key)) {
+      return refuse(`it tried to add ${file.layer} file ${file.path}, which is already there.`);
+    }
+    if (!isProjectRelativePath(file.path)) {
+      return refuse(
+        `it tried to add a file at ${JSON.stringify(file.path)}, which is not a safe path.`,
+      );
+    }
+    keys.add(key);
+    adding.push({
+      path: file.path,
+      layer: file.layer,
+      contents: file.contents,
+      ...(file.schema === undefined ? {} : { schema: file.schema }),
+      ...(file.path.endsWith('.mcfunction')
+        ? { language: 'mcfunction' }
+        : file.language === undefined
+          ? {}
+          : { language: file.language }),
+    });
+  }
+  const problems = outcome.problems ?? [];
+  if (!Array.isArray(problems)) return refuse('its problems are not a list.');
+  for (const file of adding) {
+    if (!state.layers.has(file.layer)) {
+      state.skipped.set(file.layer, (state.skipped.get(file.layer) ?? 0) + 1);
+      continue;
+    }
+    const key = fileKey(file);
+    next.set(key, file);
+    state.added.add(key);
+    state.madeBy.set(key, new Set(step.kinds));
+  }
+  state.problems.push(...problems);
+  return sortFiles([...next.values()]);
+}
+
 /**
  * Runs one export.
  *
@@ -220,6 +417,11 @@ async function validateTextFiles(
  *    layer), rejects unsafe paths (`export.unsafe-path`) and merges with core's
  *    `mergeOutputFiles`: an asset at a path a lowered file already uses is an
  *    `export.conflict` error.
+ * 3b. Runs `request.steps` in order ({@link ExportStep}): each may add files and problems and
+ *    replace only files its own kinds made; a step that does more is left out whole
+ *    (`export.step-refused`), one that throws too (`export.step-failed`), both warnings. A
+ *    replaced file keeps the schema and language of the file it replaces; an added `.json`
+ *    file without a schema is still checked as JSON, an added `.mcfunction` file as a function.
  * 4. Validates every file that names a `schema` against the schema index, with the
  *    registry index `registriesFor` gives for the file (else `registries`), then passes the
  *    problems through `rewriteSchemaProblems` when given. Schema errors block; warnings pass
@@ -239,7 +441,25 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
   const { project, registry, target, schemaIndex, registries, exporter } = request;
   const problems: Problem[] = [];
 
-  const lowered = await lowerProjectAsync(project, registry, target);
+  // The kinds that made each lowered file, for the steps' own files (B855).
+  const madeBy = new Map<string, Set<string>>();
+  const lowered = await lowerProjectAsync(
+    project,
+    registry,
+    target,
+    request.steps === undefined || request.steps.length === 0
+      ? {}
+      : {
+          onLowered: (element, made) => {
+            for (const file of made) {
+              const key = fileKey(file);
+              const kinds = madeBy.get(key) ?? new Set<string>();
+              kinds.add(element.kind);
+              madeBy.set(key, kinds);
+            }
+          },
+        },
+  );
   problems.push(...lowered.problems);
   const assets = await assetOutputFiles(project, request.readAsset);
   problems.push(...assets.problems);
@@ -279,14 +499,37 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
     });
   }
 
-  const files = [...merged.files].sort(
-    (a, b) => comparePaths(a.layer, b.layer) || comparePaths(a.path, b.path),
-  );
+  let files = sortFiles(merged.files);
+  const added = new Set<string>();
+  for (const step of request.steps ?? []) {
+    files = await runStep(step, files, { madeBy, added, layers, skipped, problems });
+  }
+  if (request.steps !== undefined && request.steps.length > 0) {
+    for (const [layer, count] of [...skipped].sort((a, b) => comparePaths(a[0], b[0]))) {
+      const index = problems.findIndex(
+        (problem) =>
+          problem.code === ExportProblemCodes.layerSkipped &&
+          problem.message.includes(` ${layer} file(s) `),
+      );
+      const problem: Problem = {
+        severity: 'info',
+        code: ExportProblemCodes.layerSkipped,
+        message: `${count} ${layer} file(s) are not packaged by ${exporter.displayName} and were left out.`,
+      };
+      if (index === -1) problems.push(problem);
+      else problems[index] = problem;
+    }
+  }
   for (const file of files) {
     const fileRegistries = request.registriesFor?.(file) ?? registries;
     problems.push(
       ...validateFile(file, schemaIndex, fileRegistries, request.rewriteSchemaProblems),
     );
+    // A file a step added without a schema is still checked as JSON when it says it is.
+    if (file.schema === undefined && added.has(fileKey(file)) && file.path.endsWith('.json')) {
+      const problem = notJson(file);
+      if (problem !== undefined) problems.push(problem);
+    }
   }
   problems.push(...(await validateTextFiles(files, request.validateText)));
 

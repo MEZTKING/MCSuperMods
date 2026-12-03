@@ -832,6 +832,7 @@ export function App({
   bridge,
   externalPlugins,
   pluginRegistry,
+  pluginSuggestions: givenSuggestions,
 }: {
   session: ProjectSession;
   bridge: MsmBridge;
@@ -846,6 +847,8 @@ export function App({
    * the drop target start and stop them through it (B845).
    */
   pluginRegistry?: PluginRegistry | undefined;
+  /** What plugins' hooks suggest (B855: `main.tsx` shares it with `plugins/hooks.ts`). */
+  pluginSuggestions?: PluginSuggestions;
 }) {
   const snapshot = useUiStore((state) => state.snapshot) ?? session.snapshot;
   const selectedId = useUiStore((state) => state.selectedId);
@@ -3325,7 +3328,7 @@ export function App({
   );
   /** What plugins' hooks suggest, waiting in Things to fix (hooks call `add`, B855). */
   const pluginSuggestionsRef = useRef<PluginSuggestions | null>(null);
-  pluginSuggestionsRef.current ??= new PluginSuggestions();
+  pluginSuggestionsRef.current ??= givenSuggestions ?? new PluginSuggestions();
   const pluginSuggestions = pluginSuggestionsRef.current;
   const suggestionList = useSyncExternalStore(
     useCallback(

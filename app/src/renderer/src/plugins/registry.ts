@@ -29,6 +29,7 @@ import type {
   AppSandboxMethod,
   ElementKind,
   Plugin,
+  PluginPermissionCode,
   Problem,
   TargetFacts,
 } from '@msm/plugin-api';
@@ -55,7 +56,11 @@ import { hostCallsFor } from './host-services';
 import { createClipboardService, pageClipboard } from './host-services/clipboard';
 import { createFetchService, type PluginBroker, platformBroker } from './host-services/fetch';
 import { createFilesService } from './host-services/files';
-import { grantedPermissions, PermissionLog } from './host-services/permissions';
+import {
+  type GrantedPermissions,
+  grantedPermissions,
+  PermissionLog,
+} from './host-services/permissions';
 import {
   createProjectService,
   type SessionLike,
@@ -572,9 +577,11 @@ export class PluginRegistry implements ExternalPluginSet {
         // The plugin's words and Home pictures, for the app's screens (B849).
         this.#localeWords.set(manifest.id, parseLocales(manifest, bundle.locales).locales);
         this.#pictures.set(manifest.id, bundle.pictures ?? {});
+        // What the user granted at install, from main's lock file (B843).
+        const granted = grantedPermissions(manifest, bundle.granted);
+        this.#granted.set(manifest.id, granted);
         return {
-          // What the user granted at install, from main's lock file (B843).
-          granted: grantedPermissions(manifest, bundle.granted),
+          granted,
           hostCalls: hostCallsFor(this.#hostServices, { id: manifest.id, name: manifest.name }),
           log,
           ...(options.heartbeat === undefined ? {} : { heartbeat: options.heartbeat }),
@@ -585,6 +592,18 @@ export class PluginRegistry implements ExternalPluginSet {
 
   /** The permission logs by plugin id, from the first start. */
   readonly #logs = new Map<string, PermissionLog>();
+  /** What each plugin was granted at its last start (B855: hooks check `game:hooks`). */
+  readonly #granted = new Map<string, GrantedPermissions>();
+
+  /** Whether a plugin was granted `code` when it last started (B855). */
+  mayUse(pluginId: string, code: PluginPermissionCode): boolean {
+    return this.#granted.get(pluginId)?.codes.has(code) ?? false;
+  }
+
+  /** Whether `kind` is one of the kinds `pluginId` registered (B855: an export step's own files). */
+  ownsKind(pluginId: string, kind: string): boolean {
+    return this.#kindOwners.get(kind) === pluginId;
+  }
 
   /** The first id of `facade` another plugin or a built-in has, or `null`. */
   #clashOf(pluginId: string, facade: Plugin): string | null {
