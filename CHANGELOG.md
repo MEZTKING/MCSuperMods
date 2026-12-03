@@ -6,7 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.12.
+Nothing yet since 1.5.13.
+
+## [1.5.13] - 2026-12-03
+
+- **Four new games to start from.** **Lifesteal**, **Manhunt**, **Bed Wars-style** and **Spleef** are new starters, each with its teams, timers, kits and an arena of Minecraft's own blocks, and an example to look at (Heart Thieves, Dragon Run, Two Beds and Snow Pit). All four play without mods.
+- **Plugins in Settings.** **Settings > Plugins** shows each plugin with what it adds and what it may do in plain sentences, and lets you turn it on or off, turn it off for one mod, or remove it. **Add a plugin from a file…**, or dropping a plugin file on the window, asks first; nothing of the plugin runs until you say **Add it**. Changes take effect at once, without a restart.
+- **Safer plugins.** A plugin can only reach the websites it names and you allowed, a changed plugin file is blocked, and a plugin that stops answering is stopped. If MCSuperMods fails to start twice in a row it starts with plugins off and says so in a bar at the top.
+- **Plugin commands.** A plugin's commands show in the command palette, in More, in Help and Export, and on a thing's menu on Home, with the plugin's name. A command that takes too long can be stopped and leaves its plugin running. Plugins cannot take the app's own shortcuts.
+- **Play with friends.** The Play menu can make a server for your mod on this computer: tick that you accept the Minecraft EULA, start it, copy the address for friends on the same network, join it yourself, restart it after a change and stop it. Friends outside your home network need your router set up; the server stops when MCSuperMods closes.
+- **A modpack's and a map's own instance.** **Test modpack** now plays in its own instance, MCSuperMods Pack and the pack's name, and never clears the test instance. After **Export as a map**, **Open in my launcher** opens the map: in its own instance when it needs your mod, in the Plain instance when it does not.
+- **MultiMC and PolyMC.** Without Prism Launcher, MCSuperMods makes its instances in a MultiMC or PolyMC folder you added in Settings, and never writes into a folder that is not that launcher's.
+- The font view draws its sample line at once, never blank for a moment.
 
 ## [1.5.12] - 2026-11-25
 
