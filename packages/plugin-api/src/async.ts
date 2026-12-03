@@ -19,5 +19,7 @@
  * ```
  *
  * @typeParam T - The value type.
+ *
+ * @stable
  */
 export type MaybePromise<T> = T | Promise<T>;

@@ -39,6 +39,8 @@ function projectRelativePathError(path: string): string | undefined {
  *
  * @param path - The path to check.
  * @returns `true` when the path is project-relative.
+ *
+ * @stable
  */
 export function isProjectRelativePath(path: string): boolean {
   return projectRelativePathError(path) === undefined;
@@ -50,6 +52,8 @@ export function isProjectRelativePath(path: string): boolean {
  * @param path - The path to check.
  * @throws Error If the path is empty, starts with `/`, contains a backslash, or has an empty,
  *   `.` or `..` segment.
+ *
+ * @stable
  */
 export function assertProjectRelativePath(path: string): void {
   const error = projectRelativePathError(path);

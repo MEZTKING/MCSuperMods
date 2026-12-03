@@ -10,6 +10,8 @@ import type { PluginContributions } from './contributions';
  * A plugin: an id, the API versions it supports, and what it contributes.
  *
  * A plugin package's default export is the result of {@link definePlugin}.
+ *
+ * @stable
  */
 export interface Plugin {
   /** /^[a-z][a-z0-9.-]*$/ */
@@ -22,6 +24,8 @@ export interface Plugin {
 
 /**
  * Thrown by {@link definePlugin} when a plugin definition is malformed.
+ *
+ * @stable
  */
 export class PluginDefinitionError extends Error {
   /**
@@ -54,6 +58,8 @@ const PLUGIN_ID_PATTERN = /^[a-z][a-z0-9.-]*$/;
  * @param plugin - The plugin definition.
  * @returns The same plugin, frozen.
  * @throws {@link PluginDefinitionError} If the id or `apiVersion` is invalid.
+ *
+ * @stable
  */
 export function definePlugin(plugin: Plugin): Readonly<Plugin> {
   if (typeof plugin.id !== 'string' || !PLUGIN_ID_PATTERN.test(plugin.id)) {

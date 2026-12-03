@@ -12,6 +12,8 @@ import type { Json } from './json';
  * - `resourcepack`: client-side assets (`assets/...`).
  * - `datapack`: server-side data (`data/...`).
  * - `msm`: definitions read by the `msm_runtime` mod (`msm/...`).
+ *
+ * @stable
  */
 export type OutputLayer = 'resourcepack' | 'datapack' | 'msm';
 
@@ -21,6 +23,8 @@ export type OutputLayer = 'resourcepack' | 'datapack' | 'msm';
  * Exporters merge every element's output files; two files with the same `layer` and `path`
  * are a conflict and stop the export, unless every one of them declares the same
  * {@link OutputFile.merge} mode.
+ *
+ * @stable
  */
 export interface OutputFile {
   /** POSIX path relative to the root of the layer, for example `data/my_mod/recipe/ruby.json`. */
@@ -75,6 +79,8 @@ export interface OutputFile {
  *
  * - `tag`: union of tag `values`.
  * - `object`: flat key merge.
+ *
+ * @stable
  */
 export type OutputMergeMode = 'tag' | 'object';
 
@@ -83,6 +89,8 @@ export type OutputMergeMode = 'tag' | 'object';
  *
  * The host supplies the sink, so exporters never touch the file system directly. This keeps
  * exporters usable in a sandbox and in tests.
+ *
+ * @stable
  */
 export interface OutputSink {
   /**

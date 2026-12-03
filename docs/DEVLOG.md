@@ -12097,3 +12097,31 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - At the release: the steps in the README's section 10 (target facts, the argument type mapping and the `keyOnly` test, curated `none` for the eight argument type renames, the tests typed to snapshot-7, the runtime's key-only arguments, Gradle, parity, goldens).
 - Tool follow-ups from the findings: Fabric API drafted by the build's own Minecraft version, not the newest `+<line>`; a nested enum change reported once rather than at every type that reaches it; argument type renames read from B831's tables; `VERIFY.md`'s word flags ignoring short generic words, `blocks.soundTypes` classed derived, `fixtures/sample-plugin` not listed as a parity fixture, `@msm/terrain` and `@msm/sim` listed when noise settings change.
 - Coverage: `dispense_behavior` (data pack kind and item component) is new in 26.4.
+## 2026-12-03 — executor — B841 Plugin API 1.31.0: the app surface
+
+**What**
+- `@msm/plugin-api` 1.31.0 (1.28.0 still reserved for B782): every type of ADR 0137 D2 to D5 in new files under `packages/plugin-api/src/app/` (`commands`, `context`, `permissions`, `changeset`, `views`, `layouts`, `live-views`, `fixes`, `ai-tools`, `themes`, `try-it`, `export-steps`, `hooks`, `home`, `settings`, `text`, `manifest`, plus `points.ts` for `AppContributions` and `protocol.ts` for protocol 2's messages). `PluginContributions` extends `AppContributions` (fourteen new optional points); the existing `commands` point grows `description`, `words`, `placement`, `kinds` and `run(context?)` returning a `CommandResult`. `ElementMeta.plugins?` in `model.ts`.
+- The view kit as data: `ViewNode`, a tagged union of the 23 nodes (`VIEW_KIT_VERSION` 1), events `click` and `change`, path patches (`ViewPatch`, `ViewUpdate` whole or on a base revision), host-held field values stated in the docs; `PluginCanvas` described without DOM types.
+- `StudioLayout` with S12's seven additions (shown when, choices from list, facts, elements or data, one of several shapes, a list, shown differently from stored, an optional part, text with values); `StudioSectionContribution` with `items` or a `view`.
+- `PluginContext` with paged project reads (pages of at most 100, `Page<T>` with a `next` cursor; S5), assets, storage, fetch, file pick and save, copy text, settings and `text(key)`, each with its permission; `Changeset` as plain data (add, set, unset, rename, remove, write and remove asset; `where: 'meta'` for the plugin's own bag).
+- Permissions (`PLUGIN_PERMISSION_CODES`, `NetworkPermission`, `POINT_PERMISSIONS`, `PluginCallErrorCode`), `APP_PLUGIN_LIMITS` and `APP_PLUGIN_DEADLINES_MS`; `PluginManifestV1`/`V2` and `validateManifest` (no dependencies; version 1 as the app's zod schema, version 2 with permissions, network hosts, `experimental`, `viewKit`, `locales`, `data`), `isPermittedHost`; protocol 2: `AppSandboxArgs`/`Results` for nine host-to-worker methods, `HostCallArgs`/`Results` for fourteen worker-to-host calls, `HOST_CALL_PERMISSIONS`, canvas handover, heartbeat ping and pong.
+- Every exported declaration outside `target.ts` is tagged `@stable` (the 79 that existed) or `@experimental` (everything new, and the members added to stable declarations).
+- `CHANGELOG.md` 1.31.0 lists every member; `README.md` (helpers, the D13 policy, a short "Changing the app" part); `packages/plugin-api/CLAUDE.md` first line, contents and conventions; `packages/core/test/registry.test.ts` expects 1.31.0.
+- Tests: `test/app-example-plugin.ts` (compile-only, all fifteen points, every kit node, every layout addition), `app-points.test.ts` (type-level checks of every point, the protocol maps and the example), `manifest.test.ts` (30 version 1 cases with the zod schema's outcome, for B842 to replay, and 25 version 2 refusals), `stability.test.ts` (every declaration tagged; the app surface experimental), `dist-types.test.ts` (builds the declarations with tsup into a temporary folder and finds no import, reference, Node or DOM type).
+
+**Checks**
+- `pnpm lint` (Biome, check-deps), `pnpm typecheck` (the app's `contribution.run()` call and every built-in unchanged), `@msm/plugin-api` 186 tests, `@msm/core` 231, `pnpm --filter @msm/plugin-api build` and `pack:tarball` (`msm-plugin-api-1.31.0.tgz`), `fixtures/sample-plugin` build and tests unchanged. A mutation of the stability test (one tag removed) fails it.
+
+**Decisions**
+- `Command.run`'s context is optional in the type: a required parameter would break the app's present call (`built-in-commands.ts`) and older commands' types; hosts pass it from 1.31.0. The return type keeps `void` in its union (a Biome ignore with the reason), since `undefined` would refuse commands typed `(): void`.
+- `target.ts` is not tagged (the plan's rule); its declarations are stable by the README's rule, and the stability test exempts the file by name.
+- Tier 1 data for a third-party plugin can come before any code runs from a manifest `data` file (`PluginDataFile`), as D1 describes; the same points on the plugin object serve built-ins and the test host. B842 decides whether the worker's description may also carry them.
+- Every point is an array of entries with top-level functions (hooks and locales too), so the worker's flat description (`data` and `functions` per entry) covers them.
+- Shortcuts are only in the `shortcuts` point, not also on `Command`, so one place holds a plugin's keys.
+- There is no generated API report in the repository; the CHANGELOG entry is the list of members.
+
+**Next**
+- B842: protocol 2 from `src/app/protocol.ts`; replay `manifest.test.ts`'s version 1 table against `pluginManifestSchema` and extend the zod schema to version 2 from `validateManifest`; build `PluginContext` in the bootstrap from `HostCallArgs`; the `data` file and `locales`.
+- B843: the broker can use `isPermittedHost` for the manifest side; `PluginCallErrorCode` names its refusals.
+- B844: import the protocol and `APP_PLUGIN_LIMITS`/`DEADLINES` from the package; the harness's refusal table from `HOST_CALL_PERMISSIONS`.
+- Root `CLAUDE.md`: plugin API 1.31.0 (orchestrator). `target.ts`'s 62 declarations still need their `@stable` tags when its owner next edits it.

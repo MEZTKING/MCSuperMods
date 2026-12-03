@@ -2,6 +2,47 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.31.0 — 2026-12-03
+
+The app surface (ADR 0137 D2 to D5 and D13; Plan E brief B841, shaped by the B840 spike's S1, S5, S12 and T3). `API_VERSION` is `1.31.0`; 1.28.0 stays reserved for Plan C's brief B782. Types only, in new files under `src/app/`, plus four small helpers and some constants; no host code. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Every new member is `@experimental` (it may change in any minor until ADR 0137's close makes it stable); a third-party plugin that uses an app point lists it in its manifest's `experimental`.
+
+**Stability tags (ADR 0137 D13).** Every exported declaration now carries `@stable` or `@experimental`; a member inside a declaration has its declaration's tag unless it carries its own (the members 1.31.0 adds to stable declarations are `@experimental`). The declarations of `target.ts` are not tagged in this release, since no brief of Plan E edits that file; they are stable. A stable member is not removed or narrowed before 2.0; a deprecated member keeps working, is marked `@deprecated` with its replacement and is reported as `plugin.deprecated-api`. This replaces "at least one minor" (ADR 0036 D1) for third-party-facing members.
+
+The fifteen app points, all optional members of `PluginContributions` (which now extends `AppContributions`):
+
+- `commands` (the existing point, grown): `Command.description?`, `words?`, `placement?` (`CommandPlacement`: `palette`, `menu:<name>`, `toolbar-more`, `element-menu`), `kinds?`; `run(context?: CommandContext)` may return a `CommandResult` (`changeset?`, `openView?`). The context is optional in the type so that commands written for earlier versions keep fitting; hosts pass it from 1.31.0.
+- `shortcuts`: `ShortcutContribution` (`command`, `keys` such as `Mod+Shift+H`).
+- `homeRows`: `HomeRow` (`title?`, `cards`), `HomeCard` (`title`, `sentence?`, `opens`, `picture?`), `HomeCardOpens` (`starter`, `example` or `command` and an id).
+- `settingsPages`: `SettingsPage` (`id`, `title`, `sentence?`, `fields?` or `schema?` with `labels?` and `defaults?`), `SettingsField` and `SettingsFieldBase` (`boolean`, `number`, `string`, `choice`, `colour`).
+- `studioLayouts`: `StudioLayout` (`kind`, `sections`), `LayoutSection`, `LayoutItem` (`LayoutField`, `LayoutGroup`, `LayoutNote`, `LayoutList`, `LayoutOneOf` with `LayoutShape`, `LayoutOptional`), `LayoutPartBase` (`help?`, `moreOptions?`, `shownWhen?`), `LayoutWidget` (`text`, `number`, `slider`, `toggle`, `choice`, `colour`, `thing`, `texture`), and the seven additions of spike S12: `LayoutCondition` (shown when: `equals`, `oneOf`, `present`, `all`, `any`, `not`), `LayoutChoices` and `LayoutChoice` (from a `list`, the target's `facts`, the project's `elements` of a kind or the element's own `data`), `LayoutOneOf` (one of several shapes), `LayoutList` (`newItem`, `min`, `max`, `rowLabel`), `LayoutDisplay` (`offset`, `ticks`, `unit`, `defaultLeftOut`, `emptyRemoves`), `LayoutOptional` (`template`) and `LayoutText` (`{id}`, `{namespace}`, `{name}`, `{/pointer}`).
+- `studioSections`: `StudioSectionContribution` (`id`, `kind`, `title`, `help?`, `where?` `data` or `meta`, `items?` or `view?`).
+- `views`: `ViewContribution` (`id`, `place`, `kind?`, `title`, `initialState?`, `render(input, context)`, `onEvent?(input, context)`), `ViewPlace` (`studio`, `section`, `panel`, `dialog`, `liveView`), `ViewRenderInput` (with `canvas(nodeId)`), `ViewEventInput`, `ViewEventResult`, `PluginCanvas`; the kit, version `VIEW_KIT_VERSION` 1: `ViewNode`, a tagged union of the 23 nodes (`ColumnNode`, `RowNode`, `SectionNode`, `HeadingNode`, `TextNode`, `NoticeNode`, `ButtonNode`, `ToggleNode`, `TextFieldNode`, `NumberFieldNode`, `SliderNode`, `SelectNode`, `ColourFieldNode`, `ThingPickerNode`, `TexturePickerNode`, `ListNode`, `TableNode`, `TabsNode`, `PictureNode`, `CanvasNode`, `LiveViewNode`, `MoreOptionsNode`, `LinkNode`), `VIEW_NODE_TYPES`, `ViewNodeType`, `ViewNodeBase`, `ViewFieldBase`, `ViewChoice`, `ViewListRow`, `ViewTableColumn`, `ViewTableRow`, `ViewTab`, `ViewTone`, `ViewGap`, `ViewEvent` (`click`, `change`), `ViewPatch` (`set`, `insert`, `remove` by path) and `ViewUpdate` (a whole tree or patches on a base revision). A tree is plain data with no functions; field values are held by the host.
+- `liveViews`: `LiveViewContribution` (`kind`, `mode`, `view?`, `reason?`, `width?`, `height?`, `draw?`), `LiveViewMode` (`fromFiles`, `canvas`, `view`, `none`), `LiveViewDrawInput`.
+- `fixes`: `FixContribution` (`code`, `sentence`, `button`, `fix(problem, context)`).
+- `aiTools`: `AiToolContribution` (`name`, `description`, `input`, `run(input, context)`), `AiToolResult` (`data` or `changeset`).
+- `themes`: `ThemeContribution` (`id`, `name`, `light`, `dark`), `ThemeColours`, `ThemeTokenName` and `THEME_TOKEN_NAMES` (the eight tokens).
+- `tryItTools`: `TryItToolContribution` (`id`, `name`, `picture?`, `use(hit, context)`), `TryItHit`, `TryItPosition`, `TryItAction` (`place_block`, `break_block`, `summon`, `run_function`, `lightning`, `say`; the list is verified against `@msm/sim` by B856).
+- `exportSteps`: `ExportStepContribution` (`id`, `kinds`, `step(input, context)`), `ExportStepInput`, `ExportStepResult` (`add?`, `replace?`, `problems?`).
+- `hooks`: `HookContribution` (`id`, `on`, `kinds?`, `run(event, context)`), `HookName`, `HookEvent`, `HookResult` (`problems?`, `suggestions?`), `HookSuggestion`.
+- `text`: `PluginLocale` (`language`, `strings`), `PluginLocaleFile`.
+- `AppContributions`, `AppPointName`, `APP_POINT_NAMES`, `EXPERIMENTAL_POINTS` (all fifteen for now), `PluginDataFile` (the Tier 1 points a manifest's `data` file may hold).
+
+What the app functions receive, and changes:
+
+- `PluginContext` (`pluginId`, `target`, `settings`, `language`, `selection?`, `project`, `assets`, `storage`, `fetch`, `pickFile`, `saveFile`, `copyText`, `text`), each part documented with its permission; `CommandContext` (`elementId?`); `PluginSelection`; `ProjectReader` (`info`, `list`, `get`, `problems`) with `ProjectInfo`, `ElementSummary`, `ElementQuery`; `AssetReader` (`list`, `read`) with `AssetSummary`; `PluginStorage` (`get`, `set`, `remove`, `keys`) with `StorageScope` (`app`, `project`); `PluginFetchRequest`, `PluginFetchResponse`; `PickFileOptions`, `SaveFileOptions`; paging by `PageRequest` (`after?`, `limit?` up to 100) and `Page<T>` (`items`, `next`, `total`), never the whole project in one message (S5).
+- `Changeset` (`title`, `changes`) and `ChangeSetChange`: `AddElementChange`, `SetValueChange`, `UnsetValueChange`, `RenameElementChange`, `RemoveElementChange`, `WriteAssetChange`, `RemoveAssetChange`; `ChangePath`, `ChangeWhere` (`data` or the plugin's own `meta` bag).
+- `ElementMeta.plugins?: Record<string, JsonObject>`: plugins' own bags on an element.
+
+Permissions, the manifest and the protocol:
+
+- `PluginPermissionCode` and `PLUGIN_PERMISSION_CODES` (the nine of D4), `NetworkPermission` (`code`, `hosts`), `PluginPermission`, `POINT_PERMISSIONS` (`aiTools` needs `ai:tools`, `exportSteps` `game:hooks`), `PluginCallErrorCode` (`plugin.permission-denied`, `plugin.change-not-asked`, `plugin.timeout`, `plugin.too-large`, `plugin.bad-request`, `plugin.unavailable`, `plugin.deprecated-api`, `plugin.experimental-not-declared`), `APP_PLUGIN_LIMITS` and `APP_PLUGIN_DEADLINES_MS` (D3, D4, D7 and the briefs' numbers).
+- `PluginManifestV1`, `PluginManifestV2` (`permissions?`, `experimental?`, `viewKit?`, `locales?`, `data?`), `PluginManifest`, `PluginManifestBase`, `PluginCapabilityName`, `ContentCapability`, `CONTENT_CAPABILITIES`, `MANIFEST_VERSION` (2), `MANIFEST_LIMITS`, `RESERVED_PLUGIN_NAMESPACES`, `ManifestProblem`, `ManifestValidation`, and two helpers without dependencies: `validateManifest(json)` (either version; version 1 exactly as the app's schema, refusing unknown fields and normalising `name`, `apiVersion` and `schemas` the same way) and `isPermittedHost(host)`.
+- Protocol 2 (`SANDBOX_PROTOCOL_VERSION` 2): `AppSandboxMethod` (`command`, `render`, `viewEvent`, `fix`, `aiTool`, `tryItTool`, `exportStep`, `hook`, `liveViewDraw`), `AppSandboxArgs`, `AppSandboxResults`, `AppSandboxRequest`, `AppSandboxResponse`, `CallContextData` (with the user action's `action` token), `ViewRenderData`; worker-to-host calls `HostCallName` (`project.*`, `assets.*`, `storage.*`, `network.fetch`, `files.pick`, `files.save`, `clipboard.copyText`), `HostCallArgs`, `HostCallResults`, `HostCall`, `HostCallAnswer`, `HOST_CALL_PERMISSIONS`; `CanvasHandover`; `HeartbeatPing` and `HeartbeatPong`; `AppHostMessage`, `AppWorkerMessage`. The content methods of protocol 1 are unchanged.
+
+### Migration from 1.30.0
+
+None for plugins: every new member is optional, and a `Command` written for 1.30.0 (no argument, returning nothing) still fits. A host that calls `Command.run` passes the context when it has one. A host that reads `PluginContributions` sees fifteen more optional fields.
+
 ## 1.30.0 — 2026-11-25
 
 The vanilla files that changed (ADR 0136 D11; Plan D brief B823). `API_VERSION` is `1.30.0`. 1.28.0 stays reserved for Plan C's brief B782. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.

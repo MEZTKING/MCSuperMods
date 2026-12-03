@@ -15,6 +15,8 @@ import type { TargetFacts } from './target';
 
 /**
  * What an {@link ElementTemplate} knows when it builds its data.
+ *
+ * @stable
  */
 export interface TemplateContext {
   /** The new element's id. */
@@ -62,6 +64,8 @@ export interface TemplateContext {
  *   }),
  * };
  * ```
+ *
+ * @stable
  */
 export interface ElementTemplate {
   /** Unique across all plugins; the host uses it in `data-testid="template-<id>"`. */
@@ -108,6 +112,8 @@ export interface ElementTemplate {
 
 /**
  * One element of a {@link ContentBundle}.
+ *
+ * @stable
  */
 export interface ContentBundleElement {
   /** The element id. */
@@ -124,6 +130,8 @@ export interface ContentBundleElement {
 
 /**
  * One generated binary of a {@link ContentBundle}. Never a Mojang asset.
+ *
+ * @stable
  */
 export interface ContentBundleAsset {
   /** The namespace the asset belongs to. */
@@ -137,6 +145,8 @@ export interface ContentBundleAsset {
 /**
  * Elements and assets a starter or example adds to a project in one go. Bundles are
  * self-contained: every reference is a vanilla id or an id inside the same bundle.
+ *
+ * @stable
  */
 export interface ContentBundle {
   /** The elements to add. */
@@ -147,6 +157,8 @@ export interface ContentBundle {
 
 /**
  * What a {@link ProjectStarter} or {@link ExampleProject} knows when it builds its bundle.
+ *
+ * @stable
  */
 export interface BundleContext {
   /** The project's own namespace (derived from the folder name, or the open project's). */
@@ -169,6 +181,8 @@ export interface BundleContext {
 
 /**
  * Fields every {@link StarterParameter} has. Since 1.0.0 (ADR 0040).
+ *
+ * @stable
  */
 export interface StarterParameterBase {
   /** Parameter id, unique within the starter; the key in {@link BundleContext.values}. */
@@ -187,6 +201,8 @@ export interface StarterParameterBase {
 
 /**
  * A free-text parameter. Since 1.0.0.
+ *
+ * @stable
  */
 export interface StringStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -201,6 +217,8 @@ export interface StringStarterParameter extends StarterParameterBase {
 
 /**
  * A number parameter. Since 1.0.0.
+ *
+ * @stable
  */
 export interface NumberStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -217,6 +235,8 @@ export interface NumberStarterParameter extends StarterParameterBase {
 
 /**
  * A yes or no parameter. Since 1.0.0.
+ *
+ * @stable
  */
 export interface BooleanStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -227,6 +247,8 @@ export interface BooleanStarterParameter extends StarterParameterBase {
 
 /**
  * A colour parameter; its value is a `#rrggbb` string with lower-case hex digits. Since 1.0.0.
+ *
+ * @stable
  */
 export interface ColourStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -237,6 +259,8 @@ export interface ColourStarterParameter extends StarterParameterBase {
 
 /**
  * A parameter whose value is one of a fixed list. Since 1.0.0.
+ *
+ * @stable
  */
 export interface ChoiceStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -267,6 +291,8 @@ export interface ChoiceStarterParameter extends StarterParameterBase {
  *   min: 1,
  * };
  * ```
+ *
+ * @stable
  */
 export interface SetStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -302,6 +328,8 @@ export interface SetStarterParameter extends StarterParameterBase {
  *   maxSize: 64,
  * };
  * ```
+ *
+ * @stable
  */
 export interface ImageStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -331,6 +359,8 @@ export interface ImageStarterParameter extends StarterParameterBase {
  *   maxBytes: 16_777_216,
  * };
  * ```
+ *
+ * @stable
  */
 export interface AudioStarterParameter extends StarterParameterBase {
   /** The parameter's value type. */
@@ -354,6 +384,8 @@ export interface AudioStarterParameter extends StarterParameterBase {
  *   { id: 'colour', label: 'Colour', type: 'colour', default: '#d01a3c', group: 'Ore' },
  * ];
  * ```
+ *
+ * @stable
  */
 export type StarterParameter =
   | StringStarterParameter
@@ -370,6 +402,8 @@ export type StarterParameter =
  * armour), `blocks`, `food`, `mobs`, `scripts`, `worlds` (dimensions; since 1.5.0, ADR 0051) or
  * `magic` (status effects; since 1.6.0, ADR 0055) or `vehicles` (since 1.17.0, ADR 0091) or `games`
  * (game kits such as a Skyblock or an arena; since 1.22.0, ADR 0113 D8). Since 1.1.0.
+ *
+ * @stable
  */
 export type CreatorGroup =
   | 'gear'
@@ -385,6 +419,8 @@ export type CreatorGroup =
 /**
  * How a {@link ProjectStarter} appears in the host's Creator, the guided flow with a live
  * preview (ADR 0043). Since 1.1.0.
+ *
+ * @stable
  */
 export interface StarterCreatorInfo {
   /** The Creator group the flow is listed under. */
@@ -397,6 +433,8 @@ export interface StarterCreatorInfo {
  * The kind of game a game type is, as the host's catalogue of game types groups them by chip
  * (ADR 0132): `survival`, `battle`, `team`, `minigame`, `party`, `chase`, `creative`, `course`
  * or `economy`. Since 1.27.0.
+ *
+ * @stable
  */
 export type GameCategory =
   | 'survival'
@@ -413,6 +451,8 @@ export type GameCategory =
  * How a {@link ProjectStarter} that makes a game appears in the host's catalogue of game types
  * (ADR 0132): its kind of game and how many players it is made for. Whether it plays without
  * mods is not declared here: the host works it out from the bundle. Since 1.27.0.
+ *
+ * @stable
  */
 export interface StarterGameInfo {
   /** The kind of game, the catalogue's chip and first pill. */
@@ -427,6 +467,8 @@ export interface StarterGameInfo {
 
 /**
  * One entry of the host's "New project" starter list.
+ *
+ * @stable
  */
 export interface ProjectStarter {
   /** Unique across all plugins. */
@@ -492,6 +534,8 @@ export interface ProjectStarter {
 
 /**
  * One entry of the host's Examples gallery.
+ *
+ * @stable
  */
 export interface ExampleProject {
   /** Unique across all plugins. */

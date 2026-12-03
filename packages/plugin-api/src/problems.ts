@@ -8,11 +8,15 @@ import type { ResourceLocation } from './json';
 
 /**
  * How serious a {@link Problem} is. An `error` stops an export; `warning` and `info` do not.
+ *
+ * @stable
  */
 export type ProblemSeverity = 'error' | 'warning' | 'info';
 
 /**
  * A single diagnostic shown to the user in the problems panel.
+ *
+ * @stable
  */
 export interface Problem {
   /** How serious the problem is. */
@@ -42,6 +46,8 @@ export interface Problem {
 /**
  * Receives problems as they are found. Supplied by the host to exporters and other
  * long-running contributions.
+ *
+ * @stable
  */
 export interface ProblemReporter {
   /**

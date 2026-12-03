@@ -8,10 +8,12 @@
  * @packageDocumentation
  */
 
-import type { Json, ResourceLocation } from './json';
+import type { Json, JsonObject, ResourceLocation } from './json';
 
 /**
  * Bookkeeping information attached to every {@link Element}. It never affects lowering.
+ *
+ * @stable
  */
 export interface ElementMeta {
   /** Creation time as an ISO 8601 UTC timestamp, for example `2026-11-04T12:00:00.000Z`. */
@@ -25,10 +27,21 @@ export interface ElementMeta {
    * flow with the values it was built from. Since 1.1.0.
    */
   creator?: ElementCreatorMeta;
+  /**
+   * Plugins' own bags on this element, by plugin id (ADR 0137 D2 `studioSections`): a plugin
+   * reads and writes only its own, through a section with `where: 'meta'` or a changeset with
+   * `where: 'meta'`. Saved with the element, sorted keys; a bag left empty is removed. Never
+   * affects lowering by itself (an expander of the same plugin may read it). Since 1.31.0.
+   *
+   * @experimental
+   */
+  plugins?: Record<string, JsonObject>;
 }
 
 /**
  * Where a Creator-made element came from (ADR 0043 D4). Since 1.1.0.
+ *
+ * @stable
  */
 export interface ElementCreatorMeta {
   /** The `ProjectStarter.id` of the flow that built the element. */
@@ -51,6 +64,8 @@ export interface ElementCreatorMeta {
  * turned into output files by its kind's {@link ElementKind.lower} function.
  *
  * @typeParam D - The shape of the element's data, as described by its kind's schema.
+ *
+ * @stable
  */
 export interface Element<D extends Json = Json> {
   /** Version of the element file format, used by `@msm/core` to migrate old files. */
@@ -69,6 +84,8 @@ export interface Element<D extends Json = Json> {
  * A binary file stored in a project, such as a texture, a sound or a model.
  *
  * The bytes are held by the project storage, not by this record.
+ *
+ * @stable
  */
 export interface Asset {
   /** POSIX path relative to the namespace's asset root, for example `textures/block/ruby.png`. */
@@ -79,6 +96,8 @@ export interface Asset {
 
 /**
  * A namespace groups elements and assets that share the same resource-location namespace.
+ *
+ * @stable
  */
 export interface Namespace {
   /** The namespace name, for example `my_mod`. Lower-case. */
@@ -91,6 +110,8 @@ export interface Namespace {
 
 /**
  * A whole MSM project as held in memory.
+ *
+ * @stable
  */
 export interface Project {
   /** Version of the project file format, used by `@msm/core` to migrate old projects. */

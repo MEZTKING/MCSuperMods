@@ -9,11 +9,15 @@
  *
  * Element data, project settings and JSON output files are all typed as `Json` so that the
  * project can always be persisted as plain JSON files.
+ *
+ * @stable
  */
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /**
  * A JSON object: string keys mapped to {@link Json} values.
+ *
+ * @stable
  */
 export type JsonObject = { [key: string]: Json };
 
@@ -24,5 +28,7 @@ export type JsonObject = { [key: string]: Json };
  * Resource locations are lower-case. This type only enforces the presence of a colon; the
  * full character-set validation is performed by `@msm/core` when a project is loaded or an
  * element is created.
+ *
+ * @stable
  */
 export type ResourceLocation = `${string}:${string}`;

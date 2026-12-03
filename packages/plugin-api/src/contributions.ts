@@ -6,6 +6,8 @@
  * @packageDocumentation
  */
 
+import type { CommandContext, CommandPlacement, CommandResult } from './app/commands';
+import type { AppContributions } from './app/points';
 import type { MaybePromise } from './async';
 import type { Json } from './json';
 import type { ElementTemplate, ExampleProject, ProjectStarter } from './library';
@@ -22,6 +24,8 @@ import type { Target, TargetFacts } from './target';
  * output files that represent it for a given target.
  *
  * @typeParam D - The shape of the data of elements of this kind.
+ *
+ * @stable
  */
 export interface ElementKind<D extends Json = Json> {
   /** Kind id, a resource location such as `minecraft:recipe`. Unique across all plugins. */
@@ -103,6 +107,8 @@ export interface ElementKind<D extends Json = Json> {
 
 /**
  * A custom editor for one element kind. Kinds without one use the schema-driven form.
+ *
+ * @stable
  */
 export interface EditorContribution {
   /** The {@link ElementKind.id} this editor edits. */
@@ -113,6 +119,8 @@ export interface EditorContribution {
 
 /**
  * Everything an {@link Exporter} receives for one export run.
+ *
+ * @stable
  */
 export interface ExporterInput {
   /** The project's name, used for archive and folder names. */
@@ -149,6 +157,8 @@ export interface ExporterInput {
 /**
  * One user-facing option of an {@link Exporter}, rendered by the host's export dialog.
  * Only boolean options exist in 0.6.0. Since 0.6.0.
+ *
+ * @stable
  */
 export interface ExporterOption {
   /** Option id, unique within the exporter; the key in {@link ExporterInput.options}. */
@@ -165,6 +175,8 @@ export interface ExporterOption {
 
 /**
  * Packages output files into a deliverable, such as pack zips or a mod jar.
+ *
+ * @stable
  */
 export interface Exporter {
   /** Exporter id, for example `vanilla-packs`. Unique across all plugins. */
@@ -188,6 +200,8 @@ export interface Exporter {
 
 /**
  * A file the user chose to import.
+ *
+ * @stable
  */
 export interface ImportedFile {
   /** The file's base name including its extension, for example `ruby_golem.bbmodel`. */
@@ -198,6 +212,8 @@ export interface ImportedFile {
 
 /**
  * What an {@link Importer} produced from one file.
+ *
+ * @stable
  */
 export interface ImportResult {
   /** New elements to add to the project. */
@@ -210,6 +226,8 @@ export interface ImportResult {
 
 /**
  * Converts an external file type into elements and assets.
+ *
+ * @stable
  */
 export interface Importer {
   /** Importer id, for example `blockbench`. Unique across all plugins. */
@@ -229,20 +247,77 @@ export interface Importer {
 }
 
 /**
- * An entry in the command palette.
+ * A command: an entry in the command palette and, since 1.31.0, wherever
+ * {@link Command.placement} puts it (ADR 0137 D2 `commands`). Its default keys are given by the
+ * `shortcuts` point ({@link ShortcutContribution}). The host shows the plugin's name beside it,
+ * finds it in search by its title and {@link Command.words}, and allows at most 50 a plugin.
+ *
+ * @example
+ * ```ts
+ * const command: Command = {
+ *   id: 'sample.greetings.add',
+ *   title: 'Add a greeting',
+ *   placement: ['palette', 'toolbar-more'],
+ *   run: () => ({
+ *     changeset: {
+ *       title: 'Add a greeting',
+ *       changes: [{ op: 'add', id: 'sample:hello', kind: 'sample:greeting', data: { message: 'Hello' } }],
+ *     },
+ *   }),
+ * };
+ * ```
+ *
+ * @stable
  */
 export interface Command {
   /** Command id, for example `msm.blocks-items.new-block`. Unique across all plugins. */
   id: string;
   /** Title shown in the palette, in British English. */
   title: string;
-  /** Runs the command. */
-  run(): void | Promise<void>;
+  /**
+   * One plain sentence about what it does, shown with it in the palette. Since 1.31.0.
+   *
+   * @experimental
+   */
+  description?: string;
+  /**
+   * More words search finds it by, besides its title. Since 1.31.0.
+   *
+   * @experimental
+   */
+  words?: readonly string[];
+  /**
+   * Where it appears besides the palette; the palette only when absent. Since 1.31.0.
+   *
+   * @experimental
+   */
+  placement?: readonly CommandPlacement[];
+  /**
+   * For `element-menu`: the kinds whose elements' menus show it. Since 1.31.0.
+   *
+   * @experimental
+   */
+  kinds?: readonly string[];
+  /**
+   * Runs the command, on a user action. A third-party command has 10 s, with "Working… Stop"
+   * shown after 1 s, and may return a changeset or a dialog to open ({@link CommandResult}).
+   *
+   * The context parameter and the result are since 1.31.0 (experimental): hosts pass the
+   * context to every plugin command from then on. It is optional in the type so that commands
+   * written for earlier versions, which take no argument and return nothing, keep fitting.
+   *
+   * @param context - What the command may reach ({@link CommandContext}).
+   * @returns Nothing, or a {@link CommandResult}, or a Promise of either.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: commands written before 1.31.0 return void, which `undefined` would refuse.
+  run(context?: CommandContext): MaybePromise<void | CommandResult>;
 }
 
 /**
  * The registry ids a {@link ProjectValidator} may look up: vanilla ids of the target plus the
  * project's own ids, as the host's registry index sees them.
+ *
+ * @stable
  */
 export interface ValidationRegistry {
   /**
@@ -262,6 +337,8 @@ export interface ValidationRegistry {
 
 /**
  * Everything a {@link ProjectValidator} receives. Carries no Node or DOM types.
+ *
+ * @stable
  */
 export interface ValidationInput {
   /** Every element of the project (all kinds), in a stable order. */
@@ -288,6 +365,8 @@ export interface ValidationInput {
  *       : [],
  * };
  * ```
+ *
+ * @stable
  */
 export interface ProjectValidator {
   /** Unique id, for example `msm.worldgen.feature-order`. */
@@ -312,6 +391,8 @@ export interface ProjectValidator {
  * Where an {@link ElementPatch} comes from: the element and the place in its data that caused it,
  * so the host can report a problem found in patched data on the element the user edits. Since
  * 1.15.0 (ADR 0082 D9).
+ *
+ * @stable
  */
 export interface ElementPatchOrigin {
   /** The id of the element that caused the patch, for example a rule book's id. */
@@ -337,6 +418,8 @@ export interface ElementPatchOrigin {
  *   origin: { elementId: 'example:rules', pointer: '/rules/0' },
  * };
  * ```
+ *
+ * @stable
  */
 export interface ElementPatch {
   /** The id of the element whose copy is changed. */
@@ -356,6 +439,8 @@ export interface ElementPatch {
 /**
  * Everything a {@link ProjectExpander} receives. Carries no Node or DOM types. Since 1.15.0
  * (ADR 0082 D9).
+ *
+ * @stable
  */
 export interface ExpansionInput {
   /**
@@ -369,6 +454,8 @@ export interface ExpansionInput {
 
 /**
  * What a {@link ProjectExpander} returns. Since 1.15.0 (ADR 0082 D9).
+ *
+ * @stable
  */
 export interface ExpansionResult {
   /** The changes to apply to copies of elements, in order. */
@@ -392,6 +479,8 @@ export interface ExpansionResult {
  *   expand: ({ elements }) => ({ patches: [], problems: [] }),
  * };
  * ```
+ *
+ * @stable
  */
 export interface ProjectExpander {
   /** Unique id, for example `msm.rules.expand`. */
@@ -414,9 +503,12 @@ export interface ProjectExpander {
 
 /**
  * Everything one plugin contributes. Every field is optional; omit the ones a plugin does not
- * use.
+ * use. Since 1.31.0 it also carries the app points of {@link AppContributions} (experimental),
+ * which change the app itself (ADR 0137).
+ *
+ * @stable
  */
-export interface PluginContributions {
+export interface PluginContributions extends AppContributions {
   /** Element kinds; see {@link ElementKind}. */
   elementKinds?: ElementKind[];
   /** Custom editors; see {@link EditorContribution}. */
@@ -427,7 +519,10 @@ export interface PluginContributions {
   targets?: Target[];
   /** Importers; see {@link Importer}. */
   importers?: Importer[];
-  /** Command palette entries; see {@link Command}. */
+  /**
+   * Commands; see {@link Command}. A third-party plugin may use them from 1.31.0 (manifest
+   * version 2, an experimental point).
+   */
   commands?: Command[];
   /** paths to extra mcdoc files, relative to the plugin package */
   schemas?: string[];

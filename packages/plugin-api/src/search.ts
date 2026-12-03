@@ -34,6 +34,8 @@ import type { Problem } from './problems';
  *   vanillaIds: ['minecraft:experience_bottle'],
  * };
  * ```
+ *
+ * @stable
  */
 export interface SearchWordGroup {
   /** The idea's own word, also a word of the group, for example `sword`. */
@@ -62,6 +64,8 @@ export interface SearchWordGroup {
 /**
  * Colour names with their colour, for example `crimson` and `blood red` for `#b02e26`, so that
  * a colour typed in words answers a colour question. Since 1.23.0 (ADR 0124 D5, D7).
+ *
+ * @stable
  */
 export interface SearchColour {
   /** The names, for example `light blue` and `sky blue`. At least one. */
@@ -73,6 +77,8 @@ export interface SearchColour {
 /**
  * The words of one plugin's area: word groups and colour names. Since 1.23.0 (ADR 0124 D5).
  * A plugin cannot add stop words or intent words; those are the search's own.
+ *
+ * @stable
  */
 export interface SearchVocabulary {
   /** Groups of words that mean one idea; see {@link SearchWordGroup}. */
@@ -81,7 +87,11 @@ export interface SearchVocabulary {
   colours?: SearchColour[];
 }
 
-/** The sorts of made thing a {@link SearchBehaviour} can describe. Since 1.23.0. */
+/**
+ * The sorts of made thing a {@link SearchBehaviour} can describe. Since 1.23.0.
+ *
+ * @stable
+ */
 export type SearchBehaviourSubject = 'item' | 'block' | 'mob' | 'vehicle';
 
 /**
@@ -101,6 +111,8 @@ export type SearchBehaviourSubject = 'item' | 'block' | 'mob' | 'vehicle';
  *   rule: { trigger: { type: 'block_broken', block: '$thing' }, steps: [{ type: 'give_experience', amount: 5 }] },
  * };
  * ```
+ *
+ * @stable
  */
 export interface SearchBehaviour {
   /** Unique within the plugin, for example `drops-xp`. */
@@ -130,7 +142,11 @@ export interface SearchBehaviour {
   beside?: { starter: string; values: Record<string, Json> };
 }
 
-/** The sorts of thing a {@link SearchEntryContribution} can open. Since 1.23.0. */
+/**
+ * The sorts of thing a {@link SearchEntryContribution} can open. Since 1.23.0.
+ *
+ * @stable
+ */
 export type SearchEntryOpensType = 'starter' | 'template' | 'example' | 'kind' | 'command';
 
 /**
@@ -138,6 +154,8 @@ export type SearchEntryOpensType = 'starter' | 'template' | 'example' | 'kind' |
  * template, an example, a kind or a command, found by its own title and words, for example
  * "Blue sword" opening the Weapon flow with the colour answered. Its availability follows the
  * thing it opens (that thing's own `supports`). Since 1.23.0 (ADR 0124 D13).
+ *
+ * @stable
  */
 export interface SearchEntryContribution {
   /** Unique within the plugin. */
@@ -162,6 +180,8 @@ export interface SearchEntryContribution {
 /**
  * How the search may answer one question of a flow from the words of a query. Since 1.23.0
  * (ADR 0124 D7, B650 SQ6).
+ *
+ * @stable
  */
 export interface SearchQuestionHint {
   /**
@@ -186,6 +206,8 @@ export interface SearchQuestionHint {
 /**
  * Everything one plugin gives the search, returned by {@link PluginContributions.searchData}.
  * Every field is optional. Since 1.23.0 (ADR 0124 D13).
+ *
+ * @stable
  */
 export interface PluginSearchData {
   /** The words of the plugin's area; see {@link SearchVocabulary}. */
@@ -206,6 +228,8 @@ export interface PluginSearchData {
 /**
  * Size bounds for one plugin's {@link PluginSearchData}; see {@link BUILT_IN_SEARCH_LIMITS} and
  * {@link THIRD_PARTY_SEARCH_LIMITS}. Since 1.23.0.
+ *
+ * @stable
  */
 export interface SearchLimits {
   /**
@@ -233,6 +257,8 @@ export interface SearchLimits {
 
 /**
  * The limits of a built-in plugin (B650: about 2,000 lines are 0.11 MB). Since 1.23.0.
+ *
+ * @stable
  */
 export const BUILT_IN_SEARCH_LIMITS: Readonly<SearchLimits> = Object.freeze({
   lines: 3000,
@@ -248,6 +274,8 @@ export const BUILT_IN_SEARCH_LIMITS: Readonly<SearchLimits> = Object.freeze({
 /**
  * The limits of a third-party plugin, which can name only its own things (ADR 0124 D13).
  * Since 1.23.0.
+ *
+ * @stable
  */
 export const THIRD_PARTY_SEARCH_LIMITS: Readonly<SearchLimits> = Object.freeze({
   lines: 500,
@@ -264,6 +292,8 @@ export const THIRD_PARTY_SEARCH_LIMITS: Readonly<SearchLimits> = Object.freeze({
  * The ids of one plugin's own things, which its search data may name. Build it with
  * {@link searchOwnThingsOf} from a plugin's contributions, or from a sandboxed plugin's
  * description. Since 1.23.0.
+ *
+ * @stable
  */
 export interface SearchOwnThings {
   /** Element kind ids. */
@@ -289,6 +319,8 @@ export interface SearchOwnThings {
  *
  * @param contributions - The plugin's contributions.
  * @returns The ids its search data may name.
+ *
+ * @stable
  */
 export function searchOwnThingsOf(contributions: PluginContributions): SearchOwnThings {
   const questions: Record<string, Record<string, readonly string[]>> = {};
@@ -314,6 +346,8 @@ export function searchOwnThingsOf(contributions: PluginContributions): SearchOwn
 
 /**
  * What {@link validateSearchContributions} returns. Since 1.23.0.
+ *
+ * @stable
  */
 export interface SearchValidation {
   /**
@@ -381,6 +415,8 @@ function pointer(parts: readonly (string | number)[]): string {
  * @param own - The ids of the plugin's own things.
  * @param limits - The limits to apply; defaults to {@link THIRD_PARTY_SEARCH_LIMITS}.
  * @returns The lines that passed and the problems found.
+ *
+ * @stable
  */
 export function validateSearchContributions(
   input: unknown,
