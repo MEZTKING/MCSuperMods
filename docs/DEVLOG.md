@@ -12557,3 +12557,31 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - Open in my launcher after Export as a map (the 4 s toast action) and a map that needs its mod are not covered by an e2e yet.
 - A MultiMC root without Prism and the CurseForge profile (B768's notes) have no e2e yet.
+
+## 2026-12-03 — executor — B847 changes by plugins: the review sheet, fixes and suggestions
+
+**What**
+- A plugin's changeset now goes through `changeset/plugin-changeset.ts` (new; ADR 0137 D5): checked whole against the mod first (an id taken or missing, a bad id, a kind the app does not know, a thing of another plugin's kind, a file outside the mod or one that is not a picture or sound refuses everything, `plugin.refused`), then either applied at once with **Undo** in the toast, or shown first in the review sheet when it touches more than the thing that is open, removes or renames anything, or touches more than ten things. Applied, it is one undo step "<plugin>: <title>", pictures included (new pictures and written-over ones come back with the same Undo). If the mod changed while the sheet was open, it is checked again before anything is applied.
+- The review sheet (`components/plugins/ChangeSheet.tsx`, a lazy chunk of 6.6 kB): "<plugin> wants to change n things", one plain row per thing ("Add Ruby Block", "Rename Old Stone", "Remove Spare Block", "Write the file ruby.png"), **See it** on a thing with a live view (the mod drawn as it would be, with the views the AI helper's See it uses), **Do it** and **Not now**; past 200 rows it counts the rest.
+- The host gates a returned changeset before the app sees it, in the app's sandbox host and the plugin kit's test host alike (`returnedChangesetRefusal`, `CHANGESET_MAX_CHANGES` = 1,000, pinned by the kit's contract test): no `project:write` is `plugin.permission-denied`; a command's or a fix's changeset that answers no user action is `plugin.change-not-asked`; more than 1,000 changes is `plugin.too-large`; an unknown change or a file outside the mod is `plugin.bad-request`. Hook suggestions and AI tool cards need the permission but no action (they are never applied by themselves). Refusals are counted in the plugin's permission log and the plugin stays on.
+- Things to fix: a problem whose code a running plugin explains (`fixes`, codes in its own namespace only) reads as the plugin's sentence "(from <plugin>)" with Show me and its own **Fix it: <button>**; Fix it asks the plugin with a fresh user action token and applies the answer by the same rules. Suggestions are listed as "<plugin> suggests …" with **Do it** and **No thanks** (`PluginSuggestions` in App); nothing calls `add` yet, as hooks are B855's.
+- The hostile plugin (1.2.0) now declares `project:write` and has four changeset attacks: without the user's action, a file at `../../../outside.txt`, 10,000 changes, and things of another plugin's kind written over; rows `changesets` and `changesets in the app` in `refusals.json`, read by both the app's and the kit's tests.
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`, `node tools/check-deps/index.ts`: OK.
+- App tests: 499 files, 5,422 tests; one failure, `components/UpgradeModpackMods.test.tsx` "asks Modrinth nothing before the click", seen only while the app build ran beside the tests and passing three times alone (not this brief's files; it reads `onMovesChange`'s value right after the text appears, without waiting). New: `plugin-changeset.test.ts` (13: one undo step restores everything with pictures, small change applied, large shown with Not now changing nothing, no sheet refuses, re-check after the sheet, D5's rule, refused whole, the host's gate, a plugin fix clearing its problem through the real registry and sandbox, a fix without the action token refused, suggestions), `components/plugin-change-sheet.test.tsx` (7, `expectPlain`), and the hostile changesets in `plugins-hostile.test.ts`.
+- `@msm/plugin-kit` tests: 35 passed (the contract test now compares the gate case by case; the harness test's fix uses a real `set` change and `project:write`).
+- e2e `plugins-path` under xvfb: 5 of 5.
+- `pnpm --filter @msm/app build` and check-size: renderer 21,457,977 bytes (20.46 MB of 21; stop line 20.5, now 37 kB under; +18 kB on B846's figure), first paint 5,630,193 bytes (5.37 MB, stop line 5.5; +8.6 kB on B846's figure: the collector, the suggestions list and the Things to fix rows). The asar was not built.
+
+**Decisions**
+- The planner lives in `changeset/plugin-changeset.ts`; `plugin-commands.ts` keeps B846's exports (`pluginChangeItems`, `isChangeset`, `applyPluginChangeset(session, request, mayWrite)` with its signature) and delegates. A request carries `openElementId` (the menu's element, else the open one) for D5's rule.
+- "Another plugin's namespace" is read as a kind whose namespace is another running third-party plugin's id namespace: only that plugin may add or change such things. The app's own kinds may be changed by any plugin with `project:write`.
+- A changeset that must be shown first is refused when there is no sheet to show it in. Still refused for now: a plugin's own notes on a thing (`where: 'meta'`, `pluginMeta`) and removing a picture (`remove-asset`), which the session's changeset path cannot do yet.
+- View events' changesets are left to the view kit (B851, B852): ADR 0137 says an edit of the element being edited is an ordinary edit.
+- The undo label needed no change to `project-session.ts`: `applyChangeset(items, label, options)` already takes it. App's `project:write` check from main's state stays as a second check.
+
+**Next**
+- B855: call `PluginSuggestions.add` with hook results; B851/B852: gate `viewEvent` changesets.
+- `remove-asset` and the plugin bag on a thing need a session path.
+- `UpgradeModpackMods.test.tsx` should wait for `onMovesChange` before reading it.
