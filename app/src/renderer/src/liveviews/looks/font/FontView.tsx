@@ -7,7 +7,7 @@
  */
 
 import type { Element, Json, Project } from '@msm/plugin-api';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { VanillaSoundReader } from '../../../audio/vanilla-sounds';
 import type { VanillaAssetReader } from '../../../preview/model-chain';
 import { FIDELITY_LABELS, type Fidelity, weakest } from '../../frame/fidelity';
@@ -280,7 +280,9 @@ function LineCanvas(props: {
   const { layout, entries, scale } = props;
   const ref = useRef<HTMLCanvasElement>(null);
   const size = lineCanvasSize(layout.width, scale);
-  useEffect(() => {
+  // Drawn in the same commit that sets the canvas's size and width, so the line is never shown
+  // (or read by a test) sized but blank.
+  useLayoutEffect(() => {
     const context = ref.current?.getContext('2d') ?? null;
     if (context === null) return;
     drawLine(context, layout, entries, scale, sheetCanvas);
