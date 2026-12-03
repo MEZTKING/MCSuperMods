@@ -12432,3 +12432,22 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - A key rebinding screen (none exists) would fill `userKeys`.
 - The hostile plugin could add a command asking for Ctrl+C and 51 commands (B862).
 - The renderer is 52 kB under its stop line.
+## 2026-12-03 — executor — B769 Play with friends: the local server panel
+
+**What**
+- New `app/src/renderer/src/components/instances/ServerPanel.tsx` (a lazy chunk, 13 kB): Play with friends in one dialog, in three steps. The card: the mod is saved and built, main's plan for `{ kind: 'server' }` says what will be made (main's sentences through `plainSentence`), **Make the server** calls `localServer.prepare`; skipped when the ask setting says not to ask or the server is already there. The EULA: the Java found or main's plain reason, the link to the Minecraft EULA, a tick box the user ticks themselves; **Start the server** stays off until it is ticked (and while no Java was found), then `acceptEula(folder, { accepted: true, at })` and `start`. The panel: main's state words, for people on the same network a sentence and **Copy the address for friends**, that friends need the same mods, one sentence that friends outside the home network need the user's own router set up (MCSuperMods changes nothing there), **Join** (`instances.launch` with `{ kind: 'test', join: { host: '127.0.0.1', port } }`), **Restart the server** (builds the mod again, `restart`), **Stop**, and Start again when stopped. Names, files, addresses, the port, the folder and Java's path are under More options; the log under its own "The server's log". Another mod's running server is named, with Stop; after it stops this mod's server is offered.
+- New `server-words.ts` (static): the words, `PLAY_WITH_FRIENDS_SEARCH` (title, sentence and words for the search, in the shape of a palette command line), `openPlayWithFriends`/`closePlayWithFriends`, `playWithFriendsAvailable` and `ServerPanelHost` (the lazy panel while open).
+- `components/play/PlayControls.tsx`: the menu entry **Play with friends** (only when the preload offers `localServer`) and `<ServerPanelHost />`.
+- Tests: `app/test/components/instances/server-panel.test.tsx` (18), through a stub of main's local server: the whole way on both targets (card, Make, EULA, Start, running, Copy, Join, Restart, Stop) with `expectPlain` on each default view; the EULA cannot be skipped (no acceptance and no start without the tick, ticked and unticked again); a server made before without the EULA; back to the tick when the server stops for the EULA; no Java; a blocked build; Join without the test instance; another mod's server; the keyboard (focus on each step's main button, Escape leaves the server running); the Play menu entry and `openPlayWithFriends`.
+- Checks: `pnpm lint`, `pnpm typecheck`, the app's tests (495 files, 5388 tests), one `pnpm --filter @msm/app build`; check-size: renderer 20.5 MB of 21, first paint 5.4 of 6 (app.asar not measured: no `dist:dir`). Screenshots at 1280 and 1920, scale 2, of the card, the EULA, no Java, running and running with More options open, through a temporary harness (removed), in the scratchpad's `shots/B769/`.
+
+**Decisions**
+- The server always gets the content jar (`playsWithoutMods: false`): a server for a game without mods gets no data pack from main yet, so it would run without the game.
+- The address with its port is never in the default view: a Copy button carries it, and More options shows it.
+- The quit question (B763 left it to the renderer) is not here: it needs main's close guard to know a server runs. The panel says instead that closing MCSuperMods stops the server.
+
+**Next**
+- B846 or the main session: add the palette command `playWithFriends` from `PLAY_WITH_FRIENDS_SEARCH`, its handler `openPlayWithFriends()` (App.tsx), so the search finds "play with friends", "server", "multiplayer".
+- B735: pass `onPlayWithFriends={openPlayWithFriends}` (from `components/instances/server-words.ts`) to the Test and share tab.
+- Main: the quit question in `close-guard.ts`; a data pack (or world) for a server of a game that plays without mods.
+- B770: e2e through `play-menu-friends`, `server-make`, `server-eula-tick`, `server-start`, `server-state`, `server-join`, `server-stop`. B771: guide words as in `SERVER_WORDS`.
