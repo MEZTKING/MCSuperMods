@@ -30,6 +30,7 @@ import {
 } from '../src/renderer/src/shortcuts';
 import type { PluginManifest } from '../src/shared/platform';
 import { stubPluginsPlatform, vmWorkers } from './helpers/plugins-fixtures';
+import { makePng } from './helpers/synthetic-jar';
 import { newSession } from './session-fixture';
 
 const point = (pluginId: string, data: Record<string, unknown>): PluginPointEntry => ({
@@ -371,7 +372,8 @@ describe('running a plugin command', () => {
     expect(session.snapshot.undoLabel).toBe('Board tools: Mark demo:greet');
     expect(said.at(-1)).toEqual({
       kind: 'info',
-      text: 'Board tools: Mark demo:greet. Undo takes it back.',
+      text: 'Board tools: Mark demo:greet.',
+      undo: true,
     });
     session.undo();
     expect(
@@ -392,7 +394,7 @@ describe('running a plugin command', () => {
   });
 });
 
-describe('the changeset seam, applied directly until B847', () => {
+describe('the changeset seam (B847: checked whole, then applied or shown first)', () => {
   const request = (changes: PluginChangesetRequest['changeset']['changes']) => ({
     command: {
       pluginId: 'tools.board',
@@ -447,6 +449,7 @@ describe('the changeset seam, applied directly until B847', () => {
     );
     expect(answer).toEqual({
       kind: 'error',
+      code: 'plugin.refused',
       text: 'Board tools could not change your mod. MCSuperMods does not know tools:nothing. Nothing was changed.',
     });
     expect(made.snapshot.project).toBe(before);
@@ -471,7 +474,7 @@ describe('the changeset seam, applied directly until B847', () => {
         },
       ],
     } as never;
-    const bytes = new Uint8Array([1, 2]);
+    const bytes = makePng();
     const planned = pluginChangeItems(
       project,
       'tools.board',
