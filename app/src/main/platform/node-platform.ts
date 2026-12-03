@@ -492,6 +492,9 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     serverRunning: (serverDir) => localServer.runs(serverDir),
     // B766: Play without mods and Open this map copy worlds by the map export's plan.
     plainWorlds: createPlainWorlds({ maps: mapExport, msmHome: deps.msmHome }),
+    // B768: the CurseForge profile file is saved where the user chooses.
+    saveFilePath: (opts) => deps.dialogs.saveFilePath(opts),
+    writeFileAtomic: (path, data) => writeFileAtomic(path, data),
   });
 
   const recentChanged = (recent: readonly RecentProject[]): void => {
