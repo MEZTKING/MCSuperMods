@@ -1,0 +1,96 @@
+{
+  "indexVersion": 1,
+  "plugins": [
+    {
+      "author": "Bo",
+      "id": "bo.tidy",
+      "licence": "Apache-2.0",
+      "name": "Tidy count",
+      "pictures": [
+        "bo.tidy/pictures/card.png"
+      ],
+      "sentence": "Counts things.",
+      "source": "https://github.com/bo/bo.tidy",
+      "versions": [
+        {
+          "api": "^1.31.0",
+          "capabilities": [
+            "commands"
+          ],
+          "changelog": "First version.",
+          "date": "2026-11-30",
+          "experimental": [
+            "commands"
+          ],
+          "livePreview": true,
+          "permissions": [
+            "project:read"
+          ],
+          "sha256": "8f2c881ff179730f10a5b0a4cddd93defeef99796309a84c4c408baffa9d9f53",
+          "size": 696,
+          "url": "https://example.org/releases/bo.tidy-1.0.0.msmplugin",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "author": "Ann",
+      "id": "demo.glow",
+      "licence": "MIT",
+      "name": "Glow counter",
+      "pictures": [],
+      "sentence": "Remembers how many times you made something glow.",
+      "source": "https://github.com/ann/demo.glow",
+      "versions": [
+        {
+          "api": "^1.31.0",
+          "capabilities": [
+            "commands"
+          ],
+          "changelog": "Start counting again.",
+          "date": "2026-12-01",
+          "experimental": [
+            "commands"
+          ],
+          "livePreview": true,
+          "permissions": [
+            "storage"
+          ],
+          "sha256": "b09f4f29835df0fce4e40c330315aafd0b945e2742702606c5a9d1f2c4e9d3ef",
+          "size": 734,
+          "url": "https://example.org/releases/demo.glow-1.1.0.msmplugin",
+          "version": "1.1.0"
+        },
+        {
+          "api": "^1.31.0",
+          "capabilities": [
+            "commands"
+          ],
+          "changelog": "First version.",
+          "date": "2026-11-30",
+          "experimental": [
+            "commands"
+          ],
+          "livePreview": true,
+          "permissions": [
+            "storage"
+          ],
+          "sha256": "47a1004936eff166a0ede24090549b065748ea874b7a8c7cee00b007dbcb20e2",
+          "size": 697,
+          "url": "https://example.org/releases/demo.glow-1.0.0.msmplugin",
+          "version": "1.0.0"
+        }
+      ]
+    }
+  ],
+  "recalled": [
+    {
+      "date": "2026-12-02",
+      "id": "demo.glow",
+      "note": "https://github.com/MEZTKING/MCSuperMods-Community/issues/1",
+      "reason": "It counted twice for each glow.",
+      "version": "1.0.0"
+    }
+  ],
+  "updated": "2026-12-02"
+}

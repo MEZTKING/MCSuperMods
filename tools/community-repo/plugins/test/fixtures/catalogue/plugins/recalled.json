@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "recalled": [
+    {
+      "date": "2026-12-02",
+      "id": "demo.glow",
+      "note": "https://github.com/MEZTKING/MCSuperMods-Community/issues/1",
+      "reason": "It counted twice for each glow.",
+      "version": "1.0.0"
+    }
+  ]
+}

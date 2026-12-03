@@ -1,0 +1,15 @@
+{
+  "apiVersion": "^1.31.0",
+  "author": "Bo",
+  "capabilities": ["commands"],
+  "description": "Counts the things in your mod.",
+  "experimental": ["commands"],
+  "id": "bo.tidy",
+  "licence": "Apache-2.0",
+  "main": "main.js",
+  "manifestVersion": 2,
+  "name": "Tidy count",
+  "permissions": ["project:read"],
+  "schemas": [],
+  "version": "1.0.0"
+}

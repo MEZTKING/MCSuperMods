@@ -1,0 +1,8 @@
+# The plugin catalogue (MCSuperMods ADR 0137 D9). Add these lines to the repository's CODEOWNERS.
+# A plugin's own folder (plugins/<id>/) has no code owner, so a version that asks for no more
+# can merge by itself once "Plugin check" passes; these files always need a maintainer.
+/.github/ @MEZTKING
+/plugins/maintainers.json @MEZTKING
+/plugins/recalled.json @MEZTKING
+/plugins/catalogue-key.pub @MEZTKING
+/plugins/*.schema.json @MEZTKING

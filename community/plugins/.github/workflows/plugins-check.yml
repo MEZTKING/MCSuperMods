@@ -1,0 +1,79 @@
+# The plugin catalogue's check of a pull request (MCSuperMods ADR 0137 D9).
+#
+# It downloads each new version's package, checks its size and SHA-256, reads it with the app's
+# own package reader, runs `msm-plugin check` and starts the plugin in the plugin kit's test host,
+# then writes what it found to the run's summary. The tools come from MCSuperMods `main`, never
+# from the pull request.
+#
+# It runs the plugin's code, so it holds no secret and cannot write. Merging is decided by
+# plugins-merge.yml, which reads only the files once this check has passed.
+#
+# Action versions as MCSuperMods' own CI uses them (verify at implementation).
+name: Plugin check
+
+on:
+  pull_request:
+    paths:
+      - "plugins/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: The pull request (merged with its base)
+        uses: actions/checkout@v7
+        with:
+          path: head
+          persist-credentials: false
+      - name: Its base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: MCSuperMods, for the tools
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: Check the plugins
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: >-
+          node msm/tools/community-repo/plugins/cli.ts check
+          --base base --head head --author "$AUTHOR" --download
+          --summary summary.md --json check.json
+      - name: Summary
+        if: always()
+        run: if [ -f summary.md ]; then cat summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Hand the pull request's number to the merge job
+        if: always()
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: mkdir -p out && echo "$NUMBER" > out/number
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: plugin-check
+          path: out
+          retention-days: 7

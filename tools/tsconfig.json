@@ -16,6 +16,8 @@
     { "path": "../packages/targets/mc-26.4" },
     { "path": "../packages/targets/all" },
     { "path": "../packages/plugins/library" },
-    { "path": "../app/tsconfig.node.json" }
+    { "path": "../app/tsconfig.node.json" },
+    { "path": "../app/tsconfig.web.json" },
+    { "path": "../packages/plugin-kit" }
   ]
 }

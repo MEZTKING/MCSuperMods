@@ -12971,3 +12971,52 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B844's follow-up: mirror `FROM_FILES_RULE` into the kit's `rules.ts` with a contract test.
 - B861: consider a `moves?: boolean` on canvas live views (moving frames run continuously while shown).
 - B862: e2e for canvas and view live views.
+
+## 2026-12-03 — executor — B857 The plugin catalogue: format, CI and review tools
+
+**What**
+- New `tools/community-repo/plugins/` (README with how to add a plugin, how to recall one and how to set up the signing key):
+  - `format.ts`: catalogue format version 1. `plugins/<id>/plugin.json` (name, sentence, author, owner, source, licence, pictures, and per version the URL, SHA-256, size, API range, permissions, capabilities, experimental points, `livePreview`, changelog and date), `plugins/recalled.json` (id, version or `*`, reason, date, optional note), `plugins/maintainers.json`, and `plugins/index.json` (`indexVersion` 1). Strict readers that refuse unknown fields; id, version, API range and permissions are checked with `validateManifest` of `@msm/plugin-api`; semver ordering; permissions normalised and compared as main's `permissionsAdded` does.
+  - `index.ts`: reads a checkout's catalogue and builds the index. Plugins are sorted by id, versions newest first, recalls by id then version; keys are sorted, two spaces, a final newline. `updated` is the newest date in it, never the clock, so the same files give the same bytes.
+  - `sign.ts`: Ed25519 with Node's `crypto`. `index.json.sig` is the base64 of the raw 64-byte signature (88 characters), checked against `plugins/catalogue-key.pub` (base64 of the 32 key bytes) with main's own `verifyIndexSignature`. `sign` refuses a key that is not the published one, and an index that is out of date. Checked by hand: the signature equals `openssl pkeyutl -sign -rawin`'s.
+  - `check.ts`: the review of a pull request.
+    - Data stage: which files changed and whether the author may change them. The id belongs to the account that first added it, and so does its namespace. Listed versions never change. A new version must be newer. Permissions grown, the listing, licences and pictures are checked.
+    - Package stage, CI only, through a `Fetcher` function: download, stopped past the stated size; size and SHA-256; main's `readPluginPackage`; manifest against entry; the kit's `checkPlugin` in a temporary folder, with `kit.permission-undeclared` counted as an error; a start in the kit's `createTestHost`; the version before is read to list changed files and contributions.
+    - It ends in a verdict (`refused`, `review` or `auto`) and a Markdown summary: what it adds, what it may do in the app's own words (`permission-words.ts`), what changed, and whether the permissions grew.
+  - `commands.ts` and `cli.ts`: `index`, `sign`, `verify`, `check`, `describe` (a package's version entry for its maker) and `public-key`.
+- New `community/plugins/`, laid out as at the community repository's root, for the main session to push:
+  - `.github/workflows/plugins-check.yml`: `pull_request`, read-only, no secrets; runs the plugin.
+  - `.github/workflows/plugins-merge.yml`: `workflow_run`, trusted. It decides from the files alone after the check passed, posts the summary, then merges `auto` or labels `needs-maintainer`, and dispatches the index workflow.
+  - `.github/workflows/plugins-index.yml`: on push, dispatch and daily. It builds, signs with `MSM_CATALOGUE_SIGNING_KEY`, verifies and commits.
+  - `.github/PULL_REQUEST_TEMPLATE/plugin.md`, `.github/CODEOWNERS` (lines to add), `CONTRIBUTING-plugins.md`.
+  - `plugins/index.json` (the empty index), `recalled.json`, `maintainers.json` (`MEZTKING`), `plugin.schema.json`, `index.schema.json`.
+- `tools/tsconfig.json`: references `app/tsconfig.web.json` (for the permission words) and `packages/plugin-kit`. `tools/community-repo/README.md`: a pointer to `plugins/`.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck`: clean.
+- `pnpm --filter @msm/tools test`: 336 of 336, 22 files. The 22 new tests in `plugins.test.ts` cover:
+  - a wrong hash, both in the entry and a file swapped at the URL;
+  - a grown permission (`review`, with the summary line);
+  - a stolen id: another account's change, an owner change, a namespace taken, and someone else named as owner;
+  - an oversized package, refused before any download;
+  - an unsigned index, another key's signature, and an index changed after signing;
+  - the two-plugin index, byte-stable and equal to the golden file;
+  - auto for a version that asks for the same, from the files alone as well;
+  - a permission hidden from the entry; an undeclared `fetch`; the index edited by hand; files beside `plugin.json`; a changed version;
+  - recalls by maintainers only; a workflow change never being automatic;
+  - the schemas' fields matching the readers'; the community files.
+- The CLI was run by hand: `index --check`, `verify`, `describe`, a data-only `check`, `sign` and `verify` with a throwaway key (since deleted).
+
+**Decisions**
+- Merging is split so that no job both runs plugin code and holds write access or the key:
+  - the check runs the plugin with a read-only token;
+  - the merge job reads only the files, from `refs/pull/<n>/merge` whose second parent must be the checked commit;
+  - so the package stage may only refuse or note, and anything a maintainer must see is decided from the files.
+- The owner of an id also owns its namespace (the part before the first dot), since element kinds are `<namespace>:...`.
+- A version entry carries `capabilities`, `experimental` and `livePreview` beside the ADR's fields, so Get more can show "What it adds" and the labels of ADR 0137 D12 and D13 without downloading packages. `describe` writes them, and the check compares them with the package.
+- Fixture packages are committed (five, under 1 kB each), so the fixture catalogue's hashes are stable; a test packs the sources again and compares them, and `UPDATE_GOLDENS=1` rewrites them.
+
+**Next**
+- The main session pushes `community/plugins/` to MEZTKING/MCSuperMods-Community. The maintainer then makes the key pair (`plugins/README.md`), adds the secret, commits `plugins/catalogue-key.pub` and runs "Plugin index" once.
+- B858: the index URL (raw `plugins/index.json` and `.sig` on the default branch), the public key's 32 bytes in the app, `indexVersion` 1, `recalled` with `*`, and an index whose `updated` is older than the cached one refused.
+- Later (ADR 0137 D13): a scheduled run of every listed plugin's newest version against each new app release.

@@ -1,0 +1,113 @@
+# The plugin catalogue's merge decision (MCSuperMods ADR 0137 D9, question 1's default).
+#
+# After "Plugin check" finishes on a pull request, this reads the pull request's files as data
+# (it never downloads or runs a plugin) and decides with the same tool:
+# - `auto`: a version that asks for the same or fewer permissions, from the plugin's owner,
+#   touching only that plugin's folder: merged here once the check passed;
+# - `review`: a new plugin, a version that asks for more, a listing change, anything outside a
+#   plugin's folder, a maintainer's change: labelled `needs-maintainer` for a maintainer;
+# - `refused`: the check's errors stand; nothing is merged.
+# It posts what it found on the pull request either way. The artifact of the check gives only
+# the pull request's number; the pull request's head must be the commit the check ran on.
+#
+# Action versions as MCSuperMods' own CI uses them (verify at implementation).
+name: Plugin merge
+
+on:
+  workflow_run:
+    workflows: [Plugin check]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  decide:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: plugin-check
+          path: in
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Which pull request
+        id: pr
+        run: |
+          number="$(tr -d '[:space:]' < in/number)"
+          case "$number" in ''|*[!0-9]*) echo "Not a pull request number."; exit 1;; esac
+          gh api "repos/$REPO/pulls/$number" > pr.json
+          if [ "$(jq -r .state pr.json)" != open ]; then echo "The pull request is closed."; exit 1; fi
+          if [ "$(jq -r .head.sha pr.json)" != "$RUN_SHA" ]; then
+            echo "The pull request changed after the check ran; the next check decides."; exit 1
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "author=$(jq -r .user.login pr.json)" >> "$GITHUB_OUTPUT"
+      - name: The pull request's files, as data only
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          git init -q data
+          git -C data fetch -q --no-tags --depth=2 "https://github.com/$REPO" "+refs/pull/$NUMBER/merge:refs/check/merge"
+          set -- $(git -C data rev-list --parents -n 1 refs/check/merge)
+          if [ "$#" -ne 3 ] || [ "$3" != "$RUN_SHA" ]; then echo "The merge ref is not of the checked commit."; exit 1; fi
+          git -C data worktree add -q --detach ../base "$2"
+          git -C data worktree add -q --detach ../head "$1"
+      - name: MCSuperMods, for the tools
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: Decide from the files
+        id: check
+        env:
+          AUTHOR: ${{ steps.pr.outputs.author }}
+        run: >-
+          node msm/tools/community-repo/plugins/cli.ts check
+          --base base --head head --author "$AUTHOR"
+          --summary summary.md --github-output "$GITHUB_OUTPUT" || true
+      - name: Say what was found
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          {
+            echo "The full check (packages downloaded and started): **$CONCLUSION**, $RUN_URL"
+            echo
+            cat summary.md
+          } > comment.md
+          gh api "repos/$REPO/issues/$NUMBER/comments" -F body=@comment.md > /dev/null
+      - name: Merge a version that asks for no more
+        if: steps.check.outputs.verdict == 'auto' && env.CONCLUSION == 'success'
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          gh api -X PUT "repos/$REPO/pulls/$NUMBER/merge" -f merge_method=squash -f sha="$RUN_SHA"
+          # A merge made with this token starts no push workflow, so the index is asked for here.
+          gh api -X POST "repos/$REPO/actions/workflows/plugins-index.yml/dispatches" -f ref="${{ github.event.repository.default_branch }}"
+      - name: Ask a maintainer
+        if: steps.check.outputs.verdict == 'review' && env.CONCLUSION == 'success'
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh api "repos/$REPO/issues/$NUMBER/labels" -f "labels[]=needs-maintainer" > /dev/null

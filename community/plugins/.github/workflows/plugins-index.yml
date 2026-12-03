@@ -1,0 +1,74 @@
+# The plugin catalogue's index (MCSuperMods ADR 0137 D8, D9).
+#
+# Builds plugins/index.json from every plugins/<id>/plugin.json and plugins/recalled.json,
+# signs it with the catalogue's Ed25519 key (the secret MSM_CATALOGUE_SIGNING_KEY) into
+# plugins/index.json.sig, checks the signature as the app will against
+# plugins/catalogue-key.pub, and commits both when they changed. It runs no plugin.
+#
+# Runs on a push to the default branch that touches plugins/ (a maintainer's merge), when
+# plugins-merge.yml asks after merging, by hand (Run workflow: the first signature after the
+# key is set up), and once a day to catch an index that is out of date or unsigned.
+#
+# The default branch must let github-actions[bot] push (no rule that blocks it).
+# Action versions as MCSuperMods' own CI uses them (verify at implementation).
+name: Plugin index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: The catalogue
+        uses: actions/checkout@v7
+        with:
+          path: community
+      - name: MCSuperMods, for the tools
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: Build the index
+        run: node msm/tools/community-repo/plugins/cli.ts index --repo community
+      - name: Sign it
+        env:
+          MSM_CATALOGUE_SIGNING_KEY: ${{ secrets.MSM_CATALOGUE_SIGNING_KEY }}
+        run: node msm/tools/community-repo/plugins/cli.ts sign --repo community
+      - name: Verify it as the app will
+        run: node msm/tools/community-repo/plugins/cli.ts verify --repo community
+      - name: Commit the index and its signature
+        working-directory: community
+        run: |
+          git add plugins/index.json plugins/index.json.sig
+          if git diff --cached --quiet; then echo "The index is up to date."; exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Plugin index: built and signed'
+          git push -q

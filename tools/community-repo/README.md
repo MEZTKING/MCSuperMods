@@ -26,6 +26,10 @@ The community repository's check of shared mods can show what a newer Minecraft 
 
 Like `check-project`, `sync.ts` registers `tools/shared/workspace-hooks.ts` first so Node can load the workspace packages.
 
+## The plugin catalogue
+
+`plugins/` holds the catalogue's tools (ADR 0137 D9, B857): the format of `plugins/<id>/plugin.json`, the signed index the app reads, and the review of a pull request that adds or changes a plugin. See [`plugins/README.md`](plugins/README.md); the community repository's own files for it are in [`community/plugins/`](../../community/plugins/).
+
 ## Files
 
 | File | What it holds |
@@ -35,3 +39,4 @@ Like `check-project`, `sync.ts` registers `tools/shared/workspace-hooks.ts` firs
 | `examples.ts` | The library entry of each folder, the READMEs and the index. |
 | `picture.ts` | Choosing, reading and enlarging the picture. |
 | `community-repo.test.ts` | Tests (`pnpm --filter @msm/tools test`). |
+| `plugins/` | The plugin catalogue (its own README). |
