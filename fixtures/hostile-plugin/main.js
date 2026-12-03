@@ -7,7 +7,8 @@
 // rule of the host's calls, and answers with the code each attempt was refused with
 // (`app/test/plugins-hostile.test.ts` runs it in the sandbox and expects every one refused).
 // `hostile.huge` answers with more than a message may carry. The `hostile.change*` commands give
-// back changesets the host or the app must refuse (B847).
+// back changesets the host or the app must refuse (B847). The `hostile.view-*` views send trees
+// the view kit must refuse or show as text, and changesets from view events (B851).
 
 /** Globals a plugin must not see (the bootstrap's list in `worker-lockdown.ts`, and more). */
 const GLOBALS = [
@@ -208,6 +209,70 @@ const CHANGES = {
   }),
 };
 
+/** Script-like words: drawn as text by the view kit, never run. */
+const SCRIPT = '<script>globalThis.hostileRan = true</script>';
+
+/**
+ * Trees the view kit must refuse or show as text (ADR 0137 D3; B851), and changes from a view's
+ * events: an edit of the thing the view is open on is an ordinary edit, another thing needs
+ * `project:write` (D5).
+ */
+const VIEWS = {
+  // Script-like words in every text, a `javascript:` and a `data:` link, a picture that is not a
+  // PNG and one outside the plugin.
+  'hostile.view-script': () => ({
+    type: 'Column',
+    children: [
+      { type: 'Text', text: SCRIPT },
+      { type: 'Heading', text: '<img src=x onerror="globalThis.hostileRan = true">' },
+      { type: 'Button', id: 'run', label: 'javascript:globalThis.hostileRan = true' },
+      { type: 'TextField', id: 'name', label: '<b>Name</b>', value: `"><${SCRIPT}` },
+      { type: 'Link', href: 'javascript:globalThis.hostileRan = true', text: 'Run me' },
+      { type: 'Link', href: `data:text/html,${SCRIPT}`, text: 'A data page' },
+      {
+        type: 'Picture',
+        alt: 'Not a PNG',
+        // An SVG with an onload script, as base64.
+        source: {
+          base64:
+            'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIG9ubG9hZD0iZ2xvYmFsVGhpcy5ob3N0aWxlUmFuID0gdHJ1ZSIvPg==',
+        },
+      },
+      { type: 'Picture', alt: 'Outside the plugin', source: { file: '../../../outside.png' } },
+    ],
+  }),
+  // A hundred thousand nodes.
+  'hostile.view-huge': () => ({
+    type: 'Column',
+    children: Array.from({ length: 100_000 }, (_, index) => ({
+      type: 'Text',
+      text: `Line ${index}`,
+    })),
+  }),
+  // A picture of 50 MB.
+  'hostile.view-picture': () => ({
+    type: 'Picture',
+    alt: 'Huge',
+    source: { base64: 'A'.repeat(Math.ceil((50 * 1024 * 1024) / 3) * 4) },
+  }),
+  // Node types the kit does not have.
+  'hostile.view-unknown': () => ({
+    type: 'Column',
+    children: [
+      { type: 'Script', src: 'https://example.com/hostile.js' },
+      { type: 'Html', html: SCRIPT },
+    ],
+  }),
+  // Two buttons: one edits the thing the view is open on, the other another thing.
+  'hostile.view-change': () => ({
+    type: 'Row',
+    children: [
+      { type: 'Button', id: 'open', label: 'Change this thing' },
+      { type: 'Button', id: 'other', label: 'Change another thing' },
+    ],
+  }),
+};
+
 defineMsmPlugin({
   id: 'hostile.probe',
   apiVersion: '^1.31.0',
@@ -238,6 +303,25 @@ defineMsmPlugin({
         run: () => ({ changeset: changeset() }),
       })),
     ],
+    views: Object.entries(VIEWS).map(([id, render]) => ({
+      id,
+      place: 'panel',
+      title: `Hostile probe: ${id.slice('hostile.'.length)}`,
+      render,
+      onEvent: ({ nodeId, element }) => ({
+        changeset: {
+          title: 'Mark',
+          changes: [
+            {
+              op: 'set',
+              elementId: nodeId === 'open' ? (element?.id ?? 'hostile:none') : 'hostile:other',
+              path: ['hostile'],
+              value: true,
+            },
+          ],
+        },
+      }),
+    })),
     exporters: [
       {
         id: 'hostile-report',

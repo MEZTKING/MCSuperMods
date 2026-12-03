@@ -1,9 +1,9 @@
 {
   "apiVersion": "^1.31.0",
   "author": "MCSuperMods",
-  "capabilities": ["exporters", "commands"],
+  "capabilities": ["exporters", "commands", "views"],
   "description": "Test plugin: tries everything a plugin must not reach and writes down what it found.",
-  "experimental": ["commands"],
+  "experimental": ["commands", "views"],
   "id": "hostile.probe",
   "licence": "MIT",
   "main": "main.js",
@@ -11,5 +11,6 @@
   "name": "Hostile probe",
   "permissions": ["clipboard:write", "project:write", "storage"],
   "schemas": [],
-  "version": "1.2.0"
+  "version": "1.3.0",
+  "viewKit": 1
 }

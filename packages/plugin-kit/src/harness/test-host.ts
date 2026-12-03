@@ -398,6 +398,8 @@ interface Pending {
   startedAt: number;
   outstanding: number;
   action: string | undefined;
+  /** A view event's: the element the view is open on (its edits are ordinary edits). */
+  openElementId: string | undefined;
 }
 
 /**
@@ -740,7 +742,13 @@ export function createTestHost(
           const refusal =
             entry === undefined
               ? null
-              : returnedChangesetRefusal(entry.method, message.value, granted, entry.action);
+              : returnedChangesetRefusal(
+                  entry.method,
+                  message.value,
+                  granted,
+                  entry.action,
+                  entry.openElementId,
+                );
           if (refusal !== null && entry !== undefined) {
             refusals.set(refusal.code, (refusals.get(refusal.code) ?? 0) + 1);
             settle(message.id, new PluginTestError(refusal.code, refusal.message));
@@ -779,6 +787,10 @@ export function createTestHost(
       APP_METHODS.has(method) && typeof context?.action === 'string' && context.action !== ''
         ? context.action
         : undefined;
+    const openId =
+      method === 'viewEvent'
+        ? (args[2] as { element?: { id?: unknown } } | undefined)?.element?.id
+        : undefined;
     return new Promise<unknown>((resolve, reject) => {
       const entry: Pending = {
         resolve,
@@ -789,6 +801,7 @@ export function createTestHost(
         startedAt: Date.now(),
         outstanding: 0,
         action,
+        openElementId: typeof openId === 'string' ? openId : undefined,
       };
       pending.set(id, entry);
       armDeadline(id, entry);

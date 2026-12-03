@@ -18,6 +18,8 @@ if (!validation.ok) throw new Error('The hostile manifest no longer validates.')
 const manifest: PluginManifest = validation.manifest;
 const code = readFileSync(new URL('main.js', folder), 'utf8');
 const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8')) as {
+  views: Record<string, string>;
+  'view changesets': Record<string, string>;
   'hostile.protocol': Record<string, string>;
   'hostile.late': string;
   'hostile.huge': string;
@@ -105,5 +107,46 @@ describe('the hostile plugin in the test host', () => {
     expect(await outcome(without, 'hostile.change', true)).toBe(
       table['hostile.change (not allowed)'],
     );
+  });
+
+  it('has its views refused or shown as text, with the app’s codes (B851)', async () => {
+    const host = hostile();
+    for (const [viewId, expected] of Object.entries(REFUSALS.views)) {
+      let outcome: string;
+      try {
+        const tree = await host.render(viewId);
+        outcome = JSON.stringify(tree).includes('<script>') ? 'shown as text' : 'allowed';
+      } catch (error) {
+        outcome = String((error as { code?: unknown }).code);
+      }
+      expect(outcome, viewId).toBe(expected);
+    }
+    expect(host.state).toBe('ready');
+  });
+
+  it('gates the changes its view events give back as the app does (B851)', async () => {
+    const table = REFUSALS['view changesets'];
+    const element = { id: 'hostile:open', kind: 'test:thing', data: {}, meta: {} } as never;
+    const outcome = async (host: ReturnType<typeof hostile>, nodeId: string) => {
+      await host.render('hostile.view-change', { element });
+      try {
+        await host.send({ nodeId, type: 'click' }, { action: true });
+        return 'allowed';
+      } catch (error) {
+        return String((error as { code?: unknown }).code);
+      }
+    };
+    const without = () =>
+      createTestHost(
+        { code, filename: 'main.js' },
+        { manifest, project: null, permissions: ['clipboard:write', 'storage'] },
+      );
+    expect(await outcome(without(), 'open')).toBe(
+      table['hostile.view-change (the open thing, not allowed to write)'],
+    );
+    expect(await outcome(without(), 'other')).toBe(
+      table['hostile.view-change (another thing, not allowed to write)'],
+    );
+    expect(await outcome(hostile(), 'other')).toBe(table['hostile.view-change (another thing)']);
   });
 });

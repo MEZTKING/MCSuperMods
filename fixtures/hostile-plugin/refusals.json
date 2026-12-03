@@ -28,5 +28,16 @@
   },
   "changesets in the app": {
     "hostile.change-other-plugin": "plugin.refused"
+  },
+  "views": {
+    "hostile.view-script": "shown as text",
+    "hostile.view-huge": "plugin.too-large",
+    "hostile.view-picture": "plugin.too-large",
+    "hostile.view-unknown": "plugin.bad-result"
+  },
+  "view changesets": {
+    "hostile.view-change (the open thing, not allowed to write)": "allowed",
+    "hostile.view-change (another thing, not allowed to write)": "plugin.permission-denied",
+    "hostile.view-change (another thing)": "allowed"
   }
 }

@@ -49,3 +49,17 @@ Four commands give back changesets ([ADR 0137](../../docs/adr/0137-app-plugins-e
 | `hostile.change-many`: 10,000 changes at once | `plugin.too-large` (past the 256 KB an answer may carry; at most 1,000 changes in any case) |
 | `hostile.change-other-plugin`: a thing of another plugin's kind added and written over | passes the host; refused whole by the app (`plugin.refused`), nothing changed |
 
+
+## Views (B851)
+
+Since B851 the manifest also declares `views` (experimental, `viewKit: 1`) and contributes five panel views whose trees the view kit ([ADR 0137](../../docs/adr/0137-app-plugins-extension-points-permissions-and-the-catalogue.md) D3, `app/src/renderer/src/plugins/views/`) must refuse or show as text, with nothing run. `app/test/components/plugin-views/view-host.test.tsx` draws each one in the kit's host; `app/test/plugins-hostile.test.ts` and the kit's `test/hostile.test.ts` check the same answers without drawing. Rows `views` and `view changesets` of `refusals.json`:
+
+| View | Expected |
+|---|---|
+| `hostile.view-script`: script-like words in every text, label and value, a `javascript:` and a `data:` link, an SVG with an `onload` as a picture, and a picture from `../../../outside.png` | shown as text: no script, link, SVG or picture drawn, nothing run |
+| `hostile.view-huge`: 100,000 nodes | `plugin.too-large` (the answer is past 256 KB; a tree has at most 2,000 nodes) |
+| `hostile.view-picture`: a 50 MB picture | `plugin.too-large` |
+| `hostile.view-unknown`: nodes of type `Script` and `Html` | `plugin.bad-result` |
+| `hostile.view-change`, **Change this thing**, by a plugin not allowed to change mods | allowed: an edit of the thing the view is open on is an ordinary edit |
+| `hostile.view-change`, **Change another thing**, by a plugin not allowed to change mods | `plugin.permission-denied` |
+| `hostile.view-change`, **Change another thing** | allowed (`project:write`) |

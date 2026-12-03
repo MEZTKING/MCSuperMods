@@ -8,12 +8,13 @@
 
 import { readFileSync } from 'node:fs';
 import { createMemoryFileSystem } from '@msm/core';
-import type { Changeset } from '@msm/plugin-api';
+import type { Changeset, ViewUpdate } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { applyPluginChange } from '../src/renderer/src/changeset/plugin-changeset';
 import { builtInPlugins } from '../src/renderer/src/plugins/built-in';
 import { memoryStorageBackend } from '../src/renderer/src/plugins/host-services/storage';
 import { PluginRegistry } from '../src/renderer/src/plugins/registry';
+import { ViewSession } from '../src/renderer/src/plugins/sandbox/view-tree';
 import { pluginManifestSchema } from '../src/shared/ipc-contract';
 import type { PluginManifest } from '../src/shared/platform';
 import { stubPluginsPlatform, vmWorkers } from './helpers/plugins-fixtures';
@@ -35,6 +36,8 @@ const REFUSALS = JSON.parse(readFileSync(new URL('refusals.json', folder), 'utf8
   'hostile.huge': string;
   changesets: Record<string, string>;
   'changesets in the app': Record<string, string>;
+  views: Record<string, string>;
+  'view changesets': Record<string, string>;
 };
 
 /** What `hostile.protocol` answers for each attack. */
@@ -195,6 +198,34 @@ describe('the hostile plugin’s changesets (B847)', () => {
     expect(words.code).toBe(REFUSALS['changesets in the app']['hostile.change-other-plugin']);
     expect(words.text).toContain('belong to Board tools');
     expect(session.snapshot.project).toBe(before);
+    registry.terminate();
+  });
+});
+
+describe('the hostile plugin’s views (B851)', () => {
+  it('has each tree refused by the host or the view session with the table’s code', async () => {
+    const { registry } = await hostile();
+    expect(registry.appPoints('views').map((item) => item.entry.data.id)).toEqual(
+      Object.keys(REFUSALS.views).concat('hostile.view-change'),
+    );
+    for (const [viewId, expected] of Object.entries(REFUSALS.views)) {
+      let outcome: string;
+      try {
+        const update = await registry.callApp('hostile.probe', 'render', [
+          viewId,
+          `copy-${viewId}`,
+          { place: 'panel', state: null, values: {} },
+          context,
+        ]);
+        // The view kit takes each answer through a view session, which checks the node types.
+        const tree = new ViewSession().apply(update as ViewUpdate);
+        outcome = JSON.stringify(tree).includes('<script>') ? 'shown as text' : 'allowed';
+      } catch (error) {
+        outcome = String((error as { code?: unknown }).code);
+      }
+      expect(outcome, viewId).toBe(expected);
+    }
+    expect(registry.states[0]?.state).toBe('loaded');
     registry.terminate();
   });
 });

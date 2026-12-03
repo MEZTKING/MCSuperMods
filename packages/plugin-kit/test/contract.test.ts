@@ -178,7 +178,13 @@ describe('the tables the kit mirrors', () => {
   it('gate a returned changeset as the app’s host does (B847)', () => {
     const add = { op: 'add', id: 'a:b', kind: 'minecraft:function', data: {} };
     const set = (changes: unknown[]) => ({ changeset: { title: 'T', changes } });
-    const cases: [SandboxMethod, unknown, string[], string | undefined][] = [
+    const mark = (elementId: string) => ({
+      result: {
+        changeset: { title: 'M', changes: [{ op: 'set', elementId, path: ['x'], value: 1 }] },
+      },
+      update: { revision: 1, tree: { type: 'Text', text: 'x' } },
+    });
+    const cases: [SandboxMethod, unknown, string[], string | undefined, (string | undefined)?][] = [
       ['command', null, [], undefined],
       ['command', { openView: 'x' }, [], undefined],
       ['command', set([add]), ['project:write'], 'token'],
@@ -221,12 +227,20 @@ describe('the tables the kit mirrors', () => {
         undefined,
       ],
       ['render', set([add]), [], undefined],
+      // A view event's edit of the open element is an ordinary edit (B851); anything else needs
+      // project:write, and every change needs the user's action.
+      ['viewEvent', mark('a:open'), [], 'token', 'a:open'],
+      ['viewEvent', mark('a:other'), [], 'token', 'a:open'],
+      ['viewEvent', mark('a:other'), ['project:write'], 'token', 'a:open'],
+      ['viewEvent', mark('a:open'), [], undefined, 'a:open'],
+      ['viewEvent', mark('a:open'), [], 'token', undefined],
+      ['viewEvent', { result: null, update: {} }, [], 'token', 'a:open'],
     ];
     const codes = new Set<string>();
-    for (const [method, value, permissions, action] of cases) {
+    for (const [method, value, permissions, action, open] of cases) {
       const granted = { codes: new Set(permissions) as never, hosts: new Set<string>() };
-      const kit = returnedChangesetRefusal(method, value, granted, action);
-      const app = appReturnedChangesetRefusal(method as never, value, granted, action);
+      const kit = returnedChangesetRefusal(method, value, granted, action, open);
+      const app = appReturnedChangesetRefusal(method as never, value, granted, action, open);
       expect(kit, `${method} ${JSON.stringify(value)?.slice(0, 80)}`).toEqual(app);
       codes.add(kit?.code ?? 'allowed');
     }

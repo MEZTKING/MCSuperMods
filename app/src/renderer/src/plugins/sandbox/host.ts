@@ -140,8 +140,8 @@ const objectOf = (value: unknown): Record<string, unknown> | undefined =>
 
 /**
  * The changesets an app point's answer carries (ADR 0137 D5): a command's `changeset`, a fix's
- * answer, an AI tool's `changeset` (a card in the helper's tray) and a hook's suggestions. A
- * view's changeset is the view kit's (B851, B852) and is not looked at here.
+ * answer, an AI tool's `changeset` (a card in the helper's tray), a hook's suggestions and a
+ * view event's `result.changeset` (B851: an event answers a user action).
  */
 function returnedChangesets(method: SandboxMethod, value: unknown): ReturnedChangeset[] {
   const answer = objectOf(value);
@@ -152,6 +152,10 @@ function returnedChangesets(method: SandboxMethod, value: unknown): ReturnedChan
       return value === null || value === undefined ? [] : [{ changeset: value, asked: true }];
     case 'aiTool':
       return answer?.changeset === undefined ? [] : [{ changeset: answer.changeset, asked: false }];
+    case 'viewEvent': {
+      const result = objectOf(answer?.result);
+      return result?.changeset === undefined ? [] : [{ changeset: result.changeset, asked: true }];
+    }
     case 'hook': {
       const suggestions = answer?.suggestions;
       if (!Array.isArray(suggestions)) return [];
@@ -196,6 +200,23 @@ function changeShapeRefusal(change: unknown): string | undefined {
 }
 
 /**
+ * Whether every change of a view event's changeset edits a value of the element the view is
+ * open on: an ordinary edit, which needs no `project:write` (ADR 0137 D5; B851).
+ */
+function editsOpenElementOnly(
+  changes: readonly unknown[],
+  openElementId: string | undefined,
+): boolean {
+  return (
+    openElementId !== undefined &&
+    changes.every((change) => {
+      const entry = objectOf(change);
+      return (entry?.op === 'set' || entry?.op === 'unset') && entry.elementId === openElementId;
+    })
+  );
+}
+
+/**
  * The host's gate on the changesets an answer carries (ADR 0137 D4, D5; B847), the same in the
  * plugin kit's test host: not a changeset (`plugin.bad-request`), no `project:write`
  * (`plugin.permission-denied`), a command's or a fix's answer that answers no user action
@@ -205,19 +226,24 @@ function changeShapeRefusal(change: unknown): string | undefined {
  * project before anything is changed).
  *
  * @param action - The request's user action token, when it answers one.
+ * @param openElementId - For a view event: the element the view is open on (its edits are
+ *   ordinary edits, allowed without `project:write`).
  */
 export function returnedChangesetRefusal(
   method: SandboxMethod,
   value: unknown,
   granted: GrantedPermissions,
   action: string | undefined,
+  openElementId?: string,
 ): CallRefusal | null {
   for (const { changeset, asked } of returnedChangesets(method, value)) {
     const shape = objectOf(changeset);
     if (shape === undefined || typeof shape.title !== 'string' || !Array.isArray(shape.changes)) {
       return { code: 'plugin.bad-request', message: 'A change it gave back is not a changeset.' };
     }
-    if (!granted.codes.has('project:write')) {
+    const ordinaryEdit =
+      method === 'viewEvent' && editsOpenElementOnly(shape.changes, openElementId);
+    if (!ordinaryEdit && !granted.codes.has('project:write')) {
       return {
         code: 'plugin.permission-denied',
         message: 'It may not change your mod: it was not allowed to when it was added.',
@@ -468,6 +494,8 @@ interface Pending {
   outstanding: number;
   /** Protocol 2: the host's user action token, when the request answers one. */
   action: string | undefined;
+  /** A view event's: the element the view is open on (its edits are ordinary edits). */
+  openElementId: string | undefined;
   /** When the request was sent, for the slow views. */
   sentAt: number;
   hooks: CallHooks | undefined;
@@ -852,7 +880,13 @@ export function createPluginWorker(
           const refusal =
             entry === undefined
               ? null
-              : returnedChangesetRefusal(entry.method, message.value, granted, entry.action);
+              : returnedChangesetRefusal(
+                  entry.method,
+                  message.value,
+                  granted,
+                  entry.action,
+                  entry.openElementId,
+                );
           if (refusal !== null && entry !== undefined) {
             options.log?.record(entry.method, refusal.code);
             settle(message.id, new SandboxError(refusal.code, refusal.message));
@@ -870,6 +904,13 @@ export function createPluginWorker(
       'failed',
     );
   });
+
+  /** A view event's open element: the id of its input's `element`, sent by the host. */
+  const openElementOf = (method: SandboxMethod, args: unknown[]): string | undefined => {
+    if (method !== 'viewEvent') return undefined;
+    const id = (args[2] as { element?: { id?: unknown } } | undefined)?.element?.id;
+    return typeof id === 'string' ? id : undefined;
+  };
 
   /** The user action token of an app request: its context's `action`. */
   const actionOf = (method: SandboxMethod, args: unknown[]): string | undefined => {
@@ -916,6 +957,7 @@ export function createPluginWorker(
           startedAt: Date.now(),
           outstanding: 0,
           action: actionOf(method, args),
+          openElementId: openElementOf(method, args),
           sentAt: Date.now(),
           hooks,
           writes: [],

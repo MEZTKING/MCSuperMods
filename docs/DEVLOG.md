@@ -12735,3 +12735,41 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - Batch 2 from B740 (spike 2) in `docs/PLAN-game-studio.md`; the follow-ups in ADR 0132, starting with Watch a round starting a round and the kept-out wording.
 - The user's checks: HANDOFF item 35.
+
+## 2026-12-03 — executor — B851 the view kit
+
+**What**
+- The view kit's host (ADR 0137 D3; app plugins wave P4) in a new folder `app/src/renderer/src/plugins/views/`, not yet mounted (B852 mounts it):
+  - `ViewHost.tsx` draws a plugin's view and runs its loop. `lazy.tsx` (`LazyViewHost`) is what the places that show views import, so the kit stays a lazy chunk. `channel.ts` (`registryViewChannel`) holds the requests `render` and `viewEvent`, the canvas hand-over and whether the plugin runs.
+  - `events.ts` (`ViewLoop`) is the loop as spike S1 settled it. Field values are held by the host and painted at once; a focused field is never overwritten; one request at a time; a queued change of a field is replaced, a click never; trees after the first come as the worker's path patches; unchanged parts keep their objects. "This is slow" comes after three updates in a row took more than 100 ms from request to paint, measured after the frame and not by node count. A plugin that stops shows "This plugin stopped" with **Turn it back on**, keeping state and values.
+  - `limits.ts` checks 2,000 nodes, depth 32, 4,096 characters a string and 256 KB a tree, and shows a plain line when a view is refused. Links open only `https:` pages, after a line naming the host. Pictures are decoded in the host: PNG, 64 KB at most, 2,048 pixels a side, shown from a `data:` URL made again from the bytes. `canvas.ts` hands the canvas over by S2's route (`transferControlToOffscreen`), at most 1024 by 1024.
+  - `nodes/` has one file per node for all 23, drawn with the app's own parts and nothing copied: `components/ui` (`Button`, `MoreOptions`, the tab look), `forms/scalars` `inputClass`, `studios/worldgen/parts` `Section`, `studios/plain-things` `PlainIdField`. `List` and `Table` draw only their visible rows. An unknown node, or a field without an id, is shown as text.
+- Gate: a `viewEvent`'s changeset is now checked by B847's rules (`returnedChangesetRefusal` in `sandbox/host.ts`). An edit of the open element alone is an ordinary edit; anything else needs `project:write`, and every change needs the user's action. The same change is mirrored in `packages/plugin-kit` (`rules.ts`, `test-host.ts`); the contract test compares both.
+- Hostile plugin 1.3.0 gains `views`. Five views send script-like words, `javascript:` and `data:` links, an SVG as a picture, 100,000 nodes, a 50 MB picture and unknown nodes, plus view events that change the open thing and another thing. Rows `views` and `view changesets` were added to `refusals.json` and the README.
+- Tests: `app/test/components/plugin-views/`.
+  - `harness.tsx` is for B852 and B853 too.
+  - `nodes.test.tsx` has one test per node or more.
+  - `view-host.test.tsx` runs real plugins in the real bootstrap: patches, held values, coalescing, the slow line, stopped and turned back on, changesets, the hostile views, typing delay, and roles and names.
+  - `loop.test.ts` covers the loop, sharing, limits and canvas.
+  - New cases were added to `app/test/plugins-hostile.test.ts` and to the kit's `contract.test.ts` and `hostile.test.ts`.
+
+**Checks**
+- `pnpm lint` and `pnpm typecheck` are clean.
+- App tests: 510 files, 5,632 passed.
+- Plugin kit: 37 passed.
+- e2e `plugins-path`: 5 passed under `xvfb-run -a`.
+- Typing delay at 500 nodes: key to painted field p95 0.87 ms (max 1.41 ms) in happy-dom, against S1's 50 ms go line.
+- Sizes from `pnpm --filter @msm/app build`:
+  - As committed: renderer 21,580,270 bytes (+447 over the base, the gate in `host.ts`) and first paint 5,661,626 (+55). The kit is not imported until B852 mounts it.
+  - With the lazy host mounted (a temporary import in `App.tsx`, built and reverted): the chunk `ViewHost-*.js` is 30,996 bytes raw and 10,092 gzipped; the renderer is 21,611,784 (stop line 20.8 MB) and first paint is 5,662,144 (+518 bytes, within the 2 kB allowance).
+  - By T3's esbuild method the kit's own code is 30.7 KB raw and 9.9 KB gzipped (31.9 and 10.5 with `components/ui`). That is well past T3's 4.7 and 1.8 KB, which were for a renderer of 23 nodes with no loop, limits, visible-row lists, picture checks or link confirmation. Nothing of the Studios is copied in: 30 inputs, all in `plugins/views/`.
+
+**Decisions**
+- Field parts are imported where they are; nothing moved into `components/ui`.
+- A refused event answer (the gate, or a tree past the limits) becomes a line in the view and a fresh copy of the view with a whole tree, because the worker's tree went ahead of the host's.
+- `tsconfig.node.json` excludes `plugins/views` (JSX, renderer-only); `tsconfig.web.json` includes `test/helpers/plugins-fixtures.ts` for the component tests.
+
+**Next**
+- B852: mount `LazyViewHost` in coded Studios, sections, panels and dialogs. Wire `onChangeset` to `applyPluginChange` with `openElementId`, `readPluginFile` (main has no reader of a plugin's package files yet), `renderLiveView` and `things`.
+- B853: live views for plugin kinds through `renderLiveView`. A transferred canvas is not paused while hidden; that needs a protocol message.
+- The orchestrator to decide on the chunk size criterion (above).

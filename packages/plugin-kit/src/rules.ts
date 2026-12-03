@@ -300,6 +300,10 @@ function returnedChangesets(
       return value === null || value === undefined ? [] : [{ changeset: value, asked: true }];
     case 'aiTool':
       return answer?.changeset === undefined ? [] : [{ changeset: answer.changeset, asked: false }];
+    case 'viewEvent': {
+      const result = objectOf(answer?.result);
+      return result?.changeset === undefined ? [] : [{ changeset: result.changeset, asked: true }];
+    }
     case 'hook': {
       const suggestions = answer?.suggestions;
       if (!Array.isArray(suggestions)) return [];
@@ -343,9 +347,27 @@ function changeShapeRefusal(change: unknown): string | undefined {
 }
 
 /**
+ * Whether every change of a view event's changeset edits a value of the element the view is
+ * open on: an ordinary edit, which needs no `project:write` (ADR 0137 D5; B851).
+ */
+function editsOpenElementOnly(
+  changes: readonly unknown[],
+  openElementId: string | undefined,
+): boolean {
+  return (
+    openElementId !== undefined &&
+    changes.every((change) => {
+      const entry = objectOf(change);
+      return (entry?.op === 'set' || entry?.op === 'unset') && entry.elementId === openElementId;
+    })
+  );
+}
+
+/**
  * The host's gate on the changesets an answer carries (the app's `returnedChangesetRefusal` in
  * `sandbox/host.ts`, ADR 0137 D4, D5; B847): not a changeset (`plugin.bad-request`), no
- * `project:write` (`plugin.permission-denied`), a command's or a fix's answer to no user action
+ * `project:write` (`plugin.permission-denied`; a view event's edits of the element it is open on
+ * are ordinary edits and need none, B851), a command's or a fix's answer to no user action
  * (`plugin.change-not-asked`), more than {@link CHANGESET_MAX_CHANGES} changes
  * (`plugin.too-large`), a change the app does not know or a file outside the mod
  * (`plugin.bad-request`); `null` when the answer may go on.
@@ -355,13 +377,16 @@ export function returnedChangesetRefusal(
   value: unknown,
   granted: { readonly codes: ReadonlySet<PluginPermissionCode> },
   action: string | undefined,
+  openElementId?: string,
 ): { code: PluginCallErrorCode; message: string } | null {
   for (const { changeset, asked } of returnedChangesets(method, value)) {
     const shape = objectOf(changeset);
     if (shape === undefined || typeof shape.title !== 'string' || !Array.isArray(shape.changes)) {
       return { code: 'plugin.bad-request', message: 'A change it gave back is not a changeset.' };
     }
-    if (!granted.codes.has('project:write')) {
+    const ordinaryEdit =
+      method === 'viewEvent' && editsOpenElementOnly(shape.changes, openElementId);
+    if (!ordinaryEdit && !granted.codes.has('project:write')) {
       return {
         code: 'plugin.permission-denied',
         message: 'It may not change your mod: it was not allowed to when it was added.',
