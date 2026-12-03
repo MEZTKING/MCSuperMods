@@ -2095,6 +2095,7 @@ export const ipcContract = {
         targetId,
         jars: z.array(z.object({ modId: fabricModId, data: bytes }).strict()).max(MODPACK_IPC_MAX),
         mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
+        name: ownerName.optional(),
       })
       .strict(),
     response: z
@@ -2106,6 +2107,7 @@ export const ipcContract = {
         fabricApiFile: fileName,
         launched: z.boolean(),
         note: z.string().max(1024).nullable(),
+        instanceName: z.string().min(1).max(512).optional(),
       })
       .strict(),
   },

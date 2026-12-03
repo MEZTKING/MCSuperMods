@@ -22,8 +22,9 @@
  *
  * Play without mods and Open this map (D6, B766): `playPlain` and `openMap` copy a world by the
  * map export's plan (`plain-play.ts`), make or update the Plain instance on that copy with
- * `ensureInstance` and start Prism on it with `--world`. A project that needs its mod is refused
- * in words (`needs-mod`); a map that needs its mod answers `not-yet` (its own instance, B767).
+ * `ensureInstance` and start Prism on it with `--world`. A game that needs its mod is refused
+ * in words (`needs-mod`); a map that needs its mod opens in its own instance,
+ * `MCSuperMods Map <name> (<mc>)`, with the content jar, Fabric API and the copied world (B767).
  *
  * Every answer is `{ ok: false, code, message }` on failure, never a throw, as Play's.
  *
@@ -239,8 +240,12 @@ function runActionOf(request: InstancePlanRequest): RunAction | InstanceFailure 
       return { kind: 'plain' };
     case 'modpack':
       return { kind: 'modpack', name: action.name, modIds: [...action.modIds] };
-    case 'map':
-      return notYet('Opening a map in its own instance');
+    case 'map': {
+      // The world is named for the card (`It opens a copy of the world …`); `ensure` makes the
+      // instance without it, and `openMap` copies it in (B767).
+      const folder = plainWorldFolder(action.name);
+      return { kind: 'map', name: action.name, world: { folder, source: folder } };
+    }
     case 'server':
       return { kind: 'server' };
   }
@@ -641,12 +646,15 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
   /**
    * Play without mods and Open this map (D6): the copied world into the Plain instance (made or
    * brought up to date) through `ensureInstance`, in the launcher folder's queue, then Prism
-   * started on it. The work folder of the copy is removed whatever happens.
+   * started on it. A map that needs its mod goes the same way into its own instance with
+   * `jars` (`role` `map`, B767). The work folder of the copy is removed whatever happens.
    */
   const playCopied = async (
     request: { targetId: string; project: InstancePlainRequest['project'] },
     action: (world: PreparedWorld) => RunAction,
     prepare: () => Promise<PreparedWorld>,
+    role: 'plain' | 'map' = 'plain',
+    jars: readonly InstanceJar[] = [],
   ): Promise<InstanceLaunchResult> => {
     const where = await launcherRoot();
     if (where === null) return failure('no-launcher', NO_PRISM_MESSAGE);
@@ -654,11 +662,11 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
     const world = await prepare();
     try {
       const recipe = recipeFor(action(world), request.project, facts(request.targetId));
-      if (recipe.place.kind !== 'instance' || recipe.place.role !== 'plain') {
+      if (recipe.place.kind !== 'instance' || recipe.place.role !== role) {
         return failure('needs-mod', NEEDS_MOD_MESSAGE);
       }
       const ensured = await queue(locationPathKey(root), () =>
-        ensureInstance({ fs, sha512, bytesOf: bytesOf([]) }, root, recipe),
+        ensureInstance({ fs, sha512, bytesOf: bytesOf(jars) }, root, recipe),
       );
       if (ensured.created) madeAt.set(normalize(ensured.instanceDir), now());
       return await launchFound(where, recipe, {
@@ -668,6 +676,52 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
     } finally {
       await world.dispose().catch(() => {});
     }
+  };
+
+  /**
+   * Open in my launcher for a map that needs its mod (B767): the map's own instance,
+   * `MCSuperMods Map <name> (<mc>)` (Fabric, the content jar, Fabric API), on a copy of the world
+   * it was exported from (the map export's plan; the data and resources travel in the jar).
+   */
+  const openModdedMap = async (request: InstanceOpenMapRequest): Promise<InstanceLaunchResult> => {
+    const worlds = deps.plainWorlds;
+    if (worlds === undefined) return failure('failed', 'Opening a map is not available here.');
+    const folder = plainWorldFolder(request.mapName);
+    // The map's name, the mod and the target are checked before anything is read.
+    const checked = recipeFor(
+      { kind: 'map', name: request.mapName, world: { folder, source: folder } },
+      request.project,
+      facts(request.targetId),
+    );
+    for (const mod of checked.mods) {
+      if (mod.role === 'content' && !request.jars.some((jar) => jar.modId === mod.modId)) {
+        return failure(
+          'bad-input',
+          `The mod ${mod.modId} was not sent. Export the map again, then try again.`,
+        );
+      }
+    }
+    if ((await worlds.locate(request.targetId, request.sourceId, request.worldDir)) === null) {
+      return failure('not-found', 'That world is no longer there. Choose it again from the list.');
+    }
+    return playCopied(
+      request,
+      (world) => ({
+        kind: 'map',
+        name: request.mapName,
+        world: { folder: world.folder, source: world.source, replace: true },
+      }),
+      () =>
+        worlds.prepare({
+          targetId: request.targetId,
+          sourceId: request.sourceId,
+          worldDir: request.worldDir,
+          folder,
+          keepPlayerData: request.keepPlayerData === true,
+        }),
+      'map',
+      request.jars,
+    );
   };
 
   return {
@@ -722,8 +776,10 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
         if (found === null) return failure('no-launcher', NO_PRISM_MESSAGE);
         const { root } = found;
         const kind = kindOf(recipe);
+        // A map's world is copied by `openMap`, never by `ensure` (B767).
+        const made = recipe.purpose === 'map' ? { ...recipe, world: null } : recipe;
         const ensured = await queue(locationPathKey(root), () =>
-          ensureInstance({ fs, sha512, bytesOf: bytesOf(request.jars) }, root, recipe),
+          ensureInstance({ fs, sha512, bytesOf: bytesOf(request.jars) }, root, made),
         );
         if (ensured.created) madeAt.set(normalize(ensured.instanceDir), now());
         try {
@@ -852,9 +908,7 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
 
     async openMap(request: InstanceOpenMapRequest): Promise<InstanceLaunchResult> {
       try {
-        if (!request.project.playsWithoutMods) {
-          return notYet('Opening a map that needs its mod in its own instance');
-        }
+        if (!request.project.playsWithoutMods) return await openModdedMap(request);
         const worlds = deps.plainWorlds;
         if (worlds === undefined) {
           return failure('failed', 'Opening a map is not available here.');

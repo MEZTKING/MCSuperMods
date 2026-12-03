@@ -311,8 +311,13 @@ const bridge: MsmBridge = {
       ipcRenderer.invoke(InvokeChannels.modpacksCheckMods, { sha1s, gameVersion }),
   },
   testInMinecraft: {
-    runModpack: (targetId, jars, mods) =>
-      ipcRenderer.invoke(InvokeChannels.testInMinecraftRunModpack, { targetId, jars, mods }),
+    runModpack: (targetId, jars, mods, name) =>
+      ipcRenderer.invoke(InvokeChannels.testInMinecraftRunModpack, {
+        targetId,
+        jars,
+        mods,
+        ...(name === undefined ? {} : { name }),
+      }),
     status: (targetId) => ipcRenderer.invoke(InvokeChannels.testInMinecraftStatus, { targetId }),
     createInstance: (targetId) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftCreateInstance, { targetId }),

@@ -388,12 +388,13 @@ describe('Open this map', () => {
     expect(spawned[0]?.args.slice(-2)).toEqual(['--world', folder]);
   });
 
-  it('answers not yet for a map that needs its mod, and refuses a world that is gone', async () => {
+  it('sends a map that needs its mod to its own instance (B767), and refuses a world that is gone', async () => {
+    // Without the mod's jar it is refused in words; with it, see `map-instance.test.ts`.
     expect(
       await service.openMap(
         mapRequest({ project: { namespace: 'sky', modId: 'sky', playsWithoutMods: false } }),
       ),
-    ).toMatchObject({ ok: false, code: 'not-yet' });
+    ).toMatchObject({ ok: false, code: 'bad-input' });
     expect(await service.openMap(mapRequest({ worldDir: 'Gone' }))).toMatchObject({
       ok: false,
       code: 'not-found',

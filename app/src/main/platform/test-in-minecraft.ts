@@ -24,6 +24,7 @@ import {
   type Downloader,
   defaultPrismDataDirs,
   ensureFabricApi,
+  ensureInstance,
   type FabricTestFacts,
   fabricReadiness,
   fetchDownloader,
@@ -34,11 +35,17 @@ import {
   installExtraMod,
   isManagedInstance,
   isPathInside,
+  joinInstallPath,
   type LauncherProgramEnv,
   launchArguments,
   locationPathKey,
   managedInstanceName,
+  type RecipeMod,
+  type RecipePack,
+  type RecipeTargetFacts,
+  readInstanceMarker,
   readMmcConfig,
+  recipeFor,
   removeUnlistedInstalls,
   type Sha512,
   webCryptoSha512,
@@ -63,6 +70,7 @@ export interface TestInMinecraftService {
     targetId: string,
     jars: readonly { modId: string; data: Uint8Array }[],
     mods: readonly ModpackMod[],
+    name?: string,
   ): Promise<ModpackTestResult>;
   pickLauncherProgram(launcher: LaunchableLauncher): Promise<string | null>;
 }
@@ -89,6 +97,8 @@ export interface TestInMinecraftDeps {
   realpath?(absPath: string): Promise<string>;
   /** The launcher folders' queue shared with the instances service (B765). */
   queue?: FolderQueue;
+  /** Waits (Prism is given a moment to list a new instance before `--launch`, B767). */
+  sleep?(ms: number): Promise<void>;
 }
 
 /**
@@ -98,6 +108,30 @@ export interface TestInMinecraftDeps {
  * once (B763, B765).
  */
 export type FolderQueue = <T>(key: string, step: () => Promise<T>) => Promise<T>;
+
+/**
+ * How long a modpack's new instance is given before Prism is asked to `--launch` it: a running
+ * Prism lists a new instance folder a moment after it appears (B760, as `instances.ts`).
+ */
+export const MODPACK_LAUNCH_WAIT_MS = 1_000;
+
+/**
+ * Why a modpack test refuses the shared test instance when it cannot have its own (B767: the
+ * test instance is Play's and Test in Minecraft's, and a modpack test no longer clears it).
+ */
+export const MODPACK_NOT_IN_TEST_INSTANCE =
+  "A modpack is tested in its own instance, never in MCSuperMods Test, so Play's mods stay as they are. Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings.";
+
+/** The recipe facts of a target from its Fabric facts (the channel and Java from the built-in target when known). */
+export function modpackRecipeFacts(targetId: string, facts: FabricTestFacts): RecipeTargetFacts {
+  const target = targetById(targetId)?.target;
+  return {
+    mcVersion: facts.mcVersion,
+    channel: target?.channel ?? 'release',
+    java: target?.java ?? 0,
+    fabric: { ...target?.fabric, loader: facts.loader, api: facts.api },
+  } as RecipeTargetFacts;
+}
 
 /** Runs the step at once: the default without a shared queue. */
 export const NO_QUEUE: FolderQueue = (_key, step) => step();
@@ -226,6 +260,7 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
   const spawnLauncher = deps.spawnLauncher ?? spawnDetached;
   const resolveReal = deps.realpath ?? ((path: string) => realpath(path));
   const queue = deps.queue ?? NO_QUEUE;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
   /** The first existing Prism data folder: detected ones, then those added in Settings. */
   const prismRoot = (): Promise<string | null> => findPrismRoot(fs, deps.env, deps.settings);
@@ -325,6 +360,111 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     return bytes;
   };
 
+  /**
+   * A modpack's own instance (ADR 0133 D2, B767): `MCSuperMods Pack <name> (<mc>)` in the Prism
+   * folder `root`, made or brought up to date by `ensureInstance` (inside MSM's marked folder
+   * only, D5) with the modpack's jars, its Modrinth mods (cached, checked) and Fabric API, then
+   * started. The shared test instance is not touched.
+   */
+  const runModpackInstance = async (
+    root: string,
+    targetId: string,
+    facts: FabricTestFacts,
+    name: string,
+    jars: readonly { modId: string; data: Uint8Array }[],
+    mods: readonly ModpackMod[],
+  ): Promise<ModpackTestResult> => {
+    const recipe = recipeFor(
+      {
+        kind: 'modpack',
+        name,
+        modIds: jars.map((jar) => jar.modId),
+        extraMods: mods.map((mod) => ({ fileName: mod.fileName, projectId: mod.projectId })),
+      },
+      // A modpack is no project: its first mod stands in for the namespace the recipe checks.
+      { namespace: jars[0]?.modId ?? 'modpack', modId: null, playsWithoutMods: false },
+      modpackRecipeFacts(targetId, facts),
+    );
+    // Every extra mod is fetched (or read from the cache) before anything is written.
+    const extras = new Map<string, Uint8Array>();
+    for (const mod of mods) extras.set(mod.fileName, await cachedModrinthFile(mod));
+    const bytesOf = async (item: RecipeMod | RecipePack): Promise<Uint8Array> => {
+      if ('role' in item) {
+        if (item.role === 'content') {
+          const jar = jars.find((candidate) => candidate.modId === item.modId);
+          if (jar !== undefined) return jar.data;
+        } else if (item.role === 'fabric-api') {
+          return (
+            await cachedFabricApi({ fs, cacheDir: deps.cacheDir, download, sha512 }, item.version)
+          ).bytes;
+        } else {
+          const bytes = extras.get(item.fileName);
+          if (bytes !== undefined) return bytes;
+        }
+      }
+      throw new Error(`${'fileName' in item ? item.fileName : 'A file'} was not sent.`);
+    };
+    const ensured = await queue(locationPathKey(root), () =>
+      ensureInstanceFor(root, recipe, bytesOf),
+    );
+    const instanceName = ensured.folder;
+    const modsDir = joinInstallPath(ensured.gameDir, 'mods');
+    const apiFile = recipe.mods.find((mod) => mod.role === 'fabric-api')?.fileName ?? '';
+    const result: ModpackTestResult = {
+      modsDir: normalize(modsDir),
+      installed: ensured.mods.files.filter((file) => file !== apiFile),
+      removed: ensured.mods.removed,
+      fabricApi: ensured.apiWasThere ? 'present' : 'installed',
+      fabricApiFile: apiFile,
+      launched: false,
+      note: null,
+      instanceName,
+    };
+    const programs = await deps.settings.launcherPrograms();
+    const program = await findLauncherProgram(fs, 'prism', root, deps.env, programs.prism);
+    if (program === null) {
+      return {
+        ...result,
+        note: `Prism Launcher was not found, so it was not started. Start "${instanceName}" from it.`,
+      };
+    }
+    if (ensured.created) await sleep(MODPACK_LAUNCH_WAIT_MS);
+    try {
+      await spawnLauncher(
+        program,
+        launchArguments({ launcher: 'prism', root, instance: instanceName }, deps.env),
+      );
+      return { ...result, launched: true };
+    } catch (error) {
+      return {
+        ...result,
+        note: `Prism Launcher could not be started (${messageOf(error)}). Start "${instanceName}" from it.`,
+      };
+    }
+  };
+
+  /** `ensureInstance`, noting whether Fabric API was in the instance's `mods/` before. */
+  const ensureInstanceFor = async (
+    root: string,
+    recipe: ReturnType<typeof recipeFor>,
+    bytesOf: (item: RecipeMod | RecipePack) => Promise<Uint8Array>,
+  ) => {
+    let apiWasThere = true;
+    const ensured = await ensureInstance(
+      {
+        fs,
+        sha512,
+        bytesOf: async (item) => {
+          if ('role' in item && item.role === 'fabric-api') apiWasThere = false;
+          return bytesOf(item);
+        },
+      },
+      root,
+      recipe,
+    );
+    return { ...ensured, apiWasThere };
+  };
+
   return {
     async status(targetId) {
       return (await computeStatus(targetId)).status;
@@ -379,12 +519,24 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       return { ...result, ...(await launch(readiness, status, selected)) };
     },
 
-    async runModpack(targetId, jars, mods) {
+    async runModpack(targetId, jars, mods, name) {
       const facts = factsFor(targetId);
+      // B767: a named modpack gets its own Prism instance, `MCSuperMods Pack <name> (<mc>)`.
+      if (name !== undefined) {
+        const root = await prismRoot();
+        if (root !== null) return runModpackInstance(root, targetId, facts, name, jars, mods);
+      }
       const { status, selected } = await computeStatus(targetId);
       const readiness = fabricReadiness(selected, facts);
       if (readiness.mode === 'blocked' || selected === null) {
         throw new Error(status.reason ?? 'No game location is selected.');
+      }
+      // The shared test instance is never cleared for a modpack (B767).
+      if (selected.instanceDir !== null) {
+        const marker = await readInstanceMarker(fs, selected.instanceDir);
+        if (marker !== 'absent' && marker !== 'unreadable' && marker.role === 'test') {
+          throw new Error(MODPACK_NOT_IN_TEST_INSTANCE);
+        }
       }
       const modsDir = await checkedModsDir(selected, readiness.modsDir);
       const installDeps = { fs, sha512 };

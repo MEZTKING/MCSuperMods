@@ -243,9 +243,10 @@ describe('instances: plan', () => {
       ok: false,
       code: 'failed',
     });
+    // A map that needs its mod has its own instance since B767 (`map-instance.test.ts`).
     expect(await service.plan(plan({ kind: 'map', name: 'Ruby Sky' }))).toMatchObject({
-      ok: false,
-      code: 'not-yet',
+      ok: true,
+      kind: 'map',
     });
     expect(
       await service.plan(plan({ kind: 'test' }, { project: { ...project, modId: null } })),
@@ -537,7 +538,7 @@ describe('instances: later briefs', () => {
         worldDir: 'msm-game-ruby',
         jars: [],
       }),
-    ).toMatchObject({ ok: false, code: 'not-yet' });
+    ).toMatchObject({ ok: false, code: 'failed' });
     // The CurseForge profile (B768, `instances-launchers.test.ts`) needs the content jar.
     expect(
       await service.curseForgeProfile({ targetId: 'mc-test', project, jars: [] }),

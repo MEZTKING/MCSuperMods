@@ -856,6 +856,11 @@ export interface ModpackTestResult {
   fabricApiFile: string;
   launched: boolean;
   note: string | null;
+  /**
+   * The modpack's own instance, `MCSuperMods Pack <name> (<mc>)`, when the test used it (B767);
+   * absent when the mods went into the selected location (no Prism Launcher).
+   */
+  instanceName?: string;
 }
 
 // ---- One-click Play and Reload (ADR 0084). ----
@@ -2088,11 +2093,15 @@ export interface PlatformAdapter {
      * Installs every member jar as `mods/<modId>.jar` and every extra mod (downloaded once,
      * SHA-512 checked), removes jars MSM installed that are not in the modpack, makes sure
      * Fabric API is present and starts the launcher when the location allows it (ADR 0046 D5).
+     * With the modpack's `name` and Prism Launcher found, all of it goes into the modpack's own
+     * instance `MCSuperMods Pack <name> (<mc>)`, made or brought up to date (ADR 0133 D2,
+     * B767); otherwise into the selected location, never the shared test instance.
      */
     runModpack(
       targetId: string,
       jars: { modId: string; data: Uint8Array }[],
       mods: ModpackMod[],
+      name?: string,
     ): Promise<ModpackTestResult>;
     /** Asks for a launcher program and stores it; returns its path, or `null` when cancelled. */
     pickLauncherProgram(launcher: LaunchableLauncher): Promise<string | null>;
