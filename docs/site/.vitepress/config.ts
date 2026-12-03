@@ -49,6 +49,7 @@ export default defineConfig({
           { text: 'Search everything', link: '/search' },
           { text: 'See what you can make', link: '/showcase' },
           { text: 'Playing and testing', link: '/playing-and-testing' },
+          { text: 'Instances and servers', link: '/instances' },
           { text: 'Try it', link: '/try-it' },
           { text: 'Getting started', link: '/getting-started' },
           { text: 'Structures', link: '/structures' },

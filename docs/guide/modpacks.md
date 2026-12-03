@@ -55,9 +55,11 @@ Both download Fabric Loader, Fabric API and your Modrinth mods by themselves. Th
 
 ## Test modpack in Minecraft
 
-**Test modpack in Minecraft** builds every project's jar and installs them, Fabric API and the Modrinth mods into the game location Test in Minecraft uses ([Blocks and items, Test in Minecraft](blocks-and-items.md#test-in-minecraft)), then starts the launcher when it can. Modrinth mods are downloaded once and checked against the file that was added; later tests reuse them.
+**Test modpack in Minecraft** builds every project's jar and puts them, Fabric API and the Modrinth mods into the modpack's own instance in Prism Launcher, **MCSuperMods Pack** *name* **(26.3)** (the modpack's name and its Minecraft version), then starts Prism on it. Each modpack has its own instance, so the test instance of Play, **MCSuperMods Test**, and its mods stay as they are. Modrinth mods are downloaded once and checked against the file that was added; later tests reuse them.
 
-Mods an earlier test installed that are not in this modpack (for example a project you tested on its own) are removed first, so the game runs exactly the modpack. Mods you put into the `mods` folder yourself are never touched.
+The first time, a card says what will be made, for example "A Prism Launcher instance named MCSuperMods Pack My RPG Pack (26.3), with …". Press **Make it and test**, or Cancel; **Do this by itself next time** skips the question for later modpacks ([Instances and servers](instances.md#make-an-instance)). The message after the test says "Put N mod(s) and Fabric's mod library into MCSuperMods Pack … (26.3), the modpack's own instance." Mods an earlier test of this modpack put there and that are no longer in it are removed first, so the game runs exactly the modpack.
+
+Without Prism Launcher, the modpack goes into the game location Test in Minecraft uses ([Blocks and items, Test in Minecraft](blocks-and-items.md#test-in-minecraft)), as before: mods an earlier test installed that are not in this modpack are removed first, and mods you put into the `mods` folder yourself are never touched. That location cannot be the test instance: the message says "A modpack is tested in its own instance, never in MCSuperMods Test, so Play's mods stay as they are." Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings.
 
 ## Troubleshooting
 
@@ -69,3 +71,4 @@ Mods an earlier test installed that are not in this modpack (for example a proje
 | "the project folder was not found" | The project was moved or deleted: **Remove** it and add it again from its new folder. |
 | "… has no Fabric version for Minecraft …" | That mod is not available for this Minecraft version yet. |
 | "… does not match its pinned checksum" | The download was damaged or changed: remove the mod and add it again. |
+| "A modpack is tested in its own instance, never in MCSuperMods Test …" | Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings, Game locations. |

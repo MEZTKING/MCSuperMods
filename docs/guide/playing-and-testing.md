@@ -15,7 +15,7 @@ For a one-off test with another launcher, or to install the mod into a world you
 
 Press **Play** in the toolbar, **File > Play**, or **F5**. When the game is not running, the first line of Play's menu (the arrow beside it) says how the game is; the chip beside Play shows only when Prism Launcher is missing, a restart is needed or the game is running. MCSuperMods saves the project, builds the mod and starts the game. The first time it also makes the test instance **MCSuperMods Test (26.3)** (or the one for the target you are using) in Prism with Fabric, Fabric API and your mod. Prism downloads Minecraft that first time, which takes a few minutes. Your other Prism instances and worlds are never touched.
 
-When Play or Test in Minecraft needs an instance that is not there yet, MCSuperMods first shows what it will make: the instance's name, the Minecraft version and what goes in it. Press **Make it and play**, choose **Use one of mine instead…** to pick one of your own instances, or Cancel. Tick **Do this by itself next time** to skip the question for that kind. Play's test world needs its own test instance, so Play does not offer your own instances. Once the test instance is there, Play does not ask again: it shows one progress line and starts the game. A project for the other Minecraft version (see [Moving to a newer Minecraft](targets.md)) gets its own test instance the same way. After you move a mod to a newer Minecraft, the next Play makes a new instance for the new version and leaves the old instance and its worlds as they are; a world you opened in the newer Minecraft cannot go back to the older one.
+When Play or Test in Minecraft needs an instance that is not there yet, MCSuperMods first shows what it will make: the instance's name, the Minecraft version and what goes in it. Press **Make it and play**, choose **Use one of mine instead…** to pick one of your own instances, or Cancel. Tick **Do this by itself next time** to skip the question for that kind ([Instances and servers](instances.md#make-an-instance) has every kind MCSuperMods makes). Play's test world needs its own test instance, so Play does not offer your own instances. Once the test instance is there, Play does not ask again: it shows one progress line and starts the game. A project for the other Minecraft version (see [Moving to a newer Minecraft](targets.md)) gets its own test instance the same way. After you move a mod to a newer Minecraft, the next Play makes a new instance for the new version and leaves the old instance and its worlds as they are; a world you opened in the newer Minecraft cannot go back to the older one.
 
 The game opens by itself in a **test world**: a flat Creative world named "MCSuperMods test (your namespace)". It is made for trying things:
 
@@ -35,6 +35,7 @@ The small menu beside Play has:
 
 - **Play my game** and **Start over**: your game in a world of its own (see [Play my game](#play-my-game)).
 - **Play without mods**: your game as players without mods have it (see [Play without mods](#play-without-mods)).
+- **Play with friends**: a server on this computer that friends on the same network can join (see [Instances and servers](instances.md#play-with-friends)).
 - **New test world**: keeps the old world under the name `msm-test-<namespace>-old-1` (and so on) in the instance, and makes a fresh one next time. Counters from your rules start again. Close Minecraft first.
 - **Restart**: closes the game and starts it again with the latest mod (see below).
 - **Open the test instance's folder**: opens the instance's game folder.
@@ -104,11 +105,9 @@ Dev tools are on only in the test instance's single-player test world. They are 
 
 ## Instances MSM made
 
-Settings, Game locations, **Instances MSM made** lists every instance and server MCSuperMods made, with what each is for. **Show in folder** opens it; **Remove** moves it to the recycle bin with its worlds, after asking. Your own instances are never listed or changed.
+Settings, Game locations, **Instances MSM made** lists every instance and server MCSuperMods made, with what each is for: the test instance, **MCSuperMods Plain**, each modpack's and map's own instance and the servers of **Play with friends**. **Show in folder** opens it; **Remove** moves it to the recycle bin with its worlds, after asking. Your own instances are never listed or changed.
 
-The Plain instance (**MCSuperMods Plain**) is listed there too, with the worlds MCSuperMods copied into it.
-
-**Ask before making an instance**: the first time for each kind (the default), every time, or never. **Ask again** brings the question back for the kinds made without asking.
+**Ask before making an instance**: **The first time for each kind** (the default), **Every time** or **Never**. **Ask again** brings the question back for the kinds made without asking. More on each kind, the launchers and the limits: [Instances and servers](instances.md).
 
 ## World backups
 
@@ -137,7 +136,7 @@ Backups are zips in the `backups` folder of MCSuperMods' own folder (`.msm` in y
 
 - **Play does nothing and the chip says Prism Launcher not found.** Open the panel and use **Find Prism**, or choose Prism's folder; start Prism once after installing.
 - **"Play blocked by N error(s)".** Fix the errors in Problems (or **Things to fix**); nothing was sent to the game.
-- **Reload is off.** The game is not in the test world or your game's world. Press Play (or **Play my game**), or leave the other world and open the test world.
+- **Reload is off.** The game is not in the test world or your game's world. Press Play (or **Play my game**), or leave the other world and open the test world. On a server of **Play with friends**, use **Restart the server** instead.
 - **The change did not show.** Look at the chip: **Restart needed** lists what the game only reads at start. Otherwise check `logs/latest.log` in the test instance for lines starting `[msm_runtime]`.
 - **Minecraft does not close for a restart.** Close it from its own window, then press Play.
 - **The first start is slow.** Prism downloads Minecraft and its libraries once.

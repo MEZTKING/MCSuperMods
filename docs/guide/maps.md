@@ -38,9 +38,14 @@ Good to know:
 - A `.zip`: unzip it into the `saves` folder of a Minecraft game folder (or a launcher instance's), then open the world from Minecraft's world list.
 - A `.mrpack`: import it in Prism Launcher or the Modrinth app, start the new instance and open the world.
 
-### Open this map
+### Open in my launcher
 
-**Open this map** comes beside **Export as a map** in a later version. For a map that plays without mods it will open a copy of the world you exported, with the same packs and the same choice about players' things, in the instance **MCSuperMods Plain (26.3)** (Minecraft and nothing else), and start it on that world, as **Play without mods** does for your game ([Playing and testing](playing-and-testing.md#play-without-mods)). The first time, a card says what will be made; your other instances are not touched. A map that needs its mod (a `.mrpack`) will get its own instance; until then, import the `.mrpack` as above.
+The message after **Export** has **Open in my launcher**, to try the map the way a player gets it:
+
+- A map that plays without mods opens in **MCSuperMods Plain (26.3)** (Minecraft and nothing else) on a copy of the world you exported, with the same packs and the same choice about players' things, as **Play without mods** does for your game ([Playing and testing](playing-and-testing.md#play-without-mods)).
+- A map that needs its mod (a `.mrpack`) gets its own instance, **MCSuperMods Map** *name* **(26.3)**, with your mod, Fabric's mod library and a copy of the map's world, as players get it from the `.mrpack` file. The message says "Minecraft is starting with your mod. It opens a copy of the map by itself."
+
+The copy is made again each time, so what you change while playing it does not stay. The first time, a card says what will be made; your other instances are not touched ([Instances and servers](instances.md#a-map-s-own-instance)). Without Prism Launcher, or a MultiMC or PolyMC folder added in Settings, the message says Prism Launcher was not found.
 
 ## Bring builds from my test worlds
 
@@ -59,5 +64,6 @@ To update a build after changing it in the game, save it again with the structur
 |---|---|
 | A map is the world as it is | Players' things are left out unless you keep them; the world's settings stay as they are. |
 | A map that needs the mod is a modpack | One `.mrpack` with the mod and the world inside, for Prism Launcher or the Modrinth app. |
+| Open in my launcher opens a copy | The world is copied each time; MCSuperMods copies worlds, it does not write them. |
 | The experimental settings screen | Minecraft shows it for every world with a World Type from a data pack. |
 | Builds come from the game | MCSuperMods has no block editor: build in Minecraft, save with a structure block and bring it in. |
