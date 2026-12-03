@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { RecoveryNoticeDialog } from './components/RecoveryNoticeDialog';
 import { builtInPlugins } from './plugins/built-in';
+import type { PluginRegistry } from './plugins/registry';
 import { bridge, createBridgeFileSystem } from './session/bridge-fs';
 import { recordInstallBackups } from './session/install-backups';
 import { mcfunctionCheckerFromPlatform } from './session/mcfunction-problems';
@@ -44,10 +45,15 @@ function start(root: HTMLElement): void {
   );
 
   const reactRoot = createRoot(root);
-  const render = (externalPlugins: readonly Plugin[]): void => {
+  const render = (externalPlugins: readonly Plugin[], registry?: PluginRegistry): void => {
     reactRoot.render(
       <StrictMode>
-        <App session={session} bridge={msm} externalPlugins={[...externalPlugins]} />
+        <App
+          session={session}
+          bridge={msm}
+          externalPlugins={[...externalPlugins]}
+          pluginRegistry={registry}
+        />
         {/* B870: after main started this page again because it stopped. */}
         <RecoveryNoticeDialog bridge={msm} />
       </StrictMode>,
@@ -73,11 +79,14 @@ function start(root: HTMLElement): void {
             symbols: registry.symbols,
             status: registry,
           });
-          render(registry.plugins);
+          render(registry.plugins, registry);
         },
       }),
     )
     .then((registry) => {
+      // Settings > Plugins turns plugins on and off through the registry (B845), with or
+      // without any plugin running.
+      render(registry.plugins, registry);
       // A plugin can be off for one mod (B843): follow the open mod's folder.
       let root = session.snapshot.root;
       session.subscribe((snapshot) => {

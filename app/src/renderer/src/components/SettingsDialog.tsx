@@ -1,7 +1,7 @@
 import { type AiModelId, type AiSettings, DEFAULT_AI_SETTINGS } from '@msm/ai';
 import { BLOCK_PICTURE_STYLE_LABELS, BLOCK_PICTURE_STYLES } from '@msm/plugin-library';
 import { Dialog } from 'radix-ui';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { AiPicturesPlatform } from '../../../shared/ai-pictures';
 import type { MinecraftProgress } from '../../../shared/ipc-channels';
 import type {
@@ -10,6 +10,7 @@ import type {
   AppSettingsView,
   InstancesPlatform,
   MinecraftStatus,
+  PluginsPlatform,
   WorldBackupsPlatform,
 } from '../../../shared/platform';
 import type { ExternalPluginState } from '../plugins/external-plugins';
@@ -26,6 +27,7 @@ import {
 } from './install-target';
 import { InstanceList } from './instances/InstanceList';
 import { fieldClass } from './NewElementDialog';
+import type { PluginRegistryLike } from './plugins/plugin-actions';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { WorldBackupsSection } from './WorldBackupsSection';
@@ -69,12 +71,21 @@ export interface SettingsDialogProps {
   /** Which launcher's client jar extraction reads, such as "Prism Launcher — x.y", or `null`. */
   jarSource?: string | null;
   /**
-   * The third-party plugin folders found at start-up with their states (ADR 0035 D4). When
-   * omitted, the Plugins section lists none.
+   * The running third-party plugins' states (ADR 0035 D4, B842). When omitted, and without
+   * {@link pluginsPlatform}, the Plugins section lists none.
    */
   plugins?: readonly ExternalPluginState[];
   /** Opens the plugins folder (`<msmHome>/plugins/`, created when missing). */
   onOpenPluginsFolder?: (() => Promise<void>) | undefined;
+  /**
+   * Main's plugin service (B843): the switches, adding from a file, removing and safe mode in
+   * Settings > Plugins (B845). Without it the page only lists {@link plugins}.
+   */
+  pluginsPlatform?: PluginsPlatform | undefined;
+  /** The running plugins (B842), so turning one on, off or removing it takes effect at once. */
+  pluginRegistry?: PluginRegistryLike | undefined;
+  /** The open mod's folder, for **Off for this mod**; `null` or absent with no mod open. */
+  projectRoot?: string | null;
   /** Main's AI helper services; the "AI helper" section is shown only with them (ADR 0041). */
   ai?: AiPlatform | undefined;
   /** Called after the AI settings or the key changed. */
@@ -106,6 +117,9 @@ export interface SettingsDialogProps {
   focusSetting?: string | undefined;
 }
 
+/** Settings > Plugins (B845), in a chunk of its own: loaded when Settings opens. */
+const PluginsPage = lazy(() => import('./plugins/PluginsPage'));
+
 /** How long a line opened by `focusSetting` stays marked, in milliseconds. */
 export const SETTING_MARK_MS = 2000;
 
@@ -122,97 +136,6 @@ const prefersReducedMotion = (): boolean =>
 function firstControl(line: Element): HTMLElement | null {
   return line.querySelector<HTMLElement>(
     'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])',
-  );
-}
-
-/** The label of a plugin state in Settings > Plugins. */
-export const PLUGIN_STATE_LABELS: Readonly<Record<ExternalPluginState['state'], string>> =
-  Object.freeze({ loaded: 'Loaded', refused: 'Refused', failed: 'Failed' });
-
-/** The Settings "Plugins" section (ADR 0035 D4, D5). */
-export function PluginsSection(props: {
-  plugins: readonly ExternalPluginState[];
-  onOpenFolder?: (() => Promise<void>) | undefined;
-}) {
-  const [error, setError] = useState<string | null>(null);
-  const open = async (): Promise<void> => {
-    if (props.onOpenFolder === undefined) return;
-    setError(null);
-    try {
-      await props.onOpenFolder();
-    } catch (problem) {
-      setError(errorText(problem));
-    }
-  };
-  return (
-    <section className="flex flex-col gap-1.5" data-testid="settings-plugins" aria-label="Plugins">
-      <h3 className="mt-3 font-semibold">Plugins</h3>
-      <p className="text-xs text-muted">
-        Plugins are code written by third parties. They run sandboxed, without access to your files,
-        the network or other projects, but install them only from sources you trust.
-      </p>
-      {props.plugins.length === 0 ? (
-        <p className="text-sm text-muted" data-testid="settings-plugins-empty">
-          No plugins installed. Copy a plugin's folder into the plugins folder to add it.
-        </p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-          {props.plugins.map((plugin) => (
-            <li
-              key={plugin.id}
-              data-testid={`plugin-${plugin.id}`}
-              className="flex flex-col gap-0.5 rounded border border-border p-2"
-            >
-              <span className="flex flex-wrap items-center gap-1.5 text-sm">
-                <span className="font-medium">{plugin.name}</span>
-                {plugin.version !== '' && <span className="text-muted">{plugin.version}</span>}
-                <span className="font-mono text-xs text-muted">{plugin.id}</span>
-                <span className={badgeClass} data-testid={`plugin-${plugin.id}-state`}>
-                  {PLUGIN_STATE_LABELS[plugin.state]}
-                </span>
-              </span>
-              {plugin.search !== undefined && (
-                <span className="text-xs text-muted" data-testid={`plugin-${plugin.id}-search`}>
-                  {plugin.search.state === 'included'
-                    ? `Search finds it by its own words (${plugin.search.lines} ${
-                        plugin.search.lines === 1 ? 'line' : 'lines'
-                      }).`
-                    : 'Loaded without its search words: they did not pass the check.'}
-                </span>
-              )}
-              {plugin.problems.length > 0 && (
-                <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-xs">
-                  {plugin.problems.map((problem, index) => (
-                    <li
-                      key={index}
-                      className={problem.severity === 'error' ? 'text-error' : 'text-muted'}
-                    >
-                      <span className="font-mono">{problem.code}</span>: {problem.message}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="text-xs text-muted">Changes take effect after restarting MCSuperMods.</p>
-      <div data-setting="plugins-folder">
-        <Button
-          data-setting-label
-          data-testid="settings-open-plugins"
-          disabled={props.onOpenFolder === undefined}
-          onClick={() => void open()}
-        >
-          Open plugins folder
-        </Button>
-      </div>
-      {error !== null && (
-        <p role="alert" className="text-sm text-error">
-          {error}
-        </p>
-      )}
-    </section>
   );
 }
 
@@ -985,10 +908,28 @@ export function SettingsDialog(props: SettingsDialogProps) {
               />
             )}
 
-            <PluginsSection
-              plugins={props.plugins ?? []}
-              onOpenFolder={props.onOpenPluginsFolder}
-            />
+            <section
+              className="flex flex-col gap-1.5"
+              data-testid="settings-plugins"
+              aria-label="Plugins"
+            >
+              <h3 className="mt-3 font-semibold">Plugins</h3>
+              <Suspense
+                fallback={
+                  <p className="text-sm text-muted" data-testid="settings-plugins-loading">
+                    Loading…
+                  </p>
+                }
+              >
+                <PluginsPage
+                  platform={props.pluginsPlatform}
+                  registry={props.pluginRegistry}
+                  states={props.plugins ?? []}
+                  projectRoot={props.projectRoot ?? null}
+                  onOpenFolder={props.onOpenPluginsFolder}
+                />
+              </Suspense>
+            </section>
 
             {error !== null && (
               <p role="alert" className="whitespace-pre-line text-error">

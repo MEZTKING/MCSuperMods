@@ -325,12 +325,13 @@ export class PluginRegistry implements ExternalPluginSet {
   /**
    * The open mod changed (B843: a plugin can be off for one mod, `offForProjects` in main's
    * state): the plugins off for the new mod stop, and those off only for the mod before start
-   * again. `main.tsx` calls this when the session's folder changes.
+   * again. `main.tsx` calls this when the session's folder changes; Settings > Plugins calls it
+   * with `force` after turning a plugin off for the open mod, or back on (B845).
    */
-  setProject(root: string | null): Promise<void> {
+  setProject(root: string | null, force = false): Promise<void> {
     return this.#enqueue(async () => {
       const service = this.#service;
-      if (service === undefined || root === this.#projectRoot) return;
+      if (service === undefined || (!force && root === this.#projectRoot)) return;
       this.#projectRoot = root;
       const off = await this.#offForProject(service, root);
       let changed = false;
@@ -689,8 +690,17 @@ export class PluginRegistry implements ExternalPluginSet {
       const symbols: VanillaMcdocSymbols[] = [];
       for (const entry of this.#entries.values()) {
         if (entry.facade === undefined) continue;
-        // A stopped plugin's facade stays (its kinds are unavailable, not unknown).
-        plugins.push(entry.facade);
+        // A stopped plugin's facade stays with its kinds alone (they are unavailable, not
+        // unknown); its templates, examples, starters, checks, importers and exporters go until
+        // it starts again (B845: Off takes them out of the Add dialog at once).
+        plugins.push(
+          entry.slot.worker === null
+            ? {
+                ...entry.facade,
+                contributes: { elementKinds: entry.facade.contributes.elementKinds ?? [] },
+              }
+            : entry.facade,
+        );
         symbols.push(...entry.symbols);
       }
       this.#plugins = plugins;

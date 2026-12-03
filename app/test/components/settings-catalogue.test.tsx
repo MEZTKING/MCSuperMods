@@ -125,6 +125,8 @@ async function loaded(): Promise<HTMLElement> {
   const dialog = screen.getByTestId('settings-dialog');
   await waitFor(() => {
     expect(dialog.querySelector('[data-setting="backups-restore"]')).not.toBeNull();
+    // Settings > Plugins is a chunk of its own (B845).
+    expect(dialog.querySelector('[data-setting="plugins-add-file"]')).not.toBeNull();
     expect(dialog.querySelector('[data-testid="settings-instance-0"]')).not.toBeNull();
     expect((screen.getByTestId('settings-instances-ask') as HTMLSelectElement).disabled).toBe(
       false,

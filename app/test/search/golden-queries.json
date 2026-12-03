@@ -1369,6 +1369,20 @@
       "expect": "setting:plugins-folder"
     },
     {
+      "q": "add a plugin from a file",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-add-file",
+      "reason": "B845: Settings > Plugins adds a plugin from its file."
+    },
+    {
+      "q": "turn plugins off",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-all-off",
+      "reason": "B845: All plugins off, and safe mode's Turn them back on."
+    },
+    {
       "q": "how many backups to keep",
       "class": "setting",
       "mode": "easy",

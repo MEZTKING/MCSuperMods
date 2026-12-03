@@ -32,6 +32,8 @@ import type {
   MinecraftStatus,
   MsmBridge,
   RecentProjectView,
+  SafeModeInfo,
+  StagedPluginPackage,
   WorldInfo,
 } from '../../shared/platform';
 import { elementChipLabel } from './ai/context-blocks';
@@ -165,6 +167,7 @@ import type { ChangeOptions } from './forms';
 import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
 import type { PackMove } from './modpacks/upgrade';
 import { builtInPlugins } from './plugins/built-in';
+import type { PluginRegistry } from './plugins/registry';
 import { PreviewPanel, type VanillaAssetReader } from './preview';
 import type { SearchActionHost, SearchStartMod } from './search/actions';
 import { type AskAiDraft, askAi, NO_KEY_LINE } from './search/ask-ai';
@@ -272,6 +275,11 @@ export function joinProjectPath(root: string, relative: string): string {
   const trimmed = root.endsWith(separator) ? root.slice(0, -1) : root;
   return `${trimmed}${separator}${relative.split('/').join(separator)}`;
 }
+
+/** The bar that says plugins are off (ADR 0137 D8; B845), loaded only when they are. */
+const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
+/** The question before install for a plugin file dropped on the window (ADR 0137 D4; B845). */
+const InstallQuestion = lazy(() => import('./components/plugins/InstallQuestion'));
 
 /** Try it's view (ADR 0085), a lazy chunk with the simulation and the renderer. */
 const TryItView = lazy(() => import('./tryit/TryItView'));
@@ -707,6 +715,7 @@ export function App({
   session,
   bridge,
   externalPlugins,
+  pluginRegistry,
 }: {
   session: ProjectSession;
   bridge: MsmBridge;
@@ -716,6 +725,11 @@ export function App({
    * app runs, so a new list renders again whatever reads the session's library or kinds.
    */
   externalPlugins?: readonly Plugin[];
+  /**
+   * The running third-party plugins (B842), once they have started: Settings > Plugins and
+   * the drop target start and stop them through it (B845).
+   */
+  pluginRegistry?: PluginRegistry | undefined;
 }) {
   const snapshot = useUiStore((state) => state.snapshot) ?? session.snapshot;
   const selectedId = useUiStore((state) => state.selectedId);
@@ -731,6 +745,10 @@ export function App({
   const [dialog, setDialog] = useState<DialogState | null>(null);
   /** Settings, over the dialog (ADR 0131 D5); `null` while closed. */
   const [settings, setSettings] = useState<SettingsState | null>(null);
+  /** Safe mode (ADR 0137 D8): the bar shows while plugins are off for this start. */
+  const [safeMode, setSafeMode] = useState<SafeModeInfo | null>(null);
+  /** A plugin file dropped on the window, checked by main and not added yet (B845). */
+  const [pluginQuestion, setPluginQuestion] = useState<StagedPluginPackage | null>(null);
   /** The control that opened Settings: the focus goes back there when Settings closes. */
   const settingsReturn = useRef<HTMLElement | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -3349,6 +3367,58 @@ export function App({
       })),
     ).then((pictures) => setDialog({ type: 'picture', namespace, pictures }));
   };
+  // A plugin file (`.msmplugin`) dropped on the window: main checks it and the question before
+  // install shows what it adds and may do; nothing of it runs before **Add it** (ADR 0137 D9).
+  const dropPluginRef = useRef<(file: File) => void>(() => {});
+  dropPluginRef.current = (file) => {
+    const plugins = bridge.plugins;
+    if (plugins?.stagePackage === undefined || plugins.pathForFile === undefined) return;
+    if (pluginQuestion !== null) return;
+    const path = plugins.pathForFile(file);
+    if (path === '') {
+      setMessage({
+        kind: 'error',
+        text: 'This plugin file cannot be added from here. Use Settings, Plugins instead.',
+      });
+      return;
+    }
+    plugins.stagePackage(path).then(
+      (answer) => {
+        if (answer.ok) setPluginQuestion(answer.staged);
+        else {
+          setMessage({
+            kind: 'error',
+            text: `This file cannot be added as a plugin. ${answer.message}`,
+          });
+        }
+      },
+      (problem: unknown) =>
+        setMessage({
+          kind: 'error',
+          text: `This file cannot be added as a plugin. ${(problem as Error).message ?? ''}`,
+        }),
+    );
+  };
+  // Safe mode, asked after the window shows and again when Settings closes (its Plugins page
+  // can turn the plugins back on too) (ADR 0137 D8).
+  const settingsOpen = settings !== null;
+  useEffect(() => {
+    if (settingsOpen) return;
+    const ask = bridge.plugins?.safeMode;
+    if (ask === undefined) return;
+    let live = true;
+    ask().then(
+      (info) => {
+        if (live) setSafeMode(info);
+      },
+      () => {
+        // No safe mode to show.
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [bridge, settingsOpen]);
   useEffect(() => {
     const isPicture = (file: File): boolean =>
       file.type.startsWith('image/') || /\.(png|jpe?g|gif|bmp|webp)$/i.test(file.name);
@@ -3357,6 +3427,14 @@ export function App({
     };
     const onDrop = (event: DragEvent): void => {
       if (event.defaultPrevented) return;
+      const plugin = [...(event.dataTransfer?.files ?? [])].find((file) =>
+        /\.msmplugin$/i.test(file.name),
+      );
+      if (plugin !== undefined) {
+        event.preventDefault();
+        dropPluginRef.current(plugin);
+        return;
+      }
       const files = [...(event.dataTransfer?.files ?? [])].filter(isPicture);
       if (files.length === 0) return;
       event.preventDefault();
@@ -3885,6 +3963,23 @@ export function App({
                     onWhatsNew={openWhatsNew}
                     beforeInstall={reportUnsavedBeforeUpdate}
                   />
+                  {safeMode?.on === true && bridge.plugins?.leaveSafeMode !== undefined && (
+                    <Suspense fallback={null}>
+                      <SafeModeBar
+                        info={safeMode}
+                        onTurnBackOn={async () => {
+                          const platform = bridge.plugins;
+                          if (platform?.leaveSafeMode === undefined) return safeMode;
+                          const actions = await import('./components/plugins/plugin-actions');
+                          return actions.leaveSafeMode(
+                            { leaveSafeMode: platform.leaveSafeMode },
+                            pluginRegistry,
+                          );
+                        }}
+                        onChange={setSafeMode}
+                      />
+                    </Suspense>
+                  )}
                   <Toolbar
                     hasProject={project !== null}
                     canUndo={snapshot.canUndo}
@@ -4999,6 +5094,9 @@ export function App({
                   onRemoveLauncherRoot={removeLauncherRoot}
                   plugins={session.externalPlugins}
                   onOpenPluginsFolder={bridge.plugins?.openFolder}
+                  pluginsPlatform={bridge.plugins}
+                  pluginRegistry={pluginRegistry}
+                  projectRoot={snapshot.root}
                   ai={bridge.ai}
                   onAiChanged={() => void aiController?.refresh()}
                   aiConversationModel={aiConversationModel}
@@ -5006,6 +5104,36 @@ export function App({
                   onAiPicturesChanged={() => aiPicturesHost?.refresh()}
                   worldBackups={bridge.worldBackups}
                 />
+              )}
+              {pluginQuestion !== null && bridge.plugins?.install !== undefined && (
+                <Suspense fallback={null}>
+                  <InstallQuestion
+                    staged={pluginQuestion}
+                    onAdd={async () => {
+                      const platform = bridge.plugins;
+                      if (platform?.install === undefined) {
+                        return { ok: false, code: 'plugin.unavailable', message: '' };
+                      }
+                      const actions = await import('./components/plugins/plugin-actions');
+                      return actions.installStaged(
+                        { install: platform.install },
+                        pluginRegistry,
+                        pluginQuestion,
+                      );
+                    }}
+                    onNotNow={() => {
+                      void bridge.plugins?.discardStaged?.(pluginQuestion.stageId);
+                      setPluginQuestion(null);
+                    }}
+                    onAdded={() => {
+                      setMessage({
+                        kind: 'info',
+                        text: `${pluginQuestion.manifest.name} is added and on.`,
+                      });
+                      setPluginQuestion(null);
+                    }}
+                  />
+                </Suspense>
               )}
             </Toast.Provider>
           </Tooltip.Provider>
