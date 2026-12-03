@@ -12602,3 +12602,30 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - The user's Windows check (item 34), then the follow-ups in ADR 0133, the first being the Make a CurseForge profile button and the "make an instance" search line.
 - Reserves B773 to B775 only on the user's word.
+
+## 2026-12-03 — executor — B735 the Game and map Studio in the app
+
+**What**
+- The Game and map Studio (the hub, ADR 0132) now opens in the centre while `useHubStore` is open, as a lazy chunk (`GameHub`, 39 kB): from a game type's **Make this** (Game tab), Home's new lead card **Open the Game and map Studio** at the head of the Games and maps group (types after it in the catalogue's order), the More entry **Make a game or map…** (`toolbar-game-hub`), the palette (**Game and map Studio**, and one command each for Teams and players, Timers, Game areas, Command blocks, Map maker, Story, Lobby, Test and share) and a game's row in the element list. Opening Home, Try it or another row closes it.
+- **Make this** on a game type: with a mod open that has no game yet, a small lazy dialog asks the game's name (the type's own `game_name` question, checked by its pattern and length) and adds the game as one undo step "Make <type>"; with no mod, or a mod that already has a game (ADR 0132 D2: one game per mod), the New mod dialog makes a new mod from the type's starter.
+- The hub's actions: Try it and Watch a round open Try it; Play my game; Play with friends (when it can be offered); Export as a data pack only when the game plays without mods (worked out from the lowered files, debounced); Export as a map; Add to a modpack; Bring builds in (Import files on its Test worlds tab); Chests and containers only when the mod has no building yet. Export as a Paper plugin stays unset.
+- Palette: **Play with friends** (`playWithFriends`). Search: words and question hints for Lifesteal, Manhunt, Bed Wars-style and Spleef (the library's `AWAITING_SEARCH_WORDS` is empty), the Game and Kit Studios, the hub's tabs, and a search-only line for each game type not yet built ("a game type coming soon", opening the hub's catalogue). The Creator's heading for the games group reads "Games and maps".
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck`: OK. App tests: 503 files, 5,532 tests passed. `@msm/plugin-games`: 400 passed; `@msm/plugin-library`: 2,521 passed, 45 skipped.
+- Golden queries: 319 (56 new, among them "lose hearts", "break the floor", "manhunt", "bed wars", "last one standing" and "kit", first on all eight configurations, and "play with friends"); first 98.0 % (empty mod) and 98.1 % (sample mod), up from 97.5 % and 97.7 %.
+- e2e under xvfb, unedited: `one-mode-path`, `toolbar-path`, `home-gallery-path`, `games-path`, `search-path`: 10 of 10.
+- `pnpm --filter @msm/app build` and check-size: renderer 20.546 MB (before 20.487 MB; stop line 20.5, now 46 kB over it, budget 21), first paint 5.392 MB (before 5.375; stop line 5.5). The growth is the hub chunk (39 kB, lazy) and the wiring in App. Not trimmed and the budget not edited, as the brief says. The asar was not built.
+
+**Decisions**
+- Game types without a starter are reached by one search-only command line each (`gameType:<id>`); one shared line with every type's words lost to length normalisation.
+- "kit" and "loadout" left the library's gear group (it ranked the gear set first); the Kit Studio holds them now.
+- Whether a game plays without mods is read from `lowerExpandedProject()` (every file in a data or resource pack), not by building the map.
+- `onTryGameType` is left unset: no example of the four new types has a Showcase clip and Try it cannot yet start over an example.
+- Import files takes an `initialTab` so Bring builds in opens on Test worlds.
+
+**Next**
+- The renderer is over its stop line: the orchestrator decides (trim elsewhere or raise the line by ADR 0126 D4).
+- Watch a round should start a round in Try it, not only open it; Try a game type over its example or clip.
+- The lead card still says **Make this** (HomeGallery's button); card pictures for the game types.
+- B737: e2e for the entry points; B738: the AI helper's topic and the guide for them.
