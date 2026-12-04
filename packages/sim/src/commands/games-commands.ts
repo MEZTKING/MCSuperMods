@@ -141,6 +141,8 @@ export interface SimThing {
   data: JsonObject;
   /** Who last hit it (`execute on attacker`; B728's practice players set it). */
   attacker?: CommandActor;
+  /** Who last used it (an interaction's `execute on target`, B744). */
+  target?: CommandActor;
 }
 
 /** Things are numbered from here, past any mob the preview spawns, so their UUIDs stay apart. */

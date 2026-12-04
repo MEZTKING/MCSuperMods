@@ -59,6 +59,7 @@ import type { PracticeState } from '../players/roster.js';
 import type { Answer, Situation } from '../predicates/api.js';
 import type { BlockPos, BlockState, SimEffect, SimLog, SimOrigin, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
+import { containerSize, insertStacks, replaceSlots } from './containers.js';
 import {
   type CommandKit,
   FIRST_THING_ID,
@@ -123,6 +124,13 @@ export const VANILLA_COMMANDS: readonly string[] = Object.freeze([
   'title',
   'tp',
 ]);
+
+/**
+ * The command names B744 adds for batch 2's games (ADR 0132 K27): `loot` and `forceload`. Kept
+ * apart from {@link VANILLA_COMMANDS}, which the AI helper's prompt pins, until the prompt names
+ * them (B749).
+ */
+export const BATCH2_COMMAND_NAMES: readonly string[] = Object.freeze(['forceload', 'loot']);
 
 /** The preview player's UUID in commands and macro values (the same as the scripts' shim). */
 export const PREVIEW_PLAYER_UUID = '00000000-0000-4000-8000-000000000000';
@@ -231,6 +239,15 @@ export interface VanillaHost {
     stack: ItemStack,
   ): { readonly stack: ItemStack; readonly unsupported: readonly string[] } | undefined;
   /**
+   * Rolls a loot table by id (B744: `loot` and a container's table when it is first opened):
+   * the stacks and what only the game knows, in words; `undefined` when no file of the table is
+   * known. Without it `loot` runs only in the game.
+   */
+  rollLoot?(
+    id: string,
+    situation: Situation,
+  ): { readonly stacks: readonly ItemStack[]; readonly unsupported: readonly string[] } | undefined;
+  /**
    * A player died (B728): Try it's own or a practice player, with the player who killed them
    * when there is one. The local source fires the scripts' `entity.death` and the killer's
    * advancements from it.
@@ -337,8 +354,12 @@ export class CommandState {
   /** Holder key to effect id to its amplifier and the tick it ends. */
   readonly effects = new Map<string, Map<string, { amplifier: number; until: number }>>();
   readonly scheduled: Scheduled[] = [];
-  /** The last dialog `dialog show` opened (B611's view can show it), or `null`. */
-  dialog: { readonly id: string; readonly tick: number } | null = null;
+  /**
+   * The last dialog `dialog show` opened (B611's view can show it), or `null`; a dialog written
+   * in the command (B744, K28) has the id `inline` and its compound in `inline`.
+   */
+  dialog: { readonly id: string; readonly tick: number; readonly inline?: JsonObject } | null =
+    null;
   /**
    * Where the area's corner (its block 0, 0, 0) stands in the world (B558): absolute positions
    * in commands, selectors' `x=`, `y=` and `z=`, and the positions predicates see are the
@@ -356,10 +377,16 @@ export class CommandState {
   readonly advancements = new Map<string, Map<string, Set<string>>>();
   /** What the commands games use keep (B727, `games-commands.ts`). */
   readonly games = new GamesCommandState();
+  /**
+   * A holder's own display name and number format on an objective (`scoreboard players display`,
+   * B744), by `<objective>\n<holder>`; a fixed format is its text, a blank one `''`.
+   */
+  readonly holderDisplays = new Map<string, { name?: string; numberFormat?: string }>();
 
   /** Forgets everything ("Clear the area"). */
   clear(): void {
     this.games.clear();
+    this.holderDisplays.clear();
     this.teams.clear();
     this.teamOf.clear();
     this.spawnPoints.clear();
@@ -1299,7 +1326,8 @@ interface BlockPredicate {
   readonly id: string;
   readonly tag: boolean;
   readonly properties: Readonly<Record<string, string>>;
-  readonly nbt: boolean;
+  /** The block entity data the block must hold (B744), or `undefined`. */
+  readonly nbt: Json | undefined;
 }
 
 function readBlockPredicate(text: string): BlockPredicate {
@@ -1318,7 +1346,8 @@ function readBlockPredicate(text: string): BlockPredicate {
     }
   }
   const tag = id.startsWith('#');
-  return { id: tag ? id.slice(1) : id, tag, properties, nbt: match[3] !== undefined };
+  const nbt = match[3] === undefined ? undefined : parseSnbt(match[3]);
+  return { id: tag ? id.slice(1) : id, tag, properties, nbt };
 }
 
 /** The block at a position for tests; the floor and places outside the area answer `undefined`. */
@@ -1335,8 +1364,19 @@ function blockAt(rc: RunContext, pos: BlockPos): BlockState | undefined {
   return world.get(pos) ?? { name: 'minecraft:air', properties: {} };
 }
 
-function blockMatches(rc: RunContext, predicate: BlockPredicate, state: BlockState): boolean {
-  if (predicate.nbt) rc.only('block entity data in a block test (the preview checks the block)');
+function blockMatches(
+  rc: RunContext,
+  predicate: BlockPredicate,
+  state: BlockState,
+  pos?: BlockPos,
+): boolean {
+  // B744: the block's own data is kept per position, so a test of it is answered.
+  if (predicate.nbt !== undefined) {
+    const data = pos === undefined ? undefined : rc.host.world.blockEntity(pos);
+    if (pos === undefined) {
+      rc.only('block entity data in a block test (the preview checks the block)');
+    } else if (data === undefined || !nbtMatches(data, predicate.nbt)) return false;
+  }
   if (predicate.tag) {
     const members = rc.host.blockTag(predicate.id);
     if (members === undefined) {
@@ -1354,7 +1394,8 @@ function blockMatches(rc: RunContext, predicate: BlockPredicate, state: BlockSta
 
 interface BlockArg {
   readonly state: BlockState;
-  readonly nbt: boolean;
+  /** The block entity data written after the block (`{Command:"say hi",auto:1b}`, B744). */
+  readonly nbt: JsonObject | undefined;
 }
 
 function readBlockArg(text: string): BlockArg {
@@ -1362,7 +1403,24 @@ function readBlockArg(text: string): BlockArg {
   const stateText = brace === null ? text : text.slice(0, brace.index);
   const state = parseBlockState(stateText);
   if (state === null) throw new BadLine(`Unknown block type '${text}'`);
-  return { state, nbt: brace !== null };
+  if (brace === null) return { state, nbt: undefined };
+  const nbt = parseSnbt(brace[0]);
+  if (!isRecord(nbt)) throw new BadLine(`Unknown block type '${text}'`);
+  return { state, nbt };
+}
+
+/**
+ * Writes a block's own data after a command placed it (B744): a copy of `nbt`, or nothing.
+ * The block must be there (a block the area does not have keeps no data).
+ */
+function putBlockEntity(
+  rc: RunContext,
+  pos: BlockPos,
+  name: string,
+  nbt: JsonObject | undefined,
+): void {
+  if (nbt === undefined || rc.host.world.get(pos)?.name !== name) return;
+  rc.host.world.setBlockEntity(pos, structuredClone(nbt) as JsonObject);
 }
 
 /**
@@ -1403,6 +1461,8 @@ function setCell(
 }
 
 function blockName(rc: RunContext, id: string): string {
+  // Air is no block of the catalogue: naming it must not make an air prop (B744).
+  if (AIR_IDS.has(id)) return plainEntityName(id);
   return rc.host.catalogue().blockFor(id)?.displayName ?? plainEntityName(id);
 }
 
@@ -1437,6 +1497,24 @@ function checkVolume(box: Box3): void {
 }
 
 // Text components --------------------------------------------------------------------------------
+
+/** A text component's own words, without filling in scores or selectors (dialogs, K28). */
+function rawText(value: Json): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (Array.isArray(value)) return value.map(rawText).join('');
+  if (!isRecord(value)) return '';
+  const own = typeof value.text === 'string' ? value.text : '';
+  return own + (Array.isArray(value.extra) ? value.extra.map(rawText).join('') : '');
+}
+
+/** Whether a text component has a score or selector part. */
+function hasLiveText(value: Json | undefined): boolean {
+  if (Array.isArray(value)) return value.some(hasLiveText);
+  if (!isRecord(value)) return false;
+  if (value.score !== undefined || value.selector !== undefined) return true;
+  return Array.isArray(value.extra) && value.extra.some(hasLiveText);
+}
 
 /** A text component as plain text (scores and selectors filled in from the source). */
 function componentText(rc: RunContext, value: Json, src: Source): string {
@@ -2317,6 +2395,130 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
     };
   },
 
+  // B744 (K27): `loot insert|replace block|give ... loot <table>` with the preview's own roll.
+  loot(cur) {
+    const how = cur.next('give, insert, replace or spawn');
+    type Dest =
+      | { readonly kind: 'insert'; readonly at: Vec3Spec }
+      | {
+          readonly kind: 'replace';
+          readonly at: Vec3Spec;
+          readonly first: number;
+          readonly count: number | undefined;
+        }
+      | { readonly kind: 'give'; readonly targets: Selector };
+    let dest: Dest;
+    if (how === 'insert') dest = { kind: 'insert', at: readVec3(cur) };
+    else if (how === 'give') dest = { kind: 'give', targets: readTargets(cur, 'players', true) };
+    else if (how === 'replace') {
+      const where = cur.next('block or entity');
+      if (where !== 'block') throw new NotHere(`/loot replace ${where}`);
+      const at = readVec3(cur);
+      const slot = cur.next('a slot');
+      const match = /^container\.(\d+)$/.exec(slot);
+      if (match === null) throw new NotHere(`/loot replace block into the slot ${slot}`);
+      const count = /^\d+$/.test(cur.peek() ?? '') ? cur.int('a count', 0) : undefined;
+      dest = { kind: 'replace', at, first: Number(match[1]), count };
+    } else if (how === 'spawn') throw new NotHere('/loot spawn');
+    else throw new BadLine(`Unknown loot target '${how}'`);
+    const source = cur.next('loot, fish, kill or mine');
+    if (source !== 'loot') {
+      if (['fish', 'kill', 'mine'].includes(source)) throw new NotHere(`/loot ... ${source}`);
+      throw new BadLine(`Unknown loot source '${source}'`);
+    }
+    const table = cur.id('a loot table');
+    cur.end();
+    return (rc, src) => {
+      const roller = rc.host.rollLoot;
+      if (roller === undefined) throw new NotHere('/loot');
+      let pos: BlockPos | undefined;
+      let data: JsonObject | undefined;
+      if (dest.kind !== 'give') {
+        pos = blockOf(resolveVec3(rc, dest.at, src, false));
+        if (!rc.host.world.inBounds(pos)) {
+          rc.only('blocks outside the test area', src.origin);
+          throw new Failed('That position is not loaded');
+        }
+        const state = rc.host.world.get(pos);
+        if (state === null) throw new Failed(`Target position ${posWords(pos)} is not a container`);
+        data = rc.host.world.blockEntity(pos);
+        if (data === undefined) {
+          if (!holdsData(state.name)) {
+            throw new Failed(`Target position ${posWords(pos)} is not a container`);
+          }
+          rc.host.world.setBlockEntity(pos, {});
+          data = rc.host.world.blockEntity(pos) as JsonObject;
+        }
+      }
+      const { corner } = rc.state;
+      const at = pos ?? blockOf(src.pos);
+      const rolled = roller.call(rc.host, table, {
+        context: 'minecraft:chest',
+        position: [at.x + corner.x, at.y + corner.y, at.z + corner.z],
+      });
+      if (rolled === undefined) throw new Failed(`Unknown loot table: ${table}`);
+      if (rolled.unsupported.length > 0) {
+        rc.only(`parts of ${table} only the game rolls (${rolled.unsupported.join('; ')})`);
+      }
+      const items = rolled.stacks.reduce((sum, one) => sum + one.count, 0);
+      if (dest.kind === 'give') {
+        const found = selectSome(rc, dest.targets, src, true);
+        let left = 0;
+        for (const actor of found) {
+          for (const one of rolled.stacks) {
+            left += inventoryOf(rc, actor)?.give(one.id, one.count, one.components) ?? 0;
+          }
+        }
+        if (left > 0) rc.only("items that do not fit dropping at a player's feet", src.origin);
+        rc.feedback(`Dropped ${plural(items, 'item')} from ${table}.`, src.origin);
+        return ok(rolled.stacks.length);
+      }
+      const name = rc.host.world.get(pos as BlockPos)?.name ?? '';
+      const left =
+        dest.kind === 'insert'
+          ? insertStacks(data as JsonObject, containerSize(name), rolled.stacks)
+          : replaceSlots(
+              data as JsonObject,
+              dest.first,
+              dest.count ?? containerSize(name) - dest.first,
+              rolled.stacks,
+            );
+      if (left > 0) rc.only('items that do not fit dropping by the container', src.origin);
+      rc.feedback(
+        `Put ${plural(items, 'item')} from ${table} into the container at ${posWords(pos as BlockPos)}.`,
+        src.origin,
+      );
+      return ok(rolled.stacks.length);
+    };
+  },
+
+  // B744 (K27): the test area is always loaded; chunks beyond it are said where they are used.
+  forceload(cur) {
+    const action = cur.next('add, remove or query');
+    if (action !== 'add' && action !== 'remove' && action !== 'query') {
+      throw new BadLine(`Unknown forceload action '${action}'`);
+    }
+    const words: string[] = [];
+    while (!cur.done) words.push(cur.next('a position'));
+    if (action === 'remove' && words[0] === 'all') words.shift();
+    if (words.length > 4 || words.some((w) => !/^(~?-?\d*\.?\d+|~)$/.test(w))) {
+      throw new BadLine('Expected a column position');
+    }
+    return (rc, src) => {
+      if (action === 'query') {
+        rc.feedback('The test area is always loaded in Try it.', src.origin);
+        return ok(0);
+      }
+      rc.feedback(
+        action === 'add'
+          ? 'Marked the chunks to be force loaded (the test area is always loaded in Try it).'
+          : 'Unmarked the chunks for force loading.',
+        src.origin,
+      );
+      return ok();
+    };
+  },
+
   say(cur) {
     const message = cur.rest();
     if (message === '') throw new BadLine('Expected a message');
@@ -2461,14 +2663,15 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         rc.only('blocks outside the test area', src.origin);
         throw new Failed('That position is not loaded');
       }
-      if (block.nbt) rc.only('block entity data on /setblock', src.origin);
       if (mode === 'keep' && rc.host.world.get(pos) !== null) {
         throw new Failed('Could not set the block');
       }
       if (mode === 'destroy') rc.only('drops of the replaced block', src.origin);
-      if (!setCell(rc, pos, block.state, mode !== 'strict', src.origin)) {
-        throw new Failed('Could not set the block');
-      }
+      const changed = setCell(rc, pos, block.state, mode !== 'strict', src.origin);
+      // B744: the block's data is written even when the block was already there.
+      const sameBlock = !changed && block.nbt !== undefined && rc.host.world.get(pos) !== null;
+      if (!changed && !sameBlock) throw new Failed('Could not set the block');
+      putBlockEntity(rc, pos, block.state.name, block.nbt);
       rc.feedback(
         `Changed the block at ${posWords(pos)} to ${blockName(rc, block.state.name)}.`,
         src.origin,
@@ -2497,7 +2700,6 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         blockOf(resolveVec3(rc, to, src, false)),
       );
       checkVolume(box);
-      if (block.nbt) rc.only('block entity data on /fill', src.origin);
       if (mode === 'destroy') rc.only('drops of the replaced blocks', src.origin);
       let changed = 0;
       let outside = 0;
@@ -2519,9 +2721,10 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         if (mode === 'hollow' && !edge) target = null;
         if (filter !== undefined) {
           const here = rc.host.world.get(pos) ?? { name: 'minecraft:air', properties: {} };
-          if (!blockMatches(rc, filter, here)) continue;
+          if (!blockMatches(rc, filter, here, pos)) continue;
         }
         if (setCell(rc, pos, target, mode !== 'strict', src.origin)) changed += 1;
+        if (target !== null) putBlockEntity(rc, pos, target.name, block.nbt);
       }
       if (outside > 0) rc.only('blocks outside the test area', src.origin);
       if (changed === 0) throw new Failed('No blocks were filled');
@@ -2573,7 +2776,11 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         throw new Failed('The source and destination areas cannot overlap');
       }
       const { world } = rc.host;
-      const copied: { pos: BlockPos; state: BlockState | null }[] = [];
+      const copied: {
+        pos: BlockPos;
+        state: BlockState | null;
+        entity: JsonObject | undefined;
+      }[] = [];
       let outside = 0;
       for (const pos of cells(source)) {
         if (!world.inBounds(pos)) {
@@ -2583,7 +2790,7 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         const state = world.get(pos);
         if (mask === 'masked' && state === null) continue;
         if (filter !== undefined) {
-          if (!blockMatches(rc, filter, state ?? { name: 'minecraft:air', properties: {} })) {
+          if (!blockMatches(rc, filter, state ?? { name: 'minecraft:air', properties: {} }, pos)) {
             continue;
           }
         }
@@ -2594,6 +2801,11 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
             z: pos.z - source.min.z + target.min.z,
           },
           state,
+          // B744: a block's own data is cloned with it.
+          entity: (() => {
+            const own = world.blockEntity(pos);
+            return own === undefined ? undefined : (structuredClone(own) as JsonObject);
+          })(),
         });
       }
       if (mode === 'move') {
@@ -2602,12 +2814,13 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         }
       }
       let changed = 0;
-      for (const { pos, state } of copied) {
+      for (const { pos, state, entity } of copied) {
         if (!world.inBounds(pos)) {
           outside += 1;
           continue;
         }
         if (setCell(rc, pos, state, !strict, src.origin)) changed += 1;
+        if (state !== null) world.setBlockEntity(pos, entity);
       }
       if (outside > 0) rc.only('blocks outside the test area', src.origin);
       if (changed === 0) throw new Failed('No blocks were cloned');
@@ -3016,38 +3229,36 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
   data(cur) {
     const action = cur.next('an action');
     if (action === 'modify') return dataModify(cur);
+    if (action !== 'get' && action !== 'merge' && action !== 'remove') {
+      throw new BadLine(`Unknown data action '${action}'`);
+    }
+    const target = readDataTarget(cur, cur.next('block, entity or storage'));
     if (action === 'merge') {
-      const kind = cur.next('block, entity or storage');
-      if (kind !== 'storage') throw new NotHere(`/data merge ${kind}`);
-      const id = cur.id('a storage id');
       const value = parseSnbt(cur.rest());
       if (!isRecord(value)) throw new BadLine('Expected a compound');
       return (rc, src) => {
-        const own = storageOf(rc, id);
-        mergeInto(own, value);
-        rc.feedback(`Modified storage ${id}`, src.origin);
+        const found = dataRoot(rc, target, src, true);
+        mergeInto(found.root, value);
+        found.changed?.();
+        rc.feedback(`Modified ${found.label}`, src.origin);
         return ok();
       };
     }
     if (action === 'remove') {
-      const kind = cur.next('block, entity or storage');
-      if (kind !== 'storage') throw new NotHere(`/data remove ${kind}`);
-      const id = cur.id('a storage id');
       const path = readPathArg(cur.next('a path'));
       cur.end();
       return (rc, src) => {
-        if (!removeAtPath(storageOf(rc, id), path)) {
+        const found = dataRoot(rc, target, src, true);
+        if (!removeAtPath(found.root, path)) {
           throw new Failed('Nothing changed. The specified properties already have these values');
         }
-        rc.feedback(`Modified storage ${id}`, src.origin);
+        found.changed?.();
+        rc.feedback(`Modified ${found.label}`, src.origin);
         return ok();
       };
     }
-    if (action !== 'get') throw new NotHere(`/data ${action}`);
-    const kind = cur.next('block, entity or storage');
-    if (kind === 'block') throw new NotHere('/data get block');
-    if (kind === 'storage') {
-      const id = cur.id('a storage id');
+    if (target.kind === 'storage') {
+      const id = target.id;
       const pathText = cur.optional();
       const path = pathText === undefined ? undefined : readPathArg(pathText);
       const scale = cur.done ? 1 : cur.float('a scale');
@@ -3061,20 +3272,44 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         return ok(n);
       };
     }
-    if (kind !== 'entity') throw new BadLine(`Unknown data source '${kind}'`);
-    const target = readTargets(cur, 'a target', false, true);
+    if (target.kind === 'block') {
+      const pathText = cur.optional();
+      const path = pathText === undefined ? undefined : readPathArg(pathText);
+      const scale = cur.done ? 1 : cur.float('a scale');
+      cur.end();
+      return (rc, src) => {
+        const found = dataRoot(rc, target, src, false);
+        const value = path === undefined ? found.root : getAtPath(found.root, path);
+        if (value === undefined) throw new Failed(`Found no elements matching ${pathText}`);
+        rc.feedback(
+          `${posWords(found.pos ?? src.pos)} has the following block data: ${snbtWords(value)}`,
+          src.origin,
+        );
+        return ok(dataNumber(value, scale));
+      };
+    }
     const path = cur.optional();
     const scale = cur.done ? 1 : cur.float('a scale');
     cur.end();
     return (rc, src) => {
-      const actor = selectSome(rc, target, src, false)[0] as CommandActor;
+      const actor = selectSome(rc, target.target, src, false)[0] as CommandActor;
       if (path === undefined) {
+        // B744: a thing's whole data is known (what summon gave it).
+        const thing = thingOf(rc, actor);
+        if (thing !== undefined) {
+          const all = entityCompound(rc, actor, src.origin);
+          rc.feedback(
+            `${actorName(rc, actor)} has the following entity data: ${snbtWords(all)}`,
+            src.origin,
+          );
+          return ok(dataNumber(all, scale));
+        }
         rc.only("an entity's whole data (/data get entity without a path)", src.origin);
         return fail;
       }
       const value = entityData(rc, actor, path, src.origin);
       if (value === undefined) {
-        rc.only(`the entity data ${path}`, src.origin);
+        if (thingOf(rc, actor) === undefined) rc.only(`the entity data ${path}`, src.origin);
         throw new Failed(`Found no elements matching ${path}`);
       }
       const n = dataNumber(value, scale);
@@ -3104,10 +3339,36 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
     const inline = raw.startsWith('{');
     const id = inline ? undefined : normalise(raw);
     if (!inline && !ID.test(raw)) throw new BadLine(`Invalid dialog '${raw}'`);
+    const written = inline ? parseSnbt(raw) : undefined;
+    if (inline && !isRecord(written)) throw new BadLine('Expected a dialog');
     return (rc, src) => {
       const found = selectSome(rc, targets, src, true);
       if (id === undefined) {
-        rc.only('a dialog written inline in the command', src.origin);
+        // B744 (K28): a dialog written in the command (often by a macro) opens with its words.
+        const dialog = written as JsonObject;
+        if (found.some((actor) => actor.kind === 'player')) {
+          rc.state.dialog = { id: 'inline', tick: rc.host.now(), inline: dialog };
+        }
+        const who = found.map((actor) => actorName(rc, actor)).join(', ');
+        const title = dialog.title === undefined ? '' : componentText(rc, dialog.title, src);
+        const bodies = Array.isArray(dialog.body) ? dialog.body : [dialog.body];
+        const words = bodies
+          .filter(isRecord)
+          .map((body) => (body.contents === undefined ? '' : rawText(body.contents)))
+          .filter((one) => one !== '')
+          .join(' ');
+        rc.chat(
+          `The dialog ${title === '' ? '' : `"${title}" `}opens for ${who}${words === '' ? '' : `: ${words}`}`,
+          src.origin,
+        );
+        rc.only('dialog screens (the preview says the dialog in words)', src.origin);
+        // K28: a dialog does not fill in score or selector text; it shows it as written.
+        if (bodies.some((body) => isRecord(body) && hasLiveText(body.contents))) {
+          rc.only(
+            'score and selector text in a dialog (the game shows it unfilled; write the number in with a macro)',
+            src.origin,
+          );
+        }
         return ok(found.length);
       }
       // B728: only your own screen shows it; a practice player's opens in words.
@@ -3137,6 +3398,102 @@ function readPathArg(text: string): NbtStep[] {
   return path;
 }
 
+/** Where a `data` command reads or writes (B744: blocks and things too). */
+type DataTarget =
+  | { readonly kind: 'block'; readonly at: Vec3Spec }
+  | { readonly kind: 'entity'; readonly target: Selector }
+  | { readonly kind: 'storage'; readonly id: string };
+
+function readDataTarget(cur: Cursor, kind: string): DataTarget {
+  if (kind === 'block') return { kind, at: readVec3(cur) };
+  if (kind === 'entity') return { kind, target: readTargets(cur, 'a target', false, true) };
+  if (kind === 'storage') return { kind, id: cur.id('a storage id') };
+  throw new BadLine(`Unknown data source '${kind}'`);
+}
+
+/**
+ * Block ids whose blocks hold data in the game, by the end of their names (containers and
+ * command blocks); Try it keeps data on any block, and says so once for the others.
+ */
+const DATA_BLOCK_ENDINGS = [
+  'chest',
+  'barrel',
+  'shulker_box',
+  'hopper',
+  'dispenser',
+  'dropper',
+  'crafter',
+  'command_block',
+  'furnace',
+  'smoker',
+  'sign',
+  'spawner',
+  'lectern',
+  'jukebox',
+  'beehive',
+  'bee_nest',
+  'campfire',
+  'decorated_pot',
+  'chiseled_bookshelf',
+  'shelf',
+] as const;
+
+/** Whether a block id names a block the game keeps data on (see {@link DATA_BLOCK_ENDINGS}). */
+export function holdsData(name: string): boolean {
+  return DATA_BLOCK_ENDINGS.some((end) => name.endsWith(end));
+}
+
+/**
+ * The compound a `data` command works on: a block's own data (made empty on first write), a
+ * thing's data, an entity's known data (read only) or a storage. `changed` is called after a
+ * write. Throws the game's messages.
+ */
+function dataRoot(
+  rc: RunContext,
+  target: DataTarget,
+  src: Source,
+  write: boolean,
+): { root: JsonObject; label: string; pos?: BlockPos; changed?: () => void } {
+  if (target.kind === 'storage') {
+    return { root: storageOf(rc, target.id), label: `storage ${target.id}` };
+  }
+  if (target.kind === 'block') {
+    const { world } = rc.host;
+    const pos = blockOf(resolveVec3(rc, target.at, src, false));
+    if (!world.inBounds(pos)) {
+      rc.only('blocks outside the test area', src.origin);
+      throw new Failed('That position is not loaded');
+    }
+    const state = world.get(pos);
+    const data: JsonObject | undefined = world.blockEntity(pos);
+    if (state === null || (data === undefined && !write && !holdsData(state.name))) {
+      throw new Failed('The target block is not a block entity');
+    }
+    const label = `block data of ${posWords(pos)}`;
+    if (data !== undefined) return { root: data, label, pos };
+    if (!holdsData(state.name)) {
+      rc.only(
+        `whether ${blockName(rc, state.name)} keeps data in the game (Try it keeps data on any block)`,
+        src.origin,
+      );
+    }
+    const fresh: JsonObject = {};
+    if (write) world.setBlockEntity(pos, fresh);
+    return { root: world.blockEntity(pos) ?? fresh, label, pos };
+  }
+  const actor = selectSome(rc, target.target, src, false)[0] as CommandActor;
+  const thing = thingOf(rc, actor);
+  if (thing !== undefined) {
+    return { root: thing.data, label: `entity data of ${actorName(rc, actor)}` };
+  }
+  if (write && actor.kind === 'player') throw new Failed('Unable to modify player data');
+  if (write) throw new NotHere("/data changing a mob's data");
+  return {
+    root: entityCompound(rc, actor, src.origin),
+    label: `entity data of ${actorName(rc, actor)}`,
+  };
+}
+
 /** A command storage, made empty when it is first written. */
 function storageOf(rc: RunContext, id: string): JsonObject {
   let own = rc.state.storage.get(id);
@@ -3159,9 +3516,8 @@ function mergeInto(into: JsonObject, from: JsonObject): void {
 
 /** `data modify storage <id> <path> set|merge|append|prepend|insert ... value|from|string ...`. */
 function dataModify(cur: Cursor): Run {
-  const kind = cur.next('block, entity or storage');
-  if (kind !== 'storage') throw new NotHere(`/data modify ${kind}`);
-  const id = cur.id('a storage id');
+  // B744: a block's own data and a thing's data too, besides storage.
+  const target = readDataTarget(cur, cur.next('block, entity or storage'));
   const pathText = cur.next('a path');
   const path = readPathArg(pathText);
   const how = cur.next('set, merge, append, prepend or insert');
@@ -3183,6 +3539,13 @@ function dataModify(cur: Cursor): Run {
       get = (rc) => {
         const root = rc.state.storage.get(fromId);
         return fromPath === undefined ? root : getAtPath(root, fromPath);
+      };
+    } else if (fromKind === 'block') {
+      const at = readVec3(cur);
+      const fromPath = cur.done ? undefined : readPathArg(cur.next('a path'));
+      get = (rc, src) => {
+        const found = dataRoot(rc, { kind: 'block', at }, src, false);
+        return fromPath === undefined ? found.root : getAtPath(found.root, fromPath);
       };
     } else if (fromKind === 'entity') {
       const target = readTargets(cur, 'a target', false, true);
@@ -3211,7 +3574,8 @@ function dataModify(cur: Cursor): Run {
   return (rc, src) => {
     const value = read(rc, src);
     if (value === undefined) throw new Failed(`Found no elements matching ${pathText}`);
-    const root = storageOf(rc, id);
+    const found = dataRoot(rc, target, src, true);
+    const root = found.root;
     let changed = false;
     if (how === 'set') changed = setAtPath(root, path, value);
     else if (how === 'merge') {
@@ -3233,7 +3597,8 @@ function dataModify(cur: Cursor): Run {
       changed = true;
     }
     if (!changed) throw new Failed(`Found no elements matching ${pathText}`);
-    rc.feedback(`Modified storage ${id}`, src.origin);
+    found.changed?.();
+    rc.feedback(`Modified ${found.label}`, src.origin);
     return ok();
   };
 }
@@ -3662,6 +4027,55 @@ function playersCommand(cur: Cursor, action: string): Run {
       return ok(changed);
     };
   }
+  if (action === 'display') {
+    // B744 (K26): a holder's own name or number format on an objective, kept for the views.
+    const what = cur.next('name or numberformat');
+    if (what !== 'name' && what !== 'numberformat') {
+      throw new BadLine(`Unknown display setting '${what}'`);
+    }
+    const who = readHolders(cur);
+    const name = cur.next('an objective');
+    let format: 'reset' | 'blank' | 'fixed' | 'styled' | 'name' = 'reset';
+    let component: Json | undefined;
+    if (!cur.done) {
+      if (what === 'name') {
+        format = 'name';
+        component = parseSnbt(cur.rest());
+      } else {
+        const kind = cur.next('blank, fixed or styled');
+        if (kind !== 'blank' && kind !== 'fixed' && kind !== 'styled') {
+          throw new BadLine(`Unknown number format '${kind}'`);
+        }
+        format = kind;
+        if (kind !== 'blank') component = parseSnbt(cur.rest());
+      }
+    }
+    cur.end();
+    return (rc, src) => {
+      const objective = objectiveOf(rc, name);
+      const keys = holders(rc, who, src, objective);
+      for (const key of keys) {
+        const shown = `${objective.name}\n${key}`;
+        const own = { ...(rc.state.holderDisplays.get(shown) ?? {}) };
+        if (what === 'name') {
+          if (component === undefined) delete own.name;
+          else own.name = componentText(rc, component, src);
+        } else if (format === 'reset') delete own.numberFormat;
+        else if (format === 'blank') own.numberFormat = '';
+        else if (format === 'fixed' && component !== undefined) {
+          own.numberFormat = componentText(rc, component, src);
+        } else rc.only('a styled number format (Try it keeps the plain number)', src.origin);
+        if (own.name === undefined && own.numberFormat === undefined) {
+          rc.state.holderDisplays.delete(shown);
+        } else rc.state.holderDisplays.set(shown, own);
+      }
+      rc.feedback(
+        `Changed the ${what === 'name' ? 'display name' : 'number format'} of ${plural(keys.length, 'holder')} in [${objective.displayName}].`,
+        src.origin,
+      );
+      return ok(keys.length);
+    };
+  }
   throw new NotHere(`/scoreboard players ${action}`);
 }
 
@@ -3719,8 +4133,9 @@ function readTest(cur: Cursor): Test {
       const at = readVec3(cur);
       const predicate = readBlockPredicate(cur.next('a block'));
       return (rc, src) => {
-        const state = blockAt(rc, blockOf(resolveVec3(rc, at, src, false)));
-        return yes(state !== undefined && blockMatches(rc, predicate, state));
+        const pos = blockOf(resolveVec3(rc, at, src, false));
+        const state = blockAt(rc, pos);
+        return yes(state !== undefined && blockMatches(rc, predicate, state, pos));
       };
     }
     case 'score': {
@@ -3763,6 +4178,40 @@ function readTest(cur: Cursor): Test {
     case 'entity': {
       const selector = readSelector(cur.next('an entity'));
       return (rc, src) => select(rc, selector, src).length;
+    }
+    case 'data': {
+      // B744: `execute if data block|entity|storage <source> <path>`: how many elements match.
+      const target = readDataTarget(cur, cur.next('block, entity or storage'));
+      const path = readPathArg(cur.next('a path'));
+      return (rc, src) => {
+        let root: JsonObject | undefined;
+        if (target.kind === 'storage') root = rc.state.storage.get(target.id);
+        else if (target.kind === 'block') {
+          const pos = blockOf(resolveVec3(rc, target.at, src, false));
+          if (!rc.host.world.inBounds(pos)) {
+            rc.only('blocks outside the test area (tests there fail)', src.origin);
+            return 0;
+          }
+          root = rc.host.world.blockEntity(pos);
+        } else {
+          const [actor] = select(rc, target.target, src);
+          if (actor === undefined) return 0;
+          root =
+            thingOf(rc, actor)?.data ??
+            (isPlayerActor(actor) ? entityCompound(rc, actor, src.origin) : undefined);
+          if (root === undefined) {
+            rc.only("a mob's entity data in a data test", src.origin);
+            return undefined;
+          }
+        }
+        const value = root === undefined ? undefined : getAtPath(root, path);
+        return value === undefined ? 0 : 1;
+      };
+    }
+    case 'loaded': {
+      // B744: the area is what Try it has loaded; a position outside it is not loaded.
+      const at = readVec3(cur);
+      return (rc, src) => yes(rc.host.world.inBounds(blockOf(resolveVec3(rc, at, src, false))));
     }
     case 'dimension': {
       const dimension = cur.id('a dimension');
@@ -3988,6 +4437,10 @@ function compileExecute(cur: Cursor): Run {
             if (relation === 'attacker' && thing?.attacker !== undefined) {
               return present(rc, thing.attacker) ? [{ ...src, executor: thing.attacker }] : [];
             }
+            // B744: an interaction keeps who last used it (`execute on target`).
+            if (relation === 'target' && thing?.target !== undefined) {
+              return present(rc, thing.target) ? [{ ...src, executor: thing.target }] : [];
+            }
             // B728: a player's attacker is who hurt them in the last five seconds or so.
             const hurt =
               relation === 'attacker' && isPlayerActor(self)
@@ -3997,7 +4450,7 @@ function compileExecute(cur: Cursor): Run {
               const recent = rc.host.now() - hurt.tick <= KILL_CREDIT_TICKS;
               return recent && present(rc, hurt.by) ? [{ ...src, executor: hurt.by }] : [];
             }
-            if (relation !== 'attacker') {
+            if (relation !== 'attacker' && !(relation === 'target' && thing !== undefined)) {
               rc.only(
                 `the ${relation} of an entity (/execute on ${relation} finds nobody here)`,
                 src.origin,
