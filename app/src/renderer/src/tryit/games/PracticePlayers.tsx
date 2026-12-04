@@ -175,12 +175,33 @@ export function choicesFor(
         label: `Breaks the block under ${them}`,
         action: { do: 'break_under', who, target: other.name },
       },
-      {
-        value: `shoot:${other.name}`,
-        label: `Shoots an arrow at ${them}`,
-        action: { do: 'shoot', who, target: other.name },
-      },
     );
+  }
+  out.push({ value: 'leave', label: 'Leaves the game', action: { do: 'leave', who } });
+  return out;
+}
+
+/**
+ * The choices of a row's second menu, "More for … " (B745): shooting, things, triggers, the
+ * dialog, items that count, and placing or breaking a block. A menu of its own so the first
+ * stays as short as batch 1 left it.
+ */
+export function moreChoicesFor(
+  view: PracticeView,
+  others: readonly PracticeView[],
+  offers: PracticeOffers = NO_OFFERS,
+): { readonly value: string; readonly label: string; readonly action: PracticeAction }[] {
+  const who = view.name;
+  if (!view.online) return [];
+  const out: { value: string; label: string; action: PracticeAction }[] = [];
+  for (const other of others) {
+    if (other.name === who || !other.online) continue;
+    const them = other.name === PREVIEW_PLAYER_NAME ? 'you' : other.name;
+    out.push({
+      value: `shoot:${other.name}`,
+      label: `Shoots an arrow at ${them}`,
+      action: { do: 'shoot', who, target: other.name },
+    });
   }
   for (const type of offers.things) {
     const words = idWords(type).toLowerCase();
@@ -247,7 +268,6 @@ export function choicesFor(
       action: { do: 'break', who, at: beside },
     },
   );
-  out.push({ value: 'leave', label: 'Leaves the game', action: { do: 'leave', who } });
   return out;
 }
 
@@ -341,6 +361,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
         const colour = view.colour === null ? undefined : CHAT_COLOURS[view.colour];
         const me = view.name === PREVIEW_PLAYER_NAME;
         const choices = me ? [] : choicesFor(view, views, areas, offers);
+        const more = me ? [] : moreChoicesFor(view, views, offers);
         return (
           <div key={view.name} data-testid="tryit-practice-row" className="flex flex-col">
             <p className="flex justify-between gap-2">
@@ -369,6 +390,25 @@ export function PracticePlayers(props: PracticePlayersProps) {
                     </option>
                   ))}
                 </select>
+                {more.length > 0 && (
+                  <select
+                    aria-label={`More for ${view.name}`}
+                    data-testid="tryit-practice-more"
+                    className="min-w-0 flex-1 rounded border border-border bg-bg px-1"
+                    value=""
+                    onChange={(event) => {
+                      const choice = more.find((one) => one.value === event.target.value);
+                      if (choice !== undefined) act(choice.action);
+                    }}
+                  >
+                    <option value="">More for {view.name}…</option>
+                    {more.map((choice) => (
+                      <option key={choice.value} value={choice.value}>
+                        {choice.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <Button
                   aria-label={`Send ${view.name} away`}
                   data-testid="tryit-practice-remove"
