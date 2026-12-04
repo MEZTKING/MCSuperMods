@@ -128,6 +128,7 @@ describe(`${plugin.id} search data (B655)`, () => {
       searchDataWith({ story: STORY_KIND_LISTED, mechanic: (type) => MECHANIC_LISTED[type] }),
     );
     expect(none.keywords?.['msm:story']).toBeUndefined();
+    expect(SEARCH).not.toEqual(none);
     expect(Object.keys(MECHANIC_SEARCH)).toHaveLength(11);
     const own = searchOwnThingsOf(plugin.contributes);
     const { problems } = validateSearchContributions(

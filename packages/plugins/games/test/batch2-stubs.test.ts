@@ -197,9 +197,10 @@ describe('batch 2 shared points (B741)', () => {
     for (const type of MECHANIC_TYPES.slice(0, 11)) expect(MECHANIC_LISTED[type]).toBe(true);
   });
 
-  it('knows both batch 2 wins, unlisted, adding nothing and not ready', () => {
+  it('knows both batch 2 wins, each unlisted one adding nothing and not ready', () => {
     for (const type of BATCH_2_WINS) {
-      expect(WIN_LISTED[type], type).toBe(false);
+      // A listed win (B747, B748) is tested by its own brief's tests.
+      if (WIN_LISTED[type]) continue;
       const game = withData(sampleGame(), {
         round: {
           kind: 'rounds',
@@ -274,6 +275,7 @@ describe('batch 2 shared points (B741)', () => {
   it('lowers an unlisted win to nothing', () => {
     const game = sampleGame();
     for (const type of BATCH_2_WINS) {
+      if (WIN_LISTED[type]) continue;
       const build = {} as Parameters<typeof lowerWin>[0];
       expect(lowerWin(build, WIN_SAMPLES[type] as Record<string, Json>, 0), type).toEqual(
         lowerWin(build, { type: 'jetpack' }, 0),
