@@ -1,0 +1,168 @@
+{
+  "data": {
+    "pools": [
+      {
+        "entries": [
+          {
+            "modifier": {
+              "count": {
+                "max": 24,
+                "min": 12,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            "name": "minecraft:cobblestone",
+            "type": "minecraft:item",
+            "weight": 4
+          },
+          {
+            "modifier": {
+              "count": {
+                "max": 16,
+                "min": 8,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            "name": "minecraft:oak_planks",
+            "type": "minecraft:item",
+            "weight": 3
+          }
+        ],
+        "rolls": {
+          "max": 2,
+          "min": 1,
+          "type": "minecraft:uniform"
+        }
+      },
+      {
+        "entries": [
+          {
+            "name": "minecraft:stone_sword",
+            "type": "minecraft:item",
+            "weight": 4
+          },
+          {
+            "name": "minecraft:iron_sword",
+            "type": "minecraft:item",
+            "weight": 1
+          },
+          {
+            "name": "minecraft:stone_axe",
+            "type": "minecraft:item",
+            "weight": 2
+          },
+          {
+            "name": "minecraft:bow",
+            "type": "minecraft:item",
+            "weight": 1
+          }
+        ],
+        "rolls": 1
+      },
+      {
+        "entries": [
+          {
+            "name": "minecraft:leather_helmet",
+            "type": "minecraft:item",
+            "weight": 3
+          },
+          {
+            "name": "minecraft:chainmail_chestplate",
+            "type": "minecraft:item",
+            "weight": 2
+          },
+          {
+            "name": "minecraft:iron_leggings",
+            "type": "minecraft:item",
+            "weight": 1
+          },
+          {
+            "name": "minecraft:leather_boots",
+            "type": "minecraft:item",
+            "weight": 3
+          }
+        ],
+        "rolls": {
+          "max": 2,
+          "min": 1,
+          "type": "minecraft:uniform"
+        }
+      },
+      {
+        "entries": [
+          {
+            "modifier": {
+              "count": {
+                "max": 5,
+                "min": 2,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            "name": "minecraft:cooked_beef",
+            "type": "minecraft:item",
+            "weight": 3
+          },
+          {
+            "modifier": {
+              "count": {
+                "max": 4,
+                "min": 2,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            "name": "minecraft:bread",
+            "type": "minecraft:item",
+            "weight": 3
+          },
+          {
+            "modifier": {
+              "count": {
+                "max": 8,
+                "min": 4,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            "name": "minecraft:snowball",
+            "type": "minecraft:item",
+            "weight": 2
+          },
+          {
+            "modifier": {
+              "count": {
+                "max": 10,
+                "min": 4,
+                "type": "minecraft:uniform"
+              },
+              "type": "minecraft:set_count"
+            },
+            "name": "minecraft:arrow",
+            "type": "minecraft:item",
+            "weight": 2
+          }
+        ],
+        "rolls": {
+          "max": 2,
+          "min": 1,
+          "type": "minecraft:uniform"
+        }
+      }
+    ],
+    "type": "minecraft:chest"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:harvest_ring/field_chest",
+  "kind": "minecraft:loot_table",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "What the field's chests hold: blocks, a stone sword, axe, bow or now and then an iron sword, a piece or two of armour, and food, snowballs or arrows. Change the entries and weights to change the loot.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        1
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "per": "player",
+        "spots": [
+          {
+            "at": [
+              12,
+              101,
+              0
+            ]
+          },
+          {
+            "at": [
+              8,
+              101,
+              8
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              12
+            ]
+          },
+          {
+            "at": [
+              -8,
+              101,
+              8
+            ]
+          },
+          {
+            "at": [
+              -12,
+              101,
+              0
+            ]
+          },
+          {
+            "at": [
+              -8,
+              101,
+              -8
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              -12
+            ]
+          },
+          {
+            "at": [
+              8,
+              101,
+              -8
+            ]
+          }
+        ],
+        "type": "start_spots"
+      },
+      {
+        "seconds": 30,
+        "type": "grace"
+      },
+      {
+        "chests": [
+          {
+            "at": [
+              3,
+              101,
+              0
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              2,
+              101,
+              2
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              0,
+              101,
+              3
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              -2,
+              101,
+              2
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              -3,
+              101,
+              0
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              -2,
+              101,
+              -2
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              0,
+              101,
+              -3
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              2,
+              101,
+              -2
+            ],
+            "loot_table": "msm_examples:harvest_ring/centre_chest"
+          },
+          {
+            "at": [
+              13,
+              101,
+              13
+            ],
+            "loot_table": "msm_examples:harvest_ring/field_chest"
+          },
+          {
+            "at": [
+              -13,
+              101,
+              13
+            ],
+            "loot_table": "msm_examples:harvest_ring/field_chest"
+          },
+          {
+            "at": [
+              -13,
+              101,
+              -13
+            ],
+            "loot_table": "msm_examples:harvest_ring/field_chest"
+          },
+          {
+            "at": [
+              13,
+              101,
+              -13
+            ],
+            "loot_table": "msm_examples:harvest_ring/field_chest"
+          }
+        ],
+        "every_seconds": 120,
+        "keep_loaded": true,
+        "type": "loot_refill"
+      },
+      {
+        "start": "msm_examples:harvest_ring/start_kit",
+        "type": "kit_on"
+      },
+      {
+        "announce": true,
+        "lives": 1,
+        "out": "spectate",
+        "type": "elimination"
+      },
+      {
+        "centre": [
+          0,
+          0
+        ],
+        "damage": {
+          "amount": 1,
+          "buffer": 1
+        },
+        "shrink": {
+          "after_seconds": 120,
+          "seconds": 180,
+          "to": 10
+        },
+        "size": 46,
+        "type": "border",
+        "warning": {
+          "distance": 4,
+          "seconds": 10
+        }
+      }
+    ],
+    "name": "Harvest Ring",
+    "players": {
+      "max": 8,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        }
+      ]
+    },
+    "type": "survival_games"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:harvest_ring",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Harvest Ring, made by the Survival games type, for up to 8 players. Players wait in the centre; ten seconds after two are there a round starts and each player is sent to a pedestal of their own with two bread. For the first 30 seconds nobody can hurt another player. The chests are filled when the round starts and again every 2 minutes. A player who dies is out and watches. The world border, 46 blocks across, starts closing 2 minutes in, to 10 across over 3 minutes, and hurts anyone more than a block outside it. The last player standing wins, and the field is placed again for the next round. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

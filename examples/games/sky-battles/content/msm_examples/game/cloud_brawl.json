@@ -1,0 +1,207 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        0
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "per": "player",
+        "spots": [
+          {
+            "at": [
+              14,
+              101,
+              0
+            ],
+            "island": "msm_examples:cloud_brawl/island",
+            "island_at": [
+              12,
+              98,
+              -2
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              14
+            ],
+            "island": "msm_examples:cloud_brawl/island",
+            "island_at": [
+              -2,
+              98,
+              12
+            ]
+          },
+          {
+            "at": [
+              -14,
+              101,
+              0
+            ],
+            "island": "msm_examples:cloud_brawl/island",
+            "island_at": [
+              -16,
+              98,
+              -2
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              -14
+            ],
+            "island": "msm_examples:cloud_brawl/island",
+            "island_at": [
+              -2,
+              98,
+              -16
+            ]
+          }
+        ],
+        "type": "start_spots"
+      },
+      {
+        "chests": [
+          {
+            "at": [
+              14,
+              101,
+              -2
+            ],
+            "loot_table": "msm_examples:cloud_brawl/island_chest"
+          },
+          {
+            "at": [
+              0,
+              101,
+              12
+            ],
+            "loot_table": "msm_examples:cloud_brawl/island_chest"
+          },
+          {
+            "at": [
+              -14,
+              101,
+              -2
+            ],
+            "loot_table": "msm_examples:cloud_brawl/island_chest"
+          },
+          {
+            "at": [
+              0,
+              101,
+              -16
+            ],
+            "loot_table": "msm_examples:cloud_brawl/island_chest"
+          },
+          {
+            "at": [
+              3,
+              101,
+              3
+            ],
+            "loot_table": "msm_examples:cloud_brawl/middle_chest"
+          },
+          {
+            "at": [
+              -3,
+              101,
+              3
+            ],
+            "loot_table": "msm_examples:cloud_brawl/middle_chest"
+          },
+          {
+            "at": [
+              -3,
+              101,
+              -3
+            ],
+            "loot_table": "msm_examples:cloud_brawl/middle_chest"
+          },
+          {
+            "at": [
+              3,
+              101,
+              -3
+            ],
+            "loot_table": "msm_examples:cloud_brawl/middle_chest"
+          }
+        ],
+        "keep_loaded": true,
+        "type": "loot_refill"
+      },
+      {
+        "start": "msm_examples:cloud_brawl/start_kit",
+        "type": "kit_on"
+      },
+      {
+        "announce": true,
+        "lives": 1,
+        "out": "spectate",
+        "type": "elimination"
+      },
+      {
+        "action": "die",
+        "below_y": 80,
+        "type": "fall_out"
+      },
+      {
+        "centre": [
+          0,
+          0
+        ],
+        "damage": {
+          "amount": 1,
+          "buffer": 0
+        },
+        "shrink": {
+          "after_seconds": 120,
+          "seconds": 120,
+          "to": 12
+        },
+        "size": 38,
+        "type": "border",
+        "warning": {
+          "distance": 3,
+          "seconds": 10
+        }
+      }
+    ],
+    "name": "Cloud Brawl",
+    "players": {
+      "max": 4,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        }
+      ]
+    },
+    "type": "sky_battles"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:cloud_brawl",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Cloud Brawl, made by the Sky battles type, for up to 4 players. Players wait on the middle island; ten seconds after two are there a round starts: each player's island is placed again, its chest and the middle's four are filled, and each player starts on an island of their own with a wooden pickaxe. A player who dies, or falls below height 80, is out and watches. The world border, 38 blocks across, starts shrinking 2 minutes in, to 12 across over 2 minutes, and hurts anyone outside it. The last player standing wins, and everyone goes back to the middle. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

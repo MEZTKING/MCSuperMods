@@ -1,5 +1,5 @@
 /**
- * The round scripts of the four batch 1 types (B728, ADR 0132 D10): each plays to a win in
+ * The round scripts of the four batch 1 types (B728, ADR 0132 D10; batch 2's in their briefs' tests): each plays to a win in
  * `@msm/sim` from the real lowered files of a game of its type, on both targets, with the lines
  * the mock-up shows ("Alex took a heart from Sam."). The games are hand-written here as the
  * types' starters will make them (B733); the scripts read their numbers and places from them.
@@ -29,6 +29,27 @@ import * as survivalGames from '../../../src/renderer/src/gamehub/rounds/surviva
 import * as tntRun from '../../../src/renderer/src/gamehub/rounds/tnt-run';
 import * as uhc from '../../../src/renderer/src/gamehub/rounds/uhc';
 import { BED_STATES, BED_WARS, LIFESTEAL, lowered, MANHUNT, SPLEEF } from './round-support';
+
+/** Batch 2's round files: each script with whether its file lists it. */
+const BATCH_2: readonly (readonly [RoundScript, boolean])[] = [
+  skyBattles,
+  survivalGames,
+  uhc,
+  tntRun,
+  parkour,
+  murderMystery,
+  hideAndSeek,
+  buildBattle,
+].map((module) => {
+  const values = Object.values(module) as unknown[];
+  const script = values.find(
+    (value): value is RoundScript =>
+      typeof value === 'object' && value !== null && 'steps' in value,
+  );
+  const listed = values.find((value): value is boolean => typeof value === 'boolean');
+  if (script === undefined) throw new Error('a round file without a script');
+  return [script, listed === true] as const;
+});
 
 async function playType(script: RoundScript, elements: readonly Element[], target: Target) {
   const source = new LocalWorldSource({
@@ -88,36 +109,33 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
 );
 
 describe('the round script registry', () => {
-  it('has a script per batch 1 type, found by the game type', () => {
-    expect(Object.keys(ROUND_SCRIPTS).sort()).toEqual([
-      'bed-wars',
-      'lifesteal',
-      'manhunt',
-      'spleef',
-    ]);
+  it('has a script per batch 1 type and per listed batch 2 type, found by the game type', () => {
+    // Batch 2's types are registered as their briefs list them (B746: Sky battles, Survival
+    // games and UHC); the next test checks the rest stay out.
+    expect(Object.keys(ROUND_SCRIPTS).sort()).toEqual(
+      [
+        'bed-wars',
+        'lifesteal',
+        'manhunt',
+        'spleef',
+        ...BATCH_2.filter(([, listed]) => listed).map(([script]) => script.starter),
+      ].sort(),
+    );
     expect(roundScriptFor('bed_wars')).toBe(BED_WARS_ROUND);
-    expect(roundScriptFor('tnt_run')).toBeUndefined();
+    expect(roundScriptFor('sky_battles')).toBe(skyBattles.SKY_BATTLES_ROUND);
   });
 
-  it("keeps batch 2's eight rounds out until their files list them (B741)", () => {
-    const files = [
-      skyBattles,
-      survivalGames,
-      uhc,
-      tntRun,
-      parkour,
-      murderMystery,
-      hideAndSeek,
-      buildBattle,
-    ].map((module) => Object.values(module) as (RoundScript | boolean)[]);
-    for (const values of files) {
-      const script = values.find((value): value is RoundScript => typeof value === 'object');
-      const listed = values.find((value): value is boolean => typeof value === 'boolean');
-      expect(script?.type).toBe(script?.starter.replaceAll('-', '_'));
-      expect(listed, script?.type).toBe(false);
-      expect(ROUND_SCRIPTS[script?.starter ?? ''], script?.type).toBeUndefined();
-      expect(roundScriptFor(script?.type ?? '')).toBeUndefined();
+  it("keeps batch 2's rounds out until their files list them (B741)", () => {
+    for (const [script, listed] of BATCH_2) {
+      expect(script.type).toBe(script.starter.replaceAll('-', '_'));
+      expect(ROUND_SCRIPTS[script.starter], script.type).toBe(listed ? script : undefined);
+      expect(roundScriptFor(script.type)).toBe(listed ? script : undefined);
+      // A listed round has its players and steps; an unlisted one is still B741's stub.
+      expect(script.players.length > 0, script.type).toBe(listed);
     }
+    expect(BATCH_2.filter(([, listed]) => listed).map(([script]) => script.starter)).toEqual(
+      expect.arrayContaining(['sky-battles', 'survival-games', 'uhc']),
+    );
   });
 
   it('fits a game’s places in the test area', () => {

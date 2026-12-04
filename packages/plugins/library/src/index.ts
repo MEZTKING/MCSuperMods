@@ -103,6 +103,7 @@ export {
   behaviourExamples,
   categoryTag,
   communityGameExamples,
+  communityGamesSkyExamples,
   entityBehaviourExamples,
   FLOW_EXAMPLE_IDS,
   FLOW_EXAMPLE_PREFIX,
