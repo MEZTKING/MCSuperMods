@@ -13389,3 +13389,24 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - B749: provide `BlocksItemsStudioHostContext` (or an `addElement`) around the hub in `App.tsx`, and add plain words for the five new problem codes.
 - Wire the offline command block check into Things to fix through the project session.
+## 2026-12-04 — executor — B867b first paint under its stop line
+
+**What**
+- First paint carried all of `@msm/sim` (the Try it simulation, chunk `src-OiLIdggb.js`, 494,321 bytes) for two small exports:
+  - `liveviews/view-prefs.ts` (loaded by the first paint) imported `readFields` and `SituationFields` from `liveviews/frame/situations.ts`, which imports `@msm/sim` for its presets.
+  - `showcase/drawn-still.ts` (reached from Home's `HeroPicture`) imported `SHOWCASE_NAMESPACE` from `showcase/clip.ts`, which imports `@msm/sim` for the area size, quick shapes and tools.
+- Both now take them from new leaves that import nothing at run time: `liveviews/frame/situation-fields.ts` (`SituationFields`, `EMPTY_FIELDS`, `readFields`) and `showcase/namespace.ts` (`SHOWCASE_NAMESPACE`). `situations.ts` and `clip.ts` re-export them, so every other importer is unchanged. No behaviour change.
+- `app/test/sim-first-paint.test.ts` checks that the two first-paint modules import the leaves and that the leaves import nothing.
+- Sizes (`pnpm --filter @msm/app build`, first paint measured as `tools/check-size` does):
+  - First paint 5,770,579 to 5,272,140 bytes (5.503 to 5.028 MiB, -498,439), 95 to 94 files. Stop line 5.5 MiB, budget 6 MiB, the brief's goal 5.30 MiB.
+  - What moved: `src-OiLIdggb.js` (494,321, `@msm/sim`) left first paint and loads with Try it, the live views and the showcase clips; `situations-*.js` (4,260) became `situation-fields-*.js` in first paint, with the rest of `situations` lazy; `clip-*.js` (298) is a new lazy chunk. Every other first-paint chunk is the same size give or take a few bytes of import lists.
+  - Renderer total 19,084,999 to 19,084,744 bytes.
+- Checks: `pnpm lint`, `pnpm typecheck`; the full app suite (539 files, 5,850 tests; one 15 s timeout in `test/search/golden.test.ts` under load, which passed alone, 14 of 14, as at B852); `smoke` under `xvfb-run -a`; e2e `smoke`, `one-mode-path`, `showcase-path`, `live-views-data-path` (the last two cover the files changed). `one-mode-path` failed once on its first run and passed on the next two; `live-views-data-path`'s first test failed at teardown (`ENOTEMPTY` removing the temporary user data) on one run, and does the same on the base build, so it is an existing teardown race, not this change.
+
+**Decisions**
+- Split the modules rather than turn imports dynamic: the first paint needs the small parts synchronously (stored view preferences, the drawn stills' namespace).
+- Rule for later briefs: a module the first paint loads takes a constant, type or small check from a leaf, never from a module that imports `@msm/sim`, `@msm/ai`, `@msm/terrain` or a plugin's lowering. One named import is enough to bring a whole package into first paint, since these packages declare no `sideEffects` and are reached through their index.
+
+**Next (not done, outside the brief or its file limits)**
+- `@msm/ai` (chunk `src-C9RjLATC.js`, 257,231 bytes: zod and the system prompt) is still in first paint, through 16 renderer modules (`ai/context-blocks.ts`, `store/ai-store.ts`, `components/ai/*`, `SettingsDialog.tsx`, `AiStartDialog.tsx`) that mostly need `DEFAULT_AI_SETTINGS`, `modelInfo`, `formatCost`, `estimateCost`, `SETUP_WORDS` and the error classes. A leaf subpath of `@msm/ai` (settings, models, costs, words) for those would take it out.
+- The library's starters and examples (`src-BlVoVRmV.js`, 880,455) and its art with Blockloom (`uhc-*.js`, 153,459) are in first paint through `plugins/built-in.ts` registering `@msm/plugin-library`; the games plugin's story lowering (`story-*.js`, 49,204) the same way (`packages/plugins/games/` is owned by a running brief). Loading examples and starters on first use would be a plugin-API-shaped change (ADR first).
