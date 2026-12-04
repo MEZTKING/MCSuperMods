@@ -1,5 +1,8 @@
 /**
- * The hub's tab "Story" (ADR 0132; B730): in batch 1, what is coming in one sentence and what works today instead: the mod's goals (advancements) and dialogs in their Studios. B742 builds the story in steps.
+ * The hub's tab "Story" (ADR 0132; B730, B742): the mod's stories (each opens the Story Studio
+ * beside the list, through the Studio registry as every tab does) with **Make a new story**, then
+ * the goals (advancements) and dialogs that can add to a story; **New here?** and the tab's why
+ * come from `hub-model.ts` (`TabIntro`).
  *
  * @packageDocumentation
  */

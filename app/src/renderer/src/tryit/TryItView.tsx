@@ -124,6 +124,7 @@ import {
   turnLook,
 } from './input';
 import { MockScreen } from './MockScreen';
+import { usePlayRequest } from './play-request';
 import {
   type TryItPluginTool,
   type TryItToolHost,
@@ -474,6 +475,8 @@ export default function TryItView(props: TryItViewProps) {
     setProject(session.snapshot.project);
     return session.subscribe((snapshot) => setProject(snapshot.project));
   }, [session]);
+  // B742: a Studio's Play from here, or a game's round to watch (`play-request.ts`).
+  usePlayRequest(area, project, rerender);
 
   // The rule books name plain rules by key (B396); a renamed rule may not change the files.
   useEffect(() => {

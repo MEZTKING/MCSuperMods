@@ -254,13 +254,15 @@ describe('the tabs still to come', () => {
     );
     fireEvent.click(itemNamed(screen.getByTestId('game-hub-list-command-blocks'), 'Announce'));
     expect(selection()).toEqual(['more:announce', null]);
+    // The story is listed since B742: its tab lists the stories first, nothing is coming.
     fireEvent.mouseDown(tabButton('story'));
-    expect(screen.getByTestId('game-hub-tab-story-coming').textContent).toMatch(
-      /is coming\. Until then, goals and dialogs tell one/,
-    );
+    expect(screen.queryByTestId('game-hub-tab-story-coming')).toBeNull();
+    expect(screen.getByTestId('game-hub-group-stories-empty').textContent).toBe('No stories yet.');
+    fireEvent.click(screen.getByTestId('game-hub-make-stories'));
     fireEvent.click(screen.getByTestId('game-hub-make-goals'));
     fireEvent.click(screen.getByTestId('game-hub-make-dialogs'));
     expect(onMakeNew.mock.calls.map((call) => call[0])).toEqual([
+      'msm:story',
       'minecraft:advancement',
       'minecraft:dialog',
     ]);

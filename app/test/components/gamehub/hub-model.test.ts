@@ -57,8 +57,8 @@ describe('the tabs', () => {
       expect(tab.newHere.length, tab.id).toBeGreaterThan(10);
       expect(forbiddenIn(`${tab.why} ${tab.newHere}`), tab.id).toEqual([]);
     }
-    // B743 built the Command blocks tab; the story waits for its kind (B742).
-    expect(Object.keys(HUB_COMING).sort()).toEqual(['story']);
+    // B743 built the Command blocks tab and B742 listed the story: nothing is coming.
+    expect(Object.keys(HUB_COMING).sort()).toEqual([]);
     for (const words of Object.values(HUB_COMING)) {
       expect(words).toMatch(/is coming\. Until then,/);
       expect(forbiddenIn(words ?? '')).toEqual([]);
@@ -127,7 +127,11 @@ describe('what each list tab lists', () => {
       'Areas: Floor (The floor players break)',
       'Places in the game: (empty)',
     ]);
-    expect(outline(hubGroups(SPLEEF, 'story'))).toEqual(['Goals: First win', 'Dialogs: Welcome']);
+    expect(outline(hubGroups(SPLEEF, 'story'))).toEqual([
+      'Stories: (empty)',
+      'Goals: First win',
+      'Dialogs: Welcome',
+    ]);
   });
 
   it('an empty mod, and no mod', () => {
@@ -159,7 +163,7 @@ describe('what each list tab lists', () => {
     expect(kinds('timers')).toEqual(['msm:timer', 'msm:objective']);
     expect(kinds('areas')).toEqual(['msm:area', null]);
     expect(kinds('command-blocks')).toEqual([null, 'minecraft:function']);
-    expect(kinds('story')).toEqual(['minecraft:advancement', 'minecraft:dialog']);
+    expect(kinds('story')).toEqual(['msm:story', 'minecraft:advancement', 'minecraft:dialog']);
   });
 
   it('says everything in plain words', () => {

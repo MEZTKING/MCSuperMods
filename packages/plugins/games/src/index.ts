@@ -48,6 +48,7 @@ export {
   playOrder,
   readStory,
   STORY_DOES_KINDS,
+  STORY_PEOPLE_HOLDER,
   STORY_ROOT_CRITERION,
   STORY_STEP_ICONS,
   STORY_WHEN_KINDS,
@@ -60,6 +61,7 @@ export {
   type StoryStepModel,
   type StoryWhenKind,
   type StoryWhenModel,
+  stepsById,
   storyNames,
 } from './lowering/story/index';
 export {
