@@ -509,6 +509,15 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 
 (The main session appends each executor's "Notes for the plan" here.)
 
+### B741's notes
+
+- Merged 2026-12-04. Plugin API 1.33.0 (fifteen forms, two command block item fragments, five data forms); both targets list 132 forms. Every batch 2 part is behind a flag set false; batch 1 lowers byte for byte the same.
+- A story step's actions are `does` (not `then`: Biome refuses a `then` key). Batch 2's mechanics are their own enum `MoreMechanicType`; B749 joins it into the AI prompt's list and `ai-prompt-truth.game-studio.test.ts`.
+- Flags each brief sets true: B742 `STORY_KIND_LISTED` (`kinds/story.ts`); each mechanic `<NAME>_LISTED` in `lowering/game/mechanics/<file>.ts` and `LISTED` in its app `*Section.tsx`; wins `FIRST_TO_FINISH_LISTED`, `MOST_POINTS_LISTED`; B745 `LOBBY_2_LISTED` (and replaces `notReadyFields` in `validators-game.ts`); B746 `BORDER_2_LISTED`; starters `listed: true`; rounds `<TYPE>_ROUND_LISTED` in `gamehub/rounds/<type>.ts`. Unlisted parts report `games.not-ready`.
+- Owner given by the main session: `RoundSection.tsx` (`WIN_LABELS`, `winDefault`) goes to B747 (first_to_finish) in wave B3; B748 adds `most_points` after B747 merges, or B747 adds both labels.
+- Extra wizard questions' search hints (`search/questions.ts`) go to B749 part 3 from the briefs' notes.
+- **First paint is 5.47 MB of the 5.5 stop line.** Every later brief keeps its code out of first paint (lazy chunks only) and reports first paint before and after.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.
