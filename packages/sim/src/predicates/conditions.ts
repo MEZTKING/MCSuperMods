@@ -10,6 +10,8 @@
  * flags), `entity_scores`, `int_value_check`, `location_check` (position, biome) and predicate
  * ids. About right (written from the fields): `match_block`, `float_value_check`, the rest of
  * `match_tool`'s item predicate, `damage_source_properties` within the situation's damage.
+ * `entity_properties` reads `minecraft:type_specific/player`'s `advancements` from the sample's
+ * `advancements` (B742, K30: the story's guard); the rest of the player's sub-predicate is unknown.
  */
 
 import type { Json, JsonObject } from '@msm/plugin-api';
@@ -69,6 +71,74 @@ function unknownPart(path: string, type: string): PartResult {
 function listPart(list: readonly Json[], path: string, type: string, env: Env): PartResult {
   const parts = list.map((term, i) => testCondition(term, pointer(path, i), env));
   return part(path, type, allOf(parts.map((p) => p.answer)), parts, chanceAllOf(parts));
+}
+
+// The player's advancements (B742, K30): `minecraft:type_specific/player` in an entity predicate,
+// as the story's guard writes it (`player_has_advancement`). The rest of the player's sub-predicate
+// (game mode, level, stats, recipes, looking at) is only the game's.
+
+/** The `type_specific/player` key of an entity predicate, split from the rest. */
+function splitPlayerPredicate(predicate: Json | undefined): {
+  readonly player: { readonly key: string; readonly value: Json } | undefined;
+  readonly rest: Json | undefined;
+} {
+  const object = objectOf(predicate);
+  if (object === undefined) return { player: undefined, rest: predicate };
+  let player: { key: string; value: Json } | undefined;
+  const rest: JsonObject = {};
+  for (const [key, value] of Object.entries(object)) {
+    if (normaliseId(key) === 'minecraft:type_specific/player') player = { key, value };
+    else rest[key] = value;
+  }
+  return { player, rest };
+}
+
+/**
+ * A player's advancements as an entity sample holds them (`advancements`): each advancement id
+ * the player has a criterion of, with whether it is done and the criteria done. An id left out
+ * has nothing done.
+ */
+export interface PlayerAdvancementsSample {
+  readonly [id: string]: { readonly done: boolean; readonly criteria: readonly string[] };
+}
+
+/** `minecraft:type_specific/player`: its `advancements` from the sample; the rest unknown. */
+function testPlayerPredicate(
+  entity: { readonly type: string; readonly [field: string]: unknown },
+  value: Json,
+  path: string,
+  env: Env,
+): Answer {
+  const object = objectOf(value) ?? {};
+  if (normaliseId(entity.type) !== 'minecraft:player') return 'no';
+  const answers: Answer[] = [];
+  for (const [key, wanted] of Object.entries(object)) {
+    const keyPath = pointer(path, key);
+    if (key !== 'advancements') {
+      report(env, 'condition', `player ${key}`, keyPath, 'needs_world');
+      answers.push('unknown');
+      continue;
+    }
+    const held = entity.advancements;
+    if (held === null || typeof held !== 'object' || Array.isArray(held)) {
+      report(env, 'condition', 'player advancements', keyPath, 'needs_world');
+      answers.push('unknown');
+      continue;
+    }
+    const sample = held as PlayerAdvancementsSample;
+    for (const [id, test] of Object.entries(objectOf(wanted) ?? {})) {
+      const one = sample[normaliseId(id)] ?? sample[id];
+      if (typeof test === 'boolean') {
+        answers.push(answerOf((one?.done ?? false) === test));
+        continue;
+      }
+      for (const [criterion, expected] of Object.entries(objectOf(test) ?? {})) {
+        if (typeof expected !== 'boolean') continue;
+        answers.push(answerOf((one?.criteria.includes(criterion) ?? false) === expected));
+      }
+    }
+  }
+  return allOf(answers);
 }
 
 /** The conditions handled, by type id without `minecraft:`. */
@@ -206,8 +276,16 @@ export const CONDITIONS: Readonly<Record<string, ConditionHandler>> = {
       return unknownPart(path, 'entity_properties');
     }
     if (found.status === 'none') return settled(path, 'entity_properties', 'no');
-    const answer = testEntity(found.entity, condition.predicate, pointer(path, 'predicate'), env);
-    return settled(path, 'entity_properties', answer);
+    const predicatePath = pointer(path, 'predicate');
+    const { player, rest } = splitPlayerPredicate(condition.predicate);
+    const answers: Answer[] = [];
+    if (player !== undefined) {
+      answers.push(
+        testPlayerPredicate(found.entity, player.value, pointer(predicatePath, player.key), env),
+      );
+    }
+    answers.push(testEntity(found.entity, rest, predicatePath, env));
+    return settled(path, 'entity_properties', allOf(answers));
   },
   entity_scores(condition, path, env) {
     const found = entityFor(condition.entity, env.situation);

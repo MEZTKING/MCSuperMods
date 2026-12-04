@@ -12,11 +12,11 @@
  *   `restart` (a repeatable story), `step/<id>/done` (a step's reward), `step/<id>/give` (a
  *   `given` step, for functions and Rules), `step/<id>/killed` and `person/<id>/talk`;
  * - the entity tags `<ns>.story.<path>` (every person's entities) and `<ns>.story.<path>.<id>`
- *   (one person's), the objectives `<ns>.story.<path>.<step>` (a `defeats` step's count) and the
- *   storage flag `story_<path>_people` in `<ns>:msm_games` (the people are placed once).
+ *   (one person's), the objectives `<ns>.story.<path>.<step>` (a `defeats` step's count) and
+ *   `<ns>.story.<path>` (its `#people` score marks the people placed, so they are placed once).
  */
 import type { ResourceLocation } from '@msm/plugin-api';
-import { dotted, GAMES_FUNCTION_ROOT, gamesFunctionId, splitId } from '../shared-functions';
+import { dotted, gamesFunctionId, splitId } from '../shared-functions';
 
 /** The names of one story; see the module comment. */
 export interface StoryNames {
@@ -42,10 +42,8 @@ export interface StoryNames {
   personTag(id: string): string;
   /** The objective counting a `defeats` step's kills. */
   countObjective(stepId: string): string;
-  /** The world storage holding the people-placed flag. */
-  readonly storage: string;
-  /** The flag's key in {@link StoryNames.storage}. */
-  readonly peopleFlag: string;
+  /** The objective whose `#people` score marks the people placed. */
+  readonly peopleObjective: string;
 }
 
 /** The names of the story `id`. */
@@ -68,7 +66,6 @@ export function storyNames(id: string): StoryNames {
     peopleTag: tag,
     personTag: (person) => `${tag}.${person}`,
     countObjective: (step) => `${tag}.${step}`,
-    storage: `${namespace}:${GAMES_FUNCTION_ROOT}`,
-    peopleFlag: `story_${path.replaceAll(/[^a-z0-9_]/g, '_')}_people`,
+    peopleObjective: tag,
   };
 }

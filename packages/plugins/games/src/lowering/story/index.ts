@@ -90,6 +90,9 @@ const IMPOSSIBLE = Object.freeze({ trigger: 'minecraft:impossible' });
  */
 export const STORY_DEFAULT_BACKGROUND = 'minecraft:gui/advancements/backgrounds/stone';
 
+/** The score holder marking a story's people placed, on {@link StoryNames.peopleObjective}. */
+export const STORY_PEOPLE_HOLDER = '#people';
+
 /** The root's criterion, named in `start`. */
 export const STORY_ROOT_CRITERION = 'start';
 
@@ -428,15 +431,23 @@ export function lowerStory(element: Element, target: TargetFacts): OutputFile[] 
   const started: string[] = [];
   if (people.length > 0) {
     started.push(
-      fillForm(target, 'unless_storage_run', {
-        storage: names.storage,
-        nbt_path: `{${names.peopleFlag}:1b}`,
+      // A score marks the people placed (`#people` on the story's objective, made at load): the
+      // first start places them, later starts leave them be.
+      fillForm(target, 'score_add', {
+        holders: STORY_PEOPLE_HOLDER,
+        objective: names.peopleObjective,
+        score: '0',
+      }),
+      fillForm(target, 'if_score_run', {
+        holder: STORY_PEOPLE_HOLDER,
+        objective: names.peopleObjective,
+        range: '0',
         command: run(names.fn('place_people')),
       }),
-      fillForm(target, 'storage_set_value', {
-        storage: names.storage,
-        nbt_path: names.peopleFlag,
-        nbt: '1b',
+      fillForm(target, 'score_set', {
+        holders: STORY_PEOPLE_HOLDER,
+        objective: names.peopleObjective,
+        score: '1',
       }),
     );
     files.push(fileOf('place_people', placePeopleLines({ ...model, people }, names, target)));
@@ -451,6 +462,11 @@ export function lowerStory(element: Element, target: TargetFacts): OutputFile[] 
   // Each step: its advancement, its reward and how it is granted.
   const tick: string[] = [];
   const load: string[] = [];
+  if (people.length > 0) {
+    load.push(
+      fillForm(target, 'objective_add', { objective: names.peopleObjective, criterion: 'dummy' }),
+    );
+  }
   if (model.start === 'game_start') {
     tick.push(
       fillForm(target, 'as_run', {
@@ -625,7 +641,11 @@ export function storyGeneratedIds(
     fns.push(`person/${person.id}/talk`);
     add('tag', names.personTag(person.id));
   }
-  if (people.length > 0) add('tag', names.peopleTag);
+  if (people.length > 0) {
+    add('tag', names.peopleTag);
+    add('objective', names.peopleObjective);
+    load = true;
+  }
   if (tick) fns.push('tick');
   if (load) fns.push('load');
   add('function', ...fns.map((name) => names.fn(name)));

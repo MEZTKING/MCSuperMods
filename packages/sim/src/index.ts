@@ -3,6 +3,7 @@
  * app imports. The wave 1 briefs add the world, blocks and player beside `types.ts`.
  */
 
+export * from './advancements/index.js';
 export * from './blocks/index.js';
 export * from './commands/functions.js';
 export * from './commands/games-commands.js';

@@ -69,6 +69,7 @@
  */
 
 import type { Json, JsonObject, TargetFacts } from '@msm/plugin-api';
+import { AdvancementCriteria } from './advancements/criteria.js';
 import { type BlockCatalogue, buildCatalogue, type CatalogueTarget } from './blocks/catalogue.js';
 import { useBlock } from './blocks/interact.js';
 import { breakBlock, placeBlock } from './blocks/placement.js';
@@ -81,7 +82,7 @@ import type { CommandsTarget } from './commands/catalogue.js';
 import { FunctionEngine, type FunctionRun } from './commands/functions.js';
 import { PREVIEW_PLAYER_NAME } from './commands/parse.js';
 import type { ChatLine } from './commands/run.js';
-import { countKill } from './commands/vanilla.js';
+import { countKill, mobUuid } from './commands/vanilla.js';
 import { type ControlsTarget, SimControls } from './controls/controls.js';
 import { readBoats, withBoats } from './entities/boats.js';
 import { buildEntityCatalogue, type EntityCatalogue } from './entities/catalogue.js';
@@ -118,6 +119,7 @@ import { REACH } from './player/constants.js';
 import { IDLE_INPUT, PlayerController, type PlayerInput } from './player/controller.js';
 import { adjacentPos, lookDirection, type PickResult, pick } from './player/pick.js';
 import type { CommandActor } from './players/actor.js';
+import { practiceActor } from './players/actor.js';
 import { PracticePlayers } from './players/practice.js';
 import { type EvalContext, type Situation, testPredicate } from './predicates/api.js';
 import { unsupportedWords } from './predicates/words.js';
@@ -323,6 +325,41 @@ export class LocalWorldSource implements WorldSource {
    * acted for from the panel "Your game" and by round scripts.
    */
   readonly practice: PracticePlayers;
+
+  // --- B742: advancement criteria from what players do (a story's steps; `advancements/`). ---
+  private criteriaNow: AdvancementCriteria | undefined;
+
+  /** The advancement criteria granted from players' actions (B742; made on first use). */
+  get storyCriteria(): AdvancementCriteria {
+    this.criteriaNow ??= new AdvancementCriteria({
+      functions: this.functions,
+      log: this.log,
+      evalContext: () => this.evalContext(),
+      players: () =>
+        this.practice
+          .views()
+          .filter((view) => view.online && !view.dead)
+          .map((view) => ({
+            actor: view.name === PREVIEW_PLAYER_NAME ? PLAYER : practiceActor(view.name),
+            pos: view.pos,
+          })),
+    });
+    return this.criteriaNow;
+  }
+
+  /**
+   * A player uses a thing (B742): an interaction standing in front of a story's person, by you
+   * or a practice player (`as`). Grants its `player_interacted_with_entity` criteria and answers
+   * the advancements granted; false when there is no such thing.
+   */
+  useThing(id: number, as?: string): readonly string[] | false {
+    const thing = this.functions.state.games.things.get(id);
+    if (thing === undefined) return false;
+    const actor = as === undefined || as === PREVIEW_PLAYER_NAME ? PLAYER : practiceActor(as);
+    const tags = [...(this.functions.state.tags.get(mobUuid(id)) ?? [])];
+    return this.storyCriteria.interacted(actor, { type: thing.type, tags, data: thing.data });
+  }
+  // --- end of B742's block. ---
 
   private files: SimFiles;
   private target: LocalSourceTarget;
@@ -1080,6 +1117,7 @@ export class LocalWorldSource implements WorldSource {
     // and fall, and deaths are settled (B728).
     this.games.tick();
     this.practice.tick();
+    this.storyCriteria.tick();
     const wasRiding = this.vehicles.riding !== null;
     const gotOut = this.vehicles.tick(this.input);
     if (!wasRiding) this.player.step(this.heldInput());
@@ -1593,6 +1631,7 @@ export class LocalWorldSource implements WorldSource {
     if (!this.entities.hit(id)) return;
     // B727: the kill criteria move (`totalKillCount`, `minecraft.killed:<type>`).
     countKill(this.functions.state, PREVIEW_PLAYER_NAME, type);
+    this.storyCriteria.killed(PLAYER, type);
     this.triggers.mobDied(type, id, position);
     this.scripts?.fire('entity.death', {
       entity: {

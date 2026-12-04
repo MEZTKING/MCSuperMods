@@ -154,7 +154,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'advancement grant @s only demo:msm_games/story/lost_key/root start',
       ]);
       const started = lines(files, `data/demo/${fn}/msm_games/story/lost_key/started.mcfunction`);
-      expect(started[0]).toContain('unless data storage demo:msm_games {story_lost_key_people:1b}');
+      expect(started.slice(0, 3)).toEqual([
+        'scoreboard players add #people demo.story.lost_key 0',
+        'execute if score #people demo.story.lost_key matches 0 run function demo:msm_games/story/lost_key/place_people',
+        'scoreboard players set #people demo.story.lost_key 1',
+      ]);
       const people = lines(
         files,
         `data/demo/${fn}/msm_games/story/lost_key/place_people.mcfunction`,
