@@ -35,13 +35,30 @@
  * - `games.game.withdraw-needs-heart` (error): hearts with withdraw but no Heart item.
  * - `games.game.at-zero-needs` (error): hearts kept out with no time, or started again with no
  *   number of hearts.
+ *
+ * Batch 2's parts (B741's dispatch lines): each win condition's own check is in
+ * `validators-wins/` (B747, B748 fill them), run here for every win a game has; the lobby's new
+ * fields and the border's `damage` and `warning` report `games.not-ready`
+ * (`validators-mechanics/not-ready.ts`) until B745 and B746 make them work.
  */
-import type { Element, Json, JsonObject, Problem, ProjectValidator } from '@msm/plugin-api';
+import type {
+  Element,
+  Json,
+  JsonObject,
+  Problem,
+  ProjectValidator,
+  ValidationInput,
+} from '@msm/plugin-api';
 import { gameKind } from './kinds/game';
+import { LOBBY_2_LISTED } from './lowering/game/lobby';
+import { BORDER_2_LISTED } from './lowering/game/mechanics/border';
 import { MECHANIC_TYPES, type MechanicType } from './lowering/game/mechanics/index';
 import { GAME_RESERVED_OBJECTIVE_PATHS, isRoleId } from './lowering/game/names';
 import { blockPos, dataOf, isRecord } from './lowering/shared-functions';
 import { MECHANIC_CHECKS } from './validators-mechanics/index';
+import { notReady } from './validators-mechanics/not-ready';
+import { checkFirstToFinishWin } from './validators-wins/first-to-finish';
+import { checkMostPointsWin } from './validators-wins/most-points';
 
 /** Every code the game validator reports itself (the mechanics' checks add their own). */
 export const GAME_PROBLEM_CODES = Object.freeze([
@@ -108,6 +125,52 @@ function mechanicsOf(game: Element): { mechanic: JsonObject; path: string }[] {
   return list.flatMap((mechanic, index) =>
     isRecord(mechanic) ? [{ mechanic, path: `/mechanics/${index}` }] : [],
   );
+}
+
+/** Checks one win condition of a game (batch 2's, `validators-wins/`). */
+type WinCheck = (win: JsonObject, game: Element, path: string, input: ValidationInput) => Problem[];
+
+/** The own check of each win condition that has one (batch 2's; batch 1's are in `checkGame`). */
+const WIN_CHECKS: Readonly<Record<string, WinCheck>> = Object.freeze({
+  first_to_finish: checkFirstToFinishWin,
+  most_points: checkMostPointsWin,
+});
+
+/** The win conditions of one game with their pointers. */
+function winsOf(game: Element): { win: JsonObject; path: string }[] {
+  const list = dataOf(dataOf(game.data).round ?? null).win;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((win, index) =>
+    isRecord(win) ? [{ win, path: `/round/win/${index}` }] : [],
+  );
+}
+
+/**
+ * Batch 2's fields of the lobby and the border while they do nothing yet (B745 and B746 lower
+ * them and replace these lines with their checks).
+ */
+function notReadyFields(game: Element): Problem[] {
+  const problems: Problem[] = [];
+  const lobby = dataOf(game.data).lobby;
+  if (!LOBBY_2_LISTED && isRecord(lobby)) {
+    for (const [field, part] of [
+      ['team_areas', 'Walking into a team area'],
+      ['ready', 'Saying you are ready'],
+      ['board', 'The lobby board'],
+    ] as const) {
+      if (lobby[field] !== undefined) problems.push(notReady(game.id, `/lobby/${field}`, part));
+    }
+  }
+  if (!BORDER_2_LISTED) {
+    for (const { mechanic, path } of mechanicsOf(game)) {
+      if (mechanic.type !== 'border') continue;
+      if (mechanic.damage !== undefined)
+        problems.push(notReady(game.id, `${path}/damage`, 'Border damage'));
+      if (mechanic.warning !== undefined)
+        problems.push(notReady(game.id, `${path}/warning`, 'The border warning'));
+    }
+  }
+  return problems;
 }
 
 /** The checks of one game against the project's elements. */
@@ -429,6 +492,12 @@ export const gameValidator: ProjectValidator = {
         const check = MECHANIC_CHECKS[type as MechanicType];
         problems.push(...check(mechanic, { game, path, input }));
       }
+      for (const { win, path } of winsOf(game)) {
+        const type = win.type;
+        if (typeof type !== 'string' || !Object.hasOwn(WIN_CHECKS, type)) continue;
+        problems.push(...(WIN_CHECKS[type] as WinCheck)(win, game, path, input));
+      }
+      problems.push(...notReadyFields(game));
     });
     if (games.length > 0) {
       for (const objective of input.elements.filter((element) => element.kind === OBJECTIVE)) {

@@ -5,11 +5,19 @@
  * carry them, and extra doors for game modes known by their own names, loaded lazily through
  * `searchData()`. Every line is data; `test/search.test.ts` checks it with
  * `validateSearchContributions` and checks every vanilla id against both targets.
+ *
+ * Batch 2 (ADR 0132; B741): the words of `msm:story` ({@link STORY_SEARCH}) and of each new
+ * mechanic ({@link MECHANIC_SEARCH}) are written now and joined to {@link SEARCH} by
+ * {@link searchDataWith} only once the story's kind or the mechanic is listed, so nothing new is
+ * found before it can be made and the search's golden queries do not move.
  */
 
-import type { PluginSearchData } from '@msm/plugin-api';
+import type { PluginSearchData, SearchWordGroup } from '@msm/plugin-api';
+import { STORY_KIND_LISTED } from './kinds/story';
+import { MECHANIC_LISTED, type MechanicType } from './lowering/game/mechanics/index';
 
-export const SEARCH: PluginSearchData = {
+/** The search data of batch 1, the plugin's words before batch 2's are joined. */
+const BASE_SEARCH: PluginSearchData = {
   vocabulary: {
     words: [
       {
@@ -200,3 +208,150 @@ export const SEARCH: PluginSearchData = {
     world_setup_adventure: ['adventure', 'normal world', 'vanilla world', 'adventure map', 'kit'],
   },
 };
+
+/** The words of `msm:story` (ADR 0132 D4), joined once B742 lists the kind. */
+export const STORY_SEARCH: {
+  readonly words: readonly SearchWordGroup[];
+  readonly keywords: readonly string[];
+} = {
+  words: [
+    {
+      idea: 'story',
+      same: ['stories', 'quest', 'quests', 'questline', 'quest line', 'storyline'],
+      near: ['adventure map', 'npc', 'dialogue', 'quest log', 'chapter'],
+      phrases: ['talk to someone then', 'go there then', 'step by step'],
+      misspellings: ['stroy', 'qeust'],
+    },
+  ],
+  keywords: [
+    'story',
+    'quest',
+    'quest log',
+    'steps',
+    'people',
+    'talk to',
+    'npc',
+    'advancements tab',
+    'story studio',
+  ],
+};
+
+/**
+ * The words of batch 2's mechanics (ADR 0132 D2), each group joined once its mechanic is listed
+ * (B746 to B748). Batch 1's mechanics have no words of their own: their games' words carry them.
+ */
+export const MECHANIC_SEARCH: Readonly<Partial<Record<MechanicType, readonly SearchWordGroup[]>>> =
+  {
+    start_spots: [
+      {
+        idea: 'start spots',
+        same: ['start spot', 'spawn islands', 'starting islands', 'own island'],
+        near: ['cages', 'spawn cages', 'pedestals'],
+      },
+    ],
+    loot_refill: [
+      {
+        idea: 'chest refill',
+        same: ['refill chests', 'chests that refill', 'loot refill', 'restock chests'],
+        near: ['loot chests', 'middle chests'],
+      },
+    ],
+    grace: [
+      {
+        idea: 'grace period',
+        same: ['grace', 'no pvp at the start', 'safe start', 'peace time'],
+        near: ['pvp off'],
+      },
+    ],
+    healing: [
+      {
+        idea: 'natural regeneration',
+        same: ['no regen', 'no natural regen', 'healing off', 'health under names'],
+        near: ['golden apples only', 'health shown'],
+      },
+    ],
+    vanishing_floor: [
+      {
+        idea: 'vanishing floor',
+        same: ['disappearing floor', 'floor that falls', 'blocks vanish under you'],
+        near: ['tnt run', 'layers'],
+      },
+    ],
+    checkpoints: [
+      {
+        idea: 'checkpoint',
+        same: ['checkpoints', 'save point', 'respawn checkpoint'],
+        near: ['finish line', 'best time', 'parkour'],
+        misspellings: ['checkpiont', 'check point'],
+      },
+    ],
+    secret_roles: [
+      {
+        idea: 'secret roles',
+        same: ['hidden roles', 'secret role', 'murderer', 'detective', 'innocent'],
+        near: ['who is the killer'],
+      },
+    ],
+    disguise: [
+      {
+        idea: 'disguise',
+        same: ['disguises', 'prop hunt', 'turn into a block', 'hide as a block'],
+        near: ['hiders', 'seekers'],
+      },
+    ],
+    plots: [
+      {
+        idea: 'build plots',
+        same: ['plots', 'plot', 'building plots', 'build area'],
+        near: ['build battle', 'build contest'],
+      },
+    ],
+    themes: [
+      {
+        idea: 'build theme',
+        same: ['themes', 'theme', 'build themes', 'random theme'],
+        near: ['what to build'],
+      },
+    ],
+    voting: [
+      {
+        idea: 'voting',
+        same: ['vote', 'votes', 'rate builds', 'score builds'],
+        near: ['best build wins'],
+      },
+    ],
+  };
+
+/** What {@link searchDataWith} joins: whether the story and each mechanic are listed. */
+export interface SearchListed {
+  readonly story: boolean;
+  readonly mechanic: (type: MechanicType) => boolean;
+}
+
+/** The plugin's search data with batch 2's words joined for the parts `listed` says. */
+export function searchDataWith(listed: SearchListed): PluginSearchData {
+  const groups: SearchWordGroup[] = [
+    ...(listed.story ? STORY_SEARCH.words : []),
+    ...(Object.entries(MECHANIC_SEARCH) as [MechanicType, readonly SearchWordGroup[]][])
+      .filter(([type]) => listed.mechanic(type))
+      .flatMap(([, words]) => words),
+  ];
+  if (groups.length === 0 && !listed.story) return BASE_SEARCH;
+  return {
+    ...BASE_SEARCH,
+    vocabulary: {
+      ...BASE_SEARCH.vocabulary,
+      words: [...(BASE_SEARCH.vocabulary?.words ?? []), ...groups],
+    },
+    keywords: {
+      ...BASE_SEARCH.keywords,
+      ...(listed.story ? { 'msm:story': [...STORY_SEARCH.keywords] } : {}),
+    },
+  };
+}
+
+/** The plugin's search data, with the words of the batch 2 parts listed today. */
+export const SEARCH: PluginSearchData = searchDataWith({
+  story: STORY_KIND_LISTED,
+  mechanic: (type) => MECHANIC_LISTED[type],
+});

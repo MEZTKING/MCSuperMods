@@ -23,6 +23,13 @@ import { type GameBuild, gameBuild } from './build';
 import type { GameLoweringContext } from './mechanics/index';
 import type { GameModel } from './names';
 
+/**
+ * Whether the lobby's batch 2 fields, `team_areas`, `ready` and `board` (ADR 0132 D1, K26;
+ * B741's format), are offered and lowered: `false` until B745 lowers them. While it is `false`
+ * they are kept in the data, lower to nothing, and the game's check reports `games.not-ready`.
+ */
+export const LOBBY_2_LISTED = false;
+
 /** Whether players pick their team (the lobby's `pick`, with teams to pick from). */
 export const picksTeams = (game: GameModel): boolean =>
   game.lobby?.teams === 'pick' && game.splitTeams.length > 0;

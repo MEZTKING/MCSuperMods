@@ -13,6 +13,13 @@ import { gameBuild } from '../build';
 import type { MechanicLowering } from './index';
 import { addGameIds, IdList, type MechanicIds, namesOf } from './kill-pair';
 
+/**
+ * Whether the border's batch 2 fields, `damage` and `warning` (ADR 0132 D2; B741's format), are
+ * offered and lowered: `false` until B746 lowers them. While it is `false` they are kept in the
+ * data, lower to nothing, and the game's check reports `games.not-ready` for them.
+ */
+export const BORDER_2_LISTED = false;
+
 /** The largest border Minecraft draws. */
 export const MAX_BORDER = 59_999_968;
 

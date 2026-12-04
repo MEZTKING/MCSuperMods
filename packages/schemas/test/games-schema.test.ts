@@ -111,7 +111,7 @@ const MINIMAL: Record<GamesKind, Json> = {
         description: 'She is by the well.',
         hidden: false,
         when: { type: 'given' },
-        then: [],
+        does: [],
         toast: true,
         announce: false,
       },
@@ -387,7 +387,7 @@ const FULL: Record<GamesKind, Json> = {
         description: 'She is by the well.',
         hidden: false,
         when: { type: 'talks_to', person: 'anna' },
-        then: [
+        does: [
           { type: 'say', lines: ['Anna points north.'] },
           { type: 'dialog', dialog: 'mygame:anna' },
         ],
@@ -401,7 +401,7 @@ const FULL: Record<GamesKind, Json> = {
         hidden: false,
         after: 'talk',
         when: { type: 'enters_area', area: 'mygame:tower' },
-        then: [
+        does: [
           { type: 'teleport', at: [0, 100, 0] },
           { type: 'start_timer', timer: 'mygame:climb' },
           { type: 'place_building', structure: 'mygame:bridge', at: [4, 64, 4] },
@@ -416,7 +416,7 @@ const FULL: Record<GamesKind, Json> = {
         hidden: true,
         after: 'tower',
         when: { type: 'has_item', item: 'minecraft:tripwire_hook', custom_data: '{my_key:1b}' },
-        then: [
+        does: [
           { type: 'give', kit: 'mygame:explorer' },
           { type: 'give', item: 'minecraft:bread', count: 4 },
         ],
@@ -430,7 +430,7 @@ const FULL: Record<GamesKind, Json> = {
         hidden: false,
         after: 'key',
         when: { type: 'defeats', entity_type: 'minecraft:pillager', count: 1 },
-        then: [
+        does: [
           { type: 'run_function', function: 'mygame:story/end' },
           { type: 'experience', amount: 50 },
           { type: 'loot', loot_table: 'mygame:story_reward' },
@@ -445,7 +445,7 @@ const FULL: Record<GamesKind, Json> = {
         hidden: false,
         after: 'guard',
         when: { type: 'finishes_step', step: 'guard' },
-        then: [],
+        does: [],
         toast: false,
         announce: false,
       },
@@ -1067,20 +1067,20 @@ const storyWith = (step: Record<string, Json>, extra: Record<string, Json> = {})
 };
 
 describe('story format (ADR 0132 D4, B741)', () => {
-  it('has a valid case for every kind of when and then the schema knows', () => {
+  it('has a valid case for every kind of when and does the schema knows', () => {
     const enumValues = (path: string): string[] => {
       const node = index.resolve(path);
       return node.kind === 'enum' ? node.values.map((v) => String(v.value)).sort() : [];
     };
     const steps = (
-      FULL['msm:story'] as { steps: { when: { type: string }; then: { type: string }[] }[] }
+      FULL['msm:story'] as { steps: { when: { type: string }; does: { type: string }[] }[] }
     ).steps;
     expect([...new Set(steps.map((step) => step.when.type))].sort()).toEqual(
       enumValues('::msm::games::StoryWhenType').filter((type) => type !== 'given'),
     );
-    expect(
-      [...new Set(steps.flatMap((step) => step.then.map((then) => then.type)))].sort(),
-    ).toEqual(enumValues('::msm::games::StoryThenType'));
+    expect([...new Set(steps.flatMap((step) => step.does.map((one) => one.type)))].sort()).toEqual(
+      enumValues('::msm::games::StoryDoesType'),
+    );
   });
 
   it('refuses a story with no steps, an unknown start and a step without its when', () => {
@@ -1097,7 +1097,7 @@ describe('story format (ADR 0132 D4, B741)', () => {
     ]);
   });
 
-  it('refuses an unknown when, a when without its field and a then out of range', () => {
+  it('refuses an unknown when, a when without its field and a does out of range', () => {
     expect(errors('msm:story', storyWith({ when: { type: 'sings' } }))).toEqual([
       '/steps/0/when/type schema.invalid-enum',
       '/steps/0/when/type schema.unknown-dispatch-key',
@@ -1105,11 +1105,11 @@ describe('story format (ADR 0132 D4, B741)', () => {
     expect(errors('msm:story', storyWith({ when: { type: 'talks_to' } }))).toEqual([
       '/steps/0/when/person schema.missing-field',
     ]);
-    expect(errors('msm:story', storyWith({ then: [{ type: 'experience', amount: 0 }] }))).toEqual([
-      '/steps/0/then/0/amount schema.out-of-range',
+    expect(errors('msm:story', storyWith({ does: [{ type: 'experience', amount: 0 }] }))).toEqual([
+      '/steps/0/does/0/amount schema.out-of-range',
     ]);
-    expect(errors('msm:story', storyWith({ then: [{ type: 'say', lines: [] }] }))).toEqual([
-      '/steps/0/then/0/lines schema.invalid-length',
+    expect(errors('msm:story', storyWith({ does: [{ type: 'say', lines: [] }] }))).toEqual([
+      '/steps/0/does/0/lines schema.invalid-length',
     ]);
   });
 

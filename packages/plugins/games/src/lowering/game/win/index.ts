@@ -6,12 +6,15 @@
  * condition met ends it), its `win/<i>/won` (tags the winners `winner` and runs the round's
  * `end`), and what it needs at the round's start and end. A condition the game cannot lower (a
  * role or objective it does not have, an id that is not one) gives nothing; the game's validator
- * reports it.
+ * reports it. B741 added batch 2's `first_to_finish` (B747) and `most_points` (B748) as stubs that
+ * add nothing while their `*_LISTED` flag is `false`; {@link WIN_LISTED} gathers the flags.
  */
 import type { JsonObject } from '@msm/plugin-api';
 import type { GameBuild } from '../build';
 import { lowerAdvancementWin } from './advancement';
+import { FIRST_TO_FINISH_LISTED, lowerFirstToFinishWin } from './first-to-finish';
 import { lowerLastStandingWin } from './last-standing';
+import { lowerMostPointsWin, MOST_POINTS_LISTED } from './most-points';
 import { lowerRoleDiesWin } from './role-dies';
 import { lowerScoreTargetWin } from './score-target';
 import { NO_WIN, type WinLowering } from './shared';
@@ -32,6 +35,22 @@ const WIN_LOWERINGS: Readonly<Record<string, WinConditionLowering>> = Object.fre
   advancement: lowerAdvancementWin,
   score_target: lowerScoreTargetWin,
   timer_ends: lowerTimerEndsWin,
+  first_to_finish: lowerFirstToFinishWin,
+  most_points: lowerMostPointsWin,
+});
+
+/**
+ * Whether each win condition is offered and lowers for real: batch 1's always, batch 2's once
+ * its brief sets the flag in its file (B741 made both `false`).
+ */
+export const WIN_LISTED: Readonly<Record<string, boolean>> = Object.freeze({
+  last_standing: true,
+  role_dies: true,
+  advancement: true,
+  score_target: true,
+  timer_ends: true,
+  first_to_finish: FIRST_TO_FINISH_LISTED,
+  most_points: MOST_POINTS_LISTED,
 });
 
 /** Lowers the game's `round.win[index]`. */
