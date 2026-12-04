@@ -38,8 +38,9 @@
  *
  * Batch 2's parts (B741's dispatch lines): each win condition's own check is in
  * `validators-wins/` (B747, B748 fill them), run here for every win a game has; the lobby's new
- * fields and the border's `damage` and `warning` report `games.not-ready`
- * (`validators-mechanics/not-ready.ts`) until B745 and B746 make them work.
+ * fields (team areas, ready, board) are checked in `validators-lobby.ts` (B745), with their
+ * references here; the border's `damage` and `warning` report `games.not-ready`
+ * (`validators-mechanics/not-ready.ts`) until B746 makes them work.
  */
 import type {
   Element,
@@ -50,11 +51,11 @@ import type {
   ValidationInput,
 } from '@msm/plugin-api';
 import { gameKind } from './kinds/game';
-import { LOBBY_2_LISTED } from './lowering/game/lobby';
 import { BORDER_2_LISTED } from './lowering/game/mechanics/border';
 import { MECHANIC_TYPES, type MechanicType } from './lowering/game/mechanics/index';
 import { GAME_RESERVED_OBJECTIVE_PATHS, isRoleId } from './lowering/game/names';
 import { blockPos, dataOf, isRecord } from './lowering/shared-functions';
+import { checkLobby, checkLobbyNames } from './validators-lobby';
 import { MECHANIC_CHECKS } from './validators-mechanics/index';
 import { notReady } from './validators-mechanics/not-ready';
 import { checkFirstToFinishWin } from './validators-wins/first-to-finish';
@@ -146,21 +147,11 @@ function winsOf(game: Element): { win: JsonObject; path: string }[] {
 }
 
 /**
- * Batch 2's fields of the lobby and the border while they do nothing yet (B745 and B746 lower
- * them and replace these lines with their checks).
+ * Batch 2's fields of the border while they do nothing yet (B746 lowers them and replaces these
+ * lines with its checks). The lobby's fields work since B745 (`validators-lobby.ts`).
  */
 function notReadyFields(game: Element): Problem[] {
   const problems: Problem[] = [];
-  const lobby = dataOf(game.data).lobby;
-  if (!LOBBY_2_LISTED && isRecord(lobby)) {
-    for (const [field, part] of [
-      ['team_areas', 'Walking into a team area'],
-      ['ready', 'Saying you are ready'],
-      ['board', 'The lobby board'],
-    ] as const) {
-      if (lobby[field] !== undefined) problems.push(notReady(game.id, `/lobby/${field}`, part));
-    }
-  }
   if (!BORDER_2_LISTED) {
     for (const { mechanic, path } of mechanicsOf(game)) {
       if (mechanic.type !== 'border') continue;
@@ -363,6 +354,12 @@ function checkGame(game: Element, elements: readonly Element[]): Problem[] {
   if (isRecord(data.lobby)) {
     const lobby = data.lobby;
     reference(lobby.area, AREA, '/lobby/area');
+    listOf(lobby.team_areas).forEach((one, i) => {
+      reference(one.team, TEAM, `/lobby/team_areas/${i}/team`);
+      reference(one.area, AREA, `/lobby/team_areas/${i}/area`);
+    });
+    if (isRecord(lobby.board))
+      reference(lobby.board.objective, OBJECTIVE, '/lobby/board/objective');
     const area = elements.find((one) => one.kind === AREA && one.id === lobby.area);
     if (area !== undefined) {
       const spawn = blockPos(lobby.spawn);
@@ -486,6 +483,7 @@ export const gameValidator: ProjectValidator = {
         );
       }
       problems.push(...checkGame(game, input.elements));
+      problems.push(...checkLobby(game, input.elements));
       for (const { mechanic, path } of mechanicsOf(game)) {
         const type = mechanic.type;
         if (typeof type !== 'string' || !Object.hasOwn(MECHANIC_CHECKS, type)) continue;
@@ -500,6 +498,7 @@ export const gameValidator: ProjectValidator = {
       problems.push(...notReadyFields(game));
     });
     if (games.length > 0) {
+      problems.push(...checkLobbyNames(input.elements));
       for (const objective of input.elements.filter((element) => element.kind === OBJECTIVE)) {
         const path = objective.id.slice(objective.id.indexOf(':') + 1);
         if (GAME_RESERVED_OBJECTIVE_PATHS.includes(path)) {

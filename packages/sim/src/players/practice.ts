@@ -6,35 +6,64 @@
  *
  * - **join** (stand at a place, on a team) and **leave** (no selector finds them until they
  *   join again; their scores and tags stay, as a player's do while away);
- * - **walk** to a place, into an area or beside another player, at a sprint, stepping up one
- *   block, falling where there is no ground down to the area's invisible floor, as you do
- *   (outside the area's columns there is no ground to know, so a practice player stands where
- *   it is; one put below the floor falls into the void);
+ * - **walk** to a place, into an area or a box (B745) or beside another player, at a sprint,
+ *   stepping up one block, falling where there is no ground down to the area's invisible floor,
+ *   as you do (outside the area's columns there is no ground to know, so a practice player stands
+ *   where it is; one put below the floor falls into the void); **stop** where they are (B745);
  * - **hit** another player (5 health a hit, two and a half hearts; armour, weapons and
  *   enchantments count only in Minecraft) or a thing such as a shop's interaction (`execute on
- *   attacker` finds the hitter); **knock out** (a hit that kills at once);
+ *   attacker` finds the hitter; an interaction keeps its `attack` record, B745); **use** a thing
+ *   (an interaction's `interaction` record, `execute on target`, B745); **knock out** (a hit that
+ *   kills at once); **shoot** an arrow at a player or a thing (B745: a projectile, so the kill
+ *   is the shooter's and `#minecraft:is_projectile` holds; an interaction lets it pass, K22);
  * - **break the block under** a player (in adventure mode only with an item whose `can_break`
- *   names the block, as in the game) or a block at a place;
- * - **use** an item (its `consume_item` advancements fire, as eating does);
- * - **type** one of the game's commands (`/trigger withdraw`).
+ *   names the block, as in the game) or a block at a place; **place** a block at a place
+ *   (B745: in creative any block, in survival one from the hotbar, never in adventure);
+ * - **use** an item (its `consume_item` advancements fire, as eating does; a carrot on a stick
+ *   and the other items that are not eaten are kept and count on `minecraft.used:<item>`, B745);
+ * - **type** one of the game's commands (`/trigger withdraw`), **trigger** an objective with a
+ *   value (B745: ready, back, a vote), and **pick** in a dialog (B745: the value filled into the
+ *   button's `/trigger`, as the client sends it, K28).
  *
- * A death with a killer moves the kill scores (`playerDies`) and fires the killer's
- * `player_killed_entity` and the victim's `entity_killed_player` advancements of the project,
- * as the game gives them, right after the death and before the next tick. A fall below the world
- * (world y -128) kills; a hit in the last five seconds gives that kill to the hitter.
+ * A hit or a shot fires the project's `player_hurt_entity` advancements of the hitter and
+ * `entity_hurt_player` of a player hit (B745: `damage.source_entity` with its team, K22), tested
+ * by `conditions.ts`. A death with a killer moves the kill scores (`playerDies`) and fires the
+ * killer's `player_killed_entity` (with the killing blow, K24) and the victim's
+ * `entity_killed_player` advancements of the project, as the game gives them, right after the
+ * death and before the next tick. A fall below the world (world y -128) kills; a hit in the last
+ * five seconds gives that kill to the hitter.
  *
  * Pure and deterministic like the rest of the package: the same actions give the same round.
  */
 
 import type { Json, JsonObject } from '@msm/plugin-api';
 import type { FunctionEngine } from '../commands/functions.js';
-import { KILL_CREDIT_TICKS, nbtMatches, playerHearts } from '../commands/games-commands.js';
+import {
+  KILL_CREDIT_TICKS,
+  nbtMatches,
+  playerHearts,
+  type SimThing,
+} from '../commands/games-commands.js';
 import { PREVIEW_PLAYER_NAME } from '../commands/parse.js';
-import { holderOf, parseSnbt, type SimAdvancement } from '../commands/vanilla.js';
+import { INTERACTION, touchInteraction } from '../commands/things.js';
+import {
+  holderOf,
+  PREVIEW_PLAYER_UUID,
+  parseSnbt,
+  type SimAdvancement,
+} from '../commands/vanilla.js';
 import { PLAYER } from '../events/actions.js';
 import type { BlockPos, BlockShapes, SimLog, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
-import type { CommandActor } from './actor.js';
+import { type CommandActor, practiceUuid } from './actor.js';
+import {
+  type Blow,
+  type ConditionSubject,
+  damageMatches,
+  damageSourceMatches,
+  subjectMatches,
+} from './conditions.js';
+import { pickInDialog } from './dialogs.js';
 import type { PracticeState } from './roster.js';
 
 /** Blocks a practice player walks in a tick (a sprint, about 5.6 blocks a second; approximate). */
@@ -43,17 +72,53 @@ export const PRACTICE_WALK_SPEED = 0.28;
 /** Health a practice hit takes (a stone sword's, as observed; armour is not counted). */
 export const PRACTICE_HIT_DAMAGE = 5;
 
+/**
+ * Health a practice arrow takes (a bow drawn full; the game's varies with the arrow's speed, and
+ * the spike saw 20 to 15 from six blocks, K22; approximate).
+ */
+export const PRACTICE_ARROW_DAMAGE = 5;
+
+/**
+ * Items a use does not eat (B745): they are kept and only count on `minecraft.used:<item>`
+ * (a carrot on a stick rose on use, K26); every other item is eaten, as before.
+ */
+export const KEPT_ON_USE: readonly string[] = Object.freeze([
+  'minecraft:carrot_on_a_stick',
+  'minecraft:warped_fungus_on_a_stick',
+  'minecraft:fishing_rod',
+  'minecraft:bow',
+  'minecraft:crossbow',
+  'minecraft:shield',
+  'minecraft:spyglass',
+  'minecraft:goat_horn',
+  'minecraft:compass',
+  'minecraft:recovery_compass',
+  'minecraft:clock',
+]);
+
 /** The world height below which a player dies in the void (the Overworld's bottom less 64). */
 export const VOID_Y = -128;
 
 /** How close counts as there already. */
 const ARRIVED = 0.001;
 
-/** A place an action names: world positions, an area of the project, or beside a player. */
+/**
+ * A place an action names: world positions, an area of the project, a box of world positions
+ * (B745: walking into it goes to its middle, on its lowest blocks), or beside a player.
+ */
 export type PracticePlace =
   | { readonly pos: readonly [number, number, number] }
   | { readonly area: string }
+  | {
+      readonly box: {
+        readonly from: readonly [number, number, number];
+        readonly to: readonly [number, number, number];
+      };
+    }
   | { readonly player: string };
+
+/** What an arrow is shot at: a player by name, or the nearest thing of a type. */
+export type ShotTarget = string | { readonly thing: string };
 
 /** What a practice player (or, for some, Try it's own player, named `Player`) does. */
 export type PracticeAction =
@@ -71,7 +136,45 @@ export type PracticeAction =
   | { readonly do: 'break'; readonly who: string; readonly at: readonly [number, number, number] }
   | { readonly do: 'hit_thing'; readonly who: string; readonly type: string }
   | { readonly do: 'use'; readonly who: string; readonly item: string }
-  | { readonly do: 'type'; readonly who: string; readonly line: string };
+  | { readonly do: 'type'; readonly who: string; readonly line: string }
+  /** B745: stands still where they are (a walk stops). */
+  | { readonly do: 'stop'; readonly who: string }
+  /** B745: uses (right-clicks) the nearest thing of `type`, such as an interaction. */
+  | { readonly do: 'use_thing'; readonly who: string; readonly type: string }
+  /** B745: shoots an arrow at a player or a thing. */
+  | {
+      readonly do: 'shoot';
+      readonly who: string;
+      readonly target: ShotTarget;
+      readonly damage?: number;
+    }
+  /** B745: `/trigger <objective>`, or with `set` or `add` and a value. */
+  | {
+      readonly do: 'trigger';
+      readonly who: string;
+      readonly objective: string;
+      readonly value?: number;
+      readonly how?: 'set' | 'add';
+    }
+  /**
+   * B745: picks `choice` in a dialog (its first input) and presses `button` (the first that runs
+   * a command when absent): the dialog given, one by id from the dialogs set with
+   * {@link PracticePlayers.setDialogs}, else the last one opened on your screen.
+   */
+  | {
+      readonly do: 'pick';
+      readonly who: string;
+      readonly choice?: string | number;
+      readonly button?: number | string;
+      readonly dialog?: JsonObject | string;
+    }
+  /** B745: places a block at a place (world positions). */
+  | {
+      readonly do: 'place';
+      readonly who: string;
+      readonly at: readonly [number, number, number];
+      readonly block: string;
+    };
 
 /** What an action did, in plain words for the panel and What happened. */
 export interface PracticeOutcome {
@@ -118,8 +221,16 @@ export interface PracticeHost {
 /** The practice players' controller; see the module comment. */
 export class PracticePlayers {
   private readonly host: PracticeHost;
-  private readonly pending: { victim: CommandActor; killer: CommandActor | undefined }[] = [];
+  private readonly pending: {
+    victim: CommandActor;
+    killer: CommandActor | undefined;
+    projectile: boolean;
+  }[] = [];
   private settling = false;
+  /** Whether the blow being dealt now is a projectile (read when its death is heard). */
+  private projectileBlow = false;
+  /** The project's dialogs by id, for a pick that names one (B745). */
+  private dialogLookup: (id: string) => JsonObject | undefined = () => undefined;
 
   constructor(host: PracticeHost) {
     this.host = host;
@@ -226,7 +337,15 @@ export class PracticePlayers {
    * after the action or tick that caused it.
    */
   died(victim: CommandActor, killer: CommandActor | undefined): void {
-    this.pending.push({ victim, killer });
+    this.pending.push({ victim, killer, projectile: this.projectileBlow });
+  }
+
+  /**
+   * The project's dialogs by id (B745), for a pick that names a dialog: the app reads them from
+   * the lowered files. A pick with no dialog uses the last one opened on your screen.
+   */
+  setDialogs(lookup: (id: string) => JsonObject | undefined): void {
+    this.dialogLookup = lookup;
   }
 
   /**
@@ -245,10 +364,15 @@ export class PracticePlayers {
 
   private settleNow(): void {
     while (this.pending.length > 0) {
-      const { victim, killer } = this.pending.shift() as (typeof this.pending)[number];
+      const { victim, killer, projectile } = this.pending.shift() as (typeof this.pending)[number];
       if (killer !== undefined && killer.kind !== 'mob') {
-        this.grant(killer, 'minecraft:player_killed_entity', (c) =>
-          entityConditionMatches(c.entity, 'minecraft:player', this.host.log),
+        const blow: Blow = { source: this.subjectOf(killer), projectile };
+        this.grant(
+          killer,
+          'minecraft:player_killed_entity',
+          (c) =>
+            entityConditionMatches(c.entity, 'minecraft:player', this.host.log) &&
+            damageSourceMatches(c.killing_blow, blow, this.host.log),
         );
         this.grant(victim, 'minecraft:entity_killed_player', (c) =>
           entityConditionMatches(c.entity, 'minecraft:player', this.host.log),
@@ -314,6 +438,18 @@ export class PracticePlayers {
         return this.use(action.who, action.item);
       case 'type':
         return this.type(action.who, action.line);
+      case 'stop':
+        return this.stop(action.who);
+      case 'use_thing':
+        return this.useThing(action.who, action.type);
+      case 'shoot':
+        return this.shoot(action.who, action.target, action.damage ?? PRACTICE_ARROW_DAMAGE);
+      case 'trigger':
+        return this.trigger(action);
+      case 'pick':
+        return this.pick(action);
+      case 'place':
+        return this.place(action.who, action.at, action.block);
     }
   }
 
@@ -346,6 +482,16 @@ export class PracticePlayers {
         x: (box.min.x + box.max.x + 1) / 2,
         y: box.min.y,
         z: (box.min.z + box.max.z + 1) / 2,
+      };
+    }
+    if ('box' in place) {
+      const { from, to } = place.box;
+      const low = (i: 0 | 1 | 2): number => Math.min(from[i], to[i]);
+      const high = (i: 0 | 1 | 2): number => Math.max(from[i], to[i]);
+      return {
+        x: (low(0) + high(0) + 1) / 2 - corner.x,
+        y: low(1) - corner.y,
+        z: (low(2) + high(2) + 1) / 2 - corner.z,
       };
     }
     const at = this.positionOf(place.player);
@@ -525,8 +671,16 @@ export class PracticePlayers {
     );
   }
 
-  /** Hurts a player (yours or a practice player); a hit to nothing left kills, with the kill. */
-  private hurt(victimName: string, by: CommandActor, damage: number): PracticeOutcome {
+  /**
+   * Hurts a player (yours or a practice player); a hit to nothing left kills, with the kill. The
+   * hitter's `player_hurt_entity` and the player's `entity_hurt_player` advancements fire first.
+   */
+  private hurt(
+    victimName: string,
+    by: CommandActor,
+    damage: number,
+    projectile = false,
+  ): PracticeOutcome {
     const victim = this.actorOf(victimName);
     if (victim === undefined || !this.online(victimName)) {
       return { ok: false, said: `${victimName} is not in the game.` };
@@ -554,13 +708,60 @@ export class PracticePlayers {
       };
     }
     games.hurtBy.set(victimName, { by, tick: this.host.now() });
+    const blow: Blow = { source: this.subjectOf(by), projectile };
+    const struck = this.subjectOf(victim);
+    if (by.kind !== 'mob') {
+      this.grant(
+        by,
+        'minecraft:player_hurt_entity',
+        (c) =>
+          subjectMatches(c.entity, struck, this.host.log) &&
+          damageMatches(c.damage, blow, this.host.log),
+      );
+    }
+    this.grant(victim, 'minecraft:entity_hurt_player', (c) =>
+      damageMatches(c.damage, blow, this.host.log),
+    );
     const health = games.healthOf(victimName) - damage;
     if (health > 0) {
       games.health.set(victimName, health);
-      return { ok: true, said: `${byName} hit ${victimName}.` };
+      return {
+        ok: true,
+        said: projectile ? `${byName} shot ${victimName}.` : `${byName} hit ${victimName}.`,
+      };
     }
-    this.host.functions.playerDies(victim, `${victimName} was slain by ${byName}`, by);
+    this.projectileBlow = projectile;
+    try {
+      this.host.functions.playerDies(
+        victim,
+        projectile ? `${victimName} was shot by ${byName}` : `${victimName} was slain by ${byName}`,
+        by,
+      );
+    } finally {
+      this.projectileBlow = false;
+    }
     return { ok: true, said: '' };
+  }
+
+  /** Someone as an advancement's condition sees them: type, team and tags. */
+  private subjectOf(actor: CommandActor): ConditionSubject {
+    const holder = holderOf(actor);
+    const team = this.state.teamOf.get(holder);
+    const tags = [...(this.state.tags.get(holder) ?? [])];
+    const type =
+      actor.kind === 'mob'
+        ? (this.state.games.things.get(actor.id)?.type ?? 'minecraft:entity')
+        : 'minecraft:player';
+    return {
+      type,
+      ...(team === undefined ? {} : { team }),
+      data: { Tags: tags },
+    };
+  }
+
+  /** A thing as an advancement's condition sees it: its type and data (its `Tags` included). */
+  private thingSubject(thing: SimThing): ConditionSubject {
+    return { type: thing.type, data: thing.data };
   }
 
   private hit(name: string, target: string, damage: number): PracticeOutcome {
@@ -653,24 +854,176 @@ export class PracticePlayers {
     return hotbar.some((stack) => canBreak(stack?.components?.['minecraft:can_break'], block));
   }
 
-  private hitThing(name: string, type: string): PracticeOutcome {
-    const who = this.attacker(name);
-    if (typeof who === 'string') return { ok: false, said: who };
+  /** The nearest thing of `type` to a player, or why there is none. */
+  private nearestThing(name: string, type: string): SimThing | string {
     const at = this.positionOf(name);
-    if (at === undefined) return { ok: false, said: `${name} is not in the game.` };
+    if (at === undefined) return `${name} is not in the game.`;
     const wanted = type.includes(':') ? type : `minecraft:${type}`;
-    let best: { thing: { attacker?: CommandActor; pos: Vec3 }; far: number } | undefined;
+    let best: { thing: SimThing; far: number } | undefined;
     for (const thing of this.state.games.things.values()) {
       if (thing.type !== wanted) continue;
       const far = Math.hypot(thing.pos.x - at.x, thing.pos.y - at.y, thing.pos.z - at.z);
       if (best === undefined || far < best.far) best = { thing, far };
     }
-    if (best === undefined) return { ok: false, said: `There is no ${wanted} for ${name} to hit.` };
-    best.thing.attacker = who;
+    return best?.thing ?? `There is no ${thingWords(wanted)} near ${name}.`;
+  }
+
+  /** The UUID an interaction's record keeps for a player. */
+  private uuidOf(who: CommandActor): string {
+    return who.kind === 'practice' ? practiceUuid(who.name) : PREVIEW_PLAYER_UUID;
+  }
+
+  private hitThing(name: string, type: string): PracticeOutcome {
+    const who = this.attacker(name);
+    if (typeof who === 'string') return { ok: false, said: who };
+    const thing = this.nearestThing(name, type);
+    if (typeof thing === 'string') return { ok: false, said: thing };
+    // B744's record: an interaction keeps who hit it (`attack`), as the game does (K22).
+    if (thing.type === INTERACTION) {
+      touchInteraction(thing, 'attack', who, this.uuidOf(who), this.host.now());
+    } else thing.attacker = who;
+    const struck = this.thingSubject(thing);
+    const blow: Blow = { source: this.subjectOf(who), projectile: false };
+    this.grant(
+      who,
+      'minecraft:player_hurt_entity',
+      (c) =>
+        subjectMatches(c.entity, struck, this.host.log) &&
+        damageMatches(c.damage, blow, this.host.log),
+    );
+    return { ok: true, said: `${name} hit the ${thingWords(thing.type)}.` };
+  }
+
+  private useThing(name: string, type: string): PracticeOutcome {
+    const who = this.attacker(name);
+    if (typeof who === 'string') return { ok: false, said: who };
+    const thing = this.nearestThing(name, type);
+    if (typeof thing === 'string') return { ok: false, said: thing };
+    if (thing.type === INTERACTION) {
+      touchInteraction(thing, 'interaction', who, this.uuidOf(who), this.host.now());
+    } else {
+      this.host.log.onlyInMinecraft(`using a ${thingWords(thing.type)} (Try it uses interactions)`);
+    }
+    const used = this.thingSubject(thing);
+    this.grant(who, 'minecraft:player_interacted_with_entity', (c) =>
+      subjectMatches(c.entity, used, this.host.log),
+    );
+    return { ok: true, said: `${name} used the ${thingWords(thing.type)}.` };
+  }
+
+  private stop(name: string): PracticeOutcome {
+    const one = this.able(name);
+    if (typeof one === 'string') return { ok: false, said: one };
+    const was = one.walkTo !== null;
+    one.walkTo = null;
+    return { ok: true, said: was ? `${name} stopped.` : '' };
+  }
+
+  private shoot(name: string, target: ShotTarget, damage: number): PracticeOutcome {
+    const who = this.attacker(name);
+    if (typeof who === 'string') return { ok: false, said: who };
+    if (typeof target === 'string') return this.hurt(target, who, damage, true);
+    const thing = this.nearestThing(name, target.thing);
+    if (typeof thing === 'string') return { ok: false, said: thing };
+    // K22: an interaction is not hit by projectiles: the arrow passes through it.
+    if (thing.type === INTERACTION) {
+      return { ok: true, said: `${name}’s arrow passed through the interaction.` };
+    }
+    thing.attacker = who;
+    const struck = this.thingSubject(thing);
+    const blow: Blow = { source: this.subjectOf(who), projectile: true };
+    this.grant(
+      who,
+      'minecraft:player_hurt_entity',
+      (c) =>
+        subjectMatches(c.entity, struck, this.host.log) &&
+        damageMatches(c.damage, blow, this.host.log),
+    );
+    return { ok: true, said: `${name} shot the ${thingWords(thing.type)}.` };
+  }
+
+  private trigger(action: Extract<PracticeAction, { do: 'trigger' }>): PracticeOutcome {
+    const how = action.how ?? (action.value === undefined ? undefined : 'set');
+    const line =
+      how === undefined
+        ? `trigger ${action.objective}`
+        : `trigger ${action.objective} ${how} ${Math.trunc(action.value ?? 1)}`;
+    return this.type(action.who, line);
+  }
+
+  private pick(action: Extract<PracticeAction, { do: 'pick' }>): PracticeOutcome {
+    const who = this.attacker(action.who);
+    if (typeof who === 'string') return { ok: false, said: who };
+    const dialog = this.dialogOf(action.dialog);
+    if (dialog === undefined) return { ok: false, said: `${action.who} has no dialog open.` };
+    const pick = pickInDialog(dialog, action.choice, action.button);
+    if (!pick.ok) return { ok: false, said: pick.why };
+    const answer = this.host.functions.runLine(pick.line, { as: who, quiet: true });
+    if (answer.result !== 'ran') {
+      return { ok: false, said: answer.answer.join(' ') || `${action.who}’s pick did nothing.` };
+    }
     return {
       ok: true,
-      said: `${name} hit the ${wanted.replace(/^minecraft:/, '').replaceAll('_', ' ')}.`,
+      said:
+        pick.value === undefined
+          ? `${action.who} pressed ${pick.label === '' ? 'the button' : `“${pick.label}”`}.`
+          : `${action.who} picked ${pick.value}.`,
     };
+  }
+
+  /** The dialog a pick names, or the last one opened on your screen. */
+  private dialogOf(dialog: JsonObject | string | undefined): JsonObject | undefined {
+    if (isRecord(dialog)) return dialog;
+    if (typeof dialog === 'string') return this.dialogLookup(dialog);
+    const shown = this.state.dialog;
+    if (shown === null) return undefined;
+    return shown.inline ?? this.dialogLookup(shown.id);
+  }
+
+  private place(
+    name: string,
+    at: readonly [number, number, number],
+    block: string,
+  ): PracticeOutcome {
+    const who = this.attacker(name);
+    if (typeof who === 'string') return { ok: false, said: who };
+    const { corner } = this.state;
+    const pos = {
+      x: Math.floor(at[0] - corner.x),
+      y: Math.floor(at[1] - corner.y),
+      z: Math.floor(at[2] - corner.z),
+    };
+    const { world } = this.host;
+    if (!world.inBounds(pos)) return { ok: false, said: `That place is outside the test area.` };
+    const id = block.includes(':') ? block : `minecraft:${block}`;
+    if (world.get(pos) !== null) {
+      return { ok: false, said: `There is a block there already for ${name} to place against.` };
+    }
+    const mode = this.state.games.gameMode(name);
+    if (mode === 'adventure' || mode === 'spectator') {
+      return { ok: false, said: `${name} plays in ${mode} mode and cannot place blocks.` };
+    }
+    let slot = -1;
+    const one = who.kind === 'practice' ? this.roster.get(who.name) : undefined;
+    if (mode !== 'creative') {
+      if (one === undefined) return { ok: false, said: 'Place your own blocks from the hotbar.' };
+      slot = one.inventory.slots.findIndex((stack) => stack?.id === id);
+      if (slot < 0) return { ok: false, said: `${name} has no ${this.host.blockName(id)}.` };
+    }
+    const answer = this.host.functions.runLine(
+      `setblock ${pos.x + corner.x} ${pos.y + corner.y} ${pos.z + corner.z} ${id}`,
+      { as: null, quiet: true },
+    );
+    if (answer.result !== 'ran') {
+      return { ok: false, said: `${name} cannot place ${this.host.blockName(id)}.` };
+    }
+    if (one !== undefined && slot >= 0) {
+      const stack = one.inventory.slots[slot];
+      if (stack != null) {
+        one.inventory.set(slot, stack.count > 1 ? { ...stack, count: stack.count - 1 } : null);
+      }
+    }
+    return { ok: true, said: `${name} placed ${this.host.blockName(id)}.` };
   }
 
   private use(name: string, item: string): PracticeOutcome {
@@ -686,6 +1039,13 @@ export class PracticePlayers {
     const slot = one.inventory.slots.findIndex((stack) => stack?.id === id);
     const stack = slot < 0 ? null : one.inventory.slots[slot];
     if (stack == null) return { ok: false, said: `${name} has no ${id}.` };
+    // B745: the use counts on `minecraft.used:<item>` (K26: a carrot on a stick rose on use).
+    const used = `minecraft.used:${id.replace(':', '.')}`;
+    for (const objective of this.state.objectives.values()) {
+      if (objective.criterion !== used) continue;
+      objective.scores.set(name, ((objective.scores.get(name) ?? 0) + 1) | 0);
+    }
+    if (KEPT_ON_USE.includes(id)) return { ok: true, said: `${name} used ${id}.` };
     one.inventory.set(slot, stack.count > 1 ? { ...stack, count: stack.count - 1 } : null);
     this.grant(who, 'minecraft:consume_item', (c) => itemConditionMatches(c.item, stack));
     return { ok: true, said: `${name} used ${id}.` };
@@ -727,6 +1087,9 @@ export class PracticePlayers {
 
 const isRecord = (value: Json | undefined): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A thing's type in words ("interaction", "block display"). */
+const thingWords = (type: string): string => type.replace(/^minecraft:/, '').replaceAll('_', ' ');
 
 /**
  * Whether an advancement's entity condition passes for an entity of `type`: the 26.x loot

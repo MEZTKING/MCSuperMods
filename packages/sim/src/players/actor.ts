@@ -24,3 +24,16 @@ export function practiceActor(name: string): PracticeActor {
 export function isPlayerActor(actor: CommandActor): boolean {
   return actor.kind === 'player' || actor.kind === 'practice';
 }
+
+/**
+ * A practice player's UUID (B745: written into an interaction's `attack` and `interaction`
+ * records): made from the name, so it is the same every run, in the version 4 form.
+ */
+export function practiceUuid(name: string): string {
+  let hash = 0x811c9dc5;
+  for (const char of name) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `00000000-0000-4000-8000-0000${hash.toString(16).padStart(8, '0')}`;
+}
