@@ -2,6 +2,15 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.33.0 — 2026-12-04
+
+Batch 2 of the Game and map Studio's facts (ADR 0132; plan brief B741, from the B740 spike's K22 to K32). `API_VERSION` is `1.33.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Every name below is filled on both built-in targets and tied to each target's vendored command tree, mcdoc and the offline function checker.
+
+- `CommandFormName` gains fifteen forms: `data_merge_block`, `if_loaded_run`, `schedule_function`, `advancement_grant_only` (with an optional `[criterion]`), `advancement_revoke_from`, `worldborder_damage_amount`, `worldborder_damage_buffer`, `worldborder_warning_time` (seconds with the `s` suffix, as `worldborder_set_over_seconds`), `on_target_run`, `fill_outline`, `title_title`, `title_subtitle`, `summon_with_data`, `as_unless_entity_run` and `as_at_positioned_if_block_align_run`. `dialog_show` is unchanged: its `<dialog>` takes an inline dialog as well as an id.
+- `CommandFragmentName` gains `command_block_entity`, `command_block_item` and `command_block_item_conditional` (K29: `id` is `minecraft:command_block` for all three blocks; `conditional` goes in `minecraft:block_state`).
+- `DataFormName` gains `player_has_advancement` (`minecraft:type_specific/player`), `player_hurt_by_team`, `player_killed_by_projectile` (`#minecraft:is_projectile`, with `#`), `player_interacted_with_tagged` and `player_in_box`.
+- `GameRuleFacts.forGames` lists four more rules on both targets: `command_blocks_work`, `max_command_sequence_length`, `max_entity_cramming` and `show_advancement_messages` (its type is unchanged).
+
 ## 1.32.0 — 2026-12-03
 
 Dev mode's state handover (ADR 0137 D11; Plan E briefs B859 and B860). `API_VERSION` is `1.32.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.

@@ -1578,6 +1578,28 @@ export const target: Target = {
         'summon minecraft:item <x> <y> <z> {Item:{id:"<item>",count:<count>},Motion:[0.0d,0.0d,0.0d]}',
       summon_trader:
         'summon minecraft:villager <x> <y> <z> {Tags:["<tag>"],NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,VillagerData:{profession:"<profession>",level:5,type:"<villager_type>"},Offers:{Recipes:[<offers>]}}',
+      // Batch 2's lines (ADR 0132; plugin API 1.33.0), each run on this version's dedicated
+      // server by the B740 spike (`docs/reference/spikes/b740/README.md`, K22 to K32,
+      // `results/server-<version>.json`) and checked by the offline function checker. The
+      // warning time takes the same `minecraft:time` argument as `worldborder set <width> <time>`
+      // (a bare number is ticks, K32); the spike ran it in ticks only, so its `s` form is the
+      // parser's (verify at implementation).
+      data_merge_block: 'data merge block <x> <y> <z> <block_data>',
+      if_loaded_run: 'execute if loaded <x> <y> <z> run <command>',
+      schedule_function: 'schedule function <function> <ticks>t',
+      advancement_grant_only: 'advancement grant <players> only <advancement> [criterion]',
+      advancement_revoke_from: 'advancement revoke <players> from <advancement>',
+      worldborder_damage_amount: 'worldborder damage amount <damage>',
+      worldborder_damage_buffer: 'worldborder damage buffer <distance>',
+      worldborder_warning_time: 'worldborder warning time <seconds>s',
+      on_target_run: 'execute on target run <command>',
+      fill_outline: 'fill <x1> <y1> <z1> <x2> <y2> <z2> <block> outline',
+      title_title: 'title <players> title <text>',
+      title_subtitle: 'title <players> subtitle <text>',
+      summon_with_data: 'summon <entity_type> <x> <y> <z> <entity_data>',
+      as_unless_entity_run: 'execute as <entities> unless entity <entities_2> run <command>',
+      as_at_positioned_if_block_align_run:
+        'execute as <entities> at <anchor> positioned <x> <y> <z> if block ~ ~ ~ <block_predicate> align xyz positioned ~0.5 ~0.5 ~0.5 run <command>',
     },
     // The pieces the game types put into a form's placeholder (plugin API 1.27.0), as B720 ran
     // them: a trader's offers (K13: shown on the merchant screen with their components) and the
@@ -1587,6 +1609,13 @@ export const target: Target = {
       trade_offer_two: '{buy:<buy>,buyB:<buy_b>,sell:<sell>,maxUses:2147483647,rewardExp:0b,xp:0}',
       lodestone_tracker_modifier:
         '{type:"minecraft:set_components",components:{"minecraft:lodestone_tracker":{target:{dimension:"<dimension>",pos:[I;<x>,<y>,<z>]},tracked:false}}}',
+      // The command block's pieces (plugin API 1.33.0), as B740 read them back and placed them
+      // (K29): `id` is `minecraft:command_block` for all three blocks and `/give` needs it;
+      // `conditional` goes in the item's block state.
+      command_block_entity: '{id:"minecraft:command_block",Command:<command_string>,auto:<auto>}',
+      command_block_item: '<block>[minecraft:block_entity_data=<block_entity>]',
+      command_block_item_conditional:
+        '<block>[minecraft:block_entity_data=<block_entity>,minecraft:block_state={conditional:"true"}]',
     },
   },
   // gameRules (ADR 0111 D5, D8, as amended after B525; plugin API 1.20.0): vanilla's two kinds of
@@ -1661,12 +1690,20 @@ export const target: Target = {
     // The rules the community game types set (ADR 0132; plugin API 1.27.0): each set and read
     // back on this version's dedicated server by B720 (K10: `block_drops`, the camel-case
     // `doTileDrops` refused; K11: `immediate_respawn`, `doImmediateRespawn` refused).
+    // Since plugin API 1.33.0 also the rules batch 2's games set, each set on this version's
+    // dedicated server by B740: K24's `show_advancement_messages` (no advancement told to all),
+    // K29's `command_blocks_work` and `max_command_sequence_length` (a chain capped at 1 step
+    // said so each tick) and K32's `max_entity_cramming` (0 for stand-ins on one block).
     forGames: [
       'block_drops',
+      'command_blocks_work',
       'immediate_respawn',
       'keep_inventory',
+      'max_command_sequence_length',
+      'max_entity_cramming',
       'natural_health_regeneration',
       'pvp',
+      'show_advancement_messages',
       'show_death_messages',
       'spawn_mobs',
       'spawn_monsters',
@@ -1905,6 +1942,52 @@ export const target: Target = {
       type: 'minecraft:item',
       name: 'minecraft:player_head',
       modifier: [{ type: 'minecraft:fill_player_head', entity: 'this' }],
+    },
+    // Batch 2's forms (plugin API 1.33.0), as the B740 spike loaded and fired them on this
+    // version's dedicated server: K30's story guard (`minecraft:type_specific/player`; the old
+    // `minecraft:player` key stops the pack loading), the person talked to (an interaction with
+    // the person's tag, by `minecraft:nbt`) and the place reached (`minecraft:location`); K22's
+    // hider hit by a seeker or the seeker's arrow; K24's bow kill (`#minecraft:is_projectile`,
+    // with `#`: without it the pack does not load).
+    player_has_advancement: {
+      type: 'minecraft:entity_properties',
+      entity: 'this',
+      predicate: { 'minecraft:type_specific/player': { advancements: '<advancements>' } },
+    },
+    player_hurt_by_team: {
+      trigger: 'minecraft:entity_hurt_player',
+      conditions: { damage: { source_entity: { 'minecraft:team': '<team>' } } },
+    },
+    player_killed_by_projectile: {
+      trigger: 'minecraft:player_killed_entity',
+      conditions: {
+        entity: '<entity_condition>',
+        killing_blow: { tags: [{ id: '#minecraft:is_projectile', expected: '<expected>' }] },
+      },
+    },
+    player_interacted_with_tagged: {
+      trigger: 'minecraft:player_interacted_with_entity',
+      conditions: {
+        player: '<player_condition>',
+        entity: {
+          type: 'minecraft:entity_properties',
+          entity: 'this',
+          predicate: { 'minecraft:nbt': '<entity_nbt>' },
+        },
+      },
+    },
+    player_in_box: {
+      trigger: 'minecraft:location',
+      conditions: {
+        player: {
+          type: 'minecraft:entity_properties',
+          entity: 'this',
+          predicate: {
+            'minecraft:type_specific/player': { advancements: '<advancements>' },
+            'minecraft:location': { position: { x: '<x>', y: '<y>', z: '<z>' } },
+          },
+        },
+      },
     },
   },
   fabric: {

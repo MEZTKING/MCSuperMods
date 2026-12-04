@@ -1220,6 +1220,44 @@ describe('1.0.0 additions', () => {
     expect(older.scoreboard?.teamCriteria).toBeUndefined();
   });
 
+  it("adds batch 2's forms, fragments and data forms (1.33.0)", () => {
+    const forms: CommandFormName[] = [
+      'data_merge_block',
+      'if_loaded_run',
+      'schedule_function',
+      'advancement_grant_only',
+      'advancement_revoke_from',
+      'worldborder_damage_amount',
+      'worldborder_damage_buffer',
+      'worldborder_warning_time',
+      'on_target_run',
+      'fill_outline',
+      'title_title',
+      'title_subtitle',
+      'summon_with_data',
+      'as_unless_entity_run',
+      'as_at_positioned_if_block_align_run',
+    ];
+    expect(forms).toHaveLength(15);
+    const fragments: CommandFragmentName[] = [
+      'command_block_entity',
+      'command_block_item',
+      'command_block_item_conditional',
+    ];
+    expect(fragments).toHaveLength(3);
+    const dataForms: DataFormName[] = [
+      'player_has_advancement',
+      'player_hurt_by_team',
+      'player_killed_by_projectile',
+      'player_interacted_with_tagged',
+      'player_in_box',
+    ];
+    expect(dataForms).toHaveLength(5);
+    // @ts-expect-error: fragments are keyed by the documented names only.
+    const wrong: Partial<Record<CommandFragmentName, string>> = { command_block: '' };
+    expect(wrong).toBeDefined();
+  });
+
   it('adds change sets and migration detail (1.29.0)', () => {
     expectTypeOf<Target['previous']>().toEqualTypeOf<string | undefined>();
     expectTypeOf<TargetFacts['changes']>().toEqualTypeOf<TargetChangeSet | undefined>();
