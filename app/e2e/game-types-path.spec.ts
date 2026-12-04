@@ -4,7 +4,8 @@
  *
  * 1. Home's lead card opens the Game and map Studio's catalogue with no mod open: Lifesteal,
  *    Manhunt, Bed Wars-style and Spleef are built (Make this, no "Coming soon") and each card's
- *    pill says "Plays without mods", never "Needs MSM's mod".
+ *    pill says "Plays without mods", never "Needs MSM's mod". So does Hide and seek's (B748: its
+ *    starter is a plain data pack); batch 2's types are made in `game-types-2-path`.
  * 2. Each of the four is made with **Make this**: the first with no mod open, the others from
  *    **All game types** while a mod holds a game (one game per mod, ADR 0132 D2), so each asks a
  *    new mod's name. The Studio then shows the new game, and its **What it is made of** says
@@ -82,7 +83,7 @@ test('game types: the four play without mods, and Watch a round opens Try it for
   await expect(hub.getByTestId('game-hub-game-name')).toHaveText('Your mod has no game yet.');
   const catalogue = hub.getByTestId('game-hub-catalogue');
   await expect(catalogue).toBeVisible();
-  for (const id of TYPES) {
+  for (const id of [...TYPES, 'hide-and-seek']) {
     const card = catalogue.getByTestId(`catalogue-card-${id}`);
     await expect(card).toHaveAttribute('data-coming-soon', 'false');
     await expect(card.getByTestId(`catalogue-soon-${id}`)).toHaveCount(0);
