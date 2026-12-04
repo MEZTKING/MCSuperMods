@@ -2360,7 +2360,7 @@
       "class": "command",
       "mode": "very-easy",
       "expect": "command:gameHubStory",
-      "same": ["kind:msm:story"],
+      "same": ["kind:msm:story", "example:example_msm_story"],
       "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
     },
     {
