@@ -314,8 +314,47 @@ const FULL_DATA = {
     { type: 'kit_on', start: 'demo:fighter', respawn: 'demo:fighter' },
   ],
 };
-const full = () =>
-  element('demo:everything' as ResourceLocation, 'msm:game', structuredClone(FULL_DATA));
+/**
+ * Batch 2's parts listed by B747 (TNT run, Parkour, Murder mystery): its three mechanics, after
+ * the others so their indexes stay, and the win `first_to_finish`.
+ */
+const RUN_PARTS = {
+  mechanics: [
+    {
+      type: 'vanishing_floor',
+      floors: ['demo:floor'],
+      block: 'minecraft:tnt',
+      delay_ticks: 6,
+      falling: true,
+    },
+    {
+      type: 'checkpoints',
+      checkpoints: [{ from: [0, 64, 0], to: [2, 66, 2], spawn: [1, 64, 1] }],
+      finish: { from: [0, 64, 20], to: [2, 66, 22] },
+      fall: { from: [-10, 40, -10], to: [10, 60, 30] },
+      back: ['fall', 'death', 'item', 'trigger'],
+      back_item: 'minecraft:feather',
+      keep_best: true,
+    },
+    {
+      type: 'secret_roles',
+      roles: ['runner'],
+      titles: [{ role: 'runner', title: 'Runner', subtitle: 'Run' }],
+      quiet: true,
+      at_death: 'keep',
+    },
+  ],
+  win: [{ type: 'first_to_finish' }],
+};
+const full = () => {
+  const data = structuredClone(FULL_DATA) as unknown as {
+    mechanics: Json[];
+    round: { win: Json[] };
+  };
+  data.mechanics.push(...(structuredClone(RUN_PARTS.mechanics) as Json[]));
+  data.round.win.push(...(structuredClone(RUN_PARTS.win) as Json[]));
+  return element('demo:everything' as ResourceLocation, 'msm:game', data as unknown as Json);
+};
 
 const mechanic = (data: { [key: string]: Json }, type: string) =>
   (data.mechanics as { [key: string]: Json }[]).find((one) => one.type === type) as {
@@ -772,10 +811,10 @@ describe('the hub', () => {
   });
 });
 
-describe("batch 2's mechanics before their briefs (B741)", () => {
+describe("batch 2's mechanics as their briefs list them (B741, B746)", () => {
   const BATCH_2 = MECHANIC_ORDER.slice(11);
 
-  it('knows all eleven, none offered yet, each with a default the schema accepts', () => {
+  it('knows all eleven, each offered once its brief lists it, each with a default the schema accepts', () => {
     expect(BATCH_2).toEqual([
       'start_spots',
       'loot_refill',
@@ -791,7 +830,8 @@ describe("batch 2's mechanics before their briefs (B741)", () => {
     ]);
     const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
     for (const type of MECHANIC_ORDER) {
-      expect(MECHANIC_OFFERED[type], type).toBe(!BATCH_2.includes(type));
+      // Batch 1's are always offered; batch 2's as their section files list them (B746 on).
+      if (!BATCH_2.includes(type)) expect(MECHANIC_OFFERED[type], type).toBe(true);
       const mechanic = mechanicDefault(type, {
         ...mechanicContext(project, LIFESTEAL_DATA),
         roles: ['hider', 'seeker'],
@@ -803,14 +843,28 @@ describe("batch 2's mechanics before their briefs (B741)", () => {
     }
   });
 
-  it('does not offer them in Add something, and shows one a game has with a plain line', async () => {
+  it('does not offer the unlisted ones in Add something, and shows one a game has with a plain line', async () => {
+    const unlisted = BATCH_2.filter((type) => !MECHANIC_OFFERED[type]);
+    const kept = unlisted[0];
     const game = lifesteal();
-    (game.data as { mechanics: Json[] }).mechanics.push({ type: 'grace', seconds: 60 });
-    renderGame(game);
+    if (kept !== undefined) {
+      (game.data as { mechanics: Json[] }).mechanics.push(
+        mechanicDefault(kept, {
+          ...mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA),
+          roles: ['hider', 'seeker'],
+        }),
+      );
+    }
+    renderGame(game, PIECES);
     await find('game-studio');
-    for (const type of BATCH_2) expect(screen.queryByTestId(`game-add-${type}`)).toBeNull();
+    for (const type of BATCH_2) {
+      expect(screen.queryByTestId(`game-add-${type}`) === null, type).toBe(!MECHANIC_OFFERED[type]);
+    }
     expect(screen.getByTestId('game-add-fall_out')).toBeTruthy();
-    expect(screen.getByTestId('game-grace-not-ready').textContent).toMatch(/not ready yet/);
-    expect(screen.getByTestId('game-take-out-grace')).toBeTruthy();
+    if (kept !== undefined) {
+      const id = kept.replaceAll('_', '-');
+      expect(screen.getByTestId(`game-${id}-not-ready`).textContent).toMatch(/not ready yet/);
+      expect(screen.getByTestId(`game-take-out-${kept}`)).toBeTruthy();
+    }
   });
 });
