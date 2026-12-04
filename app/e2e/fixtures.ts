@@ -7,7 +7,16 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,6 +115,73 @@ export function installPlugin(
   return dir;
 }
 
+/**
+ * The process `pid` and every process below it (Linux, from `/proc`; elsewhere only `pid`).
+ * Chromium's helpers (zygote, GPU, network and storage services, renderers) are children of the
+ * main process.
+ */
+function processTree(pid: number): number[] {
+  if (process.platform !== 'linux') return [pid];
+  const parents = new Map<number, number[]>();
+  for (const entry of readdirSync('/proc')) {
+    if (!/^\d+$/.test(entry)) continue;
+    try {
+      const stat = readFileSync(`/proc/${entry}/stat`, 'utf8');
+      // "pid (name) state ppid ...": the name may hold spaces, so read after its last ')'.
+      const ppid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1]);
+      const list = parents.get(ppid) ?? [];
+      list.push(Number(entry));
+      parents.set(ppid, list);
+    } catch {
+      // The process ended while the list was read.
+    }
+  }
+  const out: number[] = [];
+  const queue = [pid];
+  while (queue.length > 0) {
+    const next = queue.shift() as number;
+    out.push(next);
+    queue.push(...(parents.get(next) ?? []));
+  }
+  return out;
+}
+
+/** Whether process `pid` is still running (a zombie counts as gone). */
+function running(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+  if (process.platform !== 'linux') return true;
+  try {
+    const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+    return stat.slice(stat.lastIndexOf(')') + 2, stat.lastIndexOf(')') + 3) !== 'Z';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Waits until every process of `pids` has exited; any still running after
+ * {@link CLOSE_TIMEOUT_MS} is killed.
+ */
+async function waitForExit(pids: readonly number[]): Promise<number> {
+  const until = Date.now() + CLOSE_TIMEOUT_MS;
+  while (pids.some(running) && Date.now() < until) {
+    await new Promise((settle) => setTimeout(settle, 50));
+  }
+  const left = pids.filter(running);
+  for (const pid of left) {
+    try {
+      process.kill(pid, 'SIGKILL');
+    } catch {
+      // Gone already.
+    }
+  }
+  return left.length;
+}
+
 /** Launches the built app (`out/main/index.js`) in e2e mode. */
 export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedApp> {
   const temp = mkdtempSync(join(tmpdir(), 'msm-e2e-'));
@@ -148,6 +224,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     modpackDir,
     async close() {
       const child = app.process();
+      // Every process of the app, found before the main process goes (B749).
+      const tree = child.pid === undefined ? [] : processTree(child.pid);
       let timer: NodeJS.Timeout | undefined;
       const timedOut = new Promise<'timeout'>((settle) => {
         timer = setTimeout(() => settle('timeout'), CLOSE_TIMEOUT_MS);
@@ -155,20 +233,13 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       const result = await Promise.race([app.close().then(() => 'closed' as const), timedOut]);
       clearTimeout(timer);
       if (result === 'timeout' && child.exitCode === null) child.kill('SIGKILL');
-      // Chromium's helper processes (GPU, network, crashpad) can still be writing into the
-      // user-data folder for a moment after the main process has gone, so a first removal can
-      // meet a file made after it emptied a folder (ENOTEMPTY, B867b). Wait for the main process
-      // to be gone, then let the removal retry while the helpers finish.
-      if (child.exitCode === null && child.signalCode === null) {
-        await new Promise<void>((settle) => {
-          const done = setTimeout(settle, CLOSE_TIMEOUT_MS);
-          child.once('exit', () => {
-            clearTimeout(done);
-            settle();
-          });
-        });
-      }
-      rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      // A main process killed after a close that timed out (an app asking about unsaved work)
+      // leaves Chromium's helpers running for a moment, still writing into the user-data folder,
+      // so removing it met files made after it emptied a folder (ENOTEMPTY, B867b). Remove the
+      // folders only once every process of the app has gone; on systems where the helpers cannot
+      // be listed, a few retries cover them.
+      await waitForExit(tree);
+      rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },
   };
 }
