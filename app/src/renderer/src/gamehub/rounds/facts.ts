@@ -1,6 +1,6 @@
 /**
  * What a round script reads of a game (B728): the `msm:game` element and the pieces it names,
- * with the names its lowering gives them. The games plugin's names (`lowering/game/names.ts`,
+ * with the names its lowering gives them, and its lobby's team areas, ready rule and board (B745). The games plugin's names (`lowering/game/names.ts`,
  * `shared-functions.ts`) are repeated here because the renderer does not import the plugin; the
  * round scripts' test plays them on the real lowered files, so a name that drifts fails there.
  */
@@ -23,6 +23,39 @@ export interface WorldBox {
   readonly to: WorldPos;
 }
 
+/** A team's place in the lobby (B745): walking into its box puts a player on the team. */
+export interface LobbyTeamAreaFacts {
+  /** The team's element id. */
+  readonly teamId: string;
+  /** The team's scoreboard name. */
+  readonly team: string;
+  /** The area's element id. */
+  readonly areaId: string;
+  /** The area's box, when the project has it. */
+  readonly box: WorldBox | undefined;
+}
+
+/** The lobby as a round script reads it (B745's team areas, ready rule and board). */
+export interface LobbyFacts {
+  readonly spawn: WorldPos | undefined;
+  /** The lobby's own area, when it names one the project has. */
+  readonly area: WorldBox | undefined;
+  readonly teamAreas: readonly LobbyTeamAreaFacts[];
+  /** How many must be ready before a round starts; `undefined` when nobody is asked. */
+  readonly ready:
+    | { readonly needed: 'all' }
+    | { readonly needed: 'count'; readonly count: number }
+    | undefined;
+  /** The board: its objective's scoreboard name and element id, and what its numbers mean. */
+  readonly board:
+    | {
+        readonly objective: string;
+        readonly objectiveId: string;
+        readonly shows: 'time' | 'number';
+      }
+    | undefined;
+}
+
 /** One mechanic's data, as the game holds it. */
 export type MechanicData = { readonly type: string } & { readonly [key: string]: Json };
 
@@ -43,6 +76,8 @@ export interface RoundFacts {
   readonly mechanics: readonly MechanicData[];
   /** The lobby's spawn, when the game has a lobby. */
   readonly lobbySpawn: WorldPos | undefined;
+  /** The lobby's team areas, ready rule and board (B745), when the game has a lobby. */
+  readonly lobby: LobbyFacts | undefined;
   /** The project's areas by id. */
   readonly areas: ReadonlyMap<string, WorldBox>;
   /** The teams' scoreboard names by element id. */
@@ -96,6 +131,34 @@ export const gameObjective = (facts: RoundFacts): string => `${facts.namespace}.
 export const gameHolder = (facts: RoundFacts, name: string): string =>
   `#${dotted(facts.path)}.${name}`;
 
+/** The trigger players say ready with: `<ns>.msm_ready` (the games plugin's `readyObjective`). */
+export const readyObjective = (facts: RoundFacts): string => `${facts.namespace}.msm_ready`;
+
+/** The tag of a player who said ready: `<ns>.game.<path>.ready`. */
+export const readyTag = (facts: RoundFacts): string => gameTag(facts, 'ready');
+
+/**
+ * Whether a round of this game starts from its lobby's own steps (B745): players walk into team
+ * areas, or say ready, before the round's clock starts.
+ */
+export const startsFromLobby = (facts: RoundFacts): boolean =>
+  facts.lobby !== undefined &&
+  (facts.lobby.teamAreas.length > 0 || facts.lobby.ready !== undefined);
+
+/** The team area a team (scoreboard name or element id) walks into, or `undefined`. */
+export function teamAreaOf(facts: RoundFacts, team: string): LobbyTeamAreaFacts | undefined {
+  return facts.lobby?.teamAreas.find((one) => one.team === team || one.teamId === team);
+}
+
+/** A time in ticks as the board writes it: `m:ss.cc` (the games plugin's `lobby/board/time`). */
+export function boardTime(ticks: number): string {
+  const t = Math.abs(Math.trunc(ticks));
+  const m = Math.floor(t / 1200);
+  const s = Math.floor(t / 20) % 60;
+  const c = (t % 20) * 5;
+  return `${m}:${String(s).padStart(2, '0')}.${String(c).padStart(2, '0')}`;
+}
+
 /** The round's states as `#<path>.state` holds them. */
 export const ROUND_STATES = Object.freeze({ waiting: 0, countdown: 1, playing: 2, ending: 3 });
 
@@ -139,6 +202,7 @@ export function roundFactsOf(
     ? data.roles.flatMap((one) => (isRecord(one) && typeof one.id === 'string' ? [one.id] : []))
     : [];
   const kind = text(round.kind) === 'endless' ? 'endless' : 'rounds';
+  const lobbyFacts = lobby === undefined ? undefined : readLobby(lobby, areas);
   const start = text(round.start, 'command');
   return {
     id: game.id,
@@ -153,16 +217,73 @@ export function roundFactsOf(
     },
     mechanics,
     lobbySpawn: lobby === undefined ? undefined : posOf(lobby.spawn),
+    lobby: lobbyFacts,
     areas,
     teams,
     roles,
   };
 }
 
+/** The lobby's team areas, ready rule and board from its data. */
+function readLobby(
+  lobby: { readonly [key: string]: Json },
+  areas: ReadonlyMap<string, WorldBox>,
+): LobbyFacts {
+  const teamAreas: LobbyTeamAreaFacts[] = [];
+  if (Array.isArray(lobby.team_areas)) {
+    for (const one of lobby.team_areas) {
+      if (!isRecord(one)) continue;
+      const teamId = text(one.team);
+      const areaId = text(one.area);
+      if (teamId === '' || areaId === '') continue;
+      teamAreas.push({ teamId, team: teamName(teamId), areaId, box: areas.get(areaId) });
+    }
+  }
+  const readyData = isRecord(lobby.ready) ? lobby.ready : undefined;
+  const count = Math.trunc(num(readyData?.count, 0));
+  const ready: LobbyFacts['ready'] =
+    readyData === undefined
+      ? undefined
+      : readyData.needed === 'count' && count >= 1
+        ? { needed: 'count', count }
+        : { needed: 'all' };
+  const boardData = isRecord(lobby.board) ? lobby.board : undefined;
+  const objectiveId = text(boardData?.objective);
+  const board: LobbyFacts['board'] =
+    objectiveId === ''
+      ? undefined
+      : {
+          objective: teamName(objectiveId),
+          objectiveId,
+          shows: boardData?.shows === 'time' ? 'time' : 'number',
+        };
+  return {
+    spawn: posOf(lobby.spawn),
+    area: areas.get(text(lobby.area)),
+    teamAreas,
+    ready,
+    board,
+  };
+}
+
+/** The middle of a box on its lowest blocks, where a player walking into it stands. */
+export function boxMiddle(box: WorldBox): WorldPos {
+  const low = (i: 0 | 1 | 2) => Math.min(box.from[i], box.to[i]);
+  const high = (i: 0 | 1 | 2) => Math.max(box.from[i], box.to[i]);
+  return [
+    Math.floor((low(0) + high(0)) / 2) + 0.5,
+    low(1),
+    Math.floor((low(2) + high(2)) / 2) + 0.5,
+  ];
+}
+
 /** Every world position a game names (lobby, areas, bases, generators, shops), for fitting. */
 export function placesOf(facts: RoundFacts): WorldPos[] {
   const out: WorldPos[] = [];
   if (facts.lobbySpawn !== undefined) out.push(facts.lobbySpawn);
+  for (const one of facts.lobby?.teamAreas ?? []) {
+    if (one.box !== undefined) out.push(one.box.from, one.box.to);
+  }
   for (const mechanic of facts.mechanics) {
     const floor = floorBox(facts, mechanic);
     if (floor !== undefined) out.push(floor.from, floor.to);
