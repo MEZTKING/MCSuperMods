@@ -1,0 +1,96 @@
+{
+  "data": {
+    "name": "The butler's errand",
+    "people": [
+      {
+        "at": [
+          4,
+          101,
+          -24
+        ],
+        "id": "butler",
+        "lines": [
+          "The lights are out again.",
+          "Could you fetch a candle from the cellar?"
+        ],
+        "look": "villager",
+        "name": "The butler"
+      }
+    ],
+    "repeatable": false,
+    "start": "first_join",
+    "steps": [
+      {
+        "announce": false,
+        "description": "He stands by the door.",
+        "does": [
+          {
+            "lines": [
+              "The cellar is to the west."
+            ],
+            "type": "say"
+          }
+        ],
+        "hidden": false,
+        "id": "meet_the_butler",
+        "title": "Meet the butler",
+        "toast": true,
+        "when": {
+          "person": "butler",
+          "type": "talks_to"
+        }
+      },
+      {
+        "after": "meet_the_butler",
+        "announce": false,
+        "description": "A candle waits there.",
+        "does": [
+          {
+            "count": 1,
+            "item": "minecraft:candle",
+            "type": "give"
+          }
+        ],
+        "hidden": false,
+        "id": "find_the_cellar",
+        "title": "Find the cellar",
+        "toast": true,
+        "when": {
+          "area": "msm_sample_murder_mystery:murder_mystery/cellar",
+          "type": "enters_area"
+        }
+      },
+      {
+        "after": "find_the_cellar",
+        "announce": false,
+        "description": "Bring him the candle.",
+        "does": [
+          {
+            "amount": 10,
+            "type": "experience"
+          }
+        ],
+        "hidden": false,
+        "id": "back_to_the_butler",
+        "title": "Back to the butler",
+        "toast": true,
+        "when": {
+          "person": "butler",
+          "type": "talks_to"
+        }
+      }
+    ],
+    "tab": {
+      "description": "The butler needs a light.",
+      "icon": "minecraft:candle",
+      "title": "The butler's errand"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_murder_mystery:murder_mystery/butlers_errand",
+  "kind": "msm:story",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Added for the fixture: a story of three steps, each finished only after the one before."
+  }
+}
