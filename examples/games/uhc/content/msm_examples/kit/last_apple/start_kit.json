@@ -1,0 +1,23 @@
+{
+  "data": {
+    "clear_first": true,
+    "items": [
+      {
+        "count": 2,
+        "item": "minecraft:golden_apple"
+      }
+    ],
+    "name": "Start kit"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:last_apple/start_kit",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The kit every player gets when a round starts: their inventory cleared, and 2 golden apples, the only healing besides what they brew or find.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

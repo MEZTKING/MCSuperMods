@@ -77,6 +77,7 @@ import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/p
 import libraryPlugin, {
   behaviourExamples,
   communityGameExamples,
+  communityGamesSkyExamples,
   EXTRA_DROP_TABLES,
   encodePng,
   entityBehaviourExamples,
@@ -1114,6 +1115,16 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
     { game_name: 'Tiny Spleef', size: 'small' },
     { game_name: 'Wide Spleef', size: 'large' },
   ],
+  // Batch 2's Sky battles, Survival games and UHC (B746): another name and every size.
+  'sky-battles': [
+    { game_name: 'Four Isles', size: 'small' },
+    { game_name: 'Twelve Isles', size: 'large' },
+  ],
+  'survival-games': [
+    { game_name: 'Mid Ring', size: 'medium' },
+    { game_name: 'Wide Ring', size: 'large' },
+  ],
+  uhc: [{ game_name: 'Golden Hour' }],
   // The game flows (ADR 0117 D2; B557): every island, the generator, no extras, other phases,
   // the End-like islands, every outcome alone, the welcome screen, four teams, a count down.
   skyblock: [
@@ -2136,8 +2147,8 @@ const MIRROR: readonly MirrorProject[] = [
         buildEntry(example, 'msm_examples', example.title),
       ]),
   })),
-  // The game types' examples have their starters' ids (B733).
-  ...communityGameExamples.map((example) => ({
+  // The game types' examples have their starters' ids (B733, B746).
+  ...[...communityGameExamples, ...communityGamesSkyExamples].map((example) => ({
     folder: `games/${example.id}`,
     build: () =>
       buildProject(example.title, 'msm_examples', [

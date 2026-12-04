@@ -1,0 +1,21 @@
+{
+  "data": {
+    "lines": [
+      "# Clears the field of Harvest Ring and places it again (the game's lobby hook).",
+      "fill -23 98 -23 23 110 23 minecraft:air",
+      "place template msm_examples:harvest_ring/arena -23 98 -23",
+      "kill @e[type=minecraft:item,x=-23,y=98,z=-23,dx=46,dy=12,dz=46]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:harvest_ring/rebuild",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Clears the field, with anything built or broken on it, places it again whole and removes the items left lying there. The game runs it from its lobby hook, once everyone is back in the centre after a round.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

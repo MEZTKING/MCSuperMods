@@ -1,0 +1,27 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "survival",
+    "game_rules": {},
+    "new_player": {
+      "message": "Welcome to Last Apple! A round starts when two players are on. Health does not come back by itself: only golden apples and potions heal. Gather, craft, keep inside the border and be the last one standing."
+    },
+    "spawn_radius": 0,
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:last_apple/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own survival world (no World Type to pick), survival mode on normal difficulty, and a welcome for each new player, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

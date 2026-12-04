@@ -1,0 +1,21 @@
+{
+  "data": {
+    "lines": [
+      "# Clears the islands of Cloud Brawl and places the middle again (the game's lobby hook).",
+      "fill -17 98 -17 17 108 17 minecraft:air",
+      "place template msm_examples:cloud_brawl/middle -5 98 -5",
+      "kill @e[type=minecraft:item,x=-17,y=98,z=-17,dx=34,dy=10,dz=34]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:cloud_brawl/rebuild",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Clears every island with the bridges built between them, places the middle island again whole and removes the items left lying there. The game runs it from its lobby hook, once everyone is back on the middle after a round; the players' islands are placed again when the next round starts.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

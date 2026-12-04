@@ -1,0 +1,72 @@
+{
+  "data": {
+    "mechanics": [
+      {
+        "in_list": true,
+        "natural": false,
+        "type": "healing",
+        "under_names": true
+      },
+      {
+        "start": "msm_examples:last_apple/start_kit",
+        "type": "kit_on"
+      },
+      {
+        "announce": true,
+        "lives": 1,
+        "out": "spectate",
+        "type": "elimination"
+      },
+      {
+        "centre": [
+          0,
+          0
+        ],
+        "damage": {
+          "amount": 0.5,
+          "buffer": 2
+        },
+        "shrink": {
+          "after_seconds": 600,
+          "seconds": 3000,
+          "to": 50
+        },
+        "size": 1000,
+        "type": "border",
+        "warning": {
+          "distance": 20,
+          "seconds": 60
+        }
+      }
+    ],
+    "name": "Last Apple",
+    "players": {
+      "max": 50,
+      "min": 2
+    },
+    "round": {
+      "after": "stay",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        }
+      ]
+    },
+    "type": "uhc"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:last_apple",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Last Apple, made by the UHC type, for up to 50 players in your own survival world. A round starts ten seconds after two players are on, and everyone gets 2 golden apples. While it is played health never comes back by itself, so golden apples and potions are the only healing, and everyone's health shows under their name and in the player list. A player who dies is out and watches. The world border, 1,000 blocks across round the spawn, starts closing 10 minutes in, to 50 across over 50 minutes, and hurts anyone more than 2 blocks outside it. The last player standing wins. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}
