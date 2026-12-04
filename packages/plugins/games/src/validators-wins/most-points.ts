@@ -1,25 +1,57 @@
 /**
- * The checks of a `most_points` win (ADR 0132 D2; batch 2), called by the game's validator
- * (`../validators-game.ts`). B741 made this file as a stub; B748 fills it. While
- * {@link MOST_POINTS_LISTED} is `false`, the check reports one info problem, `games.not-ready`.
+ * The checks of a `most_points` win (ADR 0132 D2; B748), called by the game's validator
+ * (`../validators-game.ts`). Codes:
+ *
+ * - `games.most-points.no-objective` (error): the objective is not one of the project's.
+ * - `games.most-points.no-end` (warning): nothing ends the round: it has no length and no
+ *   mechanic that ends it (`voting`), so nobody is ever named.
  */
 import type { Element, JsonObject, Problem, ValidationInput } from '@msm/plugin-api';
-import { MOST_POINTS_LISTED } from '../lowering/game/win/most-points';
-import { notReady } from '../validators-mechanics/not-ready';
+import { readGame, refOrUndefined } from '../lowering/game/names';
+
+/** Every code the most-points check reports. */
+export const MOST_POINTS_PROBLEM_CODES = Object.freeze([
+  'games.most-points.no-objective',
+  'games.most-points.no-end',
+] as const);
 
 /**
  * Checks one `most_points` win of `game`, at `path` (such as `/round/win/0`).
  *
- * @param _win The win condition's data.
+ * @param win The win condition's data.
  * @param game The game it belongs to.
  * @param path Its pointer in the game's data.
- * @param _input The project's elements, the target and the registry ids.
+ * @param input The project's elements, the target and the registry ids.
  */
 export function checkMostPointsWin(
-  _win: JsonObject,
+  win: JsonObject,
   game: Element,
   path: string,
-  _input: ValidationInput,
+  input: ValidationInput,
 ): Problem[] {
-  return MOST_POINTS_LISTED ? [] : [notReady(game.id, `${path}/type`, 'The most points')];
+  const problems: Problem[] = [];
+  const ref = refOrUndefined(win.objective);
+  if (
+    ref === undefined ||
+    !input.elements.some((one) => one.kind === 'msm:objective' && one.id === ref)
+  ) {
+    problems.push({
+      severity: 'error',
+      code: 'games.most-points.no-objective',
+      elementId: game.id,
+      path: `${path}/objective`,
+      message: `The objective ${JSON.stringify(win.objective ?? '')} is not one of your project's objectives. Pick the one whose score counts.`,
+    });
+  }
+  const model = readGame(game);
+  if (model.length === undefined && !model.mechanics.some((one) => one.type === 'voting')) {
+    problems.push({
+      severity: 'warning',
+      code: 'games.most-points.no-end',
+      elementId: game.id,
+      path: `${path}/type`,
+      message: 'Nothing ends the round, so nobody is named: give the round a length.',
+    });
+  }
+  return problems;
 }

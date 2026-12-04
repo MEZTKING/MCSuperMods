@@ -170,17 +170,18 @@ describe('batch 2 shared points (B741)', () => {
     ).toEqual([]);
   });
 
-  it('knows every batch 2 mechanic, each unlisted, lowering to nothing and not ready', async () => {
+  it('knows every batch 2 mechanic, each unlisted one lowering to nothing and not ready', async () => {
     expect(MECHANIC_TYPES.slice(11)).toEqual([...BATCH_2_MECHANICS]);
     const game = sampleGame();
     const context = { element: game, namespace: 'demo', target };
     for (const type of BATCH_2_MECHANICS) {
-      expect(MECHANIC_LISTED[type], type).toBe(false);
       const mechanic = MECHANIC_SAMPLES[type] as Record<string, Json>;
       expect(
         schemaErrors(gameKind.schema, { ...(game.data as object), mechanics: [mechanic] }),
         type,
       ).toEqual([]);
+      // A listed mechanic (B746 to B748) is tested by its own brief's tests.
+      if (MECHANIC_LISTED[type]) continue;
       expect(MECHANIC_LOWERINGS[type](mechanic, context), type).toEqual([]);
       const problems = MECHANIC_CHECKS[type](mechanic, {
         game,
@@ -196,9 +197,10 @@ describe('batch 2 shared points (B741)', () => {
     for (const type of MECHANIC_TYPES.slice(0, 11)) expect(MECHANIC_LISTED[type]).toBe(true);
   });
 
-  it('knows both batch 2 wins, unlisted, adding nothing and not ready', () => {
+  it('knows both batch 2 wins, each unlisted one adding nothing and not ready', () => {
     for (const type of BATCH_2_WINS) {
-      expect(WIN_LISTED[type], type).toBe(false);
+      // A listed win (B747, B748) is tested by its own brief's tests.
+      if (WIN_LISTED[type]) continue;
       const game = withData(sampleGame(), {
         round: {
           kind: 'rounds',
@@ -250,9 +252,10 @@ describe('batch 2 shared points (B741)', () => {
       const before = await lowered(game);
       const mechanics = [...((data.mechanics as Json[]) ?? [])];
       const used = new Set(mechanics.map((one) => (one as { type: string }).type));
-      const extra = BATCH_2_MECHANICS.filter((type) => !used.has(type)).map(
-        (type) => MECHANIC_SAMPLES[type],
-      );
+      // Only the parts still unlisted lower to nothing; a listed one adds its own files.
+      const extra = BATCH_2_MECHANICS.filter(
+        (type) => !used.has(type) && !MECHANIC_LISTED[type],
+      ).map((type) => MECHANIC_SAMPLES[type]);
       const more = withData(game, { mechanics: [...mechanics, ...extra] });
       expect(await lowered(more), sample.name).toBe(before);
     }
@@ -261,6 +264,7 @@ describe('batch 2 shared points (B741)', () => {
   it('lowers an unlisted win to nothing', () => {
     const game = sampleGame();
     for (const type of BATCH_2_WINS) {
+      if (WIN_LISTED[type]) continue;
       const build = {} as Parameters<typeof lowerWin>[0];
       expect(lowerWin(build, WIN_SAMPLES[type] as Record<string, Json>, 0), type).toEqual(
         lowerWin(build, { type: 'jetpack' }, 0),

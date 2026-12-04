@@ -13,6 +13,7 @@ import { lowerKit } from '../kit';
 import { GAMES_FUNCTION_ROOT, splitId } from '../shared-functions';
 import { lobbyFiles } from './lobby';
 import { borderGeneratedIds } from './mechanics/border';
+import { disguiseGeneratedIds } from './mechanics/disguise';
 import { eliminationGeneratedIds } from './mechanics/elimination';
 import { fallOutGeneratedIds } from './mechanics/fall-out';
 import { floorGeneratedIds } from './mechanics/floor';
@@ -21,9 +22,12 @@ import { headStartGeneratedIds } from './mechanics/head-start';
 import { heartsGeneratedIds } from './mechanics/hearts';
 import type { MechanicIds } from './mechanics/kill-pair';
 import { kitOnGeneratedIds } from './mechanics/kit-on';
+import { plotsGeneratedIds } from './mechanics/plots';
 import { shopGeneratedIds } from './mechanics/shop';
 import { teamBaseGeneratedIds } from './mechanics/team-base';
+import { themesGeneratedIds } from './mechanics/themes';
 import { trackerGeneratedIds } from './mechanics/tracker';
+import { votingGeneratedIds } from './mechanics/voting';
 import { readGame } from './names';
 import { rolesFiles } from './roles';
 import { roundFiles } from './round';
@@ -82,6 +86,11 @@ const MECHANIC_IDS: Readonly<Record<string, MechanicIds>> = Object.freeze({
   shop: shopGeneratedIds,
   border: borderGeneratedIds,
   kit_on: kitOnGeneratedIds,
+  // B748: disguises, plots, themes, voting.
+  disguise: disguiseGeneratedIds,
+  plots: plotsGeneratedIds,
+  themes: themesGeneratedIds,
+  voting: votingGeneratedIds,
 });
 
 /** Adds the ids a game's round, lobby, roles and mechanics write. */
