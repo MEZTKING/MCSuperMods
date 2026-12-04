@@ -3,7 +3,8 @@
  * A brand-new install (`MSM_E2E_NEW_INSTALL`) makes an empty mod by name.
  *
  * 1. The Game and map Studio's **Command blocks** tab: the sentence that recommends functions, no
- *    chains yet. **Make a chain** makes the Command chain building (three command blocks in a row);
+ *    chains yet. **Make a chain** opens the tab's form; a name and three commands make the chain
+ *    building (three command blocks in a row);
  *    the tab then lists the chain, its three blocks in running order, each with its command's
  *    sentence, "Needs redstone" on the first and "Always on" on the others; the building's
  *    Studio is beside the list with the drawing of the chain.
@@ -96,14 +97,16 @@ test('command blocks: a chain made, a command built in plain words, behind, Give
   );
   await expect(panel.getByTestId('command-blocks-no-chains')).toBeVisible();
 
+  // The hub sits inside the Studio host (B749 part 3), so Make a chain opens the tab's own form:
+  // a name and the commands, the first one ready, two more added.
   await panel.getByTestId('command-blocks-make-chain').click();
-  const add = window.getByTestId('new-element-dialog');
-  await expect(add).toBeVisible();
-  await add.getByTestId('template-command_chain').click();
-  await expect(add.getByTestId('new-element-namespace')).toHaveValue(ns);
-  await add.getByTestId('new-element-name').fill(CHAIN_NAME);
-  await add.getByTestId('new-element-dialog-submit').click();
-  await expect(add).toBeHidden();
+  const form = panel.getByTestId('command-blocks-make-form');
+  await expect(form).toBeVisible();
+  await form.getByTestId('command-blocks-make-form-name').fill(CHAIN_NAME);
+  await form.getByTestId('command-blocks-make-form-add').click();
+  await form.getByTestId('command-blocks-make-form-add').click();
+  await form.getByTestId('command-blocks-make-form-done').click();
+  await expect(form).toBeHidden();
 
   const row = panel.getByTestId('command-blocks-row-0');
   await expect(row).toBeVisible({ timeout: 30_000 });
@@ -153,14 +156,14 @@ test('command blocks: a chain made, a command built in plain words, behind, Give
   await count.fill('3');
   await count.press('Enter');
   await expect(pick('line')).toHaveText('give @a diamond 3');
-  await expect(pick('sentence')).toHaveText('Gives every player 3 diamond.');
+  await expect(pick('sentence')).toHaveText('Gives every player 3 diamonds.');
   await expect(pick('tryit')).toHaveAttribute('data-runs', 'true');
   await expect(pick('tryit')).toHaveText('Try it runs this in the app.');
   await expect(pick('problems')).toHaveCount(0);
   await expect(second.getByTestId(`${secondId}-problems`)).toHaveCount(0);
   // The tab's row follows the building.
   await expect(block(1).getByTestId('command-blocks-row-0-block-1-sentence')).toHaveText(
-    'Gives every player 3 diamond.',
+    'Gives every player 3 diamonds.',
   );
 
   // 3. The third block runs only if the block behind it succeeded. -------------------------------
@@ -216,6 +219,6 @@ test('command blocks: a chain made, a command built in plain words, behind, Give
     'say The chain starts here',
     'give @a diamond 3',
     '# In the chain, this ran only if the line before worked.',
-    'say And this runs last',
+    'say Then this runs',
   ]);
 });
