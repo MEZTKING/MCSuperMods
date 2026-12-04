@@ -1,0 +1,27 @@
+{
+  "data": {
+    "clear_first": true,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:bow"
+      },
+      {
+        "count": 16,
+        "item": "minecraft:arrow"
+      }
+    ],
+    "name": "Seeker kit"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:bush_village/seeker_kit",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The seekers' kit: a bow and sixteen arrows, given at the start and again after a death. An arrow that hits a hider finds them; so does a hit, or a click on their bush.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

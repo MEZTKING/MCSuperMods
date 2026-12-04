@@ -169,6 +169,8 @@ const WIZARDS = [
   'spleef',
   'survival-games',
   'uhc',
+  'hide-and-seek',
+  'build-battle',
   'skyblock',
   'one-block',
   'sky-islands',

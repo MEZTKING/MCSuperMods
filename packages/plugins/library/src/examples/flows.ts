@@ -768,6 +768,9 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   'sky-battles': 'sky-battles',
   'survival-games': 'survival-games',
   uhc: 'uhc',
+  // Batch 2's game types (B748).
+  'hide-and-seek': 'hide-and-seek',
+  'build-battle': 'build-battle',
   skyblock: 'example_game_cloud_farm',
   'one-block': 'example_game_deep_block',
   'sky-islands': 'example_game_blossom_isles',
