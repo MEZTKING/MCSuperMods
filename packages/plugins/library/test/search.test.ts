@@ -19,6 +19,9 @@ import {
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
+import { BATCH_2_GAME_TYPE_IDS, batch2TypeListed } from '../src/search/game-types-2';
+import { GAME_TYPE_KEYWORDS_2 } from '../src/search/keywords';
+import { GAME_TYPE_QUESTIONS_2 } from '../src/search/questions';
 
 let SEARCH: PluginSearchData;
 /**
@@ -149,6 +152,47 @@ describe('the library search data', () => {
     );
     expect(problems).toEqual([]);
     expect(data).toEqual(SEARCH);
+  });
+
+  it("holds batch 2's game type words, joined only once a type is listed (B741)", () => {
+    expect(BATCH_2_GAME_TYPE_IDS).toEqual([
+      'sky-battles',
+      'tnt-run',
+      'hide-and-seek',
+      'murder-mystery',
+      'build-battle',
+      'parkour',
+      'survival-games',
+      'uhc',
+    ]);
+    expect(Object.keys(GAME_TYPE_KEYWORDS_2).sort()).toEqual([...BATCH_2_GAME_TYPE_IDS].sort());
+    expect(Object.keys(GAME_TYPE_QUESTIONS_2).sort()).toEqual([...BATCH_2_GAME_TYPE_IDS].sort());
+    for (const id of BATCH_2_GAME_TYPE_IDS) {
+      const listed = batch2TypeListed(id);
+      expect(starters.has(id), id).toBe(listed);
+      expect(SEARCH.keywords?.[id] !== undefined, id).toBe(listed);
+      expect(SEARCH.questions?.[id] !== undefined, id).toBe(listed);
+    }
+    // Every type listed at once: the words and hints pass the plugin API's check.
+    const own = searchOwnThingsOf(plugin.contributes);
+    const all: PluginSearchData = {
+      ...SEARCH,
+      keywords: { ...SEARCH.keywords, ...GAME_TYPE_KEYWORDS_2 },
+      questions: { ...SEARCH.questions, ...GAME_TYPE_QUESTIONS_2 },
+    };
+    const { problems } = validateSearchContributions(
+      all,
+      {
+        ...own,
+        starters: [...own.starters, ...BATCH_2_GAME_TYPE_IDS],
+        questions: {
+          ...own.questions,
+          ...Object.fromEntries(BATCH_2_GAME_TYPE_IDS.map((id) => [id, { game_name: [] }])),
+        },
+      },
+      BUILT_IN_SEARCH_LIMITS,
+    );
+    expect(problems).toEqual([]);
   });
 
   it('stays well within the built-in limits', () => {

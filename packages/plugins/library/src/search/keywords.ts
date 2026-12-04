@@ -11,6 +11,99 @@
  * should come first for "blue sword" (B650 SQ5).
  */
 
+import { listedTypes } from './game-types-2';
+
+/**
+ * The words of batch 2's game types (ADR 0132; B741: the catalogue's words and the names players
+ * know them by), joined to {@link KEYWORDS} for each type once its starter is listed (B746 to
+ * B748).
+ */
+export const GAME_TYPE_KEYWORDS_2: Readonly<Record<string, string[]>> = {
+  'sky-battles': [
+    'sky battles',
+    'skywars',
+    'sky wars',
+    'island battle',
+    'sky islands fight',
+    'loot chests',
+    'last one standing',
+    'pvp',
+    'game',
+  ],
+  'tnt-run': [
+    'tnt run',
+    'tntrun',
+    'floor disappears',
+    'falling floor',
+    'run',
+    'do not stop',
+    'minigame',
+    'game',
+  ],
+  'hide-and-seek': [
+    'hide and seek',
+    'hide n seek',
+    'prop hunt',
+    'hide',
+    'seek',
+    'disguise',
+    'blend in',
+    'party game',
+    'game',
+  ],
+  'murder-mystery': [
+    'murder mystery',
+    'murderer',
+    'detective',
+    'innocent',
+    'secret roles',
+    'whodunit',
+    'party game',
+    'game',
+  ],
+  'build-battle': [
+    'build battle',
+    'build contest',
+    'building contest',
+    'build to a theme',
+    'theme',
+    'vote',
+    'plots',
+    'creative',
+    'game',
+  ],
+  parkour: [
+    'parkour',
+    'jumping course',
+    'jump course',
+    'checkpoints',
+    'best times',
+    'leaderboard',
+    'obstacle course',
+    'game',
+  ],
+  'survival-games': [
+    'survival games',
+    'hunger games',
+    'loot chests',
+    'shrinking border',
+    'arena fight',
+    'battle royale',
+    'last one standing',
+    'game',
+  ],
+  uhc: [
+    'uhc',
+    'ultra hardcore',
+    'no natural healing',
+    'no regen',
+    'golden apples',
+    'shrinking border',
+    'hard survival',
+    'game',
+  ],
+};
+
 /** Extra words by starter id. */
 export const KEYWORDS: Record<string, string[]> = {
   blank: ['empty', 'nothing', 'from scratch', 'clean'],
@@ -277,4 +370,6 @@ export const KEYWORDS: Record<string, string[]> = {
     'minigame',
     'game',
   ],
+  // Batch 2's game types, each once its starter is listed (B741).
+  ...listedTypes(GAME_TYPE_KEYWORDS_2),
 };

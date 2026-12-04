@@ -13,6 +13,11 @@ import { SKIN_ANIMALS, SKIN_SHADES, shade } from '../src/content/mob-skins';
 import { DEFAULT_PARTICLE_COLOUR } from '../src/content/particle';
 import { vehicleModelTextureSize } from '../src/content/vehicle-models';
 import {
+  communityGamesHiddenExamples,
+  communityGamesRunExamples,
+  communityGamesSkyExamples,
+} from '../src/examples/index';
+import {
   behaviourExamples,
   boxSkinPng,
   categoryTag,
@@ -894,7 +899,13 @@ describe('examples', () => {
       expect(example.category).toBe(POPULAR_CATEGORY);
       expect(example.description, example.id).toMatch(/ Inspired by: [a-z][^.]*\.$/);
     }
-    expect(libraryExamples).toHaveLength(269);
+    // Batch 2's game types add their examples to their own lists (B746 to B748), counted here.
+    expect(libraryExamples).toHaveLength(
+      269 +
+        communityGamesSkyExamples.length +
+        communityGamesRunExamples.length +
+        communityGamesHiddenExamples.length,
+    );
   });
 
   it('reuses the starter builders for the starter projects', () => {
