@@ -193,6 +193,8 @@ describe('the games Studio entries', () => {
       'msm:area',
       'msm:game',
       'msm:kit',
+      // Listed since B742 (`story/story-studio.test.tsx`).
+      'msm:story',
     ]);
     for (const entry of studios) expect(entry.common?.length).toBeGreaterThan(0);
   });

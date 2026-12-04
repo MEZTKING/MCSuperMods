@@ -13410,3 +13410,48 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next (not done, outside the brief or its file limits)**
 - `@msm/ai` (chunk `src-C9RjLATC.js`, 257,231 bytes: zod and the system prompt) is still in first paint, through 16 renderer modules (`ai/context-blocks.ts`, `store/ai-store.ts`, `components/ai/*`, `SettingsDialog.tsx`, `AiStartDialog.tsx`) that mostly need `DEFAULT_AI_SETTINGS`, `modelInfo`, `formatCost`, `estimateCost`, `SETUP_WORDS` and the error classes. A leaf subpath of `@msm/ai` (settings, models, costs, words) for those would take it out.
 - The library's starters and examples (`src-BlVoVRmV.js`, 880,455) and its art with Blockloom (`uhc-*.js`, 153,459) are in first paint through `plugins/built-in.ts` registering `@msm/plugin-library`; the games plugin's story lowering (`story-*.js`, 49,204) the same way (`packages/plugins/games/` is owned by a running brief). Loading examples and starters on first use would be a plugin-API-shaped change (ADR first).
+
+## 2026-12-04 — executor — B742 msm:story: lowering, the Story Studio and the Story tab
+
+**What**
+- `@msm/plugin-games`: `msm:story` listed (`STORY_KIND_LISTED`). It lowers under `<ns>:msm_games/story/<path>/`:
+  - a root advancement on `minecraft:impossible`, granted by `start` (from the first join, a game's round or a command);
+  - one advancement a step, its parent the step before and its own guard (K30);
+  - `hidden`, toast and chat as the step says;
+  - a reward function for `does`;
+  - people placed once, as an interaction (`response:1b`) in front of a still villager or mob;
+  - `restart` by `advancement revoke ... from <root>`.
+- Every line comes from the target's forms and passes the offline checker on both targets (three hand-written stories, 23 lowering tests).
+- The validators report:
+  - unknown references, people and steps;
+  - a repeated id or a cycle;
+  - two first steps;
+  - a person nobody talks to;
+  - `announce` in a game with secret roles;
+  - a mob person without a mob, or a gift of nothing.
+- `@msm/schemas/mcfunction`: the checker no longer warns that an advancement criterion (`advancement grant ... only <id> <criterion>`) is a missing advancement (K34; local to the criterion's symbol).
+- `@msm/sim`:
+  - new `advancements/`: `player_interacted_with_entity` (a player uses a thing: `LocalWorldSource.useThing`), `player_killed_entity` for your kills by hand, and `minecraft:location` each tick, each with its `player` guard;
+  - `shownInTab`, K30's rule for what the advancements screen gets;
+  - `predicates/conditions.ts` reads `minecraft:type_specific/player` `advancements`;
+  - a play-through test: three steps in order, a step out of order not granted, and a hidden step absent until done.
+- App:
+  - the Story Studio: the chart of steps with the step being played lit, What the player sees (the tab by K30 and the lines in the dialog view), Start and tab, People, Steps, and **Play from here**;
+  - a headless play-through 120 ms after an edit;
+  - the Story tab lists stories;
+  - the Try it store's `play` (a story from a step, or a game's round), consumed by `tryit/play-request.ts`.
+
+**Decisions**
+- The people are placed once by a `#people` score on the story's objective, not by a storage flag: Try it does not run `execute if data`, and the score works the same in the game.
+- Stories use criteria the story's lowering can write without a format change:
+  - `enters_area` uses the area's tag in a guarded tick selector;
+  - `has_item` uses `execute if items`;
+  - `defeats` uses a hidden kill advancement and a reward function (the count on a score);
+  - `game_start` means a score on `<ns>.msm_game`;
+  - gifts use `give`.
+- The tab view follows K30's measurement: a step below a hidden step not yet done is not shown either.
+
+**Next**
+- First paint grew from 5.475 to 5.497 MiB (the story lowering is in the games plugin, which loads at start; the Studio is a lazy chunk). Only about 3 kB is left under the 5.5 stop line: the next brief that grows a built-in plugin needs lazy lowering or a raised line.
+- B749: wire Watch a round to `useTryItStore.getState().play({ kind: 'round', gameId })`; the audit line `msm:story`, live view in its Studio; the guide and search words.
+- `map-steps.ts` (step 4, the story) counts goals and dialogs but not `msm:story`: a one-line follow-up for its owner.
