@@ -526,6 +526,13 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - Orchestrator lines due at the close: `packages/sim/CLAUDE.md` scenario count 92; `fixtures/sim-parity/README.md` (the `command` step, the tick function, rule environments); the audit's Try it line.
 - **Size:** after B741 and B744 first paint is 5,770,579 B (5.503 MB), over the 5.5 stop line; renderer 18.2 MB. A size brief (B867b) trims first paint before the wave B2 briefs merge.
 
+### B743's notes
+
+- Merged 2026-12-04 after B744 (built on B741). The builder (`components/command-builder/`), the Structure Studio's lazy Command blocks section with a chains drawing as its live view, the Command blocks tab, the structures plugin's `command-blocks.ts` (subpath exports `@msm/plugin-structures/command-blocks` and `/validators-command-blocks`) and the template `command_chain` (library 312 templates). `/give` lines equal K29's on both targets; "Give me this block" shows the line and "Only an operator in creative can place it."
+- The builder's Try it mark goes through `function-editor/line-support` (`SIM_LINE_READER.support`); a direct `import('@msm/sim')` split first paint into 166 files. Rule for later briefs: reach `@msm/sim` from new app code only through an existing lazy reader.
+- For B749 part 3: wrap the hub view in `BlocksItemsStudioHostContext.Provider` (or give it `addElement`) so Make a chain and Turn into a function work in place (they fall back to the new-thing dialog and the building's Studio); plain words for `structures.command-block-unreadable`, `-empty`, `-unknown-command`, `-alone`, `-never-starts` in `plain-problems.ts`; call `commandBlockCheckProblems(element, check)` with main's checker on each target so the offline checks reach Things to fix (`project-session.ts`). Search hits and guide labels are in B743's DEVLOG entry.
+- Follow-ups: the plain sweep's `api` should match whole words ("Lapis"); offer the builder in the Function editor; check mc-26.4's command tree in the builder.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.
