@@ -101,7 +101,13 @@ import {
   tickThings,
   touchInteraction,
 } from './commands/things.js';
-import { countKill, holdsData, mobUuid, PREVIEW_PLAYER_UUID, parseSnbt } from './commands/vanilla.js';
+import {
+  countKill,
+  holdsData,
+  mobUuid,
+  PREVIEW_PLAYER_UUID,
+  parseSnbt,
+} from './commands/vanilla.js';
 import { type ControlsTarget, SimControls } from './controls/controls.js';
 import { readBoats, withBoats } from './entities/boats.js';
 import { buildEntityCatalogue, type EntityCatalogue } from './entities/catalogue.js';
