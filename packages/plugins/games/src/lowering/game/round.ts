@@ -29,11 +29,30 @@
  * the hook `second` and the round's `length`. At the end (`ending`): the winners are named, the
  * hooks `won` and `ended` run, and after the ending the round's `after` applies: everyone to the
  * lobby, everyone where they are, or the next round's countdown.
+ *
+ * The lobby 2 (B745, `lobby.ts`): its team areas and ready lines run each tick while waiting or
+ * counting down; with `ready`, the round starts on its own once enough players are in and the
+ * ready ones are enough, whatever `start` says (a command still starts it), and the countdown
+ * stops when they no longer are; the board is shown from the first second.
  */
 import type { OutputFile } from '@msm/plugin-api';
 import { type SharedContribution, sharedFunctionFiles } from '../shared-functions';
 import { type GameBuild, gameBuild } from './build';
-import { keepsInLobby, lobbySecondLines, pickInfoLines, picksTeams } from './lobby';
+import {
+  boardSecondLines,
+  keepsInLobby,
+  lobbyBeginLines,
+  lobbySecondLines,
+  lobbyTickLines,
+  notReadyTest,
+  pickInfoLines,
+  readLobbyTwo,
+  readsPicks,
+  readyBarLines,
+  readyCountLines,
+  readyObjective,
+  readyTest,
+} from './lobby';
 import type { GameLoweringContext } from './mechanics/index';
 import { ENDING_SECONDS, GAME_HOOKS, GAME_STATES, type GameModel } from './names';
 import { restRole, roleKitLines } from './roles';
@@ -60,6 +79,7 @@ export const roundTags = (game: GameModel): string[] => [
 export function roundFiles(context: GameLoweringContext): OutputFile[] {
   const build = gameBuild(context);
   const { game, names } = build;
+  const two = readLobbyTwo(context.element, game);
   const objective = names.objective;
   const tag = names.tag;
   const wins = gameWins(build);
@@ -125,8 +145,16 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     build.form('objective_add', { objective, criterion: 'dummy' }),
     build.form('objective_add', { objective: names.deaths, criterion: 'deathCount' }),
     build.form('objective_add', { objective: names.died, criterion: 'dummy' }),
-    ...(picksTeams(game)
+    ...(readsPicks(game, two)
       ? [build.form('objective_add', { objective: names.pick, criterion: 'trigger' })]
+      : []),
+    ...(two.ready !== undefined
+      ? [
+          build.form('objective_add', {
+            objective: readyObjective(game.namespace),
+            criterion: 'trigger',
+          }),
+        ]
       : []),
     build.form('unless_score_run', {
       holder: holder('made'),
@@ -167,6 +195,7 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
       }),
     );
     if (keepsInLobby(game)) waiting.push(build.run('lobby/keep'));
+    waiting.push(...lobbyTickLines(build, two));
   }
 
   const playing = [
@@ -197,15 +226,30 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     (['waiting', 'countdown', 'playing', 'ending'] as const)
       .filter((state) => perSecond[state].length > 0)
       .map((state) => ifHolder('was', String(GAME_STATES[state]), build.run(`second/${state}`)));
-  const enough = game.start === 'enough_players' ? build.count('waiting', '@a') : [];
-  const secondWaiting = [...buildLobby, ...lobbySecondLines(build), ...enough];
-  if (game.start === 'enough_players') {
+  const ready = readyTest(two);
+  const countsWaiting = game.start === 'enough_players' || ready !== undefined;
+  const enough = countsWaiting ? build.count('waiting', '@a') : [];
+  const readyCount = readyCountLines(build, two);
+  const secondWaiting = [
+    ...buildLobby,
+    ...lobbySecondLines(build, two),
+    ...enough,
+    ...readyCount,
+    ...readyBarLines(build, two),
+  ];
+  if (ready !== undefined) {
+    // B745: enough players in, and the ready ones enough, start the round whatever `start` says.
+    secondWaiting.push(
+      ifBoth('waiting', `${game.min}..`, ready.holder, ready.range, build.run('start')),
+    );
+  } else if (game.start === 'enough_players') {
     secondWaiting.push(ifHolder('waiting', `${game.min}..`, build.run('start')));
-  } else if (game.start === 'world_start') {
+  }
+  if (game.start === 'world_start') {
     // The world's start: the first round starts once the first player is in the world (a round
     // begun with nobody there would end at once, or leave everyone watching).
     secondWaiting.push(
-      ...build.count('waiting', '@a'),
+      ...(countsWaiting ? [] : build.count('waiting', '@a')),
       ifBoth('autostart', '1', 'waiting', '1..', build.run('start_world')),
     );
   }
@@ -214,13 +258,27 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     { score: { name: holder('time'), objective } },
     { text: ' s' },
   ]);
+  const notReady = notReadyTest(two);
   const secondCountdown = [
     ...buildLobby,
-    ...lobbySecondLines(build),
+    ...lobbySecondLines(build, two),
     ...enough,
+    ...readyCount,
     ...(game.start === 'enough_players'
       ? [ifHolder('waiting', `..${game.min - 1}`, build.run('countdown/cancel'))]
       : []),
+    // B745: a countdown stops when the ready ones are no longer enough (once: the state is read).
+    ...(notReady === undefined
+      ? []
+      : [
+          ifBoth(
+            'state',
+            String(GAME_STATES.countdown),
+            notReady.holder,
+            notReady.range,
+            build.run('countdown/cancel'),
+          ),
+        ]),
     score('score_remove', 'time', 1),
     ifBoth(
       'state',
@@ -253,7 +311,12 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     playing: secondPlaying,
     ending: secondEnding,
   };
-  const second = [build.setHolder('ticks', 0), setTo(holder('was'), 'state'), ...secondStates()];
+  const second = [
+    build.setHolder('ticks', 0),
+    setTo(holder('was'), 'state'),
+    ...secondStates(),
+    ...boardSecondLines(build, two),
+  ];
 
   // Starting: the countdown, then the round.
   const start = [
@@ -282,6 +345,7 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     ...[...roundTags(game), 'winner'].map((name) =>
       build.form('tag_remove', { entities: '@a', tag: tag(name) }),
     ),
+    ...lobbyBeginLines(build, two),
     build.form('as_run', {
       entities: `@a[sort=random,limit=${game.max}]`,
       command: build.run('join'),

@@ -1,8 +1,9 @@
 /**
  * Batch 2's shared points (ADR 0132; B741): every new part is there and hidden behind its flag.
  * The story's kind and validator are not listed; each new mechanic and win lowers to nothing and
- * its check reports one `games.not-ready` info; the lobby's and the border's new fields do the
- * same; and a batch 1 game with any of them added lowers byte for byte as it did without.
+ * its check reports one `games.not-ready` info; the border's new fields do the same (the lobby's
+ * are listed since B745, so they lower and are checked in `game/lobby*.test.ts`); and a batch 1
+ * game with any unlisted part added lowers byte for byte as it did without.
  */
 import type { Element, Json, OutputFile, Problem, ValidationInput } from '@msm/plugin-api';
 import { createSchemaIndex, validateJson } from '@msm/schemas';
@@ -213,17 +214,15 @@ describe('batch 2 shared points (B741)', () => {
     }
   });
 
-  it('reports the lobby and border fields as not ready while their flags are off', () => {
-    expect(LOBBY_2_LISTED).toBe(false);
+  it('reports the border fields as not ready while its flag is off; the lobby is listed', () => {
+    expect(LOBBY_2_LISTED).toBe(true);
     expect(BORDER_2_LISTED).toBe(false);
     const base = sampleGame();
     const data = base.data as Record<string, Json>;
     const game = withData(base, {
       lobby: {
         ...(data.lobby as Record<string, Json>),
-        team_areas: [{ team: 'demo:red', area: 'demo:arena' }],
         ready: { by: 'trigger', needed: 'all' },
-        board: { objective: 'demo:points', shows: 'number', slot: 'sidebar' },
       },
       mechanics: [
         ...((data.mechanics as Json[]) ?? []),
@@ -241,13 +240,7 @@ describe('batch 2 shared points (B741)', () => {
       problemsOf(game)
         .filter((one) => one.code === NOT_READY_CODE)
         .map((one) => one.path),
-    ).toEqual([
-      '/lobby/team_areas',
-      '/lobby/ready',
-      '/lobby/board',
-      `/mechanics/${index}/damage`,
-      `/mechanics/${index}/warning`,
-    ]);
+    ).toEqual([`/mechanics/${index}/damage`, `/mechanics/${index}/warning`]);
   });
 
   it('lowers a batch 1 game byte for byte the same with batch 2 parts added', async () => {
@@ -260,17 +253,7 @@ describe('batch 2 shared points (B741)', () => {
       const extra = BATCH_2_MECHANICS.filter((type) => !used.has(type)).map(
         (type) => MECHANIC_SAMPLES[type],
       );
-      const more = withData(game, {
-        mechanics: [...mechanics, ...extra],
-        ...(data.lobby === undefined
-          ? {}
-          : {
-              lobby: {
-                ...(data.lobby as Record<string, Json>),
-                ready: { by: 'trigger', needed: 'all' },
-              },
-            }),
-      });
+      const more = withData(game, { mechanics: [...mechanics, ...extra] });
       expect(await lowered(more), sample.name).toBe(before);
     }
   });

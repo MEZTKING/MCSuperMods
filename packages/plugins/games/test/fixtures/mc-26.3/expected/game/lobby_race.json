@@ -1,0 +1,961 @@
+[
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard objectives add demo.msm_game dummy",
+      "scoreboard objectives add demo.msm_deaths deathCount",
+      "scoreboard objectives add demo.msm_died dummy",
+      "scoreboard objectives add demo.msm_team trigger",
+      "scoreboard objectives add demo.msm_ready trigger",
+      "execute unless score #race.made demo.msm_game matches 1 run function demo:msm_games/game/race/first_load",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/load.mcfunction",
+    "schema": null
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:msm_games/game/race/load"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/load.json",
+    "schema": "tag:function"
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players add #race.ticks demo.msm_game 1",
+      "execute if score #race.state demo.msm_game matches 0..1 run function demo:msm_games/game/race/state/waiting",
+      "execute if score #race.state demo.msm_game matches 2 run function demo:msm_games/game/race/state/playing",
+      "execute if score #race.ticks demo.msm_game matches 20.. run function demo:msm_games/game/race/second",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/tick.mcfunction",
+    "schema": null
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:msm_games/game/race/tick"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/tick.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": [
+        "#demo:msm_games/load"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/function/load.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": [
+        "#demo:msm_games/tick"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/function/tick.json",
+    "schema": "tag:function"
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.made demo.msm_game 1",
+      "scoreboard players set #race.state demo.msm_game 0",
+      "scoreboard players set #race.round demo.msm_game 0",
+      "scoreboard players set #race.time demo.msm_game 0",
+      "scoreboard players set #race.ticks demo.msm_game 0",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/first_load.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.ticks demo.msm_game 0",
+      "scoreboard players operation #race.was demo.msm_game = #race.state demo.msm_game",
+      "execute if score #race.was demo.msm_game matches 0 run function demo:msm_games/game/race/second/waiting",
+      "execute if score #race.was demo.msm_game matches 1 run function demo:msm_games/game/race/second/countdown",
+      "execute if score #race.was demo.msm_game matches 2 run function demo:msm_games/game/race/second/playing",
+      "execute if score #race.was demo.msm_game matches 3 run function demo:msm_games/game/race/second/ending",
+      "execute unless score #race.board_shown demo.msm_game matches 1 run function demo:msm_games/game/race/lobby/board/show",
+      "function demo:msm_games/game/race/lobby/board/update",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/second.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute unless score #race.built demo.msm_game matches 1 run function demo:msm_games/game/race/lobby/build",
+      "scoreboard players enable @a demo.msm_ready",
+      "scoreboard players set #race.waiting demo.msm_game 0",
+      "execute store result score #race.waiting demo.msm_game if entity @a",
+      "scoreboard players set #race.ready demo.msm_game 0",
+      "execute store result score #race.ready demo.msm_game if entity @a[tag=demo.game.race.ready]",
+      "scoreboard players operation #race.short demo.msm_game = #race.waiting demo.msm_game",
+      "scoreboard players operation #race.short demo.msm_game -= #race.ready demo.msm_game",
+      "title @a actionbar [{\"text\":\"Ready: \"},{\"score\":{\"name\":\"#race.ready\",\"objective\":\"demo.msm_game\"}},{\"text\":\" of \"},{\"score\":{\"name\":\"#race.waiting\",\"objective\":\"demo.msm_game\"}}]",
+      "execute if score #race.waiting demo.msm_game matches 2.. if score #race.short demo.msm_game matches ..0 run function demo:msm_games/game/race/start",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/second/waiting.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute unless score #race.built demo.msm_game matches 1 run function demo:msm_games/game/race/lobby/build",
+      "scoreboard players enable @a demo.msm_ready",
+      "scoreboard players set #race.waiting demo.msm_game 0",
+      "execute store result score #race.waiting demo.msm_game if entity @a",
+      "scoreboard players set #race.ready demo.msm_game 0",
+      "execute store result score #race.ready demo.msm_game if entity @a[tag=demo.game.race.ready]",
+      "scoreboard players operation #race.short demo.msm_game = #race.waiting demo.msm_game",
+      "scoreboard players operation #race.short demo.msm_game -= #race.ready demo.msm_game",
+      "execute if score #race.state demo.msm_game matches 1 if score #race.short demo.msm_game matches 1.. run function demo:msm_games/game/race/countdown/cancel",
+      "scoreboard players remove #race.time demo.msm_game 1",
+      "execute if score #race.state demo.msm_game matches 1 if score #race.time demo.msm_game matches 1.. run title @a actionbar [{\"text\":\"Race starts in \"},{\"score\":{\"name\":\"#race.time\",\"objective\":\"demo.msm_game\"}},{\"text\":\" s\"}]",
+      "execute if score #race.state demo.msm_game matches 1 if score #race.time demo.msm_game matches ..0 run function demo:msm_games/game/race/begin",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/second/countdown.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players add #race.time demo.msm_game 1",
+      "function #demo:msm_games/game/race/second",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/second/playing.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players remove #race.time demo.msm_game 1",
+      "execute if score #race.time demo.msm_game matches ..0 run function demo:msm_games/game/race/finish",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/second/ending.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute as @a[tag=demo.game.race.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/race/died",
+      "execute as @e[type=minecraft:player,tag=demo.game.race.dead] run function demo:msm_games/game/race/respawned",
+      "execute as @a unless score @s demo.msm_game = #race.round demo.msm_game run function demo:msm_games/game/race/late",
+      "function #demo:msm_games/game/race/tick",
+      "function demo:msm_games/game/race/win/check",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/state/playing.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if score #race.state demo.msm_game matches 0 run function demo:msm_games/game/race/countdown/begin",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/start.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if score #race.state demo.msm_game matches 1 run function demo:msm_games/game/race/stop/countdown",
+      "execute if score #race.state demo.msm_game matches 2..3 run function demo:msm_games/game/race/stop/round",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/stop.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "function demo:msm_games/game/race/countdown/cancel",
+      "function #demo:msm_games/game/race/stopped",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/stop/countdown.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "function demo:msm_games/game/race/reset",
+      "function demo:msm_games/game/race/lobby/send",
+      "tellraw @a {\"text\":\"Race: the round was stopped.\"}",
+      "function #demo:msm_games/game/race/stopped",
+      "function #demo:msm_games/game/race/lobby",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/stop/round.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if score #race.state demo.msm_game matches 2 run function demo:msm_games/game/race/ending",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/end.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.state demo.msm_game 0",
+      "tellraw @a {\"text\":\"Race: the countdown stopped.\"}",
+      "function #demo:msm_games/game/race/lobby",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/countdown/cancel.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.state demo.msm_game 2",
+      "scoreboard players set #race.time demo.msm_game 0",
+      "scoreboard players set #race.ticks demo.msm_game 0",
+      "scoreboard players add #race.round demo.msm_game 1",
+      "function #demo:msm_games/game/race/starting",
+      "tag @a remove demo.game.race.player",
+      "tag @a remove demo.game.race.in",
+      "tag @a remove demo.game.race.out",
+      "tag @a remove demo.game.race.watching",
+      "tag @a remove demo.game.race.dead",
+      "tag @a remove demo.game.race.has_role",
+      "tag @a remove demo.game.race.own_kit",
+      "tag @a remove demo.game.race.winner",
+      "tag @a remove demo.game.race.ready",
+      "scoreboard players reset @a demo.msm_ready",
+      "execute as @a[sort=random,limit=8] run function demo:msm_games/game/race/join",
+      "execute as @a[tag=!demo.game.race.player] run function demo:msm_games/game/race/watch",
+      "scoreboard players set #race.started demo.msm_game 0",
+      "execute store result score #race.started demo.msm_game if entity @a[tag=demo.game.race.in]",
+      "function demo:msm_games/game/race/teams/split",
+      "function demo:msm_games/game/race/teams/count",
+      "scoreboard players operation #race.teams_started demo.msm_game = #race.teams demo.msm_game",
+      "scoreboard players set @a[tag=demo.game.race.player] demo.laps 0",
+      "gamemode survival @a[tag=demo.game.race.in]",
+      "execute as @a[tag=demo.game.race.in] run function #demo:msm_games/game/race/player_in",
+      "tellraw @a {\"text\":\"Race: the round has started.\"}",
+      "function #demo:msm_games/game/race/started",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/begin.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s add demo.game.race.player",
+      "tag @s add demo.game.race.in",
+      "scoreboard players operation @s demo.msm_game = #race.round demo.msm_game",
+      "scoreboard players set @s demo.msm_deaths 0",
+      "scoreboard players set @s demo.msm_died 0",
+      "team leave @s",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/join.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s add demo.game.race.watching",
+      "scoreboard players operation @s demo.msm_game = #race.round demo.msm_game",
+      "gamemode spectator @s",
+      "tellraw @s {\"text\":\"The round of Race is full: you can watch until it ends.\"}",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/watch.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s add demo.game.race.watching",
+      "scoreboard players operation @s demo.msm_game = #race.round demo.msm_game",
+      "gamemode spectator @s",
+      "tellraw @s {\"text\":\"A round of Race is being played: you can watch until it ends.\"}",
+      "function #demo:msm_games/game/race/player_joined",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/late.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set @s demo.msm_deaths 0",
+      "scoreboard players add @s demo.msm_died 1",
+      "tag @s add demo.game.race.dead",
+      "function #demo:msm_games/game/race/player_died",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/died.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s remove demo.game.race.dead",
+      "function #demo:msm_games/game/race/player_respawned",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/respawned.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if entity @s[tag=demo.game.race.in] run function demo:msm_games/game/race/out/now",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/out.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s remove demo.game.race.in",
+      "tag @s add demo.game.race.out",
+      "gamemode spectator @s",
+      "function #demo:msm_games/game/race/player_out",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/out/now.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if entity @s[tag=demo.game.race.out] run function demo:msm_games/game/race/back/now",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/back.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s remove demo.game.race.out",
+      "tag @s add demo.game.race.in",
+      "gamemode survival @s",
+      "function #demo:msm_games/game/race/player_back",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/back/now.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.state demo.msm_game 3",
+      "scoreboard players set #race.time demo.msm_game 5",
+      "scoreboard players set #race.ticks demo.msm_game 0",
+      "scoreboard players set #race.count demo.msm_game 0",
+      "execute store result score #race.count demo.msm_game if entity @a[tag=demo.game.race.winner]",
+      "execute if score #race.count demo.msm_game matches 1.. run tellraw @a [{\"selector\":\"@a[tag=demo.game.race.winner]\"},{\"text\":\" won the round of Race!\"}]",
+      "execute if score #race.count demo.msm_game matches 0 run tellraw @a {\"text\":\"Nobody won the round of Race.\"}",
+      "execute if score #race.count demo.msm_game matches 1.. run function #demo:msm_games/game/race/won",
+      "function #demo:msm_games/game/race/ended",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/ending.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "function demo:msm_games/game/race/reset",
+      "function demo:msm_games/game/race/lobby/send",
+      "function #demo:msm_games/game/race/lobby",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/finish.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "gamemode survival @a[tag=demo.game.race.out]",
+      "gamemode survival @a[tag=demo.game.race.watching]",
+      "team leave @a[tag=demo.game.race.player]",
+      "tag @a remove demo.game.race.player",
+      "tag @a remove demo.game.race.in",
+      "tag @a remove demo.game.race.out",
+      "tag @a remove demo.game.race.watching",
+      "tag @a remove demo.game.race.dead",
+      "tag @a remove demo.game.race.has_role",
+      "tag @a remove demo.game.race.own_kit",
+      "scoreboard players set #race.state demo.msm_game 0",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/reset.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.state demo.msm_game 1",
+      "scoreboard players set #race.time demo.msm_game 3",
+      "scoreboard players set #race.ticks demo.msm_game 0",
+      "tellraw @a {\"text\":\"Race starts in 3 seconds.\"}",
+      "function #demo:msm_games/game/race/countdown",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/countdown/begin.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute as @a unless score @s demo.msm_game = @s demo.msm_game run function demo:msm_games/game/race/lobby/arrive",
+      "function demo:msm_games/game/race/lobby/keep",
+      "execute as @a[tag=demo.area.red_pad,team=!demo.red,gamemode=!spectator] run function demo:msm_games/game/race/lobby/team/1",
+      "execute as @a[tag=demo.area.blue_pad,team=!demo.blue,gamemode=!spectator] run function demo:msm_games/game/race/lobby/team/2",
+      "execute as @a[scores={demo.msm_ready=1}] run function demo:msm_games/game/race/lobby/ready/yes",
+      "execute as @a[scores={demo.msm_ready=2..}] run function demo:msm_games/game/race/lobby/ready/no",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/state/waiting.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if score #race.state demo.msm_game matches 2 run function demo:msm_games/game/race/win/0",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/win/check.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.sum demo.msm_game 0",
+      "execute as @a[tag=demo.game.race.player,team=demo.red] run scoreboard players operation #race.sum demo.msm_game += @s demo.laps",
+      "execute if score #race.sum demo.msm_game matches 1.. run function demo:msm_games/game/race/teams/won/0",
+      "scoreboard players set #race.sum demo.msm_game 0",
+      "execute as @a[tag=demo.game.race.player,team=demo.blue] run scoreboard players operation #race.sum demo.msm_game += @s demo.laps",
+      "execute if score #race.sum demo.msm_game matches 1.. run function demo:msm_games/game/race/teams/won/1",
+      "execute if entity @a[tag=demo.game.race.winner] run function demo:msm_games/game/race/end",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/win/0.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute as @a[tag=demo.game.race.player,team=demo.red] run tag @s add demo.game.race.winner",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/won/0.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute as @a[tag=demo.game.race.player,team=demo.blue] run tag @s add demo.game.race.winner",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/won/1.mcfunction",
+    "schema": null
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/lobby.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/countdown.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/starting.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/player_in.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/started.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/tick.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/second.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/player_died.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/player_respawned.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/player_out.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/player_back.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/player_joined.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/won.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/ended.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players operation @s demo.msm_game = #race.round demo.msm_game",
+      "execute in minecraft:overworld run tp @s 0.5 64 0.5",
+      "gamemode adventure @s",
+      "tellraw @s {\"text\":\"Walk into a team’s area to join that team.\"}",
+      "tellraw @s {\"text\":\"When you are ready, type /trigger demo.msm_ready (or /trigger demo.msm_ready set 2 if you are not).\"}",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/arrive.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute in minecraft:overworld run execute store result score #race.built demo.msm_game run place template demo:lobby_hut -4 63 -4",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/build.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute in minecraft:overworld run tp @a 0.5 64 0.5",
+      "gamemode adventure @a",
+      "tellraw @a {\"text\":\"Walk into a team’s area to join that team.\"}",
+      "tellraw @a {\"text\":\"When you are ready, type /trigger demo.msm_ready (or /trigger demo.msm_ready set 2 if you are not).\"}",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/send.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute in minecraft:overworld run tp @a[tag=!demo.area.lobby,gamemode=!creative,gamemode=!spectator] 0.5 64 0.5",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/keep.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "team join demo.red @s",
+      "scoreboard players set @s demo.msm_team 1",
+      "tellraw @a [{\"selector\":\"@s\"},{\"text\":\" joined Red.\"}]",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/team/1.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "team join demo.blue @s",
+      "scoreboard players set @s demo.msm_team 2",
+      "tellraw @a [{\"selector\":\"@s\"},{\"text\":\" joined Blue.\"}]",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/team/2.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set @s demo.msm_ready 0",
+      "scoreboard players enable @s demo.msm_ready",
+      "execute if entity @s[tag=!demo.game.race.ready] run function demo:msm_games/game/race/lobby/ready/mark",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/ready/yes.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set @s demo.msm_ready 0",
+      "scoreboard players enable @s demo.msm_ready",
+      "execute if entity @s[tag=demo.game.race.ready] run function demo:msm_games/game/race/lobby/ready/unmark",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/ready/no.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s add demo.game.race.ready",
+      "tellraw @a [{\"selector\":\"@s\"},{\"text\":\" is ready.\"}]",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/ready/mark.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "tag @s remove demo.game.race.ready",
+      "tellraw @a [{\"selector\":\"@s\"},{\"text\":\" is not ready any more.\"}]",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/ready/unmark.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard objectives setdisplay sidebar demo.best_time",
+      "scoreboard players set #race.board_shown demo.msm_game 1",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/board/show.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.c_minus demo.msm_game -1",
+      "scoreboard players set #race.c_ticks_minute demo.msm_game 1200",
+      "scoreboard players set #race.c_ticks_second demo.msm_game 20",
+      "scoreboard players set #race.c_sixty demo.msm_game 60",
+      "scoreboard players set #race.c_ten demo.msm_game 10",
+      "scoreboard players set #race.c_five demo.msm_game 5",
+      "execute as @a[scores={demo.best_time=-2147483648..}] run function demo:msm_games/game/race/lobby/board/time",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/board/update.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players operation #race.t demo.msm_game = @s demo.best_time",
+      "execute if score #race.t demo.msm_game matches ..-1 run scoreboard players operation #race.t demo.msm_game *= #race.c_minus demo.msm_game",
+      "scoreboard players operation #race.m demo.msm_game = #race.t demo.msm_game",
+      "scoreboard players operation #race.m demo.msm_game /= #race.c_ticks_minute demo.msm_game",
+      "scoreboard players operation #race.s demo.msm_game = #race.t demo.msm_game",
+      "scoreboard players operation #race.s demo.msm_game /= #race.c_ticks_second demo.msm_game",
+      "scoreboard players operation #race.s demo.msm_game %= #race.c_sixty demo.msm_game",
+      "scoreboard players operation #race.s1 demo.msm_game = #race.s demo.msm_game",
+      "scoreboard players operation #race.s1 demo.msm_game /= #race.c_ten demo.msm_game",
+      "scoreboard players operation #race.s2 demo.msm_game = #race.s demo.msm_game",
+      "scoreboard players operation #race.s2 demo.msm_game %= #race.c_ten demo.msm_game",
+      "scoreboard players operation #race.c demo.msm_game = #race.t demo.msm_game",
+      "scoreboard players operation #race.c demo.msm_game %= #race.c_ticks_second demo.msm_game",
+      "scoreboard players operation #race.c demo.msm_game *= #race.c_five demo.msm_game",
+      "scoreboard players operation #race.c1 demo.msm_game = #race.c demo.msm_game",
+      "scoreboard players operation #race.c1 demo.msm_game /= #race.c_ten demo.msm_game",
+      "scoreboard players operation #race.c2 demo.msm_game = #race.c demo.msm_game",
+      "scoreboard players operation #race.c2 demo.msm_game %= #race.c_ten demo.msm_game",
+      "execute store result storage demo:msm_games/game/race/lobby/board m int 1 run scoreboard players get #race.m demo.msm_game",
+      "execute store result storage demo:msm_games/game/race/lobby/board s1 int 1 run scoreboard players get #race.s1 demo.msm_game",
+      "execute store result storage demo:msm_games/game/race/lobby/board s2 int 1 run scoreboard players get #race.s2 demo.msm_game",
+      "execute store result storage demo:msm_games/game/race/lobby/board c1 int 1 run scoreboard players get #race.c1 demo.msm_game",
+      "execute store result storage demo:msm_games/game/race/lobby/board c2 int 1 run scoreboard players get #race.c2 demo.msm_game",
+      "function demo:msm_games/game/race/lobby/board/write with storage demo:msm_games/game/race/lobby/board",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/board/time.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "$scoreboard players display numberformat @s demo.best_time fixed {\"text\":\"$(m):$(s1)$(s2).$(c1)$(c2)\"}",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/lobby/board/write.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "team join demo.red @a[tag=demo.game.race.in,team=,scores={demo.msm_team=1}]",
+      "team join demo.blue @a[tag=demo.game.race.in,team=,scores={demo.msm_team=2}]",
+      "scoreboard players reset @a demo.msm_team",
+      "execute as @a[tag=demo.game.race.in,team=,sort=random] run function demo:msm_games/game/race/teams/smallest",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/split.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.team0 demo.msm_game 0",
+      "execute store result score #race.team0 demo.msm_game if entity @a[tag=demo.game.race.in,team=demo.red]",
+      "scoreboard players set #race.team1 demo.msm_game 0",
+      "execute store result score #race.team1 demo.msm_game if entity @a[tag=demo.game.race.in,team=demo.blue]",
+      "scoreboard players operation #race.min demo.msm_game = #race.team0 demo.msm_game",
+      "scoreboard players operation #race.min demo.msm_game < #race.team1 demo.msm_game",
+      "execute if score #race.team0 demo.msm_game = #race.min demo.msm_game run function demo:msm_games/game/race/teams/join/0",
+      "execute if score #race.team1 demo.msm_game = #race.min demo.msm_game run function demo:msm_games/game/race/teams/join/1",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/smallest.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "team join demo.red @s",
+      "scoreboard players set #race.min demo.msm_game -1",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/join/0.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "team join demo.blue @s",
+      "scoreboard players set #race.min demo.msm_game -1",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/join/1.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "scoreboard players set #race.teams demo.msm_game 0",
+      "execute if entity @a[tag=demo.game.race.in,team=demo.red] run scoreboard players add #race.teams demo.msm_game 1",
+      "execute if entity @a[tag=demo.game.race.in,team=demo.blue] run scoreboard players add #race.teams demo.msm_game 1",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/teams/count.mcfunction",
+    "schema": null
+  }
+]
