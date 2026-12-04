@@ -15,10 +15,15 @@ import { addGameIds, IdList, type MechanicIds, namesOf } from './kill-pair';
 
 /**
  * Whether the border's batch 2 fields, `damage` and `warning` (ADR 0132 D2; B741's format), are
- * offered and lowered: `false` until B746 lowers them. While it is `false` they are kept in the
- * data, lower to nothing, and the game's check reports `games.not-ready` for them.
+ * offered and lowered (B746). While it was `false` they were kept in the data, lowered to nothing,
+ * and the game's check reported `games.not-ready` for them.
+ *
+ * Both are set in `start` with the size (the B740 spike's K32: `worldborder damage amount 1` and
+ * `damage buffer 0` killed a player ten blocks outside in under a second; the warning time is a
+ * `minecraft:time`, written in seconds with `s`). They are not set back when the round ends: the
+ * vanilla defaults are a version's facts, and every round that has them sets them again.
  */
-export const BORDER_2_LISTED = false;
+export const BORDER_2_LISTED = true;
 
 /** The largest border Minecraft draws. */
 export const MAX_BORDER = 59_999_968;
@@ -31,7 +36,20 @@ export interface BorderSettings {
   readonly size: number;
   readonly centre: readonly [number, number];
   readonly shrink?: { readonly to: number; readonly seconds: number; readonly after: number };
+  /** The damage a second for each block past the buffer, and the buffer, when set. */
+  readonly damage?: { readonly amount: number; readonly buffer: number };
+  /** The warning's distance in blocks and time in seconds, each when set. */
+  readonly warning?: { readonly distance?: number; readonly seconds?: number };
 }
+
+/** A number kept between `min` and `max`, with at most two decimals (the form writes it as is). */
+const between = (value: Json | undefined, min: number, max: number): number =>
+  Math.round(Math.min(max, Math.max(min, num(value, min))) * 100) / 100;
+
+const wholeOrUndefined = (value: Json | undefined, max: number): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(0, Math.trunc(value)))
+    : undefined;
 
 /** Reads a `border` mechanic. */
 export function readBorder(mechanic: JsonObject): BorderSettings {
@@ -46,9 +64,36 @@ export function readBorder(mechanic: JsonObject): BorderSettings {
         ] as const)
       : ([0, 0] as const);
   const shrink = isRecord(mechanic.shrink) ? mechanic.shrink : undefined;
+  // Damage is set only whole (both numbers, as the schema asks): the vanilla values are a
+  // version's facts, so a half-set damage is not filled in.
+  const damage =
+    isRecord(mechanic.damage) &&
+    typeof mechanic.damage.amount === 'number' &&
+    typeof mechanic.damage.buffer === 'number'
+      ? mechanic.damage
+      : undefined;
+  const warningData = isRecord(mechanic.warning) ? mechanic.warning : undefined;
+  const distance = wholeOrUndefined(warningData?.distance, 1000);
+  const warnSeconds = wholeOrUndefined(warningData?.seconds, 3600);
+  const warning =
+    distance === undefined && warnSeconds === undefined
+      ? undefined
+      : {
+          ...(distance === undefined ? {} : { distance }),
+          ...(warnSeconds === undefined ? {} : { seconds: warnSeconds }),
+        };
   return {
     size,
     centre,
+    ...(damage === undefined
+      ? {}
+      : {
+          damage: {
+            amount: between(damage.amount, 0, 100),
+            buffer: between(damage.buffer, 0, 1000),
+          },
+        }),
+    ...(warning === undefined ? {} : { warning }),
     ...(shrink === undefined
       ? {}
       : {
@@ -65,7 +110,7 @@ export function readBorder(mechanic: JsonObject): BorderSettings {
 export const lowerBorder: MechanicLowering = (mechanic, context): OutputFile[] => {
   const build = gameBuild(context);
   const { game, names } = build;
-  const { size, centre, shrink } = readBorder(mechanic);
+  const { size, centre, shrink, damage, warning } = readBorder(mechanic);
   const inGame = (command: string): string =>
     build.form('in_run', { dimension: game.dimension, command });
   const shrinkLine = (to: number, seconds: number): string =>
@@ -74,6 +119,18 @@ export const lowerBorder: MechanicLowering = (mechanic, context): OutputFile[] =
     inGame(build.form('worldborder_center', { x: centre[0], z: centre[1] })),
     inGame(build.form('worldborder_set', { width: size })),
   ];
+  if (damage !== undefined) {
+    start.push(
+      inGame(build.form('worldborder_damage_amount', { damage: damage.amount })),
+      inGame(build.form('worldborder_damage_buffer', { distance: damage.buffer })),
+    );
+  }
+  if (warning?.distance !== undefined) {
+    start.push(inGame(build.form('worldborder_warning_distance', { distance: warning.distance })));
+  }
+  if (warning?.seconds !== undefined) {
+    start.push(inGame(build.form('worldborder_warning_time', { seconds: warning.seconds })));
+  }
   const files: OutputFile[] = [];
   if (shrink !== undefined && shrink.after === 0) {
     start.push(shrinkLine(shrink.to, shrink.seconds));

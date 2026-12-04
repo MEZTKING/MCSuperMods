@@ -1,13 +1,47 @@
 /**
- * The checks of the `grace` mechanic of `msm:game` (ADR 0132 D2; batch 2). B741 made this file as a
- * stub; B746 fills it. While {@link GRACE_LISTED} is `false`, the check reports one info problem,
- * `games.not-ready`, and nothing else.
+ * The checks of the `grace` mechanic of `msm:game` (ADR 0132 D2; B746). Codes:
+ *
+ * - `games.grace.whole-round` (warning): the safe start lasts as long as the round or longer,
+ *   so players never fight.
+ * - `games.grace.no-rule` (warning): the target has no `pvp` game rule, so the safe start does
+ *   nothing on it.
  */
 import type { JsonObject, Problem } from '@msm/plugin-api';
-import { GRACE_LISTED } from '../lowering/game/mechanics/grace';
+import { graceSeconds, hasPvpRule } from '../lowering/game/mechanics/grace';
+import { readGame } from '../lowering/game/names';
 import type { MechanicCheck } from './index';
-import { notReady } from './not-ready';
+
+/** Every code the grace check reports. */
+export const GRACE_PROBLEM_CODES = Object.freeze([
+  'games.grace.whole-round',
+  'games.grace.no-rule',
+] as const);
 
 /** Checks one `grace` mechanic. */
-export const checkGrace: MechanicCheck = (_mechanic: JsonObject, { game, path }): Problem[] =>
-  GRACE_LISTED ? [] : [notReady(game.id, `${path}/type`, 'A safe start')];
+export const checkGrace: MechanicCheck = (
+  mechanic: JsonObject,
+  { game, path, input },
+): Problem[] => {
+  const problems: Problem[] = [];
+  const seconds = graceSeconds(mechanic);
+  const length = readGame(game).length;
+  if (length !== undefined && seconds >= length) {
+    problems.push({
+      severity: 'warning',
+      code: 'games.grace.whole-round',
+      elementId: game.id,
+      path: `${path}/seconds`,
+      message: `The round lasts ${length} seconds and the safe start ${seconds}, so players never fight. Make the safe start shorter.`,
+    });
+  }
+  if (!hasPvpRule(input.target)) {
+    problems.push({
+      severity: 'warning',
+      code: 'games.grace.no-rule',
+      elementId: game.id,
+      path: `${path}/type`,
+      message: `Minecraft ${input.target.id} has no game rule to stop players hurting each other, so the safe start does nothing there.`,
+    });
+  }
+  return problems;
+};
