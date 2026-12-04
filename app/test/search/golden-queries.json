@@ -979,7 +979,8 @@
       "class": "slang",
       "mode": "very-easy",
       "expect": "entry:msm.library:parkour",
-      "same": ["flow:race"]
+      "same": ["flow:race", "starter:parkour"],
+      "reason": "B749: the Parkour game type (B747) is a parkour course too, so its starter counts as the expected result."
     },
     {
       "q": "oneblock",
@@ -2196,7 +2197,8 @@
       "class": "behaviour",
       "mode": "very-easy",
       "expect": "starter:survival-games",
-      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue. B749: UHC (B746) closes its border too, so its starter counts as found.",
+      "same": ["starter:uhc"]
     },
     {
       "q": "uhc",
@@ -2352,6 +2354,197 @@
       "mode": "easy",
       "expect": "guide:plugins#what-a-plugin-can-never-do",
       "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use."
+    },
+    {
+      "q": "make a story",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubStory",
+      "same": ["kind:msm:story"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "quest log",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameHubStory",
+      "same": ["kind:msm:story"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "quest",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:gameHubStory",
+      "same": ["kind:msm:story", "flow:goals"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use. The Goals flow makes advancement goals, the older way to a quest, so it counts as found."
+    },
+    {
+      "q": "talk to someone then",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "command:gameHubStory",
+      "same": ["kind:msm:story"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "command blocks",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubCommandBlocks",
+      "top3": ["template:command_chain"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "command chain",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:command_chain",
+      "same": ["command:gameHubCommandBlocks"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "make a chain of commands",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "template:command_chain",
+      "same": ["command:gameHubCommandBlocks"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "ready check",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:gameHubLobby",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use. \"ready up\" alone reads as \"ready\" (the engine drops \"up\") and finds Minecraft's ready sounds first, so the query names the lobby's ready check."
+    },
+    {
+      "q": "players ready up in the lobby",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "command:gameHubLobby",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "pick a team by walking",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "command:gameHubLobby",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "lobby leaderboard",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:gameHubLobby",
+      "top3": ["entry:msm.games:scoreboard-sidebar"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "survival games",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:survival-games",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "uhc",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:uhc",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "loot chests refill",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:survival-games",
+      "top3": ["starter:sky-battles"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "grace period",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "starter:survival-games",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "parkour course",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:parkour",
+      "same": ["entry:msm.library:parkour"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "checkpoints",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:parkour",
+      "same": ["flow:race", "entry:msm.library:parkour"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use. The Race flow is a course with checkpoints too, so it counts as found."
+    },
+    {
+      "q": "best time",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:parkour",
+      "same": ["entry:msm.library:parkour"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "back to checkpoint",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:parkour",
+      "same": ["entry:msm.library:parkour"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "secret roles",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:murder-mystery",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "disguise as a block",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:hide-and-seek",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "vote on builds",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:build-battle",
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "build to a theme",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:build-battle",
+      "same": ["example:build-battle"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "how many floors",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:tnt-run",
+      "top3": ["starter:spleef"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use."
+    },
+    {
+      "q": "how many islands",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:sky-battles",
+      "same": ["flow:world-islands"],
+      "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use. Islands, the world flow, asks how many islands as well, so it counts as found."
     }
   ]
 }

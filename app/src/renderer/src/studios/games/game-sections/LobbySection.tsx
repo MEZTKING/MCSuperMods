@@ -591,7 +591,7 @@ function LobbyView(props: { project: Project; game: Element; target: Target }) {
         {facts !== undefined && (
           <div className="flex min-w-40 flex-1 flex-col gap-2 text-sm">
             {needed !== undefined && (
-              <p data-testid="game-lobby-ready-count">
+              <p data-testid="game-lobby-view-ready">
                 Ready: {ready} of {needed}
                 {started === true ? ', and the countdown runs.' : '.'}
               </p>
