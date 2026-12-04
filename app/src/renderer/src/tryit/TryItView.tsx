@@ -82,6 +82,8 @@ import { batch2Things } from './batch2/things';
 import { Blocks2Overlay, Blocks2Panel, type ChatState } from './blocks2/Blocks2Overlay';
 import { bagThings } from './blocks2/things';
 import { Chips } from './Chips';
+import { CommandBlockChip } from './command-blocks/CommandBlockChip';
+import { commandBlockChip, templateDataOf, thingsOutline } from './command-blocks/command-blocks';
 import { webAudioOut } from './effects';
 import { fluidLooks } from './fluids/fluid-pass';
 import { bucketThings } from './fluids/things';
@@ -870,6 +872,8 @@ export default function TryItView(props: TryItViewProps) {
       const made = gamesGroundFor(choice, games);
       if (typeof made === 'string') throw new Error(made);
       area.source.games.setProject(games);
+      // B744: a placed template brings its block entities (a command block's command).
+      area.source.setTemplateData(templateDataOf(project));
       area.source.games.prepare(made.plan);
       ground = made.ground.ground;
       lines.push(...made.plan.lines);
@@ -1067,8 +1071,13 @@ export default function TryItView(props: TryItViewProps) {
                   }
                 }
                 picked={() => {
-                  // The games areas' boxes are drawn with the picked block's outline (B558).
-                  const areas = area.source.games.outline();
+                  // The games areas' boxes are drawn with the picked block's outline (B558),
+                  // and so are the displays, interactions and falling blocks commands summon
+                  // (B744).
+                  const areas = withAreaOutline(
+                    area.source.games.outline(),
+                    thingsOutline(area.source.things),
+                  );
                   const at = pointed();
                   if (at?.kind !== 'block') return withAreaOutline(null, areas);
                   if (at.block.pos.y < 0) {
@@ -1180,6 +1189,16 @@ export default function TryItView(props: TryItViewProps) {
             >
               +
             </span>
+            {area !== null &&
+              (() => {
+                // B744: the command block pointed at, with what it did this tick.
+                const at = pointed();
+                const status =
+                  at?.kind === 'block' ? area.source.commandBlockAt(at.block.pos) : undefined;
+                return status === undefined ? null : (
+                  <CommandBlockChip chip={commandBlockChip(status, area.source.ticksRun)} />
+                );
+              })()}
             {area !== null && (
               <Chips
                 chips={area.effects.chips}
