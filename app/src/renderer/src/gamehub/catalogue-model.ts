@@ -176,7 +176,9 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [3, 20],
     'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
     look('spawn_egg', '#7aa0d0'),
-    ['hide', 'seek', 'disguise', 'blend in'],
+    // Plays without mods (B740's K22 and K31; B748): its starter is a data pack, so its pill is
+    // computed as every other's; MSM's mod would add only a true disguise, named in its Studio.
+    ['hide', 'seek', 'disguise', 'blend in', 'disguise as a block', 'hiders and seekers'],
   ),
   type(
     'murder-mystery',
@@ -194,7 +196,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [2, 16],
     'Build to a theme against the clock, then everyone votes.',
     look('bricks', '#b05a3a'),
-    ['build to a theme', 'vote', 'building contest'],
+    ['build to a theme', 'vote', 'building contest', 'vote on builds', 'build plots'],
   ),
   type(
     'parkour',

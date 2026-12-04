@@ -314,7 +314,7 @@ const FULL_DATA = {
       warning: { distance: 5, seconds: 15 },
     },
     { type: 'kit_on', start: 'demo:fighter', respawn: 'demo:fighter' },
-    // Batch 2's mechanics listed so far (B746), after batch 1's so their indexes stay.
+    // Batch 2's mechanics listed so far (B746, B748), after batch 1's so their indexes stay.
     {
       type: 'start_spots',
       spots: [
@@ -332,6 +332,38 @@ const FULL_DATA = {
     },
     { type: 'grace', seconds: 30 },
     { type: 'healing', natural: false, under_names: true, in_list: true },
+    {
+      type: 'disguise',
+      role: 'runner',
+      as: 'block',
+      block: 'minecraft:oak_leaves',
+      block_state: { persistent: 'true' },
+      mob: 'minecraft:pig',
+      found_by: ['hit', 'use', 'arrow', 'body_hit'],
+      when_found: 'seeker',
+      seeker_role: 'hunter',
+    },
+    {
+      type: 'plots',
+      origin: [0, 100, 20],
+      size: 16,
+      height: 24,
+      count: 4,
+      per_row: 2,
+      gap: 3,
+      rewall_seconds: 5,
+      move_back: true,
+      reset_between_rounds: true,
+    },
+    {
+      type: 'themes',
+      themes: [
+        { name: 'A castle', weight: 2 },
+        { name: 'A ship', weight: 1 },
+      ],
+      show_title: true,
+    },
+    { type: 'voting', highest: 5, seconds_per_plot: 20, skip_own: true },
   ],
 };
 const full = () =>
@@ -792,11 +824,11 @@ describe('the hub', () => {
   });
 });
 
-describe("batch 2's mechanics as their briefs list them (B741, B746)", () => {
+describe("batch 2's mechanics as their briefs list them (B741, B746, B748)", () => {
   const BATCH_2 = MECHANIC_ORDER.slice(11);
 
   it('knows all eleven, each offered once its brief lists it, each with a default the schema accepts', () => {
-    for (const type of ['start_spots', 'loot_refill', 'grace', 'healing'] as const) {
+    for (const type of ['start_spots', 'loot_refill', 'grace', 'healing', 'disguise', 'plots', 'themes', 'voting'] as const) {
       expect(MECHANIC_OFFERED[type], type).toBe(true);
     }
     expect(BATCH_2).toEqual([
@@ -814,7 +846,7 @@ describe("batch 2's mechanics as their briefs list them (B741, B746)", () => {
     ]);
     const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
     for (const type of MECHANIC_ORDER) {
-      // Batch 1's are always offered; batch 2's as their section files list them (B746 on).
+      // Batch 1's are always offered; batch 2's as their section files list them (B746 to B748).
       if (!BATCH_2.includes(type)) expect(MECHANIC_OFFERED[type], type).toBe(true);
       const mechanic = mechanicDefault(type, {
         ...mechanicContext(project, LIFESTEAL_DATA),
