@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -12,
+      95,
+      -12
+    ],
+    "name": "Top floor",
+    "to": [
+      11,
+      95,
+      11
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:fuse_floor/floor_1",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The top floor: the 24 by 24 layer of TNT at height 95.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

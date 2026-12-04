@@ -1,0 +1,29 @@
+{
+  "data": {
+    "clear_first": true,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:bow",
+        "slot": "hotbar.1"
+      },
+      {
+        "count": 8,
+        "item": "minecraft:arrow",
+        "slot": "hotbar.8"
+      }
+    ],
+    "name": "Bow and arrows"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:midnight_manor/bow",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The detective's kit: a bow in the second hotbar slot and eight arrows in the last. Each item goes into its slot, so nobody sees it flying to the detective.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

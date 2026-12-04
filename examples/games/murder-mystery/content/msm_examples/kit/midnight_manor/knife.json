@@ -1,0 +1,27 @@
+{
+  "data": {
+    "clear_first": true,
+    "items": [
+      {
+        "components": {
+          "minecraft:custom_name": "Knife"
+        },
+        "count": 1,
+        "item": "minecraft:iron_sword",
+        "slot": "hotbar.1"
+      }
+    ],
+    "name": "Knife"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:midnight_manor/knife",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The murderer's kit: vanilla's iron sword named \"Knife\", in the second hotbar slot. Everything else is cleared first, so nothing tells the murderer apart.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

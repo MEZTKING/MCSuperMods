@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -12,
+      90,
+      -12
+    ],
+    "name": "Bottom floor",
+    "to": [
+      11,
+      90,
+      11
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:fuse_floor/floor_2",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The bottom floor: the 24 by 24 layer of TNT at height 90.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        99,
+        -16
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "block": "minecraft:tnt",
+        "delay_ticks": 6,
+        "falling": false,
+        "floors": [
+          "msm_examples:fuse_floor/floor_1",
+          "msm_examples:fuse_floor/floor_2"
+        ],
+        "type": "vanishing_floor"
+      },
+      {
+        "area": "msm_examples:fuse_floor/all_floors",
+        "block": "minecraft:tnt",
+        "drops": false,
+        "from": [
+          -12,
+          90,
+          -12
+        ],
+        "structure": "msm_examples:fuse_floor/floors",
+        "to": [
+          11,
+          95,
+          11
+        ],
+        "tool": "minecraft:feather",
+        "type": "floor"
+      },
+      {
+        "action": "out",
+        "below_y": 89,
+        "type": "fall_out"
+      }
+    ],
+    "name": "Fuse Floor",
+    "players": {
+      "max": 16,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 5,
+      "kind": "rounds",
+      "length": 300,
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        },
+        {
+          "type": "timer_ends",
+          "winner": "still_in"
+        }
+      ]
+    },
+    "type": "tnt_run"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:fuse_floor",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Fuse Floor, made by the TNT run type. Players wait on the balcony; five seconds after two are there a round starts, the floors are built again and everyone is put on the top floor in adventure mode. Every block of TNT a runner steps on turns red at once and is gone six ticks later, so keep moving. A runner below height 89 has fallen through the last floor and is out; the last one up wins, or everyone still up after five minutes. Then everyone goes back to the balcony. Adventure mode keeps the arena safe from players' hands, not from thrown things such as ender pearls: give none. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

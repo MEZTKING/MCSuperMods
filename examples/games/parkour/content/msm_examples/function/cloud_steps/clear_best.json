@@ -1,0 +1,19 @@
+{
+  "data": {
+    "lines": [
+      "# Clears every best time of Cloud Steps.",
+      "scoreboard players reset * msm_examples.cloud_steps.best"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:cloud_steps/clear_best",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Clears every runner's best time: run it to start the board again.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}
