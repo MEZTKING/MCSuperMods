@@ -120,8 +120,9 @@ describe(`${plugin.id} search data (B655)`, () => {
   it('joins batch 2 words only for the parts listed, and all of them pass the checks (B741)', () => {
     const none = searchDataWith({ story: false, mechanic: () => false });
     const all = searchDataWith({ story: true, mechanic: () => true });
-    // Nothing of batch 2 is listed yet, so today's data is batch 1's alone.
-    expect(SEARCH).toBe(none);
+    // Of batch 2 only the story is listed (B742), so today's data is batch 1's and the story's.
+    expect(SEARCH).toEqual(searchDataWith({ story: true, mechanic: () => false }));
+    expect(SEARCH).not.toEqual(none);
     expect(Object.keys(MECHANIC_SEARCH)).toHaveLength(11);
     const own = searchOwnThingsOf(plugin.contributes);
     const { problems } = validateSearchContributions(

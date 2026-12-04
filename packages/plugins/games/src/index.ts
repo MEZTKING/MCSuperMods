@@ -43,6 +43,26 @@ export {
   WIN_LISTED,
 } from './lowering/index';
 export {
+  itemPredicateOf,
+  personDialog,
+  playOrder,
+  readStory,
+  STORY_DOES_KINDS,
+  STORY_ROOT_CRITERION,
+  STORY_STEP_ICONS,
+  STORY_WHEN_KINDS,
+  type StoryDoesKind,
+  type StoryDoesModel,
+  type StoryModel,
+  type StoryNames,
+  type StoryPersonModel,
+  type StoryStartKind,
+  type StoryStepModel,
+  type StoryWhenKind,
+  type StoryWhenModel,
+  storyNames,
+} from './lowering/story/index';
+export {
   lowerWorldSetup,
   worldSetupGeneratedIds,
   worldSetupLoadFunction,
@@ -65,7 +85,7 @@ export {
   piecesValidator,
   piecesValidators,
 } from './validators-pieces';
-export { storyValidator } from './validators-story';
+export { STORY_PROBLEM_CODES, storyValidator } from './validators-story';
 export { worldSetupValidators } from './validators-world-setup';
 
 import { floorAreaExpander } from './lowering/game/mechanics/floor';
