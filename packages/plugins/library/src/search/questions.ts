@@ -18,10 +18,12 @@
  * - `choiceWords`: extra words for choices whose label is not what people type.
  *
  * Every question id, choice value and `appliesWhen` value is checked against its starter in
- * `test/search.test.ts`; this file never imports the starters, so it stays data.
+ * `test/search.test.ts`; this file never imports the starters, so it stays data (batch 2's game
+ * types are joined through `game-types-2.ts`, which reads only their `listed` flags).
  */
 
 import type { SearchQuestionHint } from '@msm/plugin-api';
+import { listedTypes } from './game-types-2';
 
 type Hints = Record<string, SearchQuestionHint>;
 
@@ -307,6 +309,22 @@ const DIMENSION_BIOME: SearchQuestionHint = {
 };
 
 /** Every question hint of the library, by starter id and then question id. */
+/**
+ * The hints of batch 2's game types (ADR 0132; B741): each asks for its name (`game_name`), joined
+ * to {@link QUESTIONS} once its starter is listed. A type that adds questions (a size, teams)
+ * gives their hints in its brief's notes for the main session.
+ */
+export const GAME_TYPE_QUESTIONS_2: Readonly<Record<string, Hints>> = {
+  'sky-battles': { game_name: NAME },
+  'tnt-run': { game_name: NAME },
+  'hide-and-seek': { game_name: NAME },
+  'murder-mystery': { game_name: NAME },
+  'build-battle': { game_name: NAME },
+  parkour: { game_name: NAME },
+  'survival-games': { game_name: NAME },
+  uhc: { game_name: NAME },
+};
+
 export const QUESTIONS: Record<string, Hints> = {
   custom_ore: {
     ore_name: NAME,
@@ -2344,6 +2362,8 @@ export const QUESTIONS: Record<string, Hints> = {
       choiceWords: { nether: ['netherrack'], end: ['end stone'] },
     },
   },
+  // Batch 2's game types, each once its starter is listed (B741).
+  ...listedTypes(GAME_TYPE_QUESTIONS_2),
 };
 
 /** A machine recipe question (B650 SQ6 rules 1 and 3: "from" words, filled in order). */

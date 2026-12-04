@@ -56,10 +56,18 @@ import { FOOD_PARAMETERS, foodBundle } from './food';
 import { functionStarterBundle } from './function-starter';
 import { GAME_RULE_PARAMETERS, gameRuleBundle } from './game-rule';
 import { bedWarsStarter } from './games/bed-wars';
+import { buildBattleStarter } from './games/build-battle';
+import { hideAndSeekStarter } from './games/hide-and-seek';
 import { lifestealStarter } from './games/lifesteal';
 import { manhuntStarter } from './games/manhunt';
+import { murderMysteryStarter } from './games/murder-mystery';
+import { parkourStarter } from './games/parkour';
+import { skyBattlesStarter } from './games/sky-battles';
 import type { GameTypeStarterSpec } from './games/spec';
 import { spleefStarter } from './games/spleef';
+import { survivalGamesStarter } from './games/survival-games';
+import { tntRunStarter } from './games/tnt-run';
+import { uhcStarter } from './games/uhc';
 import { GEAR_SET_PARAMETERS, gearSetBundle } from './gear-set';
 import { GLIDER_PARAMETERS, gliderBundle } from './glider';
 import { GOALS_PARAMETERS, goalsBundle } from './goals';
@@ -316,13 +324,22 @@ function starter(
 /**
  * The game types of the Game and map Studio (ADR 0132 D2, D8; plan `docs/PLAN-game-studio.md`),
  * in the catalogue's order: one file each under `games/`, which says whether it is listed yet
- * (B721's stubs are not; B733 fills and lists batch 1's four). Later types add a line here.
+ * (B721's stubs are not; B733 fills and lists batch 1's four). B741 added batch 2's eight as
+ * stubs (B746 to B748 fill and list them), so this list never changes again for them.
  */
 const GAME_TYPE_STARTERS: readonly GameTypeStarterSpec[] = [
   lifestealStarter,
   manhuntStarter,
   bedWarsStarter,
+  skyBattlesStarter,
   spleefStarter,
+  tntRunStarter,
+  hideAndSeekStarter,
+  murderMysteryStarter,
+  buildBattleStarter,
+  parkourStarter,
+  survivalGamesStarter,
+  uhcStarter,
 ];
 
 /** A game type's starter, with the fields its file adds (`extra`). */

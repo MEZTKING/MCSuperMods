@@ -27,6 +27,9 @@ import {
   blocksItemsExamples,
 } from './blocks-items';
 import { communityGameExamples } from './community-games';
+import { communityGamesHiddenExamples } from './community-games-hidden';
+import { communityGamesRunExamples } from './community-games-run';
+import { communityGamesSkyExamples } from './community-games-sky';
 import { containerExamples } from './containers';
 import { dataKindExamples } from './data-kinds';
 import { dataPackExamples } from './data-pack';
@@ -57,6 +60,9 @@ import { worldgenExamples } from './worldgen';
 import { worldExamples } from './worlds';
 
 export { communityGameExamples } from './community-games';
+export { communityGamesHiddenExamples } from './community-games-hidden';
+export { communityGamesRunExamples } from './community-games-run';
+export { communityGamesSkyExamples } from './community-games-sky';
 export { categoryTag, defineExample, type ExampleInput } from './define';
 export {
   FLOW_EXAMPLE_IDS,
@@ -264,6 +270,10 @@ export const libraryExamples: readonly ExampleProject[] = Object.freeze([
   ...worldExamples,
   ...gameExamples,
   ...communityGameExamples,
+  // Batch 2's game types (ADR 0132; B741's stubs, filled by B746 to B748).
+  ...communityGamesSkyExamples,
+  ...communityGamesRunExamples,
+  ...communityGamesHiddenExamples,
   ...flowExamples,
   ...popularExamples,
   ...starterExamples,
