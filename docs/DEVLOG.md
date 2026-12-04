@@ -13514,3 +13514,52 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - B747: `msm_health` in `GAME_RESERVED_OBJECTIVE_PATHS`.
 - The whole app suite: 539 files, 5,870 tests, 7 failing in files this brief does not own, all from the three new starters: `app/test/search/golden-queries.json` (seven queries a target still expect `command:gameType:<id>`, now `starter:<id>`), the AI prompt's `game-studio.ts` topic (the starter list; 4 tests of `ai-prompt-truth.game-studio.test.ts`), and `FLOW_CARDS` in `showcase/flow-clips.ts` (three cards, `card('sky-battles', 'sky-battles', ...)` and the like, which make `flow-clips.test.ts` and `gallery-polish.test.tsx` pass, tried and reverted). For B749 part 3 and the main session.
 - B749: wizard search hints for `size`, the fixture and parity cases (refill `LootTable`, grace and `pvp`, the healing rule and `below_name`, border damage and warning, start spot `tp`, island `place template`), audit lines.
+
+## 2026-12-04 — executor — B748 Hide and seek and Build battle
+
+**What**
+- `@msm/plugin-games` lowers four mechanics and a win, each with its validator:
+  - `disguise` (K22, GL15): each hider is made invisible and emptied, with a block display, or a mob, and an interaction that follow them every tick. A seeker finds them by a hit, a click, an arrow or a body hit; a found hider seeks too or is out, and the round ends when no hider is left.
+  - `plots` (K25, GL19): barrier boxes rebuilt every few seconds, builders moved back, the plots cleared between rounds.
+  - `themes`: rolled by weight, shown in the chat and as a title.
+  - `voting` (K28, GL21): a vote dialog that does not pause the game and runs `/trigger <ns>.msm_vote`, each plot judged in turn, the builder's own vote left out. `/trigger <ns>.msm_built` starts judging early.
+  - the win `most_points`: the round's time-up hands over to the judging.
+  Every function line passes the offline mcfunction checker on both targets (`test/game/mechanics/batch2-hidden.test.ts`).
+- The library has two starters, both listed:
+  - Hide and seek: party, 3 to 20 players, a walled village with hedges, a seeker held and blind for 30 s, hiders as oak leaves bushes.
+  - Build battle: creative, 2 to 16 players, a quartz lobby, 16 plots, 12 themes, votes from 1 to 5.
+  Each has an example ("Bush Village", "Theme Builders"), card art (`card_hide_and_seek`, `card_build_battle`) and mirrors in `examples/games/`.
+- The app has four sections in the Game Studio, each with a live view from one shared practice round of the real lowered files (`section-round.tsx`):
+  - **Disguises**: the hiders drawn as their block or mob with a ring only the Studio draws, the seekers' hold on the round strip, and the finds as lines.
+  - **Build plots**: the plots from above, each with its builder and points.
+  - **Themes**: each theme's chance, and the theme picked shown as a title or in the chat.
+  - **Voting**: the vote dialog, and the votes added up as they came.
+- The app also has the round scripts `hide-and-seek` and `build-battle`, and the hub's words for both cards.
+- Checked:
+  - games: 23 files, 508 tests;
+  - library: 30 files, 2,551 tests;
+  - exporters: 60 files, 2,459 passing. 3 fail that are not B748's: `games-skyblock` twice (an async structures validator run synchronously) and the per-kind example of `msm:story`.
+  - app: 548 files, 5,931 passing, with the new `sections-hidden.test.tsx` (18). 8 fail in files other briefs own; see Next.
+  - `tools/check-project` on both examples, on both targets;
+  - lint and typecheck;
+  - `check-size`: renderer 18.4 MB, `app.asar` 27.8 MB.
+- Tick cost with seven practice players, in sim commands a tick (mean and most): Hide and seek 88.6 and 108 (six disguises followed every tick), Build battle 26.1 and 62.
+- First paint: 5,301,578 B before and 5,341,125 B after (96 files). The growth is the games lowering and the library's starters, in chunks that were already in first paint, plus 0.7 kB of CSS. The sections and round scripts stay in the lazy Game Studio and rounds chunks.
+
+**Decisions**
+- The theme is shown by one line for each theme, not by a title macro.
+- The build time is the round's length.
+- The disguise ends the round itself when no hider is left.
+- Arrows and body hits share one hurt advancement.
+- The four sections share one practice round (`section-round.tsx`), played beside the round view's own.
+- The app keeps its own copy of the vote dialog's shape and of the plot layout, because the games plugin's index does not export them.
+- The exporters' `library.test.ts` awaits the validators, which can now answer asynchronously.
+
+**Next**
+- `RoundSection.tsx` (B747) needs labels for `most_points` (objective, by). Until then the Game Studio's "every field reachable" test fails.
+- Owners of shared files:
+  - `golden-queries.json`: "hide and seek", "disguise", "build battle" and "building contest" now find `starter:hide-and-seek` and `starter:build-battle`.
+  - `ai/src/prompt/game-studio.ts`: add both starters.
+  - `FLOW_CARDS` in `showcase/flow-clips.ts`: add cards for both.
+  - `GAME_RESERVED_OBJECTIVE_PATHS`: add `msm_disguise`, `msm_plot`, `msm_vote`, `msm_built` and `msm_points`.
+- B749: the fixture and parity cases in the report.
