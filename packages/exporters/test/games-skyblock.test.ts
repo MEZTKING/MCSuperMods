@@ -16,7 +16,6 @@ import {
   loadProject,
   type Project,
   registerPlugin,
-  requireSyncResult,
   saveProject,
   utf8,
 } from '@msm/core';
@@ -270,17 +269,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
       // Every plugin's validators.
       const elementList = project.namespaces.flatMap((namespace) => namespace.elements);
-      const validated = PLUGINS.flatMap((plugin) => plugin.contributes.validators ?? []).flatMap(
-        (validator) =>
-          requireSyncResult(
+      const validated = (
+        await Promise.all(
+          PLUGINS.flatMap((plugin) => plugin.contributes.validators ?? []).map((validator) =>
             validator.validate({
               elements: elementList,
               target: bundle.target,
               registry: registries,
             }),
-            validator.id,
           ),
-      );
+        )
+      ).flat();
       expect(validated.filter((problem) => problem.severity !== 'info')).toEqual([]);
 
       // The functions the world setup writes are declared to the checker like project ones.

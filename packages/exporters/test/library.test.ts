@@ -77,8 +77,8 @@ import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/p
 import libraryPlugin, {
   behaviourExamples,
   communityGameExamples,
-  communityGamesSkyExamples,
   communityGamesHiddenExamples,
+  communityGamesSkyExamples,
   EXTRA_DROP_TABLES,
   encodePng,
   entityBehaviourExamples,
@@ -2157,13 +2157,15 @@ const MIRROR: readonly MirrorProject[] = [
       ]),
   })),
   // The game types' examples have their starters' ids (B733, B746, B748).
-  ...[...communityGameExamples, ...communityGamesSkyExamples].map((example) => ({
-    folder: `games/${example.id}`,
-    build: () =>
-      buildProject(example.title, 'msm_examples', [
-        buildEntry(example, 'msm_examples', example.title),
-      ]),
-  })),
+  ...[...communityGameExamples, ...communityGamesSkyExamples, ...communityGamesHiddenExamples].map(
+    (example) => ({
+      folder: `games/${example.id}`,
+      build: () =>
+        buildProject(example.title, 'msm_examples', [
+          buildEntry(example, 'msm_examples', example.title),
+        ]),
+    }),
+  ),
   ...flowExamples.map((example) => ({
     folder: `flows/${example.id.slice(FLOW_EXAMPLE_PREFIX.length)}`,
     build: () =>
@@ -2303,6 +2305,8 @@ const KINDS_AWAITING_EXAMPLES: readonly string[] = [
   // The Game and map Studio's kinds (ADR 0132), listed by B724: examples in B733.
   'msm:game',
   'msm:kit',
+  // The story kind (ADR 0132 batch 2, listed by B742): its per-kind example comes with B749.
+  'msm:story',
 ];
 
 // Tests --------------------------------------------------------------------------------------

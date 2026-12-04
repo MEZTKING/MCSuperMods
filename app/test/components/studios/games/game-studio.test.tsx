@@ -828,7 +828,16 @@ describe("batch 2's mechanics as their briefs list them (B741, B746, B748)", () 
   const BATCH_2 = MECHANIC_ORDER.slice(11);
 
   it('knows all eleven, each offered once its brief lists it, each with a default the schema accepts', () => {
-    for (const type of ['start_spots', 'loot_refill', 'grace', 'healing', 'disguise', 'plots', 'themes', 'voting'] as const) {
+    for (const type of [
+      'start_spots',
+      'loot_refill',
+      'grace',
+      'healing',
+      'disguise',
+      'plots',
+      'themes',
+      'voting',
+    ] as const) {
       expect(MECHANIC_OFFERED[type], type).toBe(true);
     }
     expect(BATCH_2).toEqual([

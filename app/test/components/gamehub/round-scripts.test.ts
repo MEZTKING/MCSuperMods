@@ -136,7 +136,13 @@ describe('the round script registry', () => {
       expect(script.players.length > 0, script.type).toBe(listed);
     }
     expect(BATCH_2.filter(([, listed]) => listed).map(([script]) => script.starter)).toEqual(
-      expect.arrayContaining(['sky-battles', 'survival-games', 'uhc', 'hide-and-seek', 'build-battle']),
+      expect.arrayContaining([
+        'sky-battles',
+        'survival-games',
+        'uhc',
+        'hide-and-seek',
+        'build-battle',
+      ]),
     );
   });
 

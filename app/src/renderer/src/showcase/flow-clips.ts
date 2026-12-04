@@ -973,6 +973,8 @@ const CARDS: readonly FlowCard[] = [
   card('sky-battles', 'sky-battles', null, look('sword', '#78b048')),
   card('survival-games', 'survival-games', null, look('bow', '#b9770e')),
   card('uhc', 'uhc', null, look('effect_icon', '#e0b020')),
+  card('hide-and-seek', 'hide-and-seek', null, look('leaves', '#4f8a3a')),
+  card('build-battle', 'build-battle', null, look('bricks', '#b05a3a')),
   card('skyblock', 'example_game_cloud_farm', null, look('grass_top', '#78b048')),
   card('one-block', 'example_game_deep_block', null, look('grass_side', '#78b048')),
   card('sky-islands', 'example_game_blossom_isles', null, look('leaves', '#f0a0c0')),

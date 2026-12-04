@@ -2138,14 +2138,14 @@
       "q": "hide and seek",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:hide-and-seek",
+      "expect": "starter:hide-and-seek",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "disguise",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:hide-and-seek",
+      "expect": "starter:hide-and-seek",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
@@ -2166,14 +2166,14 @@
       "q": "build battle",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:build-battle",
+      "expect": "starter:build-battle",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "building contest",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:build-battle",
+      "expect": "starter:build-battle",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
