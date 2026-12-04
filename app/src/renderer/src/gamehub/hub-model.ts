@@ -5,12 +5,14 @@
  * the parts of the mod's game that live inside the game itself (its roles and its named places).
  *
  * Pure: no React, no session, no Studio. Kinds are named by id here, as the Studio registry
- * names them; the hub never imports a Studio or the games plugin's internals.
+ * names them; the hub never imports a Studio or the games plugin's internals (only its public
+ * `STORY_KIND_LISTED`: the Story tab lists the mod's stories once the kind is listed, B741).
  *
  * @packageDocumentation
  */
 
 import type { Element, Json, Project } from '@msm/core';
+import { STORY_KIND_LISTED } from '@msm/plugin-games';
 import { displayNameOf, wordsOfId } from '../session/plain-problems';
 
 /** A tab of the hub. */
@@ -82,8 +84,9 @@ export const HUB_TABS: readonly HubTab[] = Object.freeze([
     id: 'story',
     label: 'Story',
     why: 'A story told in steps: talk to someone, go somewhere, find something.',
-    newHere:
-      'Goals show in the game’s own advancements screen, and dialogs show a message with buttons. Together they can tell a story today.',
+    newHere: STORY_KIND_LISTED
+      ? 'A story is a list of steps players finish in order, shown in its own tab of the advancements screen. Goals and dialogs can add to it.'
+      : 'Goals show in the game’s own advancements screen, and dialogs show a message with buttons. Together they can tell a story today.',
   },
   {
     id: 'lobby',
@@ -133,8 +136,13 @@ export function isHubListTab(tab: HubTabId): tab is HubListTabId {
 export const HUB_COMING: Readonly<Partial<Record<HubTabId, string>>> = Object.freeze({
   'command-blocks':
     'Building commands in plain words and changing the command blocks inside your buildings is coming. Until then, write the commands as a function: Try it runs it here.',
-  story:
-    'Telling a story in steps is coming. Until then, goals and dialogs tell one: a goal can show a dialog and give a reward when it is reached.',
+  // Until the story's kind is listed (B742); then the tab's why says what it is for.
+  ...(STORY_KIND_LISTED
+    ? {}
+    : {
+        story:
+          'Telling a story in steps is coming. Until then, goals and dialogs tell one: a goal can show a dialog and give a reward when it is reached.',
+      }),
 });
 
 /** The kinds the hub lists, by id (as the Studio registry names them). */
@@ -148,6 +156,7 @@ export const HUB_KINDS = Object.freeze({
   function: 'minecraft:function',
   advancement: 'minecraft:advancement',
   dialog: 'minecraft:dialog',
+  story: 'msm:story',
 } as const);
 
 /** One thing in a list: a thing of the mod, or a part inside the mod's game. */
@@ -551,6 +560,18 @@ export function hubGroups(project: Project | null, tab: HubListTabId): HubGroup[
       ];
     case 'story':
       return [
+        // The mod's stories first, once the kind is listed (B741; B742 lists it).
+        ...(STORY_KIND_LISTED
+          ? [
+              {
+                id: 'stories',
+                title: 'Stories',
+                items: things(HUB_KINDS.story, () => undefined),
+                empty: 'No stories yet.',
+                make: makeKind(HUB_KINDS.story, 'Make a new story'),
+              },
+            ]
+          : []),
         {
           id: 'goals',
           title: 'Goals',

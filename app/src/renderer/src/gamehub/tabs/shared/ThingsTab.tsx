@@ -10,6 +10,7 @@
  * @packageDocumentation
  */
 
+import { STORY_KIND_LISTED } from '@msm/plugin-games';
 import { Plus } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useMemo, useRef } from 'react';
 import { buttonClass } from '../../../components/ui/Button';
@@ -32,7 +33,9 @@ const PICK_WORDS: Readonly<Record<HubListTabId, string>> = Object.freeze({
   timers: 'Pick a timer or score on the left to change it here.',
   areas: 'Pick an area or place on the left to change it here.',
   'command-blocks': 'Pick a function on the left to change it here.',
-  story: 'Pick a goal or dialog on the left to change it here.',
+  story: STORY_KIND_LISTED
+    ? 'Pick a story, goal or dialog on the left to change it here.'
+    : 'Pick a goal or dialog on the left to change it here.',
 });
 
 /** The item the tab shows: the remembered one while its thing is selected, else the closest. */

@@ -2,7 +2,8 @@
  * **Add something to this game** (B732): the mechanics the game does not have yet, in the
  * Studio's order, each with what it adds, and roles and a lobby when the game has none. A
  * mechanic is added with the defaults most games start from, using the mod's own teams, areas,
- * kits and the game's roles where it needs them.
+ * kits and the game's roles where it needs them. A mechanic is offered only once its section
+ * file lists it (`./offered.ts`, B741).
  *
  * @packageDocumentation
  */
@@ -20,11 +21,12 @@ import {
   missingMechanics,
   roleDefault,
 } from './game-model';
+import { MECHANIC_OFFERED } from './offered';
 
 /** **Add something to this game**. */
 export function AddSomething(props: { parts: GameParts }) {
   const { parts } = props;
-  const missing = missingMechanics(parts.game);
+  const missing = missingMechanics(parts.game).filter((type) => MECHANIC_OFFERED[type]);
   const count = listOf(parts.game.mechanics).length;
   const extras = [
     ...(listOf(parts.game.roles).length === 0

@@ -1,6 +1,7 @@
 /**
- * The main-area sections of the Game Studio and the Kit Studio (ADR 0130 D3, ADR 0132), read
- * by `../studios.tsx` without loading either Studio (B732).
+ * The main-area sections of the Game Studio, the Kit Studio (ADR 0130 D3, ADR 0132; B732) and
+ * the Story Studio (ADR 0132 D4; B741 names them, B742 builds them), read by `../studios.tsx`
+ * without loading any of them.
  *
  * @packageDocumentation
  */
@@ -21,6 +22,17 @@ export const GAME_COMMON_SECTIONS: readonly string[] = [
   'game-shop',
   'game-border',
   'game-kit-on',
+  'game-start-spots',
+  'game-loot-refill',
+  'game-grace',
+  'game-healing',
+  'game-vanishing-floor',
+  'game-checkpoints',
+  'game-secret-roles',
+  'game-disguise',
+  'game-plots',
+  'game-themes',
+  'game-voting',
   'game-roles',
   'game-lobby',
   'game-round',
@@ -34,4 +46,16 @@ export const KIT_COMMON_SECTIONS: readonly string[] = [
   'kit-items',
   'kit-armour',
   'kit-effects',
+];
+
+/**
+ * The Story Studio's sections in the main area (B742 builds them): the steps as a chart with
+ * what the player sees, when the story starts and its tab, its people, and its steps.
+ */
+export const STORY_COMMON_SECTIONS: readonly string[] = [
+  'story-chart',
+  'story-player-view',
+  'story-start',
+  'story-people',
+  'story-steps',
 ];
