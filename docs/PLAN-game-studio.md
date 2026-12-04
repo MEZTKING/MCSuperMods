@@ -559,6 +559,20 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - The main session added their three Showcase flow cards (`showcase/flow-clips.ts`) and moved seven golden queries from `command:gameType:<id>` to `starter:<id>`.
 - For B749: search queries and the wizard `size` hints, audit lines for the five new sections, fixture and parity cases, guide limits. The AI prompt's starter list (4 failing tests in `ai-prompt-truth.game-studio.test.ts`) is owned by B749 part 3, with the prompt trims it needs.
 
+### B747's notes
+
+- TNT run, Parkour and Murder mystery are listed; mechanics `vanishing_floor`, `checkpoints`, `secret_roles`, win `first_to_finish`; examples Fuse Floor, Cloud Steps and Midnight Manor. Sections "A floor that disappears", "Checkpoints", "Secret roles"; win labels "Someone reaches the finish first" and "The time runs out: the most points wins".
+- The main session added the Showcase cards, the merged starter order in the library tests, and a `most_points` win in the Game Studio's full data.
+- For B749: search queries "tnt run", "parkour course", "checkpoints", "murder mystery", "secret roles", "best time"; wizard hints for floors ("how many floors", "layers", "levels") and the way back ("fall box", "back to checkpoint", "respawn at checkpoint"); parity cases (a stepped block red then air after `delay_ticks`, floors rebuilt between rounds; checkpoints in order, fall box and `/trigger` back, clock to the hundredth, `keep_best`; titles only to their own role, death messages off during a round, the detective kills the murderer); reserved objectives `msm_vanish`, `msm_cp`, `msm_clock`, `msm_back`, `msm_back_use`.
+- Follow-ups: the Floor section still offers a tool under a vanishing floor; `itemWords` reads `minecraft:tnt` as "Tnt"; under `role_dies` with winner innocent the detective is not tagged a winner; the lobby board check does not know `keep_best`; the sim ignores `show_death_messages`; `/tp` and `/fill` lines a practice player types show twice; a parkour game with way `free` has no winner.
+
+### B748's notes
+
+- Hide and seek and Build battle are listed; mechanics `disguise`, `plots`, `themes`, `voting`, win `most_points`; examples Bush Village and Theme Builders. Sections "Disguises", "Build plots", "Themes", "Voting", sharing one practice round (`game-sections/section-round.tsx`).
+- The main session added the Showcase cards and golden queries, awaited the validators in `games-skyblock.test.ts`, and listed `msm:story` in `KINDS_AWAITING_EXAMPLES` (B749 adds its per-kind example and removes that line).
+- For B749: queries "hide and seek", "disguise as a block", "build battle", "vote on builds", "build to a theme"; the audit lines and limits GL15, GL19, GL21; the nine parity cases in B748's report (disguise follows, the four ways to find, round end both ways, the seeker hold, plots rebuilt and moved back and cleared, themes by weight, voting early start and `skip_own`, `most_points` ties); reserved objectives `msm_disguise`, `msm_plot`, `msm_vote`, `msm_built`, `msm_points`; `GAME_TYPE_WORDS`' round flags for both types; a `build-battle` entry in `keywords.ts`.
+- The AI prompt's starter list (`packages/ai/src/prompt/game-studio.ts`, 4 failing tests in `ai-prompt-truth.game-studio.test.ts`) needs all eight batch 2 types: owned by B749 part 3.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.

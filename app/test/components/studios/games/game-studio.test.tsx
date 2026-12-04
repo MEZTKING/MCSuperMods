@@ -396,7 +396,10 @@ const RUN_PARTS = {
       at_death: 'keep',
     },
   ],
-  win: [{ type: 'first_to_finish' }],
+  win: [
+    { type: 'first_to_finish' },
+    { type: 'most_points', objective: 'demo:points', by: 'players' },
+  ],
 };
 const full = () => {
   const data = structuredClone(FULL_DATA) as unknown as {
