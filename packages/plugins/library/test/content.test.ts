@@ -123,7 +123,10 @@ const STARTER_IDS = [
   'lifesteal',
   'manhunt',
   'bed-wars',
+  'sky-battles',
   'spleef',
+  'survival-games',
+  'uhc',
   'skyblock',
   'one-block',
   'sky-islands',
@@ -353,7 +356,7 @@ const PLACEHOLDERS = new Set([
 ]);
 
 describe('project starters', () => {
-  it('lists the eighty-six starters in order', () => {
+  it('lists the eighty-nine starters in order', () => {
     expect(libraryStarters.map((starter) => starter.id)).toEqual(STARTER_IDS);
   });
 
@@ -363,7 +366,7 @@ describe('project starters', () => {
       'pack',
       'pack',
       'pack',
-      ...Array<string>(82).fill('content'),
+      ...Array<string>(85).fill('content'),
     ]);
   });
 
@@ -956,6 +959,9 @@ describe('every starter and example', () => {
       'manhunt',
       'bed-wars',
       'spleef',
+      'sky-battles',
+      'survival-games',
+      'uhc',
     ]);
   });
 
@@ -1228,9 +1234,11 @@ describe('structure and worldgen content', () => {
       'jigsaw_structure',
       'worldgen_pack',
       'scripted_ore',
-      // The game types whose arenas are structure templates (B733).
+      // The game types whose arenas are structure templates (B733, B746).
       'bed-wars',
+      'sky-battles',
       'spleef',
+      'survival-games',
       // The game flows whose islands, starts and arenas are structure templates (B557).
       'skyblock',
       'one-block',
@@ -1263,6 +1271,8 @@ describe('structure and worldgen content', () => {
       'example_game_four_kingdoms',
       'bed-wars',
       'spleef',
+      'sky-battles',
+      'survival-games',
       'example_flow_frost_realm',
       'example_popular_glowshard',
       'example_popular_sunken_crypt',
