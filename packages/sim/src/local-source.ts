@@ -77,17 +77,37 @@ import { Types2Area } from './blocks/types2/area.js';
 import { EXPLODE_TOOL, EXPLOSION_RADIUS } from './blocks/types2/tools.js';
 import { Types3Area } from './blocks/types3/area.js';
 import { TIME_LAPSE_TICKS } from './blocks/weathering.js';
+import { readTemplateBlockEntities } from './command-blocks/data.js';
+import { CommandBlockEngine, type CommandBlockStatus } from './command-blocks/engine.js';
 import type { CommandsTarget } from './commands/catalogue.js';
+import {
+  containerItems,
+  containerSize,
+  itemsWords,
+  pendingLootTable,
+  unpackLootTable,
+} from './commands/containers.js';
 import { FunctionEngine, type FunctionRun } from './commands/functions.js';
+import { FIRST_THING_ID } from './commands/games-commands.js';
 import { PREVIEW_PLAYER_NAME } from './commands/parse.js';
 import type { ChatLine } from './commands/run.js';
-import { countKill } from './commands/vanilla.js';
+import {
+  FALLING_BLOCK,
+  INTERACTION,
+  interactionBoxes,
+  type ThingView,
+  thingViews,
+  tickThings,
+  touchInteraction,
+} from './commands/things.js';
+import { countKill, holdsData, PREVIEW_PLAYER_UUID, parseSnbt } from './commands/vanilla.js';
 import { type ControlsTarget, SimControls } from './controls/controls.js';
 import { readBoats, withBoats } from './entities/boats.js';
 import { buildEntityCatalogue, type EntityCatalogue } from './entities/catalogue.js';
 import { EntityWorld } from './entities/entity-world.js';
 import { Mobs2Area } from './entities/mobs2.js';
 import type { EntityHit } from './entities/spawn.js';
+import { pickEntityBox } from './entities/spawn.js';
 import { SimRandom } from './entities/wander.js';
 import { type Firing, type ItemStack, PLAYER, type SimInventory } from './events/actions.js';
 import { type RuleBookInfo, readEventDefinitions } from './events/definitions.js';
@@ -112,13 +132,13 @@ import {
   type GroundKind,
   groundState,
 } from './grounds/ground.js';
-import { applyItemModifier } from './loot/api.js';
+import { applyItemModifier, rollLoot } from './loot/api.js';
 import type { BlockLookup } from './player/collide.js';
 import { REACH } from './player/constants.js';
 import { IDLE_INPUT, PlayerController, type PlayerInput } from './player/controller.js';
 import { adjacentPos, lookDirection, type PickResult, pick } from './player/pick.js';
 import type { CommandActor } from './players/actor.js';
-import { PracticePlayers } from './players/practice.js';
+import { entityConditionMatches, PracticePlayers } from './players/practice.js';
 import { type EvalContext, type Situation, testPredicate } from './predicates/api.js';
 import { unsupportedWords } from './predicates/words.js';
 import type { ScriptApiDescription } from './script/api.js';
@@ -194,6 +214,11 @@ export interface LocalSourceOptions {
   readonly vanillaData?: DataLookup;
   /** The project's games elements and structure templates (B558); none by default. */
   readonly games?: GamesProject;
+  /**
+   * The structure templates' own data by template id (B744): their `block_entities` are written
+   * where `place template` puts them (a command block keeps its command).
+   */
+  readonly templateData?: ReadonlyMap<string, unknown>;
 }
 
 /** How the local source runs scripts (B400). */
@@ -350,6 +375,13 @@ export class LocalWorldSource implements WorldSource {
   /** Vanilla ids of the loaded ground: summed up in one line, not one line each. */
   private groundIds = new Set<string>();
   private vanillaData: DataLookup | undefined;
+  /** Command blocks (B744). */
+  private readonly commandBlocksNow: CommandBlockEngine;
+  /** Each structure template's block entities, by template id (B744). */
+  private templateEntities = new Map<
+    string,
+    { readonly pos: BlockPos; readonly data: JsonObject }[]
+  >();
   private evalNow: { readonly files: SimFiles; readonly ctx: EvalContext } | null = null;
 
   /** The log every part of the simulation writes to; lines go out as `log` events. */
@@ -594,7 +626,8 @@ export class LocalWorldSource implements WorldSource {
           return tag.dropped ? undefined : tag.members.map((member) => member.id);
         },
         data: () => this.evalContext().lookup,
-        placeTemplate: (id, corner, origin) => this.games.placeTemplate(id, corner, origin),
+        placeTemplate: (id, corner, origin) => this.placeTemplate(id, corner, origin),
+        rollLoot: (id, situation) => this.rollTable(id, situation),
         modifyItem: (modifier, stack) => this.modifyItem(modifier, stack),
         // B728: deaths are settled by the practice players' controller after the action or tick.
         playerDied: (victim, killer) => this.practice.died(victim, killer),
@@ -628,6 +661,22 @@ export class LocalWorldSource implements WorldSource {
       blockName: (id) => this.nameOf(id),
       died: (victim, killer) => this.playerDeath(victim, killer),
     });
+    const games = this.functions.state.games;
+    this.commandBlocksNow = new CommandBlockEngine({
+      world: this.world,
+      log: this.log,
+      trace: this.traceNow,
+      now: () => this.ticks,
+      run: (command, at) =>
+        this.functions.runLine(command, { as: null, at, quiet: true }).result === 'ran',
+      rule: (name) => games.rule(name),
+      // The target's rule names are set with the files (`games.rules`), so they are read late.
+      get knownRules() {
+        return games.rules.known;
+      },
+      effect: (effect) => this.emit({ type: 'effect', effect }),
+    });
+    this.setTemplateData(options.templateData ?? new Map());
     this.parity2.commands.useFunctions({
       runLine: (line) => this.functions.runChatLine(line),
       runFunction: (id, args, origin) => this.functions.runFunction(id, { args, origin }).answer,
@@ -911,6 +960,151 @@ export class LocalWorldSource implements WorldSource {
     return this.triggers.chance;
   }
 
+  /** A command block with what it did last (B744; the app's chip), or `undefined`. */
+  commandBlockAt(pos: BlockPos): CommandBlockStatus | undefined {
+    return this.commandBlocksNow.status(pos);
+  }
+
+  /** How many commands command blocks have run (B744). */
+  get commandBlockRuns(): number {
+    return this.commandBlocksNow.runs;
+  }
+
+  /** The displays, interactions and falling blocks commands summoned, as the view draws them (B744). */
+  get things(): readonly ThingView[] {
+    return thingViews(this.functions.state.games);
+  }
+
+  /**
+   * The structure templates' own data by template id (B744): their `block_entities` are written
+   * where `place template` and the games' templates put them.
+   */
+  setTemplateData(templates: ReadonlyMap<string, unknown>): void {
+    this.templateEntities = new Map();
+    for (const [id, data] of templates) {
+      const entities = readTemplateBlockEntities(data, parseSnbt);
+      if (entities.length > 0) this.templateEntities.set(id, entities);
+    }
+  }
+
+  /** `place template` (B558) and then the template's block entities (B744, K29). */
+  private placeTemplate(
+    id: string,
+    corner: BlockPos,
+    origin: SimOrigin | undefined,
+  ): number | undefined {
+    const placed = this.games.placeTemplate(id, corner, origin);
+    if (placed === undefined) return placed;
+    for (const one of this.templateEntities.get(id) ?? []) {
+      const pos = { x: corner.x + one.pos.x, y: corner.y + one.pos.y, z: corner.z + one.pos.z };
+      if (this.world.get(pos) === null) continue;
+      const known = this.world.blockEntity(pos) ?? {};
+      this.world.setBlockEntity(pos, { ...known, ...(structuredClone(one.data) as JsonObject) });
+    }
+    return placed;
+  }
+
+  /** Rolls a loot table with the preview's own loot (B744's `loot` and containers, K27). */
+  private rollTable(
+    id: string,
+    situation: Situation,
+  ): { stacks: ItemStack[]; unsupported: string[] } | undefined {
+    const ctx = this.evalContext();
+    const file = ctx.lookup(this.target.folders.data.loot_table, id);
+    if (file === undefined) return undefined;
+    const roll = rollLoot(file, situation, ctx);
+    return {
+      stacks: roll.stacks.map((stack) => {
+        const components: Record<string, Json> = { ...(stack.components ?? {}) };
+        if (stack.enchantments !== undefined && Object.keys(stack.enchantments).length > 0) {
+          components['minecraft:enchantments'] = { ...stack.enchantments };
+        }
+        return {
+          id: stack.id,
+          count: stack.count,
+          ...(Object.keys(components).length === 0 ? {} : { components }),
+        };
+      }),
+      unsupported: roll.unsupported.map(unsupportedWords),
+    };
+  }
+
+  /**
+   * A block whose kept data holds items (a chest, barrel, ...): its loot table is rolled the first
+   * time it is opened (K27), and its items said in words. `undefined` for any other block.
+   */
+  private openContainerData(pos: BlockPos, state: BlockState): string | undefined {
+    const data = this.world.blockEntity(pos);
+    if (data === undefined || !holdsData(state.name)) return undefined;
+    const name = this.nameOf(state.name);
+    const size = containerSize(state.name);
+    const pending = pendingLootTable(data);
+    if (pending !== undefined) {
+      const situation: Situation = {
+        context: 'minecraft:chest',
+        position: [pos.x + 0.5, pos.y + 0.5, pos.z + 0.5],
+        dimension: 'minecraft:overworld',
+        weather: { raining: false, thundering: false },
+        time: { clock: 'minecraft:overworld', ticks: this.traders.timeOfDay },
+      };
+      const unpacked = unpackLootTable(data, size, (table) => {
+        const roll = this.rollTable(table, situation);
+        for (const why of roll?.unsupported ?? []) this.log.onlyInMinecraft(why);
+        return roll?.stacks;
+      });
+      if (unpacked !== undefined && unpacked.stacks === undefined) {
+        this.log.onlyInMinecraft(`the loot table ${unpacked.table} (no file of it is known here)`);
+      } else if (unpacked !== undefined) {
+        this.log.info(`${name} rolled its loot table ${unpacked.table} as you opened it.`);
+      }
+    }
+    if (data.Items === undefined && pending === undefined) return undefined;
+    const words = itemsWords(containerItems(data), (id) => this.itemName(id));
+    return `${name} holds ${words}.`;
+  }
+
+  /** Falling blocks fall and land (B744). */
+  private tickThings(): void {
+    const games = this.functions.state.games;
+    if (games.things.size === 0) return;
+    let falling = false;
+    for (const thing of games.things.values()) {
+      if (thing.type === FALLING_BLOCK) {
+        falling = true;
+        break;
+      }
+    }
+    if (!falling) return;
+    tickThings(games, this.world, (pos, block) => {
+      const normal = this.blockCatalogue.normalise(block);
+      return normal !== null && this.world.set(pos, normal);
+    });
+  }
+
+  /**
+   * You hit or used a thing (B744): an interaction keeps who it was (`attack` or `interaction`)
+   * and the project's advancements for hitting or using one are granted.
+   */
+  private touchThing(id: number, how: 'attack' | 'interaction'): void {
+    const games = this.functions.state.games;
+    const thing = games.things.get(id);
+    if (thing === undefined || thing.type !== INTERACTION) return;
+    touchInteraction(thing, how, PLAYER, PREVIEW_PLAYER_UUID, this.ticks);
+    this.log.info(how === 'attack' ? 'You hit the interaction.' : 'You used the interaction.');
+    const trigger =
+      how === 'attack' ? 'minecraft:player_hurt_entity' : 'minecraft:player_interacted_with_entity';
+    for (const advancement of this.functions.projectAdvancements()) {
+      for (const [criterion, one] of Object.entries(advancement.triggers ?? {})) {
+        if (one.trigger !== trigger) continue;
+        if (!entityConditionMatches(one.conditions.entity, INTERACTION, this.log)) continue;
+        this.functions.runLine(
+          `advancement grant ${PREVIEW_PLAYER_NAME} only ${advancement.id} ${criterion}`,
+          { as: null, quiet: true },
+        );
+      }
+    }
+  }
+
   /** `always` ("Run every time"), `never` or `random` (seeded) for trigger chances. */
   setChanceMode(mode: ChanceMode): void {
     this.triggers.setChanceMode(mode);
@@ -1076,6 +1270,9 @@ export class LocalWorldSource implements WorldSource {
   tick(): void {
     this.ticks += 1;
     this.functions.tick();
+    // B744 (K29): command blocks run after the tick function; then things fall.
+    this.commandBlocksNow.tick();
+    this.tickThings();
     // The games' join and generator follow the functions (B558); then the practice players walk
     // and fall, and deaths are settled (B728).
     this.games.tick();
@@ -1206,7 +1403,16 @@ export class LocalWorldSource implements WorldSource {
         : floorHit === null || blockHit.distance <= floorHit.distance
           ? blockHit
           : floorHit;
-    const entity = this.entities.pick(eye, direction, REACH);
+    const mob = this.entities.pick(eye, direction, REACH);
+    // B744: an interaction can be pointed at, hit and used like a mob (its id is a thing's).
+    const touchable = pickEntityBox(
+      interactionBoxes(this.functions.state.games),
+      eye,
+      direction,
+      REACH,
+    );
+    const entity =
+      touchable !== null && (mob === null || touchable.distance < mob.distance) ? touchable : mob;
     const vehicle = this.vehicles.pick(eye, direction, REACH);
     if (
       vehicle !== null &&
@@ -1313,6 +1519,7 @@ export class LocalWorldSource implements WorldSource {
     this.mobs2.clear();
     this.functions.clear();
     this.games.clear();
+    this.commandBlocksNow.reset();
     this.traceNow.clear();
     this.emit({ type: 'entities', entities: [] });
     this.log.info('You cleared the area.');
@@ -1321,6 +1528,7 @@ export class LocalWorldSource implements WorldSource {
   /** Stops listening to the world; the source should not be used afterwards. */
   dispose(): void {
     this.unsubscribeWorld();
+    this.commandBlocksNow.dispose();
     this.scripts?.dispose();
     this.listeners.clear();
   }
@@ -1366,7 +1574,13 @@ export class LocalWorldSource implements WorldSource {
     if (target !== null && !secondaryUse) {
       // Cauldrons and buckets or bottles (B540).
       if (this.fluids.useCauldron(action.pos, item)) return;
+      // B744 (K27): a container's kept items, with a loot table rolled when first opened.
+      const contents = this.openContainerData(action.pos, target);
       let taken = this.openScreen(action.pos, target);
+      if (!taken && contents !== undefined) {
+        this.log.info(contents);
+        taken = true;
+      }
       // Pots, potted plants in project pots and berries first (B519), then vanilla parity 2.
       if (block !== undefined && this.parity3.use(action.pos, target, block, item).taken) {
         taken = true;
@@ -1490,6 +1704,10 @@ export class LocalWorldSource implements WorldSource {
    * the merchant screen of a trader (B483), then its `msm:on_interact`.
    */
   private interact(id: number): void {
+    if (id >= FIRST_THING_ID) {
+      this.touchThing(id, 'interaction');
+      return;
+    }
     const mob = this.entities.entity(id);
     if (mob === undefined) return;
     if (this.scripts?.hears('entity.interact') === true) {
@@ -1583,6 +1801,10 @@ export class LocalWorldSource implements WorldSource {
 
   /** A hit removes the mob (B393) and fires its `msm:on_death`. */
   private hit(id: number): void {
+    if (id >= FIRST_THING_ID) {
+      this.touchThing(id, 'attack');
+      return;
+    }
     const mob = this.entities.entity(id);
     if (mob === undefined) return;
     const type = mob.kind.id;

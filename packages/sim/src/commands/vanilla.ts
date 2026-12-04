@@ -48,6 +48,7 @@
 import type { Json, JsonObject } from '@msm/plugin-api';
 import type { BlockCatalogue } from '../blocks/catalogue.js';
 import { updateNeighbours } from '../blocks/neighbours.js';
+import { commandBlockDefaults, commandBlockKind } from '../command-blocks/data.js';
 import { plainEntityName } from '../entities/catalogue.js';
 import type { EntityWorld } from '../entities/entity-world.js';
 import type { SimRandom } from '../entities/wander.js';
@@ -86,6 +87,7 @@ import {
   storedNumber,
 } from './games-commands.js';
 import { PREVIEW_PLAYER_NAME } from './parse.js';
+import { thingApproximation, thingLook } from './things.js';
 
 /**
  * The command names Try it runs since B606 (some forms of them are still said; see the module
@@ -1420,7 +1422,9 @@ function putBlockEntity(
   nbt: JsonObject | undefined,
 ): void {
   if (nbt === undefined || rc.host.world.get(pos)?.name !== name) return;
-  rc.host.world.setBlockEntity(pos, structuredClone(nbt) as JsonObject);
+  // A command block's data keeps the game's own fields beside the ones given (K29).
+  const base = commandBlockKind(name) === undefined ? {} : commandBlockDefaults();
+  rc.host.world.setBlockEntity(pos, { ...base, ...(structuredClone(nbt) as JsonObject) });
 }
 
 /**
@@ -2305,10 +2309,16 @@ function summonThing(
     own.add(tag);
     rc.state.tags.set(key, own);
   }
-  rc.only(
-    `how ${plainEntityName(type)} looks and acts (Try it keeps it for commands but does not draw it)`,
-    src.origin,
-  );
+  // B744: markers, displays, interactions and falling blocks are drawn and act (`things.ts`).
+  if (thingLook(type) === undefined) {
+    rc.only(
+      `how ${plainEntityName(type)} looks and acts (Try it keeps it for commands but does not draw it)`,
+      src.origin,
+    );
+  } else {
+    const approx = thingApproximation(type);
+    if (approx !== undefined) rc.only(approx, src.origin);
+  }
   rc.feedback(`Summoned new ${plainEntityName(type)}.`, src.origin);
   return ok();
 }

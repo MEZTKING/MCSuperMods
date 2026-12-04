@@ -305,6 +305,16 @@ export interface FunctionRun {
 }
 
 /** What the chat box shows for a line of the game's own commands. */
+/** How {@link FunctionEngine.runLine} runs a line. */
+export interface RunLineOptions {
+  /** Who runs it: the player when absent, the server for `null` (a command block, B744). */
+  readonly as?: CommandActor | null;
+  /** Leaves the command's own answer out of the log. */
+  readonly quiet?: boolean;
+  /** Where it runs (area coordinates; a command block's centre, B744). */
+  readonly at?: Vec3;
+}
+
 export interface VanillaChatAnswer {
   readonly result: 'ran' | 'error' | 'game';
   readonly answer: readonly string[];
@@ -488,17 +498,11 @@ export class FunctionEngine {
    * (a practice player types too) or the server (`null`), with its own answer logged unless
    * `quiet`.
    */
-  runLine(
-    line: string,
-    options: { readonly as?: CommandActor | null; readonly quiet?: boolean } = {},
-  ): VanillaChatAnswer {
+  runLine(line: string, options: RunLineOptions = {}): VanillaChatAnswer {
     return this.outermost(() => this.runLineNow(line, options));
   }
 
-  private runLineNow(
-    line: string,
-    options: { readonly as?: CommandActor | null; readonly quiet?: boolean },
-  ): VanillaChatAnswer {
+  private runLineNow(line: string, options: RunLineOptions): VanillaChatAnswer {
     const text = line.trim().replace(/^\//, '');
     const compiled = this.compile(text);
     if (!compiled.ok) {
@@ -523,7 +527,12 @@ export class FunctionEngine {
     let outcome: Outcome | undefined;
     if (this.spend(mode)) {
       const source =
-        options.as === undefined ? this.playerSource() : this.sourceFor({ as: options.as });
+        options.as === undefined && options.at === undefined
+          ? this.playerSource()
+          : this.sourceFor({
+              ...(options.as === undefined ? {} : { as: options.as }),
+              ...(options.at === undefined ? {} : { at: options.at }),
+            });
       outcome = runCompiled(compiled.run, this.context(mode), source);
       if (outcome.calls !== undefined) this.drain(this.framesFor(outcome.calls, null, mode), mode);
     }

@@ -41,6 +41,7 @@
  */
 
 import type { Json, JsonObject } from '@msm/plugin-api';
+import { COMMAND_BLOCKS_WORK_RULE, MAX_SEQUENCE_RULE } from '../command-blocks/engine.js';
 import type { ItemStack, SimInventory } from '../events/actions.js';
 import { type CommandActor, isPlayerActor } from '../players/actor.js';
 import { PracticeRoster } from '../players/roster.js';
@@ -144,6 +145,15 @@ export interface SimThing {
   /** Who last used it (an interaction's `execute on target`, B744). */
   target?: CommandActor;
 }
+
+/**
+ * Game rules Try it obeys besides keeping the inventory: the command block rules (B744, K29),
+ * read by name and kept to their defaults on a target whose rule list lacks them.
+ */
+export const OBEYED_RULES: readonly string[] = Object.freeze([
+  COMMAND_BLOCKS_WORK_RULE,
+  MAX_SEQUENCE_RULE,
+]);
 
 /** Things are numbered from here, past any mob the preview spawns, so their UUIDs stay apart. */
 export const FIRST_THING_ID = 1_000_000;
@@ -1502,9 +1512,9 @@ export function gamesCommands(
       else throw kit.badLine(`Invalid value '${value}'`);
       games.gameRules.set(name, parsed);
       rc.feedback(`Gamerule ${name} is now set to: ${value}`, src.origin);
-      if (name !== games.rules.keepInventory) {
+      if (name !== games.rules.keepInventory && !OBEYED_RULES.includes(name)) {
         rc.only(
-          `what the game rule ${name} does (Try it keeps it; it obeys the keep-inventory rule)`,
+          `what the game rule ${name} does (Try it keeps it; it obeys the keep-inventory rule and the command block rules)`,
           src.origin,
         );
       }
