@@ -27,7 +27,7 @@ import {
   parseCommandLine,
   valueWords,
 } from './parse.js';
-import { PREVIEW_PLAYER_UUID, VANILLA_COMMANDS } from './vanilla.js';
+import { BATCH2_COMMAND_NAMES, PREVIEW_PLAYER_UUID, VANILLA_COMMANDS } from './vanilla.js';
 
 /** What the runner works with. */
 export interface CommandHost {
@@ -152,6 +152,7 @@ export class CommandRunner {
       !ours &&
       (VANILLA_COMMANDS.includes(literal) ||
         GAMES_COMMAND_NAMES.includes(literal) ||
+        BATCH2_COMMAND_NAMES.includes(literal) ||
         this.vanilla.includes(literal))
     ) {
       const done = functions.runLine(typed);

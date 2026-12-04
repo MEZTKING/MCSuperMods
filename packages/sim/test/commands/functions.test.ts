@@ -192,7 +192,12 @@ describe('the game commands of the chat box', () => {
     expect(run(source, '/tag @s list').answer).toEqual(['Tags: hero']);
     run(source, '/tag @s remove hero');
     expect(run(source, '/tag @s list').answer).toEqual(['There are no tags.']);
-    expect(run(source, '/scoreboard players display name @s jumps x').result).toBe('game');
+    // B744 (K31): display names and number formats are kept per holder.
+    run(source, '/scoreboard objectives add jumps dummy');
+    expect(run(source, '/scoreboard players display numberformat @s jumps fixed "x"').result).toBe(
+      'ran',
+    );
+    expect(source.functions.state.holderDisplays.get('jumps\nPlayer')?.numberFormat).toBeDefined();
   });
 
   it('reads named entity data and stores it', () => {
@@ -205,7 +210,10 @@ describe('the game commands of the chat box', () => {
     expect(run(source, '/data get entity @s Pos[1]').result).toBe('ran');
     expect(run(source, '/data get entity @s Inventory').result).toBe('ran');
     expect(run(source, '/data get entity @s Brain').result).toBe('error');
-    expect(run(source, '/data merge entity @s {}').result).toBe('game');
+    // The game's own refusal (B744 lets `data` write blocks and things).
+    expect(run(source, '/data merge entity @s {}').answer).toEqual([
+      'Unable to modify player data',
+    ]);
   });
 
   it('shows dialogs by name', () => {
@@ -374,7 +382,7 @@ describe('functions', () => {
         fn('travel', [
           'execute in fx:sky run locate biome minecraft:plains',
           'locate biome minecraft:plains',
-          'forceload add 0 0',
+          'place feature minecraft:oak ~ ~ ~',
           'say still here',
         ]),
       ]),
@@ -383,7 +391,7 @@ describe('functions', () => {
     source.runFunction('fx:travel');
     expect(lines()).toContain('[Player] still here');
     expect(only().filter((line) => line.includes('/locate'))).toHaveLength(1);
-    expect(only().filter((line) => line.includes('/forceload'))).toHaveLength(1);
+    expect(only().filter((line) => line.includes('/place feature'))).toHaveLength(1);
   });
 
   it('runs a project command through its function in the chat box', () => {

@@ -2,7 +2,14 @@
  * The test area's blocks (ADR 0085 D2, D11): a dense grid of palette indices over the area,
  * with change events by 8-block chunk so the view rebuilds only what changed (B385 chose
  * `chunkSize: 8`). Air is `null`. Pure and deterministic; it knows nothing about block types.
+ *
+ * Block entities (B744, ADR 0132 K29): a block's own data (a command block's `Command` and
+ * `auto`, a chest's `Items` and `LootTable`) is kept per position as an SNBT compound read into
+ * JSON. It goes with its block: setting a different block (or air) at the position drops it, and
+ * changing only the block's properties keeps it, as the game keeps a command block's data when
+ * its `conditional` changes.
  */
+import type { Json, JsonObject } from '@msm/plugin-api';
 import { AREA_SIZE_X, AREA_SIZE_Y, AREA_SIZE_Z, type BlockPos, type BlockState } from '../types.js';
 
 /** The edge of one chunk in blocks, as the view meshes the area (B385). */
@@ -24,6 +31,9 @@ export interface WorldChange {
   readonly previous: BlockState | null;
   readonly chunk: ChunkPos;
 }
+
+/** A block's own data (its block entity), as a compound read from SNBT. */
+export type BlockEntityData = Record<string, Json>;
 
 /** Receives every change of a {@link SimWorld}, in the order they happen. */
 export type WorldChangeListener = (change: WorldChange) => void;
@@ -78,6 +88,8 @@ export class SimWorld {
   private readonly listeners = new Set<WorldChangeListener>();
   private readonly dirty = new Map<string, ChunkPos>();
   private filled = 0;
+  /** Block entities by cell index (B744). */
+  private readonly entities = new Map<number, BlockEntityData>();
 
   /** An empty area, by default the size of ADR 0085 (48 by 32 by 48). */
   constructor(sizeX = AREA_SIZE_X, sizeY = AREA_SIZE_Y, sizeZ = AREA_SIZE_Z) {
@@ -133,6 +145,12 @@ export class SimWorld {
     const before = this.cells[i] as number;
     const after = state === null ? 0 : this.paletteSlot(state);
     if (before === after) return false;
+    // B744: a block entity goes with its block; a change of properties keeps it.
+    if (this.entities.has(i)) {
+      const was = this.palette[before];
+      const next = after === 0 ? null : this.palette[after];
+      if (was == null || next == null || was.name !== next.name) this.entities.delete(i);
+    }
     this.cells[i] = after;
     if (before === 0) this.filled += 1;
     if (after === 0) this.filled -= 1;
@@ -159,6 +177,41 @@ export class SimWorld {
     return slot;
   }
 
+  /**
+   * The block entity at a position (B744), or `undefined` when it has none. The object is the
+   * world's own: code that changes a field in place (a command block's `SuccessCount`) changes
+   * the kept data.
+   */
+  blockEntity(pos: BlockPos): BlockEntityData | undefined {
+    if (!this.inBounds(pos)) return undefined;
+    return this.entities.get(this.index(pos));
+  }
+
+  /**
+   * Sets (or with `undefined` removes) the block entity at a position. A position outside the
+   * area, or one that holds air, keeps nothing and returns false.
+   */
+  setBlockEntity(pos: BlockPos, data: JsonObject | undefined): boolean {
+    if (!this.inBounds(pos)) return false;
+    const i = this.index(pos);
+    if (data === undefined) return this.entities.delete(i);
+    if (this.cells[i] === 0) return false;
+    this.entities.set(i, data as BlockEntityData);
+    return true;
+  }
+
+  /** Every block entity with its position, in the grid's order (y, then z, then x). */
+  blockEntities(): { pos: BlockPos; data: BlockEntityData }[] {
+    const out: { pos: BlockPos; data: BlockEntityData; i: number }[] = [];
+    for (const [i, data] of this.entities) {
+      const x = i % this.sizeX;
+      const z = Math.floor(i / this.sizeX) % this.sizeZ;
+      const y = Math.floor(i / (this.sizeX * this.sizeZ));
+      out.push({ pos: { x, y, z }, data, i });
+    }
+    return out.sort((a, b) => a.i - b.i).map(({ pos, data }) => ({ pos, data }));
+  }
+
   /** How many positions hold a block. */
   get count(): number {
     return this.filled;
@@ -177,9 +230,10 @@ export class SimWorld {
     }
   }
 
-  /** Empties the area, one change event per block removed. */
+  /** Empties the area, one change event per block removed (block entities go too). */
   clear(): void {
     for (const { pos } of [...this.blocks()]) this.set(pos, null);
+    this.entities.clear();
   }
 
   /** Starts listening to changes. Returns a function that stops it. */
