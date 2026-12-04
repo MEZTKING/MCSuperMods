@@ -29,7 +29,11 @@ import {
   stepWords,
 } from '../../../src/renderer/src/gamehub/rounds';
 import { sidebarNumber } from '../../../src/renderer/src/tryit/games/GamesPanel';
-import { choicesFor, practiceOffers } from '../../../src/renderer/src/tryit/games/PracticePlayers';
+import {
+  choicesFor,
+  moreChoicesFor,
+  practiceOffers,
+} from '../../../src/renderer/src/tryit/games/PracticePlayers';
 import { BED_STATES, BED_WARS, element, lowered } from './round-support';
 
 const PADS = [
@@ -171,7 +175,10 @@ describe('the panel’s practice players 2', () => {
     const views = source.practice.views();
     const ann = views.find((one) => one.name === 'Ann');
     if (ann === undefined) throw new Error('no Ann');
-    const labels = choicesFor(ann, views, [], offers).map((one) => one.label);
+    const labels = [
+      ...choicesFor(ann, views, [], offers),
+      ...moreChoicesFor(ann, views, offers),
+    ].map((one) => one.label);
     expect(labels).toEqual(
       expect.arrayContaining([
         'Says ready',

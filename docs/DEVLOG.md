@@ -13388,7 +13388,7 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - The app:
   - Round scripts gain steps for each new action, each with its own words ("Sam is ready.", "Ann voted 4 for Bob’s plot.").
   - A game whose lobby has team areas or a ready rule starts from the lobby. The players walk into their teams' areas and say ready, and the script's clock starts when the countdown runs. A floor is put under a bare lobby, and the runner says so.
-  - The Try it panel offers each new action.
+  - The Try it panel offers each new action in a second menu, "More for …", so the batch 1 menu stays as it was.
   - The Try it sidebar shows each holder's fixed number format.
   - The Lobby section has the building picker in the main view, team areas, ready and the board.
   - The Lobby section's live view plays the lobby headless and draws it from above: the team areas in their colours, the players on their teams, "Ready: 4 of 4, and the countdown runs.", and the board.
