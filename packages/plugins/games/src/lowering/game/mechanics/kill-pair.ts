@@ -240,6 +240,99 @@ export function killPairFiles(build: MechanicBuild): OutputFile[] {
   ];
 }
 
+/**
+ * How a kill was made (B747, the B740 spike's K24): the killing blow carried the damage type tag
+ * `#minecraft:is_projectile` (an arrow from a bow) or did not (a sword, a hand). Kept on the
+ * holder `#<path>.<prefix>.how` while the hook `<prefix>/scored` runs: {@link KILL_BY_BLOW} or
+ * {@link KILL_BY_SHOT}.
+ */
+export const KILL_BY_BLOW = 1;
+export const KILL_BY_SHOT = 2;
+
+/** The two ways a kill is told apart, with the advancement's file name and the holder's value. */
+const KILL_WAYS = Object.freeze([
+  { name: 'blow', projectile: false, how: KILL_BY_BLOW },
+  { name: 'shot', projectile: true, how: KILL_BY_SHOT },
+] as const);
+
+/**
+ * A kill pair that also tells a shot from a blow (B747; K24): two advancements under `<prefix>/`
+ * (`<prefix>/blow` and `<prefix>/shot`), each on the killer's `minecraft:player_killed_entity` of
+ * a player with the killing blow's `#minecraft:is_projectile` `false` or `true`
+ * (`TargetFacts.dataForms.player_killed_by_projectile`, plugin API 1.33.0), so exactly one fires a
+ * kill. Its reward (`<prefix>/<way>/killer`, as the killer) revokes it, keeps how on the holder
+ * `#<path>.<prefix>.how` and, while a round is played and the killer is in it, tags the victim
+ * `<prefix>.victim` (paired as {@link killPairFiles} pairs: the nearest player in the round whose
+ * death the round has not yet seen) and runs the hook `<prefix>/scored` as the killer; the tag
+ * comes off after. Its own names, so a game may have it beside the hearts' kill pair.
+ */
+export function killHowFiles(build: MechanicBuild, prefix: string): OutputFile[] {
+  const { names, target, form } = build;
+  const victimNow = names.tag(`${prefix.replaceAll('/', '.')}.victim`);
+  const how = `${prefix.replaceAll('/', '.')}.how`;
+  const victim = `@a[tag=${names.tag('in')},tag=!${victimNow},scores={${names.deaths}=1..},sort=nearest,limit=1]`;
+  const files: OutputFile[] = [];
+  for (const way of KILL_WAYS) {
+    const advancement = build.jsonId(`${prefix}/${way.name}`);
+    const criterion = fillDataForm(target, 'player_killed_by_projectile', {
+      entity_condition: fillDataForm(target, 'entity_is_type', { entity_type: 'minecraft:player' }),
+      expected: way.projectile,
+    });
+    files.push(
+      build.jsonFile(
+        'advancement',
+        `${prefix}/${way.name}`,
+        advancementOf('killed_player', criterion, names.fn(`${prefix}/${way.name}/killer`)),
+      ),
+      build.file(`${prefix}/${way.name}/killer`, [
+        form('advancement_revoke_only', { players: '@s', advancement }),
+        build.setHolder(how, way.how),
+        build.ifPlaying(
+          form('if_entity_run', {
+            entities: `@s[tag=${names.tag('in')}]`,
+            command: build.run(`${prefix}/pair`),
+          }),
+        ),
+      ]),
+    );
+  }
+  files.push(
+    build.file(`${prefix}/pair`, [
+      form('tag_add', { entities: victim, tag: victimNow }),
+      form('if_entity_run', {
+        entities: `@a[tag=${victimNow}]`,
+        command: build.hookOf(`${prefix}/scored`),
+      }),
+      form('tag_remove', { entities: '@a', tag: victimNow }),
+    ]),
+    build.ownHookFile(`${prefix}/scored`),
+  );
+  return files;
+}
+
+/** The tag of the victim while the hook of {@link killHowFiles} runs. */
+export const killHowVictimTag = (names: GameNames, prefix: string): string =>
+  names.tag(`${prefix.replaceAll('/', '.')}.victim`);
+
+/** The holder telling how the kill was made, for the hook of {@link killHowFiles}. */
+export const killHowHolder = (prefix: string): string => `${prefix.replaceAll('/', '.')}.how`;
+
+/** The ids of {@link killHowFiles}. */
+export function addKillHowIds(
+  list: IdList,
+  names: GameNames & { readonly namespace: string },
+  prefix: string,
+): void {
+  addGameIds(
+    list,
+    names,
+    [...KILL_WAYS.map((way) => `${prefix}/${way.name}/killer`), `${prefix}/pair`],
+    [`${prefix}/scored`],
+  );
+  list.add('advancement', ...KILL_WAYS.map((way) => names.fn(`${prefix}/${way.name}`)));
+  list.add('tag', killHowVictimTag(names, prefix));
+}
+
 /** The text of `count` hearts: "a heart", "2 hearts". */
 export const heartsText = (count: number): string => (count === 1 ? 'a heart' : `${count} hearts`);
 

@@ -13,6 +13,7 @@ import { lowerKit } from '../kit';
 import { GAMES_FUNCTION_ROOT, splitId } from '../shared-functions';
 import { lobbyFiles } from './lobby';
 import { borderGeneratedIds } from './mechanics/border';
+import { checkpointsGeneratedIds } from './mechanics/checkpoints';
 import { eliminationGeneratedIds } from './mechanics/elimination';
 import { fallOutGeneratedIds } from './mechanics/fall-out';
 import { floorGeneratedIds } from './mechanics/floor';
@@ -21,9 +22,11 @@ import { headStartGeneratedIds } from './mechanics/head-start';
 import { heartsGeneratedIds } from './mechanics/hearts';
 import type { MechanicIds } from './mechanics/kill-pair';
 import { kitOnGeneratedIds } from './mechanics/kit-on';
+import { secretRolesGeneratedIds } from './mechanics/secret-roles';
 import { shopGeneratedIds } from './mechanics/shop';
 import { teamBaseGeneratedIds } from './mechanics/team-base';
 import { trackerGeneratedIds } from './mechanics/tracker';
+import { vanishingFloorGeneratedIds } from './mechanics/vanishing-floor';
 import { readGame } from './names';
 import { rolesFiles } from './roles';
 import { roundFiles } from './round';
@@ -82,6 +85,10 @@ const MECHANIC_IDS: Readonly<Record<string, MechanicIds>> = Object.freeze({
   shop: shopGeneratedIds,
   border: borderGeneratedIds,
   kit_on: kitOnGeneratedIds,
+  // B747: the floor that disappears, checkpoints, secret roles.
+  vanishing_floor: vanishingFloorGeneratedIds,
+  checkpoints: checkpointsGeneratedIds,
+  secret_roles: secretRolesGeneratedIds,
 });
 
 /** Adds the ids a game's round, lobby, roles and mechanics write. */

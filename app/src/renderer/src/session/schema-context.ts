@@ -305,12 +305,20 @@ export function dataRegistryIds(
   return sortedRecord(new Map([...map].map(([name, ids]) => [name, [...ids]])));
 }
 
+/** The game kind, whose floor's corners the games plugin's expander fills in (B747). */
+const GAME_KIND = 'msm:game';
+
+/** The kinds whose expanded copy the export's checks read in place of the saved one. */
+const EXPANDED_KINDS: ReadonlySet<string> = new Set([RULES_KIND, GAME_KIND]);
+
 /**
- * `project` with each rule book replaced by its copy in `expanded` (the expansion the export
- * lowers), so the registry view and the mcfunction checker know what the rules expander's output
- * lowers, such as the function bridge and its signal command (B557 follow-up), while every other
- * element stays the project's own (an export may lower fewer, as the vanilla packs leave potions
- * out). `project` itself when no book changed.
+ * `project` with each rule book and each game replaced by its copy in `expanded` (the expansion
+ * the export lowers), so the registry view and the mcfunction checker know what the expanders'
+ * output lowers: the rules expander's function bridge and its signal command (B557 follow-up),
+ * and a game's floor rebuilt from its area's corners, which the floor's expander copies onto the
+ * game (B747: a floor with only an `area` exported "Unknown function id .../floor/rebuild").
+ * Every other element stays the project's own (an export may lower fewer, as the vanilla packs
+ * leave potions out). `project` itself when nothing changed.
  *
  * @param project - The project as saved.
  * @param expanded - Its expansion.
@@ -319,14 +327,16 @@ export function withExpandedRuleBooks(project: Project, expanded: Project): Proj
   const books = new Map<string, Element>();
   for (const namespace of expanded.namespaces) {
     for (const element of namespace.elements) {
-      if (element.kind === RULES_KIND) books.set(element.id, element);
+      if (EXPANDED_KINDS.has(element.kind)) books.set(`${element.kind} ${element.id}`, element);
     }
   }
   let changed = false;
   const namespaces = project.namespaces.map((namespace) => {
     let swapped = false;
     const elements = namespace.elements.map((element) => {
-      const copy = element.kind === RULES_KIND ? books.get(element.id) : undefined;
+      const copy = EXPANDED_KINDS.has(element.kind)
+        ? books.get(`${element.kind} ${element.id}`)
+        : undefined;
       if (copy === undefined || copy === element) return element;
       swapped = true;
       return copy;
