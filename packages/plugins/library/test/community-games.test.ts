@@ -91,14 +91,12 @@ function blockAt(template: JsonObject, corner: Pos, at: Pos): string | undefined
 describe('the game types (B733)', () => {
   it('are listed in the catalogue order before the game flows, as data pack starters', () => {
     const ids = libraryStarters.map((starter) => starter.id);
-    const at = ids.indexOf('lifesteal');
-    expect(ids.slice(at, at + 5)).toEqual([
-      'lifesteal',
-      'manhunt',
-      'bed-wars',
-      'spleef',
-      'skyblock',
-    ]);
+    // Batch 1's four in their order, all before the game flows (batch 2's types listed since
+    // B748 sit among them in the catalogue's order).
+    const types = TYPES.map(([id]) => id);
+    expect(ids.filter((id) => types.includes(id))).toEqual(types);
+    expect(ids.indexOf('spleef')).toBeLessThan(ids.indexOf('skyblock'));
+    expect(ids.indexOf('lifesteal')).toBeGreaterThan(-1);
     const games = TYPES.map(([id]) => libraryStarters.find((starter) => starter.id === id));
     expect(games.map((starter) => [starter?.title, starter?.game])).toEqual([
       ['Lifesteal', { category: 'survival', players: [2, 100] }],

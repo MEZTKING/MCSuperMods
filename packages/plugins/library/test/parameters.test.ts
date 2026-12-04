@@ -166,6 +166,8 @@ const WIZARDS = [
   'manhunt',
   'bed-wars',
   'spleef',
+  'hide-and-seek',
+  'build-battle',
   'skyblock',
   'one-block',
   'sky-islands',

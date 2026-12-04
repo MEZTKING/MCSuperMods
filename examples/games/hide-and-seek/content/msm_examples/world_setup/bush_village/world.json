@@ -1,0 +1,42 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Bush Village! Wait in the square; a round starts when three players are here. One player seeks; everyone else hides, disguised as a bush. Seekers: hit, click or shoot a bush that moves. Hiders: keep still among the hedges until the time is up."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -20,
+        99,
+        -20
+      ],
+      "spawn": [
+        20,
+        2,
+        22
+      ],
+      "structure": "msm_examples:bush_village/village"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:bush_village/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the village msm_examples:bush_village/village is placed with its corner at -20 99 -20, high above the spawn, and the world spawn is set in its square. Players wait in adventure mode on normal difficulty, monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

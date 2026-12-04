@@ -1,0 +1,83 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        2
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "as": "block",
+        "block": "minecraft:oak_leaves",
+        "block_state": {
+          "persistent": "true"
+        },
+        "found_by": [
+          "hit",
+          "use",
+          "arrow",
+          "body_hit"
+        ],
+        "role": "hider",
+        "seeker_role": "seeker",
+        "type": "disguise",
+        "when_found": "seeker"
+      },
+      {
+        "blind": true,
+        "held": "seeker",
+        "seconds": 30,
+        "type": "head_start"
+      }
+    ],
+    "name": "Bush Village",
+    "players": {
+      "max": 20,
+      "min": 3
+    },
+    "roles": [
+      {
+        "count": 1,
+        "id": "seeker",
+        "kit": "msm_examples:bush_village/seeker_kit",
+        "name": "Seekers",
+        "team": "msm_examples:bush_village/seekers"
+      },
+      {
+        "count": "rest",
+        "id": "hider",
+        "name": "Hiders",
+        "team": "msm_examples:bush_village/hiders"
+      }
+    ],
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "length": 240,
+      "start": "enough_players",
+      "win": [
+        {
+          "role": "hider",
+          "type": "timer_ends",
+          "winner": "role"
+        }
+      ]
+    },
+    "type": "hide_and_seek"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:bush_village",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Bush Village, made by the Hide and seek type, for 3 to 20 players. Players wait in the square; ten seconds after three are there a round starts. One player seeks, with a bow and arrows; the rest hide, each disguised as a bush of oak leaves that follows them, invisible and with no items. The seeker is held still and blind for 30 seconds. A hider is found when a seeker hits or clicks their bush, shoots them or hits them; a found hider seeks too. When every hider is found the seekers win; when the 4 minutes are up first, the hiders still hidden win. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Theme Builders! Wait on the platform; a round starts when two players are here. Each builder gets a plot and a theme, and 5 minutes to build it. Then everyone judges each plot from 1 to 5, and the most points win."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -7,
+        99,
+        -7
+      ],
+      "spawn": [
+        7,
+        1,
+        7
+      ],
+      "structure": "msm_examples:theme_builders/lobby"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:theme_builders/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the lobby msm_examples:theme_builders/lobby is placed with its corner at -7 99 -7, high above the spawn, and the world spawn is set on it. Players wait in adventure mode on normal difficulty, monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -77,6 +77,7 @@ import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/p
 import libraryPlugin, {
   behaviourExamples,
   communityGameExamples,
+  communityGamesHiddenExamples,
   EXTRA_DROP_TABLES,
   encodePng,
   entityBehaviourExamples,
@@ -1114,6 +1115,9 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
     { game_name: 'Tiny Spleef', size: 'small' },
     { game_name: 'Wide Spleef', size: 'large' },
   ],
+  // Batch 2's Hide and seek and Build battle (B748): another name each.
+  'hide-and-seek': [{ game_name: 'Hedge Maze' }],
+  'build-battle': [{ game_name: 'Big Builds' }],
   // The game flows (ADR 0117 D2; B557): every island, the generator, no extras, other phases,
   // the End-like islands, every outcome alone, the welcome screen, four teams, a count down.
   skyblock: [
@@ -1825,16 +1829,21 @@ function elementProblems(
 /** Every built-in plugin's project validators, as the app's session runs them. */
 const VALIDATORS = PLUGINS.flatMap((plugin) => plugin.contributes.validators ?? []);
 
-/** The problems of every validator over the project's elements. */
-function validatorProblems(
+/**
+ * The problems of every validator over the project's elements. Awaited: some validators load
+ * their checks on demand (the structures plugin's command block checks, B743) and answer with a
+ * promise, as the app's session awaits them.
+ */
+async function validatorProblems(
   project: Project,
   target: TargetBundle['target'],
   registries: RegistryIndex,
-): Problem[] {
+): Promise<Problem[]> {
   const elements = project.namespaces.flatMap((namespace) => namespace.elements);
-  return VALIDATORS.flatMap((validator) =>
-    requireSyncResult(validator.validate({ elements, target, registry: registries }), validator.id),
+  const results = await Promise.all(
+    VALIDATORS.map((validator) => validator.validate({ elements, target, registry: registries })),
   );
+  return results.flat();
 }
 
 const meta = { msmVersion: '0.2.1', plugins: ['msm.resourcepack', 'msm.datapack'] };
@@ -1990,7 +1999,7 @@ async function checkProject(
   expect(elementProblems(saved, context.schemaIndex, registries)).toEqual([]);
   const project = await expanded(saved, bundle.target);
   const validated = withoutRuleHandlers(
-    validatorProblems(project, bundle.target, registries),
+    await validatorProblems(project, bundle.target, registries),
     project,
   );
   expect(validated.filter((problem) => problem.severity === 'error')).toEqual([]);
@@ -2136,8 +2145,8 @@ const MIRROR: readonly MirrorProject[] = [
         buildEntry(example, 'msm_examples', example.title),
       ]),
   })),
-  // The game types' examples have their starters' ids (B733).
-  ...communityGameExamples.map((example) => ({
+  // The game types' examples have their starters' ids (B733, B748).
+  ...[...communityGameExamples, ...communityGamesHiddenExamples].map((example) => ({
     folder: `games/${example.id}`,
     build: () =>
       buildProject(example.title, 'msm_examples', [
@@ -3135,7 +3144,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const ids = projectRegistryIds(project);
         const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
         // Warnings and infos too: untouched defaults give none (ADR 0078 D2).
-        expect(validatorProblems(project, bundle.target, registries)).toEqual([]);
+        expect(await validatorProblems(project, bundle.target, registries)).toEqual([]);
         const { jarFiles } = await checkProject(bundle, context, built);
         const portal = project.namespaces
           .flatMap((namespace) => namespace.elements)
@@ -3196,7 +3205,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const ids = projectRegistryIds(project);
         const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
         // Warnings and infos too.
-        expect(validatorProblems(project, bundle.target, registries)).toEqual([]);
+        expect(await validatorProblems(project, bundle.target, registries)).toEqual([]);
         await checkProject(bundle, context, built);
         const report = await exportProblems(
           bundle,
@@ -3240,7 +3249,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         expect(ids.particle_type).toEqual([`demo:${particle}`]);
         const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
         // Warnings and infos too: untouched defaults give none (ADR 0081 D3).
-        expect(validatorProblems(project, bundle.target, registries)).toEqual([]);
+        expect(await validatorProblems(project, bundle.target, registries)).toEqual([]);
         const { resourceFiles, jarFiles } = await checkProject(bundle, context, built);
         expect(jarFiles).toEqual(
           expect.arrayContaining([
