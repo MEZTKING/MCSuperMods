@@ -539,6 +539,13 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - Rule for every later brief: a first-paint module takes a constant, type or small check from a leaf module, never from one that imports `@msm/sim`, `@msm/ai`, `@msm/terrain` or a plugin's lowering (no `sideEffects` and index entry points: one named import brings the whole package).
 - Follow-ups: `@msm/ai` (257 kB) is still in first paint through 16 modules needing settings, models, costs and words (a leaf subpath export would take it out); the library's starters and art (about 1 MB) and the games plugin's story lowering reach first paint through `plugins/built-in.ts` (loading them on first use changes the plugin API's shape: needs an ADR). `e2e/fixtures.ts:158` sometimes fails with `ENOTEMPTY` removing the user-data folder (seen on the base build too).
 
+### B742's notes
+
+- Merged 2026-12-04 after B743, B744 and B867b (conflicts: sim `local-source.ts` imports, `hub-model.test.ts`: `HUB_COMING` is now empty, the command-blocks tab lists `[null, 'minecraft:function']` and the story tab `msm:story` first). First paint after the merge: 5291863 5.047 B/MiB.
+- `msm:story` is listed: one advancement per step guarding itself (K30), people placed once by a score (`#people` on `<ns>.story.<path>`; the sim does not run `execute if data`), "walks into", "has an item" and "defeats" by tag, tick and score; rewards by `give` (GL17); the K34 criterion fix in `packages/schemas/src/mcfunction/service.ts`. Sim: `LocalWorldSource.useThing(id, as?)`, `storyCriteria`, `shownInTab(nodes, done)`.
+- For B749: write the story's prompt lines, then remove `AWAITING_PROMPT = ['msm:story']` from `ai-prompt-truth.game-studio.test.ts` and `ai-prompt-truth.games.test.ts`; wire Watch a round to `useTryItStore.getState().play({kind:'round', gameId})` (`tryit/play-request.ts` starts and steps the round); search queries "make a story", "quest", "talk to someone then", "quest log"; audit line "`msm:story`, live view in its Studio". Labels and test ids are in B742's DEVLOG entry.
+- Follow-ups: `map-steps.ts` does not count story steps; draw the person to talk to in Try it and make it clickable; a sim-parity scenario for a story.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.
