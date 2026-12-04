@@ -123,6 +123,10 @@ describe('the checks of B726’s mechanics', () => {
     ).toEqual(['games.floor.other-dimension']);
     // The lobby's area is 21 blocks tall.
     expect(codesOf([{ ...FLOOR, ...box, area: 'demo:lobby' }, FALL])).toEqual(['games.floor.tall']);
+    // A floor placed from a structure is not filled with the block (TNT run's floors, B749).
+    expect(
+      codesOf([{ ...FLOOR, ...box, area: 'demo:lobby', structure: 'demo:floors' }, FALL]),
+    ).toEqual([]);
   });
 
   it('team_base', () => {

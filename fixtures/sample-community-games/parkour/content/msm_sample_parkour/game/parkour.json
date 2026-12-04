@@ -1,0 +1,131 @@
+{
+  "data": {
+    "lobby": {
+      "board": {
+        "objective": "msm_sample_parkour:parkour/best",
+        "shows": "time",
+        "slot": "sidebar"
+      },
+      "spawn": [
+        -21,
+        101,
+        -1
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "back": [
+          "fall",
+          "death",
+          "item",
+          "trigger"
+        ],
+        "checkpoints": [
+          {
+            "from": [
+              -17,
+              101,
+              -2
+            ],
+            "spawn": [
+              -16,
+              101,
+              -1
+            ],
+            "to": [
+              -15,
+              103,
+              0
+            ]
+          },
+          {
+            "from": [
+              -1,
+              103,
+              -2
+            ],
+            "spawn": [
+              0,
+              103,
+              -1
+            ],
+            "to": [
+              1,
+              105,
+              0
+            ]
+          },
+          {
+            "from": [
+              15,
+              105,
+              -2
+            ],
+            "spawn": [
+              16,
+              105,
+              -1
+            ],
+            "to": [
+              17,
+              107,
+              0
+            ]
+          }
+        ],
+        "fall": {
+          "from": [
+            -25,
+            90,
+            -12
+          ],
+          "to": [
+            24,
+            96,
+            11
+          ]
+        },
+        "finish": {
+          "from": [
+            7,
+            108,
+            3
+          ],
+          "to": [
+            9,
+            110,
+            5
+          ]
+        },
+        "keep_best": true,
+        "type": "checkpoints"
+      }
+    ],
+    "name": "Parkour",
+    "players": {
+      "max": 50,
+      "min": 1
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "length": 300,
+      "start": "enough_players",
+      "win": [
+        {
+          "type": "first_to_finish"
+        }
+      ]
+    },
+    "type": "parkour"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_parkour:parkour",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Parkour, made by the Parkour type. A race starts ten seconds after a player is waiting: everyone starts at the first checkpoint with the clock running, and the first to the finish wins (or nobody, after five minutes); then everyone goes back to the waiting pad. Each checkpoint, reached in order, sets the runner's spawn point and says so above the hotbar; a runner goes back to the last one by falling under the course, by dying, with the carrot on a stick in the last hotbar slot or by typing /trigger msm_sample_parkour.msm_back. Each runner's best time is kept and shown on the waiting pad's board. Change any of it in the Game Studio; it all lowers to plain data pack files."
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        -20
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "announce": true,
+        "lives": 1,
+        "out": "spectate",
+        "type": "elimination"
+      },
+      {
+        "at_death": "keep",
+        "quiet": true,
+        "roles": [
+          "murderer"
+        ],
+        "titles": [
+          {
+            "role": "murderer",
+            "subtitle": "Get everyone out, unseen",
+            "title": "Murderer"
+          },
+          {
+            "role": "detective",
+            "subtitle": "Find the murderer",
+            "title": "Detective"
+          },
+          {
+            "role": "innocent",
+            "subtitle": "Stay alive",
+            "title": "Innocent"
+          }
+        ],
+        "type": "secret_roles"
+      }
+    ],
+    "name": "Murder mystery",
+    "players": {
+      "max": 16,
+      "min": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "id": "murderer",
+        "kit": "msm_sample_murder_mystery:murder_mystery/knife",
+        "name": "Murderer"
+      },
+      {
+        "count": 1,
+        "id": "detective",
+        "kit": "msm_sample_murder_mystery:murder_mystery/bow",
+        "name": "Detective"
+      },
+      {
+        "count": "rest",
+        "id": "innocent",
+        "name": "Innocent"
+      }
+    ],
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "length": 300,
+      "start": "enough_players",
+      "win": [
+        {
+          "role": "murderer",
+          "type": "role_dies",
+          "winner": "innocent"
+        },
+        {
+          "by": "players",
+          "type": "last_standing"
+        },
+        {
+          "role": "innocent",
+          "type": "timer_ends",
+          "winner": "role"
+        }
+      ]
+    },
+    "type": "murder_mystery"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_murder_mystery:murder_mystery",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Murder mystery, made by the Murder mystery type. Players wait on the porch; ten seconds after four are there a round starts and everyone is put in a room of their own. One player is the murderer, with a knife; one the detective, with a bow; the rest are innocent. Each is told only their own role, by a title. While a round is played advancement and death messages are off and nobody drops anything, so nothing gives a role away; both are back to normal after. A player who dies is out. The innocents win when the murderer is out or when five minutes are up; the murderer wins by being the last one standing. A detective who shoots someone on their own side is out too. Change any of it in the Game Studio; it all lowers to plain data pack files."
+  }
+}

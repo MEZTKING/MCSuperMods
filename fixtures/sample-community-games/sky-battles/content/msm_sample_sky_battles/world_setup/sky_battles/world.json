@@ -1,0 +1,38 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Sky battles! Wait on the middle island; a round starts when two players are here. Each player starts on an island of their own with a chest: loot it, bridge across and be the last one standing."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -5,
+        98,
+        -5
+      ],
+      "spawn": [
+        5,
+        3,
+        5
+      ],
+      "structure": "msm_sample_sky_battles:sky_battles/middle"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_sky_battles:sky_battles/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the middle island msm_sample_sky_battles:sky_battles/middle is placed with its corner at -5 98 -5, high above the spawn, and the world spawn is set on it. Players wait in adventure mode on normal difficulty (the round puts them in survival), monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files."
+  }
+}

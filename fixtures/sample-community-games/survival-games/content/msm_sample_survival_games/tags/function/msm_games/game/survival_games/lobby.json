@@ -1,0 +1,14 @@
+{
+  "data": {
+    "values": [
+      "msm_sample_survival_games:survival_games/rebuild"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_survival_games:msm_games/game/survival_games/lobby",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Hangs msm_sample_survival_games:survival_games/rebuild on the game's lobby hook. The export merges it with the hook the game writes."
+  }
+}

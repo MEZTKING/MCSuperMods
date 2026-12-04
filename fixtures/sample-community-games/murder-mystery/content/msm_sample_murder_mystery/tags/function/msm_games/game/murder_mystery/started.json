@@ -1,0 +1,14 @@
+{
+  "data": {
+    "values": [
+      "msm_sample_murder_mystery:murder_mystery/into_rooms"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_murder_mystery:msm_games/game/murder_mystery/started",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Hangs msm_sample_murder_mystery:murder_mystery/into_rooms on the game's started hook, so players go from the porch into the rooms when a round starts. The export merges it with the hook the game writes."
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        0
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "per": "player",
+        "spots": [
+          {
+            "at": [
+              16,
+              101,
+              0
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              14,
+              98,
+              -2
+            ]
+          },
+          {
+            "at": [
+              11,
+              101,
+              11
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              9,
+              98,
+              9
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              16
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              -2,
+              98,
+              14
+            ]
+          },
+          {
+            "at": [
+              -11,
+              101,
+              11
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              -13,
+              98,
+              9
+            ]
+          },
+          {
+            "at": [
+              -16,
+              101,
+              0
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              -18,
+              98,
+              -2
+            ]
+          },
+          {
+            "at": [
+              -11,
+              101,
+              -11
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              -13,
+              98,
+              -13
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              -16
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              -2,
+              98,
+              -18
+            ]
+          },
+          {
+            "at": [
+              11,
+              101,
+              -11
+            ],
+            "island": "msm_sample_sky_battles:sky_battles/island",
+            "island_at": [
+              9,
+              98,
+              -13
+            ]
+          }
+        ],
+        "type": "start_spots"
+      },
+      {
+        "chests": [
+          {
+            "at": [
+              16,
+              101,
+              -2
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              11,
+              101,
+              9
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              0,
+              101,
+              14
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              -11,
+              101,
+              9
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              -16,
+              101,
+              -2
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              -11,
+              101,
+              -13
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              0,
+              101,
+              -18
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              11,
+              101,
+              -13
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/island_chest"
+          },
+          {
+            "at": [
+              3,
+              101,
+              3
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/middle_chest"
+          },
+          {
+            "at": [
+              -3,
+              101,
+              3
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/middle_chest"
+          },
+          {
+            "at": [
+              -3,
+              101,
+              -3
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/middle_chest"
+          },
+          {
+            "at": [
+              3,
+              101,
+              -3
+            ],
+            "loot_table": "msm_sample_sky_battles:sky_battles/middle_chest"
+          }
+        ],
+        "keep_loaded": true,
+        "type": "loot_refill"
+      },
+      {
+        "start": "msm_sample_sky_battles:sky_battles/start_kit",
+        "type": "kit_on"
+      },
+      {
+        "announce": true,
+        "lives": 1,
+        "out": "spectate",
+        "type": "elimination"
+      },
+      {
+        "action": "die",
+        "below_y": 80,
+        "type": "fall_out"
+      },
+      {
+        "centre": [
+          0,
+          0
+        ],
+        "damage": {
+          "amount": 1,
+          "buffer": 0
+        },
+        "shrink": {
+          "after_seconds": 120,
+          "seconds": 120,
+          "to": 12
+        },
+        "size": 42,
+        "type": "border",
+        "warning": {
+          "distance": 3,
+          "seconds": 10
+        }
+      }
+    ],
+    "name": "Sky battles",
+    "players": {
+      "max": 8,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        }
+      ]
+    },
+    "type": "sky_battles"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_sky_battles:sky_battles",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Sky battles, made by the Sky battles type, for up to 8 players. Players wait on the middle island; ten seconds after two are there a round starts: each player's island is placed again, its chest and the middle's four are filled, and each player starts on an island of their own with a wooden pickaxe. A player who dies, or falls below height 80, is out and watches. The world border, 42 blocks across, starts shrinking 2 minutes in, to 12 across over 2 minutes, and hurts anyone outside it. The last player standing wins, and everyone goes back to the middle. Change any of it in the Game Studio; it all lowers to plain data pack files."
+  }
+}

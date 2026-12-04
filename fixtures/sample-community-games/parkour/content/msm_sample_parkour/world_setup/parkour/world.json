@@ -1,0 +1,39 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "fall_damage": false,
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Parkour! Jump from checkpoint to checkpoint to the emerald finish. Fall, and you are back at your last checkpoint; use the carrot on a stick to go back by yourself."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -23,
+        98,
+        -10
+      ],
+      "spawn": [
+        2,
+        3,
+        9
+      ],
+      "structure": "msm_sample_parkour:parkour/course"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_parkour:parkour/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the course msm_sample_parkour:parkour/course is placed with its corner at -23 98 -10, high above the spawn, and the world spawn is set on its waiting pad. Players are in adventure mode on normal difficulty, monsters do not spawn and falls do not hurt, and each new player gets a welcome, once. It lowers to plain data pack files."
+  }
+}
