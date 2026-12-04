@@ -40,13 +40,13 @@ const FILES = Object.freeze({
   creator: `${RENDERER}/components/creator/creator-model.ts`,
   gallery: `${RENDERER}/components/home/gallery/gallery-model.ts`,
   gameStudio: `${RENDERER}/studios/games/GameStudio.tsx`,
-  hearts: `${RENDERER}/studios/games/game-sections/HeartsSection.tsx`,
-  border: `${RENDERER}/studios/games/game-sections/BorderSection.tsx`,
   round: `${RENDERER}/studios/games/game-sections/RoundSection.tsx`,
   addSomething: `${RENDERER}/studios/games/game-sections/AddSomething.tsx`,
   madeOf: `${RENDERER}/studios/games/game-sections/MadeOf.tsx`,
   kitStudio: `${RENDERER}/studios/games/KitStudio.tsx`,
-  gamesPanel: `${RENDERER}/tryit/games/GamesPanel.tsx`,
+  storyStudio: `${RENDERER}/studios/games/StoryStudio.tsx`,
+  storySections: `${RENDERER}/studios/games/story/StorySections.tsx`,
+  commandBlocksTab: `${RENDERER}/gamehub/tabs/CommandBlocksTab.tsx`,
   mcdoc: 'packages/schemas/mcdoc/msm/games.mcdoc',
 });
 
@@ -55,7 +55,6 @@ type FileKey = keyof typeof FILES;
 /** Each quoted label with the file that shows it. */
 function labelRows(): readonly (readonly [label: string, file: FileKey])[] {
   const L = GAME_STUDIO_PROMPT_LABELS;
-  const [hearts, atZero, heartItems, border] = L.lifestealSections;
   return [
     [L.studio, 'hub'],
     [L.moreEntry, 'toolbar'],
@@ -66,10 +65,7 @@ function labelRows(): readonly (readonly [label: string, file: FileKey])[] {
     [L.makeThis, 'catalogue'],
     [L.comingSoon, 'catalogue'],
     [L.emptyGame, 'catalogue'],
-    [hearts as string, 'hearts'],
-    [atZero as string, 'hearts'],
-    [heartItems as string, 'hearts'],
-    [border as string, 'border'],
+    ...L.commandBlocks.map((label) => [label, 'commandBlocksTab'] as const),
     [L.rounds, 'round'],
     [L.addSomething, 'addSomething'],
     [L.roundView, 'gameStudio'],
@@ -77,8 +73,9 @@ function labelRows(): readonly (readonly [label: string, file: FileKey])[] {
     [L.withoutMods, 'catalogueModel'],
     [L.needsMod, 'catalogueModel'],
     [L.kitStudio, 'kitStudio'],
+    [L.storyStudio, 'storyStudio'],
+    [L.playFromHere, 'storySections'],
     ...L.share.map((label) => [label, 'mapSteps'] as const),
-    [L.yourGame, 'gamesPanel'],
   ];
 }
 
@@ -103,20 +100,13 @@ function gameTypeCount(source: string): number {
   return source.slice(start, end).match(/^\s+type\(/gm)?.length ?? 0;
 }
 
-/**
- * Kinds listed before the prompt names them: `msm:story` (listed by B742; B749 part 3 writes its
- * topic lines and removes it from here). Leaving a kind here past B749 makes this check toothless
- * for it, so B749's exit criteria include this list being empty.
- */
-const AWAITING_PROMPT: readonly string[] = ['msm:story'];
-
 function studioSources(): StudioSources {
   const files = Object.fromEntries(
     Object.entries(FILES).map(([key, path]) => [key, readRepoFile(path)]),
   ) as Record<FileKey, string>;
   return {
     files,
-    kinds: GAMES_KIND_IDS.filter((kind) => !AWAITING_PROMPT.includes(kind)),
+    kinds: [...GAMES_KIND_IDS],
     types: Object.fromEntries(
       libraryStarters
         .filter((starter) => starter.game !== undefined)
@@ -202,7 +192,11 @@ function enumValues(mcdoc: string, name: string): string[] {
 function checkSchemaWords(paragraphs: readonly string[], sources: StudioSources): string[] {
   const problems: string[] = [];
   const mcdoc = sources.files.mcdoc;
-  const mechanics = enumValues(mcdoc, 'MechanicType');
+  // Batch 2's mechanics are their own enum, after the first eleven (B741; joined by B749).
+  const mechanics = [
+    ...enumValues(mcdoc, 'MechanicType'),
+    ...enumValues(mcdoc, 'MoreMechanicType'),
+  ];
   if (JSON.stringify(mechanics) !== JSON.stringify(GAME_STUDIO_PROMPT_MECHANICS)) {
     problems.push(`the schema's mechanics are ${mechanics.join(', ')}`);
   }
@@ -281,7 +275,8 @@ describe('the Game and map Studio topic against the code (B738)', () => {
       'a mod holds one game ("games.too-many-games")',
       'with a game already it makes a new mod',
       '(offered only while the game needs no mod)',
-      '"Command blocks" and "Story" are still to come',
+      '"Command blocks" shows the mod\'s command block chains',
+      'only an operator in creative places one',
       'rules still need the jar',
       'adventure mode does not stop thrown things',
       "you cannot press the Studio's buttons",
@@ -300,15 +295,17 @@ describe('the Game and map Studio checks bite (B738)', () => {
   });
 
   it('a kind added to the games plugin', () => {
-    expect(checkKinds(paragraphs, { ...sources, kinds: [...sources.kinds, 'msm:story'] })).toEqual([
-      'msm:story is a games kind no topic names',
+    expect(checkKinds(paragraphs, { ...sources, kinds: [...sources.kinds, 'msm:quest'] })).toEqual([
+      'msm:quest is a games kind no topic names',
     ]);
   });
 
   it('a game type starter added to the library', () => {
     expect(
-      checkTypes(paragraphs, { ...sources, types: { ...sources.types, 'tnt-run': 'TNT run' } }),
-    ).toEqual(['the game type starters are lifesteal, manhunt, bed-wars, spleef, tnt-run']);
+      checkTypes(paragraphs, { ...sources, types: { ...sources.types, duels: 'Duels' } }),
+    ).toEqual([
+      `the game type starters are ${[...Object.keys(sources.types), 'duels'].join(', ')}`,
+    ]);
   });
 
   it('a type renamed in the library', () => {
@@ -325,10 +322,10 @@ describe('the Game and map Studio checks bite (B738)', () => {
 
   it('a mechanic added to the schema', () => {
     const changed = withFile('mcdoc', (source) =>
-      source.replace('KitOn = "kit_on",', 'KitOn = "kit_on",\n\tLives = "lives",'),
+      source.replace('Voting = "voting",', 'Voting = "voting",\n\tLives = "lives",'),
     );
     expect(checkSchemaWords(paragraphs, changed)).toEqual([
-      "the schema's mechanics are hearts, tracker, head_start, elimination, fall_out, floor, team_base, generators, shop, border, kit_on, lives",
+      `the schema's mechanics are ${[...GAME_STUDIO_PROMPT_MECHANICS, 'lives'].join(', ')}`,
     ]);
   });
 

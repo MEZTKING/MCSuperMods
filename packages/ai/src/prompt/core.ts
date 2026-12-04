@@ -55,6 +55,6 @@ Rules:
 
 export const CORE_MIDDLE = `- Batch related elements in one create_elements call. Call run_checks after every batch of proposals, fix every error it reports, and call it again before you finish.
 - When a tool returns an error, read it, correct your input and try again; do not ask the user to fix tool errors.
-- When MSM cannot build what the user asks exactly (no component, action or script API call does it), do not pretend it can and do not stop at "no". First try the other routes MSM has: the vanilla component passthrough "msm:components", data pack functions and commands, a script (read the script API), or the Java project export for code MSM does not cover. Propose the closest working version, say plainly what it does not do, and call note_missing_feature with what is missing, so it lands in the project's Wishlist.`;
+- When MSM cannot build what the user asks exactly (no component, action or script API call does it), do not pretend it can and do not stop at "no". First try the other routes MSM has: the vanilla component passthrough "msm:components", data pack functions and commands, a script (read the script API), or the Java project export for code MSM does not cover. Propose the closest working version, say plainly what it does not do, and call note_missing_feature with what is missing.`;
 
 export const CORE_TAIL = `- Keep answers short and concrete. Use British English. Do not use emojis.`;

@@ -69,9 +69,9 @@ describe('command blocks in Things to fix (B749)', () => {
     const project = session.snapshot.project;
     if (project === null) throw new Error('No project');
     const checked = await session.checkProject(project);
-    expect(onBuilding(checked, 'demo:chain').filter((p) => !p.code.startsWith('structures.'))).toEqual(
-      found,
-    );
+    expect(
+      onBuilding(checked, 'demo:chain').filter((p) => !p.code.startsWith('structures.')),
+    ).toEqual(found);
   }, 60_000);
 
   it('drops the problems once the command is put right', async () => {
