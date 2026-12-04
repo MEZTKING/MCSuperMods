@@ -764,6 +764,10 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   manhunt: 'manhunt',
   'bed-wars': 'bed-wars',
   spleef: 'spleef',
+  // Batch 2's game types (B746).
+  'sky-battles': 'sky-battles',
+  'survival-games': 'survival-games',
+  uhc: 'uhc',
   skyblock: 'example_game_cloud_farm',
   'one-block': 'example_game_deep_block',
   'sky-islands': 'example_game_blossom_isles',
