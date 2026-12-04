@@ -180,11 +180,14 @@ export const gameExamples: readonly ExampleProject[] = Object.freeze([
 /** The gallery category of the per-kind examples of the games kinds. */
 const GAME_KITS_CATEGORY = 'Game kits';
 
+/** The story kind (ADR 0132 batch 2, B742). */
+const STORY_KIND = 'msm:story';
+
 /**
  * The per-kind examples of the six games kinds (ADR 0113 D2 to D7): a world setup, a one block,
- * a team, an objective, a timer and an area. Their ids start with `example_` so they sit beside
- * every other per-kind example in the `examples/all-kinds` project, which holds at most one
- * world setup.
+ * a team, an objective, a timer and an area; and of the story (ADR 0132 batch 2, B742; its example
+ * B749). Their ids start with `example_` so they sit beside every other per-kind example in the
+ * `examples/all-kinds` project, which holds at most one world setup.
  */
 export const gameKindExamples: readonly ExampleProject[] = Object.freeze([
   defineExample({
@@ -408,6 +411,92 @@ export const gameKindExamples: readonly ExampleProject[] = Object.freeze([
             KINDS.structureTemplate,
             builder.build(),
             'The pen: grass with an oak fence round it and air inside, so placing it again clears the pen.',
+          ),
+        ],
+        assets: [],
+      };
+    },
+  }),
+  defineExample({
+    id: 'example_msm_story',
+    title: 'Story: the lost lantern',
+    description:
+      'A quest of three steps in the advancements screen: talk to the keeper, find the old well, bring back the lantern; each step only after the one before.',
+    kind: STORY_KIND,
+    category: GAME_KITS_CATEGORY,
+    tags: ['story', 'quest', 'advancements', 'person', 'steps'],
+    build: ({ namespace }) => {
+      const well = rl(namespace, 'example_old_well');
+      return {
+        elements: [
+          element(
+            rl(namespace, 'example_lost_lantern'),
+            STORY_KIND,
+            {
+              name: 'The lost lantern',
+              tab: {
+                title: 'The lost lantern',
+                description: 'The keeper lost her lantern by the old well.',
+                icon: 'minecraft:lantern',
+              },
+              start: 'first_join',
+              people: [
+                {
+                  id: 'keeper',
+                  name: 'The keeper',
+                  look: 'villager',
+                  at: [10, 64, 4],
+                  lines: ['My lantern is gone.', 'I last had it by the old well.'],
+                },
+              ],
+              steps: [
+                {
+                  id: 'meet_the_keeper',
+                  title: 'Meet the keeper',
+                  description: 'She stands by the path.',
+                  hidden: false,
+                  when: { type: 'talks_to', person: 'keeper' },
+                  does: [{ type: 'say', lines: ['The old well is to the south-east.'] }],
+                  toast: true,
+                  announce: false,
+                },
+                {
+                  id: 'find_the_well',
+                  title: 'Find the old well',
+                  description: 'The lantern waits there.',
+                  hidden: false,
+                  after: 'meet_the_keeper',
+                  when: { type: 'enters_area', area: well },
+                  does: [{ type: 'give', item: 'minecraft:lantern', count: 1 }],
+                  toast: true,
+                  announce: false,
+                },
+                {
+                  id: 'back_to_the_keeper',
+                  title: 'Back to the keeper',
+                  description: 'Bring her the lantern.',
+                  hidden: false,
+                  after: 'find_the_well',
+                  when: { type: 'talks_to', person: 'keeper' },
+                  does: [{ type: 'experience', amount: 10 }],
+                  toast: true,
+                  announce: false,
+                },
+              ],
+              repeatable: false,
+            },
+            `A story: a tab of its own in the advancements screen, started at each player's first join, with one person, the keeper, placed as a villager at 10 64 4 with a box to talk to. Its three steps are advancements that each check the one before: talking to her says where the well is; walking into ${well} gives the lantern; talking to her again gives 10 experience. It all lowers to plain data pack files under msm_games/story/.`,
+          ),
+          element(
+            well,
+            GAME_KINDS.area,
+            {
+              name: 'Old well',
+              dimension: 'minecraft:overworld',
+              from: [30, 60, 30],
+              to: [34, 66, 34],
+            },
+            'The area the second step waits for: a box round the old well, from 30 60 30 to 34 66 34.',
           ),
         ],
         assets: [],
