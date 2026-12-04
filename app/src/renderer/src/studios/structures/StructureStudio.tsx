@@ -83,6 +83,9 @@ export function templateSummary(data: Json): {
 
 const POOL_REGISTRY = 'worldgen/template_pool';
 
+/** "Command blocks" (B743), loaded on demand: the command builder stays out of first paint. */
+const CommandBlocksSection = lazy(() => import('./CommandBlocksSection'));
+
 const ProcessorsOnTemplate = lazy(() => import('../../liveviews/structures/processors/OnTemplate'));
 
 /**
@@ -270,6 +273,9 @@ export function StructureStudio(props: StudioProps) {
             )}
           />
           <ContainersSection studio={props} />
+          <Suspense fallback={<p className="text-muted text-xs">Loading the command blocks…</p>}>
+            <CommandBlocksSection studio={props} />
+          </Suspense>
           <ProblemList problems={within(problems, '/block_entities')} />
           <TryProcessors {...props} />
         </>

@@ -14,6 +14,8 @@
 import type { Element, Json, Project } from '@msm/core';
 import { STORY_KIND_LISTED } from '@msm/plugin-games';
 import { displayNameOf, wordsOfId } from '../session/plain-problems';
+// B743 (the Command blocks tab): the mod's command chains.
+import { CHAINS_GROUP_TITLE, chainDetail, STRUCTURE_TEMPLATE_KIND } from './command-blocks-model';
 
 /** A tab of the hub. */
 export type HubTabId =
@@ -134,8 +136,7 @@ export function isHubListTab(tab: HubTabId): tab is HubListTabId {
  * instead (the list below it).
  */
 export const HUB_COMING: Readonly<Partial<Record<HubTabId, string>>> = Object.freeze({
-  'command-blocks':
-    'Building commands in plain words and changing the command blocks inside your buildings is coming. Until then, write the commands as a function: Try it runs it here.',
+  // B743 built the Command blocks tab: nothing is coming there any more.
   // Until the story's kind is listed (B742); then the tab's why says what it is for.
   ...(STORY_KIND_LISTED
     ? {}
@@ -549,7 +550,18 @@ export function hubGroups(project: Project | null, tab: HubListTabId): HubGroup[
         },
       ];
     case 'command-blocks':
+      // --- B743 (the Command blocks tab): the mod's command chains, then its functions. ---
       return [
+        {
+          id: 'chains',
+          title: CHAINS_GROUP_TITLE,
+          items: things(STRUCTURE_TEMPLATE_KIND, chainDetail).filter(
+            (item) => item.detail !== undefined,
+          ),
+          empty: 'No command chains yet. Make a chain above, or try a function first.',
+          // Made by the tab's own Make a chain, above the lists.
+          make: null,
+        },
         {
           id: 'functions',
           title: 'Functions',
@@ -558,6 +570,7 @@ export function hubGroups(project: Project | null, tab: HubListTabId): HubGroup[
           make: makeKind(HUB_KINDS.function, 'Make a new function'),
         },
       ];
+    // --- end of B743's part ---
     case 'story':
       return [
         // The mod's stories first, once the kind is listed (B741; B742 lists it).
