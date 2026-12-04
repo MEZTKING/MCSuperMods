@@ -13607,3 +13607,36 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
   - `ai-prompt-truth.game-studio` (4 tests): `GAME_STUDIO_PROMPT_TYPES` and its paragraph in `packages/ai/src/prompt/game-studio.ts` need `tnt-run` (TNT run), `parkour` (Parkour) and `murder-mystery` (Murder mystery).
   - `flow-clips` and `gallery-polish`: `FLOW_CARDS` in `showcase/flow-clips.ts` needs a card for each of the three, naming the examples `tnt-run`, `parkour` and `murder-mystery`.
   B746 adds three starters to the same lines, so both are left for one change after the merge. The search golden list's five queries for these types now expect the starters, and it passes.
+
+## 2026-12-04 — executor — B749 part 2
+
+**What**
+- Three new e2e specs (spec files 65 to 68; `app/CLAUDE.md` and root `CLAUDE.md`):
+  - `app/e2e/game-story-path.spec.ts`: the Story tab's **Make a new story** in an empty mod, a person (Ada) and two more steps ("Talk to Ada", "Bring an emerald"), each after the one before, with their sentences in plain words and the saved story's three steps. The chart lights the step played: lit, then done, with **Next step**, **Step before** and a click on a step. **Play from here** on the third step opens Try it, where Ada's line from the step before is in What happened; F6 shows the Story Studio again.
+  - `app/e2e/command-blocks-path.spec.ts`: **Make a chain** (the Command chain building, three blocks), the tab's row with each block's sentence, "Needs redstone" and "Always on". In the building's Command blocks section, a command built in plain words (Give items, every player, a diamond, a count of 3): the line, its sentence, Try it's mark, no problem from the checker, and the tab's row following. The third block's "Only if the block behind it succeeded": the drawing's mark reads the block before, and the tab's row says it. **Give me this block** gives K29's exact line with Copy and "Only an operator in creative can place it." **Turn into a function** makes the function with the chain's lines, listed under Functions.
+  - `app/e2e/game-types-2-path.spec.ts`:
+    - The eight batch 2 types: each card built with the pill "Plays without mods". Each is made in a mod of its own, with its own section, What it is made of "Plays without mods" and the saved `type`. Each round view plays waiting, countdown, playing and ending to its winner.
+    - The lobby: two areas made on the Areas tab beside a Bed Wars-style lobby, teams picked, a team area each. The lobby view shows "Alex: Red, Sam: Blue, Kai: Red, Ann: Blue". In the round view's countdown, Alex is in the Red area on Red and Sam in the Blue area on Blue.
+- `app/e2e/game-types-path.spec.ts`: Hide and seek's pill is checked as "Plays without mods" too.
+- `app/e2e/fixtures.ts`: the `ENOTEMPTY` flake at `fixtures.ts:158` is fixed at its cause.
+  - The cause: a launch whose close times out (the app asks about unsaved work) has its main process killed. Chromium's helpers then keep writing into the user-data folder for a moment, so the removal met files made after it had emptied a folder.
+  - `close()` now lists the app's processes before closing (from `/proc` on Linux) and waits until every one has exited, killing any left after 10 s. Only then does it remove the folders, with a few retries for systems where the helpers cannot be listed.
+  - Before the fix, the lobby test failed 2 runs in 12 with `ENOTEMPTY`; after it, none did. The lobby test also saves at the end, so its close no longer waits 10 s.
+
+**Checks**
+- `pnpm --filter @msm/app build`, then under `xvfb-run -a`: the three new specs together three runs in a row, 4 of 4 each (51.8 to 57.7 s). `game-types-2-path` with `--repeat-each 6` was 12 of 12, and `game-types-path` with `game-hub-path` was 2 of 2.
+- `pnpm lint` and `pnpm typecheck` are clean. `pnpm test` through turbo could not start here: `Exec format error` spawning `@msm/schemas#test`. That package's tests pass when run directly. The app's Vitest suite was run directly (see the report).
+
+**Decisions**
+- The hub has no Studio host yet (B743's note, for part 3), so **Make a chain** opens the new-thing dialog's Command chain template. **Turn into a function** is clicked in the building's Command blocks section, which has the host. The specs assert this behaviour as it is today. Once the hub gets the host, the tab's own Make a chain form would need a step of its own.
+- The lobby spec does not use the ready count's test id. Two elements share `game-lobby-ready-count`, and part 3 renames one. It checks "Nobody is asked to say ready." and the teams instead.
+- The specs do not use Watch a round (part 3 wires it). Each type's round is checked in the Game tab's round view.
+
+**Next**
+- Found while writing the specs, outside this brief's files:
+  - The Bed Wars round script joins Alex and Sam to the bases' teams at the round's start (`gamehub/rounds/bed-wars.ts`), which overrides the teams they picked by walking. In the round view, Alex walks to Red and then plays as Blue. `run.ts`'s `teamAreaFor` could read the script's team joins, or the script could skip them when the lobby has team areas.
+  - Wording:
+    - "Gives every player 3 diamond." should say "3 diamonds" (`command-builder/sentence.ts`).
+    - "Won by Alex and Sam and Kai." should read "Alex, Sam and Kai" (`RoundView.tsx`).
+    - The Story chart's note "Some lines run only in Minecraft…" overflows its frame.
+  - Turn into a function writes a conditional block as a comment and the plain command, so it is no longer conditional. `execute if function` or a stored result would keep the meaning.
