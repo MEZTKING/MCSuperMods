@@ -88,7 +88,7 @@ export function GraceSection(props: MechanicProps) {
           {strip.map((part) => (
             <div
               key={part.name}
-              className="flex min-w-0 items-center justify-center truncate px-1"
+              className="flex min-w-0 items-center justify-center px-1"
               style={{
                 width: `${(part.seconds / total) * 100}%`,
                 background: STRIP_COLOURS[part.name],
@@ -97,7 +97,9 @@ export function GraceSection(props: MechanicProps) {
               data-part={part.name}
               title={`${part.name}: ${ticksWords(part.seconds * 20)}`}
             >
-              {part.name} {ticksWords(part.seconds * 20)}
+              <span className="min-w-0 truncate">
+                {part.name} {ticksWords(part.seconds * 20)}
+              </span>
             </div>
           ))}
         </div>
