@@ -546,6 +546,13 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - For B749: write the story's prompt lines, then remove `AWAITING_PROMPT = ['msm:story']` from `ai-prompt-truth.game-studio.test.ts` and `ai-prompt-truth.games.test.ts`; wire Watch a round to `useTryItStore.getState().play({kind:'round', gameId})` (`tryit/play-request.ts` starts and steps the round); search queries "make a story", "quest", "talk to someone then", "quest log"; audit line "`msm:story`, live view in its Studio". Labels and test ids are in B742's DEVLOG entry.
 - Follow-ups: `map-steps.ts` does not count story steps; draw the person to talk to in Try it and make it clickable; a sim-parity scenario for a story.
 
+### B745's notes
+
+- Merged 2026-12-04 after B742 (clean). `LOBBY_2_LISTED` is true: team areas by the area's own tag (a game's lowering cannot read other elements, so not a literal box), ready by the trigger `<ns>.msm_ready`, the board's time by a macro in the fixed number format. Lobby codes are in `LOBBY_PROBLEM_CODES` (`validators-lobby.ts`); `notReadyFields` keeps only the border (B746).
+- Practice players 2 and round steps: `stop`, `use_thing`, `shoot`, `trigger`, `ready`, `pick` (with `for`), `use`, `place`; places `{box}`, `{teamArea}`; `PracticePlayers.setDialogs(lookup)`. For B748's vote: pass the dialog JSON in the `pick` step or set the lookup. Batch 2's panel actions are in the second menu "More for …" (`tryit-practice-more`), since B728's test pins the first.
+- For B749: search "ready up", "pick a team by walking", "leaderboard"; the audit's Lobby section line; guide limits (team areas by tag, a board's time needs ticks, practice dialog picks need the dialog JSON). Two elements share the test id `game-lobby-ready-count` (the count field and the view's line): rename the view's to `game-lobby-view-ready` in B749.
+- Follow-ups: `plain-sweep.ts`'s clock-time exception should cover `m:ss.cc` (the Studio draws "1:01" plus ".70" for now); `board-never-set` finds names by plain text.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.
