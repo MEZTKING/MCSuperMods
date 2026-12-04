@@ -14,7 +14,7 @@ import {
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
-import { SEARCH } from '../src/search';
+import { MECHANIC_SEARCH, SEARCH, STORY_SEARCH, searchDataWith } from '../src/search';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
@@ -115,6 +115,31 @@ describe(`${plugin.id} search data (B655)`, () => {
     expect(repeats).toEqual([]);
     const ideas = (SEARCH.vocabulary?.words ?? []).map((group) => group.idea);
     expect(new Set(ideas).size).toBe(ideas.length);
+  });
+
+  it('joins batch 2 words only for the parts listed, and all of them pass the checks (B741)', () => {
+    const none = searchDataWith({ story: false, mechanic: () => false });
+    const all = searchDataWith({ story: true, mechanic: () => true });
+    // Nothing of batch 2 is listed yet, so today's data is batch 1's alone.
+    expect(SEARCH).toBe(none);
+    expect(Object.keys(MECHANIC_SEARCH)).toHaveLength(11);
+    const own = searchOwnThingsOf(plugin.contributes);
+    const { problems } = validateSearchContributions(
+      all,
+      { ...own, kinds: [...own.kinds, 'msm:story'] },
+      BUILT_IN_SEARCH_LIMITS,
+    );
+    expect(problems).toEqual([]);
+    expect(all.keywords?.['msm:story']).toEqual([...STORY_SEARCH.keywords]);
+    const ideas = (all.vocabulary?.words ?? []).map((group) => group.idea);
+    expect(new Set(ideas).size).toBe(ideas.length);
+    const untidy = allWords(all).filter(
+      ({ word }) => word !== word.trim() || /\s{2}/.test(word) || word !== word.toLowerCase(),
+    );
+    expect(untidy).toEqual([]);
+    const one = searchDataWith({ story: false, mechanic: (type) => type === 'grace' });
+    expect(one.vocabulary?.words?.map((group) => group.idea)).toContain('grace period');
+    expect(one.keywords?.['msm:story']).toBeUndefined();
   });
 
   it('names only vanilla ids both built-in targets have', () => {

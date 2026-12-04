@@ -2,21 +2,33 @@
  * The checks of each mechanic of `msm:game` (ADR 0132 D2), one file per mechanic beside its
  * lowering in `../lowering/game/mechanics/` (B725 and B726 fill them). The game's validator
  * (`../validators-game.ts`, B724) runs the check of each mechanic a game has. B721 made this
- * index and the stubs so that no later brief edits it.
+ * index and the stubs so that no later brief edits it; B741 added batch 2's eleven (B746 to B748
+ * fill them), each reporting `games.not-ready` while its mechanic is unlisted.
  */
 import type { Element, JsonObject, Problem, ValidationInput } from '@msm/plugin-api';
 import type { MechanicType } from '../lowering/game/mechanics/index';
 import { checkBorder } from './border';
+import { checkCheckpoints } from './checkpoints';
+import { checkDisguise } from './disguise';
 import { checkElimination } from './elimination';
 import { checkFallOut } from './fall-out';
 import { checkFloor } from './floor';
 import { checkGenerators } from './generators';
+import { checkGrace } from './grace';
 import { checkHeadStart } from './head-start';
+import { checkHealing } from './healing';
 import { checkHearts } from './hearts';
 import { checkKitOn } from './kit-on';
+import { checkLootRefill } from './loot-refill';
+import { checkPlots } from './plots';
+import { checkSecretRoles } from './secret-roles';
 import { checkShop } from './shop';
+import { checkStartSpots } from './start-spots';
 import { checkTeamBase } from './team-base';
+import { checkThemes } from './themes';
 import { checkTracker } from './tracker';
+import { checkVanishingFloor } from './vanishing-floor';
+import { checkVoting } from './voting';
 
 /** What a mechanic's check knows. */
 export interface MechanicCheckContext {
@@ -44,4 +56,15 @@ export const MECHANIC_CHECKS: Readonly<Record<MechanicType, MechanicCheck>> = Ob
   shop: checkShop,
   border: checkBorder,
   kit_on: checkKitOn,
+  start_spots: checkStartSpots,
+  loot_refill: checkLootRefill,
+  grace: checkGrace,
+  healing: checkHealing,
+  vanishing_floor: checkVanishingFloor,
+  checkpoints: checkCheckpoints,
+  secret_roles: checkSecretRoles,
+  disguise: checkDisguise,
+  plots: checkPlots,
+  themes: checkThemes,
+  voting: checkVoting,
 });

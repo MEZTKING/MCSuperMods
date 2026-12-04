@@ -3,20 +3,34 @@
  * lowered by one file of this folder (B725: hearts, tracker, head start; B726: elimination, fall
  * out, floor, team base, generators, shop, border, kit on). The win conditions are the round's
  * (`../round.ts`, B724). B721 made this index and a stub per mechanic so that no later brief
- * edits it; the contract types below are shared by the round engine and every mechanic.
+ * edits it; the contract types below are shared by the round engine and every mechanic. B741
+ * added batch 2's eleven mechanics the same way (start spots to voting, ADR 0132 D2): each file a
+ * stub that lowers to nothing with a `*_LISTED` flag set to `false` until its brief (B746 to
+ * B748) makes it work; {@link MECHANIC_LISTED} gathers the flags.
  */
 import type { Element, JsonObject, OutputFile, TargetFacts } from '@msm/plugin-api';
 import { lowerBorder } from './border';
+import { CHECKPOINTS_LISTED, lowerCheckpoints } from './checkpoints';
+import { DISGUISE_LISTED, lowerDisguise } from './disguise';
 import { lowerElimination } from './elimination';
 import { lowerFallOut } from './fall-out';
 import { lowerFloor } from './floor';
 import { lowerGenerators } from './generators';
+import { GRACE_LISTED, lowerGrace } from './grace';
 import { lowerHeadStart } from './head-start';
+import { HEALING_LISTED, lowerHealing } from './healing';
 import { lowerHearts } from './hearts';
 import { lowerKitOn } from './kit-on';
+import { LOOT_REFILL_LISTED, lowerLootRefill } from './loot-refill';
+import { lowerPlots, PLOTS_LISTED } from './plots';
+import { lowerSecretRoles, SECRET_ROLES_LISTED } from './secret-roles';
 import { lowerShop } from './shop';
+import { lowerStartSpots, START_SPOTS_LISTED } from './start-spots';
 import { lowerTeamBase } from './team-base';
+import { lowerThemes, THEMES_LISTED } from './themes';
 import { lowerTracker } from './tracker';
+import { lowerVanishingFloor, VANISHING_FLOOR_LISTED } from './vanishing-floor';
+import { lowerVoting, VOTING_LISTED } from './voting';
 
 /** What every part of a game's lowering knows. */
 export interface GameLoweringContext {
@@ -31,7 +45,10 @@ export interface GameLoweringContext {
 /** Lowers one mechanic of a game (its entry in the game's `mechanics` list) to files. */
 export type MechanicLowering = (mechanic: JsonObject, context: GameLoweringContext) => OutputFile[];
 
-/** The mechanic types of batch 1 (ADR 0132 D2), in the Game Studio's order. */
+/**
+ * The mechanic types this plugin knows (ADR 0132 D2), in the Game Studio's order: batch 1's
+ * eleven, then batch 2's eleven (the schema's `MechanicType`, then its `MoreMechanicType`).
+ */
 export const MECHANIC_TYPES = Object.freeze([
   'hearts',
   'tracker',
@@ -44,9 +61,20 @@ export const MECHANIC_TYPES = Object.freeze([
   'shop',
   'border',
   'kit_on',
+  'start_spots',
+  'loot_refill',
+  'grace',
+  'healing',
+  'vanishing_floor',
+  'checkpoints',
+  'secret_roles',
+  'disguise',
+  'plots',
+  'themes',
+  'voting',
 ] as const);
 
-/** A mechanic type of batch 1. */
+/** A mechanic type this plugin knows. */
 export type MechanicType = (typeof MECHANIC_TYPES)[number];
 
 /** The lowering of each mechanic type. */
@@ -62,6 +90,47 @@ export const MECHANIC_LOWERINGS: Readonly<Record<MechanicType, MechanicLowering>
   shop: lowerShop,
   border: lowerBorder,
   kit_on: lowerKitOn,
+  start_spots: lowerStartSpots,
+  loot_refill: lowerLootRefill,
+  grace: lowerGrace,
+  healing: lowerHealing,
+  vanishing_floor: lowerVanishingFloor,
+  checkpoints: lowerCheckpoints,
+  secret_roles: lowerSecretRoles,
+  disguise: lowerDisguise,
+  plots: lowerPlots,
+  themes: lowerThemes,
+  voting: lowerVoting,
+});
+
+/**
+ * Whether each mechanic is offered and lowers for real: batch 1's always, batch 2's once its
+ * brief sets the flag in the mechanic's file (B741 made them all `false`). An unlisted mechanic
+ * lowers to nothing and its check reports `games.not-ready`.
+ */
+export const MECHANIC_LISTED: Readonly<Record<MechanicType, boolean>> = Object.freeze({
+  hearts: true,
+  tracker: true,
+  head_start: true,
+  elimination: true,
+  fall_out: true,
+  floor: true,
+  team_base: true,
+  generators: true,
+  shop: true,
+  border: true,
+  kit_on: true,
+  start_spots: START_SPOTS_LISTED,
+  loot_refill: LOOT_REFILL_LISTED,
+  grace: GRACE_LISTED,
+  healing: HEALING_LISTED,
+  vanishing_floor: VANISHING_FLOOR_LISTED,
+  checkpoints: CHECKPOINTS_LISTED,
+  secret_roles: SECRET_ROLES_LISTED,
+  disguise: DISGUISE_LISTED,
+  plots: PLOTS_LISTED,
+  themes: THEMES_LISTED,
+  voting: VOTING_LISTED,
 });
 
 const isMechanicType = (value: unknown): value is MechanicType =>

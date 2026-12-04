@@ -20149,7 +20149,7 @@
       ],
       "kind": "struct"
     },
-    "::msm::games::DialogThen": {
+    "::msm::games::DialogDoes": {
       "fields": [
         {
           "desc": "The dialog (a dialog id of the project or the game).",
@@ -20391,7 +20391,7 @@
       ],
       "kind": "struct"
     },
-    "::msm::games::ExperienceThen": {
+    "::msm::games::ExperienceDoes": {
       "fields": [
         {
           "desc": "How many points, 1 to 100,000.",
@@ -21161,7 +21161,7 @@
       ],
       "kind": "struct"
     },
-    "::msm::games::GiveThen": {
+    "::msm::games::GiveDoes": {
       "fields": [
         {
           "desc": "The kit (an `msm:kit` id of the project); absent means `item`.",
@@ -22144,6 +22144,31 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::LootDoes": {
+      "fields": [
+        {
+          "desc": "The loot table.",
+          "key": "loot_table",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "loot_table"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::LootRefillMechanic": {
       "fields": [
         {
@@ -22202,31 +22227,6 @@
           "kind": "pair",
           "type": {
             "kind": "boolean"
-          }
-        }
-      ],
-      "kind": "struct"
-    },
-    "::msm::games::LootThen": {
-      "fields": [
-        {
-          "desc": "The loot table.",
-          "key": "loot_table",
-          "kind": "pair",
-          "type": {
-            "attributes": [
-              {
-                "name": "id",
-                "value": {
-                  "kind": "literal",
-                  "value": {
-                    "kind": "string",
-                    "value": "loot_table"
-                  }
-                }
-              }
-            ],
-            "kind": "string"
           }
         }
       ],
@@ -22982,7 +22982,7 @@
         }
       ]
     },
-    "::msm::games::PlaceBuildingThen": {
+    "::msm::games::PlaceBuildingDoes": {
       "fields": [
         {
           "desc": "The building (a structure template id).",
@@ -23465,7 +23465,7 @@
         }
       ]
     },
-    "::msm::games::RunFunctionThen": {
+    "::msm::games::RunFunctionDoes": {
       "fields": [
         {
           "desc": "The function.",
@@ -23490,7 +23490,7 @@
       ],
       "kind": "struct"
     },
-    "::msm::games::SayThen": {
+    "::msm::games::SayDoes": {
       "fields": [
         {
           "desc": "The lines, in order.",
@@ -24056,7 +24056,7 @@
       ],
       "kind": "struct"
     },
-    "::msm::games::StartTimerThen": {
+    "::msm::games::StartTimerDoes": {
       "fields": [
         {
           "desc": "The timer (an `msm:timer` id of the project).",
@@ -24165,6 +24165,84 @@
         }
       ],
       "kind": "struct"
+    },
+    "::msm::games::StoryDoes": {
+      "fields": [
+        {
+          "desc": "What happens.",
+          "key": "type",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StoryDoesType"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "dispatcher",
+            "parallelIndices": [
+              {
+                "accessor": ["type"],
+                "kind": "dynamic"
+              }
+            ],
+            "registry": "msm:story_does"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryDoesType": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Lines shown to the player.",
+          "identifier": "Say",
+          "value": "say"
+        },
+        {
+          "desc": "A dialog opens.",
+          "identifier": "Dialog",
+          "value": "dialog"
+        },
+        {
+          "desc": "The player gets a kit or an item.",
+          "identifier": "Give",
+          "value": "give"
+        },
+        {
+          "desc": "The player is moved.",
+          "identifier": "Teleport",
+          "value": "teleport"
+        },
+        {
+          "desc": "A timer starts.",
+          "identifier": "StartTimer",
+          "value": "start_timer"
+        },
+        {
+          "desc": "A building is placed.",
+          "identifier": "PlaceBuilding",
+          "value": "place_building"
+        },
+        {
+          "desc": "A function runs.",
+          "identifier": "RunFunction",
+          "value": "run_function"
+        },
+        {
+          "desc": "The player gets experience.",
+          "identifier": "Experience",
+          "value": "experience"
+        },
+        {
+          "desc": "The player gets loot from a loot table.",
+          "identifier": "Loot",
+          "value": "loot"
+        }
+      ]
     },
     "::msm::games::StoryPerson": {
       "fields": [
@@ -24338,12 +24416,12 @@
         },
         {
           "desc": "What happens then, in order.",
-          "key": "then",
+          "key": "does",
           "kind": "pair",
           "type": {
             "item": {
               "kind": "reference",
-              "path": "::msm::games::StoryThen"
+              "path": "::msm::games::StoryDoes"
             },
             "kind": "list",
             "lengthRange": {
@@ -24428,84 +24506,6 @@
         }
       ],
       "kind": "struct"
-    },
-    "::msm::games::StoryThen": {
-      "fields": [
-        {
-          "desc": "What happens.",
-          "key": "type",
-          "kind": "pair",
-          "type": {
-            "kind": "reference",
-            "path": "::msm::games::StoryThenType"
-          }
-        },
-        {
-          "kind": "spread",
-          "type": {
-            "kind": "dispatcher",
-            "parallelIndices": [
-              {
-                "accessor": ["type"],
-                "kind": "dynamic"
-              }
-            ],
-            "registry": "msm:story_then"
-          }
-        }
-      ],
-      "kind": "struct"
-    },
-    "::msm::games::StoryThenType": {
-      "enumKind": "string",
-      "kind": "enum",
-      "values": [
-        {
-          "desc": "Lines shown to the player.",
-          "identifier": "Say",
-          "value": "say"
-        },
-        {
-          "desc": "A dialog opens.",
-          "identifier": "Dialog",
-          "value": "dialog"
-        },
-        {
-          "desc": "The player gets a kit or an item.",
-          "identifier": "Give",
-          "value": "give"
-        },
-        {
-          "desc": "The player is moved.",
-          "identifier": "Teleport",
-          "value": "teleport"
-        },
-        {
-          "desc": "A timer starts.",
-          "identifier": "StartTimer",
-          "value": "start_timer"
-        },
-        {
-          "desc": "A building is placed.",
-          "identifier": "PlaceBuilding",
-          "value": "place_building"
-        },
-        {
-          "desc": "A function runs.",
-          "identifier": "RunFunction",
-          "value": "run_function"
-        },
-        {
-          "desc": "The player gets experience.",
-          "identifier": "Experience",
-          "value": "experience"
-        },
-        {
-          "desc": "The player gets loot from a loot table.",
-          "identifier": "Loot",
-          "value": "loot"
-        }
-      ]
     },
     "::msm::games::StoryWhen": {
       "fields": [
@@ -24842,7 +24842,7 @@
         }
       ]
     },
-    "::msm::games::TeleportThen": {
+    "::msm::games::TeleportDoes": {
       "fields": [
         {
           "desc": "Where the player goes.",
@@ -35487,42 +35487,42 @@
         "path": "::msm::rules::VehicleAmmoValue"
       }
     },
-    "msm:story_then": {
+    "msm:story_does": {
       "dialog": {
         "kind": "reference",
-        "path": "::msm::games::DialogThen"
+        "path": "::msm::games::DialogDoes"
       },
       "experience": {
         "kind": "reference",
-        "path": "::msm::games::ExperienceThen"
+        "path": "::msm::games::ExperienceDoes"
       },
       "give": {
         "kind": "reference",
-        "path": "::msm::games::GiveThen"
+        "path": "::msm::games::GiveDoes"
       },
       "loot": {
         "kind": "reference",
-        "path": "::msm::games::LootThen"
+        "path": "::msm::games::LootDoes"
       },
       "place_building": {
         "kind": "reference",
-        "path": "::msm::games::PlaceBuildingThen"
+        "path": "::msm::games::PlaceBuildingDoes"
       },
       "run_function": {
         "kind": "reference",
-        "path": "::msm::games::RunFunctionThen"
+        "path": "::msm::games::RunFunctionDoes"
       },
       "say": {
         "kind": "reference",
-        "path": "::msm::games::SayThen"
+        "path": "::msm::games::SayDoes"
       },
       "start_timer": {
         "kind": "reference",
-        "path": "::msm::games::StartTimerThen"
+        "path": "::msm::games::StartTimerDoes"
       },
       "teleport": {
         "kind": "reference",
-        "path": "::msm::games::TeleportThen"
+        "path": "::msm::games::TeleportDoes"
       }
     },
     "msm:story_when": {
@@ -35552,5 +35552,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:0de10bc729f9d246c79994545c51bf8bc7b9b3605b7fb98eca2b9144a6ebd74d"
+  "ref": "msm-mcdoc:sha256:02ad8cdb85cef6e74588107b57b65f54798e8e02b76200f26cbf1583000b62a0"
 }

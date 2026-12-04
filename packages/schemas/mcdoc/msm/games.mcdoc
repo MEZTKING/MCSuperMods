@@ -1591,7 +1591,7 @@ struct StoryWhen {
 }
 
 /// What happens when a step is finished.
-enum(string) StoryThenType {
+enum(string) StoryDoesType {
 	/// Lines shown to the player.
 	Say = "say",
 	/// A dialog opens.
@@ -1613,19 +1613,19 @@ enum(string) StoryThenType {
 }
 
 /// Fields of `say`.
-dispatch msm:story_then[say] to struct SayThen {
+dispatch msm:story_does[say] to struct SayDoes {
 	/// The lines, in order.
 	lines: [string @ 1..] @ 1..16,
 }
 
 /// Fields of `dialog`.
-dispatch msm:story_then[dialog] to struct DialogThen {
+dispatch msm:story_does[dialog] to struct DialogDoes {
 	/// The dialog (a dialog id of the project or the game).
 	dialog: #[id="dialog"] string,
 }
 
 /// Fields of `give`: a kit, or an item and a count.
-dispatch msm:story_then[give] to struct GiveThen {
+dispatch msm:story_does[give] to struct GiveDoes {
 	/// The kit (an `msm:kit` id of the project); absent means `item`.
 	kit?: string @ 1..,
 	/// The item, when there is no kit.
@@ -1635,19 +1635,19 @@ dispatch msm:story_then[give] to struct GiveThen {
 }
 
 /// Fields of `teleport`.
-dispatch msm:story_then[teleport] to struct TeleportThen {
+dispatch msm:story_does[teleport] to struct TeleportDoes {
 	/// Where the player goes.
 	at: BlockPos,
 }
 
 /// Fields of `start_timer`.
-dispatch msm:story_then[start_timer] to struct StartTimerThen {
+dispatch msm:story_does[start_timer] to struct StartTimerDoes {
 	/// The timer (an `msm:timer` id of the project).
 	timer: string @ 1..,
 }
 
 /// Fields of `place_building`.
-dispatch msm:story_then[place_building] to struct PlaceBuildingThen {
+dispatch msm:story_does[place_building] to struct PlaceBuildingDoes {
 	/// The building (a structure template id).
 	structure: #[id="structure"] string,
 	/// Where its corner goes.
@@ -1655,28 +1655,28 @@ dispatch msm:story_then[place_building] to struct PlaceBuildingThen {
 }
 
 /// Fields of `run_function`.
-dispatch msm:story_then[run_function] to struct RunFunctionThen {
+dispatch msm:story_does[run_function] to struct RunFunctionDoes {
 	/// The function.
 	function: #[id="function"] string,
 }
 
 /// Fields of `experience`.
-dispatch msm:story_then[experience] to struct ExperienceThen {
+dispatch msm:story_does[experience] to struct ExperienceDoes {
 	/// How many points, 1 to 100,000.
 	amount: int @ 1..100000,
 }
 
 /// Fields of `loot`.
-dispatch msm:story_then[loot] to struct LootThen {
+dispatch msm:story_does[loot] to struct LootDoes {
 	/// The loot table.
 	loot_table: #[id="loot_table"] string,
 }
 
 /// What happens when a step is finished, with its settings.
-struct StoryThen {
+struct StoryDoes {
 	/// What happens.
-	type: StoryThenType,
-	...msm:story_then[[type]],
+	type: StoryDoesType,
+	...msm:story_does[[type]],
 }
 
 /// One step of a story.
@@ -1695,7 +1695,7 @@ struct StoryStep {
 	/// What finishes it.
 	when: StoryWhen,
 	/// What happens then, in order.
-	then: [StoryThen] @ ..16,
+	does: [StoryDoes] @ ..16,
 	/// Whether the player sees a toast when it is finished.
 	toast: boolean,
 	/// Whether everyone is told in the chat when it is finished; off unless you turn it on.
