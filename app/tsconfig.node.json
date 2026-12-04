@@ -81,6 +81,7 @@
     "src/renderer/src/components/plugins/plugin-actions.ts",
     "src/renderer/src/components/upgrade/sentences.ts",
     "src/renderer/src/showcase/clip.ts",
+    "src/renderer/src/showcase/namespace.ts",
     "src/renderer/src/showcase/showcases.ts",
     "src/renderer/src/forms/pointer.ts",
     "src/renderer/src/forms/schema-utils.ts",

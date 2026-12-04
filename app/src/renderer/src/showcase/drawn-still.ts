@@ -20,7 +20,7 @@ import {
   encodePicture,
   imageDataUrl,
 } from '../components/texture-editor/png-canvas';
-import { SHOWCASE_NAMESPACE } from './clip';
+import { SHOWCASE_NAMESPACE } from './namespace';
 
 /**
  * The size of a still where the card's size is not known (tests, search's preview): the clips'

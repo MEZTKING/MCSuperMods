@@ -27,9 +27,9 @@ import {
   SIM_TOOLS,
 } from '@msm/sim';
 import type { MakeTileAction } from '../components/home/tiles';
+import { SHOWCASE_NAMESPACE } from './namespace';
 
-/** The namespace every showcased example is built for. */
-export const SHOWCASE_NAMESPACE = 'showcase';
+export { SHOWCASE_NAMESPACE };
 
 /** Simulation ticks a second. */
 export const CLIP_TICKS_PER_SECOND = 20;
