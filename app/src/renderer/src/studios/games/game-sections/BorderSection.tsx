@@ -2,8 +2,11 @@
  * **World and border** (B732; plan section 12): where the game is played and the world border
  * round it. The world is read from the mod (a world setup means the game is played on one of
  * your own worlds); "A fresh world each season" is shown with what it needs, never hidden. The
- * border's size is in the main area; its centre (focused by the hub's Areas tab) and how it
- * shrinks are in More options.
+ * border's size is in the main area; its centre (focused by the hub's Areas tab), how it
+ * shrinks, how it hurts players past it and when it warns them (B746) are in More options. Its
+ * live view (B746) draws the border from above: its wall, the size it shrinks to, the band where
+ * players are warned and the line past which they are hurt, with the times, following every
+ * edit.
  *
  * @packageDocumentation
  */
@@ -23,7 +26,8 @@ import {
   TakeOut,
   useAskedFor,
 } from './fields';
-import { numberWords } from './game-model';
+import { durationWords, numberWords } from './game-model';
+import { FromAbove } from './StartSpotsSection';
 
 const num = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -132,6 +136,7 @@ export function BorderSection(props: MechanicProps) {
               </At>
             </div>
           )}
+          <BorderHurtFields {...props} />
           <TakeOut {...props} label="Take the border out of this game" />
         </>
       }
@@ -152,6 +157,7 @@ export function BorderSection(props: MechanicProps) {
         </div>
       </At>
       {centreAsked && centreFields}
+      <BorderPicture data={data} />
     </Section>
   );
 }
@@ -242,5 +248,186 @@ function WorldChoiceField(props: Pick<MechanicProps, 'parts'>) {
         </div>
       )}
     </fieldset>
+  );
+}
+
+/** Vanilla's border damage when it is first turned on: 0.2 a second a block, past 5 blocks. */
+const VANILLA_DAMAGE = Object.freeze({ amount: 0.2, buffer: 5 });
+/** Vanilla's border warning when it is first turned on: 5 blocks, 15 seconds. */
+const VANILLA_WARNING = Object.freeze({ distance: 5, seconds: 15 });
+
+/** How the border hurts players past it and when it warns them (More options). */
+function BorderHurtFields(props: MechanicProps) {
+  const data = props.mechanic.data;
+  const set = mechanicSetter(props);
+  const damage = data.damage === undefined ? undefined : objectOf(data.damage);
+  const warning = data.warning === undefined ? undefined : objectOf(data.warning);
+  return (
+    <>
+      <At field={`${F}.damage`}>
+        <CheckField
+          label="Hurts players past it"
+          checked={damage !== undefined}
+          testId="game-border-hurts"
+          onChange={(checked) => set(['damage'], checked ? { ...VANILLA_DAMAGE } : undefined)}
+        />
+      </At>
+      {damage !== undefined && (
+        <div className="flex flex-wrap items-end gap-2 pl-6">
+          <At field={`${F}.damage.amount`}>
+            <NumberField
+              label="Damage a second for each block past it"
+              value={num(damage.amount, VANILLA_DAMAGE.amount)}
+              testId="game-border-damage-amount"
+              onCommit={(value) =>
+                value !== undefined &&
+                set(['damage', 'amount'], Math.min(100, Math.max(0, value)), true)
+              }
+            />
+          </At>
+          <At field={`${F}.damage.buffer`}>
+            <NumberField
+              label="Blocks past it before it hurts"
+              value={num(damage.buffer, VANILLA_DAMAGE.buffer)}
+              testId="game-border-damage-buffer"
+              onCommit={(value) =>
+                value !== undefined &&
+                set(['damage', 'buffer'], Math.min(1000, Math.max(0, value)), true)
+              }
+            />
+          </At>
+        </div>
+      )}
+      <At field={`${F}.warning`}>
+        <CheckField
+          label="Warns players near it"
+          checked={warning !== undefined}
+          testId="game-border-warns"
+          onChange={(checked) => set(['warning'], checked ? { ...VANILLA_WARNING } : undefined)}
+        />
+      </At>
+      {warning !== undefined && (
+        <div className="flex flex-wrap items-end gap-2 pl-6">
+          <At field={`${F}.warning.distance`}>
+            <NumberField
+              label="Within (blocks)"
+              value={num(warning.distance, VANILLA_WARNING.distance)}
+              integer
+              testId="game-border-warning-distance"
+              onCommit={(value) =>
+                value !== undefined &&
+                set(['warning', 'distance'], Math.min(1000, Math.max(0, value)), true)
+              }
+            />
+          </At>
+          <At field={`${F}.warning.seconds`}>
+            <NumberField
+              label="Or seconds before a shrinking border reaches them"
+              value={num(warning.seconds, VANILLA_WARNING.seconds)}
+              integer
+              testId="game-border-warning-seconds"
+              onCommit={(value) =>
+                value !== undefined &&
+                set(['warning', 'seconds'], Math.min(3600, Math.max(0, value)), true)
+              }
+            />
+          </At>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * The border from above (B746's live view): the wall at its size round its centre, the size it
+ * shrinks to, the band inside the wall where players are warned, and the line past it beyond
+ * which players are hurt; with the times in words.
+ */
+function BorderPicture(props: { data: MechanicProps['mechanic']['data'] }) {
+  const { data } = props;
+  const size = Math.max(1, num(data.size, 5000));
+  const centre = listOf(data.centre).map((axis) => num(axis, 0));
+  const [cx, cz] = [centre[0] ?? 0, centre[1] ?? 0];
+  const shrink = data.shrink === undefined ? undefined : objectOf(data.shrink);
+  const damage = data.damage === undefined ? undefined : objectOf(data.damage);
+  const warning = data.warning === undefined ? undefined : objectOf(data.warning);
+  const buffer = damage === undefined ? 0 : num(damage.buffer, 0);
+  const amount = damage === undefined ? 0 : num(damage.amount, 0);
+  const distance = warning === undefined ? 0 : Math.min(size / 2, num(warning.distance, 0));
+  const outer = size + buffer * 2;
+  const side = outer * 1.15;
+  const view = { x: cx - side / 2, z: cz - side / 2, w: side, d: side };
+  const line = side / 150;
+  const square = (across: number) => ({
+    x: cx - across / 2,
+    y: cz - across / 2,
+    width: across,
+    height: across,
+  });
+  const to = shrink === undefined ? undefined : Math.max(1, num(shrink.to, size));
+  const after = shrink === undefined ? 0 : num(shrink.after_seconds, 0);
+  const over = shrink === undefined ? 0 : num(shrink.seconds, 0);
+  return (
+    <div className="flex flex-col gap-1" data-testid="game-border-live">
+      <FromAbove view={view} label="The border from above" testId="game-border-map">
+        <rect {...square(size)} fill="#5d8a3a" />
+        {distance > 0 && (
+          <rect
+            {...square(size - distance)}
+            fill="none"
+            stroke="#c0392b"
+            strokeOpacity={0.35}
+            strokeWidth={distance}
+            data-testid="game-border-warning-band"
+          />
+        )}
+        {to !== undefined && to < size && (
+          <rect
+            {...square(to)}
+            fill="none"
+            stroke="#f4d03f"
+            strokeWidth={line}
+            strokeDasharray={`${line * 3} ${line * 2}`}
+            data-testid="game-border-shrink-to-line"
+          />
+        )}
+        <rect
+          {...square(size)}
+          fill="none"
+          stroke="#3498db"
+          strokeWidth={line * 2}
+          data-testid="game-border-wall"
+        />
+        {damage !== undefined && amount > 0 && (
+          <rect
+            {...square(outer)}
+            fill="none"
+            stroke="#c0392b"
+            strokeWidth={line}
+            strokeDasharray={`${line * 2} ${line * 2}`}
+            data-testid="game-border-hurt-line"
+          />
+        )}
+      </FromAbove>
+      <p className="text-xs" data-testid="game-border-live-words">
+        {numberWords(size)} blocks across
+        {to !== undefined && to < size
+          ? `; from ${durationWords(Math.max(1, after))} into a round it closes to ${numberWords(to)} across over ${durationWords(Math.max(1, over))}`
+          : ''}
+        .{' '}
+        {damage === undefined
+          ? 'Players past it are hurt as Minecraft hurts them.'
+          : amount > 0
+            ? `Players more than ${numberWords(buffer)} ${buffer === 1 ? 'block' : 'blocks'} past it lose ${numberWords(amount)} health a second for each block further.`
+            : 'Players past it are not hurt.'}
+        {warning === undefined
+          ? ''
+          : ` The screen turns red within ${numberWords(num(warning.distance, 0))} blocks of it${
+              to !== undefined
+                ? ` or ${durationWords(Math.max(1, num(warning.seconds, 0)))} before it reaches them`
+                : ''
+            }.`}
+      </p>
+    </div>
   );
 }
