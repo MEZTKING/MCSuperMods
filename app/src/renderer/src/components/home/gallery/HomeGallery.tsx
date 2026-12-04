@@ -92,6 +92,7 @@ import {
 import {
   FEATURED_GROUP,
   FEATURED_TITLE,
+  GAME_HUB_LEAD_TITLE,
   type GalleryCard,
   type GalleryGroup,
   starterAsExample,
@@ -701,11 +702,11 @@ export function HomeGallery(props: HomeGalleryProps) {
             <button
               type="button"
               className={primaryButtonClass}
-              aria-label={`Make this: ${card.title}`}
+              aria-label={card.lead === 'game-hub' ? GAME_HUB_LEAD_TITLE : `Make this: ${card.title}`}
               data-testid={`gallery-make-${card.id}`}
               onClick={() => props.onMake(card)}
             >
-              Make this
+              {card.lead === 'game-hub' ? GAME_HUB_LEAD_TITLE : 'Make this'}
             </button>
             {card.exampleId !== undefined && (
               <button

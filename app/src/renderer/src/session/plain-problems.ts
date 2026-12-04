@@ -720,6 +720,27 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
     (t) => `${t} becomes a liquid when it mixes, so the two may keep on mixing. Pick a block.`,
   ),
 
+  // Command blocks in buildings (B743, B749) ----------------------------------------------
+  'structures.command-block-unreadable': entry(
+    (t) =>
+      `A command block in ${t} has settings the game cannot read. Open its Command blocks section and set its command again.`,
+  ),
+  'structures.command-block-empty': entry(
+    (t) => `A command block in ${t} has no command, so it does nothing. Give it a command.`,
+  ),
+  'structures.command-block-unknown-command': entry(
+    (t) =>
+      `A command block in ${t} starts with a word that is not a command of this Minecraft or of your mod. Build the command again.`,
+  ),
+  'structures.command-block-alone': entry(
+    (t) =>
+      `A command block in ${t} runs only if the block behind it succeeded, but no command block is behind it, so it never runs.`,
+  ),
+  'structures.command-block-never-starts': entry(
+    (t) =>
+      `Some chain blocks in ${t} have no first block that starts them, so they never run. Put a start block or an always-running block in front.`,
+  ),
+
   // Data pack forms the game refuses (B600 findings) -------------------------------------
   'datapack.predicate-not-object': entry(
     (t) =>

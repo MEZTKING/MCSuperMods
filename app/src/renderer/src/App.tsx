@@ -390,11 +390,16 @@ const BUILDING_KIND = 'minecraft:structure_template';
 
 /** Whether a mod has a game (ADR 0132 D2). */
 function hasGame(mod: Project | null): boolean {
-  return (
-    mod?.namespaces.some((namespace) =>
-      namespace.elements.some((element) => element.kind === GAME_KIND),
-    ) === true
-  );
+  return gameIdOf(mod) !== undefined;
+}
+
+/** The id of a mod's game, if it has one (ADR 0132 D2: one per mod). */
+function gameIdOf(mod: Project | null): string | undefined {
+  for (const namespace of mod?.namespaces ?? []) {
+    const game = namespace.elements.find((element) => element.kind === GAME_KIND);
+    if (game !== undefined) return game.id;
+  }
+  return undefined;
 }
 
 /** Whether a mod has a building yet. */
@@ -4438,8 +4443,15 @@ export function App({
   // The Map and Test and share tabs' buttons (B734): a handler only where it can run now.
   const hubActions: HubActions = {
     ...(project === null ? {} : { onTryIt: () => useTryItStore.getState().openView() }),
-    // Try it's practice players hold Watch a round (B728).
-    ...(hasGame(project) ? { onWatchRound: () => useTryItStore.getState().openView() } : {}),
+    // Watch a round opens Try it and starts the game's round there (B728, B742, B749).
+    ...(gameIdOf(project) !== undefined
+      ? {
+          onWatchRound: () => {
+            const gameId = gameIdOf(project);
+            if (gameId !== undefined) useTryItStore.getState().play({ kind: 'round', gameId });
+          },
+        }
+      : {}),
     ...(project !== null && playConnected && playGameSettings(project) !== null
       ? { onPlayMyGame: () => void usePlayStore.getState().playMyGame() }
       : {}),
@@ -4469,14 +4481,17 @@ export function App({
         </p>
       }
     >
-      <GameHub
-        project={project}
-        root={snapshot.root}
-        studio={form}
-        onMakeNew={(kind) => setDialog({ type: 'element', kind })}
-        library={hubLibrary}
-        actions={hubActions}
-      />
+      {/* The host's addElement lets Make a chain and Turn into a function work in place (B749). */}
+      <BlocksItemsStudioHostContext.Provider value={blocksItemsHost}>
+        <GameHub
+          project={project}
+          root={snapshot.root}
+          studio={form}
+          onMakeNew={(kind) => setDialog({ type: 'element', kind })}
+          library={hubLibrary}
+          actions={hubActions}
+        />
+      </BlocksItemsStudioHostContext.Provider>
     </Suspense>
   ) : undefined;
   // Try it covers the Game and map Studio while it is open; closing it shows the Studio again.

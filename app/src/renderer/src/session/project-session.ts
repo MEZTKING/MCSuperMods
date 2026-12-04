@@ -160,6 +160,7 @@ import {
   checkFunctionElement,
   FUNCTION_KIND,
   functionLines,
+  functionUri,
   type McfunctionChecker,
   mcfunctionCheckerFromPlatform,
   mcfunctionProjectIds,
@@ -862,6 +863,21 @@ function messageOf(error: unknown): string {
 /** Whether pointer `path` is `hidden` or inside it. */
 function isUnder(path: string, hidden: string): boolean {
   return path === hidden || path.startsWith(`${hidden}/`);
+}
+
+/** The kind of buildings (structure templates), whose command blocks are checked (B749). */
+const STRUCTURE_TEMPLATE_KIND = 'minecraft:structure_template';
+
+/** Whether a building's palette has a command block, so its commands are worth checking. */
+function hasCommandBlocks(element: Element): boolean {
+  if (element.kind !== STRUCTURE_TEMPLATE_KIND) return false;
+  const data = element.data;
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return false;
+  const palette = data.palette;
+  return (
+    Array.isArray(palette) &&
+    palette.some((entry) => typeof entry === 'string' && entry.includes('command_block'))
+  );
 }
 
 function elementsById(project: Project | null): Map<ResourceLocation, Element> {
@@ -2461,6 +2477,8 @@ export class ProjectSession {
         } catch (error) {
           scriptFailure ??= error;
         }
+      } else if (clean && hasCommandBlocks(element)) {
+        problems.push(...(await this.#commandBlockProblems(element, project, projectIds)));
       }
       elementProblems.push(...mapProblemsToOrigins(problems, expansion.origins));
     }
@@ -3700,6 +3718,7 @@ export class ProjectSession {
     const functions: { element: Element; problems: Problem[] }[] = [];
     const scripts: { element: Element; problems: Problem[] }[] = [];
     const ruleScripts: { element: Element; source: RuleScriptSource; problems: Problem[] }[] = [];
+    const commandBlocks: { element: Element; problems: Problem[] }[] = [];
     for (const id of pending) {
       const element = elements.get(id);
       if (element === undefined) {
@@ -3732,6 +3751,9 @@ export class ProjectSession {
         ruleScripts.push({ element, source, problems });
       } else {
         this.#schemaProblems.set(id, problems);
+        if (hasCommandBlocks(element) && !problems.some((problem) => problem.severity === 'error')) {
+          commandBlocks.push({ element, problems });
+        }
       }
     }
     await this.#runValidators(context, project, expansion);
@@ -3742,6 +3764,93 @@ export class ProjectSession {
     if (functions.length > 0) await this.#checkFunctions(functions, context, project, generation);
     if (scripts.length > 0) await this.#checkScripts(scripts, generation);
     if (ruleScripts.length > 0) await this.#checkRuleScripts(ruleScripts, generation);
+    if (commandBlocks.length > 0) await this.#checkCommandBlocks(commandBlocks, project, generation);
+  }
+
+  /**
+   * Runs the offline function checker over the commands of buildings' command blocks (B743's
+   * `commandBlockCheckProblems`, K34; B749) after their schema check, on each target of the mod
+   * when the platform's checker is there, else on the session's own checker; each problem points
+   * at its block and lands in Things to fix after the building's other problems.
+   */
+  async #checkCommandBlocks(
+    buildings: readonly { element: Element; problems: Problem[] }[],
+    project: Project,
+    generation: number,
+  ): Promise<void> {
+    const projectIds = mcfunctionProjectIds(project);
+    for (const { element, problems: schemaProblems } of buildings) {
+      const found = await this.#commandBlockProblems(element, project, projectIds);
+      if (generation !== this.#generation || this.#stack === null) return;
+      if (!elementsById(this.#stack.state).has(element.id)) continue;
+      this.#schemaProblems.set(element.id, [...schemaProblems, ...found]);
+      this.#publish();
+    }
+  }
+
+  /**
+   * The offline checker's problems of one building's command blocks, on each checker of
+   * {@link #commandBlockCheckers} (the version named when there are several), or one
+   * `mcfunction.unavailable` warning when the checker fails.
+   */
+  async #commandBlockProblems(
+    element: Element,
+    project: Project,
+    projectIds: Record<string, string[]>,
+  ): Promise<Problem[]> {
+    const checks = this.#commandBlockCheckers(project);
+    if (checks.length === 0) return [];
+    const found: Problem[] = [];
+    try {
+      const { commandBlockCheckProblems } = await import(
+        '@msm/plugin-structures/validators-command-blocks'
+      );
+      const colon = element.id.indexOf(':');
+      for (const { target, checker } of checks) {
+        const uri = functionUri(
+          element.id.slice(0, colon),
+          `msm_command_blocks/${element.id.slice(colon + 1)}`,
+          target.folders.data.function,
+        );
+        const problems = await commandBlockCheckProblems(element, (source) =>
+          checker.check(source, { uri, projectIds }),
+        );
+        for (const problem of problems) {
+          found.push(
+            checks.length > 1
+              ? { ...problem, message: `On Minecraft ${target.mcVersion}: ${problem.message}` }
+              : problem,
+          );
+        }
+      }
+    } catch (error) {
+      found.push({
+        severity: 'warning',
+        code: SessionProblemCodes.mcfunctionUnavailable,
+        elementId: element.id,
+        message: `The command blocks could not be checked: ${messageOf(error)}`,
+      });
+    }
+    return found;
+  }
+
+  /**
+   * The checkers command blocks are checked with: the session's own on its target, and the
+   * platform's for each other target of the mod the session knows.
+   */
+  #commandBlockCheckers(project: Project): { target: Target; checker: McfunctionChecker }[] {
+    const out: { target: Target; checker: McfunctionChecker }[] = [];
+    const own = this.target;
+    if (this.#mcfunction !== undefined) out.push({ target: own, checker: this.#mcfunction });
+    const service = this.#platform.mcfunction;
+    if (service === undefined) return out;
+    for (const id of project.targets) {
+      if (id === own.id && this.#mcfunction !== undefined) continue;
+      const target = this.#targets.find((entry) => entry.target.id === id)?.target;
+      if (target === undefined || out.some((entry) => entry.target.id === id)) continue;
+      out.push({ target, checker: mcfunctionCheckerFromPlatform(service, () => target.id) });
+    }
+    return out;
   }
 
   /**
