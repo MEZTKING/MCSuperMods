@@ -1,0 +1,18 @@
+{
+  "data": {
+    "collision": "pushOtherTeams",
+    "colour": "red",
+    "friendly_fire": false,
+    "name": "Seekers",
+    "name_tags": "always",
+    "prefix": "[Seeker] ",
+    "see_invisible_friends": false
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_hide_and_seek:hide_and_seek/seekers",
+  "kind": "msm:team",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The seekers' team, red. A hider shot or hit by one of its players is found, so a hider who is found joins it."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "data": {
+    "collision": "never",
+    "colour": "green",
+    "friendly_fire": false,
+    "name": "Hiders",
+    "name_tags": "never",
+    "see_invisible_friends": true
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_hide_and_seek:hide_and_seek/hiders",
+  "kind": "msm:team",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The hiders' team, green: their names are never shown (a name would float above the disguise), they see each other while invisible, and they do not push each other."
+  }
+}

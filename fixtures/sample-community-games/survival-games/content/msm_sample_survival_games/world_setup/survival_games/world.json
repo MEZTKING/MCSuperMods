@@ -1,0 +1,38 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Survival games! Wait in the centre; a round starts when two players are here. Everyone starts on a pedestal round the chests, safe for the first 30 seconds. Grab what you can, keep inside the border, and be the last one standing."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -23,
+        98,
+        -23
+      ],
+      "spawn": [
+        23,
+        3,
+        24
+      ],
+      "structure": "msm_sample_survival_games:survival_games/arena"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_survival_games:survival_games/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the field msm_sample_survival_games:survival_games/arena is placed with its corner at -23 98 -23, high above the spawn, and the world spawn is set in its centre. Players wait in adventure mode on normal difficulty (the round puts them in survival), monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files."
+  }
+}

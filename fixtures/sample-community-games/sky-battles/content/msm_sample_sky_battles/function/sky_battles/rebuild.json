@@ -1,0 +1,17 @@
+{
+  "data": {
+    "lines": [
+      "# Clears the islands of Sky battles and places the middle again (the game's lobby hook).",
+      "fill -19 98 -19 19 108 19 minecraft:air",
+      "place template msm_sample_sky_battles:sky_battles/middle -5 98 -5",
+      "kill @e[type=minecraft:item,x=-19,y=98,z=-19,dx=38,dy=10,dz=38]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_sky_battles:sky_battles/rebuild",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Clears every island with the bridges built between them, places the middle island again whole and removes the items left lying there. The game runs it from its lobby hook, once everyone is back on the middle after a round; the players' islands are placed again when the next round starts."
+  }
+}

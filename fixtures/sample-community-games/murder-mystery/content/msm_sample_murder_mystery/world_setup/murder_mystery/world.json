@@ -1,0 +1,38 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Murder mystery! Wait on the porch; a round starts when four players are here. One of you is the murderer, one the detective: watch the others, and stay alive."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -20,
+        100,
+        -22
+      ],
+      "spawn": [
+        20,
+        1,
+        2
+      ],
+      "structure": "msm_sample_murder_mystery:murder_mystery/house"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_murder_mystery:murder_mystery/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the house msm_sample_murder_mystery:murder_mystery/house is placed with its corner at -20 100 -22, high above the spawn, and the world spawn is set on its porch. Players are in adventure mode on normal difficulty, monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files."
+  }
+}

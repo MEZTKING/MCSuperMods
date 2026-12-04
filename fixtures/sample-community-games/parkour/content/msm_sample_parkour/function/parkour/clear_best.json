@@ -1,0 +1,15 @@
+{
+  "data": {
+    "lines": [
+      "# Clears every best time of Parkour.",
+      "scoreboard players reset * msm_sample_parkour.parkour.best"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_parkour:parkour/clear_best",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Clears every runner's best time: run it to start the board again."
+  }
+}

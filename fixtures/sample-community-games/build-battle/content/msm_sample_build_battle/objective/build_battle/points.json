@@ -1,0 +1,15 @@
+{
+  "data": {
+    "criterion": "dummy",
+    "display": "sidebar",
+    "name": "Points",
+    "render": "integer"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_build_battle:build_battle/points",
+  "kind": "msm:objective",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Each builder's points on the sidebar: the votes their plot got this round. The most points win."
+  }
+}

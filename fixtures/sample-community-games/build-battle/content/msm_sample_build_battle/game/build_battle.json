@@ -1,0 +1,117 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        100,
+        0
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "count": 16,
+        "gap": 3,
+        "height": 24,
+        "move_back": true,
+        "origin": [
+          -39,
+          100,
+          13
+        ],
+        "per_row": 4,
+        "reset_between_rounds": true,
+        "rewall_seconds": 5,
+        "size": 16,
+        "type": "plots"
+      },
+      {
+        "show_title": true,
+        "themes": [
+          {
+            "name": "A castle",
+            "weight": 3
+          },
+          {
+            "name": "A pirate ship",
+            "weight": 2
+          },
+          {
+            "name": "A tree house",
+            "weight": 3
+          },
+          {
+            "name": "A dragon",
+            "weight": 2
+          },
+          {
+            "name": "A rocket",
+            "weight": 2
+          },
+          {
+            "name": "A lighthouse",
+            "weight": 2
+          },
+          {
+            "name": "A windmill",
+            "weight": 2
+          },
+          {
+            "name": "A giant cake",
+            "weight": 2
+          },
+          {
+            "name": "A volcano",
+            "weight": 1
+          },
+          {
+            "name": "An underwater base",
+            "weight": 1
+          },
+          {
+            "name": "A haunted house",
+            "weight": 1
+          },
+          {
+            "name": "A robot",
+            "weight": 1
+          }
+        ],
+        "type": "themes"
+      },
+      {
+        "highest": 5,
+        "seconds_per_plot": 20,
+        "skip_own": true,
+        "type": "voting"
+      }
+    ],
+    "name": "Build battle",
+    "players": {
+      "max": 16,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "length": 300,
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "objective": "msm_sample_build_battle:build_battle/points",
+          "type": "most_points"
+        }
+      ]
+    },
+    "type": "build_battle"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_build_battle:build_battle",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Build battle, made by the Build battle type, for 2 to 16 players. Players wait on the platform; ten seconds after two are there a round starts. Each builder gets a plot of 16 by 16, 24 high, in creative mode, and a theme picked at random is shown to everyone. A builder who leaves their plot is moved back, and the walls are built again every five seconds. After 5 minutes (or once every builder types /trigger msm_sample_build_battle.msm_built), everyone judges each plot in turn for 20 seconds, a vote from 1 to 5, their own left out. The votes are the builder's points, and the most points win; the plots are cleared for the next round. Change any of it in the Game Studio; it all lowers to plain data pack files."
+  }
+}

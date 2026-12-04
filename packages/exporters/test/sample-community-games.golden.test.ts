@@ -184,6 +184,63 @@ const GAMES: readonly SampleGame[] = [
     game: 'spleef',
     tests: 'spleef',
   },
+  // Batch 2 (B746 to B748; B749).
+  {
+    folder: 'sky-battles',
+    namespace: 'msm_sample_sky_battles',
+    projectName: 'MSM Sample Sky Battles',
+    game: 'sky_battles',
+    tests: 'sky_battles',
+  },
+  {
+    folder: 'survival-games',
+    namespace: 'msm_sample_survival_games',
+    projectName: 'MSM Sample Survival Games',
+    game: 'survival_games',
+    tests: 'survival_games',
+  },
+  {
+    folder: 'uhc',
+    namespace: 'msm_sample_uhc',
+    projectName: 'MSM Sample UHC',
+    game: 'uhc',
+    tests: 'uhc',
+  },
+  {
+    folder: 'tnt-run',
+    namespace: 'msm_sample_tnt_run',
+    projectName: 'MSM Sample TNT Run',
+    game: 'tnt_run',
+    tests: 'tnt_run',
+  },
+  {
+    folder: 'parkour',
+    namespace: 'msm_sample_parkour',
+    projectName: 'MSM Sample Parkour',
+    game: 'parkour',
+    tests: 'parkour',
+  },
+  {
+    folder: 'murder-mystery',
+    namespace: 'msm_sample_murder_mystery',
+    projectName: 'MSM Sample Murder Mystery',
+    game: 'murder_mystery',
+    tests: 'murder_mystery',
+  },
+  {
+    folder: 'hide-and-seek',
+    namespace: 'msm_sample_hide_and_seek',
+    projectName: 'MSM Sample Hide and Seek',
+    game: 'hide_and_seek',
+    tests: 'hide_and_seek',
+  },
+  {
+    folder: 'build-battle',
+    namespace: 'msm_sample_build_battle',
+    projectName: 'MSM Sample Build Battle',
+    game: 'build_battle',
+    tests: 'build_battle',
+  },
 ];
 
 /** How long the fixture's Lifesteal keeps a player with no hearts out, in seconds. */
@@ -448,7 +505,7 @@ const gameOf = (project: Project): JsonRecord => {
 // Tests -------------------------------------------------------------------------------------
 
 describe('sample community games projects', () => {
-  it('equal the four starters saved as projects', async () => {
+  it('equal the twelve starters saved as projects', async () => {
     const generated: Record<string, Uint8Array> = {};
     for (const game of GAMES) {
       for (const [path, bytes] of Object.entries((await buildGame(game)).snapshot())) {
@@ -483,7 +540,7 @@ describe('sample community games projects', () => {
       expect(project.name).toBe(game.projectName);
       expect(project.namespaces.map((namespace) => namespace.name)).toEqual([game.namespace]);
       const data = gameOf(project);
-      expect(data.type).toBe(game.folder.replace('-', '_'));
+      expect(data.type).toBe(game.folder.replaceAll('-', '_'));
       const ofKind = (kind: string): number =>
         elementsOf(project).filter((element) => element.kind === kind).length;
       expect(ofKind('msm:world_setup')).toBe(1);

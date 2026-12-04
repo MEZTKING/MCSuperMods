@@ -5,7 +5,8 @@
  * - `games.floor.other-dimension` (warning): the area is in another dimension than the game's;
  *   the floor is rebuilt in the game's.
  * - `games.floor.tall` (warning): the area is more than {@link TALL_FLOOR} blocks tall, and all
- *   of it is filled with the floor's block.
+ *   of it is filled with the floor's block (not when the floor is a `structure` placed there,
+ *   such as TNT run's floors one under another, B749).
  * - `games.floor.not-rebuilt` (info): the area's corners have not reached the game (the plugin
  *   gives them to the floor before lowering), so the floor is not rebuilt between rounds.
  * - `games.floor.no-fall-out` (info): nothing puts out a player who falls through the floor.
@@ -63,7 +64,7 @@ export const checkFloor: MechanicCheck = (
     }
     const { min, max } = areaBox(area.data);
     const height = (max[1] as number) - (min[1] as number) + 1;
-    if (height > TALL_FLOOR) {
+    if (height > TALL_FLOOR && readFloor(mechanic).structure === undefined) {
       report(
         'warning',
         'games.floor.tall',
