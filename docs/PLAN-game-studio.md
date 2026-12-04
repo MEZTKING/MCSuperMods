@@ -533,6 +533,12 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - For B749 part 3: wrap the hub view in `BlocksItemsStudioHostContext.Provider` (or give it `addElement`) so Make a chain and Turn into a function work in place (they fall back to the new-thing dialog and the building's Studio); plain words for `structures.command-block-unreadable`, `-empty`, `-unknown-command`, `-alone`, `-never-starts` in `plain-problems.ts`; call `commandBlockCheckProblems(element, check)` with main's checker on each target so the offline checks reach Things to fix (`project-session.ts`). Search hits and guide labels are in B743's DEVLOG entry.
 - Follow-ups: the plain sweep's `api` should match whole words ("Lapis"); offer the builder in the Function editor; check mc-26.4's command tree in the builder.
 
+### B867b's notes (size, between waves)
+
+- Merged 2026-12-04 after B743. First paint 5,274,082 B (5.03 MB, from 5.503) with B741, B743 and B744 in: all of `@msm/sim` (494 kB) had reached first paint through two small imports (`liveviews/view-prefs.ts` from `frame/situations.ts`, `showcase/drawn-still.ts` from `showcase/clip.ts`); they now take leaf modules (`frame/situation-fields.ts`, `showcase/namespace.ts`), guarded by `app/test/sim-first-paint.test.ts`.
+- Rule for every later brief: a first-paint module takes a constant, type or small check from a leaf module, never from one that imports `@msm/sim`, `@msm/ai`, `@msm/terrain` or a plugin's lowering (no `sideEffects` and index entry points: one named import brings the whole package).
+- Follow-ups: `@msm/ai` (257 kB) is still in first paint through 16 modules needing settings, models, costs and words (a leaf subpath export would take it out); the library's starters and art (about 1 MB) and the games plugin's story lowering reach first paint through `plugins/built-in.ts` (loading them on first use changes the plugin API's shape: needs an ADR). `e2e/fixtures.ts:158` sometimes fails with `ENOTEMPTY` removing the user-data folder (seen on the base build too).
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.
