@@ -1,0 +1,13 @@
+{
+  "data": {
+    "values": [
+      "sim_parity:tick"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "minecraft:tick",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-12-04T00:00:00.000Z"
+  }
+}

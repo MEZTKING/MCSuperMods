@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,6 +72,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *       player's movement would hand them over; then the player is parked again.</li>
  *   <li>{@code wait}: {@code ticks} game ticks pass.</li>
  *   <li>{@code break}: the player breaks the block ({@code ServerPlayerGameMode.destroyBlock}).</li>
+ *   <li>{@code command} (B744): {@code command} runs as the server at scenario position {@code (0, 0, 0)}, quietly; the
+ *       command block scenarios place, power and check command blocks with it.</li>
  * </ul>
  *
  * <p>Any step may carry {@code expect}: {@code blocks} (a state string; only the properties it lists are compared,
@@ -514,6 +517,53 @@ public class MsmSimParityGameTest {
         play(helper, "vanilla_tools_on_vanilla_blocks");
     }
 
+    // Command blocks (B744, ADR 0132 K29): command and wait steps
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockDataFromSetblockFillAndClone(GameTestHelper helper) {
+        play(helper, "command_block_data_from_setblock_fill_and_clone");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockImpulseRunsOnceOnARisingEdge(GameTestHelper helper) {
+        play(helper, "command_block_impulse_runs_once_on_a_rising_edge");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockAlwaysActiveImpulseRunsOnceWhenSet(GameTestHelper helper) {
+        play(helper, "command_block_always_active_impulse_runs_once_when_set");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockRepeatingRunsEveryTickAfterTheTickFunction(GameTestHelper helper) {
+        play(helper, "command_block_repeating_runs_every_tick_after_the_tick_function");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockChainFollowsFacingAndTurns(GameTestHelper helper) {
+        play(helper, "command_block_chain_follows_facing_and_turns");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockChainWithoutAutoNeedsItsOwnPower(GameTestHelper helper) {
+        play(helper, "command_block_chain_without_auto_needs_its_own_power");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockConditionalReadsTheBlockBehind(GameTestHelper helper) {
+        play(helper, "command_block_conditional_reads_the_block_behind");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockChainStopsAtTheSequenceLength(GameTestHelper helper) {
+        play(helper, "command_block_chain_stops_at_the_sequence_length");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void commandBlockRuleTurnsCommandBlocksOff(GameTestHelper helper) {
+        play(helper, "command_block_rule_turns_command_blocks_off");
+    }
+
     // The file and the fixture
 
     @GameTest
@@ -756,8 +806,21 @@ public class MsmSimParityGameTest {
                     park();
                 }
                 case "break" -> player.gameMode.destroyBlock(abs(step.getAsJsonArray("pos")));
+                case "command" -> command(step.get("command").getAsString());
                 default -> throw new IllegalStateException(where + ": unknown step");
             }
+        }
+
+        /**
+         * One of the game's commands (B744), run as the server at scenario position 0, 0, 0 (the area's corner, one block
+         * up), quietly, as Try it runs it at the same place.
+         */
+        private void command(String command) {
+            CommandSourceStack source = level.getServer().createCommandSourceStack()
+                    .withLevel(level)
+                    .withPosition(Vec3.atLowerCornerOf(origin.above()))
+                    .withSuppressedOutput();
+            level.getServer().getCommands().performPrefixedCommand(source, command);
         }
 
         private static Item item(String name, String where) {

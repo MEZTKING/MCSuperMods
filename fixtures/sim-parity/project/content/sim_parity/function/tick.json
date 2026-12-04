@@ -1,0 +1,15 @@
+{
+  "data": {
+    "lines": [
+      "# Every tick, a gold block where each marker tagged sim_parity.order stands (B744): the",
+      "# command block scenarios show that command blocks run after the tick function.",
+      "execute as @e[type=minecraft:marker,tag=sim_parity.order] at @s run setblock ~ ~ ~ minecraft:gold_block"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "sim_parity:tick",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-04T00:00:00.000Z"
+  }
+}
