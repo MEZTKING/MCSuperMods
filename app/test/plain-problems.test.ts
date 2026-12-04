@@ -31,6 +31,7 @@ import {
 } from '@msm/plugin-entities';
 import { RULES_PROBLEM_CODES } from '@msm/plugin-rules';
 import { COMMAND_PROBLEM_CODES, GAME_RULE_PROBLEM_CODES } from '@msm/plugin-scripting';
+import { COMMAND_BLOCK_PROBLEM_CODES } from '@msm/plugin-structures/validators-command-blocks';
 import { describe, expect, it } from 'vitest';
 import { HUD_PICTURE_MISSING_CODE } from '../src/renderer/src/session/hud-pictures';
 import {
@@ -77,6 +78,8 @@ const BEGINNER_CODES: readonly string[] = [
   ...GAME_RULE_PROBLEM_CODES,
   ...VEHICLE_PROBLEM_CODES,
   ...CONTROLS_PROBLEM_CODES,
+  // Command blocks in buildings (B743; worded by B749).
+  ...COMMAND_BLOCK_PROBLEM_CODES,
   CONTROLS_NEEDS_JAR_CODE,
   VEHICLES_NEEDS_JAR_CODE,
   ExportProblemCodes.notInEject,
