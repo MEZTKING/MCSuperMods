@@ -77,7 +77,7 @@ import { Types2Area } from './blocks/types2/area.js';
 import { EXPLODE_TOOL, EXPLOSION_RADIUS } from './blocks/types2/tools.js';
 import { Types3Area } from './blocks/types3/area.js';
 import { TIME_LAPSE_TICKS } from './blocks/weathering.js';
-import { readTemplateBlockEntities } from './command-blocks/data.js';
+import { commandBlockKind, readTemplateBlockEntities } from './command-blocks/data.js';
 import { CommandBlockEngine, type CommandBlockStatus } from './command-blocks/engine.js';
 import type { CommandsTarget } from './commands/catalogue.js';
 import {
@@ -790,7 +790,8 @@ export class LocalWorldSource implements WorldSource {
       ...(this.vanillaBlockstates === undefined
         ? {}
         : { vanillaBlockstates: this.vanillaBlockstates }),
-      quietProps: (id) => this.groundIds.has(id),
+      // Command blocks act in the preview (B744): they are no props for looks only.
+      quietProps: (id) => this.groundIds.has(id) || commandBlockKind(id) !== undefined,
     });
     // Project fluids' liquid blocks (B483).
     addFluidBlocks(catalogue, readFluids(this.files, this.target));
