@@ -18,7 +18,7 @@ import {
 } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
 import gamesPlugin, { BORDER_2_LISTED, LOBBY_2_LISTED, WIN_LISTED } from '@msm/plugin-games';
-import type { SchemaNode } from '@msm/schemas';
+import { type SchemaNode, validateJson } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type ReactNode, useEffect, useReducer } from 'react';
@@ -30,6 +30,11 @@ import {
   HubProvider,
 } from '../../../../src/renderer/src/gamehub/tabs/shared/hub-context';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
+import {
+  MECHANIC_ORDER,
+  mechanicContext,
+  mechanicDefault,
+} from '../../../../src/renderer/src/studios/games/game-sections/game-model';
 import { MECHANIC_OFFERED } from '../../../../src/renderer/src/studios/games/game-sections/offered';
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { element } from '../../fixtures';
@@ -764,5 +769,48 @@ describe('the hub', () => {
     );
     fireEvent.click(screen.getByTestId('game-hub-back-to-lobby'));
     expect(onOpen).toHaveBeenCalledWith('demo:lifesteal', '/lobby');
+  });
+});
+
+describe("batch 2's mechanics before their briefs (B741)", () => {
+  const BATCH_2 = MECHANIC_ORDER.slice(11);
+
+  it('knows all eleven, none offered yet, each with a default the schema accepts', () => {
+    expect(BATCH_2).toEqual([
+      'start_spots',
+      'loot_refill',
+      'grace',
+      'healing',
+      'vanishing_floor',
+      'checkpoints',
+      'secret_roles',
+      'disguise',
+      'plots',
+      'themes',
+      'voting',
+    ]);
+    const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
+    for (const type of MECHANIC_ORDER) {
+      expect(MECHANIC_OFFERED[type], type).toBe(!BATCH_2.includes(type));
+      const mechanic = mechanicDefault(type, {
+        ...mechanicContext(project, LIFESTEAL_DATA),
+        roles: ['hider', 'seeker'],
+      });
+      const errors = validateJson({ ...LIFESTEAL_DATA, mechanics: [mechanic] }, gameSchema)
+        .filter((problem) => problem.severity === 'error')
+        .map((problem) => `${problem.path} ${problem.code}`);
+      expect(errors, type).toEqual([]);
+    }
+  });
+
+  it('does not offer them in Add something, and shows one a game has with a plain line', async () => {
+    const game = lifesteal();
+    (game.data as { mechanics: Json[] }).mechanics.push({ type: 'grace', seconds: 60 });
+    renderGame(game);
+    await find('game-studio');
+    for (const type of BATCH_2) expect(screen.queryByTestId(`game-add-${type}`)).toBeNull();
+    expect(screen.getByTestId('game-add-fall_out')).toBeTruthy();
+    expect(screen.getByTestId('game-grace-not-ready').textContent).toMatch(/not ready yet/);
+    expect(screen.getByTestId('game-take-out-grace')).toBeTruthy();
   });
 });

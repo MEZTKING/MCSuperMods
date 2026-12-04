@@ -20,6 +20,14 @@ import {
   roundScriptFor,
   SPLEEF_ROUND,
 } from '../../../src/renderer/src/gamehub/rounds';
+import * as buildBattle from '../../../src/renderer/src/gamehub/rounds/build-battle';
+import * as hideAndSeek from '../../../src/renderer/src/gamehub/rounds/hide-and-seek';
+import * as murderMystery from '../../../src/renderer/src/gamehub/rounds/murder-mystery';
+import * as parkour from '../../../src/renderer/src/gamehub/rounds/parkour';
+import * as skyBattles from '../../../src/renderer/src/gamehub/rounds/sky-battles';
+import * as survivalGames from '../../../src/renderer/src/gamehub/rounds/survival-games';
+import * as tntRun from '../../../src/renderer/src/gamehub/rounds/tnt-run';
+import * as uhc from '../../../src/renderer/src/gamehub/rounds/uhc';
 import { BED_STATES, BED_WARS, LIFESTEAL, lowered, MANHUNT, SPLEEF } from './round-support';
 
 async function playType(script: RoundScript, elements: readonly Element[], target: Target) {
@@ -89,6 +97,27 @@ describe('the round script registry', () => {
     ]);
     expect(roundScriptFor('bed_wars')).toBe(BED_WARS_ROUND);
     expect(roundScriptFor('tnt_run')).toBeUndefined();
+  });
+
+  it("keeps batch 2's eight rounds out until their files list them (B741)", () => {
+    const files = [
+      skyBattles,
+      survivalGames,
+      uhc,
+      tntRun,
+      parkour,
+      murderMystery,
+      hideAndSeek,
+      buildBattle,
+    ].map((module) => Object.values(module) as (RoundScript | boolean)[]);
+    for (const values of files) {
+      const script = values.find((value): value is RoundScript => typeof value === 'object');
+      const listed = values.find((value): value is boolean => typeof value === 'boolean');
+      expect(script?.type).toBe(script?.starter.replaceAll('-', '_'));
+      expect(listed, script?.type).toBe(false);
+      expect(ROUND_SCRIPTS[script?.starter ?? ''], script?.type).toBeUndefined();
+      expect(roundScriptFor(script?.type ?? '')).toBeUndefined();
+    }
   });
 
   it('fits a game’s places in the test area', () => {
