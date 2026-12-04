@@ -12,6 +12,9 @@ import type { ExampleProject, ProjectStarter } from '@msm/plugin-api';
 import {
   behaviourExamples,
   communityGameExamples,
+  communityGamesHiddenExamples,
+  communityGamesRunExamples,
+  communityGamesSkyExamples,
   entityBehaviourExamples,
   FLOW_EXAMPLE_PREFIX,
   flowExamples,
@@ -142,10 +145,15 @@ export function exampleInfo(
     entry = worldExamples.find((example) => example.id === `${WORLD_PREFIX}${name}`);
     category = entry?.category ?? '';
   } else if (section === 'games') {
-    // The four community game types' examples (B733) share their starters' ids.
+    // The community game types' examples (B733, B746-B748) share their starters' ids.
     entry =
       gameExamples.find((example) => example.id === `example_game_${name}`) ??
-      communityGameExamples.find((example) => example.id === name);
+      [
+        ...communityGameExamples,
+        ...communityGamesSkyExamples,
+        ...communityGamesHiddenExamples,
+        ...communityGamesRunExamples,
+      ].find((example) => example.id === name);
     category = entry?.category ?? '';
   } else if (section === 'flows') {
     entry = flowExamples.find((example) => example.id === `${FLOW_EXAMPLE_PREFIX}${name}`);
