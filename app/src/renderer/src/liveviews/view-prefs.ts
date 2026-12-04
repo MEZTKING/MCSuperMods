@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import { readFields, type SituationFields } from './frame/situations';
+import { readFields, type SituationFields } from './frame/situation-fields';
 
 /** One project's choices. */
 export interface LiveViewPrefs {
