@@ -17,11 +17,15 @@ import { eliminationGeneratedIds } from './mechanics/elimination';
 import { fallOutGeneratedIds } from './mechanics/fall-out';
 import { floorGeneratedIds } from './mechanics/floor';
 import { generatorsGeneratedIds } from './mechanics/generators';
+import { graceGeneratedIds } from './mechanics/grace';
 import { headStartGeneratedIds } from './mechanics/head-start';
+import { healingGeneratedIds } from './mechanics/healing';
 import { heartsGeneratedIds } from './mechanics/hearts';
 import type { MechanicIds } from './mechanics/kill-pair';
 import { kitOnGeneratedIds } from './mechanics/kit-on';
+import { lootRefillGeneratedIds } from './mechanics/loot-refill';
 import { shopGeneratedIds } from './mechanics/shop';
+import { startSpotsGeneratedIds } from './mechanics/start-spots';
 import { teamBaseGeneratedIds } from './mechanics/team-base';
 import { trackerGeneratedIds } from './mechanics/tracker';
 import { readGame } from './names';
@@ -82,6 +86,11 @@ const MECHANIC_IDS: Readonly<Record<string, MechanicIds>> = Object.freeze({
   shop: shopGeneratedIds,
   border: borderGeneratedIds,
   kit_on: kitOnGeneratedIds,
+  // B746: start spots, loot refills, a safe start, healing.
+  start_spots: startSpotsGeneratedIds,
+  loot_refill: lootRefillGeneratedIds,
+  grace: graceGeneratedIds,
+  healing: healingGeneratedIds,
 });
 
 /** Adds the ids a game's round, lobby, roles and mechanics write. */

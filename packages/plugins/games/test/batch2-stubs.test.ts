@@ -169,17 +169,18 @@ describe('batch 2 shared points (B741)', () => {
     ).toEqual([`info ${NOT_READY_CODE}`]);
   });
 
-  it('knows every batch 2 mechanic, each unlisted, lowering to nothing and not ready', async () => {
+  it('knows every batch 2 mechanic, each unlisted one lowering to nothing and not ready', async () => {
     expect(MECHANIC_TYPES.slice(11)).toEqual([...BATCH_2_MECHANICS]);
     const game = sampleGame();
     const context = { element: game, namespace: 'demo', target };
     for (const type of BATCH_2_MECHANICS) {
-      expect(MECHANIC_LISTED[type], type).toBe(false);
       const mechanic = MECHANIC_SAMPLES[type] as Record<string, Json>;
       expect(
         schemaErrors(gameKind.schema, { ...(game.data as object), mechanics: [mechanic] }),
         type,
       ).toEqual([]);
+      // A listed mechanic (B746 to B748) is tested by its own brief's tests.
+      if (MECHANIC_LISTED[type]) continue;
       expect(MECHANIC_LOWERINGS[type](mechanic, context), type).toEqual([]);
       const problems = MECHANIC_CHECKS[type](mechanic, {
         game,
@@ -214,8 +215,6 @@ describe('batch 2 shared points (B741)', () => {
   });
 
   it('reports the lobby and border fields as not ready while their flags are off', () => {
-    expect(LOBBY_2_LISTED).toBe(false);
-    expect(BORDER_2_LISTED).toBe(false);
     const base = sampleGame();
     const data = base.data as Record<string, Json>;
     const game = withData(base, {
@@ -242,11 +241,8 @@ describe('batch 2 shared points (B741)', () => {
         .filter((one) => one.code === NOT_READY_CODE)
         .map((one) => one.path),
     ).toEqual([
-      '/lobby/team_areas',
-      '/lobby/ready',
-      '/lobby/board',
-      `/mechanics/${index}/damage`,
-      `/mechanics/${index}/warning`,
+      ...(LOBBY_2_LISTED ? [] : ['/lobby/team_areas', '/lobby/ready', '/lobby/board']),
+      ...(BORDER_2_LISTED ? [] : [`/mechanics/${index}/damage`, `/mechanics/${index}/warning`]),
     ]);
   });
 
@@ -257,12 +253,13 @@ describe('batch 2 shared points (B741)', () => {
       const before = await lowered(game);
       const mechanics = [...((data.mechanics as Json[]) ?? [])];
       const used = new Set(mechanics.map((one) => (one as { type: string }).type));
-      const extra = BATCH_2_MECHANICS.filter((type) => !used.has(type)).map(
-        (type) => MECHANIC_SAMPLES[type],
-      );
+      // Only the parts still unlisted lower to nothing; a listed one adds its own files.
+      const extra = BATCH_2_MECHANICS.filter(
+        (type) => !used.has(type) && !MECHANIC_LISTED[type],
+      ).map((type) => MECHANIC_SAMPLES[type]);
       const more = withData(game, {
         mechanics: [...mechanics, ...extra],
-        ...(data.lobby === undefined
+        ...(data.lobby === undefined || LOBBY_2_LISTED
           ? {}
           : {
               lobby: {

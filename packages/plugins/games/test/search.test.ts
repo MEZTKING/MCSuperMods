@@ -14,6 +14,8 @@ import {
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
+import { STORY_KIND_LISTED } from '../src/kinds/story';
+import { MECHANIC_LISTED } from '../src/lowering/game/mechanics/index';
 import { MECHANIC_SEARCH, SEARCH, STORY_SEARCH, searchDataWith } from '../src/search';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
@@ -120,8 +122,12 @@ describe(`${plugin.id} search data (B655)`, () => {
   it('joins batch 2 words only for the parts listed, and all of them pass the checks (B741)', () => {
     const none = searchDataWith({ story: false, mechanic: () => false });
     const all = searchDataWith({ story: true, mechanic: () => true });
-    // Nothing of batch 2 is listed yet, so today's data is batch 1's alone.
-    expect(SEARCH).toBe(none);
+    // Today's data joins the words of the batch 2 parts listed today (B746 listed start spots,
+    // loot refills, the safe start and healing), and nothing else.
+    expect(SEARCH).toEqual(
+      searchDataWith({ story: STORY_KIND_LISTED, mechanic: (type) => MECHANIC_LISTED[type] }),
+    );
+    expect(none.keywords?.['msm:story']).toBeUndefined();
     expect(Object.keys(MECHANIC_SEARCH)).toHaveLength(11);
     const own = searchOwnThingsOf(plugin.contributes);
     const { problems } = validateSearchContributions(

@@ -187,6 +187,17 @@ function itemFiles(
   return files;
 }
 
+/**
+ * How long a player is kept out, in the words the game says it (B746, batch 1's follow-up): a
+ * time under a minute in seconds ("5 seconds"), else in minutes rounded up ("a minute",
+ * "60 minutes").
+ */
+export function keptOutWords(seconds: number): string {
+  if (seconds < 60) return seconds === 1 ? 'a second' : `${seconds} seconds`;
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1 ? 'a minute' : `${minutes} minutes`;
+}
+
 /** Lowers the `hearts` mechanic. */
 export const lowerHearts: MechanicLowering = (mechanic, context): OutputFile[] => {
   const settings = readHearts(mechanic);
@@ -302,7 +313,6 @@ export const lowerHearts: MechanicLowering = (mechanic, context): OutputFile[] =
   } else {
     zero.push(form('tag_add', { entities: '@s', tag: tag('ran_out') }), ...stampOutSince);
     if (keptOut) {
-      const minutes = Math.ceil(settings.keptOutSeconds / 60);
       zero.push(
         form('tag_add', { entities: '@s', tag: tag('kept_out') }),
         form('store_result_score_run', {
@@ -316,7 +326,7 @@ export const lowerHearts: MechanicLowering = (mechanic, context): OutputFile[] =
           score: settings.keptOutSeconds * 20,
         }),
         build.tell('@s', {
-          text: `You are out for ${minutes === 1 ? 'a minute' : `${minutes} minutes`} of play on the server.`,
+          text: `You are out for ${keptOutWords(settings.keptOutSeconds)} of play on the server.`,
         }),
       );
     }
