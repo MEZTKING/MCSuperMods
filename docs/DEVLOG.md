@@ -13689,3 +13689,32 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - `map-steps.ts` step 4 counts goals and dialogs, not stories.
 - "theme" finds Build battle before Settings > Looks.
 - The prompt has 17 characters of headroom, so the next addition needs a trim or a raise in ADR 0125 D7.
+## 2026-12-04 — executor — B749 part 1
+
+**What**
+- `fixtures/sample-community-games/` has twelve projects: the eight batch 2 games (Sky battles, Survival games, UHC, TNT run, Parkour, Murder mystery, Hide and seek, Build battle) join the four of batch 1, each from its starter with the default answers, namespace `msm_sample_<game>`. Murder mystery's project also holds a three-step story (*The butler's errand*, with a cellar area) and a placed command chain (`manor_lights`), so the story and chain have parity cases in a world where no round starts (the game needs four players).
+- The README describes all twelve, the parity tests, an in-game check list for each new game, and GL25's client-only checks.
+- `sample-community-games.golden.test.ts` builds twelve games, and `games.txt` has twelve lines.
+- `SampleCommunityGamesParityTest` gains nine behaviour tests (the eight games, plus the story and chain) and a tick-cost test for each of the twelve games, 25 tests in all.
+  - The stand-ins can now open a chest, hit or use an entity, type a command at permission 0, and record the titles they are shown.
+  - Two new test environments: `community_games_story` and `community_games_cost` (`max_entity_cramming` 0).
+  - A failed step stops the later steps. A failed GameTest ticks once more, and the second failure used to overwrite the first one's message.
+- Every test passed on 26.3 and 26.4, on both the content jar and the data pack mod (48 runs).
+- The twelve content jars load together on a Fabric server with no `[msm_runtime]` error, and the twelve vanilla packs load on a vanilla server, on both versions.
+- CI: the game count is now 12, and the server check and artefact lists name all twelve jars. `examples/README.md` has rows for the eight new examples.
+- Extras:
+  - The `msm:story` per-kind example: *Story: the lost lantern*, with its area. It is in `examples/all-kinds`, and `msm:story` is no longer in `KINDS_AWAITING_EXAMPLES`.
+  - The eleven batch 2 objectives are in `GAME_RESERVED_OBJECTIVE_PATHS`.
+  - The `games.floor.tall` warning no longer fires for a floor placed from a structure (TNT run's starter tripped it).
+- Tests: lint and typecheck pass. Games 584, library 2637, exporters 2616 and sim 1491 pass, and so does the app's games and showcase subset.
+
+**Decisions**
+- TNT run: a stepped block goes on the 6th tick counting the step's own tick, which is 5 ticks after it turns red. The parity test pins this.
+  - Moving the marker clock first would make the block go 6 ticks after the step. But that breaks the app's TNT run round script (`sections-run.test.tsx`), and the app is outside this brief, so the lowering stays as it was.
+- Each tick cost is logged against K19's 1 ms bar, but the test fails only at twice the bar, measured on the least of 100 runs. Hide and seek with 15 hiders measures about the bar itself: its least run was 0.43 to 1.04 ms and its median 0.62 to 1.19 ms. Against the bar alone, the test would fail on a slow machine.
+
+**Next**
+- Close of batch 2:
+  - Hide and seek's tick is at K19's bar with 16 players, because every disguised player scans every look and catch box each tick. Running `catch` only for boxes that hold an `attack` or `interaction` record would cut the cost, if Try it's sim can model those records.
+  - TNT run's delay wording: the Studio says "6 ticks" but the block goes 5 ticks after the step. Either reorder the marker clock and lengthen the app's round script together, or reword the Studio.
+  - The fixture README's in-game checks, including GL25's, go to HANDOFF.
