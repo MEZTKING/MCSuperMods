@@ -1,6 +1,6 @@
 /**
  * The game-logic lines of B740's spike data pack (`docs/reference/spikes/b740/spike-src/make_pack.py`,
- * written for 26.3; the 26.4 pack is the same), copied here by function with the spike mod's own
+ * written for the default target; the other target's pack is the same), copied here by function with the spike mod's own
  * `b740 log` lines left out as its offline check left them out (K34): 1970 lines in 97 functions.
  * Generated; edit `make_pack.py` and copy again rather than editing by hand.
  */
