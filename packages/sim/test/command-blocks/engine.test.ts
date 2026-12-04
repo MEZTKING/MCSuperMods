@@ -113,13 +113,12 @@ describe('command block data', () => {
 });
 
 describe('impulse blocks', () => {
-  it('run once on a rising edge of the Power tool, a tick later', () => {
+  it('run once on a rising edge of the Power tool, in the next tick', () => {
     const { source, chat, score } = area();
     chat('/setblock 5 1 5 minecraft:command_block{Command:"scoreboard players add #t n 1"}');
     ticks(source, 2);
     expect(score('#t')).toBeUndefined();
     source.act({ type: 'tool', tool: POWER_TOOL, pos: at(5, 1, 5) });
-    source.tick();
     expect(score('#t')).toBeUndefined();
     source.tick();
     expect(score('#t')).toBe(1);
@@ -161,7 +160,7 @@ describe('impulse blocks', () => {
     );
     const status = source.commandBlockAt(at(5, 1, 5));
     expect(status?.kind).toBe('impulse');
-    expect(status?.last).toEqual({ tick: 2, ran: true, success: true });
+    expect(status?.last).toEqual({ tick: 1, ran: true, success: true });
     // It lit up (a green dust above it).
     expect(
       events.some((event) => event.type === 'effect' && event.effect.id === 'minecraft:dust'),
@@ -194,8 +193,9 @@ describe('repeating blocks', () => {
       '/setblock 5 1 5 minecraft:repeating_command_block{Command:"scoreboard players add #t n 1"}',
     );
     source.act({ type: 'tool', tool: POWER_TOOL, pos: at(5, 1, 5) });
-    ticks(source, 41);
+    ticks(source, 40);
     expect(score('#t')).toBe(40);
+    // The block tick it scheduled last tick still runs once, as in the game.
     source.act({ type: 'tool', tool: POWER_TOOL, pos: at(5, 1, 5) });
     ticks(source, 5);
     expect(score('#t')).toBe(41);

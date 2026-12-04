@@ -9,8 +9,11 @@
  * - A block is **active** while `auto` is set or it is powered. An impulse or repeating block
  *   that becomes active (a rising edge: the Power tool, a redstone block, lever, button or plate
  *   beside it, or `auto:1b` set by `setblock`, `data merge` or a placed template) checks its
- *   condition and is due one tick later. An impulse block runs once a rising edge; a repeating
- *   block runs every tick while it stays active.
+ *   condition and is due: the game schedules its block tick one game tick on, and its block
+ *   ticks come after the tick function, so a block that became active between ticks (your click,
+ *   a command typed) or in the tick function runs in the next block ticks, and one made active by
+ *   another command block runs a tick later. An impulse block runs once a rising edge; a
+ *   repeating block runs every tick while it stays active.
  * - Command blocks run **after** the tick function, in the order they became due.
  * - When a head block runs, the chain follows its facing: each chain command block in front runs
  *   when it is active (a chain block with `auto:0b` needs its own power), then the walk turns to
@@ -212,17 +215,19 @@ export class CommandBlockEngine {
   }
 
   /**
-   * One tick, after the tick function (K29): blocks due now run, then power is read again and
-   * blocks that became active are due next tick.
+   * One tick, after the tick function (K29): blocks that became active since the last tick are
+   * due now, blocks due now run, then power is read again and blocks the runs made active are
+   * due next tick (see the module comment).
    */
   tick(): void {
     const now = this.host.now();
+    this.readPower(now);
     if (this.due.length > 0) {
       const ready = this.due.filter((one) => one.tick <= now);
       this.due = this.due.filter((one) => one.tick > now);
       for (const one of ready) this.runHead(one, now);
+      this.readPower(now + 1);
     }
-    this.readPower(now);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -278,8 +283,8 @@ export class CommandBlockEngine {
     return false;
   }
 
-  /** Reads power beside each block; an impulse or repeating block that became active is due. */
-  private readPower(now: number): void {
+  /** Reads power beside each block; an impulse or repeating block that became active is due at `at`. */
+  private readPower(at: number): void {
     for (const [key, one] of this.tracked) {
       const pos = this.posOf(key);
       const data = this.entityOf(pos);
@@ -294,7 +299,7 @@ export class CommandBlockEngine {
       const active = flag(data.auto) || flag(data.powered);
       if (active && !one.lastActive && one.kind !== 'chain' && !this.isDue(key)) {
         this.markConditionMet(pos);
-        this.due.push({ key, pos, kind: one.kind, tick: now + 1 });
+        this.due.push({ key, pos, kind: one.kind, tick: at });
       }
       one.lastActive = active;
     }
