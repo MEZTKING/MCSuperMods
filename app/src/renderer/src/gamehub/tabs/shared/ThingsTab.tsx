@@ -124,8 +124,10 @@ export function ThingsTab({
             />
           ))}
         </nav>
+        {/* At least as tall as its Studio (B749): the tab is held to the window's height, so a
+            long Studio ran out past the frame's bottom edge (the story chart's notes). */}
         <div
-          className="min-w-0 flex-1 rounded border border-border p-3"
+          className="min-h-fit min-w-0 flex-1 rounded border border-border p-3"
           data-testid="game-hub-studio"
         >
           {shown === undefined ? (

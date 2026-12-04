@@ -53,7 +53,7 @@ const TYPES = [
     type: 'hide_and_seek',
     section: 'game-disguise-map',
     // Every hider is found and seeks too, so the seekers, all three, win.
-    won: 'Won by Alex and Sam and Kai.',
+    won: 'Won by Alex, Sam and Kai.',
   },
   { id: 'build-battle', type: 'build_battle', section: 'game-plots-map', won: 'Won by Alex.' },
 ] as const;

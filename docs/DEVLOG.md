@@ -13640,3 +13640,52 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
     - "Won by Alex and Sam and Kai." should read "Alex, Sam and Kai" (`RoundView.tsx`).
     - The Story chart's note "Some lines run only in Minecraft…" overflows its frame.
   - Turn into a function writes a conditional block as a comment and the plain command, so it is no longer conditional. `execute if function` or a stored result would keep the meaning.
+
+## 2026-12-04 — executor — B749 part 3
+
+**What**
+- Wiring:
+  - **Watch a round** in the Game and map Studio starts the round in Try it (`useTryItStore.getState().play({ kind: 'round', gameId })`).
+  - The hub sits inside `BlocksItemsStudioHostContext.Provider`, so **Make a chain** and **Turn into a function** add things directly.
+  - The gallery's lead card button reads **Open the Game and map Studio**.
+  - The lobby view's test id is `game-lobby-view-ready`.
+  - `GAME_TYPE_WORDS` marks the eight batch 2 types as games in rounds.
+- Things to fix:
+  - The project session runs the offline function checker on every command block of a building, in the live pass and in `checkProject`. It runs on each target of the mod and reports at the block ("The command block at 1, 0, 0: …").
+  - The five `structures.command-block-*` codes have plain words.
+- Search:
+  - Words for the Command blocks, Story and Lobby palette entries, the wizard hints for the four new starter questions, and a `build-battle` entry in `keywords.ts`.
+  - 25 hand-written golden queries. First place on every configuration: 97.6 % (empty mod) and 97.7 % (sample mod), 2,676 of 2,740 overall (96.85 % before).
+- The AI prompt:
+  - Covers `msm:story`, the command builder and blocks, the lobby, the 22 mechanics (MoreMechanicType joined) and the twelve ready types.
+  - `AWAITING_PROMPT` is gone from both truth tests.
+  - Trims in twelve topic files keep it at 108,983 of 109,000 characters, the same as before.
+- Guide:
+  - `game-studio.md`: the twelve types and their questions, stories, the lobby, batch 2's parts and the GL15 to GL26 limits.
+  - New `command-blocks.md`, with its sidebar entry.
+  - `try-it.md`: a Command blocks section, practice players 2 and Play from here.
+  - `maps.md`: step 4 with stories.
+- CHANGELOG lines under [Unreleased].
+- The plain sweep's `api` check is whole-word only, and its clock exception covers `m:ss.cc`.
+- The coordinator's follow-ups after part 2's merge (merged in here):
+  - `command-blocks-path` now uses the tab's own **Make a chain** form, since the hub has the Studio host.
+  - Command sentences say plural counts ("3 diamonds", "2 bread").
+  - The round result reads "Won by Alex, Sam and Kai."
+  - A Bed Wars round whose lobby has two or more team areas keeps the teams picked there (new test in `round-scripts-2`).
+  - The hub's Studio frame is at least as tall as its Studio, and the story chart scrolls inside its own width, so the chart's notes stay inside the frame (seen on `game-story-path`'s screenshot).
+- Checks:
+  - Whole app suite: 553 files, 6,022 tests.
+  - The library: 2,635 passed, 45 skipped. `@msm/ai`: 162.
+  - `pnpm lint` and `pnpm typecheck` pass.
+  - First paint: 5,414,748 bytes (5.16 MiB, 96 files). Renderer 18.5 of 21.0 MB, `app.asar` 27.9 of 32.0 MB.
+  - These e2e specs pass: `command-blocks-path`, `game-hub-path`, `search-path`, `one-mode-path`, `game-types-2-path` and `game-story-path`.
+
+**Decisions**
+- "ready up" reads as "ready" in the engine, so the golden query is "ready check".
+- Parkour's way back is not a starter question, so its words went into `keywords.ts`.
+- Lifesteal's section labels left the prompt to make room.
+
+**Next**
+- `map-steps.ts` step 4 counts goals and dialogs, not stories.
+- "theme" finds Build battle before Settings > Looks.
+- The prompt has 17 characters of headroom, so the next addition needs a trim or a raise in ADR 0125 D7.
