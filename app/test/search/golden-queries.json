@@ -2124,14 +2124,14 @@
       "q": "tnt run",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:tnt-run",
+      "expect": "starter:tnt-run",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "floor disappears",
       "class": "behaviour",
       "mode": "very-easy",
-      "expect": "command:gameType:tnt-run",
+      "expect": "starter:tnt-run",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
@@ -2152,14 +2152,14 @@
       "q": "murder mystery",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:murder-mystery",
+      "expect": "starter:murder-mystery",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "murderer",
       "class": "slang",
       "mode": "very-easy",
-      "expect": "command:gameType:murder-mystery",
+      "expect": "starter:murder-mystery",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
@@ -2180,7 +2180,7 @@
       "q": "jumping course",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:parkour",
+      "expect": "starter:parkour",
       "same": ["entry:msm.library:parkour"],
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },

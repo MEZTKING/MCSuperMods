@@ -13563,3 +13563,47 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
   - `FLOW_CARDS` in `showcase/flow-clips.ts`: add cards for both.
   - `GAME_RESERVED_OBJECTIVE_PATHS`: add `msm_disguise`, `msm_plot`, `msm_vote`, `msm_built` and `msm_points`.
 - B749: the fixture and parity cases in the report.
+
+## 2026-12-04 — executor — B747: TNT run, Parkour and Murder mystery (Game and map Studio batch 2)
+
+**What**
+- Three more game types play without mods: **TNT run**, **Parkour** and **Murder mystery**. Each has a starter, an example (Fuse Floor, Cloud Steps, Midnight Manor), an arena in `arenas-run`, a catalogue card drawn by the art generator (`community-games-run` recipes, `checkArtRules` clean) and a mirror under `examples/games/`. The Murder mystery knife is vanilla's iron sword named "Knife": no new art.
+- The games plugin lowers three new mechanics and one new way to win:
+  - **A floor that disappears** (`vanishing_floor`): each block a player stands on turns red and is gone a few ticks later; up to eight floors, one under another; blocks can fall as they go. The game's `floor` rebuilds them between rounds and gives no tool.
+  - **Checkpoints** (`checkpoints`): numbered boxes in order and a finish. Runners go back to their last checkpoint by the fall box, dying, an item or `/trigger`. The clock is kept to the hundredth, and the best time can be kept.
+  - **Secret roles** (`secret_roles`): each player is told only their own role by a title. Death and advancement messages are off for the round, and items are kept or cleared at death. The murderer's and the detective's pair of kills is in `kill-pair.ts`.
+  - **Someone reaches the finish first** (`first_to_finish`).
+  Each comes with its validators.
+- A game whose floor has only an area now exports. Before, it failed with "Unknown function id .../floor/rebuild", because the export's checks did not see the floor's expanded corners (`schema-context.ts`).
+- The app:
+  - Three Game Studio sections, all listed:
+    - **A floor that disappears**: its live view shows the floors from the side, with a runner on the top floor and the blocks behind them red and then gone.
+    - **Checkpoints**: numbered boxes, the finish and the fall box, plus a table of the practice runners' last checkpoint and time.
+    - **Secret roles**: each role's title card, marked "only the player sees this", beside what everyone sees in the chat, which never names a role.
+  - **Players and rounds** has words for the finish and for the most points.
+  - Round scripts for the three types, each played to a winner in the Studio's live round and in Try it.
+    - TNT run: Alex runs round the edge while Sam and Kai stand still and drop.
+    - Parkour: Sam falls back to checkpoint 1 while Alex reaches the finish.
+    - Murder mystery: the murderer catches an innocent, and the detective shoots the murderer.
+  - The Game tab's live round has no building, so the scripts lay stand-in blocks (`fill ... keep`) where the arena's are missing. In Try it, where the arena is placed, they change nothing.
+- Tests: the games plugin 509 (`batch2-run.test.ts` 42), library 2562, sim 1491. App: `sections-run.test.tsx` 25, `round-scripts`, `game-studio`, `session-floor-area-export`. `tools/check-project` passes on the three examples on both targets.
+
+**Decisions**
+- TNT run's floors are one `vanishing_floor` with a list of floors, not one mechanic per floor, because a game has each mechanic once. The `floor` mechanic is the rebuild.
+- Practice players cannot jump, so Alex's Parkour jumps are `/tp` lines he types, each with a caption. The game sees each checkpoint reached exactly as it would after a jump.
+- The library test's `validatorProblems` now awaits each validator. Since B743 a validator can return a promise, and the test had stopped with `AsyncResultError`.
+- Times on the checkpoints' table are drawn as `0:07` plus `.40`, so the plain-words sweep reads them as clock times.
+
+**Next**
+- B748 and B749:
+  - The ids are `vanishing_floor`, `checkpoints`, `secret_roles` and `first_to_finish`, and the starters are `tnt-run`, `parkour` and `murder-mystery`.
+  - Search queries to add to the golden list: "tnt run", "parkour course", "checkpoints", "murder mystery", "secret roles", "best time".
+  - Search hints for the wizard's new questions: floors (TNT run) and way back (Parkour).
+- The new objectives (`msm_vanish`, `msm_cp`, `msm_clock`, `msm_back`, `msm_back_use`) are not yet in `GAME_RESERVED_OBJECTIVE_PATHS`.
+- The Floor section still offers a tool when the game has vanishing floors, though none is given.
+- Under `role_dies` with winner innocent, the detective is not tagged a winner.
+- `games-skyblock.test.ts` and the library's msm:story per-kind example fail at base (an async validator, and a missing example). Neither was touched here.
+- The app suite (549 files, 5948 tests) has 7 failures, from listing the three starters in files outside this brief:
+  - `ai-prompt-truth.game-studio` (4 tests): `GAME_STUDIO_PROMPT_TYPES` and its paragraph in `packages/ai/src/prompt/game-studio.ts` need `tnt-run` (TNT run), `parkour` (Parkour) and `murder-mystery` (Murder mystery).
+  - `flow-clips` and `gallery-polish`: `FLOW_CARDS` in `showcase/flow-clips.ts` needs a card for each of the three, naming the examples `tnt-run`, `parkour` and `murder-mystery`.
+  B746 adds three starters to the same lines, so both are left for one change after the merge. The search golden list's five queries for these types now expect the starters, and it passes.
