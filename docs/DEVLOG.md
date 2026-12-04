@@ -13389,6 +13389,6 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - The tab view follows K30's measurement: a step below a hidden step not yet done is not shown either.
 
 **Next**
-- First paint grew from 5.475 to 5.497 MiB (the story lowering is in the games plugin, which loads at start; the Studio is a lazy chunk). Only about 3 kB is left under the 5.5 stop line: the next brief that grows a built-in plugin needs lazy lowering or a raised line.
+- First paint grew from 5,741,243 to 5,764,037 bytes (5.475 to 5.497 MiB, 96 to 98 files; the story lowering is in the games plugin, which loads at start; the Studio is a lazy chunk). check-size after `dist:dir`: within budget, renderer 18.2 MB of 21.0, `app.asar` 27.6 MB of 32. Only about 3 kB is left under the 5.5 stop line: the next brief that grows a built-in plugin needs lazy lowering or a raised line.
 - B749: wire Watch a round to `useTryItStore.getState().play({ kind: 'round', gameId })`; the audit line `msm:story`, live view in its Studio; the guide and search words.
 - `map-steps.ts` (step 4, the story) counts goals and dialogs but not `msm:story`: a one-line follow-up for its owner.
