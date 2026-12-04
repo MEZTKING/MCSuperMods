@@ -13331,3 +13331,19 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - Wave B1: B741 and B744 together (two slots; B744 is one of the two Gradle slots).
 - Questions for the user, as vetoable defaults: Hide and seek's mark (K31); Build battle's pill with its limit in the Studio; a release when batch 2 closes.
+
+## 2026-12-04 — executor — B741 format, facts and shared points for batch 2
+
+**What**
+- Plugin API 1.33.0 (additive): fifteen `CommandFormName`s the B740 spike ran (`data_merge_block`, `if_loaded_run`, `schedule_function`, `advancement_grant_only`, `advancement_revoke_from`, the three `worldborder_*` forms, `on_target_run`, `fill_outline`, `title_title`, `title_subtitle`, `summon_with_data`, `as_unless_entity_run`, `as_at_positioned_if_block_align_run`), three command block fragments, five data forms, four more game rules in `forGames`; filled the same on both targets and checked line by line against the spike's lines in `packages/targets/all/test/games.test.ts`.
+- `games.mcdoc`: `msm:story` (tab, start, people, steps with `when` and `does` dispatchers), the eleven batch 2 mechanics, the wins `first_to_finish` and `most_points`, the lobby's `team_areas`, `ready` and `board`, the border's `damage` and `warning`, each with valid and invalid cases in the schemas' games test.
+- Every shared point of the batch, hidden behind flags that are all `false`: the games plugin's story kind, validator and lowering stubs, eleven mechanic and two win stubs (lowering to nothing, checks giving one `games.not-ready` info), the lobby and border flags; the library's eight game type starters (unlisted), three example lists, arenas and pictures, and their search words joined once listed; the app's eleven section stubs and `offered.ts`, defaults, words and whys, the Story Studio entry and stub, eight round stubs, and the story tab's stories group.
+
+**Decisions**
+- A step's actions are called `does`, not `then`: Biome refuses a `then` key on every object literal, which would have cost each later brief a suppression.
+- Batch 2's mechanics are a second enum, `MoreMechanicType`, so the AI prompt's pinned mechanic list stays as it is until B749 joins them.
+- Batch 1's games lower byte for byte the same with any batch 2 part added (a test in the games plugin); the library's goldens did not change.
+
+**Next**
+- B742 to B748 set their flags in their own files; B749 joins the two mechanic enums in the AI prompt and its truth test.
+- First paint is 5.47 MB of the 5.5 MB stop line (the schema symbols grew by the new format).
