@@ -553,6 +553,12 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - For B749: search "ready up", "pick a team by walking", "leaderboard"; the audit's Lobby section line; guide limits (team areas by tag, a board's time needs ticks, practice dialog picks need the dialog JSON). Two elements share the test id `game-lobby-ready-count` (the count field and the view's line): rename the view's to `game-lobby-view-ready` in B749.
 - Follow-ups: `plain-sweep.ts`'s clock-time exception should cover `m:ss.cc` (the Studio draws "1:01" plus ".70" for now); `board-never-set` finds names by plain text.
 
+### B746's notes
+
+- Sky battles, Survival games and UHC are listed (their `*_LISTED` flags true); examples Cloud Brawl, Harvest Ring and Last Apple.
+- The main session added their three Showcase flow cards (`showcase/flow-clips.ts`) and moved seven golden queries from `command:gameType:<id>` to `starter:<id>`.
+- For B749: search queries and the wizard `size` hints, audit lines for the five new sections, fixture and parity cases, guide limits. The AI prompt's starter list (4 failing tests in `ai-prompt-truth.game-studio.test.ts`) is owned by B749 part 3, with the prompt trims it needs.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.

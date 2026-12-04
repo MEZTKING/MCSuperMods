@@ -1898,7 +1898,7 @@
       "class": "behaviour",
       "mode": "very-easy",
       "expect": "starter:spleef",
-      "top3": ["rule:condition:only_one_left", "command:gameType:sky-battles"],
+      "top3": ["rule:condition:only_one_left", "starter:sky-battles"],
       "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
     },
     {
@@ -1942,7 +1942,7 @@
       "class": "behaviour",
       "mode": "easy",
       "expect": "starter:spleef",
-      "top3": ["rule:condition:only_one_left", "command:gameType:sky-battles"],
+      "top3": ["rule:condition:only_one_left", "starter:sky-battles"],
       "reason": "B735 (ADR 0132 D1): an exit query of the Game and map Studio's wiring; the game type or thing it names is first."
     },
     {
@@ -2103,7 +2103,7 @@
       "q": "sky battles",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:sky-battles",
+      "expect": "starter:sky-battles",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
@@ -2188,28 +2188,28 @@
       "q": "survival games",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:survival-games",
+      "expect": "starter:survival-games",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "shrinking border",
       "class": "behaviour",
       "mode": "very-easy",
-      "expect": "command:gameType:survival-games",
+      "expect": "starter:survival-games",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "uhc",
       "class": "slang",
       "mode": "very-easy",
-      "expect": "command:gameType:uhc",
+      "expect": "starter:uhc",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "no natural healing",
       "class": "behaviour",
       "mode": "easy",
-      "expect": "command:gameType:uhc",
+      "expect": "starter:uhc",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
