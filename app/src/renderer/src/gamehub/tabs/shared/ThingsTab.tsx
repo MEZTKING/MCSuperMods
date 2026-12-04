@@ -12,7 +12,7 @@
 
 import { STORY_KIND_LISTED } from '@msm/plugin-games';
 import { Plus } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useMemo, useRef } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef } from 'react';
 import { buttonClass } from '../../../components/ui/Button';
 import {
   type HubGroup,
@@ -32,7 +32,8 @@ const PICK_WORDS: Readonly<Record<HubListTabId, string>> = Object.freeze({
   teams: 'Pick a team, role or kit on the left to change it here.',
   timers: 'Pick a timer or score on the left to change it here.',
   areas: 'Pick an area or place on the left to change it here.',
-  'command-blocks': 'Pick a function on the left to change it here.',
+  // B743: the Command blocks tab lists chains too.
+  'command-blocks': 'Pick a command chain or a function on the left to change it here.',
   story: STORY_KIND_LISTED
     ? 'Pick a story, goal or dialog on the left to change it here.'
     : 'Pick a goal or dialog on the left to change it here.',
@@ -55,7 +56,15 @@ function shownItem(
 }
 
 /** A list tab; see the module comment. */
-export function ThingsTab({ tab }: { tab: HubListTabId }) {
+export function ThingsTab({
+  tab,
+  // --- B743: a tab's own part above the lists (the Command blocks tab's chains). ---
+  extra,
+}: {
+  tab: HubListTabId;
+  /** Shown between the tab's intro and its lists (B743). */
+  extra?: ReactNode;
+}) {
   const hub = useHub();
   const chosenKey = useHubStore((state) => state.chosen[tab]);
   const choose = useHubStore((state) => state.choose);
@@ -91,6 +100,7 @@ export function ThingsTab({ tab }: { tab: HubListTabId }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3" data-testid={`game-hub-tab-${tab}-view`}>
       <TabIntro tab={tab} />
+      {extra /* B743 */}
       <div className="flex min-h-0 flex-1 flex-col gap-4 md:flex-row">
         <nav
           ref={listRef}

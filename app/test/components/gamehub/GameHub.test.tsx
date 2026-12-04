@@ -246,9 +246,11 @@ describe('an empty mod', () => {
 describe('the tabs still to come', () => {
   it('say what is coming and list what works today', () => {
     const { onMakeNew } = hub(HUNT);
+    // B743: the Command blocks tab is built; it recommends functions and lists them.
     fireEvent.mouseDown(tabButton('command-blocks'));
-    expect(screen.getByTestId('game-hub-tab-command-blocks-coming').textContent).toMatch(
-      /is coming\. Until then, write the commands as a function/,
+    expect(screen.queryByTestId('game-hub-tab-command-blocks-coming')).toBeNull();
+    expect(screen.getByTestId('command-blocks-functions-first').textContent).toMatch(
+      /Functions are easier to change and run the same way\./,
     );
     fireEvent.click(itemNamed(screen.getByTestId('game-hub-list-command-blocks'), 'Announce'));
     expect(selection()).toEqual(['more:announce', null]);

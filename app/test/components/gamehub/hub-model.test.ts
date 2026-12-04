@@ -57,7 +57,8 @@ describe('the tabs', () => {
       expect(tab.newHere.length, tab.id).toBeGreaterThan(10);
       expect(forbiddenIn(`${tab.why} ${tab.newHere}`), tab.id).toEqual([]);
     }
-    expect(Object.keys(HUB_COMING).sort()).toEqual(['command-blocks', 'story']);
+    // B743 built the Command blocks tab; the story waits for its kind (B742).
+    expect(Object.keys(HUB_COMING).sort()).toEqual(['story']);
     for (const words of Object.values(HUB_COMING)) {
       expect(words).toMatch(/is coming\. Until then,/);
       expect(forbiddenIn(words ?? '')).toEqual([]);
@@ -108,7 +109,10 @@ describe('what each list tab lists', () => {
       'Areas: (empty)',
       'Places in the game: (empty)',
     ]);
-    expect(outline(hubGroups(HUNT, 'command-blocks'))).toEqual(['Functions: Announce']);
+    expect(outline(hubGroups(HUNT, 'command-blocks'))).toEqual([
+      'Command chains: (empty)',
+      'Functions: Announce',
+    ]);
     const [runner] = hubGroups(HUNT, 'teams')[1]?.items ?? [];
     expect(runner).toMatchObject({ elementId: 'demo:hunt', pointer: '/roles/0' });
   });
@@ -154,7 +158,7 @@ describe('what each list tab lists', () => {
     expect(kinds('teams')).toEqual(['msm:team', null, 'msm:kit']);
     expect(kinds('timers')).toEqual(['msm:timer', 'msm:objective']);
     expect(kinds('areas')).toEqual(['msm:area', null]);
-    expect(kinds('command-blocks')).toEqual(['minecraft:function']);
+    expect(kinds('command-blocks')).toEqual([null, 'minecraft:function']);
     expect(kinds('story')).toEqual(['minecraft:advancement', 'minecraft:dialog']);
   });
 
