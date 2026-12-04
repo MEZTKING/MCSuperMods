@@ -129,6 +129,9 @@ const STARTER_IDS = [
   'build-battle',
   'survival-games',
   'uhc',
+  'tnt-run',
+  'murder-mystery',
+  'parkour',
   'skyblock',
   'one-block',
   'sky-islands',
@@ -358,7 +361,7 @@ const PLACEHOLDERS = new Set([
 ]);
 
 describe('project starters', () => {
-  it('lists the ninety-one starters in order', () => {
+  it('lists the ninety-four starters in order', () => {
     expect(libraryStarters.map((starter) => starter.id)).toEqual(STARTER_IDS);
   });
 
@@ -368,7 +371,7 @@ describe('project starters', () => {
       'pack',
       'pack',
       'pack',
-      ...Array<string>(87).fill('content'),
+      ...Array<string>(90).fill('content'),
     ]);
   });
 
@@ -966,6 +969,9 @@ describe('every starter and example', () => {
       'uhc',
       'hide-and-seek',
       'build-battle',
+      'tnt-run',
+      'parkour',
+      'murder-mystery',
     ]);
   });
 
@@ -1238,13 +1244,16 @@ describe('structure and worldgen content', () => {
       'jigsaw_structure',
       'worldgen_pack',
       'scripted_ore',
-      // The game types whose arenas are structure templates (B733, B746, B748).
+      // The game types whose arenas are structure templates (B733, B746, B748, B747).
       'bed-wars',
       'sky-battles',
       'spleef',
       'hide-and-seek',
       'build-battle',
       'survival-games',
+      'tnt-run',
+      'murder-mystery',
+      'parkour',
       // The game flows whose islands, starts and arenas are structure templates (B557).
       'skyblock',
       'one-block',
@@ -1281,6 +1290,9 @@ describe('structure and worldgen content', () => {
       'survival-games',
       'hide-and-seek',
       'build-battle',
+      'tnt-run',
+      'parkour',
+      'murder-mystery',
       'example_flow_frost_realm',
       'example_popular_glowshard',
       'example_popular_sunken_crypt',

@@ -42,7 +42,22 @@ import {
 import { VANISHING_FLOOR_PROBLEM_CODES } from '../../../src/validators-mechanics/vanishing-floor';
 import { FIRST_TO_FINISH_PROBLEM_CODES } from '../../../src/validators-wins/first-to-finish';
 import { element, projectIdsOf, textOf, toolsFor } from '../../pieces-support';
-import { play, warmUp } from './sim-support';
+import { type Action, play, warmUp } from './sim-support';
+
+/**
+ * The practice actions of batch 2 these tests use beside the shared ones (`@msm/sim`'s
+ * `PracticeAction` has both): a shot with a bow and a `/trigger`.
+ */
+type RunAction =
+  | Action
+  | { do: 'shoot'; who: string; target: string; damage?: number }
+  | { do: 'trigger'; who: string; objective: string; value?: number };
+
+/** `act` taking batch 2's actions too. */
+const runner =
+  (act: (action: Action) => { ok: boolean; said: string }) =>
+  (action: RunAction): { ok: boolean; said: string } =>
+    act(action as Action);
 
 const round = (extra: Record<string, Json> = {}): Json => ({
   kind: 'rounds',
@@ -663,10 +678,15 @@ describe('B747’s mechanics in Try it', () => {
   });
 
   it('Parkour: checkpoints in order, back by each way, first to finish, a best time', async () => {
-    const { source, act, ticks, tags, score, said } = await play(
-      [PARKOUR, ...PIECES],
-      COURSE_CORNER,
-    );
+    const {
+      source,
+      act: shared,
+      ticks,
+      tags,
+      score,
+      said,
+    } = await play([PARKOUR, ...PIECES], COURSE_CORNER);
+    const act = runner(shared);
     source.practice.setUserAway(true);
     source.chat('/fill -4 63 -2 26 63 4 minecraft:stone');
     source.chat('/fill 4 63 -2 6 63 4 minecraft:air');
@@ -721,7 +741,14 @@ describe('B747’s mechanics in Try it', () => {
   });
 
   it('Murder mystery: the detective’s arrow ends the round for the innocents, quietly', async () => {
-    const { source, act, ticks, tags, said } = await play([MURDER, ...PIECES], MURDER_CORNER);
+    const {
+      source,
+      act: shared,
+      ticks,
+      tags,
+      said,
+    } = await play([MURDER, ...PIECES], MURDER_CORNER);
+    const act = runner(shared);
     source.practice.setUserAway(true);
     for (const [who, x] of [
       ['Alex', 0.5],
@@ -765,7 +792,14 @@ describe('B747’s mechanics in Try it', () => {
   });
 
   it('Murder mystery: shooting someone on your own side puts you out too', async () => {
-    const { source, act, ticks, tags, said } = await play([MURDER, ...PIECES], MURDER_CORNER);
+    const {
+      source,
+      act: shared,
+      ticks,
+      tags,
+      said,
+    } = await play([MURDER, ...PIECES], MURDER_CORNER);
+    const act = runner(shared);
     source.practice.setUserAway(true);
     for (const [who, x] of [
       ['Alex', 0.5],

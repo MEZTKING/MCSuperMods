@@ -1,0 +1,19 @@
+{
+  "data": {
+    "criterion": "dummy",
+    "display": "none",
+    "name": "Best time",
+    "render": "integer"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:cloud_steps/best",
+  "kind": "msm:objective",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Each runner's best time, kept by the game's checkpoints as a number of ticks below zero (so the highest is the fastest), shown on the lobby's board as minutes, seconds and hundredths.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

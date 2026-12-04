@@ -92,7 +92,7 @@ describe('the game types (B733)', () => {
   it('are listed in the catalogue order before the game flows, as data pack starters', () => {
     const ids = libraryStarters.map((starter) => starter.id);
     // Batch 1's four in their order, all before the game flows (batch 2's types listed since
-    // B746, B748 sit among them in the catalogue's order).
+    // B746, B748, B747 sit among them in the catalogue's order).
     const types = TYPES.map(([id]) => id);
     expect(ids.filter((id) => types.includes(id))).toEqual(types);
     expect(ids.indexOf('spleef')).toBeLessThan(ids.indexOf('skyblock'));

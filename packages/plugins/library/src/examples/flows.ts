@@ -771,6 +771,10 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   // Batch 2's game types (B748).
   'hide-and-seek': 'hide-and-seek',
   'build-battle': 'build-battle',
+  // Batch 2's game types (B747).
+  'tnt-run': 'tnt-run',
+  parkour: 'parkour',
+  'murder-mystery': 'murder-mystery',
   skyblock: 'example_game_cloud_farm',
   'one-block': 'example_game_deep_block',
   'sky-islands': 'example_game_blossom_isles',

@@ -104,6 +104,7 @@ export {
   categoryTag,
   communityGameExamples,
   communityGamesHiddenExamples,
+  communityGamesRunExamples,
   communityGamesSkyExamples,
   entityBehaviourExamples,
   FLOW_EXAMPLE_IDS,

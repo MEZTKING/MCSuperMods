@@ -78,6 +78,7 @@ import libraryPlugin, {
   behaviourExamples,
   communityGameExamples,
   communityGamesHiddenExamples,
+  communityGamesRunExamples,
   communityGamesSkyExamples,
   EXTRA_DROP_TABLES,
   encodePng,
@@ -1129,6 +1130,10 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
   // Batch 2's Hide and seek and Build battle (B748): another name each.
   'hide-and-seek': [{ game_name: 'Hedge Maze' }],
   'build-battle': [{ game_name: 'Big Builds' }],
+  // Batch 2's TNT run, Parkour and Murder mystery (B747): another name and every choice.
+  'tnt-run': [{ game_name: 'Two Floors', floors: 'two' }],
+  parkour: [{ game_name: 'Free Run', way: 'free' }],
+  'murder-mystery': [{ game_name: 'Night Manor' }],
   // The game flows (ADR 0117 D2; B557): every island, the generator, no extras, other phases,
   // the End-like islands, every outcome alone, the welcome screen, four teams, a count down.
   skyblock: [
@@ -2156,16 +2161,19 @@ const MIRROR: readonly MirrorProject[] = [
         buildEntry(example, 'msm_examples', example.title),
       ]),
   })),
-  // The game types' examples have their starters' ids (B733, B746, B748).
-  ...[...communityGameExamples, ...communityGamesSkyExamples, ...communityGamesHiddenExamples].map(
-    (example) => ({
-      folder: `games/${example.id}`,
-      build: () =>
-        buildProject(example.title, 'msm_examples', [
-          buildEntry(example, 'msm_examples', example.title),
-        ]),
-    }),
-  ),
+  // The game types' examples have their starters' ids (B733, B746, B748, B747).
+  ...[
+    ...communityGameExamples,
+    ...communityGamesSkyExamples,
+    ...communityGamesHiddenExamples,
+    ...communityGamesRunExamples,
+  ].map((example) => ({
+    folder: `games/${example.id}`,
+    build: () =>
+      buildProject(example.title, 'msm_examples', [
+        buildEntry(example, 'msm_examples', example.title),
+      ]),
+  })),
   ...flowExamples.map((example) => ({
     folder: `flows/${example.id.slice(FLOW_EXAMPLE_PREFIX.length)}`,
     build: () =>
