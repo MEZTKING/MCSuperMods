@@ -133,7 +133,136 @@ const SAMPLES: Readonly<Record<string, string>> = {
   buy: '{id:"minecraft:iron_ingot",count:4}',
   buy_b: '{id:"minecraft:gold_ingot",count:1}',
   sell: '{id:"minecraft:iron_sword",count:1,components:{"minecraft:custom_name":{text:"Team sword",italic:false},"minecraft:unbreakable":{}}}',
+  // Batch 2's lines (plugin API 1.33.0), as the B740 spike wrote them (K22 to K32).
+  entities_2: '@s[x=0,y=-61,z=0,dx=15,dy=21,dz=15]',
+  damage: '1',
+  block_data: '{Items:[],LootTable:"minecraft:chests/simple_dungeon"}',
+  entity_data: '{Tags:["msm.disg"],teleport_duration:1}',
+  command_string: '"say hi"',
+  auto: '1b',
+  block_entity: '{id:"minecraft:command_block",Command:"say hi",auto:1b}',
 };
+
+/** The command forms of batch 2 (plugin API 1.33.0, the B740 spike). */
+const BATCH_2_FORMS: readonly CommandFormName[] = [
+  'data_merge_block',
+  'if_loaded_run',
+  'schedule_function',
+  'advancement_grant_only',
+  'advancement_revoke_from',
+  'worldborder_damage_amount',
+  'worldborder_damage_buffer',
+  'worldborder_warning_time',
+  'on_target_run',
+  'fill_outline',
+  'title_title',
+  'title_subtitle',
+  'summon_with_data',
+  'as_unless_entity_run',
+  'as_at_positioned_if_block_align_run',
+];
+
+/**
+ * Batch 2's forms filled as the spike's own lines (`docs/reference/spikes/b740/spike-src/
+ * make_pack.py`), each value ready text for one placeholder, and the line each must make.
+ */
+const BATCH_2_LINES: readonly (readonly [
+  CommandFormName,
+  Readonly<Record<string, string>>,
+  string,
+])[] = [
+  [
+    'data_merge_block',
+    { x: '10', y: '-60', z: '20', block_data: '{Items:[],LootTable:"msm:chest"}' },
+    'data merge block 10 -60 20 {Items:[],LootTable:"msm:chest"}',
+  ],
+  [
+    'if_loaded_run',
+    { x: '2000', y: '-60', z: '2000', command: 'function msm:msm_games/start' },
+    'execute if loaded 2000 -60 2000 run function msm:msm_games/start',
+  ],
+  [
+    'schedule_function',
+    { function: 'msm:msm_games/start', ticks: '40' },
+    'schedule function msm:msm_games/start 40t',
+  ],
+  [
+    'advancement_grant_only',
+    { players: '@s', advancement: 'msm:msm_games/kill', criterion: 'start' },
+    'advancement grant @s only msm:msm_games/kill start',
+  ],
+  [
+    'advancement_revoke_from',
+    { players: '@s', advancement: 'msm:msm_games/kill' },
+    'advancement revoke @s from msm:msm_games/kill',
+  ],
+  ['worldborder_damage_amount', { damage: '1' }, 'worldborder damage amount 1'],
+  ['worldborder_damage_buffer', { distance: '0' }, 'worldborder damage buffer 0'],
+  ['worldborder_warning_time', { seconds: '10' }, 'worldborder warning time 10s'],
+  [
+    'on_target_run',
+    { command: 'tag @s add msm.found' },
+    'execute on target run tag @s add msm.found',
+  ],
+  [
+    'fill_outline',
+    { x1: '-1', y1: '-61', z1: '-1', x2: '16', y2: '-40', z2: '16', block: 'minecraft:barrier' },
+    'fill -1 -61 -1 16 -40 16 minecraft:barrier outline',
+  ],
+  [
+    'title_title',
+    { players: '@a[tag=msm.murderer]', text: '{"text":"Murderer","color":"red"}' },
+    'title @a[tag=msm.murderer] title {"text":"Murderer","color":"red"}',
+  ],
+  [
+    'title_subtitle',
+    { players: '@a[tag=msm.murderer]', text: '{"text":"Take everyone out unseen"}' },
+    'title @a[tag=msm.murderer] subtitle {"text":"Take everyone out unseen"}',
+  ],
+  [
+    'summon_with_data',
+    {
+      entity_type: 'minecraft:block_display',
+      x: '~-0.5',
+      y: '~',
+      z: '~-0.5',
+      entity_data:
+        '{Tags:["msm.disg"],block_state:{id:"minecraft:oak_leaves",properties:{persistent:"true"}},teleport_duration:1}',
+    },
+    'summon minecraft:block_display ~-0.5 ~ ~-0.5 {Tags:["msm.disg"],block_state:{id:"minecraft:oak_leaves",properties:{persistent:"true"}},teleport_duration:1}',
+  ],
+  [
+    'as_unless_entity_run',
+    {
+      entities: '@a[tag=msm.bb,scores={msm.score=1}]',
+      entities_2: '@s[x=0,y=-61,z=0,dx=15,dy=21,dz=15]',
+      command: 'tp @s 8 -60 8',
+    },
+    'execute as @a[tag=msm.bb,scores={msm.score=1}] unless entity @s[x=0,y=-61,z=0,dx=15,dy=21,dz=15] run tp @s 8 -60 8',
+  ],
+  [
+    'as_at_positioned_if_block_align_run',
+    {
+      entities: '@a[tag=msm.run]',
+      anchor: '@s',
+      x: '~-0.3',
+      y: '~-0.01',
+      z: '~-0.3',
+      block_predicate: 'minecraft:white_wool',
+      command: 'function msm:msm_games/start',
+    },
+    'execute as @a[tag=msm.run] at @s positioned ~-0.3 ~-0.01 ~-0.3 if block ~ ~ ~ minecraft:white_wool align xyz positioned ~0.5 ~0.5 ~0.5 run function msm:msm_games/start',
+  ],
+];
+
+/** Fills `form` with `values`; every placeholder, optional ones included, must have one. */
+function fillWith(form: string, values: Readonly<Record<string, string>>): string {
+  return form.replace(/[<[]([a-z0-9_]+)[>\]]/g, (_, name: string) => {
+    const value = values[name];
+    if (value === undefined) throw new Error(`no value for ${name}`);
+    return value;
+  });
+}
 
 /** The command forms of the community game types (plugin API 1.27.0, the B720 spike). */
 const GAME_TYPE_FORMS: readonly CommandFormName[] = [
@@ -401,6 +530,116 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     }, 120_000);
 
+    it("writes batch 2's forms as the B740 spike ran them (1.33.0)", async () => {
+      const [commands, blocks, registries, mcdocSymbols] = await Promise.all([
+        readVendoredJson(bundle, 'mcmetaCommands', nodeReadFile),
+        readVendoredJson(bundle, 'mcmetaBlocks', nodeReadFile),
+        readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile),
+        readVendoredJson(bundle, 'vanillaMcdocSymbols', nodeReadFile),
+      ]);
+      const service = await createMcfunctionService(
+        { commands, blocks, registries: registries as Record<string, string[]> },
+        { mcVersion: target.mcVersion, mcdocSymbols },
+      );
+      const uri = defaultFunctionUri('msm', 'games', target.folders.data.function);
+      const projectIds = {
+        objective: ['msm.score'],
+        function: ['msm:msm_games/start'],
+        advancement: ['msm:msm_games/kill'],
+        loot_table: ['msm:chest'],
+      };
+      const forms = (target.commands?.forms ?? {}) as Readonly<Record<CommandFormName, string>>;
+      expect(BATCH_2_LINES.map(([name]) => name)).toEqual(BATCH_2_FORMS);
+      for (const [name, values, line] of BATCH_2_LINES) {
+        expect(fillWith(forms[name], values), name).toBe(line);
+        const problems = await service.check(line, { uri, projectIds });
+        if (name === 'advancement_grant_only') {
+          // K34: the checker reads the criterion as an advancement id and warns; the game ran
+          // the line. Excused here by its message only (B742 fixes or excuses it in the stories).
+          expect(
+            problems.filter((problem) => problem.severity === 'error'),
+            line,
+          ).toEqual([]);
+          for (const problem of problems) {
+            expect(problem.message, line).toMatch(/advancement/i);
+          }
+          continue;
+        }
+        expect(problems, line).toEqual([]);
+      }
+      // The criterion is optional: without it the whole advancement is granted.
+      expect(
+        fillWith(forms.advancement_grant_only.replace(' [criterion]', ''), {
+          players: '@s',
+          advancement: 'msm:msm_games/kill',
+        }),
+      ).toBe('advancement grant @s only msm:msm_games/kill');
+      // `dialog show` takes an inline dialog in its `<dialog>`: K28's notice written in by a
+      // macro (here with the number already in).
+      const notice = fillWith(forms.dialog_show, {
+        players: '@s',
+        dialog:
+          '{type:"minecraft:notice",title:{text:"Shop"},body:{type:"minecraft:plain_message",contents:"You have 3 coins."}}',
+      });
+      expect(await service.check(notice, { uri, projectIds }), notice).toEqual([]);
+      // The fixed number format of a board's line (K26), through `score_number_format`.
+      const fixed = fillWith(forms.score_number_format, {
+        holders: '@s',
+        objective: 'msm.score',
+        number_format: 'fixed {"text":"0:09.25"}',
+      });
+      expect(await service.check(fixed, { uri, projectIds }), fixed).toEqual([]);
+      // The command block's fragments make K29's exact `/give` lines and a `setblock` the
+      // checker accepts.
+      const fragments = target.commands?.fragments;
+      if (fragments === undefined) throw new Error('no fragments');
+      const entity = fillWith(fragments.command_block_entity, {
+        command_string: '"say hi"',
+        auto: '1b',
+      });
+      expect(entity).toBe('{id:"minecraft:command_block",Command:"say hi",auto:1b}');
+      const give = (item: string): string =>
+        fillWith(forms.give.replace(' <count>', ''), { players: '@p', item });
+      const plain = give(
+        fillWith(fragments.command_block_item, {
+          block: 'minecraft:command_block',
+          block_entity: entity,
+        }),
+      );
+      const conditional = give(
+        fillWith(fragments.command_block_item_conditional, {
+          block: 'minecraft:chain_command_block',
+          block_entity: entity,
+        }),
+      );
+      expect(plain).toBe(
+        'give @p minecraft:command_block[minecraft:block_entity_data={id:"minecraft:command_block",Command:"say hi",auto:1b}]',
+      );
+      expect(conditional).toBe(
+        'give @p minecraft:chain_command_block[minecraft:block_entity_data={id:"minecraft:command_block",Command:"say hi",auto:1b},minecraft:block_state={conditional:"true"}]',
+      );
+      const placed = fillWith(forms.setblock, {
+        x: '0',
+        y: '64',
+        z: '0',
+        block: `minecraft:chain_command_block[facing=east,conditional=true]${entity}`,
+      });
+      for (const line of [plain, conditional, placed]) {
+        expect(await service.check(line, { uri, projectIds }), line).toEqual([]);
+      }
+    }, 120_000);
+
+    it("lists batch 2's game rules (1.33.0, B740)", () => {
+      for (const rule of [
+        'command_blocks_work',
+        'max_command_sequence_length',
+        'max_entity_cramming',
+        'show_advancement_messages',
+      ]) {
+        expect(target.gameRules?.forGames, rule).toContain(rule);
+      }
+    });
+
     it('lists the criteria, statistics and game rules B720 measured', async () => {
       const registries = (await readVendoredJson(
         bundle,
@@ -441,6 +680,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           string,
           string[]
         >,
+        // The project's own advancements a story names (batch 2, 1.33.0).
+        project: { advancement: ['msm:story/root', 'msm:story/talk'] },
       });
       const forms = target.dataForms;
       expect(forms).toBeDefined();
@@ -487,6 +728,56 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       // `killing_entity`, which the vendored mcdoc does not know (its field is `entity`).
       expect(Object.keys(forms)).not.toContain('entity_killed_player');
       expect(targetFacts(target.id)?.dataForms).toEqual(forms);
+
+      // Batch 2's forms (1.33.0, the B740 spike): a story of three steps, each guarded by the one
+      // before (K30), a hider hit by a seeker (K22), and a bow kill told from a knife kill (K24).
+      const guard = fillJson(forms.player_has_advancement, {
+        advancements: { 'msm:story/root': true },
+      });
+      const box = { min: -20, max: -17 };
+      const batch2: Record<string, Json> = {
+        talk: fillJson(forms.player_interacted_with_tagged, {
+          player_condition: guard,
+          entity_nbt: '{Tags:["msm.anna"]}',
+        }),
+        tower: fillJson(forms.player_in_box, {
+          advancements: { 'msm:story/talk': true },
+          x: box,
+          y: { min: -61, max: -55 },
+          z: { min: 50, max: 53 },
+        }),
+        found: fillJson(forms.player_hurt_by_team, { team: 'msm.seek' }),
+        shot: fillJson(forms.player_killed_by_projectile, {
+          entity_condition: condition,
+          expected: true,
+        }),
+        knifed: fillJson(forms.player_killed_by_projectile, {
+          entity_condition: condition,
+          expected: false,
+        }),
+      };
+      for (const [id, criterion] of Object.entries(batch2)) {
+        const advancement: Json = {
+          parent: 'msm:story/root',
+          criteria: { c: criterion },
+          rewards: { function: 'msm:msm_games/kill' },
+        };
+        expect(problemsOf('advancement', advancement), id).toEqual([]);
+      }
+      // The guard alone is a loot condition (a predicate file), as a step's own check.
+      expect(problemsOf('predicate', guard)).toEqual([]);
+      // K32: the 26.x key is `type_specific/player`; the old `minecraft:player` is refused.
+      expect(
+        problemsOf('predicate', {
+          type: 'minecraft:entity_properties',
+          entity: 'this',
+          predicate: { 'minecraft:player': { advancements: { 'msm:story/root': true } } },
+        }),
+      ).not.toEqual([]);
+      // The projectile tag keeps its `#` (without it the pack does not load, K24).
+      expect(JSON.stringify(forms.player_killed_by_projectile)).toContain(
+        '#minecraft:is_projectile',
+      );
     });
   },
 );

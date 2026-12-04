@@ -941,8 +941,26 @@ export interface CommandFacts {
  * offer of a trader, one item bought), `trade_offer_two` (two items bought) and
  * `lodestone_tracker_modifier` (an inline `set_components` item modifier that points a compass
  * at a position in a dimension). Since 1.27.0.
+ *
+ * Since 1.33.0 also the command block's pieces, as the B740 spike read them back and placed them
+ * on a dedicated server of both built-in targets (K29): `command_block_entity` (the block entity
+ * SNBT of an impulse, chain or repeating command block: `id` is `minecraft:command_block` for all
+ * three, `<command_string>` the command as a quoted SNBT string without a leading `/`, `<auto>`
+ * `1b` for always active or `0b` for needs redstone; it fills a structure's block entity or
+ * `setblock`'s block text), `command_block_item` (the item text `/give` takes for a filled
+ * command block: `<block>` is `minecraft:command_block`, `minecraft:chain_command_block` or
+ * `minecraft:repeating_command_block`, `<block_entity>` a filled `command_block_entity`) and
+ * `command_block_item_conditional` (the same with the block state `conditional` set to `true`;
+ * the facing comes from how the player places it). Only an operator in creative can place
+ * such an item.
  */
-export type CommandFragmentName = 'trade_offer' | 'trade_offer_two' | 'lodestone_tracker_modifier';
+export type CommandFragmentName =
+  | 'trade_offer'
+  | 'trade_offer_two'
+  | 'lodestone_tracker_modifier'
+  | 'command_block_entity'
+  | 'command_block_item'
+  | 'command_block_item_conditional';
 
 /**
  * The names of the command forms in {@link CommandFacts.forms} (ADR 0113 D8): the `team`,
@@ -969,6 +987,21 @@ export type CommandFragmentName = 'trade_offer' | 'trade_offer_two' | 'lodestone
  * `reset`, `item modify entity`, `clear`, `effect clear`, `fill`, `team empty`, `advancement
  * revoke ... only`, the item drop `summon minecraft:item` and the still trader `summon
  * minecraft:villager` with its offers.
+ *
+ * Since 1.33.0 also the lines batch 2's game types and stories write (ADR 0132), each run on a
+ * dedicated server of both built-in targets by the B740 spike (`docs/reference/spikes/b740/`,
+ * K22 to K32): `data_merge_block` (`data merge block`, a chest's `Items` and `LootTable`, K27),
+ * `if_loaded_run` (`execute if loaded`), `schedule_function` (`schedule function ... <ticks>t`),
+ * `advancement_grant_only` (with an optional criterion) and `advancement_revoke_from` (a story's
+ * Start again, K30), `worldborder_damage_amount`, `worldborder_damage_buffer` and
+ * `worldborder_warning_time` (seconds with the `s` suffix, as `worldborder_set_over_seconds`: a
+ * bare number is ticks, K32; the warning time takes the same `minecraft:time` argument, but the
+ * spike ran it only in ticks (verify at implementation)), `on_target_run` (an interaction's user,
+ * K22), `fill_outline` (a barrier box, K25), `title_title` and `title_subtitle` (K24),
+ * `summon_with_data` (`summon` with entity data: block displays, interactions, markers, falling
+ * blocks), `as_unless_entity_run` (a builder outside a plot moved back, K25) and
+ * `as_at_positioned_if_block_align_run` (TNT run's corner check, K23: `<x> <y> <z>` are the
+ * offset from the runner, such as `~-0.3 ~-0.01 ~-0.3`).
  */
 export type CommandFormName =
   | 'team_add'
@@ -1087,7 +1120,22 @@ export type CommandFormName =
   | 'team_empty'
   | 'advancement_revoke_only'
   | 'summon_item'
-  | 'summon_trader';
+  | 'summon_trader'
+  | 'data_merge_block'
+  | 'if_loaded_run'
+  | 'schedule_function'
+  | 'advancement_grant_only'
+  | 'advancement_revoke_from'
+  | 'worldborder_damage_amount'
+  | 'worldborder_damage_buffer'
+  | 'worldborder_warning_time'
+  | 'on_target_run'
+  | 'fill_outline'
+  | 'title_title'
+  | 'title_subtitle'
+  | 'summon_with_data'
+  | 'as_unless_entity_run'
+  | 'as_at_positioned_if_block_align_run';
 
 /**
  * The kind of value a game rule holds: vanilla's two. Since 1.20.0 (ADR 0111 D5).
@@ -1117,7 +1165,9 @@ export interface GameRuleFacts {
    * dedicated server by the B720 spike, sorted (for example `block_drops`, `immediate_respawn`
    * and `pvp`). Every name is one of {@link vanillaNames}; the older camel-case names (such as
    * `doTileDrops`) are refused by `gamerule`. Optional: absent where they have not been
-   * measured. Since 1.27.0.
+   * measured. Since 1.27.0; since 1.33.0 also the rules batch 2's games set (B740: K24's
+   * `show_advancement_messages`, K29's `command_blocks_work` and `max_command_sequence_length`,
+   * K32's `max_entity_cramming`).
    */
   forGames?: readonly string[];
 }
@@ -1966,12 +2016,36 @@ export interface TargetFacts {
  *   for (`this`).
  *
  * Since 1.27.0.
+ *
+ * Since 1.33.0 also the forms batch 2's game types and stories write, each loaded and fired on a
+ * dedicated server of both built-in targets by the B740 spike:
+ *
+ * - `player_has_advancement`: the loot condition "this player has these advancements"
+ *   (`minecraft:type_specific/player`; `<advancements>` is an object of advancement ids to
+ *   `true`), a story step's guard (K30: a parent does not gate its child);
+ * - `player_hurt_by_team`: the criterion that fires for a player hurt by an entity on `<team>`,
+ *   directly or by its arrow (K22, a hider found by a hit);
+ * - `player_killed_by_projectile`: `player_killed_entity` with the killing blow's
+ *   `#minecraft:is_projectile` tag `<expected>` (`true` or `false`), so a bow kill is told from
+ *   a knife kill (K24);
+ * - `player_interacted_with_tagged`: the criterion that fires when a player who passes
+ *   `<player_condition>` (such as a filled `player_has_advancement`) uses an entity whose data
+ *   matches `<entity_nbt>` (SNBT text such as `{Tags:["ns.anna"]}`; K30, talking to a story's
+ *   person);
+ * - `player_in_box`: the criterion that fires for a player inside a box (`location` with a
+ *   position box: `<x>`, `<y>` and `<z>` are each `{min, max}`) who has `<advancements>` as in
+ *   `player_has_advancement` (K30, a story step's place with its guard).
  */
 export type DataFormName =
   | 'entity_is_type'
   | 'player_killed_entity'
   | 'consume_item_with_data'
-  | 'player_head_of_this';
+  | 'player_head_of_this'
+  | 'player_has_advancement'
+  | 'player_hurt_by_team'
+  | 'player_killed_by_projectile'
+  | 'player_interacted_with_tagged'
+  | 'player_in_box';
 
 /**
  * One Minecraft version, contributed by a `@msm/target-mc-<version>` package: the
