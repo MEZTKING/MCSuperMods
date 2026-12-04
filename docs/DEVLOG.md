@@ -13364,3 +13364,28 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - Orchestrator: `packages/sim/CLAUDE.md` scenario count (92), `fixtures/sim-parity/README.md` (the `command` step and tick function), the live-view audit and guide limit lines.
 - The type briefs (B742, B743, B745 to B748) can rely on `runLine(..., { at })`, `commandBlockAt`, `commandBlockRuns`, `things`, `setTemplateData`, the interaction records and `OBEYED_RULES`.
+
+## 2026-12-04 — executor — B743 command builder and Command blocks tab
+
+**What**
+- `@msm/plugin-structures`: command blocks in structure templates (`command-blocks.ts`, subpath `@msm/plugin-structures/command-blocks`). It reads each block's kind, facing, `conditional`, command and `auto`, and works out the chains the way K29 measured them. It writes them back through the target's `command_block_entity` fragment, with `id:"minecraft:command_block"` for all three blocks and `facing` and `conditional` as block states. It also gives the exact `/give` of a block from `command_block_item`. The importer drops the runtime fields (`LastExecution`, `SuccessCount`, `conditionMet`, `powered`). There is a validator `msm.structures.command-blocks` with five codes, loaded on demand, and a helper that runs every command through the offline checker and points each problem at its block (tested on both targets). There is also the Command chain template.
+- The command builder (`app/.../components/command-builder/`) walks the target's vendored command tree, with a picker per argument: who, where, a thing with the mod's own first, a number, yes or no, a game mode or a text. It shows the line, a sentence in plain words, Try it's mark and the checker's problems. **Write it myself** is under More options.
+- Structure Studio, **Command blocks** (loaded on demand, beside Chests and containers). Each block has its kind, its command through the builder, Needs redstone or Always on, Only if the block behind it succeeded, and its facing. Each edit is one undo step. A drawing of the chains shows them with arrows and a mark on the behind side. The checker's problems show on their block. There are **Give me this block** and **Turn into a function**.
+- The hub's Command blocks tab:
+  - one sentence recommending functions;
+  - **Make a chain**, using the builder;
+  - the mod's chains as rows of blocks, with each command's sentence;
+  - **Turn into a function**;
+  - **Give me this block** (the line, Copy, and "Only an operator in creative can place it");
+  - the lists, which now show Command chains and Functions.
+- Tests: 20 in the structures plugin, and 36 app tests for the builder, the section and the tab. The structures plugin passes 101, the library 2,522 (45 skipped), the targets aggregator 92 and the whole app suite 5,885 in 541 files.
+
+**Decisions**
+- Plugin validators cannot reach Spyglass, so the offline check is a helper. The Studio section uses it through the platform's `mcfunction.check`, and the tests use it on both targets. Putting its problems in Things to fix needs the project session, which is not this brief's.
+- The hub cannot add things yet, so the tab uses the Studio host's `addElement` when it has one. Without it, Make a chain opens the new-thing dialog on buildings, where the Command chain template is, and Turn into a function opens the chain's building.
+- Try it's mark reuses the Function editor's reader chunk. A second `import('@msm/sim')` split the first-paint bundle into 166 files (+21 KB).
+- First paint went from 5,741,243 to 5,743,192 bytes (+1.9 KB, 5.477 MiB). The renderer is 18.21 of 21 MB.
+
+**Next**
+- B749: provide `BlocksItemsStudioHostContext` (or an `addElement`) around the hub in `App.tsx`, and add plain words for the five new problem codes.
+- Wire the offline command block check into Things to fix through the project session.
