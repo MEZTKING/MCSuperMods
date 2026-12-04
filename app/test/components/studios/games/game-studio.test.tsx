@@ -366,8 +366,47 @@ const FULL_DATA = {
     { type: 'voting', highest: 5, seconds_per_plot: 20, skip_own: true },
   ],
 };
-const full = () =>
-  element('demo:everything' as ResourceLocation, 'msm:game', structuredClone(FULL_DATA));
+/**
+ * Batch 2's parts listed by B747 (TNT run, Parkour, Murder mystery): its three mechanics, after
+ * the others so their indexes stay, and the win `first_to_finish`.
+ */
+const RUN_PARTS = {
+  mechanics: [
+    {
+      type: 'vanishing_floor',
+      floors: ['demo:floor'],
+      block: 'minecraft:tnt',
+      delay_ticks: 6,
+      falling: true,
+    },
+    {
+      type: 'checkpoints',
+      checkpoints: [{ from: [0, 64, 0], to: [2, 66, 2], spawn: [1, 64, 1] }],
+      finish: { from: [0, 64, 20], to: [2, 66, 22] },
+      fall: { from: [-10, 40, -10], to: [10, 60, 30] },
+      back: ['fall', 'death', 'item', 'trigger'],
+      back_item: 'minecraft:feather',
+      keep_best: true,
+    },
+    {
+      type: 'secret_roles',
+      roles: ['runner'],
+      titles: [{ role: 'runner', title: 'Runner', subtitle: 'Run' }],
+      quiet: true,
+      at_death: 'keep',
+    },
+  ],
+  win: [{ type: 'first_to_finish' }],
+};
+const full = () => {
+  const data = structuredClone(FULL_DATA) as unknown as {
+    mechanics: Json[];
+    round: { win: Json[] };
+  };
+  data.mechanics.push(...(structuredClone(RUN_PARTS.mechanics) as Json[]));
+  data.round.win.push(...(structuredClone(RUN_PARTS.win) as Json[]));
+  return element('demo:everything' as ResourceLocation, 'msm:game', data as unknown as Json);
+};
 
 const mechanic = (data: { [key: string]: Json }, type: string) =>
   (data.mechanics as { [key: string]: Json }[]).find((one) => one.type === type) as {
@@ -824,22 +863,10 @@ describe('the hub', () => {
   });
 });
 
-describe("batch 2's mechanics as their briefs list them (B741, B746, B748)", () => {
+describe("batch 2's mechanics as their briefs list them (B741, B746 to B748)", () => {
   const BATCH_2 = MECHANIC_ORDER.slice(11);
 
   it('knows all eleven, each offered once its brief lists it, each with a default the schema accepts', () => {
-    for (const type of [
-      'start_spots',
-      'loot_refill',
-      'grace',
-      'healing',
-      'disguise',
-      'plots',
-      'themes',
-      'voting',
-    ] as const) {
-      expect(MECHANIC_OFFERED[type], type).toBe(true);
-    }
     expect(BATCH_2).toEqual([
       'start_spots',
       'loot_refill',

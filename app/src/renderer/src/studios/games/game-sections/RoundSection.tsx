@@ -8,6 +8,7 @@
  */
 
 import type { Json } from '@msm/core';
+import { WIN_LISTED } from '@msm/plugin-games';
 import { Plus } from 'lucide-react';
 import { buttonClass } from '../../../components/ui/Button';
 import { TextField } from '../../blocks-items/parts';
@@ -35,7 +36,17 @@ export const WIN_LABELS: Readonly<Record<string, string>> = Object.freeze({
   advancement: 'Someone gets an advancement',
   score_target: 'Someone reaches a score',
   timer_ends: 'The time runs out',
+  first_to_finish: 'Someone reaches the finish first',
+  most_points: 'The time runs out: the most points wins',
 });
+
+/**
+ * The kinds of win offered for a new choice: batch 1's, and batch 2's once their lowering is
+ * listed (`WIN_LISTED`; B747's `first_to_finish`, B748's `most_points`); a game that has one
+ * anyway keeps it in the list.
+ */
+export const winChoices = (current: string): string[] =>
+  Object.keys(WIN_LABELS).filter((type) => WIN_LISTED[type] !== false || type === current);
 
 const BY_LABELS = { players: 'Single players', teams: 'Whole teams' };
 
@@ -50,6 +61,10 @@ export function winDefault(type: string, roles: readonly string[]): JsonObject {
       return { type, objective: '', target: 10, by: 'players' };
     case 'timer_ends':
       return { type, winner: 'still_in' };
+    case 'first_to_finish':
+      return { type };
+    case 'most_points':
+      return { type, objective: '', by: 'players' };
     default:
       return { type: 'last_standing', by: 'players' };
   }
@@ -89,7 +104,7 @@ function WinFields(props: { parts: GameParts; win: JsonObject; at: number }) {
           <ChoiceField
             label="The round ends when"
             value={type}
-            choices={Object.keys(WIN_LABELS)}
+            choices={winChoices(type)}
             labels={WIN_LABELS}
             testId={`${id}-type`}
             onChange={(value) =>
@@ -178,6 +193,29 @@ function WinFields(props: { parts: GameParts; win: JsonObject; at: number }) {
             </At>
             {by}
           </>
+        )}
+        {type === 'most_points' && (
+          <>
+            <At field={`${F}.objective`}>
+              <OwnThingField
+                parts={parts}
+                kind={OBJECTIVE_KIND}
+                label="The score"
+                value={win.objective}
+                emptyLabel="Pick a score"
+                testId={`${id}-objective`}
+                onChange={(value) => set('objective', value ?? '')}
+              />
+            </At>
+            {by}
+          </>
+        )}
+        {type === 'first_to_finish' && (
+          <At field={F}>
+            <p className="text-muted text-xs" data-testid={`${id}-finish-words`}>
+              The first player into the finish of the game’s checkpoints wins the round.
+            </p>
+          </At>
         )}
         {type === 'timer_ends' && (
           <>

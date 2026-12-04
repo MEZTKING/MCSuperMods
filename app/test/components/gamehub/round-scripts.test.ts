@@ -111,8 +111,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
 describe('the round script registry', () => {
   it('has a script per batch 1 type and per listed batch 2 type, found by the game type', () => {
     // Batch 2's types are registered as their briefs list them (B746: Sky battles, Survival
-    // games and UHC; B748: Hide and seek and Build battle); the next test checks the rest stay
-    // out.
+    // games and UHC; B747: TNT run, Parkour and Murder mystery; B748: Hide and seek and Build
+    // battle); the next test checks the rest stay out.
     expect(Object.keys(ROUND_SCRIPTS).sort()).toEqual(
       [
         'bed-wars',
@@ -125,6 +125,7 @@ describe('the round script registry', () => {
     expect(roundScriptFor('bed_wars')).toBe(BED_WARS_ROUND);
     expect(roundScriptFor('sky_battles')).toBe(skyBattles.SKY_BATTLES_ROUND);
     expect(roundScriptFor('hide_and_seek')).toBe(hideAndSeek.HIDE_AND_SEEK_ROUND);
+    expect(roundScriptFor('tnt_run')).toBe(tntRun.TNT_RUN_ROUND);
   });
 
   it("keeps batch 2's rounds out until their files list them (B741)", () => {
@@ -142,6 +143,9 @@ describe('the round script registry', () => {
         'uhc',
         'hide-and-seek',
         'build-battle',
+        'tnt-run',
+        'parkour',
+        'murder-mystery',
       ]),
     );
   });
