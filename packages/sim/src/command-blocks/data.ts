@@ -7,7 +7,7 @@
  * keeps while it runs (`powered`, `conditionMet`, `SuccessCount`, `LastExecution`).
  *
  * These ids are the game's own block and block entity ids, the same on every target MSM supports
- * (K29 read them on 26.3 and 26.4); they name blocks, not a registry list of a version.
+ * (K29 read them on both); they name blocks, not a registry list of a version.
  */
 import type { Json, JsonObject } from '@msm/plugin-api';
 import type { BlockPos, BlockState } from '../types.js';
