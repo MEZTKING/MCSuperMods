@@ -37,7 +37,7 @@ It turns a project's lowered files into a small world (48 by 48 by 32 blocks) th
 - `src/local-source.ts`: `LocalWorldSource`, the one `WorldSource` the app's `tryit/` view uses: owns the world, catalogues, player, mobs and timers; `act`, `tick`, `pointedAt`, `setFiles` (keeps the world), the 200-line log (B390).
 - `src/index.ts`: the public exports (one line per module, sorted).
 - `test/live-views-parity.test.ts` plays `fixtures/live-views/expectations.json` (measured by `LiveViewsDataParityTest`) on both targets: odds within 2 points (3 for explosions), the rest exact; cases needing vanilla's files skip without a Loom jar. `test/predicates/schema-walk.test.ts` and `test/loot/schema-walk.test.ts` fail on a type of either target neither handled nor named.
-- `test/`: Vitest tests, run with `pnpm --filter @msm/sim test`; `test/lower-fixture.ts` lowers a fixture project for tests; `test/sim-parity.test.ts` plays `fixtures/sim-parity/scenarios.json` (63 scenarios, both targets, chance `always`) as `MsmSimParityGameTest` does on the real server, and the vitest include also runs `fixtures/sim-parity/lower.test.ts` (`UPDATE_SIM_PARITY_MOD=1` rewrites the fixture's lowered content).
+- `test/`: Vitest tests, run with `pnpm --filter @msm/sim test`; `test/lower-fixture.ts` lowers a fixture project for tests; `test/sim-parity.test.ts` plays `fixtures/sim-parity/scenarios.json` (92 scenarios since B744, both targets, chance `always`) as `MsmSimParityGameTest` does on the real server, and the vitest include also runs `fixtures/sim-parity/lower.test.ts` (`UPDATE_SIM_PARITY_MOD=1` rewrites the fixture's lowered content).
 
 ## Rules
 

@@ -35,8 +35,9 @@ ADR 0130 folds Very easy, Easy and Advanced into one mode: plain by default, the
 | How my world starts | `msm:world_setup` | every section |
 | One block | `msm:one_block` | every section |
 | Team, Score, Timer, Area | `msm:team`, `msm:objective`, `msm:timer`, `msm:area` | every section |
-| Game | `msm:game` | every section (B732, `studios/games/game-sections/common.ts`): A round, played as you edit, then the game's mechanics in a fixed order (Lifesteal: Hearts; When someone has no hearts left; Heart items; World and border), Roles, Lobby, Players and rounds, Add something to this game; each section's rarer settings in its More options. Swept with `expectPlain` by `app/test/components/studios/games/game-studio.test.tsx` |
+| Game | `msm:game` | every section (B732, `studios/games/game-sections/common.ts`): A round, played as you edit, then the game's mechanics in a fixed order (Lifesteal: Hearts; When someone has no hearts left; Heart items; World and border), Roles, Lobby, Players and rounds, Add something to this game; each section's rarer settings in its More options. Batch 2's sections (B745 to B748): Start spots, Loot chests, A safe start, Healing, the border's hurt and warning, A floor that disappears, Checkpoints, Secret roles, Disguises, Build plots, Themes, Voting, and the Lobby's team areas, ready and board. Swept with `expectPlain` by `app/test/components/studios/games/game-studio.test.tsx`, `sections-sky.test.tsx`, `sections-run.test.tsx`, `sections-hidden.test.tsx` and `lobby.test.tsx` |
 | Kit | `msm:kit` | every section (B732): The kit on a player, Kit, Items, Armour and off hand, Effects; swept by `kit-studio.test.tsx` |
+| Story | `msm:story` | every section (B742, `STORY_COMMON_SECTIONS` in `game-sections/common.ts`): The steps (the chart, lit by the step played), What the player sees, Start and tab, People, Steps; ids and rarer settings in each section's More options; swept by `app/test/components/studios/games/story/story-studio.test.tsx` and the Story tab by `story-tab.test.tsx` |
 
 ## Not split yet (every field in the main area)
 
@@ -46,7 +47,7 @@ These show all their sections in the main area. Their id fields are plain (names
 |---|---|---|
 | Rule book | `msm:rules` | Its What this becomes and Copy as my own script are in its own More options; a rule's key in the card's |
 | Script | `msm:script` | The script editor is the Studio, unchanged (ADR 0130 D4) |
-| Structure | `minecraft:structure_template` | Keeps its own "Every setting" switch |
+| Structure | `minecraft:structure_template` | Keeps its own "Every setting" switch. Its **Command blocks** section (B743, loaded on demand) is plain: each block's kind, its command through the command builder (sentences in plain words, **Write it myself** under More options), Needs redstone or Always on, "Only if the block behind it succeeded"; swept by `command-blocks-section.test.tsx` and `CommandBuilder.test.tsx` |
 | Template pool | `minecraft:worldgen/template_pool` | Keeps its own "Every setting" switch |
 | Biome | `minecraft:worldgen/biome` | |
 | Placed feature | `minecraft:worldgen/placed_feature` | |
@@ -72,7 +73,7 @@ The Studios' default views are swept; these other surfaces keep words that can n
 
 ## The Game and map Studio (ADR 0132, batch 1, B730 to B735)
 
-The hub's nine tabs, the catalogue and the name dialog were made plain from the start: each tab has **New here?**, a one-line why and an empty state in plain words, and its default view passes `expectPlain` for three example mods and an empty one (`app/test/components/gamehub/GameHub.test.tsx`); the catalogue's default view too (`Catalogue.test.tsx`). The game's name dialog (`gamehub/GameNameDialog.tsx`, **Make <type>**) asks for a name only. Still to come: the Command blocks and Story tabs (batch 2), which today say what is coming. Left: the Areas tab's place fields share PosField, whose legend and axis labels a screen reader reads twice (ADR 0132 follow-ups).
+The hub's nine tabs, the catalogue and the name dialog were made plain from the start: each tab has **New here?**, a one-line why and an empty state in plain words, and its default view passes `expectPlain` for three example mods and an empty one (`app/test/components/gamehub/GameHub.test.tsx`); the catalogue's default view too (`Catalogue.test.tsx`). The game's name dialog (`gamehub/GameNameDialog.tsx`, **Make <type>**) asks for a name only. Batch 2 (B742, B743, B745; closed at B749) filled the Story tab (stories, **Make a new story**; `story-tab.test.tsx`), the Command blocks tab (one sentence recommending functions, **Make a chain**, the chains with each command's sentence, **Turn into a function**, **Give me this block**; `command-blocks-tab.test.tsx`) and the Lobby section's new fields, each plain from the start. Left: the Areas tab's place fields share PosField, whose legend and axis labels a screen reader reads twice (ADR 0132 follow-ups).
 
 ## Dialogs swept (B716)
 

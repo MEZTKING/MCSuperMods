@@ -13718,3 +13718,22 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
   - Hide and seek's tick is at K19's bar with 16 players, because every disguised player scans every look and catch box each tick. Running `catch` only for boxes that hold an `attack` or `interaction` record would cut the cost, if Try it's sim can model those records.
   - TNT run's delay wording: the Studio says "6 ticks" but the block goes 5 ticks after the step. Either reorder the marker clock and lengthen the app's round script together, or reword the Studio.
   - The fixture README's in-game checks, including GL25's, go to HANDOFF.
+
+## 2026-12-04 — orchestrator — B749 part 4, close of batch 2
+
+**What**
+- ADR 0132: batch 2 accepted with findings. A new section "Findings at the close of batch 2" with what each brief B740 to B749 delivered (and B867b between waves), the figures measured at the close, the limits GL15 to GL26 as found, and the open follow-ups; D4 and D7 gain their "as built"; a consequences line for batch 2; the header and Status say batch 2 is closed.
+- Audits: `docs/LIVE-VIEW-AUDIT.md` (127 kinds, games 9, has one 118; a row for `msm:story`, the Story Studio's chart; the Game Studio's batch 2 sections; command blocks on the structure template row; the hub's Story and Command blocks tabs; Try it's command blocks and Watch a round), `docs/ONE-MODE-AUDIT.md` (the Story Studio split, batch 2's Game Studio sections and their sweeps, the Structure Studio's Command blocks section, the hub's two tabs), `docs/COVERAGE-AUDIT.md` (rows for command blocks and for stories, the game modes row moved on to batch 3).
+- ROADMAP: B741 to B749 ticked, a closing line with the figures and follow-ups, the order of what comes next, and a Milestone Log row. HANDOFF: item 38 (the in-app and in-game checks of batch 2 from `fixtures/sample-community-games/README.md`, GL25's client-only list, the detective question, the vetoable defaults) and a Next line. `docs/PLAN-game-studio.md`: batch 2 marked closed in its header.
+- Root `CLAUDE.md`: plugin API 1.33.0 with its line (the 1.13.0 to 1.20.0 lines folded into one to keep the file's length; 26,330 bytes from 26,370), 127 kinds, the library counted from the plugins' contributions (312 templates, structures 10 and games 14; 94 starters; 278 examples; 101 art recipes and 70 placeholder patterns, as the library's tests pin), sample community games parity 25, the sizes, batches 1 and 2 of the Game and map Studio, and Next. `packages/plugin-api/CLAUDE.md` at 1.33.0; `packages/sim/CLAUDE.md` at 92 sim-parity scenarios and `fixtures/sim-parity/README.md` with B744's command block scenarios, the tick function, the rule environments and the `command` step (B744's orchestrator lines).
+
+**Measured**
+- From Home to a playing Hide and seek: 3 clicks, no key presses, 1.5 s (B739's method: the built app under `xvfb-run -a`, a throwaway Playwright script outside the repository, three runs from an open mod with no game). The catalogue at 0.38 to 0.45 s, the name dialog at 0.74 to 0.80 s, the game made at 0.93 to 0.96 s, the round's players drawn at 1.43, 1.47 and 1.52 s; the animated round reaches "Won by Alex, Sam and Kai." at about 35.0 s.
+- `pnpm --filter @msm/app build`, `xvfb-run -a pnpm --filter @msm/app dist:dir`, `node tools/check-size/index.ts`: `app.asar` 27.9 MB of 32 (29,225,805 bytes), renderer 18.5 MB of 21, first paint 5.2 MB of 6 in 96 files; within budget.
+
+**Decisions**
+- Hide and seek's tick at K19's bar and TNT run's 5 ticks against the Studio's 6 are recorded as follow-ups, not fixed here (each needs the app and the lowering changed together).
+- The detective not counted a winner under `role_dies` goes to the user as a question (HANDOFF item 38).
+
+**Next**
+- The main session releases 1.5.16. Then Live views 4 (B634 onward), the Modpack Studio (B750 to B752), Game Studio batch 3 (briefs in full first), the redstone batch, Paper.
