@@ -80,82 +80,83 @@ function village(): Element[] {
   ];
 }
 
-const run = (elements: Element[]): Problem[] =>
-  structureValidators.flatMap((validator) => {
-    const problems = validator.validate({ elements, target, registry });
-    if (problems instanceof Promise) throw new Error(`${validator.id} validates asynchronously.`);
-    return problems;
-  });
+/** Every validator's problems (the command block checks load their module on demand, B743). */
+const run = async (elements: Element[]): Promise<Problem[]> =>
+  (
+    await Promise.all(
+      structureValidators.map((validator) => validator.validate({ elements, target, registry })),
+    )
+  ).flat();
 
 const codes = (problems: Problem[]) =>
   problems.map((problem) => [problem.code, problem.severity, problem.elementId, problem.path]);
 
 describe('structures validators', () => {
-  it('reports nothing for a clean village', () => {
-    expect(run(village())).toEqual([]);
+  it('reports nothing for a clean village', async () => {
+    expect(await run(village())).toEqual([]);
   });
 
-  it('set-spacing: separation not less than spacing is an error', () => {
+  it('set-spacing: separation not less than spacing is an error', async () => {
     const elements = [
       ...village().filter((e) => e.kind !== 'minecraft:worldgen/structure_set'),
       set('ex:village', ['ex:village'], 8, 8),
     ];
-    expect(codes(run(elements))).toEqual([
+    expect(codes(await run(elements))).toEqual([
       ['structures.set-spacing', 'error', 'ex:village', '/placement/separation'],
     ]);
   });
 
-  it('unplaced-structure: a structure in no set is a warning', () => {
+  it('unplaced-structure: a structure in no set is a warning', async () => {
     const elements = [...village(), structure('ex:ruin', 'ex:centre')];
-    expect(codes(run(elements))).toEqual([
+    expect(codes(await run(elements))).toEqual([
       ['structures.unplaced-structure', 'warning', 'ex:ruin', undefined],
     ]);
   });
 
-  it('pool-empty: no elements and the empty fallback is a warning', () => {
+  it('pool-empty: no elements and the empty fallback is a warning', async () => {
     const elements = [...village(), pool('ex:nothing', [])];
-    expect(codes(run(elements))).toEqual([
+    expect(codes(await run(elements))).toEqual([
       ['structures.pool-empty', 'warning', 'ex:nothing', '/elements'],
     ]);
   });
 
-  it('jigsaw-target-missing: a target no piece of the pool offers is a warning', () => {
+  it('jigsaw-target-missing: a target no piece of the pool offers is a warning', async () => {
     const elements = [
       ...village(),
       piece('ex:well', [jigsaw('ex:houses', 'ex:well', 'ex:chimney')]),
     ];
-    expect(codes(run(elements))).toEqual([
+    expect(codes(await run(elements))).toEqual([
       ['structures.jigsaw-target-missing', 'warning', 'ex:well', '/jigsaws/0/target'],
     ]);
   });
 
-  it('jigsaw-target-missing: skipped when the pool or a piece is vanilla', () => {
+  it('jigsaw-target-missing: skipped when the pool or a piece is vanilla', async () => {
     const elements = [
       ...village(),
       piece('ex:a', [jigsaw('minecraft:village/plains/streets', 'ex:a', 'ex:none')]),
       pool('ex:mixed', ['minecraft:village/plains/terminators/terminator_01']),
       piece('ex:b', [jigsaw('ex:mixed', 'ex:b', 'ex:none')]),
     ];
-    expect(run(elements)).toEqual([]);
+    expect(await run(elements)).toEqual([]);
   });
 
-  it('template-too-large: over 48 blocks on an axis is a warning', () => {
+  it('template-too-large: over 48 blocks on an axis is a warning', async () => {
     const big = el('minecraft:structure_template', 'ex:tower', {
       size: [5, 64, 5],
       palette: [],
       blocks: [],
     });
-    expect(codes(run([...village(), big]))).toEqual([
+    expect(codes(await run([...village(), big]))).toEqual([
       ['structures.template-too-large', 'warning', 'ex:tower', '/size'],
     ]);
   });
 
-  it('tolerates malformed data without throwing', () => {
+  it('tolerates malformed data without throwing', async () => {
     const odd = [
       el('minecraft:worldgen/structure_set', 'ex:a', null),
       el('minecraft:worldgen/template_pool', 'ex:b', { elements: 'x' }),
       el('minecraft:structure_template', 'ex:c', { jigsaws: [1, { pool: 2 }] }),
     ];
-    expect(() => run(odd)).not.toThrow();
+    await expect(run(odd)).resolves.toBeInstanceOf(Array);
   });
 });

@@ -1,7 +1,9 @@
 /**
  * Importers for structure files (ADR 0021): vanilla structure templates (`.nbt`) and Sponge
  * schematics (`.schem`, Version 2 and 3) become `minecraft:structure_template` elements. The
- * original file is not kept as an asset; the element represents it fully.
+ * original file is not kept as an asset; the element represents it fully, less the runtime fields
+ * of its command blocks (`LastExecution`, `SuccessCount`, `conditionMet`, `powered`; B743, K29),
+ * which a structure saved by the game keeps.
  */
 import type {
   Element,
@@ -13,8 +15,9 @@ import type {
   ResourceLocation,
 } from '@msm/plugin-api';
 import { STRUCTURE_TEMPLATE_KIND } from './kinds/structure-template';
-import { NbtCodecError, readNbt } from './nbt/binary';
+import { NbtCodecError, parseSnbt, printSnbt, readNbt } from './nbt/binary';
 import { BlockStateError } from './nbt/block-state';
+import { withoutCommandBlockRuntime } from './nbt/command-block-runtime';
 import { structureTemplateFromSchem } from './nbt/schem';
 import {
   StructureFormatError,
@@ -78,7 +81,8 @@ export function importStructureFile(
       format === 'nbt'
         ? structureTemplateFromNbt(root, convertOptions)
         : structureTemplateFromSchem(root, convertOptions);
-    data = result.data;
+    // A structure saved by the game keeps its command blocks' runtime fields (K29): drop them.
+    data = withoutCommandBlockRuntime(result.data, parseSnbt, printSnbt);
     problems = result.problems;
   } catch (error) {
     if (

@@ -41,6 +41,30 @@ export const SEARCH: PluginSearchData = {
         near: ['mossy', 'cracked', 'ruined', 'rot', 'random blocks'],
       },
       {
+        idea: 'command block',
+        same: [
+          'command blocks',
+          'command chain',
+          'chain of command blocks',
+          'repeating command block',
+          'chain command block',
+          'impulse command block',
+        ],
+        near: [
+          'commands',
+          'redstone',
+          'make a chain',
+          'command builder',
+          'give me a command block',
+        ],
+        misspellings: ['comand block', 'command blok', 'commandblock'],
+        vanillaIds: [
+          'minecraft:command_block',
+          'minecraft:chain_command_block',
+          'minecraft:repeating_command_block',
+        ],
+      },
+      {
         idea: 'village',
         same: ['villages', 'town', 'settlement'],
         near: ['houses', 'streets'],
@@ -86,5 +110,13 @@ export const SEARCH: PluginSearchData = {
     structure_set_random_spread: ['spacing', 'how often', 'separation', 'rarity'],
     processor_list_mossify_rot: ['mossy', 'ruined', 'old', 'decay', 'abandoned'],
     processor_list_block_ignore: ['ignore air', 'keep blocks', 'structure void', 'skip blocks'],
+    command_chain: [
+      'command block',
+      'command blocks',
+      'make a chain',
+      'chain of commands',
+      'repeating command block',
+      'redstone commands',
+    ],
   },
 };

@@ -8,6 +8,14 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./command-blocks": {
+      "types": "./src/command-blocks.ts",
+      "default": "./src/command-blocks.ts"
+    },
+    "./validators-command-blocks": {
+      "types": "./src/validators-command-blocks.ts",
+      "default": "./src/validators-command-blocks.ts"
     }
   },
   "scripts": {
