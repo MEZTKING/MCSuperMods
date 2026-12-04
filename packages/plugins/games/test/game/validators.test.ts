@@ -7,6 +7,23 @@ import type { Element, Json, Problem, ValidationInput } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, { gameValidator, kitValidator } from '../../src/index';
+import {
+  backTrigger,
+  backUseObjective,
+  checkpointObjective,
+  clockObjective,
+} from '../../src/lowering/game/mechanics/checkpoints';
+import { disguiseObjective } from '../../src/lowering/game/mechanics/disguise';
+import { HEALTH_OBJECTIVE } from '../../src/lowering/game/mechanics/healing';
+import { mechanicObjective } from '../../src/lowering/game/mechanics/kill-pair';
+import { plotObjective } from '../../src/lowering/game/mechanics/plots';
+import { vanishObjective } from '../../src/lowering/game/mechanics/vanishing-floor';
+import {
+  builtTrigger,
+  ownPointsObjective,
+  voteTrigger,
+} from '../../src/lowering/game/mechanics/voting';
+import { GAME_RESERVED_OBJECTIVE_PATHS } from '../../src/lowering/game/names';
 import { GAME_PROBLEM_CODES } from '../../src/validators-game';
 import { KIT_PROBLEM_CODES, playerSlot } from '../../src/validators-kit';
 import { element } from '../pieces-support';
@@ -256,6 +273,43 @@ describe('the game and kit validators', () => {
     const taken = element('msm:objective', 'demo:msm_game', { criterion: 'dummy', name: 'X' });
     expect(codes(gameProblems({}, [taken]))).toEqual(['games.game.reserved-name']);
     expect(codes(validate([taken]))).toEqual([]);
+  });
+
+  it("games.game.reserved-name for batch 2's objectives, each one a lowering writes", () => {
+    // B749: the objectives of healing, the vanishing floor, checkpoints, disguises, plots and
+    // voting, each named by the lowering's own constructor, so a renamed one fails here.
+    const written = [
+      mechanicObjective('demo', HEALTH_OBJECTIVE),
+      vanishObjective('demo'),
+      checkpointObjective('demo'),
+      clockObjective('demo'),
+      backTrigger('demo'),
+      backUseObjective('demo'),
+      disguiseObjective('demo'),
+      plotObjective('demo'),
+      voteTrigger('demo'),
+      builtTrigger('demo'),
+      ownPointsObjective('demo'),
+    ];
+    const paths = written.map((name) => name.slice('demo.'.length));
+    expect(paths).toEqual([
+      'msm_health',
+      'msm_vanish',
+      'msm_cp',
+      'msm_clock',
+      'msm_back',
+      'msm_back_use',
+      'msm_disguise',
+      'msm_plot',
+      'msm_vote',
+      'msm_built',
+      'msm_points',
+    ]);
+    for (const path of paths) {
+      expect(GAME_RESERVED_OBJECTIVE_PATHS, path).toContain(path);
+      const taken = element('msm:objective', `demo:${path}`, { criterion: 'dummy', name: 'X' });
+      expect(codes(gameProblems({}, [taken])), path).toEqual(['games.game.reserved-name']);
+    }
   });
 
   it('every game code has a case above', () => {

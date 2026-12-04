@@ -105,6 +105,21 @@ export const GAME_RESERVED_OBJECTIVE_PATHS: readonly string[] = Object.freeze([
   'msm_fall_z',
   'msm_respawn',
   'msm_shop',
+  // Batch 2 (B746 to B748): everyone's health under names (healing), the vanishing floor's
+  // markers, checkpoints (the last one reached, the clock, the way back by trigger and by item),
+  // the disguises' numbers, the builders' plots, the vote and done triggers and the points of a
+  // game with no `most_points` win.
+  'msm_health',
+  'msm_vanish',
+  'msm_cp',
+  'msm_clock',
+  'msm_back',
+  'msm_back_use',
+  'msm_disguise',
+  'msm_plot',
+  'msm_vote',
+  'msm_built',
+  'msm_points',
 ]);
 
 /** The function of a kit `<ns>:<path>` that gives it to `@s`: `<ns>:msm_games/kit/<path>/give`. */
