@@ -237,6 +237,8 @@ export async function createMcfunctionService(
   const rootLiterals = rootCommandLiterals(data.commands);
 
   let currentIdsKey = '[]';
+  /** The linter that reports names nothing declares. */
+  const UNDECLARED_RULE = 'undeclaredSymbol';
   function applyProjectIds(options: McfunctionCheckOptions): void {
     const ids = options.projectIds;
     const key = projectIdsKey(ids);
@@ -313,6 +315,22 @@ export async function createMcfunctionService(
     return { problems: out, stopped };
   }
 
+  /**
+   * An advancement's criterion in `advancement grant|revoke ... only <advancement> <criterion>`
+   * (Spyglass reads it as a symbol of the category `advancement`, subcategory `criterion`, under
+   * the advancement). No offline data lists an advancement's criteria (the project ids name
+   * advancements only, vanilla's symbols none), so `undeclaredSymbol` would warn "Cannot find
+   * advancement" for every criterion; the game runs the line (B740 K34). The criterion is not
+   * linted; the advancement before it still is.
+   */
+  function isCriterionSymbol(n: core.AstNode): boolean {
+    return (
+      core.SymbolNode.is(n) &&
+      n.options.category === 'advancement' &&
+      n.options.subcategory === 'criterion'
+    );
+  }
+
   function lintRule(
     node: core.AstNode,
     doc: TextDocument,
@@ -336,6 +354,7 @@ export async function createMcfunctionService(
       () => true,
       () => true,
       (n) => {
+        if (ruleName === UNDECLARED_RULE && isCriterionSymbol(n)) return;
         if (nodePredicate(n)) linter(core.StateProxy.create(n), ctx);
       },
     );

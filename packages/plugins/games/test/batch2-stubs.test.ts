@@ -151,22 +151,22 @@ const lowered = async (game: Element): Promise<string> =>
   );
 
 describe('batch 2 shared points (B741)', () => {
-  it('keeps msm:story unlisted: no kind, validator or template, but a valid default', () => {
-    expect(STORY_KIND_LISTED).toBe(false);
-    expect(GAMES_KIND_IDS).not.toContain('msm:story');
-    expect(gamesKinds.map((kind) => kind.id)).not.toContain('msm:story');
-    expect(plugin.contributes.elementKinds?.map((kind) => kind.id)).not.toContain('msm:story');
-    expect(gamesValidators).not.toContain(storyValidator);
+  it('lists msm:story since B742: its kind and validator, a valid default that lowers', () => {
+    expect(STORY_KIND_LISTED).toBe(true);
+    expect(GAMES_KIND_IDS).toContain('msm:story');
+    expect(gamesKinds.map((kind) => kind.id)).toContain('msm:story');
+    expect(plugin.contributes.elementKinds?.map((kind) => kind.id)).toContain('msm:story');
+    expect(gamesValidators).toContain(storyValidator);
     expect(storyKind.id).toBe('msm:story');
     const defaultData = storyKind.defaultData ?? null;
     expect(schemaErrors(storyKind.schema, defaultData)).toEqual([]);
     const story = element('msm:story', 'demo:tale', defaultData);
-    expect(lowerStory(story, target)).toEqual([]);
+    expect(lowerStory(story, target).length).toBeGreaterThan(0);
     expect(
       (storyValidator.validate(input([story])) as Problem[]).map(
         (one) => `${one.severity} ${one.code}`,
       ),
-    ).toEqual([`info ${NOT_READY_CODE}`]);
+    ).toEqual([]);
   });
 
   it('knows every batch 2 mechanic, each unlisted, lowering to nothing and not ready', async () => {

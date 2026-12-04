@@ -18,6 +18,7 @@ import {
   teamName,
   timersObjective,
 } from './shared-functions';
+import { storyGeneratedIds } from './story/index';
 import { timerBossBar } from './timer';
 import { worldSetupGeneratedIds } from './world-setup';
 import { readWorldSetup } from './world-setup-files';
@@ -74,6 +75,11 @@ function collect(element: Element, add: Add): void {
   }
   if (element.kind === 'msm:kit') {
     addKitGeneratedIds(element, add);
+    return;
+  }
+  // Batch 2's story (ADR 0132 D4, B742).
+  if (element.kind === 'msm:story') {
+    storyGeneratedIds(element, add);
     return;
   }
   if (element.kind === 'msm:world_setup') {

@@ -22,7 +22,7 @@ describe('@msm/plugin-games', () => {
 });
 
 describe('games kinds (B549, B724)', () => {
-  it('registers the eight games kinds in order, with their schema refs and folders', () => {
+  it('registers the nine games kinds in order, with their schema refs and folders', () => {
     expect(GAMES_KIND_IDS).toEqual([
       'msm:world_setup',
       'msm:one_block',
@@ -32,6 +32,7 @@ describe('games kinds (B549, B724)', () => {
       'msm:area',
       'msm:game',
       'msm:kit',
+      'msm:story',
     ]);
     const kinds = plugin.contributes.elementKinds ?? [];
     expect(kinds.map((kind) => kind.id)).toEqual([...GAMES_KIND_IDS]);
@@ -45,6 +46,7 @@ describe('games kinds (B549, B724)', () => {
       [MSM_SCHEMA_REFS.area, 'area'],
       [MSM_SCHEMA_REFS.game, 'game'],
       [MSM_SCHEMA_REFS.kit, 'kit'],
+      [MSM_SCHEMA_REFS.story, 'story'],
     ]);
   });
 
