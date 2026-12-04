@@ -1,0 +1,100 @@
+{
+  "data": {
+    "name": "The lost lantern",
+    "people": [
+      {
+        "at": [
+          10,
+          64,
+          4
+        ],
+        "id": "keeper",
+        "lines": [
+          "My lantern is gone.",
+          "I last had it by the old well."
+        ],
+        "look": "villager",
+        "name": "The keeper"
+      }
+    ],
+    "repeatable": false,
+    "start": "first_join",
+    "steps": [
+      {
+        "announce": false,
+        "description": "She stands by the path.",
+        "does": [
+          {
+            "lines": [
+              "The old well is to the south-east."
+            ],
+            "type": "say"
+          }
+        ],
+        "hidden": false,
+        "id": "meet_the_keeper",
+        "title": "Meet the keeper",
+        "toast": true,
+        "when": {
+          "person": "keeper",
+          "type": "talks_to"
+        }
+      },
+      {
+        "after": "meet_the_keeper",
+        "announce": false,
+        "description": "The lantern waits there.",
+        "does": [
+          {
+            "count": 1,
+            "item": "minecraft:lantern",
+            "type": "give"
+          }
+        ],
+        "hidden": false,
+        "id": "find_the_well",
+        "title": "Find the old well",
+        "toast": true,
+        "when": {
+          "area": "msm_examples:example_old_well",
+          "type": "enters_area"
+        }
+      },
+      {
+        "after": "find_the_well",
+        "announce": false,
+        "description": "Bring her the lantern.",
+        "does": [
+          {
+            "amount": 10,
+            "type": "experience"
+          }
+        ],
+        "hidden": false,
+        "id": "back_to_the_keeper",
+        "title": "Back to the keeper",
+        "toast": true,
+        "when": {
+          "person": "keeper",
+          "type": "talks_to"
+        }
+      }
+    ],
+    "tab": {
+      "description": "The keeper lost her lantern by the old well.",
+      "icon": "minecraft:lantern",
+      "title": "The lost lantern"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:example_lost_lantern",
+  "kind": "msm:story",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A story: a tab of its own in the advancements screen, started at each player's first join, with one person, the keeper, placed as a villager at 10 64 4 with a box to talk to. Its three steps are advancements that each check the one before: talking to her says where the well is; walking into msm_examples:example_old_well gives the lantern; talking to her again gives 10 experience. It all lowers to plain data pack files under msm_games/story/.",
+    "tags": [
+      "example",
+      "game-kits"
+    ]
+  }
+}

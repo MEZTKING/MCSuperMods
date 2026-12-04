@@ -102,7 +102,7 @@ import net.minecraft.world.scores.PlayerTeam;
  *       breaks the snow at once with no drop, a player below the floor is out, the last one up wins, everyone goes back
  *       to the balcony and the next round fills the hole again.</li>
  *   <li>Batch 2 (B749): Sky battles' islands and chests rolled when opened; Survival games' safe start and refill; UHC
- *       without natural healing; TNT run's step gone 6 ticks later; Parkour's checkpoints in order and best time kept;
+ *       without natural healing; TNT run's step gone on the 6th tick (five after it turns red); Parkour's checkpoints in order and best time kept;
  *       Murder mystery's quiet ending by the detective's arrow, and its story steps in order and placed command chain;
  *       Hide and seek's finds by a hit on the catch box and by an arrow; Build battle's plots and votes (each test's
  *       Javadoc says what it shows).</li>
@@ -1237,8 +1237,8 @@ public final class SampleCommunityGamesParityTest {
 
     /**
      * TNT run with two players (three floors of TNT at y 100, 95 and 90). Both wait on the balcony; the round places the
-     * floors and spreads everyone over the top floor. The TNT under Amy turns red as she stands on it and is gone 6 ticks
-     * later (the floor's {@code delay_ticks}). Ben drops below the last floor and is out; Amy is the last one in and wins.
+     * floors and spreads everyone over the top floor. Amy steps onto TNT nobody has stood on: it turns red at once and is
+     * gone on the 6th tick counting the step's own (the floor's {@code delay_ticks}), five ticks after it turned red. Ben drops below the last floor and is out; Amy is the last one in and wins.
      * Back on the balcony the hole stays until the next round rebuilds the floors.
      */
     @GameTest(maxTicks = 1600)
@@ -1287,7 +1287,9 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 once(() -> {
                     long after = goneAt[0] - redAt[0];
-                    helper.assertValueEqual(after, 6L, "the ticks from the step to the block gone");
+                    // delay_ticks (6) counts the step's own tick: the marker counts 1 on the tick of the step, and the
+                    // block goes on the tick its count reaches 6, five ticks after it turned red (the Studio's "6 ticks").
+                    helper.assertValueEqual(after, 5L, "the ticks from the block turning red to the block gone");
                     helper.assertValueEqual(nameOf(helper, under[0].below(5)), "minecraft:tnt", "the floor below amy's step");
                     ServerPlayer p = ben.player();
                     tp(helper, ben, p.getX(), 85, p.getZ());
