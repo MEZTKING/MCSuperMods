@@ -2,7 +2,7 @@
  * What the command builder reads (B743): the target's command tree and its registries (the
  * vendored `mcmetaCommands` and `mcmetaRegistries`, through the preload's `targets.readVendored`,
  * read once per target), whether Try it runs a line (`@msm/sim`'s `lineSupport`, read only, from
- * a chunk loaded on demand as the Function editor's gutter loads it) and the offline function
+ * the Function editor's gutter reader, loaded on demand) and the offline function
  * checker's problems (the platform's `mcfunction.check`, ADR 0014: Spyglass stays in main).
  *
  * The builder takes these as {@link CommandSources}, so tests pass their own.
@@ -93,8 +93,9 @@ export const APP_COMMAND_SOURCES: CommandSources = {
     return entry;
   },
   async tryIt(line) {
-    const { lineSupport } = await import('@msm/sim');
-    const support = lineSupport(line);
+    // The Function editor's gutter reader: the same chunk, so `@msm/sim` is split only once.
+    const { SIM_LINE_READER } = await import('../function-editor/line-support');
+    const support = SIM_LINE_READER.support(line);
     return support.runs
       ? { runs: true }
       : { runs: false, ...(support.why === undefined ? {} : { why: support.why }) };
