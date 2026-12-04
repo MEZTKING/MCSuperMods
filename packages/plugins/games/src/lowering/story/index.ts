@@ -75,7 +75,7 @@ export type {
   StoryWhenKind,
   StoryWhenModel,
 } from './model';
-export { playOrder, readStory, STORY_DOES_KINDS, STORY_WHEN_KINDS } from './model';
+export { playOrder, readStory, STORY_DOES_KINDS, STORY_WHEN_KINDS, stepsById } from './model';
 export { type StoryNames, storyNames } from './names';
 
 /** The schema of an advancement file. */

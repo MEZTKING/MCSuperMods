@@ -50,6 +50,13 @@ export interface GroundRequest {
   readonly sourceKey: string | null;
 }
 
+// --- B742: what a Studio asks Try it to play once the area is ready (`play-request.ts`). ---
+/** A story started at a step (its lines run as the player), or a game's round watched. */
+export type PlayRequest =
+  | { readonly kind: 'story'; readonly lines: readonly string[] }
+  | { readonly kind: 'round'; readonly gameId: string };
+// --- end of B742's block. ---
+
 /** The Try it store's shape. */
 export interface TryItState {
   /** Whether the view is shown in the editor area. */
@@ -85,6 +92,11 @@ export interface TryItState {
   select(index: number): void;
   setSmaller(smaller: boolean): void;
   seeCard(): void;
+  // B742: Play from here and Watch a round (B749 wires the hub's button).
+  playRequest: PlayRequest | null;
+  /** Opens the view and plays `request` once the area is ready. */
+  play(request: PlayRequest): void;
+  clearPlayRequest(): void;
 }
 
 const stored = readStored();
@@ -127,6 +139,7 @@ export const useTryItStore = create<TryItState>((set, get) => ({
       slots: {},
       selected: 0,
       groundRequest: null,
+      playRequest: null,
     });
   },
   setSlot(index, id) {
@@ -142,5 +155,13 @@ export const useTryItStore = create<TryItState>((set, get) => ({
   seeCard() {
     set({ cardSeen: true });
     writeStored(get());
+  },
+  // B742.
+  playRequest: null,
+  play(playRequest) {
+    set({ open: true, playRequest });
+  },
+  clearPlayRequest() {
+    set({ playRequest: null });
   },
 }));
