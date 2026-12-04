@@ -195,6 +195,18 @@ const WHY: Readonly<Record<string, string>> = Object.freeze({
   'game-shop': 'Traders or menus where players swap what the generators drop for gear.',
   'game-border': 'Where the game is played.',
   'game-kit-on': 'The gear players get when a round starts and when they come back.',
+  // Batch 2's mechanics (B741; B746 to B748 build their sections).
+  'game-start-spots': 'Where each player or team starts a round, each on a spot of its own.',
+  'game-loot-refill': 'Chests filled with loot when a round starts and again every few minutes.',
+  'game-grace': 'How long players are safe from each other after a round starts.',
+  'game-healing': 'Whether health comes back by itself, and where everyone’s health is shown.',
+  'game-vanishing-floor': 'A floor that disappears a moment after players step on it.',
+  'game-checkpoints': 'Checkpoints in order, the finish, the ways back and the best times.',
+  'game-secret-roles': 'Roles only their own players know, and what would give them away.',
+  'game-disguise': 'What hiders look like and how seekers find them.',
+  'game-plots': 'A walled plot for each builder, in rows.',
+  'game-themes': 'What players build, picked at random for each round.',
+  'game-voting': 'How everyone scores each build once building ends.',
   'game-roles': 'The parts players are dealt when a round starts, such as a runner and hunters.',
   'game-lobby': 'Where players wait before a round, and how they are put into teams.',
   'game-round': 'How many play, how a round starts and how it is won.',
@@ -205,6 +217,12 @@ const WHY: Readonly<Record<string, string>> = Object.freeze({
   'kit-armour':
     'What the player wears and holds in the other hand; an empty place is left as it is.',
   'kit-effects': 'Given with the kit, such as speed or fire resistance.',
+  // The Story Studio (ADR 0132 D4; B741 names its sections, B742 builds them).
+  'story-chart': 'The steps in order, lit as a player plays them.',
+  'story-player-view': 'The advancements tab and the lines a player sees as they play.',
+  'story-start': 'When the story starts, and its tab in the advancements screen.',
+  'story-people': 'The people players talk to, where they stand and what they say.',
+  'story-steps': 'What finishes each step, and what happens then.',
 
   // Worldgen and additions.
   'biome-climate': 'How warm and wet it is; snow falls in cold biomes.',

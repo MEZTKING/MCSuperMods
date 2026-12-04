@@ -19,11 +19,14 @@
 import { Gamepad2, Play, X } from 'lucide-react';
 import { type ComponentType, type RefObject, useEffect, useRef, useState } from 'react';
 import { buttonClass } from '../../components/ui/Button';
+import { roundScriptFor } from '../../gamehub/rounds';
 import { useHub } from '../../gamehub/tabs/shared/hub-context';
 import type { StudioProps } from '../types';
 import { Section } from '../worldgen/parts';
 import { AddSomething } from './game-sections/AddSomething';
 import { BorderSection } from './game-sections/BorderSection';
+import { CheckpointsSection } from './game-sections/CheckpointsSection';
+import { DisguiseSection } from './game-sections/DisguiseSection';
 import { EliminationSection } from './game-sections/EliminationSection';
 import { FallOutSection } from './game-sections/FallOutSection';
 import { FloorSection } from './game-sections/FloorSection';
@@ -34,6 +37,7 @@ import {
   type MechanicProps,
 } from './game-sections/fields';
 import { GeneratorsSection } from './game-sections/GeneratorsSection';
+import { GraceSection } from './game-sections/GraceSection';
 import {
   gameNameOf,
   gameTypeWords,
@@ -41,19 +45,32 @@ import {
   mechanicsOf,
 } from './game-sections/game-model';
 import { HeadStartSection } from './game-sections/HeadStartSection';
+import { HealingSection } from './game-sections/HealingSection';
 import { HeartItemsSection, HeartsSection, HeartsZeroSection } from './game-sections/HeartsSection';
 import { KitOnSection } from './game-sections/KitOnSection';
 import { LobbySection } from './game-sections/LobbySection';
+import { LootRefillSection } from './game-sections/LootRefillSection';
+import { MECHANIC_OFFERED } from './game-sections/offered';
+import { PlotsSection } from './game-sections/PlotsSection';
 import { RolesSection } from './game-sections/RolesSection';
 import { RoundSection } from './game-sections/RoundSection';
 import { RoundView } from './game-sections/RoundView';
+import { SecretRolesSection } from './game-sections/SecretRolesSection';
 import { ShopSection } from './game-sections/ShopSection';
+import { StartSpotsSection } from './game-sections/StartSpotsSection';
 import { TeamBaseSection } from './game-sections/TeamBaseSection';
+import { ThemesSection } from './game-sections/ThemesSection';
 import { TrackerSection } from './game-sections/TrackerSection';
+import { VanishingFloorSection } from './game-sections/VanishingFloorSection';
+import { VotingSection } from './game-sections/VotingSection';
 import { textOf } from './games-model';
 import { GamesStudioShell } from './shell';
 
-/** Each mechanic's sections, in order. */
+/**
+ * Each mechanic's sections, in order. Batch 2's (B741) are offered by **Add something to this
+ * game** once their section file lists them ({@link MECHANIC_OFFERED}); a game that has one anyway
+ * shows its section, so nothing in its data is hidden.
+ */
 const MECHANIC_VIEWS: Readonly<Record<MechanicType, readonly ComponentType<MechanicProps>[]>> = {
   hearts: [HeartsSection, HeartsZeroSection, HeartItemsSection],
   tracker: [TrackerSection],
@@ -66,6 +83,17 @@ const MECHANIC_VIEWS: Readonly<Record<MechanicType, readonly ComponentType<Mecha
   shop: [ShopSection],
   border: [BorderSection],
   kit_on: [KitOnSection],
+  start_spots: [StartSpotsSection],
+  loot_refill: [LootRefillSection],
+  grace: [GraceSection],
+  healing: [HealingSection],
+  vanishing_floor: [VanishingFloorSection],
+  checkpoints: [CheckpointsSection],
+  secret_roles: [SecretRolesSection],
+  disguise: [DisguiseSection],
+  plots: [PlotsSection],
+  themes: [ThemesSection],
+  voting: [VotingSection],
 };
 
 /** The local storage key of the game types whose New here? was dismissed. */
@@ -191,7 +219,7 @@ function Heading(props: { parts: GameParts }) {
       </div>
       <p className="text-sm" data-testid="game-sentence">
         {words.sentence}{' '}
-        {words.round
+        {words.round || roundScriptFor(type) !== undefined
           ? 'Change any part below; the live view plays a round as you edit.'
           : 'Change any part below.'}
       </p>

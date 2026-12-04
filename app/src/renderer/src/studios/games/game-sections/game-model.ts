@@ -16,7 +16,10 @@ export const GAME_KIND = 'msm:game';
 /** The kit's kind. */
 export const KIT_KIND = 'msm:kit';
 
-/** The mechanics of ADR 0132 D2. */
+/**
+ * The mechanics of ADR 0132 D2: batch 1's eleven, then batch 2's eleven (B741; each offered once
+ * its section file says so, `./offered.ts`).
+ */
 export type MechanicType =
   | 'hearts'
   | 'tracker'
@@ -28,9 +31,23 @@ export type MechanicType =
   | 'generators'
   | 'shop'
   | 'border'
-  | 'kit_on';
+  | 'kit_on'
+  | 'start_spots'
+  | 'loot_refill'
+  | 'grace'
+  | 'healing'
+  | 'vanishing_floor'
+  | 'checkpoints'
+  | 'secret_roles'
+  | 'disguise'
+  | 'plots'
+  | 'themes'
+  | 'voting';
 
-/** The mechanics in the Game Studio's fixed order (the schema's `MechanicType` order). */
+/**
+ * The mechanics in the Game Studio's fixed order (the schema's `MechanicType` order, then its
+ * `MoreMechanicType` order).
+ */
 export const MECHANIC_ORDER: readonly MechanicType[] = Object.freeze([
   'hearts',
   'tracker',
@@ -43,6 +60,17 @@ export const MECHANIC_ORDER: readonly MechanicType[] = Object.freeze([
   'shop',
   'border',
   'kit_on',
+  'start_spots',
+  'loot_refill',
+  'grace',
+  'healing',
+  'vanishing_floor',
+  'checkpoints',
+  'secret_roles',
+  'disguise',
+  'plots',
+  'themes',
+  'voting',
 ]);
 
 /** Whether `value` names a mechanic. */
@@ -69,6 +97,26 @@ export const MECHANIC_WORDS: Readonly<Record<MechanicType, MechanicWords>> = Obj
   shop: { name: 'Shops', adds: 'Traders or menus that sell gear for items.' },
   border: { name: 'World and border', adds: 'A border round the world the game is played in.' },
   kit_on: { name: 'Kits', adds: 'The gear players get at the start and when they come back.' },
+  start_spots: {
+    name: 'Start spots',
+    adds: 'Each player or team starts on a spot of its own, with an island if you like.',
+  },
+  loot_refill: {
+    name: 'Loot chests',
+    adds: 'Chests filled with loot when a round starts and again every few minutes.',
+  },
+  grace: { name: 'A safe start', adds: 'Nobody can hurt anyone for a while after a round starts.' },
+  healing: { name: 'Healing', adds: 'No healing by itself, and everyone’s health on show.' },
+  vanishing_floor: {
+    name: 'A floor that disappears',
+    adds: 'Blocks vanish a moment after players step on them.',
+  },
+  checkpoints: { name: 'Checkpoints', adds: 'Checkpoints in order, a finish and best times.' },
+  secret_roles: { name: 'Secret roles', adds: 'Only each player knows their own role.' },
+  disguise: { name: 'Disguises', adds: 'Hiders look like a block or a mob until they are found.' },
+  plots: { name: 'Build plots', adds: 'A walled plot for each builder.' },
+  themes: { name: 'Themes', adds: 'Something to build, picked at random for each round.' },
+  voting: { name: 'Voting', adds: 'Everyone scores each build, one vote each.' },
 });
 
 /** The Studio sections of each mechanic, in order (Hearts has three, as the mock-up shows). */
@@ -84,6 +132,17 @@ export const MECHANIC_SECTIONS: Readonly<Record<MechanicType, readonly string[]>
   shop: ['game-shop'],
   border: ['game-border'],
   kit_on: ['game-kit-on'],
+  start_spots: ['game-start-spots'],
+  loot_refill: ['game-loot-refill'],
+  grace: ['game-grace'],
+  healing: ['game-healing'],
+  vanishing_floor: ['game-vanishing-floor'],
+  checkpoints: ['game-checkpoints'],
+  secret_roles: ['game-secret-roles'],
+  disguise: ['game-disguise'],
+  plots: ['game-plots'],
+  themes: ['game-themes'],
+  voting: ['game-voting'],
 });
 
 /** One mechanic of a game: its type, where it is stored and its data. */
@@ -214,6 +273,81 @@ export function mechanicDefault(type: MechanicType, context: MechanicContext): J
       return context.kits[0] === undefined
         ? { type }
         : { type, start: context.kits[0], respawn: context.kits[0] };
+    case 'start_spots':
+      return {
+        type,
+        spots: [
+          { at: [0, 100, 0] },
+          { at: [30, 100, 0] },
+          { at: [0, 100, 30] },
+          { at: [30, 100, 30] },
+        ],
+        per: 'player',
+      };
+    case 'loot_refill':
+      return {
+        type,
+        chests: [{ at: [0, 64, 0], loot_table: 'minecraft:chests/simple_dungeon' }],
+        every_seconds: 180,
+        keep_loaded: true,
+      };
+    case 'grace':
+      return { type, seconds: 60 };
+    case 'healing':
+      return { type, natural: false, under_names: true, in_list: true };
+    case 'vanishing_floor':
+      return {
+        type,
+        floors: [context.areas[0] ?? ''],
+        block: 'minecraft:white_wool',
+        delay_ticks: 6,
+        falling: false,
+      };
+    case 'checkpoints':
+      return {
+        type,
+        checkpoints: [{ from: [0, 64, 0], to: [2, 66, 2] }],
+        finish: { from: [0, 64, 20], to: [2, 66, 22] },
+        back: ['fall', 'trigger'],
+        keep_best: true,
+      };
+    case 'secret_roles':
+      return { type, roles: [firstRole], titles: [], quiet: true, at_death: 'clear' };
+    case 'disguise':
+      return {
+        type,
+        role: firstRole,
+        as: 'block',
+        block: 'minecraft:oak_leaves',
+        found_by: ['hit', 'use'],
+        when_found: 'seeker',
+        seeker_role: secondRole,
+      };
+    case 'plots':
+      return {
+        type,
+        origin: [0, 64, 0],
+        size: 16,
+        height: 32,
+        count: 8,
+        per_row: 4,
+        gap: 4,
+        rewall_seconds: 5,
+        move_back: true,
+        reset_between_rounds: true,
+      };
+    case 'themes':
+      return {
+        type,
+        themes: [
+          { name: 'A castle', weight: 1 },
+          { name: 'A ship', weight: 1 },
+          { name: 'A tree house', weight: 1 },
+        ],
+        show_title: true,
+      };
+    case 'voting':
+      return { type, highest: 5, seconds_per_plot: 20, skip_own: true };
   }
 }
 
@@ -270,7 +404,8 @@ export const GAME_TYPE_WORDS: Readonly<Record<string, GameTypeWords>> = Object.f
   sky_battles: {
     name: 'Sky battles',
     sentence: 'Start on your own sky island with loot chests; last one standing wins.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'A sky battle needs a start spot for each player and loot in the chests. The border and a safe start are optional.',
     round: false,
   },
   spleef: {
@@ -283,43 +418,50 @@ export const GAME_TYPE_WORDS: Readonly<Record<string, GameTypeWords>> = Object.f
   tnt_run: {
     name: 'TNT run',
     sentence: 'The floor disappears behind you as you run; do not stop.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'A TNT run needs a floor that disappears and a height players fall out below. More floors under it are optional.',
     round: false,
   },
   hide_and_seek: {
     name: 'Hide and seek',
     sentence: 'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'Hide and seek needs hiders and seekers, what hiders look like and a time limit. A head start for the hiders is optional.',
     round: false,
   },
   murder_mystery: {
     name: 'Murder mystery',
     sentence: 'One murderer, one detective with a bow, everyone else survives the round.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'A murder mystery needs secret roles: a murderer, a detective and everyone else. Their gear is optional.',
     round: false,
   },
   build_battle: {
     name: 'Build battle',
     sentence: 'Build to a theme against the clock, then everyone votes.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'A build battle needs a plot for each builder, a time to build and a vote at the end. Themes are optional.',
     round: false,
   },
   parkour: {
     name: 'Parkour',
     sentence: 'Checkpoints, a timer and a leaderboard on your own course.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'A parkour course needs checkpoints in order and a finish. Best times and a board are optional.',
     round: false,
   },
   survival_games: {
     name: 'Survival games',
     sentence: 'Loot chests in an arena, a shrinking border, last one standing.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'Survival games need loot chests and a way to win. A shrinking border and a safe start are optional.',
     round: false,
   },
   uhc: {
     name: 'UHC',
     sentence: 'No natural healing, a shrinking border, golden apples only.',
-    newHere: DEFAULT_NEW_HERE,
+    newHere:
+      'A UHC game needs healing turned off and a way to win. A shrinking border is optional.',
     round: false,
   },
   capture_the_flag: {

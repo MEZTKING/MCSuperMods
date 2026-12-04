@@ -17,7 +17,7 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
-import gamesPlugin from '@msm/plugin-games';
+import gamesPlugin, { BORDER_2_LISTED, LOBBY_2_LISTED, WIN_LISTED } from '@msm/plugin-games';
 import type { SchemaNode } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -30,6 +30,7 @@ import {
   HubProvider,
 } from '../../../../src/renderer/src/gamehub/tabs/shared/hub-context';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
+import { MECHANIC_OFFERED } from '../../../../src/renderer/src/studios/games/game-sections/offered';
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { element } from '../../fixtures';
 import { schemaIndex } from '../../forms/schemas';
@@ -605,6 +606,21 @@ const reached = (path: string, fields: Set<string>): boolean =>
     (field) => path === field || path.startsWith(`${field}.`) || path.startsWith(`${field}[`),
   );
 
+/**
+ * Whether `path` belongs to a part of batch 2 that is not offered yet (B741): a mechanic whose
+ * section is not listed, a win or the lobby's and border's new fields whose plugin flag is off.
+ * Each brief that lists the part makes its fields reachable, and this walk then checks them.
+ */
+const notOfferedYet = (path: string): boolean =>
+  Object.entries(MECHANIC_OFFERED).some(
+    ([type, offered]) => !offered && path.startsWith(`mechanics[${type}]`),
+  ) ||
+  Object.entries(WIN_LISTED).some(
+    ([type, listed]) => !listed && path.startsWith(`round.win[${type}]`),
+  ) ||
+  (!LOBBY_2_LISTED && /^lobby\.(team_areas|ready|board)\b/.test(path)) ||
+  (!BORDER_2_LISTED && /^mechanics\[border\]\.(damage|warning)\b/.test(path));
+
 describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {
     window.msmMoreOptionsOpen = true;
@@ -615,7 +631,28 @@ describe('every field has a place', () => {
     expect(paths.length).toBeGreaterThan(80);
     expect(paths).toContain('mechanics[hearts].revive.item.recipe.pattern');
     expect(paths).toContain('round.win[timer_ends].objective');
-    expect(paths.filter((path) => !reached(path, fields))).toEqual([]);
+    expect(paths.filter((path) => !notOfferedYet(path) && !reached(path, fields))).toEqual([]);
+  });
+
+  it('leaves out only the parts of batch 2 not offered yet (B741)', () => {
+    const paths = schemaFieldPaths(gameSchema, '');
+    const left = paths.filter(notOfferedYet);
+    // Each unlisted part has fields in the schema, and no batch 1 field is left out.
+    for (const [type, offered] of Object.entries(MECHANIC_OFFERED)) {
+      if (!offered)
+        expect(
+          left.some((path) => path.startsWith(`mechanics[${type}]`)),
+          type,
+        ).toBe(true);
+    }
+    expect(
+      left.filter((path) =>
+        /^mechanics\[(hearts|tracker|head_start|elimination|fall_out|floor|team_base|generators|shop|kit_on)\]/.test(
+          path,
+        ),
+      ),
+    ).toEqual([]);
+    expect(left.some((path) => path.startsWith('round.win[last_standing]'))).toBe(false);
   });
 });
 
