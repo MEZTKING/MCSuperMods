@@ -1,0 +1,23 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -24,
+      100,
+      -30
+    ],
+    "name": "Cellar",
+    "to": [
+      -20,
+      104,
+      -26
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_murder_mystery:murder_mystery/cellar",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Added for the fixture: the cellar the butler sends players to."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "data": {
+    "block_entities": [
+      {
+        "nbt": "{id:\"minecraft:command_block\",Command:\"setblock 24 101 -24 minecraft:gold_block\",auto:0b}",
+        "pos": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "nbt": "{id:\"minecraft:command_block\",Command:\"setblock 25 101 -24 minecraft:emerald_block\",auto:1b}",
+        "pos": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "nbt": "{id:\"minecraft:command_block\",Command:\"setblock 26 101 -24 minecraft:diamond_block\",auto:1b}",
+        "pos": [
+          2,
+          0,
+          0
+        ]
+      }
+    ],
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        0,
+        1
+      ]
+    ],
+    "palette": [
+      "minecraft:command_block[conditional=false,facing=east]",
+      "minecraft:chain_command_block[conditional=false,facing=east]"
+    ],
+    "size": [
+      3,
+      1,
+      1
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_murder_mystery:murder_mystery/manor_lights",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Added for the fixture: a command chain as Make a chain makes it (an impulse block that needs redstone, then two chain blocks)."
+  }
+}

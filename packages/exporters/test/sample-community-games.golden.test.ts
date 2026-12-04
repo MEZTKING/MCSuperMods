@@ -62,6 +62,7 @@ import type {
 import dataPackPlugin from '@msm/plugin-datapack';
 import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/plugin-games';
 import { libraryStarters } from '@msm/plugin-library';
+import { chainTemplateData } from '@msm/plugin-structures/command-blocks';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import structuresPlugin from '@msm/plugin-structures';
 import worldgenPlugin from '@msm/plugin-worldgen';
@@ -226,6 +227,9 @@ const GAMES: readonly SampleGame[] = [
     projectName: 'MSM Sample Murder Mystery',
     game: 'murder_mystery',
     tests: 'murder_mystery',
+    edit(bundle, namespace) {
+      bundle.elements.push(...manorExtras(namespace));
+    },
   },
   {
     folder: 'hide-and-seek',
@@ -242,6 +246,109 @@ const GAMES: readonly SampleGame[] = [
     tests: 'build_battle',
   },
 ];
+
+/**
+ * The Murder mystery project's two additions for batch 2's other parity cases (B749): a story
+ * (`msm:story`, B742) and a command chain made as the Command blocks tab's **Make a chain** makes
+ * it (B743). The game needs four players, so a test with fewer never starts a round and plays the
+ * story and the chain alone.
+ *
+ * - `murder_mystery/butlers_errand`: the butler (a villager in the lobby at 4 101 -24) asks for a
+ *   candle; the cellar (an area west of the lobby, -24 100 -30 to -20 104 -26) counts only after
+ *   talking to him; coming back to him finishes the story.
+ * - `murder_mystery/manor_lights`: three command blocks in a row (an impulse block that needs
+ *   redstone, then two chain blocks), each setting one block at 24 101 -24, 25 101 -24 and
+ *   26 101 -24.
+ */
+function manorExtras(namespace: string): ContentBundle['elements'] {
+  const cellar = `${namespace}:murder_mystery/cellar`;
+  return [
+    {
+      id: cellar,
+      kind: 'msm:area',
+      data: {
+        name: 'Cellar',
+        dimension: 'minecraft:overworld',
+        from: [-24, 100, -30],
+        to: [-20, 104, -26],
+      },
+      notes: 'Added for the fixture: the cellar the butler sends players to.',
+    },
+    {
+      id: `${namespace}:murder_mystery/butlers_errand`,
+      kind: 'msm:story',
+      data: {
+        name: "The butler's errand",
+        tab: {
+          title: "The butler's errand",
+          description: 'The butler needs a light.',
+          icon: 'minecraft:candle',
+        },
+        start: 'first_join',
+        people: [
+          {
+            id: 'butler',
+            name: 'The butler',
+            look: 'villager',
+            at: [4, 101, -24],
+            lines: ['The lights are out again.', 'Could you fetch a candle from the cellar?'],
+          },
+        ],
+        steps: [
+          {
+            id: 'meet_the_butler',
+            title: 'Meet the butler',
+            description: 'He stands by the door.',
+            hidden: false,
+            when: { type: 'talks_to', person: 'butler' },
+            does: [{ type: 'say', lines: ['The cellar is to the west.'] }],
+            toast: true,
+            announce: false,
+          },
+          {
+            id: 'find_the_cellar',
+            title: 'Find the cellar',
+            description: 'A candle waits there.',
+            hidden: false,
+            after: 'meet_the_butler',
+            when: { type: 'enters_area', area: cellar },
+            does: [{ type: 'give', item: 'minecraft:candle', count: 1 }],
+            toast: true,
+            announce: false,
+          },
+          {
+            id: 'back_to_the_butler',
+            title: 'Back to the butler',
+            description: 'Bring him the candle.',
+            hidden: false,
+            after: 'find_the_cellar',
+            when: { type: 'talks_to', person: 'butler' },
+            does: [{ type: 'experience', amount: 10 }],
+            toast: true,
+            announce: false,
+          },
+        ],
+        repeatable: false,
+      },
+      notes:
+        'Added for the fixture: a story of three steps, each finished only after the one before.',
+    },
+    {
+      id: `${namespace}:murder_mystery/manor_lights`,
+      kind: 'minecraft:structure_template',
+      data: chainTemplateData(
+        [
+          'setblock 24 101 -24 minecraft:gold_block',
+          'setblock 25 101 -24 minecraft:emerald_block',
+          'setblock 26 101 -24 minecraft:diamond_block',
+        ],
+        defaultTarget().target,
+      ) as unknown as Json,
+      notes:
+        'Added for the fixture: a command chain as Make a chain makes it (an impulse block that needs redstone, then two chain blocks).',
+    },
+  ];
+}
 
 /** How long the fixture's Lifesteal keeps a player with no hearts out, in seconds. */
 const KEPT_OUT_SECONDS = 5;
