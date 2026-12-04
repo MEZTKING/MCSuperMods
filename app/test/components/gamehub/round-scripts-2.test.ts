@@ -58,7 +58,13 @@ const PADS = [
 ];
 
 /** The batch 1 Bed Wars-style game with a lobby 2: team areas, ready by all, a board of times. */
-function bedWarsWithLobby(ready: Json = { by: 'trigger', needed: 'all' }): Element[] {
+function bedWarsWithLobby(
+  ready: Json = { by: 'trigger', needed: 'all' },
+  teamAreas: Json = [
+    { team: 'demo:red', area: 'demo:red_pad' },
+    { team: 'demo:blue', area: 'demo:blue_pad' },
+  ],
+): Element[] {
   return [
     ...BED_WARS.map((one) => {
       if (one.kind !== 'msm:game') return one;
@@ -69,10 +75,7 @@ function bedWarsWithLobby(ready: Json = { by: 'trigger', needed: 'all' }): Eleme
         lobby: {
           spawn: [0, 70, 0],
           teams: 'auto',
-          team_areas: [
-            { team: 'demo:red', area: 'demo:red_pad' },
-            { team: 'demo:blue', area: 'demo:blue_pad' },
-          ],
+          team_areas: teamAreas,
           ready,
           board: { objective: 'demo:best_time', shows: 'time', slot: 'sidebar' },
         },
@@ -355,6 +358,28 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       expect(run.won).toBe(true);
       expect(run.winners).toEqual(['Sam']);
       expect(run.lines).toContain('Sam won the round of Bed battle!');
+    });
+
+    it('keeps the teams the players picked by walking into the lobby’s team areas (B749)', async () => {
+      // Blue's area first, so Alex (the first player) walks into Blue's although Blue is not the
+      // first base's team: the round must not put Alex back on the first base's team.
+      const elements = bedWarsWithLobby(undefined, [
+        { team: 'demo:blue', area: 'demo:blue_pad' },
+        { team: 'demo:red', area: 'demo:red_pad' },
+      ]);
+      const facts = roundFactsOf(elements);
+      if (facts === undefined) throw new Error('no game');
+      expect(
+        BED_WARS_ROUND.steps(facts).some(
+          (step) => step.action.do === 'join' && step.action.team !== undefined,
+        ),
+      ).toBe(false);
+      const source = await sourceOf(elements, target);
+      const run = playRoundHeadless(source, BED_WARS_ROUND, facts);
+      expect(run.lines).toContain('Alex joined Blue.');
+      expect(run.lines).toContain('Sam joined Red.');
+      expect(run.lines).not.toContain('Alex joined Red.');
+      expect(run.lines).not.toContain('Sam joined Blue.');
     });
 
     it('plays the lobby alone: four players pick two teams by walking and the countdown runs', async () => {

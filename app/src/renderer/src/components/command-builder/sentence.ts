@@ -105,6 +105,42 @@ const isPos = (word: string | undefined): boolean =>
 const plural = (count: string | undefined, word: string): string =>
   count === '1' || count === undefined ? word : `${word}s`;
 
+/** Item words said without a plural ("2 bread", "5 dirt"). */
+const SAME_IN_PLURAL: ReadonlySet<string> = new Set([
+  'bamboo',
+  'bread',
+  'clay',
+  'coal',
+  'cobblestone',
+  'dirt',
+  'glass',
+  'gravel',
+  'gunpowder',
+  'kelp',
+  'leather',
+  'redstone',
+  'sand',
+  'snow',
+  'stone',
+  'string',
+  'sugar',
+  'wheat',
+  'wool',
+]);
+
+/** A count of things in words: "3 diamonds", "2 bread", "1 diamond". */
+function countedThings(count: string, word: string | undefined): string {
+  const words = thingWords(word);
+  const last = words.split(' ').at(-1) ?? '';
+  if (count === '1' || words.startsWith('any of ') || words === 'something') {
+    return `${count} ${words}`;
+  }
+  if (SAME_IN_PLURAL.has(last) || last.endsWith('s')) return `${count} ${words}`;
+  if (/(?:ch|sh|x)$/.test(last)) return `${count} ${words}es`;
+  if (/[^aeiou]y$/.test(last)) return `${count} ${words.slice(0, -1)}ies`;
+  return `${count} ${words}s`;
+}
+
 /** The sentence of a teleport's arguments (`tp` and `teleport`). */
 function teleportWords(args: readonly string[]): string {
   if (args.length === 1) return `Moves whoever runs it to ${whoWords(args[0])}.`;
@@ -178,7 +214,7 @@ export function commandSentence(line: string): string {
     case 'w':
       return `Sends ${whoWords(args[0])} a private message.`;
     case 'give':
-      return `Gives ${whoWords(args[0])} ${args[2] ?? '1'} ${thingWords(args[1])}.`;
+      return `Gives ${whoWords(args[0])} ${countedThings(args[2] ?? '1', args[1])}.`;
     case 'clear':
       return args[1] === undefined
         ? `Empties the inventory of ${whoWords(args[0])}.`

@@ -66,7 +66,7 @@ describe('the command builder', () => {
     expect(line()).toBe('give @a diamond 1');
     type('cb-step-3', '5');
     expect(line()).toBe('give @a diamond 5');
-    expect(sentence()).toBe('Gives every player 5 diamond.');
+    expect(sentence()).toBe('Gives every player 5 diamonds.');
     // One committed line per pick: one undo step each for the host.
     expect(commits).toEqual([
       'give @p bread',

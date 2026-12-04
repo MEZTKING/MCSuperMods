@@ -52,7 +52,9 @@ export function StoryChart(props: StoryChartProps) {
   const cycles = steps.filter((step) => step.inCycle);
   return (
     <div className="flex flex-col gap-1" data-testid="story-chart-view">
-      <div className="overflow-x-auto">
+      {/* Its own width stays inside the scroller (B749): without `contain`, a wide chart widened
+          the Studio, and the frame's notes ran out past its edge. */}
+      <div className="min-w-0 max-w-full overflow-x-auto [contain:inline-size]">
         <div className="relative" style={{ width, height }}>
           <svg
             className="pointer-events-none absolute inset-0 text-muted"
