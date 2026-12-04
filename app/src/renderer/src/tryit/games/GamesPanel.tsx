@@ -3,7 +3,8 @@
  * project has a games element. The games kinds' own functions run in the simulation's function
  * engine; this draws what the game shows on screen from what they keep, as mock-ups:
  * - timers on a boss bar (top) or the action bar (above the hotbar) while they run;
- * - the sidebar of the objective the functions show there, names in the player's team colour;
+ * - the sidebar of the objective the functions show there, names in the player's team colour,
+ *   each number as its holder's own number format writes it (a lobby board's `m:ss.cc`, B745);
  * - "Your game": the game mode (adventure stops breaking), the team the player is on as the
  *   function engine keeps it (a function's `team join` moves the picker; picking runs `team join`
  *   or `team leave`), each magic block's phase and breaks, each area with "You are in it" and
@@ -51,6 +52,20 @@ export interface GamesPanelProps {
 /** A score holder's name as the sidebar shows it. */
 function holderWords(holder: string): string {
   return /^[0-9a-f]{8}-/.test(holder) ? 'A mob' : holder;
+}
+
+/**
+ * A sidebar row's number as the game draws it: the holder's own fixed format (`scoreboard
+ * players display numberformat`, a lobby board's time, B745), blank when blanked, else the score.
+ */
+export function sidebarNumber(
+  source: LocalWorldSource,
+  objective: string,
+  holder: string,
+  score: number,
+): string {
+  const own = source.functions.state.holderDisplays.get(`${objective}\n${holder}`)?.numberFormat;
+  return own ?? String(score);
 }
 
 /** The games looks; see the module comment. */
@@ -121,7 +136,9 @@ export default function GamesPanel(props: GamesPanelProps) {
                 {holderWords(row.holder)}
                 {row.holder === 'Player' && status.team !== null ? status.team.suffix : ''}
               </span>
-              <span className="text-[#ff5555]">{row.score}</span>
+              <span className="text-[#ff5555]" data-testid="tryit-games-sidebar-number">
+                {sidebarNumber(source, status.sidebar?.objective ?? '', row.holder, row.score)}
+              </span>
             </p>
           ))}
         </div>

@@ -4,13 +4,24 @@
  * hit or knock out another, break the block under another, leave, join); and **Watch a round**,
  * which plays the game type's round script on your own game (`gamehub/rounds/`) while you watch
  * from outside it. Everything goes through `source.practice`; the game's own functions answer.
+ *
+ * B745 adds what batch 2's games need: stop walking; say ready (or not) in a lobby that asks;
+ * use or hit the nearest thing (an interaction, a mob) and shoot at it or at another player;
+ * `/trigger` the mod's trigger scores; pick in the dialog on your screen (a vote); use an item a
+ * score counts (a carrot on a stick); place and break a block beside them.
  */
 
 import type { GamesProject, LocalWorldSource, PracticeAction, PracticeView } from '@msm/sim';
 import { AREA_KIND, idWords, MAX_PRACTICE_PLAYERS, PREVIEW_PLAYER_NAME } from '@msm/sim';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
-import { RoundPlayer, type RoundRun, roundFactsOf, roundScriptFor } from '../../gamehub/rounds';
+import {
+  RoundPlayer,
+  type RoundRun,
+  readyObjective,
+  roundFactsOf,
+  roundScriptFor,
+} from '../../gamehub/rounds';
 import { CHAT_COLOURS } from '../../liveviews/data/lines/text-component';
 
 /** Props of {@link PracticePlayers}. */
@@ -34,11 +45,81 @@ export function heartsWords(view: PracticeView): string {
   return `${now} of ${most} ${most === 1 ? 'heart' : 'hearts'}`;
 }
 
+/** What else the panel can offer (B745): read from the game and the world as they are now. */
+export interface PracticeOffers {
+  /** The lobby's ready trigger, when the lobby asks players to say ready. */
+  readonly ready?: string;
+  /** The mod's trigger scores: scoreboard name and name in words. */
+  readonly triggers: readonly { readonly objective: string; readonly name: string }[];
+  /** The types of things in the world (interactions, mobs), once each. */
+  readonly things: readonly string[];
+  /** Items a score counts the use of (`minecraft.used:<item>`). */
+  readonly usedItems: readonly string[];
+  /** The choices of the dialog on your screen (its first input's options), or `[]` for any. */
+  readonly dialog?: readonly { readonly id: string; readonly label: string }[];
+}
+
+const NO_OFFERS: PracticeOffers = { triggers: [], things: [], usedItems: [] };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A score's scoreboard name from its element id: `<ns>.<path>` with `/` as `.`. */
+const scoreName = (id: string): string => id.replace(':', '.').replaceAll('/', '.');
+
+/** {@link PracticeOffers} of a game and its world now. */
+export function practiceOffers(source: LocalWorldSource, games: GamesProject): PracticeOffers {
+  const facts = roundFactsOf(games.elements);
+  const triggers: { objective: string; name: string }[] = [];
+  const usedItems: string[] = [];
+  for (const element of games.elements) {
+    if (element.kind !== 'msm:objective' || !isRecord(element.data)) continue;
+    const criterion = typeof element.data.criterion === 'string' ? element.data.criterion : '';
+    const name =
+      typeof element.data.name === 'string' && element.data.name !== ''
+        ? element.data.name
+        : idWords(element.id);
+    if (criterion === 'trigger') triggers.push({ objective: scoreName(element.id), name });
+    const used = /^minecraft\.used:(.+)$/.exec(criterion)?.[1];
+    if (used !== undefined) usedItems.push(used.replace('.', ':'));
+  }
+  const things = [
+    ...new Set([...source.functions.state.games.things.values()].map((one) => one.type)),
+  ].sort();
+  const shown = source.functions.state.dialog;
+  const inline = shown?.inline;
+  const first = isRecord(inline) && Array.isArray(inline.inputs) ? inline.inputs[0] : undefined;
+  const options =
+    isRecord(first) && Array.isArray(first.options)
+      ? first.options.flatMap((one) => {
+          const option = isRecord(one) ? one : { id: one };
+          const id = String(option.id ?? '');
+          const display = option.display;
+          const label =
+            typeof display === 'string'
+              ? display
+              : isRecord(display) && typeof display.text === 'string'
+                ? display.text
+                : id;
+          return id === '' ? [] : [{ id, label }];
+        })
+      : [];
+  const ready = facts?.lobby?.ready === undefined ? undefined : readyObjective(facts);
+  return {
+    triggers,
+    things,
+    usedItems: [...new Set(usedItems)],
+    ...(ready === undefined ? {} : { ready }),
+    ...(shown === null ? {} : { dialog: options }),
+  };
+}
+
 /** The choices of a row's "What … does" menu. */
-function choicesFor(
+export function choicesFor(
   view: PracticeView,
   others: readonly PracticeView[],
   areas: readonly { readonly id: string; readonly name: string }[],
+  offers: PracticeOffers = NO_OFFERS,
 ): { readonly value: string; readonly label: string; readonly action: PracticeAction }[] {
   const who = view.name;
   if (!view.online) {
@@ -51,6 +132,23 @@ function choicesFor(
       action: { do: 'walk', who, to: { player: PREVIEW_PLAYER_NAME } },
     },
   ];
+  if (view.walking) {
+    out.push({ value: 'stop', label: 'Stops walking', action: { do: 'stop', who } });
+  }
+  if (offers.ready !== undefined) {
+    out.push(
+      {
+        value: 'ready',
+        label: 'Says ready',
+        action: { do: 'trigger', who, objective: offers.ready, value: 1, how: 'set' },
+      },
+      {
+        value: 'not-ready',
+        label: 'Says not ready',
+        action: { do: 'trigger', who, objective: offers.ready, value: 2, how: 'set' },
+      },
+    );
+  }
   for (const area of areas) {
     out.push({
       value: `walk:${area.id}`,
@@ -77,8 +175,78 @@ function choicesFor(
         label: `Breaks the block under ${them}`,
         action: { do: 'break_under', who, target: other.name },
       },
+      {
+        value: `shoot:${other.name}`,
+        label: `Shoots an arrow at ${them}`,
+        action: { do: 'shoot', who, target: other.name },
+      },
     );
   }
+  for (const type of offers.things) {
+    const words = idWords(type).toLowerCase();
+    out.push(
+      {
+        value: `use-thing:${type}`,
+        label: `Uses the nearest ${words}`,
+        action: { do: 'use_thing', who, type },
+      },
+      {
+        value: `hit-thing:${type}`,
+        label: `Hits the nearest ${words}`,
+        action: { do: 'hit_thing', who, type },
+      },
+      {
+        value: `shoot-thing:${type}`,
+        label: `Shoots an arrow at the nearest ${words}`,
+        action: { do: 'shoot', who, target: { thing: type } },
+      },
+    );
+  }
+  for (const trigger of offers.triggers) {
+    if (trigger.objective === offers.ready) continue;
+    out.push({
+      value: `trigger:${trigger.objective}`,
+      label: `Types /trigger for ${trigger.name}`,
+      action: { do: 'trigger', who, objective: trigger.objective },
+    });
+  }
+  if (offers.dialog !== undefined) {
+    if (offers.dialog.length === 0) {
+      out.push({
+        value: 'pick',
+        label: 'Presses the dialog’s button',
+        action: { do: 'pick', who },
+      });
+    }
+    for (const option of offers.dialog) {
+      out.push({
+        value: `pick:${option.id}`,
+        label: `Picks ${option.label} in the dialog`,
+        action: { do: 'pick', who, choice: option.id },
+      });
+    }
+  }
+  for (const item of offers.usedItems) {
+    out.push({
+      value: `use:${item}`,
+      label: `Uses a ${idWords(item).toLowerCase()}`,
+      action: { do: 'use', who, item },
+    });
+  }
+  const [x, y, z] = view.pos;
+  const beside: [number, number, number] = [Math.floor(x) + 1, Math.floor(y), Math.floor(z)];
+  out.push(
+    {
+      value: 'place',
+      label: 'Places a block beside them',
+      action: { do: 'place', who, at: beside, block: 'minecraft:stone' },
+    },
+    {
+      value: 'break',
+      label: 'Breaks the block beside them',
+      action: { do: 'break', who, at: beside },
+    },
+  );
   out.push({ value: 'leave', label: 'Leaves the game', action: { do: 'leave', who } });
   return out;
 }
@@ -136,6 +304,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
     [games],
   );
   const views = source.practice.views();
+  const offers = practiceOffers(source, games);
   const practice = views.filter((view) => view.name !== PREVIEW_PLAYER_NAME);
   const full = practice.length >= MAX_PRACTICE_PLAYERS;
 
@@ -171,7 +340,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
       {views.map((view) => {
         const colour = view.colour === null ? undefined : CHAT_COLOURS[view.colour];
         const me = view.name === PREVIEW_PLAYER_NAME;
-        const choices = me ? [] : choicesFor(view, views, areas);
+        const choices = me ? [] : choicesFor(view, views, areas, offers);
         return (
           <div key={view.name} data-testid="tryit-practice-row" className="flex flex-col">
             <p className="flex justify-between gap-2">
