@@ -518,6 +518,14 @@ ROADMAP, a new section "Game and map Studio (ADR 0132, `docs/PLAN-game-studio.md
 - Extra wizard questions' search hints (`search/questions.ts`) go to B749 part 3 from the briefs' notes.
 - **First paint is 5.47 MB of the 5.5 stop line.** Every later brief keeps its code out of first paint (lazy chunks only) and reports first paint before and after.
 
+### B744's notes
+
+- Merged 2026-12-04 after B741. Try it runs all 1,970 of the spike's lines (100 %); 861 GameTests on both versions with nine command block scenarios (`MsmSimParityGameTest`); the JUnit step of `./gradlew build` was not run (Maven Central 429), no Java unit test changed. Two GameTest environments (`b744_sequence_one`, `b744_command_blocks_off`): a scenario that changes a game rule needs its own environment.
+- For later briefs: `source.functions.runLine(line, { as: null, at, quiet })`, `LocalWorldSource.commandBlockAt(pos)`, `commandBlockRuns`, `things` (`ThingView[]`), `setTemplateData(map)`, interaction `attack`/`interaction` records and the `player_hurt_entity`/`player_interacted_with_entity` criteria, `OBEYED_RULES`, containers rolling their `LootTable` on first open, the `command` step in sim-parity scenarios (runs as the server at (0,0,0)). New commands are in `BATCH2_COMMAND_NAMES` (`VANILLA_COMMANDS` is pinned by the AI prompt).
+- Limits for the guide (B749): `SuccessCount` only 1 or 0; only adjacent sources power a command block; `rollLoot` fills slots in order; displays and falling blocks drawn as outlines; "only in Minecraft": a command block's output and custom name, signals through blocks, display and falling block looks, an interaction's own response, dialog screens, score and selector text in a dialog. `place template` has no parity scenario (a sim unit test covers it).
+- Orchestrator lines due at the close: `packages/sim/CLAUDE.md` scenario count 92; `fixtures/sim-parity/README.md` (the `command` step, the tick function, rule environments); the audit's Try it line.
+- **Size:** after B741 and B744 first paint is 5,770,579 B (5.503 MB), over the 5.5 stop line; renderer 18.2 MB. A size brief (B867b) trims first paint before the wave B2 briefs merge.
+
 ## 12. The approved mock-up, in words
 
 Copied from the mock-up of 2026-11-23 so the design outlives its file. Toolbar as ADR 0131. Tabs, in order: Game, Teams and players, Timers and scores, Areas, Command blocks, Map, Story, Lobby, Test and share.
