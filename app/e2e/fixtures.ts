@@ -155,7 +155,20 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       const result = await Promise.race([app.close().then(() => 'closed' as const), timedOut]);
       clearTimeout(timer);
       if (result === 'timeout' && child.exitCode === null) child.kill('SIGKILL');
-      rmSync(temp, { recursive: true, force: true });
+      // Chromium's helper processes (GPU, network, crashpad) can still be writing into the
+      // user-data folder for a moment after the main process has gone, so a first removal can
+      // meet a file made after it emptied a folder (ENOTEMPTY, B867b). Wait for the main process
+      // to be gone, then let the removal retry while the helpers finish.
+      if (child.exitCode === null && child.signalCode === null) {
+        await new Promise<void>((settle) => {
+          const done = setTimeout(settle, CLOSE_TIMEOUT_MS);
+          child.once('exit', () => {
+            clearTimeout(done);
+            settle();
+          });
+        });
+      }
+      rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     },
   };
 }
