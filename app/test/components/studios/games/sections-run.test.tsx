@@ -192,7 +192,7 @@ describe('the three types in the Game Studio', () => {
     expect(sam?.slice(0, 2)).toEqual(['Sam', 'Checkpoint 2 of 3']);
     expect(kai).toEqual(['Kai', 'Checkpoint 1 of 3', '0:00.00']);
     expect(screen.getByTestId('game-checkpoints-words').textContent).toBe(
-      '3 checkpoints in order and a finish. Runners go back to their last checkpoint by falling into the fall box, dying, using the carrot on a stick, typing /trigger. Each runner’s best time is kept.',
+      '3 checkpoints in order and a finish. Runners go back to their last checkpoint by falling into the fall box, dying, using the carrot on a stick or typing /trigger. Each runner’s best time is kept.',
     );
     fireEvent.click(screen.getByTestId('game-checkpoints-add'));
     expect((mechanic(data(), 'checkpoints').checkpoints as Json[]).length).toBe(4);

@@ -42,6 +42,10 @@ export const BACK_LABELS: Readonly<Record<string, string>> = Object.freeze({
   trigger: 'Typing /trigger',
 });
 
+/** "a, b or c". */
+const orWords = (parts: readonly string[]): string =>
+  parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}`;
+
 /** The item that sends a runner back when none is named. */
 const BACK_ITEM = 'minecraft:carrot_on_a_stick';
 
@@ -368,13 +372,13 @@ export function CheckpointsSection(props: MechanicProps) {
           {`${boxes.length} ${boxes.length === 1 ? 'checkpoint' : 'checkpoints'} in order and a finish. `}
           {back.length === 0
             ? 'Runners have no way back to their last checkpoint.'
-            : `Runners go back to their last checkpoint by ${back
-                .map((way) =>
+            : `Runners go back to their last checkpoint by ${orWords(
+                back.map((way) =>
                   way === 'item'
                     ? `using the ${itemWords(textOf(data.back_item) || BACK_ITEM)}`
                     : (BACK_LABELS[way] ?? way).toLowerCase(),
-                )
-                .join(', ')}.`}
+                ),
+              )}.`}
           {back.includes('fall') && fall === undefined ? ' Add a fall box in More options.' : ''}
           {keepBest ? ' Each runner’s best time is kept.' : ''}
         </p>
