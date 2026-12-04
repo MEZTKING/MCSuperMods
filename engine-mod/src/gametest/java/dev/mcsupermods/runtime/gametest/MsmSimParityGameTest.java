@@ -517,7 +517,9 @@ public class MsmSimParityGameTest {
         play(helper, "vanilla_tools_on_vanilla_blocks");
     }
 
-    // Command blocks (B744, ADR 0132 K29): command and wait steps
+    // Command blocks (B744, ADR 0132 K29): command and wait steps. A game rule is the whole server's, so the two
+    // scenarios that change one run in their own environment (a batch of their own, the rule put back after it)
+    // rather than beside the others.
 
     @GameTest(maxTicks = MAX_TICKS)
     public void commandBlockDataFromSetblockFillAndClone(GameTestHelper helper) {
@@ -554,12 +556,12 @@ public class MsmSimParityGameTest {
         play(helper, "command_block_conditional_reads_the_block_behind");
     }
 
-    @GameTest(maxTicks = MAX_TICKS)
+    @GameTest(maxTicks = MAX_TICKS, environment = "msm_runtime_gametest:b744_sequence_one")
     public void commandBlockChainStopsAtTheSequenceLength(GameTestHelper helper) {
         play(helper, "command_block_chain_stops_at_the_sequence_length");
     }
 
-    @GameTest(maxTicks = MAX_TICKS)
+    @GameTest(maxTicks = MAX_TICKS, environment = "msm_runtime_gametest:b744_command_blocks_off")
     public void commandBlockRuleTurnsCommandBlocksOff(GameTestHelper helper) {
         play(helper, "command_block_rule_turns_command_blocks_off");
     }
