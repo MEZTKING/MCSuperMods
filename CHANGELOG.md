@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.16.
+
+## [1.5.16] - 2026-12-04
+
 - **Eight more game types.** Pick a game type now makes Sky battles, Survival games, UHC, TNT run, Parkour, Hide and seek, Murder mystery and Build battle, each a working game that plays without mods, with one finished example of each in Help > Examples… (Cloud Brawl, Harvest Ring, Last Apple, Fuse Floor, Cloud Steps, Bush Village, Midnight Manor and Theme Builders). The Game Studio gains **Start spots**, **Loot chests**, **A safe start**, **Healing**, **A floor that disappears**, **Checkpoints**, **Secret roles**, **Disguises**, **Build plots**, **Themes** and **Voting**.
 - **Stories.** The Story tab makes a story: steps players finish in order (talk to someone, go somewhere, find something), shown in its own tab of the advancements screen. The Story Studio plays the story as you edit, and **Play from here** opens Try it at any step.
 - **Command blocks in plain words.** The Command blocks tab and the Structure Studio's **Command blocks** section build each command with pickers and say what it does; **Make a chain**, **Turn into a function** and **Give me this block**. Their problems show in Things to fix at the block, and Try it runs command blocks as the game does.
