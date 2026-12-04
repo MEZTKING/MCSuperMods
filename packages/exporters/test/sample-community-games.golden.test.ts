@@ -1,6 +1,6 @@
 /**
  * Golden over the committed community games projects (`fixtures/sample-community-games`, ADR 0132;
- * plan `docs/PLAN-game-studio.md` B736): the Game and map Studio's first four game types, each
+ * plan `docs/PLAN-game-studio.md` B736 and B749): the Game and map Studio's twelve game types, each
  * made by its library starter as the Creator makes it, in a project of its own (a mod has one
  * game, ADR 0132 D6 and `games.too-many-games`), each in a namespace of its own so that their
  * jars can load side by side:
@@ -14,16 +14,20 @@
  *   teams; the islands' corner at -23 98 -23).
  * - `spleef/` (`msm_sample_spleef`): the Spleef starter with its default answers (the medium floor;
  *   the arena's corner at -13 95 -17).
+ * - `sky-battles/`, `survival-games/`, `uhc/`, `tnt-run/`, `parkour/`, `hide-and-seek/` and
+ *   `build-battle/` (`msm_sample_<game>`): batch 2's starters with their default answers.
+ * - `murder-mystery/` (`msm_sample_murder_mystery`): the Murder mystery starter with its default
+ *   answers, plus batch 2's story and command chain for their parity tests (`manorExtras`).
  *
  * As the app does (ADR 0082 D9), each project is expanded before validating and exporting, and
  * the mcfunction checker is told the ids the games lowering writes (`gamesGeneratedIds`).
  *
- * - The fixture equals the four projects built from the starters now; `UPDATE_GOLDENS=1` rewrites
+ * - The fixture equals the twelve projects built from the starters now; `UPDATE_GOLDENS=1` rewrites
  *   it (the README is hand-written).
  * - Every element validates with zero problems, the expansion has none and the plugins'
  *   validators report nothing above info on every target.
  * - The content jars export with zero problems above info; their SHA-256 are pinned per target.
- * - The vanilla data packs export with no problem above info (all four play without mods) and
+ * - The vanilla data packs export with no problem above info (all twelve play without mods) and
  *   hold the game's round functions.
  * - With `MSM_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT`, for the selected target, the folder
  *   gets, for each game, `<namespace>.jar` (the real runtime nested), the vanilla data pack
@@ -62,9 +66,9 @@ import type {
 import dataPackPlugin from '@msm/plugin-datapack';
 import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/plugin-games';
 import { libraryStarters } from '@msm/plugin-library';
-import { chainTemplateData } from '@msm/plugin-structures/command-blocks';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import structuresPlugin from '@msm/plugin-structures';
+import { chainTemplateData } from '@msm/plugin-structures/command-blocks';
 import worldgenPlugin from '@msm/plugin-worldgen';
 import {
   createRegistryIndex,
@@ -143,7 +147,7 @@ interface SampleGame {
   readonly edit?: (bundle: ContentBundle, namespace: string) => void;
 }
 
-/** The fixture's four games (ids the parity tests, `SampleCommunityGamesParityTest`, name). */
+/** The fixture's twelve games (ids the parity tests, `SampleCommunityGamesParityTest`, name). */
 const GAMES: readonly SampleGame[] = [
   {
     folder: 'lifesteal',

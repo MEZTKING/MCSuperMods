@@ -308,17 +308,19 @@ jobs:
           test -f "$RUNNER_TEMP/sample-game-modes/msm_sample_game_modes_pack.jar"
           cat "$RUNNER_TEMP/sample-game-modes/fabric-facts.json"
           cat "$RUNNER_TEMP/sample-game-modes/packs.json"
-      # Community games (ADR 0132; B721 placed these steps, B736 makes the fixture): Lifesteal,
-      # Manhunt, Bed Wars-style and Spleef from their starters, one project each (a mod has one
-      # game, ADR 0132 D6), each as a content jar, a vanilla data pack (all four in packs.json)
-      # and that pack as a mod of its own; games.txt lists each game's folder, namespace and
-      # parity test prefix. Every community games step runs only once the golden test exists.
+      # Community games (ADR 0132; B721 placed these steps, B736 and B749 make the fixture): the
+      # twelve types of batches 1 and 2 (Lifesteal, Manhunt, Bed Wars-style, Spleef, Sky battles,
+      # Survival games, UHC, TNT run, Parkour, Murder mystery, Hide and seek, Build battle) from
+      # their starters, one project each (a mod has one game, ADR 0132 D6), each as a content jar,
+      # a vanilla data pack (all twelve in packs.json) and that pack as a mod of its own; games.txt
+      # lists each game's folder, namespace and parity test prefix. Every community games step
+      # runs only once the golden test exists.
       - name: Export the sample community games with the real runtime
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: |
           MSM_SAMPLE_COMMUNITY_GAMES_OUT="$RUNNER_TEMP/sample-community-games" \
             pnpm --filter @msm/exporters exec vitest run test/sample-community-games.golden.test.ts
-          test "$(wc -l < "$RUNNER_TEMP/sample-community-games/games.txt")" -eq 4
+          test "$(wc -l < "$RUNNER_TEMP/sample-community-games/games.txt")" -eq 12
           while read -r folder namespace tests; do
             test -f "$RUNNER_TEMP/sample-community-games/$namespace.jar"
             test -f "$RUNNER_TEMP/sample-community-games/${namespace}_pack.jar"
@@ -507,8 +509,8 @@ jobs:
           --expect-line '[msm_runtime] registered 1 command(s)'
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
-      # The sample community games (ADR 0132, B736): data pack files only, so the four content
-      # jars load together (one nested runtime) with no runtime error.
+      # The sample community games (ADR 0132, B736, B749): data pack files only, so the twelve
+      # content jars load together (one nested runtime) with no runtime error.
       - name: Headless Fabric server check (sample community games)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: >-
@@ -517,6 +519,14 @@ jobs:
           --extra "$RUNNER_TEMP/sample-community-games/msm_sample_manhunt.jar"
           --extra "$RUNNER_TEMP/sample-community-games/msm_sample_bed_wars.jar"
           --extra "$RUNNER_TEMP/sample-community-games/msm_sample_spleef.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_sky_battles.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_survival_games.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_uhc.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_tnt_run.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_parkour.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_murder_mystery.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_hide_and_seek.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_build_battle.jar"
           --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json"
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
@@ -626,8 +636,8 @@ jobs:
           --packs "$RUNNER_TEMP/sample-game-modes/packs.json"
           --work "$RUNNER_TEMP/vanilla-packs-game-modes"
           --cache ~/.cache/msm-fabric-server
-      # The sample community games' vanilla data pack (ADR 0132, B736) on a vanilla server: all
-      # four types play without mods, so every function loads.
+      # The sample community games' vanilla data packs (ADR 0132, B736, B749) on a vanilla server:
+      # all twelve types play without mods, so every function loads.
       - name: Headless vanilla server check (sample community games data pack)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: >-
@@ -1231,10 +1241,11 @@ jobs:
           --report "$RUNNER_TEMP/parity-reports/sample-game-modes-pack.xml"
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
-      # Community games (ADR 0132, B736): SampleCommunityGamesParityTest on the content jar of
-      # every version and on the vanilla data pack as a mod of its own (--no-runtime), with the
+      # Community games (ADR 0132, B736, B749): SampleCommunityGamesParityTest on the content jar
+      # of every version and on the vanilla data pack as a mod of its own (--no-runtime), with the
       # stand-in players of the B720 spike. Every game acts on every player, so each game runs
-      # alone: its own jar and only its own test (games.txt: folder, namespace, test prefix).
+      # alone: its own jar and only its own tests (games.txt: folder, namespace, test prefix),
+      # among them its tick cost with 16 stand-ins, logged as `[msm_parity] tick cost`.
       # No ejected run: games are data pack files.
       - name: Parity GameTests (sample community games, content jar)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
@@ -1404,6 +1415,14 @@ jobs:
             ${{ runner.temp }}/sample-community-games/msm_sample_manhunt.jar
             ${{ runner.temp }}/sample-community-games/msm_sample_bed_wars.jar
             ${{ runner.temp }}/sample-community-games/msm_sample_spleef.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_sky_battles.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_survival_games.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_uhc.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_tnt_run.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_parkour.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_murder_mystery.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_hide_and_seek.jar
+            ${{ runner.temp }}/sample-community-games/msm_sample_build_battle.jar
           if-no-files-found: ignore
       - if: always()
         uses: actions/upload-artifact@v7
