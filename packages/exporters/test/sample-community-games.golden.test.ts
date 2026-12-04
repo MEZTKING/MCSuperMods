@@ -265,7 +265,7 @@ const GAMES: readonly SampleGame[] = [
  *   26 101 -24.
  */
 function manorExtras(namespace: string): ContentBundle['elements'] {
-  const cellar = `${namespace}:murder_mystery/cellar`;
+  const cellar = `${namespace}:murder_mystery/cellar` as const;
   return [
     {
       id: cellar,
