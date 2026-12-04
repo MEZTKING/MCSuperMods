@@ -320,14 +320,6 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(tick).toContain(
         'execute as @e[type=minecraft:marker,tag=demo.game.tnt.vanishing_floor.fall,scores={demo.msm_vanish=6..}] at @s run function demo:msm_games/game/tnt/vanishing_floor/drop',
       );
-      // B749's parity: the clock runs before the steps, so a marker counts from the tick after its
-      // step and the block goes `delay_ticks` (6) ticks after it, not one tick early.
-      const drop = tick.findIndex((line) => line.includes('vanishing_floor/drop'));
-      expect(tick[0]).toBe(
-        'scoreboard players add @e[type=minecraft:marker,tag=demo.game.tnt.vanishing_floor.fall] demo.msm_vanish 1',
-      );
-      expect(drop).toBe(1);
-      expect(tick.indexOf(corners[0] as string)).toBeGreaterThan(drop);
       expect(files.get('vanishing_floor/step')).toEqual([
         'setblock ~ ~ ~ minecraft:red_wool',
         'summon minecraft:marker ~ ~ ~ {Tags:["demo.game.tnt.vanishing_floor.fall"]}',

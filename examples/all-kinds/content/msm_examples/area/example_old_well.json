@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      30,
+      60,
+      30
+    ],
+    "name": "Old well",
+    "to": [
+      34,
+      66,
+      34
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:example_old_well",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The area the second step waits for: a box round the old well, from 30 60 30 to 34 66 34.",
+    "tags": [
+      "example",
+      "game-kits"
+    ]
+  }
+}
