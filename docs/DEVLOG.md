@@ -13455,3 +13455,45 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 - First paint grew from 5,741,243 to 5,764,037 bytes (5.475 to 5.497 MiB, 96 to 98 files; the story lowering is in the games plugin, which loads at start; the Studio is a lazy chunk). check-size after `dist:dir`: within budget, renderer 18.2 MB of 21.0, `app.asar` 27.6 MB of 32. Only about 3 kB is left under the 5.5 stop line: the next brief that grows a built-in plugin needs lazy lowering or a raised line.
 - B749: wire Watch a round to `useTryItStore.getState().play({ kind: 'round', gameId })`; the audit line `msm:story`, live view in its Studio; the guide and search words.
 - `map-steps.ts` (step 4, the story) counts goals and dialogs but not `msm:story`: a one-line follow-up for its owner.
+## 2026-12-04 — executor — B745 the Lobby tab 2 and practice players 2
+
+**What**
+- The lobby 2 lowers (`LOBBY_2_LISTED` is true). A player who walks into a team's area joins that team. The selector is the area's own tag, which the area's predicate sets over its whole box, and the pick lands on `<ns>.msm_team`, so the round's split keeps it. Players say ready with `/trigger <ns>.msm_ready` (or `set 2` to take it back), and the trigger is enabled again after each use. The round starts when everyone, or a set number, is ready and enough players are in; the countdown is cancelled when that stops being true. A sidebar board shows an objective the mod already has; a time on it is written as `m:ss.cc` by a macro with a fixed number format (K26). The lobby's building is placed by `place template`. After a round, players go back to the lobby, where the ready marks are cleared.
+- Six lobby checks are in a new `validators-lobby.ts` (codes `games.lobby.*`):
+  - a team area whose team the lobby does not put players into;
+  - two team areas of different teams that overlap;
+  - a team area outside the lobby's own area;
+  - a ready count that is missing, or larger than the most players;
+  - a board on an objective nothing sets;
+  - a project objective called `msm_ready`.
+  An unknown team area or board objective is reported with the game's `unknown-reference`. The border's not-ready lines stay until B746.
+- Practice players 2 in `@msm/sim`:
+  - `stop`;
+  - `use_thing`, and `hit_thing` on the nearest thing (interaction records, `on target`/`on attacker`, the interaction advancements);
+  - `shoot` at a player or a thing. The kill goes to the shooter and `#minecraft:is_projectile` holds; an arrow passes through an interaction. `entity_hurt_player` and `player_hurt_entity` are tested with team, tags and data.
+  - `trigger` with a value, accepted once until enabled again;
+  - `pick` in a dialog. The choice fills the button's `dynamic/run_command` template, and a command players may not run is refused.
+  - `use` of an item, which counts on `minecraft.used:<item>` and keeps a carrot on a stick;
+  - `place`, by game mode and hotbar.
+  - `walk` takes a `{ box }`.
+- The app:
+  - Round scripts gain steps for each new action, each with its own words ("Sam is ready.", "Ann voted 4 for Bob’s plot.").
+  - A game whose lobby has team areas or a ready rule starts from the lobby. The players walk into their teams' areas and say ready, and the script's clock starts when the countdown runs. A floor is put under a bare lobby, and the runner says so.
+  - The Try it panel offers each new action.
+  - The Try it sidebar shows each holder's fixed number format.
+  - The Lobby section has the building picker in the main view, team areas, ready and the board.
+  - The Lobby section's live view plays the lobby headless and draws it from above: the team areas in their colours, the players on their teams, "Ready: 4 of 4, and the countdown runs.", and the board.
+- Tests:
+  - the games plugin: 434, with the new `lobby-lowering`, `lobby-sim` and `lobby-validators`;
+  - the sim: 1485;
+  - the app's `round-scripts-2` and `lobby.test.tsx`.
+  The batch 1 goldens and round scripts are unchanged.
+
+**Decisions**
+- Team areas use the area element's tag, not a literal selector box, because a game's lowering cannot see the project's elements. The tag covers the whole box, which is what K23 asks for.
+- A practice dialog pick takes the dialog JSON or an id (`setDialogs`), else it reads the last dialog on your screen, because Try it shows dialogs only to its own player.
+- A lobby board's time on the Studio's example board is drawn as `1:01` plus `.70`, so the plain-words sweep reads it as a clock time.
+
+**Next**
+- B746 to B748 can use the new script actions `stop`, `use_thing`, `shoot`, `trigger`, `ready`, `pick` (with `for` for whose plot), `use` and `place`, and the places `{ box }` and `{ teamArea }`. B748's vote should pass its dialog in the `pick` step, or set `practice.setDialogs`.
+- First paint grew by 19.7 kB, all of it in package chunks: `@msm/sim` +10.0 kB and the games plugin +9.7 kB. No app code was added to first paint.
