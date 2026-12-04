@@ -13331,3 +13331,21 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 **Next**
 - Wave B1: B741 and B744 together (two slots; B744 is one of the two Gradle slots).
 - Questions for the user, as vetoable defaults: Hide and seek's mark (K31); Build battle's pill with its limit in the Studio; a release when batch 2 closes.
+
+## 2026-12-04 — executor — B744 command blocks and batch 2 lines in Try it
+
+**What**
+- `@msm/sim` runs command blocks (ADR 0132 K29, GL22) as the game's block code does: block entities per position (`setblock`, `fill`, `clone`, `place template` and `data` carry them), impulse blocks on a rising edge, repeating blocks every tick after the tick functions, chains that follow each block's facing and skip inactive links, conditionals that read the block behind, `commandBlocksWork` and `maxCommandSequenceLength` obeyed (with the game's warning at the cap), `SuccessCount`, and the Power tool and neighbouring redstone (blocks, levers, buttons, plates, torches, dust and the other sources) powering them (`src/command-blocks/`, `src/tick/power.ts`).
+- Batch 2's lines run: inline `dialog show`, `forceload`, `data` on blocks, mobs and things with the game's messages, containers that roll their `LootTable` when first opened, `summon` of markers, block displays, interactions (hit and use write `attack` and `interaction` and grant their criteria) and falling blocks (fall, land as their block or drop). The spike's 1,970 lines: 100 % run (`test/commands/b740-lines.test.ts`), and playing all 97 functions says only named limits.
+- `FunctionEngine.runLine` takes `at` (a position, as the server), used by command blocks and by sim-parity's new `command` step.
+- Nine sim-parity scenarios for command blocks (data from setblock, fill and clone; impulse; always-active impulse; repeating after the tick function; chains and turns; chains without auto; conditionals; the sequence cap; the rule off), played by `MsmSimParityGameTest`; the fixture project gains a tick function and its tag, and `fixtures/sim-parity/mod/` was regenerated.
+- Try it: the chip for the command block pointed at (kind, command, ran or skipped this tick, lit or dimmed), the outlines of block displays, interactions and falling blocks, What happened saying each run (throttled for repeating and chain blocks), coloured dust lights on each block, and structure templates' data handed to the area (`tryit/command-blocks/`).
+- Measured: a 16-block repeating chain costs 0.064 ms per sim tick against 0.012 ms for an empty area (about 1 ms per second of game); the frame rate in the app was not measured.
+
+**Decisions**
+- Only in Minecraft (one line each): a command block's output and custom name, signals that travel through blocks, a block display's and falling block's look (outlines here), an interaction's own response to a click, dialog screens and live text in dialogs.
+- Limits for the guide: `SuccessCount` is 1 or 0; only adjacent sources power a command block; `rollLoot` fills slots in order; `place template` has no parity scenario (the fixture lacks the structures plugin); the new commands sit in `BATCH2_COMMAND_NAMES` because `VANILLA_COMMANDS` is pinned by the AI prompt.
+
+**Next**
+- Orchestrator: `packages/sim/CLAUDE.md` scenario count (92), `fixtures/sim-parity/README.md` (the `command` step and tick function), the live-view audit and guide limit lines.
+- The type briefs (B742, B743, B745 to B748) can rely on `runLine(..., { at })`, `commandBlockAt`, `commandBlockRuns`, `things`, `setTemplateData`, the interaction records and `OBEYED_RULES`.
