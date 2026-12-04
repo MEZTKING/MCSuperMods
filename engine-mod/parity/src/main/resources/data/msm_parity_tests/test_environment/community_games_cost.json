@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "minecraft:max_entity_cramming": 0
+  },
+  "type": "minecraft:game_rules"
+}
