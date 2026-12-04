@@ -69,6 +69,8 @@ import { parseVanillaMcdocSymbols, type VanillaMcdocSymbols } from '../symbols/p
  * - `game`, `kit`: element data of the Game and map Studio's kinds `msm:game` (a whole game:
  *   type, round, lobby, roles and mechanics) and `msm:kit` (ADR 0132 D1 to D3, B722), also in
  *   `games.mcdoc` and editor-only like their six sisters.
+ * - `story`: element data of `msm:story` (a story in steps, ADR 0132 D4, B741), also in
+ *   `games.mcdoc` and editor-only.
  * - `machineRecipe`: a machine recipe file `data/<ns>/recipe/<path>.json` whose `type` is a
  *   machine block's id (ADR 0075 D2, D8); vanilla's recipe dispatch does not know such types.
  */
@@ -124,6 +126,7 @@ export const MSM_SCHEMA_REFS = {
   area: 'msm:area',
   game: 'msm:game',
   kit: 'msm:kit',
+  story: 'msm:story',
 } as const;
 
 /** The mcdoc type path behind each MSM schema reference. */
@@ -179,6 +182,7 @@ export const MSM_TYPE_PATHS = {
   area: '::msm::games::Area',
   game: '::msm::games::Game',
   kit: '::msm::games::Kit',
+  story: '::msm::games::Story',
   action: '::msm::action::Action',
 } as const;
 
@@ -235,6 +239,7 @@ export const MSM_SCHEMA_ALIASES: Readonly<Record<string, string>> = Object.freez
   [MSM_SCHEMA_REFS.area]: MSM_TYPE_PATHS.area,
   [MSM_SCHEMA_REFS.game]: MSM_TYPE_PATHS.game,
   [MSM_SCHEMA_REFS.kit]: MSM_TYPE_PATHS.kit,
+  [MSM_SCHEMA_REFS.story]: MSM_TYPE_PATHS.story,
 });
 
 let parsed: VanillaMcdocSymbols | undefined;

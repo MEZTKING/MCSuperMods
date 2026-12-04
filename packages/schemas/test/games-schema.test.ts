@@ -34,6 +34,7 @@ const GAMES_REFS = {
   'msm:area': MSM_SCHEMA_REFS.area,
   'msm:game': MSM_SCHEMA_REFS.game,
   'msm:kit': MSM_SCHEMA_REFS.kit,
+  'msm:story': MSM_SCHEMA_REFS.story,
 } as const;
 
 type GamesKind = keyof typeof GAMES_REFS;
@@ -99,6 +100,24 @@ const MINIMAL: Record<GamesKind, Json> = {
     mechanics: [],
   },
   'msm:kit': { name: 'Starter', items: [], clear_first: false },
+  'msm:story': {
+    name: 'The lost key',
+    tab: { title: 'The lost key', description: '', icon: 'minecraft:writable_book' },
+    start: 'command',
+    steps: [
+      {
+        id: 'talk',
+        title: 'Talk to Anna',
+        description: 'She is by the well.',
+        hidden: false,
+        when: { type: 'given' },
+        then: [],
+        toast: true,
+        announce: false,
+      },
+    ],
+    repeatable: false,
+  },
 };
 
 /** Every optional field of each kind filled in. */
@@ -334,6 +353,104 @@ const FULL: Record<GamesKind, Json> = {
     off_hand: { item: 'minecraft:shield' },
     effects: [{ effect: 'minecraft:speed', seconds: 60, amplifier: 1, hide_particles: true }],
     clear_first: true,
+  },
+  'msm:story': {
+    name: 'The lost key',
+    tab: {
+      title: 'The lost key',
+      description: 'A short story in this map',
+      icon: 'minecraft:writable_book',
+      background: 'minecraft:gui/advancements/backgrounds/stone',
+    },
+    start: 'first_join',
+    people: [
+      {
+        id: 'anna',
+        name: 'Anna',
+        look: 'villager',
+        at: [-15, -60, 45],
+        lines: ['Someone took the key to the old tower.', 'Will you look?'],
+      },
+      {
+        id: 'guard',
+        name: 'Guard',
+        look: 'mob',
+        mob: 'minecraft:pillager',
+        at: [0, 64, 0],
+        lines: [],
+      },
+    ],
+    steps: [
+      {
+        id: 'talk',
+        title: 'Talk to Anna',
+        description: 'She is by the well.',
+        hidden: false,
+        when: { type: 'talks_to', person: 'anna' },
+        then: [
+          { type: 'say', lines: ['Anna points north.'] },
+          { type: 'dialog', dialog: 'mygame:anna' },
+        ],
+        toast: true,
+        announce: false,
+      },
+      {
+        id: 'tower',
+        title: 'Climb the tower',
+        description: 'North of the village.',
+        hidden: false,
+        after: 'talk',
+        when: { type: 'enters_area', area: 'mygame:tower' },
+        then: [
+          { type: 'teleport', at: [0, 100, 0] },
+          { type: 'start_timer', timer: 'mygame:climb' },
+          { type: 'place_building', structure: 'mygame:bridge', at: [4, 64, 4] },
+        ],
+        toast: false,
+        announce: false,
+      },
+      {
+        id: 'key',
+        title: 'Find the key',
+        description: 'A secret step.',
+        hidden: true,
+        after: 'tower',
+        when: { type: 'has_item', item: 'minecraft:tripwire_hook', custom_data: '{my_key:1b}' },
+        then: [
+          { type: 'give', kit: 'mygame:explorer' },
+          { type: 'give', item: 'minecraft:bread', count: 4 },
+        ],
+        toast: true,
+        announce: false,
+      },
+      {
+        id: 'guard',
+        title: 'Beat the guard',
+        description: 'The end of the story.',
+        hidden: false,
+        after: 'key',
+        when: { type: 'defeats', entity_type: 'minecraft:pillager', count: 1 },
+        then: [
+          { type: 'run_function', function: 'mygame:story/end' },
+          { type: 'experience', amount: 50 },
+          { type: 'loot', loot_table: 'mygame:story_reward' },
+        ],
+        toast: true,
+        announce: true,
+      },
+      {
+        id: 'epilogue',
+        title: 'Home again',
+        description: 'Back where it began.',
+        hidden: false,
+        after: 'guard',
+        when: { type: 'finishes_step', step: 'guard' },
+        then: [],
+        toast: false,
+        announce: false,
+      },
+    ],
+    repeatable: true,
   },
 };
 
@@ -617,6 +734,164 @@ const MECHANIC_CASES: Record<string, Case> = {
     invalid: { type: 'kit_on', start: '' },
     error: '/mechanics/0/start schema.invalid-length',
   },
+  // Batch 2's mechanics (B741; the B740 spike's K22 to K28).
+  start_spots: {
+    valid: {
+      type: 'start_spots',
+      spots: [
+        { at: [0, 100, 0], island: 'mygame:island', island_at: [-3, 96, -3] },
+        { at: [40, 100, 0] },
+      ],
+      per: 'player',
+    },
+    invalid: { type: 'start_spots', spots: [], per: 'player' },
+    error: '/mechanics/0/spots schema.invalid-length',
+  },
+  loot_refill: {
+    valid: {
+      type: 'loot_refill',
+      chests: [{ at: [0, 64, 0], loot_table: 'mygame:chest' }],
+      areas: [{ area: 'mygame:arena', loot_table: 'mygame:chest' }],
+      every_seconds: 120,
+      keep_loaded: true,
+    },
+    invalid: { type: 'loot_refill', every_seconds: 5, keep_loaded: true },
+    error: '/mechanics/0/every_seconds schema.out-of-range',
+  },
+  grace: {
+    valid: { type: 'grace', seconds: 60 },
+    invalid: { type: 'grace', seconds: 0 },
+    error: '/mechanics/0/seconds schema.out-of-range',
+  },
+  healing: {
+    valid: { type: 'healing', natural: false, under_names: true, in_list: true },
+    invalid: { type: 'healing', natural: false, under_names: true },
+    error: '/mechanics/0/in_list schema.missing-field',
+  },
+  vanishing_floor: {
+    valid: {
+      type: 'vanishing_floor',
+      floors: ['mygame:top', 'mygame:bottom'],
+      block: 'minecraft:white_wool',
+      delay_ticks: 6,
+      falling: false,
+    },
+    invalid: {
+      type: 'vanishing_floor',
+      floors: ['mygame:top'],
+      block: 'minecraft:white_wool',
+      delay_ticks: 0,
+      falling: false,
+    },
+    error: '/mechanics/0/delay_ticks schema.out-of-range',
+  },
+  checkpoints: {
+    valid: {
+      type: 'checkpoints',
+      checkpoints: [
+        { from: [0, 64, 0], to: [1, 66, 2], spawn: [0, 64, 1] },
+        { from: [10, 64, 0], to: [11, 66, 2] },
+      ],
+      finish: { from: [20, 64, 0], to: [21, 66, 2] },
+      fall: { from: [-10, 40, -10], to: [30, 50, 10] },
+      back: ['fall', 'death', 'item', 'trigger'],
+      back_item: 'minecraft:carrot_on_a_stick',
+      keep_best: true,
+    },
+    invalid: {
+      type: 'checkpoints',
+      checkpoints: [{ from: [0, 64, 0], to: [1, 66, 2] }],
+      finish: { from: [20, 64, 0], to: [21, 66, 2] },
+      back: ['swim'],
+      keep_best: true,
+    },
+    error: '/mechanics/0/back/0 schema.invalid-enum',
+  },
+  secret_roles: {
+    valid: {
+      type: 'secret_roles',
+      roles: ['murderer', 'detective'],
+      titles: [
+        { role: 'murderer', title: 'Murderer', subtitle: 'Take everyone out unseen' },
+        { role: 'detective', title: 'Detective' },
+      ],
+      quiet: true,
+      at_death: 'keep',
+    },
+    invalid: {
+      type: 'secret_roles',
+      roles: ['murderer'],
+      titles: [],
+      quiet: true,
+      at_death: 'drop',
+    },
+    error: '/mechanics/0/at_death schema.invalid-enum',
+  },
+  disguise: {
+    valid: {
+      type: 'disguise',
+      role: 'hider',
+      as: 'block',
+      block: 'minecraft:oak_leaves',
+      block_state: { persistent: 'true' },
+      found_by: ['hit', 'use', 'arrow', 'body_hit'],
+      when_found: 'seeker',
+      seeker_role: 'seeker',
+    },
+    invalid: {
+      type: 'disguise',
+      role: 'hider',
+      as: 'block',
+      block: 'minecraft:oak_leaves',
+      found_by: [],
+      when_found: 'out',
+    },
+    error: '/mechanics/0/found_by schema.invalid-length',
+  },
+  plots: {
+    valid: {
+      type: 'plots',
+      origin: [0, -61, 0],
+      size: 16,
+      height: 22,
+      count: 8,
+      per_row: 4,
+      gap: 4,
+      rewall_seconds: 10,
+      move_back: true,
+      reset_between_rounds: true,
+    },
+    invalid: {
+      type: 'plots',
+      origin: [0, -61, 0],
+      size: 2,
+      height: 22,
+      count: 8,
+      per_row: 4,
+      gap: 4,
+      rewall_seconds: 10,
+      move_back: true,
+      reset_between_rounds: true,
+    },
+    error: '/mechanics/0/size schema.out-of-range',
+  },
+  themes: {
+    valid: {
+      type: 'themes',
+      themes: [
+        { name: 'A castle', weight: 3 },
+        { name: 'A ship', weight: 1 },
+      ],
+      show_title: true,
+    },
+    invalid: { type: 'themes', themes: [{ name: '', weight: 1 }], show_title: true },
+    error: '/mechanics/0/themes/0/name schema.invalid-length',
+  },
+  voting: {
+    valid: { type: 'voting', highest: 5, seconds_per_plot: 20, skip_own: true },
+    invalid: { type: 'voting', highest: 11, seconds_per_plot: 20, skip_own: true },
+    error: '/mechanics/0/highest schema.out-of-range',
+  },
 };
 
 const WIN_CASES: Record<string, Case> = {
@@ -645,6 +920,17 @@ const WIN_CASES: Record<string, Case> = {
     invalid: { type: 'timer_ends', winner: 'whoever' },
     error: '/round/win/0/winner schema.invalid-enum',
   },
+  // Batch 2's wins (B741).
+  first_to_finish: {
+    valid: { type: 'first_to_finish' },
+    invalid: { type: 'first_to_finish', by: 'players' },
+    error: '/round/win/0/by schema.unknown-field',
+  },
+  most_points: {
+    valid: { type: 'most_points', objective: 'mygame:votes', by: 'players' },
+    invalid: { type: 'most_points', by: 'players' },
+    error: '/round/win/0/objective schema.missing-field',
+  },
 };
 
 describe('game and kit format (ADR 0132 D1 to D3)', () => {
@@ -657,7 +943,14 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
       const node = index.resolve(path);
       return node.kind === 'enum' ? node.values.map((v) => String(v.value)).sort() : [];
     };
-    expect(Object.keys(MECHANIC_CASES).sort()).toEqual(enumValues('::msm::games::MechanicType'));
+    // Batch 1's mechanics are `MechanicType`, batch 2's `MoreMechanicType` (B741), kept apart so
+    // that batch 1's list stays as the AI helper's topic names it until batch 2 is offered.
+    expect(Object.keys(MECHANIC_CASES).sort()).toEqual(
+      [
+        ...enumValues('::msm::games::MechanicType'),
+        ...enumValues('::msm::games::MoreMechanicType'),
+      ].sort(),
+    );
     expect(Object.keys(WIN_CASES).sort()).toEqual(enumValues('::msm::games::WinType'));
   });
 
@@ -672,8 +965,10 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
   });
 
   it('refuses an unknown mechanic, game type and round start', () => {
+    // Since B741 a mechanic's type is one of two enums (batch 1's and batch 2's), so an unknown
+    // one matches neither.
     expect(errors('msm:game', gameWith({ mechanics: [{ type: 'jetpacks' }] }))).toEqual([
-      '/mechanics/0/type schema.invalid-enum',
+      '/mechanics/0/type schema.no-union-match',
       '/mechanics/0/type schema.unknown-dispatch-key',
     ]);
     expect(errors('msm:game', gameWith({ type: 'tag' }))).toEqual(['/type schema.invalid-enum']);
@@ -706,6 +1001,51 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
     ]);
   });
 
+  it("lobby: takes batch 2's team areas, ready and board, and refuses bad ones (B741)", () => {
+    const lobby = { spawn: [0, 100, 0], teams: 'pick' };
+    const full = {
+      ...lobby,
+      team_areas: [
+        { team: 'mygame:red', area: 'mygame:red_pad' },
+        { team: 'mygame:blue', area: 'mygame:blue_pad' },
+      ],
+      ready: { by: 'trigger', needed: 'count', count: 4 },
+      board: { objective: 'mygame:best', shows: 'time', slot: 'sidebar' },
+    };
+    expect(errors('msm:game', gameWith({ lobby: full }))).toEqual([]);
+    expect(errors('msm:game', gameWith({ lobby: { ...lobby, team_areas: [] } }))).toEqual([
+      '/lobby/team_areas schema.invalid-length',
+    ]);
+    expect(
+      errors('msm:game', gameWith({ lobby: { ...lobby, ready: { by: 'sign', needed: 'all' } } })),
+    ).toEqual(['/lobby/ready/by schema.invalid-enum']);
+    expect(
+      errors(
+        'msm:game',
+        gameWith({ lobby: { ...lobby, board: { objective: 'mygame:best', shows: 'time' } } }),
+      ),
+    ).toEqual(['/lobby/board/slot schema.missing-field']);
+  });
+
+  it("border: takes batch 2's damage and warning, and refuses bad ones (B741)", () => {
+    const border = { type: 'border', size: 200 };
+    const full = {
+      ...border,
+      damage: { amount: 1, buffer: 0 },
+      warning: { distance: 3, seconds: 10 },
+    };
+    expect(errors('msm:game', gameWith({ mechanics: [full] }))).toEqual([]);
+    expect(
+      errors(
+        'msm:game',
+        gameWith({ mechanics: [{ ...border, damage: { amount: -1, buffer: 0 } }] }),
+      ),
+    ).toEqual(['/mechanics/0/damage/amount schema.out-of-range']);
+    expect(
+      errors('msm:game', gameWith({ mechanics: [{ ...border, warning: { seconds: 4000 } }] })),
+    ).toEqual(['/mechanics/0/warning/seconds schema.out-of-range']);
+  });
+
   it('kit: refuses a stack of none, an unknown armour slot and a missing clear_first', () => {
     const base = MINIMAL['msm:kit'] as Record<string, Json>;
     expect(errors('msm:kit', { ...base, items: [{ item: 'minecraft:stone', count: 0 }] })).toEqual([
@@ -716,6 +1056,76 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
     ).toEqual(['/armour/body schema.unknown-field']);
     const { clear_first: _clear, ...noClear } = base;
     expect(errors('msm:kit', noClear)).toEqual(['/clear_first schema.missing-field']);
+  });
+});
+
+/** A step of the smallest story with `extra` fields (B741). */
+const storyWith = (step: Record<string, Json>, extra: Record<string, Json> = {}): Json => {
+  const base = MINIMAL['msm:story'] as Record<string, Json>;
+  const first = (base.steps as Record<string, Json>[])[0] as Record<string, Json>;
+  return { ...base, ...extra, steps: [{ ...first, ...step }] };
+};
+
+describe('story format (ADR 0132 D4, B741)', () => {
+  it('has a valid case for every kind of when and then the schema knows', () => {
+    const enumValues = (path: string): string[] => {
+      const node = index.resolve(path);
+      return node.kind === 'enum' ? node.values.map((v) => String(v.value)).sort() : [];
+    };
+    const steps = (
+      FULL['msm:story'] as { steps: { when: { type: string }; then: { type: string }[] }[] }
+    ).steps;
+    expect([...new Set(steps.map((step) => step.when.type))].sort()).toEqual(
+      enumValues('::msm::games::StoryWhenType').filter((type) => type !== 'given'),
+    );
+    expect(
+      [...new Set(steps.flatMap((step) => step.then.map((then) => then.type)))].sort(),
+    ).toEqual(enumValues('::msm::games::StoryThenType'));
+  });
+
+  it('refuses a story with no steps, an unknown start and a step without its when', () => {
+    expect(errors('msm:story', { ...(MINIMAL['msm:story'] as object), steps: [] })).toEqual([
+      '/steps schema.invalid-length',
+    ]);
+    expect(errors('msm:story', { ...(MINIMAL['msm:story'] as object), start: 'dawn' })).toEqual([
+      '/start schema.invalid-enum',
+    ]);
+    const base = MINIMAL['msm:story'] as { steps: Record<string, Json>[] };
+    const { when: _when, ...noWhen } = base.steps[0] as Record<string, Json>;
+    expect(errors('msm:story', { ...base, steps: [noWhen] })).toEqual([
+      '/steps/0/when schema.missing-field',
+    ]);
+  });
+
+  it('refuses an unknown when, a when without its field and a then out of range', () => {
+    expect(errors('msm:story', storyWith({ when: { type: 'sings' } }))).toEqual([
+      '/steps/0/when/type schema.invalid-enum',
+      '/steps/0/when/type schema.unknown-dispatch-key',
+    ]);
+    expect(errors('msm:story', storyWith({ when: { type: 'talks_to' } }))).toEqual([
+      '/steps/0/when/person schema.missing-field',
+    ]);
+    expect(errors('msm:story', storyWith({ then: [{ type: 'experience', amount: 0 }] }))).toEqual([
+      '/steps/0/then/0/amount schema.out-of-range',
+    ]);
+    expect(errors('msm:story', storyWith({ then: [{ type: 'say', lines: [] }] }))).toEqual([
+      '/steps/0/then/0/lines schema.invalid-length',
+    ]);
+  });
+
+  it('refuses a step id that is too long and a person with an unknown look', () => {
+    expect(errors('msm:story', storyWith({ id: 'x'.repeat(33) }))).toEqual([
+      '/steps/0/id schema.invalid-length',
+    ]);
+    expect(
+      errors(
+        'msm:story',
+        storyWith(
+          {},
+          { people: [{ id: 'anna', name: 'Anna', look: 'ghost', at: [0, 64, 0], lines: [] }] },
+        ),
+      ),
+    ).toEqual(['/people/0/look schema.invalid-enum']);
   });
 });
 
