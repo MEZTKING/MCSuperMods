@@ -115,7 +115,7 @@ const SAID: readonly string[] = [
   'blocks outside the test area',
   'the dimension ',
   'flying through blocks as a spectator',
-  'how Interaction looks and acts',
+  "an interaction's own response to a click",
   'how Villager looks and acts',
   'the criterion playerKillCount',
   'the death screen',

@@ -131,3 +131,21 @@ export function readTemplateBlockEntities(
   }
   return out;
 }
+
+/**
+ * The fields a command block's data starts with, as the game writes them (K29: `Command`, `auto`,
+ * `powered`, `conditionMet`, `SuccessCount`, `LastExecution`, and `UpdateLastExecution`, which
+ * lets a block run once a tick), so `data get block` reads what the game would.
+ */
+export function commandBlockDefaults(): JsonObject {
+  return {
+    id: COMMAND_BLOCK_ENTITY_ID,
+    Command: '',
+    auto: 0,
+    powered: 0,
+    conditionMet: 0,
+    SuccessCount: 0,
+    TrackOutput: 1,
+    UpdateLastExecution: 1,
+  };
+}

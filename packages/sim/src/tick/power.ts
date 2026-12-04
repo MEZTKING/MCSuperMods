@@ -3,8 +3,13 @@
  * property when it has no `powered` one, so its powered or lit picture shows. No signal
  * travels: neighbours, dust, doors and lamps nearby do not react. A block with neither
  * property gets an "Only in Minecraft" line.
+ *
+ * A command block (B744, K29) has neither property: the tool turns its own redstone input (its
+ * data's `powered` field) on and off, as a lever beside it would, so an impulse block runs once
+ * and a repeating block runs while it stays powered.
  */
 import type { BlockCatalogue } from '../blocks/catalogue.js';
+import { commandBlockDefaults, commandBlockKind, flag } from '../command-blocks/data.js';
 import type { BlockPos, SimLog } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import type { ToolResult } from './growth.js';
@@ -32,6 +37,17 @@ export function powerBlock(
   const block = catalogue.blockFor(state.name);
   const name = block?.displayName ?? state.name;
   const origin = block?.origin;
+  if (commandBlockKind(state.name) !== undefined) {
+    let data = world.blockEntity(pos);
+    if (data === undefined) {
+      data = commandBlockDefaults();
+      world.setBlockEntity(pos, data);
+    }
+    const on = !flag(data.powered);
+    data.powered = on ? 1 : 0;
+    log.info(`${name} is ${on ? 'now' : 'no longer'} powered`, origin);
+    return { changed: true, changes: [] };
+  }
   const property = POWER_PROPERTIES.find(
     (one) =>
       block?.properties[one]?.includes('true') === true &&

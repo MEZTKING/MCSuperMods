@@ -4,9 +4,12 @@
  */
 
 export * from './blocks/index.js';
+export * from './command-blocks/index.js';
+export * from './commands/containers.js';
 export * from './commands/functions.js';
 export * from './commands/games-commands.js';
 export * from './commands/index.js';
+export * from './commands/things.js';
 export * from './commands/vanilla.js';
 export * from './controls/index.js';
 export * from './entities/index.js';
