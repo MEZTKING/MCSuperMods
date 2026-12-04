@@ -158,7 +158,11 @@ describe('the pickers and the steps added on their own', () => {
 describe('each line in plain words', () => {
   const cases: [string, string][] = [
     ['give @p bread', 'Gives the nearest player 1 bread.'],
-    ['give @a diamond 5', 'Gives every player 5 diamond.'],
+    ['give @a diamond 5', 'Gives every player 5 diamonds.'],
+    ['give @a diamond 1', 'Gives every player 1 diamond.'],
+    ['give @a bread 2', 'Gives every player 2 bread.'],
+    ['give @a golden_apple 3', 'Gives every player 3 golden apples.'],
+    ['give @a torch 4', 'Gives every player 4 torches.'],
     ['tp @s 10 64 -3', 'Moves whoever runs it to x 10, y 64, z -3.'],
     ['tp ~ ~5 ~', 'Moves whoever runs it to near where it runs.'],
     ['scoreboard players set @p points 3', 'Sets the “points” score of the nearest player to 3.'],

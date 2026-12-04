@@ -2,7 +2,8 @@
  * The Bed Wars-style practice round (B728): Alex plays for the first base's team and Sam for
  * the second. Alex knocks Sam out while Sam's bed stands, so Sam waits and comes back; then Sam
  * breaks Alex's bed and knocks Alex out, and with no bed Alex is out and Sam's team, the last
- * standing, wins. The bases, the wait and the teams are the game's own.
+ * standing, wins. The bases, the wait and the teams are the game's own; with a lobby's team
+ * areas, the players pick their teams by walking into them.
  */
 
 import { basesOf, mechanicOf, type RoundFacts, type WorldPos } from './facts';
@@ -32,9 +33,13 @@ export const BED_WARS_ROUND: RoundScript = {
     ];
     if (facts.round.start === 'command') steps.push({ at: 0, action: { do: 'start' } });
     // The game splits the teams itself; the script puts each on a base's team so the round
-    // reads the same every time.
-    steps.push({ at: 0, action: { do: 'join', who: 'Alex', team: { base: 0 } } });
-    steps.push({ at: 0, action: { do: 'join', who: 'Sam', team: { base: 1 } } });
+    // reads the same every time. A lobby with two or more team areas has the players pick their
+    // teams by walking into them (B745), so the script leaves the teams to the lobby (B749).
+    const teamAreas = facts.lobby?.teamAreas.filter((one) => one.box !== undefined).length ?? 0;
+    if (teamAreas < 2) {
+      steps.push({ at: 0, action: { do: 'join', who: 'Alex', team: { base: 0 } } });
+      steps.push({ at: 0, action: { do: 'join', who: 'Sam', team: { base: 1 } } });
+    }
     let t = facts.round.countdown * 20 + 20;
     steps.push({ at: t, action: { do: 'walk', who: 'Alex', to: { near: 'Sam' } } });
     t += 40;

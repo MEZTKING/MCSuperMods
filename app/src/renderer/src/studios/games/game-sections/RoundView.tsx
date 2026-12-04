@@ -20,7 +20,7 @@ import { useHub } from '../../../gamehub/tabs/shared/hub-context';
 import { CHAT_COLOURS } from '../../../liveviews/data/lines/text-component';
 import { LiveViewFrame } from '../../../liveviews/frame/LiveViewFrame';
 import { listOf, objectOf, posOf, textOf } from '../games-model';
-import { gameTypeWords, mechanicsOf } from './game-model';
+import { gameTypeWords, listWords, mechanicsOf } from './game-model';
 import { MadeOf } from './MadeOf';
 import {
   isRoundPlay,
@@ -308,7 +308,7 @@ export function RoundView(props: { project: Project; game: Element; target: Targ
                   {play.won
                     ? play.winners.length === 0
                       ? 'The round ended.'
-                      : `Won by ${play.winners.join(' and ')}.`
+                      : `Won by ${listWords(play.winners)}.`
                     : 'The practice ran out before anyone won.'}
                 </p>
               )}

@@ -74,7 +74,7 @@ export default function StoryStudio(props: StudioProps) {
     <GamesStudioShell studio={props} label="Story Studio" testId="story">
       <Section title="The steps" testId="story-chart">
         <LiveViewFrame title="The story played through" fidelity="about_right" notes={notes}>
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <StoryChart
               steps={chart}
               marks={marks}
