@@ -259,7 +259,9 @@ export class CommandBlockEngine {
     }
     const known = this.tracked.get(key);
     if (known !== undefined && known.kind === kind) return;
-    this.tracked.set(key, { kind, lastActive: false, lastSignal: false });
+    // A command block placed beside a signal is not powered by it until a neighbour changes
+    // (the game checks its power only on a neighbour update).
+    this.tracked.set(key, { kind, lastActive: false, lastSignal: this.signalAround(pos) });
     this.due = this.due.filter((one) => one.key !== key);
     this.entityOf(pos);
   }

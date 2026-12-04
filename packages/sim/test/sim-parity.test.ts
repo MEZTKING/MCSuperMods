@@ -31,6 +31,13 @@
  * - `step_on`: on a pressure plate, one timers tick with the player's box standing on it; on any
  *   other block, its `msm:on_step` fires for the player (`TriggerEngine.blockSteppedOn`) with no
  *   tick, as in the GameTest.
+ *
+ * Command blocks (B744, ADR 0132 K29): a scenario with a `command` step plays in Try it's own
+ * `LocalWorldSource` over the lowered fixture (its tick function included), with the game's
+ * block state files of the three command blocks given as the user's jar would: `command` runs
+ * one of the game's commands as the server at scenario position 0, 0, 0 (the GameTest runs it
+ * at the same place), and `wait` runs whole ticks of the source (functions, then command
+ * blocks). Such a scenario has only `command` and `wait` steps.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,6 +57,7 @@ import {
   type Face,
   type FluidCatalogue,
   growBlock,
+  LocalWorldSource,
   mixingAt,
   mixingCandidates,
   PlayerController,
@@ -108,6 +116,7 @@ type Step = { readonly expect?: Expectations } & (
   | { readonly step: 'step_on'; readonly pos: Triple }
   | { readonly step: 'wait'; readonly ticks: number }
   | { readonly step: 'break'; readonly pos: Triple }
+  | { readonly step: 'command'; readonly command: string }
 );
 
 interface EventRecord {
@@ -299,6 +308,8 @@ class ParityArea {
         breakBlock(this.world, this.catalogue, pos);
         return 'broken';
       }
+      case 'command':
+        throw new Error('A command step plays in a command scenario (playCommandScenario).');
       case 'step_on': {
         const [x, y, z] = step.pos;
         const state = this.world.get(toPos(step.pos));
@@ -354,8 +365,14 @@ function actionsOf(trace: readonly TraceEntry[], namespace: string): ActionRecor
   return out;
 }
 
+/** What {@link checkStep} reads of an area. */
+interface CheckedArea {
+  readonly world: SimWorld;
+  readonly catalogue: BlockCatalogue;
+}
+
 /** Every mismatch of one step's expectations, in words. */
-function checkStep(area: ParityArea, expectations: Expectations): string[] {
+function checkStep(area: CheckedArea, expectations: Expectations): string[] {
   const problems: string[] = [];
   for (const wanted of expectations.blocks ?? []) {
     const actual = area.world.get(toPos(wanted.pos));
@@ -393,6 +410,64 @@ function checkStep(area: ParityArea, expectations: Expectations): string[] {
   return problems;
 }
 
+/**
+ * The game's block state files of the command blocks, as Try it reads them from the user's jar
+ * (only their property names and values matter here).
+ */
+function commandBlockStates(): Map<string, string> {
+  const variants: Record<string, { model: string }> = {};
+  for (const conditional of ['false', 'true']) {
+    for (const facing of ['north', 'east', 'south', 'west', 'up', 'down']) {
+      variants[`conditional=${conditional},facing=${facing}`] = { model: 'block/command_block' };
+    }
+  }
+  const text = JSON.stringify({ variants });
+  return new Map(
+    ['command_block', 'chain_command_block', 'repeating_command_block'].map((id) => [
+      `minecraft:${id}`,
+      text,
+    ]),
+  );
+}
+
+/** Plays a scenario of `command` and `wait` steps in a `LocalWorldSource` (B744). */
+function playCommandScenario(scenario: Scenario, files: SimFiles, target: Target): string[] {
+  const source = new LocalWorldSource({
+    files,
+    target: target as never,
+    vanillaBlockstates: commandBlockStates(),
+    seed: 1,
+    logLimit: 10_000,
+  });
+  const problems: string[] = [];
+  scenario.steps.forEach((step, index) => {
+    let did: string;
+    if (step.step === 'command') {
+      const done = source.functions.runLine(step.command, {
+        as: null,
+        at: { x: 0, y: 0, z: 0 },
+        quiet: true,
+      });
+      did = `${done.result}${done.answer.length === 0 ? '' : `: ${done.answer.join(' ')}`}`;
+      if (done.result !== 'ran') {
+        problems.push(`${scenario.name}, step ${index + 1} (command): ${did} [${target.id}]`);
+      }
+    } else if (step.step === 'wait') {
+      for (let i = 0; i < step.ticks; i++) source.tick();
+      did = `waited ${step.ticks} ticks`;
+    } else {
+      throw new Error(`${scenario.name}: a command scenario has only command and wait steps`);
+    }
+    if (step.expect === undefined) return;
+    for (const problem of checkStep(source, step.expect)) {
+      problems.push(
+        `${scenario.name}, step ${index + 1} (${step.step}; ${did}): ${problem} [${target.id}]`,
+      );
+    }
+  });
+  return problems;
+}
+
 /** Plays a scenario; every mismatch in words, each naming the scenario and the step. */
 function playScenario(
   scenario: Scenario,
@@ -400,6 +475,9 @@ function playScenario(
   target: Target,
   catalogue: BlockCatalogue,
 ): string[] {
+  if (scenario.steps.some((step) => step.step === 'command')) {
+    return playCommandScenario(scenario, files, target);
+  }
   const area = new ParityArea(files, target, catalogue);
   const problems: string[] = [];
   scenario.steps.forEach((step, index) => {

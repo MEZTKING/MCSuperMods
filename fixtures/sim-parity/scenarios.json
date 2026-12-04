@@ -2174,6 +2174,164 @@
       ],
       "events": [],
       "actions": []
+    },
+    {
+      "name": "command_block_data_from_setblock_fill_and_clone",
+      "description": "A command block keeps its command per position when setblock with data, fill or clone puts it (B744, K29): each runs its own command on a rising edge of a redstone block beside it, and the copies are their own.",
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:command_block[facing=up]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "command", "command": "fill ~3 ~ ~1 ~3 ~ ~2 minecraft:command_block[facing=up]{Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "clone ~3 ~ ~1 ~3 ~ ~2 ~5 ~ ~1"},
+        {"step": "command", "command": "data merge block ~5 ~ ~2 {Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "minecraft:air"}, {"pos": [3, 1, 1], "state": "minecraft:air"}]}
+        },
+        {"step": "command", "command": "setblock ~1 ~ ~0 minecraft:redstone_block"},
+        {"step": "command", "command": "setblock ~3 ~ ~0 minecraft:redstone_block"},
+        {"step": "command", "command": "setblock ~5 ~ ~3 minecraft:redstone_block"},
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "minecraft:gold_block"}, {"pos": [3, 1, 1], "state": "minecraft:diamond_block"}, {"pos": [3, 1, 2], "state": "minecraft:air"}, {"pos": [5, 1, 1], "state": "minecraft:air"}, {"pos": [5, 1, 2], "state": "minecraft:emerald_block"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_impulse_runs_once_on_a_rising_edge",
+      "description": "An impulse command block runs once when a redstone block is placed beside it, in the next tick, and not again while the power stays (B744, K29).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:command_block{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "wait", "ticks": 3, "expect": {"blocks": [{"pos": [2, 1, 2], "state": "minecraft:air"}]}},
+        {"step": "command", "command": "setblock ~3 ~ ~2 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 3, "expect": {"blocks": [{"pos": [2, 1, 2], "state": "minecraft:gold_block"}]}},
+        {"step": "command", "command": "setblock ~2 ~1 ~2 minecraft:air"},
+        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [2, 1, 2], "state": "minecraft:air"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_always_active_impulse_runs_once_when_set",
+      "description": "An impulse command block set with auto:1b runs once, at once (B744, K29).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:command_block{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "wait", "ticks": 3, "expect": {"blocks": [{"pos": [2, 1, 2], "state": "minecraft:gold_block"}]}},
+        {"step": "command", "command": "setblock ~2 ~1 ~2 minecraft:air"},
+        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [2, 1, 2], "state": "minecraft:air"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_repeating_runs_every_tick_after_the_tick_function",
+      "description": "The fixture's tick function sets a gold block at each tagged marker every tick; a repeating command block clears one of them every tick. Command blocks run after the tick function, so that one is air after each tick and the other gold (B744, K29).",
+      "steps": [
+        {"step": "command", "command": "summon minecraft:marker ~3 ~ ~3 {Tags:[\"sim_parity.order\"]}"},
+        {"step": "command", "command": "summon minecraft:marker ~5 ~ ~5 {Tags:[\"sim_parity.order\"]}"},
+        {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:repeating_command_block{auto:1b,Command:\"setblock ~2 ~ ~2 minecraft:air\"}"},
+        {
+          "step": "wait",
+          "ticks": 5,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:air"}, {"pos": [5, 0, 5], "state": "minecraft:gold_block"}]}
+        },
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:air"}, {"pos": [5, 0, 5], "state": "minecraft:gold_block"}]}
+        },
+        {"step": "command", "command": "kill @e[type=minecraft:marker,tag=sim_parity.order,distance=..12]"}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_chain_follows_facing_and_turns",
+      "description": "When the impulse block runs, the chain command blocks in front of it run, the walk turning where a chain block faces another way; a chain block off the path does not run (B744, K29).",
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "command", "command": "setblock ~2 ~ ~1 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
+        {"step": "command", "command": "setblock ~3 ~ ~1 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "command", "command": "setblock ~0 ~ ~1 minecraft:redstone_block"},
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [1, 1, 1], "state": "minecraft:gold_block"}, {"pos": [2, 1, 1], "state": "minecraft:diamond_block"}, {"pos": [2, 1, 2], "state": "minecraft:emerald_block"}, {"pos": [3, 1, 1], "state": "minecraft:air"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_chain_without_auto_needs_its_own_power",
+      "description": "A chain command block with auto:0b and no power of its own does not run, and the chain goes on past it (B744, K29).",
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~ ~2 minecraft:command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:chain_command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "setblock ~3 ~ ~2 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
+        {"step": "command", "command": "setblock ~0 ~ ~2 minecraft:redstone_block"},
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [1, 1, 2], "state": "minecraft:gold_block"}, {"pos": [2, 1, 2], "state": "minecraft:air"}, {"pos": [3, 1, 2], "state": "minecraft:emerald_block"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_conditional_reads_the_block_behind",
+      "description": "A conditional command block runs only when the command block behind it (opposite its facing) last succeeded, not the one that ran before it (B744, K29).",
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~ ~1 minecraft:command_block[facing=east]{Command:\"execute if block ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "setblock ~2 ~ ~1 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "command", "command": "setblock ~3 ~ ~1 minecraft:chain_command_block[facing=south]{auto:1b,Command:\"execute if block ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:command_block{SuccessCount:1}"},
+        {"step": "command", "command": "setblock ~3 ~ ~2 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "setblock ~4 ~ ~2 minecraft:chain_command_block[facing=east,conditional=true]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:emerald_block\"}"},
+        {"step": "command", "command": "setblock ~0 ~ ~1 minecraft:redstone_block"},
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [2, 1, 1], "state": "minecraft:air"}, {"pos": [3, 1, 2], "state": "minecraft:diamond_block"}, {"pos": [4, 1, 2], "state": "minecraft:emerald_block"}]}
+        }
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_chain_stops_at_the_sequence_length",
+      "description": "With the game rule max_command_sequence_length at 1, a chain runs one chain command block (B744, K29). The rule goes back to its default at the end.",
+      "steps": [
+        {"step": "command", "command": "gamerule max_command_sequence_length 1"},
+        {"step": "command", "command": "setblock ~1 ~ ~3 minecraft:command_block[facing=east]{Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "command", "command": "fill ~2 ~ ~3 ~4 ~ ~3 minecraft:chain_command_block[facing=east]{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:diamond_block\"}"},
+        {"step": "command", "command": "setblock ~0 ~ ~3 minecraft:redstone_block"},
+        {
+          "step": "wait",
+          "ticks": 3,
+          "expect": {"blocks": [{"pos": [1, 1, 3], "state": "minecraft:gold_block"}, {"pos": [2, 1, 3], "state": "minecraft:diamond_block"}, {"pos": [3, 1, 3], "state": "minecraft:air"}, {"pos": [4, 1, 3], "state": "minecraft:air"}]}
+        },
+        {"step": "command", "command": "gamerule max_command_sequence_length 65536"}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "command_block_rule_turns_command_blocks_off",
+      "description": "With the game rule command_blocks_work false, a command block runs nothing (B744, K29). The rule goes back to true at the end.",
+      "steps": [
+        {"step": "command", "command": "gamerule command_blocks_work false"},
+        {"step": "command", "command": "setblock ~2 ~ ~2 minecraft:command_block{auto:1b,Command:\"setblock ~ ~1 ~ minecraft:gold_block\"}"},
+        {"step": "wait", "ticks": 3, "expect": {"blocks": [{"pos": [2, 1, 2], "state": "minecraft:air"}]}},
+        {"step": "command", "command": "gamerule command_blocks_work true"}
+      ],
+      "events": [],
+      "actions": []
     }
   ]
 }
