@@ -1,6 +1,7 @@
 // MSM game kits, the element data of the games plugin's six kinds (ADR 0113 D2 to D7, frozen by
 // B549): `msm:world_setup`, `msm:one_block`, `msm:team`, `msm:objective`, `msm:timer` and
-// `msm:area`, and the Game and map Studio's `msm:game` and `msm:kit` (ADR 0132 D1 to D3, B722).
+// `msm:area`, and the Game and map Studio's `msm:game` and `msm:kit` (ADR 0132 D1 to D3, B722)
+// and `msm:story` (ADR 0132 D4, B741).
 // They are editor-only: `@msm/plugin-games` lowers them to plain data pack files
 // (functions, function tags, advancements, predicates, structure sets, world presets,
 // dimensions, biomes and lang), so the runtime never reads this format and the conformance
@@ -613,6 +614,11 @@ enum(string) WinType {
 	ScoreTarget = "score_target",
 	/// The round ends when a timer runs out.
 	TimerEnds = "timer_ends",
+	/// The first player to reach the finish of the `checkpoints` mechanic wins.
+	FirstToFinish = "first_to_finish",
+	/// When the round ends, the player or team with the highest score wins; a tie keeps the
+	/// first found.
+	MostPoints = "most_points",
 }
 
 /// Who is counted: single players or whole teams.
@@ -677,6 +683,17 @@ dispatch msm:game_win[timer_ends] to struct TimerEndsWin {
 	role?: string @ 1..,
 }
 
+/// Fields of a `first_to_finish` win: none. The game's `checkpoints` mechanic has the finish.
+dispatch msm:game_win[first_to_finish] to struct FirstToFinishWin {}
+
+/// Fields of a `most_points` win.
+dispatch msm:game_win[most_points] to struct MostPointsWin {
+	/// The score counted (an `msm:objective` id of the project).
+	objective: string @ 1..,
+	/// Whether a player's own score or the sum of a team's scores counts.
+	by: WinBy,
+}
+
 /// One way a round is won. The first condition met ends the round.
 struct WinCondition {
 	/// The kind of condition.
@@ -725,6 +742,68 @@ struct Lobby {
 	building?: AreaStructure,
 	/// How players are put into teams.
 	teams: LobbyTeams,
+	/// Places in the lobby that put a player who walks in on a team; absent means none.
+	team_areas?: [LobbyTeamArea] @ 1..16,
+	/// How players say they are ready; absent means a round starts without asking.
+	ready?: LobbyReady,
+	/// A board on the screen with each player's score or best time; absent means none.
+	board?: LobbyBoard,
+}
+
+/// A place in the lobby that puts a player who walks in on a team.
+struct LobbyTeamArea {
+	/// The team (an `msm:team` id of the project).
+	team: string @ 1..,
+	/// The place (an `msm:area` id of the project).
+	area: string @ 1..,
+}
+
+/// How players say they are ready.
+enum(string) ReadyBy {
+	/// The player types `/trigger` with the game's ready word.
+	Trigger = "trigger",
+}
+
+/// How many players must be ready before a round starts.
+enum(string) ReadyNeeded {
+	/// Everyone in the lobby.
+	All = "all",
+	/// At least `count` players.
+	Count = "count",
+}
+
+/// How players say they are ready, and how many must be.
+struct LobbyReady {
+	/// How a player says it.
+	by: ReadyBy,
+	/// How many must be ready.
+	needed: ReadyNeeded,
+	/// How many players, for `count`, 1 to 100.
+	count?: int @ 1..100,
+}
+
+/// What a board's numbers mean.
+enum(string) BoardShows {
+	/// A time in ticks, shown as minutes, seconds and hundredths.
+	Time = "time",
+	/// A plain number.
+	Number = "number",
+}
+
+/// Where a board is shown.
+enum(string) BoardSlot {
+	/// The side of the screen.
+	Sidebar = "sidebar",
+}
+
+/// A board on the screen.
+struct LobbyBoard {
+	/// The score shown (an `msm:objective` id of the project).
+	objective: string @ 1..,
+	/// What the numbers mean.
+	shows: BoardShows,
+	/// Where it is shown.
+	slot: BoardSlot,
 }
 
 /// A role players are dealt when a round starts, such as the runner and the hunters.
@@ -768,6 +847,34 @@ enum(string) MechanicType {
 	Border = "border",
 	/// Which kit players get at the start and at a respawn.
 	KitOn = "kit_on",
+}
+
+/// The mechanics batch 2 adds (ADR 0132 D2, B741), in the Game Studio's order after
+/// `MechanicType`'s. Each is one lowering file and one Studio section, offered once its brief
+/// has made it work.
+enum(string) MoreMechanicType {
+	/// Each player or team starts at a spot of its own, an island placed there if you like.
+	StartSpots = "start_spots",
+	/// Chests filled again from loot tables at the start and every few seconds.
+	LootRefill = "loot_refill",
+	/// A time at the start when players cannot hurt each other.
+	Grace = "grace",
+	/// Whether health comes back by itself, and where it is shown.
+	Healing = "healing",
+	/// A floor that disappears under runners a moment after they step on it.
+	VanishingFloor = "vanishing_floor",
+	/// Checkpoints in order, a finish and best times.
+	Checkpoints = "checkpoints",
+	/// Roles only their own players know.
+	SecretRoles = "secret_roles",
+	/// Hiders look like a block or a mob.
+	Disguise = "disguise",
+	/// A walled plot for each builder.
+	Plots = "plots",
+	/// A theme picked at random for each round.
+	Themes = "themes",
+	/// Everyone scores each build.
+	Voting = "voting",
 }
 
 /// What happens to a player with no hearts left.
@@ -1040,6 +1147,26 @@ dispatch msm:game_mechanic[border] to struct BorderMechanic {
 	centre?: [int] @ 2,
 	/// How it shrinks; absent means it stays the same size.
 	shrink?: BorderShrink,
+	/// How much it hurts players outside it; absent means the game's own.
+	damage?: BorderDamage,
+	/// When players are warned it is near; absent means the game's own.
+	warning?: BorderWarning,
+}
+
+/// How much a border hurts players outside it.
+struct BorderDamage {
+	/// The damage a second for each block a player is past the buffer, 0 to 100.
+	amount: float @ 0..100,
+	/// How far past the border a player may stand before being hurt, 0 to 1,000 blocks.
+	buffer: float @ 0..1000,
+}
+
+/// When players are warned a border is near.
+struct BorderWarning {
+	/// Warned within this many blocks of it, 0 to 1,000.
+	distance?: int @ 0..1000,
+	/// Warned this many seconds before a shrinking border reaches them, 0 to 3,600.
+	seconds?: int @ 0..3600,
 }
 
 /// Fields of the `kit_on` mechanic: which kit players get. A player whose role has a `kit` gets
@@ -1051,10 +1178,280 @@ dispatch msm:game_mechanic[kit_on] to struct KitOnMechanic {
 	respawn?: string @ 1..,
 }
 
+
+// Batch 2's mechanics (ADR 0132 D2, B741; the B740 spike's K22 to K28). Each lowers in its own
+// file once its brief has made it work.
+
+/// Whether each start spot is for one player or one team.
+enum(string) StartSpotFor {
+	/// One player a spot.
+	Player = "player",
+	/// One team a spot.
+	Team = "team",
+}
+
+/// One start spot.
+struct StartSpot {
+	/// Where the player or team starts.
+	at: BlockPos,
+	/// An island placed for the spot when a round starts (a structure template id); absent means
+	/// none.
+	island?: #[id="structure"] string,
+	/// Where the island's corner goes; defaults to `at`.
+	island_at?: BlockPos,
+}
+
+/// Fields of the `start_spots` mechanic: each player or team starts at a spot of its own.
+dispatch msm:game_mechanic[start_spots] to struct StartSpotsMechanic {
+	/// The spots, given out in order.
+	spots: [StartSpot] @ 1..64,
+	/// Whether a spot is for one player or one team.
+	per: StartSpotFor,
+}
+
+/// One chest filled again from a loot table.
+struct LootChest {
+	/// Where the chest is.
+	at: BlockPos,
+	/// The loot table it is filled from.
+	loot_table: #[id="loot_table"] string,
+}
+
+/// Every chest in an area, filled again from one loot table.
+struct LootArea {
+	/// The area (an `msm:area` id of the project).
+	area: string @ 1..,
+	/// The loot table its chests are filled from.
+	loot_table: #[id="loot_table"] string,
+}
+
+/// Fields of the `loot_refill` mechanic: chests emptied and filled again from loot tables when
+/// a round starts and every few seconds. A chest rolls its loot when it is first opened. The
+/// arena must be loaded for a refill to reach it.
+dispatch msm:game_mechanic[loot_refill] to struct LootRefillMechanic {
+	/// Chests by their place.
+	chests?: [LootChest] @ 1..1024,
+	/// Every chest in these areas.
+	areas?: [LootArea] @ 1..16,
+	/// How often they are filled again during a round, 10 to 3,600 seconds; absent means only
+	/// at the start.
+	every_seconds?: int @ 10..3600,
+	/// Whether the arena is kept loaded, so a refill reaches chests nobody is near.
+	keep_loaded: boolean,
+}
+
+/// Fields of the `grace` mechanic: a time at the start of a round when players cannot hurt each
+/// other (the `pvp` game rule is off).
+dispatch msm:game_mechanic[grace] to struct GraceMechanic {
+	/// How long, 1 to 3,600 seconds.
+	seconds: int @ 1..3600,
+}
+
+/// Fields of the `healing` mechanic: whether health comes back by itself, and where it is shown.
+dispatch msm:game_mechanic[healing] to struct HealingMechanic {
+	/// Whether health comes back by itself when players are fed.
+	natural: boolean,
+	/// Whether each player's health is shown under their name.
+	under_names: boolean,
+	/// Whether each player's health is shown in the player list.
+	in_list: boolean,
+}
+
+/// Fields of the `vanishing_floor` mechanic: a floor that disappears under runners a moment
+/// after they step on it.
+dispatch msm:game_mechanic[vanishing_floor] to struct VanishingFloorMechanic {
+	/// The floors, top to bottom (`msm:area` ids of the project).
+	floors: [string @ 1..] @ 1..8,
+	/// The floors' block, such as `minecraft:white_wool`.
+	block: #[id="block"] string,
+	/// How long a stepped block stays before it disappears, 1 to 100 ticks (20 a second).
+	delay_ticks: int @ 1..100,
+	/// Whether a disappearing block falls as it goes (a look only; it doubles the work each tick).
+	falling: boolean,
+}
+
+/// A box of blocks, both corners inside.
+struct GameBox {
+	/// One corner.
+	from: BlockPos,
+	/// The opposite corner.
+	to: BlockPos,
+}
+
+/// One checkpoint.
+struct Checkpoint {
+	/// One corner of the checkpoint's box.
+	from: BlockPos,
+	/// The opposite corner.
+	to: BlockPos,
+	/// Where a runner sent back comes back; defaults to the box's lowest middle.
+	spawn?: BlockPos,
+}
+
+/// A way a runner goes back to the last checkpoint.
+enum(string) CheckpointBack {
+	/// Falling into the fall box.
+	Fall = "fall",
+	/// Dying.
+	Death = "death",
+	/// Using the item `back_item`.
+	Item = "item",
+	/// Typing `/trigger` with the game's back word.
+	Trigger = "trigger",
+}
+
+/// Fields of the `checkpoints` mechanic: checkpoints in order, a finish and best times.
+dispatch msm:game_mechanic[checkpoints] to struct CheckpointsMechanic {
+	/// The checkpoints, in order.
+	checkpoints: [Checkpoint] @ 1..256,
+	/// The finish.
+	finish: GameBox,
+	/// A box that sends a runner who falls into it back; absent means none.
+	fall?: GameBox,
+	/// The ways back to the last checkpoint.
+	back: [CheckpointBack] @ ..4,
+	/// The item used to go back, for `item`; defaults to `minecraft:carrot_on_a_stick`.
+	back_item?: #[id="item"] string,
+	/// Whether each runner's best time is kept.
+	keep_best: boolean,
+}
+
+/// The words a secret role's players are shown when a round starts.
+struct SecretRoleTitle {
+	/// The role (an `id` of the game's `roles`).
+	role: string @ 1..,
+	/// The big title, such as "Murderer".
+	title: string @ 1..,
+	/// The line under it; absent means none.
+	subtitle?: string @ 1..,
+}
+
+/// What happens to a player's items when they die in a secret game.
+enum(string) SecretAtDeath {
+	/// They keep them (nothing is dropped for others to see).
+	Keep = "keep",
+	/// They are cleared.
+	Clear = "clear",
+}
+
+/// Fields of the `secret_roles` mechanic: roles only their own players know. The game turns off
+/// what would give a role away (advancement and death messages) for the round, and gives items
+/// into a slot rather than by `give`.
+dispatch msm:game_mechanic[secret_roles] to struct SecretRolesMechanic {
+	/// The secret roles (`id`s of the game's `roles`).
+	roles: [string @ 1..] @ 1..16,
+	/// What each role's players are shown.
+	titles: [SecretRoleTitle] @ ..16,
+	/// Whether advancement and death messages are turned off for the round and back on after.
+	quiet: boolean,
+	/// What happens to a player's items when they die.
+	at_death: SecretAtDeath,
+}
+
+/// What a hider looks like.
+enum(string) DisguiseAs {
+	/// A block.
+	Block = "block",
+	/// A mob.
+	Mob = "mob",
+}
+
+/// A way a hider is found.
+enum(string) FoundBy {
+	/// A seeker hits the disguise.
+	Hit = "hit",
+	/// A seeker uses (right-clicks) the disguise.
+	Use = "use",
+	/// A seeker's arrow hits the hider.
+	Arrow = "arrow",
+	/// A seeker hits the hider's own invisible body.
+	BodyHit = "body_hit",
+}
+
+/// What happens to a hider who is found.
+enum(string) WhenFound {
+	/// They are out.
+	Out = "out",
+	/// They become a seeker.
+	Seeker = "seeker",
+}
+
+/// Fields of the `disguise` mechanic: hiders look like a block or a mob, are invisible, and keep
+/// their hands and armour empty.
+dispatch msm:game_mechanic[disguise] to struct DisguiseMechanic {
+	/// The hiders' role (an `id` of the game's `roles`).
+	role: string @ 1..,
+	/// What they look like.
+	as: DisguiseAs,
+	/// The block, for `block`, such as `minecraft:oak_leaves`.
+	block?: #[id="block"] string,
+	/// The block's state, for `block`, such as `persistent` set to `true`.
+	block_state?: struct {
+		[string]: string,
+	},
+	/// The mob, for `mob`, such as `minecraft:pig`. It stays still and can be hit.
+	mob?: #[id="entity_type"] string,
+	/// How a hider is found.
+	found_by: [FoundBy] @ 1..4,
+	/// What happens to a hider who is found.
+	when_found: WhenFound,
+	/// The role a found hider joins, for `seeker` (an `id` of the game's `roles`).
+	seeker_role?: string @ 1..,
+}
+
+/// Fields of the `plots` mechanic: a walled plot for each builder, in rows.
+dispatch msm:game_mechanic[plots] to struct PlotsMechanic {
+	/// Where the first plot's lowest corner is.
+	origin: BlockPos,
+	/// How wide and deep each plot is, 4 to 64 blocks.
+	size: int @ 4..64,
+	/// How high each plot is, 4 to 128 blocks.
+	height: int @ 4..128,
+	/// How many plots, 1 to 64.
+	count: int @ 1..64,
+	/// How many plots in a row, 1 to 16.
+	per_row: int @ 1..16,
+	/// The space between plots, 0 to 32 blocks.
+	gap: int @ 0..32,
+	/// How often the walls are built again, 1 to 600 seconds.
+	rewall_seconds: int @ 1..600,
+	/// Whether a builder who leaves their plot is moved back.
+	move_back: boolean,
+	/// Whether the plots are cleared between rounds.
+	reset_between_rounds: boolean,
+}
+
+/// One theme.
+struct Theme {
+	/// The theme, as players see it, such as "A castle".
+	name: string @ 1..,
+	/// How likely it is, 1 to 100, against the others.
+	weight: int @ 1..100,
+}
+
+/// Fields of the `themes` mechanic: a theme picked at random for each round.
+dispatch msm:game_mechanic[themes] to struct ThemesMechanic {
+	/// The themes.
+	themes: [Theme] @ 1..64,
+	/// Whether the theme is shown as a title when it is picked.
+	show_title: boolean,
+}
+
+/// Fields of the `voting` mechanic: once building ends, everyone scores each plot in turn, one
+/// vote each.
+dispatch msm:game_mechanic[voting] to struct VotingMechanic {
+	/// The highest score a vote can give, 2 to 10 (the lowest is 1).
+	highest: int @ 2..10,
+	/// How long each plot is judged, 5 to 120 seconds.
+	seconds_per_plot: int @ 5..120,
+	/// Whether a builder's vote for their own plot is left out.
+	skip_own: boolean,
+}
+
 /// One mechanic of a game, with its settings.
 struct Mechanic {
 	/// The mechanic.
-	type: MechanicType,
+	type: (MechanicType | MoreMechanicType),
 	...msm:game_mechanic[[type]],
 }
 
@@ -1078,4 +1475,248 @@ struct Game {
 	roles?: [Role] @ ..16,
 	/// The game's mechanics, each at most once (checked by the plugin validators).
 	mechanics: [Mechanic] @ ..32,
+}
+
+// ---------------------------------------------------------------------------------------------
+// msm:story (ADR 0132 D4, B741; the B740 spike's K30)
+// ---------------------------------------------------------------------------------------------
+
+/// The tab a story has in the game's advancements screen.
+struct StoryTab {
+	/// The tab's title.
+	title: string @ 1..,
+	/// The line under the title.
+	description: string,
+	/// The item shown on the tab.
+	icon: #[id="item"] string,
+	/// The tab's background picture, such as `minecraft:gui/advancements/backgrounds/stone`;
+	/// absent means the game's own.
+	background?: string @ 1..,
+}
+
+/// When a story starts.
+enum(string) StoryStart {
+	/// When a player joins the world for the first time.
+	FirstJoin = "first_join",
+	/// When the mod's game starts a round.
+	GameStart = "game_start",
+	/// When a command, a Rules step or a button starts it (the story's `start` function).
+	Command = "command",
+}
+
+/// What a person of the story looks like.
+enum(string) PersonLook {
+	/// A villager standing still.
+	Villager = "villager",
+	/// A mob standing still (`mob`).
+	Mob = "mob",
+	/// Nothing: only the place a player talks to.
+	None = "none",
+}
+
+/// A person players talk to.
+struct StoryPerson {
+	/// The person's id, used by the story's steps: lower case letters, digits and `_`.
+	id: string @ 1..32,
+	/// The person's name, as players see it.
+	name: string @ 1..,
+	/// What they look like.
+	look: PersonLook,
+	/// The mob, for `mob`, such as `minecraft:pillager`.
+	mob?: #[id="entity_type"] string,
+	/// Where they stand.
+	at: BlockPos,
+	/// What they say when a player talks to them, line by line.
+	lines: [string] @ ..16,
+}
+
+/// What finishes a step.
+enum(string) StoryWhenType {
+	/// A player walks into an area.
+	EntersArea = "enters_area",
+	/// A player talks to a person of the story.
+	TalksTo = "talks_to",
+	/// A player has an item.
+	HasItem = "has_item",
+	/// A player defeats mobs of a type.
+	Defeats = "defeats",
+	/// Another step of the story is finished.
+	FinishesStep = "finishes_step",
+	/// A function or a Rules step gives it.
+	Given = "given",
+}
+
+/// Fields of an `enters_area` step.
+dispatch msm:story_when[enters_area] to struct EntersAreaWhen {
+	/// The area (an `msm:area` id of the project).
+	area: string @ 1..,
+}
+
+/// Fields of a `talks_to` step.
+dispatch msm:story_when[talks_to] to struct TalksToWhen {
+	/// The person (an `id` of the story's `people`).
+	person: string @ 1..,
+}
+
+/// Fields of a `has_item` step.
+dispatch msm:story_when[has_item] to struct HasItemWhen {
+	/// The item.
+	item: #[id="item"] string,
+	/// Custom data the item must carry (SNBT text such as `{my_key:1b}`); absent means any.
+	custom_data?: string @ 1..,
+}
+
+/// Fields of a `defeats` step.
+dispatch msm:story_when[defeats] to struct DefeatsWhen {
+	/// The mob's type.
+	entity_type: #[id="entity_type"] string,
+	/// How many, 1 to 1,000; defaults to 1.
+	count?: int @ 1..1000,
+}
+
+/// Fields of a `finishes_step` step.
+dispatch msm:story_when[finishes_step] to struct FinishesStepWhen {
+	/// The step (an `id` of the story's `steps`).
+	step: string @ 1..,
+}
+
+/// Fields of a `given` step: none.
+dispatch msm:story_when[given] to struct GivenWhen {}
+
+/// What finishes a step, with its settings.
+struct StoryWhen {
+	/// What finishes it.
+	type: StoryWhenType,
+	...msm:story_when[[type]],
+}
+
+/// What happens when a step is finished.
+enum(string) StoryThenType {
+	/// Lines shown to the player.
+	Say = "say",
+	/// A dialog opens.
+	Dialog = "dialog",
+	/// The player gets a kit or an item.
+	Give = "give",
+	/// The player is moved.
+	Teleport = "teleport",
+	/// A timer starts.
+	StartTimer = "start_timer",
+	/// A building is placed.
+	PlaceBuilding = "place_building",
+	/// A function runs.
+	RunFunction = "run_function",
+	/// The player gets experience.
+	Experience = "experience",
+	/// The player gets loot from a loot table.
+	Loot = "loot",
+}
+
+/// Fields of `say`.
+dispatch msm:story_then[say] to struct SayThen {
+	/// The lines, in order.
+	lines: [string @ 1..] @ 1..16,
+}
+
+/// Fields of `dialog`.
+dispatch msm:story_then[dialog] to struct DialogThen {
+	/// The dialog (a dialog id of the project or the game).
+	dialog: #[id="dialog"] string,
+}
+
+/// Fields of `give`: a kit, or an item and a count.
+dispatch msm:story_then[give] to struct GiveThen {
+	/// The kit (an `msm:kit` id of the project); absent means `item`.
+	kit?: string @ 1..,
+	/// The item, when there is no kit.
+	item?: #[id="item"] string,
+	/// How many of the item, 1 to 99; defaults to 1.
+	count?: int @ 1..99,
+}
+
+/// Fields of `teleport`.
+dispatch msm:story_then[teleport] to struct TeleportThen {
+	/// Where the player goes.
+	at: BlockPos,
+}
+
+/// Fields of `start_timer`.
+dispatch msm:story_then[start_timer] to struct StartTimerThen {
+	/// The timer (an `msm:timer` id of the project).
+	timer: string @ 1..,
+}
+
+/// Fields of `place_building`.
+dispatch msm:story_then[place_building] to struct PlaceBuildingThen {
+	/// The building (a structure template id).
+	structure: #[id="structure"] string,
+	/// Where its corner goes.
+	at: BlockPos,
+}
+
+/// Fields of `run_function`.
+dispatch msm:story_then[run_function] to struct RunFunctionThen {
+	/// The function.
+	function: #[id="function"] string,
+}
+
+/// Fields of `experience`.
+dispatch msm:story_then[experience] to struct ExperienceThen {
+	/// How many points, 1 to 100,000.
+	amount: int @ 1..100000,
+}
+
+/// Fields of `loot`.
+dispatch msm:story_then[loot] to struct LootThen {
+	/// The loot table.
+	loot_table: #[id="loot_table"] string,
+}
+
+/// What happens when a step is finished, with its settings.
+struct StoryThen {
+	/// What happens.
+	type: StoryThenType,
+	...msm:story_then[[type]],
+}
+
+/// One step of a story.
+struct StoryStep {
+	/// The step's id, used by the story's other steps: lower case letters, digits and `_`.
+	id: string @ 1..32,
+	/// The step's title, as the advancements screen shows it.
+	title: string @ 1..,
+	/// The line under the title.
+	description: string,
+	/// Whether the step is hidden in the advancements screen until it is finished.
+	hidden: boolean,
+	/// The step it comes after (an `id` of the story's `steps`); absent means it is the first.
+	/// Each step checks this itself: a step is only finished once the one before it is.
+	after?: string @ 1..,
+	/// What finishes it.
+	when: StoryWhen,
+	/// What happens then, in order.
+	then: [StoryThen] @ ..16,
+	/// Whether the player sees a toast when it is finished.
+	toast: boolean,
+	/// Whether everyone is told in the chat when it is finished; off unless you turn it on.
+	announce: boolean,
+}
+
+/// A story (ADR 0132 D4): steps a player finishes in order ("talk to her, then go there, then
+/// get this"), people to talk to, and what each step gives. It lowers to advancements (a tab of
+/// its own in the advancements screen, one advancement a step), reward functions and dialogs, so
+/// it plays without mods.
+struct Story {
+	/// The story's name, as players see it.
+	name: string @ 1..,
+	/// Its tab in the advancements screen.
+	tab: StoryTab,
+	/// When it starts.
+	start: StoryStart,
+	/// The people players talk to.
+	people?: [StoryPerson] @ ..32,
+	/// The steps.
+	steps: [StoryStep] @ 1..64,
+	/// Whether a player can start it again once it is finished.
+	repeatable: boolean,
 }

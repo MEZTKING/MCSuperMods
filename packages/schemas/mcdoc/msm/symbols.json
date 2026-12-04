@@ -19554,6 +19554,20 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::<anonymous 2>": {
+      "fields": [
+        {
+          "key": {
+            "kind": "string"
+          },
+          "kind": "pair",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::AdvancementWin": {
       "fields": [
         {
@@ -19728,6 +19742,64 @@
         "min": 3
       }
     },
+    "::msm::games::BoardShows": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "A time in ticks, shown as minutes, seconds and hundredths.",
+          "identifier": "Time",
+          "value": "time"
+        },
+        {
+          "desc": "A plain number.",
+          "identifier": "Number",
+          "value": "number"
+        }
+      ]
+    },
+    "::msm::games::BoardSlot": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The side of the screen.",
+          "identifier": "Sidebar",
+          "value": "sidebar"
+        }
+      ]
+    },
+    "::msm::games::BorderDamage": {
+      "fields": [
+        {
+          "desc": "The damage a second for each block a player is past the buffer, 0 to 100.",
+          "key": "amount",
+          "kind": "pair",
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "How far past the border a player may stand before being hurt, 0 to 1,000 blocks.",
+          "key": "buffer",
+          "kind": "pair",
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 1000,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::BorderMechanic": {
       "fields": [
         {
@@ -19768,6 +19840,26 @@
           "type": {
             "kind": "reference",
             "path": "::msm::games::BorderShrink"
+          }
+        },
+        {
+          "desc": "How much it hurts players outside it; absent means the game's own.",
+          "key": "damage",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BorderDamage"
+          }
+        },
+        {
+          "desc": "When players are warned it is near; absent means the game's own.",
+          "key": "warning",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BorderWarning"
           }
         }
       ],
@@ -19818,6 +19910,184 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::BorderWarning": {
+      "fields": [
+        {
+          "desc": "Warned within this many blocks of it, 0 to 1,000.",
+          "key": "distance",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 1000,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Warned this many seconds before a shrinking border reaches them, 0 to 3,600.",
+          "key": "seconds",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 3600,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::Checkpoint": {
+      "fields": [
+        {
+          "desc": "One corner of the checkpoint's box.",
+          "key": "from",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The opposite corner.",
+          "key": "to",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "Where a runner sent back comes back; defaults to the box's lowest middle.",
+          "key": "spawn",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::CheckpointBack": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Falling into the fall box.",
+          "identifier": "Fall",
+          "value": "fall"
+        },
+        {
+          "desc": "Dying.",
+          "identifier": "Death",
+          "value": "death"
+        },
+        {
+          "desc": "Using the item `back_item`.",
+          "identifier": "Item",
+          "value": "item"
+        },
+        {
+          "desc": "Typing `/trigger` with the game's back word.",
+          "identifier": "Trigger",
+          "value": "trigger"
+        }
+      ]
+    },
+    "::msm::games::CheckpointsMechanic": {
+      "fields": [
+        {
+          "desc": "The checkpoints, in order.",
+          "key": "checkpoints",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::Checkpoint"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The finish.",
+          "key": "finish",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::GameBox"
+          }
+        },
+        {
+          "desc": "A box that sends a runner who falls into it back; absent means none.",
+          "key": "fall",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::GameBox"
+          }
+        },
+        {
+          "desc": "The ways back to the last checkpoint.",
+          "key": "back",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::CheckpointBack"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4
+            }
+          }
+        },
+        {
+          "desc": "The item used to go back, for `item`; defaults to `minecraft:carrot_on_a_stick`.",
+          "key": "back_item",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Whether each runner's best time is kept.",
+          "key": "keep_best",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::CollisionRule": {
       "enumKind": "string",
       "kind": "enum",
@@ -19840,6 +20110,70 @@
         }
       ]
     },
+    "::msm::games::DefeatsWhen": {
+      "fields": [
+        {
+          "desc": "The mob's type.",
+          "key": "entity_type",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "entity_type"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "How many, 1 to 1,000; defaults to 1.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 1000,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::DialogThen": {
+      "fields": [
+        {
+          "desc": "The dialog (a dialog id of the project or the game).",
+          "key": "dialog",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "dialog"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::Difficulty": {
       "enumKind": "string",
       "kind": "enum",
@@ -19861,6 +20195,149 @@
           "value": "hard"
         }
       ]
+    },
+    "::msm::games::DisguiseAs": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "A block.",
+          "identifier": "Block",
+          "value": "block"
+        },
+        {
+          "desc": "A mob.",
+          "identifier": "Mob",
+          "value": "mob"
+        }
+      ]
+    },
+    "::msm::games::DisguiseMechanic": {
+      "fields": [
+        {
+          "desc": "The hiders' role (an `id` of the game's `roles`).",
+          "key": "role",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What they look like.",
+          "key": "as",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::DisguiseAs"
+          }
+        },
+        {
+          "desc": "The block, for `block`, such as `minecraft:oak_leaves`.",
+          "key": "block",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "block"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "The block's state, for `block`, such as `persistent` set to `true`.",
+          "key": "block_state",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "fields": [
+              {
+                "key": {
+                  "kind": "string"
+                },
+                "kind": "pair",
+                "type": {
+                  "kind": "string"
+                }
+              }
+            ],
+            "kind": "struct"
+          }
+        },
+        {
+          "desc": "The mob, for `mob`, such as `minecraft:pig`. It stays still and can be hit.",
+          "key": "mob",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "entity_type"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "How a hider is found.",
+          "key": "found_by",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::FoundBy"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What happens to a hider who is found.",
+          "key": "when_found",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::WhenFound"
+          }
+        },
+        {
+          "desc": "The role a found hider joins, for `seeker` (an `id` of the game's `roles`).",
+          "key": "seeker_role",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::games::EliminationMechanic": {
       "fields": [
@@ -19892,6 +20369,41 @@
           "kind": "pair",
           "type": {
             "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::EntersAreaWhen": {
+      "fields": [
+        {
+          "desc": "The area (an `msm:area` id of the project).",
+          "key": "area",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::ExperienceThen": {
+      "fields": [
+        {
+          "desc": "How many points, 1 to 100,000.",
+          "key": "amount",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100000,
+              "min": 1
+            }
           }
         }
       ],
@@ -19943,6 +20455,27 @@
           }
         }
       ],
+      "kind": "struct"
+    },
+    "::msm::games::FinishesStepWhen": {
+      "fields": [
+        {
+          "desc": "The step (an `id` of the story's `steps`).",
+          "key": "step",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::FirstToFinishWin": {
+      "fields": [],
       "kind": "struct"
     },
     "::msm::games::FixedNumberFormat": {
@@ -20102,6 +20635,32 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::FoundBy": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "A seeker hits the disguise.",
+          "identifier": "Hit",
+          "value": "hit"
+        },
+        {
+          "desc": "A seeker uses (right-clicks) the disguise.",
+          "identifier": "Use",
+          "value": "use"
+        },
+        {
+          "desc": "A seeker's arrow hits the hider.",
+          "identifier": "Arrow",
+          "value": "arrow"
+        },
+        {
+          "desc": "A seeker hits the hider's own invisible body.",
+          "identifier": "BodyHit",
+          "value": "body_hit"
+        }
+      ]
+    },
     "::msm::games::Game": {
       "fields": [
         {
@@ -20205,6 +20764,29 @@
               "kind": 0,
               "max": 32
             }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::GameBox": {
+      "fields": [
+        {
+          "desc": "One corner.",
+          "key": "from",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The opposite corner.",
+          "key": "to",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
           }
         }
       ],
@@ -20579,6 +21161,119 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::GiveThen": {
+      "fields": [
+        {
+          "desc": "The kit (an `msm:kit` id of the project); absent means `item`.",
+          "key": "kit",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The item, when there is no kit.",
+          "key": "item",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "How many of the item, 1 to 99; defaults to 1.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 99,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::GivenWhen": {
+      "fields": [],
+      "kind": "struct"
+    },
+    "::msm::games::GraceMechanic": {
+      "fields": [
+        {
+          "desc": "How long, 1 to 3,600 seconds.",
+          "key": "seconds",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 3600,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::HasItemWhen": {
+      "fields": [
+        {
+          "desc": "The item.",
+          "key": "item",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Custom data the item must carry (SNBT text such as `{my_key:1b}`); absent means any.",
+          "key": "custom_data",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::HeadStartMechanic": {
       "fields": [
         {
@@ -20609,6 +21304,35 @@
         {
           "desc": "Whether the held players are also blinded.",
           "key": "blind",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::HealingMechanic": {
+      "fields": [
+        {
+          "desc": "Whether health comes back by itself when players are fed.",
+          "key": "natural",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Whether each player's health is shown under their name.",
+          "key": "under_names",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Whether each player's health is shown in the player list.",
+          "key": "in_list",
           "kind": "pair",
           "type": {
             "kind": "boolean"
@@ -21185,6 +21909,145 @@
             "kind": "reference",
             "path": "::msm::games::LobbyTeams"
           }
+        },
+        {
+          "desc": "Places in the lobby that put a player who walks in on a team; absent means none.",
+          "key": "team_areas",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::LobbyTeamArea"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "How players say they are ready; absent means a round starts without asking.",
+          "key": "ready",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::LobbyReady"
+          }
+        },
+        {
+          "desc": "A board on the screen with each player's score or best time; absent means none.",
+          "key": "board",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::LobbyBoard"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::LobbyBoard": {
+      "fields": [
+        {
+          "desc": "The score shown (an `msm:objective` id of the project).",
+          "key": "objective",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What the numbers mean.",
+          "key": "shows",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BoardShows"
+          }
+        },
+        {
+          "desc": "Where it is shown.",
+          "key": "slot",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BoardSlot"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::LobbyReady": {
+      "fields": [
+        {
+          "desc": "How a player says it.",
+          "key": "by",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::ReadyBy"
+          }
+        },
+        {
+          "desc": "How many must be ready.",
+          "key": "needed",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::ReadyNeeded"
+          }
+        },
+        {
+          "desc": "How many players, for `count`, 1 to 100.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::LobbyTeamArea": {
+      "fields": [
+        {
+          "desc": "The team (an `msm:team` id of the project).",
+          "key": "team",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The place (an `msm:area` id of the project).",
+          "key": "area",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
         }
       ],
       "kind": "struct"
@@ -21210,6 +22073,165 @@
         }
       ]
     },
+    "::msm::games::LootArea": {
+      "fields": [
+        {
+          "desc": "The area (an `msm:area` id of the project).",
+          "key": "area",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The loot table its chests are filled from.",
+          "key": "loot_table",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "loot_table"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::LootChest": {
+      "fields": [
+        {
+          "desc": "Where the chest is.",
+          "key": "at",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The loot table it is filled from.",
+          "key": "loot_table",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "loot_table"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::LootRefillMechanic": {
+      "fields": [
+        {
+          "desc": "Chests by their place.",
+          "key": "chests",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::LootChest"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 1024,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Every chest in these areas.",
+          "key": "areas",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::LootArea"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "How often they are filled again during a round, 10 to 3,600 seconds; absent means only\nat the start.",
+          "key": "every_seconds",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 3600,
+              "min": 10
+            }
+          }
+        },
+        {
+          "desc": "Whether the arena is kept loaded, so a refill reaches chests nobody is near.",
+          "key": "keep_loaded",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::LootThen": {
+      "fields": [
+        {
+          "desc": "The loot table.",
+          "key": "loot_table",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "loot_table"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::Mechanic": {
       "fields": [
         {
@@ -21217,8 +22239,17 @@
           "key": "type",
           "kind": "pair",
           "type": {
-            "kind": "reference",
-            "path": "::msm::games::MechanicType"
+            "kind": "union",
+            "members": [
+              {
+                "kind": "reference",
+                "path": "::msm::games::MechanicType"
+              },
+              {
+                "kind": "reference",
+                "path": "::msm::games::MoreMechanicType"
+              }
+            ]
           }
         },
         {
@@ -21297,6 +22328,93 @@
           "value": "kit_on"
         }
       ]
+    },
+    "::msm::games::MoreMechanicType": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Each player or team starts at a spot of its own, an island placed there if you like.",
+          "identifier": "StartSpots",
+          "value": "start_spots"
+        },
+        {
+          "desc": "Chests filled again from loot tables at the start and every few seconds.",
+          "identifier": "LootRefill",
+          "value": "loot_refill"
+        },
+        {
+          "desc": "A time at the start when players cannot hurt each other.",
+          "identifier": "Grace",
+          "value": "grace"
+        },
+        {
+          "desc": "Whether health comes back by itself, and where it is shown.",
+          "identifier": "Healing",
+          "value": "healing"
+        },
+        {
+          "desc": "A floor that disappears under runners a moment after they step on it.",
+          "identifier": "VanishingFloor",
+          "value": "vanishing_floor"
+        },
+        {
+          "desc": "Checkpoints in order, a finish and best times.",
+          "identifier": "Checkpoints",
+          "value": "checkpoints"
+        },
+        {
+          "desc": "Roles only their own players know.",
+          "identifier": "SecretRoles",
+          "value": "secret_roles"
+        },
+        {
+          "desc": "Hiders look like a block or a mob.",
+          "identifier": "Disguise",
+          "value": "disguise"
+        },
+        {
+          "desc": "A walled plot for each builder.",
+          "identifier": "Plots",
+          "value": "plots"
+        },
+        {
+          "desc": "A theme picked at random for each round.",
+          "identifier": "Themes",
+          "value": "themes"
+        },
+        {
+          "desc": "Everyone scores each build.",
+          "identifier": "Voting",
+          "value": "voting"
+        }
+      ]
+    },
+    "::msm::games::MostPointsWin": {
+      "fields": [
+        {
+          "desc": "The score counted (an `msm:objective` id of the project).",
+          "key": "objective",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether a player's own score or the sum of a team's scores counts.",
+          "key": "by",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::WinBy"
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::games::NameTagVisibility": {
       "enumKind": "string",
@@ -21843,6 +22961,61 @@
         }
       ]
     },
+    "::msm::games::PersonLook": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "A villager standing still.",
+          "identifier": "Villager",
+          "value": "villager"
+        },
+        {
+          "desc": "A mob standing still (`mob`).",
+          "identifier": "Mob",
+          "value": "mob"
+        },
+        {
+          "desc": "Nothing: only the place a player talks to.",
+          "identifier": "None",
+          "value": "none"
+        }
+      ]
+    },
+    "::msm::games::PlaceBuildingThen": {
+      "fields": [
+        {
+          "desc": "The building (a structure template id).",
+          "key": "structure",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "structure"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Where its corner goes.",
+          "key": "at",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::PlayerCount": {
       "fields": [
         {
@@ -21873,6 +23046,141 @@
         }
       ],
       "kind": "struct"
+    },
+    "::msm::games::PlotsMechanic": {
+      "fields": [
+        {
+          "desc": "Where the first plot's lowest corner is.",
+          "key": "origin",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "How wide and deep each plot is, 4 to 64 blocks.",
+          "key": "size",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 4
+            }
+          }
+        },
+        {
+          "desc": "How high each plot is, 4 to 128 blocks.",
+          "key": "height",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 128,
+              "min": 4
+            }
+          }
+        },
+        {
+          "desc": "How many plots, 1 to 64.",
+          "key": "count",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "How many plots in a row, 1 to 16.",
+          "key": "per_row",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The space between plots, 0 to 32 blocks.",
+          "key": "gap",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 32,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "How often the walls are built again, 1 to 600 seconds.",
+          "key": "rewall_seconds",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 600,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether a builder who leaves their plot is moved back.",
+          "key": "move_back",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Whether the plots are cleared between rounds.",
+          "key": "reset_between_rounds",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::ReadyBy": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The player types `/trigger` with the game's ready word.",
+          "identifier": "Trigger",
+          "value": "trigger"
+        }
+      ]
+    },
+    "::msm::games::ReadyNeeded": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Everyone in the lobby.",
+          "identifier": "All",
+          "value": "all"
+        },
+        {
+          "desc": "At least `count` players.",
+          "identifier": "Count",
+          "value": "count"
+        }
+      ]
     },
     "::msm::games::ReviveItem": {
       "fields": [
@@ -22157,6 +23465,56 @@
         }
       ]
     },
+    "::msm::games::RunFunctionThen": {
+      "fields": [
+        {
+          "desc": "The function.",
+          "key": "function",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "function"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::SayThen": {
+      "fields": [
+        {
+          "desc": "The lines, in order.",
+          "key": "lines",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "string",
+              "lengthRange": {
+                "kind": 0,
+                "min": 1
+              }
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::ScoreTargetWin": {
       "fields": [
         {
@@ -22190,6 +23548,122 @@
           "type": {
             "kind": "reference",
             "path": "::msm::games::WinBy"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::SecretAtDeath": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "They keep them (nothing is dropped for others to see).",
+          "identifier": "Keep",
+          "value": "keep"
+        },
+        {
+          "desc": "They are cleared.",
+          "identifier": "Clear",
+          "value": "clear"
+        }
+      ]
+    },
+    "::msm::games::SecretRoleTitle": {
+      "fields": [
+        {
+          "desc": "The role (an `id` of the game's `roles`).",
+          "key": "role",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The big title, such as \"Murderer\".",
+          "key": "title",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The line under it; absent means none.",
+          "key": "subtitle",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::SecretRolesMechanic": {
+      "fields": [
+        {
+          "desc": "The secret roles (`id`s of the game's `roles`).",
+          "key": "roles",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "string",
+              "lengthRange": {
+                "kind": 0,
+                "min": 1
+              }
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What each role's players are shown.",
+          "key": "titles",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::SecretRoleTitle"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16
+            }
+          }
+        },
+        {
+          "desc": "Whether advancement and death messages are turned off for the round and back on after.",
+          "key": "quiet",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "What happens to a player's items when they die.",
+          "key": "at_death",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::SecretAtDeath"
           }
         }
       ],
@@ -22490,6 +23964,115 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::StartSpot": {
+      "fields": [
+        {
+          "desc": "Where the player or team starts.",
+          "key": "at",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "An island placed for the spot when a round starts (a structure template id); absent means\nnone.",
+          "key": "island",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "structure"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Where the island's corner goes; defaults to `at`.",
+          "key": "island_at",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StartSpotFor": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "One player a spot.",
+          "identifier": "Player",
+          "value": "player"
+        },
+        {
+          "desc": "One team a spot.",
+          "identifier": "Team",
+          "value": "team"
+        }
+      ]
+    },
+    "::msm::games::StartSpotsMechanic": {
+      "fields": [
+        {
+          "desc": "The spots, given out in order.",
+          "key": "spots",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::StartSpot"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether a spot is for one player or one team.",
+          "key": "per",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StartSpotFor"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StartTimerThen": {
+      "fields": [
+        {
+          "desc": "The timer (an `msm:timer` id of the project).",
+          "key": "timer",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::StartWhen": {
       "enumKind": "string",
       "kind": "enum",
@@ -22503,6 +24086,487 @@
           "desc": "While the world generates, by a `dimension_origin` structure set (Advanced). The game\nrotates the piece at random about `at`, and nothing is placed with \"Generate structures\"\noff.",
           "identifier": "WorldGeneration",
           "value": "world_generation"
+        }
+      ]
+    },
+    "::msm::games::Story": {
+      "fields": [
+        {
+          "desc": "The story's name, as players see it.",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Its tab in the advancements screen.",
+          "key": "tab",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StoryTab"
+          }
+        },
+        {
+          "desc": "When it starts.",
+          "key": "start",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StoryStart"
+          }
+        },
+        {
+          "desc": "The people players talk to.",
+          "key": "people",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::StoryPerson"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 32
+            }
+          }
+        },
+        {
+          "desc": "The steps.",
+          "key": "steps",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::StoryStep"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether a player can start it again once it is finished.",
+          "key": "repeatable",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryPerson": {
+      "fields": [
+        {
+          "desc": "The person's id, used by the story's steps: lower case letters, digits and `_`.",
+          "key": "id",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "max": 32,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The person's name, as players see it.",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What they look like.",
+          "key": "look",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::PersonLook"
+          }
+        },
+        {
+          "desc": "The mob, for `mob`, such as `minecraft:pillager`.",
+          "key": "mob",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "entity_type"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Where they stand.",
+          "key": "at",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "What they say when a player talks to them, line by line.",
+          "key": "lines",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "string"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryStart": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "When a player joins the world for the first time.",
+          "identifier": "FirstJoin",
+          "value": "first_join"
+        },
+        {
+          "desc": "When the mod's game starts a round.",
+          "identifier": "GameStart",
+          "value": "game_start"
+        },
+        {
+          "desc": "When a command, a Rules step or a button starts it (the story's `start` function).",
+          "identifier": "Command",
+          "value": "command"
+        }
+      ]
+    },
+    "::msm::games::StoryStep": {
+      "fields": [
+        {
+          "desc": "The step's id, used by the story's other steps: lower case letters, digits and `_`.",
+          "key": "id",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "max": 32,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The step's title, as the advancements screen shows it.",
+          "key": "title",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The line under the title.",
+          "key": "description",
+          "kind": "pair",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Whether the step is hidden in the advancements screen until it is finished.",
+          "key": "hidden",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "The step it comes after (an `id` of the story's `steps`); absent means it is the first.\nEach step checks this itself: a step is only finished once the one before it is.",
+          "key": "after",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What finishes it.",
+          "key": "when",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StoryWhen"
+          }
+        },
+        {
+          "desc": "What happens then, in order.",
+          "key": "then",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::StoryThen"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16
+            }
+          }
+        },
+        {
+          "desc": "Whether the player sees a toast when it is finished.",
+          "key": "toast",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Whether everyone is told in the chat when it is finished; off unless you turn it on.",
+          "key": "announce",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryTab": {
+      "fields": [
+        {
+          "desc": "The tab's title.",
+          "key": "title",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The line under the title.",
+          "key": "description",
+          "kind": "pair",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "The item shown on the tab.",
+          "key": "icon",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "The tab's background picture, such as `minecraft:gui/advancements/backgrounds/stone`;\nabsent means the game's own.",
+          "key": "background",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryThen": {
+      "fields": [
+        {
+          "desc": "What happens.",
+          "key": "type",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StoryThenType"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "dispatcher",
+            "parallelIndices": [
+              {
+                "accessor": ["type"],
+                "kind": "dynamic"
+              }
+            ],
+            "registry": "msm:story_then"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryThenType": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Lines shown to the player.",
+          "identifier": "Say",
+          "value": "say"
+        },
+        {
+          "desc": "A dialog opens.",
+          "identifier": "Dialog",
+          "value": "dialog"
+        },
+        {
+          "desc": "The player gets a kit or an item.",
+          "identifier": "Give",
+          "value": "give"
+        },
+        {
+          "desc": "The player is moved.",
+          "identifier": "Teleport",
+          "value": "teleport"
+        },
+        {
+          "desc": "A timer starts.",
+          "identifier": "StartTimer",
+          "value": "start_timer"
+        },
+        {
+          "desc": "A building is placed.",
+          "identifier": "PlaceBuilding",
+          "value": "place_building"
+        },
+        {
+          "desc": "A function runs.",
+          "identifier": "RunFunction",
+          "value": "run_function"
+        },
+        {
+          "desc": "The player gets experience.",
+          "identifier": "Experience",
+          "value": "experience"
+        },
+        {
+          "desc": "The player gets loot from a loot table.",
+          "identifier": "Loot",
+          "value": "loot"
+        }
+      ]
+    },
+    "::msm::games::StoryWhen": {
+      "fields": [
+        {
+          "desc": "What finishes it.",
+          "key": "type",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::StoryWhenType"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "dispatcher",
+            "parallelIndices": [
+              {
+                "accessor": ["type"],
+                "kind": "dynamic"
+              }
+            ],
+            "registry": "msm:story_when"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::StoryWhenType": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "A player walks into an area.",
+          "identifier": "EntersArea",
+          "value": "enters_area"
+        },
+        {
+          "desc": "A player talks to a person of the story.",
+          "identifier": "TalksTo",
+          "value": "talks_to"
+        },
+        {
+          "desc": "A player has an item.",
+          "identifier": "HasItem",
+          "value": "has_item"
+        },
+        {
+          "desc": "A player defeats mobs of a type.",
+          "identifier": "Defeats",
+          "value": "defeats"
+        },
+        {
+          "desc": "Another step of the story is finished.",
+          "identifier": "FinishesStep",
+          "value": "finishes_step"
+        },
+        {
+          "desc": "A function or a Rules step gives it.",
+          "identifier": "Given",
+          "value": "given"
         }
       ]
     },
@@ -22534,6 +24598,23 @@
           "optional": true,
           "type": {
             "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::TalksToWhen": {
+      "fields": [
+        {
+          "desc": "The person (an `id` of the story's `people`).",
+          "key": "person",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
           }
         }
       ],
@@ -22760,6 +24841,80 @@
           "value": "reset"
         }
       ]
+    },
+    "::msm::games::TeleportThen": {
+      "fields": [
+        {
+          "desc": "Where the player goes.",
+          "key": "at",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::Theme": {
+      "fields": [
+        {
+          "desc": "The theme, as players see it, such as \"A castle\".",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "How likely it is, 1 to 100, against the others.",
+          "key": "weight",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::ThemesMechanic": {
+      "fields": [
+        {
+          "desc": "The themes.",
+          "key": "themes",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::Theme"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether the theme is shown as a title when it is picked.",
+          "key": "show_title",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::games::TimeUpWinner": {
       "enumKind": "string",
@@ -23060,6 +25215,111 @@
         }
       ]
     },
+    "::msm::games::VanishingFloorMechanic": {
+      "fields": [
+        {
+          "desc": "The floors, top to bottom (`msm:area` ids of the project).",
+          "key": "floors",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "string",
+              "lengthRange": {
+                "kind": 0,
+                "min": 1
+              }
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 8,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The floors' block, such as `minecraft:white_wool`.",
+          "key": "block",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "block"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "How long a stepped block stays before it disappears, 1 to 100 ticks (20 a second).",
+          "key": "delay_ticks",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether a disappearing block falls as it goes (a look only; it doubles the work each tick).",
+          "key": "falling",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::VotingMechanic": {
+      "fields": [
+        {
+          "desc": "The highest score a vote can give, 2 to 10 (the lowest is 1).",
+          "key": "highest",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 10,
+              "min": 2
+            }
+          }
+        },
+        {
+          "desc": "How long each plot is judged, 5 to 120 seconds.",
+          "key": "seconds_per_plot",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 120,
+              "min": 5
+            }
+          }
+        },
+        {
+          "desc": "Whether a builder's vote for their own plot is left out.",
+          "key": "skip_own",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::WeightedBlock": {
       "fields": [
         {
@@ -23134,6 +25394,22 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::WhenFound": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "They are out.",
+          "identifier": "Out",
+          "value": "out"
+        },
+        {
+          "desc": "They become a seeker.",
+          "identifier": "Seeker",
+          "value": "seeker"
+        }
+      ]
+    },
     "::msm::games::WinBy": {
       "enumKind": "string",
       "kind": "enum",
@@ -23203,6 +25479,16 @@
           "desc": "The round ends when a timer runs out.",
           "identifier": "TimerEnds",
           "value": "timer_ends"
+        },
+        {
+          "desc": "The first player to reach the finish of the `checkpoints` mechanic wins.",
+          "identifier": "FirstToFinish",
+          "value": "first_to_finish"
+        },
+        {
+          "desc": "When the round ends, the player or team with the highest score wins; a tie keeps the\nfirst found.",
+          "identifier": "MostPoints",
+          "value": "most_points"
         }
       ]
     },
@@ -32404,6 +34690,14 @@
         "kind": "reference",
         "path": "::msm::games::BorderMechanic"
       },
+      "checkpoints": {
+        "kind": "reference",
+        "path": "::msm::games::CheckpointsMechanic"
+      },
+      "disguise": {
+        "kind": "reference",
+        "path": "::msm::games::DisguiseMechanic"
+      },
       "elimination": {
         "kind": "reference",
         "path": "::msm::games::EliminationMechanic"
@@ -32420,9 +34714,17 @@
         "kind": "reference",
         "path": "::msm::games::GeneratorsMechanic"
       },
+      "grace": {
+        "kind": "reference",
+        "path": "::msm::games::GraceMechanic"
+      },
       "head_start": {
         "kind": "reference",
         "path": "::msm::games::HeadStartMechanic"
+      },
+      "healing": {
+        "kind": "reference",
+        "path": "::msm::games::HealingMechanic"
       },
       "hearts": {
         "kind": "reference",
@@ -32432,17 +34734,45 @@
         "kind": "reference",
         "path": "::msm::games::KitOnMechanic"
       },
+      "loot_refill": {
+        "kind": "reference",
+        "path": "::msm::games::LootRefillMechanic"
+      },
+      "plots": {
+        "kind": "reference",
+        "path": "::msm::games::PlotsMechanic"
+      },
+      "secret_roles": {
+        "kind": "reference",
+        "path": "::msm::games::SecretRolesMechanic"
+      },
       "shop": {
         "kind": "reference",
         "path": "::msm::games::ShopMechanic"
+      },
+      "start_spots": {
+        "kind": "reference",
+        "path": "::msm::games::StartSpotsMechanic"
       },
       "team_base": {
         "kind": "reference",
         "path": "::msm::games::TeamBaseMechanic"
       },
+      "themes": {
+        "kind": "reference",
+        "path": "::msm::games::ThemesMechanic"
+      },
       "tracker": {
         "kind": "reference",
         "path": "::msm::games::TrackerMechanic"
+      },
+      "vanishing_floor": {
+        "kind": "reference",
+        "path": "::msm::games::VanishingFloorMechanic"
+      },
+      "voting": {
+        "kind": "reference",
+        "path": "::msm::games::VotingMechanic"
       }
     },
     "msm:game_rule_kind": {
@@ -32460,9 +34790,17 @@
         "kind": "reference",
         "path": "::msm::games::AdvancementWin"
       },
+      "first_to_finish": {
+        "kind": "reference",
+        "path": "::msm::games::FirstToFinishWin"
+      },
       "last_standing": {
         "kind": "reference",
         "path": "::msm::games::LastStandingWin"
+      },
+      "most_points": {
+        "kind": "reference",
+        "path": "::msm::games::MostPointsWin"
       },
       "role_dies": {
         "kind": "reference",
@@ -33148,7 +35486,71 @@
         "kind": "reference",
         "path": "::msm::rules::VehicleAmmoValue"
       }
+    },
+    "msm:story_then": {
+      "dialog": {
+        "kind": "reference",
+        "path": "::msm::games::DialogThen"
+      },
+      "experience": {
+        "kind": "reference",
+        "path": "::msm::games::ExperienceThen"
+      },
+      "give": {
+        "kind": "reference",
+        "path": "::msm::games::GiveThen"
+      },
+      "loot": {
+        "kind": "reference",
+        "path": "::msm::games::LootThen"
+      },
+      "place_building": {
+        "kind": "reference",
+        "path": "::msm::games::PlaceBuildingThen"
+      },
+      "run_function": {
+        "kind": "reference",
+        "path": "::msm::games::RunFunctionThen"
+      },
+      "say": {
+        "kind": "reference",
+        "path": "::msm::games::SayThen"
+      },
+      "start_timer": {
+        "kind": "reference",
+        "path": "::msm::games::StartTimerThen"
+      },
+      "teleport": {
+        "kind": "reference",
+        "path": "::msm::games::TeleportThen"
+      }
+    },
+    "msm:story_when": {
+      "defeats": {
+        "kind": "reference",
+        "path": "::msm::games::DefeatsWhen"
+      },
+      "enters_area": {
+        "kind": "reference",
+        "path": "::msm::games::EntersAreaWhen"
+      },
+      "finishes_step": {
+        "kind": "reference",
+        "path": "::msm::games::FinishesStepWhen"
+      },
+      "given": {
+        "kind": "reference",
+        "path": "::msm::games::GivenWhen"
+      },
+      "has_item": {
+        "kind": "reference",
+        "path": "::msm::games::HasItemWhen"
+      },
+      "talks_to": {
+        "kind": "reference",
+        "path": "::msm::games::TalksToWhen"
+      }
     }
   },
-  "ref": "msm-mcdoc:sha256:bd351c32eb44a664d4344be95f8adc019f7ab58681f20a5903bd3013f6f58bf8"
+  "ref": "msm-mcdoc:sha256:0de10bc729f9d246c79994545c51bf8bc7b9b3605b7fb98eca2b9144a6ebd74d"
 }
