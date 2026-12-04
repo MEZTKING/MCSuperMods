@@ -11,6 +11,10 @@
  *   the project.
  * - `template-too-large` (warning): a structure template larger than 48 blocks on an axis.
  *
+ * - the command block checks (B743, `validators-command-blocks.ts`, loaded on demand):
+ *   `command-block-unreadable`, `command-block-empty`, `command-block-unknown-command`,
+ *   `command-block-alone`, `command-block-never-starts`.
+ *
  * `structures.newer-data-version` is reported by the importers, not here. Unknown ids stay
  * `schema.unknown-id` warnings of the registry index.
  */
@@ -211,6 +215,18 @@ export const templateSizeValidator: ProjectValidator = {
   },
 };
 
+/**
+ * The command block checks (B743): each command block of a template, its command, its condition
+ * and its chain (`validators-command-blocks.ts`, loaded on demand so the app's first paint does
+ * not carry it).
+ */
+export const commandBlocksValidator: ProjectValidator = {
+  id: 'msm.structures.command-blocks',
+  kinds: [STRUCTURE_TEMPLATE_KIND, 'msm:command'],
+  validate: (input) =>
+    import('./validators-command-blocks').then((module) => module.commandBlockProblems(input)),
+};
+
 /** Every validator of this plugin. */
 export const structureValidators: readonly ProjectValidator[] = Object.freeze([
   setSpacingValidator,
@@ -218,4 +234,5 @@ export const structureValidators: readonly ProjectValidator[] = Object.freeze([
   poolEmptyValidator,
   jigsawTargetValidator,
   templateSizeValidator,
+  commandBlocksValidator,
 ]);

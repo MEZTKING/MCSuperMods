@@ -11,7 +11,7 @@ describe('@msm/plugin-structures', () => {
     expect(Object.isFrozen(plugin)).toBe(true);
   });
 
-  it('contributes the five kinds, two importers, two exporters and five validators', () => {
+  it('contributes the five kinds, two importers, two exporters and six validators', () => {
     expect(plugin.contributes.elementKinds?.map((kind) => kind.id)).toEqual([
       'minecraft:structure_template',
       'minecraft:worldgen/template_pool',
@@ -33,6 +33,7 @@ describe('@msm/plugin-structures', () => {
       'msm.structures.pool-empty',
       'msm.structures.jigsaw-target-missing',
       'msm.structures.template-too-large',
+      'msm.structures.command-blocks',
     ]);
   });
 

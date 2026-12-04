@@ -25,11 +25,12 @@ const {
   ...FIRST_TARGET
 } = (builtInTargets[0] as TargetBundle).target;
 
-/** The nine template ids, in picker order (plan D9). */
+/** The ten template ids, in picker order (plan D9; the command chain, B743). */
 const IDS = [
   'structure_template_platform',
   'structure_template_jigsaw_hut',
   'structure_template_path',
+  'command_chain',
   'template_pool',
   'template_pool_terminators',
   'structure_jigsaw',
@@ -67,7 +68,7 @@ function contextFor(
 }
 
 describe('structures templates', () => {
-  it('has the nine ids in picker order, unique, and contributed by the plugin', () => {
+  it('has the ten ids in picker order, unique, and contributed by the plugin', () => {
     expect(structureTemplates.map((template) => template.id)).toEqual(IDS);
     expect(new Set(IDS).size).toBe(IDS.length);
     expect(plugin.contributes.elementTemplates?.map((template) => template.id)).toEqual(IDS);
