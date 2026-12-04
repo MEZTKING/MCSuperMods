@@ -310,8 +310,43 @@ const FULL_DATA = {
       size: 500,
       centre: [0, 0],
       shrink: { to: 50, seconds: 600, after_seconds: 60 },
+      damage: { amount: 0.5, buffer: 2 },
+      warning: { distance: 5, seconds: 15 },
     },
     { type: 'kit_on', start: 'demo:fighter', respawn: 'demo:fighter' },
+    // Batch 2's mechanics listed so far (B748), after batch 1's so their indexes stay.
+    {
+      type: 'disguise',
+      role: 'runner',
+      as: 'block',
+      block: 'minecraft:oak_leaves',
+      block_state: { persistent: 'true' },
+      mob: 'minecraft:pig',
+      found_by: ['hit', 'use', 'arrow', 'body_hit'],
+      when_found: 'seeker',
+      seeker_role: 'hunter',
+    },
+    {
+      type: 'plots',
+      origin: [0, 100, 20],
+      size: 16,
+      height: 24,
+      count: 4,
+      per_row: 2,
+      gap: 3,
+      rewall_seconds: 5,
+      move_back: true,
+      reset_between_rounds: true,
+    },
+    {
+      type: 'themes',
+      themes: [
+        { name: 'A castle', weight: 2 },
+        { name: 'A ship', weight: 1 },
+      ],
+      show_title: true,
+    },
+    { type: 'voting', highest: 5, seconds_per_plot: 20, skip_own: true },
   ],
 };
 const full = () =>
@@ -772,10 +807,13 @@ describe('the hub', () => {
   });
 });
 
-describe("batch 2's mechanics before their briefs (B741)", () => {
+describe("batch 2's mechanics as their briefs list them (B741, B748)", () => {
   const BATCH_2 = MECHANIC_ORDER.slice(11);
 
-  it('knows all eleven, none offered yet, each with a default the schema accepts', () => {
+  it('knows all eleven, each offered once its brief lists it, each with a default the schema accepts', () => {
+    for (const type of ['disguise', 'plots', 'themes', 'voting'] as const) {
+      expect(MECHANIC_OFFERED[type], type).toBe(true);
+    }
     expect(BATCH_2).toEqual([
       'start_spots',
       'loot_refill',
@@ -791,7 +829,8 @@ describe("batch 2's mechanics before their briefs (B741)", () => {
     ]);
     const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
     for (const type of MECHANIC_ORDER) {
-      expect(MECHANIC_OFFERED[type], type).toBe(!BATCH_2.includes(type));
+      // Batch 1's are always offered; batch 2's as their section files list them (B746 to B748).
+      if (!BATCH_2.includes(type)) expect(MECHANIC_OFFERED[type], type).toBe(true);
       const mechanic = mechanicDefault(type, {
         ...mechanicContext(project, LIFESTEAL_DATA),
         roles: ['hider', 'seeker'],
@@ -803,14 +842,28 @@ describe("batch 2's mechanics before their briefs (B741)", () => {
     }
   });
 
-  it('does not offer them in Add something, and shows one a game has with a plain line', async () => {
+  it('does not offer the unlisted ones in Add something, and shows one a game has with a plain line', async () => {
+    const unlisted = BATCH_2.filter((type) => !MECHANIC_OFFERED[type]);
+    const kept = unlisted[0];
     const game = lifesteal();
-    (game.data as { mechanics: Json[] }).mechanics.push({ type: 'grace', seconds: 60 });
-    renderGame(game);
+    if (kept !== undefined) {
+      (game.data as { mechanics: Json[] }).mechanics.push(
+        mechanicDefault(kept, {
+          ...mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA),
+          roles: ['hider', 'seeker'],
+        }),
+      );
+    }
+    renderGame(game, PIECES);
     await find('game-studio');
-    for (const type of BATCH_2) expect(screen.queryByTestId(`game-add-${type}`)).toBeNull();
+    for (const type of BATCH_2) {
+      expect(screen.queryByTestId(`game-add-${type}`) === null, type).toBe(!MECHANIC_OFFERED[type]);
+    }
     expect(screen.getByTestId('game-add-fall_out')).toBeTruthy();
-    expect(screen.getByTestId('game-grace-not-ready').textContent).toMatch(/not ready yet/);
-    expect(screen.getByTestId('game-take-out-grace')).toBeTruthy();
+    if (kept !== undefined) {
+      const id = kept.replaceAll('_', '-');
+      expect(screen.getByTestId(`game-${id}-not-ready`).textContent).toMatch(/not ready yet/);
+      expect(screen.getByTestId(`game-take-out-${kept}`)).toBeTruthy();
+    }
   });
 });
