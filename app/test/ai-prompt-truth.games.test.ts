@@ -77,17 +77,10 @@ interface GamesSources {
 }
 
 /**
- * The Game and map Studio's kinds `msm:game` and `msm:kit` (ADR 0132) are named by their own
+ * The Game and map Studio's kinds `msm:game`, `msm:kit` and `msm:story` (ADR 0132) are named by their own
  * topic (`game-studio.ts`, B738) and checked by `ai-prompt-truth.game-studio.test.ts`.
  */
 const STUDIO_KINDS: readonly string[] = GAME_STUDIO_PROMPT_KINDS;
-
-/**
- * Kinds listed before the prompt names them: `msm:story` (listed by B742; B749 part 3 writes its
- * topic lines and removes it from here). Leaving a kind here past B749 makes this check toothless
- * for it, so B749's exit criteria include this list being empty.
- */
-const AWAITING_PROMPT: readonly string[] = ['msm:story'];
 
 function gamesSources(): GamesSources {
   const files = Object.fromEntries(
@@ -96,9 +89,7 @@ function gamesSources(): GamesSources {
   const games = libraryStarters.filter((starter) => starter.creator?.group === 'games');
   return {
     files,
-    kinds: GAMES_KIND_IDS.filter(
-      (kind) => !STUDIO_KINDS.includes(kind) && !AWAITING_PROMPT.includes(kind),
-    ),
+    kinds: GAMES_KIND_IDS.filter((kind) => !STUDIO_KINDS.includes(kind)),
     flows: games.map((starter) => starter.id),
     jarFlows: games.filter((starter) => starter.supports !== undefined).map((s) => s.id),
     flowTitles: Object.fromEntries(games.map((starter) => [starter.id, starter.title])),

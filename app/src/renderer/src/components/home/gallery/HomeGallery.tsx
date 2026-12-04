@@ -702,7 +702,9 @@ export function HomeGallery(props: HomeGalleryProps) {
             <button
               type="button"
               className={primaryButtonClass}
-              aria-label={card.lead === 'game-hub' ? GAME_HUB_LEAD_TITLE : `Make this: ${card.title}`}
+              aria-label={
+                card.lead === 'game-hub' ? GAME_HUB_LEAD_TITLE : `Make this: ${card.title}`
+              }
               data-testid={`gallery-make-${card.id}`}
               onClick={() => props.onMake(card)}
             >

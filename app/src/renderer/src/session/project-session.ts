@@ -3751,7 +3751,10 @@ export class ProjectSession {
         ruleScripts.push({ element, source, problems });
       } else {
         this.#schemaProblems.set(id, problems);
-        if (hasCommandBlocks(element) && !problems.some((problem) => problem.severity === 'error')) {
+        if (
+          hasCommandBlocks(element) &&
+          !problems.some((problem) => problem.severity === 'error')
+        ) {
           commandBlocks.push({ element, problems });
         }
       }
@@ -3764,7 +3767,8 @@ export class ProjectSession {
     if (functions.length > 0) await this.#checkFunctions(functions, context, project, generation);
     if (scripts.length > 0) await this.#checkScripts(scripts, generation);
     if (ruleScripts.length > 0) await this.#checkRuleScripts(ruleScripts, generation);
-    if (commandBlocks.length > 0) await this.#checkCommandBlocks(commandBlocks, project, generation);
+    if (commandBlocks.length > 0)
+      await this.#checkCommandBlocks(commandBlocks, project, generation);
   }
 
   /**

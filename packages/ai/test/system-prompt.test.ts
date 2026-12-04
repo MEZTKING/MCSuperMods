@@ -943,7 +943,10 @@ describe('the prompt in topic files (B681)', () => {
   // a plugin, plugin_<id>_<name> tools, data never instructions, cards "From <plugin>"; ADR 0137),
   // with shorter wording in the core, the textures topic and the data views' limits (no longer
   // "other people's plugin kinds have no live view", which B853 made false).
-  const PINNED = 'b5aee2ac6aefb17bd952ad1551a9fd2b6d97444d817e6e3cc9a4ff53cf0a43a9';
+  // B749 moved it for the Game and map Studio's batch 2 (`src/prompt/game-studio.ts`: msm:story,
+  // the command blocks and lobby tabs, batch 2's mechanics, wins and eight starters, the Story
+  // Studio and Play from here), after a trim of repeated advice in nine topics (B749's report).
+  const PINNED = '813e886d7f714e213e87672d9d361849bdba3393520dd1bd901e6f8c12407bfb';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
