@@ -187,7 +187,13 @@ describe('the library search data', () => {
         starters: [...own.starters, ...BATCH_2_GAME_TYPE_IDS],
         questions: {
           ...own.questions,
-          ...Object.fromEntries(BATCH_2_GAME_TYPE_IDS.map((id) => [id, { game_name: [] }])),
+          // A type not listed yet asks only its name; a listed type's own questions are in `own`.
+          ...Object.fromEntries(
+            BATCH_2_GAME_TYPE_IDS.filter((id) => !batch2TypeListed(id)).map((id) => [
+              id,
+              { game_name: [] },
+            ]),
+          ),
         },
       },
       BUILT_IN_SEARCH_LIMITS,

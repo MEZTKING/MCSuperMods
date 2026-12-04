@@ -236,7 +236,7 @@ describe('the Lobby section 2', () => {
     expect(areas[0]?.getAttribute('fill')).not.toBe(areas[1]?.getAttribute('fill'));
     const teams = screen.getAllByTestId('game-lobby-scene-player').map((one) => one.dataset.team);
     expect([...teams].sort()).toEqual(['Blue', 'Blue', 'Red', 'Red']);
-    expect(screen.getByTestId('game-lobby-ready-count').textContent).toBe(
+    expect(screen.getByTestId('game-lobby-view-ready').textContent).toBe(
       'Ready: 4 of 4, and the countdown runs.',
     );
     const numbers = screen.getAllByTestId('game-lobby-board-number').map((one) => one.textContent);

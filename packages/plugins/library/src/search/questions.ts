@@ -315,13 +315,52 @@ const DIMENSION_BIOME: SearchQuestionHint = {
  * gives their hints in its brief's notes for the main session.
  */
 export const GAME_TYPE_QUESTIONS_2: Readonly<Record<string, Hints>> = {
-  'sky-battles': { game_name: NAME },
-  'tnt-run': { game_name: NAME },
+  // B749 from the notes of B746 and B747: the size, the floors and the way to play.
+  'sky-battles': {
+    game_name: NAME,
+    size: {
+      words: ['islands', 'how many islands', 'size'],
+      choiceWords: {
+        small: ['small', 'four islands', '4 islands'],
+        medium: ['medium', 'eight islands', '8 islands'],
+        large: ['large', 'big', 'twelve islands', '12 islands'],
+      },
+    },
+  },
+  'tnt-run': {
+    game_name: NAME,
+    floors: {
+      words: ['floors', 'how many floors', 'layers', 'levels'],
+      choiceWords: {
+        two: ['two floors', '2 floors', 'two layers', 'two levels'],
+        three: ['three floors', '3 floors', 'three layers', 'three levels'],
+      },
+    },
+  },
   'hide-and-seek': { game_name: NAME },
   'murder-mystery': { game_name: NAME },
   'build-battle': { game_name: NAME },
-  parkour: { game_name: NAME },
-  'survival-games': { game_name: NAME },
+  parkour: {
+    game_name: NAME,
+    way: {
+      words: ['played', 'race', 'free'],
+      choiceWords: {
+        race: ['race', 'first to the finish'],
+        free: ['free', 'any time', 'time trial', 'own pace'],
+      },
+    },
+  },
+  'survival-games': {
+    game_name: NAME,
+    size: {
+      words: ['players', 'how many players', 'pedestals', 'size'],
+      choiceWords: {
+        small: ['small', 'eight players', '8 players'],
+        medium: ['medium', 'sixteen players', '16 players'],
+        large: ['large', 'big', 'twenty four players', '24 players'],
+      },
+    },
+  },
   uhc: { game_name: NAME },
 };
 

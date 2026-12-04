@@ -441,7 +441,14 @@ export const BUILT_IN_COMMANDS: Readonly<
   gameHubCommandBlocks: {
     title: 'Command blocks of my game',
     sentence: 'In the Game and map Studio: the commands that run in your game, in plain words.',
-    words: ['game command blocks', 'command block chains', 'command builder'],
+    words: [
+      'game command blocks',
+      'command blocks',
+      'command block chains',
+      'command builder',
+      'make a chain',
+      'give me this block',
+    ],
   },
   gameHubMap: {
     title: 'Map maker: turn my game into a map',
@@ -453,12 +460,34 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Story of my map',
     sentence:
       'In the Game and map Studio: the goals of your map, its rewards and what players are told.',
-    words: ['game story', 'map story', 'quests', 'story'],
+    words: [
+      'game story',
+      'map story',
+      'make a story',
+      'quests',
+      'quest',
+      'quest log',
+      'story',
+      'story steps',
+      'talk to someone',
+      'play from here',
+    ],
   },
   gameHubLobby: {
     title: 'Lobby of my game',
     sentence: 'In the Game and map Studio: where players wait before a round, and how it starts.',
-    words: ['game lobby', 'lobby', 'waiting room', 'start a round'],
+    words: [
+      'game lobby',
+      'lobby',
+      'waiting room',
+      'start a round',
+      'ready up',
+      'ready check',
+      'players ready',
+      'pick a team by walking',
+      'team areas',
+      'leaderboard',
+    ],
   },
   gameHubTestShare: {
     title: 'Test and share my game',
