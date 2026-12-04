@@ -4,7 +4,7 @@ A map is a Minecraft world you share: an adventure map, a Skyblock with its isla
 
 Make the game first ([Game modes](game-modes.md)), play it with **Play my game** ([Playing and testing](playing-and-testing.md#play-my-game)) and build what the map needs in that world.
 
-The **Map** tab of the [Game and map Studio](game-studio.md#map) walks through the same work as a checklist: **The world**, **Buildings**, **Where players start and what they may break**, **The story**, **Try it and Play my game** and **Export as a map**, each step showing whether it is done and opening the part it needs. Its **Test and share** tab has **Export as a map** too, and **Export as a data pack** while the game plays without mods.
+The **Map** tab of the [Game and map Studio](game-studio.md#map) walks through the same work as a checklist: **The world**, **Buildings**, **Where players start and what they may break**, **The story**, **Try it and Play my game** and **Export as a map**, each step showing whether it is done and opening the part it needs. Step 4, **The story**, opens the Story tab, where a story of steps (talk to someone, go somewhere, find something) is made in the Story Studio, alongside goals and dialogs ([Stories](game-studio.md#stories)); a story is shown in the game's advancements screen and goes into the map with the rest of your packs. Its **Test and share** tab has **Export as a map** too, and **Export as a data pack** while the game plays without mods.
 
 ## Export as a map
 

@@ -105,15 +105,25 @@ export function readableStrings(root: HTMLElement): Readable[] {
   return out;
 }
 
-/** A clock time or a ratio (`1:30`, `8:00`): not an id, though `ID_PATTERN` matches it. */
-const DIGITS_ONLY = /^\d+:\d+$/;
+/**
+ * A clock time or a ratio (`1:30`, `8:00`, a time to the hundredth `1:01.70`): not an id, though
+ * `ID_PATTERN` matches it.
+ */
+const DIGITS_ONLY = /^\d+:\d+(?:\.\d+)?$/;
+
+/** "api" as a word of its own, not inside one ("Lapis", "rapid"; B743's note, B749). */
+const API_WORD = /\bapi\b/i;
+
+/** Whether a hit of `forbiddenIn` in `text` is a real leak for the sweep. */
+const isLeak = (hit: string, text: string): boolean =>
+  !DIGITS_ONLY.test(hit) && (hit !== 'api' || API_WORD.test(text));
 
 /** The leaks of `root`: each string with what it holds that the plain view forbids. */
 export function leaksIn(root: HTMLElement): string[] {
   return readableStrings(root)
     .map((entry) => ({
       ...entry,
-      found: forbiddenIn(entry.text).filter((hit) => !DIGITS_ONLY.test(hit)),
+      found: forbiddenIn(entry.text).filter((hit) => isLeak(hit, entry.text)),
     }))
     .filter((entry) => entry.found.length > 0)
     .map((entry) => `[${entry.at}] ${entry.found.join(', ')} in "${entry.text.slice(0, 160)}"`);
