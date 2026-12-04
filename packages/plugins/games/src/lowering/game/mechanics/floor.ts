@@ -22,6 +22,11 @@
  *   tool and adventure mode a tick later, so a kit given on the same hook (which may clear the
  *   inventory first) never takes it away;
  * - `end` (hooks `ended`, `stopped`): `block_drops` back on, marks taken off.
+ *
+ * In a game with vanishing floors (`vanishing_floor`, B747: TNT run) the floor is their rebuild:
+ * its box takes in every vanishing floor and its `structure` holds them (or, for one floor, the
+ * box is that floor filled with its block); players get adventure mode but no tool (nothing is
+ * broken there; the floor goes by itself under their feet), so `floor/tool` gives nothing.
  */
 import type {
   Element,
@@ -156,11 +161,26 @@ const DROPS_RULE = 'block_drops';
 const hasDropsRule = (build: GameBuild): boolean =>
   build.target.gameRules?.forGames?.includes(DROPS_RULE) === true;
 
+/**
+ * Whether the `floor` of `game` is only the rebuild of its vanishing floors (B747): the game has a
+ * `vanishing_floor` too, so no tool is given (a game has each mechanic once, so its one floor
+ * rebuilds them all: a box around every floor with a building of the floors, or one floor's box
+ * filled with the block).
+ */
+export function rebuildsVanishingFloor(game: Element, _mechanic: JsonObject): boolean {
+  const mechanics = dataOf(game.data).mechanics;
+  return (
+    Array.isArray(mechanics) &&
+    mechanics.some((one) => isRecord(one) && one.type === 'vanishing_floor')
+  );
+}
+
 /** Lowers the `floor` mechanic. */
 export const lowerFloor: MechanicLowering = (mechanic, context): OutputFile[] => {
   const build = gameBuild(context);
   const { names } = build;
   const settings = readFloor(mechanic);
+  const toolless = rebuildsVanishingFloor(context.element, mechanic);
   const ready = names.tag(READY);
   const tool = itemArgument(settings.tool, { 'minecraft:can_break': { blocks: settings.block } });
   const offDrops = !settings.drops && hasDropsRule(build);
@@ -175,7 +195,7 @@ export const lowerFloor: MechanicLowering = (mechanic, context): OutputFile[] =>
     build.file('floor/tool', [
       build.form('tag_remove', { entities: '@s', tag: ready }),
       build.form('game_mode', { game_mode: 'adventure', players: '@s' }),
-      build.form('give', { players: '@s', item: tool, count: 1 }),
+      ...(toolless ? [] : [build.form('give', { players: '@s', item: tool, count: 1 })]),
     ]),
     build.file('floor/end', [
       ...(offDrops ? [build.form('game_rule', { rule: DROPS_RULE, rule_value: 'true' })] : []),

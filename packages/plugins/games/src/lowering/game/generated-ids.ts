@@ -13,6 +13,7 @@ import { lowerKit } from '../kit';
 import { GAMES_FUNCTION_ROOT, splitId } from '../shared-functions';
 import { lobbyFiles } from './lobby';
 import { borderGeneratedIds } from './mechanics/border';
+import { checkpointsGeneratedIds } from './mechanics/checkpoints';
 import { disguiseGeneratedIds } from './mechanics/disguise';
 import { eliminationGeneratedIds } from './mechanics/elimination';
 import { fallOutGeneratedIds } from './mechanics/fall-out';
@@ -26,11 +27,13 @@ import type { MechanicIds } from './mechanics/kill-pair';
 import { kitOnGeneratedIds } from './mechanics/kit-on';
 import { lootRefillGeneratedIds } from './mechanics/loot-refill';
 import { plotsGeneratedIds } from './mechanics/plots';
+import { secretRolesGeneratedIds } from './mechanics/secret-roles';
 import { shopGeneratedIds } from './mechanics/shop';
 import { startSpotsGeneratedIds } from './mechanics/start-spots';
 import { teamBaseGeneratedIds } from './mechanics/team-base';
 import { themesGeneratedIds } from './mechanics/themes';
 import { trackerGeneratedIds } from './mechanics/tracker';
+import { vanishingFloorGeneratedIds } from './mechanics/vanishing-floor';
 import { votingGeneratedIds } from './mechanics/voting';
 import { readGame } from './names';
 import { rolesFiles } from './roles';
@@ -100,6 +103,10 @@ const MECHANIC_IDS: Readonly<Record<string, MechanicIds>> = Object.freeze({
   plots: plotsGeneratedIds,
   themes: themesGeneratedIds,
   voting: votingGeneratedIds,
+  // B747: the floor that disappears, checkpoints, secret roles.
+  vanishing_floor: vanishingFloorGeneratedIds,
+  checkpoints: checkpointsGeneratedIds,
+  secret_roles: secretRolesGeneratedIds,
 });
 
 /** Adds the ids a game's round, lobby, roles and mechanics write. */
