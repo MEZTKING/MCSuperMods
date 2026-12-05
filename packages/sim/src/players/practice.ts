@@ -47,6 +47,7 @@ import {
 import { PREVIEW_PLAYER_NAME } from '../commands/parse.js';
 import { INTERACTION, touchInteraction } from '../commands/things.js';
 import {
+  countStatistic,
   holderOf,
   PREVIEW_PLAYER_UUID,
   parseSnbt,
@@ -95,6 +96,9 @@ export const KEPT_ON_USE: readonly string[] = Object.freeze([
   'minecraft:recovery_compass',
   'minecraft:clock',
 ]);
+
+/** Blocks a practice player mines in one go when no count is given (B882). */
+export const PRACTICE_MINE_COUNT = 8;
 
 /** The world height below which a player dies in the void (the Overworld's bottom less 64). */
 export const VOID_Y = -128;
@@ -174,6 +178,20 @@ export type PracticeAction =
       readonly who: string;
       readonly at: readonly [number, number, number];
       readonly block: string;
+    }
+  /**
+   * B882: mines up to `count` blocks (8 by default) in a box of world positions, top layer first
+   * (a Prison mine): in survival each block is picked up as itself and counts on
+   * `minecraft.mined:<block>`.
+   */
+  | {
+      readonly do: 'mine';
+      readonly who: string;
+      readonly box: {
+        readonly from: readonly [number, number, number];
+        readonly to: readonly [number, number, number];
+      };
+      readonly count?: number;
     };
 
 /** What an action did, in plain words for the panel and What happened. */
@@ -450,6 +468,8 @@ export class PracticePlayers {
         return this.pick(action);
       case 'place':
         return this.place(action.who, action.at, action.block);
+      case 'mine':
+        return this.mine(action.who, action.box, action.count ?? PRACTICE_MINE_COUNT);
     }
   }
 
@@ -560,6 +580,8 @@ export class PracticePlayers {
     });
     one.online = false;
     one.walkTo = null;
+    // B882 (K35): leaving counts on `minecraft.custom:minecraft.leave_game`, read at the rejoin.
+    countStatistic(this.state, name, 'minecraft.custom:minecraft.leave_game');
     return { ok: true, said: '' };
   }
 
@@ -978,6 +1000,66 @@ export class PracticePlayers {
     const shown = this.state.dialog;
     if (shown === null) return undefined;
     return shown.inline ?? this.dialogLookup(shown.id);
+  }
+
+  /** Mines blocks in a box, top layer first (B882); see {@link PracticeAction}. */
+  private mine(
+    name: string,
+    box: {
+      readonly from: readonly [number, number, number];
+      readonly to: readonly [number, number, number];
+    },
+    count: number,
+  ): PracticeOutcome {
+    const who = this.attacker(name);
+    if (typeof who === 'string') return { ok: false, said: who };
+    const { world } = this.host;
+    const { corner } = this.state;
+    const low = (i: 0 | 1 | 2): number => Math.min(box.from[i], box.to[i]);
+    const high = (i: 0 | 1 | 2): number => Math.max(box.from[i], box.to[i]);
+    const mode = this.state.games.gameMode(name);
+    const one = who.kind === 'practice' ? this.roster.get(who.name) : undefined;
+    const mined = new Map<string, number>();
+    let left = Math.max(1, Math.trunc(count));
+    let refused: string | undefined;
+    for (let y = high(1); y >= low(1) && left > 0; y -= 1) {
+      for (let z = low(2); z <= high(2) && left > 0; z += 1) {
+        for (let x = low(0); x <= high(0) && left > 0; x += 1) {
+          const pos = { x: x - corner.x, y: y - corner.y, z: z - corner.z };
+          const state = world.inBounds(pos) ? world.get(pos) : null;
+          if (state === null) continue;
+          if (mode === 'adventure' && !this.mayBreakInAdventure(who, state.name)) {
+            refused = state.name;
+            continue;
+          }
+          this.host.functions.runLine(`setblock ${x} ${y} ${z} minecraft:air`, {
+            as: null,
+            quiet: true,
+          });
+          left -= 1;
+          mined.set(state.name, (mined.get(state.name) ?? 0) + 1);
+          countStatistic(this.state, name, `minecraft.mined:${state.name.replace(':', '.')}`);
+          // In survival the block is picked up; in creative nothing drops.
+          if (mode === 'survival' && one !== undefined) one.inventory.give(state.name, 1);
+        }
+      }
+    }
+    if (mined.size === 0) {
+      return {
+        ok: false,
+        said:
+          refused === undefined
+            ? `There is nothing left for ${name} to mine there.`
+            : `${name} plays in adventure mode and holds nothing that may break ${this.host.blockName(refused)}.`,
+      };
+    }
+    if (mode === 'survival') {
+      this.host.log.onlyInMinecraft(
+        'what a mined block drops by its loot table (a practice player picks up the block itself)',
+      );
+    }
+    const words = [...mined].map(([id, n]) => `${n} ${this.host.blockName(id)}`).join(' and ');
+    return { ok: true, said: `${name} mined ${words}.` };
   }
 
   private place(

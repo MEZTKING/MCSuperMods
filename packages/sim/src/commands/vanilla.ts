@@ -87,6 +87,21 @@ import {
   storedNumber,
 } from './games-commands.js';
 import { PREVIEW_PLAYER_NAME } from './parse.js';
+import {
+  applyRules,
+  oreClump,
+  type PlaceOptions,
+  pickByWeight,
+  type RuleTestHost,
+  readOreFeature,
+  readPool,
+  readProcessorRules,
+  ruleTestHolds,
+  TEMPLATE_MIRRORS,
+  TEMPLATE_ROTATIONS,
+  type TemplateMirror,
+  type TemplateRotation,
+} from './placing.js';
 import { thingApproximation, thingLook } from './things.js';
 
 /**
@@ -133,6 +148,13 @@ export const VANILLA_COMMANDS: readonly string[] = Object.freeze([
  * them (B749).
  */
 export const BATCH2_COMMAND_NAMES: readonly string[] = Object.freeze(['forceload', 'loot']);
+
+/**
+ * The command names B882 adds for batch 3's games (ADR 0132, B880's K48): `ride`, which refuses
+ * a player as the vehicle, as the game does ("Players can't be ridden", GL42). Kept apart from
+ * {@link VANILLA_COMMANDS}, which the AI helper's prompt pins.
+ */
+export const BATCH3_COMMAND_NAMES: readonly string[] = Object.freeze(['ride']);
 
 /** The preview player's UUID in commands and macro values (the same as the scripts' shim). */
 export const PREVIEW_PLAYER_UUID = '00000000-0000-4000-8000-000000000000';
@@ -230,7 +252,17 @@ export interface VanillaHost {
    * `place template`): the blocks placed, or `undefined` when no template of that id is known.
    * Without it `place template` runs only in the game.
    */
-  placeTemplate?(id: string, corner: BlockPos, origin: SimOrigin | undefined): number | undefined;
+  placeTemplate?(
+    id: string,
+    corner: BlockPos,
+    origin: SimOrigin | undefined,
+    options?: PlaceOptions,
+  ): number | undefined;
+  /**
+   * A world generation file by registry (`feature`, `template_pool`, `processor_list`) and id,
+   * project over vanilla (B882's `place feature` and `place jigsaw`), or `undefined`.
+   */
+  worldgen?(registry: string, id: string): Json | undefined;
   /**
    * Applies an item modifier (inline, a list, or an id) to a stack through the loot evaluator
    * (B727's `item modify`): the stack after it and what only the game does, in words; without
@@ -1136,12 +1168,6 @@ function select(rc: RunContext, selector: Selector, src: Source): CommandActor[]
     const thing = [...rc.state.games.things.keys()].find((id) => mobUuid(id) === name);
     return thing === undefined ? [] : [{ kind: 'mob', id: thing }];
   }
-  if (selector.kind === 's') {
-    const self = src.executor;
-    if (self === null) return [];
-    if (!present(rc, self)) return [];
-    return matches(rc, selector.filters, src, self) ? [self] : [];
-  }
   const f = selector.filters;
   // `x=`, `y=` and `z=` are world positions (B558: the area's corner is `state.corner`).
   const { corner } = rc.state;
@@ -1150,6 +1176,13 @@ function select(rc: RunContext, selector: Selector, src: Source): CommandActor[]
     y: f.at.y === undefined ? src.pos.y : f.at.y - corner.y,
     z: f.at.z === undefined ? src.pos.z : f.at.z - corner.z,
   };
+  if (selector.kind === 's') {
+    const self = src.executor;
+    if (self === null) return [];
+    if (!present(rc, self)) return [];
+    // B882: `@s[x=..,dx=..]` reads its own box too, as the other selectors do.
+    return matches(rc, f, { ...src, pos: base }, self) ? [self] : [];
+  }
   let found =
     selector.kind === 'e' || selector.kind === 'n'
       ? everyone(rc)
@@ -1352,6 +1385,14 @@ function readBlockPredicate(text: string): BlockPredicate {
   return { id: tag ? id.slice(1) : id, tag, properties, nbt };
 }
 
+/** A block state as one string, its properties sorted, to compare two blocks. */
+function stateWords(state: BlockState): string {
+  const pairs = Object.entries(state.properties)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, value]) => `${key}=${value}`);
+  return pairs.length === 0 ? state.name : `${state.name}[${pairs.join(',')}]`;
+}
+
 /** The block at a position for tests; the floor and places outside the area answer `undefined`. */
 function blockAt(rc: RunContext, pos: BlockPos): BlockState | undefined {
   const { world } = rc.host;
@@ -1363,7 +1404,7 @@ function blockAt(rc: RunContext, pos: BlockPos): BlockState | undefined {
     rc.only('blocks outside the test area (tests there fail)');
     return undefined;
   }
-  return world.get(pos) ?? { name: 'minecraft:air', properties: {} };
+  return world.get(pos) ?? { name: world.airName(pos), properties: {} };
 }
 
 function blockMatches(
@@ -1442,8 +1483,11 @@ function setCell(
   const catalogue = rc.host.catalogue();
   const before = world.get(pos);
   if (block === null || AIR_IDS.has(block.name)) {
-    if (before === null) return false;
+    // B882: cave air and air are two blocks to commands (`fill ... cave_air replace air`).
+    const air = block?.name === 'minecraft:cave_air' ? 'minecraft:cave_air' : 'minecraft:air';
+    if (before === null) return world.setAirName(pos, air);
     world.set(pos, null);
+    world.setAirName(pos, air);
   } else {
     const normal = catalogue.normalise(block);
     if (normal === null || catalogue.blockFor(block.name) === undefined) {
@@ -2342,6 +2386,131 @@ const KIT: CommandKit = {
   objectiveOf,
 };
 
+/** `place template <template> [<pos> [<rotation> [<mirror> [<integrity> [<seed> [strict]]]]]]`. */
+function placeTemplateCommand(cur: Cursor): Run {
+  const id = cur.id('a template');
+  const at = cur.done ? undefined : readVec3(cur);
+  const rotation = (cur.optional() ?? 'none') as TemplateRotation;
+  if (!TEMPLATE_ROTATIONS.includes(rotation)) throw new BadLine(`Invalid rotation '${rotation}'`);
+  const mirror = (cur.optional() ?? 'none') as TemplateMirror;
+  if (!TEMPLATE_MIRRORS.includes(mirror)) throw new BadLine(`Invalid mirror '${mirror}'`);
+  const integrity = cur.done ? 1 : cur.float('an integrity', 0);
+  if (integrity > 1) throw new BadLine(`Float must not be more than 1.0, found ${integrity}`);
+  const seed = cur.done ? undefined : cur.int('a seed');
+  const strict = cur.optional();
+  if (strict !== undefined && strict !== 'strict')
+    throw new BadLine(`Unknown argument '${strict}'`);
+  cur.end();
+  return (rc, src) => {
+    const placer = rc.host.placeTemplate;
+    if (placer === undefined) throw new NotHere('/place template');
+    if (rotation !== 'none' || mirror !== 'none') {
+      rc.only("a turned or mirrored block's own facing (it is placed as it is)", src.origin);
+    }
+    const corner = blockOf(at === undefined ? src.pos : resolveVec3(rc, at, src, false));
+    // Without a seed the game draws one; the preview draws it from the area's seeded source.
+    const drawn = seed ?? Math.floor(rc.host.random.next() * 2147483647);
+    const placed = placer.call(rc.host, id, corner, src.origin, {
+      rotation,
+      mirror,
+      integrity,
+      seed: drawn,
+    });
+    if (placed === undefined) throw new Failed(`Template ${id} not found`);
+    rc.feedback(`Template ${id} placed at ${posWords(corner)}.`, src.origin);
+    return ok();
+  };
+}
+
+/** Rule tests drawing from the area's seeded source. */
+function ruleHost(rc: RunContext, src: Source): RuleTestHost {
+  return {
+    draw: () => rc.host.random.next(),
+    blockTag: (id) => rc.host.blockTag(id),
+    only: (what) => rc.only(what, src.origin),
+  };
+}
+
+/** `place feature <feature> [<pos>]`: an ore feature as a seeded clump (GL29). */
+function placeFeatureCommand(cur: Cursor): Run {
+  const id = cur.id('a feature');
+  const at = cur.done ? undefined : readVec3(cur);
+  cur.end();
+  return (rc, src) => {
+    const file = rc.host.worldgen?.('feature', id);
+    // Minecraft's own features (without their files here) and other feature types are the game's.
+    if (file === undefined && id.startsWith('minecraft:')) throw new NotHere('/place feature');
+    if (file === undefined) throw new Failed(`There is no feature ${id}`);
+    const ore = readOreFeature(file);
+    const start = blockOf(at === undefined ? src.pos : resolveVec3(rc, at, src, false));
+    if (typeof ore === 'string') throw new NotHere('/place feature');
+    rc.only(
+      'the shape of ore veins (Try it places a seeded clump of about the vein’s size)',
+      src.origin,
+    );
+    const tests = ruleHost(rc, src);
+    let outside = false;
+    for (const pos of oreClump(start, ore.size, () => rc.host.random.next())) {
+      if (!rc.host.world.inBounds(pos)) {
+        outside = true;
+        continue;
+      }
+      const here = rc.host.world.get(pos);
+      const name = here === null ? 'minecraft:air' : here.name;
+      const hit = ore.targets.find((one) => ruleTestHolds(one.target, name, tests));
+      if (hit === undefined) continue;
+      const state = parseBlockState(hit.state);
+      if (state !== null) setCell(rc, pos, state, true, src.origin);
+    }
+    if (outside) rc.only('blocks outside the test area', src.origin);
+    rc.feedback(`Placed feature ${id} at ${posWords(start)}.`, src.origin);
+    return ok();
+  };
+}
+
+/**
+ * `place jigsaw <pool> <target> <max_depth> [<pos>]`: one piece of the pool by weight, placed as
+ * it is, with its processor list's rules (GL38).
+ */
+function placeJigsawCommand(cur: Cursor): Run {
+  const pool = cur.id('a template pool');
+  cur.id('a jigsaw target');
+  const depth = cur.int('a depth', 1, 20);
+  const at = cur.done ? undefined : readVec3(cur);
+  cur.end();
+  return (rc, src) => {
+    const placer = rc.host.placeTemplate;
+    const file = rc.host.worldgen?.('template_pool', pool);
+    if (placer === undefined || file === undefined) {
+      throw new Failed(`There is no template pool ${pool}`);
+    }
+    rc.only(
+      'a jigsaw’s random turn and the pieces its jigsaw blocks join (Try it places one piece of the pool as it is)',
+      src.origin,
+    );
+    if (depth > 1) rc.only('the depth of a jigsaw (pieces joined to the first)', src.origin);
+    const piece = pickByWeight(readPool(file), rc.host.random.next());
+    if (piece === undefined || piece.location === undefined) {
+      if (piece !== undefined) rc.only(`the pool element type ${piece.type}`, src.origin);
+      throw new Failed(`Failed to generate jigsaw ${pool}`);
+    }
+    const list =
+      typeof piece.processors === 'string'
+        ? rc.host.worldgen?.('processor_list', piece.processors)
+        : piece.processors;
+    const { rules, others } = readProcessorRules(list ?? null);
+    for (const other of others) rc.only(`the processor type ${other}`, src.origin);
+    const tests = ruleHost(rc, src);
+    const corner = blockOf(at === undefined ? src.pos : resolveVec3(rc, at, src, false));
+    const placed = placer.call(rc.host, normalise(piece.location), corner, src.origin, {
+      change: (state) => applyRules(rules, state, tests),
+    });
+    if (placed === undefined) throw new Failed(`Template ${piece.location} not found`);
+    rc.feedback(`Generated jigsaw ${pool} at ${posWords(corner)}.`, src.origin);
+    return ok();
+  };
+}
+
 const COMMANDS: Readonly<Record<string, Compile>> = {
   advancement(cur) {
     return advancementCommand(cur);
@@ -2383,24 +2552,39 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
     };
   },
 
-  // B558: a games area's reset and the world setup's start place templates.
+  // B558: a games area's reset and the world setup's start place templates. B882 (K39, K43):
+  // a template turned, mirrored and partly placed by its integrity and seed, an ore feature as
+  // a seeded clump, and a jigsaw's start piece with its processor list (`placing.ts`).
   place(cur) {
     const what = cur.next('feature, jigsaw, structure or template');
-    if (what !== 'template') throw new NotHere(`/place ${what}`);
-    const id = cur.id('a template');
-    const at = cur.done ? undefined : readVec3(cur);
-    const rest: string[] = [];
-    while (!cur.done) rest.push(cur.next('an argument'));
+    if (what === 'template') return placeTemplateCommand(cur);
+    if (what === 'feature') return placeFeatureCommand(cur);
+    if (what === 'jigsaw') return placeJigsawCommand(cur);
+    throw new NotHere(`/place ${what}`);
+  },
+
+  // B882 (GL42): a player cannot be ridden; riding anything else is the game's.
+  ride(cur) {
+    const riders = readTargets(cur, 'a target', false, true);
+    const how = cur.next('mount or dismount');
+    if (how === 'dismount') {
+      cur.end();
+      return (rc, src) => {
+        selectSome(rc, riders, src, false);
+        rc.only('riding (Try it keeps the rider where it is)', src.origin);
+        return ok();
+      };
+    }
+    if (how !== 'mount') throw new BadLine(`Unknown ride action '${how}'`);
+    const vehicles = readTargets(cur, 'a vehicle', false, true);
+    cur.end();
     return (rc, src) => {
-      const placer = rc.host.placeTemplate;
-      if (placer === undefined) throw new NotHere('/place template');
-      if (rest.length > 0 && rest[0] !== 'none') {
-        rc.only('a turned, mirrored or partly placed template (it is placed as it is)', src.origin);
+      selectSome(rc, riders, src, false);
+      const [vehicle] = selectSome(rc, vehicles, src, false);
+      if (vehicle !== undefined && isPlayerActor(vehicle)) {
+        throw new Failed("Players can't be ridden");
       }
-      const corner = blockOf(at === undefined ? src.pos : resolveVec3(rc, at, src, false));
-      const placed = placer.call(rc.host, id, corner, src.origin);
-      if (placed === undefined) throw new Failed(`Template ${id} not found`);
-      rc.feedback(`Template ${id} placed at ${posWords(corner)}.`, src.origin);
+      rc.only('riding (Try it keeps the rider where it is)', src.origin);
       return ok();
     };
   },
@@ -2510,22 +2694,76 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
     }
     const words: string[] = [];
     while (!cur.done) words.push(cur.next('a position'));
-    if (action === 'remove' && words[0] === 'all') words.shift();
-    if (words.length > 4 || words.some((w) => !/^(~?-?\d*\.?\d+|~)$/.test(w))) {
+    const all = action === 'remove' && words[0] === 'all';
+    if (all) words.shift();
+    if (
+      words.length > 4 ||
+      (words.length % 2 === 1 && action !== 'query') ||
+      words.some((w) => !/^(~?-?\d*\.?\d+|~)$/.test(w))
+    ) {
       throw new BadLine('Expected a column position');
     }
+    const columns = words.map((w) => readCoord(w));
     return (rc, src) => {
+      const { forced } = rc.state.games;
+      // B882 (GL28): chunks are the world's; the test area itself is always loaded.
+      const chunkOf = (coord: Coord, base: number, corner: number): number =>
+        Math.floor((coord.rel === '~' ? base + corner + coord.n : coord.n) / 16);
+      const pairs: [number, number][] = [];
+      for (let i = 0; i + 1 < columns.length; i += 2) {
+        pairs.push([
+          chunkOf(columns[i] as Coord, src.pos.x, rc.state.corner.x),
+          chunkOf(columns[i + 1] as Coord, src.pos.z, rc.state.corner.z),
+        ]);
+      }
       if (action === 'query') {
-        rc.feedback('The test area is always loaded in Try it.', src.origin);
-        return ok(0);
+        if (pairs.length === 0) {
+          rc.feedback(
+            `${plural(forced.size, 'chunk')} are force loaded (the test area is always loaded in Try it).`,
+            src.origin,
+          );
+          return ok(forced.size);
+        }
+        const [x, z] = pairs[0] as [number, number];
+        const yes = forced.has(`${x},${z}`);
+        rc.feedback(
+          `Chunk at [${x}, ${z}] ${yes ? 'is' : 'is not'} marked for force loading.`,
+          src.origin,
+        );
+        if (!yes) throw new Failed(`Chunk at [${x}, ${z}] is not marked for force loading`);
+        return ok(1);
+      }
+      if (all) {
+        const count = forced.size;
+        forced.clear();
+        rc.feedback('Unmarked all force loaded chunks.', src.origin);
+        return ok(count);
+      }
+      const [a, b = a] = pairs as [[number, number], [number, number]?];
+      const x0 = Math.min(a[0], b[0]);
+      const x1 = Math.max(a[0], b[0]);
+      const z0 = Math.min(a[1], b[1]);
+      const z1 = Math.max(a[1], b[1]);
+      const count = (x1 - x0 + 1) * (z1 - z0 + 1);
+      if (count > 256) {
+        throw new Failed(`Too many chunks in the specified area (maximum 256, specified ${count})`);
+      }
+      let changed = 0;
+      for (let x = x0; x <= x1; x += 1) {
+        for (let z = z0; z <= z1; z += 1) {
+          const key = `${x},${z}`;
+          if (action === 'add' ? !forced.has(key) : forced.has(key)) changed += 1;
+          if (action === 'add') forced.add(key);
+          else forced.delete(key);
+        }
       }
       rc.feedback(
         action === 'add'
-          ? 'Marked the chunks to be force loaded (the test area is always loaded in Try it).'
-          : 'Unmarked the chunks for force loading.',
+          ? `Marked ${plural(changed, 'chunk')} to be force loaded (the test area is always loaded in Try it).`
+          : `Unmarked ${plural(changed, 'chunk')} for force loading.`,
         src.origin,
       );
-      return ok();
+      return ok(changed);
     };
   },
 
@@ -2730,7 +2968,10 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         if (mode === 'outline' && !edge) continue;
         if (mode === 'hollow' && !edge) target = null;
         if (filter !== undefined) {
-          const here = rc.host.world.get(pos) ?? { name: 'minecraft:air', properties: {} };
+          const here = rc.host.world.get(pos) ?? {
+            name: rc.host.world.airName(pos),
+            properties: {},
+          };
           if (!blockMatches(rc, filter, here, pos)) continue;
         }
         if (setCell(rc, pos, target, mode !== 'strict', src.origin)) changed += 1;
@@ -3739,7 +3980,26 @@ const SELF_MOVING_CRITERIA = new Set([
   'minecraft.custom:minecraft.deaths',
   'minecraft.custom:minecraft.time_since_death',
   'minecraft.custom:minecraft.mob_kills',
+  // B882: a practice player leaving counts (rejoins, K35), as their uses (B745) and mining do.
+  'minecraft.custom:minecraft.leave_game',
 ]);
+
+/** Whether the preview moves a criterion's scores itself (B882: practice uses and mining too). */
+function movesInPreview(criterion: string): boolean {
+  return (
+    SELF_MOVING_CRITERIA.has(criterion) ||
+    criterion.startsWith('minecraft.used:') ||
+    criterion.startsWith('minecraft.mined:')
+  );
+}
+
+/** Adds one to every objective of a criterion for a holder (B882: leaving, using, mining). */
+export function countStatistic(state: CommandState, holder: string, criterion: string): void {
+  for (const objective of state.objectives.values()) {
+    if (objective.criterion !== criterion) continue;
+    objective.scores.set(holder, ((objective.scores.get(holder) ?? 0) + 1) | 0);
+  }
+}
 
 /** Kill criteria move when the player kills a mob (B727: Try it's player kills by hitting). */
 export function countKill(state: CommandState, holder: string, victimType: string): void {
@@ -3764,7 +4024,7 @@ function objectivesCommand(cur: Cursor, action: string): Run {
       }
       const displayName = display === undefined ? name : componentText(rc, display, src);
       rc.state.objectives.set(name, { name, criterion, displayName, scores: new Map() });
-      if (!SELF_MOVING_CRITERIA.has(criterion)) {
+      if (!movesInPreview(criterion)) {
         rc.only(
           `the criterion ${criterion} (in the preview the score changes only by commands)`,
           src.origin,
@@ -4139,6 +4399,37 @@ const yes = (passed: boolean): number => (passed ? 1 : 0);
 function readTest(cur: Cursor): Test {
   const kind = cur.next('a condition');
   switch (kind) {
+    // B882 (GL34): the blocks of one box against another, all or nothing; `masked` skips air.
+    case 'blocks': {
+      const from = readVec3(cur);
+      const to = readVec3(cur);
+      const dest = readVec3(cur);
+      const mode = cur.next('all or masked');
+      if (mode !== 'all' && mode !== 'masked') throw new BadLine(`Unknown mode '${mode}'`);
+      return (rc, src) => {
+        const box = boxOf(
+          blockOf(resolveVec3(rc, from, src, false)),
+          blockOf(resolveVec3(rc, to, src, false)),
+        );
+        checkVolume(box);
+        const target = blockOf(resolveVec3(rc, dest, src, false));
+        let count = 0;
+        for (const pos of cells(box)) {
+          const there = {
+            x: target.x + pos.x - box.min.x,
+            y: target.y + pos.y - box.min.y,
+            z: target.z + pos.z - box.min.z,
+          };
+          const a = blockAt(rc, pos);
+          const b = blockAt(rc, there);
+          if (a === undefined || b === undefined) return 0;
+          if (mode === 'masked' && AIR_IDS.has(a.name)) continue;
+          if (stateWords(a) !== stateWords(b)) return 0;
+          count += 1;
+        }
+        return count;
+      };
+    }
     case 'block': {
       const at = readVec3(cur);
       const predicate = readBlockPredicate(cur.next('a block'));

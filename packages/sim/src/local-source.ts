@@ -91,6 +91,7 @@ import {
 import { FunctionEngine, type FunctionRun } from './commands/functions.js';
 import { FIRST_THING_ID } from './commands/games-commands.js';
 import { PREVIEW_PLAYER_NAME } from './commands/parse.js';
+import { type PlaceOptions, turned } from './commands/placing.js';
 import type { ChatLine } from './commands/run.js';
 import {
   FALLING_BLOCK,
@@ -669,7 +670,10 @@ export class LocalWorldSource implements WorldSource {
           return tag.dropped ? undefined : tag.members.map((member) => member.id);
         },
         data: () => this.evalContext().lookup,
-        placeTemplate: (id, corner, origin) => this.placeTemplate(id, corner, origin),
+        placeTemplate: (id, corner, origin, options) =>
+          this.placeTemplate(id, corner, origin, options),
+        worldgen: (registry, id) =>
+          this.evalContext().lookup(`${this.target.folders.data.worldgen}/${registry}`, id),
         rollLoot: (id, situation) => this.rollTable(id, situation),
         modifyItem: (modifier, stack) => this.modifyItem(modifier, stack),
         // B728: deaths are settled by the practice players' controller after the action or tick.
@@ -1036,11 +1040,13 @@ export class LocalWorldSource implements WorldSource {
     id: string,
     corner: BlockPos,
     origin: SimOrigin | undefined,
+    options: PlaceOptions = {},
   ): number | undefined {
-    const placed = this.games.placeTemplate(id, corner, origin);
+    const placed = this.games.placeTemplate(id, corner, origin, options);
     if (placed === undefined) return placed;
     for (const one of this.templateEntities.get(id) ?? []) {
-      const pos = { x: corner.x + one.pos.x, y: corner.y + one.pos.y, z: corner.z + one.pos.z };
+      const shift = turned(one.pos, options.rotation, options.mirror);
+      const pos = { x: corner.x + shift.x, y: corner.y + shift.y, z: corner.z + shift.z };
       if (this.world.get(pos) === null) continue;
       const known = this.world.blockEntity(pos) ?? {};
       this.world.setBlockEntity(pos, { ...known, ...(structuredClone(one.data) as JsonObject) });

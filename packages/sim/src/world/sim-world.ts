@@ -90,6 +90,11 @@ export class SimWorld {
   private filled = 0;
   /** Block entities by cell index (B744). */
   private readonly entities = new Map<number, BlockEntityData>();
+  /**
+   * Air cells that hold cave air (B882, GL34): a command's `fill ... cave_air replace air` counts
+   * what was mined since its last run, so the two airs differ for commands; both draw as air.
+   */
+  private readonly caveAir = new Set<number>();
 
   /** An empty area, by default the size of ADR 0085 (48 by 32 by 48). */
   constructor(sizeX = AREA_SIZE_X, sizeY = AREA_SIZE_Y, sizeZ = AREA_SIZE_Z) {
@@ -145,6 +150,7 @@ export class SimWorld {
     const before = this.cells[i] as number;
     const after = state === null ? 0 : this.paletteSlot(state);
     if (before === after) return false;
+    this.caveAir.delete(i);
     // B744: a block entity goes with its block; a change of properties keeps it.
     if (this.entities.has(i)) {
       const was = this.palette[before];
@@ -175,6 +181,28 @@ export class SimWorld {
     this.palette.push(freezeState(state));
     this.paletteIndex.set(key, slot);
     return slot;
+  }
+
+  /** The air at an air position for commands (B882): cave air once a command put it there. */
+  airName(pos: BlockPos): 'minecraft:air' | 'minecraft:cave_air' {
+    return this.inBounds(pos) && this.caveAir.has(this.index(pos))
+      ? 'minecraft:cave_air'
+      : 'minecraft:air';
+  }
+
+  /**
+   * Makes an air position cave air or plain air (B882). Returns whether it changed; a block, or
+   * a position outside the area, is not air and changes nothing.
+   */
+  setAirName(pos: BlockPos, name: 'minecraft:air' | 'minecraft:cave_air'): boolean {
+    if (!this.inBounds(pos)) return false;
+    const i = this.index(pos);
+    if (this.cells[i] !== 0) return false;
+    const cave = this.caveAir.has(i);
+    if (cave === (name === 'minecraft:cave_air')) return false;
+    if (cave) this.caveAir.delete(i);
+    else this.caveAir.add(i);
+    return true;
   }
 
   /**
@@ -234,6 +262,7 @@ export class SimWorld {
   clear(): void {
     for (const { pos } of [...this.blocks()]) this.set(pos, null);
     this.entities.clear();
+    this.caveAir.clear();
   }
 
   /** Starts listening to changes. Returns a function that stops it. */

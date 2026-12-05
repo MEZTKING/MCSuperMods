@@ -16,26 +16,45 @@
  * starts once the countdown runs (or, with team areas alone, once everyone stands in place, when
  * its own `start` step starts the round). A floor is put under the lobby when it has none
  * (said). Steps with no caption of their own show their words (`stepWords`).
+ *
+ * B882 (practice players 3): batch 3's steps go through {@link GameActions}, which Try it's
+ * panel uses too: a carry's second walk once the first ends, a hill held for its seconds, the
+ * triggers tried again until the game enables them, and the lines of what they led to ("Sam sold
+ * 64 stone for 128.", "Sam is now B.") with the round's marks' own lines (`facts.ts`
+ * `marksLines`: flags taken and captured, hills held, mines emptied).
  */
 
 import type { LocalWorldSource, PracticeAction, PracticePlace, WorldEvent } from '@msm/sim';
 import {
   basesOf,
+  flagsOf,
   gameFunction,
   gameHolder,
   gameObjective,
   gameTag,
+  gameTrigger,
+  hillsOf,
   type LobbyTeamAreaFacts,
+  type MainLobbyFacts,
+  marksLines,
+  minesOf,
   placesOf,
   ROUND_STATES,
   type RoundFacts,
+  type RoundMarks,
+  ranksOf,
   readyObjective,
+  roundMarks,
+  sellingOf,
   startsFromLobby,
   teamAreaOf,
   type WorldBox,
   type WorldPos,
 } from './facts';
 import {
+  idWords,
+  kitIndex,
+  lobbyGameIndex,
   type PlayerRef,
   type RoundScript,
   type RoundScriptStep,
@@ -71,6 +90,8 @@ export interface RoundRun {
   readonly lines: readonly string[];
   /** The ticks it took. */
   readonly ticks: number;
+  /** B882: batch 3's marks at the end (flags, hills, mines), for the hub's round view. */
+  readonly marks?: RoundMarks;
 }
 
 /** Lines of the function engine's own book-keeping, left out of a round's lines. */
@@ -99,13 +120,21 @@ export class RoundPlayer {
   private finished = false;
   private ended = false;
   private unsubscribe: (() => void) | null = null;
+  /** B882: batch 3's steps, their follow-ups and the marks' lines. */
+  private readonly actions: GameActions;
   /** The caption of the step done last, for the panel. */
   caption: string | undefined;
 
-  constructor(source: LocalWorldSource, script: RoundScript, facts: RoundFacts) {
+  constructor(
+    source: LocalWorldSource,
+    script: RoundScript,
+    facts: RoundFacts,
+    lobby?: MainLobbyFacts,
+  ) {
     this.source = source;
     this.script = script;
     this.facts = facts;
+    this.actions = new GameActions(source, facts, lobby, (ref) => this.resolve(ref));
     this.steps = [...script.steps(facts)].sort((a, b) => a.at - b.at);
     this.lastAt = this.steps.at(-1)?.at ?? 0;
   }
@@ -131,6 +160,7 @@ export class RoundPlayer {
     source.practice.setUserAway(true);
     this.beganTick = source.ticksRun;
     this.startTick = source.ticksRun;
+    this.actions.watchMarks();
     this.placeBeds();
     if (startsFromLobby(this.facts)) {
       this.inLobby = true;
@@ -151,6 +181,7 @@ export class RoundPlayer {
   /** Call after each tick of the source: the steps that are due, and whether the round ended. */
   afterTick(): void {
     if (this.finished) return;
+    this.actions.afterTick();
     if (this.inLobby) {
       this.stepLobby();
       return;
@@ -178,6 +209,7 @@ export class RoundPlayer {
       winners: this.script.players.filter((name) => tags.get(name)?.has(winner) === true),
       lines: [...this.heard],
       ticks: this.source.ticksRun - this.beganTick,
+      ...(this.actions.hasMarks ? { marks: this.actions.currentMarks() } : {}),
     };
   }
 
@@ -201,7 +233,9 @@ export class RoundPlayer {
       if (this.early.has(this.next - 1)) continue;
       // The lobby's ready players start the round; the script's own start would start it again.
       if (step.action.do === 'start' && this.facts.lobby?.ready !== undefined) continue;
-      const words = step.caption ?? stepWords(step.action, (ref) => this.resolve(ref));
+      const words =
+        step.caption ??
+        stepWords(step.action, (ref) => this.resolve(ref), this.facts, this.actions.lobby);
       if (words !== undefined) this.caption = words;
       this.run(step.action);
     }
@@ -323,13 +357,17 @@ export class RoundPlayer {
       }
       return;
     }
+    if (this.actions.act(action)) return;
     const practice = this.practiceAction(action);
     if (practice !== undefined) source.practice.act(practice);
   }
 
-  private practiceAction(
-    action: Exclude<ScriptAction, { do: 'start' }>,
-  ): PracticeAction | undefined {
+  /** The marks of batch 3's mechanics as the round last read them (B882). */
+  marks(): RoundMarks {
+    return this.actions.currentMarks();
+  }
+
+  private practiceAction(action: ScriptAction): PracticeAction | undefined {
     const name = (ref: PlayerRef): string | undefined => this.resolve(ref);
     switch (action.do) {
       case 'join': {
@@ -463,6 +501,9 @@ export class RoundPlayer {
         const pos = 'pos' in at ? at.pos : 'box' in at ? boxFloor(at.box) : undefined;
         return pos === undefined ? undefined : { do: 'place', who, at: pos, block: action.block };
       }
+      default:
+        // `start` and batch 3's steps are done by `run` and `GameActions`.
+        return undefined;
     }
   }
 
@@ -488,6 +529,14 @@ export class RoundPlayer {
 
   /** A script place as a practice place (world positions). */
   private place(place: ScriptPlace): PracticePlace | undefined {
+    const own = practicePlace(
+      this.facts,
+      this.actions.lobby,
+      place,
+      (ref) => this.resolve(ref),
+      (name) => this.source.functions.state.teamOf.get(name),
+    );
+    if (own !== null) return own;
     if ('pos' in place) return { pos: [place.pos[0], place.pos[1], place.pos[2]] };
     if ('area' in place) return { area: place.area };
     if ('box' in place) return { box: boxOf(place.box) };
@@ -508,6 +557,7 @@ export class RoundPlayer {
       const bed = basesOf(this.facts).find((one) => one.team === team)?.bed;
       return bed === undefined ? undefined : { pos: [bed[0], bed[1], bed[2]] };
     }
+    if (!('near' in place)) return undefined;
     const who = this.resolve(place.near);
     const view = this.source.practice.views().find((one) => one.name === who);
     if (view === undefined) return undefined;
@@ -610,4 +660,373 @@ export function playRoundHeadless(
 /** The places a headless run fits in the test area: the script's own, else the game's. */
 export function focusOf(script: RoundScript, facts: RoundFacts): readonly WorldPos[] {
   return script.focus?.(facts) ?? placesOf(facts);
+}
+
+// ---- Batch 3's steps (B882, practice players 3) ------------------------------------------------
+
+/** How long a trigger is tried again until the game enables it (ticks). */
+const TRIGGER_TRIES_TICKS = 40;
+/** How long a sale or a rank-up is watched for its result (ticks). */
+const WATCH_TICKS = 10 * 20;
+/** Ticks a carrier waits at the flag before walking on, so the game hands it over. */
+const CARRY_WAIT_TICKS = 5;
+
+/** The batch 3 steps {@link GameActions} does. */
+type GameAction = Extract<
+  ScriptAction,
+  {
+    do: 'carry' | 'hold' | 'mine' | 'sell' | 'rank_up' | 'choose_kit' | 'go_home' | 'choose_game';
+  }
+>;
+
+const GAME_ACTIONS: ReadonlySet<string> = new Set([
+  'carry',
+  'hold',
+  'mine',
+  'sell',
+  'rank_up',
+  'choose_kit',
+  'go_home',
+  'choose_game',
+]);
+
+/** Whether a script step is one of batch 3's, done by {@link GameActions}. */
+export const isGameAction = (action: ScriptAction): action is GameAction =>
+  GAME_ACTIONS.has(action.do);
+
+/**
+ * A batch 3 script place as a practice place (world positions): `null` when the place is not one
+ * of batch 3's (the caller reads it), `undefined` when the game has no such place.
+ */
+export function practicePlace(
+  facts: RoundFacts,
+  lobby: MainLobbyFacts | undefined,
+  place: ScriptPlace,
+  resolve: (ref: PlayerRef) => string | undefined,
+  teamOf: (name: string) => string | undefined,
+): PracticePlace | undefined | null {
+  const boxPlace = (box: WorldBox | undefined): PracticePlace | undefined =>
+    box === undefined ? undefined : { box: boxOf(box) };
+  if ('flagOf' in place) {
+    const flag = flagsOf(facts).find(
+      (one) => one.team === place.flagOf || one.teamId === place.flagOf,
+    );
+    return boxPlace(flag?.base);
+  }
+  if ('baseOf' in place) {
+    const team =
+      typeof place.baseOf === 'string'
+        ? place.baseOf
+        : (() => {
+            const who = resolve((place.baseOf as { of: PlayerRef }).of);
+            return who === undefined ? undefined : teamOf(who);
+          })();
+    const flag = flagsOf(facts).find((one) => one.team === team || one.teamId === team);
+    return boxPlace(flag?.base);
+  }
+  if ('hill' in place) return boxPlace(hillsOf(facts)[place.hill]?.box);
+  if ('mine' in place) {
+    const mine = minesOf(facts).find((one) => one.name === place.mine || one.areaId === place.mine);
+    return boxPlace(mine?.box);
+  }
+  if ('sellArea' in place) return boxPlace(sellingOf(facts)?.area);
+  if ('pad' in place) {
+    const game = lobby?.games[lobbyGameIndex(lobby, place.pad)];
+    return boxPlace(game?.pad);
+  }
+  return null;
+}
+
+/** A follow-up {@link GameActions} keeps until it is done. */
+type Pending =
+  | { readonly kind: 'carry'; readonly who: string; readonly to: PracticePlace; wait: number }
+  | { readonly kind: 'hold'; readonly who: string; readonly until: number; readonly from: WorldBox }
+  | {
+      readonly kind: 'trigger';
+      readonly who: string;
+      readonly objective: string;
+      readonly value: number;
+      until: number;
+    }
+  | {
+      readonly kind: 'sale';
+      readonly who: string;
+      readonly money: number;
+      readonly counts: ReadonlyMap<string, number>;
+      readonly until: number;
+    }
+  | { readonly kind: 'rank'; readonly who: string; readonly rank: number; readonly until: number };
+
+/**
+ * Batch 3's steps on a source (B882), for a round script and for Try it's panel alike: each step
+ * is a practice player's walk, mining or `/trigger`, and what follows it is kept here until done
+ * (the carry's second walk, stepping off a hill, a trigger tried again, a sale's or a rank-up's
+ * line). With {@link watchMarks} it also says the round's marks as they change.
+ */
+export class GameActions {
+  private readonly source: LocalWorldSource;
+  private readonly facts: RoundFacts;
+  /** The main lobby choose_game uses, when the project has one. */
+  readonly lobby: MainLobbyFacts | undefined;
+  private readonly resolve: (ref: PlayerRef) => string | undefined;
+  private pending: Pending[] = [];
+  private marks: RoundMarks | undefined;
+  private watching = false;
+
+  constructor(
+    source: LocalWorldSource,
+    facts: RoundFacts,
+    lobby: MainLobbyFacts | undefined,
+    resolve: (ref: PlayerRef) => string | undefined = (ref) =>
+      typeof ref === 'string' ? ref : undefined,
+  ) {
+    this.source = source;
+    this.facts = facts;
+    this.lobby = lobby;
+    this.resolve = resolve;
+  }
+
+  /** Whether the game has any of batch 3's marks (flags, hills or mines). */
+  get hasMarks(): boolean {
+    return flagsOf(this.facts).length + hillsOf(this.facts).length + minesOf(this.facts).length > 0;
+  }
+
+  /** Starts saying the marks' changes (the first marks are read now and say nothing). */
+  watchMarks(): void {
+    this.watching = this.hasMarks;
+    this.marks = this.watching ? roundMarks(this.source, this.facts) : undefined;
+  }
+
+  /** The marks as last read (after {@link watchMarks}), or read now. */
+  currentMarks(): RoundMarks {
+    return this.marks ?? roundMarks(this.source, this.facts);
+  }
+
+  /** Does a batch 3 step; `false` when the step is not one of them. */
+  act(action: ScriptAction): boolean {
+    if (!isGameAction(action)) return false;
+    const who = this.resolve(action.who);
+    if (who === undefined) return true;
+    this.doAction(who, action);
+    return true;
+  }
+
+  private place(place: ScriptPlace): PracticePlace | undefined {
+    const own = practicePlace(this.facts, this.lobby, place, this.resolve, (name) =>
+      this.source.functions.state.teamOf.get(name),
+    );
+    if (own !== null) return own;
+    if ('pos' in place) return { pos: [place.pos[0], place.pos[1], place.pos[2]] };
+    if ('area' in place) return { area: place.area };
+    if ('box' in place) return { box: boxOf(place.box) };
+    return undefined;
+  }
+
+  private doAction(who: string, action: GameAction): void {
+    const { source, facts } = this;
+    switch (action.do) {
+      case 'carry': {
+        const from = this.place(action.from);
+        const to = this.place(action.to);
+        if (from === undefined || to === undefined) return;
+        source.practice.act({ do: 'walk', who, to: from });
+        this.pending.push({ kind: 'carry', who, to, wait: 0 });
+        return;
+      }
+      case 'hold': {
+        const at = this.place(action.at);
+        if (at === undefined) return;
+        source.practice.act({ do: 'walk', who, to: at });
+        if ('box' in at) {
+          this.pending.push({
+            kind: 'hold',
+            who,
+            until: source.ticksRun + Math.max(1, action.seconds) * 20,
+            from: at.box,
+          });
+        }
+        return;
+      }
+      case 'mine': {
+        const at = this.place(action.at);
+        if (at === undefined || !('box' in at)) return;
+        const outcome = source.practice.act({
+          do: 'mine',
+          who,
+          box: at.box,
+          ...(action.count === undefined ? {} : { count: action.count }),
+        });
+        if (!outcome.ok) source.log.info(outcome.said);
+        return;
+      }
+      case 'sell': {
+        const selling = sellingOf(facts);
+        if (selling === undefined) return;
+        const counts = new Map<string, number>();
+        const inventory = source.functions.state.games.practice.get(who)?.inventory;
+        for (const one of selling.prices) counts.set(one.item, inventory?.count(one.item) ?? 0);
+        this.pending.push({
+          kind: 'sale',
+          who,
+          money: source.functions.state.score(who, selling.money) ?? 0,
+          counts,
+          until: source.ticksRun + WATCH_TICKS,
+        });
+        if (action.by === 'area') {
+          const area = this.place({ sellArea: true });
+          if (area !== undefined) source.practice.act({ do: 'walk', who, to: area });
+        } else this.trigger(who, gameTrigger(facts, 'msm_sell'), 1);
+        return;
+      }
+      case 'rank_up': {
+        const rank = gameTrigger(facts, 'msm_rank');
+        this.pending.push({
+          kind: 'rank',
+          who,
+          rank: source.functions.state.score(who, rank) ?? 0,
+          until: source.ticksRun + WATCH_TICKS,
+        });
+        this.trigger(who, gameTrigger(facts, 'msm_rankup'), 1);
+        return;
+      }
+      case 'choose_kit': {
+        const index = kitIndex(facts, action.kit);
+        if (index >= 0) this.trigger(who, gameTrigger(facts, 'msm_kit'), index + 1);
+        return;
+      }
+      case 'go_home':
+        this.trigger(who, gameTrigger(facts, 'msm_home'), 1);
+        return;
+      case 'choose_game': {
+        const { lobby } = this;
+        if (lobby === undefined) return;
+        const index = lobbyGameIndex(lobby, action.game);
+        if (index < 0) return;
+        const by =
+          action.by ??
+          (lobby.choose === 'menu' ? 'menu' : lobby.choose === 'vote' ? 'vote' : 'pad');
+        if (by === 'pad') {
+          const pad = this.place({ pad: action.game });
+          if (pad !== undefined) source.practice.act({ do: 'walk', who, to: pad });
+          return;
+        }
+        const name = by === 'menu' ? 'msm_pick' : 'msm_game_vote';
+        this.trigger(who, `${lobby.namespace}.${name}`, index + 1);
+        return;
+      }
+    }
+  }
+
+  /** `/trigger <objective> set <value>`, tried again each tick until the game enables it. */
+  private trigger(who: string, objective: string, value: number): void {
+    const outcome = this.source.practice.act({ do: 'trigger', who, objective, value, how: 'set' });
+    if (!outcome.ok) {
+      this.pending.push({
+        kind: 'trigger',
+        who,
+        objective,
+        value,
+        until: this.source.ticksRun + TRIGGER_TRIES_TICKS,
+      });
+    }
+  }
+
+  /** Call after each tick: the follow-ups due and the marks' lines. */
+  afterTick(): void {
+    const { source } = this;
+    const now = source.ticksRun;
+    const views = source.practice.views();
+    const viewOf = (name: string) => views.find((one) => one.name === name);
+    const kept: Pending[] = [];
+    for (const one of this.pending) {
+      if (!this.step(one, now, viewOf(one.who))) kept.push(one);
+    }
+    this.pending = kept;
+    if (!this.watching) return;
+    const marks = roundMarks(source, this.facts);
+    const { teamOf } = source.functions.state;
+    for (const line of marksLines(
+      this.marks,
+      marks,
+      this.facts,
+      (name) => teamOf.get(name),
+      (name) => viewOf(name)?.pos,
+    )) {
+      source.log.info(line);
+    }
+    this.marks = marks;
+  }
+
+  /** One follow-up after a tick; `true` when it is done. */
+  private step(
+    one: Pending,
+    now: number,
+    view: { readonly walking: boolean; readonly online: boolean } | undefined,
+  ): boolean {
+    const { source, facts } = this;
+    if (view === undefined || !view.online) return true;
+    switch (one.kind) {
+      case 'carry':
+        if (view.walking) return false;
+        one.wait += 1;
+        if (one.wait < CARRY_WAIT_TICKS) return false;
+        source.practice.act({ do: 'walk', who: one.who, to: one.to });
+        return true;
+      case 'hold': {
+        if (now < one.until) return false;
+        // Steps off: two blocks past the box's side.
+        const x = Math.max(one.from.from[0], one.from.to[0]) + 2;
+        const y = Math.min(one.from.from[1], one.from.to[1]);
+        const z = Math.floor((one.from.from[2] + one.from.to[2]) / 2);
+        source.practice.act({ do: 'walk', who: one.who, to: { pos: [x + 0.5, y, z + 0.5] } });
+        return true;
+      }
+      case 'trigger': {
+        const outcome = source.practice.act({
+          do: 'trigger',
+          who: one.who,
+          objective: one.objective,
+          value: one.value,
+          how: 'set',
+        });
+        if (outcome.ok) return true;
+        if (now < one.until) return false;
+        source.log.info(outcome.said);
+        return true;
+      }
+      case 'sale': {
+        const selling = sellingOf(facts);
+        if (selling === undefined) return true;
+        const money = source.functions.state.score(one.who, selling.money) ?? 0;
+        if (money > one.money) {
+          const inventory = source.functions.state.games.practice.get(one.who)?.inventory;
+          const sold = selling.prices.flatMap((price) => {
+            const gone = (one.counts.get(price.item) ?? 0) - (inventory?.count(price.item) ?? 0);
+            return gone > 0 ? [`${gone} ${idWords(price.item).toLowerCase()}`] : [];
+          });
+          const what = sold.length === 0 ? 'what they carried' : joinWords(sold);
+          source.log.info(`${one.who} sold ${what} for ${money - one.money}.`);
+          return true;
+        }
+        if (now < one.until) return false;
+        source.log.info(`${one.who} had nothing the game buys.`);
+        return true;
+      }
+      case 'rank': {
+        const rank = source.functions.state.score(one.who, gameTrigger(facts, 'msm_rank')) ?? 0;
+        if (rank !== one.rank) {
+          const name = ranksOf(facts)[rank]?.name ?? String(rank);
+          source.log.info(`${one.who} is now ${name}.`);
+          return true;
+        }
+        return now >= one.until;
+      }
+    }
+  }
+}
+
+/** "a", "a and b", "a, b and c". */
+function joinWords(list: readonly string[]): string {
+  if (list.length <= 1) return list.join('');
+  return `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
 }

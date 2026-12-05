@@ -73,7 +73,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *   <li>{@code wait}: {@code ticks} game ticks pass.</li>
  *   <li>{@code break}: the player breaks the block ({@code ServerPlayerGameMode.destroyBlock}).</li>
  *   <li>{@code command} (B744): {@code command} runs as the server at scenario position {@code (0, 0, 0)}, quietly; the
- *       command block scenarios place, power and check command blocks with it.</li>
+ *       command block scenarios place, power and check command blocks with it. With {@code "as": "player"} (B882) the
+ *       mock player is {@code @s}, at the same position.</li>
  * </ul>
  *
  * <p>Any step may carry {@code expect}: {@code blocks} (a state string; only the properties it lists are compared,
@@ -566,6 +567,26 @@ public class MsmSimParityGameTest {
         play(helper, "command_block_rule_turns_command_blocks_off");
     }
 
+    @GameTest(maxTicks = MAX_TICKS)
+    public void clearStoresHowManyItemsItTook(GameTestHelper helper) {
+        play(helper, "clear_stores_how_many_items_it_took");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void headSlotHoldsWhatItemReplacePutsThere(GameTestHelper helper) {
+        play(helper, "head_slot_holds_what_item_replace_puts_there");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void fillCountsAirItTurnsToCaveAir(GameTestHelper helper) {
+        play(helper, "fill_counts_air_it_turns_to_cave_air");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void executeIfBlocksIsAllOrNothing(GameTestHelper helper) {
+        play(helper, "execute_if_blocks_is_all_or_nothing");
+    }
+
     // The file and the fixture
 
     @GameTest
@@ -808,20 +829,26 @@ public class MsmSimParityGameTest {
                     park();
                 }
                 case "break" -> player.gameMode.destroyBlock(abs(step.getAsJsonArray("pos")));
-                case "command" -> command(step.get("command").getAsString());
+                case "command" -> command(step.get("command").getAsString(),
+                        step.has("as") && step.get("as").getAsString().equals("player"));
                 default -> throw new IllegalStateException(where + ": unknown step");
             }
         }
 
         /**
          * One of the game's commands (B744), run as the server at scenario position 0, 0, 0 (the area's corner, one block
-         * up), quietly, as Try it runs it at the same place.
+         * up), quietly, as Try it runs it at the same place. With {@code "as": "player"} (B882) the mock player is the
+         * command's {@code @s}, still at that place and with the server's permission, so {@code clear @s} and
+         * {@code item replace entity @s} reach this test's player and never another test's.
          */
-        private void command(String command) {
+        private void command(String command, boolean asPlayer) {
             CommandSourceStack source = level.getServer().createCommandSourceStack()
                     .withLevel(level)
                     .withPosition(Vec3.atLowerCornerOf(origin.above()))
                     .withSuppressedOutput();
+            if (asPlayer) {
+                source = source.withEntity(player);
+            }
             level.getServer().getCommands().performPrefixedCommand(source, command);
         }
 

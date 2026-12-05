@@ -341,7 +341,10 @@ describe('the engine’s games commands', () => {
     }
     expect(source.chat('/place template sky:island 0 64 0').result).toBe('ran');
     expect(source.chat('/place template sky:nothing 0 64 0').result).toBe('error');
-    expect(source.chat('/place feature minecraft:oak').result).toBe('game');
+    expect(source.chat('/place structure minecraft:village_plains').result).toBe('game');
+    // B882: `place feature` runs for ore features; Minecraft's own features are the game's.
+    expect(source.chat('/place feature minecraft:oak').result).toBe('error');
+    expect(source.lines.some((line) => line.text === "the game's /place feature")).toBe(true);
   });
 });
 

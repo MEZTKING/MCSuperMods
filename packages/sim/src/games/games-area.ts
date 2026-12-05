@@ -26,6 +26,7 @@ import {
   playerHearts,
 } from '../commands/games-commands.js';
 import { PREVIEW_PLAYER_NAME } from '../commands/parse.js';
+import { keptByIntegrity, type PlaceOptions, turned } from '../commands/placing.js';
 import { PLAYER, type SimInventory } from '../events/actions.js';
 import { type GroundKind, groundState } from '../grounds/ground.js';
 import { templateCells } from '../grounds/structure.js';
@@ -269,7 +270,12 @@ export class GamesArea {
    * `place template` (the engine's host): the project's template placed with its corner at
    * `corner`. The blocks placed, or `undefined` when the project has no such template.
    */
-  placeTemplate(id: string, corner: BlockPos, origin: SimOrigin | undefined): number | undefined {
+  placeTemplate(
+    id: string,
+    corner: BlockPos,
+    origin: SimOrigin | undefined,
+    options: PlaceOptions = {},
+  ): number | undefined {
     const template = this.games.templates.get(id);
     if (template === undefined) {
       if (id.startsWith('minecraft:')) {
@@ -279,13 +285,21 @@ export class GamesArea {
     }
     const { world } = this.host;
     const catalogue = this.host.catalogue();
+    const integrity = options.integrity ?? 1;
+    const seed = options.seed ?? 0;
     let placed = 0;
     let cut = false;
-    for (const { pos, state } of templateCells(template, corner)) {
+    // B882: turned and mirrored about its corner, partly placed by its integrity and seed.
+    for (const { pos: own, state: raw } of templateCells(template, { x: 0, y: 0, z: 0 })) {
+      if (!keptByIntegrity(integrity, seed, own)) continue;
+      const shift = turned(own, options.rotation, options.mirror);
+      const pos = { x: corner.x + shift.x, y: corner.y + shift.y, z: corner.z + shift.z };
       if (!world.inBounds(pos)) {
         cut = true;
         continue;
       }
+      const state = options.change === undefined ? raw : options.change(raw, pos);
+      if (state === null) continue;
       const parsed = groundState(state);
       if (parsed.name === 'minecraft:air' || parsed.name === 'minecraft:structure_void') {
         if (parsed.name === 'minecraft:air' && world.get(pos) !== null) world.set(pos, null);

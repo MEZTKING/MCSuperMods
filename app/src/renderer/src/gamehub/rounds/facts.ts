@@ -3,9 +3,16 @@
  * with the names its lowering gives them, and its lobby's team areas, ready rule and board (B745). The games plugin's names (`lowering/game/names.ts`,
  * `shared-functions.ts`) are repeated here because the renderer does not import the plugin; the
  * round scripts' test plays them on the real lowered files, so a name that drifts fails there.
+ *
+ * B882 adds batch 3's readers (the flags, hills, mines, selling, ranks, kit choice, islands and
+ * the main lobby, as `games.mcdoc` has them since B881) and the round's marks
+ * ({@link roundMarks}): who carries which flag, who holds each hill and how full each mine is,
+ * read from the world as the game left it, with the lines What happened says when they change
+ * ({@link marksLines}). Try it's panel and the hub's round view read the same marks.
  */
 
 import type { Json } from '@msm/plugin-api';
+import type { LocalWorldSource } from '@msm/sim';
 
 /** A games element as Try it and the hub hold it. */
 export interface RoundElement {
@@ -84,6 +91,10 @@ export interface RoundFacts {
   readonly teams: ReadonlyMap<string, string>;
   /** The game's role ids, in order. */
   readonly roles: readonly string[];
+  /** B882: the project's areas' names by id (an area with no name is left out). */
+  readonly areaNames?: ReadonlyMap<string, string>;
+  /** B882: the project's kits' names by id (a kit with no name is left out). */
+  readonly kitNames?: ReadonlyMap<string, string>;
 }
 
 const isRecord = (value: Json | undefined): value is { readonly [key: string]: Json } =>
@@ -184,13 +195,19 @@ export function roundFactsOf(
   const lobby = isRecord(data.lobby) ? data.lobby : undefined;
   const areas = new Map<string, WorldBox>();
   const teams = new Map<string, string>();
+  const areaNames = new Map<string, string>();
+  const kitNames = new Map<string, string>();
   for (const one of elements) {
     if (!isRecord(one.data)) continue;
     if (one.kind === 'msm:area') {
       const from = posOf(one.data.from);
       const to = posOf(one.data.to);
       if (from !== undefined && to !== undefined) areas.set(one.id, { from, to });
+      if (text(one.data.name) !== '') areaNames.set(one.id, text(one.data.name));
     } else if (one.kind === 'msm:team') teams.set(one.id, teamName(one.id));
+    else if (one.kind === 'msm:kit' && text(one.data.name) !== '') {
+      kitNames.set(one.id, text(one.data.name));
+    }
   }
   const { namespace, path } = splitId(game.id);
   const mechanics = Array.isArray(data.mechanics)
@@ -221,6 +238,8 @@ export function roundFactsOf(
     areas,
     teams,
     roles,
+    areaNames,
+    kitNames,
   };
 }
 
@@ -284,6 +303,15 @@ export function placesOf(facts: RoundFacts): WorldPos[] {
   for (const one of facts.lobby?.teamAreas ?? []) {
     if (one.box !== undefined) out.push(one.box.from, one.box.to);
   }
+  for (const one of flagsOf(facts)) {
+    out.push(one.at);
+    if (one.base !== undefined) out.push(one.base.from, one.base.to);
+  }
+  for (const one of [...hillsOf(facts), ...minesOf(facts)]) {
+    if (one.box !== undefined) out.push(one.box.from, one.box.to);
+  }
+  const sellArea = sellingOf(facts)?.area;
+  if (sellArea !== undefined) out.push(sellArea.from, sellArea.to);
   for (const mechanic of facts.mechanics) {
     const floor = floorBox(facts, mechanic);
     if (floor !== undefined) out.push(floor.from, floor.to);
@@ -328,3 +356,424 @@ export function basesOf(
       : [{ team: facts.teams.get(team) ?? teamName(team), bed, spawn }];
   });
 }
+
+// ---- Batch 3 (B882): the mechanics' places and the round's marks ------------------------------
+
+/** A trigger of the game's namespace: `<ns>.<name>` (`msm_sell`, `msm_rankup`, `msm_home`). */
+export const gameTrigger = (facts: RoundFacts, name: string): string =>
+  `${facts.namespace}.${name}`;
+
+/** A list of a mechanic's data, under the first of `keys` that holds one. */
+function listIn(mechanic: MechanicData | undefined, ...keys: string[]): readonly Json[] {
+  if (mechanic === undefined) return [];
+  for (const key of keys) {
+    const value = mechanic[key];
+    if (Array.isArray(value)) return value;
+  }
+  return [];
+}
+
+/** An area's box: by id, or a `from` and `to` of its own. */
+function boxIn(facts: RoundFacts, value: Json | undefined): WorldBox | undefined {
+  if (typeof value === 'string') return facts.areas.get(value);
+  if (!isRecord(value)) return undefined;
+  const from = posOf(value.from);
+  const to = posOf(value.to);
+  return from === undefined || to === undefined ? undefined : { from, to };
+}
+
+/** An area's name in words: its own, else the last part of its id with spaces. */
+export function areaWords(facts: RoundFacts, id: string): string {
+  const own = facts.areaNames?.get(id);
+  if (own !== undefined) return own;
+  const path = splitId(id).path;
+  return path.slice(path.lastIndexOf('/') + 1).replaceAll('_', ' ');
+}
+
+/** One team's flag (the `flag` mechanic, K35). */
+export interface FlagFacts {
+  /** The team's element id and scoreboard name. */
+  readonly teamId: string;
+  readonly team: string;
+  /** Where the flag's banner stands at home. */
+  readonly at: WorldPos;
+  /** The team's base: a player of another team takes the flag by walking in. */
+  readonly baseId: string;
+  readonly base: WorldBox | undefined;
+}
+
+/** The flags of a game's `flag` mechanic, in order. */
+export function flagsOf(facts: RoundFacts): FlagFacts[] {
+  return listIn(mechanicOf(facts, 'flag'), 'flags', 'teams').flatMap((one) => {
+    if (!isRecord(one)) return [];
+    const teamId = text(one.team);
+    const at = posOf(one.at) ?? posOf(one.place);
+    const baseValue = one.base ?? one.area;
+    if (teamId === '' || at === undefined) return [];
+    return [
+      {
+        teamId,
+        team: facts.teams.get(teamId) ?? teamName(teamId),
+        at,
+        baseId: typeof baseValue === 'string' ? baseValue : '',
+        base: boxIn(facts, baseValue),
+      },
+    ];
+  });
+}
+
+/** One hill (the `hill` mechanic, K36). */
+export interface HillFacts {
+  readonly id: string;
+  readonly name: string;
+  readonly box: WorldBox | undefined;
+}
+
+/** The hills of a game's `hill` mechanic, and whether they are held by teams. */
+export function hillsOf(facts: RoundFacts): HillFacts[] {
+  return listIn(mechanicOf(facts, 'hill'), 'hills', 'areas').flatMap((one) => {
+    const id = typeof one === 'string' ? one : isRecord(one) ? text(one.area) : '';
+    if (id === '') return [];
+    return [{ id, name: areaWords(facts, id), box: facts.areas.get(id) }];
+  });
+}
+
+/** Whether a game's hills are held by players (`by: players`) rather than teams. */
+export const hillsByPlayers = (facts: RoundFacts): boolean =>
+  mechanicOf(facts, 'hill')?.by === 'players';
+
+/** One mine (the `mines` mechanic, K39). */
+export interface MineFacts {
+  readonly name: string;
+  readonly areaId: string;
+  readonly box: WorldBox | undefined;
+  readonly exit: WorldPos | undefined;
+}
+
+/** The mines of a game's `mines` mechanic, in order. */
+export function minesOf(facts: RoundFacts): MineFacts[] {
+  return listIn(mechanicOf(facts, 'mines'), 'mines').flatMap((one) => {
+    if (!isRecord(one)) return [];
+    const areaId = text(one.area);
+    const name = text(one.name, areaId === '' ? 'Mine' : areaWords(facts, areaId));
+    const box = boxIn(facts, one.area);
+    return box === undefined && areaId === '' ? [] : [{ name, areaId, box, exit: posOf(one.exit) }];
+  });
+}
+
+/** What a game's `selling` mechanic sells (K40). */
+export interface SellingFacts {
+  /** The money's scoreboard name. */
+  readonly money: string;
+  readonly prices: readonly { readonly item: string; readonly price: number }[];
+  readonly ways: readonly string[];
+  /** The sell area, for the way `area`. */
+  readonly area: WorldBox | undefined;
+}
+
+/** The game's selling, or `undefined`. */
+export function sellingOf(facts: RoundFacts): SellingFacts | undefined {
+  const mechanic = mechanicOf(facts, 'selling');
+  if (mechanic === undefined) return undefined;
+  const money = text(mechanic.money);
+  const prices = listIn(mechanic, 'prices').flatMap((one) =>
+    isRecord(one) && text(one.item) !== ''
+      ? [{ item: text(one.item), price: num(one.price, 1) }]
+      : [],
+  );
+  const ways = listIn(mechanic, 'ways').flatMap((one) => (typeof one === 'string' ? [one] : []));
+  return {
+    money: money === '' ? gameTrigger(facts, 'msm_money') : teamName(money),
+    prices,
+    ways: ways.length === 0 ? ['trigger'] : ways,
+    area: boxIn(facts, mechanic.area),
+  };
+}
+
+/** The ranks of a game's `ranks` mechanic, in order (K41). */
+export function ranksOf(
+  facts: RoundFacts,
+): { readonly id: string; readonly name: string; readonly price: number }[] {
+  return listIn(mechanicOf(facts, 'ranks'), 'ranks').flatMap((one) =>
+    isRecord(one) && text(one.id) !== ''
+      ? [{ id: text(one.id), name: text(one.name, text(one.id)), price: num(one.price, 0) }]
+      : [],
+  );
+}
+
+/** The kits a game's `kit_choice` mechanic offers, in its menu's order (K38). */
+export function kitChoicesOf(facts: RoundFacts): { readonly kit: string; readonly name: string }[] {
+  return listIn(mechanicOf(facts, 'kit_choice'), 'kits').flatMap((one) => {
+    if (!isRecord(one) || text(one.kit) === '') return [];
+    const kit = text(one.kit);
+    const words = splitId(kit).path.replaceAll('/', ' ').replaceAll('_', ' ');
+    return [{ kit, name: text(one.name, facts.kitNames?.get(kit) ?? words) }];
+  });
+}
+
+/** Whether a game sends players home by `/trigger` (the `own_islands` mechanic's `home`, K43). */
+export const hasHome = (facts: RoundFacts): boolean =>
+  mechanicOf(facts, 'own_islands')?.home === true;
+
+/** A main lobby (`msm:main_lobby`, K45) as a script chooses a game on it. */
+export interface MainLobbyFacts {
+  readonly id: string;
+  readonly namespace: string;
+  readonly choose: 'walk' | 'menu' | 'vote' | 'in_order';
+  readonly games: readonly {
+    readonly game: string;
+    readonly name: string;
+    readonly padId: string;
+    readonly pad: WorldBox | undefined;
+  }[];
+}
+
+/** The project's main lobby, or `undefined`. */
+export function mainLobbyOf(elements: readonly RoundElement[]): MainLobbyFacts | undefined {
+  const lobby = elements.find((one) => one.kind === 'msm:main_lobby');
+  if (lobby === undefined || !isRecord(lobby.data)) return undefined;
+  const areas = new Map<string, WorldBox>();
+  const names = new Map<string, string>();
+  for (const one of elements) {
+    if (!isRecord(one.data)) continue;
+    if (one.kind === 'msm:area') {
+      const from = posOf(one.data.from);
+      const to = posOf(one.data.to);
+      if (from !== undefined && to !== undefined) areas.set(one.id, { from, to });
+    } else if (one.kind === 'msm:game') names.set(one.id, text(one.data.name));
+  }
+  const choose = text(lobby.data.choose, 'walk');
+  const games = Array.isArray(lobby.data.games) ? lobby.data.games : [];
+  return {
+    id: lobby.id,
+    namespace: splitId(lobby.id).namespace,
+    choose: choose === 'menu' || choose === 'vote' || choose === 'in_order' ? choose : 'walk',
+    games: games.flatMap((one) => {
+      if (!isRecord(one) || text(one.game) === '') return [];
+      const game = text(one.game);
+      const padId = text(one.pad);
+      const own = names.get(game);
+      return [
+        {
+          game,
+          name: text(one.name, own === undefined || own === '' ? splitId(game).path : own),
+          padId,
+          pad: areas.get(padId),
+        },
+      ];
+    }),
+  };
+}
+
+/** What the round shows of batch 3's mechanics now (the live view's marks). */
+export interface RoundMarks {
+  readonly flags: readonly {
+    /** The flag's team: scoreboard name, name in words and chat colour. */
+    readonly team: string;
+    readonly words: string;
+    readonly colour: string | null;
+    /** Whether its banner stands at home (`undefined` when its place is outside the area). */
+    readonly home: boolean | undefined;
+    /** Who carries it, or `null`. */
+    readonly carrier: string | null;
+  }[];
+  readonly hills: readonly {
+    readonly id: string;
+    readonly name: string;
+    /** The teams (scoreboard names) or players standing on it. */
+    readonly on: readonly string[];
+    /** The one holding it alone, in words, and its colour; `null` when nobody or contested. */
+    readonly holder: string | null;
+    readonly colour: string | null;
+  }[];
+  readonly mines: readonly {
+    readonly name: string;
+    /** The blocks left and the blocks it holds in the test area. */
+    readonly left: number;
+    readonly size: number;
+  }[];
+}
+
+/** Chat colours to the dye a banner of that colour is made of. */
+const BANNER_DYES: Readonly<Record<string, string>> = Object.freeze({
+  black: 'black',
+  dark_blue: 'blue',
+  dark_green: 'green',
+  dark_aqua: 'cyan',
+  dark_red: 'red',
+  dark_purple: 'purple',
+  gold: 'orange',
+  gray: 'light_gray',
+  dark_gray: 'gray',
+  blue: 'blue',
+  green: 'lime',
+  aqua: 'light_blue',
+  red: 'red',
+  light_purple: 'magenta',
+  yellow: 'yellow',
+  white: 'white',
+});
+
+/** Whether a player's feet stand in a box (its blocks, corners included). */
+function standsIn(pos: readonly [number, number, number], box: WorldBox): boolean {
+  for (const i of [0, 1, 2] as const) {
+    const low = Math.min(box.from[i], box.to[i]);
+    const high = Math.max(box.from[i], box.to[i]) + 1;
+    if (pos[i] < low || pos[i] >= high) return false;
+  }
+  return true;
+}
+
+/** The marks of a round now: flags, hills and mines read from the world (B882). */
+export function roundMarks(source: LocalWorldSource, facts: RoundFacts): RoundMarks {
+  const { state } = source.functions;
+  const { corner } = state;
+  const cell = (pos: WorldPos) => ({
+    x: Math.floor(pos[0] - corner.x),
+    y: Math.floor(pos[1] - corner.y),
+    z: Math.floor(pos[2] - corner.z),
+  });
+  const views = source.practice
+    .views()
+    .filter((one) => one.online && !one.dead && one.gameMode !== 'spectator');
+  const teamWords = (team: string): string =>
+    state.teams.get(team)?.displayName ?? splitId(team.replace('.', ':')).path;
+  const teamColour = (team: string): string | null => {
+    const colour = state.teams.get(team)?.colour;
+    return colour === undefined || colour === 'reset' ? null : colour;
+  };
+  const heads = new Map<string, string>();
+  for (const view of views) {
+    const head = state.games.slots.get(view.name)?.get('armor.head');
+    if (head?.id.endsWith('_banner') === true) heads.set(view.name, head.id);
+  }
+  const taken = new Set<string>();
+  const flags = flagsOf(facts).map((flag) => {
+    const at = cell(flag.at);
+    const block = source.world.inBounds(at) ? source.world.get(at) : null;
+    const home = source.world.inBounds(at) ? block?.name.endsWith('banner') === true : undefined;
+    const colour = teamColour(flag.team);
+    const dye = colour === null ? undefined : BANNER_DYES[colour];
+    let carrier: string | null = null;
+    for (const [name, banner] of heads) {
+      if (taken.has(name) || state.teamOf.get(name) === flag.team) continue;
+      if (dye !== undefined && banner !== `minecraft:${dye}_banner`) continue;
+      carrier = name;
+      break;
+    }
+    if (carrier !== null) taken.add(carrier);
+    return { team: flag.team, words: teamWords(flag.team), colour, home, carrier };
+  });
+  const byPlayers = hillsByPlayers(facts);
+  const hills = hillsOf(facts).map((hill) => {
+    const on = new Set<string>();
+    if (hill.box !== undefined) {
+      for (const view of views) {
+        if (!standsIn(view.pos, hill.box)) continue;
+        const team = state.teamOf.get(view.name);
+        if (byPlayers || team === undefined) on.add(view.name);
+        else on.add(team);
+      }
+    }
+    const list = [...on].sort();
+    const one = list.length === 1 ? (list[0] as string) : null;
+    const isTeam = one !== null && state.teams.has(one);
+    return {
+      id: hill.id,
+      name: hill.name,
+      on: list,
+      holder: one === null ? null : isTeam ? teamWords(one) : one,
+      colour: one !== null && isTeam ? teamColour(one) : null,
+    };
+  });
+  const mines = minesOf(facts).map((mine) => {
+    let left = 0;
+    let size = 0;
+    const box = mine.box;
+    if (box !== undefined) {
+      const low = cell([
+        Math.min(box.from[0], box.to[0]),
+        Math.min(box.from[1], box.to[1]),
+        Math.min(box.from[2], box.to[2]),
+      ]);
+      const high = cell([
+        Math.max(box.from[0], box.to[0]),
+        Math.max(box.from[1], box.to[1]),
+        Math.max(box.from[2], box.to[2]),
+      ]);
+      for (let y = low.y; y <= high.y; y += 1) {
+        for (let z = low.z; z <= high.z; z += 1) {
+          for (let x = low.x; x <= high.x; x += 1) {
+            const pos = { x, y, z };
+            if (!source.world.inBounds(pos)) continue;
+            size += 1;
+            if (source.world.get(pos) !== null) left += 1;
+          }
+        }
+      }
+    }
+    return { name: mine.name, left, size };
+  });
+  return { flags, hills, mines };
+}
+
+/** A mine's share left in quarters (0 to 4), or -1 when it is not in the test area. */
+const quarters = (mine: RoundMarks['mines'][number]): number =>
+  mine.size === 0 ? -1 : Math.floor((mine.left / mine.size) * 4);
+
+/**
+ * What What happened says when the marks change (B882): "Ann took the red flag.", "Ann captured
+ * the red flag.", "The red flag is home.", "Blue holds the Hill.", "Mine A is 50 % full.". The
+ * first marks of a round (`before` undefined) say nothing.
+ */
+export function marksLines(
+  before: RoundMarks | undefined,
+  after: RoundMarks,
+  facts: RoundFacts,
+  teamOf: (name: string) => string | undefined,
+  standsAt: (name: string) => readonly [number, number, number] | undefined,
+): string[] {
+  if (before === undefined) return [];
+  const out: string[] = [];
+  after.flags.forEach((flag, index) => {
+    const was = before.flags[index];
+    if (was === undefined || was.team !== flag.team) return;
+    const words = `the ${flag.words.toLowerCase()} flag`;
+    if (was.carrier === null && flag.carrier !== null) {
+      out.push(`${flag.carrier} took ${words}.`);
+    } else if (was.carrier !== null && flag.carrier === null) {
+      const team = teamOf(was.carrier);
+      const base = flagsOf(facts).find((one) => one.team === team)?.base;
+      const at = standsAt(was.carrier);
+      if (base !== undefined && at !== undefined && standsIn(at, base)) {
+        out.push(`${was.carrier} captured ${words}.`);
+      } else if (flag.home === true) out.push(`${capital(words)} is home.`);
+      else out.push(`${was.carrier} dropped ${words}.`);
+    } else if (flag.carrier === null && was.home === false && flag.home === true) {
+      out.push(`${capital(words)} is home.`);
+    }
+  });
+  after.hills.forEach((hill, index) => {
+    const was = before.hills[index];
+    if (was === undefined || was.id !== hill.id) return;
+    if (was.on.join('\n') === hill.on.join('\n')) return;
+    if (hill.holder !== null && hill.holder !== was.holder) {
+      out.push(`${hill.holder} holds ${hill.name}.`);
+    } else if (hill.on.length > 1 && was.on.length <= 1) out.push(`${hill.name} is contested.`);
+    else if (hill.on.length === 0 && was.on.length > 0) out.push(`Nobody holds ${hill.name}.`);
+  });
+  after.mines.forEach((mine, index) => {
+    const was = before.mines[index];
+    if (was === undefined || was.name !== mine.name) return;
+    const now = quarters(mine);
+    const then = quarters(was);
+    if (now < 0 || then < 0) return;
+    if (now < then) out.push(`${mine.name} is ${now * 25} % full.`);
+    else if (now > then && mine.left - was.left >= mine.size / 4) {
+      out.push(`${mine.name} filled up again.`);
+    }
+  });
+  return out;
+}
+
+const capital = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);

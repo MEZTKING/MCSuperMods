@@ -10,7 +10,7 @@
 
 import type { Project } from '@msm/plugin-api';
 import { useEffect, useRef } from 'react';
-import { RoundPlayer, roundFactsOf, roundScriptFor } from '../gamehub/rounds';
+import { mainLobbyOf, RoundPlayer, roundFactsOf, roundScriptFor } from '../gamehub/rounds';
 import { gamesProjectOf } from './grounds';
 import type { TryItArea } from './session-source';
 import { useTryItStore } from './tryit-store';
@@ -32,7 +32,8 @@ export function usePlayRequest(
       onChanged();
       return;
     }
-    const facts = roundFactsOf(gamesProjectOf(project).elements, request.gameId);
+    const elements = gamesProjectOf(project).elements;
+    const facts = roundFactsOf(elements, request.gameId);
     const script = facts === undefined ? undefined : roundScriptFor(facts.type);
     if (facts === undefined || script === undefined) {
       source.log.info('This game has no round to watch here yet.');
@@ -41,7 +42,8 @@ export function usePlayRequest(
     }
     round.current?.stop();
     source.practice.removeAll();
-    const player = new RoundPlayer(source, script, facts);
+    // B882: a main lobby's pads and menu for the choose_game step, when Try it has one.
+    const player = new RoundPlayer(source, script, facts, mainLobbyOf(elements));
     player.begin();
     round.current = player;
     onChanged();

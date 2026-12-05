@@ -11,9 +11,24 @@
  * caption. A game whose lobby has team areas or a ready rule starts from its lobby
  * (`run.ts`): the players walk into their teams' areas and say ready before the script's clock
  * starts, so a script's times still count from the round's start.
+ *
+ * B882 adds batch 3's steps (practice players 3), each also offered in Try it's panel: carry a
+ * flag from a team's base to their own (`carry`), stand on a hill for some seconds (`hold`),
+ * mine in a mine (`mine`), sell by the trigger or the sell area (`sell`), rank up, choose a kit,
+ * go home, and choose a game on the main lobby by its pad, its menu or a vote (`choose_game`).
+ * Their places name the mechanics' own (`{ flagOf }`, `{ baseOf }`, `{ hill }`, `{ mine }`,
+ * `{ sellArea }`, `{ pad }`). What they lead to is said by the runner as it happens ("Ann took
+ * the red flag.", "Sam sold 64 stone for 128.", `run.ts` and `facts.ts`'s marks).
  */
 
-import type { RoundFacts, WorldBox, WorldPos } from './facts';
+import {
+  kitChoicesOf,
+  type MainLobbyFacts,
+  type RoundFacts,
+  splitId,
+  type WorldBox,
+  type WorldPos,
+} from './facts';
 
 /** A player a step names: by name, by a role the game dealt, or beside another on a team. */
 export type PlayerRef =
@@ -31,7 +46,19 @@ export type ScriptPlace =
   /** B745: the middle of a box of world positions, on its lowest blocks. */
   | { readonly box: WorldBox }
   /** B745: the lobby's area of a team (by element id or scoreboard name), or of a player's team. */
-  | { readonly teamArea: string | { readonly of: PlayerRef } };
+  | { readonly teamArea: string | { readonly of: PlayerRef } }
+  /** B882: the base a team's flag stands in (by element id or scoreboard name). */
+  | { readonly flagOf: string }
+  /** B882: the flag base of a team, or of a player's own team (where a flag is captured). */
+  | { readonly baseOf: string | { readonly of: PlayerRef } }
+  /** B882: a hill of the `hill` mechanic, by its place in the list (0 is the first). */
+  | { readonly hill: number }
+  /** B882: a mine of the `mines` mechanic, by name or area id. */
+  | { readonly mine: string }
+  /** B882: the `selling` mechanic's sell area. */
+  | { readonly sellArea: true }
+  /** B882: a game's pad on the main lobby (by game id or name). */
+  | { readonly pad: string };
 
 /** What an arrow is shot at: a player, or the nearest thing of a type. */
 export type ScriptTarget = PlayerRef | { readonly thing: string };
@@ -94,6 +121,50 @@ export type ScriptAction =
       readonly who: PlayerRef;
       readonly at: ScriptPlace;
       readonly block: string;
+    }
+  /**
+   * B882: walks to `from` (a flag's base: the game hands them the flag) and, once there, on to
+   * `to` (their own base: a capture). `thing` is what they carry, in words ("the red flag").
+   */
+  | {
+      readonly do: 'carry';
+      readonly who: PlayerRef;
+      readonly from: ScriptPlace;
+      readonly to: ScriptPlace;
+      readonly thing?: string;
+    }
+  /** B882: walks onto a place (a hill) and stays `seconds`, then steps off it. */
+  | {
+      readonly do: 'hold';
+      readonly who: PlayerRef;
+      readonly at: ScriptPlace;
+      readonly seconds: number;
+    }
+  /** B882: mines `count` blocks (8 by default) of a box from the top (a mine). */
+  | {
+      readonly do: 'mine';
+      readonly who: PlayerRef;
+      readonly at: ScriptPlace;
+      readonly count?: number;
+    }
+  /** B882: sells by `/trigger <ns>.msm_sell` (the default) or by walking into the sell area. */
+  | { readonly do: 'sell'; readonly who: PlayerRef; readonly by?: 'trigger' | 'area' }
+  /** B882: `/trigger <ns>.msm_rankup`. */
+  | { readonly do: 'rank_up'; readonly who: PlayerRef }
+  /** B882: presses a kit's button in the kit menu (`/trigger <ns>.msm_kit set <n>`, n from 1). */
+  | { readonly do: 'choose_kit'; readonly who: PlayerRef; readonly kit: string }
+  /** B882: `/trigger <ns>.msm_home`. */
+  | { readonly do: 'go_home'; readonly who: PlayerRef }
+  /**
+   * B882: chooses a game on the main lobby: by walking onto its pad, by the menu (the button runs
+   * `/trigger <lobby ns>.msm_pick set <n>`) or by a vote (`<lobby ns>.msm_game_vote set <n>`),
+   * n from 1 in the lobby's list; `by` defaults to the lobby's own way.
+   */
+  | {
+      readonly do: 'choose_game';
+      readonly who: PlayerRef;
+      readonly game: string;
+      readonly by?: 'pad' | 'menu' | 'vote';
     };
 
 /** One step of a round script. */
@@ -142,7 +213,25 @@ export const SCRIPT_ACTIONS: readonly ScriptAction['do'][] = Object.freeze([
   'pick',
   'use',
   'place',
+  'carry',
+  'hold',
+  'mine',
+  'sell',
+  'rank_up',
+  'choose_kit',
+  'go_home',
+  'choose_game',
 ]);
+
+/** A kit's place in a game's kit menu (from 0), by its id or name; -1 when it is not offered. */
+export function kitIndex(facts: RoundFacts, kit: string): number {
+  return kitChoicesOf(facts).findIndex((one) => one.kit === kit || one.name === kit);
+}
+
+/** A game's place on the main lobby (from 0), by its id or name; -1 when it is not there. */
+export function lobbyGameIndex(lobby: MainLobbyFacts, game: string): number {
+  return lobby.games.findIndex((one) => one.game === game || one.name === game);
+}
 
 /** An item or block id in words: `minecraft:carrot_on_a_stick` to "carrot on a stick". */
 export const idWords = (id: string): string =>
@@ -158,6 +247,8 @@ export const idWords = (id: string): string =>
 export function stepWords(
   action: ScriptAction,
   name: (ref: PlayerRef) => string | undefined,
+  facts?: RoundFacts,
+  lobby?: MainLobbyFacts,
 ): string | undefined {
   if (!('who' in action)) return undefined;
   const actor = typeof action.who === 'string' ? action.who : name(action.who);
@@ -191,6 +282,30 @@ export function stepWords(
       return `${actor} places ${idWords(action.block)}.`;
     case 'stop':
       return `${actor} stops.`;
+    case 'carry':
+      return `${actor} goes for ${action.thing ?? 'the flag'}.`;
+    case 'hold':
+      return `${actor} stands on the hill for ${action.seconds} ${action.seconds === 1 ? 'second' : 'seconds'}.`;
+    case 'mine':
+      return `${actor} mines.`;
+    case 'sell':
+      return action.by === 'area' ? `${actor} walks in to sell.` : `${actor} sells.`;
+    case 'rank_up':
+      return `${actor} ranks up.`;
+    case 'choose_kit': {
+      const kit =
+        facts === undefined ? undefined : kitChoicesOf(facts)[kitIndex(facts, action.kit)];
+      return `${actor} chose the ${kit?.name ?? idWords(action.kit)} kit.`;
+    }
+    case 'go_home':
+      return `${actor} goes home.`;
+    case 'choose_game': {
+      const game =
+        lobby === undefined ? undefined : lobby.games[lobbyGameIndex(lobby, action.game)];
+      const words = game?.name ?? idWords(splitId(action.game).path);
+      const by = action.by ?? (lobby?.choose === 'vote' ? 'vote' : undefined);
+      return by === 'vote' ? `${actor} voted for ${words}.` : `${actor} chose ${words}.`;
+    }
     default:
       return undefined;
   }

@@ -208,10 +208,13 @@ export class GamesCommandState {
    * kill credit of a fall soon after read it within {@link KILL_CREDIT_TICKS}.
    */
   readonly hurtBy = new Map<string, { readonly by: CommandActor; readonly tick: number }>();
+  /** The chunks `forceload add` keeps loaded (B882), as `x,z` of world chunks. */
+  readonly forced = new Set<string>();
 
   clear(): void {
     this.practice.reset();
     this.hurtBy.clear();
+    this.forced.clear();
     this.gameModes.clear();
     this.attributes.clear();
     this.health.clear();
@@ -1734,6 +1737,15 @@ export function playerDies(
   return true;
 }
 
+/** Whether a spawn point's two blocks (feet and head) are free; outside the area counts as free. */
+function spawnPointFree(host: VanillaHost, pos: BlockPos, corner: Vec3): boolean {
+  for (const up of [0, 1]) {
+    const at = { x: pos.x - corner.x, y: pos.y - corner.y + up, z: pos.z - corner.z };
+    if (host.world.inBounds(at) && host.world.get(at) !== null) return false;
+  }
+  return true;
+}
+
 /**
  * Respawns the dead whose time has come: full health, at their spawn point when it is in the
  * area (Try it's own player) or wherever it is (a practice player, B728); without one where they
@@ -1742,7 +1754,7 @@ export function playerDies(
 export function respawnDue(
   state: {
     readonly games: GamesCommandState;
-    readonly spawnPoints: ReadonlyMap<string, { readonly pos: BlockPos }>;
+    readonly spawnPoints: Map<string, { readonly pos: BlockPos }>;
     readonly corner: Vec3;
   },
   host: VanillaHost,
@@ -1753,7 +1765,16 @@ export function respawnDue(
     if (until > now) continue;
     state.games.dead.delete(key);
     state.games.health.delete(key);
-    const point = state.spawnPoints.get(key);
+    let point = state.spawnPoints.get(key);
+    // B882 (GL32): a spawn point inside a block is dropped at the respawn, and the player goes
+    // to the world's spawn (in Try it, where they were).
+    if (point !== undefined && !spawnPointFree(host, point.pos, state.corner)) {
+      state.spawnPoints.delete(key);
+      point = undefined;
+      host.log.info(
+        `${key === playerName ? 'Your' : `${key}’s`} spawn point is inside a block, so it was cleared (the game sends the player to the world’s spawn; Try it leaves them where they were).`,
+      );
+    }
     const at =
       point === undefined
         ? undefined

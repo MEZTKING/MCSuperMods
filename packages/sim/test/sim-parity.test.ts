@@ -38,6 +38,10 @@
  * one of the game's commands as the server at scenario position 0, 0, 0 (the GameTest runs it
  * at the same place), and `wait` runs whole ticks of the source (functions, then command
  * blocks). Such a scenario has only `command` and `wait` steps.
+ *
+ * B882 (batch 3's lines): a `command` step with `"as": "player"` runs as the player (Try it's own,
+ * at the GameTest's parked place; the GameTest's mock player there) at the same position, so
+ * `@s` is that player: `clear`'s stored count and the head slot.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,6 +64,7 @@ import {
   LocalWorldSource,
   mixingAt,
   mixingCandidates,
+  PLAYER,
   PlayerController,
   placeBlock,
   readEventDefinitions,
@@ -116,7 +121,7 @@ type Step = { readonly expect?: Expectations } & (
   | { readonly step: 'step_on'; readonly pos: Triple }
   | { readonly step: 'wait'; readonly ticks: number }
   | { readonly step: 'break'; readonly pos: Triple }
-  | { readonly step: 'command'; readonly command: string }
+  | { readonly step: 'command'; readonly command: string; readonly as?: 'player' }
 );
 
 interface EventRecord {
@@ -439,12 +444,14 @@ function playCommandScenario(scenario: Scenario, files: SimFiles, target: Target
     seed: 1,
     logLimit: 10_000,
   });
+  // The GameTest's mock player stands parked above the area (scenario 4, 8, 4).
+  source.player.teleport({ x: 4.5, y: 8, z: 4.5 });
   const problems: string[] = [];
   scenario.steps.forEach((step, index) => {
     let did: string;
     if (step.step === 'command') {
       const done = source.functions.runLine(step.command, {
-        as: null,
+        as: step.as === 'player' ? PLAYER : null,
         at: { x: 0, y: 0, z: 0 },
         quiet: true,
       });

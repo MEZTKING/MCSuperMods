@@ -9,6 +9,12 @@
  * use or hit the nearest thing (an interaction, a mob) and shoot at it or at another player;
  * `/trigger` the mod's trigger scores; pick in the dialog on your screen (a vote); use an item a
  * score counts (a carrot on a stick); place and break a block beside them.
+ *
+ * B882 adds a third menu, "Game steps for …", with batch 3's steps from the game's own
+ * mechanics (`gameChoicesFor`): take another team's flag home, hold a hill, mine in a mine,
+ * sell, rank up, choose a kit, go home and choose a game on the main lobby; they run through
+ * the rounds' `GameActions`, which also says the marks as they change (a flag taken, a hill
+ * held, a mine emptied), drawn below the rows (`GameMarks.tsx`).
  */
 
 import type { GamesProject, LocalWorldSource, PracticeAction, PracticeView } from '@msm/sim';
@@ -16,13 +22,26 @@ import { AREA_KIND, idWords, MAX_PRACTICE_PLAYERS, PREVIEW_PLAYER_NAME } from '@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import {
+  flagsOf,
+  GameActions,
+  hasHome,
+  hillsOf,
+  kitChoicesOf,
+  type MainLobbyFacts,
+  mainLobbyOf,
+  minesOf,
+  type RoundFacts,
   RoundPlayer,
   type RoundRun,
+  ranksOf,
   readyObjective,
   roundFactsOf,
   roundScriptFor,
+  type ScriptAction,
+  sellingOf,
 } from '../../gamehub/rounds';
 import { CHAT_COLOURS } from '../../liveviews/data/lines/text-component';
+import { GameMarks } from './GameMarks';
 
 /** Props of {@link PracticePlayers}. */
 export interface PracticePlayersProps {
@@ -271,6 +290,95 @@ export function moreChoicesFor(
   return out;
 }
 
+/**
+ * The choices of a row's third menu, "Game steps for …" (B882): batch 3's steps, read from the
+ * game's mechanics and the main lobby. Each is a round script's step, so the panel and a script
+ * do the same thing.
+ */
+export function gameChoicesFor(
+  view: PracticeView,
+  facts: RoundFacts | undefined,
+  lobby: MainLobbyFacts | undefined,
+): { readonly value: string; readonly label: string; readonly action: ScriptAction }[] {
+  const who = view.name;
+  if (!view.online) return [];
+  const out: { value: string; label: string; action: ScriptAction }[] = [];
+  if (facts !== undefined) {
+    const flags = flagsOf(facts);
+    const own = flags.find((one) => one.team === view.team || one.teamId === view.team);
+    for (const flag of flags) {
+      if (flag.base === undefined || flag === own) continue;
+      const words = `the ${flag.teamId.slice(flag.teamId.indexOf(':') + 1).replaceAll('_', ' ')} flag`;
+      out.push({
+        value: `carry:${flag.teamId}`,
+        label: own === undefined ? `Takes ${words}` : `Takes ${words} home`,
+        action: {
+          do: 'carry',
+          who,
+          from: { flagOf: flag.teamId },
+          to: own === undefined ? { flagOf: flag.teamId } : { baseOf: own.teamId },
+          thing: words,
+        },
+      });
+    }
+    hillsOf(facts).forEach((hill, index) => {
+      if (hill.box === undefined) return;
+      out.push({
+        value: `hold:${hill.id}`,
+        label: `Holds ${hill.name} for 10 seconds`,
+        action: { do: 'hold', who, at: { hill: index }, seconds: 10 },
+      });
+    });
+    for (const mine of minesOf(facts)) {
+      if (mine.box === undefined) continue;
+      out.push({
+        value: `mine:${mine.name}`,
+        label: `Mines in ${mine.name}`,
+        action: { do: 'mine', who, at: { mine: mine.name } },
+      });
+    }
+    const selling = sellingOf(facts);
+    if (selling !== undefined) {
+      if (selling.ways.includes('trigger')) {
+        out.push({ value: 'sell', label: 'Sells (/trigger)', action: { do: 'sell', who } });
+      }
+      if (selling.ways.includes('area') && selling.area !== undefined) {
+        out.push({
+          value: 'sell:area',
+          label: 'Walks into the sell area',
+          action: { do: 'sell', who, by: 'area' },
+        });
+      }
+    }
+    if (ranksOf(facts).length > 0) {
+      out.push({ value: 'rank-up', label: 'Ranks up', action: { do: 'rank_up', who } });
+    }
+    for (const kit of kitChoicesOf(facts)) {
+      out.push({
+        value: `kit:${kit.kit}`,
+        label: `Chooses the ${kit.name} kit`,
+        action: { do: 'choose_kit', who, kit: kit.kit },
+      });
+    }
+    if (hasHome(facts)) {
+      out.push({ value: 'home', label: 'Goes home', action: { do: 'go_home', who } });
+    }
+  }
+  for (const game of lobby?.games ?? []) {
+    const how =
+      lobby?.choose === 'vote' ? 'Votes for' : lobby?.choose === 'menu' ? 'Picks' : 'Walks onto';
+    out.push({
+      value: `game:${game.game}`,
+      label:
+        lobby?.choose === 'walk' || lobby?.choose === 'in_order'
+          ? `${how} ${game.name}’s pad`
+          : `${how} ${game.name}`,
+      action: { do: 'choose_game', who, game: game.game },
+    });
+  }
+  return out;
+}
+
 /** The practice players' rows and Watch a round; see the module comment. */
 export function PracticePlayers(props: PracticePlayersProps) {
   const { source, games, onChanged } = props;
@@ -280,6 +388,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
   const [result, setResult] = useState<RoundRun | null>(null);
   const watchRef = useRef<RoundPlayer | null>(null);
   watchRef.current = watching;
+  const actionsRef = useRef<GameActions | null>(null);
   const refresh = (): void => {
     setVersion((n) => n + 1);
     onChanged();
@@ -298,7 +407,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
           setVersion((n) => n + 1);
           return;
         }
-      }
+      } else actionsRef.current?.afterTick();
       ticks += 1;
       if (ticks % REFRESH_TICKS === 0) setVersion((n) => n + 1);
     });
@@ -308,7 +417,16 @@ export function PracticePlayers(props: PracticePlayersProps) {
   useEffect(() => () => watchRef.current?.stop(), []);
 
   const facts = useMemo(() => roundFactsOf(games.elements), [games]);
+  const lobby = useMemo(() => mainLobbyOf(games.elements), [games]);
   const script = facts === undefined ? undefined : roundScriptFor(facts.type);
+  // B882: batch 3's steps from the menus, and the marks' lines while no round is watched.
+  const actions = useMemo(() => {
+    if (facts === undefined) return null;
+    const made = new GameActions(source, facts, lobby);
+    made.watchMarks();
+    return made;
+  }, [source, facts, lobby]);
+  actionsRef.current = actions;
   const areas = useMemo(
     () =>
       games.elements
@@ -337,7 +455,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
   const watch = (): void => {
     if (facts === undefined || script === undefined) return;
     source.practice.removeAll();
-    const round = new RoundPlayer(source, script, facts);
+    const round = new RoundPlayer(source, script, facts, lobby);
     round.begin();
     setResult(null);
     setWatching(round);
@@ -362,6 +480,7 @@ export function PracticePlayers(props: PracticePlayersProps) {
         const me = view.name === PREVIEW_PLAYER_NAME;
         const choices = me ? [] : choicesFor(view, views, areas, offers);
         const more = me ? [] : moreChoicesFor(view, views, offers);
+        const steps = me ? [] : gameChoicesFor(view, facts, lobby);
         return (
           <div key={view.name} data-testid="tryit-practice-row" className="flex flex-col">
             <p className="flex justify-between gap-2">
@@ -409,6 +528,28 @@ export function PracticePlayers(props: PracticePlayersProps) {
                     ))}
                   </select>
                 )}
+                {steps.length > 0 && (
+                  <select
+                    aria-label={`Game steps for ${view.name}`}
+                    data-testid="tryit-practice-game"
+                    className="min-w-0 flex-1 rounded border border-border bg-bg px-1"
+                    value=""
+                    onChange={(event) => {
+                      const choice = steps.find((one) => one.value === event.target.value);
+                      if (choice === undefined || actions === null) return;
+                      setSaid(null);
+                      actions.act(choice.action);
+                      refresh();
+                    }}
+                  >
+                    <option value="">Game steps for {view.name}…</option>
+                    {steps.map((choice) => (
+                      <option key={choice.value} value={choice.value}>
+                        {choice.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <Button
                   aria-label={`Send ${view.name} away`}
                   data-testid="tryit-practice-remove"
@@ -424,6 +565,9 @@ export function PracticePlayers(props: PracticePlayersProps) {
           </div>
         );
       })}
+      {actions?.hasMarks === true && (
+        <GameMarks marks={watching === null ? actions.currentMarks() : watching.marks()} />
+      )}
       {said !== null && (
         <p data-testid="tryit-practice-said" className="text-muted">
           {said}

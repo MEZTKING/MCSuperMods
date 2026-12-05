@@ -13979,3 +13979,40 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 **Next**
 - The main session: merge B881 before anything of wave C2; update `packages/plugin-api/CLAUDE.md`'s version line at the close.
 - B883 to B889 set the flags in their own files (names in B881's report).
+## 2026-12-05 — executor — B882 Try it learns batch 3's lines; practice players 3
+
+**What**
+- Brief B882 (`docs/PLAN-game-studio.md` section 6c). `@msm/sim` now runs every line of the B880 spike's packs: 908 lines in 113 functions, all of them, pinned in `packages/sim/test/commands/b880-lines.ts` (79 % ran before). New in the function engine:
+  - `place template` with rotation, mirror, integrity and seed. Integrity nests by seed (GL30).
+  - `place feature`: a seeded clump for an ore feature of the project. Vanilla's own features are the game's.
+  - `place jigsaw`: one weighted piece of the pool with its rule processors. The turn and the joined pieces are said.
+  - `execute if|unless blocks` with `all` and `masked`, and the compared count.
+  - Cave air is kept apart from air, so `fill cave_air replace air` counts what was mined since the last count (GL34).
+  - `forceload` is tracked, with at most 256 chunks.
+  - A spawn point inside a block is cleared at the respawn (GL32).
+  - `ride` refuses a player (GL42).
+  - The statistics `leave_game`, `used:*` and `mined:*` are counted.
+  - `@s[x=..,dx=..]` now reads its own box without `at @s`. This was a sim bug found by the flag round.
+- Four new sim-parity scenarios: `clear`'s stored count, the head slot, `fill`'s cave-air count, and `execute if blocks`. A command step can now carry `"as": "player"`. `MsmSimParityGameTest` plays them, and `runGameTest` passed 865 of 865 on 26.3 and on 26.4. The scenario count is now 96.
+- Practice players 3 (`gamehub/rounds/`):
+  - New steps: `carry`, `hold`, `mine`, `sell`, `rank_up`, `choose_kit`, `go_home` and `choose_game` (by pad, menu or vote).
+  - New places: `flagOf`, `baseOf`, `hill`, `mine`, `sellArea` and `pad`.
+  - Script steps and Try it's new menu "Game steps for …" both run them through `GameActions`.
+  - The mechanics are read as `games.mcdoc` has them since B881: `flagsOf`, `hillsOf`, `minesOf`, `sellingOf`, `ranksOf`, `kitChoicesOf`, `hasHome` and `mainLobbyOf`.
+- Live view:
+  - `roundMarks` shows who carries each flag, who holds each hill and how full each mine is.
+  - `marksLines` puts the changes in What happened: "Ann took the red flag.", "Ann captured the red flag.", "Blue holds Hill.", "Mine A is 75 % full.", and a sale says "Sam sold 64 stone for 128.".
+  - Try it's panel draws the marks (`tryit/games/GameMarks.tsx`). `RoundPlayer.marks()` and `RoundRun.marks` carry them to the hub.
+
+**Decisions**
+- Batch 3's mechanics lower to nothing until B884 to B888. `round-scripts-3.test.ts` therefore plays them on stand-in data packs built the way the spike built them, and B884 and B888 play their own lowered files against the same steps.
+- The tinted hill and the flag drawn on its carrier are shown in the panel, not in 3D. Practice players are not drawn in the view, and the outline is one colour.
+- The trigger values the steps send are part of the contract with the type briefs:
+  - kit: n from 1 in the menu's order;
+  - pick and vote: n from 1 in the main lobby's list;
+  - sell, rankup and home: 1;
+  - the rank score `<ns>.msm_rank` is the 0-based rank index.
+
+**Next**
+- B884, B888 and B886 lower to the reserved names these steps use.
+- B889 adds `msm:main_lobby` to Try it's games kinds (`tryit/grounds.ts`) and shows `RoundRun.marks` in the hub's round view.

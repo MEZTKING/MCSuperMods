@@ -35,6 +35,7 @@ export {
   KEPT_ON_USE,
   PRACTICE_ARROW_DAMAGE,
   PRACTICE_HIT_DAMAGE,
+  PRACTICE_MINE_COUNT,
   PRACTICE_WALK_SPEED,
   type PracticeAction,
   type PracticeHost,

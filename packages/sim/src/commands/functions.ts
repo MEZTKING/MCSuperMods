@@ -35,6 +35,7 @@ import { PREVIEW_PLAYER_NAME } from './parse.js';
 import {
   AREA_DIMENSION,
   BATCH2_COMMAND_NAMES,
+  BATCH3_COMMAND_NAMES,
   CommandState,
   type CompiledLine,
   compileLine,
@@ -513,7 +514,8 @@ export class FunctionEngine {
           answer: [
             VANILLA_COMMANDS.includes(compiled.command) ||
             GAMES_COMMAND_NAMES.includes(compiled.command) ||
-            BATCH2_COMMAND_NAMES.includes(compiled.command)
+            BATCH2_COMMAND_NAMES.includes(compiled.command) ||
+            BATCH3_COMMAND_NAMES.includes(compiled.command)
               ? `${compiled.why} runs only in Minecraft.`
               : `/${compiled.command} is one of the game's own commands; it runs only in Minecraft.`,
           ],
