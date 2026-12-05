@@ -18,7 +18,6 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import type { ArtPixels } from '../src/art/index';
 import {
   COMMUNITY_GAMES_HIDDEN_ART,
   COMMUNITY_GAMES_HIDDEN_ART_IDS,
@@ -127,8 +126,8 @@ interface Batch {
   cards: {
     ids: readonly string[];
     expected: string[];
-    infos: readonly Parameters<typeof checkArtRules>[1][];
-    pixels(id: string, look?: CommunityGameArtLook): ArtPixels;
+    infos: readonly (Omit<Parameters<typeof checkArtRules>[1], 'id'> & { id: string })[];
+    pixels(id: string, look?: CommunityGameArtLook): ReturnType<typeof communityGameArtPixels>;
     png(id: string, look?: CommunityGameArtLook): Uint8Array;
   };
 }

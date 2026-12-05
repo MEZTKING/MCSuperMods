@@ -13801,3 +13801,20 @@ Next: when the key is set (HANDOFF 36) nothing else needs changing; the guide's 
 **Next**
 - The trim pass of ADR 0125 D7 before the next topic's words.
 - `PROMPT_PREFIX_CHARS` (`packages/ai/src/models.ts`) is the measured 133,335 of B738; it can be measured again at the close.
+## 2026-12-05 — executor — B757 test clean-up, part 2: one starter snapshot and one mirror mapping
+
+**What**
+- Step 14: one file snapshot, `packages/plugins/library/test/__snapshots__/starters.txt` (Vitest `toMatchFileSnapshot`), holds every starter in catalogue order with its category, whether it asks questions, its Creator group and its game category. It replaces `STARTER_IDS`, the categories list, `WIZARDS` (now derived, still driving the per-wizard `it.each`) and `FLOWS` in `content.test.ts` and `parameters.test.ts`, and the order lists of the four community games catalogue tests. A swapped or renamed starter fails the test with the hint "the starters changed: run `pnpm --filter @msm/plugin-library exec vitest run test/content.test.ts -u` and read the diff of test/__snapshots__/starters.txt before committing it" and the row diff (checked by swapping `custom-sword` and `gear-set`, with and without `CI=true`; reverted).
+- Step 14: the library exports the `examples/` mirror mapping once (`libraryMirror()`, `MIRRORED_STARTER_IDS`, `src/mirror.ts`): folder, project name, namespace, category, description, group or not, members. `packages/exporters/test/library.test.ts`'s `MIRROR` and `tools/community-repo/examples.ts` both read it (the community output is byte-identical: 158 folders, 2897 files); the game types' examples are found by their starters' `game`, so a new batch needs no edit. New exporters test: every project folder of `examples/` is a mapped folder and the reverse; the community tool's "knows every folder of the real mirror" stays.
+- Step 6: "mirror project X loads, validates and exports" runs for the five group folders only (306 cases fewer).
+- Step 15: `community-games-types.test.ts`, one `describe.each` over the four batches for the seven shared tests (catalogue entry, the game name in every id, arenas of vanilla blocks with each batch's size and lobby checks, the examples, the cards, pixel rules, same bytes); the four files keep the per-type mechanics, the builds on both targets and the golden PNGs.
+- Step 16: `app/test/components/studios/games/sections-batch2.test.tsx`, one table over B746, B747 and B748 for the live round to a winner, Add something, every field placed and the catalogue cards.
+- Step 18 skipped: `WIZARD_ALTERNATIVES` names 80 vanilla ids literally (not from target facts), so running the alternatives on one target could miss an id the other lacks.
+
+**Decisions**
+- The snapshot also has a game column, so the game types' order is in the same reviewed file.
+- The table checks are a little stronger than the copies they replace: Lifesteal's and Manhunt's arenas and TNT run's floor answers get the palette check, B733's examples the gallery check, every batch's cards the "never Needs MSM's mod" check, B747's three added sections and B746 nothing more (its Add something keeps the one click it had).
+
+**Next**
+- `example_vehicles_seaside` is in no mirror folder; decide whether it should be.
+- `app/test/components/studios/games/{sky,run,hidden}-rounds.ts` are copies but for their id list; one module would do.
