@@ -1,12 +1,13 @@
 /**
  * The main lobby's expander (B886): each listed game's `behind` written on copies, a `behind` no
- * main lobby lists taken away (with the floor's corners kept), the games' names copied onto the
+ * main lobby lists taken away (with the floor's and the mines' corners kept), the games' names copied onto the
  * main lobby's entries, and the same patches each time.
  */
 import type { Element, JsonObject } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import plugin, { mainLobbyExpander, mainLobbyPatches } from '../../src/index';
 import { floorAreaPatches } from '../../src/lowering/game/mechanics/floor';
+import { element } from '../pieces-support';
 import {
   applyPatches,
   expanded,
@@ -100,6 +101,35 @@ describe('mainLobbyExpander (B886)', () => {
     const { behind: _behind, ...rest } = floored;
     expect(data).toEqual(rest);
     expect(floorAreaPatches(stale).some((patch) => patch.elementId === spleef.id)).toBe(true);
+  });
+
+  it("takes behind away from a game no main lobby lists, keeping the mines' corners", () => {
+    const { elements, games } = raw(['spleef', 'tnt-run']);
+    const [spleef, tntRun] = games as [Element, Element];
+    const lobby = mainLobbyElement([tntRun.id]);
+    const mineArea = element('msm:area', 'night:mines/a', { from: [4, 60, 4], to: [12, 70, 12] });
+    // Spleef with a mine whose corners only the mines' own expander writes, behind a stale lobby.
+    const stale = [
+      ...elements.map((one) => {
+        if (one.kind === 'msm:main_lobby') return lobby;
+        if (one.id !== spleef.id) return one;
+        const mechanics = [
+          ...(dataOf(one).mechanics as JsonObject[]),
+          { type: 'mines', mines: [{ area: 'night:mines/a', name: 'A' }] },
+        ];
+        return { ...one, data: { ...dataOf(one), mechanics, behind: 'night:old' } };
+      }),
+      mineArea,
+    ];
+    const whole = mainLobbyPatches(stale).filter((patch) => patch.path.length === 0);
+    expect(whole.map((patch) => patch.elementId)).toEqual([spleef.id]);
+    const data = (whole[0]?.value ?? {}) as JsonObject;
+    expect(data.behind).toBeUndefined();
+    const mines = (data.mechanics as JsonObject[]).find((one) => one.type === 'mines');
+    const mine = ((mines?.mines ?? []) as JsonObject[])[0];
+    expect(mine?.from).toEqual([4, 60, 4]);
+    expect(mine?.to).toEqual([12, 70, 12]);
+    expect(mine?.area).toBe('night:mines/a');
   });
 
   it('puts a game on two main lobbies behind the first', () => {
