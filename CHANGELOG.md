@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+- Walk in it: a jigsaw structure's assembly view opens it in Try it as the ground, cut around the start piece with "N of M pieces shown"; One of my buildings lists structures put together from your pools; on My world generation the nearest buildings stand on the land where their markers were (B642).
 - Get more in Settings > Plugins, its search result and the "Get it" button on missing plugins now stay hidden until the plugin catalogue is open; adding a plugin from a file or a link is unchanged (B754).
 
 ## [1.5.16] - 2026-12-04
