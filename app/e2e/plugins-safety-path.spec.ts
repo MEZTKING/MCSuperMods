@@ -336,7 +336,12 @@ test('safety: a plugin that fills its memory takes the page down; the window com
   test.setTimeout(120_000);
   const folders = foldersFor('heap_e2e');
   installPlugin(folders.msmHome, 'heap', join(hostileDir, 'heap'));
-  const launched = await launch({ reuse: folders });
+  // A smaller V8 heap for this launch (B756): the page still runs out of memory the real way, in
+  // seconds rather than the most of a minute it took to fill the default heap on CI.
+  const launched = await launch({
+    reuse: folders,
+    args: ['--js-flags=--max-old-space-size=512'],
+  });
   const gone: { reason: string; exitCode: number }[] = [];
   await launched.app.evaluate(({ BrowserWindow }) => {
     const [main] = BrowserWindow.getAllWindows();

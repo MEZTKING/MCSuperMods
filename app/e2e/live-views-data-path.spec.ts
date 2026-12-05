@@ -13,11 +13,11 @@
  *    came from, and the set-up banner for the Minecraft tag it names; the advancement tree with
  *    this advancement, its parent and its children marked; a dialog drawn with its button saying
  *    what it would do.
- * 2. A function's lines marked in the panel and counted under the editor; **Run in Try it** runs it in Try it
- *    (SwiftShader WebGL), said in What happened.
- * 3. The Creator's Mob flow opens on its **Live** tab, and the mob's view follows a new name;
+ *    A function's lines marked in the panel and counted under the editor (**Run in Try it** is
+ *    driven by `tryit-path`).
+ * 2. The Creator's Mob flow opens on its **Live** tab, and the mob's view follows a new name;
  *    nothing is made by looking.
- * 4. The AI helper (a scripted model, `MSM_E2E_AI_SCRIPT`, as in `ai-path`) proposes a loot
+ * 3. The AI helper (a scripted model, `MSM_E2E_AI_SCRIPT`, as in `ai-path`) proposes a loot
  *    table; **See it** rolls it before anything is added; Apply adds it.
  */
 
@@ -33,8 +33,6 @@ import {
   openCreator,
   toolbarMenu,
 } from './fixtures';
-
-const WEBGL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] as const;
 
 const NAMESPACE = 'live_views';
 const FIXTURE = join(appDir, '..', 'fixtures', 'live-views');
@@ -237,39 +235,24 @@ test('the data views: Roll it with a weight edit and a new seed, a predicate, a 
   await expect(said).toHaveText('Press a button to see what it would do.');
   await view.getByTestId('dialog-button').filter({ hasText: 'OK' }).click();
   await expect(said).toContainText('say hi');
-});
 
-test('a function: its lines marked, and Run in Try it runs it in Try it', async () => {
-  const { window } = await launchFixture({ args: WEBGL_ARGS });
-  const id = `${NAMESPACE}:scores`;
-  const view = await openView(window, id);
+  // A function: its lines marked in the view and counted under the editor. Run in Try it is
+  // driven by `tryit-path` ("the Function editor marks each line and Run in Try it runs the
+  // function"), so this run does not launch Try it again (B756). -----------------------------
+  view = await openView(window, `${NAMESPACE}:scores`);
   await expect(view.getByTestId('function-view-summary')).toHaveText(
     'Runs in Try it: every line (4).',
   );
   const lines = view.getByTestId('function-view-line');
   await expect(lines).toHaveCount(4);
   for (const line of await lines.all()) await expect(line).toContainText('Runs in Try it');
-
   for (const line of await lines.all()) await expect(line).toHaveAttribute('data-runs', 'true');
-
   // The editor's own summary (Monaco draws the marks in its glyph margin; the plain editor's
   // column has the test id `function-line-mark`).
   const summary = window.getByTestId('function-run-summary');
   await expect(summary).toHaveAttribute('data-runs', '4');
   await expect(summary).toHaveAttribute('data-lines', '4');
   await expect(window.getByTestId('function-not-run')).toHaveCount(0);
-
-  // Run in Try it: Try it opens and says the run in What happened.
-  await window.getByTestId('function-run-in-tryit').click();
-  await expect(window.getByTestId('tryit-view')).toBeVisible();
-  const log = window.getByTestId('tryit-log');
-  await expect(
-    log
-      .getByTestId('tryit-log-line')
-      .filter({ hasText: `from function ${id}.` })
-      .first(),
-  ).toBeVisible({ timeout: 30_000 });
-  await expect(log.getByTestId('tryit-log-only')).toHaveCount(0);
 });
 
 test('the Creator: the Mob flow opens on Live and its view follows an answer', async () => {
