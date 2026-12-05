@@ -2332,7 +2332,7 @@
       "class": "setting",
       "mode": "easy",
       "expect": "setting:plugins-get-more",
-      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. Get more is the catalogue."
+      "reason": "B861 (ADR 0137): the plugin guide pages and Settings > Plugins and Looks are found by the words people use. Get more is the catalogue. B754: the line shows once the catalogue has its key; the goldens run with it open."
     },
     {
       "q": "install plugin from link",

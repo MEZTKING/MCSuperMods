@@ -158,6 +158,9 @@ test('plugins: the sample plugin loads, its kind has a schema form and exports',
   await expect(row).toContainText(String(sampleManifest().version));
   await expect(section.getByTestId(`plugin-${PLUGIN_ID}-state`)).toHaveText('Loaded');
   await expect(row.locator('li')).toHaveCount(0);
+  // B754: no catalogue key ships yet, so Get more is not offered; a file still can be added.
+  await expect(section.getByTestId('plugins-add-file')).toBeVisible();
+  await expect(section.getByTestId('plugins-get-more')).toHaveCount(0);
   await closeSettings(window);
 
   // A blank project: the greeting is its only data pack content, so the data pack export

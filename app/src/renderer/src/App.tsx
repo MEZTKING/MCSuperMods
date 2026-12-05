@@ -455,6 +455,12 @@ const SEARCH_LISTS: AppLists = {
   },
 };
 
+/** The lists while the plugin catalogue has no key: without its Settings line (B754). */
+const SEARCH_LISTS_WITHOUT_CATALOGUE: AppLists = {
+  ...SEARCH_LISTS,
+  settings: SEARCH_LISTS.settings.filter((line) => line.id !== 'plugins-get-more'),
+};
+
 /** The sorts of the vanilla layer, in the order a bare id is looked up (**Make something with it**). */
 const VANILLA_SORTS: readonly VanillaSort[] = [
   'thing',
@@ -3536,16 +3542,28 @@ export function App({
       plugin: command.pluginId,
     })),
   );
-  const searchLists = useMemo<AppLists>(
-    () =>
-      pluginCommandLines === '[]'
-        ? SEARCH_LISTS
-        : {
-            ...SEARCH_LISTS,
-            commands: [...SEARCH_LISTS.commands, ...JSON.parse(pluginCommandLines)],
-          },
-    [pluginCommandLines],
-  );
+  // B754: Get more is found by search only once the catalogue is open (it has its key).
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
+  const catalogueAsk = bridge.plugins?.catalogue;
+  useEffect(() => {
+    if (catalogueAsk === undefined) return;
+    let live = true;
+    catalogueAsk('never').then(
+      (view) => {
+        if (live) setCatalogueOpen(view.open);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [catalogueAsk]);
+  const searchLists = useMemo<AppLists>(() => {
+    const base = catalogueOpen ? SEARCH_LISTS : SEARCH_LISTS_WITHOUT_CATALOGUE;
+    return pluginCommandLines === '[]'
+      ? base
+      : { ...base, commands: [...base.commands, ...JSON.parse(pluginCommandLines)] };
+  }, [pluginCommandLines, catalogueOpen]);
   const searchRuntime = useRef<Promise<SearchRuntime> | null>(null);
   const searchClient = useRef<SearchClient | null>(null);
   /** The client and the feed, loaded and started once (lazy chunks; ADR 0124 D3). */

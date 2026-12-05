@@ -194,7 +194,10 @@ describe('the settings catalogue (B662)', () => {
       globalThis.localStorage.clear();
       renderFull();
       const dialog = await loaded();
-      const expected = SETTINGS_CATALOGUE.filter((line) => open || line.more !== true);
+      // B754: Get more is a line of the dialog only once the catalogue has its key (none here).
+      const expected = SETTINGS_CATALOGUE.filter(
+        (line) => (open || line.more !== true) && line.id !== 'plugins-get-more',
+      );
       const lines = [...dialog.querySelectorAll('[data-setting]')];
       const shown = lines.map((line) => line.getAttribute('data-setting'));
       // Every catalogue line is a line of the dialog, and every line of the dialog is in it.

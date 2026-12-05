@@ -456,6 +456,19 @@ describe('Settings > Plugins with the catalogue (B858)', () => {
     expect(platform.remove).not.toHaveBeenCalled();
   });
 
+  it('hides Get more while the catalogue has no key, and keeps adding from a file (B754)', async () => {
+    const platform = fakeService(
+      [],
+      view({ open: false, state: 'not-open', message: 'Not open yet.', index: null }),
+    );
+    render(<PluginsPage platform={platform} states={[]} projectRoot={null} />);
+    await screen.findByTestId('plugins-page');
+    await waitFor(() => expect(platform.catalogue).toHaveBeenCalled());
+    expect(screen.queryByTestId('plugins-get-more')).toBeNull();
+    expect(screen.queryByText(/Get more/)).toBeNull();
+    expect(screen.getByTestId('plugins-add-file')).toBeTruthy();
+  });
+
   it('asks a catalogue plugin without "Not checked by MCSuperMods", a link with it', async () => {
     const platform = fakeService([]);
     render(<PluginsPage platform={platform} states={[]} projectRoot={null} />);
@@ -530,6 +543,19 @@ describe('This mod uses the plugin X', () => {
     await user.click(within(bar).getByTestId('needed-plugin-sample.weather-get'));
     expect(onGetIt).toHaveBeenCalledTimes(1);
     expect(takeGetMoreRequest()).toBe('sample.weather');
+  });
+
+  it('offers no Get it while the catalogue has no key (B754)', async () => {
+    const platform = fakeService(
+      [],
+      view({ open: false, state: 'not-open', message: 'Not open yet.', index: null }),
+    );
+    render(
+      <NeededPlugins list={['sample.weather@^2.0.0']} platform={platform} onGetIt={vi.fn()} />,
+    );
+    const bar = await screen.findByTestId('needed-plugins');
+    expect(bar.textContent).toContain('This mod uses the plugin');
+    expect(within(bar).queryByTestId('needed-plugin-sample.weather-get')).toBeNull();
   });
 
   it('opens Get more at the plugin asked for', async () => {

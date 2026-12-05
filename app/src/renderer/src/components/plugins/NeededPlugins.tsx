@@ -33,6 +33,8 @@ export function NeededPlugins(props: NeededPluginsProps) {
   const { list, platform, revision } = props;
   const [missing, setMissing] = useState<MissingPlugin[]>([]);
   const [hidden, setHidden] = useState(false);
+  // B754: **Get it** shows only when the catalogue is open (it has its key).
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -41,16 +43,20 @@ export function NeededPlugins(props: NeededPluginsProps) {
       if (platform?.state === undefined) return;
       let overview: PluginsOverview | null = null;
       let index: CatalogueIndex | null = null;
+      let open = false;
       try {
         overview = await platform.state();
       } catch {
         return;
       }
       try {
-        index = (await platform.catalogue?.('never'))?.index ?? null;
+        const view = await platform.catalogue?.('never');
+        index = view?.index ?? null;
+        open = view?.open === true;
       } catch {
         index = null;
       }
+      if (live) setCatalogueOpen(open);
       if (live) setMissing(missingPlugins(list, overview, index));
     })();
     return () => {
@@ -74,15 +80,17 @@ export function NeededPlugins(props: NeededPluginsProps) {
           <span>
             This mod uses the plugin {plugin.name}. What was made with it waits until you add it.
           </span>
-          <Button
-            data-testid={`needed-plugin-${plugin.id}-get`}
-            onClick={() => {
-              requestGetMore(plugin.id);
-              props.onGetIt();
-            }}
-          >
-            Get it
-          </Button>
+          {catalogueOpen && (
+            <Button
+              data-testid={`needed-plugin-${plugin.id}-get`}
+              onClick={() => {
+                requestGetMore(plugin.id);
+                props.onGetIt();
+              }}
+            >
+              Get it
+            </Button>
+          )}
         </span>
       ))}
       <span>

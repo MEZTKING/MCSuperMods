@@ -13737,3 +13737,9 @@ Next: B714 (e2e flakes, CI test concurrency, toast Escape), B727 (Try it game co
 
 **Next**
 - The main session releases 1.5.16. Then Live views 4 (B634 onward), the Modpack Studio (B750 to B752), Game Studio batch 3 (briefs in full first), the redstone batch, Paper.
+
+## 2026-12-05 — executor — B754 hide Get more until the catalogue has its key
+
+What: Get more is hidden while `CATALOGUE_PUBLIC_KEY` is empty. The renderer reads main's existing `CatalogueView.open` (`platform.catalogue('never')`, no new IPC). Settings > Plugins shows the Get more block only when `open` is true; the "This mod uses the plugin X" bar (`NeededPlugins`) drops its **Get it** button then; App.tsx removes the `plugins-get-more` line from the search lists (`SEARCH_LISTS_WITHOUT_CATALOGUE`) until the catalogue is open. Adding from a file or a link is unchanged. The guide's plugins page says Get more appears once the catalogue opens. New component tests (page and bar), e2e `plugins-path` asserts the button is absent without a key; `plugins-catalogue-path` still passes with its faked key. The settings-catalogue dialog test now expects no `plugins-get-more` line (no key there).
+Decisions: no new IPC and no change to main; the AI prompt never names Get more, so it and its hash are untouched; the golden query "plugin catalogue" stays (goldens run with the full lists, reason line extended). `pnpm build` (turbo) fails here with "Exec format error" spawning from turbo, an environment fault; `pnpm --filter @msm/app build` and `dist:dir` pass.
+Next: when the key is set (HANDOFF 36) nothing else needs changing; the guide's "Since the catalogue is not open yet" line about updates can then be reworded.

@@ -285,7 +285,10 @@ export function PluginsPage(props: PluginsPageProps) {
   const models = cardModels(full === null ? null : overview, states);
   const canChange = full !== null && overview !== null;
   const updates = updatesReady(catalogue?.index ?? null, full === null ? null : overview);
+  // B754: with no key the catalogue is not open, so Get more is not offered at all (a plugin
+  // from a file or a link still is). It shows once main reports the catalogue open.
   const catalogueOk =
+    catalogue?.open === true &&
     platform?.catalogue !== undefined &&
     platform.cataloguePicture !== undefined &&
     platform.stageFromCatalogue !== undefined;
@@ -480,48 +483,49 @@ export function PluginsPage(props: PluginsPageProps) {
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5" data-setting="plugins-get-more">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            data-setting-label
-            data-testid="plugins-get-more"
-            disabled={!catalogueOk}
-            onClick={() => setGetMore((open) => (open === null ? { focusId: null } : null))}
-          >
-            Get more
-          </Button>
-          <span className="text-xs text-muted">
-            Plugins from MCSuperMods' catalogue, checked before they are listed.
-          </span>
+      {catalogueOk && (
+        <div className="flex flex-col gap-1.5" data-setting="plugins-get-more">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              data-setting-label
+              data-testid="plugins-get-more"
+              onClick={() => setGetMore((open) => (open === null ? { focusId: null } : null))}
+            >
+              Get more
+            </Button>
+            <span className="text-xs text-muted">
+              Plugins from MCSuperMods' catalogue, checked before they are listed.
+            </span>
+          </div>
+          {getMore !== null && platform !== undefined && (
+            <Suspense
+              fallback={
+                <p className="text-sm text-muted" data-testid="get-more-loading">
+                  Reading the catalogue…
+                </p>
+              }
+            >
+              <GetMore
+                platform={{
+                  catalogue: platform.catalogue as NonNullable<PluginsPlatform['catalogue']>,
+                  cataloguePicture: platform.cataloguePicture as NonNullable<
+                    PluginsPlatform['cataloguePicture']
+                  >,
+                  stageFromCatalogue: platform.stageFromCatalogue as NonNullable<
+                    PluginsPlatform['stageFromCatalogue']
+                  >,
+                }}
+                overview={full === null ? null : overview}
+                focusId={getMore.focusId}
+                onStaged={(answer) => {
+                  setStaged(answer);
+                  void platform.catalogue?.('never').then(setCatalogue, () => undefined);
+                }}
+              />
+            </Suspense>
+          )}
         </div>
-        {getMore !== null && catalogueOk && platform !== undefined && (
-          <Suspense
-            fallback={
-              <p className="text-sm text-muted" data-testid="get-more-loading">
-                Reading the catalogue…
-              </p>
-            }
-          >
-            <GetMore
-              platform={{
-                catalogue: platform.catalogue as NonNullable<PluginsPlatform['catalogue']>,
-                cataloguePicture: platform.cataloguePicture as NonNullable<
-                  PluginsPlatform['cataloguePicture']
-                >,
-                stageFromCatalogue: platform.stageFromCatalogue as NonNullable<
-                  PluginsPlatform['stageFromCatalogue']
-                >,
-              }}
-              overview={full === null ? null : overview}
-              focusId={getMore.focusId}
-              onStaged={(answer) => {
-                setStaged(answer);
-                void platform.catalogue?.('never').then(setCatalogue, () => undefined);
-              }}
-            />
-          </Suspense>
-        )}
-      </div>
+      )}
 
       <div className="flex flex-col gap-0.5" data-setting="plugins-look-for-updates">
         <span className="flex items-center gap-1.5">
