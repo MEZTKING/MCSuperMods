@@ -13905,3 +13905,25 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 **Next**
 - The main session: CHANGELOG lines, ROADMAP ticks for B750 to B752, the root and `app/` CLAUDE.md lines (69 e2e spec files, the `modpacks/` folder), HANDOFF.
 - No "Use one of mine instead…" on the modpack's card yet (as B767 noted).
+
+## 2026-12-05 — orchestrator — Game Studio batch 3 briefs
+
+**What**
+- Wrote Game Studio batch 3 in full in `docs/PLAN-game-studio.md` section 6c, as section 7 asked, from ADR 0132 (K1 to K34, GL1 to GL26, both follow-up lists) and the code of batch 2 at `fad7e537`. Planning only: no code changed.
+- Fifteen briefs, **B880 to B894**, in seven waves (C0 to C6) with a table of who owns each shared file in each wave, and B895 to B899 in reserve: a spike (K35 to K50); format, facts and shared points; Try it's lines and practice players 3; the round engine 3; Capture the flag and King of the hill; Duels; `msm:main_lobby`; Skyblock and One block as types; Prison; the hub with several games and the Main lobby Studio; follow-ups; fixture, parity and CI; e2e; search, AI helper, guide and wiring; the close.
+- ROADMAP "Game and map Studio" has one checkbox a brief. The plan's header, its section 5 table, D6 and section 7's outline point to section 6c.
+- Found while reading: a game's objectives are shared by the namespace (`<ns>.msm_game`, `<ns>.msm_deaths` and the other reserved paths) while holders and tags carry the game's path, so two games in one mod can share a pack only if one plays at a time; and four of batch 2's open follow-ups (the border's damage and warning, the health display, `forceload`, game rules) are one missing thing, a round that puts back what it changed.
+
+**Decisions** (vetoable defaults, E1 to E13 in section 6c)
+- Ids: the outline's B753 to B755 were used for other work on 2026-12-05 (and B756, B757 of batch 4's outline), and B790 onward is Plan C's, so batch 3 takes B880 to B894; batch 4 takes B900 onward when written.
+- Several games in one mod are one new kind, `msm:main_lobby` (128 kinds), at most one a mod, listing two to twelve games; a project expander writes each game's side. One game plays at a time; players choose by walking onto a pad (or a menu, a vote, in order). Draft amendment D10 to D12 of ADR 0132 is at the end of section 6c for the main session to file before wave C1.
+- Every round hands the world back, the twelve built games included (their goldens change once).
+- Prison's mark follows the spike; expected "Plays without mods" with `/trigger sell` and `/trigger rankup`, the mod's real commands and screen money as one starter question.
+- Skyblock and One block keep their flows and gain an endless game; an island each is an option; older mods get **Turn this into a game**.
+- Eight new mechanics (`flag`, `hill`, `series`, `kit_choice`, `mines`, `selling`, `ranks`, `own_islands`), no new win.
+- All briefs on Opus at medium (the root `CLAUDE.md` rule; batch 2 ran at high), Sonnet for the guide and art; the AI prompt is trimmed before anything is added.
+
+**Next**
+- The main session: file the draft amendment to ADR 0132 as Proposed, point `docs/HANDOFF.md` "Next" at section 6c, then start B880 alone (wave C0). Its report amends section 6c before B881 and B882 start.
+- Not in the same wave as B881: Plan C's B782 and B785 (they own `target.ts` and `games.mcdoc`).
+- Nothing waits for the user; batch 2's in-game checks (HANDOFF item 38) stay open and do not block.

@@ -1105,8 +1105,23 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - Batch 2's findings, limits GL15 to GL26 as found and open follow-ups are in [ADR 0132](adr/0132-game-and-map-studio.md) "Findings at the close of batch 2". 127 kinds (`msm:story`), plugin API 1.33.0, twelve types listed, all "Plays without mods"; `SampleCommunityGamesParityTest` 25 tests, 48 runs green on both versions and forms. Measured at the close: from Home to a playing Hide and seek in 3 clicks and 1.5 s; `app.asar` 27.9 MB of 32, renderer 18.5 MB of 21, first paint 5.2 MB of 6. Open follow-ups (the ADR's list): Hide and seek's tick at K19's 1.0 ms bar (the catch check only for boxes with a record), TNT run's 5 ticks against the Studio's 6, Turn into a function losing a condition, the Murder mystery detective under `role_dies`, `map-steps.ts` without stories, the AI prompt's 17 characters of headroom, four search misses, B747's six small ones, the hub's other tabs held to the window's height. Awaits the user's in-game and in-app checks (`docs/HANDOFF.md` "Waiting on the user", item 38).
 - Next (in this order unless the user says otherwise; Live views 4 closed at B645, 2026-12-05): the **Modpack Studio** (B750 to B752, done 2026-12-05), **Game Studio batch 3** (the last six types, several games behind one lobby; briefs written in full now that batch 2 is closed), the **redstone** batch (batch 4: a signal engine in the sim, then the Redstone showroom), **Paper** (ADR 0134, below).
 - [x] Modpack Studio (B750–B752; 2026-12-05: the view in `app/src/renderer/src/modpacks/`, Home's Your modpacks, member cards and What players get, Its own instance, e2e `modpack-studio-path`)
-- [ ] Batch 3: the last types, several games behind one lobby
-- [ ] Batch 4: a signal engine in the sim, then the Redstone showroom
+- Batch 3 (briefs written in full 2026-12-05 in the plan's section 6c; B880 to B894, reserve B895 to B899; the outline's B753 to B755 were used for other work): the last six types, several games behind one lobby (`msm:main_lobby`), a round that hands the world back:
+  - [ ] B880 Spike 3: the last types and several games on a data pack (wave C0; Opus, medium; Gradle)
+  - [ ] B881 Format, facts and shared points for batch 3 (wave C1; Opus, medium)
+  - [ ] B882 Try it learns batch 3's lines; practice players 3 (wave C1; Opus, medium; Gradle)
+  - [ ] B883 The round engine 3: hand the world back, held games, the series' hooks (wave C2; Opus, medium)
+  - [ ] B884 Types: Capture the flag and King of the hill (wave C2; Opus, medium; art by Sonnet)
+  - [ ] B887 Skyblock and One block as types; an island each (wave C2; Opus, medium)
+  - [ ] B888 Type: Prison (wave C2; Opus, medium; art by Sonnet)
+  - [ ] B885 Type: Duels (wave C3; Opus, medium; art by Sonnet)
+  - [ ] B886 `msm:main_lobby`: lowering, the expander and the checks (wave C3; Opus, medium)
+  - [ ] B890 Follow-ups on this ground (wave C3; Opus, medium)
+  - [ ] B889 The hub with several games and the Main lobby Studio (wave C4; Opus, medium)
+  - [ ] B891 Fixture, parity and CI (wave C4; Opus, medium; Gradle)
+  - [ ] B892 e2e (wave C5; Opus, medium)
+  - [ ] B893 Search, AI helper, guide and wiring (wave C5; Opus, medium; Sonnet for the guide)
+  - [ ] B894 Close of batch 3 (wave C6; main session)
+- [ ] Batch 4: a signal engine in the sim, then the Redstone showroom (ids from B900 onward when its briefs are written; the outline's B756 and B757 were used for the test clean-up)
 
 ### Instances for anything (ADR 0133, accepted with findings at close B772, 2026-12-03; plan deleted)
 
