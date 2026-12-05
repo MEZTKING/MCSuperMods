@@ -131,6 +131,8 @@ export const GROUP_LABELS: Readonly<Record<string, string>> = {
   'msm:kit': 'Kits',
   // Listed by B742 (ADR 0132 D4).
   'msm:story': 'Stories',
+  // Listed by B886 (ADR 0132 D10).
+  'msm:main_lobby': 'Main lobbies',
 };
 
 /** Groups the sidebar folds under "More": the files behind content (ADR 0047 D1). */

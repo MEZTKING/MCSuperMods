@@ -685,6 +685,8 @@ Measured on dedicated servers of 26.3 and 26.4-snapshot-7 with stand-in players;
 - **Exit criteria:** component tests (the row of games, each tab following it, both answers of the name dialog, Turn this into a game, the Studio's four ways, an edit moving a pad in the view); the 306-pair id test; the play-through with three games in the Studio's view; `expectPlain` on the Studio's and the hub's default views; with every More options open no field of `msm:main_lobby` is unreachable (the mcdoc walk of B732's test); the hub's chunk, the Studio's chunk and first paint reported, check-size under the stop lines; `pnpm lint`, `pnpm typecheck`, app tests, app build. Notes: test ids, labels, the measured clicks from a mod with one game to a second game playing behind a main lobby, queries, the guide's labels, what B892's specs should walk.
 - **Out of scope:** `App.tsx`, Home and the palette (B893); the hub's other tabs' height (a follow-up).
 
+- **Added at B886's merge:** the per-kind example of `msm:main_lobby` (then drop it from `KINDS_AWAITING_EXAMPLES` in `packages/exporters/test/library.test.ts`); `behind` read-only in the Game Studio; the Main lobby Studio replacing the bare one the listing shows today.
+
 ### B890 Follow-ups on this ground (wave C3; Opus, medium; after B883 and B884)
 
 - **Purpose:** close the open follow-ups of batches 1 and 2 that touch files batch 3 opens anyway. *Moves: higher quality.*

@@ -168,6 +168,7 @@ export const PROMPT_KINDS = Object.freeze([
   'msm:game',
   'msm:kit',
   'msm:story',
+  'msm:main_lobby',
   'minecraft:worldgen/feature',
   'minecraft:worldgen/placed_feature',
   'minecraft:worldgen/noise_settings',
