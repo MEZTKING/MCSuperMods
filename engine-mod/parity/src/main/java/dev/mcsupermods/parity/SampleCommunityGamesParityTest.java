@@ -342,7 +342,31 @@ public final class SampleCommunityGamesParityTest {
      * functions, runs between two steps). A failed assertion fails the test at once, and no step runs after it (its
      * message is the one reported); the last step closes the players.
      */
-    private static void steps(GameTestHelper helper, List<StandIn> players, List<Step> steps) {
+    /**
+     * The games' worlds round the origin, in chunks: every arena, island, lobby and border of the fixture lies inside.
+     * The GameTest server forces only the test box's chunks, its simulation distance is 0 and a teleport does not move a
+     * player's chunk ticket (engine-mod/CLAUDE.md), so without this the games' own commands (a template placed, a chest
+     * given its loot table, a command block's scheduled tick) ran or failed by whether a chunk happened to be loaded and
+     * ticking: two CI failures on 2026-12-05 (Murder mystery's chain, Sky battles' chest). A server players play on keeps
+     * these chunks loaded round its players.
+     */
+    private static final int ARENA_CHUNKS = 5;
+
+    private static void steps(GameTestHelper helper, List<StandIn> players, List<Step> given) {
+        int blocks = ARENA_CHUNKS * 16;
+        List<Step> steps = new ArrayList<>();
+        steps.add(once(() -> run(helper, "forceload add " + -blocks + " " + -blocks + " " + (blocks - 1) + " " + (blocks - 1))));
+        steps.add(within(helper, 200, "the games' chunks loaded and ticking", () -> {
+            for (int x = -ARENA_CHUNKS; x < ARENA_CHUNKS; x++) {
+                for (int z = -ARENA_CHUNKS; z < ARENA_CHUNKS; z++) {
+                    if (!helper.getLevel().shouldTickBlocksAt(ChunkPos.pack(x, z))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }));
+        steps.addAll(given);
         int[] at = {0};
         boolean[] failed = {false};
         helper.onEachTick(() -> {
@@ -1582,10 +1606,6 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 waitTicks(5),
                 once(() -> {
-                    // Command blocks run on a scheduled block tick, and those run only in ticking chunks. Eve was just
-                    // moved here, so her chunk ticket may not have made the chain's chunk ticking yet (seen on CI on
-                    // 26.4: the chain did not run within 10 ticks); force-load it for this step.
-                    run(helper, "forceload add 24 -28 26 -24");
                     for (BlockPos pos : MM_CHAIN_SETS) {
                         run(helper, "setblock " + at(pos) + " minecraft:air");
                     }
@@ -1595,7 +1615,7 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN.east(2)), "minecraft:chain_command_block", "the chain's last block");
                 }),
                 waitTicks(5),
-                within(helper, 100, "the chain's chunk ticking", () -> helper.getLevel().shouldTickBlocksAt(ChunkPos.asLong(MM_CHAIN))),
+                within(helper, 100, "the chain's chunk ticking", () -> helper.getLevel().shouldTickBlocksAt(ChunkPos.pack(MM_CHAIN))),
                 once(() -> {
                     for (BlockPos pos : MM_CHAIN_SETS) {
                         helper.assertValueEqual(nameOf(helper, pos), "minecraft:air", "a block the chain sets before it has redstone");
@@ -1607,7 +1627,6 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN_SETS.get(0)), "minecraft:gold_block", "the chain's first command");
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN_SETS.get(1)), "minecraft:emerald_block", "the chain's second command");
                     run(helper, "fill 24 101 -29 26 101 -24 minecraft:air");
-                    run(helper, "forceload remove 24 -28 26 -24");
                     players.forEach(StandIn::close);
                 })));
     }
