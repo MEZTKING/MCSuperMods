@@ -219,6 +219,7 @@ describe('batch 3 shared points (B881)', () => {
   it('registers the main lobby expander, which writes no patch while unlisted', async () => {
     expect(plugin.contributes.projectExpanders?.map((one) => one.id)).toEqual([
       'msm.games.floor-area',
+      'msm.games.mines-area',
       'msm.games.main-lobby',
     ]);
     const game = withData(sampleGame(), {});

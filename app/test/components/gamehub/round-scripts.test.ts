@@ -21,16 +21,33 @@ import {
   SPLEEF_ROUND,
 } from '../../../src/renderer/src/gamehub/rounds';
 import * as buildBattle from '../../../src/renderer/src/gamehub/rounds/build-battle';
+import * as captureTheFlag from '../../../src/renderer/src/gamehub/rounds/capture-the-flag';
+import * as duels from '../../../src/renderer/src/gamehub/rounds/duels';
 import * as hideAndSeek from '../../../src/renderer/src/gamehub/rounds/hide-and-seek';
+import * as kingOfTheHill from '../../../src/renderer/src/gamehub/rounds/king-of-the-hill';
+import * as mainLobby from '../../../src/renderer/src/gamehub/rounds/main-lobby';
 import * as murderMystery from '../../../src/renderer/src/gamehub/rounds/murder-mystery';
 import * as oneBlock from '../../../src/renderer/src/gamehub/rounds/one-block';
 import * as parkour from '../../../src/renderer/src/gamehub/rounds/parkour';
+import * as prison from '../../../src/renderer/src/gamehub/rounds/prison';
 import * as skyBattles from '../../../src/renderer/src/gamehub/rounds/sky-battles';
 import * as skyblock from '../../../src/renderer/src/gamehub/rounds/skyblock';
 import * as survivalGames from '../../../src/renderer/src/gamehub/rounds/survival-games';
 import * as tntRun from '../../../src/renderer/src/gamehub/rounds/tnt-run';
 import * as uhc from '../../../src/renderer/src/gamehub/rounds/uhc';
 import { BED_STATES, BED_WARS, LIFESTEAL, lowered, MANHUNT, SPLEEF } from './round-support';
+
+/** A round file's script with whether its file lists it. */
+const listedOf = (module: object): readonly [RoundScript, boolean] => {
+  const values = Object.values(module) as unknown[];
+  const script = values.find(
+    (value): value is RoundScript =>
+      typeof value === 'object' && value !== null && 'steps' in value,
+  );
+  const listed = values.find((value): value is boolean => typeof value === 'boolean');
+  if (script === undefined) throw new Error('a round file without a script');
+  return [script, listed === true] as const;
+};
 
 /** Batch 2's round files: each script with whether its file lists it. */
 const BATCH_2: readonly (readonly [RoundScript, boolean])[] = [
@@ -42,23 +59,18 @@ const BATCH_2: readonly (readonly [RoundScript, boolean])[] = [
   murderMystery,
   hideAndSeek,
   buildBattle,
-].map((module) => {
-  const values = Object.values(module) as unknown[];
+].map(listedOf);
 
-  const script = values.find(
-    (value): value is RoundScript =>
-      typeof value === 'object' && value !== null && 'steps' in value,
-  );
-  const listed = values.find((value): value is boolean => typeof value === 'boolean');
-  if (script === undefined) throw new Error('a round file without a script');
-  return [script, listed === true] as const;
-});
-
-/** Batch 3's round scripts registered so far (B881's stubs until their briefs list them). */
+/** Batch 3's round files and the main lobby's (B881's stubs; listed by B884 to B889). */
 const BATCH_3: readonly (readonly [RoundScript, boolean])[] = [
-  [skyblock.SKYBLOCK_ROUND, skyblock.SKYBLOCK_ROUND_LISTED],
-  [oneBlock.ONE_BLOCK_ROUND, oneBlock.ONE_BLOCK_ROUND_LISTED],
-];
+  captureTheFlag,
+  kingOfTheHill,
+  duels,
+  skyblock,
+  oneBlock,
+  prison,
+  mainLobby,
+].map(listedOf);
 
 async function playType(script: RoundScript, elements: readonly Element[], target: Target) {
   const source = new LocalWorldSource({
@@ -128,9 +140,9 @@ describe('the round script registry', () => {
         'lifesteal',
         'manhunt',
         'spleef',
-        ...BATCH_2.filter(([, listed]) => listed).map(([script]) => script.starter),
-        // Batch 3's as their briefs list them (B887: Skyblock and One block).
-        ...BATCH_3.filter(([, listed]) => listed).map(([script]) => script.starter),
+        ...[...BATCH_2, ...BATCH_3]
+          .filter(([, listed]) => listed)
+          .map(([script]) => script.starter),
       ].sort(),
     );
     expect(roundScriptFor('bed_wars')).toBe(BED_WARS_ROUND);

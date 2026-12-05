@@ -299,7 +299,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       );
       // Mine B is for rank B (index 1) and up.
       expect(files.get('mines/tick')).toEqual([
-        'execute in minecraft:overworld run execute as @a[x=20,y=60,z=0,dx=3,dy=3,dz=3,scores={demo.msm_rank=..0}] run function demo:msm_games/game/prison/mines/1/closed',
+        'execute in minecraft:overworld run execute as @a[x=20,y=60,z=0,dx=3,dy=4,dz=3,scores={demo.msm_rank=..0}] run function demo:msm_games/game/prison/mines/1/closed',
       ]);
     });
 

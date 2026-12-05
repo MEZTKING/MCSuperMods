@@ -23179,6 +23179,26 @@
               "min": 1
             }
           }
+        },
+        {
+          "desc": "The area's lowest corner, copied from the area by MSM before the game is lowered.",
+          "key": "from",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The area's highest corner, copied from the area by MSM before the game is lowered.",
+          "key": "to",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
         }
       ],
       "kind": "struct"
@@ -36907,5 +36927,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:2e8b4847258376a86a9ecfe1f884fd3f0d9f8f9f207eea6860ab731c4f7f84fb"
+  "ref": "msm-mcdoc:sha256:3bc18340c1c8c501981db14c79d690532c8c7d856df4371d3f6538c04d4335c5"
 }

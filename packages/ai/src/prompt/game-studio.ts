@@ -31,6 +31,7 @@ export const GAME_STUDIO_PROMPT_TYPES = Object.freeze({
   'build-battle': 'Build battle',
   skyblock: 'Skyblock',
   'one-block': 'One block',
+  prison: 'Prison',
 });
 
 /** How many game types the catalogue lists (`GAME_TYPES` of `catalogue-model.ts`). */

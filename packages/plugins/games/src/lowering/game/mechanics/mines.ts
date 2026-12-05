@@ -247,8 +247,14 @@ export const lowerMines: MechanicLowering = (mechanic, context): OutputFile[] =>
         ranks === undefined
           ? mine.leastRank
           : (readRanks(ranks).ranks[least]?.name ?? mine.leastRank);
+      // The mine and the layer above it: a player standing on a closed mine is moved off too.
       const inBox =
-        mine.box === undefined ? `tag=${areaTag(mine.area)}` : mineSelectorBox(mine.box);
+        mine.box === undefined
+          ? `tag=${areaTag(mine.area)}`
+          : mineSelectorBox({
+              min: mine.box.min,
+              max: [mine.box.max[0], mine.box.max[1] + 1, mine.box.max[2]],
+            });
       tick.push(
         inGame(
           build.form('as_run', {

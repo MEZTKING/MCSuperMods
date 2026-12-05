@@ -9,8 +9,9 @@
  * (B728's measure), so it runs after a short pause in the edits and never while typing.
  *
  * What the live view adds to the files is said in its notes: vanilla's bed tag and the beds'
- * `part` states stand in for the user's jar (Try it reads them there), and the floor's corners are
- * copied from its area as the plugin's project expander copies them before an export.
+ * `part` states stand in for the user's jar (Try it reads them there), and the floor's and the
+ * mines' corners are copied from their areas as the plugin's project expanders copy them before an
+ * export (B888: with the mines' ore templates, as the lowering writes them).
  *
  * @packageDocumentation
  */
@@ -30,6 +31,7 @@ import {
   roundFactsOf,
   roundScriptFor,
 } from '../../../gamehub/rounds';
+import { mineTemplatesOf, withMineCorners } from '../../../gamehub/rounds/prison';
 import { elementsOf, isObject, type JsonObject, objectOf } from '../games-model';
 import { GAME_PIECE_KINDS } from './game-model';
 
@@ -168,6 +170,9 @@ export function roundElements(project: Project, game: Element): Element[] {
   const data = objectOf(game.data);
   const mechanics = Array.isArray(data.mechanics)
     ? data.mechanics.map((mechanic): Json => {
+        if (isObject(mechanic) && mechanic.type === 'mines') {
+          return withMineCorners(mechanic, (id) => areas.get(id));
+        }
         if (!isObject(mechanic) || mechanic.type !== 'floor') return mechanic;
         if (Array.isArray(mechanic.from) && Array.isArray(mechanic.to)) return mechanic;
         const area = areas.get(typeof mechanic.area === 'string' ? mechanic.area : '');
@@ -252,6 +257,7 @@ export function playRound(input: {
       seed: 7,
       logLimit: 20_000,
       vanillaBlockstates: BED_STATES,
+      games: { elements: [], templates: mineTemplatesOf(input.elements) },
     });
     const corner = cornerFor(focusOf(script, facts));
     source.functions.state.corner = corner;

@@ -1602,6 +1602,10 @@ struct Mine {
 	/// The lowest rank that may mine here (an `id` of the `ranks` mechanic's ranks); absent means
 	/// anyone.
 	least_rank?: string @ 1..,
+	/// The area's lowest corner, copied from the area by MSM before the game is lowered.
+	from?: BlockPos,
+	/// The area's highest corner, copied from the area by MSM before the game is lowered.
+	to?: BlockPos,
 }
 
 /// Fields of the `mines` mechanic: mines that fill up again with a mix of blocks (K39).

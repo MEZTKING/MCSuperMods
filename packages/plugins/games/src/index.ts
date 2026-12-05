@@ -100,6 +100,7 @@ export { STORY_PROBLEM_CODES, storyValidator } from './validators-story';
 export { worldSetupValidators } from './validators-world-setup';
 
 import { floorAreaExpander } from './lowering/game/mechanics/floor';
+import { minesAreaExpander } from './lowering/game/mechanics/mines';
 import { mainLobbyExpander } from './lowering/main-lobby/expander';
 
 export default definePlugin({
@@ -112,6 +113,6 @@ export default definePlugin({
     elementTemplates: [...piecesTemplates, ...worldSetupTemplates],
     // The floor mechanic's area corners, copied onto the game before lowering (B726), and each
     // game's `behind`, written from the main lobby that lists it (B881; no patch until B886).
-    projectExpanders: [floorAreaExpander, mainLobbyExpander],
+    projectExpanders: [floorAreaExpander, minesAreaExpander, mainLobbyExpander],
   },
 });

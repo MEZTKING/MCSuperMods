@@ -407,12 +407,56 @@ const RUN_PARTS = {
     { type: 'most_points', objective: 'demo:points', by: 'players' },
   ],
 };
+/**
+ * Batch 3's parts listed by B888 (Prison): its three mechanics, after the others so their indexes
+ * stay.
+ */
+const PRISON_PARTS = {
+  mechanics: [
+    {
+      type: 'mines',
+      mines: [
+        {
+          name: 'Mine A',
+          area: 'demo:floor',
+          blocks: [
+            { block: 'minecraft:stone', weight: 80 },
+            { block: 'minecraft:coal_ore', weight: 20 },
+          ],
+          refill_seconds: 120,
+          refill_share: 50,
+          exit: [0, 65, 0],
+          least_rank: 'b',
+        },
+      ],
+    },
+    {
+      type: 'selling',
+      prices: [{ item: 'minecraft:stone', price: 1 }],
+      money: 'demo:points',
+      ways: ['trigger', 'area', 'person'],
+      area: 'demo:floor',
+      person: [2, 64, 2],
+      shows: ['sidebar'],
+    },
+    {
+      type: 'ranks',
+      ranks: [
+        { id: 'a', name: 'A', price: 0, colour: 'gray' },
+        { id: 'b', name: 'B', price: 100, colour: 'aqua', kit: 'demo:fighter' },
+      ],
+      last: 'free',
+      free_at: [0, 70, 0],
+    },
+  ],
+};
 const full = () => {
   const data = structuredClone(FULL_DATA) as unknown as {
     mechanics: Json[];
     round: { win: Json[] };
   };
   data.mechanics.push(...(structuredClone(RUN_PARTS.mechanics) as Json[]));
+  data.mechanics.push(...(structuredClone(PRISON_PARTS.mechanics) as Json[]));
   data.round.win.push(...(structuredClone(RUN_PARTS.win) as Json[]));
   return element('demo:everything' as ResourceLocation, 'msm:game', data as unknown as Json);
 };
@@ -942,7 +986,7 @@ describe("batch 2's mechanics as their briefs list them (B741, B746 to B748)", (
 describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", () => {
   const BATCH_3 = MECHANIC_ORDER.slice(22);
 
-  it('knows all eight after batch 2, each offered once its brief lists it, each with a default the schema accepts', () => {
+  it('knows all eight after batch 2, offered as their briefs list them, each with a default the schema accepts', () => {
     expect(BATCH_3).toEqual([
       'flag',
       'hill',
@@ -954,8 +998,12 @@ describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", (
       'own_islands',
     ]);
     const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
-    // Listed so far: own_islands (B887).
-    expect(BATCH_3.filter((type) => MECHANIC_OFFERED[type])).toContain('own_islands');
+    // B888 lists Prison's three.
+    expect(['mines', 'selling', 'ranks'].map((type) => MECHANIC_OFFERED[type as never])).toEqual([
+      true,
+      true,
+      true,
+    ]);
     for (const type of BATCH_3) {
       const mechanic = mechanicDefault(type, mechanicContext(project, LIFESTEAL_DATA));
       const errors = validateJson({ ...LIFESTEAL_DATA, mechanics: [mechanic] }, gameSchema)
@@ -965,19 +1013,27 @@ describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", (
     }
   });
 
-  it('offers only the listed ones in Add something, and shows one a game has with a plain line', async () => {
+  it('offers only the listed ones in Add something, and shows an unlisted one a game has with a plain line', async () => {
     const game = lifesteal();
-    (game.data as { mechanics: Json[] }).mechanics.push(
-      mechanicDefault('mines', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
-    );
+    const kept = BATCH_3.find((type) => !MECHANIC_OFFERED[type]);
+    if (kept !== undefined) {
+      (game.data as { mechanics: Json[] }).mechanics.push(
+        mechanicDefault(kept, mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
+      );
+    }
     renderGame(game, PIECES);
     await find('game-studio');
     for (const type of BATCH_3) {
-      expect(screen.queryByTestId(`game-add-${type}`) === null, type).toBe(!MECHANIC_OFFERED[type]);
+      expect(screen.queryByTestId(`game-add-${type}`) === null, type).toBe(
+        !MECHANIC_OFFERED[type] || type === kept,
+      );
     }
-    expect(screen.getByTestId('game-mines-not-ready').textContent).toMatch(/not ready yet/);
-    expect(screen.getByTestId('game-take-out-mines')).toBeTruthy();
-    // Skyblock's and One block's own sections show only on games of those types (B887).
+    if (kept !== undefined) {
+      const id = kept.replaceAll('_', '-');
+      expect(screen.getByTestId(`game-${id}-not-ready`).textContent).toMatch(/not ready yet/);
+      expect(screen.getByTestId(`game-take-out-${kept}`)).toBeTruthy();
+    }
+    // Skyblock's and One block's own sections wait for B887.
     expect(screen.queryByTestId('game-sky-world')).toBeNull();
     expect(screen.queryByTestId('game-magic-block')).toBeNull();
   });
