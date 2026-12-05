@@ -1,7 +1,7 @@
 {
   "data": {
     "lines": [
-      "# Clears the field of High Ground and places it again (the game's lobby hook).",
+      "# Clears the field of High Ground and places it again (the game's starting and lobby hooks).",
       "fill -20 98 -20 20 105 20 minecraft:air",
       "place template msm_examples:high_ground/field -20 98 -20",
       "kill @e[type=minecraft:item,x=-20,y=98,z=-20,dx=40,dy=7,dz=40]"
@@ -12,7 +12,7 @@
   "kind": "minecraft:function",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "Clears the field, with anything built or broken on it, and places it again whole; then removes the items left lying there. The game runs it from its lobby hook, once everyone is back in the middle after a round. The field is near the spawn, so its chunks are loaded while players wait there.",
+    "notes": "Clears the field, with anything built or broken on it, and places it again whole; then removes the items left lying there. The game runs it from its starting hook, as each round begins and before the teams are sent to their bases, and from its lobby hook, once everyone is back in the middle after a round. The field is near the spawn, so its chunks are loaded while players wait there.",
     "tags": [
       "example",
       "games"

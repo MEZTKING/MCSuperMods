@@ -450,6 +450,32 @@ const PRISON_PARTS = {
     },
   ],
 };
+/** Batch 3's parts listed by B884 (Capture the flag, King of the hill): its two mechanics. */
+const TEAM_PARTS: Json[] = [
+  {
+    type: 'flag',
+    flags: [
+      { team: 'demo:red', at: [-10, 64, 0], base: 'demo:floor' },
+      { team: 'demo:blue', at: [10, 64, 0], base: 'demo:floor' },
+    ],
+    worn: true,
+    glows: true,
+    home_after_seconds: 15,
+    teammate_returns: true,
+    needs_own_flag_home: true,
+    captures: 'demo:points',
+  },
+  {
+    type: 'hill',
+    hills: ['demo:floor', 'demo:hill_two'],
+    points: 'demo:points',
+    points_per_second: 1,
+    contested: 'nobody',
+    by: 'teams',
+    move_seconds: 30,
+  },
+];
+
 const full = () => {
   const data = structuredClone(FULL_DATA) as unknown as {
     mechanics: Json[];
@@ -457,6 +483,7 @@ const full = () => {
   };
   data.mechanics.push(...(structuredClone(RUN_PARTS.mechanics) as Json[]));
   data.mechanics.push(...(structuredClone(PRISON_PARTS.mechanics) as Json[]));
+  data.mechanics.push(...structuredClone(TEAM_PARTS));
   data.round.win.push(...(structuredClone(RUN_PARTS.win) as Json[]));
   return element('demo:everything' as ResourceLocation, 'msm:game', data as unknown as Json);
 };

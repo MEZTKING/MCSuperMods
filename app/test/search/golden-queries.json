@@ -2218,21 +2218,21 @@
       "q": "capture the flag",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:capture-the-flag",
+      "expect": "starter:capture-the-flag",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "king of the hill",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:king-of-the-hill",
+      "expect": "starter:king-of-the-hill",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "hold the hill",
       "class": "behaviour",
       "mode": "very-easy",
-      "expect": "command:gameType:king-of-the-hill",
+      "expect": "starter:king-of-the-hill",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {

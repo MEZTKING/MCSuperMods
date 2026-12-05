@@ -15,9 +15,9 @@
  * - **King of the hill**: two bases, west and east, and the hill in the middle: a raised square of
  *   polished andesite with a gold block in its centre.
  *
- * Each team's bed lies under its base, sealed in bedrock on every side (Team bases bring a team's
- * players back while their bed stands, and this one can never be reached), and its players come
- * back on the spawn pad above it, at the back of the base.
+ * Each team's bed lies at the back of its base in a vault of bedrock, sealed on every side (Team
+ * bases bring a team's players back while their bed stands, and this one can never be reached),
+ * and its players come back on the spawn pad beside it.
  *
  * Every block is MSM's own arrangement of vanilla blocks; no map of any server is copied.
  *
@@ -97,13 +97,21 @@ export interface TeamArena {
   readonly clearTo: Pos;
 }
 
-/** The outward direction of each base in order, and the way its bed faces. */
-const DIRECTIONS: readonly { dx: number; dz: number; facing: string }[] = [
-  { dx: -1, dz: 0, facing: 'west' },
-  { dx: 1, dz: 0, facing: 'east' },
-  { dx: 0, dz: -1, facing: 'north' },
-  { dx: 0, dz: 1, facing: 'south' },
+/** The outward direction of each base in order. */
+const DIRECTIONS: readonly { dx: number; dz: number }[] = [
+  { dx: -1, dz: 0 },
+  { dx: 1, dz: 0 },
+  { dx: 0, dz: -1 },
+  { dx: 0, dz: 1 },
 ];
+
+/** A bed's `facing` (from its foot to its head) by that step in x and z. */
+const FACINGS: Readonly<Record<string, string>> = Object.freeze({
+  '0,-1': 'north',
+  '0,1': 'south',
+  '1,0': 'east',
+  '-1,0': 'west',
+});
 
 /** The field and its bases, with or without the hill. */
 function teamArena(teams: readonly TeamArenaTeam[], withHill: boolean): TeamArena {
@@ -143,33 +151,14 @@ function teamArena(teams: readonly TeamArenaTeam[], withHill: boolean): TeamAren
   }
 
   const bases = teams.map((team, j): TeamArenaBase => {
-    const { dx, dz, facing } = DIRECTIONS[j] as (typeof DIRECTIONS)[number];
+    const { dx, dz } = DIRECTIONS[j] as (typeof DIRECTIONS)[number];
     const cx = dx * BASE_DISTANCE;
     const cz = dz * BASE_DISTANCE;
     for (let x = cx - BASE_HALF; x <= cx + BASE_HALF; x += 1) {
       for (let z = cz - BASE_HALF; z <= cz + BASE_HALF; z += 1) {
-        put(x, 0, z, 'minecraft:bedrock');
-        put(x, 1, z, 'minecraft:bedrock');
         put(x, ground, z, `minecraft:${team.dye}_concrete`);
       }
     }
-    // The bed at the back, under the spawn pad, bedrock all round it.
-    const foot: Pos = [cx + 2 * dx, baseY + 1, cz + 2 * dz];
-    const head: [number, number] = [cx + 3 * dx, cz + 3 * dz];
-    put(
-      foot[0],
-      1,
-      foot[2],
-      `minecraft:${team.dye}_bed[facing=${facing},occupied=false,part=foot]`,
-    );
-    put(
-      head[0],
-      1,
-      head[1],
-      `minecraft:${team.dye}_bed[facing=${facing},occupied=false,part=head]`,
-    );
-    put(foot[0], ground, foot[2], 'minecraft:bedrock');
-    put(head[0], ground, head[1], 'minecraft:bedrock');
     // A post of the team's concrete at each corner.
     for (const px of [-BASE_HALF, BASE_HALF]) {
       for (const pz of [-BASE_HALF, BASE_HALF]) {
@@ -178,6 +167,33 @@ function teamArena(teams: readonly TeamArenaTeam[], withHill: boolean): TeamAren
         }
       }
     }
+    // The bed at the back, to one side of the spawn pad, in a vault of bedrock: bedrock under it,
+    // round it and over it, so nobody can reach it and it never breaks.
+    const [px, pz] = [-dz, dx];
+    const backX = cx + 3 * dx;
+    const backZ = cz + 3 * dz;
+    const foot: Pos = [backX + 2 * px, stand, backZ + 2 * pz];
+    const head: [number, number] = [backX + 3 * px, backZ + 3 * pz];
+    for (let a = -1; a <= 1; a += 1) {
+      for (let b = 1; b <= 4; b += 1) {
+        const x = backX + a * dx + b * px;
+        const z = backZ + a * dz + b * pz;
+        for (const y of [ground, ground + 1, ground + 2]) put(x, y, z, 'minecraft:bedrock');
+      }
+    }
+    const facing = FACINGS[`${px},${pz}`] as string;
+    put(
+      foot[0],
+      ground + 1,
+      foot[2],
+      `minecraft:${team.dye}_bed[facing=${facing},occupied=false,part=foot]`,
+    );
+    put(
+      head[0],
+      ground + 1,
+      head[1],
+      `minecraft:${team.dye}_bed[facing=${facing},occupied=false,part=head]`,
+    );
     if (!withHill) put(cx, ground + 1, cz, `minecraft:${team.dye}_banner[rotation=0]`);
     return {
       team,
@@ -195,7 +211,9 @@ function teamArena(teams: readonly TeamArenaTeam[], withHill: boolean): TeamAren
       for (let z = -3; z <= 3; z += 1) put(x, ground + 1, z, 'minecraft:polished_andesite');
     }
     put(0, ground + 1, 0, 'minecraft:gold_block');
-    hill = { from: [-3, stand + 1, -3], to: [3, stand + 3, 3] };
+    // From the field's own height, so a player beside the raised square's edge is not on it but
+    // one standing on it (a block up) is.
+    hill = { from: [-3, stand, -3], to: [3, stand + 3, 3] };
   }
 
   return {

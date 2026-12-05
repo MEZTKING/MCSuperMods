@@ -10,38 +10,6 @@
     },
     "mechanics": [
       {
-        "bases": [
-          {
-            "bed": [
-              -17,
-              99,
-              0
-            ],
-            "spawn": [
-              -18,
-              101,
-              0
-            ],
-            "team": "msm_examples:banner_dash/red"
-          },
-          {
-            "bed": [
-              17,
-              99,
-              0
-            ],
-            "spawn": [
-              18,
-              101,
-              0
-            ],
-            "team": "msm_examples:banner_dash/blue"
-          }
-        ],
-        "respawn_seconds": 3,
-        "type": "team_base"
-      },
-      {
         "captures": "msm_examples:banner_dash/captures",
         "flags": [
           {
@@ -69,6 +37,38 @@
         "teammate_returns": true,
         "type": "flag",
         "worn": true
+      },
+      {
+        "bases": [
+          {
+            "bed": [
+              -18,
+              101,
+              -2
+            ],
+            "spawn": [
+              -18,
+              101,
+              0
+            ],
+            "team": "msm_examples:banner_dash/red"
+          },
+          {
+            "bed": [
+              18,
+              101,
+              2
+            ],
+            "spawn": [
+              18,
+              101,
+              0
+            ],
+            "team": "msm_examples:banner_dash/blue"
+          }
+        ],
+        "respawn_seconds": 3,
+        "type": "team_base"
       },
       {
         "respawn": "msm_examples:banner_dash/field_kit",
@@ -107,7 +107,7 @@
   "kind": "msm:game",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "The game: Banner Dash, made by the Capture the flag type, for 2 teams of up to 5. Players wait in the middle of the field; ten seconds after two are there a round starts, they are split evenly into the teams and sent to their bases with the field kit. A player who walks into another team's base takes its flag: they wear its banner and glow, so everyone sees them. A carrier who dies drops the flag where they fell; a teammate of the flag's team who touches it sends it home, and so does lying there 15 seconds. A carrier who walks into their own base while their own flag is at home captures it. Players come back at their base 3 seconds after dying, and falling off the field kills. The first team to 3 captures wins, and everyone goes back to the middle, where the field is placed again for the next round. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "notes": "The game: Banner Dash, made by the Capture the flag type, for 2 teams of up to 5. Players wait in the middle of the field; ten seconds after two are there a round starts, they are split evenly into the teams and sent to their bases with the field kit. A player who walks into another team's base takes its flag: they wear its banner and glow, so everyone sees them. A carrier who dies drops the flag where they fell; a teammate of the flag's team who touches it sends it home, and so does lying there 15 seconds. A carrier who walks into their own base while their own flag is at home captures it. Players come back at their base 3 seconds after dying, and falling off the field kills. The first team to 3 captures wins, and everyone goes back to the middle. The field is placed again whole when everyone is back and as each round starts. Change any of it in the Game Studio; it all lowers to plain data pack files.",
     "tags": [
       "example",
       "games"

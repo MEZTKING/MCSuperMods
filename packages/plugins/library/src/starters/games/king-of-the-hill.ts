@@ -12,7 +12,7 @@
  * while both are on it); a boss bar for each team shows its points; players come back at their
  * base three seconds after dying (each team's bed is sealed in bedrock under its base); falling
  * off the field kills; the first team to 100 points wins. When everyone is back in the lobby the
- * field is placed again. All of it lowers to plain data pack files: it plays without mods.
+ * field is placed again, and again as each round starts. All of it lowers to plain data pack files: it plays without mods.
  */
 import type { BundleContext, ContentBundle, StarterParameter } from '@msm/plugin-api';
 import { hillArena } from '../../content/arenas-team';
@@ -138,7 +138,7 @@ export function kingOfTheHillBundle(context: BundleContext): ContentBundle {
             { type: 'fall_out', below_y: arena.fallOutBelow, action: 'die' },
           ],
         },
-        `The game: ${name.display}, made by the King of the hill type, for two teams of up to ${PER_TEAM}. Players wait on the hill; ten seconds after two are there a round starts, they are split evenly into Red and Blue and sent to their bases with the field kit. Each second a team whose players are the only ones on the hill scores a point; while both teams are on it nobody scores. A boss bar for each team shows its points. Players come back at their base three seconds after dying, and falling off the field kills. The first team to ${POINTS_TO_WIN} points wins, and everyone goes back to the hill, where the field is placed again for the next round. Change any of it in the Game Studio (up to three hills that take turns are in More options); it all lowers to plain data pack files.`,
+        `The game: ${name.display}, made by the King of the hill type, for two teams of up to ${PER_TEAM}. Players wait on the hill; ten seconds after two are there a round starts, they are split evenly into Red and Blue and sent to their bases with the field kit. Each second a team whose players are the only ones on the hill scores a point; while both teams are on it nobody scores. A boss bar for each team shows its points. Players come back at their base three seconds after dying, and falling off the field kills. The first team to ${POINTS_TO_WIN} points wins, and everyone goes back to the hill. The field is placed again whole when everyone is back and as each round starts. Change any of it in the Game Studio (up to three hills that take turns are in More options); it all lowers to plain data pack files.`,
       ),
     ],
     assets: [],

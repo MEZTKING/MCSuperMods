@@ -54,7 +54,8 @@ describe("batch 3's hub stubs (B881)", () => {
       'prison',
       'main-lobby',
     ]);
-    // A round leaves the stubs once its brief lists it (B887: Skyblock, One block; B888: Prison).
+    // A round leaves the stubs once its brief lists it (B884: Capture the flag, King of the hill;
+    // B887: Skyblock, One block; B888: Prison).
     expect(SKYBLOCK_ROUND_LISTED).toBe(true);
     expect(ONE_BLOCK_ROUND_LISTED).toBe(true);
     expect(PRISON_ROUND_LISTED).toBe(true);

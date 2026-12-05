@@ -133,8 +133,22 @@ describe('the round script registry', () => {
   it('has a script per batch 1 type and per listed batch 2 type, found by the game type', () => {
     // Batch 2's types are registered as their briefs list them (B746: Sky battles, Survival
     // games and UHC; B747: TNT run, Parkour and Murder mystery; B748: Hide and seek and Build
-    // battle); the next test checks the rest stay out.
-    expect(Object.keys(ROUND_SCRIPTS).sort()).toEqual(
+    // battle); the next test checks the rest stay out. Batch 3's types and the main lobby are
+    // checked by `batch3-stubs.test.ts` (registered once their briefs fill them, B884 on).
+    const batch3 = new Set([
+      'capture-the-flag',
+      'king-of-the-hill',
+      'duels',
+      'skyblock',
+      'one-block',
+      'prison',
+      'main-lobby',
+    ]);
+    expect(
+      Object.keys(ROUND_SCRIPTS)
+        .filter((starter) => !batch3.has(starter))
+        .sort(),
+    ).toEqual(
       [
         'bed-wars',
         'lifesteal',

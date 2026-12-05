@@ -1,0 +1,18 @@
+{
+  "data": {
+    "values": [
+      "msm_examples:banner_dash/rebuild"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:msm_games/game/banner_dash/starting",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Hangs msm_examples:banner_dash/rebuild on the game's starting hook, so every round starts on a whole field. The export merges it with the hook the game writes.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -14,8 +14,8 @@
  * dropped flag goes home when a teammate touches it or after 15 seconds; players come back at
  * their base three seconds after dying (each team's bed is sealed in bedrock under its base, so
  * it never breaks); falling off the field kills; the first team to three captures wins. When
- * everyone is back in the lobby the field is cleared and placed again (a function on the `lobby`
- * hook). All of it lowers to plain data pack files: it plays without mods.
+ * a round starts, and again when everyone is back in the lobby, the field is cleared and placed
+ * again (a function on the `starting` and `lobby` hooks). All of it lowers to plain data pack files: it plays without mods.
  */
 import type {
   BundleContext,
@@ -184,12 +184,19 @@ export function teamFieldFunctions(
     functionElement(
       rebuild,
       [
-        `# Clears the field of ${display} and places it again (the game's lobby hook).`,
+        `# Clears the field of ${display} and places it again (the game's starting and lobby hooks).`,
         `fill ${x0} ${y0} ${z0} ${x1} ${y1} ${z1} minecraft:air`,
         `place template ${template} ${arena.corner.join(' ')}`,
         `kill @e[type=minecraft:item,x=${x0},y=${y0},z=${z0},dx=${x1 - x0},dy=${y1 - y0},dz=${z1 - z0}]`,
       ],
-      'Clears the field, with anything built or broken on it, and places it again whole; then removes the items left lying there. The game runs it from its lobby hook, once everyone is back in the middle after a round. The field is near the spawn, so its chunks are loaded while players wait there.',
+      'Clears the field, with anything built or broken on it, and places it again whole; then removes the items left lying there. The game runs it from its starting hook, as each round begins and before the teams are sent to their bases, and from its lobby hook, once everyone is back in the middle after a round. The field is near the spawn, so its chunks are loaded while players wait there.',
+    ),
+    hookElement(
+      namespace,
+      id,
+      'starting',
+      [rebuild],
+      `Hangs ${rebuild} on the game's starting hook, so every round starts on a whole field. The export merges it with the hook the game writes.`,
     ),
     hookElement(
       namespace,
@@ -273,8 +280,9 @@ export function captureTheFlagBundle(context: BundleContext): ContentBundle {
             after: 'lobby',
           },
           lobby: { spawn: [...arena.lobby], teams: 'auto' },
+          // The flag first: a carrier who dies drops the flag before Team bases asks whether
+          // they come back (a player put out with no bed still drops it where they fell).
           mechanics: [
-            teamFieldBases(arena, ids),
             {
               type: 'flag',
               flags: arena.bases.map((base) => ({
@@ -289,11 +297,12 @@ export function captureTheFlagBundle(context: BundleContext): ContentBundle {
               needs_own_flag_home: true,
               captures,
             },
+            teamFieldBases(arena, ids),
             { type: 'kit_on', start: kit, respawn: kit },
             { type: 'fall_out', below_y: arena.fallOutBelow, action: 'die' },
           ],
         },
-        `The game: ${name.display}, made by the Capture the flag type, for ${count} teams of up to ${PER_TEAM}. Players wait in the middle of the field; ten seconds after two are there a round starts, they are split evenly into the teams and sent to their bases with the field kit. A player who walks into another team's base takes its flag: they wear its banner and glow, so everyone sees them. A carrier who dies drops the flag where they fell; a teammate of the flag's team who touches it sends it home, and so does lying there ${HOME_AFTER_SECONDS} seconds. A carrier who walks into their own base while their own flag is at home captures it. Players come back at their base ${RESPAWN_SECONDS} seconds after dying, and falling off the field kills. The first team to ${CAPTURES_TO_WIN} captures wins, and everyone goes back to the middle, where the field is placed again for the next round. Change any of it in the Game Studio; it all lowers to plain data pack files.`,
+        `The game: ${name.display}, made by the Capture the flag type, for ${count} teams of up to ${PER_TEAM}. Players wait in the middle of the field; ten seconds after two are there a round starts, they are split evenly into the teams and sent to their bases with the field kit. A player who walks into another team's base takes its flag: they wear its banner and glow, so everyone sees them. A carrier who dies drops the flag where they fell; a teammate of the flag's team who touches it sends it home, and so does lying there ${HOME_AFTER_SECONDS} seconds. A carrier who walks into their own base while their own flag is at home captures it. Players come back at their base ${RESPAWN_SECONDS} seconds after dying, and falling off the field kills. The first team to ${CAPTURES_TO_WIN} captures wins, and everyone goes back to the middle. The field is placed again whole when everyone is back and as each round starts. Change any of it in the Game Studio; it all lowers to plain data pack files.`,
       ),
     ],
     assets: [],

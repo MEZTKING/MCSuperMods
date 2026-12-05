@@ -4,7 +4,7 @@
  * and player counts, asking for a name (and Capture the flag for the number of teams), each
  * building one `msm:game` with its teams, areas, objective, kit, field of vanilla blocks and world
  * setup, whose places agree with the field: every flag a banner of its team's colour in its base,
- * every spawn on its base's concrete with room above, every bed sealed in bedrock, the hill on its
+ * every spawn on its base's concrete with room above, every bed in a vault of bedrock, the hill on its
  * andesite; an example each with its starter's id; and the two cards follow the pixel rules
  * (`checkArtRules`) and equal their golden PNGs in `fixtures/art/community-games-team/`
  * (`UPDATE_GOLDENS=1`). The lowered lines and the play-throughs are the games plugin's
@@ -114,8 +114,9 @@ function basesAgree(bundle: ContentBundle): void {
     expect(arenaTeam, word).toBeDefined();
     expect(team.colour).toBe(arenaTeam?.colour);
     const spawn = base.spawn as Pos;
-    // The spawn pad: the bedrock over the bed's head, at the back of the base.
-    expect(blockAt(template, corner, [spawn[0], spawn[1] - 1, spawn[2]])).toBe('minecraft:bedrock');
+    expect(blockAt(template, corner, [spawn[0], spawn[1] - 1, spawn[2]])).toBe(
+      `minecraft:${arenaTeam?.dye}_concrete`,
+    );
     expect(blockAt(template, corner, spawn)).toBeUndefined();
     expect(blockAt(template, corner, [spawn[0], spawn[1] + 1, spawn[2]])).toBeUndefined();
     // The bed: both halves, and nothing but bedrock and the other half round them.
@@ -320,7 +321,7 @@ describe('King of the hill', () => {
     const to = area.to as Pos;
     for (let x = from[0]; x <= to[0]; x += 1) {
       for (let z = from[2]; z <= to[2]; z += 1) {
-        expect(blockAt(template, corner, [x, from[1] - 1, z])).toMatch(
+        expect(blockAt(template, corner, [x, from[1], z])).toMatch(
           /^minecraft:(polished_andesite|gold_block)$/,
         );
       }

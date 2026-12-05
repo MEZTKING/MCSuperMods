@@ -14094,3 +14094,40 @@ Next:
 - B881's files: register `minesAreaExpander` in the games plugin's `projectExpanders`, and add `from?`/`to?` to `struct Mine` in `games.mcdoc`. Until then, the export writes no mine boxes outside the app's round.
 - B893's files: Prison in `showcase/flow-clips.ts` `FLOW_CARDS`, `golden-queries.json` ("prison" and "rank up" now find the starter), and the AI prompt's game type list.
 - B889/B890: the round view's marks for mines and money. B891: parity and the 16-stand-in timing.
+## 2026-12-05 — executor — B884 Capture the flag and King of the hill
+
+**What**
+- The mechanics `flag` and `hill` lower to data pack functions (`lowering/game/mechanics/{flag,hill}.ts`, with their validators), played in the sim by `test/game/mechanics/batch3-team.test.ts`:
+  - **Capture the flag**: two to four teams, a banner and a base each. Walking into another team's base takes its flag (worn and glowing by default). A carrier who dies drops it through `player_died`, a teammate's touch or the wait sends it home, and carrying it into your own base while your own flag is home counts one on the captures objective. The win is `score_target`, first to 3.
+  - **King of the hill**: one hill, up to three taking turns in More options. The only team on it scores one point a second; while two teams stand on it, nobody scores. The win is `score_target`, first to 100.
+- Library:
+  - The starters `capture-the-flag` (name and 2, 3 or 4 teams; `game` team 4-20) and `king-of-the-hill` (name; team 2-20), `datapack` layer only, `listed: true`.
+  - Their arenas are drawn from vanilla blocks in `content/arenas-team.ts`. Each team's bed lies sealed in a bedrock vault on the field, so Team bases bring its players back at the spawn pad.
+  - The field is placed again on the game's `starting` hook as well as the lobby.
+  - The examples Banner Dash and High Ground, and the cards drawn by the art generator (`art/recipes/community-games-team.ts`).
+- App:
+  - The Studio sections `FlagSection` and `HillSection`, each with a live view drawn from a practice round on the game's own files.
+    - Flags: at home, on their carriers, or dropped with their seconds; each capture as a line ("54 s: Alex captured Blue’s flag.").
+    - Hill: tinted in its holder's colour, grey when contested; the scores rise with a slider.
+  - The round scripts `gamehub/rounds/{capture-the-flag,king-of-the-hill}.ts`, registered, each played to a win.
+  - Flow cards for both. The AI prompt's game types gain both, with the pin moved.
+  - The search goldens now expect the starters for "capture the flag", "king of the hill" and "hold the hill".
+- Checks:
+  - `pnpm lint`, `pnpm typecheck`; games 630 tests, library 2473, exporters' library test 1790; `@msm/ai` 162.
+  - App: the full suite ran with 7 failures, all from listing the two types; the 7 tests were fixed and pass, but the full suite was not run again. The 25 Studio and hub files pass (331 tests).
+  - `UPDATE_GOLDENS=1` once, then clean. `tools/check-project` passes on both examples, on both targets.
+  - Tick cost with seven practice players: Capture the flag (four teams) mean 73.7 and most 87 commands a tick; King of the hill mean 31.5 and most 60.
+  - App build; check-size: renderer 18.7 MB of 21, first paint 5,470,349 bytes (5.2 MB of 6).
+  - Screenshots at 1280 and 1920, scale 2, in the scratchpad's `shots/B884/`.
+
+**Decisions**
+- Both rounds put each practice player on a team just after the start, at that team's spawn. The game splits the teams at random as the round starts, and the Studio's live round places none of the field's functions (`to_bases`, `rebuild`), so the players would otherwise stay at the lobby.
+- `flag` is listed before `team_base` in the starter's mechanics, so a carrier drops the flag before Team bases puts them out.
+- `lineTicks` follows changes of a frame's line only. Frames keep the last line heard, so repeated lines took the wrong times.
+- The test area keeps 12 blocks below its lowest place. The round scripts' `focus` therefore lifts the places (`liftedToStand`), so the area's floor is the field's grass.
+
+**Next**
+- B889 to B893:
+  - fixture and parity cases (flag take, drop, home and capture, a carrier who leaves, the hill scoring, contested and moving);
+  - the keywords "ctf" and "steal the banner";
+  - the CHANGELOG lines.
