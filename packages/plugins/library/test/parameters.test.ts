@@ -108,11 +108,14 @@ const WIZARDS = libraryStarters
 
 describe('wizard starters', () => {
   it('are the Custom ore, Custom sword, Custom mob starters, the Creator flows and the game types', () => {
+    // The Jigsaw structure flow (B643) asks nothing: the Creator shows the hamlet as it is made.
     expect(WIZARDS).toEqual(
       libraryStarters
         .filter(
           (entry) =>
-            entry.creator !== undefined || entry.game !== undefined || entry.id === 'custom-sword',
+            (entry.creator !== undefined && entry.id !== 'jigsaw_structure') ||
+            entry.game !== undefined ||
+            entry.id === 'custom-sword',
         )
         .map((entry) => entry.id),
     );

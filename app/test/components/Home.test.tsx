@@ -144,7 +144,7 @@ describe('Home tiles', () => {
 
   it('shows a starter tile only when its starter is available', () => {
     const without = shownTiles({ flowAvailable: () => true, rules: true, ai: true });
-    expect(without.map((entry) => entry.tile.id)).not.toContain('building');
+    expect(without.map((entry) => entry.tile.id)).not.toContain('recipe');
     expect(without.find((entry) => entry.tile.id === 'world')?.starterIds).toEqual([]);
     const shown = shownTiles({
       flowAvailable: () => true,

@@ -16,9 +16,8 @@
  * 3. A processor list (`processors/rule_block`: stone to iron blocks) on the building it is placed
  *    with: before and after in one 3D view split by the swipe line, the count of changed blocks
  *    and its one row.
- * 4. The Jigsaw structure flow's Live tab shows an assembly. Marked `fixme`: the library's
- *    `jigsaw_structure` starter carries no `creator`, so the Creator lists no such flow (B643's
- *    report names the change).
+ * 4. The Creator's Jigsaw structure flow (Worlds): its Live tab shows the hamlet's structure
+ *    assembled; looking makes nothing.
  * 5. **Walk in it** on `structure/grid_s7` (B642): Try it opens with the assembly as its ground,
  *    said in What happened with "N of M pieces shown"; Change ground lists the same structure
  *    under "Put together from your pools:".
@@ -319,14 +318,16 @@ test('a processor list changes a template: before and after, and the blocks chan
   await expect(changed).toHaveText('29 of 31 blocks changed');
 });
 
-test.fixme('the Jigsaw structure flow’s Live tab shows an assembly', async () => {
-  // Needs the library's `jigsaw_structure` starter to carry `creator` (see the module comment).
+test('the Jigsaw structure flow’s Live tab shows an assembly', async () => {
   const { window } = await launchFixture();
   await openCreator(window);
   const dialog = window.getByTestId('creator-dialog');
   await expect(dialog).toBeVisible();
   await dialog.getByTestId('creator-flow-jigsaw_structure').click();
-  await expect(dialog.getByTestId('creator-tab-live')).toHaveAttribute('aria-selected', 'true');
+  // The flow does not open on Live (its main thing is not the structure); Live is one click.
+  const liveTab = dialog.getByTestId('creator-tab-live');
+  await liveTab.click();
+  await expect(liveTab).toHaveAttribute('aria-selected', 'true');
   const live = dialog.getByTestId('creator-live');
   const hamlet = live.locator('[data-testid^="creator-live-thing-"][data-element$=":hamlet"]');
   await hamlet.click();

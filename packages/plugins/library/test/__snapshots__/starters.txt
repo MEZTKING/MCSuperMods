@@ -56,7 +56,7 @@ recipe_pack         content   no      -         -
 music_disc          content   no      -         -
 function_starter    content   no      -         -
 custom_biome        content   no      -         -
-jigsaw_structure    content   no      -         -
+jigsaw_structure    content   no      worlds    -
 worldgen_pack       content   no      -         -
 custom_mob          content   yes     mobs      -
 pet                 content   yes     mobs      -

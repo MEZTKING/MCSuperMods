@@ -1119,6 +1119,12 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     'content',
     ['datapack'],
     jigsawStructureBundle,
+    {
+      creator: {
+        group: 'worlds',
+        blurb: 'A small village of huts and lamp posts that appears in forests.',
+      },
+    },
   ),
   starter(
     'worldgen_pack',

@@ -13837,4 +13837,11 @@ Next: when the key is set (HANDOFF 36) nothing else needs changing; the guide's 
 - The pool edit is the start piece's building (Grid to Cube) rather than a weight: the pools have one element each, so no weight changes the assembly.
 
 **Next**
-- The orchestrator: give the `jigsaw_structure` starter a Creator entry (in `packages/plugins/library/src/starters/index.ts`, the option `{ creator: { group: 'worlds', blurb: 'A small village of huts and lamp posts that appears in forests.' } }`; flow counts, goldens and the Creator's tests follow), then drop the `fixme` and run the test.
+- Done in the follow-up below.
+
+**Follow-up (same day): the Jigsaw structure Creator flow**
+- `packages/plugins/library/src/starters/index.ts`: the `jigsaw_structure` starter has `creator` (group `worlds`, "A small village of huts and lamp posts that appears in forests."). Creator flows: 70 to 71. Its example `starter_jigsaw_structure` already existed (ADR 0129 D2), so nothing was added there. It asks no questions; the Creator shows the hamlet as made.
+- Stale tests updated: the starter snapshot (only that row's group, `-` to `worlds`), `flow-examples.test.ts` (71 flows), `parameters.test.ts` (the Creator flows all have questions except `jigsaw_structure`). Home's **Make a building** tile now opens the flow (`flows('jigsaw_structure')` in `components/home/tiles.ts`) instead of offering the starter, because `Home.test.tsx` requires every flow to be reachable from a tile and starter-only tiles to name no flows; that test's starter-only check now uses the recipe tile. Goldens (`UPDATE_GOLDENS=1` in the library and the exporters) and the examples mirror did not change.
+- The spec's test 4 runs. The flow does not open on Live (its main thing is not the structure), so the test clicks Live; the hamlet's structure assembles there, and closing the dialog makes nothing.
+- Verified: library 2636, exporters 2464 and `tools` 345 tests passed; the app's full suite passed except one test, `test/search/golden.test.ts` "same order on a fresh build", which timed out at 15 s under the full run and passed with `test/search` run alone (114 tests). Lint and typecheck passed. The spec was green three runs in a row with all five tests: 1.1, 1.1 and 1.2 min.
+- Next: `docs/guide/more-options.md` (line 100) still says **Make a building** offers ready-made content; it now opens the Creator. The root `CLAUDE.md` library line says 70 Creator flows, which is now 71 (the orchestrator's file).

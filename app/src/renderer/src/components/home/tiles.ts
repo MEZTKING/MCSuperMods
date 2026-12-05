@@ -440,7 +440,7 @@ export const MAKE_TILES: readonly MakeTile[] = [
     label: 'Make a building',
     sentence: 'A small village of huts and lamp posts that appears in forests.',
     group: 'worlds',
-    action: choices([], ['jigsaw_structure']),
+    action: flows('jigsaw_structure'),
   },
   {
     id: 'drops',
