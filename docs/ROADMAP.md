@@ -1111,7 +1111,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B882 Try it learns batch 3's lines; practice players 3 (wave C1; Opus, medium; Gradle)
   - [ ] B883 The round engine 3: hand the world back, held games, the series' hooks (wave C2; Opus, medium)
   - [ ] B884 Types: Capture the flag and King of the hill (wave C2; Opus, medium; art by Sonnet)
-  - [ ] B887 Skyblock and One block as types; an island each (wave C2; Opus, medium)
+  - [x] B887 Skyblock and One block as types; an island each (wave C2; Opus, medium)
   - [ ] B888 Type: Prison (wave C2; Opus, medium; art by Sonnet)
   - [ ] B885 Type: Duels (wave C3; Opus, medium; art by Sonnet)
   - [ ] B886 `msm:main_lobby`: lowering, the expander and the checks (wave C3; Opus, medium)

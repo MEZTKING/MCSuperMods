@@ -949,7 +949,8 @@ describe('the prompt in topic files (B681)', () => {
   // B644 moved it for the structures topic (`src/prompt/structures.ts`: Assemble from here, See it
   // assembled, Walk in it, the processor list view and the limits 4L1 to 4L9), with shorter
   // wording in the worlds, data views, plants and mobs-and-commands topics.
-  const PINNED = '46fbb1e083208c1b1503ec6367024100c65820e95932a136cebfb20d30dbf02b';
+  // B887 moved it for Skyblock and One block as game types with starters (the game studio topic).
+  const PINNED = '80d053aa0aa28c65cae030a6ecb0784193112f9567d6d50e3386b83c2477a3d8';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
