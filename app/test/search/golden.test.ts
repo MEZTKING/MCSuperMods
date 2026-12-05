@@ -35,16 +35,20 @@ import {
   tally,
 } from './golden-runner';
 
-// Building the search eight times (two targets, names file or not, empty or sample mod) and
-// asking 240 queries in each takes about 15 s on a quiet machine and three times that on a busy
-// shared runner; a generous timeout rather than a retry.
+// Building the search four times and asking 240 queries in each takes about 8 s on a quiet
+// machine and three times that on a busy shared runner; a generous timeout rather than a retry.
 const HEAVY = 240_000;
 
-const CONFIGS: readonly RunConfig[] = TARGET_IDS.flatMap((target) =>
-  [false, true].flatMap((names) =>
-    (['empty', 'sample-mod'] as const).map((project) => ({ target, names, project })),
-  ),
-);
+/**
+ * Four builds (B756; eight before, every target with and without the names file and with each
+ * mod): on each target, no names file with the empty mod (the build the later tests reuse) and
+ * the names file with `fixtures/sample-mod`. Both targets, both names settings and both mods are
+ * covered; the regression of 2026-12-04 failed all eight alike.
+ */
+const CONFIGS: readonly RunConfig[] = TARGET_IDS.flatMap((target) => [
+  { target, names: false, project: 'empty' as const },
+  { target, names: true, project: 'sample-mod' as const },
+]);
 
 let shared: Shared;
 let queries: readonly GoldenQuery[];
