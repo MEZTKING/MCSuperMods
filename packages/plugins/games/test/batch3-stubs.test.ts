@@ -201,7 +201,8 @@ describe('batch 3 shared points (B881)', () => {
       projectNamespace: 'demo',
       namespaces: ['demo'],
       kindDefault: mainLobbyKind.defaultData,
-    } as Parameters<typeof mainLobbyTemplate.data>[0]);
+      target,
+    } as unknown as Parameters<typeof mainLobbyTemplate.data>[0]);
     expect(schemaErrors(mainLobbyKind.schema, fromTemplate)).toEqual([]);
     expect(JSON.stringify(fromTemplate)).toContain('demo:first_game');
     const lobby = mainLobby();
