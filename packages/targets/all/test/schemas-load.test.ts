@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createSchemaIndex, parseVanillaMcdocSymbols, type SchemaNode } from '@msm/schemas';
 import { describe, expect, it } from 'vitest';
-import { target, vendored } from '../src/index';
+import { builtInTargets } from '../src/index';
 
 /** Counts `unsupported` nodes reachable from `node`, following references up to `depth`. */
 function countUnsupported(node: SchemaNode, depth: number, seen = new Set<SchemaNode>()): number {
@@ -46,7 +46,7 @@ function field(node: SchemaNode | undefined, key: string) {
   return node.fields.find((candidate) => candidate.key === key);
 }
 
-describe('26.3 schemas load', () => {
+describe.each(builtInTargets)('$target.id schemas load', ({ target, vendored }) => {
   it('loads the vendored vanilla-mcdoc export through @msm/schemas', async () => {
     const started = performance.now();
 

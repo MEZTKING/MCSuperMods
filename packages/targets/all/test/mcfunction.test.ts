@@ -5,14 +5,14 @@ import {
   type McfunctionService,
 } from '@msm/schemas/mcfunction';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { target, vendored } from '../src/index';
+import { builtInTargets } from '../src/index';
 
 async function readJson(url: URL): Promise<unknown> {
   return JSON.parse(await readFile(url, 'utf8')) as unknown;
 }
 
-// This package cannot depend on `@msm/targets` (cycle), so it iterates its own bundle.
-const bundles = [{ target, vendored }];
+// Every built-in target's own vendored data (B756: one file for every target).
+const bundles = builtInTargets;
 
 /**
  * Generous limits: the service initialises in about 0.5 s on an idle machine, but under a full

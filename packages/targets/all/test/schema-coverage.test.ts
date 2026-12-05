@@ -6,12 +6,12 @@ import {
   type SchemaNode,
 } from '@msm/schemas';
 import { describe, expect, it } from 'vitest';
-import { target, vendored } from '../src/index';
+import { builtInTargets, type TargetBundle } from '../src/index';
 
 /**
  * Misode-parity proxy (Phase 2 plan D4 (a)): no `unsupported` node is reachable from the
- * data pack kinds MSM edits with forms. This package cannot depend on `@msm/targets` (it is
- * the aggregator's dependency), so it checks its own bundle.
+ * data pack kinds MSM edits with forms. Checked on every built-in target (B756: one file for
+ * every target, in `@msm/targets`).
  */
 const COVERED_REFS: readonly string[] = [
   'resource:recipe',
@@ -136,20 +136,20 @@ function findUnsupported(root: SchemaNode): Finding[] {
   return found;
 }
 
-async function loadIndex(): Promise<SchemaIndex> {
+async function loadIndex({ target, vendored }: TargetBundle): Promise<SchemaIndex> {
   const raw = JSON.parse(await readFile(vendored.vanillaMcdocSymbols, 'utf8')) as unknown;
   return createSchemaIndex(parseVanillaMcdocSymbols(raw), { mcVersion: target.mcVersion });
 }
 
-describe(`${target.id} schema coverage`, () => {
+describe.each(builtInTargets)('$target.id schema coverage', (bundle) => {
   it.each(COVERED_REFS)('reaches no unsupported node from %s', async (ref) => {
-    const index = await loadIndex();
+    const index = await loadIndex(bundle);
     const findings = findUnsupported(index.resolveSchemaRef(ref));
     expect(findings.map((f) => `${f.path} (${f.reason})`)).toEqual([]);
   });
 
   it('instantiates tag schemas per registry with id entries', async () => {
-    const index = await loadIndex();
+    const index = await loadIndex(bundle);
     const tag = index.resolveSchemaRef('tag:item');
     expect(tag.kind).toBe('struct');
     expect(index.resolveSchemaRef('tag:item')).toBe(tag);
@@ -157,7 +157,7 @@ describe(`${target.id} schema coverage`, () => {
   });
 
   it('reports the unsupported nodes left in other kinds', async () => {
-    const index = await loadIndex();
+    const index = await loadIndex(bundle);
     for (const ref of REPORTED_REFS) {
       const findings = findUnsupported(index.resolveSchemaRef(ref));
       console.log(`${ref}: ${findings.length} unsupported`);
