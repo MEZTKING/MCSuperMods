@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+- Murder mystery: when the murderer dies, the detective wins with the innocents, even after dying earlier (B753).
+- TNT run: a stepped block now goes 6 ticks after it turns red, as the Studio says (it went after 5) (B753).
+- Hide and seek: each tick costs less. Disguises find their hider by a numbered tag, and only a catch box that was hit or used is checked (B753).
 - Walk in it: a jigsaw structure's assembly view opens it in Try it as the ground, cut around the start piece with "N of M pieces shown"; One of my buildings lists structures put together from your pools; on My world generation the nearest buildings stand on the land where their markers were (B642).
 - Get more in Settings > Plugins, its search result and the "Get it" button on missing plugins now stay hidden until the plugin catalogue is open; adding a plugin from a file or a link is unchanged (B754).
 

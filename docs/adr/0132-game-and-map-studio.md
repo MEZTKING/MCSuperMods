@@ -189,10 +189,10 @@ What each brief delivered:
 
 ### Open follow-ups of batch 2
 
-- Hide and seek's tick cost: run the catch check only for boxes holding an `attack` or `interaction` record (if Try it's sim can model those records), to bring it under K19's bar.
-- TNT run's delay: the block goes 5 ticks after it turns red while the Studio says 6; reword the Studio, or move the marker clock first together with the app's TNT run round script (`sections-run.test.tsx`).
+- Hide and seek's tick cost: done in B753 (2026-12-05): disguises find their hider by a numbered tag and only a catch box holding a record is checked; a sixth to a quarter cheaper, the parity median under 1.0 ms in 3 of 4 runs. The 100-run measure is mostly the JVM warming up (warmed, the whole tick is about 0.2 ms): a longer warm-up in `SampleCommunityGamesParityTest`, or the look riding its catch box, remains open.
+- TNT run's delay: done in B753 (2026-12-05): the marker clock runs first, so a block goes 6 ticks after it turns red, as the Studio says (parity 2 of 2 on 26.3); the practice round's script was retimed (Alex wins 29 of 30 seeds on two floors).
 - **Turn into a function** writes a conditional block as a comment plus the plain command, losing "only if the one before worked"; use `execute if function` or a stored result.
-- Under `role_dies` with winner innocent the Murder mystery detective is not tagged a winner: confirm the design (the user's question) or tag the detective.
+- Murder mystery's detective: done in B753 (the user, 2026-12-05: the detective wins with the innocents, even after dying earlier): under `role_dies` and `timer_ends` the winners are everyone without the secret role. The Studio could say so in words (open).
 - `map-steps.ts` step 4 counts goals and dialogs, not stories.
 - The AI prompt has 17 characters of headroom: the next addition needs a trim or a raise in ADR 0125 D7.
 - Search misses: "theme" ranks Build battle before Settings > Looks; "automatic updates", "how do I make a game" and "tp to spawn" do not find their answer first.
