@@ -8,6 +8,11 @@
  *
  * The three enchanting cases need vanilla's enchantments: they run only where a Minecraft client
  * jar is in the Loom cache, read at test time and never kept (as `packages/terrain/test` does).
+ *
+ * A case the live views fixture (`fixtures/live-views`, B607) also rolls with an equal table and
+ * the same situation is rolled there, by the same evaluator, in `../live-views-parity.test.ts`,
+ * and left out here (B756); the test "leaves out only cases..." checks the tables are equal.
+ * `B605_ROLLS` sets the rolls (default 25,000; the worst case then keeps 0.9 points of margin).
  */
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -58,12 +63,13 @@ function resultsFile(target: Target): string | undefined {
 }
 
 const TARGETS = await builtInTargets();
-const ROLLS = Number(process.env.B605_ROLLS ?? 100_000);
+const ROLLS = Number(process.env.B605_ROLLS ?? 25_000);
 const TOLERANCE = 2;
 const EXPLOSION_TOLERANCE = 3;
 /**
- * Each case rolls a table 100,000 times: genuinely heavy statistical work (up to 1.6 s here, 5.6 s
- * on a loaded CI runner for the looting cases), so each case has its own explicit limit.
+ * Each case rolls a table many times: genuinely heavy statistical work (up to 1.6 s here at
+ * 100,000 rolls, 5.6 s on a loaded CI runner for the looting cases), so each case has its own
+ * explicit limit.
  */
 const CASE_TIMEOUT = 30_000;
 const SWORD = 'minecraft:diamond_sword';
@@ -196,6 +202,102 @@ function marginals(
   return out;
 }
 
+// --- the cases the live views fixture also rolls ---------------------------------------------
+
+const LIVE_VIEWS = join(REPO_ROOT, 'fixtures/live-views');
+interface LiveViewsCase {
+  readonly table: string;
+  readonly situation: Situation;
+}
+const LIVE_VIEWS_EXPECTED = JSON.parse(
+  readFileSync(join(LIVE_VIEWS, 'expectations.json'), 'utf8'),
+) as {
+  readonly targets: Record<string, Record<string, Record<string, LiveViewsCase>>>;
+};
+
+/** The live views fixture's section and name of a spike case (`kill.x.console` -> `killed`, `x.no_killer`). */
+function liveViewsName(name: string): { section: string; name: string } | null {
+  let m = /^loot\.(.+)$/.exec(name);
+  if (m) return { section: 'loot', name: m[1] as string };
+  m = /^mine\.(.+)$/.exec(name);
+  if (m) return { section: 'mined', name: m[1] as string };
+  m = /^kill\.(.+)\.(console|player\.looting(\d))$/.exec(name);
+  if (m)
+    return {
+      section: 'killed',
+      name: `${m[1]}.${m[3] === undefined ? 'no_killer' : `player_looting${m[3]}`}`,
+    };
+  m = /^explode\.(.+)\.(block|tnt)\.(\d)$/.exec(name);
+  if (m) return { section: 'exploded', name: `${m[1]}.${m[2]}${m[3]}` };
+  return null;
+}
+
+/** The fixture's lowered table, its own namespace read as the spike pack's. */
+function liveViewsTable(id: string): string | undefined {
+  const [ns = '', path = ''] = id.split(':');
+  try {
+    const text = readFileSync(
+      join(LIVE_VIEWS, 'lowered/data', ns, 'loot_table', `${path}.json`),
+      'utf8',
+    );
+    return JSON.stringify(JSON.parse(text.replaceAll('live_views:', 'msm_b600:')));
+  } catch {
+    return undefined;
+  }
+}
+
+/** What the evaluator reads of a situation here, with an empty or level 0 enchantment dropped. */
+function meaning(situation: Situation): string {
+  const item = (
+    i: { id: string; count: number; enchantments?: Record<string, number> } | undefined,
+  ) =>
+    i === undefined
+      ? null
+      : {
+          id: i.id,
+          count: i.count,
+          enchantments: Object.fromEntries(
+            Object.entries(i.enchantments ?? {})
+              .filter(([, level]) => level > 0)
+              .sort(),
+          ),
+        };
+  return JSON.stringify({
+    context: situation.context,
+    tool: item(situation.tool),
+    killer:
+      situation.killer === undefined
+        ? null
+        : { player: situation.killer.player, weapon: item(situation.killer.weapon) },
+    explosion:
+      situation.explosion === undefined
+        ? null
+        : { power: situation.explosion.power, decays: situation.explosion.decays },
+  });
+}
+
+/**
+ * Whether the live views fixture rolls this case on this target: the same table (self-contained,
+ * so no other project file is read) in the same situation.
+ */
+function rolledByLiveViews(
+  target: Target,
+  name: string,
+  spec: { table: string; situation: Situation },
+): boolean {
+  const where = liveViewsName(name);
+  const lv = where && LIVE_VIEWS_EXPECTED.targets[target.id]?.[where.section]?.[where.name];
+  if (!lv) return false;
+  const ours = liveViewsTable(lv.table);
+  const theirs = PACK.loot_table?.[spec.table];
+  if (ours === undefined || theirs === undefined || ours.includes('msm_b600:')) return false;
+  return (
+    lv.table.replace('live_views:', 'msm_b600:') === spec.table &&
+    ours === JSON.stringify(theirs) &&
+    meaning(lv.situation) === meaning(spec.situation)
+  );
+}
+
 /** The worst outcome of each case in points, written to `B605_REPORT` (a file path) when set. */
 const measuredReport: Record<string, Record<string, number>> = {};
 function note(target: string, name: string, points: number): void {
@@ -215,14 +317,23 @@ for (const target of TARGETS) {
   const cases = Object.keys(game)
     .map((name) => ({ name, spec: caseOf(name) }))
     .filter((c) => c.spec !== null && !c.name.startsWith('loot.enchant_'));
+  const elsewhere = new Set(
+    cases.filter((c) => c.spec && rolledByLiveViews(target, c.name, c.spec)).map((c) => c.name),
+  );
 
   describe(`the measured loot cases on ${target.id}`, () => {
     it('covers every roll case of the spike but the enchanting ones', () => {
       expect(cases.length).toBeGreaterThanOrEqual(80);
     });
 
+    it('leaves out only cases the live views parity rolls with an equal table', () => {
+      // 56 of 82 on 2026-12-05 (B756). A table that drifts apart is rolled here again.
+      expect(elsewhere.size).toBeGreaterThanOrEqual(50);
+      expect(elsewhere.size).toBeLessThan(cases.length);
+    });
+
     for (const [i, { name, spec }] of cases.entries()) {
-      if (!spec) continue;
+      if (!spec || elsewhere.has(name)) continue;
       it(
         `${name} is within ${spec.explosion ? EXPLOSION_TOLERANCE : TOLERANCE} points`,
         () => {

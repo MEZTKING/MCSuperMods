@@ -14,8 +14,11 @@
  *   need the game's own files; they read them from a Minecraft client jar in the Loom cache at
  *   test time (never kept) and skip where there is none. The `_own` variants need nothing.
  *
- * `LIVE_VIEWS_ROLLS` sets the rolls (default 100,000); `LIVE_VIEWS_REPORT` (a file path) writes
- * the worst difference of each case in points.
+ * `LIVE_VIEWS_ROLLS` sets the rolls (default 50,000) and `LIVE_VIEWS_MINED_ROLLS` those of the
+ * mined cases (default 100,000, or `LIVE_VIEWS_ROLLS` when larger: the fixture's
+ * `white_wool.fortune3` on 26.4 is 1.7 points from the game at 100,000 and would sit on the line
+ * with fewer; B756); `LIVE_VIEWS_REPORT` (a file path) writes the worst difference of each case
+ * in points.
  */
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -46,7 +49,8 @@ import { loomJars, readJarData } from './loot/vanilla-jar.js';
 import { builtInTargets, REPO_ROOT } from './lower-fixture.js';
 
 const FIXTURE = join(REPO_ROOT, 'fixtures/live-views');
-const ROLLS = Number(process.env.LIVE_VIEWS_ROLLS ?? 100_000);
+const ROLLS = Number(process.env.LIVE_VIEWS_ROLLS ?? 50_000);
+const MINED_ROLLS = Number(process.env.LIVE_VIEWS_MINED_ROLLS ?? Math.max(ROLLS, 100_000));
 const TOLERANCE = 2;
 const EXPLOSION_TOLERANCE = 3;
 const SWORD = 'minecraft:diamond_sword';
@@ -323,14 +327,15 @@ for (const target of TARGETS) {
   describe(`live views parity on ${target.id}`, () => {
     for (const section of ['loot', 'mined', 'killed', 'exploded'] as const) {
       const tolerance = section === 'exploded' ? EXPLOSION_TOLERANCE : TOLERANCE;
+      const rolls = section === 'mined' ? MINED_ROLLS : ROLLS;
       describe(section, () => {
         Object.entries(expected[section]).forEach(([name, game], index) => {
           it.skipIf(skip(`${section}:${name}`))(
             `${name} is within ${tolerance} points`,
             { timeout: 120_000 },
             () => {
-              const ours = simulate(world, game.table, game.situation, ROLLS, 1000 + index);
-              const found = worst(game, ours, ROLLS);
+              const ours = simulate(world, game.table, game.situation, rolls, 1000 + index);
+              const found = worst(game, ours, rolls);
               note(target.id, section, name, found.points);
               expect(found.points, found.at).toBeLessThanOrEqual(tolerance);
             },
