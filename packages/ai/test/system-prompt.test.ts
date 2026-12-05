@@ -950,10 +950,11 @@ describe('the prompt in topic files (B681)', () => {
   // assembled, Walk in it, the processor list view and the limits 4L1 to 4L9), with shorter
   // wording in the worlds, data views, plants and mobs-and-commands topics.
   // B887 and B888 moved it for Skyblock, One block and Prison as game types with starters (the game studio topic).
+  // B885 moved it for Duels.
   // B886's merge moved it for "msm:main_lobby" in the game studio topic.
   // B884 moved it for the Game and map Studio's starters Capture the flag and King of the hill
   // (`src/prompt/game-studio.ts`), with shorter wording in the same topic.
-  const PINNED = '78a7850d4c6b83baf0f92d4bebd3dff321209bc69f94c19dfaec0210f5d32c9d';
+  const PINNED = 'ab7393f8c53cff6197d569707176f062c6e110c3c9d01f75cb3c1ddd51b6e7ad';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

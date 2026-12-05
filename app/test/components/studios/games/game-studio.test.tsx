@@ -807,9 +807,12 @@ describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {
     window.msmMoreOptionsOpen = true;
     const game = full();
-    // Batch 3's listed mechanics (B887: own_islands), each once, so their fields are walked too.
+    // Batch 3's listed mechanics (B887: own_islands; B885: series, kit_choice), each once, so
+    // their fields are walked too.
     (game.data as { mechanics: Json[] }).mechanics.push(
       mechanicDefault('own_islands', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
+      mechanicDefault('series', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
+      mechanicDefault('kit_choice', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
     );
     renderGame(game, PIECES);
     const studio = await find('game-studio');

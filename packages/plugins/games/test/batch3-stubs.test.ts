@@ -247,15 +247,15 @@ describe('batch 3 shared points (B881)', () => {
     }
   });
 
-  it("reports the game's keeps as not ready while its flag is off (behind since B886)", () => {
-    expect(KEEPS_LISTED).toBe(false);
+  it("reports the game's behind as not ready while its flag is off, and keeps once listed (B885)", () => {
+    expect(KEEPS_LISTED).toBe(true);
     const game = withData(sampleGame(), { behind: 'demo:night', keeps: ['border'] });
     expect(schemaErrors(gameKind.schema, game.data)).toEqual([]);
     expect(
       problemsOf(game)
         .filter((one) => one.code === NOT_READY_CODE)
         .map((one) => one.path),
-    ).toEqual(['/keeps']);
+    ).toEqual(MAIN_LOBBY_KIND_LISTED ? [] : ['/behind']);
   });
 
   it('keeps a second game an error while the main lobby is unlisted, behind or not', () => {

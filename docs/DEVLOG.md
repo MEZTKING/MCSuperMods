@@ -14160,3 +14160,22 @@ Next:
 - B889 (app): flipping the flag shows the Lobby list tab and a tenth Studio. It breaks three app tests that expect the kind unlisted: `gamehub/batch3-stubs.test.ts`, `games-studios.test.tsx`, and `game-studio.test.tsx` (`behind` needs a place, read-only, written by the expander).
 - B889: arenas placed apart (GL44) are not done.
 - B891: the parity cases.
+
+## 2026-12-05 — executor — B885 Type: Duels
+
+**What**
+- Games plugin: the mechanics `series` (K37: best of 3, 5 or 7, by players or teams, the pause between rounds, the winner staying on; each won round counted on the game's own score, "Round 2 of 3 of the match", "Ann has won 1 of the 2 rounds needed.", the match's winner or a draw, then the lobby) and `kit_choice` (K38: a dialog whose buttons run `/trigger <ns>.msm_kit`, the choice kept, the kit given when the round puts a player in, the default kit for a player who chose nothing, the countdown raised to the seconds to choose), with their validators (`games.series.*` six codes, among them `needs-rounds`; `games.kit-choice.*` five codes). `KEEPS_LISTED` is now `true` (one line in `validators-game.ts`, B886's file).
+- Library: the Duels starter (`listed: true`, 2 players, a small walled pit with a balcony behind glass, three kits (sword, bow, axe) with iron armour, best of three, a `reset` function on the `starting` hook that places the arena again and clears items and arrows), the example **Iron Pit**, the card picture `card_duels` (two crossed swords, ten colours, `checkArtRules` clean) and its golden PNG; the mirror `examples/games/duels/`.
+- App: **A match of several rounds** (the strip of rounds with the wins going into each, who won it, the kits played with, whether the arena is put back, the match's winner) and **Choosing a kit** (the menu drawn by the dialog view, the kits practice players played with), both fed by one match played headless on the game's lowered files after each edit (`match-play.ts`); the Round section says how a match is played and has `keeps` under More options. `gamehub/rounds/duels.ts` plays the first round for Watch a round and `playDuelMatch` the whole match (Ann 2, Sam 1).
+- The showcase's flow card for Duels; Duels in the AI helper's game types (the prompt pin moved, 13 characters trimmed in the same paragraph to stay within 109,725); the two search golden queries for Duels now expect the starter.
+- Checks: every lowered line through the offline checker on both targets; tools/check-project passes on both targets (96 data pack files); tick cost with seven practice players mean 16.4, most 25 commands a tick; first paint 5.2 MB of 6.0, renderer 18.7 of 21.0.
+
+**Decisions**
+- No `fall_out` in the starter: the pit has walls and the sim's test area floor lies below any arena drawn without templates, so it knocked both players out at once.
+- `playDuelMatch` runs a new `RoundPlayer` for each round, because the runner (`run.ts`, not this brief's) stops at the first ending; Watch a round in the hub therefore shows round 1 only.
+
+**Next**
+- A match mode in `RoundPlayer` (B889 or B890) so Watch a round plays the whole match.
+- B891 parity: a 3-round match won 2 to 1, a player with no choice given the default kit, `series` on an endless game refused by `games.series.needs-rounds`.
+- B893 search words: "one on one", "1v1", "choose a kit" (the queries "duels" and "best of three" were moved to `starter:duels` here).
+- Screenshots at scale 2 of the two sections (e2e) were not taken.

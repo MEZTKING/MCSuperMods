@@ -4,6 +4,10 @@
  * longest a round lasts, where players are spread, what happens after, the game type and the
  * dimension in More options.
  *
+ * B885: a game played as a match (the `series` mechanic) says so beside its rounds ("Played as a
+ * match: the first to win 2 of 3 rounds wins it."), and what a round leaves as it is when it ends
+ * (`keeps`, ADR 0132 D11) is chosen in More options.
+ *
  * @packageDocumentation
  */
 
@@ -11,7 +15,7 @@ import type { Json } from '@msm/core';
 import { WIN_LISTED } from '@msm/plugin-games';
 import { Plus } from 'lucide-react';
 import { buttonClass } from '../../../components/ui/Button';
-import { TextField } from '../../blocks-items/parts';
+import { CheckField, TextField } from '../../blocks-items/parts';
 import { ChoiceField } from '../../entities/MobKindSection';
 import { NumberField } from '../../structures/pickers';
 import { Section } from '../../worldgen/parts';
@@ -49,6 +53,34 @@ export const winChoices = (current: string): string[] =>
   Object.keys(WIN_LABELS).filter((type) => WIN_LISTED[type] !== false || type === current);
 
 const BY_LABELS = { players: 'Single players', teams: 'Whole teams' };
+
+/** What a round can leave as it is when it ends (`keeps`), in the schema's order and in words. */
+export const KEEPS_LABELS: Readonly<Record<string, string>> = Object.freeze({
+  border: 'The world border',
+  display_slots: 'What the scoreboard shows',
+  spawn_points: 'Players’ spawn points',
+  summoned: 'Things it summoned, such as traders',
+});
+
+/**
+ * How a game played as a match says it beside its rounds, from its `series` mechanic: "Played as
+ * a match: the first to win 2 of 3 rounds wins it, with 5 seconds between rounds."; `null` with no
+ * match.
+ */
+export function matchLine(game: JsonObject): string | null {
+  const series = listOf(game.mechanics)
+    .map(objectOf)
+    .find((one) => one.type === 'series');
+  if (series === undefined) return null;
+  const bestOf = num(series.best_of, 3);
+  const needed = Math.floor(bestOf / 2) + 1;
+  const pause = num(series.seconds_between, 5);
+  const who = textOf(series.by) === 'teams' ? 'team' : 'player';
+  const stays = series.winner_stays === true && who === 'player';
+  return `Played as a match: the first ${who} to win ${needed} of ${bestOf} rounds wins it${
+    pause > 0 ? `, with ${pause} seconds between rounds` : ''
+  }${stays ? '; the winner stays on for the next match' : ''}.`;
+}
 
 /** A new win condition of `type`. */
 export function winDefault(type: string, roles: readonly string[]): JsonObject {
@@ -289,6 +321,7 @@ export function RoundSection(props: { parts: GameParts }) {
   const players = objectOf(game.players);
   const wins = listOf(round.win).map(objectOf);
   const endless = textOf(round.kind) === 'endless';
+  const match = endless ? null : matchLine(game);
   const setRound = (key: string, value: Json | undefined, typing?: boolean) =>
     parts.set(['round', key], value, typing);
   const typeLabels = Object.fromEntries(GAME_TYPES.map((type) => [type, gameTypeWords(type).name]));
@@ -382,6 +415,36 @@ export function RoundSection(props: { parts: GameParts }) {
               onChange={(value) => setRound('play_area', value)}
             />
           </At>
+          {
+            <At field="keeps" pointer="/keeps">
+              <fieldset className="flex flex-col gap-1" data-testid="game-round-keeps">
+                <legend className="text-sm">
+                  {endless
+                    ? 'When the game is stopped it puts back what it changed, except'
+                    : 'When a round ends it puts back what it changed, except'}
+                </legend>
+                {Object.entries(KEEPS_LABELS).map(([value, label]) => {
+                  const kept = listOf(game.keeps).filter(
+                    (one): one is string => typeof one === 'string',
+                  );
+                  return (
+                    <CheckField
+                      key={value}
+                      label={label}
+                      checked={kept.includes(value)}
+                      testId={`game-round-keeps-${value}`}
+                      onChange={(checked) => {
+                        const next = Object.keys(KEEPS_LABELS).filter((one) =>
+                          one === value ? checked : kept.includes(one),
+                        );
+                        parts.set(['keeps'], next.length === 0 ? undefined : next);
+                      }}
+                    />
+                  );
+                })}
+              </fieldset>
+            </At>
+          }
           <div className="flex flex-wrap items-end gap-3">
             <At field="type">
               <ChoiceField
@@ -451,6 +514,11 @@ export function RoundSection(props: { parts: GameParts }) {
               <WinFields key={at} parts={parts} win={win} at={at} />
             ))}
           </ol>
+          {match !== null && (
+            <p className="text-muted text-xs" data-testid="game-round-match">
+              {match}
+            </p>
+          )}
           {wins.length === 0 && (
             <p className="text-warning text-xs" data-testid="game-win-none">
               A round needs a way to end: add one.

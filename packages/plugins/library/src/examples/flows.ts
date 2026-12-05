@@ -780,6 +780,8 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   // Batch 3's game types (B884).
   'capture-the-flag': 'capture-the-flag',
   'king-of-the-hill': 'king-of-the-hill',
+  // Batch 3's game types (B885).
+  duels: 'duels',
   skyblock: 'example_game_cloud_farm',
   'one-block': 'example_game_deep_block',
   'sky-islands': 'example_game_blossom_isles',

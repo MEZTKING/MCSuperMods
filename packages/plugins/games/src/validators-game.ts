@@ -78,12 +78,11 @@ import { checkMostPointsWin } from './validators-wins/most-points';
 
 /**
  * Whether a game's `keeps` (what a round leaves as it made it, ADR 0132 D11) is offered. B883 made
- * the round hand the world back and its lowering honour `keeps` (`lowering/game/hand-back.ts`),
- * but the field has no place in the Game Studio yet (every field of the schema must have one), so
- * it stays `false` until a brief that owns the Studio's sections gives it one; while it is
- * `false`, a game's `keeps` reports `games.not-ready`.
+ * the round hand the world back and its lowering honour `keeps` (`lowering/game/hand-back.ts`);
+ * B885 gave the field its place in the Game Studio (the Round section, under More options). While
+ * it was `false`, a game's `keeps` reported `games.not-ready`.
  */
-export const KEEPS_LISTED = false;
+export const KEEPS_LISTED = true;
 
 /** Every code the game validator reports itself (the mechanics' checks add their own). */
 export const GAME_PROBLEM_CODES = Object.freeze([

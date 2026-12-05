@@ -34,6 +34,7 @@ export const GAME_STUDIO_PROMPT_TYPES = Object.freeze({
   'murder-mystery': 'Murder mystery',
   'hide-and-seek': 'Hide and seek',
   'build-battle': 'Build battle',
+  duels: 'Duels',
   skyblock: 'Skyblock',
   'one-block': 'One block',
   prison: 'Prison',

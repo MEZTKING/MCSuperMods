@@ -1,6 +1,6 @@
 /**
  * What the twelve community game types (ADR 0132; plan `docs/PLAN-game-studio.md` B733, B746,
- * B747, B748) share, as one table with a row per batch (B757): each type is a data pack starter
+ * B747, B748, B885) share, as one table with a row per batch (B757): each type is a data pack starter
  * with the catalogue's kind of game and player counts that asks for a name first; it takes the
  * game name for every id; its arenas are vanilla blocks named by id (with each batch's own size
  * and place checks); each batch's examples are one per type with the starters' ids; and each
@@ -18,6 +18,13 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
+import {
+  COMMUNITY_GAMES_DUEL_ART,
+  COMMUNITY_GAMES_DUEL_ART_IDS,
+  type CommunityGameDuelArtId,
+  communityGameDuelArtPixels,
+  communityGameDuelArtPng,
+} from '../src/art/recipes/community-games-duel';
 import {
   COMMUNITY_GAMES_HIDDEN_ART,
   COMMUNITY_GAMES_HIDDEN_ART_IDS,
@@ -41,6 +48,7 @@ import {
 } from '../src/art/recipes/community-games-sky';
 import { TNT_RUN_FLOORS } from '../src/content/arenas-run';
 import { SKY_BATTLES_SIZES, SURVIVAL_GAMES_SIZES } from '../src/content/arenas-sky';
+import { communityGamesDuelExamples } from '../src/examples/community-games-duel';
 import { communityGamesHiddenExamples } from '../src/examples/community-games-hidden';
 import { communityGamesRunExamples } from '../src/examples/community-games-run';
 import { communityGamesSkyExamples } from '../src/examples/community-games-sky';
@@ -61,6 +69,7 @@ import {
 } from '../src/index';
 import { bedWarsBundle } from '../src/starters/games/bed-wars';
 import { buildBattleBundle } from '../src/starters/games/build-battle';
+import { duelsBundle } from '../src/starters/games/duels';
 import { hideAndSeekBundle } from '../src/starters/games/hide-and-seek';
 import { lifestealBundle } from '../src/starters/games/lifesteal';
 import { manhuntBundle } from '../src/starters/games/manhunt';
@@ -347,6 +356,29 @@ const BATCHES: Batch[] = [
       infos: COMMUNITY_GAMES_HIDDEN_ART,
       pixels: (id, look) => communityGameHiddenArtPixels(id as CommunityGameHiddenArtId, look),
       png: (id, look) => communityGameHiddenArtPng(id as CommunityGameHiddenArtId, look),
+    },
+  },
+  {
+    name: 'B885',
+    ids: NAME_IDS,
+    types: [
+      {
+        id: 'duels',
+        build: duelsBundle,
+        title: 'Duels',
+        game: { category: 'battle', players: [2, 2] },
+        questions: ['game_name'],
+        arenas: [{}],
+        arena: startsFit,
+      },
+    ],
+    examples: communityGamesDuelExamples,
+    cards: {
+      ids: COMMUNITY_GAMES_DUEL_ART_IDS,
+      expected: ['card_duels'],
+      infos: COMMUNITY_GAMES_DUEL_ART,
+      pixels: (id, look) => communityGameDuelArtPixels(id as CommunityGameDuelArtId, look),
+      png: (id, look) => communityGameDuelArtPng(id as CommunityGameDuelArtId, look),
     },
   },
 ];

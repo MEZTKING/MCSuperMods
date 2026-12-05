@@ -2239,14 +2239,14 @@
       "q": "duels",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:duels",
+      "expect": "starter:duels",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {
       "q": "best of three",
       "class": "plain",
       "mode": "easy",
-      "expect": "command:gameType:duels",
+      "expect": "starter:duels",
       "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
     },
     {

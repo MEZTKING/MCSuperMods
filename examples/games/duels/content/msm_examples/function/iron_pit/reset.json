@@ -1,0 +1,21 @@
+{
+  "data": {
+    "lines": [
+      "# Puts the arena of Iron Pit back before each round (the game's starting hook).",
+      "place template msm_examples:iron_pit/arena -8 100 -10",
+      "kill @e[type=minecraft:item,x=-8,y=100,z=-10,dx=16,dy=6,dz=20]",
+      "kill @e[type=minecraft:arrow,x=-8,y=100,z=-10,dx=16,dy=6,dz=20]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:iron_pit/reset",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Places the arena again whole, which clears any block placed or broken in the last round, and removes the items and arrows left in it. The game runs it from its starting hook, just before each round picks its two players.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

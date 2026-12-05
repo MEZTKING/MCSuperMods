@@ -83,15 +83,16 @@ describe("batch 3's library stubs (B881)", () => {
       'capture-the-flag',
       'king-of-the-hill',
     ]);
-    expect(communityGamesDuelExamples).toEqual([]);
+    expect(communityGamesDuelExamples.map((example) => example.id)).toEqual(['duels']);
     expect(communityGamesNightExamples).toEqual([]);
     expect(COMMUNITY_GAMES_TEAM_ART_IDS).toEqual([
       'card_capture_the_flag',
       'card_king_of_the_hill',
     ]);
     expect(COMMUNITY_GAMES_TEAM_ART).toHaveLength(2);
-    expect(COMMUNITY_GAMES_DUEL_ART_IDS).toEqual([]);
-    expect(COMMUNITY_GAMES_DUEL_ART).toEqual([]);
+    // B885 filled Duels' (`community-games-duel.test.ts`).
+    expect(COMMUNITY_GAMES_DUEL_ART_IDS).toEqual(['card_duels']);
+    expect(COMMUNITY_GAMES_DUEL_ART).toHaveLength(1);
     // Prison's are filled by B888 (`community-games-prison.test.ts`).
     expect(prisonStarter.listed || communityGamesPrisonExamples.length === 0).toBe(true);
     expect(

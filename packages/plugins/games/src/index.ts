@@ -29,6 +29,20 @@ export {
   timerKind,
   worldSetupKind,
 } from './kinds/index';
+export {
+  KIT_CHOICE_WORDS,
+  KIT_MENU,
+  type KitChoiceSettings,
+  kitMenuDialog,
+  readKitChoice,
+} from './lowering/game/mechanics/kit-choice';
+export {
+  readSeries,
+  SERIES_MATCH_WON,
+  SERIES_STANDING,
+  type SeriesSettings,
+  winsNeeded,
+} from './lowering/game/mechanics/series';
 export { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from './lowering/generated-ids';
 export {
   BORDER_2_LISTED,

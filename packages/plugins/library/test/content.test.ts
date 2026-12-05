@@ -916,6 +916,7 @@ describe('every starter and example', () => {
       'capture-the-flag',
       'king-of-the-hill',
       'prison',
+      'duels',
     ]);
   });
 
@@ -1204,6 +1205,8 @@ describe('structure and worldgen content', () => {
       'capture-the-flag',
       'king-of-the-hill',
       'prison',
+      // Batch 3's (B885).
+      'duels',
       // The game flows whose islands, starts and arenas are structure templates (B557).
       'skyblock',
       'one-block',
@@ -1246,6 +1249,7 @@ describe('structure and worldgen content', () => {
       'capture-the-flag',
       'king-of-the-hill',
       'prison',
+      'duels',
       'example_flow_frost_realm',
       'example_popular_glowshard',
       'example_popular_sunken_crypt',

@@ -302,9 +302,12 @@ describe('the Game and map Studio checks bite (B738)', () => {
 
   it('a game type starter added to the library', () => {
     expect(
-      checkTypes(paragraphs, { ...sources, types: { ...sources.types, duels: 'Duels' } }),
+      checkTypes(paragraphs, {
+        ...sources,
+        types: { ...sources.types, 'quest-race': 'Quest race' },
+      }),
     ).toEqual([
-      `the game type starters are ${[...Object.keys(sources.types), 'duels'].join(', ')}`,
+      `the game type starters are ${[...Object.keys(sources.types), 'quest-race'].join(', ')}`,
     ]);
   });
 
