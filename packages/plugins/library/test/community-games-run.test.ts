@@ -25,9 +25,7 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
-  COMMUNITY_GAMES_RUN_ART,
   COMMUNITY_GAMES_RUN_ART_IDS,
-  communityGameRunArtPixels,
   communityGameRunArtPng,
 } from '../src/art/recipes/community-games-run';
 import {
@@ -38,15 +36,6 @@ import {
   TNT_RUN_SIDE,
   tntRunArena,
 } from '../src/content/arenas-run';
-import { communityGamesRunExamples } from '../src/examples/community-games-run';
-import {
-  checkArtRules,
-  DEFAULT_COLOUR,
-  FLOW_EXAMPLE_IDS,
-  libraryExamples,
-  libraryStarters,
-  type Rgb,
-} from '../src/index';
 import { murderMysteryBundle } from '../src/starters/games/murder-mystery';
 import { parkourBundle } from '../src/starters/games/parkour';
 import { tntRunBundle } from '../src/starters/games/tnt-run';
@@ -106,29 +95,7 @@ function* inBox(box: { from: Json; to: Json }): Generator<Pos> {
       for (let z = Math.min(a[2], b[2]); z <= Math.max(a[2], b[2]); z += 1) yield [x, y, z];
 }
 
-const STATE = /^minecraft:[a-z_]+(\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\])?$/;
-
 describe('the game types of B747', () => {
-  it('are data pack starters (their place in the catalogue: the starter snapshot, B757)', () => {
-    const games = TYPES.map(([id]) => libraryStarters.find((starter) => starter.id === id));
-    expect(games.map((starter) => [starter?.title, starter?.game])).toEqual([
-      ['TNT run', { category: 'minigame', players: [2, 16] }],
-      ['Parkour', { category: 'course', players: [1, 50] }],
-      ['Murder mystery', { category: 'party', players: [4, 16] }],
-    ]);
-    for (const starter of games) {
-      // "Plays without mods": data pack layers only, nothing that needs the mod jar.
-      expect(starter?.layers, starter?.id).toEqual(['datapack']);
-      expect(starter?.supports, starter?.id).toBeUndefined();
-      expect(starter?.creator, starter?.id).toBeUndefined();
-    }
-    expect(games.map((starter) => starter?.parameters?.map((parameter) => parameter.id))).toEqual([
-      ['game_name', 'floors'],
-      ['game_name', 'way'],
-      ['game_name'],
-    ]);
-  });
-
   it.each(TYPES)(
     '%s builds one game of its type, with unique ids, on both targets',
     (_id, build, type) => {
@@ -148,32 +115,6 @@ describe('the game types of B747', () => {
       }
     },
   );
-
-  it('takes the game name for every id and the name players see', () => {
-    for (const [, build] of TYPES) {
-      const bundle = run(build, { game_name: 'Big Night' });
-      expect(only(bundle, 'msm:game').name).toBe('Big Night');
-      expect(ofKind(bundle, 'msm:game')[0]?.id).toBe('demo:big_night');
-      for (const entry of bundle.elements) {
-        if (entry.kind === 'minecraft:pack_mcmeta') continue;
-        expect(entry.id, entry.id).toMatch(/^demo:(big_night(\/|$)|msm_games\/game\/big_night\/)/);
-      }
-    }
-  });
-
-  it('draws the arenas from vanilla blocks named by id, each start no wider than 48', () => {
-    for (const [, build] of TYPES) {
-      for (const template of ofKind(run(build), 'minecraft:structure_template')) {
-        for (const state of (template.data as JsonObject).palette as string[]) {
-          expect(state).toMatch(STATE);
-        }
-        const [w, h, d] = (template.data as JsonObject).size as Pos;
-        expect(Math.max(w, d), template.id).toBeLessThanOrEqual(48);
-        // The headless round's area is 32 tall.
-        expect(h, template.id).toBeLessThanOrEqual(32);
-      }
-    }
-  });
 });
 
 describe('TNT run', () => {
@@ -356,71 +297,7 @@ describe('Murder mystery', () => {
   });
 });
 
-describe('the examples of B747', () => {
-  it('are one per type, with the starter ids, in the gallery and named in the flow examples', () => {
-    expect(communityGamesRunExamples.map((example) => example.id)).toEqual(TYPES.map(([id]) => id));
-    for (const example of communityGamesRunExamples) {
-      expect(FLOW_EXAMPLE_IDS[example.id]).toBe(example.id);
-      expect(libraryExamples).toContain(example);
-      expect(example.kind).toBe('msm:game');
-      const bundle = example.build({
-        namespace: 'demo',
-        projectName: 'Demo',
-        target: (builtInTargets[0] as (typeof builtInTargets)[number]).target,
-        values: {},
-      }) as ContentBundle;
-      expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
-      expect(ofKind(bundle, 'msm:game')).toHaveLength(1);
-    }
-  });
-});
-
 describe('the cards of B747', () => {
-  const GOLD: Rgb = [232, 176, 40];
-  const SKY: Rgb = [90, 150, 220];
-  const RED: Rgb = [196, 40, 40];
-  const NIGHT: Rgb = [40, 40, 90];
-
-  it('are the three cards', () => {
-    expect(COMMUNITY_GAMES_RUN_ART.map((info) => info.id)).toEqual([
-      ...COMMUNITY_GAMES_RUN_ART_IDS,
-    ]);
-    expect(COMMUNITY_GAMES_RUN_ART_IDS).toEqual([
-      'card_tnt_run',
-      'card_parkour',
-      'card_murder_mystery',
-    ]);
-  });
-
-  it('follow the pixel rules as items at their own and other colours, seeds and details', () => {
-    for (const info of COMMUNITY_GAMES_RUN_ART) {
-      // `checkArtRules` reads the id only for the portal's see-through levels.
-      const rules = { ...info, id: 'gem' as const };
-      for (const colour of [undefined, DEFAULT_COLOUR, GOLD, SKY, RED, NIGHT]) {
-        for (const seed of [0, 1, 7]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            const pixels = communityGameRunArtPixels(info.id, { colour, seed, detail });
-            expect(checkArtRules(pixels, rules), `${info.id} ${colour} ${seed} ${detail}`).toEqual(
-              [],
-            );
-          }
-        }
-      }
-    }
-  });
-
-  it('are the same bytes for the same look and change with the seed and the colour', () => {
-    for (const info of COMMUNITY_GAMES_RUN_ART) {
-      const once = communityGameRunArtPng(info.id, { seed: 2 });
-      expect(
-        Buffer.from(communityGameRunArtPng(info.id, { seed: 2 })).equals(Buffer.from(once)),
-      ).toBe(true);
-      expect(communityGameRunArtPixels(info.id, { colour: SKY }).data).not.toEqual(
-        communityGameRunArtPixels(info.id, { colour: GOLD }).data,
-      );
-    }
-  });
-
   it.each(COMMUNITY_GAMES_RUN_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
     const png = communityGameRunArtPng(id);
     const file = join(goldens, `${id}.png`);

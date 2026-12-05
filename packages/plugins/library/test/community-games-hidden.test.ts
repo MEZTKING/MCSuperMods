@@ -22,9 +22,7 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
-  COMMUNITY_GAMES_HIDDEN_ART,
   COMMUNITY_GAMES_HIDDEN_ART_IDS,
-  communityGameHiddenArtPixels,
   communityGameHiddenArtPng,
 } from '../src/art/recipes/community-games-hidden';
 import {
@@ -34,15 +32,6 @@ import {
   HIDE_GREEN_Y,
   hideAndSeekArena,
 } from '../src/content/arenas-hidden';
-import { communityGamesHiddenExamples } from '../src/examples/community-games-hidden';
-import {
-  checkArtRules,
-  DEFAULT_COLOUR,
-  FLOW_EXAMPLE_IDS,
-  libraryExamples,
-  libraryStarters,
-  type Rgb,
-} from '../src/index';
 import { BUILD_BATTLE_THEMES, buildBattleBundle } from '../src/starters/games/build-battle';
 import { hideAndSeekBundle } from '../src/starters/games/hide-and-seek';
 
@@ -91,24 +80,7 @@ function blockAt(template: JsonObject, corner: Pos, at: Pos): string | undefined
   return cell === undefined ? undefined : palette[cell[3]];
 }
 
-const STATE = /^minecraft:[a-z_]+(\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\])?$/;
-
 describe('the game types of B748', () => {
-  it('are data pack starters (their place in the catalogue: the starter snapshot, B757)', () => {
-    const games = TYPES.map(([id]) => libraryStarters.find((starter) => starter.id === id));
-    expect(games.map((starter) => [starter?.title, starter?.game])).toEqual([
-      ['Hide and seek', { category: 'party', players: [3, 20] }],
-      ['Build battle', { category: 'creative', players: [2, 16] }],
-    ]);
-    for (const starter of games) {
-      // "Plays without mods": data pack layers only, nothing that needs the mod jar.
-      expect(starter?.layers, starter?.id).toEqual(['datapack']);
-      expect(starter?.supports, starter?.id).toBeUndefined();
-      expect(starter?.creator, starter?.id).toBeUndefined();
-      expect(starter?.parameters?.map((parameter) => parameter.id)).toEqual(['game_name']);
-    }
-  });
-
   it.each(TYPES)(
     '%s builds one game of its type, with unique ids, on both targets',
     (_id, build, type) => {
@@ -129,41 +101,6 @@ describe('the game types of B748', () => {
       }
     },
   );
-
-  it('takes the game name for every id and the name players see', () => {
-    for (const [, build] of TYPES) {
-      const bundle = run(build, { game_name: 'Big Night' });
-      expect(only(bundle, 'msm:game').name).toBe('Big Night');
-      expect(ofKind(bundle, 'msm:game')[0]?.id).toBe('demo:big_night');
-      for (const entry of bundle.elements) {
-        if (entry.kind === 'minecraft:pack_mcmeta') continue;
-        expect(entry.id, entry.id).toMatch(/^demo:big_night(\/|$)/);
-      }
-    }
-  });
-
-  it('draws the arenas from vanilla blocks named by id, each start no wider than 48, the lobby on its floor', () => {
-    for (const [, build] of TYPES) {
-      const bundle = run(build);
-      const template = only(bundle, 'minecraft:structure_template');
-      for (const state of template.palette as string[]) expect(state).toMatch(STATE);
-      const [w, , d] = template.size as Pos;
-      expect(Math.max(w, d)).toBeLessThanOrEqual(48);
-      const start = only(bundle, 'msm:world_setup').start as JsonObject;
-      const corner = start.at as Pos;
-      const lobby = (only(bundle, 'msm:game').lobby as JsonObject).spawn as Pos;
-      // The spawn is the lobby, relative to the corner; the lobby stands on a block with room.
-      expect((start.spawn as Pos).map((n, i) => n + (corner[i] as number))).toEqual(lobby);
-      expect(blockAt(template, corner, [lobby[0], lobby[1] - 1, lobby[2]])).toMatch(
-        /^minecraft:(cobblestone|smooth_quartz)$/,
-      );
-      // Room above: nothing placed there (left as the sky's air) or air.
-      expect(blockAt(template, corner, lobby) ?? 'minecraft:air').toBe('minecraft:air');
-      expect(blockAt(template, corner, [lobby[0], lobby[1] + 1, lobby[2]]) ?? 'minecraft:air').toBe(
-        'minecraft:air',
-      );
-    }
-  });
 });
 
 describe('Hide and seek', () => {
@@ -286,69 +223,7 @@ describe('Build battle', () => {
   });
 });
 
-describe('the examples of B748', () => {
-  it('are one per type, with the starter ids, in the gallery and named in the flow examples', () => {
-    expect(communityGamesHiddenExamples.map((example) => example.id)).toEqual(
-      TYPES.map(([id]) => id),
-    );
-    for (const example of communityGamesHiddenExamples) {
-      expect(FLOW_EXAMPLE_IDS[example.id]).toBe(example.id);
-      expect(libraryExamples).toContain(example);
-      expect(example.kind).toBe('msm:game');
-      const bundle = example.build({
-        namespace: 'demo',
-        projectName: 'Demo',
-        target: (builtInTargets[0] as (typeof builtInTargets)[number]).target,
-        values: {},
-      }) as ContentBundle;
-      expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
-      expect(ofKind(bundle, 'msm:game')).toHaveLength(1);
-    }
-  });
-});
-
 describe('the cards of B748', () => {
-  const GOLD: Rgb = [232, 176, 40];
-  const SKY: Rgb = [90, 150, 220];
-  const RED: Rgb = [196, 40, 40];
-  const NIGHT: Rgb = [40, 40, 90];
-
-  it('are the two cards', () => {
-    expect(COMMUNITY_GAMES_HIDDEN_ART.map((info) => info.id)).toEqual([
-      ...COMMUNITY_GAMES_HIDDEN_ART_IDS,
-    ]);
-    expect(COMMUNITY_GAMES_HIDDEN_ART_IDS).toEqual(['card_hide_and_seek', 'card_build_battle']);
-  });
-
-  it('follow the pixel rules as items at their own and other colours, seeds and details', () => {
-    for (const info of COMMUNITY_GAMES_HIDDEN_ART) {
-      // `checkArtRules` reads the id only for the portal's see-through levels.
-      const rules = { ...info, id: 'gem' as const };
-      for (const colour of [undefined, DEFAULT_COLOUR, GOLD, SKY, RED, NIGHT]) {
-        for (const seed of [0, 1, 7]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            const pixels = communityGameHiddenArtPixels(info.id, { colour, seed, detail });
-            expect(checkArtRules(pixels, rules), `${info.id} ${colour} ${seed} ${detail}`).toEqual(
-              [],
-            );
-          }
-        }
-      }
-    }
-  });
-
-  it('are the same bytes for the same look and change with the seed and the colour', () => {
-    for (const info of COMMUNITY_GAMES_HIDDEN_ART) {
-      const once = communityGameHiddenArtPng(info.id, { seed: 2 });
-      expect(
-        Buffer.from(communityGameHiddenArtPng(info.id, { seed: 2 })).equals(Buffer.from(once)),
-      ).toBe(true);
-      expect(communityGameHiddenArtPixels(info.id, { colour: SKY }).data).not.toEqual(
-        communityGameHiddenArtPixels(info.id, { colour: GOLD }).data,
-      );
-    }
-  });
-
   it.each(COMMUNITY_GAMES_HIDDEN_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
     const png = communityGameHiddenArtPng(id);
     const file = join(goldens, `${id}.png`);

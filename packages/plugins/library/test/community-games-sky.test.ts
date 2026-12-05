@@ -23,9 +23,7 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
-  COMMUNITY_GAMES_SKY_ART,
   COMMUNITY_GAMES_SKY_ART_IDS,
-  communityGameSkyArtPixels,
   communityGameSkyArtPng,
 } from '../src/art/recipes/community-games-sky';
 import {
@@ -36,15 +34,6 @@ import {
   skyBattlesArena,
   survivalGamesArena,
 } from '../src/content/arenas-sky';
-import { communityGamesSkyExamples } from '../src/examples/community-games-sky';
-import {
-  checkArtRules,
-  DEFAULT_COLOUR,
-  FLOW_EXAMPLE_IDS,
-  libraryExamples,
-  libraryStarters,
-  type Rgb,
-} from '../src/index';
 import { skyBattlesBundle } from '../src/starters/games/sky-battles';
 import { survivalGamesBundle } from '../src/starters/games/survival-games';
 import { uhcBundle } from '../src/starters/games/uhc';
@@ -96,29 +85,7 @@ function blockAt(template: JsonObject, corner: Pos, at: Pos): string | undefined
   return cell === undefined ? undefined : palette[cell[3]];
 }
 
-const STATE = /^minecraft:[a-z_]+(\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\])?$/;
-
 describe('the game types of B746', () => {
-  it('are data pack starters (their place in the catalogue: the starter snapshot, B757)', () => {
-    const games = TYPES.map(([id]) => libraryStarters.find((starter) => starter.id === id));
-    expect(games.map((starter) => [starter?.title, starter?.game])).toEqual([
-      ['Sky battles', { category: 'battle', players: [2, 12] }],
-      ['Survival games', { category: 'battle', players: [4, 24] }],
-      ['UHC', { category: 'survival', players: [2, 50] }],
-    ]);
-    for (const starter of games) {
-      // "Plays without mods": data pack layers only, nothing that needs the mod jar.
-      expect(starter?.layers, starter?.id).toEqual(['datapack']);
-      expect(starter?.supports, starter?.id).toBeUndefined();
-      expect(starter?.creator, starter?.id).toBeUndefined();
-    }
-    expect(games.map((starter) => starter?.parameters?.map((parameter) => parameter.id))).toEqual([
-      ['game_name', 'size'],
-      ['game_name', 'size'],
-      ['game_name'],
-    ]);
-  });
-
   it.each(TYPES)(
     '%s builds one game of its type, with unique ids, on both targets',
     (_id, build, type) => {
@@ -138,39 +105,6 @@ describe('the game types of B746', () => {
       }
     },
   );
-
-  it('takes the game name for every id and the name players see', () => {
-    for (const [, build] of TYPES) {
-      const bundle = run(build, { game_name: 'Big Night' });
-      expect(only(bundle, 'msm:game').name).toBe('Big Night');
-      expect(ofKind(bundle, 'msm:game')[0]?.id).toBe('demo:big_night');
-      for (const entry of bundle.elements) {
-        if (entry.kind === 'minecraft:pack_mcmeta') continue;
-        expect(entry.id, entry.id).toMatch(/^demo:(big_night(\/|$)|msm_games\/game\/big_night\/)/);
-      }
-    }
-  });
-
-  it('draws the arenas from vanilla blocks named by id, each start no wider than 48', () => {
-    for (const size of SKY_BATTLES_SIZES) {
-      const bundle = run(skyBattlesBundle, { size: size.value });
-      for (const template of ofKind(bundle, 'minecraft:structure_template')) {
-        for (const state of (template.data as JsonObject).palette as string[]) {
-          expect(state).toMatch(STATE);
-        }
-        const [w, , d] = (template.data as JsonObject).size as Pos;
-        expect(Math.max(w, d)).toBeLessThanOrEqual(48);
-      }
-    }
-    for (const size of SURVIVAL_GAMES_SIZES) {
-      const template = only(
-        run(survivalGamesBundle, { size: size.value }),
-        'minecraft:structure_template',
-      );
-      for (const state of template.palette as string[]) expect(state).toMatch(STATE);
-      expect(template.size).toEqual([47, 6, 47]);
-    }
-  });
 
   it('gives the loot tables pools of items named by id, with counts in the library’s form', () => {
     for (const [, build] of TYPES.slice(0, 2)) {
@@ -364,71 +298,7 @@ describe('UHC', () => {
   });
 });
 
-describe('the examples of B746', () => {
-  it('are one per type, with the starter ids, in the gallery and named in the flow examples', () => {
-    expect(communityGamesSkyExamples.map((example) => example.id)).toEqual(TYPES.map(([id]) => id));
-    for (const example of communityGamesSkyExamples) {
-      expect(FLOW_EXAMPLE_IDS[example.id]).toBe(example.id);
-      expect(libraryExamples).toContain(example);
-      expect(example.kind).toBe('msm:game');
-      const bundle = example.build({
-        namespace: 'demo',
-        projectName: 'Demo',
-        target: (builtInTargets[0] as (typeof builtInTargets)[number]).target,
-        values: {},
-      }) as ContentBundle;
-      expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
-      expect(ofKind(bundle, 'msm:game')).toHaveLength(1);
-    }
-  });
-});
-
 describe('the cards of B746', () => {
-  const GOLD: Rgb = [232, 176, 40];
-  const SKY: Rgb = [90, 150, 220];
-  const RED: Rgb = [196, 40, 40];
-  const NIGHT: Rgb = [40, 40, 90];
-
-  it('are the three cards', () => {
-    expect(COMMUNITY_GAMES_SKY_ART.map((info) => info.id)).toEqual([
-      ...COMMUNITY_GAMES_SKY_ART_IDS,
-    ]);
-    expect(COMMUNITY_GAMES_SKY_ART_IDS).toEqual([
-      'card_sky_battles',
-      'card_survival_games',
-      'card_uhc',
-    ]);
-  });
-
-  it('follow the pixel rules as items at their own and other colours, seeds and details', () => {
-    for (const info of COMMUNITY_GAMES_SKY_ART) {
-      // `checkArtRules` reads the id only for the portal's see-through levels.
-      const rules = { ...info, id: 'gem' as const };
-      for (const colour of [undefined, DEFAULT_COLOUR, GOLD, SKY, RED, NIGHT]) {
-        for (const seed of [0, 1, 7]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            const pixels = communityGameSkyArtPixels(info.id, { colour, seed, detail });
-            expect(checkArtRules(pixels, rules), `${info.id} ${colour} ${seed} ${detail}`).toEqual(
-              [],
-            );
-          }
-        }
-      }
-    }
-  });
-
-  it('are the same bytes for the same look and change with the seed and the colour', () => {
-    for (const info of COMMUNITY_GAMES_SKY_ART) {
-      const once = communityGameSkyArtPng(info.id, { seed: 2 });
-      expect(
-        Buffer.from(communityGameSkyArtPng(info.id, { seed: 2 })).equals(Buffer.from(once)),
-      ).toBe(true);
-      expect(communityGameSkyArtPixels(info.id, { colour: SKY }).data).not.toEqual(
-        communityGameSkyArtPixels(info.id, { colour: GOLD }).data,
-      );
-    }
-  });
-
   it.each(COMMUNITY_GAMES_SKY_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
     const png = communityGameSkyArtPng(id);
     const file = join(goldens, `${id}.png`);

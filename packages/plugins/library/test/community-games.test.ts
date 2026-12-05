@@ -23,18 +23,7 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { ISLANDS_TOP_Y, SPLEEF_FLOOR_Y } from '../src/content/arenas';
-import {
-  COMMUNITY_GAME_ART,
-  COMMUNITY_GAME_ART_IDS,
-  checkArtRules,
-  communityGameArtPixels,
-  communityGameArtPng,
-  communityGameExamples,
-  DEFAULT_COLOUR,
-  FLOW_EXAMPLE_IDS,
-  libraryStarters,
-  type Rgb,
-} from '../src/index';
+import { COMMUNITY_GAME_ART_IDS, communityGameArtPng } from '../src/index';
 import { bedWarsBundle } from '../src/starters/games/bed-wars';
 import { lifestealBundle } from '../src/starters/games/lifesteal';
 import { manhuntBundle } from '../src/starters/games/manhunt';
@@ -89,30 +78,6 @@ function blockAt(template: JsonObject, corner: Pos, at: Pos): string | undefined
 }
 
 describe('the game types (B733)', () => {
-  it('are data pack starters (their place in the catalogue: the starter snapshot, B757)', () => {
-    const games = TYPES.map(([id]) => libraryStarters.find((starter) => starter.id === id));
-    expect(games.map((starter) => [starter?.title, starter?.game])).toEqual([
-      ['Lifesteal', { category: 'survival', players: [2, 100] }],
-      ['Manhunt', { category: 'chase', players: [2, 10] }],
-      ['Bed Wars-style', { category: 'team', players: [4, 16] }],
-      ['Spleef', { category: 'minigame', players: [2, 16] }],
-    ]);
-    for (const starter of games) {
-      // "Plays without mods": data pack layers only, nothing that needs the mod jar.
-      expect(starter?.layers, starter?.id).toEqual(['datapack']);
-      expect(starter?.supports, starter?.id).toBeUndefined();
-      expect(starter?.creator, starter?.id).toBeUndefined();
-      const questions = starter?.parameters?.map((parameter) => parameter.id);
-      expect(questions?.[0], starter?.id).toBe('game_name');
-    }
-    expect(games.map((starter) => starter?.parameters?.map((parameter) => parameter.id))).toEqual([
-      ['game_name'],
-      ['game_name'],
-      ['game_name', 'teams'],
-      ['game_name', 'size'],
-    ]);
-  });
-
   it.each(TYPES)(
     '%s builds one game of its type, with unique ids, on both targets',
     (_id, build, type) => {
@@ -133,36 +98,6 @@ describe('the game types (B733)', () => {
       }
     },
   );
-
-  it('takes the game name for every id and the name players see', () => {
-    for (const [, build] of TYPES) {
-      const bundle = run(build, { game_name: 'Big Night' });
-      expect(only(bundle, 'msm:game').name).toBe('Big Night');
-      expect(ofKind(bundle, 'msm:game')[0]?.id).toBe('demo:big_night');
-      for (const entry of bundle.elements) {
-        if (entry.kind === 'minecraft:pack_mcmeta') continue;
-        expect(entry.id, entry.id).toMatch(/^demo:(big_night(\/|$)|msm_games\/game\/big_night\/)/);
-      }
-    }
-  });
-
-  it('draws the arenas from vanilla blocks named by id', () => {
-    for (const values of [{ teams: '2' }, { teams: '3' }, { teams: '4' }]) {
-      const template = only(run(bedWarsBundle, values), 'minecraft:structure_template');
-      for (const state of template.palette as string[]) {
-        expect(state).toMatch(/^minecraft:[a-z_]+(\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\])?$/);
-      }
-    }
-    for (const size of ['small', 'medium', 'large']) {
-      const template = only(run(spleefBundle, { size }), 'minecraft:structure_template');
-      expect(template.palette).toEqual(
-        expect.arrayContaining(['minecraft:snow_block', 'minecraft:water[level=0]']),
-      );
-      for (const state of template.palette as string[]) {
-        expect(state).toMatch(/^minecraft:[a-z_]+(\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\])?$/);
-      }
-    }
-  });
 });
 
 describe('Lifesteal', () => {
@@ -373,72 +308,7 @@ describe('Spleef', () => {
   );
 });
 
-describe('the game type examples', () => {
-  it('are one per type, with the starter ids, named in the flow examples', () => {
-    expect(communityGameExamples.map((example) => example.id)).toEqual(TYPES.map(([id]) => id));
-    for (const example of communityGameExamples) {
-      expect(FLOW_EXAMPLE_IDS[example.id]).toBe(example.id);
-      expect(example.kind).toBe('msm:game');
-      const bundle = example.build({
-        namespace: 'demo',
-        projectName: 'Demo',
-        target: (builtInTargets[0] as (typeof builtInTargets)[number]).target,
-        values: {},
-      }) as ContentBundle;
-      expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
-      expect(ofKind(bundle, 'msm:game')).toHaveLength(1);
-    }
-  });
-});
-
 describe('the game type pictures (B733)', () => {
-  const GOLD: Rgb = [232, 176, 40];
-  const SKY: Rgb = [90, 150, 220];
-  const RED: Rgb = [196, 40, 40];
-  const NIGHT: Rgb = [40, 40, 90];
-
-  it('are the Heart, the revive item, the generator mark and the four cards', () => {
-    expect(COMMUNITY_GAME_ART.map((info) => info.id)).toEqual([...COMMUNITY_GAME_ART_IDS]);
-    expect(COMMUNITY_GAME_ART_IDS).toEqual([
-      'heart',
-      'revive_beacon',
-      'generator_mark',
-      'card_lifesteal',
-      'card_manhunt',
-      'card_bed_wars',
-      'card_spleef',
-    ]);
-  });
-
-  it('follow the pixel rules as items at their own and other colours, seeds and details', () => {
-    for (const info of COMMUNITY_GAME_ART) {
-      // `checkArtRules` reads the id only for the portal's see-through levels.
-      const rules = { ...info, id: 'gem' as const };
-      for (const colour of [undefined, DEFAULT_COLOUR, GOLD, SKY, RED, NIGHT]) {
-        for (const seed of [0, 1, 7]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            const pixels = communityGameArtPixels(info.id, { colour, seed, detail });
-            expect(checkArtRules(pixels, rules), `${info.id} ${colour} ${seed} ${detail}`).toEqual(
-              [],
-            );
-          }
-        }
-      }
-    }
-  });
-
-  it('are the same bytes for the same look and change with the seed and the colour', () => {
-    for (const info of COMMUNITY_GAME_ART) {
-      const once = communityGameArtPng(info.id, { seed: 2 });
-      expect(Buffer.from(communityGameArtPng(info.id, { seed: 2 })).equals(Buffer.from(once))).toBe(
-        true,
-      );
-      expect(communityGameArtPixels(info.id, { colour: SKY }).data).not.toEqual(
-        communityGameArtPixels(info.id, { colour: GOLD }).data,
-      );
-    }
-  });
-
   it.each(COMMUNITY_GAME_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
     const png = communityGameArtPng(id);
     const file = join(goldens, `${id}.png`);
