@@ -3,7 +3,7 @@
  * view in the editor area. The remembered modpacks on the left; the chosen one's name and
  * Minecraft version, **Your mods in it** as cards drawn as Home's Your mods draws a mod,
  * **Mods from Modrinth**, **What players get** (the mods list as the launcher will show it, live),
- * and, under More options, its version, summary, folder and files;
+ * **Its own instance** (B751) and, under More options, its version, summary, folder and files;
  * then **Export modpack (.mrpack)…** and **Test modpack in Minecraft**. Modpacks stay files of
  * their own (ADR 0046 D1), never project elements.
  *
@@ -19,7 +19,8 @@
  * `modpack-folder`, `modpack-member-paths`, `modpack-mod-files`, `modpack-export`,
  * `modpack-test`, `modpack-message`, `modpack-problems`, `modpacks-close`; More options key
  * `dialog-modpacks`. New: `modpack-target`, `modpack-mod`, `modpack-mod-remove`,
- * `modpack-player-files`, and those of `MemberCards.tsx` and `PlayersGet.tsx`.
+ * `modpack-player-files`, and those of `MemberCards.tsx`, `PlayersGet.tsx` and
+ * `ModpackInstance.tsx`.
  *
  * @packageDocumentation
  */
@@ -48,6 +49,7 @@ import {
 } from '../store/instances-store';
 import { buildModpackJars, modpackMrpack } from './build';
 import { MemberCards } from './MemberCards';
+import { ModpackInstance } from './ModpackInstance';
 import { PlayersGet } from './PlayersGet';
 import { whatPlayersGet } from './players-get';
 import {
@@ -64,8 +66,9 @@ export const MODPACK_STUDIO_TITLE = 'Modpack Studio';
 export const MODPACKS_DIALOG_INTRO =
   'A modpack puts several of your mods together. Each mod stays in its own folder; save the modpack as one Modrinth file (.mrpack) or test all its mods together in Minecraft.';
 
-/** The instances service the Studio uses: `plan` for Test modpack. */
-export type ModpackStudioInstances = Pick<InstancesPlatform, 'plan'>;
+/** The instances service the Studio uses: `plan` for Test modpack, the rest for Its own instance. */
+export type ModpackStudioInstances = Pick<InstancesPlatform, 'plan'> &
+  Partial<Pick<InstancesPlatform, 'list' | 'remove' | 'showInFolder'>>;
 
 /** Props of {@link ModpackStudio}. */
 export interface ModpackStudioProps {
@@ -112,6 +115,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [modInput, setModInput] = useState('');
   const [summaries, setSummaries] = useState<ReadonlyMap<string, ModpackMemberSummary>>(new Map());
+  const [instanceRevision, setInstanceRevision] = useState(0);
   const ids = {
     title: useId(),
     name: useId(),
@@ -289,22 +293,27 @@ export function ModpackStudio(props: ModpackStudioProps) {
       }
       const jars = built.jars.map((jar) => ({ modId: jar.modId, data: jar.data }));
       // B767: the modpack gets its own instance; the card says so the first time.
-      const go = await offerModpackInstance(
-        instances,
-        props.offer ?? ((input) => useInstancesStore.getState().offer(input)),
-        view.modpack.targetId,
-        view.modpack.name,
-        jars,
-      );
-      if (!go) return;
-      setBusy(MODPACK_TEST_WORDS.installing);
-      const result = await props.testInMinecraft.runModpack(
-        view.modpack.targetId,
-        jars,
-        view.modpack.mods,
-        view.modpack.name,
-      );
-      setMessage({ kind: 'info', text: modpackTestMessage(result) });
+      try {
+        const go = await offerModpackInstance(
+          instances,
+          props.offer ?? ((input) => useInstancesStore.getState().offer(input)),
+          view.modpack.targetId,
+          view.modpack.name,
+          jars,
+        );
+        if (!go) return;
+        setBusy(MODPACK_TEST_WORDS.installing);
+        const result = await props.testInMinecraft.runModpack(
+          view.modpack.targetId,
+          jars,
+          view.modpack.mods,
+          view.modpack.name,
+        );
+        setMessage({ kind: 'info', text: modpackTestMessage(result) });
+      } finally {
+        // Its own instance may have been made or brought up to date.
+        setInstanceRevision((count) => count + 1);
+      }
     });
 
   /**
@@ -388,6 +397,20 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const labelOf = (entry: ModpackListEntry): string => entry.name ?? 'A modpack that was moved';
   const target = view === null ? undefined : targetOf(view);
   const players = view === null ? [] : whatPlayersGet(view, summaries, target);
+  const instanceService = useMemo(
+    () =>
+      instances !== null &&
+      instances.list !== undefined &&
+      instances.remove !== undefined &&
+      instances.showInFolder !== undefined
+        ? {
+            list: instances.list.bind(instances),
+            remove: instances.remove.bind(instances),
+            showInFolder: instances.showInFolder.bind(instances),
+          }
+        : null,
+    [instances],
+  );
 
   return (
     <section
@@ -624,6 +647,13 @@ export function ModpackStudio(props: ModpackStudioProps) {
             </section>
 
             <PlayersGet rows={players} />
+
+            <ModpackInstance
+              instances={instanceService}
+              modpackName={view.modpack.name}
+              mcVersion={target?.mcVersion ?? null}
+              revision={instanceRevision}
+            />
 
             <MoreOptions storageKey="dialog-modpacks">
               <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm">

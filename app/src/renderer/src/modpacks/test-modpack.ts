@@ -1,7 +1,9 @@
 /**
- * Test modpack in its own instance (ADR 0133 D2, D3; B767): the offer card before
- * `MCSuperMods Pack <name> (<mc>)` is made and the status line of a finished test. Moved here from the Modpacks
- * dialog with the Modpack Studio (B750).
+ * Test modpack in its own instance (ADR 0133 D2, D3; B767, B751): the offer card before
+ * `MCSuperMods Pack <name> (<mc>)` is made, the status line of a finished test, and the
+ * modpack's instance as Settings' "Instances MSM made" lists it. Moved here from the Modpacks
+ * dialog with the Modpack Studio (B750). Nothing here reaches the shared test instance: the
+ * only instance the Studio finds, shows or removes is one of kind `pack` named after the modpack.
  *
  * @packageDocumentation
  */
@@ -11,6 +13,7 @@ import type {
   InstanceJar,
   InstancePlanRequest,
   InstancesPlatform,
+  ManagedThing,
   ModpackTestResult,
 } from '../../../shared/platform';
 import { targetLabel } from '../components/wizard/wizard-model';
@@ -83,4 +86,24 @@ export function madeForText(targets: readonly TargetFacts[], targetId: string | 
   return target === undefined
     ? 'made for another Minecraft version'
     : `made for ${targetLabel(target)}`;
+}
+
+/**
+ * The modpack's own instance among the things MSM made (B751): the one of kind `pack` whose
+ * owner is the modpack's name, for its Minecraft version; `null` when it is not made yet. Never
+ * the test instance, the Plain instance, a map's or a server.
+ */
+export function modpackInstanceOf(
+  things: readonly ManagedThing[],
+  modpackName: string,
+  mcVersion: string | null,
+): ManagedThing | null {
+  return (
+    things.find(
+      (thing) =>
+        thing.kind === 'pack' &&
+        thing.owner === modpackName &&
+        (mcVersion === null || thing.mcVersion === mcVersion),
+    ) ?? null
+  );
 }
