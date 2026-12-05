@@ -235,7 +235,8 @@ describe('batch 3 shared points (B881)', () => {
     expect(MECHANIC_TYPES.slice(22)).toEqual([...BATCH_3_MECHANICS]);
     const game = sampleGame();
     const context = { element: game, namespace: 'demo', target };
-    // A mechanic leaves this test once its brief lists it (B887: own_islands; B888: mines, selling, ranks).
+    // A mechanic leaves this test once its brief lists it (B884: flag, hill; B887: own_islands;
+    // B888: mines, selling, ranks).
     for (const type of BATCH_3_MECHANICS.filter((one) => !MECHANIC_LISTED[one])) {
       const mechanic = MECHANIC_SAMPLES[type] as Record<string, Json>;
       expect(
