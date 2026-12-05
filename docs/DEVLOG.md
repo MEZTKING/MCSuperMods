@@ -13958,3 +13958,24 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 
 **Next**
 - 1.5.18 cut again on this commit; Game Studio batch 3 wave C1 (B881, B882) running.
+## 2026-12-05 — executor — B881 Format, facts and shared points for batch 3
+
+**What**
+- Brief B881 (`docs/PLAN-game-studio.md` section 6c, wave C1): every shared registration point of batch 3, as unlisted stubs, so that B882 to B893 each edit only their own files.
+- Plugin API 1.34.0 (additive): nine command forms (`fill_replace`, `clear_all`, `effect_give_infinite`, `return_run`, `return_value`, `forceload_add_chunk`, `forceload_remove_chunk`, `as_unless_items_run`, `storage_remove`), three fragments (`flag_banner`, `menu_item`, `menu_item_predicate`), four dialog data forms (`dialog_command_button`, `dialog_choice_input`, `dialog_choice_option`, `dialog_template_button`) and the game rule `max_block_modifications` for games, filled on both targets and walked down each target's vendored command tree in `packages/targets/all/test/games.test.ts` with the spike's lines (`place template` with and without its options, stored counts, `numberformat fixed`, `store result storage`, the menu item's `used` objective).
+- `games.mcdoc`: `msm:main_lobby`, the eight mechanics (`flag`, `hill`, `series`, `kit_choice`, `mines`, `selling`, `ranks`, `own_islands`, in their own enum `Batch3MechanicType`) and the game's `behind` and `keeps`, each with a valid and an invalid case; `symbols.json` rebuilt.
+- Games plugin: the kind `msm:main_lobby`, its lowering, expander (`msm.games.main-lobby`, in `projectExpanders`) and check, and the eight mechanics' lowering and check files, all lowering to nothing and reporting `games.not-ready` while their flags are `false`; the hook `between_rounds` named (`GAME_HOOKS_3`), the holder `match_over`, the queue tag `next`, seventeen reserved objective paths and the prefix `msm_round.`; the template **Main lobby** (unlisted); search words gated by the flags.
+- Library: the starters Capture the flag, King of the hill, Duels and Prison (unlisted, empty), their examples, arenas and pictures as empty files, `SKYBLOCK_GAME_LISTED` and `ONE_BLOCK_GAME_LISTED` (`false`), and their search words and name hints joined once listed (`search/game-types-3.ts`).
+- App: ten section stubs (eight mechanics, **The world** and **The magic block**), their defaults, words and whys, the Main lobby Studio entry and stub, seven round stubs, the Lobby tab's groups (main lobbies first) behind `MAIN_LOBBY_KIND_LISTED`, and more words on the six batch 3 catalogue cards.
+- Checked: the twelve built games and the library goldens unchanged; nothing new in the Add dialog, the catalogue or **Add something to this game**; renderer first paint 5,413,358 bytes before and 5,440,783 after (+27.4 kB, almost all the main lobby's and mechanics' mcdoc symbols; 5.2 MB of the 6.0 budget).
+
+**Decisions**
+- `between_rounds` is named only, not written: writing its tag now would change the twelve built games' files. B883 writes it.
+- The four dialog data forms are classified as read by hand in `tools/new-target/verify.ts`'s `FACT_CLASSES` (the tools test lists unclassified facts).
+- `KEEPS_LISTED` lives in `validators-game.ts` (B883 owns that file in wave C2 and sets it).
+- The Lobby tab becomes a list tab only once `msm:main_lobby` is listed; B889 swaps `LobbyTab` for the list.
+- The vote dialog's parts are data forms; `place feature` and anything else the spike did not run were left out.
+
+**Next**
+- The main session: merge B881 before anything of wave C2; update `packages/plugin-api/CLAUDE.md`'s version line at the close.
+- B883 to B889 set the flags in their own files (names in B881's report).

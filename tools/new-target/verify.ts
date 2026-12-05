@@ -83,6 +83,11 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'controls.vanillaCombinations': 'H',
   'controls.vanillaKeys': 'H',
   'dataForms.consume_item_with_data': 'H',
+  // Batch 3's menu and vote dialogs (B881, from the B880 spike).
+  'dataForms.dialog_choice_input': 'H',
+  'dataForms.dialog_choice_option': 'H',
+  'dataForms.dialog_command_button': 'H',
+  'dataForms.dialog_template_button': 'H',
   'dataForms.entity_is_type': 'H',
   'dataForms.player_has_advancement': 'H',
   'dataForms.player_hurt_by_team': 'H',
