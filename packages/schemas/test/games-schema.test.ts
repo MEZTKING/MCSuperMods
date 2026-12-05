@@ -35,6 +35,7 @@ const GAMES_REFS = {
   'msm:game': MSM_SCHEMA_REFS.game,
   'msm:kit': MSM_SCHEMA_REFS.kit,
   'msm:story': MSM_SCHEMA_REFS.story,
+  'msm:main_lobby': MSM_SCHEMA_REFS.mainLobby,
 } as const;
 
 type GamesKind = keyof typeof GAMES_REFS;
@@ -117,6 +118,16 @@ const MINIMAL: Record<GamesKind, Json> = {
       },
     ],
     repeatable: false,
+  },
+  'msm:main_lobby': {
+    name: 'Game night',
+    spawn: [0, 64, 0],
+    games: [
+      { game: 'mygame:spleef', icon: 'minecraft:snowball' },
+      { game: 'mygame:parkour', icon: 'minecraft:feather' },
+    ],
+    choose: 'in_order',
+    after_round: 'back_here',
   },
 };
 
@@ -451,6 +462,28 @@ const FULL: Record<GamesKind, Json> = {
       },
     ],
     repeatable: true,
+  },
+  'msm:main_lobby': {
+    name: 'Game night',
+    spawn: [0, 64, 0],
+    area: 'mygame:main_lobby',
+    building: { structure: 'mygame:main_lobby', at: [-8, 63, -8] },
+    games: [
+      {
+        game: 'mygame:spleef',
+        name: 'Snow fight',
+        icon: 'minecraft:snowball',
+        pad: 'mygame:spleef_pad',
+      },
+      { game: 'mygame:parkour', icon: 'minecraft:feather', pad: 'mygame:parkour_pad' },
+      { game: 'mygame:lifesteal', icon: 'minecraft:red_dye', pad: 'mygame:lifesteal_pad' },
+    ],
+    choose: 'menu',
+    menu_item: { name: 'Choose a game', slot: 8 },
+    vote_seconds: 30,
+    after_round: 'next_in_order',
+    board: { title: 'Game night' },
+    welcome: 'Welcome to game night!',
   },
 };
 
@@ -892,6 +925,176 @@ const MECHANIC_CASES: Record<string, Case> = {
     invalid: { type: 'voting', highest: 11, seconds_per_plot: 20, skip_own: true },
     error: '/mechanics/0/highest schema.out-of-range',
   },
+  // Batch 3's mechanics (B881).
+  flag: {
+    valid: {
+      type: 'flag',
+      flags: [
+        { team: 'mygame:red', at: [-40, 65, 0], base: 'mygame:red_base' },
+        { team: 'mygame:blue', at: [40, 65, 0], base: 'mygame:blue_base' },
+      ],
+      worn: true,
+      glows: true,
+      home_after_seconds: 15,
+      teammate_returns: true,
+      needs_own_flag_home: true,
+      captures: 'mygame:captures',
+    },
+    invalid: {
+      type: 'flag',
+      flags: [{ team: 'mygame:red', at: [-40, 65, 0], base: 'mygame:red_base' }],
+      worn: true,
+      glows: true,
+      home_after_seconds: 15,
+      teammate_returns: true,
+      needs_own_flag_home: true,
+      captures: 'mygame:captures',
+    },
+    error: '/mechanics/0/flags schema.invalid-length',
+  },
+  hill: {
+    valid: {
+      type: 'hill',
+      hills: ['mygame:hill_a', 'mygame:hill_b', 'mygame:hill_c'],
+      points: 'mygame:points',
+      points_per_second: 1,
+      contested: 'nobody',
+      by: 'teams',
+      move_seconds: 60,
+    },
+    invalid: {
+      type: 'hill',
+      hills: ['mygame:hill_a'],
+      points: 'mygame:points',
+      points_per_second: 1,
+      contested: 'whoever',
+      by: 'teams',
+    },
+    error: '/mechanics/0/contested schema.invalid-enum',
+  },
+  series: {
+    valid: { type: 'series', best_of: 3, by: 'players', seconds_between: 5, winner_stays: false },
+    invalid: { type: 'series', best_of: 9, by: 'players', seconds_between: 5, winner_stays: false },
+    error: '/mechanics/0/best_of schema.out-of-range',
+  },
+  kit_choice: {
+    valid: {
+      type: 'kit_choice',
+      kits: [
+        { kit: 'mygame:sword', name: 'Sword', icon: 'minecraft:iron_sword' },
+        { kit: 'mygame:bow', icon: 'minecraft:bow' },
+      ],
+      when: 'each_round',
+      default_kit: 'mygame:sword',
+      choose_seconds: 15,
+    },
+    invalid: {
+      type: 'kit_choice',
+      kits: [
+        { kit: 'mygame:sword', icon: 'minecraft:iron_sword' },
+        { kit: 'mygame:bow', icon: 'minecraft:bow' },
+      ],
+      when: 'each_round',
+      choose_seconds: 15,
+    },
+    error: '/mechanics/0/default_kit schema.missing-field',
+  },
+  mines: {
+    valid: {
+      type: 'mines',
+      mines: [
+        {
+          name: 'Mine A',
+          area: 'mygame:mine_a',
+          blocks: [
+            { block: 'minecraft:stone', weight: 85 },
+            { block: 'minecraft:coal_ore', weight: 10 },
+            { block: 'minecraft:iron_ore', weight: 5 },
+          ],
+          refill_seconds: 300,
+          refill_share: 50,
+          exit: [0, 65, -20],
+          least_rank: 'a',
+        },
+      ],
+    },
+    invalid: {
+      type: 'mines',
+      mines: [
+        {
+          name: 'Mine A',
+          area: 'mygame:mine_a',
+          blocks: [{ block: 'minecraft:stone', weight: 85 }],
+          refill_seconds: 10,
+          exit: [0, 65, -20],
+        },
+      ],
+    },
+    error: '/mechanics/0/mines/0/refill_seconds schema.out-of-range',
+  },
+  selling: {
+    valid: {
+      type: 'selling',
+      prices: [
+        { item: 'minecraft:cobblestone', price: 1 },
+        { item: 'minecraft:coal', price: 4 },
+      ],
+      money: 'mygame:money',
+      ways: ['trigger', 'area', 'person'],
+      area: 'mygame:sell',
+      person: [0, 65, -10],
+      shows: ['sidebar', 'action_bar'],
+    },
+    invalid: {
+      type: 'selling',
+      prices: [{ item: 'minecraft:cobblestone', price: 1 }],
+      money: 'mygame:money',
+      ways: ['shout'],
+      shows: [],
+    },
+    error: '/mechanics/0/ways/0 schema.invalid-enum',
+  },
+  ranks: {
+    valid: {
+      type: 'ranks',
+      ranks: [
+        { id: 'a', name: 'Rank A', price: 0, colour: 'gray' },
+        { id: 'b', name: 'Rank B', price: 150, colour: 'aqua', kit: 'mygame:miner' },
+        { id: 'free', name: 'Free', price: 1000, colour: 'gold' },
+      ],
+      last: 'free',
+      free_at: [100, 65, 100],
+    },
+    invalid: {
+      type: 'ranks',
+      ranks: [{ id: 'a', name: 'Rank A', price: 0, colour: 'gray' }],
+      last: 'nothing',
+    },
+    error: '/mechanics/0/ranks schema.invalid-length',
+  },
+  own_islands: {
+    valid: {
+      type: 'own_islands',
+      island: 'mygame:island',
+      per: 'player',
+      origin: [1000, 100, 1000],
+      step: 1000,
+      columns: 8,
+      spawn: [3, 4, 3],
+      home: true,
+    },
+    invalid: {
+      type: 'own_islands',
+      island: 'mygame:island',
+      per: 'everyone',
+      origin: [1000, 100, 1000],
+      step: 1000,
+      columns: 8,
+      spawn: [3, 4, 3],
+      home: true,
+    },
+    error: '/mechanics/0/per schema.invalid-enum',
+  },
 };
 
 const WIN_CASES: Record<string, Case> = {
@@ -943,12 +1146,14 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
       const node = index.resolve(path);
       return node.kind === 'enum' ? node.values.map((v) => String(v.value)).sort() : [];
     };
-    // Batch 1's mechanics are `MechanicType`, batch 2's `MoreMechanicType` (B741), kept apart so
-    // that batch 1's list stays as the AI helper's topic names it until batch 2 is offered.
+    // Batch 1's mechanics are `MechanicType`, batch 2's `MoreMechanicType` (B741) and batch 3's
+    // `Batch3MechanicType` (B881), kept apart so that the AI helper's topic names the earlier
+    // lists until the later ones are offered.
     expect(Object.keys(MECHANIC_CASES).sort()).toEqual(
       [
         ...enumValues('::msm::games::MechanicType'),
         ...enumValues('::msm::games::MoreMechanicType'),
+        ...enumValues('::msm::games::Batch3MechanicType'),
       ].sort(),
     );
     expect(Object.keys(WIN_CASES).sort()).toEqual(enumValues('::msm::games::WinType'));
@@ -1046,6 +1251,17 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
     ).toEqual(['/mechanics/0/warning/seconds schema.out-of-range']);
   });
 
+  it("takes batch 3's behind and keeps, and refuses bad ones (B881)", () => {
+    expect(
+      errors('msm:game', gameWith({ behind: 'mygame:main_lobby', keeps: ['border', 'summoned'] })),
+    ).toEqual([]);
+    expect(errors('msm:game', gameWith({ behind: '' }))).toEqual(['/behind schema.invalid-length']);
+    expect(errors('msm:game', gameWith({ keeps: ['hearts'] }))).toEqual([
+      '/keeps/0 schema.invalid-enum',
+    ]);
+    expect(errors('msm:game', gameWith({ keeps: [] }))).toEqual(['/keeps schema.invalid-length']);
+  });
+
   it('kit: refuses a stack of none, an unknown armour slot and a missing clear_first', () => {
     const base = MINIMAL['msm:kit'] as Record<string, Json>;
     expect(errors('msm:kit', { ...base, items: [{ item: 'minecraft:stone', count: 0 }] })).toEqual([
@@ -1126,6 +1342,41 @@ describe('story format (ADR 0132 D4, B741)', () => {
         ),
       ),
     ).toEqual(['/people/0/look schema.invalid-enum']);
+  });
+});
+
+describe('main lobby format (ADR 0132 D10, B881)', () => {
+  const base = MINIMAL['msm:main_lobby'] as Record<string, Json>;
+  const games = base.games as Json[];
+
+  it('takes two to twelve games and refuses one or thirteen', () => {
+    expect(errors('msm:main_lobby', { ...base, games: [games[0] as Json] })).toEqual([
+      '/games schema.invalid-length',
+    ]);
+    const thirteen = Array.from({ length: 13 }, (_, i) => ({
+      game: `mygame:game_${i}`,
+      icon: 'minecraft:stone',
+    }));
+    expect(errors('msm:main_lobby', { ...base, games: thirteen })).toEqual([
+      '/games schema.invalid-length',
+    ]);
+  });
+
+  it('refuses an unknown way to choose, a game without its icon and a bad menu slot', () => {
+    expect(errors('msm:main_lobby', { ...base, choose: 'dice' })).toEqual([
+      '/choose schema.invalid-enum',
+    ]);
+    expect(
+      errors('msm:main_lobby', { ...base, games: [{ game: 'mygame:spleef' }, games[1] as Json] }),
+    ).toEqual(['/games/0/icon schema.missing-field']);
+    expect(
+      errors('msm:main_lobby', { ...base, choose: 'menu', menu_item: { name: 'Games', slot: 9 } }),
+    ).toEqual(['/menu_item/slot schema.out-of-range']);
+    expect(errors('msm:main_lobby', { ...base, vote_seconds: 1 })).toEqual([
+      '/vote_seconds schema.out-of-range',
+    ]);
+    const { after_round: _after, ...noAfter } = base;
+    expect(errors('msm:main_lobby', noAfter)).toEqual(['/after_round schema.missing-field']);
   });
 });
 

@@ -1,7 +1,7 @@
 // MSM game kits, the element data of the games plugin's six kinds (ADR 0113 D2 to D7, frozen by
 // B549): `msm:world_setup`, `msm:one_block`, `msm:team`, `msm:objective`, `msm:timer` and
 // `msm:area`, and the Game and map Studio's `msm:game` and `msm:kit` (ADR 0132 D1 to D3, B722)
-// and `msm:story` (ADR 0132 D4, B741).
+// and `msm:story` (ADR 0132 D4, B741), and batch 3's `msm:main_lobby` (ADR 0132 D10, B881).
 // They are editor-only: `@msm/plugin-games` lowers them to plain data pack files
 // (functions, function tags, advancements, predicates, structure sets, world presets,
 // dimensions, biomes and lang), so the runtime never reads this format and the conformance
@@ -877,6 +877,28 @@ enum(string) MoreMechanicType {
 	Voting = "voting",
 }
 
+/// The mechanics batch 3 adds (ADR 0132 D12, B881; the B880 spike's K35 to K43), in the Game
+/// Studio's order after `MoreMechanicType`'s. Each is one lowering file and one Studio section,
+/// offered once its brief has made it work.
+enum(string) Batch3MechanicType {
+	/// Each team has a flag at home; carry the other team's flag to your base (Capture the flag).
+	Flag = "flag",
+	/// Hills that score for the team or player standing on them alone (King of the hill).
+	Hill = "hill",
+	/// A match of several rounds: best of three, five or seven (Duels).
+	Series = "series",
+	/// Players choose their kit from a menu.
+	KitChoice = "kit_choice",
+	/// Mines that fill up again with a mix of blocks (Prison).
+	Mines = "mines",
+	/// Items sold for money.
+	Selling = "selling",
+	/// Ranks bought with money, each opening more of the game (Prison).
+	Ranks = "ranks",
+	/// An island of their own for each player or team (Skyblock, One block).
+	OwnIslands = "own_islands",
+}
+
 /// What happens to a player with no hearts left.
 enum(string) HeartsAtZero {
 	/// They watch as a spectator until the next round.
@@ -1448,10 +1470,256 @@ dispatch msm:game_mechanic[voting] to struct VotingMechanic {
 	skip_own: boolean,
 }
 
+// Batch 3's mechanics (ADR 0132 D12, B881; the B880 spike's K35 to K43). Each lowers in its own
+// file once its brief has made it work.
+
+/// One team's flag.
+struct TeamFlag {
+	/// The team (an `msm:team` id of the project).
+	team: string @ 1..,
+	/// Where the flag's banner stands while it is at home.
+	at: BlockPos,
+	/// The team's base (an `msm:area` id of the project): a player of this team who walks in
+	/// carrying another team's flag captures it.
+	base: string @ 1..,
+}
+
+/// Fields of the `flag` mechanic: each team has a flag at home; a player of another team takes
+/// it by walking into its base and captures it by carrying it to their own (K35).
+dispatch msm:game_mechanic[flag] to struct FlagMechanic {
+	/// The flags, one a team, 2 to 8.
+	flags: [TeamFlag] @ 2..8,
+	/// Whether the carrier wears the flag's banner on their head.
+	worn: boolean,
+	/// Whether the carrier glows, so everyone sees them through walls.
+	glows: boolean,
+	/// How long a dropped flag lies before it goes home by itself, 1 to 300 seconds.
+	home_after_seconds: int @ 1..300,
+	/// Whether a teammate who touches a dropped flag sends it home at once.
+	teammate_returns: boolean,
+	/// Whether a capture counts only while the team's own flag is at home.
+	needs_own_flag_home: boolean,
+	/// The objective each team's captures are counted on (an `msm:objective` id of the project);
+	/// a `score_target` win by teams can read it.
+	captures: string @ 1..,
+}
+
+/// Who scores while a hill is held by more than one team or player.
+enum(string) HillContested {
+	/// Nobody scores.
+	Nobody = "nobody",
+	/// Everyone on it scores.
+	Everyone = "everyone",
+}
+
+/// Fields of the `hill` mechanic: hills that score for the team or player standing on them
+/// (K36).
+dispatch msm:game_mechanic[hill] to struct HillMechanic {
+	/// The hills (`msm:area` ids of the project), 1 to 3.
+	hills: [string @ 1..] @ 1..3,
+	/// The objective the points are counted on (an `msm:objective` id of the project).
+	points: string @ 1..,
+	/// The points a second for holding a hill, 1 to 100.
+	points_per_second: int @ 1..100,
+	/// Who scores on a hill held by more than one team or player.
+	contested: HillContested,
+	/// Whether a hill is held by players or by teams.
+	by: WinBy,
+	/// How long before the hill moves on to the next of `hills`, 5 to 600 seconds: only one
+	/// hill counts at a time. Absent means every hill counts and none moves.
+	move_seconds?: int @ 5..600,
+}
+
+/// Fields of the `series` mechanic: a match of several rounds, won by whoever wins more than
+/// half of them (K37).
+dispatch msm:game_mechanic[series] to struct SeriesMechanic {
+	/// The most rounds a match lasts: 3, 5 or 7 (an odd number, checked by the plugin
+	/// validators).
+	best_of: int @ 3..7,
+	/// Whether rounds are won by players or by teams.
+	by: WinBy,
+	/// The pause between rounds, 0 to 60 seconds.
+	seconds_between: int @ 0..60,
+	/// Whether the match's winner stays on and the next player in line comes in.
+	winner_stays: boolean,
+}
+
+/// One kit offered in the menu.
+struct KitOffer {
+	/// The kit (an `msm:kit` id of the project).
+	kit: string @ 1..,
+	/// The button's words; absent means the kit's own name.
+	name?: string @ 1..,
+	/// The item shown for it.
+	icon: #[id="item"] string,
+}
+
+/// When players choose their kit.
+enum(string) KitChoiceWhen {
+	/// Once, in the lobby.
+	Lobby = "lobby",
+	/// Before each round.
+	EachRound = "each_round",
+}
+
+/// Fields of the `kit_choice` mechanic: players choose their kit from a menu (a dialog whose
+/// buttons run `/trigger`, K38).
+dispatch msm:game_mechanic[kit_choice] to struct KitChoiceMechanic {
+	/// The kits offered, 2 to 8.
+	kits: [KitOffer] @ 2..8,
+	/// When players choose.
+	when: KitChoiceWhen,
+	/// The kit a player who did not choose gets (an `msm:kit` id of the project).
+	default_kit: string @ 1..,
+	/// How long players have to choose, 5 to 120 seconds.
+	choose_seconds: int @ 5..120,
+}
+
+/// One block of a mine's mix.
+struct MineBlock {
+	/// The block.
+	block: #[id="block"] string,
+	/// How likely it is, 1 to 100, against the mine's other blocks.
+	weight: int @ 1..100,
+}
+
+/// One mine.
+struct Mine {
+	/// The mine's name, as players see it.
+	name: string @ 1..,
+	/// The mine's box (an `msm:area` id of the project): at most 32,768 blocks (checked by the
+	/// plugin validators, K39).
+	area: string @ 1..,
+	/// The blocks it fills up with, 1 to 16.
+	blocks: [MineBlock] @ 1..16,
+	/// How often it fills up again, 30 to 3,600 seconds.
+	refill_seconds: int @ 30..3600,
+	/// It also fills up again once this share of it is mined, 10 to 100 per cent; absent means
+	/// only on the clock.
+	refill_share?: int @ 10..100,
+	/// Where players inside are moved before it fills up.
+	exit: BlockPos,
+	/// The lowest rank that may mine here (an `id` of the `ranks` mechanic's ranks); absent means
+	/// anyone.
+	least_rank?: string @ 1..,
+}
+
+/// Fields of the `mines` mechanic: mines that fill up again with a mix of blocks (K39).
+dispatch msm:game_mechanic[mines] to struct MinesMechanic {
+	/// The mines, 1 to 8.
+	mines: [Mine] @ 1..8,
+}
+
+/// One item's price.
+struct ItemPrice {
+	/// The item.
+	item: #[id="item"] string,
+	/// What one of it sells for, 1 to 1,000,000.
+	price: int @ 1..1000000,
+}
+
+/// A way to sell.
+enum(string) SellWay {
+	/// The command `/trigger <namespace>.msm_sell`.
+	Trigger = "trigger",
+	/// Walking into the sell area (checked once a second, GL31).
+	Area = "area",
+	/// Using or hitting a trader who stands still.
+	Person = "person",
+}
+
+/// Where a player's money is shown.
+enum(string) MoneyShows {
+	/// On the sidebar.
+	Sidebar = "sidebar",
+	/// Under the player's name.
+	BelowName = "below_name",
+	/// On the player's own action bar.
+	ActionBar = "action_bar",
+}
+
+/// Fields of the `selling` mechanic: items sold for money (K40).
+dispatch msm:game_mechanic[selling] to struct SellingMechanic {
+	/// The prices, 1 to 64 items.
+	prices: [ItemPrice] @ 1..64,
+	/// The objective money is kept on (an `msm:objective` id of the project).
+	money: string @ 1..,
+	/// The ways to sell, 1 to 3.
+	ways: [SellWay] @ 1..3,
+	/// The sell area, for the way `area` (an `msm:area` id of the project).
+	area?: string @ 1..,
+	/// Where the trader stands, for the way `person`.
+	person?: BlockPos,
+	/// Where money is shown; empty means nowhere.
+	shows: [MoneyShows] @ ..3,
+}
+
+/// One rank.
+struct Rank {
+	/// The rank's id, used by the mines: lower case letters, digits and `_`.
+	id: string @ 1..32,
+	/// The rank's name, as players see it under their names.
+	name: string @ 1..,
+	/// What it costs to rank up to it, 0 or more; the first rank, where everyone starts, costs
+	/// nothing.
+	price: int @ 0..,
+	/// The colour of its name.
+	colour: TeamColour,
+	/// A kit given when a player reaches it (an `msm:kit` id of the project).
+	kit?: string @ 1..,
+}
+
+/// What reaching the last rank does.
+enum(string) LastRank {
+	/// Nothing more.
+	Nothing = "nothing",
+	/// The player is free: sent to `free_at` with a title.
+	Free = "free",
+}
+
+/// Fields of the `ranks` mechanic: ranks bought with the `selling` mechanic's money by
+/// `/trigger <namespace>.msm_rankup`, shown under each player's name (K41).
+dispatch msm:game_mechanic[ranks] to struct RanksMechanic {
+	/// The ranks in order, 2 to 12; everyone starts at the first.
+	ranks: [Rank] @ 2..12,
+	/// What reaching the last rank does.
+	last: LastRank,
+	/// Where a free player is sent, for `last` `free`.
+	free_at?: BlockPos,
+}
+
+/// Whether each island is a player's or a team's.
+enum(string) IslandPer {
+	/// One island a player.
+	Player = "player",
+	/// One island a team.
+	Team = "team",
+}
+
+/// Fields of the `own_islands` mechanic: an island of their own for each player or team, placed
+/// on a grid when they first play (K43).
+dispatch msm:game_mechanic[own_islands] to struct OwnIslandsMechanic {
+	/// The island (a structure template id).
+	island: #[id="structure"] string,
+	/// Whether each island is a player's or a team's.
+	per: IslandPer,
+	/// Where the first island's corner goes.
+	origin: BlockPos,
+	/// The distance between islands' corners, 16 to 10,000 blocks.
+	step: int @ 16..10000,
+	/// How many islands in a row before the next row starts, 1 to 1,000.
+	columns: int @ 1..1000,
+	/// Where a player respawns, from the island's corner: one block above its top, in a free
+	/// block (GL32).
+	spawn: BlockPos,
+	/// Whether players can go back to their island with `/trigger <namespace>.msm_home`.
+	home: boolean,
+}
+
 /// One mechanic of a game, with its settings.
 struct Mechanic {
 	/// The mechanic.
-	type: (MechanicType | MoreMechanicType),
+	type: (MechanicType | MoreMechanicType | Batch3MechanicType),
 	...msm:game_mechanic[[type]],
 }
 
@@ -1475,6 +1743,24 @@ struct Game {
 	roles?: [Role] @ ..16,
 	/// The game's mechanics, each at most once (checked by the plugin validators).
 	mechanics: [Mechanic] @ ..32,
+	/// The main lobby the game is listed on (an `msm:main_lobby` id of the project). MSM writes it
+	/// from the main lobby's list of games before the game is lowered: never set it by hand.
+	behind?: string @ 1..,
+	/// What a round leaves as it is when it ends or is stopped (ADR 0132 D11); absent means a round
+	/// puts all of it back.
+	keeps?: [KeptChange] @ 1..4,
+}
+
+/// What a round changed that a game keeps on purpose (ADR 0132 D11, B880 K46).
+enum(string) KeptChange {
+	/// The world border's size, centre, damage, buffer and warning (a Lifesteal season).
+	Border = "border",
+	/// What the scoreboard shows on the sidebar, in the player list and under names.
+	DisplaySlots = "display_slots",
+	/// The spawn points a round set for players.
+	SpawnPoints = "spawn_points",
+	/// The entities a round summoned, such as traders.
+	Summoned = "summoned",
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1719,4 +2005,88 @@ struct Story {
 	steps: [StoryStep] @ 1..64,
 	/// Whether a player can start it again once it is finished.
 	repeatable: boolean,
+}
+
+// ---------------------------------------------------------------------------------------------
+// msm:main_lobby (ADR 0132 D10, B881; the B880 spike's K44 and K45)
+// ---------------------------------------------------------------------------------------------
+
+/// One game on the main lobby.
+struct MainLobbyGame {
+	/// The game (an `msm:game` id of the project).
+	game: string @ 1..,
+	/// The name players see; absent means the game's own name.
+	name?: string @ 1..,
+	/// The item shown for the game in the menu and on the board.
+	icon: #[id="item"] string,
+	/// The game's pad (an `msm:area` id of the project): walking onto it chooses the game, for
+	/// `choose` `walk`.
+	pad?: string @ 1..,
+}
+
+/// How players choose the next game.
+enum(string) MainLobbyChoose {
+	/// By walking onto a game's pad; the pad with the most players wins.
+	Walk = "walk",
+	/// From a menu, opened by an item kept in the hotbar (a carrot on a stick drawn as a
+	/// compass, GL36).
+	Menu = "menu",
+	/// By a vote; the most votes when the time runs out wins.
+	Vote = "vote",
+	/// The games take turns.
+	InOrder = "in_order",
+}
+
+/// Where everyone goes after a round.
+enum(string) MainLobbyAfter {
+	/// Back to the main lobby, to choose again.
+	BackHere = "back_here",
+	/// Straight into the next game in the list.
+	NextInOrder = "next_in_order",
+}
+
+/// The menu item, for `choose` `menu`.
+struct MainLobbyMenuItem {
+	/// The item's name, as players see it.
+	name: string @ 1..,
+	/// The hotbar slot it is kept in, 0 to 8.
+	slot: int @ 0..8,
+}
+
+/// A board on the sidebar with each game and its players or votes.
+struct MainLobbyBoard {
+	/// The board's title.
+	title: string @ 1..,
+}
+
+/// A main lobby (ADR 0132 D10): the place a mod with several games starts from, where players
+/// choose the next game. One game plays at a time and the others are held. The list of games is
+/// the only place a game is put behind the lobby: MSM writes each game's `behind` from it. It
+/// lowers to data pack files only, and at most one is in a mod (checked by the plugin
+/// validators).
+struct MainLobby {
+	/// The main lobby's name, as players see it.
+	name: string @ 1..,
+	/// Where players wait.
+	spawn: BlockPos,
+	/// The main lobby's area (an `msm:area` id of the project); players who walk out of it are
+	/// put back.
+	area?: string @ 1..,
+	/// A building placed for the main lobby.
+	building?: AreaStructure,
+	/// The games, 2 to 12, in order.
+	games: [MainLobbyGame] @ 2..12,
+	/// How players choose the next game.
+	choose: MainLobbyChoose,
+	/// The menu item, for `choose` `menu`; absent means a compass called "Choose a game" in the
+	/// last hotbar slot.
+	menu_item?: MainLobbyMenuItem,
+	/// How long a vote lasts, 5 to 300 seconds, for `choose` `vote`.
+	vote_seconds?: int @ 5..300,
+	/// Where everyone goes after a round.
+	after_round: MainLobbyAfter,
+	/// A board on the sidebar; absent means none.
+	board?: MainLobbyBoard,
+	/// A line said to each player who arrives; absent means none.
+	welcome?: string @ 1..,
 }

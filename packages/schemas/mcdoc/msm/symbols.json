@@ -19727,6 +19727,52 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::Batch3MechanicType": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Each team has a flag at home; carry the other team's flag to your base (Capture the flag).",
+          "identifier": "Flag",
+          "value": "flag"
+        },
+        {
+          "desc": "Hills that score for the team or player standing on them alone (King of the hill).",
+          "identifier": "Hill",
+          "value": "hill"
+        },
+        {
+          "desc": "A match of several rounds: best of three, five or seven (Duels).",
+          "identifier": "Series",
+          "value": "series"
+        },
+        {
+          "desc": "Players choose their kit from a menu.",
+          "identifier": "KitChoice",
+          "value": "kit_choice"
+        },
+        {
+          "desc": "Mines that fill up again with a mix of blocks (Prison).",
+          "identifier": "Mines",
+          "value": "mines"
+        },
+        {
+          "desc": "Items sold for money.",
+          "identifier": "Selling",
+          "value": "selling"
+        },
+        {
+          "desc": "Ranks bought with money, each opening more of the game (Prison).",
+          "identifier": "Ranks",
+          "value": "ranks"
+        },
+        {
+          "desc": "An island of their own for each player or team (Skyblock, One block).",
+          "identifier": "OwnIslands",
+          "value": "own_islands"
+        }
+      ]
+    },
     "::msm::games::BlankNumberFormat": {
       "fields": [],
       "kind": "struct"
@@ -20491,6 +20537,85 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::FlagMechanic": {
+      "fields": [
+        {
+          "desc": "The flags, one a team, 2 to 8.",
+          "key": "flags",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::TeamFlag"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 8,
+              "min": 2
+            }
+          }
+        },
+        {
+          "desc": "Whether the carrier wears the flag's banner on their head.",
+          "key": "worn",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Whether the carrier glows, so everyone sees them through walls.",
+          "key": "glows",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "How long a dropped flag lies before it goes home by itself, 1 to 300 seconds.",
+          "key": "home_after_seconds",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 300,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Whether a teammate who touches a dropped flag sends it home at once.",
+          "key": "teammate_returns",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Whether a capture counts only while the team's own flag is at home.",
+          "key": "needs_own_flag_home",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "The objective each team's captures are counted on (an `msm:objective` id of the project);\na `score_target` win by teams can read it.",
+          "key": "captures",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::FlatLayer": {
       "fields": [
         {
@@ -20763,6 +20888,37 @@
             "lengthRange": {
               "kind": 0,
               "max": 32
+            }
+          }
+        },
+        {
+          "desc": "The main lobby the game is listed on (an `msm:main_lobby` id of the project). MSM writes it\nfrom the main lobby's list of games before the game is lowered: never set it by hand.",
+          "key": "behind",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What a round leaves as it is when it ends or is stopped (ADR 0132 D11); absent means a round\nputs all of it back.",
+          "key": "keeps",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::KeptChange"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
             }
           }
         }
@@ -21481,6 +21637,184 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::HillContested": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Nobody scores.",
+          "identifier": "Nobody",
+          "value": "nobody"
+        },
+        {
+          "desc": "Everyone on it scores.",
+          "identifier": "Everyone",
+          "value": "everyone"
+        }
+      ]
+    },
+    "::msm::games::HillMechanic": {
+      "fields": [
+        {
+          "desc": "The hills (`msm:area` ids of the project), 1 to 3.",
+          "key": "hills",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "string",
+              "lengthRange": {
+                "kind": 0,
+                "min": 1
+              }
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The objective the points are counted on (an `msm:objective` id of the project).",
+          "key": "points",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The points a second for holding a hill, 1 to 100.",
+          "key": "points_per_second",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Who scores on a hill held by more than one team or player.",
+          "key": "contested",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::HillContested"
+          }
+        },
+        {
+          "desc": "Whether a hill is held by players or by teams.",
+          "key": "by",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::WinBy"
+          }
+        },
+        {
+          "desc": "How long before the hill moves on to the next of `hills`, 5 to 600 seconds: only one\nhill counts at a time. Absent means every hill counts and none moves.",
+          "key": "move_seconds",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 600,
+              "min": 5
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::IslandPer": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "One island a player.",
+          "identifier": "Player",
+          "value": "player"
+        },
+        {
+          "desc": "One island a team.",
+          "identifier": "Team",
+          "value": "team"
+        }
+      ]
+    },
+    "::msm::games::ItemPrice": {
+      "fields": [
+        {
+          "desc": "The item.",
+          "key": "item",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "What one of it sells for, 1 to 1,000,000.",
+          "key": "price",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 1000000,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::KeptChange": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The world border's size, centre, damage, buffer and warning (a Lifesteal season).",
+          "identifier": "Border",
+          "value": "border"
+        },
+        {
+          "desc": "What the scoreboard shows on the sidebar, in the player list and under names.",
+          "identifier": "DisplaySlots",
+          "value": "display_slots"
+        },
+        {
+          "desc": "The spawn points a round set for players.",
+          "identifier": "SpawnPoints",
+          "value": "spawn_points"
+        },
+        {
+          "desc": "The entities a round summoned, such as traders.",
+          "identifier": "Summoned",
+          "value": "summoned"
+        }
+      ]
+    },
     "::msm::games::Kit": {
       "fields": [
         {
@@ -21604,6 +21938,78 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::KitChoiceMechanic": {
+      "fields": [
+        {
+          "desc": "The kits offered, 2 to 8.",
+          "key": "kits",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::KitOffer"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 8,
+              "min": 2
+            }
+          }
+        },
+        {
+          "desc": "When players choose.",
+          "key": "when",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::KitChoiceWhen"
+          }
+        },
+        {
+          "desc": "The kit a player who did not choose gets (an `msm:kit` id of the project).",
+          "key": "default_kit",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "How long players have to choose, 5 to 120 seconds.",
+          "key": "choose_seconds",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 120,
+              "min": 5
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::KitChoiceWhen": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Once, in the lobby.",
+          "identifier": "Lobby",
+          "value": "lobby"
+        },
+        {
+          "desc": "Before each round.",
+          "identifier": "EachRound",
+          "value": "each_round"
+        }
+      ]
+    },
     "::msm::games::KitEffect": {
       "fields": [
         {
@@ -21706,6 +22112,56 @@
           "kind": "pair",
           "optional": true,
           "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::KitOffer": {
+      "fields": [
+        {
+          "desc": "The kit (an `msm:kit` id of the project).",
+          "key": "kit",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The button's words; absent means the kit's own name.",
+          "key": "name",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The item shown for it.",
+          "key": "icon",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
             "kind": "string"
           }
         }
@@ -21852,6 +22308,22 @@
         }
       ],
       "kind": "struct"
+    },
+    "::msm::games::LastRank": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Nothing more.",
+          "identifier": "Nothing",
+          "value": "nothing"
+        },
+        {
+          "desc": "The player is free: sent to `free_at` with a title.",
+          "identifier": "Free",
+          "value": "free"
+        }
+      ]
     },
     "::msm::games::LastStandingWin": {
       "fields": [
@@ -22232,6 +22704,289 @@
       ],
       "kind": "struct"
     },
+    "::msm::games::MainLobby": {
+      "fields": [
+        {
+          "desc": "The main lobby's name, as players see it.",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Where players wait.",
+          "key": "spawn",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The main lobby's area (an `msm:area` id of the project); players who walk out of it are\nput back.",
+          "key": "area",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "A building placed for the main lobby.",
+          "key": "building",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::AreaStructure"
+          }
+        },
+        {
+          "desc": "The games, 2 to 12, in order.",
+          "key": "games",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::MainLobbyGame"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 12,
+              "min": 2
+            }
+          }
+        },
+        {
+          "desc": "How players choose the next game.",
+          "key": "choose",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::MainLobbyChoose"
+          }
+        },
+        {
+          "desc": "The menu item, for `choose` `menu`; absent means a compass called \"Choose a game\" in the\nlast hotbar slot.",
+          "key": "menu_item",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::MainLobbyMenuItem"
+          }
+        },
+        {
+          "desc": "How long a vote lasts, 5 to 300 seconds, for `choose` `vote`.",
+          "key": "vote_seconds",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 300,
+              "min": 5
+            }
+          }
+        },
+        {
+          "desc": "Where everyone goes after a round.",
+          "key": "after_round",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::MainLobbyAfter"
+          }
+        },
+        {
+          "desc": "A board on the sidebar; absent means none.",
+          "key": "board",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::MainLobbyBoard"
+          }
+        },
+        {
+          "desc": "A line said to each player who arrives; absent means none.",
+          "key": "welcome",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::MainLobbyAfter": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Back to the main lobby, to choose again.",
+          "identifier": "BackHere",
+          "value": "back_here"
+        },
+        {
+          "desc": "Straight into the next game in the list.",
+          "identifier": "NextInOrder",
+          "value": "next_in_order"
+        }
+      ]
+    },
+    "::msm::games::MainLobbyBoard": {
+      "fields": [
+        {
+          "desc": "The board's title.",
+          "key": "title",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::MainLobbyChoose": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "By walking onto a game's pad; the pad with the most players wins.",
+          "identifier": "Walk",
+          "value": "walk"
+        },
+        {
+          "desc": "From a menu, opened by an item kept in the hotbar (a carrot on a stick drawn as a\ncompass, GL36).",
+          "identifier": "Menu",
+          "value": "menu"
+        },
+        {
+          "desc": "By a vote; the most votes when the time runs out wins.",
+          "identifier": "Vote",
+          "value": "vote"
+        },
+        {
+          "desc": "The games take turns.",
+          "identifier": "InOrder",
+          "value": "in_order"
+        }
+      ]
+    },
+    "::msm::games::MainLobbyGame": {
+      "fields": [
+        {
+          "desc": "The game (an `msm:game` id of the project).",
+          "key": "game",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The name players see; absent means the game's own name.",
+          "key": "name",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The item shown for the game in the menu and on the board.",
+          "key": "icon",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "item"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "The game's pad (an `msm:area` id of the project): walking onto it chooses the game, for\n`choose` `walk`.",
+          "key": "pad",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::MainLobbyMenuItem": {
+      "fields": [
+        {
+          "desc": "The item's name, as players see it.",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The hotbar slot it is kept in, 0 to 8.",
+          "key": "slot",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 8,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::Mechanic": {
       "fields": [
         {
@@ -22248,6 +23003,10 @@
               {
                 "kind": "reference",
                 "path": "::msm::games::MoreMechanicType"
+              },
+              {
+                "kind": "reference",
+                "path": "::msm::games::Batch3MechanicType"
               }
             ]
           }
@@ -22326,6 +23085,182 @@
           "desc": "Which kit players get at the start and at a respawn.",
           "identifier": "KitOn",
           "value": "kit_on"
+        }
+      ]
+    },
+    "::msm::games::Mine": {
+      "fields": [
+        {
+          "desc": "The mine's name, as players see it.",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The mine's box (an `msm:area` id of the project): at most 32,768 blocks (checked by the\nplugin validators, K39).",
+          "key": "area",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The blocks it fills up with, 1 to 16.",
+          "key": "blocks",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::MineBlock"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "How often it fills up again, 30 to 3,600 seconds.",
+          "key": "refill_seconds",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 3600,
+              "min": 30
+            }
+          }
+        },
+        {
+          "desc": "It also fills up again once this share of it is mined, 10 to 100 per cent; absent means\nonly on the clock.",
+          "key": "refill_share",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 10
+            }
+          }
+        },
+        {
+          "desc": "Where players inside are moved before it fills up.",
+          "key": "exit",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The lowest rank that may mine here (an `id` of the `ranks` mechanic's ranks); absent means\nanyone.",
+          "key": "least_rank",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::MineBlock": {
+      "fields": [
+        {
+          "desc": "The block.",
+          "key": "block",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "block"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "How likely it is, 1 to 100, against the mine's other blocks.",
+          "key": "weight",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::MinesMechanic": {
+      "fields": [
+        {
+          "desc": "The mines, 1 to 8.",
+          "key": "mines",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::Mine"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 8,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::MoneyShows": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "On the sidebar.",
+          "identifier": "Sidebar",
+          "value": "sidebar"
+        },
+        {
+          "desc": "Under the player's name.",
+          "identifier": "BelowName",
+          "value": "below_name"
+        },
+        {
+          "desc": "On the player's own action bar.",
+          "identifier": "ActionBar",
+          "value": "action_bar"
         }
       ]
     },
@@ -22961,6 +23896,92 @@
         }
       ]
     },
+    "::msm::games::OwnIslandsMechanic": {
+      "fields": [
+        {
+          "desc": "The island (a structure template id).",
+          "key": "island",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "structure"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Whether each island is a player's or a team's.",
+          "key": "per",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::IslandPer"
+          }
+        },
+        {
+          "desc": "Where the first island's corner goes.",
+          "key": "origin",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The distance between islands' corners, 16 to 10,000 blocks.",
+          "key": "step",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 10000,
+              "min": 16
+            }
+          }
+        },
+        {
+          "desc": "How many islands in a row before the next row starts, 1 to 1,000.",
+          "key": "columns",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 1000,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Where a player respawns, from the island's corner: one block above its top, in a free\nblock (GL32).",
+          "key": "spawn",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "Whether players can go back to their island with `/trigger <namespace>.msm_home`.",
+          "key": "home",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::games::PersonLook": {
       "enumKind": "string",
       "kind": "enum",
@@ -23150,6 +24171,111 @@
           "kind": "pair",
           "type": {
             "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::Rank": {
+      "fields": [
+        {
+          "desc": "The rank's id, used by the mines: lower case letters, digits and `_`.",
+          "key": "id",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "max": 32,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The rank's name, as players see it under their names.",
+          "key": "name",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "What it costs to rank up to it, 0 or more; the first rank, where everyone starts, costs\nnothing.",
+          "key": "price",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "The colour of its name.",
+          "key": "colour",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::TeamColour"
+          }
+        },
+        {
+          "desc": "A kit given when a player reaches it (an `msm:kit` id of the project).",
+          "key": "kit",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::RanksMechanic": {
+      "fields": [
+        {
+          "desc": "The ranks in order, 2 to 12; everyone starts at the first.",
+          "key": "ranks",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::Rank"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 12,
+              "min": 2
+            }
+          }
+        },
+        {
+          "desc": "What reaching the last rank does.",
+          "key": "last",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::LastRank"
+          }
+        },
+        {
+          "desc": "Where a free player is sent, for `last` `free`.",
+          "key": "free_at",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
           }
         }
       ],
@@ -23664,6 +24790,165 @@
           "type": {
             "kind": "reference",
             "path": "::msm::games::SecretAtDeath"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::SellWay": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The command `/trigger <namespace>.msm_sell`.",
+          "identifier": "Trigger",
+          "value": "trigger"
+        },
+        {
+          "desc": "Walking into the sell area (checked once a second, GL31).",
+          "identifier": "Area",
+          "value": "area"
+        },
+        {
+          "desc": "Using or hitting a trader who stands still.",
+          "identifier": "Person",
+          "value": "person"
+        }
+      ]
+    },
+    "::msm::games::SellingMechanic": {
+      "fields": [
+        {
+          "desc": "The prices, 1 to 64 items.",
+          "key": "prices",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::ItemPrice"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The objective money is kept on (an `msm:objective` id of the project).",
+          "key": "money",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The ways to sell, 1 to 3.",
+          "key": "ways",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::SellWay"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The sell area, for the way `area` (an `msm:area` id of the project).",
+          "key": "area",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Where the trader stands, for the way `person`.",
+          "key": "person",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "Where money is shown; empty means nowhere.",
+          "key": "shows",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::games::MoneyShows"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::SeriesMechanic": {
+      "fields": [
+        {
+          "desc": "The most rounds a match lasts: 3, 5 or 7 (an odd number, checked by the plugin\nvalidators).",
+          "key": "best_of",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 7,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "Whether rounds are won by players or by teams.",
+          "key": "by",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::WinBy"
+          }
+        },
+        {
+          "desc": "The pause between rounds, 0 to 60 seconds.",
+          "key": "seconds_between",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 60,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Whether the match's winner stays on and the next player in line comes in.",
+          "key": "winner_stays",
+          "kind": "pair",
+          "type": {
+            "kind": "boolean"
           }
         }
       ],
@@ -24841,6 +26126,44 @@
           "value": "reset"
         }
       ]
+    },
+    "::msm::games::TeamFlag": {
+      "fields": [
+        {
+          "desc": "The team (an `msm:team` id of the project).",
+          "key": "team",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Where the flag's banner stands while it is at home.",
+          "key": "at",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The team's base (an `msm:area` id of the project): a player of this team who walks in\ncarrying another team's flag captures it.",
+          "key": "base",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::games::TeleportDoes": {
       "fields": [
@@ -34706,6 +36029,10 @@
         "kind": "reference",
         "path": "::msm::games::FallOutMechanic"
       },
+      "flag": {
+        "kind": "reference",
+        "path": "::msm::games::FlagMechanic"
+      },
       "floor": {
         "kind": "reference",
         "path": "::msm::games::FloorMechanic"
@@ -34730,6 +36057,14 @@
         "kind": "reference",
         "path": "::msm::games::HeartsMechanic"
       },
+      "hill": {
+        "kind": "reference",
+        "path": "::msm::games::HillMechanic"
+      },
+      "kit_choice": {
+        "kind": "reference",
+        "path": "::msm::games::KitChoiceMechanic"
+      },
       "kit_on": {
         "kind": "reference",
         "path": "::msm::games::KitOnMechanic"
@@ -34738,13 +36073,33 @@
         "kind": "reference",
         "path": "::msm::games::LootRefillMechanic"
       },
+      "mines": {
+        "kind": "reference",
+        "path": "::msm::games::MinesMechanic"
+      },
+      "own_islands": {
+        "kind": "reference",
+        "path": "::msm::games::OwnIslandsMechanic"
+      },
       "plots": {
         "kind": "reference",
         "path": "::msm::games::PlotsMechanic"
       },
+      "ranks": {
+        "kind": "reference",
+        "path": "::msm::games::RanksMechanic"
+      },
       "secret_roles": {
         "kind": "reference",
         "path": "::msm::games::SecretRolesMechanic"
+      },
+      "selling": {
+        "kind": "reference",
+        "path": "::msm::games::SellingMechanic"
+      },
+      "series": {
+        "kind": "reference",
+        "path": "::msm::games::SeriesMechanic"
       },
       "shop": {
         "kind": "reference",
@@ -35552,5 +36907,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:02ad8cdb85cef6e74588107b57b65f54798e8e02b76200f26cbf1583000b62a0"
+  "ref": "msm-mcdoc:sha256:2e8b4847258376a86a9ecfe1f884fd3f0d9f8f9f207eea6860ab731c4f7f84fb"
 }
