@@ -13945,3 +13945,16 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 **Next**
 - The main session reviews the 6c changes and the draft amendment notes, then starts B881 and B882.
 - B883 (or whoever owns `first-join.ts`) fixes the late joiner's game mode; the hand-back of K46 joins the round engine's reset.
+
+## 2026-12-05 — main session — 1.5.18's CI: the community games' parity runs
+
+**What**
+- 1.5.18's CI failed twice on the 26.4 parity runs of `fixtures/sample-community-games`: Murder mystery's placed command block chain did not run within 10 ticks, then Sky battles' island chest had no loot table. Cause: the GameTest server forces only the test box's chunks, its simulation distance is 0 and a teleport does not move a player's chunk ticket (engine-mod/CLAUDE.md), so the games' own commands near the origin (templates, `data merge block`, a command block's scheduled tick) worked or failed by whether a chunk happened to be loaded and ticking.
+- `SampleCommunityGamesParityTest.steps` now force-loads the chunks within 5 of the origin (every arena, island, lobby and border of the fixture lies inside) and waits until they tick before a test's first step; Murder mystery's chain also waits for its chunk to tick. A server players play on keeps these chunks loaded round its players.
+- Checked locally on 26.4 as CI runs it: all twelve games on the content jar and on the vanilla pack, 24 runs, 50 tests passed. The parity mod compiles on 26.3 and 26.4.
+
+**Decisions**
+- The force-load stays in the harness, not in the games: a real server has players near the arena.
+
+**Next**
+- 1.5.18 cut again on this commit; Game Studio batch 3 wave C1 (B881, B882) running.
