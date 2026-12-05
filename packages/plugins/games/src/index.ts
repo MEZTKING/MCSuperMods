@@ -1,5 +1,6 @@
 /**
- * `@msm/plugin-games`: built-in MSM plugin (ADR 0113): the six games kinds.
+ * `@msm/plugin-games`: built-in MSM plugin (ADR 0113): the six games kinds, and the Game and map
+ * Studio's kinds (ADR 0132).
  */
 import { definePlugin } from '@msm/plugin-api';
 import { gamesKinds } from './kinds/index';
@@ -18,6 +19,8 @@ export {
   gamesKinds,
   KIT_KIND_LISTED,
   kitKind,
+  MAIN_LOBBY_KIND_LISTED,
+  mainLobbyKind,
   objectiveKind,
   oneBlockKind,
   STORY_KIND_LISTED,
@@ -30,9 +33,11 @@ export { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from './lowering/generate
 export {
   BORDER_2_LISTED,
   type GameLoweringContext,
+  gameRoundObjective,
   LOBBY_2_LISTED,
   lowerGame,
   lowerKit,
+  lowerMainLobby,
   lowerMechanic,
   lowerStory,
   MECHANIC_LISTED,
@@ -40,6 +45,9 @@ export {
   MECHANIC_TYPES,
   type MechanicLowering,
   type MechanicType,
+  mainLobbyExpander,
+  mainLobbyGeneratedIds,
+  mainLobbyPatches,
   WIN_LISTED,
 } from './lowering/index';
 export {
@@ -72,8 +80,9 @@ export {
 export { piecesTemplates } from './templates/pieces';
 export { worldSetupTemplates } from './templates/world-setup';
 export { gamesValidators } from './validators';
-export { gameValidator } from './validators-game';
+export { gameValidator, KEEPS_LISTED } from './validators-game';
 export { kitValidator } from './validators-kit';
+export { mainLobbyValidator } from './validators-main-lobby';
 export {
   MECHANIC_CHECKS,
   type MechanicCheck,
@@ -91,6 +100,7 @@ export { STORY_PROBLEM_CODES, storyValidator } from './validators-story';
 export { worldSetupValidators } from './validators-world-setup';
 
 import { floorAreaExpander } from './lowering/game/mechanics/floor';
+import { mainLobbyExpander } from './lowering/main-lobby/expander';
 
 export default definePlugin({
   id: 'msm.games',
@@ -100,7 +110,8 @@ export default definePlugin({
     elementKinds: [...gamesKinds],
     validators: [...gamesValidators, ...piecesValidators, ...worldSetupValidators],
     elementTemplates: [...piecesTemplates, ...worldSetupTemplates],
-    // The floor mechanic's area corners, copied onto the game before lowering (B726).
-    projectExpanders: [floorAreaExpander],
+    // The floor mechanic's area corners, copied onto the game before lowering (B726), and each
+    // game's `behind`, written from the main lobby that lists it (B881; no patch until B886).
+    projectExpanders: [floorAreaExpander, mainLobbyExpander],
   },
 });

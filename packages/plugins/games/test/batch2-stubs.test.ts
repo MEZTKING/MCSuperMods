@@ -171,7 +171,8 @@ describe('batch 2 shared points (B741)', () => {
   });
 
   it('knows every batch 2 mechanic, each unlisted one lowering to nothing and not ready', async () => {
-    expect(MECHANIC_TYPES.slice(11)).toEqual([...BATCH_2_MECHANICS]);
+    // Batch 3's eight follow batch 2's eleven (B881, `batch3-stubs.test.ts`).
+    expect(MECHANIC_TYPES.slice(11, 22)).toEqual([...BATCH_2_MECHANICS]);
     const game = sampleGame();
     const context = { element: game, namespace: 'demo', target };
     for (const type of BATCH_2_MECHANICS) {

@@ -5,7 +5,9 @@
  * the `hearts` mechanic B722 left to validators (withdraw needs the Heart item, the fields "at
  * zero" needs) are here. Codes:
  *
- * - `games.too-many-games` (error): a second game in the project; a mod has one (D6).
+ * - `games.too-many-games` (error): a second game in the project; a mod has one (D6). Once
+ *   `msm:main_lobby` is listed (B889, ADR 0132 D10), a game a main lobby lists (its `behind`
+ *   written by the main lobby's expander) is not counted; B886 adds the main lobby's own checks.
  * - `games.game.players` (error): a game whose fewest players are more than its most.
  * - `games.game.never-ends` (error): a game in rounds with no way to end: no win condition and
  *   no length.
@@ -41,6 +43,12 @@
  * fields (team areas, ready, board) are checked in `validators-lobby.ts` (B745), with their
  * references here; the border's `damage` and `warning` report `games.not-ready`
  * (`validators-mechanics/not-ready.ts`) until B746 makes them work.
+ *
+ * Batch 3's parts (B881's dispatch lines): its eight mechanics' checks are in
+ * `validators-mechanics/` like the others (run through `MECHANIC_CHECKS`); the game's `behind`
+ * reports `games.not-ready` while `msm:main_lobby` is unlisted, and its `keeps` while
+ * {@link KEEPS_LISTED} is `false` (B883 hands the world back and sets it); a project objective
+ * whose path starts with one of `GAME_RESERVED_OBJECTIVE_PREFIXES` is `games.game.reserved-name`.
  */
 import type {
   Element,
@@ -51,15 +59,27 @@ import type {
   ValidationInput,
 } from '@msm/plugin-api';
 import { gameKind } from './kinds/game';
+import { MAIN_LOBBY_KIND_LISTED } from './kinds/main-lobby';
 import { BORDER_2_LISTED } from './lowering/game/mechanics/border';
 import { MECHANIC_TYPES, type MechanicType } from './lowering/game/mechanics/index';
-import { GAME_RESERVED_OBJECTIVE_PATHS, isRoleId } from './lowering/game/names';
+import {
+  GAME_RESERVED_OBJECTIVE_PATHS,
+  GAME_RESERVED_OBJECTIVE_PREFIXES,
+  isRoleId,
+} from './lowering/game/names';
 import { blockPos, dataOf, isRecord } from './lowering/shared-functions';
 import { checkLobby, checkLobbyNames } from './validators-lobby';
 import { MECHANIC_CHECKS } from './validators-mechanics/index';
 import { notReady } from './validators-mechanics/not-ready';
 import { checkFirstToFinishWin } from './validators-wins/first-to-finish';
 import { checkMostPointsWin } from './validators-wins/most-points';
+
+/**
+ * Whether a round hands the world back and a game's `keeps` says what it keeps (ADR 0132 D11):
+ * `false` until B883 makes the round put back what it changed. While it is `false`, a game's
+ * `keeps` reports `games.not-ready`.
+ */
+export const KEEPS_LISTED = false;
 
 /** Every code the game validator reports itself (the mechanics' checks add their own). */
 export const GAME_PROBLEM_CODES = Object.freeze([
@@ -148,10 +168,16 @@ function winsOf(game: Element): { win: JsonObject; path: string }[] {
 
 /**
  * Batch 2's fields of the border while they do nothing yet (B746 lowers them and replaces these
- * lines with its checks). The lobby's fields work since B745 (`validators-lobby.ts`).
+ * lines with its checks). The lobby's fields work since B745 (`validators-lobby.ts`). Batch 3's
+ * `behind` (B886) and `keeps` (B883) while theirs are unlisted.
  */
 function notReadyFields(game: Element): Problem[] {
   const problems: Problem[] = [];
+  const data = dataOf(game.data);
+  if (!MAIN_LOBBY_KIND_LISTED && data.behind !== undefined)
+    problems.push(notReady(game.id, '/behind', 'A main lobby'));
+  if (!KEEPS_LISTED && data.keeps !== undefined)
+    problems.push(notReady(game.id, '/keeps', 'What a round keeps'));
   if (!BORDER_2_LISTED) {
     for (const { mechanic, path } of mechanicsOf(game)) {
       if (mechanic.type !== 'border') continue;
@@ -470,7 +496,12 @@ export const gameValidator: ProjectValidator = {
   validate: (input) => {
     const problems: Problem[] = [];
     const games = input.elements.filter((element) => element.kind === gameKind.id);
-    games.forEach((game, i) => {
+    // A game a main lobby lists is not counted once the kind is listed (ADR 0132 D10).
+    const counted = games.filter(
+      (game) => !(MAIN_LOBBY_KIND_LISTED && typeof dataOf(game.data).behind === 'string'),
+    );
+    games.forEach((game) => {
+      const i = counted.indexOf(game);
       if (i > 0) {
         problems.push(
           problem(
@@ -478,7 +509,7 @@ export const gameValidator: ProjectValidator = {
             'games.too-many-games',
             game,
             undefined,
-            `A mod has one game, and this is number ${i + 1} (${games[0]?.id} is the first). Make it its own mod, or join the two.`,
+            `A mod has one game, and this is number ${i + 1} (${counted[0]?.id} is the first). Make it its own mod, or join the two.`,
           ),
         );
       }
@@ -501,7 +532,10 @@ export const gameValidator: ProjectValidator = {
       problems.push(...checkLobbyNames(input.elements));
       for (const objective of input.elements.filter((element) => element.kind === OBJECTIVE)) {
         const path = objective.id.slice(objective.id.indexOf(':') + 1);
-        if (GAME_RESERVED_OBJECTIVE_PATHS.includes(path)) {
+        if (
+          GAME_RESERVED_OBJECTIVE_PATHS.includes(path) ||
+          GAME_RESERVED_OBJECTIVE_PREFIXES.some((prefix) => path.startsWith(prefix))
+        ) {
           problems.push(
             problem(
               'error',

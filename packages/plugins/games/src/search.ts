@@ -10,9 +10,13 @@
  * mechanic ({@link MECHANIC_SEARCH}) are written now and joined to {@link SEARCH} by
  * {@link searchDataWith} only once the story's kind or the mechanic is listed, so nothing new is
  * found before it can be made and the search's golden queries do not move.
+ *
+ * Batch 3 (ADR 0132 D10, D12; B881): the words of `msm:main_lobby` ({@link MAIN_LOBBY_SEARCH}) and
+ * of its eight mechanics (in {@link MECHANIC_SEARCH}) the same way, joined once listed.
  */
 
 import type { PluginSearchData, SearchWordGroup } from '@msm/plugin-api';
+import { MAIN_LOBBY_KIND_LISTED } from './kinds/main-lobby';
 import { STORY_KIND_LISTED } from './kinds/story';
 import { MECHANIC_LISTED, type MechanicType } from './lowering/game/mechanics/index';
 
@@ -236,9 +240,36 @@ export const STORY_SEARCH: {
   ],
 };
 
+/** The words of `msm:main_lobby` (ADR 0132 D10), joined once B889 lists the kind. */
+export const MAIN_LOBBY_SEARCH: {
+  readonly words: readonly SearchWordGroup[];
+  readonly keywords: readonly string[];
+} = {
+  words: [
+    {
+      idea: 'main lobby',
+      same: ['hub', 'game hub', 'server hub', 'lobby of games', 'game selector'],
+      near: ['several games', 'more than one game', 'choose a game', 'game menu'],
+      phrases: ['pick a game', 'vote for the next game', 'walk onto a pad'],
+      misspellings: ['main loby', 'mainlobby'],
+    },
+  ],
+  keywords: [
+    'main lobby',
+    'hub',
+    'several games',
+    'choose a game',
+    'game menu',
+    'vote',
+    'pads',
+    'game selector',
+  ],
+};
+
 /**
- * The words of batch 2's mechanics (ADR 0132 D2), each group joined once its mechanic is listed
- * (B746 to B748). Batch 1's mechanics have no words of their own: their games' words carry them.
+ * The words of batch 2's and batch 3's mechanics (ADR 0132 D2, D12), each group joined once its
+ * mechanic is listed (B746 to B748, B884 to B888). Batch 1's mechanics have no words of their own:
+ * their games' words carry them.
  */
 export const MECHANIC_SEARCH: Readonly<Partial<Record<MechanicType, readonly SearchWordGroup[]>>> =
   {
@@ -320,23 +351,87 @@ export const MECHANIC_SEARCH: Readonly<Partial<Record<MechanicType, readonly Sea
         near: ['best build wins'],
       },
     ],
+    // Batch 3 (B881).
+    flag: [
+      {
+        idea: 'team flag',
+        same: ['flags', 'steal the flag', 'banner flag', 'flag carrier', 'carry the flag'],
+        near: ['capture the flag', 'ctf', 'captures'],
+      },
+    ],
+    hill: [
+      {
+        idea: 'hill to hold',
+        same: ['hold the hill', 'control point', 'capture point', 'hold the zone'],
+        near: ['king of the hill', 'koth', 'zone control'],
+      },
+    ],
+    series: [
+      {
+        idea: 'best of three',
+        same: ['best of 3', 'best of five', 'match', 'series', 'rounds in a match'],
+        near: ['winner stays on', 'rematch'],
+      },
+    ],
+    kit_choice: [
+      {
+        idea: 'choose a kit',
+        same: ['kit selector', 'kit menu', 'pick a kit', 'choose your kit', 'classes'],
+        near: ['loadout choice'],
+      },
+    ],
+    mines: [
+      {
+        idea: 'mine that refills',
+        same: ['mines', 'prison mine', 'refilling mine', 'mine reset', 'resetting mine'],
+        near: ['ore mix', 'mine a', 'mine b'],
+      },
+    ],
+    selling: [
+      {
+        idea: 'sell items',
+        same: ['sell', 'selling', 'sell shop', 'sell for money', 'sell area'],
+        near: ['money', 'economy', 'coins'],
+      },
+    ],
+    ranks: [
+      {
+        idea: 'rank up',
+        same: ['rankup', 'ranks', 'rank', 'prison ranks', 'buy a rank'],
+        near: ['rank a', 'free rank'],
+        misspellings: ['rank upp'],
+      },
+    ],
+    own_islands: [
+      {
+        idea: 'island each',
+        same: ['own island', 'island for each player', 'personal island', 'private island'],
+        near: ['island home', 'island per team'],
+      },
+    ],
   };
 
-/** What {@link searchDataWith} joins: whether the story and each mechanic are listed. */
+/**
+ * What {@link searchDataWith} joins: whether the story, the main lobby (absent means not) and
+ * each mechanic are listed.
+ */
 export interface SearchListed {
   readonly story: boolean;
+  readonly mainLobby?: boolean;
   readonly mechanic: (type: MechanicType) => boolean;
 }
 
 /** The plugin's search data with batch 2's words joined for the parts `listed` says. */
 export function searchDataWith(listed: SearchListed): PluginSearchData {
+  const mainLobby = listed.mainLobby === true;
   const groups: SearchWordGroup[] = [
     ...(listed.story ? STORY_SEARCH.words : []),
+    ...(mainLobby ? MAIN_LOBBY_SEARCH.words : []),
     ...(Object.entries(MECHANIC_SEARCH) as [MechanicType, readonly SearchWordGroup[]][])
       .filter(([type]) => listed.mechanic(type))
       .flatMap(([, words]) => words),
   ];
-  if (groups.length === 0 && !listed.story) return BASE_SEARCH;
+  if (groups.length === 0 && !listed.story && !mainLobby) return BASE_SEARCH;
   return {
     ...BASE_SEARCH,
     vocabulary: {
@@ -346,6 +441,12 @@ export function searchDataWith(listed: SearchListed): PluginSearchData {
     keywords: {
       ...BASE_SEARCH.keywords,
       ...(listed.story ? { 'msm:story': [...STORY_SEARCH.keywords] } : {}),
+      ...(mainLobby
+        ? {
+            'msm:main_lobby': [...MAIN_LOBBY_SEARCH.keywords],
+            msm_games_main_lobby: ['main lobby', 'hub', 'several games', 'game selector'],
+          }
+        : {}),
     },
   };
 }
@@ -353,5 +454,6 @@ export function searchDataWith(listed: SearchListed): PluginSearchData {
 /** The plugin's search data, with the words of the batch 2 parts listed today. */
 export const SEARCH: PluginSearchData = searchDataWith({
   story: STORY_KIND_LISTED,
+  mainLobby: MAIN_LOBBY_KIND_LISTED,
   mechanic: (type) => MECHANIC_LISTED[type],
 });

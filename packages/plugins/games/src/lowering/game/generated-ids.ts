@@ -17,17 +17,25 @@ import { checkpointsGeneratedIds } from './mechanics/checkpoints';
 import { disguiseGeneratedIds } from './mechanics/disguise';
 import { eliminationGeneratedIds } from './mechanics/elimination';
 import { fallOutGeneratedIds } from './mechanics/fall-out';
+import { flagGeneratedIds } from './mechanics/flag';
 import { floorGeneratedIds } from './mechanics/floor';
 import { generatorsGeneratedIds } from './mechanics/generators';
 import { graceGeneratedIds } from './mechanics/grace';
 import { headStartGeneratedIds } from './mechanics/head-start';
 import { healingGeneratedIds } from './mechanics/healing';
 import { heartsGeneratedIds } from './mechanics/hearts';
+import { hillGeneratedIds } from './mechanics/hill';
 import type { MechanicIds } from './mechanics/kill-pair';
+import { kitChoiceGeneratedIds } from './mechanics/kit-choice';
 import { kitOnGeneratedIds } from './mechanics/kit-on';
 import { lootRefillGeneratedIds } from './mechanics/loot-refill';
+import { minesGeneratedIds } from './mechanics/mines';
+import { ownIslandsGeneratedIds } from './mechanics/own-islands';
 import { plotsGeneratedIds } from './mechanics/plots';
+import { ranksGeneratedIds } from './mechanics/ranks';
 import { secretRolesGeneratedIds } from './mechanics/secret-roles';
+import { sellingGeneratedIds } from './mechanics/selling';
+import { seriesGeneratedIds } from './mechanics/series';
 import { shopGeneratedIds } from './mechanics/shop';
 import { startSpotsGeneratedIds } from './mechanics/start-spots';
 import { teamBaseGeneratedIds } from './mechanics/team-base';
@@ -107,6 +115,15 @@ const MECHANIC_IDS: Readonly<Record<string, MechanicIds>> = Object.freeze({
   vanishing_floor: vanishingFloorGeneratedIds,
   checkpoints: checkpointsGeneratedIds,
   secret_roles: secretRolesGeneratedIds,
+  // Batch 3 (B881's stubs, filled by B884, B885, B887 and B888).
+  flag: flagGeneratedIds,
+  hill: hillGeneratedIds,
+  series: seriesGeneratedIds,
+  kit_choice: kitChoiceGeneratedIds,
+  mines: minesGeneratedIds,
+  selling: sellingGeneratedIds,
+  ranks: ranksGeneratedIds,
+  own_islands: ownIslandsGeneratedIds,
 });
 
 /** Adds the ids a game's round, lobby, roles and mechanics write. */

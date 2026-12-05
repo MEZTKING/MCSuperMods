@@ -3,11 +3,13 @@
  * and an empty kit, in the category "Games", each starting from its kind's default data. Each
  * is listed only once its kind is (`GAME_KIND_LISTED`, `KIT_KIND_LISTED`, B722), so the Add
  * dialog does not show them before the kinds have a schema. B721 made this file so that
- * `pieces.ts` never changes for them.
+ * `pieces.ts` never changes for them. B881 added batch 3's **Main lobby**, listed once
+ * `MAIN_LOBBY_KIND_LISTED` is (B889).
  */
 import type { ElementTemplate, Json } from '@msm/plugin-api';
 import { GAME_KIND_LISTED, gameKind } from '../kinds/game';
 import { KIT_KIND_LISTED, kitKind } from '../kinds/kit';
+import { MAIN_LOBBY_KIND_LISTED, mainLobbyKind } from '../kinds/main-lobby';
 
 const CATEGORY = 'Games';
 
@@ -35,8 +37,33 @@ const emptyKit: ElementTemplate = {
   data: (): Json => structuredClone(kitKind.defaultData ?? {}),
 };
 
+/**
+ * A main lobby for two of the mod's games, taking turns: the hub fills the list with the mod's
+ * own games (B889).
+ */
+const emptyMainLobby: ElementTemplate = {
+  id: 'msm_games_main_lobby',
+  kind: mainLobbyKind.id,
+  category: CATEGORY,
+  title: 'Main lobby',
+  description:
+    'The place a mod with several games starts from: players choose the next game by walking onto its pad, from a menu or by a vote, and one game plays at a time.',
+  defaultName: 'main_lobby',
+  data: ({ projectNamespace }): Json => ({
+    ...(structuredClone(mainLobbyKind.defaultData ?? {}) as Record<string, Json>),
+    games: [
+      { game: `${projectNamespace}:first_game`, icon: 'minecraft:compass' },
+      { game: `${projectNamespace}:second_game`, icon: 'minecraft:compass' },
+    ],
+  }),
+};
+
 /** The Game and map Studio's templates that are listed today. */
 export const gameTemplates: readonly ElementTemplate[] = Object.freeze([
   ...(GAME_KIND_LISTED ? [emptyGame] : []),
   ...(KIT_KIND_LISTED ? [emptyKit] : []),
+  ...(MAIN_LOBBY_KIND_LISTED ? [emptyMainLobby] : []),
 ]);
+
+/** Batch 3's template, whether listed or not, for the tests (B881). */
+export const mainLobbyTemplate: ElementTemplate = emptyMainLobby;

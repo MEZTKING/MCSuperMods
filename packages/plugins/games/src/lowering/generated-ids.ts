@@ -5,6 +5,7 @@
  */
 import type { Element } from '@msm/plugin-api';
 import { addGameGeneratedIds, addKitGeneratedIds } from './game/generated-ids';
+import { mainLobbyGeneratedIds } from './main-lobby/index';
 import { oneBlockPhaseFunctionNames } from './one-block';
 import {
   areaTag,
@@ -80,6 +81,11 @@ function collect(element: Element, add: Add): void {
   // Batch 2's story (ADR 0132 D4, B742).
   if (element.kind === 'msm:story') {
     storyGeneratedIds(element, add);
+    return;
+  }
+  // Batch 3's main lobby (ADR 0132 D10; B886 fills it).
+  if (element.kind === 'msm:main_lobby') {
+    mainLobbyGeneratedIds(element, add);
     return;
   }
   if (element.kind === 'msm:world_setup') {

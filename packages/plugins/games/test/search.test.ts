@@ -16,7 +16,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
 import { STORY_KIND_LISTED } from '../src/kinds/story';
 import { MECHANIC_LISTED } from '../src/lowering/game/mechanics/index';
-import { MECHANIC_SEARCH, SEARCH, STORY_SEARCH, searchDataWith } from '../src/search';
+import {
+  MAIN_LOBBY_SEARCH,
+  MECHANIC_SEARCH,
+  SEARCH,
+  STORY_SEARCH,
+  searchDataWith,
+} from '../src/search';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
@@ -121,7 +127,7 @@ describe(`${plugin.id} search data (B655)`, () => {
 
   it('joins batch 2 words only for the parts listed, and all of them pass the checks (B741)', () => {
     const none = searchDataWith({ story: false, mechanic: () => false });
-    const all = searchDataWith({ story: true, mechanic: () => true });
+    const all = searchDataWith({ story: true, mainLobby: true, mechanic: () => true });
     // Today's data joins the words of the batch 2 parts listed today (B746 listed start spots,
     // loot refills, the safe start and healing), and nothing else.
     expect(SEARCH).toEqual(
@@ -129,15 +135,21 @@ describe(`${plugin.id} search data (B655)`, () => {
     );
     expect(none.keywords?.['msm:story']).toBeUndefined();
     expect(SEARCH).not.toEqual(none);
-    expect(Object.keys(MECHANIC_SEARCH)).toHaveLength(11);
+    // Batch 2's eleven and batch 3's eight (B881).
+    expect(Object.keys(MECHANIC_SEARCH)).toHaveLength(19);
     const own = searchOwnThingsOf(plugin.contributes);
     const { problems } = validateSearchContributions(
       all,
-      { ...own, kinds: [...own.kinds, 'msm:story'] },
+      {
+        ...own,
+        kinds: [...own.kinds, 'msm:story', 'msm:main_lobby'],
+        templates: [...own.templates, 'msm_games_main_lobby'],
+      },
       BUILT_IN_SEARCH_LIMITS,
     );
     expect(problems).toEqual([]);
     expect(all.keywords?.['msm:story']).toEqual([...STORY_SEARCH.keywords]);
+    expect(all.keywords?.['msm:main_lobby']).toEqual([...MAIN_LOBBY_SEARCH.keywords]);
     const ideas = (all.vocabulary?.words ?? []).map((group) => group.idea);
     expect(new Set(ideas).size).toBe(ideas.length);
     const untidy = allWords(all).filter(

@@ -19,7 +19,11 @@
  *   in it), `out` (put out of it), `watching` (joined in the middle or over the most players),
  *   `winner`, `dead` (died, not yet respawned), `has_role`, `own_kit` (their role has a kit) and
  *   `role.<id>`;
- * - the hook tags of {@link GAME_HOOKS}, which Rules, stories and the mechanics fill.
+ * - the hook tags of {@link GAME_HOOKS}, which Rules, stories and the mechanics fill (and, from
+ *   B883, batch 3's {@link GAME_HOOKS_3});
+ * - for batch 3 (B881's names, B883 to B886 use them): the queue tag {@link GAME_QUEUE_TAG}, the
+ *   holder {@link GAME_MATCH_OVER_HOLDER}, and, for a game behind a main lobby, its own per-player
+ *   round score `<ns>.msm_round.<path>` in place of `<ns>.msm_game`'s player scores (K44).
  */
 import type { Element, Json, JsonObject, ResourceLocation } from '@msm/plugin-api';
 import {
@@ -78,8 +82,35 @@ export const GAME_HOOKS = Object.freeze([
   'stopped',
 ] as const);
 
-/** A hook of a game. */
-export type GameHook = (typeof GAME_HOOKS)[number];
+/**
+ * The hooks batch 3 adds (ADR 0132 D12; the B880 spike's K37), written empty with `merge: 'tag'`
+ * as the fifteen of {@link GAME_HOOKS} are once the round engine runs them (B883, which owns
+ * `round.ts`: B881 only names them, so the twelve built games lower byte for byte the same):
+ *
+ * - `between_rounds`: with `after: next_round`, run by `finish` after `reset` and before `start`,
+ *   while the last round's winners still carry the `winner` tag; a function of this hook may end
+ *   the match (a series, K37) by setting the holder {@link GAME_MATCH_OVER_HOLDER} to 1, which
+ *   `finish` reads before it starts the next round.
+ */
+export const GAME_HOOKS_3 = Object.freeze(['between_rounds'] as const);
+
+/** A hook of a game: one of the fifteen of {@link GAME_HOOKS}, or batch 3's. */
+export type GameHook = (typeof GAME_HOOKS)[number] | (typeof GAME_HOOKS_3)[number];
+
+/**
+ * The holder (on `<ns>.msm_game`, as `#<path>.match_over`) a `between_rounds` function sets to 1
+ * to end a match instead of starting the next round (K37; B883 reads it, B885 sets it).
+ */
+export const GAME_MATCH_OVER_HOLDER = 'match_over';
+
+/**
+ * The entity tag a game's round takes its players from when any player carries it,
+ * `<ns>.game.<path>.next` (K37): with it a duel keeps its two players for the whole match and "the
+ * winner stays on" keeps a line in join order. With nobody tagged, `begin` takes players as it
+ * always has (`@a[sort=random,limit=<max>]`). B883 makes `begin` read it; the series (B885) and
+ * the main lobby (B886) give it.
+ */
+export const GAME_QUEUE_TAG = 'next';
 
 /** The states of a round, as `#<path>.state` holds them. */
 export const GAME_STATES = Object.freeze({ waiting: 0, countdown: 1, playing: 2, ending: 3 });
@@ -120,7 +151,37 @@ export const GAME_RESERVED_OBJECTIVE_PATHS: readonly string[] = Object.freeze([
   'msm_vote',
   'msm_built',
   'msm_points',
+  // Batch 3 (B881, from the B880 spike's K35 to K45; B884 to B888 and B886 use them): a dropped
+  // flag's clock, the captures of a game with no project objective for them, hill points, a
+  // series' wins, the kit choice's trigger and the kit kept, money, the rank, the mined share,
+  // the island's number, the sell, rank-up and home triggers, the main lobby's pick and vote
+  // triggers, its menu item's `used` statistic and the `leave_game` statistic (a rejoining flag
+  // carrier is cleaned, K35).
+  'msm_flag',
+  'msm_captures',
+  'msm_hill',
+  'msm_wins',
+  'msm_kit',
+  'msm_kit_kept',
+  'msm_money',
+  'msm_rank',
+  'msm_mined',
+  'msm_island',
+  'msm_sell',
+  'msm_rankup',
+  'msm_home',
+  'msm_pick',
+  'msm_game_vote',
+  'msm_menu',
+  'msm_left',
 ]);
+
+/**
+ * The prefixes of objective paths a game's generated objectives use, which a project objective
+ * may not start with: `msm_round.`, the per-player round score of each game behind a main lobby
+ * (`<ns>.msm_round.<path>`, K44; `gameRoundObjective` of `../main-lobby/index.ts`).
+ */
+export const GAME_RESERVED_OBJECTIVE_PREFIXES: readonly string[] = Object.freeze(['msm_round.']);
 
 /** The function of a kit `<ns>:<path>` that gives it to `@s`: `<ns>:msm_games/kit/<path>/give`. */
 export function kitGiveFunction(kitId: string): ResourceLocation {

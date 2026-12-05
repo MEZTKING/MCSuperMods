@@ -7,7 +7,9 @@
  * The Game and map Studio's kinds `msm:game` and `msm:kit` (ADR 0132 D1, D3; B721) are defined
  * in `game.ts` and `kit.ts`, each with its own flag: they join the lists below only once their
  * file says they are listed (B722), so this index never changes for them. Batch 2's
- * `msm:story` (ADR 0132 D4; B741) is in `story.ts` the same way, listed once B742 sets its flag.
+ * `msm:story` (ADR 0132 D4; B741) is in `story.ts` the same way, listed once B742 sets its flag,
+ * and batch 3's `msm:main_lobby` (ADR 0132 D10; B881) is in `main-lobby.ts`, listed once B889
+ * sets its flag.
  */
 import type { ElementKind, Json } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
@@ -19,10 +21,12 @@ import { lowerTimer } from '../lowering/timer';
 import { lowerWorldSetup } from '../lowering/world-setup';
 import { GAME_KIND_LISTED, gameKind } from './game';
 import { KIT_KIND_LISTED, kitKind } from './kit';
+import { MAIN_LOBBY_KIND_LISTED, mainLobbyKind } from './main-lobby';
 import { STORY_KIND_LISTED, storyKind } from './story';
 
 export { GAME_KIND_LISTED, gameKind } from './game';
 export { KIT_KIND_LISTED, kitKind } from './kit';
+export { MAIN_LOBBY_KIND_LISTED, mainLobbyKind } from './main-lobby';
 export { STORY_KIND_LISTED, storyKind } from './story';
 
 /** The six kinds of the game pieces (ADR 0113), in order. */
@@ -36,20 +40,27 @@ const PIECE_KIND_IDS = [
 ] as const;
 
 /**
- * A kind id of this plugin: a piece's, or the Game and map Studio's `msm:game`, `msm:kit` or
- * `msm:story`.
+ * A kind id of this plugin: a piece's, or the Game and map Studio's `msm:game`, `msm:kit`,
+ * `msm:story` or `msm:main_lobby`.
  */
-export type GamesKindId = (typeof PIECE_KIND_IDS)[number] | 'msm:game' | 'msm:kit' | 'msm:story';
+export type GamesKindId =
+  | (typeof PIECE_KIND_IDS)[number]
+  | 'msm:game'
+  | 'msm:kit'
+  | 'msm:story'
+  | 'msm:main_lobby';
 
 /**
  * The kind ids this plugin contributes, in order: the six pieces, then `msm:game` and `msm:kit`
- * once their files list them (B722), then `msm:story` once its file does (B742).
+ * once their files list them (B722), then `msm:story` once its file does (B742), then
+ * `msm:main_lobby` once its file does (B889).
  */
 export const GAMES_KIND_IDS: readonly GamesKindId[] = Object.freeze([
   ...PIECE_KIND_IDS,
   ...(GAME_KIND_LISTED ? (['msm:game'] as const) : []),
   ...(KIT_KIND_LISTED ? (['msm:kit'] as const) : []),
   ...(STORY_KIND_LISTED ? (['msm:story'] as const) : []),
+  ...(MAIN_LOBBY_KIND_LISTED ? (['msm:main_lobby'] as const) : []),
 ]);
 
 /** Lowering until B551 and B552: no files yet. */
@@ -169,4 +180,5 @@ export const gamesKinds: readonly ElementKind[] = Object.freeze([
   ...(GAME_KIND_LISTED ? [gameKind] : []),
   ...(KIT_KIND_LISTED ? [kitKind] : []),
   ...(STORY_KIND_LISTED ? [storyKind] : []),
+  ...(MAIN_LOBBY_KIND_LISTED ? [mainLobbyKind] : []),
 ]);
