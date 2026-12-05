@@ -151,7 +151,10 @@ describe('--from: a new target', () => {
     };
     expect(module.target.dataVersion).toBe(vendored.data_version);
     const tests = (await readdir(join(folder(), 'test'))).filter((n) => n.endsWith('.test.ts'));
-    expect(tests.length).toBeGreaterThan(5);
+    // The target's own tests come along; the real-data tests run once for every target in
+    // `@msm/targets` (B756), and the old step's tests stay behind.
+    expect(tests).toEqual(expect.arrayContaining(['mcmeta.test.ts', 'target.test.ts']));
+    expect(tests).not.toContain('migrate.test.ts');
   });
 
   it('recomputes the derived facts and reports the planted change', () => {
