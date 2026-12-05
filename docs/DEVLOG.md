@@ -13818,3 +13818,23 @@ Next: when the key is set (HANDOFF 36) nothing else needs changing; the guide's 
 **Next**
 - `example_vehicles_seaside` is in no mirror folder; decide whether it should be.
 - `app/test/components/studios/games/{sky,run,hidden}-rounds.ts` are copies but for their id list; one module would do.
+## 2026-12-05 — executor — B643 live views 4 e2e (assembled structures)
+
+**What**
+- `app/e2e/live-views-structures-path.spec.ts` (B635's skipped stub) is real. The project is a temp copy of `fixtures/structures-parity` whose `grid` piece gets a stone floor, an oak post and a glowstone light (the fixture's pieces hold only jigsaw blocks; the fixture itself is not edited). No Minecraft folder is set up.
+- Test 1, a pool (`pool/start_grid`, Assemble from here at depth 4, SwiftShader): the assembly plays to "N of N pieces" with every piece listed and the 3D view shown; Start over gives "1 of N", two Steps give "2 of N" and "3 of N", one more placed line each, the newest lit ("the two jigsaw blocks that met are lit"); Play shows the rest; a new seed (2 to 11 until one differs) changes the step list; the Studio's edit of the start piece's building from Grid to Cube (the id field under its More options) assembles the 3D lattice, a different count, "Piece 1: Cube, the start piece." after Start over and "Piece 2: Cube, joined to piece 1" after Step.
+- Test 2, a list element (`structure/misc`, B712): 3 pieces; the l1+l2 piece listed as "L1, 2 parts, joined to piece 1"; the parts line in the notes.
+- Test 3, a processor list (`processors/rule_block`, SwiftShader): the sample building chosen first "(placed with this list)"; "N of M blocks changed" with two rows (the jigsaw replacement's 1 block, the rule's N - 1); the swipe line moves the 3D view's cut (`data-cut` 4, 0, 8) and the before/after line is in the notes; on the copy's grid piece the rule changes its 25 stone blocks and the total reads "29 of 31 blocks changed".
+- Test 4, the Jigsaw structure flow's Live tab: written but `test.fixme`. The library's `jigsaw_structure` starter has no `creator`, so the Creator lists no such flow (`creatorFlows` takes only starters with `creator`; Home's "Make a building" starts a new project from it). The body could not be tried.
+- Test 5, Walk in it (`structure/grid_s7`, SwiftShader): 113 pieces, `assembly-walk-in` enabled once assembled; Try it opens with `data-ground="structure"` and blocks; What happened says "Grid s7 is the ground: 113 pieces assembled from its start pool, the start piece in the middle." and "N of 113 pieces shown (K cut at the edge)." with 0 < N < 113; Change ground lists it under "Put together from your pools:" (`tryit-structure-jigsaw`, its line) and applies it again.
+- Waits are on the views' state only. A new run is recognised by a MutationObserver on `assembly-count` that records "pieces so far" (said only while a run is in progress), then "N of N"; so a quick run between two polls is still seen.
+
+**Verified**
+- Three runs in a row under `xvfb-run -a` after one `pnpm --filter @msm/app build`: 1.4, 1.2 and 1.2 min (4 passed, 1 skipped each). `pnpm lint`, `pnpm typecheck`.
+
+**Decisions**
+- The step list draws only the newest 300 steps (for the cube lattice all refusals at the depth limit), so the edited assembly's pieces are checked after Start over, not in the list at its end.
+- The pool edit is the start piece's building (Grid to Cube) rather than a weight: the pools have one element each, so no weight changes the assembly.
+
+**Next**
+- The orchestrator: give the `jigsaw_structure` starter a Creator entry (in `packages/plugins/library/src/starters/index.ts`, the option `{ creator: { group: 'worlds', blurb: 'A small village of huts and lamp posts that appears in forests.' } }`; flow counts, goldens and the Creator's tests follow), then drop the `fixme` and run the test.
