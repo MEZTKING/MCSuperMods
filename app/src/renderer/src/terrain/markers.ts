@@ -278,3 +278,190 @@ export function markerNear(
   }
   return best;
 }
+
+// ---- Pieces where the markers stand (ADR 0122 D8; B642, taking over reserve B595) ------------
+
+/** The most structures placed in one window of My world generation (each is assembled). */
+export const MAX_GROUND_STARTS = 4;
+
+/** The reach of a jigsaw structure that names none (the data's default, 80 blocks). */
+const DEFAULT_REACH = 80;
+
+/** A jigsaw structure that may start at a marker, and where its start stands. */
+export interface MarkerStart {
+  readonly marker: StructureMarker;
+  /** The structure placed there (the set's first jigsaw structure). */
+  readonly structure: string;
+  /** Other structures the set may place there instead (the game picks; the preview does not). */
+  readonly others: number;
+  /**
+   * The start's origin in world blocks: the start chunk's lowest corner, at the start height
+   * (on the land's surface when the structure follows a heightmap).
+   */
+  readonly origin: readonly [number, number, number];
+  /** How far the pieces may reach from the start, in blocks (`max_distance_from_center`). */
+  readonly reach: number;
+  /** True when the start height is a range or the surface was not known (about right). */
+  readonly heightAboutRight: boolean;
+}
+
+/** What {@link markerStarts} reads. */
+export interface MarkerStartsInput {
+  readonly markers: readonly StructureMarker[];
+  readonly project: WorldgenFileMap;
+  readonly vanilla: WorldgenFileMap | null;
+  /** The window of the ground, in world blocks. */
+  readonly window: {
+    readonly x0: number;
+    readonly z0: number;
+    readonly sizeX: number;
+    readonly sizeZ: number;
+  };
+  /** The world's heights (for `above_bottom` and `below_top` anchors). */
+  readonly heights: { readonly minY: number; readonly height: number; readonly seaLevel: number };
+  /** The first free block above the land at a column, or `null` when not known. */
+  readonly surfaceAt: (x: number, z: number) => number | null;
+}
+
+/** The starts to assemble for a window and the notes that say what was not placed. */
+export interface MarkerStartsResult {
+  readonly starts: readonly MarkerStart[];
+  readonly notes: readonly string[];
+}
+
+/** The words of the pieces on generated land (limits 4L1, 4L2, 4L5). */
+export const LAND_PIECE_WORDS = {
+  aboutRight:
+    'Buildings stand where the markers are: buildings your pools can make. The ones in your world will differ.',
+  level:
+    'Buildings stand level on the land: the game bends terrain-matched pieces to the ground and shapes the land around them, which the preview does not do yet.',
+  height: 'A building’s height here is about right: the game may set it a few blocks off.',
+} as const;
+
+/** A vertical anchor (`{ absolute }`, `{ above_bottom }`, `{ below_top }`) as a y, or `null`. */
+function anchorY(anchor: unknown, heights: MarkerStartsInput['heights']): number | null {
+  if (!isObject(anchor)) return null;
+  if (typeof anchor.absolute === 'number') return anchor.absolute;
+  if (typeof anchor.above_bottom === 'number') return heights.minY + anchor.above_bottom;
+  if (typeof anchor.below_top === 'number') {
+    return heights.minY + heights.height - 1 - anchor.below_top;
+  }
+  return null;
+}
+
+/**
+ * A structure's start height: a constant anchor exactly; a range (uniform and the biased ones) at
+ * its middle, about right; `0` when the data names none.
+ */
+export function startHeightOf(
+  provider: unknown,
+  heights: MarkerStartsInput['heights'],
+): { readonly y: number; readonly exact: boolean } {
+  const direct = anchorY(provider, heights);
+  if (direct !== null) return { y: direct, exact: true };
+  if (!isObject(provider)) return { y: 0, exact: true };
+  const type = typeof provider.type === 'string' ? provider.type.replace(/^minecraft:/, '') : '';
+  if (type === 'constant') {
+    const y = anchorY(provider.value, heights);
+    return y === null ? { y: 0, exact: false } : { y, exact: true };
+  }
+  const low = anchorY(provider.min_inclusive, heights);
+  const high = anchorY(provider.max_inclusive, heights);
+  if (low !== null && high !== null) return { y: Math.floor((low + high) / 2), exact: false };
+  return { y: 0, exact: false };
+}
+
+/** The horizontal reach of a structure's pieces (`max_distance_from_center`). */
+function reachOf(json: Json): number {
+  const distance = json.max_distance_from_center;
+  if (typeof distance === 'number') return distance;
+  if (isObject(distance) && typeof distance.horizontal === 'number') return distance.horizontal;
+  return DEFAULT_REACH;
+}
+
+/** Whether a structure's JSON is a jigsaw structure (4L2: the others are the game's code). */
+function isJigsaw(json: Json): boolean {
+  return typeof json.type === 'string' && withNamespace(json.type) === 'minecraft:jigsaw';
+}
+
+/**
+ * The jigsaw structures to place on a window of My world generation: the markers whose pieces
+ * can reach the window (the start chunk within the structure's reach), nearest the window's
+ * middle first, at most {@link MAX_GROUND_STARTS}. Each starts at its chunk's lowest corner, at
+ * its start height, on the surface when it follows a heightmap (measured at the chunk's middle,
+ * about right). Structures of other types are named in the notes (4L2).
+ */
+export function markerStarts(input: MarkerStartsInput): MarkerStartsResult {
+  const file = (folder: string, id: string): unknown =>
+    input.project[folder]?.[id] ?? input.vanilla?.[folder]?.[id];
+  const { x0, z0, sizeX, sizeZ } = input.window;
+  const middleX = x0 + sizeX / 2;
+  const middleZ = z0 + sizeZ / 2;
+  const notJigsaw = new Set<string>();
+  const found: (MarkerStart & { readonly distance: number })[] = [];
+  for (const marker of input.markers) {
+    const inWindow =
+      marker.x >= x0 && marker.x < x0 + sizeX && marker.z >= z0 && marker.z < z0 + sizeZ;
+    const jigsaws = marker.structures.filter((id) => {
+      const json = file('worldgen/structure', id);
+      if (isObject(json) && isJigsaw(json)) return true;
+      // Named only where its start is on this land.
+      if (isObject(json) && inWindow) notJigsaw.add(id);
+      return false;
+    });
+    const structure = jigsaws[0];
+    if (structure === undefined) continue;
+    const json = file('worldgen/structure', structure) as Json;
+    const reach = reachOf(json);
+    const startX = marker.chunkX * 16;
+    const startZ = marker.chunkZ * 16;
+    // The pieces stay within `reach` of the start (plus the start chunk itself).
+    if (
+      startX + 16 + reach < x0 ||
+      startX - reach > x0 + sizeX ||
+      startZ + 16 + reach < z0 ||
+      startZ - reach > z0 + sizeZ
+    ) {
+      continue;
+    }
+    const height = startHeightOf(json.start_height, input.heights);
+    let y = height.y;
+    let aboutRight = !height.exact;
+    if (typeof json.project_start_to_heightmap === 'string') {
+      const surface = input.surfaceAt(marker.x, marker.z);
+      y += surface ?? input.heights.seaLevel;
+      aboutRight = true;
+    }
+    found.push({
+      marker,
+      structure,
+      others: marker.structures.length - 1,
+      origin: [startX, y, startZ],
+      reach,
+      heightAboutRight: aboutRight,
+      distance: (marker.x - middleX) ** 2 + (marker.z - middleZ) ** 2,
+    });
+  }
+  found.sort((a, b) => a.distance - b.distance || a.marker.set.localeCompare(b.marker.set));
+  const starts = found.slice(0, MAX_GROUND_STARTS).map(({ distance: _d, ...start }) => start);
+  const notes: string[] = [];
+  if (starts.length > 0) notes.push(LAND_PIECE_WORDS.aboutRight, LAND_PIECE_WORDS.level);
+  if (starts.some((start) => start.heightAboutRight)) notes.push(LAND_PIECE_WORDS.height);
+  if (found.length > MAX_GROUND_STARTS) {
+    notes.push(
+      `Only the ${MAX_GROUND_STARTS} buildings nearest the middle are placed here; ${found.length - MAX_GROUND_STARTS} more could reach this land.`,
+    );
+  }
+  const several = starts.filter((start) => start.others > 0);
+  for (const start of several) {
+    notes.push(
+      `The ${setName(start.marker.set)} could place another structure at X ${start.marker.x}, Z ${start.marker.z}; the preview places ${setName(start.structure)}.`,
+    );
+  }
+  if (notJigsaw.size > 0) {
+    notes.push(
+      `Built by the game itself, so not placed here: ${[...notJigsaw].sort().map(setName).join(', ')}.`,
+    );
+  }
+  return { starts, notes };
+}

@@ -13,6 +13,11 @@
  * (`structure`: a project structure template as the ground), made by `@msm/sim`'s
  * `voidGamesGround` and `structureGamesGround` from {@link gamesProjectOf}.
  *
+ * B642 adds assembled structures (ADR 0122 D8): **Walk in it** on a jigsaw structure makes its
+ * assembly the ground (`@msm/sim` `assembledGround`, through the structure ground's plan), and on
+ * My world generation the pieces stand where the markers are (`piecesOnLand`); the words here say
+ * what is left out (limits 4L1, 4L5, 4L7, 4L8).
+ *
  * The user's presets are kept in the renderer's local storage beside the app's other view
  * preferences (`store/preferences.ts`): per user of this computer, never in the project.
  */
@@ -20,6 +25,7 @@
 import type { Project } from '@msm/plugin-api';
 import {
   AREA_KIND,
+  type AssembledGround,
   flatGround,
   GAME_KIND,
   type GamesElement,
@@ -32,6 +38,8 @@ import {
   normaliseQuickOptions,
   OBJECTIVE_KIND,
   ONE_BLOCK_KIND,
+  type PiecesOnLand,
+  piecesShownLine,
   QUICK_PRESETS,
   type QuickWorldOptions,
   quickWorld,
@@ -254,6 +262,95 @@ export function gamesGroundFor(
     structureGamesGround(games, choice.structure) ??
     'That building is no longer in your project. Choose another.'
   );
+}
+
+// ---- Assembled structures (B642) ---------------------------------------------------------------
+
+const JIGSAW_STRUCTURE_KIND = 'minecraft:worldgen/structure';
+
+/** The project's jigsaw structures (those that assemble, 4L2), in plain words. */
+export function jigsawStructures(
+  project: Project | null | undefined,
+): { id: string; label: string }[] {
+  const out: { id: string; label: string }[] = [];
+  for (const namespace of project?.namespaces ?? []) {
+    for (const element of namespace.elements ?? []) {
+      if (element.kind !== JIGSAW_STRUCTURE_KIND) continue;
+      const data = element.data as { type?: unknown } | null;
+      const type = typeof data?.type === 'string' ? data.type.replace(/^minecraft:/, '') : '';
+      if (type === 'jigsaw') out.push({ id: element.id, label: idWords(element.id) });
+    }
+  }
+  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** The words of an assembled ground (limits 4L1, 4L5, 4L7, 4L8). */
+export const ASSEMBLED_WORDS = {
+  aboutRight: 'A building your pools can make. The one in your world will differ.',
+  flat: 'On this flat floor the pieces sit level: terrain matching and the land shaped around the building do nothing here. Walk in it on My world generation to see it on land.',
+  cut: 'The building is bigger than the test area, so the rest is cut off; the preview panel shows it whole.',
+  stopped: 'The assembly stopped at its piece limit, as the preview panel says.',
+} as const;
+
+/** The line for containers placed empty and mobs left out (4L7), or `null` for none. */
+export function listedLine(containers: number, mobs: number): string | null {
+  const parts: string[] = [];
+  if (containers > 0) {
+    parts.push(
+      `${containers} container${containers === 1 ? ' is' : 's are'} placed empty: the game fills ${containers === 1 ? 'it' : 'them'} from ${containers === 1 ? 'its' : 'their'} loot`,
+    );
+  }
+  if (mobs > 0) {
+    parts.push(
+      `${mobs} mob${mobs === 1 ? '' : 's'} in the pieces ${mobs === 1 ? 'is' : 'are'} only in the game`,
+    );
+  }
+  if (parts.length === 0) return null;
+  const text = parts.join('; ');
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+}
+
+/**
+ * The notes of an assembled ground: "A building your pools can make" always, the flat floor's
+ * line on the flat floor (4L5), "N of M pieces shown" and the cut (4L8), what is listed and not
+ * placed (4L7), and the piece limit when the assembly stopped there (4L9).
+ */
+export function assembledNotes(
+  made: Pick<
+    AssembledGround | PiecesOnLand,
+    'shown' | 'partly' | 'total' | 'cut' | 'containers' | 'mobs'
+  >,
+  options: { readonly flat: boolean; readonly stoppedAtLimit?: boolean },
+): string[] {
+  const lines: string[] = [ASSEMBLED_WORDS.aboutRight];
+  if (options.flat) lines.push(ASSEMBLED_WORDS.flat);
+  const shown = piecesShownLine(made);
+  if (shown !== null) lines.push(shown);
+  if (made.cut && options.flat) lines.push(ASSEMBLED_WORDS.cut);
+  const listed = listedLine(made.containers, made.mobs);
+  if (listed !== null) lines.push(listed);
+  if (options.stoppedAtLimit === true) lines.push(ASSEMBLED_WORDS.stopped);
+  return lines;
+}
+
+/**
+ * An assembled ground as the structure ground's plan (B558's shape), so Try it loads it as it
+ * loads One of my buildings: the corner the function engine sees, no first join, and the lines
+ * for "What happened".
+ */
+export function assembledGamesGround(
+  structureId: string,
+  made: AssembledGround,
+  options: { readonly stoppedAtLimit?: boolean } = {},
+): GamesGroundMade {
+  const lines = [
+    `${idWords(structureId)} is the ground: ${made.total} piece${made.total === 1 ? '' : 's'} assembled from its start pool, the start piece in the middle.`,
+    ...assembledNotes(made, { flat: true, ...options }),
+  ];
+  return {
+    ground: { ground: made.ground, corner: made.corner, placedAt: made.placedAt, cut: made.cut },
+    plan: { kind: 'structure', corner: made.corner, join: null, lines },
+  };
 }
 
 /** An outline the view draws: boxes in block units from `pos` (`render/camera.ts`'s shape). */
