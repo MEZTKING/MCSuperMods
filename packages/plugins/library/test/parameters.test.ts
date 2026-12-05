@@ -98,174 +98,25 @@ const defaults = (entry: ProjectStarter): Record<string, Json> =>
 const data = (bundle: ContentBundle, id: string): JsonObject =>
   JSON.parse(JSON.stringify(bundle.elements.find((entry) => entry.id === id)?.data ?? null));
 
-const WIZARDS = [
-  'custom_ore',
-  'custom-sword',
-  'gear-set',
-  'simple-block',
-  'wood-set',
-  'stone-set',
-  'crop',
-  'tree',
-  'cave-plants',
-  'desert-plants',
-  'flower-pot',
-  'copper-set',
-  'lights',
-  'bed',
-  'fluid',
-  'storage-crate',
-  'machine',
-  'food',
-  'cake',
-  'weapon',
-  'consumable',
-  'totem',
-  'backpack',
-  'status-effect',
-  'potion',
-  'particle',
-  'throwable',
-  'enchantment',
-  'painting',
-  'banner-pattern',
-  'armour-trim',
-  'glider',
-  'pot-pattern',
-  'music-disc-item',
-  'dimension',
-  'world-islands',
-  'world-mountains',
-  'world-one-biome',
-  'world-caves',
-  'world-empty-sky',
-  'portal',
-  'villager-trade',
-  'village-job',
-  'villager-look',
-  'extra-drop',
-  'mob-skin',
-  'goat-horn',
-  'custom_mob',
-  'pet',
-  'farm-animal',
-  'mount',
-  'wandering-merchant',
-  'flying-mob',
-  'water-mob',
-  'boss',
-  'vehicle-car',
-  'vehicle-tank',
-  'vehicle-plane',
-  'vehicle-boat',
-  'scripted-item',
-  'custom-command',
-  'creative-tab',
-  'game-rule',
-  'lifesteal',
-  'manhunt',
-  'bed-wars',
-  'sky-battles',
-  'spleef',
-  'tnt-run',
-  'hide-and-seek',
-  'murder-mystery',
-  'build-battle',
-  'parkour',
-  'survival-games',
-  'uhc',
-  'skyblock',
-  'one-block',
-  'sky-islands',
-  'lucky-block',
-  'adventure-map',
-  'arena-game',
-  'race',
-  'goals',
-];
-
-/** The Creator flows (ADR 0043 D1) and their groups. */
-const FLOWS: Record<string, string> = {
-  custom_ore: 'blocks',
-  'gear-set': 'gear',
-  'simple-block': 'blocks',
-  'wood-set': 'blocks',
-  'stone-set': 'blocks',
-  crop: 'blocks',
-  tree: 'blocks',
-  'cave-plants': 'blocks',
-  'desert-plants': 'blocks',
-  'flower-pot': 'blocks',
-  'storage-crate': 'blocks',
-  machine: 'blocks',
-  food: 'food',
-  weapon: 'gear',
-  consumable: 'food',
-  totem: 'gear',
-  backpack: 'gear',
-  'copper-set': 'blocks',
-  lights: 'blocks',
-  bed: 'blocks',
-  fluid: 'blocks',
-  cake: 'food',
-  'custom-command': 'scripts',
-  'creative-tab': 'scripts',
-  'status-effect': 'magic',
-  potion: 'magic',
-  particle: 'magic',
-  throwable: 'gear',
-  enchantment: 'gear',
-  painting: 'blocks',
-  'banner-pattern': 'blocks',
-  'armour-trim': 'gear',
-  glider: 'gear',
-  'pot-pattern': 'blocks',
-  'music-disc-item': 'blocks',
-  dimension: 'worlds',
-  'world-islands': 'worlds',
-  'world-mountains': 'worlds',
-  'world-one-biome': 'worlds',
-  'world-caves': 'worlds',
-  'world-empty-sky': 'worlds',
-  portal: 'worlds',
-  'villager-trade': 'worlds',
-  'village-job': 'worlds',
-  'villager-look': 'worlds',
-  'extra-drop': 'worlds',
-  'mob-skin': 'mobs',
-  'goat-horn': 'gear',
-  custom_mob: 'mobs',
-  pet: 'mobs',
-  'farm-animal': 'mobs',
-  mount: 'mobs',
-  'wandering-merchant': 'mobs',
-  'flying-mob': 'mobs',
-  'water-mob': 'mobs',
-  boss: 'mobs',
-  'vehicle-car': 'vehicles',
-  'vehicle-tank': 'vehicles',
-  'vehicle-plane': 'vehicles',
-  'vehicle-boat': 'vehicles',
-  'scripted-item': 'scripts',
-  'game-rule': 'scripts',
-  // The game flows (ADR 0117 D2; B557).
-  skyblock: 'games',
-  'one-block': 'games',
-  'sky-islands': 'games',
-  'lucky-block': 'games',
-  'adventure-map': 'games',
-  'arena-game': 'games',
-  race: 'games',
-  goals: 'games',
-};
+/**
+ * The starters that ask questions (ADR 0040). Their order, and each starter's Creator group, are
+ * pinned by the starter snapshot in `content.test.ts` (B757).
+ */
+const WIZARDS = libraryStarters
+  .filter((entry) => (entry.parameters ?? []).length > 0)
+  .map((entry) => entry.id);
 
 describe('wizard starters', () => {
-  it('are the Custom ore, Custom sword, Custom mob starters and the Creator flows', () => {
-    expect(
+  it('are the Custom ore, Custom sword, Custom mob starters, the Creator flows and the game types', () => {
+    expect(WIZARDS).toEqual(
       libraryStarters
-        .filter((entry) => (entry.parameters ?? []).length > 0)
+        .filter(
+          (entry) =>
+            entry.creator !== undefined || entry.game !== undefined || entry.id === 'custom-sword',
+        )
         .map((entry) => entry.id),
-    ).toEqual(WIZARDS);
+    );
+    expect(WIZARDS).toEqual(expect.arrayContaining(['custom_ore', 'custom-sword', 'custom_mob']));
   });
 
   it('declare the groups of ADR 0040 in step order', () => {
@@ -326,10 +177,9 @@ describe('wizard starters', () => {
   });
 
   it('lists the Creator flows with their groups and blurbs (ADR 0043 D1)', () => {
+    // The groups themselves are in the starter snapshot of `content.test.ts` (B757).
     const flows = libraryStarters.filter((entry) => entry.creator !== undefined);
-    expect(Object.fromEntries(flows.map((entry) => [entry.id, entry.creator?.group]))).toEqual(
-      FLOWS,
-    );
+    expect(flows.length).toBeGreaterThan(0);
     for (const flow of flows) expect(flow.creator?.blurb, flow.id).toMatch(/^[A-Z].*\.$/);
     expect(starter('custom-sword').creator).toBeUndefined();
   });

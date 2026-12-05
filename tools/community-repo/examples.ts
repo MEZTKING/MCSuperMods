@@ -8,26 +8,7 @@
  * @packageDocumentation
  */
 
-import type { ExampleProject, ProjectStarter } from '@msm/plugin-api';
-import {
-  behaviourExamples,
-  communityGameExamples,
-  communityGamesHiddenExamples,
-  communityGamesRunExamples,
-  communityGamesSkyExamples,
-  entityBehaviourExamples,
-  FLOW_EXAMPLE_PREFIX,
-  flowExamples,
-  gameExamples,
-  kindExamples,
-  libraryStarters,
-  popularExamples,
-  popularFolder,
-  rulesBehaviourExamples,
-  rulesKindExamples,
-  scriptBehaviourExamples,
-  worldExamples,
-} from '@msm/plugin-library';
+import { type LibraryMirrorProject, libraryMirror } from '@msm/plugin-library';
 import { builtInTargets, targetById } from '@msm/targets';
 import { examplePicture } from './picture.ts';
 
@@ -63,54 +44,20 @@ export const EXAMPLES_DIR = 'examples';
 const isProjectFile = (path: string): boolean =>
   path === 'msm.project.json' || path.startsWith('content/') || path.startsWith('assets/');
 
-const member = (entry: ExampleProject | ProjectStarter) => ({
-  title: entry.title,
-  description: entry.description,
-});
-
-/** The mirror projects that hold several library examples (as `library.test.ts` builds them). */
-const GROUPS: Readonly<
-  Record<string, { category: string; description: string; members: () => ExampleProject[] }>
-> = {
-  'all-kinds': {
-    category: 'Every kind',
-    description:
-      'One commented example of every kind of thing MSM makes, in one project: open it to see how each kind is filled in.',
-    members: () => [...kindExamples],
-  },
-  'blocks-items': {
-    category: 'Blocks and items',
-    description:
-      'Blocks and items that do something: tools with recipes, event chains, fuel, effects while worn, potions, particles, portals and the vanilla-style furniture, plants and copper.',
-    members: () => [...behaviourExamples],
-  },
-  entities: {
-    category: 'Mobs',
-    description:
-      'Mobs with their own models, animations, skins and spawn eggs: one that attacks players and one that spawns in the wild.',
-    members: () => [...entityBehaviourExamples],
-  },
-  scripts: {
-    category: 'Scripts',
-    description:
-      'What scripts can do: scheduled effects, action handlers, scripted effects, counters kept across restarts, set bonuses, teleporting, boss bars and commands.',
-    members: () => [...scriptBehaviourExamples],
-  },
-  rules: {
-    category: 'Rules',
-    description:
-      'Rules made without code: a lucky block that rewards or punishes, and a guard mob that warns players who come close.',
-    members: () => [...rulesKindExamples, ...rulesBehaviourExamples],
-  },
-};
-
-const WORLD_PREFIX = 'example_world_';
+/**
+ * The library's one mapping of mirror folders to entries (B757), by folder; built on first use.
+ * `packages/exporters/test/library.test.ts` writes the mirror from the same mapping.
+ */
+let byFolder: ReadonlyMap<string, LibraryMirrorProject> | undefined;
+function mirrorProject(folder: string): LibraryMirrorProject | undefined {
+  byFolder ??= new Map(libraryMirror().map((entry) => [entry.folder, entry]));
+  return byFolder.get(folder);
+}
 
 /**
  * The library entry a mirror folder holds, as the README describes it.
  *
- * @throws Error For a folder no library entry matches (the mirror gained a new kind of folder
- *   this tool does not know yet).
+ * @throws Error For a folder the library's mirror mapping does not hold (a stray folder).
  */
 export function exampleInfo(
   folder: string,
@@ -125,49 +72,28 @@ export function exampleInfo(
     );
   }
   const base = { folder, targetId, mcVersion: bundle.target.mcVersion };
-  const group = GROUPS[folder];
-  if (group !== undefined) {
+  const entry = mirrorProject(folder);
+  if (entry === undefined) {
+    throw new Error(
+      `examples/${folder}: no library example or starter matches this folder; it is not in the library's mirror mapping (packages/plugins/library/src/mirror.ts).`,
+    );
+  }
+  if (entry.group) {
     return {
       ...base,
       title: typeof project.name === 'string' ? project.name : folder,
-      description: group.description,
-      category: group.category,
-      members: group.members().map(member),
+      description: entry.description,
+      category: entry.category,
+      members: entry.members.map((one) => ({ title: one.title, description: one.description })),
     };
   }
-  const [section, name] = folder.split('/');
-  let entry: ExampleProject | ProjectStarter | undefined;
-  let category = '';
-  if (section === 'popular') {
-    entry = popularExamples.find((example) => popularFolder(example) === name);
-    category = entry?.category ?? '';
-  } else if (section === 'worlds') {
-    entry = worldExamples.find((example) => example.id === `${WORLD_PREFIX}${name}`);
-    category = entry?.category ?? '';
-  } else if (section === 'games') {
-    // The community game types' examples (B733, B746-B748) share their starters' ids.
-    entry =
-      gameExamples.find((example) => example.id === `example_game_${name}`) ??
-      [
-        ...communityGameExamples,
-        ...communityGamesSkyExamples,
-        ...communityGamesHiddenExamples,
-        ...communityGamesRunExamples,
-      ].find((example) => example.id === name);
-    category = entry?.category ?? '';
-  } else if (section === 'flows') {
-    entry = flowExamples.find((example) => example.id === `${FLOW_EXAMPLE_PREFIX}${name}`);
-    category = entry?.category ?? '';
-  } else if (section === 'starters') {
-    entry = libraryStarters.find((starter) => starter.id === name);
-    category = 'Starters';
-  }
-  if (entry === undefined) {
-    throw new Error(
-      `examples/${folder}: no library example or starter matches this folder; teach tools/community-repo/examples.ts about it.`,
-    );
-  }
-  return { ...base, title: entry.title, description: entry.description, category, members: [] };
+  return {
+    ...base,
+    title: entry.name,
+    description: entry.description,
+    category: entry.category,
+    members: [],
+  };
 }
 
 /** Whether a folder is a world or worldgen project (for its drawn placeholder picture). */

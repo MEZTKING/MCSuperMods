@@ -99,14 +99,7 @@ function blockAt(template: JsonObject, corner: Pos, at: Pos): string | undefined
 const STATE = /^minecraft:[a-z_]+(\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\])?$/;
 
 describe('the game types of B746', () => {
-  it('are listed in the catalogue order among the game types, as data pack starters', () => {
-    const ids = libraryStarters.map((starter) => starter.id);
-    const types = ids.slice(ids.indexOf('lifesteal'), ids.indexOf('skyblock'));
-    expect(types.filter((id) => TYPES.some(([one]) => one === id))).toEqual([
-      'sky-battles',
-      'survival-games',
-      'uhc',
-    ]);
+  it('are data pack starters (their place in the catalogue: the starter snapshot, B757)', () => {
     const games = TYPES.map(([id]) => libraryStarters.find((starter) => starter.id === id));
     expect(games.map((starter) => [starter?.title, starter?.game])).toEqual([
       ['Sky battles', { category: 'battle', players: [2, 12] }],

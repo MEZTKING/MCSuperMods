@@ -75,26 +75,14 @@ import dataPackPlugin from '@msm/plugin-datapack';
 import entitiesPlugin, { bucketItemId } from '@msm/plugin-entities';
 import gamesPlugin, { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from '@msm/plugin-games';
 import libraryPlugin, {
-  behaviourExamples,
-  communityGameExamples,
-  communityGamesHiddenExamples,
-  communityGamesRunExamples,
-  communityGamesSkyExamples,
   EXTRA_DROP_TABLES,
   encodePng,
-  entityBehaviourExamples,
-  FLOW_EXAMPLE_PREFIX,
-  flowExamples,
-  gameExamples,
   kindExamples,
   libraryExamples,
+  libraryMirror,
   libraryStarters,
-  popularExamples,
-  popularFolder,
   rulesBehaviourExamples,
   rulesKindExamples,
-  scriptBehaviourExamples,
-  worldExamples,
 } from '@msm/plugin-library';
 import modelsAnimPlugin from '@msm/plugin-models-anim';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
@@ -1332,79 +1320,6 @@ function minimumValues(starter: ProjectStarter): Record<string, Json> {
   return values;
 }
 
-/** The content starters mirrored under `examples/starters/`. */
-const MIRRORED_STARTERS = [
-  'custom_ore',
-  'custom-sword',
-  'recipe_pack',
-  'music_disc',
-  'function_starter',
-  'custom_biome',
-  'jigsaw_structure',
-  'worldgen_pack',
-  'custom_mob',
-  'pet',
-  'farm-animal',
-  'mount',
-  'flying-mob',
-  'water-mob',
-  'boss',
-  'scripted_ore',
-  'gear-set',
-  'simple-block',
-  'wood-set',
-  'stone-set',
-  'crop',
-  'tree',
-  'storage-crate',
-  'machine',
-  'food',
-  'scripted-item',
-  'weapon',
-  'consumable',
-  'totem',
-  'enchantment',
-  'painting',
-  'music-disc-item',
-  'dimension',
-  'world-islands',
-  'world-mountains',
-  'world-one-biome',
-  'world-caves',
-  'world-empty-sky',
-  'portal',
-  'particle',
-  'status-effect',
-  'throwable',
-  'extra-drop',
-  'potion',
-  'mob-skin',
-  'goat-horn',
-  'vehicle-car',
-  'vehicle-tank',
-  'vehicle-plane',
-  'vehicle-boat',
-  'copper-set',
-  'lights',
-  'bed',
-  'cake',
-  'backpack',
-  'custom-command',
-  'creative-tab',
-  'wandering-merchant',
-  'village-job',
-  'fluid',
-  // The game flows (ADR 0117 D2; B557).
-  'skyblock',
-  'one-block',
-  'sky-islands',
-  'lucky-block',
-  'adventure-map',
-  'arena-game',
-  'race',
-  'goals',
-];
-
 function kindRegistry(): ElementKindRegistry {
   const registry = new ElementKindRegistry();
   for (const plugin of PLUGINS) registerPlugin(registry, plugin);
@@ -2077,6 +1992,8 @@ async function checkProject(
 
 interface MirrorProject {
   folder: string;
+  /** Whether the folder holds several library entries. */
+  group: boolean;
   build(): Promise<BuiltProject>;
 }
 
@@ -2086,111 +2003,20 @@ function starterById(id: string): ProjectStarter {
   return starter;
 }
 
-const MIRROR: readonly MirrorProject[] = [
-  {
-    folder: 'all-kinds',
-    build: () =>
-      buildProject(
-        'MSM Examples',
-        'msm_examples',
-        kindExamples.map((example) => buildEntry(example, 'msm_examples', 'MSM Examples')),
-      ),
-  },
-  {
-    folder: 'blocks-items',
-    build: () =>
-      buildProject(
-        'MSM Blocks and Items Examples',
-        'msm_examples',
-        behaviourExamples.map((example) =>
-          buildEntry(example, 'msm_examples', 'MSM Blocks and Items Examples'),
-        ),
-      ),
-  },
-  {
-    folder: 'entities',
-    build: () =>
-      buildProject(
-        'MSM Entity Examples',
-        'msm_examples',
-        entityBehaviourExamples.map((example) =>
-          buildEntry(example, 'msm_examples', 'MSM Entity Examples'),
-        ),
-      ),
-  },
-  {
-    folder: 'scripts',
-    build: () =>
-      buildProject(
-        'MSM Script Examples',
-        'msm_examples',
-        scriptBehaviourExamples.map((example) =>
-          buildEntry(example, 'msm_examples', 'MSM Script Examples'),
-        ),
-      ),
-  },
-  {
-    folder: 'rules',
-    build: () =>
-      buildProject(
-        'MSM Rules Examples',
-        'msm_examples',
-        [...rulesKindExamples, ...rulesBehaviourExamples].map((example) =>
-          buildEntry(example, 'msm_examples', 'MSM Rules Examples'),
-        ),
-      ),
-  },
-  ...popularExamples.map((example) => ({
-    folder: `popular/${popularFolder(example)}`,
-    build: () =>
-      buildProject(example.title, 'msm_examples', [
-        buildEntry(example, 'msm_examples', example.title),
-      ]),
-  })),
-  ...worldExamples.map((example) => ({
-    folder: `worlds/${example.id.replace(/^example_world_/, '')}`,
-    build: () =>
-      buildProject(example.title, 'msm_examples', [
-        buildEntry(example, 'msm_examples', example.title),
-      ]),
-  })),
-  ...gameExamples.map((example) => ({
-    folder: `games/${example.id.replace(/^example_game_/, '')}`,
-    build: () =>
-      buildProject(example.title, 'msm_examples', [
-        buildEntry(example, 'msm_examples', example.title),
-      ]),
-  })),
-  // The game types' examples have their starters' ids (B733, B746, B748, B747).
-  ...[
-    ...communityGameExamples,
-    ...communityGamesSkyExamples,
-    ...communityGamesHiddenExamples,
-    ...communityGamesRunExamples,
-  ].map((example) => ({
-    folder: `games/${example.id}`,
-    build: () =>
-      buildProject(example.title, 'msm_examples', [
-        buildEntry(example, 'msm_examples', example.title),
-      ]),
-  })),
-  ...flowExamples.map((example) => ({
-    folder: `flows/${example.id.slice(FLOW_EXAMPLE_PREFIX.length)}`,
-    build: () =>
-      buildProject(example.title, 'msm_examples', [
-        buildEntry(example, 'msm_examples', example.title),
-      ]),
-  })),
-  ...MIRRORED_STARTERS.map((id) => ({
-    folder: `starters/${id}`,
-    build: () => {
-      const starter = starterById(id);
-      return buildProject(starter.title, 'msm_starter', [
-        buildEntry(starter, 'msm_starter', starter.title),
-      ]);
-    },
-  })),
-];
+/**
+ * Every project of the `examples/` mirror, from the library's one mapping (`libraryMirror`, B757),
+ * which `tools/community-repo` reads too.
+ */
+const MIRROR: readonly MirrorProject[] = libraryMirror().map((entry) => ({
+  folder: entry.folder,
+  group: entry.group,
+  build: () =>
+    buildProject(
+      entry.name,
+      entry.namespace,
+      entry.members.map((member) => buildEntry(member, entry.namespace, entry.name)),
+    ),
+}));
 
 async function listFiles(root: string, prefix = ''): Promise<string[]> {
   let entries: import('node:fs').Dirent[];
@@ -3470,6 +3296,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 );
 
 describe('examples/ mirror', () => {
+  it('maps every project folder of examples/ to a library entry, and every entry to a folder', async () => {
+    const folders = (await listFiles(examplesRoot))
+      .filter((path) => path.endsWith('/msm.project.json'))
+      .map((path) => path.slice(0, -'/msm.project.json'.length));
+    expect(MIRROR.map((entry) => entry.folder).sort()).toEqual(folders.sort());
+    expect(new Set(folders).size).toBe(folders.length);
+  });
+
   it.each(MIRROR.map((entry) => [entry.folder, entry] as const))(
     '%s equals the generated project',
     async (folder, entry) => {

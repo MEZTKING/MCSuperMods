@@ -45,103 +45,6 @@ import {
 } from '../src/index';
 import { TINTABLE_GREY } from '../src/starters/wood-set';
 
-const STARTER_IDS = [
-  'blank',
-  'resource_pack',
-  'data_pack',
-  'combined',
-  'custom_ore',
-  'custom-sword',
-  'gear-set',
-  'simple-block',
-  'wood-set',
-  'stone-set',
-  'crop',
-  'tree',
-  'cave-plants',
-  'desert-plants',
-  'flower-pot',
-  'copper-set',
-  'lights',
-  'bed',
-  'fluid',
-  'storage-crate',
-  'machine',
-  'food',
-  'cake',
-  'weapon',
-  'consumable',
-  'totem',
-  'backpack',
-  'status-effect',
-  'potion',
-  'particle',
-  'throwable',
-  'enchantment',
-  'painting',
-  'banner-pattern',
-  'armour-trim',
-  'glider',
-  'pot-pattern',
-  'music-disc-item',
-  'dimension',
-  'world-islands',
-  'world-mountains',
-  'world-one-biome',
-  'world-caves',
-  'world-empty-sky',
-  'portal',
-  'villager-trade',
-  'village-job',
-  'villager-look',
-  'extra-drop',
-  'mob-skin',
-  'goat-horn',
-  'recipe_pack',
-  'music_disc',
-  'function_starter',
-  'custom_biome',
-  'jigsaw_structure',
-  'worldgen_pack',
-  'custom_mob',
-  'pet',
-  'farm-animal',
-  'mount',
-  'wandering-merchant',
-  'flying-mob',
-  'water-mob',
-  'boss',
-  'vehicle-car',
-  'vehicle-tank',
-  'vehicle-plane',
-  'vehicle-boat',
-  'scripted_ore',
-  'scripted-item',
-  'custom-command',
-  'creative-tab',
-  'game-rule',
-  'lifesteal',
-  'manhunt',
-  'bed-wars',
-  'sky-battles',
-  'spleef',
-  'tnt-run',
-  'hide-and-seek',
-  'murder-mystery',
-  'build-battle',
-  'parkour',
-  'survival-games',
-  'uhc',
-  'skyblock',
-  'one-block',
-  'sky-islands',
-  'lucky-block',
-  'adventure-map',
-  'arena-game',
-  'race',
-  'goals',
-];
-
 /**
  * The kinds of the built-in resource pack, data pack, structures, worldgen, blocks and
  * items, entities (with vehicles), controls, models and animations, scripting and rules plugins, in per-kind example order.
@@ -362,19 +265,46 @@ const PLACEHOLDERS = new Set([
   ),
 ]);
 
-describe('project starters', () => {
-  it('lists the ninety-four starters in order', () => {
-    expect(libraryStarters.map((starter) => starter.id)).toEqual(STARTER_IDS);
-  });
+/**
+ * The one record of the starters' catalogue order (B757): a row per starter with its id,
+ * category, whether it asks questions (a wizard, ADR 0040), its Creator group (ADR 0043 D1) and
+ * its game category (ADR 0132). Vitest writes it with `-u`; a starter added, renamed, moved or
+ * recategorised changes it, and the reviewer reads that diff.
+ */
+const STARTER_SNAPSHOT = './__snapshots__/starters.txt';
+const SNAPSHOT_HINT =
+  'the starters changed: run `pnpm --filter @msm/plugin-library exec vitest run test/content.test.ts -u` and read the diff of test/__snapshots__/starters.txt before committing it';
 
-  it('groups them as blank, pack and content starters', () => {
-    expect(libraryStarters.map((starter) => starter.category)).toEqual([
-      'blank',
-      'pack',
-      'pack',
-      'pack',
-      ...Array<string>(90).fill('content'),
-    ]);
+function starterSnapshot(): string {
+  const rows = [
+    ['id', 'category', 'wizard', 'creator', 'game'],
+    ...libraryStarters.map((starter) => [
+      starter.id,
+      starter.category,
+      (starter.parameters ?? []).length > 0 ? 'yes' : 'no',
+      starter.creator?.group ?? '-',
+      starter.game?.category ?? '-',
+    ]),
+  ];
+  const widths = rows[0]?.map((_cell, column) =>
+    Math.max(...rows.map((row) => (row[column] ?? '').length)),
+  ) as number[];
+  return [
+    '# The library starters in catalogue order (packages/plugins/library/test/content.test.ts, B757).',
+    '# Written by Vitest: run the test with -u after a starter change and read the diff.',
+    ...rows.map((row) =>
+      row
+        .map((cell, column) => cell.padEnd(widths[column] ?? 0))
+        .join('  ')
+        .trimEnd(),
+    ),
+    '',
+  ].join('\n');
+}
+
+describe('project starters', () => {
+  it('lists the starters in catalogue order with their category, questions, Creator group and game (snapshot)', async () => {
+    await expect(starterSnapshot()).toMatchFileSnapshot(STARTER_SNAPSHOT, SNAPSHOT_HINT);
   });
 
   it('leaves the blank starter empty so the host adds only pack.mcmeta', () => {

@@ -127,6 +127,7 @@ export {
   WORLDS_CATEGORY,
   worldExamples,
 } from './examples/index';
+export { type LibraryMirrorProject, libraryMirror, MIRRORED_STARTER_IDS } from './mirror';
 export {
   BREWING_INGREDIENTS,
   CONSUMABLE_PARAMETERS,
