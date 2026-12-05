@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.17.
+
+## [1.5.17] - 2026-12-05
+
 - The Creator has a Jigsaw structure flow (a small village of huts and lamp posts in forests); Make a building opens it straight away, and its Live tab shows the village put together (B643).
 - The AI helper knows the structures live views: Assemble from here and See it assembled, Step and Play at a seed, Walk in it, Try a processor list on it, and their limits in plain words (B644).
 - Guide: Structures has a new section, See it assembled (assembling a pool step by step, trying a processor list on a building, walking in a jigsaw building in Try it and on My world generation, and the limits); Live views has a section for buildings put together (B644).
