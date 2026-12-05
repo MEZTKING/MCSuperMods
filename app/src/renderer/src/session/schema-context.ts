@@ -308,8 +308,11 @@ export function dataRegistryIds(
 /** The game kind, whose floor's corners the games plugin's expander fills in (B747). */
 const GAME_KIND = 'msm:game';
 
+/** The main lobby's kind, whose expander writes `behind` on its games (B881; B889 fills it). */
+const MAIN_LOBBY_KIND = 'msm:main_lobby';
+
 /** The kinds whose expanded copy the export's checks read in place of the saved one. */
-const EXPANDED_KINDS: ReadonlySet<string> = new Set([RULES_KIND, GAME_KIND]);
+const EXPANDED_KINDS: ReadonlySet<string> = new Set([RULES_KIND, GAME_KIND, MAIN_LOBBY_KIND]);
 
 /**
  * `project` with each rule book and each game replaced by its copy in `expanded` (the expansion

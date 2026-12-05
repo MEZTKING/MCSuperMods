@@ -4,20 +4,29 @@
  * played on its real lowered files, headless for the Game tab's live view
  * ({@link playRoundHeadless}) and in Try it by **Watch a round** ({@link RoundPlayer}). Batch 2's
  * eight types have a file each (B741's stubs), registered here once their file says so (B746 to
- * B748 set the flags when they list their starters), so this index never changes for them.
+ * B748 set the flags when they list their starters), so this index never changes for them. Batch
+ * 3's six types and the main lobby have a file each the same way (B881's stubs; B884, B885, B887,
+ * B888 and B889 set the flags).
  *
  * @packageDocumentation
  */
 
 import { BED_WARS_ROUND } from './bed-wars';
 import { BUILD_BATTLE_ROUND, BUILD_BATTLE_ROUND_LISTED } from './build-battle';
+import { CAPTURE_THE_FLAG_ROUND, CAPTURE_THE_FLAG_ROUND_LISTED } from './capture-the-flag';
+import { DUELS_ROUND, DUELS_ROUND_LISTED } from './duels';
 import { HIDE_AND_SEEK_ROUND, HIDE_AND_SEEK_ROUND_LISTED } from './hide-and-seek';
+import { KING_OF_THE_HILL_ROUND, KING_OF_THE_HILL_ROUND_LISTED } from './king-of-the-hill';
 import { LIFESTEAL_ROUND } from './lifesteal';
+import { MAIN_LOBBY_ROUND, MAIN_LOBBY_ROUND_LISTED } from './main-lobby';
 import { MANHUNT_ROUND } from './manhunt';
 import { MURDER_MYSTERY_ROUND, MURDER_MYSTERY_ROUND_LISTED } from './murder-mystery';
+import { ONE_BLOCK_ROUND, ONE_BLOCK_ROUND_LISTED } from './one-block';
 import { PARKOUR_ROUND, PARKOUR_ROUND_LISTED } from './parkour';
+import { PRISON_ROUND, PRISON_ROUND_LISTED } from './prison';
 import type { RoundScript } from './script';
 import { SKY_BATTLES_ROUND, SKY_BATTLES_ROUND_LISTED } from './sky-battles';
+import { SKYBLOCK_ROUND, SKYBLOCK_ROUND_LISTED } from './skyblock';
 import { SPLEEF_ROUND } from './spleef';
 import { SURVIVAL_GAMES_ROUND, SURVIVAL_GAMES_ROUND_LISTED } from './survival-games';
 import { TNT_RUN_ROUND, TNT_RUN_ROUND_LISTED } from './tnt-run';
@@ -40,6 +49,20 @@ const BATCH_2_ROUNDS: readonly (readonly [RoundScript, boolean])[] = [
   [UHC_ROUND, UHC_ROUND_LISTED],
 ];
 
+/**
+ * Batch 3's round scripts with whether each is registered yet, in the catalogue's order, then the
+ * main lobby's (B881's stubs).
+ */
+const BATCH_3_ROUNDS: readonly (readonly [RoundScript, boolean])[] = [
+  [CAPTURE_THE_FLAG_ROUND, CAPTURE_THE_FLAG_ROUND_LISTED],
+  [KING_OF_THE_HILL_ROUND, KING_OF_THE_HILL_ROUND_LISTED],
+  [DUELS_ROUND, DUELS_ROUND_LISTED],
+  [SKYBLOCK_ROUND, SKYBLOCK_ROUND_LISTED],
+  [ONE_BLOCK_ROUND, ONE_BLOCK_ROUND_LISTED],
+  [PRISON_ROUND, PRISON_ROUND_LISTED],
+  [MAIN_LOBBY_ROUND, MAIN_LOBBY_ROUND_LISTED],
+];
+
 /** The round script of each game type, by the type's starter id. */
 export const ROUND_SCRIPTS: Readonly<Record<string, RoundScript>> = Object.freeze({
   'bed-wars': BED_WARS_ROUND,
@@ -47,7 +70,9 @@ export const ROUND_SCRIPTS: Readonly<Record<string, RoundScript>> = Object.freez
   manhunt: MANHUNT_ROUND,
   spleef: SPLEEF_ROUND,
   ...Object.fromEntries(
-    BATCH_2_ROUNDS.filter(([, listed]) => listed).map(([script]) => [script.starter, script]),
+    [...BATCH_2_ROUNDS, ...BATCH_3_ROUNDS]
+      .filter(([, listed]) => listed)
+      .map(([script]) => [script.starter, script]),
   ),
 });
 

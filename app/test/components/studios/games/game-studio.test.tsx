@@ -17,7 +17,13 @@ import {
   type ResourceLocation,
 } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
-import gamesPlugin, { BORDER_2_LISTED, LOBBY_2_LISTED, WIN_LISTED } from '@msm/plugin-games';
+import gamesPlugin, {
+  BORDER_2_LISTED,
+  KEEPS_LISTED,
+  LOBBY_2_LISTED,
+  MAIN_LOBBY_KIND_LISTED,
+  WIN_LISTED,
+} from '@msm/plugin-games';
 import { type SchemaNode, validateJson } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -718,7 +724,11 @@ const notOfferedYet = (path: string): boolean =>
     ([type, listed]) => !listed && path.startsWith(`round.win[${type}]`),
   ) ||
   (!LOBBY_2_LISTED && /^lobby\.(team_areas|ready|board)\b/.test(path)) ||
-  (!BORDER_2_LISTED && /^mechanics\[border\]\.(damage|warning)\b/.test(path));
+  (!BORDER_2_LISTED && /^mechanics\[border\]\.(damage|warning)\b/.test(path)) ||
+  // Batch 3's game fields (B881): `behind` is written by the main lobby's expander, `keeps` by
+  // B883's hand-back; each is reachable once its flag is set.
+  (!MAIN_LOBBY_KIND_LISTED && path === 'behind') ||
+  (!KEEPS_LISTED && path === 'keeps');
 
 describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {
@@ -867,7 +877,7 @@ describe('the hub', () => {
 });
 
 describe("batch 2's mechanics as their briefs list them (B741, B746 to B748)", () => {
-  const BATCH_2 = MECHANIC_ORDER.slice(11);
+  const BATCH_2 = MECHANIC_ORDER.slice(11, 22);
 
   it('knows all eleven, each offered once its brief lists it, each with a default the schema accepts', () => {
     expect(BATCH_2).toEqual([
@@ -884,7 +894,7 @@ describe("batch 2's mechanics as their briefs list them (B741, B746 to B748)", (
       'voting',
     ]);
     const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
-    for (const type of MECHANIC_ORDER) {
+    for (const type of MECHANIC_ORDER.slice(0, 22)) {
       // Batch 1's are always offered; batch 2's as their section files list them (B746 to B748).
       if (!BATCH_2.includes(type)) expect(MECHANIC_OFFERED[type], type).toBe(true);
       const mechanic = mechanicDefault(type, {
@@ -921,5 +931,48 @@ describe("batch 2's mechanics as their briefs list them (B741, B746 to B748)", (
       expect(screen.getByTestId(`game-${id}-not-ready`).textContent).toMatch(/not ready yet/);
       expect(screen.getByTestId(`game-take-out-${kept}`)).toBeTruthy();
     }
+  });
+});
+
+describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", () => {
+  const BATCH_3 = MECHANIC_ORDER.slice(22);
+
+  it('knows all eight after batch 2, none offered yet, each with a default the schema accepts', () => {
+    expect(BATCH_3).toEqual([
+      'flag',
+      'hill',
+      'series',
+      'kit_choice',
+      'mines',
+      'selling',
+      'ranks',
+      'own_islands',
+    ]);
+    const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
+    for (const type of BATCH_3) {
+      expect(MECHANIC_OFFERED[type], type).toBe(false);
+      const mechanic = mechanicDefault(type, mechanicContext(project, LIFESTEAL_DATA));
+      const errors = validateJson({ ...LIFESTEAL_DATA, mechanics: [mechanic] }, gameSchema)
+        .filter((problem) => problem.severity === 'error')
+        .map((problem) => `${problem.path} ${problem.code}`);
+      expect(errors, type).toEqual([]);
+    }
+  });
+
+  it('offers none of them in Add something, and shows one a game has with a plain line', async () => {
+    const game = lifesteal();
+    (game.data as { mechanics: Json[] }).mechanics.push(
+      mechanicDefault('mines', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
+    );
+    renderGame(game, PIECES);
+    await find('game-studio');
+    for (const type of BATCH_3) {
+      expect(screen.queryByTestId(`game-add-${type}`), type).toBeNull();
+    }
+    expect(screen.getByTestId('game-mines-not-ready').textContent).toMatch(/not ready yet/);
+    expect(screen.getByTestId('game-take-out-mines')).toBeTruthy();
+    // Skyblock's and One block's own sections wait for B887.
+    expect(screen.queryByTestId('game-sky-world')).toBeNull();
+    expect(screen.queryByTestId('game-magic-block')).toBeNull();
   });
 });

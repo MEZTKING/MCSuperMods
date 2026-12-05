@@ -37,6 +37,8 @@ const PICK_WORDS: Readonly<Record<HubListTabId, string>> = Object.freeze({
   story: STORY_KIND_LISTED
     ? 'Pick a story, goal or dialog on the left to change it here.'
     : 'Pick a goal or dialog on the left to change it here.',
+  // A list only once `msm:main_lobby` is listed (B881; B889).
+  lobby: 'Pick a main lobby or a game’s lobby on the left to change it here.',
 });
 
 /** The item the tab shows: the remembered one while its thing is selected, else the closest. */

@@ -232,7 +232,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [4, 20],
     'Take the other team’s banner to your base.',
     look('flag', '#3060d0'),
-    ['flag', 'banner', 'capture'],
+    ['flag', 'banner', 'capture', 'ctf', 'steal the flag', 'team bases'],
   ),
   type(
     'king-of-the-hill',
@@ -241,7 +241,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [2, 20],
     'Hold the hill to score; first to the target wins.',
     look('helmet', '#e8c040'),
-    ['hold the hill', 'hill', 'score'],
+    ['hold the hill', 'hill', 'score', 'koth', 'control point'],
   ),
   type(
     'duels',
@@ -250,7 +250,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [2, 2],
     'One on one with a kit you choose, best of three.',
     look('shield', '#8c5a2e'),
-    ['one on one', 'duel', 'best of three'],
+    ['one on one', 'duel', 'best of three', '1v1', 'choose a kit'],
   ),
   type(
     'skyblock',
@@ -259,7 +259,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [1, 8],
     'Start on a tiny island in the void and grow it.',
     look('grass_top', '#78b048'),
-    ['island in the void', 'sky island survival'],
+    ['island in the void', 'sky island survival', 'an island each', 'skyblock'],
   ),
   type(
     'one-block',
@@ -268,7 +268,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [1, 8],
     'One block that refills with something new each time.',
     look('grass_side', '#78b048'),
-    ['single block', 'refilling block'],
+    ['single block', 'refilling block', 'one block', 'magic block', 'oneblock'],
   ),
   type(
     'prison',
@@ -277,7 +277,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     [1, 50],
     'Mine ranks, sell blocks, rank up to get out.',
     look('pickaxe', '#9aa4ae'),
-    ['mine', 'sell blocks', 'rank up', 'money'],
+    ['mine', 'sell blocks', 'rank up', 'money', 'mines that refill', 'ranks'],
   ),
 ]);
 

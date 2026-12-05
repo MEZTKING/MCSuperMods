@@ -6,13 +6,15 @@
  *
  * Pure: no React, no session, no Studio. Kinds are named by id here, as the Studio registry
  * names them; the hub never imports a Studio or the games plugin's internals (only its public
- * `STORY_KIND_LISTED`: the Story tab lists the mod's stories once the kind is listed, B741).
+ * `STORY_KIND_LISTED`: the Story tab lists the mod's stories once the kind is listed, B741; and
+ * `MAIN_LOBBY_KIND_LISTED`: the Lobby tab becomes a list with the mod's main lobbies first once
+ * that kind is listed, B881).
  *
  * @packageDocumentation
  */
 
 import type { Element, Json, Project } from '@msm/core';
-import { STORY_KIND_LISTED } from '@msm/plugin-games';
+import { MAIN_LOBBY_KIND_LISTED, STORY_KIND_LISTED } from '@msm/plugin-games';
 import { displayNameOf, wordsOfId } from '../session/plain-problems';
 // B743 (the Command blocks tab): the mod's command chains.
 import { CHAINS_GROUP_TITLE, chainDetail, STRUCTURE_TEMPLATE_KIND } from './command-blocks-model';
@@ -114,8 +116,11 @@ export function isHubTabId(value: unknown): value is HubTabId {
   return typeof value === 'string' && HUB_TABS.some((tab) => tab.id === value);
 }
 
-/** The tabs built as a list of the mod's things beside the chosen thing's Studio. */
-export type HubListTabId = 'teams' | 'timers' | 'areas' | 'command-blocks' | 'story';
+/**
+ * The tabs built as a list of the mod's things beside the chosen thing's Studio. The Lobby tab is
+ * one only once `msm:main_lobby` is listed (B881 names it; B889 shows it as a list).
+ */
+export type HubListTabId = 'teams' | 'timers' | 'areas' | 'command-blocks' | 'story' | 'lobby';
 
 /** The list tabs. */
 export const HUB_LIST_TABS: readonly HubListTabId[] = Object.freeze([
@@ -124,6 +129,7 @@ export const HUB_LIST_TABS: readonly HubListTabId[] = Object.freeze([
   'areas',
   'command-blocks',
   'story',
+  ...(MAIN_LOBBY_KIND_LISTED ? (['lobby'] as const) : []),
 ]);
 
 /** Whether `tab` is a list tab. */
@@ -158,6 +164,7 @@ export const HUB_KINDS = Object.freeze({
   advancement: 'minecraft:advancement',
   dialog: 'minecraft:dialog',
   story: 'msm:story',
+  mainLobby: 'msm:main_lobby',
 } as const);
 
 /** One thing in a list: a thing of the mod, or a part inside the mod's game. */
@@ -600,7 +607,38 @@ export function hubGroups(project: Project | null, tab: HubListTabId): HubGroup[
           make: makeKind(HUB_KINDS.dialog, 'Make a new dialog'),
         },
       ];
+    case 'lobby':
+      // Once `msm:main_lobby` is listed (B881 names the groups; B889 shows the tab as a list).
+      return [
+        {
+          id: 'main-lobbies',
+          title: 'Main lobbies',
+          items: things(HUB_KINDS.mainLobby, () => undefined),
+          empty: 'No main lobby yet. Make one to put several games in one mod.',
+          make: makeKind(HUB_KINDS.mainLobby, 'Make a main lobby'),
+        },
+        {
+          id: 'game-lobbies',
+          title: 'Each game’s lobby',
+          items: gameLobbyItems(project),
+          empty: 'No game has a lobby of its own yet.',
+          make: null,
+        },
+      ];
   }
+}
+
+/** The lobby of each of the mod's games that has one, opened at `/lobby` in its Studio. */
+function gameLobbyItems(project: Project | null): HubItem[] {
+  return elementsOf(project)
+    .filter((element) => element.kind === HUB_KINDS.game)
+    .filter((element) => asObject(asObject(element.data as Json)?.lobby) !== undefined)
+    .map((element) => ({
+      key: `${element.id}#/lobby`,
+      name: `${displayNameOf(element)}’s lobby`,
+      elementId: element.id,
+      pointer: '/lobby',
+    }));
 }
 
 /** Every item of `groups`, in order. */

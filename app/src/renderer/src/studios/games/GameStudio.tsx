@@ -29,6 +29,7 @@ import { CheckpointsSection } from './game-sections/CheckpointsSection';
 import { DisguiseSection } from './game-sections/DisguiseSection';
 import { EliminationSection } from './game-sections/EliminationSection';
 import { FallOutSection } from './game-sections/FallOutSection';
+import { FlagSection } from './game-sections/FlagSection';
 import { FloorSection } from './game-sections/FloorSection';
 import {
   FocusContext,
@@ -47,15 +48,23 @@ import {
 import { HeadStartSection } from './game-sections/HeadStartSection';
 import { HealingSection } from './game-sections/HealingSection';
 import { HeartItemsSection, HeartsSection, HeartsZeroSection } from './game-sections/HeartsSection';
+import { HillSection } from './game-sections/HillSection';
+import { KitChoiceSection } from './game-sections/KitChoiceSection';
 import { KitOnSection } from './game-sections/KitOnSection';
 import { LobbySection } from './game-sections/LobbySection';
 import { LootRefillSection } from './game-sections/LootRefillSection';
+import { LISTED as MAGIC_BLOCK_LISTED, MagicBlockSection } from './game-sections/MagicBlockSection';
+import { MinesSection } from './game-sections/MinesSection';
+import { OwnIslandsSection } from './game-sections/OwnIslandsSection';
 import { MECHANIC_OFFERED } from './game-sections/offered';
 import { PlotsSection } from './game-sections/PlotsSection';
+import { RanksSection } from './game-sections/RanksSection';
 import { RolesSection } from './game-sections/RolesSection';
 import { RoundSection } from './game-sections/RoundSection';
 import { RoundView } from './game-sections/RoundView';
 import { SecretRolesSection } from './game-sections/SecretRolesSection';
+import { SellingSection } from './game-sections/SellingSection';
+import { SeriesSection } from './game-sections/SeriesSection';
 import { ShopSection } from './game-sections/ShopSection';
 import { StartSpotsSection } from './game-sections/StartSpotsSection';
 import { TeamBaseSection } from './game-sections/TeamBaseSection';
@@ -63,11 +72,12 @@ import { ThemesSection } from './game-sections/ThemesSection';
 import { TrackerSection } from './game-sections/TrackerSection';
 import { VanishingFloorSection } from './game-sections/VanishingFloorSection';
 import { VotingSection } from './game-sections/VotingSection';
+import { LISTED as WORLD_LISTED, WorldSection } from './game-sections/WorldSection';
 import { textOf } from './games-model';
 import { GamesStudioShell } from './shell';
 
 /**
- * Each mechanic's sections, in order. Batch 2's (B741) are offered by **Add something to this
+ * Each mechanic's sections, in order. Batch 2's (B741) and batch 3's (B881) are offered by **Add something to this
  * game** once their section file lists them ({@link MECHANIC_OFFERED}); a game that has one anyway
  * shows its section, so nothing in its data is hidden.
  */
@@ -94,6 +104,14 @@ const MECHANIC_VIEWS: Readonly<Record<MechanicType, readonly ComponentType<Mecha
   plots: [PlotsSection],
   themes: [ThemesSection],
   voting: [VotingSection],
+  flag: [FlagSection],
+  hill: [HillSection],
+  series: [SeriesSection],
+  kit_choice: [KitChoiceSection],
+  mines: [MinesSection],
+  selling: [SellingSection],
+  ranks: [RanksSection],
+  own_islands: [OwnIslandsSection],
 };
 
 /** The local storage key of the game types whose New here? was dismissed. */
@@ -252,6 +270,9 @@ export default function GameStudio(props: StudioProps) {
               >
                 <RoundView project={props.project} game={props.element} target={props.target} />
               </Section>
+              {/* Skyblock's and One block's own parts (B887), each once its file lists it. */}
+              {WORLD_LISTED && <WorldSection parts={parts} />}
+              {MAGIC_BLOCK_LISTED && <MagicBlockSection parts={parts} />}
               {mechanics.flatMap((mechanic) =>
                 MECHANIC_VIEWS[mechanic.type].map((View, n) => (
                   <View key={`${mechanic.type}-${n}`} parts={parts} mechanic={mechanic} />

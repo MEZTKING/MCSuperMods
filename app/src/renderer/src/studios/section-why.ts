@@ -207,6 +207,18 @@ const WHY: Readonly<Record<string, string>> = Object.freeze({
   'game-plots': 'A walled plot for each builder, in rows.',
   'game-themes': 'What players build, picked at random for each round.',
   'game-voting': 'How everyone scores each build once building ends.',
+  // Skyblock's and One block's own parts and batch 3's mechanics (B881; B884 to B888 build them).
+  'game-sky-world':
+    'The world the game is played in: the empty sky, the start island and its rules.',
+  'game-magic-block': 'The block that turns into the next one each time it is broken.',
+  'game-flag': 'Each team’s flag and base, and what happens when a flag is taken.',
+  'game-hill': 'The places to hold, and how fast holding one scores.',
+  'game-series': 'How many rounds make a match, and who stays on after it.',
+  'game-kit-choice': 'The kits players pick from, and when they pick.',
+  'game-mines': 'Where players mine, what each mine holds and when it fills again.',
+  'game-selling': 'What things sell for, and how and where players sell them.',
+  'game-ranks': 'The ranks in order, what each costs and what it gives.',
+  'game-own-islands': 'The island each player or team gets, and where the islands go.',
   'game-roles': 'The parts players are dealt when a round starts, such as a runner and hunters.',
   'game-lobby': 'Where players wait before a round, and how they are put into teams.',
   'game-round': 'How many play, how a round starts and how it is won.',
@@ -217,6 +229,12 @@ const WHY: Readonly<Record<string, string>> = Object.freeze({
   'kit-armour':
     'What the player wears and holds in the other hand; an empty place is left as it is.',
   'kit-effects': 'Given with the kit, such as speed or fire resistance.',
+  // The Main lobby Studio (B881 names its sections, B889 builds them).
+  'main-lobby-live': 'The lobby from above, with each game’s pad and the way in.',
+  'main-lobby-place': 'Where players arrive, and the building they stand in.',
+  'main-lobby-games': 'The games players can choose from, each with a name and an icon.',
+  'main-lobby-choose': 'How players pick a game: walking onto its pad, a menu, a vote or in turn.',
+  'main-lobby-after': 'Where players go when a round ends.',
   // The Story Studio (ADR 0132 D4; B741 names its sections, B742 builds them).
   'story-chart': 'The steps in order, lit as a player plays them.',
   'story-player-view': 'The advancements tab and the lines a player sees as they play.',

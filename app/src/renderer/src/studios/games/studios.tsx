@@ -6,12 +6,18 @@
  * Studios of the Game and map Studio (ADR 0132; B721 stubs, B732 fills them) are listed once the
  * plugin lists their kinds (`GAME_KIND_LISTED`, `KIT_KIND_LISTED`, B722); their common sections
  * are in `game-sections/common.ts`. The Story Studio of batch 2 (`msm:story`, ADR 0132 D4; B741's
- * stub, B742 fills it) is listed the same way, once `STORY_KIND_LISTED`.
+ * stub, B742 fills it) is listed the same way, once `STORY_KIND_LISTED`, and the Main lobby Studio
+ * of batch 3 (`msm:main_lobby`; B881's stub, B889 fills it) once `MAIN_LOBBY_KIND_LISTED`.
  *
  * @packageDocumentation
  */
 
-import { GAME_KIND_LISTED, KIT_KIND_LISTED, STORY_KIND_LISTED } from '@msm/plugin-games';
+import {
+  GAME_KIND_LISTED,
+  KIT_KIND_LISTED,
+  MAIN_LOBBY_KIND_LISTED,
+  STORY_KIND_LISTED,
+} from '@msm/plugin-games';
 import { type ComponentType, type LazyExoticComponent, lazy, Suspense } from 'react';
 import {
   AREA_COMMON_SECTIONS,
@@ -25,6 +31,7 @@ import type { StudioEntry, StudioProps } from '../types';
 import {
   GAME_COMMON_SECTIONS,
   KIT_COMMON_SECTIONS,
+  MAIN_LOBBY_COMMON_SECTIONS,
   STORY_COMMON_SECTIONS,
 } from './game-sections/common';
 
@@ -87,6 +94,18 @@ const storyStudio: StudioEntry = {
     'story',
   ),
   common: STORY_COMMON_SECTIONS,
+};
+
+/** The Main lobby Studio for `msm:main_lobby` (batch 3; B889 builds it). */
+const mainLobbyStudio: StudioEntry = {
+  id: 'msm.games.main-lobby',
+  kindId: 'msm:main_lobby',
+  component: lazyStudio(
+    lazy(() => import('./MainLobbyStudio')),
+    'Main lobby Studio',
+    'main-lobby',
+  ),
+  common: MAIN_LOBBY_COMMON_SECTIONS,
 };
 
 /** The games area's Studio entries, one per listed kind. */
@@ -154,4 +173,5 @@ export const studios: StudioEntry[] = [
   ...(GAME_KIND_LISTED ? [gameStudio] : []),
   ...(KIT_KIND_LISTED ? [kitStudio] : []),
   ...(STORY_KIND_LISTED ? [storyStudio] : []),
+  ...(MAIN_LOBBY_KIND_LISTED ? [mainLobbyStudio] : []),
 ];

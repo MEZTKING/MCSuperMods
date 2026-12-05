@@ -17,8 +17,8 @@ export const GAME_KIND = 'msm:game';
 export const KIT_KIND = 'msm:kit';
 
 /**
- * The mechanics of ADR 0132 D2: batch 1's eleven, then batch 2's eleven (B741; each offered once
- * its section file says so, `./offered.ts`).
+ * The mechanics of ADR 0132 D2: batch 1's eleven, then batch 2's eleven (B741), then batch 3's
+ * eight (B881); each of batch 2's and 3's is offered once its section file says so (`./offered.ts`).
  */
 export type MechanicType =
   | 'hearts'
@@ -42,11 +42,19 @@ export type MechanicType =
   | 'disguise'
   | 'plots'
   | 'themes'
-  | 'voting';
+  | 'voting'
+  | 'flag'
+  | 'hill'
+  | 'series'
+  | 'kit_choice'
+  | 'mines'
+  | 'selling'
+  | 'ranks'
+  | 'own_islands';
 
 /**
  * The mechanics in the Game Studio's fixed order (the schema's `MechanicType` order, then its
- * `MoreMechanicType` order).
+ * `MoreMechanicType` order, then its `Batch3MechanicType` order).
  */
 export const MECHANIC_ORDER: readonly MechanicType[] = Object.freeze([
   'hearts',
@@ -71,6 +79,14 @@ export const MECHANIC_ORDER: readonly MechanicType[] = Object.freeze([
   'plots',
   'themes',
   'voting',
+  'flag',
+  'hill',
+  'series',
+  'kit_choice',
+  'mines',
+  'selling',
+  'ranks',
+  'own_islands',
 ]);
 
 /** Whether `value` names a mechanic. */
@@ -117,6 +133,20 @@ export const MECHANIC_WORDS: Readonly<Record<MechanicType, MechanicWords>> = Obj
   plots: { name: 'Build plots', adds: 'A walled plot for each builder.' },
   themes: { name: 'Themes', adds: 'Something to build, picked at random for each round.' },
   voting: { name: 'Voting', adds: 'Everyone scores each build, one vote each.' },
+  flag: { name: 'Flags', adds: 'Each team has a flag to guard; take the others’ to your base.' },
+  hill: { name: 'Hills', adds: 'Places to stand on that score points while you hold them.' },
+  series: {
+    name: 'A match of several rounds',
+    adds: 'Best of three, five or seven rounds, with the winner of the match told.',
+  },
+  kit_choice: {
+    name: 'Choosing a kit',
+    adds: 'Players pick their gear from a few kits before a round.',
+  },
+  mines: { name: 'Mines', adds: 'Places full of blocks to mine that fill again by themselves.' },
+  selling: { name: 'Selling', adds: 'Players sell what they mine or find for money.' },
+  ranks: { name: 'Ranks', adds: 'Ranks players buy with their money, one after another.' },
+  own_islands: { name: 'An island each', adds: 'Every player or team gets an island of its own.' },
 });
 
 /** The Studio sections of each mechanic, in order (Hearts has three, as the mock-up shows). */
@@ -143,6 +173,14 @@ export const MECHANIC_SECTIONS: Readonly<Record<MechanicType, readonly string[]>
   plots: ['game-plots'],
   themes: ['game-themes'],
   voting: ['game-voting'],
+  flag: ['game-flag'],
+  hill: ['game-hill'],
+  series: ['game-series'],
+  kit_choice: ['game-kit-choice'],
+  mines: ['game-mines'],
+  selling: ['game-selling'],
+  ranks: ['game-ranks'],
+  own_islands: ['game-own-islands'],
 });
 
 /** One mechanic of a game: its type, where it is stored and its data. */
@@ -348,6 +386,98 @@ export function mechanicDefault(type: MechanicType, context: MechanicContext): J
       };
     case 'voting':
       return { type, highest: 5, seconds_per_plot: 20, skip_own: true };
+    case 'flag': {
+      const [first = 'red', second = 'blue'] = context.teams;
+      const base = context.areas[0] ?? 'base';
+      return {
+        type,
+        flags: [
+          { team: first, at: [-20, 64, 0], base },
+          { team: second, at: [20, 64, 0], base: context.areas[1] ?? base },
+        ],
+        worn: true,
+        glows: true,
+        home_after_seconds: 30,
+        teammate_returns: true,
+        needs_own_flag_home: true,
+        captures: 'captures',
+      };
+    }
+    case 'hill':
+      return {
+        type,
+        hills: [context.areas[0] ?? 'hill'],
+        points: 'points',
+        points_per_second: 1,
+        contested: 'nobody',
+        by: 'teams',
+      };
+    case 'series':
+      return { type, best_of: 3, by: 'players', seconds_between: 5, winner_stays: false };
+    case 'kit_choice': {
+      const [first = 'kit', second = first] = context.kits;
+      return {
+        type,
+        kits: [
+          { kit: first, icon: 'minecraft:iron_sword' },
+          { kit: second, icon: 'minecraft:bow' },
+        ],
+        when: 'lobby',
+        default_kit: first,
+        choose_seconds: 15,
+      };
+    }
+    case 'mines':
+      return {
+        type,
+        mines: [
+          {
+            name: 'Mine A',
+            area: context.areas[0] ?? 'mine',
+            blocks: [
+              { block: 'minecraft:stone', weight: 80 },
+              { block: 'minecraft:coal_ore', weight: 15 },
+              { block: 'minecraft:iron_ore', weight: 5 },
+            ],
+            refill_seconds: 300,
+            refill_share: 70,
+            exit: [0, 65, 0],
+          },
+        ],
+      };
+    case 'selling':
+      return {
+        type,
+        prices: [
+          { item: 'minecraft:cobblestone', price: 1 },
+          { item: 'minecraft:coal', price: 4 },
+          { item: 'minecraft:iron_ingot', price: 10 },
+        ],
+        money: 'money',
+        ways: ['trigger'],
+        shows: ['sidebar'],
+      };
+    case 'ranks':
+      return {
+        type,
+        ranks: [
+          { id: 'a', name: 'A', price: 0, colour: 'gray' },
+          { id: 'b', name: 'B', price: 1000, colour: 'green' },
+          { id: 'c', name: 'C', price: 5000, colour: 'gold' },
+        ],
+        last: 'free',
+      };
+    case 'own_islands':
+      return {
+        type,
+        island: 'minecraft:island',
+        per: 'player',
+        origin: [0, 100, 0],
+        step: 1000,
+        columns: 10,
+        spawn: [2, 1, 2],
+        home: true,
+      };
   }
 }
 
