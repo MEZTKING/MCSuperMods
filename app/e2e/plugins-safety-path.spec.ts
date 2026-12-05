@@ -265,7 +265,8 @@ test('safety: the hostile probe, added from its package, reaches nothing and cha
     ['hostile.dialog-foreign', 'another plugin', null],
   ] as const) {
     await runFromPalette(window, id, query);
-    await expect(window.getByTestId('plugin-command-working')).toBeHidden({ timeout: 15_000 });
+    // The Working… bar shows only after a delay; this readout covers the whole run.
+    await expect(window.getByTestId('plugin-command-running')).toHaveCount(0, { timeout: 15_000 });
     if (said !== null) await expect(toast(window)).toContainText(said);
   }
   await expect(window.getByTestId('plugin-dialog')).toHaveCount(0);

@@ -4739,6 +4739,10 @@ export function App({
                     onChooseInstallTarget={(id) => void chooseInstallTarget(id)}
                     pluginCommands={toolbarPluginCommands}
                   />
+                  {runningPluginCommand !== null && (
+                    // From the start of a run to its end, before the Working… bar shows (e2e waits on it).
+                    <span hidden data-testid="plugin-command-running" />
+                  )}
                   {runningPluginCommand?.showStop === true && (
                     <div
                       role="status"

@@ -45,8 +45,8 @@ const TYPES = [
     id: 'murder-mystery',
     type: 'murder_mystery',
     section: 'game-secret-roles',
-    // The detective shoots the murderer, and the innocents win.
-    won: 'Won by Alex and Sam.',
+    // The detective shoots the murderer, and the innocents win with the detective (B753).
+    won: 'Won by Alex, Sam and Ann.',
   },
   {
     id: 'hide-and-seek',
