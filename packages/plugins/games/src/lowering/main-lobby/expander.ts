@@ -20,6 +20,7 @@
 import type { Element, ElementPatch, Json, JsonObject, ProjectExpander } from '@msm/plugin-api';
 import { MAIN_LOBBY_KIND_LISTED } from '../../kinds/main-lobby';
 import { floorAreaPatches } from '../game/mechanics/floor';
+import { minesAreaPatches } from '../game/mechanics/mines';
 import { dataOf, isRecord } from '../shared-functions';
 
 const MAIN_LOBBY = 'msm:main_lobby';
@@ -100,17 +101,24 @@ export function mainLobbyPatches(elements: readonly Element[]): ElementPatch[] {
   return patches;
 }
 
-/** A game's data without `behind`, with the floor's corners its own expander would write. */
+/**
+ * A game's data without `behind`, with the corners the floor's and the mines' own expanders would
+ * write (B888's mines: a patch of the whole data replaces theirs).
+ */
 function withoutBehind(game: Element, elements: readonly Element[]): Json {
   const { behind: _behind, ...rest } = dataOf(game.data);
   const copy = structuredClone(rest) as JsonObject;
-  for (const patch of floorAreaPatches(elements)) {
+  for (const patch of [...floorAreaPatches(elements), ...minesAreaPatches(elements)]) {
     if (patch.elementId !== game.id) continue;
-    const [first, index, corner] = patch.path;
-    const mechanics = copy[first as string];
-    if (!Array.isArray(mechanics)) continue;
-    const mechanic = mechanics[index as number];
-    if (isRecord(mechanic)) mechanic[corner as string] = patch.value;
+    let at: Json = copy;
+    const path = patch.path;
+    for (const key of path.slice(0, -1)) {
+      if (!isRecord(at) && !Array.isArray(at)) break;
+      at = (at as Record<string | number, Json>)[key as never] as Json;
+    }
+    if (isRecord(at) || Array.isArray(at)) {
+      (at as Record<string | number, Json>)[path[path.length - 1] as never] = patch.value as Json;
+    }
   }
   return copy;
 }

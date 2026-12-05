@@ -71,9 +71,9 @@ describe("batch 3's hub stubs (B881)", () => {
     }
   });
 
-  it('keeps the Lobby tab off the list tabs until the main lobby is listed', () => {
-    expect(MAIN_LOBBY_KIND_LISTED).toBe(false);
-    expect(HUB_LIST_TABS).not.toContain('lobby');
+  it('has the Lobby tab among the list tabs once the main lobby is listed (B886)', () => {
+    expect(MAIN_LOBBY_KIND_LISTED).toBe(true);
+    expect(HUB_LIST_TABS).toContain('lobby');
   });
 
   it('names the Lobby list’s groups for B889: main lobbies first, then each game’s lobby', () => {

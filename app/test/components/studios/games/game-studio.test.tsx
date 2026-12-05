@@ -21,7 +21,6 @@ import gamesPlugin, {
   BORDER_2_LISTED,
   KEEPS_LISTED,
   LOBBY_2_LISTED,
-  MAIN_LOBBY_KIND_LISTED,
   WIN_LISTED,
 } from '@msm/plugin-games';
 import { type SchemaNode, validateJson } from '@msm/schemas';
@@ -798,7 +797,8 @@ const notOfferedYet = (path: string): boolean =>
   (!BORDER_2_LISTED && /^mechanics\[border\]\.(damage|warning)\b/.test(path)) ||
   // Batch 3's game fields (B881): `behind` is written by the main lobby's expander, `keeps` by
   // B883's hand-back; each is reachable once its flag is set.
-  (!MAIN_LOBBY_KIND_LISTED && path === 'behind') ||
+  // `behind` is written by the main lobby's expander, never by hand (B886); B889 shows it read-only.
+  path === 'behind' ||
   (!KEEPS_LISTED && path === 'keeps') ||
   // A mine's corners are copied from its area by `minesAreaExpander` (B888), never set by hand.
   /^mechanics\[mines\]\.mines\[\]\.(from|to)$/.test(path);

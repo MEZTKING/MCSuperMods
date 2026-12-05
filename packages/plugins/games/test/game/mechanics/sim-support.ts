@@ -29,6 +29,8 @@ export interface SimSource {
   chat(line: string): { result: string; answer: readonly string[] };
   readonly lines: readonly { readonly text: string; readonly onlyInMinecraft?: boolean }[];
   readonly functions: {
+    /** Commands run in the last tick (B886's held-guard cost). */
+    readonly commandsThisTick: number;
     readonly state: {
       corner: { x: number; y: number; z: number };
       score(holder: string, objective: string): number | undefined;

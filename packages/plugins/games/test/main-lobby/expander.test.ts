@@ -31,9 +31,10 @@ const byId = (elements: readonly Element[], id: string): Element | undefined =>
   elements.find((one) => one.id === id);
 
 describe('mainLobbyExpander (B886)', () => {
-  it("is the plugin's, after the floor's", () => {
+  it("is the plugin's, after the floor's and the mines'", () => {
     expect((plugin.contributes.projectExpanders ?? []).map((one) => one.id)).toEqual([
       'msm.games.floor-area',
+      'msm.games.mines-area',
       'msm.games.main-lobby',
     ]);
     expect(mainLobbyExpander.kinds).toEqual(['msm:main_lobby', 'msm:game']);

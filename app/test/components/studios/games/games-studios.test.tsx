@@ -195,6 +195,8 @@ describe('the games Studio entries', () => {
       'msm:kit',
       // Listed since B742 (`story/story-studio.test.tsx`).
       'msm:story',
+      // Listed since B886; its own Studio comes with B889.
+      'msm:main_lobby',
     ]);
     for (const entry of studios) expect(entry.common?.length).toBeGreaterThan(0);
   });
