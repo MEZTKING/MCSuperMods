@@ -123,6 +123,12 @@ export interface RoundPlay {
   readonly strip: readonly StripPart[];
   /** The test area's corner in world x and z (the scene's top left). */
   readonly corner: { readonly x: number; readonly z: number };
+  /**
+   * B883: after a round that ended, what is not as it was before the round (`'the border'`,
+   * `'game rules'`): empty when the world is handed back as it was; `null` when the round did not
+   * end (an endless game hands back only when stopped).
+   */
+  readonly leftChanged: readonly string[] | null;
 }
 
 /** Why there is no round to show. */
@@ -252,6 +258,7 @@ export function playRound(input: {
     source.tick();
     const player = new RoundPlayer(source, script, facts);
     player.begin();
+    const worldBefore = worldOf(source);
     const start = source.ticksRun;
     const frames: RoundFrame[] = [];
     const playing = new Set(script.players);
@@ -296,6 +303,13 @@ export function playRound(input: {
     }
     snap(true);
     const result = player.result();
+    // B883: once the round is over (its ending shown), the world is handed back.
+    const stateNow = (): RoundStateName =>
+      stateName(source.functions.state.score(gameHolder(facts, 'state'), gameObjective(facts)));
+    // Over once it waits or counts down to the next round (`next_round`).
+    const over = (): boolean => stateNow() === 'waiting' || stateNow() === 'countdown';
+    for (let i = 0; i < HAND_BACK_TICKS && result.won && !over(); i += 1) source.tick();
+    const leftChanged = result.won && over() ? changedSince(worldBefore, worldOf(source)) : null;
     player.stop();
     const kept = thinFrames(frames);
     return {
@@ -306,10 +320,51 @@ export function playRound(input: {
       ticks: result.ticks,
       strip: stripOf(kept, result.ticks),
       corner: { x: corner.x, z: corner.z },
+      leftChanged,
     };
   } catch (error) {
     return { reason: 'failed', message: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** The most ticks the view waits after a won round for its ending to hand the world back. */
+const HAND_BACK_TICKS = 400;
+
+/** What a round must hand back, as the view compares it. */
+interface WorldNow {
+  readonly border: string;
+  readonly rules: ReadonlyMap<string, boolean | number>;
+}
+
+/** The border and the game rules of the world now. */
+function worldOf(source: LocalWorldSource): WorldNow {
+  const { border, gameRules } = source.functions.state.games;
+  return {
+    border: JSON.stringify([
+      border.centre.x,
+      border.centre.z,
+      border.to,
+      border.damage,
+      border.buffer,
+      border.warningDistance,
+      border.warningTime,
+    ]),
+    rules: new Map(gameRules),
+  };
+}
+
+/**
+ * What is not as it was, in plain words. Only the game rules the world had set before the round
+ * are compared: Try it knows a rule's value once it is set (a rule at its default cannot be read
+ * back in the preview, so a round puts it back as it found it there, which Minecraft does not).
+ */
+function changedSince(before: WorldNow, after: WorldNow): string[] {
+  const out: string[] = [];
+  if (before.border !== after.border) out.push('the border');
+  if ([...before.rules].some(([rule, value]) => after.rules.get(rule) !== value)) {
+    out.push('game rules');
+  }
+  return out;
 }
 
 /** At most {@link MAX_FRAMES} pictures: the ones where something was said or changed first. */

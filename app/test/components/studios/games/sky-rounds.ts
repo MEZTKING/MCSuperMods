@@ -74,6 +74,12 @@ export const gameOf = (project: Project): Element => {
   return game;
 };
 
+/** The game rules the three starters' rounds turn, as a new world has them. */
+const NEW_WORLD_RULES: readonly (readonly [string, boolean])[] = [
+  ['natural_health_regeneration', true],
+  ['pvp', true],
+];
+
 /** A starter's round played on its real lowered files: the run and the source. */
 export function playStarter(
   id: string,
@@ -94,6 +100,9 @@ export function playStarter(
     logLimit: 100_000,
     games: gamesProjectOf(project),
   });
+  // B883: a round records each game rule it turns and puts back what it found; Try it reads a
+  // rule only once it is set, so the world's rules start as a new world has them.
+  for (const [rule, value] of NEW_WORLD_RULES) source.chat(`/gamerule ${rule} ${value}`);
   const commands: number[] = [];
   const run = playRoundHeadless(source, script, facts, { maxTicks: 20 * 120 });
   return { run, source, commands };

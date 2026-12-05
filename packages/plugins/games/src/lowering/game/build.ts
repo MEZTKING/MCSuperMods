@@ -11,7 +11,16 @@ import type {
   ResourceLocation,
   TargetFacts,
 } from '@msm/plugin-api';
-import { fillForm, functionFile, hookTagFile, runHook, textComponent } from '../shared-functions';
+import { gameRoundObjective } from '../main-lobby/index';
+import {
+  dataOf,
+  fillForm,
+  functionFile,
+  GamesLoweringError,
+  hookTagFile,
+  runHook,
+  textComponent,
+} from '../shared-functions';
 import type { GameLoweringContext } from './mechanics/index';
 import {
   GAME_STATES,
@@ -25,11 +34,51 @@ import {
 /** A round's state by name. */
 export type GameState = keyof typeof GAME_STATES;
 
+/**
+ * What a round changed that a game may keep on purpose (`Game.keeps`, ADR 0132 D11, the B880
+ * spike's K46): a round puts everything else back when it ends or is stopped (B883).
+ */
+export type KeptChange = 'border' | 'display_slots' | 'spawn_points' | 'summoned';
+
+/** The kept changes the schema names (`KeptChange` of `games.mcdoc`). */
+export const KEPT_CHANGES: readonly KeptChange[] = Object.freeze([
+  'border',
+  'display_slots',
+  'spawn_points',
+  'summoned',
+]);
+
+const ELEMENT_ID = /^[a-z0-9_.-]+:[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/;
+
 /** What a part of a game's lowering writes with. */
 export interface GameBuild {
   readonly game: GameModel;
   readonly names: GameNames;
   readonly target: TargetFacts;
+  /**
+   * The main lobby the game is listed on (`Game.behind`, written by the main lobby's expander,
+   * ADR 0132 D10): a game behind one starts held and plays once chosen (B883, `held.ts`).
+   */
+  readonly behind: string | undefined;
+  /**
+   * The objective each player's round number is kept on (K15: a player whose number is not the
+   * round's joined in the middle): the game's own `<ns>.msm_round.<path>` behind a main lobby
+   * (K44: one game's number made another's `late` fire), else `<ns>.msm_game`.
+   */
+  readonly players: string;
+  /** Whether the game keeps `change` when a round ends (`Game.keeps`). */
+  keeps(change: KeptChange): boolean;
+  /**
+   * A command form filled with its last value left out, for the query a form's first words make
+   * (`gamerule <rule>` of `game_rule`, `scoreboard objectives setdisplay <slot>` of
+   * `objective_display`): the form must end in that placeholder. Every such line is checked
+   * offline on both targets with the rest.
+   */
+  formWithout(
+    name: CommandFormName,
+    values: Readonly<Record<string, string | number | boolean>>,
+    last: string,
+  ): string;
   /** Fills one of the target's command forms. */
   form(name: CommandFormName, values: Readonly<Record<string, string | number | boolean>>): string;
   /** The line that runs the game's function `name`. */
@@ -67,10 +116,34 @@ export function gameBuild(context: GameLoweringContext): GameBuild {
   const game = readGame(element);
   const names = gameNames(game.namespace, game.path);
   const form: GameBuild['form'] = (name, values) => fillForm(target, name, values);
+  const data = dataOf(element.data);
+  const behind =
+    typeof data.behind === 'string' && ELEMENT_ID.test(data.behind) ? data.behind : undefined;
+  const kept = new Set(
+    Array.isArray(data.keeps)
+      ? data.keeps.filter((one): one is KeptChange =>
+          (KEPT_CHANGES as readonly unknown[]).includes(one),
+        )
+      : [],
+  );
+  const formWithout: GameBuild['formWithout'] = (name, values, last) => {
+    const marker = '\u0000';
+    const filled = form(name, { ...values, [last]: marker });
+    // A form with no placeholders at all (the generated ids' stand-in target) is kept whole.
+    if (!filled.includes(marker)) return filled;
+    if (!filled.endsWith(marker)) {
+      throw new GamesLoweringError(`The command form "${name}" does not end in <${last}>.`);
+    }
+    return filled.slice(0, -marker.length).trimEnd();
+  };
   const build: GameBuild = {
     game,
     names,
     target,
+    behind,
+    players: behind === undefined ? names.objective : gameRoundObjective(game.namespace, game.path),
+    keeps: (change) => kept.has(change),
+    formWithout,
     form,
     run: (name) => form('run_function', { function: names.fn(name) }),
     runId: (id) => form('run_function', { function: id }),

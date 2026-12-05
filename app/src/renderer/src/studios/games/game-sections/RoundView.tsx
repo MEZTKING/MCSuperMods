@@ -312,6 +312,13 @@ export function RoundView(props: { project: Project; game: Element; target: Targ
                     : 'The practice ran out before anyone won.'}
                 </p>
               )}
+              {index >= play.frames.length - 1 && play.leftChanged !== null && (
+                <p className="text-muted text-xs" data-testid="game-round-handed-back">
+                  {play.leftChanged.length === 0
+                    ? 'Afterwards the world is handed back as it was.'
+                    : `Left as the round made it: ${play.leftChanged.join(' and ')}.`}
+                </p>
+              )}
               <MoreOptions storageKey="game-round-lines">
                 <ol className="flex flex-col gap-0.5 text-xs" data-testid="game-round-lines">
                   {play.lines.map((line, n) => (

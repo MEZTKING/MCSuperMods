@@ -160,6 +160,7 @@
       "execute as @a[tag=demo.game.battle.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/battle/died",
       "execute as @e[type=minecraft:player,tag=demo.game.battle.dead] run function demo:msm_games/game/battle/respawned",
       "execute as @a unless score @s demo.msm_game = #battle.round demo.msm_game run function demo:msm_games/game/battle/late",
+      "gamemode spectator @a[tag=demo.game.battle.watching,gamemode=!spectator]",
       "function #demo:msm_games/game/battle/tick",
       "function demo:msm_games/game/battle/win/check",
       ""
@@ -207,6 +208,7 @@
     "language": "mcfunction",
     "layer": "datapack",
     "lines": [
+      "function demo:msm_games/game/battle/hand_back",
       "function demo:msm_games/game/battle/reset",
       "function demo:msm_games/game/battle/lobby/send",
       "tellraw @a {\"text\":\"Battle: the round was stopped.\"}",
@@ -260,7 +262,10 @@
       "tag @a remove demo.game.battle.own_kit",
       "tag @a remove demo.game.battle.role.captain",
       "tag @a remove demo.game.battle.winner",
-      "execute as @a[sort=random,limit=12] run function demo:msm_games/game/battle/join",
+      "scoreboard players set #battle.queued demo.msm_game 0",
+      "execute store result score #battle.queued demo.msm_game if entity @a[tag=demo.game.battle.next]",
+      "execute if score #battle.queued demo.msm_game matches 1.. run execute as @a[tag=demo.game.battle.next,limit=12] run function demo:msm_games/game/battle/join",
+      "execute if score #battle.queued demo.msm_game matches 0 run execute as @a[sort=random,limit=12] run function demo:msm_games/game/battle/join",
       "execute as @a[tag=!demo.game.battle.player] run function demo:msm_games/game/battle/watch",
       "scoreboard players set #battle.started demo.msm_game 0",
       "execute store result score #battle.started demo.msm_game if entity @a[tag=demo.game.battle.in]",
@@ -414,6 +419,7 @@
       "execute if score #battle.count demo.msm_game matches 0 run tellraw @a {\"text\":\"Nobody won the round of Battle.\"}",
       "execute if score #battle.count demo.msm_game matches 1.. run function #demo:msm_games/game/battle/won",
       "function #demo:msm_games/game/battle/ended",
+      "function demo:msm_games/game/battle/hand_back",
       ""
     ],
     "merge": null,
@@ -453,6 +459,17 @@
     ],
     "merge": null,
     "path": "data/demo/function/msm_games/game/battle/reset.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute in minecraft:overworld run spawnpoint @a[tag=demo.game.battle.player] 0 100 0",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/battle/hand_back.mcfunction",
     "schema": null
   },
   {
@@ -701,6 +718,15 @@
     "layer": "datapack",
     "merge": "tag",
     "path": "data/demo/tags/function/msm_games/game/battle/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/battle/between_rounds.json",
     "schema": "tag:function"
   },
   {

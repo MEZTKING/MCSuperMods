@@ -47,7 +47,7 @@
  * Batch 3's parts (B881's dispatch lines): its eight mechanics' checks are in
  * `validators-mechanics/` like the others (run through `MECHANIC_CHECKS`); the game's `behind`
  * reports `games.not-ready` while `msm:main_lobby` is unlisted, and its `keeps` while
- * {@link KEEPS_LISTED} is `false` (B883 hands the world back and sets it); a project objective
+ * {@link KEEPS_LISTED} is `false`; a project objective
  * whose path starts with one of `GAME_RESERVED_OBJECTIVE_PREFIXES` is `games.game.reserved-name`.
  */
 import type {
@@ -75,9 +75,11 @@ import { checkFirstToFinishWin } from './validators-wins/first-to-finish';
 import { checkMostPointsWin } from './validators-wins/most-points';
 
 /**
- * Whether a round hands the world back and a game's `keeps` says what it keeps (ADR 0132 D11):
- * `false` until B883 makes the round put back what it changed. While it is `false`, a game's
- * `keeps` reports `games.not-ready`.
+ * Whether a game's `keeps` (what a round leaves as it made it, ADR 0132 D11) is offered. B883 made
+ * the round hand the world back and its lowering honour `keeps` (`lowering/game/hand-back.ts`),
+ * but the field has no place in the Game Studio yet (every field of the schema must have one), so
+ * it stays `false` until a brief that owns the Studio's sections gives it one; while it is
+ * `false`, a game's `keeps` reports `games.not-ready`.
  */
 export const KEEPS_LISTED = false;
 

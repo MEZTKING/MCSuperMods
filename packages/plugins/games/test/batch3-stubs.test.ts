@@ -2,9 +2,9 @@
  * Batch 3's shared points (ADR 0132 D10 to D12; B881): every new part is there and hidden behind
  * its flag. `msm:main_lobby`'s kind, validator, template and search words are not listed, its
  * lowering writes nothing and its expander no patch; each new mechanic lowers to nothing and its
- * check reports one `games.not-ready` info; the game's `behind` and `keeps` do the same; a second
- * game stays `games.too-many-games`; and every built game lowers byte for byte as it did without
- * the unlisted parts.
+ * check reports one `games.not-ready` info; the game's `behind` and `keeps` do the same (B883
+ * lowers both, held games and the hand back); a second game stays `games.too-many-games`; and
+ * every built game lowers byte for byte as it did without the unlisted parts.
  */
 import type { Element, Json, OutputFile, Problem, ValidationInput } from '@msm/plugin-api';
 import { createSchemaIndex, validateJson } from '@msm/schemas';
@@ -300,12 +300,12 @@ describe('batch 3 shared points (B881)', () => {
     expect(reserved.map((one) => one.elementId)).toEqual(['demo:msm_round.spleef']);
   });
 
-  it('names the between_rounds hook and the queue tag without writing them yet', async () => {
+  it('names the between_rounds hook and the queue tag; B883 writes the hook', async () => {
     expect(GAME_HOOKS).toHaveLength(15);
     expect(GAME_HOOKS_3).toEqual(['between_rounds']);
     expect(gameNames('demo', 'duel').tag(GAME_QUEUE_TAG)).toBe('demo.game.duel.next');
     const files = (await gameKind.lower(sampleGame(), target)) as OutputFile[];
-    expect(files.some((file) => file.path.endsWith('/between_rounds.json'))).toBe(false);
+    expect(files.some((file) => file.path.endsWith('/between_rounds.json'))).toBe(true);
   });
 
   it('lowers every built game byte for byte the same with batch 3 parts added', async () => {
@@ -317,11 +317,8 @@ describe('batch 3 shared points (B881)', () => {
       const extra = BATCH_3_MECHANICS.filter((type) => !MECHANIC_LISTED[type]).map(
         (type) => MECHANIC_SAMPLES[type],
       );
-      const more = withData(game, {
-        mechanics: [...mechanics, ...extra],
-        behind: 'demo:night',
-        keeps: ['border'],
-      });
+      // B883 made `behind` (held games) and `keeps` (the hand back) change the lowering.
+      const more = withData(game, { mechanics: [...mechanics, ...extra] });
       expect(await lowered(more), sample.name).toBe(before);
     }
   });

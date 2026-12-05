@@ -426,15 +426,20 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
     it('K24 and GL16: kills told apart by the projectile tag; the quiet rules for a round', () => {
       const files = filesOf(MURDER, 'secret_roles', bundle);
+      // B883: each rule recorded as the round found it, and put back to that when it ends.
+      const rules = ['show_advancement_messages', 'show_death_messages', 'keep_inventory'];
+      const found = (rule: string): string => `#murder.found_${rule} demo.msm_game`;
       expect(files.get('secret_roles/start')).toEqual([
+        ...rules.map((rule) => `execute store result score ${found(rule)} run gamerule ${rule}`),
         'gamerule show_advancement_messages false',
         'gamerule show_death_messages false',
         'gamerule keep_inventory true',
       ]);
-      expect(files.get('secret_roles/end')).toEqual([
-        'gamerule show_advancement_messages true',
-        'gamerule show_death_messages true',
-        'gamerule keep_inventory false',
+      expect(files.get('secret_roles/hand_back')).toEqual([
+        ...rules.flatMap((rule) => [
+          `execute if score ${found(rule)} matches 0 run gamerule ${rule} false`,
+          `execute unless score ${found(rule)} matches 0 run gamerule ${rule} true`,
+        ]),
         'clear @a[tag=demo.game.murder.player] * 2147483647',
       ]);
       expect(files.get('secret_roles/show')).toContain(
@@ -805,6 +810,10 @@ describe('B747’s mechanics in Try it', () => {
     }
     const rule = (name: string) =>
       (source.functions.state.games as unknown as { rule(name: string): unknown }).rule(name);
+    // The world's rules as a world has them (Try it knows a rule once a command set it, and its
+    // `gamerule <rule>` fails before; the round records what it finds, B883).
+    for (const name of ['show_death_messages', 'show_advancement_messages', 'keep_inventory'])
+      source.chat(`/gamerule ${name} ${name !== 'keep_inventory'}`);
     source.chat('/function demo:msm_games/game/murder/start');
     ticks(2);
     expect(rule('show_death_messages')).toBe(false);

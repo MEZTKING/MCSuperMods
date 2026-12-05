@@ -163,6 +163,7 @@
       "execute as @a[tag=demo.game.floor.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/floor/died",
       "execute as @e[type=minecraft:player,tag=demo.game.floor.dead] run function demo:msm_games/game/floor/respawned",
       "execute as @a unless score @s demo.msm_game = #floor.round demo.msm_game run function demo:msm_games/game/floor/late",
+      "gamemode spectator @a[tag=demo.game.floor.watching,gamemode=!spectator]",
       "function #demo:msm_games/game/floor/tick",
       "function demo:msm_games/game/floor/win/check",
       ""
@@ -263,7 +264,10 @@
       "tag @a remove demo.game.floor.has_role",
       "tag @a remove demo.game.floor.own_kit",
       "tag @a remove demo.game.floor.winner",
-      "execute as @a[sort=random,limit=16] run function demo:msm_games/game/floor/join",
+      "scoreboard players set #floor.queued demo.msm_game 0",
+      "execute store result score #floor.queued demo.msm_game if entity @a[tag=demo.game.floor.next]",
+      "execute if score #floor.queued demo.msm_game matches 1.. run execute as @a[tag=demo.game.floor.next,limit=16] run function demo:msm_games/game/floor/join",
+      "execute if score #floor.queued demo.msm_game matches 0 run execute as @a[sort=random,limit=16] run function demo:msm_games/game/floor/join",
       "execute as @a[tag=!demo.game.floor.player] run function demo:msm_games/game/floor/watch",
       "scoreboard players set #floor.started demo.msm_game 0",
       "execute store result score #floor.started demo.msm_game if entity @a[tag=demo.game.floor.in]",
@@ -423,7 +427,10 @@
     "layer": "datapack",
     "lines": [
       "function demo:msm_games/game/floor/reset",
-      "function demo:msm_games/game/floor/start",
+      "scoreboard players set #floor.match_over demo.msm_game 0",
+      "function #demo:msm_games/game/floor/between_rounds",
+      "execute unless score #floor.match_over demo.msm_game matches 1 run function demo:msm_games/game/floor/start",
+      "execute if score #floor.match_over demo.msm_game matches 1 run function demo:msm_games/game/floor/match_over",
       ""
     ],
     "merge": null,
@@ -463,6 +470,18 @@
     ],
     "merge": null,
     "path": "data/demo/function/msm_games/game/floor/countdown/begin.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "function demo:msm_games/game/floor/lobby/send",
+      "function #demo:msm_games/game/floor/lobby",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/floor/match_over.mcfunction",
     "schema": null
   },
   {
@@ -691,6 +710,15 @@
     "layer": "datapack",
     "merge": "tag",
     "path": "data/demo/tags/function/msm_games/game/floor/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/floor/between_rounds.json",
     "schema": "tag:function"
   },
   {

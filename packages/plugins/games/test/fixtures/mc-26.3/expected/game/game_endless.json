@@ -159,6 +159,7 @@
       "execute as @a[tag=demo.game.forever.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/forever/died",
       "execute as @e[type=minecraft:player,tag=demo.game.forever.dead] run function demo:msm_games/game/forever/respawned",
       "execute as @a unless score @s demo.msm_game = #forever.round demo.msm_game run function demo:msm_games/game/forever/late",
+      "gamemode spectator @a[tag=demo.game.forever.watching,gamemode=!spectator]",
       "function #demo:msm_games/game/forever/tick",
       "function demo:msm_games/game/forever/win/check",
       ""
@@ -258,7 +259,10 @@
       "tag @a remove demo.game.forever.own_kit",
       "tag @a remove demo.game.forever.role.player",
       "tag @a remove demo.game.forever.winner",
-      "execute as @a[sort=random,limit=100] run function demo:msm_games/game/forever/join",
+      "scoreboard players set #forever.queued demo.msm_game 0",
+      "execute store result score #forever.queued demo.msm_game if entity @a[tag=demo.game.forever.next]",
+      "execute if score #forever.queued demo.msm_game matches 1.. run execute as @a[tag=demo.game.forever.next,limit=100] run function demo:msm_games/game/forever/join",
+      "execute if score #forever.queued demo.msm_game matches 0 run execute as @a[sort=random,limit=100] run function demo:msm_games/game/forever/join",
       "execute as @a[tag=!demo.game.forever.player] run function demo:msm_games/game/forever/watch",
       "scoreboard players set #forever.started demo.msm_game 0",
       "execute store result score #forever.started demo.msm_game if entity @a[tag=demo.game.forever.in]",
@@ -614,6 +618,15 @@
     "layer": "datapack",
     "merge": "tag",
     "path": "data/demo/tags/function/msm_games/game/forever/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/forever/between_rounds.json",
     "schema": "tag:function"
   },
   {

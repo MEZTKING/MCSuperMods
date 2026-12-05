@@ -155,7 +155,7 @@ describe('B726’s mechanics in Try it', () => {
     expect(alex?.inventory.count('minecraft:iron_ingot')).toBe(0);
   });
 
-  it('border: set at the start, shrinking a minute in, its size again at the end', async () => {
+  it('border: set at the start, shrinking a minute in, the world’s again at the end (B883)', async () => {
     const { source, ticks } = await play('spleef', FLOOR_CORNER);
     source.chat('/tp @s 5 65 5');
     source.chat('/function demo:msm_games/game/spleef/start');
@@ -165,7 +165,7 @@ describe('B726’s mechanics in Try it', () => {
     ticks(90 * 20);
     expect(source.chat('/worldborder get').answer.join(' ')).toContain('52');
     source.chat('/function demo:msm_games/game/spleef/stop');
-    expect(source.chat('/worldborder get').answer.join(' ')).toContain('64');
+    expect(source.chat('/worldborder get').answer.join(' ')).toContain('59999968');
   });
 
   it('kit on: the kit at the start', async () => {

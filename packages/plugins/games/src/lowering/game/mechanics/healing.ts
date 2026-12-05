@@ -3,22 +3,26 @@
  * health comes back by itself, and where everyone's health is shown.
  *
  * - `natural: false` turns the game rule `natural_health_regeneration` off while a round is
- *   played (K31: no health back in 200 ticks with it off, 4.5 with it on), and back on when the
- *   round ends or is stopped; only golden apples, potions and the like heal (UHC);
+ *   played (K31: no health back in 200 ticks with it off, 4.5 with it on), and back to what the
+ *   round found when it ends or is stopped (B883: recorded at the start); only golden apples,
+ *   potions and the like heal (UHC);
  * - `under_names` shows each player's health under their name (`setdisplay below_name`, K24: it
  *   reaches everyone, as wanted), `in_list` in the player list as hearts; both from the
  *   objective `<ns>.msm_health` of the criterion `health` (the health points rounded up), made
- *   at every load and shown when a round starts. The display stays until another objective takes
- *   the slot.
+ *   at every load and shown when a round starts. The slots are emptied when the round ends or is
+ *   stopped (B883, the B880 spike's K46), unless the game keeps its display slots
+ *   (`keeps: ["display_slots"]`).
  *
  * The game rule is a version fact (`TargetFacts.gameRules.forGames`): on a target without it the
  * rule's lines are left out and the check says so.
  *
  * Functions under `<ns>:msm_games/game/<path>/healing/`: `load` (the objective, at every load,
- * when health is shown), `start` (hook `started`), `end` (hooks `ended`, `stopped`, when the rule
- * is turned off).
+ * when health is shown), `start` (hook `started`), `hand_back` (hooks `ended`, `stopped`, when
+ * the rule is turned off or a slot is to be emptied).
  */
-import type { JsonObject, OutputFile, TargetFacts } from '@msm/plugin-api';
+import type { Element, JsonObject, OutputFile, TargetFacts } from '@msm/plugin-api';
+import { dataOf } from '../../shared-functions';
+import { clearDisplayLine, putBackRule, recordRule } from '../hand-back';
 import type { MechanicLowering } from './index';
 import {
   addGameIds,
@@ -72,7 +76,12 @@ export const lowerHealing: MechanicLowering = (mechanic, context): OutputFile[] 
   const health = mechanicObjective(namespace, HEALTH_OBJECTIVE);
   const start: string[] = [];
   const files: OutputFile[] = [];
-  if (rule) start.push(form('game_rule', { rule: REGENERATION_RULE, rule_value: 'false' }));
+  if (rule) {
+    start.push(
+      recordRule(build, REGENERATION_RULE),
+      form('game_rule', { rule: REGENERATION_RULE, rule_value: 'false' }),
+    );
+  }
   if (underNames) start.push(form('objective_display', { slot: 'below_name', objective: health }));
   if (inList) start.push(form('objective_display', { slot: 'list', objective: health }));
   if (shown) {
@@ -93,16 +102,29 @@ export const lowerHealing: MechanicLowering = (mechanic, context): OutputFile[] 
       build.hookFile('started', [names.fn('healing/start')]),
     );
   }
-  if (rule) {
+  const handBack = [
+    ...(rule ? putBackRule(build, REGENERATION_RULE) : []),
+    ...(build.keeps('display_slots')
+      ? []
+      : [
+          ...(underNames ? [clearDisplayLine(build, 'below_name')] : []),
+          ...(inList ? [clearDisplayLine(build, 'list')] : []),
+        ]),
+  ];
+  if (handBack.length > 0) {
     files.push(
-      build.file('healing/end', [
-        form('game_rule', { rule: REGENERATION_RULE, rule_value: 'true' }),
-      ]),
-      build.hookFile('ended', [names.fn('healing/end')]),
-      build.hookFile('stopped', [names.fn('healing/end')]),
+      build.file('healing/hand_back', handBack),
+      build.hookFile('ended', [names.fn('healing/hand_back')]),
+      build.hookFile('stopped', [names.fn('healing/hand_back')]),
     );
   }
   return files;
+};
+
+/** Whether the game element keeps its display slots (`keeps: ["display_slots"]`). */
+const keepsSlots = (element: Element): boolean => {
+  const keeps = dataOf(element.data).keeps;
+  return Array.isArray(keeps) && keeps.includes('display_slots');
 };
 
 /** The ids the `healing` mechanic writes, for `gamesGeneratedIds` (every built-in target has the rule). */
@@ -117,8 +139,8 @@ export const healingGeneratedIds: MechanicIds = (mechanic, element) => {
     functions.push('start');
     hooks.push('started');
   }
-  if (!natural) {
-    functions.push('end');
+  if (!natural || (shown && !keepsSlots(element))) {
+    functions.push('hand_back');
     hooks.push('ended', 'stopped');
   }
   const list = addGameIds(

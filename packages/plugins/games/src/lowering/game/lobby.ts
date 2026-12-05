@@ -317,7 +317,7 @@ export function lobbyFiles(context: GameLoweringContext): OutputFile[] {
     const arrive = [
       build.form('score_operation', {
         holders: '@s',
-        objective: names.objective,
+        objective: build.players,
         score_operation: '=',
         holder_2: names.holder('round'),
         objective_2: names.objective,

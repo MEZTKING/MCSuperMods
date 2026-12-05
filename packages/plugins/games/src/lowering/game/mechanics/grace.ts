@@ -2,17 +2,19 @@
  * The mechanic `grace` of `msm:game` (ADR 0132 D2; B746, the B740 spike's K31): a safe start.
  * For the first `seconds` of a round players cannot hurt each other: the game rule `pvp` is off
  * (B720 ran it; a hit between players does nothing), an action bar counts the time down, and when
- * it is over everyone is told and `pvp` is back on. The rule is also set back on when the round
- * ends or is stopped. Mobs, falls and the border still hurt.
+ * it is over everyone is told and `pvp` is back on. When the round ends or is stopped the rule goes
+ * back to what the round found (B883: recorded at the start, so a world without hits between
+ * players stays so). Mobs, falls and the border still hurt.
  *
  * The game rule is a version fact (`TargetFacts.gameRules.forGames`): on a target without `pvp`
  * the mechanic lowers to nothing and the check says so.
  *
  * Functions under `<ns>:msm_games/game/<path>/grace/`: `start` (hook `started`), `second` (hook
- * `second`; counts `#<path>.grace` down while it is above 0), `over` (at 0), `end` (hooks
+ * `second`; counts `#<path>.grace` down while it is above 0), `over` (at 0), `hand_back` (hooks
  * `ended`, `stopped`).
  */
 import type { JsonObject, OutputFile, TargetFacts } from '@msm/plugin-api';
+import { putBackRule, recordRule } from '../hand-back';
 import type { MechanicLowering } from './index';
 import { addGameIds, IdList, type MechanicIds, mechanicBuild, namesOf } from './kill-pair';
 
@@ -64,6 +66,7 @@ export const lowerGrace: MechanicLowering = (mechanic, context): OutputFile[] =>
     form('game_rule', { rule: PVP_RULE, rule_value: on ? 'true' : 'false' });
   return [
     build.file('grace/start', [
+      recordRule(build, PVP_RULE),
       pvp(false),
       build.setHolder('grace', seconds),
       build.say('@a', `Safe start: nobody can hurt another player for ${graceWords(seconds)}.`),
@@ -86,11 +89,11 @@ export const lowerGrace: MechanicLowering = (mechanic, context): OutputFile[] =>
       pvp(true),
       build.say('@a', 'The safe start is over: players can hurt each other now.'),
     ]),
-    build.file('grace/end', [build.setHolder('grace', -1), pvp(true)]),
+    build.file('grace/hand_back', [build.setHolder('grace', -1), ...putBackRule(build, PVP_RULE)]),
     build.hookFile('started', [names.fn('grace/start')]),
     build.hookFile('second', [names.fn('grace/second')]),
-    build.hookFile('ended', [names.fn('grace/end')]),
-    build.hookFile('stopped', [names.fn('grace/end')]),
+    build.hookFile('ended', [names.fn('grace/hand_back')]),
+    build.hookFile('stopped', [names.fn('grace/hand_back')]),
   ];
 };
 
@@ -99,6 +102,6 @@ export const graceGeneratedIds: MechanicIds = (_mechanic, element) =>
   addGameIds(
     new IdList(),
     namesOf(element),
-    ['start', 'second', 'over', 'end'].map((name) => `grace/${name}`),
+    ['start', 'second', 'over', 'hand_back'].map((name) => `grace/${name}`),
     ['started', 'second', 'ended', 'stopped'],
   ).done();

@@ -908,11 +908,12 @@
     "language": "mcfunction",
     "layer": "datapack",
     "lines": [
-      "execute in minecraft:overworld run worldborder set 200",
+      "execute in minecraft:overworld run worldborder center 0.0 0.0",
+      "execute in minecraft:overworld run worldborder set 59999968",
       ""
     ],
     "merge": null,
-    "path": "data/demo/function/msm_games/game/beds/border/end.mcfunction",
+    "path": "data/demo/function/msm_games/game/beds/border/hand_back.mcfunction",
     "schema": null
   },
   {
@@ -929,7 +930,7 @@
   {
     "contents": {
       "values": [
-        "demo:msm_games/game/beds/border/end"
+        "demo:msm_games/game/beds/border/hand_back"
       ]
     },
     "layer": "datapack",
@@ -940,7 +941,7 @@
   {
     "contents": {
       "values": [
-        "demo:msm_games/game/beds/border/end"
+        "demo:msm_games/game/beds/border/hand_back"
       ]
     },
     "layer": "datapack",

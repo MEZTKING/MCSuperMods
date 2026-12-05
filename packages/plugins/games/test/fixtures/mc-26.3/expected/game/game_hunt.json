@@ -158,6 +158,7 @@
       "execute as @a[tag=demo.game.hunt.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/hunt/died",
       "execute as @e[type=minecraft:player,tag=demo.game.hunt.dead] run function demo:msm_games/game/hunt/respawned",
       "execute as @a unless score @s demo.msm_game = #hunt.round demo.msm_game run function demo:msm_games/game/hunt/late",
+      "gamemode spectator @a[tag=demo.game.hunt.watching,gamemode=!spectator]",
       "function #demo:msm_games/game/hunt/tick",
       "function demo:msm_games/game/hunt/win/check",
       ""
@@ -259,7 +260,10 @@
       "tag @a remove demo.game.hunt.role.runner",
       "tag @a remove demo.game.hunt.role.hunter",
       "tag @a remove demo.game.hunt.winner",
-      "execute as @a[sort=random,limit=8] run function demo:msm_games/game/hunt/join",
+      "scoreboard players set #hunt.queued demo.msm_game 0",
+      "execute store result score #hunt.queued demo.msm_game if entity @a[tag=demo.game.hunt.next]",
+      "execute if score #hunt.queued demo.msm_game matches 1.. run execute as @a[tag=demo.game.hunt.next,limit=8] run function demo:msm_games/game/hunt/join",
+      "execute if score #hunt.queued demo.msm_game matches 0 run execute as @a[sort=random,limit=8] run function demo:msm_games/game/hunt/join",
       "execute as @a[tag=!demo.game.hunt.player] run function demo:msm_games/game/hunt/watch",
       "scoreboard players set #hunt.started demo.msm_game 0",
       "execute store result score #hunt.started demo.msm_game if entity @a[tag=demo.game.hunt.in]",
@@ -666,6 +670,15 @@
     "layer": "datapack",
     "merge": "tag",
     "path": "data/demo/tags/function/msm_games/game/hunt/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/hunt/between_rounds.json",
     "schema": "tag:function"
   },
   {

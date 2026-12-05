@@ -38,6 +38,8 @@
 import type { OutputFile } from '@msm/plugin-api';
 import { type SharedContribution, sharedFunctionFiles } from '../shared-functions';
 import { type GameBuild, gameBuild } from './build';
+import { HAND_BACK_FUNCTION, roundHandBackLines } from './hand-back';
+import { GAME_CHOSEN_HOLDER, heldFiles, heldGuard, isHeld } from './held';
 import {
   boardSecondLines,
   keepsInLobby,
@@ -54,7 +56,15 @@ import {
   readyTest,
 } from './lobby';
 import type { GameLoweringContext } from './mechanics/index';
-import { ENDING_SECONDS, GAME_HOOKS, GAME_STATES, type GameModel } from './names';
+import {
+  ENDING_SECONDS,
+  GAME_HOOKS,
+  GAME_HOOKS_3,
+  GAME_MATCH_OVER_HOLDER,
+  GAME_QUEUE_TAG,
+  GAME_STATES,
+  type GameModel,
+} from './names';
 import { restRole, roleKitLines } from './roles';
 import { lowerWin, teamWonFiles, type WinLowering } from './win/index';
 
@@ -121,6 +131,15 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
       holder_2: holder(name),
       objective_2: objective,
     });
+  // A player's round number, on the game's own objective behind a main lobby (K44).
+  const roundOnSelf = build.form('score_operation', {
+    holders: '@s',
+    objective: build.players,
+    score_operation: '=',
+    holder_2: holder('round'),
+    objective_2: objective,
+  });
+  const held = isHeld(build);
   const tagSelf = (name: string): string =>
     build.form('tag_add', { entities: '@s', tag: tag(name) });
   const untagSelf = (name: string): string =>
@@ -143,6 +162,9 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   // Every load: the objectives, and the first time the world loads the game, its state.
   const load = [
     build.form('objective_add', { objective, criterion: 'dummy' }),
+    ...(held
+      ? [build.form('objective_add', { objective: build.players, criterion: 'dummy' })]
+      : []),
     build.form('objective_add', { objective: names.deaths, criterion: 'deathCount' }),
     build.form('objective_add', { objective: names.died, criterion: 'dummy' }),
     ...(readsPicks(game, two)
@@ -170,10 +192,12 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     build.setHolder('time', 0),
     build.setHolder('ticks', 0),
     ...(game.start === 'world_start' ? [build.setHolder('autostart', 1)] : []),
+    // A game behind a main lobby starts held (B883).
+    ...(held ? [build.setHolder(GAME_CHOSEN_HOLDER, 0)] : []),
   ];
 
   // Every tick: what each state does every tick, then the seconds.
-  const tick = [score('score_add', 'ticks', 1)];
+  const tick = [...(held ? [heldGuard(build)] : []), score('score_add', 'ticks', 1)];
   if (game.lobby !== undefined) tick.push(build.ifState('0..1', build.run('state/waiting')));
   tick.push(
     build.ifState('playing', build.run('state/playing')),
@@ -187,10 +211,10 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
       build.form('as_unless_score_compare_run', {
         entities: '@a',
         holder: '@s',
-        objective,
+        objective: build.players,
         comparison: '=',
         holder_2: '@s',
-        objective_2: objective,
+        objective_2: build.players,
         command: build.run('lobby/arrive'),
       }),
     );
@@ -210,12 +234,15 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     build.form('as_unless_score_compare_run', {
       entities: '@a',
       holder: '@s',
-      objective,
+      objective: build.players,
       comparison: '=',
       holder_2: holder('round'),
       objective_2: objective,
       command: build.run('late'),
     }),
+    // K45: a late joiner stays a spectator (a world setup's first join runs after `late` and
+    // would put them in the lobby's game mode).
+    mode('spectator', `@a[tag=${tag('watching')},gamemode=!spectator]`),
     build.hook('tick'),
     ...(checked.length > 0 ? [build.run('win/check')] : []),
   ];
@@ -320,6 +347,7 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
 
   // Starting: the countdown, then the round.
   const start = [
+    ...(held ? [heldGuard(build)] : []),
     build.ifState('waiting', build.run(game.countdown > 0 ? 'countdown/begin' : 'begin')),
   ];
   const countdownBegin = [
@@ -346,10 +374,25 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
       build.form('tag_remove', { entities: '@a', tag: tag(name) }),
     ),
     ...lobbyBeginLines(build, two),
-    build.form('as_run', {
-      entities: `@a[sort=random,limit=${game.max}]`,
-      command: build.run('join'),
-    }),
+    // K37: the players carrying the queue tag play when any does (a series keeps its two, the
+    // winner stays on); else up to the most, picked at random.
+    ...build.count('queued', `@a[tag=${tag(GAME_QUEUE_TAG)}]`),
+    ifHolder(
+      'queued',
+      '1..',
+      build.form('as_run', {
+        entities: `@a[tag=${tag(GAME_QUEUE_TAG)},limit=${game.max}]`,
+        command: build.run('join'),
+      }),
+    ),
+    ifHolder(
+      'queued',
+      '0',
+      build.form('as_run', {
+        entities: `@a[sort=random,limit=${game.max}]`,
+        command: build.run('join'),
+      }),
+    ),
     build.form('as_run', { entities: `@a[tag=!${tag('player')}]`, command: build.run('watch') }),
     ...build.count('started', `@a[tag=${tag('in')}]`),
   ];
@@ -367,14 +410,14 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   const join = [
     tagSelf('player'),
     tagSelf('in'),
-    setTo('@s', 'round'),
+    roundOnSelf,
     build.form('score_set', { holders: '@s', objective: names.deaths, score: 0 }),
     build.form('score_set', { holders: '@s', objective: names.died, score: 0 }),
     ...(hasTeams ? [build.form('team_leave', { members: '@s' })] : []),
   ];
   const watch = [
     tagSelf('watching'),
-    setTo('@s', 'round'),
+    roundOnSelf,
     mode('spectator', '@s'),
     build.say('@s', `The round of ${name} is full: you can watch until it ends.`),
   ];
@@ -395,7 +438,7 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   } else {
     late.push(
       tagSelf('watching'),
-      setTo('@s', 'round'),
+      roundOnSelf,
       mode('spectator', '@s'),
       build.say('@s', `A round of ${name} is being played: you can watch until it ends.`),
     );
@@ -459,6 +502,10 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     ifHolder('count', '1..', build.hook('won')),
     build.hook('ended'),
   ];
+  // E11: what the round changed is put back (an endless game's only when it is stopped).
+  const handBack = roundHandBackLines(build);
+  const runHandBack = handBack.length > 0 ? [build.run(HAND_BACK_FUNCTION)] : [];
+  if (!game.endless) ending.push(...runHandBack);
   const reset = [
     mode('survival', `@a[tag=${tag('out')}]`),
     mode('survival', `@a[tag=${tag('watching')}]`),
@@ -468,8 +515,23 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   ];
   const toLobby = game.lobby !== undefined ? [build.run('lobby/send')] : [];
   const finish = [build.run('reset')];
-  if (game.after === 'next_round') finish.push(build.run('start'));
-  else finish.push(...(game.after === 'lobby' ? toLobby : []), build.hook('lobby'));
+  const matchOver: string[] = [];
+  if (game.after === 'next_round') {
+    // K37: between two rounds, the hook `between_rounds` may end the match (a series sets
+    // `#<path>.match_over` to 1); else the next round's countdown begins.
+    finish.push(
+      build.setHolder(GAME_MATCH_OVER_HOLDER, 0),
+      build.hook('between_rounds'),
+      build.form('unless_score_run', {
+        holder: holder(GAME_MATCH_OVER_HOLDER),
+        objective,
+        range: '1',
+        command: build.run('start'),
+      }),
+      ifHolder(GAME_MATCH_OVER_HOLDER, '1', build.run(GAME_MATCH_OVER_HOLDER)),
+    );
+    matchOver.push(...toLobby, build.hook('lobby'));
+  } else finish.push(...(game.after === 'lobby' ? toLobby : []), build.hook('lobby'));
 
   const stop = [
     build.ifState('countdown', build.run('stop/countdown')),
@@ -478,6 +540,7 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   const stopCountdown = [build.run('countdown/cancel'), build.hook('stopped')];
   const stopRound = [
     ...winEnd,
+    ...runHandBack,
     build.run('reset'),
     ...toLobby,
     build.say('@a', `${name}: the round was stopped.`),
@@ -518,6 +581,9 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     build.file('reset', reset),
   ];
   if (game.countdown > 0) files.push(build.file('countdown/begin', countdownBegin));
+  if (handBack.length > 0) files.push(build.file(HAND_BACK_FUNCTION, handBack));
+  if (matchOver.length > 0) files.push(build.file(GAME_MATCH_OVER_HOLDER, matchOver));
+  files.push(...heldFiles(build));
   if (game.start === 'world_start') {
     files.push(build.file('start_world', [build.setHolder('autostart', 0), build.run('start')]));
   }
@@ -536,6 +602,6 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   }
   for (const { win } of wins) files.push(...win.files);
   if (wins.some(({ win }) => win.teamWins === true)) files.push(...teamWonFiles(build));
-  files.push(...GAME_HOOKS.map((hook) => build.hookFile(hook)));
+  files.push(...[...GAME_HOOKS, ...GAME_HOOKS_3].map((hook) => build.hookFile(hook)));
   return files;
 }

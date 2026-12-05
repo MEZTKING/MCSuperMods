@@ -8,9 +8,10 @@
  * - each role's players are shown its title and subtitle (`title` to that player alone, K24);
  * - with `quiet`, the game rules `show_advancement_messages` and `show_death_messages` are off
  *   while a round is played (a vanilla advancement named the bow's owner, a death message the
- *   killer) and back on after it;
+ *   killer) and back to what the round found after it (B883: recorded at the start);
  * - `keep_inventory` is on while a round is played, so a dead player's knife does not lie on the
- *   floor for everyone to see; with `at_death: clear` a dead player's items are cleared as well;
+ *   floor for everyone to see, and back to what the round found after it; with `at_death: clear`
+ *   a dead player's items are cleared as well;
  * - the round's players' items are taken back when it ends (a knife must not reach the lobby);
  * - kits give into a slot (`item replace`, GL17: a `give` is seen flying to the player): the
  *   check warns about a kit item without a slot.
@@ -22,12 +23,13 @@
  * detective who shoots an innocent. A blow (a hand) is not punished.
  *
  * Functions under `<ns>:msm_games/game/<path>/secret_roles/`: `start` (hook `starting`), `show`
- * (hook `player_in`), `died` (hook `player_died`, with `at_death: clear`), `end` (hooks `ended`,
- * `stopped`), and the shot pair under `secret_roles/kill/` (`killHowFiles`) with `shot` on its
+ * (hook `player_in`), `died` (hook `player_died`, with `at_death: clear`), `hand_back` (hooks
+ * `ended`, `stopped`), and the shot pair under `secret_roles/kill/` (`killHowFiles`) with `shot` on its
  * hook and `own_side`.
  */
 import type { JsonObject, OutputFile } from '@msm/plugin-api';
 import { bool, isRecord, textComponent } from '../../shared-functions';
+import { putBackRule, recordRule } from '../hand-back';
 import { type GameModel, type GameNames, readGame } from '../names';
 import type { MechanicLowering } from './index';
 import {
@@ -159,7 +161,12 @@ export const lowerSecretRoles: MechanicLowering = (mechanic, context): OutputFil
       ? [build.form('game_rule', { rule: name, rule_value: value ? 'true' : 'false' })]
       : [];
   const quietRules = settings.quiet ? QUIET_RULES : [];
-  const start = [...quietRules.flatMap((name) => rule(name, false)), ...rule(KEEP_RULE, true)];
+  const changed = [...quietRules, KEEP_RULE].filter((name) => hasRule(build, name));
+  const start = [
+    ...changed.map((name) => recordRule(build, name)),
+    ...quietRules.flatMap((name) => rule(name, false)),
+    ...rule(KEEP_RULE, true),
+  ];
   const show: string[] = [];
   for (const entry of settings.titles) {
     if (!known.has(entry.role)) continue;
@@ -188,8 +195,7 @@ export const lowerSecretRoles: MechanicLowering = (mechanic, context): OutputFil
     );
   }
   const end = [
-    ...quietRules.flatMap((name) => rule(name, true)),
-    ...rule(KEEP_RULE, false),
+    ...changed.flatMap((name) => putBackRule(build, name)),
     build.form('clear', {
       players: `@a[tag=${names.tag('player')}]`,
       item_predicate: '*',
@@ -198,10 +204,10 @@ export const lowerSecretRoles: MechanicLowering = (mechanic, context): OutputFil
   ];
   const files: OutputFile[] = [
     build.file('secret_roles/start', start),
-    build.file('secret_roles/end', end),
+    build.file('secret_roles/hand_back', end),
     build.onHook('starting', 'secret_roles/start'),
-    build.onHook('ended', 'secret_roles/end'),
-    build.onHook('stopped', 'secret_roles/end'),
+    build.onHook('ended', 'secret_roles/hand_back'),
+    build.onHook('stopped', 'secret_roles/hand_back'),
   ];
   if (show.length > 0) {
     files.push(
@@ -256,7 +262,7 @@ export const secretRolesGeneratedIds: MechanicIds = (mechanic, element) => {
   const game = readGame(element);
   const settings = readSecretRoles(mechanic);
   const known = new Set(game.roles.map((role) => role.id));
-  const functions = ['start', 'end'];
+  const functions = ['start', 'hand_back'];
   const hooks = ['starting', 'ended', 'stopped'];
   if (settings.titles.some((entry) => known.has(entry.role))) {
     functions.push('show');

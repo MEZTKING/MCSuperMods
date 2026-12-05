@@ -179,6 +179,7 @@
       "execute as @a[tag=demo.game.race.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/race/died",
       "execute as @e[type=minecraft:player,tag=demo.game.race.dead] run function demo:msm_games/game/race/respawned",
       "execute as @a unless score @s demo.msm_game = #race.round demo.msm_game run function demo:msm_games/game/race/late",
+      "gamemode spectator @a[tag=demo.game.race.watching,gamemode=!spectator]",
       "function #demo:msm_games/game/race/tick",
       "function demo:msm_games/game/race/win/check",
       ""
@@ -226,6 +227,7 @@
     "language": "mcfunction",
     "layer": "datapack",
     "lines": [
+      "function demo:msm_games/game/race/hand_back",
       "function demo:msm_games/game/race/reset",
       "function demo:msm_games/game/race/lobby/send",
       "tellraw @a {\"text\":\"Race: the round was stopped.\"}",
@@ -280,7 +282,10 @@
       "tag @a remove demo.game.race.winner",
       "tag @a remove demo.game.race.ready",
       "scoreboard players reset @a demo.msm_ready",
-      "execute as @a[sort=random,limit=8] run function demo:msm_games/game/race/join",
+      "scoreboard players set #race.queued demo.msm_game 0",
+      "execute store result score #race.queued demo.msm_game if entity @a[tag=demo.game.race.next]",
+      "execute if score #race.queued demo.msm_game matches 1.. run execute as @a[tag=demo.game.race.next,limit=8] run function demo:msm_games/game/race/join",
+      "execute if score #race.queued demo.msm_game matches 0 run execute as @a[sort=random,limit=8] run function demo:msm_games/game/race/join",
       "execute as @a[tag=!demo.game.race.player] run function demo:msm_games/game/race/watch",
       "scoreboard players set #race.started demo.msm_game 0",
       "execute store result score #race.started demo.msm_game if entity @a[tag=demo.game.race.in]",
@@ -432,6 +437,7 @@
       "execute if score #race.count demo.msm_game matches 0 run tellraw @a {\"text\":\"Nobody won the round of Race.\"}",
       "execute if score #race.count demo.msm_game matches 1.. run function #demo:msm_games/game/race/won",
       "function #demo:msm_games/game/race/ended",
+      "function demo:msm_games/game/race/hand_back",
       ""
     ],
     "merge": null,
@@ -485,6 +491,17 @@
     ],
     "merge": null,
     "path": "data/demo/function/msm_games/game/race/countdown/begin.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute in minecraft:overworld run spawnpoint @a[tag=demo.game.race.player] 0 64 0",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/race/hand_back.mcfunction",
     "schema": null
   },
   {
@@ -686,6 +703,15 @@
     "layer": "datapack",
     "merge": "tag",
     "path": "data/demo/tags/function/msm_games/game/race/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/race/between_rounds.json",
     "schema": "tag:function"
   },
   {

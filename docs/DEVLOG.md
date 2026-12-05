@@ -14054,3 +14054,24 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 - The world setup check `games.world-setup.no-start` should stay quiet when a game has `own_islands`.
 - `game-model.ts`'s default island `minecraft:island` is not a real template.
 - B891 adds the parity cases: an island placed, a respawn on it, and a rejoin to the same island.
+
+## 2026-12-05 — executor — B883 The round engine 3: hand the world back, held games, the series' hooks
+
+**What**
+- Games plugin, hand back (ADR 0132 D11, E11, B880 K46): a round puts back what it changed when it ends (an endless game only when stopped) or is stopped. New `lowering/game/hand-back.ts` (`recordRule`, `putBackRule`, `clearDisplayLine`, the round's own `hand_back`) and `GameBuild.formWithout` (a form filled without its last part, for the `gamerule <rule>` query and the empty `setdisplay <slot>`, since no target form reads or clears them). Each mechanic puts back its own change in `<mechanic>/hand_back` on `ended` and `stopped`: the border's size, centre, damage, buffer and warning to the world's (`border/end` renamed); healing's rule as found and its display slots emptied; grace's `pvp` as found; secret roles' quiet rules and `keep_inventory` as found; loot refill's kept chunks let go (its `forceload add` moved from load to start). The round's `hand_back` sends spawn points a team base or checkpoints set to the lobby's spawn and kills a shop's traders and menus. `Game.keeps` (`border`, `display_slots`, `spawn_points`, `summoned`) leaves those as the round made them. Hearts, the head start and disguises already put back.
+- Held games (E3, K44): a game with `behind` starts held (`#<path>.chosen` 0 at its first load); its `tick` and `start` return at once until `choose` runs; `release` stops it and holds it again; its players' round score is its own objective `<ns>.msm_round.<path>`.
+- Series (K37): with `after: next_round`, `finish` runs the `between_rounds` hook (written empty for every game) before `start`, and `#<path>.match_over` 1 ends the match through `match_over` (the lobby). `begin` takes the players tagged `<ns>.game.<path>.next` when any carries it.
+- The late joiner (K45): the playing state keeps watching players in spectator (round.ts; `first-join.ts` not touched).
+- App: **What it is made of** says what a round puts back, read from the lowered `hand_back` functions (`hand-back-words.ts`; UHC: "When a round ends it puts back: the border, 1 game rule, health under names, the player list."); the Round view's last picture says whether the world is handed back as it was (`RoundPlay.leftChanged`).
+- Tests: `test/game/hand-back.test.ts` (the twelve built games in Try it, ended and stopped, before equal to after, with the world's rules turned too; keeps honoured; kept chunks; every hand-back line through the offline checker on both targets), `test/game/held.test.ts` (held for 200 ticks, chosen, released; between_rounds and match_over; the queue tag; the late joiner; every line of a held series game through the checker on both targets), `app/test/components/studios/games/hand-back-words.test.ts`. Goldens rewritten once: nine games-plugin goldens on each target and the 24 community-games content jar hashes.
+
+**Decisions**
+- The border goes back to the world's values (no form reads it); display slots are emptied (what they showed cannot be read); spawn points go to the lobby spawn (a no-lobby game keeps them).
+- `KEEPS_LISTED` stays `false`: the lowering honours `keeps`, but the field has no place in the Game Studio yet and every schema field must have one (the Studio's sections are not B883's).
+- Try it cannot read a game rule never set (the query fails and stores 0), so the sim tests and `sky-rounds.ts` set the world's rules first, and the Round view compares only rules set before the round.
+
+**Next**
+- B886: run `<ns>:msm_games/game/<path>/choose` and `/release`.
+- B890: record `block_drops` and `immediate_respawn` before the floor and checkpoints turn them (they go back to vanilla's value now).
+- B882 (sim): answer `gamerule <rule>` for a rule never set with vanilla's default.
+- A brief owning the Studio's sections: a place for `keeps`, then `KEEPS_LISTED` true.

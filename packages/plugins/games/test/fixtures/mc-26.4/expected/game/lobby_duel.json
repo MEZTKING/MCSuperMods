@@ -172,6 +172,7 @@
       "execute as @a[tag=demo.game.duel.in,scores={demo.msm_deaths=1..}] run function demo:msm_games/game/duel/died",
       "execute as @e[type=minecraft:player,tag=demo.game.duel.dead] run function demo:msm_games/game/duel/respawned",
       "execute as @a unless score @s demo.msm_game = #duel.round demo.msm_game run function demo:msm_games/game/duel/late",
+      "gamemode spectator @a[tag=demo.game.duel.watching,gamemode=!spectator]",
       "function #demo:msm_games/game/duel/tick",
       "function demo:msm_games/game/duel/win/check",
       ""
@@ -273,7 +274,10 @@
       "tag @a remove demo.game.duel.winner",
       "tag @a remove demo.game.duel.ready",
       "scoreboard players reset @a demo.msm_ready",
-      "execute as @a[sort=random,limit=4] run function demo:msm_games/game/duel/join",
+      "scoreboard players set #duel.queued demo.msm_game 0",
+      "execute store result score #duel.queued demo.msm_game if entity @a[tag=demo.game.duel.next]",
+      "execute if score #duel.queued demo.msm_game matches 1.. run execute as @a[tag=demo.game.duel.next,limit=4] run function demo:msm_games/game/duel/join",
+      "execute if score #duel.queued demo.msm_game matches 0 run execute as @a[sort=random,limit=4] run function demo:msm_games/game/duel/join",
       "execute as @a[tag=!demo.game.duel.player] run function demo:msm_games/game/duel/watch",
       "scoreboard players set #duel.started demo.msm_game 0",
       "execute store result score #duel.started demo.msm_game if entity @a[tag=demo.game.duel.in]",
@@ -657,6 +661,15 @@
     "layer": "datapack",
     "merge": "tag",
     "path": "data/demo/tags/function/msm_games/game/duel/stopped.json",
+    "schema": "tag:function"
+  },
+  {
+    "contents": {
+      "values": []
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/demo/tags/function/msm_games/game/duel/between_rounds.json",
     "schema": "tag:function"
   },
   {

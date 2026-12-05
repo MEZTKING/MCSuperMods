@@ -1,14 +1,19 @@
 /**
  * The mechanic `border` of `msm:game` (ADR 0132 D2; B726): a world border round the game, in the
  * game's dimension. Set when a round has started, shrunk `after_seconds` into the round over
- * `seconds` (the round's `#<path>.time` counts the seconds gone), and set back to its size when
- * the round ends or is stopped, so the next round starts in the whole arena.
+ * `seconds` (the round's `#<path>.time` counts the seconds gone), and handed back when the round
+ * ends or is stopped (B883, ADR 0132 D11): the world's border, its size, centre, damage, buffer
+ * and warning as B880's K46 read them on both targets ({@link WORLD_BORDER}; a command can read
+ * only the size, and no form of the targets reads it). A game that keeps its border
+ * (`keeps: ["border"]`, a Lifesteal season) sets it back to its own size instead, so the next
+ * round starts in the whole arena.
  *
  * Functions under `<ns>:msm_games/game/<path>/border/`: `start` (hook `started`), `second` (hook
- * `second`, only for a shrink that waits), `end` (hooks `ended` and `stopped`).
+ * `second`, only for a shrink that waits), `hand_back` (hooks `ended` and `stopped`), or `end`
+ * for a game that keeps its border.
  */
-import type { Json, JsonObject, OutputFile } from '@msm/plugin-api';
-import { isRecord, num } from '../../shared-functions';
+import type { Element, Json, JsonObject, OutputFile } from '@msm/plugin-api';
+import { dataOf, isRecord, num } from '../../shared-functions';
 import { gameBuild } from '../build';
 import type { MechanicLowering } from './index';
 import { addGameIds, IdList, type MechanicIds, namesOf } from './kill-pair';
@@ -20,13 +25,27 @@ import { addGameIds, IdList, type MechanicIds, namesOf } from './kill-pair';
  *
  * Both are set in `start` with the size (the B740 spike's K32: `worldborder damage amount 1` and
  * `damage buffer 0` killed a player ten blocks outside in under a second; the warning time is a
- * `minecraft:time`, written in seconds with `s`). They are not set back when the round ends: the
- * vanilla defaults are a version's facts, and every round that has them sets them again.
+ * `minecraft:time`, written in seconds with `s`). Since B883 they are handed back with the size
+ * when the round ends ({@link WORLD_BORDER}).
  */
 export const BORDER_2_LISTED = true;
 
 /** The largest border Minecraft draws. */
 export const MAX_BORDER = 59_999_968;
+
+/**
+ * The world's own border, which a round hands back (B880 K46, read on both targets: the border
+ * of a world no command has changed): {@link MAX_BORDER} wide round 0, 0, 0.2 damage a second
+ * for each block past a buffer of 5, a warning 5 blocks and 15 seconds away.
+ */
+export const WORLD_BORDER = Object.freeze({
+  size: MAX_BORDER,
+  centre: Object.freeze([0, 0] as const),
+  damage: 0.2,
+  buffer: 5,
+  warningDistance: 5,
+  warningSeconds: 15,
+});
 
 const width = (value: Json | undefined, fallback: number): number =>
   Math.min(MAX_BORDER, Math.max(1, Math.trunc(num(value, fallback))));
@@ -147,14 +166,57 @@ export const lowerBorder: MechanicLowering = (mechanic, context): OutputFile[] =
       build.hookFile('second', [names.fn('border/second')]),
     );
   }
+  const end = borderEndName(build.keeps('border'));
+  const handBack = build.keeps('border')
+    ? [inGame(build.form('worldborder_set', { width: size }))]
+    : [
+        // Written with a decimal point: a whole number is a block's middle (K46: 0 0 is 0.5 0.5).
+        inGame(
+          build.form('worldborder_center', {
+            x: WORLD_BORDER.centre[0].toFixed(1),
+            z: WORLD_BORDER.centre[1].toFixed(1),
+          }),
+        ),
+        inGame(build.form('worldborder_set', { width: WORLD_BORDER.size })),
+        ...(damage === undefined
+          ? []
+          : [
+              inGame(build.form('worldborder_damage_amount', { damage: WORLD_BORDER.damage })),
+              inGame(build.form('worldborder_damage_buffer', { distance: WORLD_BORDER.buffer })),
+            ]),
+        ...(warning?.distance === undefined
+          ? []
+          : [
+              inGame(
+                build.form('worldborder_warning_distance', {
+                  distance: WORLD_BORDER.warningDistance,
+                }),
+              ),
+            ]),
+        ...(warning?.seconds === undefined
+          ? []
+          : [
+              inGame(
+                build.form('worldborder_warning_time', { seconds: WORLD_BORDER.warningSeconds }),
+              ),
+            ]),
+      ];
   files.push(
     build.file('border/start', start),
-    build.file('border/end', [inGame(build.form('worldborder_set', { width: size }))]),
+    build.file(end, handBack),
     build.hookFile('started', [names.fn('border/start')]),
-    build.hookFile('ended', [names.fn('border/end')]),
-    build.hookFile('stopped', [names.fn('border/end')]),
+    build.hookFile('ended', [names.fn(end)]),
+    build.hookFile('stopped', [names.fn(end)]),
   );
   return files;
+};
+
+/** The border's function run when a round ends: `border/hand_back`, or `border/end` when kept. */
+const borderEndName = (kept: boolean): string => (kept ? 'border/end' : 'border/hand_back');
+
+const keepsBorder = (element: Element): boolean => {
+  const keeps = dataOf(element.data).keeps;
+  return Array.isArray(keeps) && keeps.includes('border');
 };
 
 /** The ids the `border` mechanic writes, for `gamesGeneratedIds`. */
@@ -164,7 +226,7 @@ export const borderGeneratedIds: MechanicIds = (mechanic, element) => {
   return addGameIds(
     new IdList(),
     namesOf(element),
-    ['start', 'end', ...(waits ? ['second'] : [])].map((name) => `border/${name}`),
+    ['border/start', borderEndName(keepsBorder(element)), ...(waits ? ['border/second'] : [])],
     ['started', 'ended', 'stopped', ...(waits ? ['second'] : [])],
   ).done();
 };

@@ -268,9 +268,25 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const grace = linesOf(SURVIVAL, 'grace', bundle);
       expect(grace).toContain('gamerule pvp false');
       expect(grace).toContain('gamerule pvp true');
+      // B883: the rule as the round found it is recorded, and put back when it ends.
+      expect(grace).toContain(
+        'execute store result score #field.found_pvp demo.msm_game run gamerule pvp',
+      );
+      expect(grace).toContain(
+        'execute unless score #field.found_pvp demo.msm_game matches 0 run gamerule pvp true',
+      );
       const healing = linesOf(UHC, 'healing', bundle);
+      const found = '#uhc.found_natural_health_regeneration demo.msm_game';
       expect(healing).toContain('gamerule natural_health_regeneration false');
-      expect(healing).toContain('gamerule natural_health_regeneration true');
+      expect(healing).toContain(
+        `execute store result score ${found} run gamerule natural_health_regeneration`,
+      );
+      expect(healing).toContain(
+        `execute if score ${found} matches 0 run gamerule natural_health_regeneration false`,
+      );
+      expect(healing).toContain(
+        `execute unless score ${found} matches 0 run gamerule natural_health_regeneration true`,
+      );
       expect(graceWords(30)).toBe('30 seconds');
       expect(graceWords(90)).toBe('1 minute 30 seconds');
     });
@@ -544,6 +560,8 @@ describe('B746’s mechanics in Try it', () => {
       (source.functions.state.games as unknown as { rule(name: string): unknown }).rule(
         'natural_health_regeneration',
       );
+    // The world's rule as a world has it (Try it's `gamerule <rule>` fails until a command set it).
+    source.chat('/gamerule natural_health_regeneration true');
     source.chat('/function demo:msm_games/game/uhc/start');
     ticks(2);
     expect(rule()).toBe(false);

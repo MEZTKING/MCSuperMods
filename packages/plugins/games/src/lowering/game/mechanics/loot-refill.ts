@@ -7,9 +7,11 @@
  *
  * A refill needs the chest's chunk loaded (K27, GL20: in an unloaded chunk the line fails). Each
  * line is guarded by `execute if loaded`, and with `keep_loaded` the chunks of the chests are
- * forceloaded in the game's dimension when the world loads, so a refill reaches chests nobody is
- * near. The world keeps a forceloaded chunk until it is removed (`forceload remove`); removing
- * the mechanic does not do it for an existing world.
+ * forceloaded in the game's dimension while a round is played (from its start, before the first
+ * refill: B880's K43 placed a template in a chunk forceloaded the same tick), so a refill reaches
+ * chests nobody is near. The round hands them back when it ends or is stopped (B883, ADR 0132
+ * D11: `forceload remove`); a world that forceloaded them at every load before B883 keeps those
+ * until a round of the game ends.
  *
  * The refill during a round runs on a `schedule` (K27: `schedule function <f> <n>t` ran on
  * time): each time it runs while the round is played it refills, tells everyone, and schedules
@@ -20,7 +22,8 @@
  * is not known to a game's lowering and its chests are not listed (the check says so).
  *
  * Functions under `<ns>:msm_games/game/<path>/loot_refill/`: `fill` (every chest), `start` (hook
- * `started`), `again` and `round` (the timed refill), `load` (the forceloads, at every load).
+ * `started`; the forceloads first), `again` and `round` (the timed refill), `hand_back` (hooks
+ * `ended`, `stopped`: the forceloads removed).
  */
 import type { Json, JsonObject, OutputFile } from '@msm/plugin-api';
 import { blockPos, isRecord } from '../../shared-functions';
@@ -121,9 +124,16 @@ export const lowerLootRefill: MechanicLowering = (mechanic, context): OutputFile
     every === undefined
       ? []
       : [form('schedule_function', { function: names.fn('loot_refill/again'), ticks: every * 20 })];
+  const chunks = keepLoaded ? chestChunks(chests) : [];
+  const forceload = (formName: 'forceload_add' | 'forceload_remove'): string[] =>
+    chunks.map(([x, z]) => inGame(form(formName, { x1: x, z1: z, x2: x, z2: z })));
   const files: OutputFile[] = [
     build.file('loot_refill/fill', fill),
-    build.file('loot_refill/start', [build.run('loot_refill/fill'), ...schedule]),
+    build.file('loot_refill/start', [
+      ...forceload('forceload_add'),
+      build.run('loot_refill/fill'),
+      ...schedule,
+    ]),
     build.hookFile('started', [names.fn('loot_refill/start')]),
   ];
   if (every !== undefined) {
@@ -138,12 +148,9 @@ export const lowerLootRefill: MechanicLowering = (mechanic, context): OutputFile
   }
   if (keepLoaded) {
     files.push(
-      ...build.loadFiles(
-        'loot_refill/load',
-        chestChunks(chests).map(([x, z]) =>
-          inGame(form('forceload_add', { x1: x, z1: z, x2: x, z2: z })),
-        ),
-      ),
+      build.file('loot_refill/hand_back', forceload('forceload_remove')),
+      build.hookFile('ended', [names.fn('loot_refill/hand_back')]),
+      build.hookFile('stopped', [names.fn('loot_refill/hand_back')]),
     );
   }
   return files;
@@ -155,12 +162,11 @@ export const lootRefillGeneratedIds: MechanicIds = (mechanic, element) => {
   if (chests.length === 0) return {};
   const functions = ['fill', 'start'];
   if (every !== undefined) functions.push('again', 'round');
-  if (keepLoaded) functions.push('load');
+  if (keepLoaded) functions.push('hand_back');
   return addGameIds(
     new IdList(),
     namesOf(element),
     functions.map((name) => `loot_refill/${name}`),
-    ['started'],
-    keepLoaded,
+    keepLoaded ? ['started', 'ended', 'stopped'] : ['started'],
   ).done();
 };
