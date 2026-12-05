@@ -1,0 +1,20 @@
+{
+  "data": {
+    "lines": [
+      "# Sends each team of a round of Banner Dash to its base (the game's started hook).",
+      "tp @a[tag=msm_examples.game.banner_dash.in,team=msm_examples.banner_dash.red] -17.5 101 0.5",
+      "tp @a[tag=msm_examples.game.banner_dash.in,team=msm_examples.banner_dash.blue] 18.5 101 0.5"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:banner_dash/to_bases",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Sends each team's players to their base when the round starts: the game runs it from its started hook (the function tag beside it), after splitting the teams.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

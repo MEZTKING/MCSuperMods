@@ -1,0 +1,19 @@
+{
+  "data": {
+    "criterion": "dummy",
+    "display": "list",
+    "name": "Hill points",
+    "render": "integer"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:high_ground/points",
+  "kind": "msm:objective",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The hill points: each second the only team on the hill scores one, given to one of its players there. A team has the sum of its players, shown on its boss bar; the first team to 100 wins. Each player's own points show in the player list.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

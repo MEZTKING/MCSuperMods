@@ -1,0 +1,42 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Banner Dash! Wait in the middle of the field; a round starts when two players are here. Walk into another team's base to take its flag, and carry it to your own base while your flag is at home."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -20,
+        98,
+        -20
+      ],
+      "spawn": [
+        20,
+        3,
+        20
+      ],
+      "structure": "msm_examples:banner_dash/field"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:banner_dash/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the field msm_examples:banner_dash/field is placed with its corner at -20 98 -20, high above the spawn, and the world spawn is set in its middle. Players wait in adventure mode on normal difficulty (the round puts them in survival), monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

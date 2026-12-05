@@ -1124,6 +1124,12 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
   'murder-mystery': [{ game_name: 'Night Manor' }],
   // Batch 3's Prison (B888): another name, with MSM's mod for /sell, /rankup and the money HUD.
   prison: [{ game_name: 'Rock Bottom', use_mod: true }],
+  // Batch 3's Capture the flag and King of the hill (B884): another name and every team count.
+  'capture-the-flag': [
+    { game_name: 'Three Banners', teams: '3' },
+    { game_name: 'Four Banners', teams: '4' },
+  ],
+  'king-of-the-hill': [{ game_name: 'Summit' }],
   // The game flows (ADR 0117 D2; B557): every island, the generator, no extras, other phases,
   // the End-like islands, every outcome alone, the welcome screen, four teams, a count down.
   skyblock: [

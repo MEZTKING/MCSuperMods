@@ -1,0 +1,42 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "adventure",
+    "game_rules": {
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to High Ground! Wait on the hill in the middle; a round starts when two players are here. Stand on the hill with nobody from the other team to score a point a second."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -20,
+        98,
+        -20
+      ],
+      "spawn": [
+        20,
+        4,
+        20
+      ],
+      "structure": "msm_examples:high_ground/field"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:high_ground/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the field msm_examples:high_ground/field is placed with its corner at -20 98 -20, high above the spawn, and the world spawn is set on the hill in its middle. Players wait in adventure mode on normal difficulty (the round puts them in survival), monsters do not spawn, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

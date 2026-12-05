@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -3,
+      102,
+      -3
+    ],
+    "name": "Hill",
+    "to": [
+      3,
+      104,
+      3
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:high_ground/hill",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The hill: the square of polished andesite in the middle of the field and the air above it, three blocks high. A team scores while its players are the only ones on it.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

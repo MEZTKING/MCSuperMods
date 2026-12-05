@@ -777,6 +777,9 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   'murder-mystery': 'murder-mystery',
   // Batch 3's game types (B888).
   prison: 'prison',
+  // Batch 3's game types (B884).
+  'capture-the-flag': 'capture-the-flag',
+  'king-of-the-hill': 'king-of-the-hill',
   skyblock: 'example_game_cloud_farm',
   'one-block': 'example_game_deep_block',
   'sky-islands': 'example_game_blossom_isles',

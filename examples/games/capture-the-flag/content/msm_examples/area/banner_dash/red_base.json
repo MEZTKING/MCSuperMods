@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -19,
+      101,
+      -4
+    ],
+    "name": "Red base",
+    "to": [
+      -11,
+      104,
+      4
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:banner_dash/red_base",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The Red team's base: the square of red concrete and the air above it, four blocks high. A player of another team who walks in takes the team's flag; a player of this team who walks in carrying a flag captures it.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

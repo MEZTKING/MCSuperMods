@@ -46,7 +46,7 @@ const starters = new Map<string, ProjectStarter>(
 );
 
 describe("batch 3's library stubs (B881)", () => {
-  it('names the four new game types in the catalogue order, unlisted and empty', () => {
+  it('names the four new game types in the catalogue order, unlisted and empty until filled', () => {
     expect(BATCH_3_GAME_TYPE_IDS).toEqual([
       'capture-the-flag',
       'king-of-the-hill',
@@ -54,7 +54,8 @@ describe("batch 3's library stubs (B881)", () => {
       'prison',
     ]);
     const specs = [captureTheFlagStarter, kingOfTheHillStarter, duelsStarter, prisonStarter];
-    // A type leaves this test once its brief lists it (B888: Prison).
+    // A type leaves this test once its brief lists it (B884: Capture the flag, King of the hill;
+    // B888: Prison).
     for (const spec of specs.filter((one) => !one.listed)) {
       expect(starters.has(spec.id), spec.id).toBe(false);
       expect(spec.build({ namespace: 'demo', projectName: 'Demo', values: {} } as never)).toEqual({
@@ -76,12 +77,19 @@ describe("batch 3's library stubs (B881)", () => {
     expect(starters.get('one-block')?.game).toEqual({ category: 'survival', players: [1, 8] });
   });
 
-  it('has no examples or pictures yet', () => {
-    expect(communityGamesTeamExamples).toEqual([]);
+  it('has no examples or pictures yet but those of the filled types', () => {
+    // B884 filled the team examples and pictures (`community-games-team.test.ts`).
+    expect(communityGamesTeamExamples.map((example) => example.id)).toEqual([
+      'capture-the-flag',
+      'king-of-the-hill',
+    ]);
     expect(communityGamesDuelExamples).toEqual([]);
     expect(communityGamesNightExamples).toEqual([]);
-    expect(COMMUNITY_GAMES_TEAM_ART_IDS).toEqual([]);
-    expect(COMMUNITY_GAMES_TEAM_ART).toEqual([]);
+    expect(COMMUNITY_GAMES_TEAM_ART_IDS).toEqual([
+      'card_capture_the_flag',
+      'card_king_of_the_hill',
+    ]);
+    expect(COMMUNITY_GAMES_TEAM_ART).toHaveLength(2);
     expect(COMMUNITY_GAMES_DUEL_ART_IDS).toEqual([]);
     expect(COMMUNITY_GAMES_DUEL_ART).toEqual([]);
     // Prison's are filled by B888 (`community-games-prison.test.ts`).

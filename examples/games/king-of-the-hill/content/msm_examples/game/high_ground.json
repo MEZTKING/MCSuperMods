@@ -1,0 +1,97 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        102,
+        0
+      ],
+      "teams": "auto"
+    },
+    "mechanics": [
+      {
+        "bases": [
+          {
+            "bed": [
+              -17,
+              99,
+              0
+            ],
+            "spawn": [
+              -18,
+              101,
+              0
+            ],
+            "team": "msm_examples:high_ground/red"
+          },
+          {
+            "bed": [
+              17,
+              99,
+              0
+            ],
+            "spawn": [
+              18,
+              101,
+              0
+            ],
+            "team": "msm_examples:high_ground/blue"
+          }
+        ],
+        "respawn_seconds": 3,
+        "type": "team_base"
+      },
+      {
+        "by": "teams",
+        "contested": "nobody",
+        "hills": [
+          "msm_examples:high_ground/hill"
+        ],
+        "points": "msm_examples:high_ground/points",
+        "points_per_second": 1,
+        "type": "hill"
+      },
+      {
+        "respawn": "msm_examples:high_ground/field_kit",
+        "start": "msm_examples:high_ground/field_kit",
+        "type": "kit_on"
+      },
+      {
+        "action": "die",
+        "below_y": 90,
+        "type": "fall_out"
+      }
+    ],
+    "name": "High Ground",
+    "players": {
+      "max": 20,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "teams",
+          "objective": "msm_examples:high_ground/points",
+          "target": 100,
+          "type": "score_target"
+        }
+      ]
+    },
+    "type": "king_of_the_hill"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:high_ground",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: High Ground, made by the King of the hill type, for two teams of up to 10. Players wait on the hill; ten seconds after two are there a round starts, they are split evenly into Red and Blue and sent to their bases with the field kit. Each second a team whose players are the only ones on the hill scores a point; while both teams are on it nobody scores. A boss bar for each team shows its points. Players come back at their base three seconds after dying, and falling off the field kills. The first team to 100 points wins, and everyone goes back to the hill, where the field is placed again for the next round. Change any of it in the Game Studio (up to three hills that take turns are in More options); it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

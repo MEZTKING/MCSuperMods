@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -19,
+      101,
+      -4
+    ],
+    "name": "Red base",
+    "to": [
+      -11,
+      104,
+      4
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:high_ground/red_base",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The Red team's base: the square of red concrete and the air above it, four blocks high, where its players start and come back.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}
