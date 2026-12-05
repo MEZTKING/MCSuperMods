@@ -1108,7 +1108,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - Batch 3 (briefs written in full 2026-12-05 in the plan's section 6c; B880 to B894, reserve B895 to B899; the outline's B753 to B755 were used for other work): the last six types, several games behind one lobby (`msm:main_lobby`), a round that hands the world back:
   - [x] B880 Spike 3: the last types and several games on a data pack (wave C0; Opus, medium; Gradle)
   - [x] B881 Format, facts and shared points for batch 3 (wave C1; Opus, medium)
-  - [ ] B882 Try it learns batch 3's lines; practice players 3 (wave C1; Opus, medium; Gradle)
+  - [x] B882 Try it learns batch 3's lines; practice players 3 (wave C1; Opus, medium; Gradle)
   - [ ] B883 The round engine 3: hand the world back, held games, the series' hooks (wave C2; Opus, medium)
   - [ ] B884 Types: Capture the flag and King of the hill (wave C2; Opus, medium; art by Sonnet)
   - [ ] B887 Skyblock and One block as types; an island each (wave C2; Opus, medium)
