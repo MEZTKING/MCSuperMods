@@ -31,7 +31,8 @@ import { newSession } from './session-fixture';
 
 vi.setConfig({ testTimeout: 600_000 });
 
-const SEEDS = Number(process.env.SURPRISE_SEEDS ?? 200);
+// 50 seeds by default (B756); `SURPRISE_SEEDS=200` for the wider run before a release.
+const SEEDS = Number(process.env.SURPRISE_SEEDS ?? 50);
 const runtimeBytes = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 1, 2, 3]);
 
 async function openSession(targetId?: string) {
