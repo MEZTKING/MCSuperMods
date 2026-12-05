@@ -293,8 +293,18 @@ export const BUILT_IN_COMMANDS: Readonly<
   },
   modpacks: {
     title: 'Modpacks…',
-    sentence: 'Make a modpack from your mod and others for a launcher.',
-    words: ['modpack', 'pack', 'mrpack', 'curseforge', 'modrinth', 'prism'],
+    sentence: 'Open the Modpack Studio: put your mods and others together for a launcher.',
+    words: [
+      'modpack',
+      'pack',
+      'mrpack',
+      'curseforge',
+      'modrinth',
+      'prism',
+      'modpack studio',
+      'my modpacks',
+      'your modpacks',
+    ],
   },
   newWithAi: {
     title: 'Build with the AI helper (new project or this one)…',

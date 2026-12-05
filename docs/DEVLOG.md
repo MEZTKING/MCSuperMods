@@ -13883,3 +13883,25 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 - The main session: the CLAUDE.md, `docs/CLAUDE.md` and `AGENTS.md` lines; the root `CLAUDE.md` library line's 70 Creator flows is 71 since B643's follow-up.
 - The Modpack Studio (B750 to B752), Game Studio batch 3, redstone, Paper.
 - Ask the user HANDOFF items 38 and 39.
+
+## 2026-12-05 — executor — B750 to B752 the Modpack Studio
+
+**What**
+- B750: the Modpacks dialog is now the **Modpack Studio**, a view in the editor area (`app/src/renderer/src/modpacks/ModpackStudio.tsx`, a lazy chunk of 24.8 kB behind `modpack-store.ts`, as the Game and map Studio is shown). The list, details, **Your mods in it**, **Mods from Modrinth**, More options, Export and Test moved over with every test id (`modpacks-dialog` is the view's own). New live parts: a card per member mod drawn as Home's Your mods draws a mod (`MemberCards.tsx`; `ModPicture` is shared from `YourMods.tsx`), and **What players get** (`players-get.ts`, `PlayersGet.tsx`): the mods list as the launcher shows it, name, version and **Made with MCSuperMods** or **From Modrinth**, sorted by name, worked out from the modpack file without a build. Fabric API is named "Fabric's mod library" there (the plain-words sweep forbids "API"); file names sit under More options. Main has a new channel `modpacks:memberSummary` (Your mods' summary plus the `msm:mod` element's id, name and version, only for members of a remembered modpack; `readModInfo` in `recent-summary.ts`). Home without a mod shows **Your modpacks** under Your mods (`YourModpacks.tsx`: a card per modpack with **Open**, **All modpacks**, and **Make a modpack** when there are mods but no modpack). Modpacks…, the native menu and the palette open the view; Try it, the Game and map Studio, Home and choosing an element close it. `ModpacksDialog.tsx` is removed; its helpers live in `modpacks/test-modpack.ts`.
+- B751: **Its own instance** (`ModpackInstance.tsx`): whether `MCSuperMods Pack <name> (<mc>)` is made, **Show in folder** and **Remove** (after the question Settings asks) through the existing `instances` channels. `modpackInstanceOf` takes only a `pack` thing owned by the modpack for its version, and Remove refuses anything else, so nothing in the view reaches MCSuperMods Test, the Plain instance, a map's or another modpack's. Test modpack already used B767's path (`instances.plan`, the offer card with **Make it and test**, the status line naming the instance); the view keeps it and looks for the instance again after a test.
+- B752: e2e `app/e2e/modpack-studio-path.spec.ts` (the stub launcher; the palette's "modpack studio" opens the view, not a dialog; a new modpack renamed; the open mod added, removed and added back with the card and What players get following; Test modpack through the card into the modpack's own instance, which Its own instance then shows, and no other instance made; a second launch with no mod open: Your modpacks under Your mods, Open opens the Studio on it). `e2e/fixtures.ts` `reuse` may carry `modpackDir`. `docs/guide/modpacks.md` follows the view's labels (Open the Modpack Studio, What players get, Its own instance). The palette's Modpacks… has the words "modpack studio", "my modpacks" and "your modpacks"; two golden queries added (357).
+
+**Checks**
+- `pnpm lint`, `pnpm typecheck` pass. App suite: 561 files, 6,059 tests pass (before the B752 search words; the search and command tests, 110, pass after them).
+- `pnpm --filter @msm/app build`; e2e under `xvfb-run -a`, one at a time: `modpack-studio-path` (8.5 to 9.1 s, four runs), `modpacks-path`, `instances-path`, `home-gallery-path` pass.
+- `check-size` without `dist:dir`: renderer 18.6 MB of 21 (stop line 20.8), first paint 5.2 MB of 6 (stop line 5.5); the Studio is not in first paint. `app.asar` not measured (no `dist:dir`).
+
+**Decisions**
+- The view sits under Try it and the Game and map Studio in the editor area (`centreView = tryIt ?? hub ?? modpacks`), and opening it closes them, so one shows at a time.
+- A Modrinth mod's version in What players get is read from its file name (the pinned file keeps no version number); a member's from its `msm:mod` element, else the jar's 1.0.0.
+- `tsconfig.node.json` lists the modpack modules it needs one by one instead of the whole folder, since the folder now holds `.tsx` views.
+- The dialog's unit tests moved to `test/components/modpacks/`; `dialogs-plain.test.tsx` keeps the Studio in its sweep and reads its heading without a dialog role.
+
+**Next**
+- The main session: CHANGELOG lines, ROADMAP ticks for B750 to B752, the root and `app/` CLAUDE.md lines (69 e2e spec files, the `modpacks/` folder), HANDOFF.
+- No "Use one of mine instead…" on the modpack's card yet (as B767 noted).

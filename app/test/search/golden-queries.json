@@ -2545,6 +2545,22 @@
       "expect": "starter:sky-battles",
       "same": ["flow:world-islands"],
       "reason": "B749 (ADR 0132 batch 2; the notes of B742 to B748): stories, command blocks, the lobby and the eight new game types are found by the words people use. Islands, the world flow, asks how many islands as well, so it counts as found."
+    },
+    {
+      "q": "modpack studio",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:modpacks",
+      "same": ["guide:modpacks#open-the-modpack-studio"],
+      "reason": "B752: the Modpack Studio (PLAN-game-studio D14) opens from the palette's Modpacks…, whose words name the Studio and Home's Your modpacks. The guide's section on opening the Studio answers it as well."
+    },
+    {
+      "q": "my modpacks",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:modpacks",
+      "top3": ["guide:modpacks#open-the-modpack-studio"],
+      "reason": "B752: the Modpack Studio (PLAN-game-studio D14) opens from the palette's Modpacks…, whose words name the Studio and Home's Your modpacks."
     }
   ]
 }

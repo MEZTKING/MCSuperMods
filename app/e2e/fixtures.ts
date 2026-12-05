@@ -61,8 +61,12 @@ export interface LaunchedApp {
 export interface LaunchOptions {
   /** Files returned by "pick files" dialogs (`MSM_E2E_PICK_FILES`). */
   pickFiles?: readonly string[];
-  /** Reuse folders from an earlier launch (for reopen tests); they are then not removed. */
-  reuse?: Pick<LaunchedApp, 'projectDir' | 'outDir' | 'msmHome'>;
+  /**
+   * Reuse folders from an earlier launch (for reopen tests); they are then not removed. A reused
+   * `modpackDir` keeps a modpack made in the earlier launch (B752).
+   */
+  reuse?: Pick<LaunchedApp, 'projectDir' | 'outDir' | 'msmHome'> &
+    Partial<Pick<LaunchedApp, 'modpackDir'>>;
   /** Extra Chromium or Electron switches, for example to enable software WebGL. */
   args?: readonly string[];
   /**
@@ -200,7 +204,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   env.MSM_E2E_PROJECT_DIR = projectDir;
   env.MSM_E2E_OUT_DIR = outDir;
   env.MSM_HOME = msmHome;
-  const modpackDir = join(temp, 'modpack');
+  const modpackDir = options.reuse?.modpackDir ?? join(temp, 'modpack');
   env.MSM_E2E_MODPACK_DIR = modpackDir;
   const delimiter = process.platform === 'win32' ? ';' : ':';
   if (options.pickFiles !== undefined) env.MSM_E2E_PICK_FILES = options.pickFiles.join(delimiter);

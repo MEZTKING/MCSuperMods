@@ -4,11 +4,16 @@ A **modpack** groups your projects. Use it to keep related mods together ("my RP
 
 Each project stays in its own folder and stays an ordinary project: you open and edit it as before. A modpack only lists the project folders, so one project can be in several modpacks, and a change to a project shows up in every modpack it is in.
 
-## Open the Modpacks dialog
+## Open the Modpack Studio
 
-Choose **File → Modpacks…**, or "Modpacks…" in the command palette (Ctrl+Shift+P). No project needs to be open.
+The **Modpack Studio** takes the place of the editor, like the Game and map Studio. No mod needs to be open. To open it:
 
-The left side lists the modpacks MCSuperMods knows about. Select one to see its details on the right.
+- choose **File → Modpacks…**, **More → Modpacks…** on the toolbar, or "Modpacks…" in the command palette (Ctrl+Shift+P; "modpack studio" and "my modpacks" find it too);
+- or, on Home with no mod open, use **Your modpacks** under **Your mods**: each modpack has a card, and **Open** opens the Studio on it. **All modpacks** opens the Studio. When you have mods but no modpack yet, the row offers **Make a modpack**.
+
+**Close** at the top right goes back to what you had open.
+
+The left side lists the modpacks MCSuperMods knows about. Select one to see it on the right.
 
 - **New modpack…** asks for a new, empty folder and makes the modpack there. The modpack's own file is `msm.modpack.json`; keep it next to your projects or anywhere you like.
 - **Add existing modpack…** adds a modpack folder made earlier, for example one you copied from another computer.
@@ -16,12 +21,14 @@ The left side lists the modpacks MCSuperMods knows about. Select one to see its 
 
 ## Details
 
-- **Name**, **Version** and **Summary** describe the modpack. The version is free text such as `1.0.0`; it becomes part of the exported file's name.
+- **Name** is the modpack's name. **Version** and **Summary**, under **More options**, describe it further. The version is free text such as `1.0.0`; it becomes part of the exported file's name. **More options** also shows the modpack's folder, each mod's folder and the file name of every mod in it.
 - **Minecraft version** is the version every project in the modpack must be made for. A project made for another version is marked "made for …"; open it and use **File → Move to another Minecraft version…** ([Moving to a newer Minecraft](targets.md)), or change the modpack's version.
 
 Changes are saved when you leave a field.
 
 ## Your mods in it
+
+Each mod in the modpack has a card, drawn as on Home's **Your mods**: its picture, its name, how many things it has and the Minecraft it is made for. A card says when the mod's folder is not there any more, or when the mod is made for another Minecraft version.
 
 - **Add the open mod** adds the mod you have open.
 - **Add a mod's folder…** adds any mod's folder.
@@ -42,6 +49,19 @@ A mod is pinned to the file made for one Minecraft version. After you change the
 
 If your mod is in a modpack, the report of its move ([Moving to a newer Minecraft](targets.md#mods-in-a-modpack)) shows **Mods in this pack** (**Mods in your modpacks** when there are several). MCSuperMods asks Modrinth whether each mod has a build for the new Minecraft only when you press **Check my mods**, with one question for every pack. Mods with a build are updated in the same step as the move, so Undo puts them back. A mod without a build can wait in the pack (**Keep it and wait for a build**) or come out of it (**Take it out of the pack**), or the pack can stay on the old Minecraft. The report says which other mods of the pack are still made for the old version. The next time you press Play, MCSuperMods makes a new instance for the new Minecraft and leaves the old one as it is.
 
+## What players get
+
+**What players get** is the list of mods players see in their launcher when they play the modpack: each mod's name, its version and where it comes from (**Made with MCSuperMods** or **From Modrinth**). Fabric's mod library (Fabric API) is always in it. The list changes as soon as you add or remove a mod; nothing needs to be built first. The version of one of your mods comes from its **Mod** element (1.0.0 when it has none); a Modrinth mod's version is read from its file name.
+
+## Its own instance
+
+**Its own instance** says whether the modpack's own instance in your launcher, **MCSuperMods Pack** *name* **(26.3)**, has been made yet. **Test modpack in Minecraft** makes it the first time (see below). Once it is there:
+
+- **Show in folder** opens its folder.
+- **Remove** asks first, then moves it to the recycle bin with its worlds ("Move to the recycle bin" or "Keep it"). The next test makes it again.
+
+Only the modpack's own instance is shown here. The test instance of Play, **MCSuperMods Test**, and your own instances are never changed from the Modpack Studio; all of them are listed in Settings ([Instances and servers](instances.md)).
+
 ## Export modpack (.mrpack)…
 
 **Export modpack (.mrpack)…** builds every project's mod jar and saves `<name>-<version>.mrpack`. Nothing is written when a project has errors, is missing, is made for another Minecraft version, or clashes with another project's mod id: the problems are listed under the buttons.
@@ -55,7 +75,7 @@ Both download Fabric Loader, Fabric API and your Modrinth mods by themselves. Th
 
 ## Test modpack in Minecraft
 
-**Test modpack in Minecraft** builds every project's jar and puts them, Fabric API and the Modrinth mods into the modpack's own instance in Prism Launcher, **MCSuperMods Pack** *name* **(26.3)** (the modpack's name and its Minecraft version), then starts Prism on it. Each modpack has its own instance, so the test instance of Play, **MCSuperMods Test**, and its mods stay as they are. Modrinth mods are downloaded once and checked against the file that was added; later tests reuse them.
+**Test modpack in Minecraft** builds every project's jar and puts them, Fabric API and the Modrinth mods into the modpack's own instance in Prism Launcher, **MCSuperMods Pack** *name* **(26.3)** (the modpack's name and its Minecraft version), then starts Prism on it. **Its own instance** then shows it. Each modpack has its own instance, so the test instance of Play, **MCSuperMods Test**, and its mods stay as they are. Modrinth mods are downloaded once and checked against the file that was added; later tests reuse them.
 
 The first time, a card says what will be made, for example "A Prism Launcher instance named MCSuperMods Pack My RPG Pack (26.3), with …". Press **Make it and test**, or Cancel; **Do this by itself next time** skips the question for later modpacks ([Instances and servers](instances.md#make-an-instance)). The message after the test says "Put N mod(s) and Fabric's mod library into MCSuperMods Pack … (26.3), the modpack's own instance." Mods an earlier test of this modpack put there and that are no longer in it are removed first, so the game runs exactly the modpack.
 
