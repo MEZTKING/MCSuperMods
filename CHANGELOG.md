@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.16.
+- Get more in Settings > Plugins, its search result and the "Get it" button on missing plugins now stay hidden until the plugin catalogue is open; adding a plugin from a file or a link is unchanged (B754).
 
 ## [1.5.16] - 2026-12-04
 
