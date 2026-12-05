@@ -1220,6 +1220,33 @@ describe('1.0.0 additions', () => {
     expect(older.scoreboard?.teamCriteria).toBeUndefined();
   });
 
+  it("adds batch 3's forms, fragments and data forms (1.34.0)", () => {
+    const forms: CommandFormName[] = [
+      'fill_replace',
+      'clear_all',
+      'effect_give_infinite',
+      'return_run',
+      'return_value',
+      'forceload_add_chunk',
+      'forceload_remove_chunk',
+      'as_unless_items_run',
+      'storage_remove',
+    ];
+    expect(forms).toHaveLength(9);
+    const fragments: CommandFragmentName[] = ['flag_banner', 'menu_item', 'menu_item_predicate'];
+    expect(fragments).toHaveLength(3);
+    const dataForms: DataFormName[] = [
+      'dialog_command_button',
+      'dialog_choice_input',
+      'dialog_choice_option',
+      'dialog_template_button',
+    ];
+    expect(dataForms).toHaveLength(4);
+    // @ts-expect-error: data forms are keyed by the documented names only.
+    const wrong: Partial<Record<DataFormName, Json>> = { vote_dialog: {} };
+    expect(wrong).toBeDefined();
+  });
+
   it("adds batch 2's forms, fragments and data forms (1.33.0)", () => {
     const forms: CommandFormName[] = [
       'data_merge_block',

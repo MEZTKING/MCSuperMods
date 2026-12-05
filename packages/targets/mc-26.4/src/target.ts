@@ -1763,6 +1763,23 @@ export const target: Target = {
       as_unless_entity_run: 'execute as <entities> unless entity <entities_2> run <command>',
       as_at_positioned_if_block_align_run:
         'execute as <entities> at <anchor> positioned <x> <y> <z> if block ~ ~ ~ <block_predicate> align xyz positioned ~0.5 ~0.5 ~0.5 run <command>',
+      // Batch 3's lines (ADR 0132's amendment for batch 3; plugin API 1.34.0), each run on this
+      // version's dedicated server by the B880 spike (`docs/reference/spikes/b880/README.md`, K35
+      // to K48, `results/server-<version>.json`) and checked by the offline function checker:
+      // a mine's mined share counted by `fill ... replace` (K39), selling by `clear` with no
+      // count (K40), the carrier's glow (K35), the held games' guards (K44), one chunk loaded for
+      // the tick an island is placed (K43; `forceload_add` stops at 256 chunks, GL28), the menu
+      // item given back (K45) and the moving hill's and the vote's storage cleared (K36, K45).
+      fill_replace: 'fill <x1> <y1> <z1> <x2> <y2> <z2> <block> replace <block_predicate>',
+      clear_all: 'clear <players> <item_predicate>',
+      effect_give_infinite: 'effect give <entities> <effect> infinite <amplifier> <hide_particles>',
+      return_run: 'return run <command>',
+      return_value: 'return <value>',
+      forceload_add_chunk: 'forceload add <x> <z>',
+      forceload_remove_chunk: 'forceload remove <x> <z>',
+      as_unless_items_run:
+        'execute as <entities> unless items entity @s <item_slot> <item_predicate> run <command>',
+      storage_remove: 'data remove storage <storage> <nbt_path>',
     },
     // The pieces the game types put into a form's placeholder (plugin API 1.27.0), as B720 ran
     // them: a trader's offers (K13: shown on the merchant screen with their components) and the
@@ -1779,6 +1796,14 @@ export const target: Target = {
       command_block_item: '<block>[minecraft:block_entity_data=<block_entity>]',
       command_block_item_conditional:
         '<block>[minecraft:block_entity_data=<block_entity>,minecraft:block_state={conditional:"true"}]',
+      // Batch 3's items (plugin API 1.34.0), as B880 gave them (K35, K45): the flag on the
+      // carrier's head (the vanishing curse leaves no banner at the carrier's death) and the
+      // game menu, a carrot on a stick drawn as a compass so its use is counted (GL36).
+      flag_banner:
+        'minecraft:<colour>_banner[minecraft:enchantments={"minecraft:vanishing_curse":1}]',
+      menu_item:
+        'minecraft:carrot_on_a_stick[minecraft:item_model="minecraft:compass",minecraft:item_name=<text>,minecraft:custom_data={<key>:1b}]',
+      menu_item_predicate: 'minecraft:carrot_on_a_stick[minecraft:custom_data~{<key>:1b}]',
     },
   },
   // gameRules (ADR 0111 D5, D8, as amended after B525; plugin API 1.20.0): vanilla's two kinds of
@@ -1857,11 +1882,14 @@ export const target: Target = {
     // dedicated server by B740: K24's `show_advancement_messages` (no advancement told to all),
     // K29's `command_blocks_work` and `max_command_sequence_length` (a chain capped at 1 step
     // said so each tick) and K32's `max_entity_cramming` (0 for stand-ins on one block).
+    // Since plugin API 1.34.0 also B880's `max_block_modifications` (K39: read so a mine of at
+    // most 32,768 blocks fits one `fill` or `place`, GL27).
     forGames: [
       'block_drops',
       'command_blocks_work',
       'immediate_respawn',
       'keep_inventory',
+      'max_block_modifications',
       'max_command_sequence_length',
       'max_entity_cramming',
       'natural_health_regeneration',
@@ -2152,6 +2180,24 @@ export const target: Target = {
           },
         },
       },
+    },
+    // Batch 3's dialog parts (plugin API 1.34.0), as the B880 spike loaded and used them on
+    // this version's dedicated server: K38's kit buttons and K45's games menu (`run_command`
+    // with a filled `trigger_set`), and K45's vote (`single_option` and `dynamic/run_command`).
+    dialog_command_button: {
+      label: '<label>',
+      action: { type: 'minecraft:run_command', command: '<command>' },
+    },
+    dialog_choice_input: {
+      type: 'minecraft:single_option',
+      key: '<key>',
+      label: '<label>',
+      options: '<options>',
+    },
+    dialog_choice_option: { id: '<id>', display: '<display>' },
+    dialog_template_button: {
+      label: '<label>',
+      action: { type: 'minecraft:dynamic/run_command', template: '<template>' },
     },
   },
   fabric: {

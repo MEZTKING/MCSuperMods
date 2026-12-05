@@ -953,6 +953,15 @@ export interface CommandFacts {
  * `command_block_item_conditional` (the same with the block state `conditional` set to `true`;
  * the facing comes from how the player places it). Only an operator in creative can place
  * such an item.
+ *
+ * Since 1.34.0 also batch 3's items, as the B880 spike gave them on a dedicated server of both
+ * built-in targets (`docs/reference/spikes/b880/README.md`, K35 and K45): `flag_banner` (a team's
+ * flag worn on the carrier's head: `<colour>` is a dye colour such as `red`; the vanishing curse
+ * leaves no banner on the ground at the carrier's death), `menu_item` (the game menu kept in a
+ * hotbar slot: a carrot on a stick drawn as a compass, so its use is counted by the
+ * `minecraft.used:minecraft.carrot_on_a_stick` statistic, GL36; `<text>` is a text component and
+ * `<key>` the `custom_data` key that marks it) and `menu_item_predicate` (the item predicate that
+ * finds that item by its key, for `execute if items` and `unless items`).
  */
 export type CommandFragmentName =
   | 'trade_offer'
@@ -960,7 +969,10 @@ export type CommandFragmentName =
   | 'lodestone_tracker_modifier'
   | 'command_block_entity'
   | 'command_block_item'
-  | 'command_block_item_conditional';
+  | 'command_block_item_conditional'
+  | 'flag_banner'
+  | 'menu_item'
+  | 'menu_item_predicate';
 
 /**
  * The names of the command forms in {@link CommandFacts.forms} (ADR 0113 D8): the `team`,
@@ -1002,6 +1014,24 @@ export type CommandFragmentName =
  * blocks), `as_unless_entity_run` (a builder outside a plot moved back, K25) and
  * `as_at_positioned_if_block_align_run` (TNT run's corner check, K23: `<x> <y> <z>` are the
  * offset from the runner, such as `~-0.3 ~-0.01 ~-0.3`).
+ *
+ * Since 1.34.0 also the lines batch 3's game types and the main lobby write (ADR 0132's
+ * amendment for batch 3), each run on a dedicated server of both built-in targets by the B880
+ * spike (`docs/reference/spikes/b880/`, K35 to K48) and passed by the offline function checker:
+ * `fill_replace` (`fill ... replace <block_predicate>`; with `store_result_score_run` it counts
+ * the blocks changed, such as a mine's mined share by `minecraft:cave_air replace
+ * minecraft:air`, K39), `clear_all` (`clear` without a count: takes every matching item, and
+ * with `store_result_score_run` gives how many were taken, K40's selling),
+ * `effect_give_infinite` (an effect until death or `effect clear`, K35's carrier glow),
+ * `return_run` and `return_value` (a held game's guard and early exits, K44), `forceload_add_chunk`
+ * and `forceload_remove_chunk` (the one chunk at a column, loaded and released in the tick an
+ * island is placed, K43; `forceload_add` covers at most 256 chunks), `as_unless_items_run` (the
+ * menu item given back to whoever lacks it in `<item_slot>`, K45) and `storage_remove` (`data
+ * remove storage`, the moving hill and the vote, K36 and K45). `place_template` with and without
+ * its rotation, mirror, integrity and seed (an island, a mine's ore with its own seed, K39 and K43),
+ * `store_result_storage_run` and `score_number_format` with a `fixed` format (a rank under the
+ * name, K41) are the earlier forms; `place feature` is left out (ore veins are not offered,
+ * GL29).
  */
 export type CommandFormName =
   | 'team_add'
@@ -1135,7 +1165,16 @@ export type CommandFormName =
   | 'title_subtitle'
   | 'summon_with_data'
   | 'as_unless_entity_run'
-  | 'as_at_positioned_if_block_align_run';
+  | 'as_at_positioned_if_block_align_run'
+  | 'fill_replace'
+  | 'clear_all'
+  | 'effect_give_infinite'
+  | 'return_run'
+  | 'return_value'
+  | 'forceload_add_chunk'
+  | 'forceload_remove_chunk'
+  | 'as_unless_items_run'
+  | 'storage_remove';
 
 /**
  * The kind of value a game rule holds: vanilla's two. Since 1.20.0 (ADR 0111 D5).
@@ -1167,7 +1206,8 @@ export interface GameRuleFacts {
    * `doTileDrops`) are refused by `gamerule`. Optional: absent where they have not been
    * measured. Since 1.27.0; since 1.33.0 also the rules batch 2's games set (B740: K24's
    * `show_advancement_messages`, K29's `command_blocks_work` and `max_command_sequence_length`,
-   * K32's `max_entity_cramming`).
+   * K32's `max_entity_cramming`); since 1.34.0 also `max_block_modifications` (B880 K39: the most
+   * blocks one `fill` or `place` may change, read so a mine fits).
    */
   forGames?: readonly string[];
 }
@@ -2035,6 +2075,21 @@ export interface TargetFacts {
  * - `player_in_box`: the criterion that fires for a player inside a box (`location` with a
  *   position box: `<x>`, `<y>` and `<z>` are each `{min, max}`) who has `<advancements>` as in
  *   `player_has_advancement` (K30, a story step's place with its guard).
+ *
+ * Since 1.34.0 also the dialog parts batch 3's games and main lobby write, each loaded and used
+ * on a dedicated server of both built-in targets by the B880 spike (K38 and K45; a dialog's
+ * button runs `/trigger`, which must be enabled for the player first, K28):
+ *
+ * - `dialog_command_button`: a `minecraft:multi_action` dialog's action that runs `<command>`
+ *   (such as a filled `trigger_set` form: one button a kit or a game), with the label `<label>`
+ *   (a text component);
+ * - `dialog_choice_input`: a `minecraft:single_option` input keyed `<key>` with the label
+ *   `<label>` and the list `<options>` of filled `dialog_choice_option`s (a vote's games);
+ * - `dialog_choice_option`: one entry of that list, `<id>` the value written into the template
+ *   and `<display>` its text component (`initial: true` may be added to one entry);
+ * - `dialog_template_button`: an action of type `minecraft:dynamic/run_command` that runs
+ *   `<template>`, a command with `$(<key>)` where an input's value goes (such as
+ *   `trigger <objective> set $(choice)`), with the label `<label>`.
  */
 export type DataFormName =
   | 'entity_is_type'
@@ -2045,7 +2100,11 @@ export type DataFormName =
   | 'player_hurt_by_team'
   | 'player_killed_by_projectile'
   | 'player_interacted_with_tagged'
-  | 'player_in_box';
+  | 'player_in_box'
+  | 'dialog_command_button'
+  | 'dialog_choice_input'
+  | 'dialog_choice_option'
+  | 'dialog_template_button';
 
 /**
  * One Minecraft version, contributed by a `@msm/target-mc-<version>` package: the

@@ -255,6 +255,77 @@ const BATCH_2_LINES: readonly (readonly [
   ],
 ];
 
+/** The command forms of batch 3 (plugin API 1.34.0, the B880 spike). */
+const BATCH_3_FORMS: readonly CommandFormName[] = [
+  'fill_replace',
+  'clear_all',
+  'effect_give_infinite',
+  'return_run',
+  'return_value',
+  'forceload_add_chunk',
+  'forceload_remove_chunk',
+  'as_unless_items_run',
+  'storage_remove',
+];
+
+/**
+ * Batch 3's forms filled as the spike's own lines (`docs/reference/spikes/b880/spike-src/
+ * make_pack.py`, with the spike's `b880` namespace written `msm`), and the line each must make.
+ */
+const BATCH_3_LINES: readonly (readonly [
+  CommandFormName,
+  Readonly<Record<string, string>>,
+  string,
+])[] = [
+  [
+    'fill_replace',
+    {
+      x1: '0',
+      y1: '-60',
+      z1: '0',
+      x2: '15',
+      y2: '-45',
+      z2: '15',
+      block: 'minecraft:cave_air',
+      block_predicate: 'minecraft:air',
+    },
+    'fill 0 -60 0 15 -45 15 minecraft:cave_air replace minecraft:air',
+  ],
+  [
+    'clear_all',
+    { players: '@s', item_predicate: 'minecraft:cobblestone' },
+    'clear @s minecraft:cobblestone',
+  ],
+  [
+    'effect_give_infinite',
+    { entities: '@s', effect: 'minecraft:glowing', amplifier: '0', hide_particles: 'true' },
+    'effect give @s minecraft:glowing infinite 0 true',
+  ],
+  [
+    'return_run',
+    { command: 'function msm:msm_games/start' },
+    'return run function msm:msm_games/start',
+  ],
+  ['return_value', { value: '0' }, 'return 0'],
+  ['forceload_add_chunk', { x: '1000', z: '1000' }, 'forceload add 1000 1000'],
+  ['forceload_remove_chunk', { x: '1000', z: '1000' }, 'forceload remove 1000 1000'],
+  [
+    'as_unless_items_run',
+    {
+      entities: '@a',
+      item_slot: 'hotbar.8',
+      item_predicate: 'minecraft:carrot_on_a_stick[minecraft:custom_data~{msm_menu:1b}]',
+      command: 'function msm:msm_games/start',
+    },
+    'execute as @a unless items entity @s hotbar.8 minecraft:carrot_on_a_stick[minecraft:custom_data~{msm_menu:1b}] run function msm:msm_games/start',
+  ],
+  [
+    'storage_remove',
+    { storage: 'msm:tmp', nbt_path: 'list[0]' },
+    'data remove storage msm:tmp list[0]',
+  ],
+];
+
 /** Fills `form` with `values`; every placeholder, optional ones included, must have one. */
 function fillWith(form: string, values: Readonly<Record<string, string>>): string {
   return form.replace(/[<[]([a-z0-9_]+)[>\]]/g, (_, name: string) => {
@@ -640,6 +711,112 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
+    it("writes batch 3's forms as the B880 spike ran them (1.34.0)", async () => {
+      const [commands, blocks, registries, mcdocSymbols] = await Promise.all([
+        readVendoredJson(bundle, 'mcmetaCommands', nodeReadFile),
+        readVendoredJson(bundle, 'mcmetaBlocks', nodeReadFile),
+        readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile),
+        readVendoredJson(bundle, 'vanillaMcdocSymbols', nodeReadFile),
+      ]);
+      const service = await createMcfunctionService(
+        { commands, blocks, registries: registries as Record<string, string[]> },
+        { mcVersion: target.mcVersion, mcdocSymbols },
+      );
+      const uri = defaultFunctionUri('msm', 'games', target.folders.data.function);
+      const projectIds = {
+        objective: ['msm.score', 'msm.t', 'msm.rank', 'msm.menu'],
+        function: ['msm:msm_games/start'],
+        structure: ['msm:island', 'msm:coal'],
+      };
+      const forms = (target.commands?.forms ?? {}) as Readonly<Record<CommandFormName, string>>;
+      expect(BATCH_3_LINES.map(([name]) => name)).toEqual(BATCH_3_FORMS);
+      const lines: string[] = [];
+      for (const [name, values, line] of BATCH_3_LINES) {
+        expect(fillWith(forms[name], values), name).toBe(line);
+        lines.push(line);
+      }
+      // Counts stored from the new forms (K39's mined share, K40's items taken).
+      const store = (command: string): string =>
+        fillWith(forms.store_result_score_run, { holder: '#n', objective: 'msm.t', command });
+      lines.push(store(lines[0] as string), store(lines[1] as string));
+      // The earlier forms the spike also ran: `place template` without and with its options
+      // (an island; a mine's ore with its own seed, K39 and K43), the island grid in storage and
+      // a rank under the name by a fixed format (K41).
+      const place = forms.place_template;
+      lines.push(
+        fillWith(place.replace(' [rotation] [mirror] [integrity] [seed]', ''), {
+          template: 'msm:island',
+          x: '1000',
+          y: '100',
+          z: '1000',
+        }),
+        fillWith(place, {
+          template: 'msm:coal',
+          x: '0',
+          y: '-60',
+          z: '0',
+          rotation: 'none',
+          mirror: 'none',
+          integrity: '0.105',
+          seed: '12345',
+        }),
+        fillWith(forms.store_result_storage_run, {
+          storage: 'msm:isl',
+          nbt_path: 'x',
+          scale: '1',
+          command: 'scoreboard players add #c msm.t 1000',
+        }),
+        fillWith(forms.score_number_format, {
+          holders: '@s',
+          objective: 'msm.rank',
+          number_format: 'fixed {"text":"Rank B","color":"aqua"}',
+        }),
+        // The menu's statistic (K45, GL36) as an objective's criterion.
+        fillWith(forms.objective_add.replace(' [display_name]', ''), {
+          objective: 'msm.menu',
+          criterion: 'minecraft.used:minecraft.carrot_on_a_stick',
+        }),
+      );
+      expect(target.scoreboard?.statTypes).toContain('used');
+      // The fragments, filled, make the spike's lines (K35's flag, K45's menu item).
+      const fragments = target.commands?.fragments;
+      if (fragments === undefined) throw new Error('no fragments');
+      const banner = fillWith(fragments.flag_banner, { colour: 'red' });
+      expect(banner).toBe(
+        'minecraft:red_banner[minecraft:enchantments={"minecraft:vanishing_curse":1}]',
+      );
+      const menu = fillWith(fragments.menu_item, {
+        text: '{"text":"Choose a game"}',
+        key: 'msm_menu',
+      });
+      expect(menu).toBe(
+        'minecraft:carrot_on_a_stick[minecraft:item_model="minecraft:compass",minecraft:item_name={"text":"Choose a game"},minecraft:custom_data={msm_menu:1b}]',
+      );
+      const found = fillWith(fragments.menu_item_predicate, { key: 'msm_menu' });
+      expect(found).toBe('minecraft:carrot_on_a_stick[minecraft:custom_data~{msm_menu:1b}]');
+      lines.push(
+        fillWith(forms.item_replace_entity.replace(' <count>', ''), {
+          entities: '@s',
+          item_slot: 'armor.head',
+          item: banner,
+        }),
+        fillWith(forms.as_unless_items_run, {
+          entities: '@a',
+          item_slot: 'hotbar.8',
+          item_predicate: found,
+          command: fillWith(forms.item_replace_entity.replace(' <count>', ''), {
+            entities: '@s',
+            item_slot: 'hotbar.8',
+            item: menu,
+          }),
+        }),
+      );
+      for (const line of lines) {
+        expect(await service.check(line, { uri, projectIds }), line).toEqual([]);
+      }
+      expect(target.gameRules?.forGames).toContain('max_block_modifications');
+    }, 120_000);
+
     it('lists the criteria, statistics and game rules B720 measured', async () => {
       const registries = (await readVendoredJson(
         bundle,
@@ -778,6 +955,55 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(JSON.stringify(forms.player_killed_by_projectile)).toContain(
         '#minecraft:is_projectile',
       );
+
+      // Batch 3's dialog parts (1.34.0, the B880 spike): K38's kits and K45's games menu, a
+      // button a choice running `/trigger`, and K45's vote, one option list and a template.
+      const trigger = (value: string): string =>
+        fillWith(target.commands?.forms?.trigger_set ?? '', { objective: 'msm.pick', value });
+      const menu: Json = {
+        type: 'minecraft:multi_action',
+        title: { text: 'Choose a game' },
+        actions: ['Spleef', 'Parkour'].map((name, index) =>
+          fillJson(forms.dialog_command_button, {
+            label: { text: name },
+            command: trigger(String(index + 1)),
+          }),
+        ),
+      };
+      const vote: Json = {
+        type: 'minecraft:multi_action',
+        title: { text: 'Vote for the next game' },
+        inputs: [
+          fillJson(forms.dialog_choice_input, {
+            key: 'choice',
+            label: { text: 'Game' },
+            options: ['Spleef', 'Parkour'].map((name, index) =>
+              fillJson(forms.dialog_choice_option, {
+                id: String(index + 1),
+                display: { text: name },
+              }),
+            ),
+          }),
+        ],
+        actions: [
+          fillJson(forms.dialog_template_button, {
+            label: { text: 'Vote' },
+            template: trigger('$(choice)'),
+          }),
+        ],
+      };
+      expect(problemsOf('dialog', menu)).toEqual([]);
+      expect(problemsOf('dialog', vote)).toEqual([]);
+      expect(JSON.stringify(vote)).toContain('trigger msm.pick set $(choice)');
+      // A choice input without its options is refused.
+      expect(
+        problemsOf('dialog', {
+          type: 'minecraft:multi_action',
+          title: { text: 'Vote' },
+          inputs: [{ type: 'minecraft:single_option', key: 'choice', label: { text: 'Game' } }],
+          actions: [fillJson(forms.dialog_template_button, { label: 'Vote', template: 'say' })],
+        }),
+      ).not.toEqual([]);
     });
   },
 );

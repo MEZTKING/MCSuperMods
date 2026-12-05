@@ -2,6 +2,15 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.34.0 — 2026-12-05
+
+Batch 3 of the Game and map Studio's facts (ADR 0132's amendment for batch 3; plan brief B881, from the B880 spike's K35 to K48). `API_VERSION` is `1.34.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Every name below is filled on both built-in targets and tied to each target's vendored command tree, mcdoc and the offline function checker.
+
+- `CommandFormName` gains nine forms: `fill_replace`, `clear_all` (no count: takes every match), `effect_give_infinite`, `return_run`, `return_value`, `forceload_add_chunk`, `forceload_remove_chunk` (one chunk), `as_unless_items_run` and `storage_remove`. The spike's other lines use earlier forms: `place_template` (with and without its optional rotation, mirror, integrity and seed), `store_result_score_run`, `store_result_storage_run` and `score_number_format` with a `fixed` format.
+- `CommandFragmentName` gains `flag_banner` (a dye colour's banner with the vanishing curse), `menu_item` (a carrot on a stick drawn as a compass, marked by a `custom_data` key) and `menu_item_predicate`.
+- `DataFormName` gains the dialog parts `dialog_command_button` (`minecraft:run_command`), `dialog_choice_input` (`minecraft:single_option`), `dialog_choice_option` and `dialog_template_button` (`minecraft:dynamic/run_command`).
+- `GameRuleFacts.forGames` lists `max_block_modifications` on both targets (its type is unchanged).
+
 ## 1.33.0 — 2026-12-04
 
 Batch 2 of the Game and map Studio's facts (ADR 0132; plan brief B741, from the B740 spike's K22 to K32). `API_VERSION` is `1.33.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Every name below is filled on both built-in targets and tied to each target's vendored command tree, mcdoc and the offline function checker.
