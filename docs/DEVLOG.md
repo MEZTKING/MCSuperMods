@@ -14016,3 +14016,41 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 **Next**
 - B884, B888 and B886 lower to the reserved names these steps use.
 - B889 adds `msm:main_lobby` to Try it's games kinds (`tryit/grounds.ts`) and shows `RoundRun.marks` in the hub's round view.
+
+## 2026-12-05 — executor — B887 Skyblock and One block as types; an island each
+
+**What**
+- The mechanic `own_islands` (ADR 0132 D12, the B880 spike's K43) lowers to plain data pack functions under `own_islands/`.
+  - Each player (or team, with `per: team`) gets the next free place on a grid (`origin`, `step`, `columns`) the first time they play. The island template is placed there with its chunks force-loaded only while it is placed.
+  - The place is remembered on the score `<ns>.msm_island`. The spawn point is set on it, and the player is told "Ann, this is your island: island 2.".
+  - With `home` on, `/trigger <ns>.msm_home` takes them back.
+- The checks `games.own-islands.*` cover:
+  - `missing`;
+  - `too-wide` (over 48 blocks);
+  - `spawn-in-block` and `spawn-outside`;
+  - `overlap`;
+  - `shared-start` (the world setup still places a start);
+  - `no-teams`;
+  - `one-block-shared` (the magic block stays one shared block).
+- The library's Skyblock and One block flows each add one endless `msm:game`. It starts with the world and has no lobby, no win and no mechanic.
+  - Both `*_GAME_LISTED` flags are on, so the catalogue reads survival and 1 to 8 players from the starters.
+  - Skyblock has a new question, "Every player gets an island of their own" (off by default). It gives the game `own_islands` with the flow's island and leaves the shared start out of the world setup.
+- The Game Studio gains three sections:
+  - **An island each**: the grid from above, with who got each island in the live practice round.
+  - **The world**: the world setup, small, with its start island and **Open its Studio**.
+  - **The magic block**: the phases, and the breaks ticking by.
+- The Skyblock and One block round scripts are listed. In Skyblock four players join one after another and get islands 1 to 4. Sam leaves, comes back to island 2 and goes home by `/trigger`.
+- The goldens gain only the games' files:
+  - `examples/starters/{skyblock,one-block}` and `examples/games/{cloud_farm,deep_block}`;
+  - `fixtures/sample-game-modes`, which is built from the Skyblock starter, and its two jar hashes.
+
+**Decisions**
+- Skyblock's islands are a new starter question rather than a change of what the flow makes, so with it off every other file is byte for byte the same.
+- The Game Studio does not edit the world setup. **The world** explains a shared start and opens the World Setup Studio instead.
+- The live grid is drawn from the game's data plus the round's own lines. The sim's test area holds only the first island, so the later islands are told but not placed in the hub's round.
+
+**Next**
+- **Turn this into a game** (E6) belongs in `GameTab.tsx` (B889).
+- The world setup check `games.world-setup.no-start` should stay quiet when a game has `own_islands`.
+- `game-model.ts`'s default island `minecraft:island` is not a real template.
+- B891 adds the parity cases: an island placed, a respawn on it, and a rejoin to the same island.

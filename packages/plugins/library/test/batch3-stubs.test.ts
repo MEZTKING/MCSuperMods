@@ -69,11 +69,11 @@ describe("batch 3's library stubs (B881)", () => {
     expect(prisonStarter.extra?.game).toEqual({ category: 'economy', players: [1, 50] });
   });
 
-  it('keeps Skyblock and One block flows without a game field until B887', () => {
-    expect(SKYBLOCK_GAME_LISTED).toBe(false);
-    expect(ONE_BLOCK_GAME_LISTED).toBe(false);
-    expect(starters.get('skyblock')?.game).toBeUndefined();
-    expect(starters.get('one-block')?.game).toBeUndefined();
+  it('makes Skyblock and One block flows game types with B887 (games-as-types.test.ts)', () => {
+    expect(SKYBLOCK_GAME_LISTED).toBe(true);
+    expect(ONE_BLOCK_GAME_LISTED).toBe(true);
+    expect(starters.get('skyblock')?.game).toEqual({ category: 'survival', players: [1, 8] });
+    expect(starters.get('one-block')?.game).toEqual({ category: 'survival', players: [1, 8] });
   });
 
   it('has no examples or pictures yet', () => {

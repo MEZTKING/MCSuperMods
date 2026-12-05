@@ -1,0 +1,25 @@
+{
+  "data": {
+    "mechanics": [],
+    "name": "Sky Survival",
+    "players": {
+      "max": 8,
+      "min": 1
+    },
+    "round": {
+      "after": "stay",
+      "countdown": 0,
+      "kind": "endless",
+      "start": "world_start",
+      "win": []
+    },
+    "type": "skyblock"
+  },
+  "formatVersion": 1,
+  "id": "msm_starter:sky_survival/game",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Sky Survival, made by the Skyblock type. It never ends and starts when the world starts; everyone shares the start island. It gives the mod a Game tab: add an island each, a kit or other parts in the Game Studio. It lowers to plain data pack files."
+  }
+}

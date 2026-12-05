@@ -7,6 +7,11 @@
  * spawn) whose start is the block itself, a one-block `minecraft:structure_template` of grass
  * placed once at the first join with the spawn on it, and a `msm:one_block` at the same place
  * whose tick function refills it by phase. Everything lowers to plain data pack files.
+ *
+ * Since B887 (ADR 0132; plan `docs/PLAN-game-studio.md` E6) it is also a game type of the Game and
+ * map Studio: it adds one endless `msm:game` of the type `one_block` (started when the world
+ * starts, no lobby, no win, no mechanic), so the mod has a Game tab whose **The magic block**
+ * section shows the block; nothing the flow made before changes.
  */
 import type {
   BundleContext,
@@ -27,7 +32,8 @@ import {
   stringValue,
 } from '../content/parameters';
 import { BoxBuilder, type Pos } from '../content/structures';
-import { GAME_KINDS, SKY_START_AT } from './skyblock';
+import { GAME_TYPE_KINDS } from './games/common';
+import { GAME_KINDS, islandGame, islandGameId, SKY_START_AT } from './skyblock';
 
 /** One phase the block can go through. */
 interface Phase {
@@ -146,7 +152,7 @@ export const ONE_BLOCK_PHASES: readonly Phase[] = Object.freeze([
  * `docs/PLAN-game-studio.md` B887): `starters/index.ts` adds its `game` field (the kind of game and
  * player counts) only when this is `true`. B881 added it as `false`; B887 sets it.
  */
-export const ONE_BLOCK_GAME_LISTED = false;
+export const ONE_BLOCK_GAME_LISTED = true;
 
 /** The One block flow's questions, groups "Game", "The magic block" and "World". */
 export const ONE_BLOCK_PARAMETERS: readonly StarterParameter[] = Object.freeze([
@@ -281,6 +287,12 @@ export function oneBlockBundle(context: BundleContext): ContentBundle {
         GAME_KINDS.oneBlock,
         { at: [...at], phases: phaseData, loop: booleanValue(values, 'loop'), announce: true },
         `The magic block at ${at.join(' ')}: each time it is broken it turns into a block of its phase, picked by weight (${phaseWords}), ${breaks} breaks a phase${chests ? ', now and then a chest of loot of the phase' : ''}${mobs ? ', now and then a mob on top' : ''}. The name of each phase shows in chat when it starts${booleanValue(values, 'loop') ? ', and after the last phase the first comes again' : ''}. Its tick function runs in a vanilla data pack.`,
+      ),
+      element(
+        islandGameId(namespace, id),
+        GAME_TYPE_KINDS.game,
+        islandGame('one_block', name.display, []),
+        `The game: ${name.display}, made by the One block type. It never ends and starts when the world starts; everyone shares the magic block. It gives the mod a Game tab, where The magic block shows its phases: add a kit or other parts in the Game Studio. It lowers to plain data pack files.`,
       ),
     ],
     assets: [],

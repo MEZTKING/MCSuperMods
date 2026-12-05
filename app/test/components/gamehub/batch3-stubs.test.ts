@@ -44,7 +44,7 @@ const ROUNDS = [
 ] as const;
 
 describe("batch 3's hub stubs (B881)", () => {
-  it('has a round script stub for each new type and the main lobby, none registered', () => {
+  it('has a round script for each new type and the main lobby, registered once listed', () => {
     expect(ROUNDS.map(([script]) => script.starter)).toEqual([
       'capture-the-flag',
       'king-of-the-hill',
@@ -54,8 +54,11 @@ describe("batch 3's hub stubs (B881)", () => {
       'prison',
       'main-lobby',
     ]);
+    // Listed so far: Skyblock and One block (B887).
+    expect(SKYBLOCK_ROUND_LISTED).toBe(true);
+    expect(ONE_BLOCK_ROUND_LISTED).toBe(true);
     for (const [script, listed] of ROUNDS) {
-      expect(listed, script.type).toBe(false);
+      if (listed) continue;
       expect(script.players).toEqual([]);
       expect(ROUND_SCRIPTS[script.starter], script.type).toBeUndefined();
       expect(roundScriptFor(script.type), script.type).toBeUndefined();

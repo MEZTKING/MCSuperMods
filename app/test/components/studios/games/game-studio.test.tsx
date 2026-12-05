@@ -733,7 +733,12 @@ const notOfferedYet = (path: string): boolean =>
 describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {
     window.msmMoreOptionsOpen = true;
-    renderGame(full(), PIECES);
+    const game = full();
+    // Batch 3's listed mechanics (B887: own_islands), each once, so their fields are walked too.
+    (game.data as { mechanics: Json[] }).mechanics.push(
+      mechanicDefault('own_islands', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
+    );
+    renderGame(game, PIECES);
     const studio = await find('game-studio');
     const fields = shownFields(studio);
     const paths = schemaFieldPaths(gameSchema, '');
@@ -937,7 +942,7 @@ describe("batch 2's mechanics as their briefs list them (B741, B746 to B748)", (
 describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", () => {
   const BATCH_3 = MECHANIC_ORDER.slice(22);
 
-  it('knows all eight after batch 2, none offered yet, each with a default the schema accepts', () => {
+  it('knows all eight after batch 2, each offered once its brief lists it, each with a default the schema accepts', () => {
     expect(BATCH_3).toEqual([
       'flag',
       'hill',
@@ -949,8 +954,9 @@ describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", (
       'own_islands',
     ]);
     const project = projectOf(lifesteal(), RED, BLUE, FLOOR, FIGHTER);
+    // Listed so far: own_islands (B887).
+    expect(BATCH_3.filter((type) => MECHANIC_OFFERED[type])).toContain('own_islands');
     for (const type of BATCH_3) {
-      expect(MECHANIC_OFFERED[type], type).toBe(false);
       const mechanic = mechanicDefault(type, mechanicContext(project, LIFESTEAL_DATA));
       const errors = validateJson({ ...LIFESTEAL_DATA, mechanics: [mechanic] }, gameSchema)
         .filter((problem) => problem.severity === 'error')
@@ -959,7 +965,7 @@ describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", (
     }
   });
 
-  it('offers none of them in Add something, and shows one a game has with a plain line', async () => {
+  it('offers only the listed ones in Add something, and shows one a game has with a plain line', async () => {
     const game = lifesteal();
     (game.data as { mechanics: Json[] }).mechanics.push(
       mechanicDefault('mines', mechanicContext(projectOf(game, ...PIECES), LIFESTEAL_DATA)),
@@ -967,11 +973,11 @@ describe("batch 3's mechanics as their briefs list them (B881, B884 to B888)", (
     renderGame(game, PIECES);
     await find('game-studio');
     for (const type of BATCH_3) {
-      expect(screen.queryByTestId(`game-add-${type}`), type).toBeNull();
+      expect(screen.queryByTestId(`game-add-${type}`) === null, type).toBe(!MECHANIC_OFFERED[type]);
     }
     expect(screen.getByTestId('game-mines-not-ready').textContent).toMatch(/not ready yet/);
     expect(screen.getByTestId('game-take-out-mines')).toBeTruthy();
-    // Skyblock's and One block's own sections wait for B887.
+    // Skyblock's and One block's own sections show only on games of those types (B887).
     expect(screen.queryByTestId('game-sky-world')).toBeNull();
     expect(screen.queryByTestId('game-magic-block')).toBeNull();
   });

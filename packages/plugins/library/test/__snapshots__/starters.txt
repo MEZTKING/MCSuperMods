@@ -87,8 +87,8 @@ build-battle        content   yes     -         creative
 parkour             content   yes     -         course
 survival-games      content   yes     -         battle
 uhc                 content   yes     -         survival
-skyblock            content   yes     games     -
-one-block           content   yes     games     -
+skyblock            content   yes     games     survival
+one-block           content   yes     games     survival
 sky-islands         content   yes     games     -
 lucky-block         content   yes     games     -
 adventure-map       content   yes     games     -

@@ -1,0 +1,29 @@
+{
+  "data": {
+    "mechanics": [],
+    "name": "Deep Block",
+    "players": {
+      "max": 8,
+      "min": 1
+    },
+    "round": {
+      "after": "stay",
+      "countdown": 0,
+      "kind": "endless",
+      "start": "world_start",
+      "win": []
+    },
+    "type": "one_block"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:deep_block/game",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Deep Block, made by the One block type. It never ends and starts when the world starts; everyone shares the magic block. It gives the mod a Game tab, where The magic block shows its phases: add a kit or other parts in the Game Studio. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -24,6 +24,13 @@
  *   water into the block chosen, its bucket in the chest. Liquids need the Fabric mod jar export.
  *
  * {@link islandTemplate} is shared with the Sky islands flow's start island.
+ *
+ * Since B887 (ADR 0132; plan `docs/PLAN-game-studio.md` E6) it is also a game type of the Game and
+ * map Studio: it adds one endless `msm:game` of the type `skyblock` (started when the world starts,
+ * no lobby, no win, by default no mechanic), so the mod has a Game tab; nothing the flow made
+ * before changes. The question **Every player gets an island of their own** (off by default) gives
+ * the game the `own_islands` mechanic with the flow's island, and leaves the shared start island
+ * out of the world setup ({@link islandGame} is shared with the One block flow).
  */
 import type {
   BundleContext,
@@ -47,6 +54,7 @@ import {
 } from '../content/parameters';
 import { BoxBuilder, type Pos } from '../content/structures';
 import { FLUID_PARAMETERS, fluidBundle, fluidIds } from './fluid';
+import { GAME_TYPE_KINDS } from './games/common';
 import { goalsRootId, goalsTabBundle } from './goals';
 
 // ---------------------------------------------------------------------------------------------
@@ -295,7 +303,34 @@ const GENERATOR_MAKES = (
  * `docs/PLAN-game-studio.md` B887): `starters/index.ts` adds its `game` field (the kind of game and
  * player counts) only when this is `true`. B881 added it as `false`; B887 sets it.
  */
-export const SKYBLOCK_GAME_LISTED = false;
+export const SKYBLOCK_GAME_LISTED = true;
+
+/** The most players the island games are for (the catalogue's 1 to 8). */
+export const ISLAND_GAME_PLAYERS = Object.freeze({ min: 1, max: 8 });
+
+/** How far apart the islands of "an island each" are, corner to corner (blocks). */
+export const OWN_ISLAND_STEP = 1000;
+
+/** How many islands of "an island each" go in a row before the next row starts. */
+export const OWN_ISLAND_COLUMNS = 10;
+
+/**
+ * The endless game a Skyblock or One block flow adds (E6): `type` with `name`, started when the
+ * world starts, with no lobby and no win; `mechanics` as given (none by default).
+ */
+export function islandGame(type: 'skyblock' | 'one_block', name: string, mechanics: Json[]): Json {
+  return {
+    type,
+    name,
+    players: { ...ISLAND_GAME_PLAYERS },
+    round: { kind: 'endless', start: 'world_start', countdown: 0, win: [], after: 'stay' },
+    mechanics,
+  };
+}
+
+/** The game's id beside the world setup `<ns>:<id>`: `<ns>:<id>/game`. */
+export const islandGameId = (namespace: string, id: string): ResourceLocation =>
+  rl(namespace, `${id}/game`);
 
 /** The Skyblock flow's questions, groups "Game", "Island", "World" and "Extras". */
 export const SKYBLOCK_PARAMETERS: readonly StarterParameter[] = Object.freeze([
@@ -317,6 +352,15 @@ export const SKYBLOCK_PARAMETERS: readonly StarterParameter[] = Object.freeze([
     type: 'choice',
     default: 'classic',
     choices: ISLAND_SHAPES.map((shape) => ({ ...shape })),
+  },
+  {
+    id: 'islands',
+    label: 'Every player gets an island of their own',
+    description:
+      'Each player who joins gets a copy of the island, far from the others, and respawns on it; /trigger home takes them back. Off: everyone shares one island.',
+    group: 'Island',
+    type: 'boolean',
+    default: false,
   },
   {
     id: 'chest',
@@ -412,6 +456,8 @@ export function skyblockBundle(context: BundleContext): ContentBundle {
   const chestLoot = rl(namespace, `${id}/start_chest`);
   const goals = booleanValue(values, 'goals');
   const generator = booleanValue(values, 'generator');
+  const ownIslands = booleanValue(values, 'islands') && shape !== 'own';
+  const mechanics: Json[] = [];
   const elements: ContentBundleElement[] = [
     packElement(namespace, `${projectName}: ${name.display}, a Skyblock`),
   ];
@@ -472,8 +518,22 @@ export function skyblockBundle(context: BundleContext): ContentBundle {
         `What the island's chest holds: ${chestItems.map(({ item, count }) => `${count} ${itemWord(item).replace(/_/g, ' ')}`).join(', ')}. One pool for each, rolled once, so each comes exactly once.${generatorWords}`,
       ),
     );
-    setup.start = { structure: template, at: [...SKY_START_AT], spawn: [...island.spawn] };
-    islandWords = `the island ${template}, placed with its corner at ${SKY_START_AT.join(' ')} when the first player joins, the spawn on its grass`;
+    if (ownIslands) {
+      mechanics.push({
+        type: 'own_islands',
+        island: template,
+        per: 'player',
+        origin: [...SKY_START_AT],
+        step: OWN_ISLAND_STEP,
+        columns: OWN_ISLAND_COLUMNS,
+        spawn: [...island.spawn],
+        home: true,
+      });
+      islandWords = `no shared island: the game gives each player a copy of ${template} of their own`;
+    } else {
+      setup.start = { structure: template, at: [...SKY_START_AT], spawn: [...island.spawn] };
+      islandWords = `the island ${template}, placed with its corner at ${SKY_START_AT.join(' ')} when the first player joins, the spawn on its grass`;
+    }
   }
   if (goals) {
     const root = goalsRootId(namespace, `${id}/goals`);
@@ -501,6 +561,16 @@ export function skyblockBundle(context: BundleContext): ContentBundle {
     ),
   );
 
+  elements.push(
+    element(
+      islandGameId(namespace, id),
+      GAME_TYPE_KINDS.game,
+      islandGame('skyblock', name.display, mechanics),
+      mechanics.length > 0
+        ? `The game: ${name.display}, made by the Skyblock type. It never ends and starts when the world starts: each player who joins gets an island of their own on a grid, ${OWN_ISLAND_STEP} blocks apart from ${SKY_START_AT.join(' ')}, placed the first time they play, with their spawn point on it; /trigger ${namespace}.msm_home takes them back. The island is remembered across leaving and a restart. Change it in the Game Studio; it lowers to plain data pack files.`
+        : `The game: ${name.display}, made by the Skyblock type. It never ends and starts when the world starts; everyone shares the start island. It gives the mod a Game tab: add an island each, a kit or other parts in the Game Studio. It lowers to plain data pack files.`,
+    ),
+  );
   if (booleanValue(values, 'trades')) {
     const tradeIds = SKY_TRADES.map(({ item }) =>
       rl(namespace, `wandering_trader/${id}_${itemWord(item)}`),
