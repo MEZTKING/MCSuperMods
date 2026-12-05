@@ -16,7 +16,7 @@
  *
  * `LIVE_VIEWS_ROLLS` sets the rolls (default 50,000) and `LIVE_VIEWS_MINED_ROLLS` those of the
  * mined cases (default 100,000, or `LIVE_VIEWS_ROLLS` when larger: the fixture's
- * `white_wool.fortune3` on 26.4 is 1.7 points from the game at 100,000 and would sit on the line
+ * `white_wool.fortune3` on the snapshot target is 1.7 points from the game at 100,000 and would sit on the line
  * with fewer; B756); `LIVE_VIEWS_REPORT` (a file path) writes the worst difference of each case
  * in points.
  */
