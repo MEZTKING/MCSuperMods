@@ -23,7 +23,6 @@ import {
   ART_RECIPE_INFO,
   type ArtCoat,
   type ArtDetail,
-  type ArtLook,
   type ArtRecipeId,
   type ArtRecipeInfo,
   artFramePngs,
@@ -50,11 +49,6 @@ import {
   type Rgb,
   type SkinBox,
 } from '../src/index';
-
-// Heavy property tests (B539, plan "Watch" under B537): each draws a recipe at 12 colours, 4 seeds,
-// every finish and 3 details (hundreds of pictures, the boat bodies 128 pixels wide), which takes
-// a few seconds alone and more than vitest's 5 s default when every package's tests run at once.
-const HEAVY_TIMEOUT = 60_000;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldens = join(here, 'fixtures', 'art', 'worn');
@@ -101,16 +95,6 @@ const owned = B494.map((id) => artRecipeInfo(id));
 
 const finishesOf = (info: ArtRecipeInfo): readonly (string | undefined)[] =>
   info.finishes.length > 0 ? info.finishes : [undefined];
-
-function* looks(info: ArtRecipeInfo): Generator<ArtLook> {
-  for (const colour of TEST_COLOURS) {
-    for (const finish of finishesOf(info)) {
-      for (const detail of DETAILS) {
-        for (const seed of SEEDS) yield { recipe: info.id, colour, finish, detail, seed };
-      }
-    }
-  }
-}
 
 const alphaOf = (data: Uint8Array): number[] => {
   const out: number[] = [];
@@ -186,21 +170,8 @@ describe('every recipe and pattern is drawn (B494)', () => {
 });
 
 describe.each(owned)('the recipe $id (ADR 0092 D8)', (info) => {
-  it('follows every pixel rule over 12 colours, 4 seeds, every finish and detail', {
-    timeout: HEAVY_TIMEOUT,
-  }, () => {
-    for (const look of looks(info)) {
-      expect(checkArtRules(artPixels(look), info), JSON.stringify(look)).toEqual([]);
-    }
-  });
-
-  it('gives other bytes for other seeds', () => {
-    for (const look of looks(info)) {
-      if (look.seed !== 0) continue;
-      const bySeed = SEEDS.map((seed) => sha256(artLookPng({ ...look, seed })));
-      expect(new Set(bySeed).size, JSON.stringify(look)).toBe(SEEDS.length);
-    }
-  });
+  // The pixel rules and the seeds of every look are checked for every drawn recipe in
+  // `art.test.ts` (B756: no second loop here).
 
   it.each(finishesOf(info))('equals its golden PNG (finish %s)', (finish) => {
     const png = artLookPng({ recipe: info.id, colour: DEFAULT_COLOUR, finish, seed: 0 });

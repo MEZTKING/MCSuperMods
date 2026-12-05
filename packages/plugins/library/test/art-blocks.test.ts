@@ -12,60 +12,29 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   ART_RECIPE_INFO,
-  type ArtDetail,
   type ArtLook,
   type ArtRecipeId,
-  type ArtRecipeInfo,
   artLookPng,
   artPixels,
   artPng,
   artRecipeInfo,
-  checkArtRules,
   DEFAULT_COLOUR,
   PATTERN_RECIPES,
   PLACEHOLDER_PATTERNS,
   placeholderPng,
-  type Rgb,
   setBlockPictureStyle,
 } from '../src/index';
 
-// Heavy property tests (B539, plan "Watch" under B537): each draws a recipe at 12 colours, 4 seeds,
-// every finish and 3 details (hundreds of pictures, the boat bodies 128 pixels wide), which takes
-// a few seconds alone and more than vitest's 5 s default when every package's tests run at once.
 // These tests (and their goldens and the contact sheet) are of MSM's own recipes: the Classic
 // block style (ADR 0135 D7). Blockloom's block pictures are tested in `art-blockloom.test.ts`.
 setBlockPictureStyle('classic');
-
-const HEAVY_TIMEOUT = 60_000;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const goldens = join(here, 'fixtures', 'art', 'blocks');
 const update = process.env.UPDATE_GOLDENS === '1';
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
-const hex = (value: string): Rgb => [
-  Number.parseInt(value.slice(0, 2), 16),
-  Number.parseInt(value.slice(2, 4), 16),
-  Number.parseInt(value.slice(4, 6), 16),
-];
-
-/** The property test's colours (as in `art.test.ts`): the ten theme colours, grey, near-white. */
-const TEST_COLOURS: readonly Rgb[] = [
-  'c41c34',
-  '8fd3ff',
-  'e8641c',
-  '4c8a2c',
-  '5ab4f0',
-  '5a2a8a',
-  'f0c020',
-  'ff7f6a',
-  'de9420',
-  '606878',
-  '808080',
-  'f0f0f0',
-].map(hex);
 const SEEDS = [0, 1, 2, 3] as const;
-const DETAILS: readonly ArtDetail[] = ['smooth', 'normal', 'rough'];
 
 /** The block recipes B492 draws, and the finish it adds to the storage block. */
 const B492: readonly ArtRecipeId[] = [
@@ -95,19 +64,6 @@ const B492: readonly ArtRecipeId[] = [
   'sand',
   'gravel',
 ];
-
-/** The looks of a recipe: every colour, seed and detail, and the finishes B492 owns. */
-function* looks(info: ArtRecipeInfo): Generator<ArtLook> {
-  const finishes =
-    info.id === 'block' ? ['rough'] : info.finishes.length > 0 ? info.finishes : [undefined];
-  for (const colour of TEST_COLOURS) {
-    for (const finish of finishes) {
-      for (const detail of DETAILS) {
-        for (const seed of SEEDS) yield { recipe: info.id, colour, finish, detail, seed };
-      }
-    }
-  }
-}
 
 const blocks = ART_RECIPE_INFO.filter((info) => info.kind === 'block');
 const owned = [...B492.map((id) => artRecipeInfo(id)), artRecipeInfo('block')];
@@ -139,21 +95,8 @@ describe('every block recipe is drawn (B492)', () => {
 });
 
 describe.each(owned)('the block recipe $id (ADR 0092 D8)', (info) => {
-  it('follows every pixel rule over 12 colours, 4 seeds, every finish and detail', {
-    timeout: HEAVY_TIMEOUT,
-  }, () => {
-    for (const look of looks(info)) {
-      expect(checkArtRules(artPixels(look), info), JSON.stringify(look)).toEqual([]);
-    }
-  });
-
-  it('gives other bytes for other seeds', () => {
-    for (const look of looks(info)) {
-      if (look.seed !== 0) continue;
-      const bySeed = SEEDS.map((seed) => sha256(artLookPng({ ...look, seed })));
-      expect(new Set(bySeed).size, JSON.stringify(look)).toBe(SEEDS.length);
-    }
-  });
+  // The pixel rules and the seeds of every look are checked for every drawn recipe in
+  // `art.test.ts` (B756: no second loop here).
 
   const finishes =
     info.id === 'block' ? ['rough'] : info.finishes.length > 0 ? info.finishes : [undefined];

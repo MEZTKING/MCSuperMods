@@ -45,7 +45,7 @@ import {
   type Rgb,
 } from '../src/index';
 
-// Heavy property tests (B539, plan "Watch" under B537): each draws a recipe at 12 colours, 4 seeds,
+// Heavy property tests (B539, plan "Watch" under B537): each draws a recipe at 4 (or 12) colours, 4 seeds,
 // every finish and 3 details (hundreds of pictures, the boat bodies 128 pixels wide), which takes
 // a few seconds alone and more than vitest's 5 s default when every package's tests run at once.
 // These tests (and their goldens and the contact sheet) are of MSM's own recipes: the Classic
@@ -80,6 +80,15 @@ const THEME_COLOURS: readonly Rgb[] = [
   '606878',
 ].map(hex);
 const TEST_COLOURS: readonly Rgb[] = [...THEME_COLOURS, hex('808080'), hex('f0f0f0')];
+/**
+ * The colours of the per-recipe property tests (pixel rules, hue, seeds): four of the twelve by
+ * default (a dark red, a light blue, a dark purple and the near-white), all twelve with
+ * `ART_ALL_COLOURS=1` (B756: the twelve took about 40 s of CI for every run).
+ */
+const PROPERTY_COLOURS: readonly Rgb[] =
+  process.env.ART_ALL_COLOURS === '1'
+    ? TEST_COLOURS
+    : ['c41c34', '8fd3ff', '5a2a8a', 'f0f0f0'].map(hex);
 const SEEDS = [0, 1, 2, 3] as const;
 const DETAILS: readonly ArtDetail[] = ['smooth', 'normal', 'rough'];
 
@@ -112,7 +121,7 @@ const finishesOf = (info: ArtRecipeInfo): readonly (string | undefined)[] =>
 
 /** Every look of the property tests for a recipe: colours, seeds, finishes and details. */
 function* looks(info: ArtRecipeInfo): Generator<ArtLook> {
-  for (const colour of TEST_COLOURS) {
+  for (const colour of PROPERTY_COLOURS) {
     for (const finish of finishesOf(info)) {
       for (const detail of DETAILS) {
         for (const seed of SEEDS) yield { recipe: info.id, colour, finish, detail, seed };
@@ -321,19 +330,25 @@ describe('placeholder patterns map to recipes (ADR 0092 D13 (e), D14)', () => {
 });
 
 describe.each(drawn)('the drawn recipe $id (ADR 0092 D8, D13 (b))', (info) => {
-  it('follows every pixel rule over 12 colours, 4 seeds, every finish and detail', {
+  it(`follows every pixel rule and paints in the asked hue over ${PROPERTY_COLOURS.length} colours, 4 seeds, every finish and detail`, {
     timeout: HEAVY_TIMEOUT,
   }, () => {
+    // One pass over the looks for both rules (B756). The hue is within 25 degrees; greys excepted.
     for (const look of looks(info)) {
       const problems = checkArtRules(artPixels(look), info);
       expect(problems, JSON.stringify(look)).toEqual([]);
+      const [, chroma, hue] = rgbToOklch(look.colour);
+      if (chroma < 0.04) continue;
+      const painted = paintedHue(look);
+      expect(painted, JSON.stringify(look)).toBeDefined();
+      expect(Math.abs(hueDelta(hue, painted ?? 0)), JSON.stringify(look)).toBeLessThanOrEqual(25);
     }
   });
 
   it('gives the same bytes for the same look and other bytes for other seeds', {
     timeout: HEAVY_TIMEOUT,
   }, () => {
-    for (const colour of TEST_COLOURS) {
+    for (const colour of PROPERTY_COLOURS) {
       for (const finish of finishesOf(info)) {
         for (const detail of DETAILS) {
           const look = { recipe: info.id, colour, finish, detail };
@@ -342,16 +357,6 @@ describe.each(drawn)('the drawn recipe $id (ADR 0092 D8, D13 (b))', (info) => {
           expect(new Set(bySeed).size, JSON.stringify(look)).toBe(SEEDS.length);
         }
       }
-    }
-  });
-
-  it('paints in the asked hue (within 25 degrees; greys excepted)', () => {
-    for (const look of looks(info)) {
-      const [, chroma, hue] = rgbToOklch(look.colour);
-      if (chroma < 0.04) continue;
-      const painted = paintedHue(look);
-      expect(painted, JSON.stringify(look)).toBeDefined();
-      expect(Math.abs(hueDelta(hue, painted ?? 0)), JSON.stringify(look)).toBeLessThanOrEqual(25);
     }
   });
 

@@ -26,11 +26,6 @@ import {
   type Rgb,
 } from '../src/index';
 
-// Heavy property tests (B539, plan "Watch" under B537): each draws a recipe at 12 colours, 4 seeds,
-// every finish and 3 details (hundreds of pictures, the boat bodies 128 pixels wide), which takes
-// a few seconds alone and more than vitest's 5 s default when every package's tests run at once.
-const HEAVY_TIMEOUT = 60_000;
-
 const here = dirname(fileURLToPath(import.meta.url));
 const goldens = join(here, 'fixtures', 'art', 'items');
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -117,18 +112,8 @@ describe('item recipes (ADR 0092 D7)', () => {
 });
 
 describe.each(DRAWN_HERE.map(infoOf))('the item recipe $id (ADR 0092 D8, D13)', (info) => {
-  it('follows every pixel rule over 12 colours, 4 seeds and every detail', {
-    timeout: HEAVY_TIMEOUT,
-  }, () => {
-    for (const colour of TEST_COLOURS) {
-      for (const detail of DETAILS) {
-        for (const seed of SEEDS) {
-          const look = { recipe: info.id, colour, detail, seed };
-          expect(checkArtRules(artPixels(look), info), JSON.stringify(look)).toEqual([]);
-        }
-      }
-    }
-  });
+  // The pixel rules and the seeds of every look are checked for every drawn recipe in
+  // `art.test.ts` (B756: no second loop here).
 
   it.runIf(info.colours === 2)('follows the rules with a second colour of another hue', () => {
     for (const [i, colour] of TEST_COLOURS.entries()) {
