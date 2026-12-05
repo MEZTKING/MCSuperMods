@@ -442,7 +442,7 @@ Four parts with disjoint files; parts 1 to 3 run as three executors in wave B4, 
 - **B746 Types: Sky battles, Survival games, UHC** · **B747 Types: TNT run, Parkour, Murder mystery** · **B748 Types: Hide and seek, Build battle**: each brief adds its mechanics (one file each), sections, starters, examples, round scripts and parity tests, as B725, B732, B733 and B736 did for the first four.
 - **B749** fixture additions, e2e, guide, close of batch 2.
 
-**Modpack Studio (after the running plan's B716 and Plan B's B767).**
+**Modpack Studio (after the running plan's B716 and Plan B's B767). Done 2026-12-05 (B750 to B752; the DEVLOG entry of that day).**
 
 - **B750 The Modpack Studio**: `ModpacksDialog.tsx`'s parts moved into `app/src/renderer/src/modpacks/` as a view (the list, the members with their state, extra mods, details), Home's row **Your modpacks** under Your mods, the More menu's Modpacks… opening the view; every old test id kept. Live view: a card per member mod drawn as Your mods draws them, and "What players get" (the mods list as the launcher will show it).
 - **B751 A modpack's own instance and test**: through Plan B's recipes (`MCSuperMods: <modpack>`), so testing a modpack no longer clears the shared test instance.

@@ -6,7 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.17.
+### Added
+
+- The Modpacks window is now the Modpack Studio: each mod in a modpack has a card like on Home, What players get shows the mods list players will see, and Home shows Your modpacks under Your mods.
+- The Modpack Studio shows the modpack's own instance in your launcher, with Show in folder and Remove; the shared test instance is never touched.
+- The guide's Modpacks page follows the Modpack Studio, and search finds it as "modpack studio" or "my modpacks".
 
 ## [1.5.17] - 2026-12-05
 
