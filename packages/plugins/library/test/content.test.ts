@@ -913,9 +913,9 @@ describe('every starter and example', () => {
       'murder-mystery',
       'hide-and-seek',
       'build-battle',
-      'prison',
       'capture-the-flag',
       'king-of-the-hill',
+      'prison',
     ]);
   });
 
@@ -1200,10 +1200,10 @@ describe('structure and worldgen content', () => {
       'build-battle',
       'parkour',
       'survival-games',
-      'prison',
       // Batch 3's team types (B884).
       'capture-the-flag',
       'king-of-the-hill',
+      'prison',
       // The game flows whose islands, starts and arenas are structure templates (B557).
       'skyblock',
       'one-block',
@@ -1243,9 +1243,9 @@ describe('structure and worldgen content', () => {
       'murder-mystery',
       'hide-and-seek',
       'build-battle',
-      'prison',
       'capture-the-flag',
       'king-of-the-hill',
+      'prison',
       'example_flow_frost_realm',
       'example_popular_glowshard',
       'example_popular_sunken_crypt',

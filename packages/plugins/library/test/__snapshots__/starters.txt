@@ -89,8 +89,9 @@ survival-games      content   yes     -         battle
 uhc                 content   yes     -         survival
 capture-the-flag    content   yes     -         team
 king-of-the-hill    content   yes     -         team
-skyblock            content   yes     games     -
-one-block           content   yes     games     -
+prison              content   yes     -         economy
+skyblock            content   yes     games     survival
+one-block           content   yes     games     survival
 sky-islands         content   yes     games     -
 lucky-block         content   yes     games     -
 adventure-map       content   yes     games     -
