@@ -3283,10 +3283,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     );
 
     // The mirror projects are written for the default target (their `targets`), so they are
-    // checked against it only.
+    // checked against it only. A folder of one library entry holds the same files as that
+    // entry's own case above (the examples/ mirror test checks the bytes and reloads the folder),
+    // so only the group folders, where several examples share one project, run here (B757).
     it
       .runIf(bundle.target.id === DEFAULT_TARGET)
-      .each(MIRROR.map((entry) => [entry.folder, entry] as const))(
+      .each(MIRROR.filter((entry) => entry.group).map((entry) => [entry.folder, entry] as const))(
       'mirror project %s loads, validates and exports with zero problems',
       async (_folder, entry) => {
         await checkProject(bundle, context, await entry.build());
