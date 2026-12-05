@@ -946,7 +946,10 @@ describe('the prompt in topic files (B681)', () => {
   // B749 moved it for the Game and map Studio's batch 2 (`src/prompt/game-studio.ts`: msm:story,
   // the command blocks and lobby tabs, batch 2's mechanics, wins and eight starters, the Story
   // Studio and Play from here), after a trim of repeated advice in nine topics (B749's report).
-  const PINNED = '813e886d7f714e213e87672d9d361849bdba3393520dd1bd901e6f8c12407bfb';
+  // B644 moved it for the structures topic (`src/prompt/structures.ts`: Assemble from here, See it
+  // assembled, Walk in it, the processor list view and the limits 4L1 to 4L9), with shorter
+  // wording in the worlds, data views, plants and mobs-and-commands topics.
+  const PINNED = '46fbb1e083208c1b1503ec6367024100c65820e95932a136cebfb20d30dbf02b';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -985,8 +988,8 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     expect(text).not.toMatch(/build mode|chat mode|switch to/i);
   });
 
-  it('stays within its size budget of 109,000 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771 and B738)', () => {
-    expect(text.length).toBeLessThanOrEqual(109_000);
+  it('stays within its size budget of 109,725 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771, B738 and B644)', () => {
+    expect(text.length).toBeLessThanOrEqual(109_725);
   });
 
   it('searches the library before listing starters or templates (ADR 0124 D12, B669)', () => {

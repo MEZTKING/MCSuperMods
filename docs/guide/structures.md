@@ -41,6 +41,7 @@ Select a structure template to open the Structure Studio. The **Preview** tab of
 - **Palette** lists every block state with how many times it is used.
 - **Jigsaw blocks** has one card per jigsaw block: **Pool** (with whether the pool is In project, Vanilla or Missing), **Name**, **Target**, **Final state**, **Joint**, **Placement priority** and **Selection priority**.
 - **Export structures (.nbt)…** and **Export structures (.schem)…** export every structure template in the project, as described in [Export structures](#export-structures).
+- **Try a processor list on it** opens the processor list view under the button, on this building, with your mod's processor lists to pick from (see [Try a processor list on a building](#try-a-processor-list-on-a-building)).
 - **Every setting** shows the whole element as a form.
 
 Blocks themselves cannot be edited in MCSuperMods: change them in the game and use **Replace from file…**. Only the first palette is read when a file has several random palettes.
@@ -76,6 +77,62 @@ Select a template pool to open the Template Pool Studio.
 - **Every setting** shows the whole element as a form.
 
 The **Problems** tab warns about the same things: `structures.jigsaw-target-missing` when no piece of the target pool has a jigsaw of that name, and `structures.pool-empty` when a pool has no pieces and no fallback.
+
+## See it assembled
+
+A template pool, a jigsaw structure and a processor list each have a live view: MCSuperMods puts the pieces together, or runs the processors, from your project's files and draws the result in 3D. The view is drawn again a moment after every edit. These views are **About right**: the game puts its pieces together in its own random order, so they show a building your pools can make, not the one in your world. See [Limits of the assembly views](#limits-of-the-assembly-views).
+
+### Assemble from here
+
+Select a template pool and open the **Preview** tab, or press **See it assembled** in the Template Pool Studio to open the same view under the button. **Assemble from here** takes a start piece from this pool and joins on everything its jigsaw blocks reach, pool by pool.
+
+- **How deep** says how many joins away from the start piece it goes, from 1 to 20 (4 at first), like a structure's size. The pieces stay within 80 blocks of the start, the distance most of Minecraft's own jigsaw structures use.
+- **Seed** is the number the random picks start from; **New seed** picks another. The same seed always gives the same building, and the seed is shared with the other live views.
+- **Play** puts the pieces on one after another (**Pause** stops it), and **Step** adds one more piece. The newest piece's two jigsaw blocks that met are lit. **Start over** goes back to the start piece. Beside them, "12 of 30 pieces" counts how far it has gone.
+- **The list of steps** names every piece as it is placed ("Piece 2: Hut, joined to piece 1") and every piece that was tried and did not fit, with the reason in plain words: no jigsaw block on it has the name the other jigsaw asks for, it would overlap a piece already placed, it would reach too far from the start, it would be too high or too low, the depth limit was reached, or its building file or pool could not be found. A jigsaw block whose pool gave the empty piece is listed as left empty.
+- **A piece of several parts** (a list element in the pool) draws every part in the same place and turn.
+
+A structure shows the same view titled **Assembled**: its whole building from its start pool, at its own size and distance limit. Only jigsaw structures are put together here; any other kind of structure says "This kind of structure is built by the game itself."
+
+When a pool names Minecraft's own pieces or pools (a village street, for example), they are read from your own Minecraft, never copied into your project; without your Minecraft folder set up the view asks you to set it up. Without 3D drawing on your computer, only the list of steps shows.
+
+### Try a processor list on a building
+
+A processor list changes blocks as a piece is placed: it mosses some cobblestone, ages stone or leaves blocks out. Select a processor list and open the **Preview** tab, or press **Try a processor list on it** in the Structure Studio.
+
+- **Building** picks the building to try the list on: first the ones a pool of your mod places with this list (marked "placed with this list"), then Minecraft's own (with your Minecraft folder set up), then your mod's other buildings. From the Structure Studio, the building is the one you are editing and the picker lists your processor lists instead.
+- **Swipe line** moves a line through the building: left of it is the building **Before** the list, right of it **After**.
+- "18 of 240 blocks changed" counts the changes, and each processor has a row in plain words ("Swaps blocks by rules", "Ages stone blocks", "Keeps protected blocks") with how many blocks it changed and how close it is to the game.
+- Processors that pick blocks at random use the **Seed**; the game draws its own, so the blocks picked in your world will differ.
+- **More options** sets what is around the building (air, water, lava or stone) and the height of its floor.
+
+A block a processor leaves out shows as empty: the world's own block stays there in the game.
+
+### Walk in it
+
+A jigsaw structure's view has **Walk in it**: it opens [Try it](try-it.md) with that building, at the view's seed, as the ground, so you can walk through it. If you have changed the test area, Try it opens its ground picker on the building first, so nothing is replaced without your say. The building is also on Try it's ground picker: **One of my buildings** lists your jigsaw structures under "Put together from your pools:".
+
+In Try it the building stands on a flat floor. A building larger than the test area is cut to a window around its start piece: the notes say how many pieces are shown ("3 of 4 pieces shown (1 cut at the edge).") and the preview panel shows it whole. Chests and other containers are placed empty (the game fills them from their loot tables), and mobs in the pieces are only in the game.
+
+On the ground **My world generation** ([Live world generation](live-world.md)), your jigsaw structures stand on the land where the map's markers are: up to four buildings nearest the middle, each at its start height (about right where the structure sets a range). They stand level, as on the flat floor.
+
+### Limits of the assembly views
+
+The views are previews, not the game. **Play** is the real check.
+
+| Limit | In plain words |
+|---|---|
+| **A building your pools can make, not your world's** | The game picks its pieces in its own random order, so the same seed gives another building in your world. Every join the view makes is one the game also accepts, and the number and depth of pieces over many seeds were checked against the real game on MSM's own test pools. The view says "A building your pools can make. The one in your world will differ." |
+| **Only jigsaw structures are put together** | Other kinds of structure (strongholds, mineshafts, temples and the like) are built by the game's own code. Their view says "This kind of structure is built by the game itself." |
+| **Minecraft's own pieces need your Minecraft folder** | They are never shipped. Without your Minecraft folder set up, a pool that names them asks you to set it up. |
+| **Some processors are only in the game** | Each processor's row says how close it is. A processor marked **Only in the game** leaves the building unchanged in the view. |
+| **The floor is flat** | There is no land under the building, so pieces that follow the ground and the land the game shapes around a building do nothing here: every piece sits level. On My world generation buildings stand level on the land too. |
+| **Plants and features in pieces are left to the game** | A pool piece that is a feature (a tree or a plant) keeps its place in the assembly and is listed as "A plant or feature (placed by the game)", but it is not drawn. |
+| **Mobs and chest contents are not placed** | Containers are placed empty and mobs are only in the game; Try it's notes count them. Roll a chest's loot table in its own live view ([Live views](live-views.md#loot-tables)). |
+| **Big buildings are cut in Try it** | Try it's test area is 48 by 48 blocks and 32 high, so a larger building shows a window of it; the preview panel shows it whole. |
+| **Very large buildings stop at 500 pieces** | Putting together stops at "Stopped at 500 pieces." **Raise the limit** adds 500 more, up to 5,000. |
+
+Pieces grow in the order of the jigsaw that placed them: its placement priority, highest first.
 
 ## Make a structure generate
 

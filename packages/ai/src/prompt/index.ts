@@ -31,6 +31,7 @@ import {
   TRIGGERS,
 } from './scripts';
 import { SPEAKING } from './speaking';
+import { STRUCTURES_VIEWS } from './structures';
 import { TEXTURES } from './textures';
 import { TRY_IT } from './try-it';
 import { UPGRADE } from './upgrade';
@@ -64,6 +65,7 @@ export { PLUGINS_PROMPT_LABELS, PLUGINS_PROMPT_TOOL_NAME } from './plugins';
 export * from './rules';
 export { SCRIPT_API_PROMPT_VERSIONS, type ScriptApiPromptVersion } from './scripts';
 export * from './speaking';
+export { STRUCTURES_PROMPT_LABELS, STRUCTURES_PROMPT_PIECE_LIMIT } from './structures';
 export * from './textures';
 export {
   TRY_IT_PROMPT_AREA,
@@ -121,6 +123,7 @@ const PARAGRAPHS = [
   TRY_IT,
   LIVE_VIEWS,
   LOOKS,
+  STRUCTURES_VIEWS,
   APP_MAP,
   UPGRADE,
   PLUGINS,

@@ -13783,3 +13783,21 @@ Next: when the key is set (HANDOFF 36) nothing else needs changing; the guide's 
 
 **Next**
 - The orchestrator decides whether the tick cost measure needs a longer warm-up or Hide and seek a further change (the display riding its catch box would halve the teleports).
+
+## 2026-12-05 — executor — B644 the AI helper's words and the guide for Live views 4
+
+**What**
+- The AI helper's structures topic, `packages/ai/src/prompt/structures.ts` (983 characters, after the looks topic): Assemble from here and See it assembled, How deep, Seed and New seed, Play and Step, the pieces that did not fit; the jigsaw structure's whole assembly and Walk in it (One of my buildings; buildings at the markers on My world generation); the processor list view and Try a processor list on it with the Swipe line; the limits 4L1 to 4L9 in plain words, with the parent jigsaw's placement priority and the 500-piece stop. `STRUCTURES_PROMPT_LABELS` and `STRUCTURES_PROMPT_PIECE_LIMIT` are exported through `@msm/ai`.
+- `app/test/ai-prompt-truth.structures.test.ts`: every quoted label in its component's source, `BUILDING_LINE` and `DEFAULT_PIECE_LIMIT` as the prompt says them, the limits' words, and three cases that prove the checks bite.
+- Trims (242 characters): "to tell the user plainly" in three Limits headings, the area size repeated in the world map paragraph (Try it's paragraph states it), and "worked out by MSM from the project's files" in the world map and data views paragraphs.
+- Budget 109,000 to 109,725 (the prompt is 109,725), with its line in ADR 0125 D7; the pinned hash moved in `packages/ai/test/system-prompt.test.ts`.
+- Guide: `structures.md` "See it assembled" (Assemble from here, Try a processor list on a building, Walk in it, Limits of the assembly views as a table of 4L1 to 4L9) and the Structure Studio's button; `live-views.md` "Buildings put together" with the limits in short.
+
+**Decisions**
+- 4L6 says a feature piece is listed as "A plant or feature (placed by the game)" and not drawn, as the assembly view does, not "about right" as the plan's table has it.
+- The seed's button is quoted as the app shows it, "New seed" (the plan's wording list has "Roll a new seed").
+- The budget raise is the least needed; ADR 0125 says a trim pass is due before any further raise, and it still is.
+
+**Next**
+- The trim pass of ADR 0125 D7 before the next topic's words.
+- `PROMPT_PREFIX_CHARS` (`packages/ai/src/models.ts`) is the measured 133,335 of B738; it can be measured again at the close.

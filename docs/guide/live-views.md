@@ -2,7 +2,7 @@
 
 Loot tables, predicates, item modifiers, enchantments, advancements, dialogs, death and chat lines, tags, functions, block transformers and rules for vanilla blocks are files the game reads, not things you can look at. MCSuperMods shows each of them live while you edit it: a loot table rolls, a predicate answers, a tag lists everything in it, a function says which of its lines run in [Try it](try-it.md). The view is drawn again a moment after every edit.
 
-MCSuperMods does not run Minecraft for this. It works each view out from your project's files and, for anything vanilla (Minecraft's own tables, tags and parent advancements), from the files inside your own Minecraft, read on your computer as your textures are. Nothing of Minecraft's is shipped with MCSuperMods, written into your project, exported or sent to the AI helper. The full list of what the views cannot show is under [Limits](#limits). Sounds, fonts, mob variants, paintings, banners, trims, shaders and the other looks have views of their own, under [Looks and sounds](#looks-and-sounds).
+MCSuperMods does not run Minecraft for this. It works each view out from your project's files and, for anything vanilla (Minecraft's own tables, tags and parent advancements), from the files inside your own Minecraft, read on your computer as your textures are. Nothing of Minecraft's is shipped with MCSuperMods, written into your project, exported or sent to the AI helper. The full list of what the views cannot show is under [Limits](#limits). Sounds, fonts, mob variants, paintings, banners, trims, shaders and the other looks have views of their own, under [Looks and sounds](#looks-and-sounds), and template pools, jigsaw structures and processor lists under [Buildings put together](#buildings-put-together).
 
 ## Where you see them
 
@@ -154,6 +154,26 @@ A **Music disc song** has **Play** and **Stop**, a time line, the song's length 
 ### In the Creator and in My things
 
 The Creator's **Live** tab shows these views for the Music disc, Goat horn, Banner pattern, Armour trim, Pot pattern, Creative tab and Villager look flows. **My things** has a section **Particles and sounds**: a card for each particle and each sound, with **Play** on a sound's card, each opening its view.
+
+## Buildings put together
+
+Template pools, jigsaw structures and processor lists show the buildings they make, in 3D, in the **Preview** tab. The full description is in [Structures: See it assembled](structures.md#see-it-assembled).
+
+- **A template pool** shows **Assemble from here** (also **See it assembled** in the Template Pool Studio): a start piece from the pool and everything that joins to it, as far as **How deep** says. Type a **Seed** or press **New seed**; **Play** puts the pieces on one by one and **Step** adds one more, lighting the two jigsaw blocks that met. The list beside it names each piece placed and each piece that did not fit, with the reason.
+- **A jigsaw structure** shows its whole building, **Assembled**, from its start pool at its own size. **Walk in it** opens [Try it](try-it.md) with that building as the ground; Try it's **One of my buildings** lists it too, and on **My world generation** your buildings stand on the land where the map's markers are.
+- **A processor list** shows a building **Before** and **After** the list, either side of a **Swipe line**, with how many blocks each processor changed. The Structure Studio's **Try a processor list on it** opens the same view on the building you are editing.
+
+These views are **About right**. Their limits, in short (the [full table](structures.md#limits-of-the-assembly-views)):
+
+- The game picks its pieces in its own random order, so the view shows "A building your pools can make. The one in your world will differ." Every join it makes is one the game accepts.
+- Only jigsaw structures are put together; any other kind says "This kind of structure is built by the game itself."
+- Minecraft's own pieces are read from your own Minecraft, so they need your Minecraft folder set up.
+- Some processors are only in the game; each one's row says how close it is.
+- The building stands on a flat floor, so pieces that follow the ground and the land shaped around a building do nothing; on My world generation buildings stand level too.
+- A piece that is a plant or feature is listed, not drawn.
+- Containers are placed empty and mobs in the pieces are only in the game.
+- In Try it a building larger than the test area is cut, with a line saying how many pieces show; the preview panel shows it whole.
+- Putting a building together stops at 500 pieces; **Raise the limit** adds more.
 
 ## Limits
 
