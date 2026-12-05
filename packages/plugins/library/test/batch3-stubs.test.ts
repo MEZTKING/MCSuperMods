@@ -54,8 +54,8 @@ describe("batch 3's library stubs (B881)", () => {
       'prison',
     ]);
     const specs = [captureTheFlagStarter, kingOfTheHillStarter, duelsStarter, prisonStarter];
-    for (const spec of specs) {
-      expect(spec.listed, spec.id).toBe(false);
+    // A type leaves this test once its brief lists it (B888: Prison).
+    for (const spec of specs.filter((one) => !one.listed)) {
       expect(starters.has(spec.id), spec.id).toBe(false);
       expect(spec.build({ namespace: 'demo', projectName: 'Demo', values: {} } as never)).toEqual({
         elements: [],
@@ -79,14 +79,17 @@ describe("batch 3's library stubs (B881)", () => {
   it('has no examples or pictures yet', () => {
     expect(communityGamesTeamExamples).toEqual([]);
     expect(communityGamesDuelExamples).toEqual([]);
-    expect(communityGamesPrisonExamples).toEqual([]);
     expect(communityGamesNightExamples).toEqual([]);
     expect(COMMUNITY_GAMES_TEAM_ART_IDS).toEqual([]);
     expect(COMMUNITY_GAMES_TEAM_ART).toEqual([]);
     expect(COMMUNITY_GAMES_DUEL_ART_IDS).toEqual([]);
     expect(COMMUNITY_GAMES_DUEL_ART).toEqual([]);
-    expect(COMMUNITY_GAMES_PRISON_ART_IDS).toEqual([]);
-    expect(COMMUNITY_GAMES_PRISON_ART).toEqual([]);
+    // Prison's are filled by B888 (`community-games-prison.test.ts`).
+    expect(prisonStarter.listed || communityGamesPrisonExamples.length === 0).toBe(true);
+    expect(
+      prisonStarter.listed || (COMMUNITY_GAMES_PRISON_ART_IDS as readonly string[]).length === 0,
+    ).toBe(true);
+    expect(prisonStarter.listed || COMMUNITY_GAMES_PRISON_ART.length === 0).toBe(true);
   });
 
   it('joins the search words and name hints only once a type is listed', async () => {

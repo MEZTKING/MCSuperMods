@@ -1,0 +1,23 @@
+{
+  "data": {
+    "clear_first": false,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:iron_pickaxe"
+      }
+    ],
+    "name": "Rank B"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:stone_yard/rank_b",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Given when a player reaches rank B: a better pickaxe, put in the first free slot.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -1122,6 +1122,8 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
   'tnt-run': [{ game_name: 'Two Floors', floors: 'two' }],
   parkour: [{ game_name: 'Free Run', way: 'free' }],
   'murder-mystery': [{ game_name: 'Night Manor' }],
+  // Batch 3's Prison (B888): another name, with MSM's mod for /sell, /rankup and the money HUD.
+  prison: [{ game_name: 'Rock Bottom', use_mod: true }],
   // The game flows (ADR 0117 D2; B557): every island, the generator, no extras, other phases,
   // the End-like islands, every outcome alone, the welcome screen, four teams, a count down.
   skyblock: [

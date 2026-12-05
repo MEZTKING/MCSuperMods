@@ -1,0 +1,44 @@
+{
+  "data": {
+    "difficulty": "normal",
+    "game_mode": "survival",
+    "game_rules": {
+      "keep_inventory": true,
+      "show_advancement_messages": false,
+      "spawn_monsters": false
+    },
+    "new_player": {
+      "message": "Welcome to Stone Yard! Mine in Mine A, sell on the emerald pad or with /trigger msm_examples.msm_sell, and rank up with /trigger msm_examples.msm_rankup to open the next mine. Reach Free to get out."
+    },
+    "spawn_radius": 0,
+    "start": {
+      "at": [
+        -20,
+        100,
+        -14
+      ],
+      "spawn": [
+        20,
+        6,
+        4
+      ],
+      "structure": "msm_examples:stone_yard/yard"
+    },
+    "world": {
+      "end": "vanilla",
+      "nether": "vanilla",
+      "type": "vanilla"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:stone_yard/world",
+  "kind": "msm:world_setup",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "How the world starts: your own world (no World Type to pick). When the first player joins, the yard msm_examples:stone_yard/yard is placed with its corner at -20 100 -14, high above the spawn, and the world spawn is set by its north wall. Players are in survival on normal difficulty, monsters do not spawn, nobody loses what they carry when they die, advancements are not announced, and each new player gets a welcome, once. It lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

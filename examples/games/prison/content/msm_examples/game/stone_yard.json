@@ -1,0 +1,235 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        106,
+        -10
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "start": "msm_examples:stone_yard/pickaxe",
+        "type": "kit_on"
+      },
+      {
+        "mines": [
+          {
+            "area": "msm_examples:stone_yard/mine_a",
+            "blocks": [
+              {
+                "block": "minecraft:stone",
+                "weight": 70
+              },
+              {
+                "block": "minecraft:coal_ore",
+                "weight": 20
+              },
+              {
+                "block": "minecraft:copper_ore",
+                "weight": 10
+              }
+            ],
+            "exit": [
+              -13,
+              106,
+              -5
+            ],
+            "name": "Mine A",
+            "refill_seconds": 120,
+            "refill_share": 50
+          },
+          {
+            "area": "msm_examples:stone_yard/mine_b",
+            "blocks": [
+              {
+                "block": "minecraft:stone",
+                "weight": 50
+              },
+              {
+                "block": "minecraft:iron_ore",
+                "weight": 30
+              },
+              {
+                "block": "minecraft:coal_ore",
+                "weight": 20
+              }
+            ],
+            "exit": [
+              0,
+              106,
+              -5
+            ],
+            "least_rank": "b",
+            "name": "Mine B",
+            "refill_seconds": 180,
+            "refill_share": 50
+          },
+          {
+            "area": "msm_examples:stone_yard/mine_c",
+            "blocks": [
+              {
+                "block": "minecraft:stone",
+                "weight": 40
+              },
+              {
+                "block": "minecraft:gold_ore",
+                "weight": 25
+              },
+              {
+                "block": "minecraft:redstone_ore",
+                "weight": 20
+              },
+              {
+                "block": "minecraft:diamond_ore",
+                "weight": 15
+              }
+            ],
+            "exit": [
+              13,
+              106,
+              -5
+            ],
+            "least_rank": "c",
+            "name": "Mine C",
+            "refill_seconds": 240,
+            "refill_share": 50
+          }
+        ],
+        "type": "mines"
+      },
+      {
+        "area": "msm_examples:stone_yard/sell",
+        "money": "msm_examples:stone_yard/money",
+        "prices": [
+          {
+            "item": "minecraft:stone",
+            "price": 1
+          },
+          {
+            "item": "minecraft:cobblestone",
+            "price": 1
+          },
+          {
+            "item": "minecraft:coal_ore",
+            "price": 4
+          },
+          {
+            "item": "minecraft:coal",
+            "price": 4
+          },
+          {
+            "item": "minecraft:copper_ore",
+            "price": 3
+          },
+          {
+            "item": "minecraft:raw_copper",
+            "price": 1
+          },
+          {
+            "item": "minecraft:iron_ore",
+            "price": 8
+          },
+          {
+            "item": "minecraft:raw_iron",
+            "price": 8
+          },
+          {
+            "item": "minecraft:gold_ore",
+            "price": 12
+          },
+          {
+            "item": "minecraft:raw_gold",
+            "price": 12
+          },
+          {
+            "item": "minecraft:redstone_ore",
+            "price": 6
+          },
+          {
+            "item": "minecraft:redstone",
+            "price": 1
+          },
+          {
+            "item": "minecraft:diamond_ore",
+            "price": 40
+          },
+          {
+            "item": "minecraft:diamond",
+            "price": 40
+          }
+        ],
+        "shows": [
+          "sidebar"
+        ],
+        "type": "selling",
+        "ways": [
+          "trigger",
+          "area"
+        ]
+      },
+      {
+        "free_at": [
+          22,
+          106,
+          -11
+        ],
+        "last": "free",
+        "ranks": [
+          {
+            "colour": "gray",
+            "id": "a",
+            "name": "A",
+            "price": 0
+          },
+          {
+            "colour": "aqua",
+            "id": "b",
+            "kit": "msm_examples:stone_yard/rank_b",
+            "name": "B",
+            "price": 250
+          },
+          {
+            "colour": "green",
+            "id": "c",
+            "kit": "msm_examples:stone_yard/rank_c",
+            "name": "C",
+            "price": 1000
+          },
+          {
+            "colour": "gold",
+            "id": "free",
+            "name": "Free",
+            "price": 4000
+          }
+        ],
+        "type": "ranks"
+      }
+    ],
+    "name": "Stone Yard",
+    "players": {
+      "max": 50,
+      "min": 1
+    },
+    "round": {
+      "after": "stay",
+      "countdown": 0,
+      "kind": "endless",
+      "start": "world_start",
+      "win": []
+    },
+    "type": "prison"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:stone_yard",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The game: Stone Yard, made by the Prison type. It never ends: each player who joins is in. Mine A is open to everyone, Mine B from rank B and Mine C from rank C; each fills up again on its clock or once half of it is mined, moving anyone inside onto the strip in front of it first. Everything with a price sells on the emerald pad or with /trigger msm_examples.msm_sell, and the money (msm_examples.stone_yard.money) is on the sidebar. Ranks are bought with /trigger msm_examples.msm_rankup: B for 250, C for 1000, Free for 4000; B and C each give a better pickaxe, and Free sends the player out onto the gold pad. A player's rank is shown under their name. Change any of it in the Game Studio; it all lowers to plain data pack files.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

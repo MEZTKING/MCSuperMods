@@ -1,0 +1,27 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -17,
+      101,
+      -2
+    ],
+    "name": "Mine A",
+    "to": [
+      -10,
+      105,
+      5
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:stone_yard/mine_a",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Mine A's box: the pit in the yard's floor, eight by eight and five deep, which the game fills. Move it with the yard in the Structure Studio.",
+    "tags": [
+      "example",
+      "games"
+    ]
+  }
+}

@@ -775,6 +775,8 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   'tnt-run': 'tnt-run',
   parkour: 'parkour',
   'murder-mystery': 'murder-mystery',
+  // Batch 3's game types (B888).
+  prison: 'prison',
   skyblock: 'example_game_cloud_farm',
   'one-block': 'example_game_deep_block',
   'sky-islands': 'example_game_blossom_isles',
