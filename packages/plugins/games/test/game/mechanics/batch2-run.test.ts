@@ -306,11 +306,33 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
+    it('B753: with secret roles the innocents win with their whole side, the detective too', async () => {
+      const all = await allFiles(bundle);
+      const won = (index: number) =>
+        textOf(
+          all.find(
+            (file) =>
+              file.path === `data/demo/function/msm_games/game/murder/win/${index}/won.mcfunction`,
+          ) as OutputFile,
+        );
+      const side =
+        'execute as @a[tag=demo.game.murder.player,tag=!demo.game.murder.role.murderer] run tag @s add demo.game.murder.winner';
+      // `role_dies` (the murderer out) and `timer_ends` (the time up): the open side wins.
+      expect(won(0)).toContain(side);
+      expect(won(2)).toContain(side);
+    });
+
     it('K23: four corners under the feet, a marker per stepped block, gone after the delay', () => {
       const files = filesOf(TNT, 'vanishing_floor', bundle);
       const tick = files.get('vanishing_floor/tick') ?? [];
       const corners = tick.filter((line) => line.includes(' if block ~ ~ ~ minecraft:tnt '));
       expect(corners).toHaveLength(4);
+      // The markers' clock and drops come before the steps (B753), so a marker counts from the
+      // tick after its step and the block goes `delay_ticks` ticks after it turned red.
+      expect(tick[0]).toBe(
+        'scoreboard players add @e[type=minecraft:marker,tag=demo.game.tnt.vanishing_floor.fall] demo.msm_vanish 1',
+      );
+      expect(tick.indexOf(corners[0] as string)).toBe(2);
       for (const offset of ['~-0.3 ~-0.01 ~-0.3', '~0.3 ~-0.01 ~-0.3', '~-0.3 ~-0.01 ~0.3']) {
         expect(corners.some((line) => line.includes(`positioned ${offset} `))).toBe(true);
       }
@@ -677,6 +699,29 @@ describe('B747’s mechanics in Try it', () => {
     expect(said().some((line) => line.includes('won the round of TNT run'))).toBe(true);
   });
 
+  it('TNT run: a stepped block is gone exactly delay_ticks (6) ticks after it turned red (B753)', async () => {
+    const { source, act, ticks } = await play([TNT, ...PIECES], TNT_CORNER);
+    source.practice.setUserAway(true);
+    source.chat('/fill -6 72 -6 5 72 5 minecraft:tnt');
+    source.chat('/fill -6 66 -6 5 66 5 minecraft:tnt');
+    act({ do: 'join', who: 'Alex', at: { pos: [0.5, 73, 0.5] } });
+    act({ do: 'join', who: 'Sam', at: { pos: [3.5, 73, 3.5] } });
+    source.chat('/function demo:msm_games/game/tnt/start');
+    const is = (block: string) =>
+      /passed|1/i.test(source.chat(`/execute if block 0 72 0 ${block}`).answer.join(' '));
+    // One tick at a time, counted from the lowered functions: the tick the block turns red (the
+    // step's own tick), then the tick it is air.
+    let redAt = -1;
+    let goneAt = -1;
+    for (let tick = 1; tick <= 40 && goneAt < 0; tick++) {
+      ticks(1);
+      if (redAt < 0 && is('minecraft:red_wool')) redAt = tick;
+      if (redAt >= 0 && is('minecraft:air')) goneAt = tick;
+    }
+    expect(redAt).toBeGreaterThan(0);
+    expect(goneAt - redAt).toBe(6);
+  });
+
   it('Parkour: checkpoints in order, back by each way, first to finish, a best time', async () => {
     const {
       source,
@@ -789,6 +834,40 @@ describe('B747’s mechanics in Try it', () => {
     ticks(6 * 20);
     expect(rule('show_death_messages')).toBe(true);
     expect(rule('keep_inventory')).toBe(false);
+  });
+
+  it('Murder mystery: the detective wins with the innocents, even one who died earlier (B753)', async () => {
+    const { source, act, ticks, tags, said } = await play([MURDER, ...PIECES], MURDER_CORNER);
+    source.practice.setUserAway(true);
+    for (const [who, x] of [
+      ['Alex', 0.5],
+      ['Sam', 2.5],
+      ['Kim', 4.5],
+      ['Lee', 6.5],
+    ] as const) {
+      act({ do: 'join', who, at: { pos: [x, 65, 0.5] } });
+    }
+    source.chat('/function demo:msm_games/game/murder/start');
+    ticks(2);
+    const names = ['Alex', 'Sam', 'Kim', 'Lee'];
+    const withRole = (role: string) =>
+      names.filter((who) => tags(who).has(`demo.game.murder.role.${role}`));
+    const [murderer] = withRole('murderer') as [string];
+    const [detective] = withRole('detective') as [string];
+    const innocents = withRole('innocent');
+    expect(innocents).toHaveLength(2);
+    // The murderer's knife takes the detective first; then the murderer is out.
+    expect(act({ do: 'hit', who: murderer, target: detective, damage: 100 }).ok).toBe(true);
+    ticks(5);
+    expect(tags(detective)).toContain('demo.game.murder.out');
+    expect(act({ do: 'knock_out', who: murderer }).ok).toBe(true);
+    ticks(5);
+    expect(tags(murderer)).toContain('demo.game.murder.out');
+    expect(said().some((line) => line.endsWith('won the round of Murder!'))).toBe(true);
+    for (const who of [detective, ...innocents]) {
+      expect(tags(who), who).toContain('demo.game.murder.winner');
+    }
+    expect(tags(murderer)).not.toContain('demo.game.murder.winner');
   });
 
   it('Murder mystery: shooting someone on your own side puts you out too', async () => {

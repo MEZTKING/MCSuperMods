@@ -12,8 +12,15 @@
  *   can be hit (never `Invulnerable`), and an interaction one block wide and high that catches
  *   clicks; each carries the hider's number.
  *
- * Each tick (hook `tick`) every look and interaction is moved onto its hider (`execute as` the
- * hiders `at @s`, then the things with the same number, K22: they keep up in the same tick).
+ * Each tick (hook `tick`) every look and interaction is moved onto its hider in the same tick
+ * (K22). B753 made this cheaper without changing what anyone sees (Hide and seek sat at K19's
+ * 1.0 ms bar with 16 players, most of it this step): the things of a hider numbered 1 to the
+ * game's most players ({@link poolSize}) also carry the tag of that number (`disguise.n<number>`,
+ * given by `pool` when they are made), and each such hider finds their own by halving the range
+ * of numbers on their score (`to/<from>_<to>`, a handful of score checks), then moves them by the
+ * tag, with no score compared for every look and every interaction once for every hider. A
+ * hider numbered past the pool (more players than the game's most) still finds their things by
+ * the number's score (`follow`, as before).
  *
  * **Found** (`found_by`): `hit`, an interaction's attack record (`execute on attacker`) or, for a
  * mob, the mob's attacker; `use`, an interaction's use record (`execute on target`); `arrow` and
@@ -31,9 +38,12 @@
  * seekers win (they are tagged winners and the round ends); when the round's time is up first,
  * its win conditions say who wins (the starter's: the hiders, `timer_ends`).
  *
- * Under `<ns>:msm_games/game/<path>/disguise/`: `load`, `in`, `wear`, `make`, `catch_new`, `tick`,
- * `follow`, `catch`, `mob_hit`, `caught`, `renew`, `renew/at`, `hurt`, `found`, `left`,
- * `second`, `respawned`, `again`, `stop`, `off`.
+ * Each tick, too, only a catch box holding a record (an attack or a use: `nbt=` in the selector)
+ * runs `catch` (B753); a box with no record had nothing to catch.
+ *
+ * Under `<ns>:msm_games/game/<path>/disguise/`: `load`, `in`, `wear`, `make`, `pool`,
+ * `catch_new`, `tick`, `to/<from>_<to>`, `follow`, `catch`, `mob_hit`, `caught`, `renew`,
+ * `renew/at`, `hurt`, `found`, `left`, `second`, `respawned`, `again`, `stop`, `off`.
  */
 import type { Json, JsonObject, OutputFile } from '@msm/plugin-api';
 import { snbtOf } from '../../kit';
@@ -108,6 +118,18 @@ export const LOOK_TAG = 'disguise.look';
 
 /** The tag of an interaction that catches clicks. */
 export const CATCH_TAG = 'disguise.catch';
+
+/** The tag of a hider's things when the hider's number is within the pool (B753). */
+export const poolTag = (n: number): string => `disguise.n${n}`;
+
+/** The most numbers the pool holds, whatever the game's most players (B753). */
+export const POOL_MOST = 64;
+
+/**
+ * How many hiders' numbers have a tag of their own for their things (B753): the game's most
+ * players (every hider of a round when nobody leaves and comes back), at most {@link POOL_MOST}.
+ */
+export const poolSize = (game: GameModel): number => Math.max(1, Math.min(POOL_MOST, game.max));
 
 /** What a disguise lowers to in the game it is in, or why it lowers to nothing. */
 export interface DisguisePlan {
@@ -240,8 +262,22 @@ export const lowerDisguise: MechanicLowering = (mechanic, context): OutputFile[]
       holder_2: '@s',
       objective_2: id,
     }),
+    run('pool'),
     form('tag_remove', { entities: `@e[tag=${fresh}]`, tag: fresh }),
   ];
+  // B753: the new things of a hider within the pool get the tag of the hider's number.
+  const size = poolSize(game);
+  const pool: string[] = [];
+  for (let n = 1; n <= size; n += 1) {
+    pool.push(
+      form('if_score_run', {
+        holder: '@s',
+        objective: id,
+        range: String(n),
+        command: form('tag_add', { entities: `@e[tag=${fresh}]`, tag: tag(poolTag(n)) }),
+      }),
+    );
+  }
   const catchNew = [
     form('summon_with_data', {
       entity_type: 'minecraft:interaction',
@@ -256,10 +292,96 @@ export const lowerDisguise: MechanicLowering = (mechanic, context): OutputFile[]
   ];
   const lookSelector = `@e[type=${lookType},tag=${look}]`;
   const catchSelector = `@e[type=minecraft:interaction,tag=${catcher}]`;
+  const lookTo = (entities: string): string =>
+    settings.as === 'block'
+      ? form('teleport', { entities, x: '~-0.5', y: '~', z: '~-0.5' })
+      : form('teleport', { entities, x: '~', y: '~', z: '~' });
+  // B753: `to/<from>_<to>` halves the range on the hider's number until it names one, then moves
+  // that number's things by their tag.
+  const toFiles: OutputFile[] = [];
+  const toName = (from: number, to: number): string => `to/${from}_${to}`;
+  const moveLines = (n: number): string[] => {
+    const lines = [
+      lookTo(`@e[type=${lookType},tag=${tag(poolTag(n))},limit=1]`),
+      ...(plan.interaction
+        ? [
+            form('teleport', {
+              entities: `@e[type=minecraft:interaction,tag=${tag(poolTag(n))},limit=1]`,
+              x: '~',
+              y: '~',
+              z: '~',
+            }),
+          ]
+        : []),
+    ];
+    return lines.map((command) =>
+      form('if_score_run', { holder: '@s', objective: id, range: String(n), command }),
+    );
+  };
+  const halve = (from: number, to: number): void => {
+    if (to - from < 2) {
+      const lines: string[] = [];
+      for (let n = from; n <= to; n += 1) lines.push(...moveLines(n));
+      toFiles.push(build.file(fn(toName(from, to)), lines));
+      return;
+    }
+    const middle = Math.floor((from + to) / 2);
+    const lines: string[] = [];
+    for (const [a, b] of [
+      [from, middle],
+      [middle + 1, to],
+    ] as const) {
+      if (a === b) {
+        lines.push(...moveLines(a));
+        continue;
+      }
+      lines.push(
+        form('if_score_run', {
+          holder: '@s',
+          objective: id,
+          range: `${a}..${b}`,
+          command: run(toName(a, b)),
+        }),
+      );
+      halve(a, b);
+    }
+    toFiles.push(build.file(fn(toName(from, to)), lines));
+  };
+  halve(1, size);
   const tick = [
-    form('as_at_run', { entities: `@a[tag=${disguised}]`, anchor: '@s', command: run('follow') }),
+    form('as_at_run', {
+      entities: `@a[tag=${disguised}]`,
+      anchor: '@s',
+      command: form('if_score_run', {
+        holder: '@s',
+        objective: id,
+        range: `1..${size}`,
+        command: run(toName(1, size)),
+      }),
+    }),
+    form('as_at_run', {
+      entities: `@a[tag=${disguised}]`,
+      anchor: '@s',
+      command: form('unless_score_run', {
+        holder: '@s',
+        objective: id,
+        range: `1..${size}`,
+        command: run('follow'),
+      }),
+    }),
+    // B753: only a catch box holding a record (an attack or a use) is checked, not every box
+    // every tick; with no record `catch` changes nothing.
     ...(plan.interaction
-      ? [form('as_run', { entities: catchSelector, command: run('catch') })]
+      ? [
+          form('as_run', {
+            entities: `@e[type=minecraft:interaction,tag=${catcher},nbt={attack:{}}]`,
+            command: run('catch'),
+          }),
+          form('as_run', {
+            entities: `@e[type=minecraft:interaction,tag=${catcher},nbt={interaction:{}},nbt=!{attack:{}}]`,
+            command: run('catch'),
+          }),
+        ]
       : []),
     ...(plan.mobHit ? [form('as_run', { entities: lookSelector, command: run('mob_hit') })] : []),
   ];
@@ -354,6 +476,7 @@ export const lowerDisguise: MechanicLowering = (mechanic, context): OutputFile[]
       holder_2: '@s',
       objective_2: id,
     }),
+    run('pool'),
     form('tag_remove', { entities: `@e[tag=${fresh}]`, tag: fresh }),
   ];
   const hurt = [
@@ -430,6 +553,8 @@ export const lowerDisguise: MechanicLowering = (mechanic, context): OutputFile[]
     build.onHook('player_in', fn('in')),
     build.file(fn('wear'), wear),
     build.file(fn('make'), make),
+    build.file(fn('pool'), pool),
+    ...toFiles,
     build.file(fn('tick'), tick),
     build.onHook('tick', fn('tick')),
     build.file(fn('follow'), follow),
@@ -495,16 +620,33 @@ function snbtBytes(value: Json, floats: readonly string[] = []): string {
   return convert(value, undefined);
 }
 
+/** The `to/<from>_<to>` functions of a pool of `size` numbers (B753), as `halve` writes them. */
+function toNames(size: number): string[] {
+  const out: string[] = [];
+  const halve = (from: number, to: number): void => {
+    out.push(`to/${from}_${to}`);
+    if (to - from < 2) return;
+    const middle = Math.floor((from + to) / 2);
+    if (middle > from) halve(from, middle);
+    if (to > middle + 1) halve(middle + 1, to);
+  };
+  halve(1, size);
+  return out;
+}
+
 /** The ids the `disguise` mechanic of a game writes. */
 export const disguiseGeneratedIds: MechanicIds = (mechanic, element) => {
   const names = namesOf(element);
-  const plan = planDisguise(mechanic, readGame(element));
+  const game = readGame(element);
+  const plan = planDisguise(mechanic, game);
   if (plan === undefined) return {};
   const functions = [
     'load',
     'in',
     'wear',
     'make',
+    'pool',
+    ...toNames(poolSize(game)),
     'tick',
     'follow',
     'caught',
@@ -535,6 +677,7 @@ export const disguiseGeneratedIds: MechanicIds = (mechanic, element) => {
       names.tag(CATCH_TAG),
       names.tag('disguise.new'),
       names.tag('disguise.finder'),
+      ...Array.from({ length: poolSize(game) }, (_unused, k) => names.tag(poolTag(k + 1))),
       names.tag('winner'),
     );
   if (plan.hurt) list.add('advancement', names.fn('disguise/hurt'));

@@ -13769,3 +13769,17 @@ Next: when the key is set (HANDOFF 36) nothing else needs changing; the guide's 
 **Next**
 - B643's e2e: **Walk in it** from the assembly view and a building on My world generation in the real app.
 - Pieces that follow the terrain, terrain adaptation and the land shaped around buildings (4L5, B648).
+## 2026-12-05 — executor — B753 three fixes to the community game types
+
+**What**
+- Murder mystery: under the win `role_dies` (and `timer_ends` with a role) a winning role of the open side of `secret_roles` now wins with its whole side, the dead among them: when the murderer dies, the innocents and the detective win (`winningSide` in `secret-roles.ts`; the winners are `tag=!<murderer role>`).
+- TNT run: the floor's tick runs the markers' clock and the drops before the corner checks, so a stepped block goes `delay_ticks` (6) ticks after it turns red, as the Studio says (it went after 5). Try it test counting the ticks from the lowered functions; the parity GameTest now expects 6 (it failed with 5 on the old pack on a 26.3 server). The practice round's script (`gamehub/rounds/tnt-run.ts`) walks Sam and Kai onto the floor in the countdown and times Alex's legs from the floor's size: 29 of 30 seeds won by Alex on two floors and 30 of 30 on three (15 and 23 of 30 before, 10 and 9 with 6 ticks and the old script).
+- Hide and seek: the things of a hider numbered within the game's most players carry the number's tag (`pool`), and each hider finds their own by halving the range on their score (`to/<from>_<to>`) instead of comparing the score of every look and every catch box; a hider past the pool keeps the old `follow`. Only a catch box holding a record (`nbt={attack:{}}` or `{interaction:{}}`) runs `catch`. Tests for a walk, a teleport, two hiders on one spot and a hider past the pool.
+- Measured on a 26.3 server, pack form, 16 stand-ins (15 hiders) all on one spot, four runs each, before and after alternated on the same machine: the parity test's 100 runs after 10 untimed, median 0.69 to 1.21 ms before and 0.56 to 1.03 after, least 0.50 to 0.76 before and 0.39 to 0.67 after; warmed (1,000 runs), the disguise tick's least 0.20 to 0.22 ms before and 0.15 to 0.20 after. Sim commands a tick with seven practice players: mean 88.6 (B748) to 80.6.
+
+**Decisions**
+- A stillness check (skip a hider whose catch box is at their feet) was tried and dropped: the parity test's players stand on one spot, where the check falls back to `follow` and costs more.
+- The 100-run measure is mostly the JVM warming up (warmed, the whole tick is about 0.2 ms), so the bar is not met clearly on every run; recorded in the report.
+
+**Next**
+- The orchestrator decides whether the tick cost measure needs a longer warm-up or Hide and seek a further change (the display riding its catch box would halve the teleports).

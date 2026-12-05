@@ -28,7 +28,7 @@
  */
 import type { JsonObject, OutputFile } from '@msm/plugin-api';
 import { bool, isRecord, textComponent } from '../../shared-functions';
-import { readGame } from '../names';
+import { type GameModel, type GameNames, readGame } from '../names';
 import type { MechanicLowering } from './index';
 import {
   addGameIds,
@@ -126,6 +126,26 @@ function openSide(build: MechanicBuild, settings: SecretRolesSettings): string |
   const open = game.roles.filter((role) => !settings.roles.includes(role.id));
   if (open.length === 0 || settings.roles.length === 0) return undefined;
   return settings.roles.map((role) => `tag=!${names.roleTag(role)}`).join(',');
+}
+
+/**
+ * The selector arguments of the players who win when `role` wins (B753). In a game with secret
+ * roles, a role of the open side wins with its whole side: every player of the round not of a
+ * secret role, so the detective wins with the innocents, even one who died earlier in the round
+ * (the round's `player` tag stays on the dead and the out). Any other role wins alone.
+ */
+export function winningSide(game: GameModel, names: GameNames, role: string): string {
+  const known = new Set(game.roles.map((one) => one.id));
+  const secret = new Set<string>();
+  for (const mechanic of game.mechanics) {
+    if (mechanic.type !== 'secret_roles') continue;
+    for (const one of readSecretRoles(mechanic).roles) if (known.has(one)) secret.add(one);
+  }
+  const open = game.roles.filter((one) => !secret.has(one.id));
+  if (secret.size === 0 || secret.has(role) || open.length < 2) {
+    return `tag=${names.roleTag(role)}`;
+  }
+  return [...secret].map((one) => `tag=!${names.roleTag(one)}`).join(',');
 }
 
 /** Lowers the `secret_roles` mechanic. */

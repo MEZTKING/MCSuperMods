@@ -102,7 +102,7 @@ import net.minecraft.world.scores.PlayerTeam;
  *       breaks the snow at once with no drop, a player below the floor is out, the last one up wins, everyone goes back
  *       to the balcony and the next round fills the hole again.</li>
  *   <li>Batch 2 (B749): Sky battles' islands and chests rolled when opened; Survival games' safe start and refill; UHC
- *       without natural healing; TNT run's step gone on the 6th tick (five after it turns red); Parkour's checkpoints in order and best time kept;
+ *       without natural healing; TNT run's step gone 6 ticks after it turns red (B753); Parkour's checkpoints in order and best time kept;
  *       Murder mystery's quiet ending by the detective's arrow, and its story steps in order and placed command chain;
  *       Hide and seek's finds by a hit on the catch box and by an arrow; Build battle's plots and votes (each test's
  *       Javadoc says what it shows).</li>
@@ -929,7 +929,8 @@ public final class SampleCommunityGamesParityTest {
 
     /**
      * The tick cost tests' guard: twice K19's bar. Hide and seek with 15 hiders measures about the bar itself on the server
-     * (0.5 to 1.05 ms the least of 100 runs, B749; K22 measured 0.4 to 0.6 ms), so the bar would fail by the machine's
+     * (0.5 to 1.05 ms the least of 100 runs, B749; 0.39 to 0.67 ms after B753's cheaper follow and catch; K22 measured
+     * 0.4 to 0.6 ms; the 100 runs are mostly the JVM warming up: warmed, about 0.2 ms), so the bar would fail by the machine's
      * speed alone; a game over twice the bar has truly grown dearer.
      */
     private static final double TICK_GUARD_MS = 2 * TICK_BAR_MS;
@@ -1238,7 +1239,8 @@ public final class SampleCommunityGamesParityTest {
     /**
      * TNT run with two players (three floors of TNT at y 100, 95 and 90). Both wait on the balcony; the round places the
      * floors and spreads everyone over the top floor. Amy steps onto TNT nobody has stood on: it turns red at once and is
-     * gone on the 6th tick counting the step's own (the floor's {@code delay_ticks}), five ticks after it turned red. Ben drops below the last floor and is out; Amy is the last one in and wins.
+     * gone 6 ticks after it turned red (the floor's {@code delay_ticks}; B753). Ben drops below the last floor and is out;
+     * Amy is the last one in and wins.
      * Back on the balcony the hole stays until the next round rebuilds the floors.
      */
     @GameTest(maxTicks = 1600)
@@ -1287,9 +1289,9 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 once(() -> {
                     long after = goneAt[0] - redAt[0];
-                    // delay_ticks (6) counts the step's own tick: the marker counts 1 on the tick of the step, and the
-                    // block goes on the tick its count reaches 6, five ticks after it turned red (the Studio's "6 ticks").
-                    helper.assertValueEqual(after, 5L, "the ticks from the block turning red to the block gone");
+                    // The markers' clock runs before the steps (B753): a marker counts 1 on the tick after its step, and
+                    // the block goes on the tick its count reaches delay_ticks (6), 6 ticks after it turned red (the Studio's "6 ticks").
+                    helper.assertValueEqual(after, 6L, "the ticks from the block turning red to the block gone");
                     helper.assertValueEqual(nameOf(helper, under[0].below(5)), "minecraft:tnt", "the floor below amy's step");
                     ServerPlayer p = ben.player();
                     tp(helper, ben, p.getX(), 85, p.getZ());
@@ -1444,7 +1446,8 @@ public final class SampleCommunityGamesParityTest {
     /**
      * Murder mystery with four players. Each is dealt a role and shown only their own role's title; the round turns death
      * and advancement messages off and keeps inventories. The murderer kills an innocent, who is out with nothing said of
-     * how. The detective's arrow kills the murderer: the round ends at once and the innocents win, again with no death
+     * how. The detective's arrow kills the murderer: the round ends at once and the innocents win with the detective
+     * (B753), again with no death
      * message. After the round the three rules are back as they were.
      */
     @GameTest(maxTicks = 1200)
@@ -1492,6 +1495,8 @@ public final class SampleCommunityGamesParityTest {
                     for (StandIn p : innocents) {
                         helper.assertTrue(p.has(game.tag("winner")), p.name + " (innocent) did not win");
                     }
+                    // B753: the detective wins with the innocents.
+                    helper.assertTrue(detective[0].has(game.tag("winner")), detective[0].name + " (detective) did not win");
                     helper.assertFalse(murderer[0].has(game.tag("winner")), "the murderer won");
                     for (String said : List.of(" was slain by ", " was shot by ", " has made the advancement ", " died")) {
                         helper.assertFalse(anyHeard(players, said), "a line with \"" + said + "\" was sent");

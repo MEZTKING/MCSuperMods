@@ -1,15 +1,16 @@
 /**
  * TNT run's practice round (ADR 0132 D10; B747): Alex, Sam and Kai wait in the lobby and the
- * game's started hook spreads them over the top floor. Sam and Kai walk to a place and stand still, so the floor
- * under them turns red and drops, floor after floor, until they fall out under the last one; Alex
- * keeps running round the edge of the top floor and, the last one up, wins. The floors, the delay
- * before a stepped block goes and the fall are the game's own.
+ * game's started hook spreads them over the top floor. Sam and Kai stand still where it put them,
+ * so the floor under them turns red and drops, floor after floor, until they fall out under the
+ * last one; Alex sets off at once and keeps running round the edge of the top floor and, the last
+ * one up, wins. The floors, the delay before a stepped block goes and the fall are the game's own.
+ * (B753: Sam and Kai no longer walk to places of their own, whose trails crossed Alex's way, and
+ * Alex leaves the block the spread put him on before it goes.)
  *
  * The Game tab's live round lowers the game alone, without your arena's building or the started
  * hook's function, so the script first lays each vanishing floor's box with its block and a
- * square under the lobby where no block is (`fill ... keep`, said in its caption), and Sam and Kai
- * walk to their places on the top floor; in Try it, where the arena is placed, the fills change
- * nothing.
+ * square under the lobby where no block is (`fill ... keep`, said in its caption); in Try it,
+ * where the arena is placed, the fills change nothing.
  */
 
 import { floorBox, mechanicOf, type RoundFacts, type WorldBox, type WorldPos } from './facts';
@@ -17,12 +18,6 @@ import type { RoundScript, RoundScriptStep } from './script';
 
 /** Whether the round is registered: `true` since B747 lists the TNT run starter. */
 export const TNT_RUN_ROUND_LISTED = true;
-
-/**
- * Ticks Alex walks towards the floor's north edge before he turns for the first corner: straight
- * off the lobby's side onto the floor, and never long enough to get there and stop.
- */
-const TO_THE_EDGE = 15;
 
 /** How many sides of the floor Alex runs: long enough for the others to fall through every floor. */
 const SIDES = 9;
@@ -36,6 +31,18 @@ const WALK_A_TICK = 0.28;
  */
 const sideTicks = (a: WorldPos, b: WorldPos): number =>
   Math.max(1, Math.floor((0.7 * Math.hypot(b[0] - a[0], b[2] - a[2])) / WALK_A_TICK));
+
+/**
+ * Ticks Alex walks towards the middle of the floor's north edge before he turns for the first
+ * corner: most of the way there from the floor's middle, where the started hook spreads players
+ * round (B753: from a place of the spread, a shorter first leg turned him back across his own
+ * trail), and never long enough to get there and stop.
+ */
+const toTheEdge = (middle: WorldPos, edge: WorldPos): number =>
+  Math.max(
+    1,
+    Math.floor((0.8 * Math.hypot(edge[0] - middle[0], edge[2] - middle[2])) / WALK_A_TICK),
+  );
 
 /** The vanishing floors' boxes, top to bottom (the areas the game names). */
 export function vanishingFloors(facts: RoundFacts): WorldBox[] {
@@ -125,11 +132,22 @@ export const TNT_RUN_ROUND: RoundScript = {
     if (lobby !== undefined) lay(standIn(lobby, 2));
     if (facts.round.start === 'command') steps.push({ at: 0, action: { do: 'start' } });
     if (top === undefined) return steps;
-    // A moment after the round has started (and the started hook has spread everyone): Sam and
-    // Kai walk to a place of their own on the top floor and stop there.
-    let t = facts.round.countdown * 20 + 30;
-    steps.push({ at: t, action: { do: 'walk', who: 'Sam', to: { pos: onFloor(top, 0.3, 0.6) } } });
-    steps.push({ at: t, action: { do: 'walk', who: 'Kai', to: { pos: onFloor(top, 0.7, 0.6) } } });
+    // While the countdown runs (nothing vanishes before the round), Sam and Kai walk from the
+    // lobby to a place of their own on the top floor: there the Game tab's live round, which has
+    // no started hook to spread them, finds them; in Try it the spread moves them anyway, so their
+    // walks leave no trail across Alex's way (B753).
+    const early = Math.min(20, facts.round.countdown * 20);
+    steps.push({
+      at: early,
+      action: { do: 'walk', who: 'Sam', to: { pos: onFloor(top, 0.3, 0.6) } },
+    });
+    steps.push({
+      at: early,
+      action: { do: 'walk', who: 'Kai', to: { pos: onFloor(top, 0.7, 0.6) } },
+    });
+    // As the round starts (the started hook spreads everyone over the top floor), Alex sets off
+    // before the block he was put on goes (`delay_ticks` after, 6 by default); Sam and Kai stay.
+    let t = facts.round.countdown * 20 + 20;
     // First onto the middle of the floor's north edge (the lobby's side), then round the corners.
     const [nw, ne, se, sw] = roundTheEdge(top) as [WorldPos, WorldPos, WorldPos, WorldPos];
     const path: WorldPos[] = [[Math.floor((nw[0] + ne[0]) / 2) + 0.5, nw[1], nw[2]]];
@@ -145,7 +163,7 @@ export const TNT_RUN_ROUND: RoundScript = {
             : {}),
       });
       const before = path[side - 1];
-      t += before === undefined ? TO_THE_EDGE : sideTicks(before, pos);
+      t += before === undefined ? toTheEdge(onFloor(top, 0.5, 0.5), pos) : sideTicks(before, pos);
     });
     return steps;
   },

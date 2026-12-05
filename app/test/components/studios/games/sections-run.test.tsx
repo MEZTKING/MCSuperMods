@@ -471,7 +471,7 @@ describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))
       expect(run.lines).toContain('Alex won the round of Parkour!');
     });
 
-    it('Murder mystery: roles only in private lines; the detective’s shot wins it for the innocents', () => {
+    it('Murder mystery: roles only in private lines; the detective’s shot wins it for the innocents and the detective', () => {
       const { run } = playStarter('murder-mystery', target);
       expect(run.won).toBe(true);
       // Who was dealt which role, as each was told in a line of their own (the tags go with the
@@ -489,10 +489,10 @@ describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))
         if (/Murderer|Detective|Innocent/.test(line)) expect(line).toMatch(/^To [A-Z][a-z]+: /);
       }
       expect(run.lines).toContain(`${murderer} was shot by ${detective}`);
-      expect(run.winners).toEqual(withRole('Innocent'));
-      expect(run.lines).toContain(
-        `${withRole('Innocent').join(', ')} won the round of Murder mystery!`,
-      );
+      // The detective wins with the innocents (B753): everyone but the murderer.
+      const side = players.filter((name) => name !== murderer);
+      expect(run.winners).toEqual(side);
+      expect(run.lines).toContain(`${side.join(', ')} won the round of Murder mystery!`);
     });
 
     it('plays in the Studio’s live round on the games files alone', async () => {

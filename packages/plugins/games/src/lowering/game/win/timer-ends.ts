@@ -3,11 +3,13 @@
  * with no timer named, when the round's `length` is up. The named timer is started when a round
  * starts and stopped when it ends; its `ended` hook (`#<ns>:msm_games/timer/<path>/ended`) gains
  * `win/<i>/timer`, which ends the round if one is being played. Who wins: nobody, everyone still
- * in, the players with the highest score of an objective (`top_score`), or a role's players.
+ * in, the players with the highest score of an objective (`top_score`), or a role's players
+ * (with secret roles, a role of the open side with its whole side: B753, `winningSide`).
  */
 import type { JsonObject } from '@msm/plugin-api';
 import { hookTagFile, objectiveName, splitId } from '../../shared-functions';
 import type { GameBuild } from '../build';
+import { winningSide } from '../mechanics/secret-roles';
 import { refOrUndefined, timerFunction } from '../names';
 import { NO_WIN, tagWinners, type WinLowering } from './shared';
 
@@ -56,7 +58,9 @@ function winnerLines(build: GameBuild, win: JsonObject): string[] | undefined {
       if (typeof role !== 'string' || !game.roles.some((entry) => entry.id === role)) {
         return undefined;
       }
-      return [tagWinners(build, `@a[tag=${names.tag('player')},tag=${names.roleTag(role)}]`)];
+      return [
+        tagWinners(build, `@a[tag=${names.tag('player')},${winningSide(game, names, role)}]`),
+      ];
     }
     default:
       return undefined;

@@ -21,8 +21,10 @@
  * Functions under `<ns>:msm_games/game/<path>/vanishing_floor/`:
  *
  * - `load` (every load): the marker clock's objective;
- * - `tick` (hook `tick`, in the game's dimension): the four corner checks as each runner still in
- *   the round, alive and not watching, then the markers' clock and their drops;
+ * - `tick` (hook `tick`, in the game's dimension): the markers' clock and their drops first, then
+ *   the four corner checks as each runner still in the round, alive and not watching (a marker
+ *   summoned by this tick's step counts 1 on the next tick, so its block goes `delay_ticks` ticks
+ *   after the step and after it turned red: B753, the tick count of the lowered functions);
  * - `step` (at the stepped block's centre): marks it and summons the marker;
  * - `drop` (as a marker, at it): air in place of the block (and the falling block), the marker gone;
  * - `clear` (hooks `starting`, `ended`, `stopped`): every marker gone, so a rebuilt floor keeps
@@ -122,7 +124,15 @@ export const lowerVanishingFloor: MechanicLowering = (mechanic, context): Output
   const inGame = (command: string): string =>
     build.form('in_run', { dimension: game.dimension, command });
   const marked = markedBlock(settings.block);
+  // The clock and the drops first (B753): a marker summoned by a step this tick counts 1 on the
+  // next tick, so its block goes `delay_ticks` ticks after the step, as the Studio says.
   const tick = [
+    build.form('score_add', { holders: marker, objective, score: 1 }),
+    build.form('as_at_run', {
+      entities: `@e[type=minecraft:marker,tag=${fall},scores={${objective}=${settings.delayTicks}..}]`,
+      anchor: '@s',
+      command: build.run('vanishing_floor/drop'),
+    }),
     ...CORNERS.map(([x, y, z]) =>
       inGame(
         build.form('as_at_positioned_if_block_align_run', {
@@ -136,12 +146,6 @@ export const lowerVanishingFloor: MechanicLowering = (mechanic, context): Output
         }),
       ),
     ),
-    build.form('score_add', { holders: marker, objective, score: 1 }),
-    build.form('as_at_run', {
-      entities: `@e[type=minecraft:marker,tag=${fall},scores={${objective}=${settings.delayTicks}..}]`,
-      anchor: '@s',
-      command: build.run('vanishing_floor/drop'),
-    }),
   ];
   const step = [
     build.form('setblock', { x: '~', y: '~', z: '~', block: marked }),

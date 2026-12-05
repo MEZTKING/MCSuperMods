@@ -4,10 +4,13 @@
  * the hunters win). A player of the role is down once they are out of the round; in a game
  * without the `elimination` mechanic a death also counts (the runner of a hunt has one life),
  * read from the round's own death count (`<ns>.msm_died`). A round dealt no player of the role
- * never ends this way.
+ * never ends this way. With secret roles (Murder mystery), a winning role of the open side wins
+ * with its whole side, the dead among them: the detective wins with the innocents (B753,
+ * `winningSide`).
  */
 import type { JsonObject } from '@msm/plugin-api';
 import type { GameBuild } from '../build';
+import { winningSide } from '../mechanics/secret-roles';
 import { NO_WIN, tagWinners, type WinLowering } from './shared';
 
 export function lowerRoleDiesWin(build: GameBuild, win: JsonObject, index: number): WinLowering {
@@ -36,7 +39,7 @@ export function lowerRoleDiesWin(build: GameBuild, win: JsonObject, index: numbe
     }),
   ];
   const won = [
-    tagWinners(build, `@a[tag=${names.tag('player')},tag=${names.roleTag(winner)}]`),
+    tagWinners(build, `@a[tag=${names.tag('player')},${winningSide(game, names, winner)}]`),
     build.run('end'),
   ];
   return { check, files: [build.file(`win/${index}/won`, won)], begin: [], end: [] };

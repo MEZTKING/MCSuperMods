@@ -233,6 +233,22 @@ function linesOf(one: Element, type: string, bundle: TargetBundle): string[] {
     .flatMap((file) => textOf(file).split('\n'));
 }
 
+/** The function files of `element`'s mechanics of `type`, by their path in the game's folder. */
+function filesOf(one: Element, type: string, bundle: TargetBundle): Map<string, string[]> {
+  const context = { element: one, namespace: 'demo', target: bundle.target };
+  const prefix = `data/demo/function/msm_games/game/${one.id.split(':')[1]}/`;
+  return new Map(
+    mechanicsOf(one)
+      .filter((mechanic) => mechanic.type === type)
+      .flatMap((mechanic) => lowerMechanic(mechanic, context))
+      .filter((file) => file.language === 'mcfunction')
+      .map((file) => [
+        file.path.slice(prefix.length, -'.mcfunction'.length),
+        textOf(file).trimEnd().split('\n'),
+      ]),
+  );
+}
+
 /** Every function line of a game, round and mechanics, in one list. */
 async function gameLines(one: Element, bundle: TargetBundle): Promise<string[]> {
   const kind = gamesKinds.find((entry) => entry.id === one.kind);
@@ -338,9 +354,32 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(lines).toContain(
         'execute as @e[type=minecraft:block_display,tag=demo.game.hide.disguise.look] if score @s demo.msm_disguise = #hide.disguise_current demo.msm_disguise run tp @s ~-0.5 ~ ~-0.5',
       );
-      expect(lines).toContain(
-        'execute as @a[tag=demo.game.hide.disguised] at @s run function demo:msm_games/game/hide/disguise/follow',
+      // B753: a hider numbered within the pool (the game's most players, 8) finds their things by
+      // halving the range on their number, then moves them by the number's tag.
+      const files = filesOf(HIDE, 'disguise', bundle);
+      const fnOf = (name: string) => `demo:msm_games/game/hide/disguise/${name}`;
+      expect(files.get('disguise/tick')?.slice(0, 2)).toEqual([
+        `execute as @a[tag=demo.game.hide.disguised] at @s run execute if score @s demo.msm_disguise matches 1..8 run function ${fnOf('to/1_8')}`,
+        `execute as @a[tag=demo.game.hide.disguised] at @s run execute unless score @s demo.msm_disguise matches 1..8 run function ${fnOf('follow')}`,
+      ]);
+      expect(files.get('disguise/to/1_8')).toEqual([
+        `execute if score @s demo.msm_disguise matches 1..4 run function ${fnOf('to/1_4')}`,
+        `execute if score @s demo.msm_disguise matches 5..8 run function ${fnOf('to/5_8')}`,
+      ]);
+      expect(files.get('disguise/to/3_4')).toEqual([
+        'execute if score @s demo.msm_disguise matches 3 run tp @e[type=minecraft:block_display,tag=demo.game.hide.disguise.n3,limit=1] ~-0.5 ~ ~-0.5',
+        'execute if score @s demo.msm_disguise matches 3 run tp @e[type=minecraft:interaction,tag=demo.game.hide.disguise.n3,limit=1] ~ ~ ~',
+        'execute if score @s demo.msm_disguise matches 4 run tp @e[type=minecraft:block_display,tag=demo.game.hide.disguise.n4,limit=1] ~-0.5 ~ ~-0.5',
+        'execute if score @s demo.msm_disguise matches 4 run tp @e[type=minecraft:interaction,tag=demo.game.hide.disguise.n4,limit=1] ~ ~ ~',
+      ]);
+      expect([...files.keys()].filter((name) => name.startsWith('disguise/to/')).sort()).toEqual(
+        ['1_2', '1_4', '1_8', '3_4', '5_6', '5_8', '7_8'].map((name) => `disguise/to/${name}`),
       );
+      // The things are tagged with the number when they are made; past the pool, the score's way.
+      expect(files.get('disguise/pool')).toContain(
+        'execute if score @s demo.msm_disguise matches 3 run tag @e[tag=demo.game.hide.disguise.new] add demo.game.hide.disguise.n3',
+      );
+      expect(files.get('disguise/pool')).toHaveLength(8);
       // A mob look stays hittable: never Invulnerable.
       const pigs = linesOf(PIGS, 'disguise', bundle);
       expect(pigs).toContain(
@@ -686,6 +725,89 @@ describe('B748’s parts in Try it', () => {
     for (const one of names) expect(tags(one).has('demo.game.hide.winner')).toBe(true);
     // The things are gone at the end.
     expect(things().filter((type) => type === 'minecraft:interaction')).toHaveLength(0);
+  });
+
+  it('Hide and seek: the look and the catch box keep up with a walk, a teleport and a shared spot (B753)', async () => {
+    const id = 'hide';
+    const { source, ticks, tags } = await play([HIDE, ...PIECES], CORNER);
+    const act = (action: More) => source.practice.act(action as Action);
+    source.practice.setUserAway(true);
+    const names = ['Alex', 'Sam', 'Kim'];
+    source.chat('/fill -4 64 -4 28 64 28 minecraft:stone');
+    names.forEach((who, i) => {
+      act({ do: 'join', who, at: { pos: [i * 6.5, 65, 0.5] } });
+    });
+    source.chat(`/function demo:msm_games/game/${id}/start`);
+    ticks(2);
+    const hiders = names.filter((name) => tags(name).has(`demo.game.${id}.role.hider`)) as [
+      string,
+      string,
+    ];
+    expect(hiders).toHaveLength(2);
+    const things = () => [
+      ...(
+        source.functions.state.games as unknown as {
+          things: Map<string, { type: string; pos: { x: number; y: number; z: number } }>;
+        }
+      ).things.values(),
+    ];
+    const at = (who: string) =>
+      source.practice.all().find((one) => one.name === who)?.pos as {
+        x: number;
+        y: number;
+        z: number;
+      };
+    const count = (type: string, pos: { x: number; y: number; z: number }, dx: number) =>
+      things().filter(
+        (one) =>
+          one.type === type &&
+          Math.abs(one.pos.x - (pos.x + dx)) < 1e-6 &&
+          Math.abs(one.pos.y - pos.y) < 1e-6 &&
+          Math.abs(one.pos.z - (pos.z + dx)) < 1e-6,
+      ).length;
+    // Each hider has a look at the block's corner and a catch box at the feet, wherever they are.
+    const onEach = () => {
+      for (const who of hiders) {
+        const pos = at(who);
+        const there = hiders.filter((other) => {
+          const p = at(other);
+          return p.x === pos.x && p.y === pos.y && p.z === pos.z;
+        }).length;
+        expect(count('minecraft:block_display', pos, -0.5), `${who}'s look`).toBe(there);
+        expect(count('minecraft:interaction', pos, 0), `${who}'s catch box`).toBe(there);
+      }
+    };
+    onEach();
+    ticks(5);
+    onEach();
+    act({ do: 'walk', who: hiders[0], to: { pos: [3.5, 65, 4.5] } });
+    ticks(30);
+    onEach();
+    source.chat(`/tp ${hiders[1]} 20.5 65 20.5`);
+    ticks(1);
+    onEach();
+    // Both on one spot: the one who came second still brings their own things.
+    source.chat(`/tp ${hiders[0]} 20.5 65 20.5`);
+    ticks(1);
+    onEach();
+    source.chat(`/tp ${hiders[1]} 10.5 65 10.5`);
+    source.chat(`/tp ${hiders[0]} 10.5 65 10.5`);
+    ticks(1);
+    onEach();
+    // A hider numbered past the pool of 8 (the game's most) finds their things by the score:
+    // the second hider dressed again as number 9, their old things gone first.
+    source.chat(`/tp ${hiders[1]} 2.5 65 12.5`);
+    ticks(1);
+    source.chat(`/execute at ${hiders[1]} run kill @e[type=!minecraft:player,distance=..1]`);
+    source.chat('/scoreboard players set #hide.disguise_next demo.msm_disguise 8');
+    source.chat(
+      `/execute as ${hiders[1]} at @s run function demo:msm_games/game/hide/disguise/wear`,
+    );
+    ticks(1);
+    onEach();
+    source.chat(`/tp ${hiders[1]} 6.5 65 12.5`);
+    ticks(1);
+    onEach();
   });
 
   it('Hide and seek: a hider who pokes another’s disguise finds nobody; the hiders win on time', async () => {
