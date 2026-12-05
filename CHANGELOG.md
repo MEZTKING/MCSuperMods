@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.18.
+
+## [1.5.18] - 2026-12-05
+
 ### Added
 
 - The Modpacks window is now the Modpack Studio: each mod in a modpack has a card like on Home, What players get shows the mods list players will see, and Home shows Your modpacks under Your mods.
