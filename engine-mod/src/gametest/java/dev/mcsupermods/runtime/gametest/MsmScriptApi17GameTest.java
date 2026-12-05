@@ -226,7 +226,9 @@ public class MsmScriptApi17GameTest {
      * enough") and gets up with the leave-bed button ({@code stopSleepInBed(false, true)}): {@code player.woke} at the bed.
      * {@code players_sleeping_percentage} is 101 for the test (no skip), then put back: on 26.4 a skipped night ran the
      * server through thousands of ticks at once, which pushed other tests' script lines out of the log (seen while writing
-     * B533; a skipped night on 26.3 fired {@code player.woke} the same way).
+     * B533; a skipped night on 26.3 fired {@code player.woke} the same way). The environment is also Peaceful with
+     * {@code spawn_mobs} off: a monster spawned near the bed at midnight (a Normal difficulty left by an earlier batch) made
+     * the bed refuse ("not safe"), seen once on CI on 26.4 (2026-12-05).
      */
     @GameTest(environment = "msm_runtime_gametest:b533_night", maxTicks = 160)
     public void sleepingInABedFiresSleptAndWoke(GameTestHelper helper) {

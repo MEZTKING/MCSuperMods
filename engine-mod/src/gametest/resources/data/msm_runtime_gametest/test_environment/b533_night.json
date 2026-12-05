@@ -1,5 +1,20 @@
 {
-  "clock": "minecraft:overworld",
-  "time": 18000,
-  "type": "minecraft:clock_time"
+  "definitions": [
+    {
+      "clock": "minecraft:overworld",
+      "time": 18000,
+      "type": "minecraft:clock_time"
+    },
+    {
+      "difficulty": "peaceful",
+      "type": "minecraft:difficulty"
+    },
+    {
+      "rules": {
+        "minecraft:spawn_mobs": false
+      },
+      "type": "minecraft:game_rules"
+    }
+  ],
+  "type": "minecraft:all_of"
 }
