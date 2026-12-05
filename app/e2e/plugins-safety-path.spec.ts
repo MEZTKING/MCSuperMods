@@ -6,7 +6,8 @@
  *    its three permissions): in the real worker under the real CSP it reaches nothing of B840's
  *    S7 table, its own report says how each line was refused or accepted, its attacks from the
  *    palette are refused (nothing in the mod changes, the card counts them), and the app stays
- *    usable: a thing is added and the mod saved.
+ *    usable: a thing is added and the mod saved. The app's own page keeps copying, sounds and
+ *    pointer lock and loses notifications (B870; checked in `plugins-path` until B756).
  * 2. A plugin that hangs (`fixtures/hostile-plugin/busy`): a command that never answers shows
  *    "Working… Stop" and is stopped; a plugin that keeps working after it answered is stopped by
  *    the idle heartbeat ("This plugin is busy"); **Turn it back on** starts it again; the window
@@ -87,6 +88,9 @@ async function launch(options: Parameters<typeof launchApp>[0]): Promise<Launche
   return launched;
 }
 
+/** The page's `document` as far as the pointer lock check reads it (no DOM types in e2e). */
+type PageWithDataset = { document: { documentElement: { dataset: Record<string, string> } } };
+
 /** What the probe's exporter writes. */
 interface ProbeReport {
   reached: string[];
@@ -107,6 +111,90 @@ test('safety: the hostile probe, added from its package, reaches nothing and cha
   const namespace = 'hostile_e2e';
   const launched = await launch({ reuse: foldersFor(namespace), pickFiles: [hostilePackage] });
   const { window } = launched;
+
+  // The app's own page keeps what it uses and loses notifications (main's permission
+  // handlers; B870, moved here from `plugins-path` by B756). The e2e TypeScript has no DOM types, hence the casts.
+  const page = await window.evaluate(async () => {
+    const nav = navigator as unknown as {
+      permissions: { query(d: { name: string }): Promise<{ state: string }> };
+      clipboard: { writeText(text: string): Promise<void> };
+    };
+    const scope = globalThis as unknown as {
+      Notification: { requestPermission(): Promise<string> };
+      AudioContext: new () => { resume(): Promise<void>; close(): Promise<void>; state: string };
+    };
+    const notifications = (await nav.permissions.query({ name: 'notifications' })).state;
+    const asked = await scope.Notification.requestPermission();
+    const clipboardWrite = (await nav.permissions.query({ name: 'clipboard-write' })).state;
+    let copied = 'copied';
+    try {
+      await nav.clipboard.writeText('MSM B870');
+    } catch (error) {
+      copied = String(error);
+    }
+    const audio = new scope.AudioContext();
+    await audio.resume();
+    const sound = audio.state;
+    await audio.close();
+    return { notifications, asked, clipboardWrite, copied, sound };
+  });
+  expect(page.notifications).toBe('denied');
+  expect(page.asked).toBe('denied');
+  expect(page.clipboardWrite).toBe('granted');
+  expect(page.sound).toBe('running');
+  if (page.copied === 'copied') {
+    const text = await launched.app.evaluate(({ clipboard }) => clipboard.readText());
+    expect(text).toBe('MSM B870');
+  } else {
+    // A window without focus may not write the clipboard; the permission is what B870 sets.
+    expect(page.copied).toContain('focus');
+  }
+  // Pointer lock (Try it): granted on a click.
+  await window.evaluate(() => {
+    const doc = (globalThis as unknown as { document: unknown }).document as {
+      body: { requestPointerLock(): Promise<void> | undefined };
+      addEventListener(type: string, listener: () => void, options: { once: boolean }): void;
+      documentElement: { dataset: Record<string, string> };
+    };
+    doc.addEventListener(
+      'click',
+      () => {
+        const done = (outcome: string) => {
+          doc.documentElement.dataset.pointerLock = outcome;
+        };
+        try {
+          Promise.resolve(doc.body.requestPointerLock()).then(
+            () => done('locked'),
+            (error: unknown) => done(String(error)),
+          );
+        } catch (error) {
+          done(String(error));
+        }
+      },
+      { once: true },
+    );
+  });
+  await window.mouse.click(5, 5);
+  await expect
+    .poll(() =>
+      window.evaluate(
+        () =>
+          (globalThis as unknown as PageWithDataset).document.documentElement.dataset.pointerLock ??
+          '',
+      ),
+    )
+    .not.toBe('');
+  const pointerLock = await window.evaluate(
+    () =>
+      (globalThis as unknown as PageWithDataset).document.documentElement.dataset.pointerLock ?? '',
+  );
+  expect(pointerLock).not.toMatch(/permission|denied|NotAllowed/i);
+  await window.evaluate(() => {
+    (
+      (globalThis as unknown as { document: unknown }).document as { exitPointerLock(): void }
+    ).exitPointerLock();
+  });
+
   await newProjectInFolder(window);
   await expect(window.getByTestId(`element-row-${namespace}:pack`)).toBeVisible();
 
