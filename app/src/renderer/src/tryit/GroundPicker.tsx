@@ -7,7 +7,8 @@
  * in plain words. When the area has something to lose, "Use this ground" asks first.
  *
  * Empty sky and One of my buildings (B558, ADR 0117 D4) are the games grounds: the first says
- * what it will show for the project, the second lists the project's structures by name.
+ * what it will show for the project, the second lists the project's structures by name and, under
+ * them, its jigsaw structures (B642), assembled from their pools in the structures worker.
  *
  * {@link GeneratedGroundPanel} is the side panel's part of a generated ground: Move up, Move
  * down, Make the land around me, Show on the map, the Preview tag, the stage arriving, the
@@ -30,7 +31,7 @@ import {
   stretchLayerIndex,
 } from '@msm/sim';
 import { ArrowDown, ArrowUp, Trash2, X } from 'lucide-react';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { TryItWorldInfo, TryItWorldsPlatform } from '../../../shared/platform';
 import { pngDataUrl } from '../components/AssetList';
 import {
@@ -47,6 +48,7 @@ import type { WorldgenSession } from '../terrain/files';
 import { useTerrainView } from '../terrain/view-store';
 import { terrainSessionFor } from '../terrain/WorldMap';
 import {
+  ASSEMBLED_WORDS,
   DEFAULT_QUICK_OPTIONS,
   defaultGeneratedSource,
   GENERATED_WORDS,
@@ -69,11 +71,14 @@ import {
   useGroundPresets,
   voidGroundWords,
 } from './grounds';
-import type {
-  GeneratedGroundState,
-  GroundTerrainLink,
-  LoweringSession,
-  TryItArea,
+import {
+  assembleForGround,
+  type GeneratedGroundState,
+  type GroundStructures,
+  type GroundTerrainLink,
+  type LoweringSession,
+  type TryItArea,
+  vanillaReadersFor,
 } from './session-source';
 
 /** Blocks offered for layers when the registry cannot be read. */
@@ -116,6 +121,10 @@ export interface GroundPickerProps {
   generated?: GeneratedPickerProps | null;
   /** The project's games and structures (B558), for Empty sky and One of my buildings. */
   games?: GamesProject | null;
+  /** The project's jigsaw structures (B642, `grounds.ts` `jigsawStructures`), assembled. */
+  jigsaws?: readonly { readonly id: string; readonly label: string }[];
+  /** The building to start on: a template's id, or `jigsaw:<id>` for a jigsaw structure. */
+  initialBuilding?: string;
   /** Loads the choice; a rejection is shown in the picker. Resolves when the area is ready. */
   onApply(choice: GroundChoice, progress: (text: string) => void): Promise<void>;
   onClose(): void;
@@ -173,8 +182,16 @@ export function GroundPicker(props: GroundPickerProps) {
     () => (props.games == null ? [] : groundBuildings(props.games)),
     [props.games],
   );
-  const [building, setBuilding] = useState<string | null>(null);
-  const chosenBuilding = buildings.find((one) => one.id === building) ?? buildings[0] ?? null;
+  // B642: the jigsaw structures after the templates, keyed `jigsaw:<id>`.
+  const entries = useMemo(
+    () => [
+      ...buildings.map((one) => ({ ...one, key: one.id, jigsaw: false })),
+      ...(props.jigsaws ?? []).map((one) => ({ ...one, key: `jigsaw:${one.id}`, jigsaw: true })),
+    ],
+    [buildings, props.jigsaws],
+  );
+  const [building, setBuilding] = useState<string | null>(props.initialBuilding ?? null);
+  const chosenBuilding = entries.find((one) => one.key === building) ?? entries[0] ?? null;
 
   useEffect(() => {
     if (kind !== 'world' || worldList !== null || props.worlds === null) return;
@@ -276,7 +293,9 @@ export function GroundPicker(props: GroundPickerProps) {
         return { kind: 'void' };
       case 'structure':
         if (chosenBuilding === null) return 'Your project has no buildings yet.';
-        return { kind: 'structure', structure: chosenBuilding.id };
+        return chosenBuilding.jigsaw
+          ? { kind: 'structure', structure: chosenBuilding.id, jigsaw: true }
+          : { kind: 'structure', structure: chosenBuilding.id };
     }
   };
 
@@ -769,31 +788,53 @@ export function GroundPicker(props: GroundPickerProps) {
     </p>
   );
 
+  const radio = (one: (typeof entries)[number]): ReactNode => (
+    <li key={one.key}>
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="radio"
+          name="tryit-structure-building"
+          data-testid={one.jigsaw ? 'tryit-structure-jigsaw' : 'tryit-structure-building'}
+          data-id={one.id}
+          checked={chosenBuilding?.key === one.key}
+          onChange={() => setBuilding(one.key)}
+        />
+        {one.label}
+      </label>
+    </li>
+  );
+  const jigsawEntries = entries.filter((one) => one.jigsaw);
   const structurePanel = (
     <div className="flex flex-col gap-2" data-testid="tryit-structure">
-      {buildings.length === 0 ? (
+      {entries.length === 0 ? (
         <p className="text-muted" data-testid="tryit-structure-none">
           Your project has no buildings yet. Make one in Minecraft, save it with a structure block
           and bring it in.
         </p>
       ) : (
-        <ul className="flex max-h-48 flex-col gap-1 overflow-auto" aria-label="Your buildings">
-          {buildings.map((one) => (
-            <li key={one.id}>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="radio"
-                  name="tryit-structure-building"
-                  data-testid="tryit-structure-building"
-                  data-id={one.id}
-                  checked={chosenBuilding?.id === one.id}
-                  onChange={() => setBuilding(one.id)}
-                />
-                {one.label}
-              </label>
-            </li>
-          ))}
-        </ul>
+        <>
+          {buildings.length > 0 && (
+            <ul className="flex max-h-48 flex-col gap-1 overflow-auto" aria-label="Your buildings">
+              {entries.filter((one) => !one.jigsaw).map(radio)}
+            </ul>
+          )}
+          {jigsawEntries.length > 0 && (
+            <>
+              <p className="text-xs text-muted">Put together from your pools:</p>
+              <ul
+                className="flex max-h-48 flex-col gap-1 overflow-auto"
+                aria-label="Your structures put together from pools"
+              >
+                {jigsawEntries.map(radio)}
+              </ul>
+              {chosenBuilding?.jigsaw === true && (
+                <p className="text-xs text-muted" data-testid="tryit-structure-jigsaw-line">
+                  {ASSEMBLED_WORDS.aboutRight}
+                </p>
+              )}
+            </>
+          )}
+        </>
       )}
     </div>
   );
@@ -1053,6 +1094,11 @@ export interface GeneratedGroundInput {
   onSetUp?(): void;
   /** Test hook: the terrain link (default: the session's, shared with the world map). */
   terrain?: GroundTerrainLink | null;
+  /**
+   * How the land's jigsaw structures are assembled (B642; default: the structures worker over the
+   * project, `assembleForGround`); `null` for land without buildings.
+   */
+  structures?: GroundStructures | null;
 }
 
 /** What the view gets from {@link useGeneratedGround}. */
@@ -1108,6 +1154,28 @@ export function useGeneratedGround(input: GeneratedGroundInput): GeneratedGround
           centre: { x: stored?.x ?? 0, z: stored?.z ?? 0 },
         };
 
+  // B642: the buildings where the markers stand, assembled over the project as it is now.
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const mcVersion = area?.target.mcVersion ?? null;
+  const structures = useMemo((): GroundStructures | null => {
+    if (input.structures !== undefined) return input.structures;
+    if (mcVersion === null) return null;
+    const readers = vanillaReadersFor(mcVersion);
+    return {
+      assemble: async (request) => {
+        const now = projectRef.current;
+        if (now === null) return null;
+        return assembleForGround({
+          project: now,
+          ...request,
+          vanilla: readers.data,
+          pieces: readers.pieces,
+        });
+      },
+    };
+  }, [input.structures, mcVersion]);
+
   const apply: GeneratedGroundOutput['apply'] = async (choice, progress) => {
     if (area === null) throw new Error('The test area is not ready yet.');
     if (terrain === null) throw new Error(NO_GENERATED_HERE);
@@ -1124,7 +1192,7 @@ export function useGeneratedGround(input: GeneratedGroundInput): GeneratedGround
         label: choice.world.label,
         elementId: choice.world.elementId,
       },
-      { beforeFill: input.beforeFill },
+      { beforeFill: input.beforeFill, ...(structures === null ? {} : { structures }) },
     );
   };
 

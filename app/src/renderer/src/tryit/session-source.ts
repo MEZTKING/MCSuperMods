@@ -36,6 +36,7 @@
 import { type Json, type Project, stableStringify } from '@msm/core';
 import type { JsonObject, OutputFile, Target } from '@msm/plugin-api';
 import {
+  type AssembledPieceBlocks,
   applyEdits,
   type BlockState,
   type CompiledScript,
@@ -53,6 +54,7 @@ import {
   LocalWorldSource,
   liftedFeet,
   type PlayerAction,
+  piecesOnLand,
   type RuleBookInfo,
   ruleBooksFrom,
   type ScriptApiDescription,
@@ -77,10 +79,25 @@ import {
   type FunctionRunRequest,
   takeFunctionRuns as takeWaitingRuns,
 } from '../components/function-editor/run-in-tryit';
+import { type AssemblyClient, sharedAssemblyClient } from '../liveviews/structures/assembly/client';
+import {
+  DEFAULT_PIECE_LIMIT,
+  gatherAssembly,
+  jigsawStructureOf,
+  namespacedId,
+  POOL_FOLDER,
+} from '../liveviews/structures/assembly/steps';
+import type { GroundAssemblyJob } from '../liveviews/structures/assembly/worker';
+import {
+  createVanillaPieceReader,
+  NOT_SET_UP_VANILLA_PIECES,
+  type VanillaPieceReader,
+} from '../liveviews/structures/vanilla-pieces';
 import { createVanillaDataReader, type VanillaDataReader } from '../liveviews/vanilla-data';
 import type {
   ColumnStage,
   ColumnsData,
+  PaletteGrid,
   TerrainAnswer,
   TerrainSource,
   Unsupported,
@@ -89,9 +106,10 @@ import type {
 } from '../terrain/client';
 import { SET_UP_WORDS } from '../terrain/controls';
 import type { TerrainFilesState, WorldgenSession } from '../terrain/files';
+import { type MarkerStart, markerStarts, structureMarkers } from '../terrain/markers';
 import { AmbientParticles } from './ambient';
 import { PortalHums, type ReadProjectAsset, type SoundOut, TryItEffects } from './effects';
-import { generatedNotes } from './grounds';
+import { assembledNotes, generatedNotes } from './grounds';
 import { MobField } from './render/mobs';
 import { ParticleField } from './render/particles';
 import { createWorkerRunner } from './script-worker';
@@ -956,7 +974,7 @@ export interface GroundTerrainLink {
     sample(
       lane: string,
       query: {
-        type: 'heights' | 'columns';
+        type: 'biomes' | 'heights' | 'columns';
         region:
           | GeneratedWindow
           | { x0: number; z0: number; width: number; depth: number; step: number };
@@ -996,6 +1014,31 @@ export interface GeneratedHooks {
   readonly now?: () => number;
   /** Waits before asking again when another view's world replaced the ground's (tests: 0). */
   readonly retryMs?: number;
+  /**
+   * Assembles the jigsaw structures that stand where the markers are (B642, reserve B595); the
+   * land has no buildings without it.
+   */
+  readonly structures?: GroundStructures;
+}
+
+/** How the generated ground has a structure assembled (`assembleForGround` in the app). */
+export interface GroundStructures {
+  assemble(request: {
+    readonly structureJson: unknown;
+    readonly origin: readonly [number, number, number];
+    readonly seed: string;
+  }): Promise<GroundAssembly | null>;
+}
+
+/** How far around the window markers are looked for: the largest reach a structure may have. */
+export const STRUCTURE_SEARCH_BLOCKS = 128;
+
+/** The pieces placed on a window and the notes that say what they are. */
+interface PlacedStructures {
+  readonly key: string;
+  readonly pieces: readonly AssembledPieceBlocks[];
+  readonly notes: readonly string[];
+  readonly stoppedAtLimit: boolean;
 }
 
 /** The ground's stages, in the order they arrive. */
@@ -1075,6 +1118,16 @@ function dimensionOf(state: TerrainFilesState, source: TerrainSource): JsonRecor
   return isObject(json) ? json : null;
 }
 
+/** A file of the world's files, the project's over vanilla's. */
+function fileOf(state: TerrainFilesState, folder: string, id: string): unknown {
+  return state.project[folder]?.[id] ?? state.vanilla?.[folder]?.[id];
+}
+
+/** "The building at X 40, Z 72", for a start's lines. */
+function placesName(start: MarkerStart): string {
+  return `The building at X ${start.marker.x}, Z ${start.marker.z}`;
+}
+
 function biomeSourceType(dimension: JsonRecord | null): string {
   const generator = isObject(dimension?.generator) ? dimension.generator : {};
   const biomeSource = isObject(generator.biome_source) ? generator.biome_source : {};
@@ -1100,6 +1153,8 @@ export class GeneratedGround {
   #filesHash: string | null = null;
   #columnNotes: readonly Unsupported[] = [];
   #cutTop = false;
+  #structures: PlacedStructures | null = null;
+  #pieceNotes: readonly string[] = [];
   #disposed = false;
   #first: { resolve: () => void; reject: (error: Error) => void } | null = null;
 
@@ -1207,7 +1262,7 @@ export class GeneratedGround {
     const end =
       this.spec.source.dimension.replace(/^minecraft:/, '') === 'the_end' ||
       biomeSourceType(dimension) === 'minecraft:the_end';
-    return generatedNotes({
+    const lines = generatedNotes({
       facts: state.facts,
       summary,
       end,
@@ -1216,6 +1271,129 @@ export class GeneratedGround {
       cutAtTop: this.#cutTop,
       problems: state.problems,
     });
+    return [...new Set([...lines, ...this.#pieceNotes])];
+  }
+
+  /**
+   * The jigsaw structures whose pieces reach the window (B642): the markers of the window grown
+   * by {@link STRUCTURE_SEARCH_BLOCKS} (checked by biome where the world's biomes are known),
+   * their starts (`markerStarts`, the surface asked of the worker for those that follow a
+   * heightmap), each assembled in the structures worker. Kept while the files, seed and window
+   * stay the same. Nothing when the ground has no assembler or the world is not a noise world.
+   */
+  async #placeStructures(
+    state: TerrainFilesState,
+    summary: WorldSummary,
+    window: GeneratedWindow,
+    live: () => boolean,
+  ): Promise<PlacedStructures | null> {
+    const port = this.#ports.structures;
+    if (port === undefined || summary.generator !== 'noise') return null;
+    const sets = 'worldgen/structure_set';
+    if (
+      Object.keys(state.project[sets] ?? {}).length === 0 &&
+      Object.keys(state.vanilla?.[sets] ?? {}).length === 0
+    ) {
+      return null;
+    }
+    const key = `${state.filesHash}|${summary.seed}|${window.x0},${window.z0}`;
+    if (this.#structures?.key === key) return this.#structures;
+    let seed: bigint;
+    try {
+      seed = BigInt(summary.seed);
+    } catch {
+      return null;
+    }
+    const client = this.#link.client;
+    const reach = STRUCTURE_SEARCH_BLOCKS;
+    const step = 16;
+    const region = {
+      x0: window.x0 - reach,
+      z0: window.z0 - reach,
+      width: window.sizeX + 2 * reach,
+      depth: window.sizeZ + 2 * reach,
+    };
+    let biomeAt: ((x: number, z: number) => string | undefined) | undefined;
+    if (summary.biomesKnown) {
+      const answer = await client.sample(GROUND_LANE, {
+        type: 'biomes',
+        region: { ...region, step },
+      });
+      if (!live()) return null;
+      if (answer !== null) {
+        const grid = answer.data as PaletteGrid;
+        const columns = Math.ceil(region.width / step);
+        const rows = Math.ceil(region.depth / step);
+        biomeAt = (x, z) => {
+          const column = Math.floor((x - region.x0) / step);
+          const row = Math.floor((z - region.z0) / step);
+          if (column < 0 || row < 0 || column >= columns || row >= rows) return undefined;
+          return grid.palette[grid.cells[row * columns + column] as number];
+        };
+      }
+    }
+    const { markers } = structureMarkers({
+      project: state.project,
+      vanilla: state.vanilla,
+      seed,
+      region,
+      ...(biomeAt === undefined ? {} : { biomeAt }),
+    });
+    const heights = { minY: summary.minY, height: summary.height, seaLevel: summary.seaLevel };
+    const startsInput = {
+      markers,
+      project: state.project,
+      vanilla: state.vanilla,
+      window: { x0: window.x0, z0: window.z0, sizeX: window.sizeX, sizeZ: window.sizeZ },
+      heights,
+    };
+    // The surface where a start follows a heightmap, asked of the worker one column at a time.
+    const surfaces = new Map<string, number>();
+    for (const start of markerStarts({ ...startsInput, surfaceAt: () => null }).starts) {
+      const [x, , z] = start.origin;
+      const asked = await client.sample(GROUND_LANE, {
+        type: 'heights',
+        region: { x0: x, z0: z, width: 1, depth: 1, step: 1 },
+        fn: 'surface',
+      });
+      if (!live()) return null;
+      const top = asked === null ? undefined : (asked.data as Int16Array)[0];
+      // The height map gives the top block; a start stands on the first free block above it.
+      if (top !== undefined) surfaces.set(`${x},${z}`, top + 1);
+    }
+    const found = markerStarts({
+      ...startsInput,
+      surfaceAt: (x, z) => surfaces.get(`${x},${z}`) ?? null,
+    });
+    const pieces: AssembledPieceBlocks[] = [];
+    const notes: string[] = [...found.notes];
+    let stoppedAtLimit = false;
+    const missing = new Set<string>();
+    for (const start of found.starts) {
+      const json = fileOf(state, 'worldgen/structure', start.structure);
+      const made = await port.assemble({
+        structureJson: json,
+        origin: start.origin,
+        seed: `${summary.seed}:${start.marker.chunkX}:${start.marker.chunkZ}`,
+      });
+      if (!live()) return null;
+      if (made === null) continue;
+      stoppedAtLimit ||= made.stoppedAtLimit;
+      for (const id of made.missingLists) missing.add(id);
+      // Indexes go on across structures, so every piece keeps its own place in the order.
+      const offset = pieces.length;
+      for (const piece of made.pieces) pieces.push({ ...piece, index: piece.index + offset });
+      if (made.vanillaNotSetUp) {
+        notes.push(
+          `${placesName(start)} names Minecraft's own pieces: set up the Minecraft folder to see them.`,
+        );
+      }
+    }
+    const missingLine = missingListsLine([...missing].sort());
+    if (missingLine !== null) notes.push(missingLine);
+    const placed: PlacedStructures = { key, pieces, notes, stoppedAtLimit };
+    this.#structures = placed;
+    return placed;
   }
 
   #fail(status: 'needsSetUp' | 'error', error: string): void {
@@ -1305,6 +1483,8 @@ export class GeneratedGround {
       const surface = found === undefined ? null : Math.max(found, summary.seaLevel);
       window = windowAround(centre, surface, heights);
     }
+    const structures = await this.#placeStructures(state, summary, window, live);
+    if (!live()) return;
     const stages: readonly ColumnStage[] =
       reason === 'edit' && sameWindow(before, window) ? ['features'] : GENERATED_STAGES;
     const times: Partial<Record<ColumnStage, number>> = reason === 'edit' ? this.#state.times : {};
@@ -1319,7 +1499,27 @@ export class GeneratedGround {
         return;
       }
       const columns = answer.data as ColumnsData;
-      const land = generatedGround(columns);
+      let land = generatedGround(columns);
+      this.#pieceNotes = [];
+      if (structures !== null && structures.pieces.length > 0) {
+        // The buildings go on the land before the user's own changes are laid over it.
+        const laid = piecesOnLand(
+          land,
+          { x: window.x0, y: window.y0, z: window.z0 },
+          structures.pieces,
+        );
+        land = laid.ground;
+        this.#pieceNotes = [
+          ...structures.notes,
+          // The markers' own line says "a building your pools can make" for land.
+          ...assembledNotes(laid, {
+            flat: false,
+            stoppedAtLimit: structures.stoppedAtLimit,
+          }).slice(1),
+        ];
+      } else if (structures !== null) {
+        this.#pieceNotes = structures.notes;
+      }
       await this.#ports.beforeFill?.(land.palette);
       if (!live()) return;
       this.#columnNotes = columns.notes;
@@ -1343,4 +1543,164 @@ export class GeneratedGround {
     if (line !== null) this.#ports.say(line);
     this.#set({ status: 'ready', asking: null, runs: this.#state.runs + 1 });
   }
+}
+
+// ---- Assembled structures for a ground (ADR 0122 D8; B642) ------------------------------------
+
+/** The lane of the structures worker a ground's assemblies run in. */
+export const GROUND_ASSEMBLY_LANE = 'tryit-ground';
+
+/** What {@link assembleForGround} reads. */
+export interface GroundAssemblyInput {
+  readonly project: Project;
+  /** The structure's JSON (a jigsaw structure; anything else answers `null`). */
+  readonly structureJson: unknown;
+  /** Where the start chunk's lowest corner stands, at the start height (world blocks). */
+  readonly origin: readonly [number, number, number];
+  /** The seed of MSM's own picks (4L1), as typed. */
+  readonly seed: string;
+  /** Minecraft's own data (pools and processor lists); `null` without the folder. */
+  readonly vanilla: VanillaDataReader | null;
+  /** Minecraft's own templates. */
+  readonly pieces: VanillaPieceReader;
+  /** The structures worker's client (default: the one the assembly views share). */
+  readonly client?: AssemblyClient;
+  /** The lane (one assembly at a time in it; a newer one cancels the older). */
+  readonly lane?: string;
+}
+
+/** An assembly worked out for a ground. */
+export interface GroundAssembly {
+  readonly pieces: readonly AssembledPieceBlocks[];
+  readonly stoppedAtLimit: boolean;
+  /** Minecraft's pieces or pools were named but the folder is not set up (4L3). */
+  readonly vanillaNotSetUp: boolean;
+  /** Processor lists named by the pieces but not found (their pieces are drawn unprocessed). */
+  readonly missingLists: readonly string[];
+  /** Time in the worker, in milliseconds. */
+  readonly ms: number;
+}
+
+const PROCESSOR_LIST_KIND = 'minecraft:worldgen/processor_list';
+const PROCESSOR_LIST_FOLDER = 'worldgen/processor_list';
+
+/** Every processor list id a set of pools names (single and list elements alike). */
+function processorListIds(pools: Readonly<Record<string, unknown>>): Set<string> {
+  const out = new Set<string>();
+  const walk = (value: unknown, key: string | null): void => {
+    if (Array.isArray(value)) {
+      for (const inner of value) walk(inner, null);
+    } else if (isObject(value)) {
+      for (const [k, inner] of Object.entries(value)) walk(inner, k);
+    } else if (key === 'processors' && typeof value === 'string') {
+      const id = namespacedId(value);
+      if (id !== 'minecraft:empty') out.add(id);
+    }
+  };
+  walk(pools, null);
+  return out;
+}
+
+/**
+ * Assembles a jigsaw structure in the structures worker for a ground: the pieces gathered as the
+ * assembly view gathers them (the project's over the jar's), each member processed by its own
+ * list (`worker.ts` `ground`), answered as `@msm/sim`'s plain pieces. `null` when the structure
+ * is not a jigsaw structure, or the request was replaced by a newer one.
+ */
+export async function assembleForGround(
+  input: GroundAssemblyInput,
+): Promise<GroundAssembly | null> {
+  const structure = jigsawStructureOf(input.structureJson);
+  if (structure === null) return null;
+  const vanilla = input.vanilla;
+  const gathered = await gatherAssembly({
+    project: input.project,
+    startPool: structure.startPool,
+    pieces: input.pieces,
+    readVanillaPools: async () => {
+      if (vanilla === null) return { status: 'not_set_up' };
+      const answer = await vanilla.folder(POOL_FOLDER);
+      return answer.status === 'ready'
+        ? { status: 'ready', files: answer.files }
+        : { status: 'not_set_up' };
+    },
+  });
+  const lists: Record<string, unknown> = {};
+  const missing: string[] = [];
+  const wanted = processorListIds(gathered.pools);
+  const projectLists = new Map<string, unknown>();
+  for (const namespace of input.project.namespaces) {
+    for (const element of namespace.elements) {
+      if (element.kind === PROCESSOR_LIST_KIND)
+        projectLists.set(namespacedId(element.id), element.data);
+    }
+  }
+  let vanillaLists: Readonly<Record<string, unknown>> | null = null;
+  for (const id of wanted) {
+    if (projectLists.has(id)) {
+      lists[id] = projectLists.get(id);
+      continue;
+    }
+    if (vanillaLists === null && vanilla !== null && id.startsWith('minecraft:')) {
+      const answer = await vanilla.folder(PROCESSOR_LIST_FOLDER);
+      vanillaLists = answer.status === 'ready' ? answer.files : {};
+    }
+    const found = vanillaLists?.[id];
+    if (found === undefined) missing.push(id);
+    else lists[id] = found;
+  }
+  const job: GroundAssemblyJob = {
+    structure,
+    pools: gathered.pools,
+    templates: gathered.templates,
+    seed: input.seed,
+    pieceLimit: DEFAULT_PIECE_LIMIT,
+    origin: input.origin,
+    ground: { processorLists: lists },
+  };
+  const placed: AssembledPieceBlocks[] = [];
+  const client = input.client ?? sharedAssemblyClient();
+  const done = await client.run(input.lane ?? GROUND_ASSEMBLY_LANE, job, (steps) => {
+    for (const step of steps) {
+      if (step.kind !== 'placed') continue;
+      placed.push({ index: step.piece.index, box: step.piece.box, parts: [step.cells] });
+    }
+  });
+  if (done === null) return null;
+  return {
+    pieces: placed,
+    stoppedAtLimit: done.stoppedAtLimit,
+    vanillaNotSetUp: gathered.namesVanilla && gathered.vanillaNotSetUp,
+    missingLists: missing.sort(),
+    ms: done.ms,
+  };
+}
+
+/** The line for processor lists not found, or `null`. */
+export function missingListsLine(missing: readonly string[]): string | null {
+  if (missing.length === 0) return null;
+  return `${missing.length === 1 ? 'A processor list is' : `${missing.length} processor lists are`} not found, so ${missing.length === 1 ? 'its' : 'their'} pieces show unchanged: ${missing.join(', ')}.`;
+}
+
+/** Minecraft's own data and templates for a version (kept for the run, one pair per version). */
+export interface VanillaReaders {
+  readonly data: VanillaDataReader | null;
+  readonly pieces: VanillaPieceReader;
+}
+
+const vanillaReaders = new Map<string, VanillaReaders>();
+
+/** The readers of Minecraft's own data and templates for a version, when this window has them. */
+export function vanillaReadersFor(mcVersion: string): VanillaReaders {
+  const msm = (globalThis as { msm?: unknown }).msm;
+  if (msm === undefined) return { data: null, pieces: NOT_SET_UP_VANILLA_PIECES };
+  let readers = vanillaReaders.get(mcVersion);
+  if (readers === undefined) {
+    readers = {
+      data: createVanillaDataReader({ mcVersion }),
+      pieces: createVanillaPieceReader({ mcVersion }),
+    };
+    vanillaReaders.set(mcVersion, readers);
+  }
+  return readers;
 }

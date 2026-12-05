@@ -8,6 +8,10 @@
  *   {@link BATCH_MS} or {@link BATCH_STEPS}, whichever comes first, and yields between batches so
  *   a `cancel` or a newer request is seen. A placed piece carries its blocks where they stand
  *   (every member of a list element, B712) and the two jigsaw blocks that met.
+ * - **For a ground** (B642): a job with `ground` (Try it's **Walk in it** and the pieces on My
+ *   world generation) has each member's template, or the piece's one template, run through its own
+ *   processor list before its blocks are worked out, so the ground shows the processed building.
+ *   The assembly view's jobs carry no `ground` and are unchanged.
  * - **Templates kept by key.** A template arrives with a key that changes when it does; the
  *   worker hands the assembler the same object for the same key, so the engine's per-template
  *   work (its jigsaws and boxes for the four turns) is done once.
@@ -20,6 +24,7 @@ import { jigsawState, type PiecePart, partsCells } from './cells';
 import type {
   AssembledPiece,
   AssemblyAnswer,
+  AssemblyJob,
   AssemblyRequest,
   AssemblyStep,
   JigsawStructureData,
@@ -46,7 +51,23 @@ export const TYPES_MATCH_ENGINE: [
 export type AssemblyEngine = Pick<
   typeof terrain,
   'assembleSteps' | 'pieceJigsaws' | 'pieceOrigin' | 'rotateVec'
->;
+> &
+  Partial<Pick<typeof terrain, 'processTemplate'>>;
+
+/**
+ * What a ground's assembly adds to a job (B642): the processor lists its pieces name, by
+ * namespaced id, as the data holds them (`{ processors: [...] }`). A list not given leaves its
+ * pieces unprocessed (the caller says so).
+ */
+export interface GroundExtras {
+  readonly processorLists: Readonly<Record<string, unknown>>;
+}
+
+/** A job for a ground: the assembly view's job with {@link GroundExtras}. */
+export type GroundAssemblyJob = AssemblyJob & { readonly ground?: GroundExtras };
+
+/** The world a ground's processors see: nothing known (on land they are about right). */
+const NO_WORLD: terrain.ProcessorWorld = { blockAt: () => null, surfaceAt: () => null };
 
 /** Answers are sent at least this often while an assembly runs. */
 export const BATCH_MS = 16;
@@ -102,9 +123,33 @@ export function createAssemblyHost(
   let kept = new Map<string, terrain.PieceTemplate>();
   let current = 0;
 
-  const start = (token: number, job: Extract<AssemblyRequest, { kind: 'assemble' }>['job']) => {
+  const start = (token: number, job: GroundAssemblyJob) => {
     current = token;
     const began = now();
+    const seed = seedBigint(job.seed);
+    const ground = job.ground;
+    /** A template run through its processor list for a ground, else itself. */
+    const processed = (
+      template: terrain.PieceTemplate,
+      listId: string | null,
+      rotation: terrain.PieceRotation,
+      origin: readonly [number, number, number],
+    ): terrain.PieceTemplate => {
+      if (ground === undefined || listId === null || engine.processTemplate === undefined) {
+        return template;
+      }
+      const list = ground.processorLists[listId];
+      if (list === undefined || template.blocks === null) return template;
+      const result = engine.processTemplate({
+        template,
+        list,
+        rotation,
+        origin: [origin[0], origin[1], origin[2]],
+        seed,
+        world: NO_WORLD,
+      });
+      return { ...template, blocks: result.after, palette: result.palette };
+    };
     const nextKept = new Map<string, terrain.PieceTemplate>();
     const templates = new Map<string, terrain.PieceTemplate>();
     for (const [id, { key, template }] of Object.entries(job.templates)) {
@@ -117,7 +162,7 @@ export function createAssemblyHost(
       structure: job.structure,
       pools: (id) => job.pools[id] ?? null,
       templates: (id) => templates.get(id) ?? null,
-      seed: seedBigint(job.seed),
+      seed,
       origin: job.origin,
       pieceLimit: job.pieceLimit,
     });
@@ -141,10 +186,18 @@ export function createAssemblyHost(
           const t = templates.get(member.template);
           if (t === undefined) continue;
           const at = { box: member.box, rotation: piece.rotation };
-          parts.push({ template: t, origin: engine.pieceOrigin(at, t.size) });
+          const origin = engine.pieceOrigin(at, t.size);
+          parts.push({
+            template: processed(t, member.processors, piece.rotation, origin),
+            origin,
+          });
         }
       } else if (template !== null) {
-        parts.push({ template, origin: engine.pieceOrigin(piece, template.size) });
+        const origin = engine.pieceOrigin(piece, template.size);
+        parts.push({
+          template: processed(template, piece.processors, piece.rotation, origin),
+          origin,
+        });
       }
       const lead = { box: piece.members?.[0]?.box ?? piece.box, rotation: piece.rotation };
       placed[piece.index] = { piece, template, lead };

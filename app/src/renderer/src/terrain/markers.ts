@@ -428,7 +428,9 @@ export function markerStarts(input: MarkerStartsInput): MarkerStartsResult {
     let y = height.y;
     let aboutRight = !height.exact;
     if (typeof json.project_start_to_heightmap === 'string') {
-      const surface = input.surfaceAt(marker.x, marker.z);
+      // The game reads the height map at the start piece's middle; the start corner is inside
+      // or beside that piece, so its column stands in for it before the piece is turned.
+      const surface = input.surfaceAt(startX, startZ);
       y += surface ?? input.heights.seaLevel;
       aboutRight = true;
     }

@@ -38,8 +38,10 @@
 import type { Project, ResourceLocation } from '@msm/core';
 import { SCRIPT_API } from '@msm/plugin-scripting';
 import {
+  assembledGround,
   type BlockState,
   blockIdOf,
+  type GamesGroundMade,
   type GroundBlocks,
   type GroundKind,
   type PointedAt,
@@ -89,12 +91,14 @@ import { fluidLooks } from './fluids/fluid-pass';
 import { bucketThings } from './fluids/things';
 import { GroundPicker, useGeneratedGround } from './GroundPicker';
 import {
+  assembledGamesGround,
   describeGround,
   GROUND_CHOICES,
   type GroundChoice,
   gamesGroundFor,
   gamesProjectOf,
   groundBlocksFor,
+  jigsawStructures,
   projectHasGames,
   withAreaOutline,
   worldAreaLine,
@@ -134,12 +138,15 @@ import {
 import { projectSkies } from './render/sky';
 import { TryItScene } from './render/TryItScene';
 import {
+  assembleForGround,
   type LoweringSession,
+  missingListsLine,
   ruleBooksOf,
   SessionFiles,
   type TranspileOutcome,
   TryItArea,
   type TryItScripts,
+  vanillaReadersFor,
 } from './session-source';
 import { StateReadout, type TryItReadout } from './state-readout';
 import { MerchantScreen } from './traders/MerchantScreen';
@@ -416,11 +423,34 @@ export default function TryItView(props: TryItViewProps) {
   // A Studio's Walk in it (B587): open the picker on My world generation, on its world.
   const groundRequest = useTryItStore((state) => state.groundRequest);
   const [requestedSource, setRequestedSource] = useState<string | null>(null);
+  // B642: the assembly view's Walk in it: the building at once, or the picker on it first when
+  // the area has something to lose.
+  const [requestedBuilding, setRequestedBuilding] = useState<string | undefined>(undefined);
+  const applyRef = useRef<((choice: GroundChoice) => Promise<void>) | null>(null);
   useEffect(() => {
     if (groundRequest === null || area === null) return;
     useTryItStore.getState().clearGroundRequest();
-    setRequestedSource(groundRequest.sourceKey);
-    setGroundsOpen(groundRequest.kind);
+    if (groundRequest.kind === 'generated') {
+      setRequestedSource(groundRequest.sourceKey);
+      setGroundsOpen(groundRequest.kind);
+      return;
+    }
+    if (area.hasChanges) {
+      setRequestedBuilding(`jigsaw:${groundRequest.structure}`);
+      setGroundsOpen('structure');
+      return;
+    }
+    const choice: GroundChoice = {
+      kind: 'structure',
+      structure: groundRequest.structure,
+      jigsaw: true,
+      seed: groundRequest.seed,
+    };
+    applyRef
+      .current?.(choice)
+      .catch((failure: unknown) =>
+        setError(failure instanceof Error ? failure.message : String(failure)),
+      );
   }, [groundRequest, area]);
   // The chat box (B463): closed, or open with its first line.
   const [chat, setChat] = useState<ChatState>(null);
@@ -579,6 +609,11 @@ export default function TryItView(props: TryItViewProps) {
   // The games grounds' buildings and start (B558), read only while the ground picker is open.
   const pickerGames = useMemo(
     () => (groundsOpen === null ? null : gamesProjectOf(project)),
+    [groundsOpen, project],
+  );
+  // B642: the project's jigsaw structures, assembled, under One of my buildings.
+  const pickerJigsaws = useMemo(
+    () => (groundsOpen === null ? [] : jigsawStructures(project)),
     [groundsOpen, project],
   );
   const sky = skies.find((one) => one.dimension === skyChoice) ?? null;
@@ -854,6 +889,51 @@ export default function TryItView(props: TryItViewProps) {
     ...(props.onSetUpVanilla === undefined ? {} : { onSetUp: props.onSetUpVanilla }),
   });
 
+  /**
+   * A jigsaw structure's assembly as the ground (B642, ADR 0122 D8): assembled in the structures
+   * worker, each member with its own processors, flattened and cut around the start piece.
+   */
+  const assembledChoice = async (
+    choice: Extract<GroundChoice, { kind: 'structure' }>,
+    progress: (text: string) => void,
+  ): Promise<GamesGroundMade | string> => {
+    if (area === null) return 'The test area is not ready yet.';
+    const element = project?.namespaces
+      .flatMap((namespace) => namespace.elements)
+      .find((one) => one.id === choice.structure && one.kind === 'minecraft:worldgen/structure');
+    if (project === null || element === undefined) {
+      return 'That structure is no longer in your project. Choose another.';
+    }
+    progress('Putting the building together…');
+    const readers = vanillaReadersFor(area.target.mcVersion);
+    const started = performance.now();
+    const assembly = await assembleForGround({
+      project,
+      structureJson: element.data,
+      origin: [0, 0, 0],
+      seed: choice.seed ?? '0',
+      vanilla: readers.data,
+      pieces: readers.pieces,
+    });
+    if (assembly === null) {
+      return 'That structure is not put together from pools, so it cannot be the ground.';
+    }
+    const ground = assembledGround(assembly.pieces);
+    const made = assembledGamesGround(choice.structure, ground, {
+      stoppedAtLimit: assembly.stoppedAtLimit,
+    });
+    const extra: string[] = [];
+    const missing = missingListsLine(assembly.missingLists);
+    if (missing !== null) extra.push(missing);
+    if (assembly.vanillaNotSetUp) {
+      extra.push(
+        "It names Minecraft's own pieces: set up the Minecraft folder to see them (they are left out here).",
+      );
+    }
+    extra.push(`Put together in ${Math.round(performance.now() - started)} ms.`);
+    return { ...made, plan: { ...made.plan, lines: [...made.plan.lines, ...extra] } };
+  };
+
   /** Makes or reads a ground and loads it into the area (the picker's "Use this ground"). */
   const applyGround = async (
     choice: GroundChoice,
@@ -872,7 +952,10 @@ export default function TryItView(props: TryItViewProps) {
       // The games grounds (B558): the plan sets the area's corner and the mock first join.
       progress('Making the ground…');
       const games = gamesProjectOf(project);
-      const made = gamesGroundFor(choice, games);
+      const made =
+        choice.kind === 'structure' && choice.jigsaw === true
+          ? await assembledChoice(choice, progress)
+          : gamesGroundFor(choice, games);
       if (typeof made === 'string') throw new Error(made);
       area.source.games.setProject(games);
       // B744: a placed template brings its block entities (a command block's command).
@@ -907,6 +990,8 @@ export default function TryItView(props: TryItViewProps) {
     look.current = { yaw: look.current.yaw, pitch: 0 };
     wrapperRef.current?.focus({ preventScroll: true });
   };
+
+  applyRef.current = (choice) => applyGround(choice);
 
   const choose = async (thing: TryItThing): Promise<void> => {
     if (thing.kind === 'prop') await loadVanillaStates([thing.id]);
@@ -1664,10 +1749,13 @@ export default function TryItView(props: TryItViewProps) {
                   }
             }
             games={pickerGames}
+            jigsaws={pickerJigsaws}
+            {...(requestedBuilding === undefined ? {} : { initialBuilding: requestedBuilding })}
             onApply={applyGround}
             onClose={() => {
               setGroundsOpen(null);
               setRequestedSource(null);
+              setRequestedBuilding(undefined);
               wrapperRef.current?.focus({ preventScroll: true });
             }}
           />

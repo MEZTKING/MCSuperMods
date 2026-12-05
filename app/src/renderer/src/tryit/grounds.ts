@@ -81,8 +81,12 @@ export type GroundChoice =
   | { readonly kind: 'void' }
   | {
       readonly kind: 'structure';
-      /** The structure template's id. */
+      /** The structure template's id, or with `jigsaw` the jigsaw structure's id. */
       readonly structure: string;
+      /** B642: the structure is a jigsaw structure, assembled from its pools. */
+      readonly jigsaw?: boolean;
+      /** B642: the seed of MSM's own picks (4L1), as typed; `0` when not given. */
+      readonly seed?: string;
     };
 
 /** One world of the project a generated ground can be cut from. */
@@ -173,7 +177,9 @@ export function describeGround(choice: GroundChoice): string {
     case 'void':
       return 'Empty sky';
     case 'structure':
-      return `${idWords(choice.structure)}`;
+      return choice.jigsaw === true
+        ? `${idWords(choice.structure)}, put together (seed ${choice.seed ?? '0'})`
+        : `${idWords(choice.structure)}`;
   }
 }
 

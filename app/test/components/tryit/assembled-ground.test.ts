@@ -352,7 +352,7 @@ describe('pieces where the markers stand (B642, reserve B595)', () => {
       vanilla: null,
       window: WINDOW,
       heights: HEIGHTS,
-      surfaceAt: (x, z) => (x === 24 && z === 24 ? 70 : 66),
+      surfaceAt: (x, z) => (x === 16 && z === 16 ? 70 : 66),
     });
     expect(result.starts.map((s) => s.origin)).toEqual([
       [16, 70, 16],

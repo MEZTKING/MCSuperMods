@@ -14,6 +14,9 @@
  * list with each refusal's reason; the 3D view of the pieces shown on a flat floor (4L5), or
  * without WebGL the step list alone. An assembly stops at 500 pieces, and the user can raise the
  * limit (4L9). Minecraft's own pieces need the Minecraft folder (4L3: the set-up banner).
+ *
+ * A jigsaw structure's view has **Walk in it** (B642, ADR 0122 D8): Try it opens with this
+ * assembly, at this seed, as its ground (`tryit/tryit-store.ts` `walkInAssembled`).
  */
 
 import {
@@ -30,6 +33,8 @@ import { Button } from '../../../components/ui/Button';
 import { usePlain } from '../../../components/ui/MoreOptions';
 import { createVanillaJsonCache } from '../../../preview/model-chain';
 import { hasWebGL } from '../../../preview/webgl';
+import { useUiStore } from '../../../store/ui-store';
+import { useTryItStore } from '../../../tryit/tryit-store';
 import { assetReader } from '../../existing/bundle-host';
 import { resourceFoldersOf } from '../../frame/item-picture';
 import { LiveViewFrame } from '../../frame/LiveViewFrame';
@@ -128,6 +133,8 @@ function Assembly(
     readonly structure: JigsawStructureData;
     readonly title: string;
     readonly depthPicker?: ReactNode;
+    /** Walk in it (B642): a structure's view only. */
+    readonly walkIn?: () => void;
   },
 ) {
   const { project, structure, vanilla, preferences, onPreferences } = props;
@@ -297,6 +304,16 @@ function Assembly(
             <Button data-testid="assembly-start-over" onClick={startOver} disabled={total === 0}>
               Start over
             </Button>
+            {props.walkIn !== undefined && (
+              <Button
+                data-testid="assembly-walk-in"
+                onClick={props.walkIn}
+                disabled={!run.done || total === 0}
+                title="Opens Try it with this building, at this seed, as the ground"
+              >
+                Walk in it
+              </Button>
+            )}
             <span data-testid="assembly-count" className="text-xs text-muted tabular-nums">
               {run.done ? `${shown} of ${total} pieces` : `${shown} pieces so far`}
             </span>
@@ -393,7 +410,14 @@ function StructureAssembly(props: LiveViewProps) {
       </LiveViewFrame>
     );
   }
-  return <Assembly {...props} structure={structure} title="Assembled" />;
+  const id = props.element.id;
+  const seed = props.preferences.seed;
+  const walkIn = (): void => {
+    // Leaving the element closes the preview panel, as the world map's Walk in it does.
+    useUiStore.getState().select(null);
+    useTryItStore.getState().walkInAssembled(id, seed);
+  };
+  return <Assembly {...props} structure={structure} title="Assembled" walkIn={walkIn} />;
 }
 
 /** The view of a template pool or a structure; see the module comment. */

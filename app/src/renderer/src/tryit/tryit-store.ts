@@ -44,11 +44,22 @@ function writeStored(state: Pick<TryItState, 'cardSeen' | 'smaller'>): void {
 }
 
 /** What {@link TryItState.groundRequest} asks for. */
-export interface GroundRequest {
-  readonly kind: 'generated';
-  /** The world's key as the picker lists it (`dimension:<id>`, `preset:<id>:<dim>`), or `null`. */
-  readonly sourceKey: string | null;
-}
+export type GroundRequest =
+  | {
+      readonly kind: 'generated';
+      /** The world's key as the picker lists it (`dimension:<id>`, `preset:<id>:<dim>`), or `null`. */
+      readonly sourceKey: string | null;
+    }
+  | {
+      /** B642: a jigsaw structure's assembly as the ground (the assembly view's Walk in it). */
+      readonly kind: 'assembled';
+      /** The structure's id. */
+      readonly structure: string;
+      /** The seed the view showed, as typed. */
+      readonly seed: string;
+      /** No world to cut land from (kept so every request reads `sourceKey`). */
+      readonly sourceKey: null;
+    };
 
 // --- B742: what a Studio asks Try it to play once the area is ready (`play-request.ts`). ---
 /** A story started at a step (its lines run as the player), or a game's round watched. */
@@ -81,6 +92,8 @@ export interface TryItState {
   openView(): void;
   /** Opens the view with the ground picker on My world generation (`sourceKey`: the world). */
   walkIn(sourceKey: string | null): void;
+  /** Opens the view and loads a jigsaw structure's assembly as the ground (B642). */
+  walkInAssembled(structure: string, seed: string): void;
   /** Forgets the request once the view has opened its picker. */
   clearGroundRequest(): void;
   close(): void;
@@ -115,6 +128,9 @@ export const useTryItStore = create<TryItState>((set, get) => ({
   },
   walkIn(sourceKey) {
     set({ open: true, groundRequest: { kind: 'generated', sourceKey } });
+  },
+  walkInAssembled(structure, seed) {
+    set({ open: true, groundRequest: { kind: 'assembled', structure, seed, sourceKey: null } });
   },
   clearGroundRequest() {
     set({ groundRequest: null });
