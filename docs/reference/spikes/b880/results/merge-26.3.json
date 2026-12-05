@@ -1,0 +1,202 @@
+{
+ "version": "26.3",
+ "games": [
+  "lifesteal",
+  "spleef",
+  "parkour"
+ ],
+ "spleef_moved_east": 200,
+ "file_collisions": [
+  {
+   "file": "msm_night/advancement/msm_games/first_join.json",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "same"
+  },
+  {
+   "file": "msm_night/function/msm_games/world_setup/first_join.mcfunction",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "kept parkour's (last wins)"
+  },
+  {
+   "file": "msm_night/function/msm_games/world_setup/world_start.mcfunction",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "kept parkour's (last wins)"
+  },
+  {
+   "file": "msm_night/function/msm_games/world_setup/load.mcfunction",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "same"
+  },
+  {
+   "file": "msm_night/tags/function/msm_games/load.json",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "tag values merged"
+  },
+  {
+   "file": "msm_night/tags/function/msm_games/tick.json",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "tag values merged"
+  },
+  {
+   "file": "minecraft/tags/function/load.json",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "same"
+  },
+  {
+   "file": "minecraft/tags/function/tick.json",
+   "games": [
+    "lifesteal",
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "same"
+  },
+  {
+   "file": "msm_night/function/msm_games/world_setup/start.mcfunction",
+   "games": [
+    "spleef",
+    "parkour"
+   ],
+   "resolution": "kept parkour's (last wins)"
+  }
+ ],
+ "shared_names": [
+  {
+   "what": "gamerule",
+   "name": "block_drops",
+   "games": [
+    "spleef=false",
+    "spleef=true"
+   ]
+  },
+  {
+   "what": "gamerule",
+   "name": "fall_damage",
+   "games": [
+    "parkour=false"
+   ]
+  },
+  {
+   "what": "gamerule",
+   "name": "immediate_respawn",
+   "games": [
+    "parkour=false",
+    "parkour=true"
+   ]
+  },
+  {
+   "what": "gamerule",
+   "name": "respawn_radius",
+   "games": [
+    "lifesteal=0",
+    "parkour=0",
+    "spleef=0"
+   ]
+  },
+  {
+   "what": "gamerule",
+   "name": "spawn_monsters",
+   "games": [
+    "parkour=false",
+    "spleef=false"
+   ]
+  },
+  {
+   "what": "objective",
+   "name": "msm_night.msm_deaths",
+   "games": [
+    "lifesteal",
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "objective",
+   "name": "msm_night.msm_died",
+   "games": [
+    "lifesteal",
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "objective",
+   "name": "msm_night.msm_game",
+   "games": [
+    "lifesteal",
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "storage",
+   "name": "msm_night:msm_games",
+   "games": [
+    "lifesteal",
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "world",
+   "name": "defaultgamemode",
+   "games": [
+    "lifesteal",
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "world",
+   "name": "difficulty",
+   "games": [
+    "lifesteal",
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "world",
+   "name": "setworldspawn",
+   "games": [
+    "parkour",
+    "spleef"
+   ]
+  },
+  {
+   "what": "world",
+   "name": "worldborder",
+   "games": [
+    "lifesteal"
+   ]
+  }
+ ]
+}

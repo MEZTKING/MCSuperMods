@@ -13927,3 +13927,21 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 - The main session: file the draft amendment to ADR 0132 as Proposed, point `docs/HANDOFF.md` "Next" at section 6c, then start B880 alone (wave C0). Its report amends section 6c before B881 and B882 start.
 - Not in the same wave as B881: Plan C's B782 and B785 (they own `target.ts` and `games.mcdoc`).
 - Nothing waits for the user; batch 2's in-game checks (HANDOFF item 38) stay open and do not block.
+
+## 2026-12-05 — executor — B880 Spike 3
+
+**What**
+- Brief B880 (`docs/PLAN-game-studio.md` section 6c): the last six game types and several games on one data pack, measured on Fabric dedicated servers for 26.3 and 26.4-snapshot-7 with stand-in players. Answers K35 to K50, limits GL27 to GL44, the forms for B881 and the sim lines for B882 in `docs/reference/spikes/b880/README.md`; drivers and the spike's pack generator in `spike-src/`, raw results in `results/`. No product code changed.
+- Both targets answered every question the same way. Flag, hill, kit choice, mines, selling, ranks and own islands all play as a plain data pack; every new tick stays under 1.0 ms with 16 to 24 players (flag 0.11 ms, a sell area 0.75 ms with 20 players inside, twelve held-game guards 0.02 ms).
+- Offline check of every hand-written line through `@msm/schemas/mcfunction`: 235 files, 1,417 lines, 0 problems on both targets (macro lines are not checked).
+- Section 6c amended: B880's answers, the Duels and Prison rows, E1 to E4's verdicts, B881's form list with a `between_rounds` hook, a queue tag and a per-game score, B883's and B888's scope, and notes for draft amendments D10 and D12.
+
+**Decisions**
+- E1 go: Prison plays without mods (mines by `place template` with integrity, not `place jigsaw`; selling by `clear`'s count; ranks as a fixed number format).
+- K47 no-go: two games at once in one world leak game rules, the border, the world spawn and the difficulty even when every selector is narrowed; B895 is not run, a world per match stays Paper's.
+- K37: a series needs one engine change, a hook between `reset` and `start` that can end the match, plus a "who plays" hook or queue tag for duels.
+- Found: a player who joins mid-round is not left a spectator (the world setup's first join runs after the game's `late`), a batch 2 bug in every game with a world setup; six of the twelve built games leave the border, display slots, spawn points or villagers behind after a round.
+
+**Next**
+- The main session reviews the 6c changes and the draft amendment notes, then starts B881 and B882.
+- B883 (or whoever owns `first-join.ts`) fixes the late joiner's game mode; the hand-back of K46 joins the round engine's reset.
