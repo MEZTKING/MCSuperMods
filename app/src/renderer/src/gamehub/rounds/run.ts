@@ -75,7 +75,7 @@ const READY_GAP_TICKS = 5;
 /** The test area's size across and up (`@msm/sim`'s `AREA_SIZE_X`, `AREA_SIZE_Y`). */
 const AREA_ACROSS = 48;
 /** How far below the game's lowest place the area's floor lies, so falls have room. */
-const ROOM_BELOW = 12;
+export const ROOM_BELOW = 12;
 
 /** Chat colours that are also dye colours, for the beds the runner puts down. */
 const BED_COLOURS = new Set(['black', 'gray', 'blue', 'green', 'red', 'yellow', 'white']);

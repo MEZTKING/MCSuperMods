@@ -10,17 +10,15 @@
  */
 
 import { basesOf, flagsOf, mechanicOf, type RoundFacts, type WorldPos } from './facts';
+import { ROOM_BELOW } from './run';
 import { idWords, numberIn, type RoundScript, type RoundScriptStep } from './script';
 
 /** Whether the round is registered: `true` since B884. */
 export const CAPTURE_THE_FLAG_ROUND_LISTED = true;
 
-/** The room the test area keeps below its lowest place (`run.ts`'s `ROOM_BELOW`). */
-const ROOM_BELOW_AREA = 12;
-
 /**
  * The places of a team field for the test area, lifted so its floor is the field's grass. The
- * area keeps {@link ROOM_BELOW_AREA} blocks below its lowest place, and a live round in the Studio
+ * area keeps {@link ROOM_BELOW} blocks below its lowest place, and a live round in the Studio
  * places none of the world's buildings (it lowers the game and its pieces), so the area's floor
  * is all the ground players have; the team fields' players stand on the field, at the lowest of
  * these places, so each is given at least that many blocks higher: the floor then lies where the
@@ -29,7 +27,7 @@ const ROOM_BELOW_AREA = 12;
 export function liftedToStand(places: readonly WorldPos[]): WorldPos[] {
   if (places.length === 0) return [];
   const stand = Math.min(...places.map((one) => one[1]));
-  return places.map(([x, y, z]) => [x, Math.max(y, stand + ROOM_BELOW_AREA), z] as const);
+  return places.map(([x, y, z]) => [x, Math.max(y, stand + ROOM_BELOW), z] as const);
 }
 
 /** Ticks for one run from a base to the other and back (two runs of about 30 blocks). */
