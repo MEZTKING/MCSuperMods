@@ -14075,3 +14075,22 @@ Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping
 - B890: record `block_drops` and `immediate_respawn` before the floor and checkpoints turn them (they go back to vanilla's value now).
 - B882 (sim): answer `gamerule <rule>` for a rule never set with vanilla's default.
 - A brief owning the Studio's sections: a place for `keeps`, then `KEEPS_LISTED` true.
+## 2026-12-05 — executor — B888 Type: Prison
+
+What:
+- Games plugin: the `mines`, `selling` and `ranks` mechanics lowered and checked (K39 to K41): mines that fill up again on a clock or by a share with weighted blocks (the mines' own templates and a corner expander), selling by `/trigger`, by the sell area or by a trader who stands still, ranks bought with the money, with a colour, a kit, rank-locked mines and a last rank that sets the player free. A closed mine's check box now reaches one block above the mine, so a player standing on it is moved off too.
+- Library: the Prison starter (a yard, three mines, a sell pad, four ranks, the mod form), its example Stone Yard, the card, the arena and the mirror at `examples/games/prison/`.
+- App: the **Mines**, **Selling** and **Ranks** sections (all listed). Their live views come from one practice round played headless on the game's lowered files (`prison-round.ts`). Mines shows each mine's mix, a side picture with how full it is and the seconds to its next refill, with a slider over the round. Selling shows the price list as a player reads it, what a stack brings and the money sidebar. Ranks shows the ladder with each practice player's money and rank, and the sales and rank-ups line by line. Prison's round script (`gamehub/rounds/prison.ts`) mines, sells both ways, is refused a rank-up, is put off a locked mine and plays until Alex reaches the last rank. `round-play.ts` copies the mines' area corners and hands the mine templates to the simulation.
+- Checks: games suite 641 passed (batch3-prison 43, community-games-prison 8); library 2,458 passed, 45 skipped; exporters 1,779 passed, 7 skipped; `sections-prison` 13; the app suite 6,091 passed, 6 failed (all from the new starter, in files B893 owns: see Next); `tools/check-project` on Stone Yard passes on both targets; `pnpm typecheck`; biome on the changed files.
+- Tick cost with seven practice players: mean 29.8, most 220 commands a tick over 1,200 ticks.
+- First paint went from 5,440,825 B to 5,474,259 B (100 files). The growth is the library starter and the games lowering; the sections stay in the lazy Game Studio chunk.
+- Screenshots at 1280 and 1920, scale 2, are in the scratchpad's `shots/B888/` (temporary harness, removed).
+
+Decisions:
+- The mines and the money are drawn in the sections' live views, not in `RoundView.tsx` (not this brief's file).
+- The first pass of the round mines half of Mine A, so the mine refills and the walk never sticks in a part-mined pit.
+
+Next:
+- B881's files: register `minesAreaExpander` in the games plugin's `projectExpanders`, and add `from?`/`to?` to `struct Mine` in `games.mcdoc`. Until then, the export writes no mine boxes outside the app's round.
+- B893's files: Prison in `showcase/flow-clips.ts` `FLOW_CARDS`, `golden-queries.json` ("prison" and "rank up" now find the starter), and the AI prompt's game type list.
+- B889/B890: the round view's marks for mines and money. B891: parity and the 16-stand-in timing.
