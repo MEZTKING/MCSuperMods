@@ -24,7 +24,6 @@ import {
   ImportFilesDialog,
 } from '../../src/renderer/src/components/ImportFilesDialog';
 import type { InstallTargetOption } from '../../src/renderer/src/components/install-target';
-import { ModpacksDialog } from '../../src/renderer/src/components/ModpacksDialog';
 import { PluginExportDialog } from '../../src/renderer/src/components/PluginExportDialog';
 import {
   RENAME_TITLE,
@@ -40,6 +39,7 @@ import {
   UpgradeTargetDialog,
 } from '../../src/renderer/src/components/UpgradeTargetDialog';
 import { USAGES_TITLE, UsagesDialog } from '../../src/renderer/src/components/UsagesDialog';
+import { ModpackStudio } from '../../src/renderer/src/modpacks/ModpackStudio';
 import type { ProjectSession } from '../../src/renderer/src/session/project-session';
 import type { InstanceOfferInput } from '../../src/renderer/src/store/instances-store';
 import type {
@@ -280,7 +280,7 @@ const DIALOGS: {
   {
     name: 'Modpacks',
     render: () => (
-      <ModpacksDialog
+      <ModpackStudio
         session={{} as ProjectSession}
         modpacks={modpacks}
         testInMinecraft={{} as PlatformAdapter['testInMinecraft']}
@@ -432,7 +432,9 @@ describe('the dialogs in plain words (plan B716)', () => {
     for (const dialog of DIALOGS) {
       render(dialog.render());
       await dialog.ready?.();
-      const heading = within(screen.getByRole('dialog')).getAllByRole('heading')[0] as HTMLElement;
+      // The Modpack Studio is a view in the editor area since B750, not a dialog.
+      const box = screen.queryByRole('dialog') ?? document.body;
+      const heading = within(box).getAllByRole('heading')[0] as HTMLElement;
       if (dialog.name !== 'Export Java project') {
         expect(heading.textContent?.toLowerCase(), dialog.name).not.toContain('project');
       }

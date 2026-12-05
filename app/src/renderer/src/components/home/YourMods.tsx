@@ -64,15 +64,24 @@ export interface YourModsProps {
   readonly testVersions?: boolean;
 }
 
-/** A card's picture: the mod's own, else its monogram. */
-function ModPicture(props: { name: string; picture: string | null; index: number }) {
+/**
+ * A card's picture: the mod's own, else its monogram. Also drawn by the Modpack Studio's member
+ * cards (B750), which pass their own `testId`.
+ */
+export function ModPicture(props: {
+  name: string;
+  picture: string | null;
+  index: number;
+  testId?: string;
+}) {
+  const testId = props.testId ?? `home-recent-picture-${props.index}`;
   if (props.picture !== null) {
     return (
       <img
         src={props.picture}
         alt=""
         className="size-16 shrink-0 rounded object-cover object-top [image-rendering:pixelated]"
-        data-testid={`home-recent-picture-${props.index}`}
+        data-testid={testId}
         data-picture="own"
       />
     );
@@ -86,7 +95,7 @@ function ModPicture(props: { name: string; picture: string | null; index: number
         background: `linear-gradient(135deg, hsl(${hue} 55% 42%), hsl(${(hue + 40) % 360} 55% 30%))`,
         textShadow: '2px 2px 0 rgb(0 0 0 / 0.45)',
       }}
-      data-testid={`home-recent-picture-${props.index}`}
+      data-testid={testId}
       data-picture="monogram"
     >
       {monogram(props.name)}

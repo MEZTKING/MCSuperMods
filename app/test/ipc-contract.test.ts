@@ -827,6 +827,31 @@ const samples: Record<
     ],
     response: [[{ path: 'msm.project.json', data: bytes }], [{ path: 'x', data: 'text' }]],
   },
+  [InvokeChannels.modpacksMemberSummary]: {
+    request: [
+      { root: '/m/pack', path: '../ruby' },
+      { root: '/m/pack', path: '' },
+    ],
+    response: [
+      {
+        things: 3,
+        picture: null,
+        pictureFrom: null,
+        target: 'mc-26.3',
+        modId: 'ruby_mod',
+        modName: 'Ruby Mod',
+        modVersion: '1.2.0',
+      },
+      {
+        things: -1,
+        picture: null,
+        pictureFrom: null,
+        modId: null,
+        modName: null,
+        modVersion: null,
+      },
+    ],
+  },
   [InvokeChannels.modpacksLookupMod]: {
     request: [
       { input: 'sodium', gameVersion: '26.3' },

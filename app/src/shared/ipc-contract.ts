@@ -2299,6 +2299,20 @@ export const ipcContract = {
       .array(z.object({ path: z.string().min(1).max(1024), data: bytes }).strict())
       .max(20_000),
   },
+  [InvokeChannels.modpacksMemberSummary]: {
+    request: z.object({ root: absolutePath, path: z.string().min(1).max(1024) }).strict(),
+    response: z
+      .object({
+        things: z.number().int().min(0),
+        picture: bytes.nullable(),
+        pictureFrom: z.enum(['pack', 'texture']).nullable(),
+        target: z.string().max(64).optional(),
+        modId: z.string().max(256).nullable(),
+        modName: z.string().max(1024).nullable(),
+        modVersion: z.string().max(256).nullable(),
+      })
+      .strict(),
+  },
   [InvokeChannels.modpacksLookupMod]: {
     request: z
       .object({ input: z.string().min(1).max(512), gameVersion: z.string().min(1).max(64) })

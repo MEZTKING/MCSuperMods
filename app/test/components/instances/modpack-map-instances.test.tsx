@@ -11,12 +11,12 @@ import ExportMapDialog, {
   type SavedMap,
 } from '../../../src/renderer/src/components/ExportMapDialog';
 import { PLAIN_PLAY_WORDS } from '../../../src/renderer/src/components/instances/PlainPlay';
+import { ModpackStudio } from '../../../src/renderer/src/modpacks/ModpackStudio';
 import {
   MODPACK_TEST_WORDS,
-  ModpacksDialog,
   modpackTestMessage,
   offerModpackInstance,
-} from '../../../src/renderer/src/components/ModpacksDialog';
+} from '../../../src/renderer/src/modpacks/test-modpack';
 import type { MapContent, ProjectSession } from '../../../src/renderer/src/session/project-session';
 import type { InstanceOfferInput } from '../../../src/renderer/src/store/instances-store';
 import { useUiStore } from '../../../src/renderer/src/store/ui-store';
@@ -184,7 +184,7 @@ describe('Test modpack: the card before its own instance (B767)', () => {
         : { kind: 'cancelled' as const },
     );
     render(
-      <ModpacksDialog
+      <ModpackStudio
         session={{} as ProjectSession}
         modpacks={modpacks}
         testInMinecraft={{ runModpack } as unknown as PlatformAdapter['testInMinecraft']}

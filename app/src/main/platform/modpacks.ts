@@ -32,12 +32,14 @@ import {
 } from '@msm/interop';
 import type {
   ModpackListEntry,
+  ModpackMemberSummary,
   ModpackMemberView,
   ModpackView,
   ModrinthModLookup,
   ModrinthModUpdate,
   ProjectSnapshotFile,
 } from '../../shared/platform';
+import { readModInfo, readRecentSummary } from './recent-summary';
 import type { SettingsStore } from './settings';
 
 /** The project file a member folder must hold. */
@@ -58,6 +60,7 @@ export interface ModpackService {
   write(root: string, modpack: Modpack): Promise<ModpackView>;
   addProject(root: string, projectRoot: string | null): Promise<ModpackView | null>;
   readProject(root: string, path: string): Promise<ProjectSnapshotFile[]>;
+  memberSummary(root: string, path: string): Promise<ModpackMemberSummary>;
   lookupMod(input: string, gameVersion: string): Promise<ModrinthModLookup>;
   checkMods(sha1s: string[], gameVersion: string): Promise<ModrinthModUpdate[]>;
 }
@@ -167,6 +170,19 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
     return { root, modpack, members };
   };
 
+  /**
+   * The folder of member `path` of the remembered modpack `root`, or a thrown error: only members
+   * a remembered modpack lists are read, so the renderer cannot read arbitrary folders.
+   */
+  const knownMember = async (root: string, path: string): Promise<string> => {
+    const match = await known(root);
+    const modpack = await readFileOf(match);
+    if (!modpack.projects.some((entry) => entry.path === path)) {
+      throw new Error(`${path} is not a project of this modpack.`);
+    }
+    return memberRoot(match, path);
+  };
+
   const writeModpack = async (root: string, modpack: Modpack): Promise<void> => {
     // Round-trip through the parser so only a valid file is ever written.
     const text = serialiseModpack(parseModpack(serialiseModpack(modpack)));
@@ -253,12 +269,7 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
     },
 
     async readProject(root, path) {
-      const match = await known(root);
-      const modpack = await readFileOf(match);
-      if (!modpack.projects.some((entry) => entry.path === path)) {
-        throw new Error(`${path} is not a project of this modpack.`);
-      }
-      const folder = memberRoot(match, path);
+      const folder = await knownMember(root, path);
       if (!(await isFile(join(folder, PROJECT_FILE)))) {
         throw new Error(`The project ${path} was not found.`);
       }
@@ -288,6 +299,15 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
         if (await isDirectory(join(folder, name))) await walk(join(folder, name), name);
       }
       return files;
+    },
+
+    async memberSummary(root, path) {
+      const folder = await knownMember(root, path);
+      if (!(await isFile(join(folder, PROJECT_FILE)))) {
+        throw new Error(`The project ${path} was not found.`);
+      }
+      const [summary, mod] = await Promise.all([readRecentSummary(folder), readModInfo(folder)]);
+      return { ...summary, modId: mod.modId, modName: mod.name, modVersion: mod.version };
     },
 
     async lookupMod(input, gameVersion) {

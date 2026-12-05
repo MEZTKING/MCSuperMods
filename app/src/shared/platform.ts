@@ -1517,6 +1517,19 @@ export interface ModpackView {
   members: ModpackMemberView[];
 }
 
+/**
+ * What the Modpack Studio's card of a member mod shows (B750): its picture, thing count and
+ * target as Your mods reads them, and its `msm:mod` facts for "What players get".
+ */
+export interface ModpackMemberSummary extends RecentProjectSummary {
+  /** The `msm:mod` element's mod id, or `null` when the mod has none. */
+  modId: string | null;
+  /** The `msm:mod` element's name, or `null`. */
+  modName: string | null;
+  /** The `msm:mod` element's version, or `null`. */
+  modVersion: string | null;
+}
+
 /** A pinned Modrinth file plus what its version requires, for "Add mod from Modrinth…". */
 export interface ModrinthModLookup {
   file: ModpackMod;
@@ -2239,6 +2252,11 @@ export interface PlatformAdapter {
     addProject(root: string, projectRoot: string | null): Promise<ModpackView | null>;
     /** The read-only snapshot of member `path` (`msm.project.json`, `content/`, `assets/`). */
     readProject(root: string, path: string): Promise<ProjectSnapshotFile[]>;
+    /**
+     * The card facts of member `path` (B750): read from its folder without opening it, only for a
+     * member of a remembered modpack. Optional so that older test doubles may omit it.
+     */
+    memberSummary?(root: string, path: string): Promise<ModpackMemberSummary>;
     /** Looks a mod up on Modrinth for `gameVersion` and pins its newest Fabric file. */
     lookupMod(input: string, gameVersion: string): Promise<ModrinthModLookup>;
     /**

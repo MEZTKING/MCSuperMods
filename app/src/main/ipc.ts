@@ -228,6 +228,8 @@ export function createIpcHandlers(
       platform.modpacks.addProject(req.root, req.projectRoot),
     [InvokeChannels.modpacksReadProject]: (req) =>
       platform.modpacks.readProject(req.root, req.path),
+    [InvokeChannels.modpacksMemberSummary]: (req) =>
+      platform.modpacks.memberSummary(req.root, req.path),
     [InvokeChannels.modpacksLookupMod]: (req) =>
       platform.modpacks.lookupMod(req.input, req.gameVersion),
     [InvokeChannels.modpacksCheckMods]: (req) =>

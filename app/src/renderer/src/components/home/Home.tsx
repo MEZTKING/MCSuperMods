@@ -14,7 +14,7 @@
  *
  * Without a mod (ADR 0128 D5, ADR 0129 D5, the user's layout A): the hero (the product name, a
  * headline, the start actions and a picture), **Your mods** as cards when there are any
- * (`YourMods.tsx`), the gallery of everything that can be made in the showcase's place
+ * (`YourMods.tsx`), **Your modpacks** under it (`YourModpacks.tsx`, B750), the gallery of everything that can be made in the showcase's place
  * (`gallery/HomeGallery.tsx`, built by the host, Featured first and **More ideas** as its last
  * row, layout A). Test ids add `home-hero`, `home-hero-picture`.
  *
@@ -29,7 +29,11 @@ import type { Project } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
 import { Dices, FilePlus, FolderOpen } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
-import type { RecentProjectSummary, RecentProjectView } from '../../../../shared/platform';
+import type {
+  ModpackListEntry,
+  RecentProjectSummary,
+  RecentProjectView,
+} from '../../../../shared/platform';
 import type { ThingPictures } from '../thing-picker/ThingPicker';
 import { Button } from '../ui/Button';
 import { storeTagClass } from './gallery/card-style';
@@ -38,6 +42,7 @@ import { MyThings, type ThingPluginItem } from './MyThings';
 import { type PluginHomeCard, usePluginHomeRows } from './plugin-rows-store';
 import type { ThingCard } from './things';
 import type { ShownTile } from './tiles';
+import { YourModpacks } from './YourModpacks';
 import { YourMods } from './YourMods';
 
 /** Props of {@link Home}. */
@@ -69,6 +74,10 @@ export interface HomeProps {
   onShowRecentInFolder?(root: string): void;
   /** Reads a recent mod's picture and thing count for its card. */
   recentSummary?(root: string): Promise<RecentProjectSummary>;
+  /** The remembered modpacks for **Your modpacks** (B750); absent shows no such row. */
+  modpacks?: readonly ModpackListEntry[];
+  /** Opens the Modpack Studio, on the modpack in `root` when given (B750). */
+  onOpenModpack?(root: string | null): void;
   /** Every built-in target, for the cards' "Made for Minecraft X" (ADR 0136 D5). */
   targets?: readonly TargetFacts[];
   /** **Tell me about test versions of Minecraft**, for the cards' "can move to Y". */
@@ -223,6 +232,13 @@ export function Home(props: HomeProps) {
               {...(props.recentSummary === undefined ? {} : { summary: props.recentSummary })}
               {...(props.targets === undefined ? {} : { targets: props.targets })}
               testVersions={props.testVersions === true}
+            />
+          )}
+          {props.onOpenModpack !== undefined && props.modpacks !== undefined && (
+            <YourModpacks
+              modpacks={props.modpacks}
+              offerNew={recent.length > 0}
+              onOpen={props.onOpenModpack}
             />
           )}
           {props.showcase !== undefined && props.showcase !== null && (

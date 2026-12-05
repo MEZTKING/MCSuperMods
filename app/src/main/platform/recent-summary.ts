@@ -191,3 +191,53 @@ export async function readRecentSummary(root: string): Promise<RecentProjectSumm
   }
   return { things: sets.size + loose, picture: null, pictureFrom: null, ...made };
 }
+
+/** A mod's `msm:mod` facts as its content jar's `fabric.mod.json` will carry them (B750). */
+export interface ModInfo {
+  /** The mod id, or `null` when the mod has no `msm:mod` element (the jar then takes one from its name). */
+  modId: string | null;
+  /** The name players see in the launcher, or `null` (the project's name is used then). */
+  name: string | null;
+  /** The version players see, or `null` (the jar's default version then). */
+  version: string | null;
+}
+
+/** A string field of `data`, or `null`. */
+function textField(data: Record<string, unknown>, key: string): string | null {
+  const value = data[key];
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+/**
+ * The first `msm:mod` element of the mod in `root` (an absolute folder the caller has checked):
+ * `content/<ns>/mod/*.json`, the namespaces in their manifest order and the files by name. All
+ * `null` when there is none or it cannot be read.
+ */
+export async function readModInfo(root: string): Promise<ModInfo> {
+  const none: ModInfo = { modId: null, name: null, version: null };
+  for (const namespace of namespacesOf(await manifestOf(root))) {
+    const files: string[] = [];
+    await jsonFiles(join(root, 'content', namespace, 'mod'), { count: 16 }, files);
+    for (const file of files) {
+      try {
+        const parsed = JSON.parse(await readFile(file, 'utf8')) as {
+          kind?: unknown;
+          data?: unknown;
+        };
+        if (parsed.kind !== 'msm:mod') continue;
+        const data =
+          typeof parsed.data === 'object' && parsed.data !== null && !Array.isArray(parsed.data)
+            ? (parsed.data as Record<string, unknown>)
+            : {};
+        return {
+          modId: textField(data, 'mod_id'),
+          name: textField(data, 'name'),
+          version: textField(data, 'version'),
+        };
+      } catch {
+        // Unreadable: the next file.
+      }
+    }
+  }
+  return none;
+}

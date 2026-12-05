@@ -58,6 +58,44 @@ afterEach(async () => {
 });
 
 describe('modpack service', () => {
+  it('reads a member card: things, target and the mod element, only for a listed member (B750)', async () => {
+    const s = service();
+    const ruby = await project('ruby', {
+      'content/ruby/item/gem.json': '{"kind":"msm:item"}',
+      'content/ruby/block/ore.json': '{"kind":"msm:block"}',
+      'content/ruby/mod/mod.json': JSON.stringify({
+        kind: 'msm:mod',
+        data: { mod_id: 'ruby_mod', name: 'Ruby Mod', version: '2.1.0' },
+      }),
+    });
+    const plain = await project('plain');
+    picks.push(join(temp, 'pack'));
+    await s.create('Pack', 'mc-26.3');
+    await s.addProject(join(temp, 'pack'), ruby);
+    await s.addProject(join(temp, 'pack'), plain);
+    const card = await s.memberSummary(join(temp, 'pack'), '../ruby');
+    expect(card).toMatchObject({
+      things: 2,
+      picture: null,
+      target: 'mc-26.3',
+      modId: 'ruby_mod',
+      modName: 'Ruby Mod',
+      modVersion: '2.1.0',
+    });
+    expect(await s.memberSummary(join(temp, 'pack'), '../plain')).toMatchObject({
+      things: 0,
+      modId: null,
+      modName: null,
+      modVersion: null,
+    });
+    await expect(s.memberSummary(join(temp, 'pack'), '../secret')).rejects.toThrow(/not a project/);
+    await expect(s.memberSummary(join(temp, 'elsewhere'), '../ruby')).rejects.toThrow(
+      /not in the Modpacks list/,
+    );
+    await rm(plain, { recursive: true, force: true });
+    await expect(s.memberSummary(join(temp, 'pack'), '../plain')).rejects.toThrow(/not found/);
+  });
+
   it('creates a modpack, adds projects relatively and lists it', async () => {
     const s = service();
     const ruby = await project('ruby', { 'content/ruby/item/gem.json': '{}' });

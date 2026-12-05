@@ -307,6 +307,8 @@ const bridge: MsmBridge = {
       ipcRenderer.invoke(InvokeChannels.modpacksAddProject, { root, projectRoot }),
     readProject: (root, path) =>
       ipcRenderer.invoke(InvokeChannels.modpacksReadProject, { root, path }),
+    memberSummary: (root, path) =>
+      ipcRenderer.invoke(InvokeChannels.modpacksMemberSummary, { root, path }),
     lookupMod: (input, gameVersion) =>
       ipcRenderer.invoke(InvokeChannels.modpacksLookupMod, { input, gameVersion }),
     checkMods: (sha1s, gameVersion) =>

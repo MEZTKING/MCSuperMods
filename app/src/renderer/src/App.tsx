@@ -31,6 +31,7 @@ import type {
   LauncherSettings,
   MapsPlatform,
   MinecraftStatus,
+  ModpackListEntry,
   MsmBridge,
   RecentProjectView,
   SafeModeInfo,
@@ -145,7 +146,6 @@ import {
 } from './components/install-target';
 import { OfferCardHost } from './components/instances/OfferCard';
 import { openPlayWithFriends, playWithFriendsAvailable } from './components/instances/server-words';
-import { ModpacksDialog } from './components/ModpacksDialog';
 import { MC_TEXTURES_PREFIX } from './components/mc-textures/catalogue';
 import {
   type McTexturePick,
@@ -195,6 +195,7 @@ import { hubProjectKey, useHubStore } from './gamehub/hub-store';
 import type { HubActions, HubLibrary } from './gamehub/tabs/shared/hub-context';
 import type { Idea, IdeaInput, IdeaSpec } from './ideas/ideas';
 import { usePluginLiveViews } from './liveviews/plugin-views';
+import { useModpackStudioStore } from './modpacks/modpack-store';
 import type { PackMove } from './modpacks/upgrade';
 import { builtInPlugins } from './plugins/built-in';
 import type { ExternalPluginState } from './plugins/external-plugins';
@@ -327,6 +328,8 @@ const ChangeSheet = lazy(() => import('./components/plugins/ChangeSheet'));
 const TryItView = lazy(() => import('./tryit/TryItView'));
 /** The Game and map Studio (ADR 0132 D1; B735), a lazy view as Try it is. */
 const GameHub = lazy(() => import('./gamehub/GameHub'));
+/** The Modpack Studio (B750, PLAN-game-studio D14), a lazy view as the Game and map Studio is. */
+const ModpackStudio = lazy(() => import('./modpacks/ModpackStudio'));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -607,7 +610,6 @@ type DialogState =
   | { type: 'upgrade-target'; targetId?: string; savedFolder?: string }
   | { type: 'whats-new'; version: string; notes?: string }
   | { type: 'welcome' }
-  | { type: 'modpacks' }
   | { type: 'ai-start'; parent?: string; draft?: AskAiDraft }
   | {
       type: 'paint';
@@ -891,6 +893,8 @@ export function App({
   const [sharedJar, setSharedJar] = useState<string | null>(null);
   const [assetRevision, setAssetRevision] = useState(0);
   const [recentProjects, setRecentProjects] = useState<readonly RecentProjectView[]>([]);
+  // Home's Your modpacks (B750): the remembered list, read again when the Studio changed it.
+  const [homeModpacks, setHomeModpacks] = useState<readonly ModpackListEntry[]>([]);
   const [recentPickerOpen, setRecentPickerOpen] = useState(false);
   const deduper = useRef(createCommandDeduper()).current;
 
@@ -1147,6 +1151,30 @@ export function App({
   const playConnected = usePlayStore((state) => state.host !== null);
   const tryItOpen = useTryItStore((state) => state.open);
   const hubOpen = useHubStore((state) => state.open);
+  const modpackStudioOpen = useModpackStudioStore((state) => state.open);
+  const modpackListRevision = useModpackStudioStore((state) => state.listRevision);
+  // Try it and the Game and map Studio take the editor area from the Modpack Studio (B750).
+  useEffect(() => {
+    if (tryItOpen || hubOpen) useModpackStudioStore.getState().hide();
+  }, [tryItOpen, hubOpen]);
+  // Home's Your modpacks, read while Home shows no mod and again after the Studio changed the list.
+  const homeWithoutMod = project === null && !modpackStudioOpen;
+  useEffect(() => {
+    void modpackListRevision;
+    if (!homeWithoutMod || bridge.modpacks === undefined) return;
+    let live = true;
+    bridge.modpacks.list().then(
+      (entries) => {
+        if (live) setHomeModpacks(entries);
+      },
+      () => {
+        // Unreadable settings: the row offers a new modpack only.
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [bridge, homeWithoutMod, modpackListRevision]);
   // Whether the whole mod plays without mods (B735: the Game and map Studio's Export as a data
   // pack shows only then), worked out while the Studio is open and again after an edit, as the
   // Game Studio's "What it is made of" does for the game: every file in the two packs.
@@ -1213,7 +1241,10 @@ export function App({
   }, [session, projectRoot]);
   // Choosing an element leaves Try it (it keeps its area for the way back).
   useEffect(() => {
-    if (selectedId !== null) useTryItStore.getState().close();
+    if (selectedId !== null) {
+      useTryItStore.getState().close();
+      useModpackStudioStore.getState().hide();
+    }
   }, [selectedId]);
   const canReloadGame = usePlayStore((state) => state.status?.canReload === true);
   // The plain-language words for Rule cards and "Things to fix" (ADR 0083 D5).
@@ -2273,9 +2304,16 @@ export function App({
     }
   };
 
+  /** Opens the Modpack Studio (B750), on the modpack in `root` when given. */
+  const openModpackStudio = (root?: string | null): void => {
+    useTryItStore.getState().close();
+    useHubStore.getState().hide();
+    useModpackStudioStore.getState().show(root);
+  };
   const goHome = (): void => {
     useTryItStore.getState().close();
     useHubStore.getState().hide();
+    useModpackStudioStore.getState().hide();
     select(null);
   };
   const playNow = (): void => {
@@ -3137,7 +3175,7 @@ export function App({
         setMessage({ kind: 'error', text: 'Modpacks are not available.' });
         return;
       }
-      setDialog({ type: 'modpacks' });
+      openModpackStudio();
     },
     clearRecentProjects: clearRecent,
     upgradeTarget: () => {
@@ -4512,8 +4550,38 @@ export function App({
       </BlocksItemsStudioHostContext.Provider>
     </Suspense>
   ) : undefined;
+  // The Modpack Studio (B750): modpacks are files of their own (ADR 0046), so it works with or
+  // without a mod open; Try it and the Game and map Studio hide it when they open.
+  const modpackView =
+    modpackStudioOpen && bridge.modpacks !== undefined ? (
+      <Suspense
+        fallback={
+          <p className="grid size-full place-items-center text-sm text-muted">
+            Loading the Modpack Studio…
+          </p>
+        }
+      >
+        <ModpackStudio
+          session={session}
+          modpacks={bridge.modpacks}
+          testInMinecraft={bridge.testInMinecraft}
+          saveFile={bridge.dialogs.saveFile}
+          targets={session.availableTargets}
+          currentProjectRoot={snapshot.root}
+          defaultTargetId={project === null ? (session.defaultTargetId ?? '') : session.target.id}
+          initialRoot={useModpackStudioStore.getState().root}
+          onChoose={(root) => useModpackStudioStore.getState().choose(root)}
+          onListChanged={() => useModpackStudioStore.getState().listChanged()}
+          onOpenProject={(root) => {
+            useModpackStudioStore.getState().hide();
+            void openWith('Open project', () => session.openPath(root));
+          }}
+          onClose={() => useModpackStudioStore.getState().hide()}
+        />
+      </Suspense>
+    ) : undefined;
   // Try it covers the Game and map Studio while it is open; closing it shows the Studio again.
-  const centreView = tryItView ?? hubView;
+  const centreView = tryItView ?? hubView ?? modpackView;
 
   // Whether nothing covers Home, so its one clip may play.
   const homeClipsVisible =
@@ -4521,6 +4589,7 @@ export function App({
     settings === null &&
     !tryItOpen &&
     !hubOpen &&
+    !modpackStudioOpen &&
     !paletteOpen &&
     searchDoor === null;
   const editorArea = (
@@ -4598,6 +4667,9 @@ export function App({
                     bridge.project.recentSummary?.(root) ??
                     Promise.reject(new Error('No summary.')),
                 })}
+            {...(bridge.modpacks === undefined
+              ? {}
+              : { modpacks: homeModpacks, onOpenModpack: openModpackStudio })}
             targets={session.availableTargets}
             testVersions={testVersions}
             search={startSearchBar('home-search-field')}
@@ -4803,6 +4875,7 @@ export function App({
                       selectedId={selectedId}
                       onSelect={(id) => {
                         useHubStore.getState().hide();
+                        useModpackStudioStore.getState().hide();
                         select(id);
                       }}
                       onOpenGame={(id) => {
@@ -5241,24 +5314,6 @@ export function App({
                     setDialog(null);
                     addStarter(choice.id);
                   }}
-                />
-              )}
-              {dialog?.type === 'modpacks' && bridge.modpacks !== undefined && (
-                <ModpacksDialog
-                  session={session}
-                  modpacks={bridge.modpacks}
-                  testInMinecraft={bridge.testInMinecraft}
-                  saveFile={bridge.dialogs.saveFile}
-                  targets={session.availableTargets}
-                  currentProjectRoot={snapshot.root}
-                  defaultTargetId={
-                    project === null ? (session.defaultTargetId ?? '') : session.target.id
-                  }
-                  onOpenProject={(root) => {
-                    setDialog(null);
-                    void openWith('Open project', () => session.openPath(root));
-                  }}
-                  onClose={() => setDialog(null)}
                 />
               )}
               {dialog?.type === 'paint' && (

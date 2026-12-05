@@ -4,9 +4,9 @@ import { builtInTargets } from '@msm/targets';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ModpacksDialog } from '../../src/renderer/src/components/ModpacksDialog';
-import type { ProjectSession } from '../../src/renderer/src/session/project-session';
-import type { ModpackView, PlatformAdapter } from '../../src/shared/platform';
+import { ModpackStudio } from '../../../src/renderer/src/modpacks/ModpackStudio';
+import type { ProjectSession } from '../../../src/renderer/src/session/project-session';
+import type { ModpackView, PlatformAdapter } from '../../../src/shared/platform';
 
 afterEach(cleanup);
 
@@ -67,7 +67,7 @@ function fakeModpacks() {
 
 function renderDialog(api = fakeModpacks()) {
   render(
-    <ModpacksDialog
+    <ModpackStudio
       session={{} as ProjectSession}
       modpacks={api}
       testInMinecraft={{} as PlatformAdapter['testInMinecraft']}
@@ -82,7 +82,7 @@ function renderDialog(api = fakeModpacks()) {
   return api;
 }
 
-describe('ModpacksDialog', () => {
+describe('ModpackStudio', () => {
   it('creates a modpack, adds the open project and a Modrinth mod', async () => {
     const api = renderDialog();
     const user = userEvent.setup();
@@ -95,7 +95,7 @@ describe('ModpacksDialog', () => {
     );
     await user.click(screen.getByTestId('modpack-add-open-project'));
     expect(api.addProject).toHaveBeenCalledWith('/packs/ruby', '/projects/ruby');
-    expect(await screen.findByText('Ruby mod')).toBeTruthy();
+    expect(await within(screen.getByTestId('modpack-members')).findByText('Ruby mod')).toBeTruthy();
     await user.type(screen.getByTestId('modpack-mod-input'), 'sodium');
     await user.click(screen.getByTestId('modpack-add-mod'));
     await waitFor(() =>
@@ -115,7 +115,7 @@ describe('ModpacksDialog', () => {
     await user.click(await screen.findByTestId('modpack-new'));
     await user.type(await screen.findByTestId('modpack-mod-input'), 'sodium');
     await user.click(screen.getByTestId('modpack-add-mod'));
-    await screen.findByText('Sodium');
+    await within(screen.getByTestId('modpack-mods')).findByText('Sodium');
     vi.mocked(api.lookupMod).mockImplementation(async () => ({
       file: { ...sodium, versionId: 'VERSION2' },
       versionNumber: '0.7.0',
