@@ -418,7 +418,9 @@ export const minesGeneratedIds: MechanicIds = (mechanic, element) => {
       closed = true;
       functions.push(`mines/${i}/closed`);
     }
-    if (mine.box === undefined) return;
+    // The registry view and the checker read the project before the expander copies the
+    // corners, so a mine that names an area counts as boxed here (B888's merge).
+    if (mine.box === undefined && mine.area === '') return;
     filled = true;
     functions.push(`mines/${i}/refill`);
     if (mine.blocks.length > 1) functions.push(`mines/${i}/ores`);

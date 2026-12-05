@@ -949,8 +949,8 @@ describe('the prompt in topic files (B681)', () => {
   // B644 moved it for the structures topic (`src/prompt/structures.ts`: Assemble from here, See it
   // assembled, Walk in it, the processor list view and the limits 4L1 to 4L9), with shorter
   // wording in the worlds, data views, plants and mobs-and-commands topics.
-  // B887 moved it for Skyblock and One block as game types with starters (the game studio topic).
-  const PINNED = '80d053aa0aa28c65cae030a6ecb0784193112f9567d6d50e3386b83c2477a3d8';
+  // B887 and B888 moved it for Skyblock, One block and Prison as game types with starters (the game studio topic).
+  const PINNED = '0441448b7a1c51273eeaff8364c5efcbcab8ad9173660d53f66a9e104fbe210d';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -989,8 +989,8 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     expect(text).not.toMatch(/build mode|chat mode|switch to/i);
   });
 
-  it('stays within its size budget of 109,725 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771, B738 and B644)', () => {
-    expect(text.length).toBeLessThanOrEqual(109_725);
+  it('stays within its size budget of 110,300 characters (ADR 0125 D7, raised by B617, B553, B561 the Try it commands, B632, B825, B771, B738, B644 and B887)', () => {
+    expect(text.length).toBeLessThanOrEqual(110_300);
   });
 
   it('searches the library before listing starters or templates (ADR 0124 D12, B669)', () => {

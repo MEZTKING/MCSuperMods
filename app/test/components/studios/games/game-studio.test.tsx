@@ -772,7 +772,9 @@ const notOfferedYet = (path: string): boolean =>
   // Batch 3's game fields (B881): `behind` is written by the main lobby's expander, `keeps` by
   // B883's hand-back; each is reachable once its flag is set.
   (!MAIN_LOBBY_KIND_LISTED && path === 'behind') ||
-  (!KEEPS_LISTED && path === 'keeps');
+  (!KEEPS_LISTED && path === 'keeps') ||
+  // A mine's corners are copied from its area by `minesAreaExpander` (B888), never set by hand.
+  /^mechanics\[mines\]\.mines\[\]\.(from|to)$/.test(path);
 
 describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {

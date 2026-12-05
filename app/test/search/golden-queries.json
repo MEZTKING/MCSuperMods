@@ -2261,15 +2261,15 @@
       "q": "prison",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:gameType:prison",
-      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+      "expect": "starter:prison",
+      "reason": "B888: Prison is a game type with a starter, found by the starter (B735's rule)."
     },
     {
       "q": "rank up",
       "class": "slang",
       "mode": "easy",
-      "expect": "command:gameType:prison",
-      "reason": "B735 (ADR 0132 D1; B731's notes): every game type of the catalogue is found by its name or words; a type with a starter by the starter, a type not built yet by its own line, which opens the catalogue."
+      "expect": "starter:prison",
+      "reason": "B888: Prison is a game type with a starter, found by the starter (B735's rule)."
     },
     {
       "q": "add plugin",

@@ -978,6 +978,7 @@ const CARDS: readonly FlowCard[] = [
   card('tnt-run', 'tnt-run', null, look('block', '#d23a2a')),
   card('parkour', 'parkour', null, look('flag', '#4a8fd8')),
   card('murder-mystery', 'murder-mystery', null, look('sword', '#7a2a2a')),
+  card('prison', 'prison', null, look('block', '#8a8a8a')),
   card('skyblock', 'example_game_cloud_farm', null, look('grass_top', '#78b048')),
   card('one-block', 'example_game_deep_block', null, look('grass_side', '#78b048')),
   card('sky-islands', 'example_game_blossom_isles', null, look('leaves', '#f0a0c0')),
