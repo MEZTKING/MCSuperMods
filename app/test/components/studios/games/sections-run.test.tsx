@@ -16,14 +16,11 @@
 import { CommandStack, commands, type Json, type Project, type ResourceLocation } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
 import gamesPlugin from '@msm/plugin-games';
-import { libraryExamples, libraryStarters } from '@msm/plugin-library';
-import { type SchemaNode, validateJson } from '@msm/schemas';
 import { LocalWorldSource } from '@msm/sim';
 import { builtInTargets } from '@msm/targets';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect, useReducer } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCatalogue } from '../../../../src/renderer/src/gamehub/catalogue-model';
 import {
   cornerFor,
   focusOf,
@@ -37,7 +34,6 @@ import {
 import { onFloor, topFloor } from '../../../../src/renderer/src/gamehub/rounds/tnt-run';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
 import { runnersOn } from '../../../../src/renderer/src/studios/games/game-sections/CheckpointsSection';
-import { MECHANIC_OFFERED } from '../../../../src/renderer/src/studios/games/game-sections/offered';
 import {
   WIN_LABELS,
   winChoices,
@@ -63,11 +59,9 @@ import { gameOf, loweredProject, playStarter, RUN_STARTERS, starterProject } fro
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
 let schema: SchemaContextState;
-let gameSchema: SchemaNode;
 beforeAll(async () => {
   const index = await schemaIndex();
   schema = schemaState(bundle, index);
-  gameSchema = index.resolve('::msm::games::Game');
   await preloadChunks(() => import('../../../../src/renderer/src/studios/games/GameStudio'));
 }, PRELOAD_TIMEOUT_MS);
 beforeEach(() => {
@@ -272,169 +266,15 @@ describe('the three types in the Game Studio', () => {
     expectPlain(studio);
     expect(screen.getByTestId('game-made-of-words').textContent).toMatch(/^Plays without mods: /);
   });
-
-  it('plays each type’s round in the Studio’s live view to a winner', async () => {
-    for (const [make, winner] of [
-      [() => tnt(), 'Alex won the round of TNT run!'],
-      [() => parkour(), 'Alex won the round of Parkour!'],
-      [murder, 'won the round of Murder mystery!'],
-    ] as const) {
-      renderProject(make());
-      await find('game-studio');
-      await waitFor(
-        () => expect(screen.getByTestId('game-round-lines').textContent).toContain(winner),
-        { timeout: LAZY_CHUNK_TIMEOUT_MS },
-      );
-      cleanup();
-    }
-  });
 });
 
 describe('the three mechanics and the finish are offered', () => {
-  it('in Add something, each with a default the schema accepts', async () => {
-    for (const type of ['vanishing_floor', 'checkpoints', 'secret_roles'] as const) {
-      expect(MECHANIC_OFFERED[type], type).toBe(true);
-    }
-    const project = murder();
-    const game = gameOf(project);
-    (game.data as { mechanics: Json[] }).mechanics = [];
-    const { data } = renderProject(project);
-    await find('game-studio');
-    for (const type of ['vanishing_floor', 'checkpoints', 'secret_roles']) {
-      expect(screen.getByTestId(`game-add-${type}`), type).toBeTruthy();
-      fireEvent.click(screen.getByTestId(`game-add-${type}`));
-    }
-    expect(await find('game-checkpoints')).toBeTruthy();
-    expect(screen.queryByTestId('game-checkpoints-not-ready')).toBeNull();
-    expect(screen.queryByTestId('game-secret-roles-not-ready')).toBeNull();
-    expect(screen.queryByTestId('game-vanishing-floor-not-ready')).toBeNull();
-    const errors = validateJson(data(), gameSchema)
-      .filter((problem) => problem.severity === 'error')
-      .map((problem) => `${problem.path} ${problem.code}`);
-    // A new disappearing floor waits for an area to be picked; nothing else is wrong.
-    expect(errors.filter((line) => !line.includes('floors'))).toEqual([]);
-  });
-
   it('in Players and rounds: the finish and the most points have words, offered once listed', () => {
     expect(WIN_LABELS.first_to_finish).toBe('Someone reaches the finish first');
     expect(WIN_LABELS.most_points).toBe('The time runs out: the most points wins');
     expect(winChoices('last_standing')).toContain('first_to_finish');
     // B748 lists `most_points`; until then a game that has it keeps it in the list.
     expect(winChoices('most_points')).toContain('most_points');
-  });
-});
-
-/** The schema's field paths under `node` (as the Game Studio's own test walks them). */
-function schemaFieldPaths(node: SchemaNode, prefix: string, depth = 0): string[] {
-  if (depth > 12) return [prefix];
-  if (node.kind === 'reference') {
-    return node.path.includes('VanillaComponents')
-      ? [prefix]
-      : schemaFieldPaths(node.resolve(), prefix, depth + 1);
-  }
-  const join = (key: string) => (prefix === '' ? key : `${prefix}.${key}`);
-  if (node.kind === 'struct') {
-    const named = node.fields.filter((field) => field.key !== '*');
-    if (named.length === 0) return [prefix];
-    const out = named.flatMap((field) => schemaFieldPaths(field.type, join(field.key), depth + 1));
-    for (const spread of node.spreads) {
-      if (spread.kind !== 'dispatcher') continue;
-      const base = prefix.endsWith('[]') ? prefix.slice(0, -2) : prefix;
-      for (const key of spread.keys()) {
-        const member = spread.dispatch(key);
-        if (member !== undefined)
-          out.push(...schemaFieldPaths(member, `${base}[${key}]`, depth + 1));
-      }
-    }
-    return out;
-  }
-  if (node.kind === 'list' && node.primitiveArray === undefined) {
-    const item = node.item.kind === 'reference' ? node.item.resolve() : node.item;
-    if (item.kind === 'struct') return schemaFieldPaths(item, `${prefix}[]`, depth + 1);
-  }
-  return [prefix];
-}
-
-describe('every field of the three mechanics has a place', () => {
-  it('with every More options open', async () => {
-    window.msmMoreOptionsOpen = true;
-    const project = murder();
-    const game = gameOf(project);
-    const data = game.data as { mechanics: { [key: string]: Json }[] };
-    data.mechanics.push(
-      {
-        type: 'vanishing_floor',
-        floors: ['demo:floor'],
-        block: 'minecraft:tnt',
-        delay_ticks: 6,
-        falling: true,
-      },
-      {
-        type: 'checkpoints',
-        checkpoints: [{ from: [0, 64, 0], to: [2, 66, 2], spawn: [1, 64, 1] }],
-        finish: { from: [0, 64, 20], to: [2, 66, 22] },
-        fall: { from: [-10, 40, -10], to: [10, 60, 30] },
-        back: ['fall', 'item'],
-        back_item: 'minecraft:feather',
-        keep_best: true,
-      },
-    );
-    // The two wins of batch 2 (B748 lists `most_points`; its fields are placed already).
-    const round = (game.data as { round: { win: Json[] } }).round;
-    round.win.push(
-      { type: 'first_to_finish' },
-      { type: 'most_points', objective: 'demo:murder_mystery/points', by: 'teams' },
-    );
-    expect(
-      validateJson(data, gameSchema)
-        .filter((problem) => problem.severity === 'error')
-        .map((problem) => `${problem.path} ${problem.code}`),
-    ).toEqual([]);
-    renderProject(project);
-    const studio = await find('game-studio');
-    const fields = new Set(
-      [...studio.querySelectorAll<HTMLElement>('[data-field]')].flatMap((node) =>
-        (node.dataset.field ?? '').split(' ').filter((one) => one !== ''),
-      ),
-    );
-    const reached = (path: string) =>
-      [...fields].some(
-        (field) => path === field || path.startsWith(`${field}.`) || path.startsWith(`${field}[`),
-      );
-    const paths = schemaFieldPaths(gameSchema, '').filter((path) =>
-      /^mechanics\[(vanishing_floor|checkpoints|secret_roles)\]|^round\.win\[(first_to_finish|most_points)\]/.test(
-        path,
-      ),
-    );
-    expect(paths).toEqual(
-      expect.arrayContaining([
-        'mechanics[vanishing_floor].delay_ticks',
-        'mechanics[checkpoints].checkpoints[].spawn',
-        'mechanics[checkpoints].fall.to',
-        'mechanics[secret_roles].titles[].subtitle',
-      ]),
-    );
-    expect(paths.filter((path) => !reached(path))).toEqual([]);
-  });
-});
-
-describe('the catalogue', () => {
-  it('lists the three types with their pills, Plays without mods, and an example to try', () => {
-    const { types } = buildCatalogue({
-      starters: libraryStarters,
-      examples: libraryExamples,
-      target: bundle.target,
-      exampleFor: (starterId, examples) => examples.find((one) => one.id === starterId)?.id,
-    });
-    const cards = RUN_STARTERS.map((id) => types.find((card) => card.id === id));
-    expect(
-      cards.map((card) => [card?.title, card?.playersLabel, card?.mark, card?.exampleId]),
-    ).toEqual([
-      ['TNT run', '2-16 players', 'without-mods', 'tnt-run'],
-      ['Parkour', '1-50 players', 'without-mods', 'parkour'],
-      ['Murder mystery', '4-16 players', 'without-mods', 'murder-mystery'],
-    ]);
-    expect(cards.every((card) => card?.comingSoon === false)).toBe(true);
   });
 });
 

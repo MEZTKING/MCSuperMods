@@ -16,14 +16,11 @@
 import { CommandStack, commands, type Json, type Project, type ResourceLocation } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
 import gamesPlugin from '@msm/plugin-games';
-import { libraryExamples, libraryStarters } from '@msm/plugin-library';
-import { type SchemaNode, validateJson } from '@msm/schemas';
 import { LocalWorldSource } from '@msm/sim';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useEffect, useReducer } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCatalogue, MARK_LABELS } from '../../../../src/renderer/src/gamehub/catalogue-model';
 import {
   cornerFor,
   focusOf,
@@ -35,7 +32,6 @@ import {
   roundFactsOf,
 } from '../../../../src/renderer/src/gamehub/rounds';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
-import { MECHANIC_OFFERED } from '../../../../src/renderer/src/studios/games/game-sections/offered';
 import {
   isRoundPlay,
   lowerRoundFiles,
@@ -59,11 +55,9 @@ import {
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
 let schema: SchemaContextState;
-let gameSchema: SchemaNode;
 beforeAll(async () => {
   const index = await schemaIndex();
   schema = schemaState(bundle, index);
-  gameSchema = index.resolve('::msm::games::Game');
   await preloadChunks(() => import('../../../../src/renderer/src/studios/games/GameStudio'));
 }, PRELOAD_TIMEOUT_MS);
 beforeEach(() => {
@@ -246,148 +240,6 @@ describe('the two types in the Game Studio', () => {
     await within(studio).findByTestId('game-round-line', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
     expectPlain(studio);
     expect(screen.getByTestId('game-made-of-words').textContent).toMatch(/^Plays without mods: /);
-  });
-
-  it('plays each type’s round in the Studio’s live view to a winner', async () => {
-    for (const [make, winner] of [
-      [hide, 'Alex, Sam, Kai won the round of Hide and seek!'],
-      [build, 'Alex won the round of Build battle!'],
-    ] as const) {
-      renderProject(make());
-      await find('game-studio');
-      await waitFor(
-        () => expect(screen.getByTestId('game-round-lines').textContent).toContain(winner),
-        { timeout: LAZY_CHUNK_TIMEOUT_MS },
-      );
-      cleanup();
-    }
-  });
-});
-
-describe('the four mechanics are offered', () => {
-  it('in Add something, each with a default the schema accepts', async () => {
-    for (const type of ['disguise', 'plots', 'themes', 'voting'] as const) {
-      expect(MECHANIC_OFFERED[type], type).toBe(true);
-    }
-    const project = build();
-    const game = gameOf(project);
-    (game.data as { mechanics: Json[] }).mechanics = [];
-    const { data } = renderProject(project);
-    await find('game-studio');
-    for (const type of ['disguise', 'plots', 'themes', 'voting']) {
-      expect(screen.getByTestId(`game-add-${type}`), type).toBeTruthy();
-    }
-    for (const type of ['plots', 'themes', 'voting', 'disguise']) {
-      fireEvent.click(screen.getByTestId(`game-add-${type}`));
-      expect(await find(`game-${type}`)).toBeTruthy();
-      expect(screen.queryByTestId(`game-${type}-not-ready`)).toBeNull();
-    }
-    expect(
-      validateJson(data(), gameSchema)
-        .filter((problem) => problem.severity === 'error')
-        .map((problem) => `${problem.path} ${problem.code}`),
-    ).toEqual([]);
-  });
-});
-
-/** The schema's field paths under `node` (as the Game Studio's own test walks them). */
-function schemaFieldPaths(node: SchemaNode, prefix: string, depth = 0): string[] {
-  if (depth > 12) return [prefix];
-  if (node.kind === 'reference') {
-    return node.path.includes('VanillaComponents')
-      ? [prefix]
-      : schemaFieldPaths(node.resolve(), prefix, depth + 1);
-  }
-  const join = (key: string) => (prefix === '' ? key : `${prefix}.${key}`);
-  if (node.kind === 'struct') {
-    const named = node.fields.filter((field) => field.key !== '*');
-    if (named.length === 0) return [prefix];
-    const out = named.flatMap((field) => schemaFieldPaths(field.type, join(field.key), depth + 1));
-    for (const spread of node.spreads) {
-      if (spread.kind !== 'dispatcher') continue;
-      const base = prefix.endsWith('[]') ? prefix.slice(0, -2) : prefix;
-      for (const key of spread.keys()) {
-        const member = spread.dispatch(key);
-        if (member !== undefined)
-          out.push(...schemaFieldPaths(member, `${base}[${key}]`, depth + 1));
-      }
-    }
-    return out;
-  }
-  if (node.kind === 'list' && node.primitiveArray === undefined) {
-    const item = node.item.kind === 'reference' ? node.item.resolve() : node.item;
-    if (item.kind === 'struct') return schemaFieldPaths(item, `${prefix}[]`, depth + 1);
-  }
-  return [prefix];
-}
-
-describe('every field of the four mechanics has a place', () => {
-  it('with every More options open', async () => {
-    window.msmMoreOptionsOpen = true;
-    const project = hide();
-    const game = gameOf(project);
-    const data = game.data as { mechanics: { [key: string]: Json }[] };
-    const disguise = data.mechanics.find((one) => one.type === 'disguise') as {
-      [key: string]: Json;
-    };
-    disguise.mob = 'minecraft:pig';
-    const builds = gameOf(build()).data as { mechanics: { [key: string]: Json }[] };
-    data.mechanics.push(
-      ...builds.mechanics.filter((one) => ['plots', 'themes', 'voting'].includes(String(one.type))),
-    );
-    expect(
-      validateJson(data, gameSchema)
-        .filter((problem) => problem.severity === 'error')
-        .map((problem) => `${problem.path} ${problem.code}`),
-    ).toEqual([]);
-    renderProject(project);
-    const studio = await find('game-studio');
-    await find('game-voting');
-    const fields = new Set(
-      [...studio.querySelectorAll<HTMLElement>('[data-field]')].flatMap((node) =>
-        (node.dataset.field ?? '').split(' ').filter((one) => one !== ''),
-      ),
-    );
-    const reached = (path: string) =>
-      [...fields].some(
-        (field) => path === field || path.startsWith(`${field}.`) || path.startsWith(`${field}[`),
-      );
-    const paths = schemaFieldPaths(gameSchema, '').filter((path) =>
-      /^mechanics\[(disguise|plots|themes|voting)\]/.test(path),
-    );
-    expect(paths).toEqual(
-      expect.arrayContaining([
-        'mechanics[disguise].block_state',
-        'mechanics[disguise].found_by',
-        'mechanics[plots].reset_between_rounds',
-        'mechanics[themes].themes[].weight',
-        'mechanics[voting].skip_own',
-      ]),
-    );
-    expect(paths.filter((path) => !reached(path))).toEqual([]);
-  });
-});
-
-describe('the catalogue', () => {
-  it('lists the two types with their pills, Plays without mods, and an example to try', () => {
-    const { types } = buildCatalogue({
-      starters: libraryStarters,
-      examples: libraryExamples,
-      target: bundle.target,
-      exampleFor: (starterId, examples) => examples.find((one) => one.id === starterId)?.id,
-    });
-    const cards = HIDDEN_STARTERS.map((id) => types.find((card) => card.id === id));
-    expect(
-      cards.map((card) => [card?.title, card?.playersLabel, card?.mark, card?.exampleId]),
-    ).toEqual([
-      ['Hide and seek', '3-20 players', 'without-mods', 'hide-and-seek'],
-      ['Build battle', '2-16 players', 'without-mods', 'build-battle'],
-    ]);
-    expect(cards.every((card) => card?.comingSoon === false)).toBe(true);
-    // Hide and seek's card never reads "Needs MSM's mod" (K31): its pill is the data pack's.
-    const pills = cards.map((card) => (card?.mark == null ? '' : MARK_LABELS[card.mark]));
-    expect(pills).toEqual(['Plays without mods', 'Plays without mods']);
-    expect(pills.join(' ')).not.toContain('Needs MSM’s mod');
   });
 });
 

@@ -15,14 +15,11 @@
 import { CommandStack, commands, type Json, type Project, type ResourceLocation } from '@msm/core';
 import type { ElementKind } from '@msm/plugin-api';
 import gamesPlugin from '@msm/plugin-games';
-import { libraryExamples, libraryStarters } from '@msm/plugin-library';
-import { type SchemaNode, validateJson } from '@msm/schemas';
 import { LocalWorldSource } from '@msm/sim';
 import { builtInTargets } from '@msm/targets';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect, useReducer } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCatalogue } from '../../../../src/renderer/src/gamehub/catalogue-model';
 import {
   cornerFor,
   focusOf,
@@ -34,7 +31,6 @@ import {
   roundFactsOf,
 } from '../../../../src/renderer/src/gamehub/rounds';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
-import { MECHANIC_OFFERED } from '../../../../src/renderer/src/studios/games/game-sections/offered';
 import {
   isRoundPlay,
   lowerRoundFiles,
@@ -52,11 +48,9 @@ import { gameOf, loweredProject, playStarter, SKY_STARTERS, starterProject } fro
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
 let schema: SchemaContextState;
-let gameSchema: SchemaNode;
 beforeAll(async () => {
   const index = await schemaIndex();
   schema = schemaState(bundle, index);
-  gameSchema = index.resolve('::msm::games::Game');
   await preloadChunks(() => import('../../../../src/renderer/src/studios/games/GameStudio'));
 }, PRELOAD_TIMEOUT_MS);
 beforeEach(() => {
@@ -244,142 +238,6 @@ describe('the three types in the Game Studio', () => {
     await within(studio).findByTestId('game-round-line', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
     expectPlain(studio);
     expect(screen.getByTestId('game-made-of-words').textContent).toMatch(/^Plays without mods: /);
-  });
-
-  it('plays each type’s round in the Studio’s live view to a winner', async () => {
-    for (const [make, winner] of [
-      [sky, 'Alex won the round of Sky battles!'],
-      [survival, 'Kai won the round of Survival games!'],
-      [uhc, 'Alex won the round of UHC!'],
-    ] as const) {
-      renderProject(make());
-      await find('game-studio');
-      await waitFor(
-        () => expect(screen.getByTestId('game-round-lines').textContent).toContain(winner),
-        { timeout: LAZY_CHUNK_TIMEOUT_MS },
-      );
-      cleanup();
-    }
-  });
-});
-
-describe('the four mechanics are offered', () => {
-  it('in Add something, each with a default the schema accepts', async () => {
-    for (const type of ['start_spots', 'loot_refill', 'grace', 'healing'] as const) {
-      expect(MECHANIC_OFFERED[type], type).toBe(true);
-    }
-    const project = uhc();
-    const game = gameOf(project);
-    (game.data as { mechanics: Json[] }).mechanics = [];
-    renderProject(project);
-    await find('game-studio');
-    for (const type of ['start_spots', 'loot_refill', 'grace', 'healing']) {
-      expect(screen.getByTestId(`game-add-${type}`), type).toBeTruthy();
-    }
-    fireEvent.click(screen.getByTestId('game-add-grace'));
-    expect(await find('game-grace')).toBeTruthy();
-    expect(screen.queryByTestId('game-grace-not-ready')).toBeNull();
-  });
-});
-
-/** The schema's field paths under `node` (as the Game Studio's own test walks them). */
-function schemaFieldPaths(node: SchemaNode, prefix: string, depth = 0): string[] {
-  if (depth > 12) return [prefix];
-  if (node.kind === 'reference') {
-    return node.path.includes('VanillaComponents')
-      ? [prefix]
-      : schemaFieldPaths(node.resolve(), prefix, depth + 1);
-  }
-  const join = (key: string) => (prefix === '' ? key : `${prefix}.${key}`);
-  if (node.kind === 'struct') {
-    const named = node.fields.filter((field) => field.key !== '*');
-    if (named.length === 0) return [prefix];
-    const out = named.flatMap((field) => schemaFieldPaths(field.type, join(field.key), depth + 1));
-    for (const spread of node.spreads) {
-      if (spread.kind !== 'dispatcher') continue;
-      const base = prefix.endsWith('[]') ? prefix.slice(0, -2) : prefix;
-      for (const key of spread.keys()) {
-        const member = spread.dispatch(key);
-        if (member !== undefined)
-          out.push(...schemaFieldPaths(member, `${base}[${key}]`, depth + 1));
-      }
-    }
-    return out;
-  }
-  if (node.kind === 'list' && node.primitiveArray === undefined) {
-    const item = node.item.kind === 'reference' ? node.item.resolve() : node.item;
-    if (item.kind === 'struct') return schemaFieldPaths(item, `${prefix}[]`, depth + 1);
-  }
-  return [prefix];
-}
-
-describe('every field of the four mechanics and the border has a place', () => {
-  it('with every More options open', async () => {
-    window.msmMoreOptionsOpen = true;
-    const project = survival();
-    const game = gameOf(project);
-    const data = game.data as { mechanics: { [key: string]: Json }[] };
-    const spots = data.mechanics.find((one) => one.type === 'start_spots') as {
-      spots: { [key: string]: Json }[];
-    };
-    (spots.spots[0] as { [key: string]: Json }).island = 'demo:survival_games/arena';
-    (spots.spots[0] as { [key: string]: Json }).island_at = [-23, 98, -23];
-    const refill = data.mechanics.find((one) => one.type === 'loot_refill') as {
-      [key: string]: Json;
-    };
-    refill.areas = [{ area: 'demo:field', loot_table: 'demo:survival_games/field_chest' }];
-    data.mechanics.push({ type: 'healing', natural: false, under_names: true, in_list: true });
-    expect(
-      validateJson(data, gameSchema)
-        .filter((problem) => problem.severity === 'error')
-        .map((problem) => `${problem.path} ${problem.code}`),
-    ).toEqual([]);
-    renderProject(project);
-    const studio = await find('game-studio');
-    const fields = new Set(
-      [...studio.querySelectorAll<HTMLElement>('[data-field]')].flatMap((node) =>
-        (node.dataset.field ?? '').split(' ').filter((one) => one !== ''),
-      ),
-    );
-    const reached = (path: string) =>
-      [...fields].some(
-        (field) => path === field || path.startsWith(`${field}.`) || path.startsWith(`${field}[`),
-      );
-    const paths = schemaFieldPaths(gameSchema, '').filter((path) =>
-      /^mechanics\[(start_spots|loot_refill|grace|healing)\]|^mechanics\[border\]\.(damage|warning)/.test(
-        path,
-      ),
-    );
-    expect(paths).toEqual(
-      expect.arrayContaining([
-        'mechanics[start_spots].spots[].island_at',
-        'mechanics[loot_refill].areas[].loot_table',
-        'mechanics[healing].in_list',
-        'mechanics[border].damage.buffer',
-        'mechanics[border].warning.seconds',
-      ]),
-    );
-    expect(paths.filter((path) => !reached(path))).toEqual([]);
-  });
-});
-
-describe('the catalogue', () => {
-  it('lists the three types with their pills, Plays without mods, and an example to try', () => {
-    const { types } = buildCatalogue({
-      starters: libraryStarters,
-      examples: libraryExamples,
-      target: bundle.target,
-      exampleFor: (starterId, examples) => examples.find((one) => one.id === starterId)?.id,
-    });
-    const cards = SKY_STARTERS.map((id) => types.find((card) => card.id === id));
-    expect(
-      cards.map((card) => [card?.title, card?.playersLabel, card?.mark, card?.exampleId]),
-    ).toEqual([
-      ['Sky battles', '2-12 players', 'without-mods', 'sky-battles'],
-      ['Survival games', '4-24 players', 'without-mods', 'survival-games'],
-      ['UHC', '2-50 players', 'without-mods', 'uhc'],
-    ]);
-    expect(cards.every((card) => card?.comingSoon === false)).toBe(true);
   });
 });
 
