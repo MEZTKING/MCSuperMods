@@ -112,7 +112,8 @@ export default definePlugin({
     validators: [...gamesValidators, ...piecesValidators, ...worldSetupValidators],
     elementTemplates: [...piecesTemplates, ...worldSetupTemplates],
     // The floor mechanic's area corners, copied onto the game before lowering (B726), and each
-    // game's `behind`, written from the main lobby that lists it (B881; no patch until B886).
+    // game's `behind`, written from the main lobby that lists it (B881, B886); a mine's corners
+    // from its area (B888).
     projectExpanders: [floorAreaExpander, minesAreaExpander, mainLobbyExpander],
   },
 });

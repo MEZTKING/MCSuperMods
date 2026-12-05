@@ -14,6 +14,7 @@ import {
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
+import { MAIN_LOBBY_KIND_LISTED } from '../src/kinds/main-lobby';
 import { STORY_KIND_LISTED } from '../src/kinds/story';
 import { MECHANIC_LISTED } from '../src/lowering/game/mechanics/index';
 import {
@@ -131,7 +132,11 @@ describe(`${plugin.id} search data (B655)`, () => {
     // Today's data joins the words of the batch 2 parts listed today (B746 listed start spots,
     // loot refills, the safe start and healing), and nothing else.
     expect(SEARCH).toEqual(
-      searchDataWith({ story: STORY_KIND_LISTED, mechanic: (type) => MECHANIC_LISTED[type] }),
+      searchDataWith({
+        story: STORY_KIND_LISTED,
+        mainLobby: MAIN_LOBBY_KIND_LISTED,
+        mechanic: (type) => MECHANIC_LISTED[type],
+      }),
     );
     expect(none.keywords?.['msm:story']).toBeUndefined();
     expect(SEARCH).not.toEqual(none);

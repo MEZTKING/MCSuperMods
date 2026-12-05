@@ -3,20 +3,21 @@
  * mod with several games starts from, where players choose the next game. The list of games is
  * the single source: a project expander (`../lowering/main-lobby/expander.ts`) writes each listed
  * game's `behind`. B881 made this file with the kind's schema (`::msm::games::MainLobby` in
- * `@msm/schemas`' `games.mcdoc`) and its default data; B886 gives it its lowering and checks, and
- * B889 lists it with its Studio ({@link MAIN_LOBBY_KIND_LISTED}).
+ * `@msm/schemas`' `games.mcdoc`) and its default data; B886 gave it its lowering and checks and
+ * listed it ({@link MAIN_LOBBY_KIND_LISTED}); B889 gives it its Studio.
  */
 import type { ElementKind, Json } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import { lowerMainLobby } from '../lowering/main-lobby/index';
 
 /**
- * Whether the plugin contributes `msm:main_lobby`: `false` until B886 and B889 make it lower and
- * show. While it is `false`, the kind, its validator, its template, its search words and its
- * Studio are left out of every list, its expander writes nothing, its lowering writes nothing and
- * a second game in a mod stays the error `games.too-many-games`.
+ * Whether the plugin contributes `msm:main_lobby`: `true` since B886 gave it its lowering,
+ * expander and checks (its Studio is B889's). While it was `false` (B881), the kind, its
+ * validator, its template, its search words and its Studio were left out of every list, its
+ * expander wrote nothing, its lowering wrote nothing and a second game in a mod stayed the error
+ * `games.too-many-games`.
  */
-export const MAIN_LOBBY_KIND_LISTED = false;
+export const MAIN_LOBBY_KIND_LISTED = true;
 
 /** The kind's schema reference (`::msm::games::MainLobby`). */
 const MAIN_LOBBY_SCHEMA = MSM_SCHEMA_REFS.mainLobby;

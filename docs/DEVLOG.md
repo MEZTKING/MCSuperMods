@@ -14131,3 +14131,32 @@ Next:
   - fixture and parity cases (flag take, drop, home and capture, a carrier who leaves, the hill scoring, contested and moving);
   - the keywords "ctf" and "steal the banner";
   - the CHANGELOG lines.
+
+## 2026-12-05 — executor — B886 The main lobby: its lowering, its expander and its checks
+
+**What**
+- Games plugin, `msm:main_lobby` (ADR 0132 D10, B880 K44 and K45): `MAIN_LOBBY_KIND_LISTED` is now `true`. The lowering lives in `lowering/main-lobby/` (`model.ts`, `index.ts`) and writes under `<ns>:msm_games/main_lobby/<path>/`.
+  - Players arrive at the first join, and again after every round (the game's `lobby` hook), in adventure mode with the welcome.
+  - There are four ways to choose. Pads use the pad area's tag, the most players win after 10 seconds and a tie keeps the first. The menu is a dialog of `trigger <ns>.msm_pick` buttons, and its item is kept in its hotbar slot (the last by default); the first pick chooses. A vote counts `<ns>.msm_game_vote` when the seconds run out; a tie, or no vote at all, keeps the first. In order takes the next game after 10 seconds.
+  - `game/<n>/choose` runs the game's `choose`, then its `start`; the others stay held. `game/<n>/over` runs the game's `release`, opens the main lobby again, and goes on to the next game when `after_round` is `next_in_order`.
+  - There is an optional board (`<ns>.msm_board.<path>`), and the area and building of the game's own lobby. Late joiners follow the game's own rule (B883).
+  - `mainLobbyMenuDialog` gives the menu as data for the live view (B889).
+- `mainLobbyExpander` writes `behind` on each listed game and copies the games' names onto the main lobby's entries. It takes `behind` away from a game no main lobby lists (the whole data again, with the floor's corners kept).
+- Checks:
+  - `games.too-many-games` now reads: two or more games and no main lobby, or a game no main lobby lists. The message offers **Add a main lobby**.
+  - The ten `games.main-lobby.*` codes: two-lobbies, too-few-games, unknown-game, game-twice, pad-not-area, pads-overlap, pad-missing, endless-game (a warning), unknown-area and reserved-name.
+- Tests in `packages/plugins/games/test/main-lobby/`:
+  - lowering: seven variants, every line through the offline checker on both targets; one game without a main lobby lowers byte for byte as before;
+  - play: the four ways to choose, a tie, no vote and next in order, over Spleef, TNT run and Sky battles with four practice players; the other games' scores and tags stay unchanged while one plays;
+  - expander, validators, and twelve: the twelve built games behind one main lobby take 91.9 commands a tick on average and 147 at most while held.
+
+**Decisions**
+- The main lobby brings players back on the game's `lobby` hook rather than on `ended` or `stopped`: that hook fires once the round is fully over, and it also covers a cancelled countdown.
+- After `choose`, the game's own lobby rules decide when the round starts (fewest players, ready).
+- Each player's visit number sits on `<ns>.msm_game`; held games keep their own round objective.
+- Two codes beyond the brief: unknown-area, and reserved-name for the board's objective.
+
+**Next**
+- B889 (app): flipping the flag shows the Lobby list tab and a tenth Studio. It breaks three app tests that expect the kind unlisted: `gamehub/batch3-stubs.test.ts`, `games-studios.test.tsx`, and `game-studio.test.tsx` (`behind` needs a place, read-only, written by the expander).
+- B889: arenas placed apart (GL44) are not done.
+- B891: the parity cases.

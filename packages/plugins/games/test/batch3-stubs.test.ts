@@ -14,7 +14,6 @@ import plugin, {
   GAMES_KIND_IDS,
   gameKind,
   gameRoundObjective,
-  gamesGeneratedIds,
   gamesKinds,
   gamesValidators,
   KEEPS_LISTED,
@@ -178,19 +177,18 @@ const mainLobby = (): Element =>
   element('msm:main_lobby', 'demo:night', mainLobbyKind.defaultData ?? null);
 
 describe('batch 3 shared points (B881)', () => {
-  it('keeps msm:main_lobby unlisted: kind, validator, template, search words', () => {
-    expect(MAIN_LOBBY_KIND_LISTED).toBe(false);
-    expect(GAMES_KIND_IDS).not.toContain('msm:main_lobby');
-    expect(gamesKinds.map((kind) => kind.id)).not.toContain('msm:main_lobby');
-    expect(plugin.contributes.elementKinds?.map((kind) => kind.id)).not.toContain('msm:main_lobby');
-    expect(gamesValidators).not.toContain(mainLobbyValidator);
-    expect(gameTemplates.map((one) => one.id)).not.toContain(mainLobbyTemplate.id);
-    expect(SEARCH.keywords?.['msm:main_lobby']).toBeUndefined();
-    const ideas = (SEARCH.vocabulary?.words ?? []).map((group) => group.idea);
-    expect(ideas).not.toContain(MAIN_LOBBY_SEARCH.words[0]?.idea);
+  // B886 listed the main lobby; its lowering, expander and checks are tested in `main-lobby/`.
+  it('lists msm:main_lobby since B886: kind, validator, template, search words', () => {
+    expect(MAIN_LOBBY_KIND_LISTED).toBe(true);
+    expect(GAMES_KIND_IDS).toContain('msm:main_lobby');
+    expect(gamesKinds.map((kind) => kind.id)).toContain('msm:main_lobby');
+    expect(plugin.contributes.elementKinds?.map((kind) => kind.id)).toContain('msm:main_lobby');
+    expect(gamesValidators).toContain(mainLobbyValidator);
+    expect(gameTemplates.map((one) => one.id)).toContain(mainLobbyTemplate.id);
+    expect(SEARCH.keywords?.['msm:main_lobby']).toEqual([...MAIN_LOBBY_SEARCH.keywords]);
   });
 
-  it('gives msm:main_lobby a valid default and template that lower to nothing yet', async () => {
+  it('gives msm:main_lobby a valid default and template', async () => {
     expect(mainLobbyKind.id).toBe('msm:main_lobby');
     expect(mainLobbyKind.folder).toBe('main_lobby');
     expect(schemaErrors(mainLobbyKind.schema, mainLobbyKind.defaultData ?? null)).toEqual([]);
@@ -206,29 +204,17 @@ describe('batch 3 shared points (B881)', () => {
     expect(schemaErrors(mainLobbyKind.schema, fromTemplate)).toEqual([]);
     expect(JSON.stringify(fromTemplate)).toContain('demo:first_game');
     const lobby = mainLobby();
-    expect(lowerMainLobby(lobby, target)).toEqual([]);
-    expect(await mainLobbyKind.lower(lobby, target)).toEqual([]);
-    expect(gamesGeneratedIds(lobby)).toEqual({});
-    expect(
-      (mainLobbyValidator.validate(input([lobby])) as Problem[]).map(
-        (one) => `${one.severity} ${one.code}`,
-      ),
-    ).toEqual([`info ${NOT_READY_CODE}`]);
+    expect(lowerMainLobby(lobby, target).length).toBeGreaterThan(0);
   });
 
-  it('registers the main lobby expander, which writes no patch while unlisted', async () => {
+  it('registers the main lobby expander', () => {
     expect(plugin.contributes.projectExpanders?.map((one) => one.id)).toEqual([
       'msm.games.floor-area',
       'msm.games.mines-area',
       'msm.games.main-lobby',
     ]);
-    const game = withData(sampleGame(), {});
-    const elements = [mainLobby(), game];
-    expect(mainLobbyPatches(elements)).toEqual([]);
-    expect(await mainLobbyExpander.expand({ elements, target } as never)).toEqual({
-      patches: [],
-      problems: [],
-    });
+    expect(mainLobbyExpander.id).toBe('msm.games.main-lobby');
+    expect(typeof mainLobbyPatches).toBe('function');
   });
 
   it('knows every batch 3 mechanic, each unlisted one lowering to nothing and not ready', () => {
@@ -261,7 +247,7 @@ describe('batch 3 shared points (B881)', () => {
     }
   });
 
-  it("reports the game's behind and keeps as not ready while their flags are off", () => {
+  it("reports the game's keeps as not ready while its flag is off (behind since B886)", () => {
     expect(KEEPS_LISTED).toBe(false);
     const game = withData(sampleGame(), { behind: 'demo:night', keeps: ['border'] });
     expect(schemaErrors(gameKind.schema, game.data)).toEqual([]);
@@ -269,7 +255,7 @@ describe('batch 3 shared points (B881)', () => {
       problemsOf(game)
         .filter((one) => one.code === NOT_READY_CODE)
         .map((one) => one.path),
-    ).toEqual(['/behind', '/keeps']);
+    ).toEqual(['/keeps']);
   });
 
   it('keeps a second game an error while the main lobby is unlisted, behind or not', () => {

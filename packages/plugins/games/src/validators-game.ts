@@ -5,9 +5,11 @@
  * the `hearts` mechanic B722 left to validators (withdraw needs the Heart item, the fields "at
  * zero" needs) are here. Codes:
  *
- * - `games.too-many-games` (error): a second game in the project; a mod has one (D6). Once
- *   `msm:main_lobby` is listed (B889, ADR 0132 D10), a game a main lobby lists (its `behind`
- *   written by the main lobby's expander) is not counted; B886 adds the main lobby's own checks.
+ * - `games.too-many-games` (error): while `msm:main_lobby` is unlisted, a second game in the
+ *   project (a mod had one, D6). Once it is listed (B886, ADR 0132 D10): two or more games and no
+ *   main lobby (on each game after the first), or, with a main lobby, a game no main lobby lists;
+ *   the message offers **Add a main lobby**. The main lobby's own checks are in
+ *   `validators-main-lobby.ts`.
  * - `games.game.players` (error): a game whose fewest players are more than its most.
  * - `games.game.never-ends` (error): a game in rounds with no way to end: no win condition and
  *   no length.
@@ -114,6 +116,7 @@ const KIT = 'msm:kit';
 const AREA = 'msm:area';
 const TIMER = 'msm:timer';
 const OBJECTIVE = 'msm:objective';
+const MAIN_LOBBY = 'msm:main_lobby';
 
 /** The element kinds a game names by id, with the word a message uses for each. */
 const REFERENCE_WORDS: Readonly<Record<string, string>> = Object.freeze({
@@ -491,30 +494,70 @@ function checkHeartsFields(game: Element, hearts: JsonObject, path: string): Pro
   return problems;
 }
 
+/**
+ * `games.too-many-games` (ADR 0132 D6, D10): while `msm:main_lobby` is unlisted, every game after
+ * the first; once it is listed, every game after the first when the mod has no main lobby, and
+ * every game no main lobby lists when it has one (the main lobby's list is the single source, so
+ * a game's `behind` is not read here).
+ */
+function tooManyGames(games: readonly Element[], elements: readonly Element[]): Problem[] {
+  if (!MAIN_LOBBY_KIND_LISTED) {
+    return games
+      .slice(1)
+      .map((game, i) =>
+        problem(
+          'error',
+          'games.too-many-games',
+          game,
+          undefined,
+          `A mod has one game, and this is number ${i + 2} (${games[0]?.id} is the first). Make it its own mod, or join the two.`,
+        ),
+      );
+  }
+  const lobbies = elements.filter((element) => element.kind === MAIN_LOBBY);
+  if (lobbies.length === 0) {
+    return games
+      .slice(1)
+      .map((game, i) =>
+        problem(
+          'error',
+          'games.too-many-games',
+          game,
+          undefined,
+          `This mod has ${games.length} games and no main lobby, so they would all start at once (this is number ${i + 2}; ${games[0]?.id} is the first). Add a main lobby that lists them, and players choose one game at a time.`,
+        ),
+      );
+  }
+  const listed = new Set<string>();
+  for (const lobby of lobbies) {
+    const list = dataOf(lobby.data).games;
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (isRecord(entry) && typeof entry.game === 'string') listed.add(entry.game);
+    }
+  }
+  return games
+    .filter((game) => !listed.has(game.id))
+    .map((game) =>
+      problem(
+        'error',
+        'games.too-many-games',
+        game,
+        undefined,
+        `No main lobby lists this game, so it would start beside the others. Add it to the main lobby (${lobbies[0]?.id}), or make it its own mod.`,
+      ),
+    );
+}
+
 /** The game validator: each game's own checks, its mechanics' checks and the project's. */
 export const gameValidator: ProjectValidator = {
   id: 'msm.games.game',
-  kinds: [gameKind.id, TEAM, KIT, AREA, TIMER, OBJECTIVE],
+  kinds: [gameKind.id, TEAM, KIT, AREA, TIMER, OBJECTIVE, MAIN_LOBBY],
   validate: (input) => {
     const problems: Problem[] = [];
     const games = input.elements.filter((element) => element.kind === gameKind.id);
-    // A game a main lobby lists is not counted once the kind is listed (ADR 0132 D10).
-    const counted = games.filter(
-      (game) => !(MAIN_LOBBY_KIND_LISTED && typeof dataOf(game.data).behind === 'string'),
-    );
+    problems.push(...tooManyGames(games, input.elements));
     games.forEach((game) => {
-      const i = counted.indexOf(game);
-      if (i > 0) {
-        problems.push(
-          problem(
-            'error',
-            'games.too-many-games',
-            game,
-            undefined,
-            `A mod has one game, and this is number ${i + 1} (${counted[0]?.id} is the first). Make it its own mod, or join the two.`,
-          ),
-        );
-      }
       problems.push(...checkGame(game, input.elements));
       problems.push(...checkLobby(game, input.elements));
       for (const { mechanic, path } of mechanicsOf(game)) {
