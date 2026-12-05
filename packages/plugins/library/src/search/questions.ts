@@ -24,6 +24,7 @@
 
 import type { SearchQuestionHint } from '@msm/plugin-api';
 import { listedTypes } from './game-types-2';
+import { listedTypes3 } from './game-types-3';
 
 type Hints = Record<string, SearchQuestionHint>;
 
@@ -362,6 +363,18 @@ export const GAME_TYPE_QUESTIONS_2: Readonly<Record<string, Hints>> = {
     },
   },
   uhc: { game_name: NAME },
+};
+
+/**
+ * The hints of batch 3's new game types (ADR 0132; B881): each asks for its name (`game_name`),
+ * joined to {@link QUESTIONS} once its starter is listed. A type that adds questions gives their
+ * hints in its brief's notes for the main session.
+ */
+export const GAME_TYPE_QUESTIONS_3: Readonly<Record<string, Hints>> = {
+  'capture-the-flag': { game_name: NAME },
+  'king-of-the-hill': { game_name: NAME },
+  duels: { game_name: NAME },
+  prison: { game_name: NAME },
 };
 
 export const QUESTIONS: Record<string, Hints> = {
@@ -2403,6 +2416,8 @@ export const QUESTIONS: Record<string, Hints> = {
   },
   // Batch 2's game types, each once its starter is listed (B741).
   ...listedTypes(GAME_TYPE_QUESTIONS_2),
+  // Batch 3's new game types, each once its starter is listed (B881).
+  ...listedTypes3(GAME_TYPE_QUESTIONS_3),
 };
 
 /** A machine recipe question (B650 SQ6 rules 1 and 3: "from" words, filled in order). */

@@ -12,6 +12,7 @@
  */
 
 import { listedTypes } from './game-types-2';
+import { listedTypes3 } from './game-types-3';
 
 /**
  * The words of batch 2's game types (ADR 0132; B741: the catalogue's words and the names players
@@ -106,6 +107,46 @@ export const GAME_TYPE_KEYWORDS_2: Readonly<Record<string, string[]>> = {
     'golden apples',
     'shrinking border',
     'hard survival',
+    'game',
+  ],
+};
+
+/**
+ * The words of batch 3's new game types (ADR 0132; B881: the catalogue's words and the names
+ * players know them by), joined to {@link KEYWORDS} for each type once its starter is listed (B884,
+ * B885 and B888).
+ */
+export const GAME_TYPE_KEYWORDS_3: Readonly<Record<string, string[]>> = {
+  'capture-the-flag': [
+    'capture the flag',
+    'ctf',
+    'flag',
+    'banner',
+    'capture',
+    'steal the flag',
+    'team game',
+    'game',
+  ],
+  'king-of-the-hill': [
+    'king of the hill',
+    'koth',
+    'hold the hill',
+    'hill',
+    'control point',
+    'score',
+    'team game',
+    'game',
+  ],
+  duels: ['duels', 'duel', 'one on one', '1v1', 'best of three', 'choose a kit', 'pvp', 'game'],
+  prison: [
+    'prison',
+    'mines',
+    'mine',
+    'sell blocks',
+    'rank up',
+    'ranks',
+    'money',
+    'economy',
     'game',
   ],
 };
@@ -378,4 +419,6 @@ export const KEYWORDS: Record<string, string[]> = {
   ],
   // Batch 2's game types, each once its starter is listed (B741).
   ...listedTypes(GAME_TYPE_KEYWORDS_2),
+  // Batch 3's new game types, each once its starter is listed (B881).
+  ...listedTypes3(GAME_TYPE_KEYWORDS_3),
 };

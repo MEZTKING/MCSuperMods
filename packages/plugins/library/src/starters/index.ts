@@ -57,11 +57,15 @@ import { functionStarterBundle } from './function-starter';
 import { GAME_RULE_PARAMETERS, gameRuleBundle } from './game-rule';
 import { bedWarsStarter } from './games/bed-wars';
 import { buildBattleStarter } from './games/build-battle';
+import { captureTheFlagStarter } from './games/capture-the-flag';
+import { duelsStarter } from './games/duels';
 import { hideAndSeekStarter } from './games/hide-and-seek';
+import { kingOfTheHillStarter } from './games/king-of-the-hill';
 import { lifestealStarter } from './games/lifesteal';
 import { manhuntStarter } from './games/manhunt';
 import { murderMysteryStarter } from './games/murder-mystery';
 import { parkourStarter } from './games/parkour';
+import { prisonStarter } from './games/prison';
 import { skyBattlesStarter } from './games/sky-battles';
 import type { GameTypeStarterSpec } from './games/spec';
 import { spleefStarter } from './games/spleef';
@@ -80,7 +84,7 @@ import { MOB_SKIN_PARAMETERS, mobSkinBundle } from './mob-skin';
 import { MOUNT_PARAMETERS, mountBundle } from './mount';
 import { musicDiscBundle } from './music-disc';
 import { MUSIC_DISC_ITEM_PARAMETERS, musicDiscItemBundle } from './music-disc-item';
-import { ONE_BLOCK_PARAMETERS, oneBlockBundle } from './one-block';
+import { ONE_BLOCK_GAME_LISTED, ONE_BLOCK_PARAMETERS, oneBlockBundle } from './one-block';
 import { blankBundle, combinedBundle, dataPackBundle, resourcePackBundle } from './packs';
 import { PAINTING_PARAMETERS, paintingBundle } from './painting';
 import { PARTICLE_PARAMETERS, particleBundle } from './particle';
@@ -94,7 +98,7 @@ import { SCRIPTED_ITEM_PARAMETERS, scriptedItemBundle } from './scripted-item';
 import { scriptedOreBundle } from './scripted-ore';
 import { SIMPLE_BLOCK_PARAMETERS, simpleBlockBundle } from './simple-block';
 import { SKY_ISLANDS_PARAMETERS, skyIslandsBundle } from './sky-islands';
-import { SKYBLOCK_PARAMETERS, skyblockBundle } from './skyblock';
+import { SKYBLOCK_GAME_LISTED, SKYBLOCK_PARAMETERS, skyblockBundle } from './skyblock';
 import { STATUS_EFFECT_PARAMETERS, statusEffectBundle } from './status-effect';
 import { STONE_SET_PARAMETERS, stoneSetBundle } from './stone-set';
 import { STORAGE_CRATE_PARAMETERS, storageCrateBundle } from './storage-crate';
@@ -325,7 +329,9 @@ function starter(
  * The game types of the Game and map Studio (ADR 0132 D2, D8; plan `docs/PLAN-game-studio.md`),
  * in the catalogue's order: one file each under `games/`, which says whether it is listed yet
  * (B721's stubs are not; B733 fills and lists batch 1's four). B741 added batch 2's eight as
- * stubs (B746 to B748 fill and list them), so this list never changes again for them.
+ * stubs (B746 to B748 fill and list them), so this list never changes again for them. B881
+ * added batch 3's four (B884, B885 and B888 fill and list them); Skyblock and One block, the
+ * other two of the catalogue's eighteen, are flows below whose `game` field their flags add.
  */
 const GAME_TYPE_STARTERS: readonly GameTypeStarterSpec[] = [
   lifestealStarter,
@@ -340,7 +346,20 @@ const GAME_TYPE_STARTERS: readonly GameTypeStarterSpec[] = [
   parkourStarter,
   survivalGamesStarter,
   uhcStarter,
+  captureTheFlagStarter,
+  kingOfTheHillStarter,
+  duelsStarter,
+  prisonStarter,
 ];
+
+/** The `game` field of the Skyblock and One block flows once they are game types (B887). */
+const ISLAND_GAME: Partial<ProjectStarter> = Object.freeze({
+  game: Object.freeze({ category: 'survival', players: [1, 8] as const }),
+});
+
+/** `made` with {@link ISLAND_GAME} copied over it when `listed` (a flow that becomes a game type). */
+const asGameType = (made: ProjectStarter, listed: boolean): ProjectStarter =>
+  listed ? Object.freeze({ ...made, ...ISLAND_GAME }) : made;
 
 /** A game type's starter, with the fields its file adds (`extra`). */
 function gameTypeStarter(spec: GameTypeStarterSpec): ProjectStarter {
@@ -1378,33 +1397,39 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
   // The game types of the Game and map Studio (ADR 0132), each once its file lists it.
   ...GAME_TYPE_STARTERS.filter((spec) => spec.listed).map(gameTypeStarter),
   // The game flows (ADR 0117 D2, D3; B557), group `games`, in Home's order.
-  starter(
-    'skyblock',
-    'Skyblock',
-    'A game in a world of empty sky: a World Type of your own where players start on a small island with a chest (a lava bucket and ice for a cobblestone generator, seeds, a sapling and bone meal), placed when the first player joins, with extra wandering trader trades, recipes for sand and gravel, and goals. It works in a vanilla data pack; choose the World Type under More > World Type when creating a world, or use Play my game.',
-    'content',
-    ['datapack', 'resourcepack'],
-    skyblockBundle,
-    {
-      parameters: SKYBLOCK_PARAMETERS,
-      creator: { group: 'games', blurb: 'Start on a small island in an empty sky.' },
-      probeValues: [{ generator: true }],
-    },
-  ),
-  starter(
-    'one-block',
-    'One block',
-    'A game on one magic block that turns into the next block each time it is broken, phase after phase (plains, underground, the deep dark, the Nether, the ocean, the End), with a chest and a mob now and then, in an empty sky or high above your world. It works in a vanilla data pack.',
-    'content',
-    ['datapack', 'resourcepack'],
-    oneBlockBundle,
-    {
-      parameters: ONE_BLOCK_PARAMETERS,
-      creator: {
-        group: 'games',
-        blurb: 'One block that turns into the next each time you break it.',
+  asGameType(
+    starter(
+      'skyblock',
+      'Skyblock',
+      'A game in a world of empty sky: a World Type of your own where players start on a small island with a chest (a lava bucket and ice for a cobblestone generator, seeds, a sapling and bone meal), placed when the first player joins, with extra wandering trader trades, recipes for sand and gravel, and goals. It works in a vanilla data pack; choose the World Type under More > World Type when creating a world, or use Play my game.',
+      'content',
+      ['datapack', 'resourcepack'],
+      skyblockBundle,
+      {
+        parameters: SKYBLOCK_PARAMETERS,
+        creator: { group: 'games', blurb: 'Start on a small island in an empty sky.' },
+        probeValues: [{ generator: true }],
       },
-    },
+    ),
+    SKYBLOCK_GAME_LISTED,
+  ),
+  asGameType(
+    starter(
+      'one-block',
+      'One block',
+      'A game on one magic block that turns into the next block each time it is broken, phase after phase (plains, underground, the deep dark, the Nether, the ocean, the End), with a chest and a mob now and then, in an empty sky or high above your world. It works in a vanilla data pack.',
+      'content',
+      ['datapack', 'resourcepack'],
+      oneBlockBundle,
+      {
+        parameters: ONE_BLOCK_PARAMETERS,
+        creator: {
+          group: 'games',
+          blurb: 'One block that turns into the next each time you break it.',
+        },
+      },
+    ),
+    ONE_BLOCK_GAME_LISTED,
   ),
   starter(
     'sky-islands',

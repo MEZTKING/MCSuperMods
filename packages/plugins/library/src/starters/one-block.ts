@@ -141,6 +141,13 @@ export const ONE_BLOCK_PHASES: readonly Phase[] = Object.freeze([
   },
 ]);
 
+/**
+ * Whether the One block starter is a game type of the catalogue too (ADR 0132; plan
+ * `docs/PLAN-game-studio.md` B887): `starters/index.ts` adds its `game` field (the kind of game and
+ * player counts) only when this is `true`. B881 added it as `false`; B887 sets it.
+ */
+export const ONE_BLOCK_GAME_LISTED = false;
+
 /** The One block flow's questions, groups "Game", "The magic block" and "World". */
 export const ONE_BLOCK_PARAMETERS: readonly StarterParameter[] = Object.freeze([
   {

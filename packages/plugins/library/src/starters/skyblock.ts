@@ -290,6 +290,13 @@ const GENERATOR_MAKES = (
   }
 ).choices.filter((choice) => choice.value !== 'none');
 
+/**
+ * Whether the Skyblock starter is a game type of the catalogue too (ADR 0132; plan
+ * `docs/PLAN-game-studio.md` B887): `starters/index.ts` adds its `game` field (the kind of game and
+ * player counts) only when this is `true`. B881 added it as `false`; B887 sets it.
+ */
+export const SKYBLOCK_GAME_LISTED = false;
+
 /** The Skyblock flow's questions, groups "Game", "Island", "World" and "Extras". */
 export const SKYBLOCK_PARAMETERS: readonly StarterParameter[] = Object.freeze([
   {

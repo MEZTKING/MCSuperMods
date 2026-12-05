@@ -13,9 +13,13 @@ import { SKIN_ANIMALS, SKIN_SHADES, shade } from '../src/content/mob-skins';
 import { DEFAULT_PARTICLE_COLOUR } from '../src/content/particle';
 import { vehicleModelTextureSize } from '../src/content/vehicle-models';
 import {
+  communityGamesDuelExamples,
   communityGamesHiddenExamples,
+  communityGamesNightExamples,
+  communityGamesPrisonExamples,
   communityGamesRunExamples,
   communityGamesSkyExamples,
+  communityGamesTeamExamples,
 } from '../src/examples/index';
 import {
   behaviourExamples,
@@ -845,7 +849,11 @@ describe('examples', () => {
       270 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
-        communityGamesHiddenExamples.length,
+        communityGamesHiddenExamples.length +
+        communityGamesTeamExamples.length +
+        communityGamesDuelExamples.length +
+        communityGamesPrisonExamples.length +
+        communityGamesNightExamples.length,
     );
   });
 

@@ -27,9 +27,13 @@ import {
   blocksItemsExamples,
 } from './blocks-items';
 import { communityGameExamples } from './community-games';
+import { communityGamesDuelExamples } from './community-games-duel';
 import { communityGamesHiddenExamples } from './community-games-hidden';
+import { communityGamesNightExamples } from './community-games-night';
+import { communityGamesPrisonExamples } from './community-games-prison';
 import { communityGamesRunExamples } from './community-games-run';
 import { communityGamesSkyExamples } from './community-games-sky';
+import { communityGamesTeamExamples } from './community-games-team';
 import { containerExamples } from './containers';
 import { dataKindExamples } from './data-kinds';
 import { dataPackExamples } from './data-pack';
@@ -60,9 +64,13 @@ import { worldgenExamples } from './worldgen';
 import { worldExamples } from './worlds';
 
 export { communityGameExamples } from './community-games';
+export { communityGamesDuelExamples } from './community-games-duel';
 export { communityGamesHiddenExamples } from './community-games-hidden';
+export { communityGamesNightExamples } from './community-games-night';
+export { communityGamesPrisonExamples } from './community-games-prison';
 export { communityGamesRunExamples } from './community-games-run';
 export { communityGamesSkyExamples } from './community-games-sky';
+export { communityGamesTeamExamples } from './community-games-team';
 export { categoryTag, defineExample, type ExampleInput } from './define';
 export {
   FLOW_EXAMPLE_IDS,
@@ -274,6 +282,11 @@ export const libraryExamples: readonly ExampleProject[] = Object.freeze([
   ...communityGamesSkyExamples,
   ...communityGamesRunExamples,
   ...communityGamesHiddenExamples,
+  // Batch 3's game types and the main lobby (ADR 0132; B881's stubs, filled by B884 to B889).
+  ...communityGamesTeamExamples,
+  ...communityGamesDuelExamples,
+  ...communityGamesPrisonExamples,
+  ...communityGamesNightExamples,
   ...flowExamples,
   ...popularExamples,
   ...starterExamples,
