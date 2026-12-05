@@ -1,6 +1,6 @@
 # Fixes after 1.5.8: plan and briefs
 
-Orchestrator (Fable), 2026-11-23. Base: commit `42012ec` on `ccr-d077e76e-4gnbx2` (the 1.5.8 commit). Nothing in the repository was changed by this review; this file is the whole output. Brief ids B700 to B716 (B697 to B699 stay free); the live views briefs keep their ids from `docs/PLAN-live-views.md` (B641 to B645).
+Orchestrator (Fable), 2026-11-23. Base: commit `42012ec` on `ccr-d077e76e-4gnbx2` (the 1.5.8 commit). Nothing in the repository was changed by this review; this file is the whole output. Brief ids B700 to B716 (B697 to B699 stay free); the live views briefs keep their ids from the live views plan (B641 to B645; all done, the plan deleted at B645 and batch 4 closed into [ADR 0122](adr/0122-live-views-assembled-structures.md)).
 
 ## 1. What was checked, and what is true in the code
 
@@ -13,7 +13,7 @@ Orchestrator (Fable), 2026-11-23. Base: commit `42012ec` on `ccr-d077e76e-4gnbx2
 | 5 | Showcase and gallery | `ideas/idea-seeds.ts` (`IDEA_CARD_WIDTH = 274`), `ideas/IdeaCard.tsx` (`Button className="border-accent"`), `gallery/card-style.ts` (`auto-cols-[15.125rem]`, `primaryButtonClass`), `App.tsx` 2427 and 3676 (`ideaLive`), `showcase/home-live.ts`, `showcase/ClipView.tsx` (`MAX_PIXEL_RATIO`) | True. Vehicle stills are busy because `drawnStillIfPictures` lays out the example's own pictures, and a vehicle's include its model's skin sheet. The frame rate at ratio 2 cannot be measured here (SwiftShader, load 6 to 18); see decision D6. The list pool element limit is in the assembly engine (`AssembledPiece.template` holds one id) and belongs to the live views track (B712). |
 | 6 | e2e flakes | `e2e/launchers-path.spec.ts` `openInstallMenu`, `e2e/live-views-data-path.spec.ts` line 235, `e2e/worldgen-live-path.spec.ts` line 323 | As reported; none root-caused. A fourth from the same runs: `creator-path` Gear set (the `blank` listing caught `pack/.pack.json.<hash>.tmp`, a save's atomic write still in flight). |
 | 7 | Search misses | `app/test/search/golden-queries.json` (lines 275, 943, 1122, 1676), `search/sources/guide.ts` (levels 1 to 4 indexed, no depth on the entry), ADR 0124 open items | True. Entries carry no heading depth, so a level-4 "Rules" list and a Triggers section outrank the Rules page. |
-| 8 | Live views 4 from B641 | `docs/PLAN-live-views.md` lines 448 to 467 | B641 and B642 are written and their order conditions are met. |
+| 8 | Live views 4 from B641 | the live views plan's B641 to B645 (deleted at B645; [ADR 0122](adr/0122-live-views-assembled-structures.md)) | B641 and B642 are written and their order conditions are met. |
 | 9 | `app.asar` unmeasured | DEVLOG (last figure 27.2 of 32 MB at B656), `tools/check-size/index.ts` | True; since then the library grew by 43 flow examples and the renderer from 18.8 to 19.6 MB. Disk: 12 GB free, stop line 10 GB. |
 
 ## 2. Decisions taken here (vetoable defaults) and questions for the user
@@ -67,10 +67,11 @@ At most five at once. A brief can start as soon as its "after" is merged and no 
 | 2 | **B711** native menus and the guide (Opus, medium) · **B713** Showcase and gallery polish (Opus, medium) · **B714** e2e flakes (Opus, high) · **B705** split: blocks and items Studios (Opus, medium) · **B642** structures in Try it (Opus, medium) | `App.tsx`: B713. Specs `live-views-data-path`, `worldgen-live-path`, `creator-path`: B714. Specs `home-gallery-path`, `home-ideas-path`, `showcase-path`: B713. The guide and the AI prompt pin: B711. |
 | 3 | **B706** split: worldgen Studios (Opus, medium) · **B707** split: Recipe, Tag, Names, Pack settings (Opus, medium) · **B710** Add dialog and Problems (Opus, medium) · **B704** search misses (Opus, high) · **B643** live views e2e (Opus, medium) | `ElementForm.tsx`: B707. Spec `live-views-structures-path`: B643. Then a release. |
 | 4 | **B708** Rule book, Script and Function sweep (Opus, medium) · **B709** schema form in plain words (Opus, medium) · **B716** export and other dialogs (Opus, medium) · **B715** split: Structure and Template pool (Opus, medium) · **B644** live views words and guide (Opus and Sonnet) | The AI prompt pin and the guide: B644. `forms/`: B709. |
-| 5 | **B645** close of live views 4 (main session) · close of this plan (main session) · **B700** again before the release | |
+| 5 | **B645** close of live views 4 (main session; done 2026-12-05) · close of this plan (main session) · **B700** again before the release | |
 
 Notes on the order:
 
+- **Done (2026-12-05):** the live views briefs of these waves, B641, B712, B642, B643, B644 and the close B645; Live views 4 is closed into [ADR 0122](adr/0122-live-views-assembled-structures.md). The rest of this plan's briefs are as `docs/ROADMAP.md` "One mode: the rest" ticks them.
 - **B704** (search) shares no file with anything; start it in any free slot from wave 1 on.
 - **B711** must follow B701 (it describes the new toolbar). **B714** must follow B701 (B701 edits every spec in wave 1). **B642** must follow B712 (it places every member of a list element). **B715** must follow B641 and B643 (they own the two Studio files and the spec). **B705 to B709 and B715** must follow B703 (the shared sweep helper).
 - Only one brief per wave touches the AI prompt (`packages/ai/src/prompt/` and the pinned hash in `app/test/ai-prompt-truth*.test.ts`): B701, then B711, then B644.
@@ -151,7 +152,7 @@ Notes on the order:
 
 ### B641 The processor view, the Studio link and the parity test (wave 1; Opus, medium)
 
-- As written in `docs/PLAN-live-views.md` (B641) with ADR 0122 and the plan's "The spike's answers" and "Notes from implementation" for B638 and B639.
+- As written in the live views plan (B641; deleted at B645, its facts and limits in ADR 0122) with ADR 0122 and the plan's "The spike's answers" and "Notes from implementation" for B638 and B639.
 - **Owner files:** `app/src/renderer/src/liveviews/structures/processors/`, `app/src/renderer/src/studios/structures/StructureStudio.tsx` (the link only), `packages/terrain/test/structures-parity.test.ts`, their tests.
 - **Scope:** for `minecraft:worldgen/processor_list`: a template the user picks, before and after with a swipe line and a seed, and the count of blocks each rule changed; the 18 exact, 4 about right and 3 named processor types say which they are; the Structure Studio links to it. The parity test runs the engine over `fixtures/structures-parity/expectations.json` (B639): exact for joins, overlaps, depth, distance and priority winners, statistical for weights (|z| at most 4), on both targets.
 - **Exit criteria:** app and `@msm/terrain` tests green; the parity test within tolerance on both targets; an edit redraws within 150 ms (reported); check-size; `docs/LIVE-VIEW-AUDIT.md` line in the notes. Screenshot of the view.
@@ -210,7 +211,7 @@ Notes on the order:
 
 ### B642 Structures in Try it and on generated land (wave 2; Opus, medium; after B712)
 
-- As written in `docs/PLAN-live-views.md` (B642): **Walk in it** loads the assembly as the ground through the structure ground B558 left, and on "My world generation" places the pieces where B585's markers stand; flatten, crop a window around the start piece and show "N of M pieces shown" beside B558's `cut`.
+- As written in the live views plan (B642; deleted at B645, see ADR 0122 D8): **Walk in it** loads the assembly as the ground through the structure ground B558 left, and on "My world generation" places the pieces where B585's markers stand; flatten, crop a window around the start piece and show "N of M pieces shown" beside B558's `cut`.
 - **Owner files:** `packages/sim/src/grounds/`, `app/src/renderer/src/tryit/grounds.ts`, `app/src/renderer/src/terrain/markers.ts`, their tests.
 - **Addition:** every member of a list element is placed (B712's `members`).
 - **Exit criteria:** sim and app tests green; e2e `tryit-path` and `worldgen-live-path` green (run, not edited: B714 owns the second this wave); the frame rate reported; check-size.
@@ -250,7 +251,7 @@ Notes on the order:
 
 ### B643 Live views 4 e2e (wave 3; Opus, medium; after B641 and B642)
 
-- As written in `docs/PLAN-live-views.md` (B643). **Owner files:** `app/e2e/live-views-structures-path.spec.ts`.
+- As written in the live views plan (B643; deleted at B645, see ADR 0122). **Owner files:** `app/e2e/live-views-structures-path.spec.ts`.
 - **Exit criteria:** the fixture's pool assembles, steps, changes with a seed and with an edit; a list element shows all its parts (B712); a processor list changes a template; the Jigsaw structure flow's Live tab shows an assembly; Walk in it opens the ground; green three runs in a row.
 
 ### B708 Rule book, Script and Function: the sweep (wave 4; Opus, medium)
@@ -279,7 +280,7 @@ Notes on the order:
 
 ### B644 Live views 4: AI helper words, guide and changelog lines (wave 4; Opus for the prompt, Sonnet for the guide)
 
-- As written in `docs/PLAN-live-views.md` (B644). **Owner files:** the AI helper's prompt files for structures and the pinned hash; `docs/guide/structures.md`, `docs/guide/live-views.md`. The CHANGELOG lines go in the notes (the orchestrator edits it).
+- As written in the live views plan (B644; deleted at B645, see ADR 0122). **Owner files:** the AI helper's prompt files for structures and the pinned hash; `docs/guide/structures.md`, `docs/guide/live-views.md`. The CHANGELOG lines go in the notes (the orchestrator edits it).
 - **Addition:** its guide half owns all of `docs/guide/` in wave 4 and also applies the guide sentences from the notes of B713, B705 to B710, B715 and B716 (the orchestrator hands them over), so the pages on the Showcase, More options and the Studios match what was built.
 - **Exit criteria:** `packages/ai` and the prompt truth tests green within the 104,000 budget; the search's golden test green (the guide is indexed); lint.
 

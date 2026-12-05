@@ -1,6 +1,6 @@
 # B634 spike: jigsaw assembly and processors by observation
 
-Answers 4S1 to 4S10 of `docs/PLAN-live-views.md` (batch 4, assembled structures, [ADR 0122](../../../adr/0122-live-views-assembled-structures.md)), measured on 2026-11-23 on this cloud machine (4 cores, 15 GB, shared with other sessions) for the targets 26.3 and 26.4-snapshot-7 (it reports itself as `26.4-alpha.7`). Both versions behaved the same everywhere below unless a line says otherwise.
+Answers 4S1 to 4S10 of the live views plan (batch 4, assembled structures; deleted at B645, the questions and answers now in [ADR 0122](../../../adr/0122-live-views-assembled-structures.md)), measured on 2026-11-23 on this cloud machine (4 cores, 15 GB, shared with other sessions) for the targets 26.3 and 26.4-snapshot-7 (it reports itself as `26.4-alpha.7`). Both versions behaved the same everywhere below unless a line says otherwise.
 
 Clean room: `javap` without `-c` on `JigsawStructure` and `JigsawStructure$MaxDistance` only (signatures: a `MaxDistance(horizontal, vertical)` record). No Mojang method body was read. Registries came from the server jar's own `--reports` run at run time (`registries.json`, `blocks.json`), deleted afterwards. The jar's structure files and worldgen JSON were opened at run time only to count, size and time them; no vanilla file, listing or picture is kept here. Everything else is behaviour of the real dedicated server on MSM's own throwaway fixture pack.
 

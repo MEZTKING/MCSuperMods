@@ -13863,3 +13863,23 @@ Decisions:
 - Timings are local, `--maxWorkers=2`, with other executors on the machine (load 4 to 11): compare files with each other only.
 
 Next: part 2 after B753 and B642 merge (the starter snapshot, the mirror mapping, the games tables, steps 6, 15, 16 and 18), and the app's shared state if isolation is tried again.
+
+## 2026-12-05 — orchestrator — B645 close of Live views 4
+
+**What**
+- Reviewed the merged work of B634–B644 and B712 against the plan's exit criteria and ADR 0122's decisions; every brief met its criteria. Reserve B648 did not run.
+- [ADR 0122](adr/0122-live-views-assembled-structures.md) accepted with findings (B645, 2026-12-05): each decision's outcome (D1–D10), the measured times and sizes (100 pieces in 1.7 to 2.3 ms against the 2 s budget; the 841-piece lattice with its blocks in 53 to 110 ms; +4.24 MB and 1,511 templates in the cache at schema 7; Walk in it at 24 to 53 frames a second standing under SwiftShader; the parity GameTest about 50 s a run; the e2e 1.1 to 1.2 min three runs in a row), what moved, the rules that stay, the open follow-ups, the spike's answers 4S1–4S10, the fact table 4F1–4F8 and limits 4L1–4L9 with their outcome (4L5 widened to terrain adaptation, 4L6 changed: feature pieces are listed, not drawn). Its Status keeps the four D-line vetoable defaults and lists six more taken during the batch. ADR 0125 D7's 109,725 line confirmed.
+- `docs/PLAN-live-views.md` deleted: batches 2 and 3 were already in ADRs 0120 and 0121, batch 4 now in ADR 0122; reserves B646, B647 and B648 moved to ROADMAP's open follow-ups. Links to it fixed in ROADMAP, HANDOFF, LIVE-VIEW-AUDIT, COVERAGE-AUDIT, PLAN-one-mode-rest, PLAN-version-upgrades, ADRs 0120, 0121, 0122 and 0123, and the spike READMEs (b600, b619, b634 and the index). Past DEVLOG entries keep theirs.
+- `LIVE-VIEW-AUDIT.md`: the template pool, jigsaw structure and processor list rows are *Has one* and say Walk in it works; the processor list row gained its missing "What a player sees" cell; "ids only in Advanced" is "ids under More options"; the count line says no *needs one* row is left and later plans name their own views; gap 4 closed.
+- ROADMAP: Live views 4 ticked with its follow-ups, the reserves under open follow-ups, the user's look line extended to the structure views, a Milestone Log row, "Next" without Live views 4, and B641, B712, B642, B643, B644 and B645 ticked under "One mode: the rest" (noted as done in `PLAN-one-mode-rest.md` too).
+- HANDOFF: a State line for 2026-12-05 (B753, B754, B755 to B757), Live views 4 in "Closed since", "In progress" and "Next" item 3 closed, item 39 in "Waiting on the user" (the structure views in the next test build), a Live views 4 line in "Open follow-ups"; Next: the Modpack Studio (B750 to B752), Game Studio batch 3, redstone, Paper.
+
+**Decisions**
+- No D-line default changed: the findings change limits (4L5, 4L6) and add defaults taken during the batch, not the four decided at the start.
+- The root `CLAUDE.md`, `docs/CLAUDE.md` and `AGENTS.md` still name the deleted plan; they are left to the main session (this brief does not edit CLAUDE.md files), with the replacement text in the report.
+- The clean-worktree run, a full e2e run and `dist:dir` were not run at this close (docs only).
+
+**Next**
+- The main session: the CLAUDE.md, `docs/CLAUDE.md` and `AGENTS.md` lines; the root `CLAUDE.md` library line's 70 Creator flows is 71 since B643's follow-up.
+- The Modpack Studio (B750 to B752), Game Studio batch 3, redstone, Paper.
+- Ask the user HANDOFF items 38 and 39.

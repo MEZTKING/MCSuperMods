@@ -1,6 +1,6 @@
 # B619 spike: looks and sounds (live views, batch 3)
 
-This folder answers 3S1 to 3S12 of [`docs/PLAN-live-views.md`](../../../PLAN-live-views.md) (batch 3) for [ADR 0121](../../../adr/0121-live-views-looks-and-sounds.md). The measurements were made on 2026-11-23 from b619 at 29b3920, on this cloud machine (4 cores, 15 GB, shared with two other workers), for the targets 26.3 and 26.4-snapshot-7. Fabric reports 26.4-snapshot-7 as 26.4-alpha.7, so some result files carry that name. Nothing here is built, linted or shipped.
+This folder answers 3S1 to 3S12 of the live views plan (batch 3; deleted at B645, the questions and answers now in [ADR 0121](../../../adr/0121-live-views-looks-and-sounds.md)) for [ADR 0121](../../../adr/0121-live-views-looks-and-sounds.md). The measurements were made on 2026-11-23 from b619 at 29b3920, on this cloud machine (4 cores, 15 GB, shared with two other workers), for the targets 26.3 and 26.4-snapshot-7. Fabric reports 26.4-snapshot-7 as 26.4-alpha.7, so some result files carry that name. Nothing here is built, linted or shipped.
 
 **Clean room.** Mojang classes were read with `javap` signatures only (no `-c`), and no method body was read. Every picture the game drew was MSM's own:
 

@@ -217,7 +217,7 @@ Moved here from the plan at its close; the guide's page `live-views.md` and the 
 
 ## Status
 
-Accepted with findings (2026-11-23, close B618; briefs B600, B601 and B603–B617; B602 done ahead by ADR 0123; reserve B647 not run). The plan's fact table, limits and spike answers are above; `docs/PLAN-live-views.md` keeps batches 3 and 4. Decided by the orchestrator under the user's rule and open to the user's veto, as vetoable defaults:
+Accepted with findings (2026-11-23, close B618; briefs B600, B601 and B603–B617; B602 done ahead by ADR 0123; reserve B647 not run). The plan's fact table, limits and spike answers are above; the plan then kept batches 3 and 4 (closed into [ADR 0121](0121-live-views-looks-and-sounds.md) and [ADR 0122](0122-live-views-assembled-structures.md); the plan was deleted at B645). Decided by the orchestrator under the user's rule and open to the user's veto, as vetoable defaults:
 
 - the evaluators in `@msm/sim` (D3, D5), the odds checked and a single roll MSM's own (D3), unknown as a third answer, and a condition the evaluator cannot answer counted as passing with its rows marked (D3, D4);
 - the advancement tree, the dialog screen, death and chat lines and the enchantment card drawn by MSM and labelled About right (D6), the Creator's Card tab keeping its own enchantment card;

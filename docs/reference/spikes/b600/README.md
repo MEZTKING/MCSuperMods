@@ -1,6 +1,6 @@
 # B600 spike: data views against the real game (live views, batch 2)
 
-Answers 2S1 to 2S15 of [`docs/PLAN-live-views.md`](../../../PLAN-live-views.md) (batch 2) for [ADR 0120](../../../adr/0120-live-views-data.md), measured on 2026-11-22 on this cloud machine (4 cores, 15 GB) for the targets 26.3 and 26.4-snapshot-7 (Fabric reports it as 26.4-alpha.7, hence the result file names). Nothing here is built, linted or shipped.
+Answers 2S1 to 2S15 of the live views plan (batch 2; deleted at B645, the questions and answers now in [ADR 0120](../../../adr/0120-live-views-data.md)) for [ADR 0120](../../../adr/0120-live-views-data.md), measured on 2026-11-22 on this cloud machine (4 cores, 15 GB) for the targets 26.3 and 26.4-snapshot-7 (Fabric reports it as 26.4-alpha.7, hence the result file names). Nothing here is built, linted or shipped.
 
 Clean room: Mojang classes were read with `javap` signatures only (no `-c`); no method body was read. Behaviour was learned from the data's field names and from what the real game did with MSM's own fixture files. Vanilla data files were read from the Loom cache's client jars into the scratchpad at run time (for shapes, the enchantment model and the speed runs) and deleted afterwards. Nothing of Mojang's is kept here: the kept results have every resolved game string removed (keys, arguments and styles stay), the vanilla advancement positions are left out (only rates are kept), and no screenshot is kept.
 

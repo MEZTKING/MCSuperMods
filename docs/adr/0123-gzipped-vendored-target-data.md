@@ -2,12 +2,12 @@
 
 ## Context
 
-After B582 (the live world map) `app.asar` was 31.03 MB of its 32 MB budget and the renderer output 17.56 MB of 18 MB, above the stop lines the plans set for app briefs (31 MB and 17.5 MB: the live world generation plan, since closed into [ADR 0119](0119-live-worldgen-preview.md), and [`docs/PLAN-live-views.md`](../PLAN-live-views.md)), so no further app brief could start. Live world generation and the live views still have renderer and main code to land.
+After B582 (the live world map) `app.asar` was 31.03 MB of its 32 MB budget and the renderer output 17.56 MB of 18 MB, above the stop lines the plans set for app briefs (31 MB and 17.5 MB: the live world generation plan, since closed into [ADR 0119](0119-live-worldgen-preview.md), and the live views plan, since closed into [ADR 0120](0120-live-views-data.md) to [ADR 0122](0122-live-views-assembled-structures.md)), so no further app brief could start. Live world generation and the live views still have renderer and main code to land.
 
 Both budgets had a reserve on record:
 
-- **`app.asar`:** [ADR 0079](0079-compact-vendored-target-data-in-the-asar.md) D4 kept back storing the vendored target data gzipped (`.json.gz`, decoded in `readVendored`), "under its own ADR", for the moment the asar came within 1 MB of its budget again. `docs/PLAN-live-views.md` scheduled it as B602.
-- **Renderer:** [ADR 0091](0091-vehicle-flows-studios-try-it-and-tests.md) D5 raised the budget from 16 to 18 MB (route b) because `tools/check-size` sums every renderer file and Monaco, all lazy, is about 11 MB of it. `docs/PLAN-live-views.md` (ADR 0120 D10) already foresaw a move to 19 MB (stop line 18.5 MB) if 1 MB of savings could not be found first.
+- **`app.asar`:** [ADR 0079](0079-compact-vendored-target-data-in-the-asar.md) D4 kept back storing the vendored target data gzipped (`.json.gz`, decoded in `readVendored`), "under its own ADR", for the moment the asar came within 1 MB of its budget again. The live views plan (ADR 0120) scheduled it as B602.
+- **Renderer:** [ADR 0091](0091-vehicle-flows-studios-try-it-and-tests.md) D5 raised the budget from 16 to 18 MB (route b) because `tools/check-size` sums every renderer file and Monaco, all lazy, is about 11 MB of it. The live views plan (ADR 0120 D10) already foresaw a move to 19 MB (stop line 18.5 MB) if 1 MB of savings could not be found first.
 
 This ADR is that "own ADR" for the gzip, and records the renderer search and the budget move.
 
@@ -56,7 +56,7 @@ The terrain worker cannot share deepslate with the main thread: a module worker 
 
 D3 saved 0.17 MB, which leaves the renderer at 17.44 MB, above 17.0 MB. The one large saving left is the 26.3 Java project generator (1.14 MB before minification) in the first-paint bundle; it is reached through `target.javaProject.generate`, which the plugin API declares synchronous (`JavaProjectGenerator`, ADR 0034), so moving it out of the renderer means either an asynchronous generator in the plugin API or the eject running in main: an architecture change for its own ADR, not a size fix. The library's starters and examples are already a lazy chunk, and moving data to main over IPC only moves bytes into the asar.
 
-So, as ADR 0091 D5 allows with a recorded reason and as `docs/PLAN-live-views.md` (ADR 0120 D10) foresaw, `tools/check-size` raises `rendererBytes` to **19 MB**. The stop line for app briefs becomes **18.5 MB** (it was 17.5 MB); the `app.asar` stop line stays 31 MB. This is the recommended option of the user's earlier standing choice ("take the recommended option") and is recorded as a **vetoable default**: if the user vetoes it, the budget returns to 18 MB and the generator move above becomes the next brief.
+So, as ADR 0091 D5 allows with a recorded reason and as the live views plan (ADR 0120 D10) foresaw, `tools/check-size` raises `rendererBytes` to **19 MB**. The stop line for app briefs becomes **18.5 MB** (it was 17.5 MB); the `app.asar` stop line stays 31 MB. This is the recommended option of the user's earlier standing choice ("take the recommended option") and is recorded as a **vetoable default**: if the user vetoes it, the budget returns to 18 MB and the generator move above becomes the next brief.
 
 ## Alternatives considered
 
@@ -73,7 +73,7 @@ So, as ADR 0091 D5 allows with a recorded reason and as `docs/PLAN-live-views.md
 - `app.asar` drops by 5.29 MB to 26.03 MB of 32 MB; the installed app shrinks by the same, and the Windows installer only a little (NSIS already compressed the JSON with LZMA).
 - The bytes in `out/main/vendor/` are gzip of the compact JSON; `readVendored` returns the same parsed values as before (checked: all ten files gunzip to JSON deep-equal to their sources, with no line feed).
 - The renderer drops by 0.17 MB to 17.44 MB and has a 19 MB budget, 18.5 MB stop line: 1.06 MB of room before the stop line, 1.56 MB before the budget.
-- `tools/check-size` fails plain or non-compact vendored JSON. Its README, DESIGN §14, `app/CLAUDE.md`, `docs/HANDOFF.md` and the two plans name the new numbers and stop lines; `docs/PLAN-live-views.md`'s B602 is done ahead by this ADR.
+- `tools/check-size` fails plain or non-compact vendored JSON. Its README, DESIGN §14, `app/CLAUDE.md`, `docs/HANDOFF.md` and the two plans name the new numbers and stop lines; the live views plan's B602 is done ahead by this ADR (ADR 0120).
 - Follow-up (needs an ADR): load the 26.3 Java project generator lazily (an asynchronous `JavaProjectGenerator.generate`, or the eject in main), about 1 MB of the renderer's first-paint bundle. Done by [ADR 0126](0126-java-project-generator-loaded-on-first-use.md) (2026-11-23: `Target.loadJavaProject`, plugin API 1.24.0; first paint 0.93 MB smaller, the budgeted renderer total unchanged because `tools/check-size` counts the lazy chunk).
 
 ## Status
