@@ -15,9 +15,8 @@
  *    (the Studio says which vanilla pair it replaces) and an ageing rule; saved as typed.
  * 4. Exports: the Fabric mod jar on the default target (26.3) holds the vine and its strand, the
  *    pot with a potted block (models naming the pot's pictures and the plant's) for every plant
- *    it takes, the pot's own sounds in its definition and the rules; after "Upgrade project
- *    target" the snapshot's (26.4) jar also holds the pot's `block_sound_set` entry, filled in
- *    from its stone sounds.
+ *    it takes, the pot's own sounds in its definition and the rules (the snapshot's
+ *    `block_sound_set` entry is the exporters' tests' to check since B756).
  *
  * Target ids come from `@msm/targets`.
  */
@@ -25,7 +24,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
+import { defaultTargetId, targetById } from '@msm/targets';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
@@ -35,7 +34,6 @@ import {
   openAddDialog,
   openDockTab,
   outputDir,
-  toast,
 } from './fixtures';
 
 const MOD_NAME = 'Garden Mod';
@@ -178,7 +176,7 @@ async function exportJar(window: Page, outDir: string) {
 
 type BlockModel = { parent?: string; textures?: Record<string, string> };
 
-test('plants: Cave plants and Flower pot from Very easy, the pot and its sounds, vanilla block rules, jars on both targets', async () => {
+test('plants: Cave plants and Flower pot from Very easy, the pot and its sounds, vanilla block rules, the jar', async () => {
   test.setTimeout(300_000);
   base = mkdtempSync(join(tmpdir(), 'msm-plants-'));
   const folders = {
@@ -320,87 +318,74 @@ test('plants: Cave plants and Flower pot from Very easy, the pot and its sounds,
   expect(ruleData.burn).toHaveLength(2);
   await window.screenshot({ path: join(outputDir, 'plants-path-rules.png') });
 
-  // 4. The Fabric mod jar on each target. -------------------------------------------------------
+  // 4. The Fabric mod jar on the default target. ------------------------------------------------
   const release = targetById(defaultTargetId)?.target;
-  const snapshot = builtInTargets.find((entry) => entry.target.channel === 'snapshot')?.target;
-  if (release === undefined || snapshot === undefined) throw new Error('Two targets expected.');
+  if (release === undefined) throw new Error('No default target.');
   // 26.3's runtime builds the sounds from the definition; 26.4 reads block_sound_set entries.
   expect(release.blocks?.soundModel ?? 'sound_type').toBe('sound_type');
-  expect(snapshot.blocks?.soundModel).toBe('block_sound_set');
-  for (const target of [release, snapshot]) {
-    if (target.id !== release.id) {
-      const palette = await openPalette(window, 'new minecraft version');
-      await palette.getByTestId('command-upgradeTarget').click();
-      await expect(palette).toBeHidden();
-      const upgrade = window.getByTestId('upgrade-target-dialog');
-      await expect(upgrade).toBeVisible();
-      await upgrade.getByTestId(`upgrade-target-${target.id}`).click();
-      await upgrade.getByTestId('upgrade-target-dialog-submit').click();
-      await expect(upgrade).toBeHidden();
-      await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${target.mcVersion}.`);
-      await expectNoErrors(window);
-    }
-    await expect(window.getByTestId('project-target')).toContainText(
-      `For Minecraft ${target.mcVersion}`,
-    );
-    const jar = await exportJar(window, folders.outDir);
-    const names = Object.keys(jar.files);
+  // The default target only (B756): the target matrix is in the exporters' tests, and
+  // `mobs-path`, `targets-path` and `upgrade-path` drive Upgrade project target.
+  const target = release;
+  await expect(window.getByTestId('project-target')).toContainText(
+    `For Minecraft ${target.mcVersion}`,
+  );
+  const jar = await exportJar(window, folders.outDir);
+  const names = Object.keys(jar.files);
 
-    // The vine, its strand and its berries.
-    const vine = zipJson<{ type: string; berries: { item: string } }>(
-      jar.files,
-      `msm/${ns}/block/ember_vine.json`,
-    );
-    expect(vine.type).toBe('growing_plant');
-    expect(vine.berries.item).toBe(id('ember_vine_berries'));
-    expect(names).toEqual(
-      expect.arrayContaining([
-        `assets/${ns}/blockstates/ember_vine.json`,
-        `assets/${ns}/blockstates/ember_vine_plant.json`,
-        `assets/${ns}/textures/block/ember_vine_plant_berries.png`,
-        `assets/${ns}/textures/item/ember_vine_berries.png`,
-      ]),
-    );
+  // The vine, its strand and its berries.
+  const vine = zipJson<{ type: string; berries: { item: string } }>(
+    jar.files,
+    `msm/${ns}/block/ember_vine.json`,
+  );
+  expect(vine.type).toBe('growing_plant');
+  expect(vine.berries.item).toBe(id('ember_vine_berries'));
+  expect(names).toEqual(
+    expect.arrayContaining([
+      `assets/${ns}/blockstates/ember_vine.json`,
+      `assets/${ns}/blockstates/ember_vine_plant.json`,
+      `assets/${ns}/textures/block/ember_vine_plant_berries.png`,
+      `assets/${ns}/textures/item/ember_vine_berries.png`,
+    ]),
+  );
 
-    // The pot, a potted block for each plant, and its own sounds.
-    const definition = zipJson<{ type: string; plants: string[]; block_sounds: unknown }>(
-      jar.files,
-      `msm/${ns}/block/clay_planter.json`,
-    );
-    expect(definition.type).toBe('flower_pot');
-    expect(definition.plants).toEqual(potData.plants);
-    expect(definition.block_sounds).toEqual(potData.block_sounds);
-    for (const plant of [...POT_PLANTS, 'allium']) {
-      expect(names).toContain(`assets/${ns}/blockstates/clay_planter_${plant}.json`);
-    }
-    const potted = zipJson<BlockModel>(
-      jar.files,
-      `assets/${ns}/models/block/clay_planter_allium.json`,
-    );
-    expect(Object.values(potted.textures ?? {})).toEqual(
-      expect.arrayContaining([id('block/clay_planter'), 'minecraft:block/allium']),
-    );
-    expect(names).toContain(`assets/${ns}/textures/block/clay_planter.png`);
+  // The pot, a potted block for each plant, and its own sounds.
+  const definition = zipJson<{ type: string; plants: string[]; block_sounds: unknown }>(
+    jar.files,
+    `msm/${ns}/block/clay_planter.json`,
+  );
+  expect(definition.type).toBe('flower_pot');
+  expect(definition.plants).toEqual(potData.plants);
+  expect(definition.block_sounds).toEqual(potData.block_sounds);
+  for (const plant of [...POT_PLANTS, 'allium']) {
+    expect(names).toContain(`assets/${ns}/blockstates/clay_planter_${plant}.json`);
+  }
+  const potted = zipJson<BlockModel>(
+    jar.files,
+    `assets/${ns}/models/block/clay_planter_allium.json`,
+  );
+  expect(Object.values(potted.textures ?? {})).toEqual(
+    expect.arrayContaining([id('block/clay_planter'), 'minecraft:block/allium']),
+  );
+  expect(names).toContain(`assets/${ns}/textures/block/clay_planter.png`);
 
-    // The rules for vanilla blocks.
-    expect(
-      zipJson<{ strip: unknown[] }>(jar.files, `msm/${ns}/vanilla_block_rules/garden_rules.json`)
-        .strip,
-    ).toEqual(ruleData.strip);
+  // The rules for vanilla blocks.
+  expect(
+    zipJson<{ strip: unknown[] }>(jar.files, `msm/${ns}/vanilla_block_rules/garden_rules.json`)
+      .strip,
+  ).toEqual(ruleData.strip);
 
-    const soundSet = `data/${ns}/block_sound_set/clay_planter.json`;
-    if (target.blocks?.soundModel === 'block_sound_set') {
-      const entry = zipJson<Record<string, unknown>>(jar.files, soundSet);
-      expect(entry).toMatchObject({
-        break_sound: { sound_id: 'minecraft:block.glass.break' },
-        place_sound: { sound_id: 'minecraft:block.decorated_pot.place' },
-        // Filled in from the pot's sound type, stone.
-        step_sound: { sound_id: 'minecraft:block.stone.step' },
-        pitch: 1.5,
-      });
-    } else {
-      expect(names).not.toContain(soundSet);
-    }
+  const soundSet = `data/${ns}/block_sound_set/clay_planter.json`;
+  if (target.blocks?.soundModel === 'block_sound_set') {
+    const entry = zipJson<Record<string, unknown>>(jar.files, soundSet);
+    expect(entry).toMatchObject({
+      break_sound: { sound_id: 'minecraft:block.glass.break' },
+      place_sound: { sound_id: 'minecraft:block.decorated_pot.place' },
+      // Filled in from the pot's sound type, stone.
+      step_sound: { sound_id: 'minecraft:block.stone.step' },
+      pitch: 1.5,
+    });
+  } else {
+    expect(names).not.toContain(soundSet);
   }
   await window.screenshot({ path: join(outputDir, 'plants-path-pot.png') });
 });

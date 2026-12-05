@@ -15,8 +15,8 @@
  *    comparator, light while working, hoppers, both events) and the Recipes table: a row added
  *    and every field of it filled (seconds shown, ticks saved), then the first row removed.
  *    "Edit in Creator" keeps the grinder as edited. The Fabric mod jar on the default target
- *    (26.3) and, after "Upgrade project target", on the snapshot (26.4) holds the machine's
- *    definition and its recipe files; the vanilla data pack leaves the machine recipes, the
+ *    (26.3) holds the machine's definition and its recipe files (the other target is the
+ *    exporters' tests' to check; B756); the vanilla data pack leaves the machine recipes, the
  *    crafting recipe and the block's loot table out with `export.mod-only-reference` under
  *    "Last export" (grouped per element).
  *
@@ -27,7 +27,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
+import { defaultTargetId, targetById } from '@msm/targets';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
@@ -350,13 +350,11 @@ test('machines: Storage crate defaults; one edit per storage field kept on Creat
   console.log(`machines-path storage: ${((Date.now() - started) / 1000).toFixed(1)} s`);
 });
 
-test('machines: Machine defaults, Holds items undo, machine fields and recipes, exports on both targets', async () => {
+test('machines: Machine defaults, Holds items undo, machine fields and recipes, exports', async () => {
   test.setTimeout(120_000);
   const started = Date.now();
   const release = targetById(defaultTargetId)?.target;
   if (release === undefined) throw new Error('No default target.');
-  const snapshot = builtInTargets.find((entry) => entry.target.channel === 'snapshot')?.target;
-  if (snapshot === undefined) throw new Error('No built-in snapshot target.');
   const { window, folders } = await blankProject('msm-machines-machine-');
 
   // The flow with its untouched defaults: the grinder with three recipes, no problem at all.
@@ -499,71 +497,55 @@ test('machines: Machine defaults, Holds items undo, machine fields and recipes, 
   );
   expect(dataNames).not.toContain(`data/${NAMESPACE}/loot_table/blocks/grinder.json`);
 
-  // The Fabric mod jar on each target: the machine and its recipe files.
-  let known: string[] = [];
-  for (const target of [release, snapshot]) {
-    if (target.id !== release.id) {
-      const palette = await openPalette(window, 'new minecraft version');
-      await palette.getByTestId('command-upgradeTarget').click();
-      await expect(palette).toBeHidden();
-      const upgrade = window.getByTestId('upgrade-target-dialog');
-      await expect(upgrade).toBeVisible();
-      await upgrade.getByTestId(`upgrade-target-${target.id}`).click();
-      await upgrade.getByTestId('upgrade-target-dialog-submit').click();
-      await expect(upgrade).toBeHidden();
-      await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${target.mcVersion}.`);
-      await expectNoErrors(window);
-    }
-    await expect(window.getByTestId('project-target')).toContainText(
-      `For Minecraft ${target.mcVersion}`,
-    );
-    // The jar keeps its name on every target: move the earlier one out of the way.
-    for (const name of known) rmSync(join(folders.outDir, name));
-    const palette = await openPalette(window, 'fabric mod jar');
-    await palette.getByTestId('command-exportFabricJar').click();
-    await expect(palette).toBeHidden();
-    const jarDialog = window.getByTestId('fabric-jar-dialog');
-    await expect(jarDialog).toBeVisible();
-    // CI's `ci` job builds no runtime jar to nest.
-    await jarDialog.getByTestId('exporter-option-separateRuntime').check();
-    await jarDialog.getByTestId('fabric-jar-dialog-submit').click();
-    await expect(jarDialog).toBeHidden();
-    const jar = await newZip(folders.outDir, '.jar');
-    known = [jar.name];
-    expect(jar.name).toBe(`${NAMESPACE}.jar`);
-    const names = Object.keys(jar.files);
-    const definition = zipJson<{ type: string; components: Record<string, unknown> }>(
+  // The Fabric mod jar on the default target: the machine and its recipe files.
+  // The default target only (B756): the target matrix is in the exporters' tests, and
+  // `mobs-path`, `targets-path` and `upgrade-path` drive Upgrade project target.
+  const target = release;
+  await expect(window.getByTestId('project-target')).toContainText(
+    `For Minecraft ${target.mcVersion}`,
+  );
+  const palette = await openPalette(window, 'fabric mod jar');
+  await palette.getByTestId('command-exportFabricJar').click();
+  await expect(palette).toBeHidden();
+  const jarDialog = window.getByTestId('fabric-jar-dialog');
+  await expect(jarDialog).toBeVisible();
+  // CI's `ci` job builds no runtime jar to nest.
+  await jarDialog.getByTestId('exporter-option-separateRuntime').check();
+  await jarDialog.getByTestId('fabric-jar-dialog-submit').click();
+  await expect(jarDialog).toBeHidden();
+  const jar = await newZip(folders.outDir, '.jar');
+  expect(jar.name).toBe(`${NAMESPACE}.jar`);
+  const names = Object.keys(jar.files);
+  const definition = zipJson<{ type: string; components: Record<string, unknown> }>(
+    jar.files,
+    `msm/${NAMESPACE}/block/grinder.json`,
+  );
+  expect(definition.type).toBe('horizontal');
+  expect(definition.components['msm:machine']).toEqual(edited.components['msm:machine']);
+  expect(definition).not.toHaveProperty('recipes');
+  expect(names).toEqual(
+    expect.arrayContaining([
+      `assets/${NAMESPACE}/blockstates/grinder.json`,
+      `assets/${NAMESPACE}/models/block/grinder_lit.json`,
+      `data/${NAMESPACE}/recipe/grinder_from_furnace.json`,
+    ]),
+  );
+  const recipeFiles = names
+    .filter((name) => name.startsWith(`data/${NAMESPACE}/recipe/grinder/`))
+    .sort();
+  expect(recipeFiles).toEqual(
+    ['bone_meal', 'flint', 'iron_nugget'].map(
+      (name) => `data/${NAMESPACE}/recipe/grinder/${name}.json`,
+    ),
+  );
+  expect(
+    zipJson<Record<string, unknown>>(
       jar.files,
-      `msm/${NAMESPACE}/block/grinder.json`,
-    );
-    expect(definition.type).toBe('horizontal');
-    expect(definition.components['msm:machine']).toEqual(edited.components['msm:machine']);
-    expect(definition).not.toHaveProperty('recipes');
-    expect(names).toEqual(
-      expect.arrayContaining([
-        `assets/${NAMESPACE}/blockstates/grinder.json`,
-        `assets/${NAMESPACE}/models/block/grinder_lit.json`,
-        `data/${NAMESPACE}/recipe/grinder_from_furnace.json`,
-      ]),
-    );
-    const recipeFiles = names
-      .filter((name) => name.startsWith(`data/${NAMESPACE}/recipe/grinder/`))
-      .sort();
-    expect(recipeFiles).toEqual(
-      ['bone_meal', 'flint', 'iron_nugget'].map(
-        (name) => `data/${NAMESPACE}/recipe/grinder/${name}.json`,
-      ),
-    );
-    expect(
-      zipJson<Record<string, unknown>>(
-        jar.files,
-        `data/${NAMESPACE}/recipe/grinder/iron_nugget.json`,
-      ),
-    ).toEqual({ type: id('grinder'), ...added });
-    console.log(
-      `machines-path jar on ${target.id}: ${((Date.now() - started) / 1000).toFixed(1)} s`,
-    );
-  }
+      `data/${NAMESPACE}/recipe/grinder/iron_nugget.json`,
+    ),
+  ).toEqual({ type: id('grinder'), ...added });
+  console.log(`machines-path jar on ${target.id}: ${((Date.now() - started) / 1000).toFixed(1)} s`);
   await window.screenshot({ path: join(outputDir, 'machines-path-machine.png') });
-  await save(window);
+  // Nothing is left to save: exporting changes nothing (the save here was the upgrade's).
+  await expect(window.locator('footer').getByText('Saved', { exact: true })).toBeVisible();
 });

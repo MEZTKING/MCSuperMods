@@ -18,8 +18,9 @@
  *    dimension, the travel function and the placing function, makes the `#minecraft:portals`
  *    entry optional, leaves the frame block's loot table and recipe out with
  *    `export.mod-only-reference` and warns about the function with `export.mod-only-function`.
- *    The Fabric mod jar on the default target (26.3) and, after "Upgrade project target", on
- *    the snapshot (26.4) holds the portal's definition, blockstate, both models and the tag.
+ *    The Fabric mod jar on the default target (26.3) holds the portal's definition,
+ *    blockstate, both models and the tag (the other target is the exporters' tests' to check;
+ *    B756).
  *
  * The Creator's display names are asserted only in the toasts (the flow titles); otherwise ids
  * and test ids. Target ids come from `@msm/targets`.
@@ -28,7 +29,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
+import { defaultTargetId, targetById } from '@msm/targets';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
@@ -451,13 +452,11 @@ test('portals: Portal flow defaults, type switch undo, one edit per Portal field
   console.log(`portals-path flow: ${((Date.now() - started) / 1000).toFixed(1)} s`);
 });
 
-test('portals: Dimension flow portal, trigger-lit portal and Light a portal, exports on both targets', async () => {
+test('portals: Dimension flow portal, trigger-lit portal and Light a portal, exports', async () => {
   test.setTimeout(150_000);
   const started = Date.now();
   const release = targetById(defaultTargetId)?.target;
   if (release === undefined) throw new Error('No default target.');
-  const snapshot = builtInTargets.find((entry) => entry.target.channel === 'snapshot')?.target;
-  if (snapshot === undefined) throw new Error('No built-in snapshot target.');
   const { window, folders } = await blankProject('msm-portals-dimension-');
 
   // The Dimension flow's portal answer with otherwise untouched defaults: no problem at all.
@@ -605,70 +604,54 @@ test('portals: Dimension flow portal, trigger-lit portal and Light a portal, exp
   await expect(modOnlyFunction).toHaveCount(1);
   await expect(modOnlyFunction).toContainText(id('place_portal'));
 
-  // The Fabric mod jar on each target: the portal's definition, blockstate, models and tag.
-  let known: string[] = [];
-  for (const target of [release, snapshot]) {
-    if (target.id !== release.id) {
-      const palette = await openPalette(window, 'new minecraft version');
-      await palette.getByTestId('command-upgradeTarget').click();
-      await expect(palette).toBeHidden();
-      const upgrade = window.getByTestId('upgrade-target-dialog');
-      await expect(upgrade).toBeVisible();
-      await upgrade.getByTestId(`upgrade-target-${target.id}`).click();
-      await upgrade.getByTestId('upgrade-target-dialog-submit').click();
-      await expect(upgrade).toBeHidden();
-      await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${target.mcVersion}.`);
-      await expectNoErrors(window);
-    }
-    await expect(window.getByTestId('project-target')).toContainText(
-      `For Minecraft ${target.mcVersion}`,
-    );
-    // The jar keeps its name on every target: move the earlier one out of the way.
-    for (const name of known) rmSync(join(folders.outDir, name));
-    const palette = await openPalette(window, 'fabric mod jar');
-    await palette.getByTestId('command-exportFabricJar').click();
-    await expect(palette).toBeHidden();
-    const jarDialog = window.getByTestId('fabric-jar-dialog');
-    await expect(jarDialog).toBeVisible();
-    // CI's `ci` job builds no runtime jar to nest.
-    await jarDialog.getByTestId('exporter-option-separateRuntime').check();
-    await jarDialog.getByTestId('fabric-jar-dialog-submit').click();
-    await expect(jarDialog).toBeHidden();
-    const jar = await newZip(folders.outDir, '.jar');
-    known = [jar.name];
-    expect(jar.name).toBe(`${NAMESPACE}.jar`);
-    const names = Object.keys(jar.files);
-    const definition = zipJson<Record<string, unknown>>(
-      jar.files,
-      `msm/${NAMESPACE}/block/ruby_realm_portal.json`,
-    );
-    expect(definition).toMatchObject({
-      type: 'portal',
-      frame: id('ruby_realm_portal_frame'),
-      destination: id('ruby_realm'),
-      igniter: false,
-      sounds: edited.sounds,
-      particles: edited.particles,
-    });
-    expect(definition).not.toHaveProperty('textures');
-    expect(names).toEqual(
-      expect.arrayContaining([
-        `assets/${NAMESPACE}/blockstates/ruby_realm_portal.json`,
-        `assets/${NAMESPACE}/models/block/ruby_realm_portal_ns.json`,
-        `assets/${NAMESPACE}/models/block/ruby_realm_portal_ew.json`,
-        `msm/${NAMESPACE}/block/ruby_realm_portal_frame.json`,
-        `data/${NAMESPACE}/dimension/ruby_realm.json`,
-        portalsTag,
-      ]),
-    );
-    expect(names).not.toContain(`assets/${NAMESPACE}/items/ruby_realm_portal.json`);
-    expect(zipJson<{ values: unknown[] }>(jar.files, portalsTag).values).toContainEqual(
-      id('ruby_realm_portal'),
-    );
-    console.log(
-      `portals-path jar on ${target.id}: ${((Date.now() - started) / 1000).toFixed(1)} s`,
-    );
-  }
+  // The Fabric mod jar on the default target: the portal's definition, blockstate, models and tag.
+  // The default target only (B756): the target matrix is in the exporters' tests, and
+  // `mobs-path`, `targets-path` and `upgrade-path` drive Upgrade project target.
+  const target = release;
+  await expect(window.getByTestId('project-target')).toContainText(
+    `For Minecraft ${target.mcVersion}`,
+  );
+  const palette = await openPalette(window, 'fabric mod jar');
+  await palette.getByTestId('command-exportFabricJar').click();
+  await expect(palette).toBeHidden();
+  const jarDialog = window.getByTestId('fabric-jar-dialog');
+  await expect(jarDialog).toBeVisible();
+  // CI's `ci` job builds no runtime jar to nest.
+  await jarDialog.getByTestId('exporter-option-separateRuntime').check();
+  await jarDialog.getByTestId('fabric-jar-dialog-submit').click();
+  await expect(jarDialog).toBeHidden();
+  const jar = await newZip(folders.outDir, '.jar');
+  expect(jar.name).toBe(`${NAMESPACE}.jar`);
+  const names = Object.keys(jar.files);
+  const definition = zipJson<Record<string, unknown>>(
+    jar.files,
+    `msm/${NAMESPACE}/block/ruby_realm_portal.json`,
+  );
+  expect(definition).toMatchObject({
+    type: 'portal',
+    frame: id('ruby_realm_portal_frame'),
+    destination: id('ruby_realm'),
+    igniter: false,
+    sounds: edited.sounds,
+    particles: edited.particles,
+  });
+  expect(definition).not.toHaveProperty('textures');
+  expect(names).toEqual(
+    expect.arrayContaining([
+      `assets/${NAMESPACE}/blockstates/ruby_realm_portal.json`,
+      `assets/${NAMESPACE}/models/block/ruby_realm_portal_ns.json`,
+      `assets/${NAMESPACE}/models/block/ruby_realm_portal_ew.json`,
+      `msm/${NAMESPACE}/block/ruby_realm_portal_frame.json`,
+      `data/${NAMESPACE}/dimension/ruby_realm.json`,
+      portalsTag,
+    ]),
+  );
+  expect(names).not.toContain(`assets/${NAMESPACE}/items/ruby_realm_portal.json`);
+  expect(zipJson<{ values: unknown[] }>(jar.files, portalsTag).values).toContainEqual(
+    id('ruby_realm_portal'),
+  );
+  console.log(`portals-path jar on ${target.id}: ${((Date.now() - started) / 1000).toFixed(1)} s`);
   await window.screenshot({ path: join(outputDir, 'portals-path-exports.png') });
-  await save(window);
+  // Nothing is left to save: exporting changes nothing (the save here was the upgrade's).
+  await expect(window.locator('footer').getByText('Saved', { exact: true })).toBeVisible();
 });

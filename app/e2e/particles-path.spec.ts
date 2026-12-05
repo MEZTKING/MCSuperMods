@@ -16,8 +16,8 @@
  *    far away". A function running `particle` with the project particle. The vanilla data
  *    pack keeps the function with `export.mod-only-function` and leaves the block loot table
  *    out with `export.mod-only-reference`; the Fabric mod jar on the default target (26.3)
- *    and, after "Upgrade project target", on the snapshot (26.4) holds the particle
- *    definition, its description, its four pictures and the block with the dust action.
+ *    holds the particle definition, its description, its four pictures and the block with the
+ *    dust action (the other target is the exporters' tests' to check; B756).
  *
  * The Creator's display names are asserted only in the toasts (the flow title); otherwise ids
  * and test ids. Target ids come from `@msm/targets`.
@@ -26,7 +26,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
+import { defaultTargetId, targetById } from '@msm/targets';
 import { strFromU8, unzipSync } from 'fflate';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import {
@@ -456,13 +456,11 @@ test('particles: Particle flow defaults, one edit per Particle Studio group, pre
   console.log(`particles-path reopened: ${((Date.now() - started) / 1000).toFixed(1)} s`);
 });
 
-test('particles: split into frames and Undo, ambient particles and Undo, coloured dust, exports on both targets', async () => {
+test('particles: split into frames and Undo, ambient particles and Undo, coloured dust, exports', async () => {
   test.setTimeout(180_000);
   const started = Date.now();
   const release = targetById(defaultTargetId)?.target;
   if (release === undefined) throw new Error('No default target.');
-  const snapshot = builtInTargets.find((entry) => entry.target.channel === 'snapshot')?.target;
-  if (snapshot === undefined) throw new Error('No built-in snapshot target.');
   const { window, folders } = await blankProject('msm-particles-exports-');
 
   await createDefaultParticle(window);
@@ -633,64 +631,47 @@ test('particles: split into frames and Undo, ambient particles and Undo, coloure
   ).toHaveCount(1);
   await expect(modOnly).toHaveCount(2);
 
-  // The Fabric mod jar on each target: the particle, its description and pictures, the block.
-  let known: string[] = [];
-  for (const target of [release, snapshot]) {
-    if (target.id !== release.id) {
-      const palette = await openPalette(window, 'new minecraft version');
-      await palette.getByTestId('command-upgradeTarget').click();
-      await expect(palette).toBeHidden();
-      const upgrade = window.getByTestId('upgrade-target-dialog');
-      await expect(upgrade).toBeVisible();
-      await upgrade.getByTestId(`upgrade-target-${target.id}`).click();
-      await upgrade.getByTestId('upgrade-target-dialog-submit').click();
-      await expect(upgrade).toBeHidden();
-      await expect(toast(window)).toContainText(`Your mod now uses Minecraft ${target.mcVersion}.`);
-      await expectNoErrors(window);
-    }
-    await expect(window.getByTestId('project-target')).toContainText(
-      `For Minecraft ${target.mcVersion}`,
-    );
-    // The jar keeps its name on every target: move the earlier one out of the way.
-    for (const name of known) rmSync(join(folders.outDir, name));
-    const palette = await openPalette(window, 'fabric mod jar');
-    await palette.getByTestId('command-exportFabricJar').click();
-    await expect(palette).toBeHidden();
-    const jarDialog = window.getByTestId('fabric-jar-dialog');
-    await expect(jarDialog).toBeVisible();
-    // CI's `ci` job builds no runtime jar to nest.
-    await jarDialog.getByTestId('exporter-option-separateRuntime').check();
-    await jarDialog.getByTestId('fabric-jar-dialog-submit').click();
-    await expect(jarDialog).toBeHidden();
-    const jar = await newZip(folders.outDir, '.jar');
-    known = [jar.name];
-    expect(jar.name).toBe(`${NAMESPACE}.jar`);
-    const names = Object.keys(jar.files);
-    expect(names).toEqual(
-      expect.arrayContaining([
-        `msm/${NAMESPACE}/particle/${SPARK}.json`,
-        `assets/${NAMESPACE}/particles/${SPARK}.json`,
-        ...[0, 1, 2, 3].map(
-          (frame) => `assets/${NAMESPACE}/textures/particle/${SPARK}_${frame}.png`,
-        ),
-        `msm/${NAMESPACE}/particle/ember.json`,
-        `msm/${NAMESPACE}/block/${SPARK_BLOCK}.json`,
-      ]),
-    );
-    expect(names).not.toContain(`assets/${NAMESPACE}/textures/particle/ember_0.png`);
-    expect(zipJson(jar.files, `msm/${NAMESPACE}/particle/${SPARK}.json`)).toEqual(sparkCreated);
-    expect(
-      zipJson<{ textures: string[] }>(jar.files, `assets/${NAMESPACE}/particles/${SPARK}.json`)
-        .textures,
-    ).toEqual(SPARK_FRAMES);
-    const definition = zipJson<Data>(jar.files, `msm/${NAMESPACE}/block/${SPARK_BLOCK}.json`);
-    expect(definition.events).toEqual({ sparkle: { actions: [dust] } });
-    expect(definition.components).toMatchObject({
-      'msm:ambient_particles': { particle: id(SPARK), chance: 0.4 },
-    });
-    console.log(
-      `particles-path jar on ${target.id}: ${((Date.now() - started) / 1000).toFixed(1)} s`,
-    );
-  }
+  // The Fabric mod jar on the default target: the particle, its description and pictures, the block.
+  // The default target only (B756): the target matrix is in the exporters' tests, and
+  // `mobs-path`, `targets-path` and `upgrade-path` drive Upgrade project target.
+  const target = release;
+  await expect(window.getByTestId('project-target')).toContainText(
+    `For Minecraft ${target.mcVersion}`,
+  );
+  const palette = await openPalette(window, 'fabric mod jar');
+  await palette.getByTestId('command-exportFabricJar').click();
+  await expect(palette).toBeHidden();
+  const jarDialog = window.getByTestId('fabric-jar-dialog');
+  await expect(jarDialog).toBeVisible();
+  // CI's `ci` job builds no runtime jar to nest.
+  await jarDialog.getByTestId('exporter-option-separateRuntime').check();
+  await jarDialog.getByTestId('fabric-jar-dialog-submit').click();
+  await expect(jarDialog).toBeHidden();
+  const jar = await newZip(folders.outDir, '.jar');
+  expect(jar.name).toBe(`${NAMESPACE}.jar`);
+  const names = Object.keys(jar.files);
+  expect(names).toEqual(
+    expect.arrayContaining([
+      `msm/${NAMESPACE}/particle/${SPARK}.json`,
+      `assets/${NAMESPACE}/particles/${SPARK}.json`,
+      ...[0, 1, 2, 3].map((frame) => `assets/${NAMESPACE}/textures/particle/${SPARK}_${frame}.png`),
+      `msm/${NAMESPACE}/particle/ember.json`,
+      `msm/${NAMESPACE}/block/${SPARK_BLOCK}.json`,
+    ]),
+  );
+  expect(names).not.toContain(`assets/${NAMESPACE}/textures/particle/ember_0.png`);
+  expect(zipJson(jar.files, `msm/${NAMESPACE}/particle/${SPARK}.json`)).toEqual(sparkCreated);
+  expect(
+    zipJson<{ textures: string[] }>(jar.files, `assets/${NAMESPACE}/particles/${SPARK}.json`)
+      .textures,
+  ).toEqual(SPARK_FRAMES);
+  const definition = zipJson<Data>(jar.files, `msm/${NAMESPACE}/block/${SPARK_BLOCK}.json`);
+  expect(definition.events).toEqual({ sparkle: { actions: [dust] } });
+  expect(definition.components).toMatchObject({
+    'msm:ambient_particles': { particle: id(SPARK), chance: 0.4 },
+  });
+  console.log(
+    `particles-path jar on ${target.id}: ${((Date.now() - started) / 1000).toFixed(1)} s`,
+  );
   await window.screenshot({ path: join(outputDir, 'particles-path-exports.png') });
 });
