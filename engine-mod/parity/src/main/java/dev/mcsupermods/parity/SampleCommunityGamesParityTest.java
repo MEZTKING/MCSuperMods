@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
@@ -1581,6 +1582,10 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 waitTicks(5),
                 once(() -> {
+                    // Command blocks run on a scheduled block tick, and those run only in ticking chunks. Eve was just
+                    // moved here, so her chunk ticket may not have made the chain's chunk ticking yet (seen on CI on
+                    // 26.4: the chain did not run within 10 ticks); force-load it for this step.
+                    run(helper, "forceload add 24 -28 26 -24");
                     for (BlockPos pos : MM_CHAIN_SETS) {
                         run(helper, "setblock " + at(pos) + " minecraft:air");
                     }
@@ -1590,6 +1595,7 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN.east(2)), "minecraft:chain_command_block", "the chain's last block");
                 }),
                 waitTicks(5),
+                within(helper, 100, "the chain's chunk ticking", () -> helper.getLevel().shouldTickBlocksAt(ChunkPos.asLong(MM_CHAIN))),
                 once(() -> {
                     for (BlockPos pos : MM_CHAIN_SETS) {
                         helper.assertValueEqual(nameOf(helper, pos), "minecraft:air", "a block the chain sets before it has redstone");
@@ -1601,6 +1607,7 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN_SETS.get(0)), "minecraft:gold_block", "the chain's first command");
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN_SETS.get(1)), "minecraft:emerald_block", "the chain's second command");
                     run(helper, "fill 24 101 -29 26 101 -24 minecraft:air");
+                    run(helper, "forceload remove 24 -28 26 -24");
                     players.forEach(StandIn::close);
                 })));
     }
