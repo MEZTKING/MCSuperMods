@@ -269,6 +269,10 @@ export function playRound(input: {
     const frames: RoundFrame[] = [];
     const playing = new Set(script.players);
     let lastKey = '';
+    // B890: once the round has been played, each player's hearts stay as the round ended them
+    // (the hand-back puts the most health back when the round ends, B883).
+    let endedHearts: ReadonlyMap<string, { hearts: number; health: number }> | null = null;
+    let played = false;
     const snap = (force: boolean): void => {
       const tick = source.ticksRun - start;
       const state = stateName(
@@ -290,16 +294,26 @@ export function playRound(input: {
             z: view.pos[2],
           }),
         );
+      if (state === 'playing') {
+        played = true;
+        endedHearts = new Map(
+          players.map((one) => [one.name, { hearts: one.hearts, health: one.health }]),
+        );
+      }
+      const shown =
+        played && state !== 'playing' && endedHearts !== null
+          ? players.map((one) => ({ ...one, ...endedHearts?.get(one.name) }))
+          : players;
       const line = player.lines.at(-1);
       const key = JSON.stringify([
         state,
         line,
         player.caption,
-        players.map((one) => [one.hearts, one.out]),
+        shown.map((one) => [one.hearts, one.out]),
       ]);
       if (!force && key === lastKey && tick % 20 !== 0) return;
       lastKey = key;
-      frames.push({ tick, state, players, line, caption: player.caption });
+      frames.push({ tick, state, players: shown, line, caption: player.caption });
     };
     snap(true);
     for (let i = 0; i < ROUND_MAX_TICKS && !player.done; i += 1) {
@@ -374,6 +388,72 @@ function changedSince(before: WorldNow, after: WorldNow): string[] {
     out.push('game rules');
   }
   return out;
+}
+
+/** A player's dot and name in the scene, in scene units (blocks from the area's corner). */
+export interface SceneMark {
+  readonly name: string;
+  /** Where the dot is drawn. */
+  readonly x: number;
+  readonly y: number;
+  /** Where the name starts (its baseline's left end). */
+  readonly labelX: number;
+  readonly labelY: number;
+}
+
+/** The radius of a player's dot in the scene. */
+export const DOT_RADIUS = 1.1;
+/** The size of a player's name in the scene. */
+export const LABEL_SIZE = 2.2;
+/** About how wide a letter of a name is (the scene's font at {@link LABEL_SIZE}). */
+const LETTER_WIDTH = 1.25;
+
+/**
+ * The scene's dots and names with none on top of another (B890): players standing together are
+ * set around their spot, a dot's width apart, and a name that would cover another name moves
+ * down a line, then up, until it is clear. Pure: the same players give the same marks.
+ */
+export function sceneMarks(
+  players: readonly { readonly name: string; readonly x: number; readonly y: number }[],
+): SceneMark[] {
+  const gap = DOT_RADIUS * 2.2;
+  const dots: { x: number; y: number }[] = [];
+  for (const player of players) {
+    let at = { x: player.x, y: player.y };
+    for (let ring = 1, tries = 0; tries < 48; tries += 1) {
+      if (dots.every((dot) => Math.hypot(dot.x - at.x, dot.y - at.y) >= gap)) break;
+      const turn = (tries % 8) / 8;
+      if (tries > 0 && tries % 8 === 0) ring += 1;
+      at = {
+        x: player.x + Math.cos(turn * 2 * Math.PI) * gap * ring,
+        y: player.y + Math.sin(turn * 2 * Math.PI) * gap * ring,
+      };
+    }
+    dots.push(at);
+  }
+  const boxes: { x: number; y: number; w: number; h: number }[] = [];
+  const meets = (a: (typeof boxes)[number], b: (typeof boxes)[number]): boolean =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  return players.map((player, i) => {
+    const dot = dots[i] as { x: number; y: number };
+    const w = Math.max(1, player.name.length) * LETTER_WIDTH;
+    const h = LABEL_SIZE * 1.1;
+    const left = dot.x + DOT_RADIUS + 0.4;
+    let box = { x: left, y: dot.y + 0.6 - LABEL_SIZE, w, h };
+    for (let step = 1; step <= 12 && boxes.some((one) => meets(one, box)); step += 1) {
+      // Down a line, then up a line, then two down, and so on.
+      const lines = Math.ceil(step / 2) * (step % 2 === 1 ? 1 : -1);
+      box = { x: left, y: dot.y + 0.6 - LABEL_SIZE + lines * h, w, h };
+    }
+    boxes.push(box);
+    return {
+      name: player.name,
+      x: dot.x,
+      y: dot.y,
+      labelX: box.x,
+      labelY: box.y + LABEL_SIZE,
+    };
+  });
 }
 
 /** At most {@link MAX_FRAMES} pictures: the ones where something was said or changed first. */

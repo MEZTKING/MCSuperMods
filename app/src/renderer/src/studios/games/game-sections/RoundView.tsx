@@ -23,10 +23,13 @@ import { listOf, objectOf, posOf, textOf } from '../games-model';
 import { gameTypeWords, listWords, mechanicsOf } from './game-model';
 import { MadeOf } from './MadeOf';
 import {
+  DOT_RADIUS,
   isRoundPlay,
+  LABEL_SIZE,
   type RoundFrame,
   type RoundPlay,
   STATE_WORDS,
+  sceneMarks,
   ticksWords,
 } from './round-play';
 import { useLiveRound } from './use-round';
@@ -96,6 +99,10 @@ function Scene(props: { play: RoundPlay; frame: RoundFrame; places: ScenePlaces 
   const { corner } = props.play;
   const at = (x: number, z: number) => ({ x: x - corner.x, y: z - corner.z });
   const floor = props.places.floor;
+  // B890: players standing together are spread so no dot or name covers another.
+  const marks = sceneMarks(
+    props.frame.players.map((player) => ({ name: player.name, ...at(player.x, player.z) })),
+  );
   return (
     <svg
       viewBox={`0 0 ${SCENE} ${SCENE}`}
@@ -120,16 +127,24 @@ function Scene(props: { play: RoundPlay; frame: RoundFrame; places: ScenePlaces 
           <rect key={n} x={p.x} y={p.y} width={1.4} height={1.4} fill={MARK_COLOURS[mark.kind]} />
         );
       })}
-      {props.frame.players.map((player) => {
-        const p = at(player.x, player.z);
+      {props.frame.players.map((player, n) => {
+        const mark = marks[n];
+        if (mark === undefined) return null;
         const colour = (player.colour !== null && CHAT_COLOURS[player.colour]) || '#f1c40f';
         return (
           <g key={player.name} opacity={player.out ? 0.35 : 1} data-testid="game-round-player-dot">
-            <circle cx={p.x} cy={p.y} r={1.1} fill={colour} stroke="#000" strokeWidth={0.2} />
+            <circle
+              cx={mark.x}
+              cy={mark.y}
+              r={DOT_RADIUS}
+              fill={colour}
+              stroke="#000"
+              strokeWidth={0.2}
+            />
             <text
-              x={p.x + 1.5}
-              y={p.y + 0.6}
-              fontSize={2.2}
+              x={mark.labelX}
+              y={mark.labelY}
+              fontSize={LABEL_SIZE}
               fill="#fff"
               stroke="#000"
               strokeWidth={0.35}

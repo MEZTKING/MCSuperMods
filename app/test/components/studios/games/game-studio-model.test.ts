@@ -22,10 +22,12 @@ import {
 } from '../../../../src/renderer/src/studios/games/game-sections/game-model';
 import { HEART_RECIPE } from '../../../../src/renderer/src/studios/games/game-sections/HeartsSection';
 import {
+  DOT_RADIUS,
   isRoundPlay,
   lowerRoundFiles,
   playRound,
   roundElements,
+  sceneMarks,
 } from '../../../../src/renderer/src/studios/games/game-sections/round-play';
 import { kitWords } from '../../../../src/renderer/src/studios/games/KitStudio';
 import { kitView, slotPlace, slotWords } from '../../../../src/renderer/src/studios/games/kit-view';
@@ -184,6 +186,41 @@ describe('the live round', () => {
     if (!isRoundPlay(two)) throw new Error(JSON.stringify(two));
     expect(two.lines).toContain('Alex took 2 hearts from Sam.');
     expect(two.lines).not.toContain('Alex took a heart from Sam.');
+  });
+
+  it('B890: the last picture of a Lifesteal round shows the hearts as the round ended them', async () => {
+    const one = await play(LIFESTEAL);
+    if (!isRoundPlay(one)) throw new Error(JSON.stringify(one));
+    const last = one.frames.at(-1);
+    expect(last?.state).not.toBe('playing');
+    // The hand-back puts the most health back as the round ends; the picture keeps the result.
+    const hearts = Object.fromEntries(last?.players.map((p) => [p.name, p.hearts]) ?? []);
+    expect(hearts.Alex).toBeGreaterThan(10);
+    expect(hearts.Sam).toBeLessThan(10);
+    expect(hearts.Kai).toBeLessThan(10);
+    const lastPlaying = one.frames.filter((frame) => frame.state === 'playing').at(-1);
+    expect(last?.players.map((p) => p.hearts)).toEqual(lastPlaying?.players.map((p) => p.hearts));
+  });
+
+  it('B890: players standing together are spread, and no name covers another', () => {
+    const names = ['Alex', 'Sam', 'Kai', 'Robin', 'Jo', 'Ann', 'Bea'];
+    const marks = sceneMarks(names.map((name, i) => ({ name, x: 24 + (i % 2) * 0.5, y: 24 })));
+    for (const [i, a] of marks.entries()) {
+      for (const b of marks.slice(i + 1)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(DOT_RADIUS * 2);
+        const wide = (m: typeof a) => m.name.length * 1.25;
+        const apart =
+          a.labelX + wide(a) <= b.labelX ||
+          b.labelX + wide(b) <= a.labelX ||
+          Math.abs(a.labelY - b.labelY) >= 2.2;
+        expect(apart, `${a.name} and ${b.name}`).toBe(true);
+      }
+    }
+    // A player alone keeps the spot.
+    expect(sceneMarks([{ name: 'Alex', x: 10, y: 12 }])[0]).toMatchObject({ x: 10, y: 12 });
+    expect(sceneMarks(names.map((name) => ({ name, x: 5, y: 5 })))).toEqual(
+      sceneMarks(names.map((name) => ({ name, x: 5, y: 5 }))),
+    );
   });
 
   it('lowers the floor with its area copied in and plays Spleef', async () => {
