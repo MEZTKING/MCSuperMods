@@ -45,6 +45,7 @@ world-mountains     content   yes     worlds    -
 world-one-biome     content   yes     worlds    -
 world-caves         content   yes     worlds    -
 world-empty-sky     content   yes     worlds    -
+world_designer      content   yes     worlds    -
 portal              content   yes     worlds    -
 villager-trade      content   yes     worlds    -
 village-job         content   yes     worlds    -

@@ -85,9 +85,15 @@ function build(
   }) as ContentBundle;
 }
 
-/** The World Type's overworld as the live map reads it. */
+/**
+ * The World Type's overworld as the live map reads it. Since B924 the flows write one world
+ * design, whose World Type has the design's own id (ADR 0139 D2).
+ */
 function sourceOf(bundle: ContentBundle): TerrainSource {
-  const preset = bundle.elements.find((entry) => entry.kind === 'minecraft:worldgen/world_preset');
+  const preset = bundle.elements.find(
+    (entry) =>
+      entry.kind === 'minecraft:worldgen/world_preset' || entry.kind === 'msm:world_design',
+  );
   if (preset === undefined) throw new Error('no world preset');
   return { preset: preset.id, dimension: 'minecraft:overworld' };
 }
@@ -203,6 +209,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       for (const example of worldExamples) {
         const bundle = build(example, target);
         const world = worldOf(await filesOf(bundle, target), sourceOf(bundle), target);
+        if (example.id === 'example_world_four_climes') {
+          // The World designer's Blank preset (B924) names vanilla's aquifer noises, bedrock
+          // floor and ore vein rules by id, so only those need the jar.
+          expect(
+            world
+              .unsupported()
+              .every((entry) => entry.kind === 'file' && /\/minecraft:/.test(entry.type)),
+            example.id,
+          ).toBe(true);
+          continue;
+        }
         expect(world.unsupported(), example.id).toEqual([]);
       }
     });

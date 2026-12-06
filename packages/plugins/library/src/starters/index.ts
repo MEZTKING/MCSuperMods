@@ -34,11 +34,14 @@ import { CUSTOM_ORE_PARAMETERS, customOreBundle } from './custom-ore';
 import { CUSTOM_SWORD_PARAMETERS, customSwordBundle } from './custom-sword';
 import {
   WORLD_CAVES_PARAMETERS,
+  WORLD_DESIGNER_FLOW_ID,
+  WORLD_DESIGNER_PARAMETERS,
   WORLD_EMPTY_SKY_PARAMETERS,
   WORLD_ISLANDS_PARAMETERS,
   WORLD_MOUNTAINS_PARAMETERS,
   WORLD_ONE_BIOME_PARAMETERS,
   worldCavesBundle,
+  worldDesignerBundle,
   worldEmptySkyBundle,
   worldIslandsBundle,
   worldMountainsBundle,
@@ -147,13 +150,21 @@ export { CUSTOM_SWORD_PARAMETERS, customSwordBundle } from './custom-sword';
 export {
   START_ISLAND_WORDS,
   WORLD_CAVES_PARAMETERS,
+  WORLD_DESIGN_KIND,
+  WORLD_DESIGN_PRESETS,
+  WORLD_DESIGNER_FLOW_ID,
+  WORLD_DESIGNER_PARAMETERS,
   WORLD_EMPTY_SKY_PARAMETERS,
   WORLD_FLOW_IDS,
   WORLD_ISLANDS_PARAMETERS,
   WORLD_MOUNTAINS_PARAMETERS,
   WORLD_ONE_BIOME_PARAMETERS,
+  type WorldFlowId,
   worldCavesBundle,
+  worldDesignerBundle,
+  worldDesignFromPreset,
   worldEmptySkyBundle,
+  worldFlowDesign,
   worldIslandsBundle,
   worldMountainsBundle,
   worldOneBiomeBundle,
@@ -281,6 +292,7 @@ export {
 export { WATER_MOB_PARAMETERS, waterMobBundle } from './water-mob';
 export { WEAPON_PARAMETERS, WEAPON_TYPES, weaponBundle } from './weapon';
 export { WOOD_SET_MEMBERS, WOOD_SET_PARAMETERS, woodSetBundle } from './wood-set';
+
 export { worldgenPackBundle } from './worldgen-pack';
 
 function starter(
@@ -995,6 +1007,21 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       creator: {
         group: 'worlds',
         blurb: 'An empty world of sky; the Skyblock flow adds the start island.',
+      },
+    },
+  ),
+  starter(
+    WORLD_DESIGNER_FLOW_ID,
+    'World designer',
+    'A World Type of your own on one screen of plain controls over the live world map: how much land, how big the continents, how tall the mountains, which biomes and how much of each, caves, ores and more. Start from Blank, one of the Make a world flows or Like Minecraft; the World designer opens with it. Choose it under More > World Type when creating a world.',
+    'content',
+    ['datapack', 'resourcepack'],
+    worldDesignerBundle,
+    {
+      parameters: WORLD_DESIGNER_PARAMETERS,
+      creator: {
+        group: 'worlds',
+        blurb: 'Design a world with sliders over a live map: land, mountains, biomes, caves.',
       },
     },
   ),

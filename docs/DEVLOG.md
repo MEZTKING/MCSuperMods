@@ -15610,3 +15610,20 @@ Next: none.
 **Next**
 - Part 2 (after B924): the recogniser's banner **Open in the World designer** for old flow worlds, in `MadeByDesign.tsx`.
 - B929: test ids `designer-hand-off`, `hand-off-see-files`, `hand-off-files`, `hand-off-file` (`data-file`), `design-file-view`, `design-file-text`, `design-file-refused`, `made-by-design`, `made-by-design-open`, `hand-off-make-own`, `hand-off-confirm`, `hand-off-one-way`, `hand-off-confirm-yes`, `hand-off-confirm-no`, `hand-off-problem`, `hand-off-back`; guide words: "See the files", "Make them my own files" (one way; Undo brings the design back), "Made by the world design", "Open the World designer".
+## 2026-12-06 — executor — B924 Make a world writes designs; the recogniser
+
+**What**
+- `custom-world.ts`: each of the five Make a world flows now writes one `msm:world_design` (beside the pack) with its answers mapped onto the design's controls (`worldFlowDesign`, the tables exported); the old files are what the design lowers to. New: `WORLD_DESIGN_PRESETS` (Blank, the five flows, Like Minecraft), `worldDesignFromPreset`, and the Creator flow **World designer** (`world_designer`, Worlds group, after the five; a name and a starting point).
+- New `starters/world-recognise.ts`: `recogniseWorld`/`recogniseWorlds` take the lowering as a parameter; the fast path parses the old files to a flow and answers, lowers once and compares canonical JSON; `worldFlowTable` builds the lazy table (4,680 entries) when the parse finds nothing.
+- `examples/worlds.ts`: the five world examples are designs; a sixth, **Four Climes**, is the World designer's Blank preset. `examples/` regenerated (`UPDATE_GOLDENS=1`): the world folders hold one design file each instead of the loose worldgen files; README rows updated.
+- New `app/test/world-flows-design.test.ts` with frozen hashes from eb797c76 (`fixtures/world-flows-design/<target>.json`) and the old mirror projects (`fixtures/world-flows-design/before/`); the library cannot import the worldgen plugin (`tools/check-deps`).
+- App glue so the flows' worlds still work: the registry view (`schema-context.ts`) names a design's generated ids; the live map's files (`terrain/files.ts`) lower designs; the Creator's Map tab draws a design by its lowering; a showcase card for the new flow.
+
+**Decisions**
+- The flow id is `world_designer` (underscore), so the `world-` prefix still means the five flows (AI prompt truth test).
+- The element mirror of the five examples changes by necessity (one design element); their lowered bytes do not (hash test).
+- `tiles.ts` is B927's: Home's "reaches every Creator flow" test skips `world_designer` until then.
+- `msm:world_design` stays in `KINDS_AWAITING_EXAMPLES` (no per-kind example yet); no `supports` gate on the flows.
+
+**Next**
+- B925: the recogniser's banner (pass the kind's `lower()`, `parse: false` and `prebuilt` for a worker table). B927: **Design my own world** in `tiles.ts`, then drop the Home test's skip. B926: the map host for a design element. B929: the guide, the AI prompt's worlds line, search golden queries.

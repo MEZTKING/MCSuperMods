@@ -115,8 +115,9 @@ describe('the flow cards', () => {
       }
     }
     // Measured 2026-12-06 (B962): 31 of the 98 cards' looks are Blockloom's; the rest show their
-    // recipe's placeholder once the library's drawer is gone (B960).
-    expect(blockloom).toBe(31);
+    // recipe's placeholder once the library's drawer is gone (B960). The World designer's card
+    // (B924, a grass side) makes 32 of 99.
+    expect(blockloom).toBe(32);
   });
 
   it('says what each clip shows in plain words, with no ids', () => {

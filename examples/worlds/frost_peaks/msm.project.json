@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "Frost Peaks",
   "namespaces": [
-    "minecraft",
     "msm_examples"
   ],
   "plugins": [

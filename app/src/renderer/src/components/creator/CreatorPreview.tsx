@@ -24,6 +24,7 @@
 import type { Project } from '@msm/core';
 import type { ContentBundle, Element, TargetFacts } from '@msm/plugin-api';
 import { lowerWorldSetup } from '@msm/plugin-games';
+import { lowerWorldDesign } from '@msm/plugin-worldgen';
 import { targetById } from '@msm/targets';
 import { Tabs } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -133,6 +134,9 @@ export const CREATOR_MAP_TAB = { id: 'map', label: 'Map' } as const;
 /** The kinds a world or dimension flow makes, in the order the Map tab looks for them. */
 const WORLD_KINDS = ['minecraft:worldgen/world_preset', 'minecraft:dimension'] as const;
 
+/** The world design kind (ADR 0139 D1): the Make a world flows write one since B924. */
+const WORLD_DESIGN_KIND = 'msm:world_design';
+
 /** The world type of a `msm:world_setup`'s data (`world.type`), or `''`. */
 function worldSetupType(data: unknown): string {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return '';
@@ -144,11 +148,11 @@ function worldSetupType(data: unknown): string {
 
 /**
  * The world a bundle makes: its first world preset, else its first dimension, else its first
- * `msm:world_setup` whose world is not the game's own ("As normal"; a game flow's World Type,
- * B557), or `null`.
+ * world design (a Make a world flow's, B924), else its first `msm:world_setup` whose world is not
+ * the game's own ("As normal"; a game flow's World Type, B557), or `null`.
  */
 export function bundleWorld(bundle: ContentBundle): { kind: string; id: string } | null {
-  for (const kind of WORLD_KINDS) {
+  for (const kind of [...WORLD_KINDS, WORLD_DESIGN_KIND]) {
     const entry = bundle.elements.find((element) => element.kind === kind);
     if (entry !== undefined) return { kind, id: entry.id };
   }
@@ -161,17 +165,23 @@ export function bundleWorld(bundle: ContentBundle): { kind: string; id: string }
 /**
  * What the Map tab draws for `element` of `preview` (the bundle laid over the project): a world
  * preset or dimension as it is; a `msm:world_setup` by its World Type, lowered in memory and laid
- * over the project, as the World Setup Studio's map does (B557).
+ * over the project, as the World Setup Studio's map does (B557); a world design (B924) the same
+ * way, by its own lowering's World Type.
  */
 export function creatorWorldPlan(
   preview: Project,
   element: Element,
   target: TargetFacts,
 ): WorldMapPlan {
-  if (element.kind !== WORLD_SETUP_KIND) return { draw: true, project: preview, preset: element };
+  if (element.kind !== WORLD_SETUP_KIND && element.kind !== WORLD_DESIGN_KIND) {
+    return { draw: true, project: preview, preset: element };
+  }
   let lowered: ReturnType<typeof lowerWorldSetup> | Error;
   try {
-    lowered = lowerWorldSetup(element, target);
+    lowered =
+      element.kind === WORLD_DESIGN_KIND
+        ? lowerWorldDesign(element, target)
+        : lowerWorldSetup(element, target);
   } catch (error) {
     lowered = error instanceof Error ? error : new Error(String(error));
   }

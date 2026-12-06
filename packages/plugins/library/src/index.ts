@@ -177,8 +177,25 @@ export {
   WEAPON_TYPES,
   WOOD_SET_MEMBERS,
   WOOD_SET_PARAMETERS,
+  WORLD_DESIGN_KIND,
+  WORLD_DESIGN_PRESETS,
+  WORLD_DESIGNER_FLOW_ID,
   WORLD_FLOW_IDS,
+  type WorldFlowId,
+  worldDesignFromPreset,
+  worldFlowDesign,
 } from './starters/index';
+/** The recogniser of worlds the Make a world flows wrote before B924 (ADR 0139 D8). */
+export {
+  type DesignLowering,
+  type RecogniseOptions,
+  recogniseWorld,
+  recogniseWorlds,
+  type WorldElement,
+  type WorldFlowTable,
+  type WorldRecognition,
+  worldFlowTable,
+} from './starters/world-recognise';
 
 const plugin: Readonly<Plugin> = definePlugin({
   id: 'msm.library',

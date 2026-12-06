@@ -31,6 +31,7 @@ import {
 } from '@msm/plugin-entities';
 import { GAMES_CHECKER_CATEGORIES, GAMES_KIND_IDS, gamesGeneratedIds } from '@msm/plugin-games';
 import { RULES_KIND, rulesGeneratedIds } from '@msm/plugin-rules';
+import { lowerWorldDesign } from '@msm/plugin-worldgen';
 import {
   BUILT_IN_EXTENSIONS,
   createRegistryIndex,
@@ -251,6 +252,10 @@ export function dataRegistryIds(
         if (GAMES_KINDS.has(element.kind)) {
           for (const [registry, id] of gamesExtraIds(element)) add(registry, id);
         }
+        // A world design (no registry of its own): the worldgen ids its lowering writes (B924).
+        if (element.kind === WORLD_DESIGN_KIND) {
+          for (const [registry, id] of worldDesignExtraIds(element, target)) add(registry, id);
+        }
         // Another plugin's kind: only a declared, plain registry name counts.
         if (registered === undefined || registered.includes(':')) continue;
         add(registered, element.id);
@@ -384,6 +389,48 @@ function fluidExtraIds(
 }
 
 const GAMES_KINDS: ReadonlySet<string> = new Set(GAMES_KIND_IDS);
+
+/** The world design kind (ADR 0139 D1), which has no registry of its own. */
+const WORLD_DESIGN_KIND = 'msm:world_design';
+
+/** A world design's own worldgen and dimension type files: `data/<ns>/<registry>/<path>.json`. */
+const WORLD_DESIGN_FILE =
+  /^data\/([a-z0-9_.-]+)\/(worldgen\/[a-z0-9_]+|dimension_type)\/(.+)\.json$/;
+
+/** The ids a design writes, per target facts and element (elements are immutable). */
+const worldDesignIdCache = new WeakMap<object, WeakMap<Element, [string, string][]>>();
+
+/**
+ * The registry ids a world design's lowering writes (B924; ADR 0139 D2): its noises, density
+ * functions, noise settings, biomes, placed and configured features, world preset and dimension
+ * type, read from the paths of {@link lowerWorldDesign}'s files. Tag entries name ids, they add
+ * none. Needs the target's full facts (the designer's facts); nothing without them or for a
+ * design that does not lower (its validators say why).
+ */
+function worldDesignExtraIds(
+  element: Element,
+  target: Pick<TargetFacts, 'blocks'> | undefined,
+): [string, string][] {
+  if (target === undefined || !('worldgen' in target)) return [];
+  let byElement = worldDesignIdCache.get(target);
+  if (byElement === undefined) {
+    byElement = new WeakMap();
+    worldDesignIdCache.set(target, byElement);
+  }
+  const cached = byElement.get(element);
+  if (cached !== undefined) return cached;
+  let ids: [string, string][] = [];
+  try {
+    ids = lowerWorldDesign(element, target as TargetFacts).flatMap((file): [string, string][] => {
+      const match = WORLD_DESIGN_FILE.exec(file.path);
+      return match === null ? [] : [[match[2] as string, `${match[1]}:${match[3]}`]];
+    });
+  } catch {
+    ids = [];
+  }
+  byElement.set(element, ids);
+  return ids;
+}
 
 /**
  * The registry ids a games element's lowering writes (B551b; `gamesGeneratedIds`): its functions,

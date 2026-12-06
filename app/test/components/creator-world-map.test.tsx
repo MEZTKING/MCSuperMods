@@ -86,12 +86,25 @@ const props = {
 };
 
 describe('bundleWorld', () => {
-  it('names the world preset of a world flow, a dimension otherwise, else nothing', () => {
+  it('names the world design of a world flow, a dimension otherwise, else nothing', () => {
+    // Since B924 a Make a world flow writes one world design, drawn by its lowered World Type.
     const bundle = islands();
-    const preset = bundle.elements.find((e) => e.kind === 'minecraft:worldgen/world_preset');
-    expect(bundleWorld(bundle)).toEqual({
+    const design = bundle.elements.find((e) => e.kind === 'msm:world_design');
+    expect(design).toBeDefined();
+    expect(bundleWorld(bundle)).toEqual({ kind: 'msm:world_design', id: design?.id });
+    const preset = {
+      elements: [
+        {
+          id: 'demo:flat' as ResourceLocation,
+          kind: 'minecraft:worldgen/world_preset',
+          data: {},
+        },
+      ],
+      assets: [],
+    } as ContentBundle;
+    expect(bundleWorld(preset)).toEqual({
       kind: 'minecraft:worldgen/world_preset',
-      id: preset?.id,
+      id: 'demo:flat',
     });
     const dimension = {
       elements: [{ id: 'demo:moon' as ResourceLocation, kind: 'minecraft:dimension', data: {} }],

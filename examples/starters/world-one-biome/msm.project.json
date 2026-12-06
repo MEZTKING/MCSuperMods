@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "One biome everywhere",
   "namespaces": [
-    "minecraft",
     "msm_starter"
   ],
   "plugins": [

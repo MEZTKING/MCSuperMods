@@ -189,9 +189,11 @@ const KIND_IDS = [
  * Kinds the starters use before their per-kind example exists (B461 adds them to
  * {@link KIND_IDS}): commands and creative tabs (ADR 0096), used by the B459 flows; and the
  * game and the kit of the Game and map Studio (ADR 0132), used by the four game types (B733),
- * whose own examples show them until each kind has a per-kind example of its own.
+ * whose own examples show them until each kind has a per-kind example of its own; and the world
+ * design (ADR 0139 D1), written by the Make a world flows, the World designer flow and the world
+ * examples since B924.
  */
-const KINDS_AWAITING_EXAMPLES: readonly string[] = ['msm:game', 'msm:kit'];
+const KINDS_AWAITING_EXAMPLES: readonly string[] = ['msm:game', 'msm:kit', 'msm:world_design'];
 
 const entries: readonly (ProjectStarter | ExampleProject)[] = [
   ...libraryStarters,
@@ -664,7 +666,7 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 126 per-kind examples, one per built-in kind, 57 behaviour examples, 5 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+  it('has 126 per-kind examples, one per built-in kind, 57 behaviour examples, 6 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
     expect(kindExamples).toHaveLength(126);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
@@ -748,9 +750,14 @@ describe('examples', () => {
       'example_msm_rules_guard_mob',
     ]);
     expect(worldExamples.map((example) => example.id)).toEqual(
-      ['coral_isles', 'frost_peaks', 'endless_blossom', 'ember_caverns', 'cloud_realm'].map(
-        (id) => `example_world_${id}`,
-      ),
+      [
+        'coral_isles',
+        'frost_peaks',
+        'endless_blossom',
+        'ember_caverns',
+        'cloud_realm',
+        'four_climes',
+      ].map((id) => `example_world_${id}`),
     );
     for (const example of worldExamples) expect(example.category).toBe(WORLDS_CATEGORY);
     expect(gameExamples.map((example) => example.id)).toEqual(
@@ -795,9 +802,10 @@ describe('examples', () => {
       expect(example.description, example.id).toMatch(/ Inspired by: [a-z][^.]*\.$/);
     }
     // Batch 2's game types add their examples to their own lists (B746 to B748), counted here;
-    // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889).
+    // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889); 272 with the
+    // World designer flow's world (B924).
     expect(libraryExamples).toHaveLength(
-      271 +
+      272 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +
@@ -1121,7 +1129,8 @@ const WORLDGEN_KIND_IDS = KIND_IDS.slice(
   KIND_IDS.indexOf('minecraft:structure_template'),
   KIND_IDS.indexOf('minecraft:worldgen/material_rule') + 1,
 );
-const WORLDGEN_KINDS = new Set(WORLDGEN_KIND_IDS);
+/** The worldgen kinds and the world design (ADR 0139 D1), which the world flows write (B924). */
+const WORLDGEN_KINDS = new Set([...WORLDGEN_KIND_IDS, 'msm:world_design']);
 
 /** Every string in `value` with its object key, depth first. */
 function strings(value: unknown, key = ''): { key: string; text: string }[] {
@@ -1168,7 +1177,7 @@ describe('structure and worldgen content', () => {
     entry.requiresKinds.some((kind) => WORLDGEN_KINDS.has(kind)),
   );
 
-  it('covers the worldgen starters, the 21 structure and worldgen examples, the generating ores, the trees and wild crops, the fluid lakes, the five worlds, the game flows and their examples, four popular ideas, the Frost realm and the worldgen starter projects', () => {
+  it('covers the worldgen starters, the 21 structure and worldgen examples, the generating ores, the trees and wild crops, the fluid lakes, the five worlds and the World designer, the game flows and their examples, four popular ideas, the Frost realm and the worldgen starter projects', () => {
     expect(worldgenEntries.map((entry) => entry.id)).toEqual([
       'custom_ore',
       'wood-set',
@@ -1181,6 +1190,7 @@ describe('structure and worldgen content', () => {
       'world-one-biome',
       'world-caves',
       'world-empty-sky',
+      'world_designer',
       'portal',
       'custom_biome',
       'jigsaw_structure',
@@ -1226,6 +1236,7 @@ describe('structure and worldgen content', () => {
       'example_world_endless_blossom',
       'example_world_ember_caverns',
       'example_world_cloud_realm',
+      'example_world_four_climes',
       'example_game_cloud_farm',
       'example_game_deep_block',
       'example_game_blossom_isles',

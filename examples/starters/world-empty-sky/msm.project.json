@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "Empty sky with a start island",
   "namespaces": [
-    "minecraft",
     "msm_starter"
   ],
   "plugins": [

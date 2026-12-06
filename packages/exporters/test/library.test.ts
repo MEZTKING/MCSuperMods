@@ -94,7 +94,7 @@ import scriptingPlugin, {
   MSM_RUNTIME_TYPINGS,
 } from '@msm/plugin-scripting';
 import structuresPlugin from '@msm/plugin-structures';
-import worldgenPlugin from '@msm/plugin-worldgen';
+import worldgenPlugin, { lowerWorldDesign } from '@msm/plugin-worldgen';
 import {
   createRegistryIndex,
   createSchemaIndex,
@@ -614,6 +614,13 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
     },
   ],
   'world-empty-sky': [{ world_name: 'Blank Sky', biome: 'minecraft:snowy_plains' }],
+  // The World designer (B924): a few of its starting points.
+  world_designer: [
+    { world_name: 'Green Lands', preset: 'islands' },
+    { preset: 'like-minecraft' },
+    { preset: 'caves' },
+    { preset: 'empty-sky' },
+  ],
   dimension: [
     {
       dimension_name: 'Frost Caves',
@@ -1573,6 +1580,17 @@ function projectRegistryIds(
       // expander makes it on the lowered copy (B903).
       for (const [category, list] of Object.entries(gamesGeneratedIds(asHeld(element, held)))) {
         for (const id of list) add(category, id);
+      }
+      // A world design's own worldgen ids, as the app's registry view reads them from its
+      // lowering's paths (B924).
+      if (element.kind === 'msm:world_design') {
+        for (const file of lowerWorldDesign(element, target)) {
+          const match =
+            /^data\/([a-z0-9_.-]+)\/(worldgen\/[a-z0-9_]+|dimension_type)\/(.+)\.json$/.exec(
+              file.path,
+            );
+          if (match !== null) add(match[2] as string, `${match[1]}:${match[3]}`);
+        }
       }
       if (name.includes(':')) continue;
       if (name === 'block' && typeof element.data === 'object' && element.data !== null) {
@@ -2623,6 +2641,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'world-one-biome',
         'world-caves',
         'world-empty-sky',
+        'world_designer',
       ]) {
         const flow = starterById(id);
         const answers: Record<string, Json>[] = [
@@ -2635,7 +2654,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           for (const choice of parameter.choices) answers.push({ [parameter.id]: choice.value });
         }
         for (const values of answers) {
-          const text = JSON.stringify(buildEntry(flow, 'demo', 'Flow', bundle.target, values));
+          // The flows write a world design (B924): the names are in its lowered files.
+          const built = buildEntry(flow, 'demo', 'Flow', bundle.target, values);
+          const text = JSON.stringify(
+            built.elements.flatMap((element): unknown[] =>
+              element.kind === 'msm:world_design'
+                ? lowerWorldDesign(element as unknown as Element, bundle.target).map(
+                    (file) => file.contents,
+                  )
+                : [element],
+            ),
+          );
           for (const match of text.matchAll(/"biome(?:_is)?":(?:\[)?"minecraft:([a-z_]+)"/g)) {
             expect(vanilla('worldgen/biome').has(match[1] as string), `${id} ${match[1]}`).toBe(
               true,

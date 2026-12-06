@@ -759,6 +759,7 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   'world-one-biome': 'example_world_endless_blossom',
   'world-caves': 'example_world_ember_caverns',
   'world-empty-sky': 'example_world_cloud_realm',
+  world_designer: 'example_world_four_climes',
   // The game types (ADR 0132; B733): each example has its starter's id.
   lifesteal: 'lifesteal',
   manhunt: 'manhunt',

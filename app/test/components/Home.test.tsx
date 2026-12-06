@@ -122,8 +122,11 @@ describe('Home tiles', () => {
     const reached = new Set(
       MAKE_TILES.flatMap((tile) => (tile.action.type === 'flows' ? tile.action.flowIds : [])),
     );
+    // The World designer flow (B924) gets its own entry under Make a world in B927
+    // (**Design my own world**, `tiles.ts` is B927's); until then it is reached from the Creator.
+    const awaitingTile = new Set(['world_designer']);
     const flows = (library.contributes.projectStarters ?? []).filter(
-      (starter) => starter.creator !== undefined,
+      (starter) => starter.creator !== undefined && !awaitingTile.has(starter.id),
     );
     for (const flow of flows) expect(reached.has(flow.id), flow.id).toBe(true);
   });

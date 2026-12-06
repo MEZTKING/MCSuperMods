@@ -28,7 +28,7 @@ describe('an example for every flow', () => {
     expect(STARTERS_WITHOUT_EXAMPLE).toEqual(['blank']);
     const starterIds = new Set(libraryStarters.map((starter) => starter.id));
     for (const id of Object.keys(FLOW_EXAMPLE_IDS)) expect(starterIds.has(id), id).toBe(true);
-    expect(libraryStarters.filter((starter) => starter.creator !== undefined)).toHaveLength(71);
+    expect(libraryStarters.filter((starter) => starter.creator !== undefined)).toHaveLength(72);
   });
 
   it('names examples that are in the gallery and offered wherever their flow is', () => {

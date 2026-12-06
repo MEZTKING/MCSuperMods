@@ -1570,6 +1570,21 @@ export const QUESTIONS: Record<string, Hints> = {
       },
     },
   },
+  world_designer: {
+    world_name: NAME,
+    preset: {
+      words: ['start from', 'preset'],
+      choiceWords: {
+        blank: ['blank', 'from scratch', 'continents', 'empty design'],
+        islands: ['islands', 'island'],
+        mountains: ['mountains', 'peaks', 'tall'],
+        'one-biome': ['one biome', 'single biome'],
+        caves: ['caves', 'underground'],
+        'empty-sky': ['empty sky', 'void', 'skyblock'],
+        'like-minecraft': ['like minecraft', 'vanilla', 'normal world', 'like the overworld'],
+      },
+    },
+  },
   portal: {
     portal_name: NAME,
     destination: {

@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "Endless Blossom",
   "namespaces": [
-    "minecraft",
     "msm_examples"
   ],
   "plugins": [

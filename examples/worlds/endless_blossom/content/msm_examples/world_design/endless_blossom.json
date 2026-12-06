@@ -1,0 +1,53 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:cherry_grove",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "Endless Blossom",
+    "hills_and_mountains": {
+      "lowland_hills": 19.2
+    },
+    "land": "msm",
+    "land_and_sea": {
+      "sea_level": 63
+    },
+    "more": {
+      "base": 72,
+      "detail": 0.08,
+      "noises": {
+        "detail": {
+          "amplitudes": [
+            1
+          ],
+          "octave": -4
+        },
+        "hills": {
+          "amplitudes": [
+            1,
+            0.5,
+            0.25
+          ],
+          "octave": -7
+        }
+      },
+      "scale": 32
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:endless_blossom",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The World Type Endless Blossom: cherry grove everywhere, over gentle hills. Choose it under More > World Type when creating a world. The Nether and the End are the vanilla ones. Open it in the World designer to change it on the live map; it lowers to its own noises, density functions and noise settings, never a copy of a vanilla file.",
+    "tags": [
+      "example",
+      "worlds"
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "mix",
+      "list": [
+        {
+          "biome": "minecraft:snowy_plains",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:forest",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:plains",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:desert",
+          "share": 25
+        }
+      ],
+      "sea_biomes": true,
+      "size": -9
+    },
+    "display_name": "Four Climes",
+    "hills_and_mountains": {
+      "jagged": 0.6,
+      "lowland_hills": 8,
+      "mountain_top": 200,
+      "rivers": "few"
+    },
+    "land": "msm",
+    "land_and_sea": {
+      "coastline": 0.15,
+      "continents": {
+        "how_much_land": 0,
+        "size": -9
+      },
+      "sea_level": 63
+    },
+    "more": {
+      "detail": 0.1
+    },
+    "surface": {
+      "rock": "minecraft:stone"
+    },
+    "underground": {
+      "aquifers": "normal",
+      "caves": 0.5,
+      "deepslate": 0,
+      "ore_veins": true
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:four_climes",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The World Type Four Climes: a world design from the World designer's Blank preset: continents and seas over MCSuperMods land, few rivers, caves and ore veins, with snowy plains, forest, plains and desert in equal shares. Choose it under More > World Type when creating a world. The Nether and the End are the vanilla ones. Every control of the World designer can change it, the live map redrawn as you drag. Open it in the World designer to change it on the live map; it lowers to its own noises, density functions and noise settings, never a copy of a vanilla file.",
+    "tags": [
+      "example",
+      "worlds"
+    ]
+  }
+}

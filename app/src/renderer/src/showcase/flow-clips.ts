@@ -666,6 +666,8 @@ const CARDS: readonly FlowCard[] = [
   ),
   // All air until Skyblock's start island (B586).
   card('world-empty-sky', 'example_world_cloud_realm', null, look('grass_side', '#78b048')),
+  // The World designer (B924): its example is the Blank preset, Four Climes.
+  card('world_designer', 'example_world_four_climes', null, look('grass_side', '#5a9a40')),
   card('portal', 'example_msm_sky_portal', showcase('portal'), look('portal', '#78a7ff')),
   card('villager-trade', 'example_flow_spyglass_trade', null, look('gem', '#3cb060')),
   card(

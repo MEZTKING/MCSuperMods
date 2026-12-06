@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "Tall mountains",
   "namespaces": [
-    "minecraft",
     "msm_starter"
   ],
   "plugins": [

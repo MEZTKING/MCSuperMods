@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "Islands",
   "namespaces": [
-    "minecraft",
     "msm_starter"
   ],
   "plugins": [

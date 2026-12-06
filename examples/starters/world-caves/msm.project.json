@@ -2,7 +2,6 @@
   "formatVersion": 1,
   "name": "Caves only",
   "namespaces": [
-    "minecraft",
     "msm_starter"
   ],
   "plugins": [
