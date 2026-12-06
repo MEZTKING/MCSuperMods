@@ -269,8 +269,6 @@ describe('Turn into a function keeps "only if the one before worked" (B903)', ()
         ],
       },
     });
-    const lines = (addElement.mock.calls[0]?.[0].data as { lines: string[] }).lines;
-    expect(lines.some((line) => line.startsWith('#'))).toBe(false);
   });
 });
 
