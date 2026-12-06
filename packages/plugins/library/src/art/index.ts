@@ -50,3 +50,4 @@ export {
   WARM_HUE,
 } from './ramp';
 export type { Silhouette } from './sprites';
+export * from './taste/index';
