@@ -14838,3 +14838,27 @@ the sim would close `item_frame_reading`.
 - The Fabric runtime does not read `msm/<ns>/paper/`, but it would warn "unknown kind 'paper'" at every start (`DefinitionScanner.java` line 64) and dev mode's overlay would report it (`EventOverlay.java` line 147). The file is therefore never handed to Fabric: the content jar, the eject and Play/Reload leave it out.
 - B786 (the Paper exporter) is the only reader. It should import `isPaperOnlyFile` (and `paperFilePath` if it needs to build a path) from `@msm/core`, and `PAPER_SETTINGS_FORMAT` and `readPaperSettings` from `@msm/plugin-games`, then carry every file that passes `isPaperOnlyFile` into the plugin jar.
 - A vanilla data pack export of a game with Paper settings is byte for byte the one without, and says nothing about the left-out file.
+## 2026-12-06 — executor — B787 part 1: tools/run-paper-server on the plain data pack
+
+**What**
+- New `tools/run-paper-server/` (Plan C, wave C1; ADR 0134 D6): `index.ts` (the CLI and the log rules), `fill.ts` (the Fill v3 build call, the SHA-256 check before anything runs, the cache keyed by that SHA-256), `server.ts` (Paper's launcher run once with `-Dpaperclip.patchonly=true`, the throwaway run folder, `server.properties`, the start, the console through standard input, `Done (`, answers to console commands, `stop`), `bot/` (the stand-in player `client.ts`, the wire format and per-target layouts `packets.ts`, the packet ids from the server's own report `report.ts`), `checks/sample-game-modes.ts` (the seven checks ported from the spike's `parity.mjs`), tests beside each (58, no network) and a README. Erasable TypeScript and `node:` imports only; nothing outside the folder changed.
+- Real run on the sample's vanilla data pack zip (`MSM_RUNTIME_JAR` a stand-in jar, `MSM_SAMPLE_GAME_MODES_OUT` in the scratchpad), Paper 26.3 build 273, SHA-256 `2279e4e0...1364` checked, JDK 25.0.5.1: **60 of 60 checks green, four runs in a row** (the last two the timed pair below), the bridge's three functions the only load failures, as on vanilla.
+- Times: first run with an empty cache 67.5 s wall (Fill 1.0 s for 55.3 MB, Paper's launcher 6.5 s, the packet report 15.3 s, start to `Done (` 20.7 s, checks 22.4 s, stop 1.1 s); cached run 45.7 s (start 21.1 s, checks 22.5 s). The cache of one build is 217 MB. The spike's checks took 26 to 28 s.
+- `pnpm lint`, `pnpm typecheck` and the tools' vitest run (30 files, 403 tests) green; check-deps OK.
+
+**Decisions**
+- No plugin on the server in part 1, so the spike's plugin probes became vanilla console commands (`execute if`, `data get`, `scoreboard players get`, `clear <player> <item> 0`, `bossbar get`, `team modify` and `scoreboard objectives setdisplay` answering "Nothing changed"), each answer matched by its own wording; the world spawn is read from a marker summoned where the console's commands run. A team's prefix and colour, chat, titles and the death screen are read from the stand-in players' packets. The rows are 60 (the spike's zip run had 58): the team rows are split between the console and a player's view and the goals tab is read from a player; the team criteria `playerKillCount` is not read (no vanilla command shows it; check 6 proves it in play).
+- The protocol number is asked of the server's status at run time, so the tool writes none; the packet layouts per target are one table keyed by the facts' `minecraft` (one entry, marked `msm-allow-version`), refusing a version without layouts.
+- 26.3's `set_player_team` (read from the real server's bytes): display name, prefix, suffix, name tag visibility, collision rule, the colour as an optional, then the option flags.
+- The one block's breaks wait for the server's `block_changed_ack` before the next read: a run without it read a stale block once and broke the same refill twice.
+- The facts file is `packs.json` (its `minecraft` and the zip's `skippedFunctions`) or `fabric-facts.json`; the brief's `server-facts.json` does not exist for this sample. The User-Agent's version is the app's (`app/package.json`), as the root `package.json` has none.
+- Paper colours its console even into a pipe; the colour codes are stripped from every line.
+
+**Next**
+- B787 part 2 (wave C2, after B783 and B786): `--plugin <jar>`, the `[msm_paper]` load report, `bridge: true` with the runtime's own signal line format, the build and checksum from the facts file, and `.github/workflows/engine-paper.yml`.
+
+**Notes for the plan**
+- The checks of part 2 count bridge signals by the spike plugin's line format (`msm_signal_<ns> <word> ... executor=<name>`); B783 should log signals in that shape or part 2 changes `signals()` in `checks/sample-game-modes.ts`.
+- `tools/README.md`'s table and root `CLAUDE.md`'s directory map do not list the new tool yet (outside this brief's folder); part 2 or the close can add the line.
+- On the shared container a cold run is 67 s and a cached one 46 s, both below P7's server part of the estimate; the workflow should cache `<cache>/<sha256>/` whole (jar, `cache/`, `libraries/`, `versions/`, `reports/packets.json`, the `.unpacked` marker), keyed by the SHA-256.
+- `server.properties` also gets `spawn-protection=0` and `enforce-whitelist=false` beside section 3's settings, and Paper's "moved too quickly" warnings from teleported stand-ins are harmless.
