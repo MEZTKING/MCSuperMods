@@ -19,6 +19,23 @@ export interface HandOffElement {
   readonly notes?: string;
 }
 
+/**
+ * **Open in the World designer** (B925 part 2): one design in place of a world an old Make a
+ * world flow wrote (`flow-world.ts` plans and checks it).
+ */
+export interface FlowWorldChange {
+  /** The design; its id is the World Type's. */
+  readonly design: HandOffElement;
+  /** The elements it replaces (and shared ones left empty). */
+  readonly removes: readonly { readonly id: ResourceLocation; readonly kind: string }[];
+  /** Shared elements that keep other entries (the World Type list, the language file). */
+  readonly updates: readonly {
+    readonly id: ResourceLocation;
+    readonly kind: string;
+    readonly data: Json;
+  }[];
+}
+
 /** The host actions of the World designer. */
 export interface WorldDesignerHost {
   /**
@@ -27,6 +44,13 @@ export interface WorldDesignerHost {
    * @throws Error If the session refuses (nothing changes then).
    */
   makeOwnFiles(designId: ResourceLocation, elements: readonly HandOffElement[]): void;
+  /**
+   * Replaces an old flow world's elements with one design as one undo step (B925 part 2); absent,
+   * **Open in the World designer** says it cannot be done here.
+   *
+   * @throws Error If the session refuses (nothing changes then).
+   */
+  openFlowWorld?(change: FlowWorldChange): void;
 }
 
 /** Provided by `App`; `null` outside it. */

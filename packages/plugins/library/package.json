@@ -8,6 +8,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./world-recognise": {
+      "types": "./src/starters/world-recognise.ts",
+      "default": "./src/starters/world-recognise.ts"
     }
   },
   "scripts": {

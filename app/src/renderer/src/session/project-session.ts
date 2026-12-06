@@ -2295,6 +2295,35 @@ export class ProjectSession {
     this.#requireStack().execute(commands.expandWorldDesign(designId, made));
   }
 
+  /**
+   * **Open in the World designer** (ADR 0139 D8; B925 part 2): replaces the elements an old Make
+   * a world flow wrote with one world design as one undo step
+   * (`commands.collapseIntoWorldDesign`). The caller (`studios/world-designer/flow-world.ts`)
+   * has recognised the world and checked the project lowers to the same files afterwards.
+   *
+   * @throws Error If no project is open or the command refuses; nothing changes then.
+   */
+  collapseIntoWorldDesign(change: {
+    readonly design: { id: ResourceLocation; kind: string; data: Json; notes?: string };
+    readonly removes: readonly { readonly id: ResourceLocation; readonly kind: string }[];
+    readonly updates: readonly {
+      readonly id: ResourceLocation;
+      readonly kind: string;
+      readonly data: Json;
+    }[];
+  }): void {
+    const design = createElement({
+      id: change.design.id,
+      kind: change.design.kind,
+      data: structuredClone(change.design.data),
+      ...(change.design.notes === undefined ? {} : { notes: change.design.notes }),
+      ...(this.#now === undefined ? {} : { now: this.#now }),
+    });
+    this.#requireStack().execute(
+      commands.collapseIntoWorldDesign(design, change.removes, change.updates),
+    );
+  }
+
   /** Removes an element. */
   removeElement(id: ResourceLocation): void {
     this.#requireStack().execute(commands.removeElement(id));

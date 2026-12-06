@@ -642,6 +642,95 @@ export const commands = {
   },
 
   /**
+   * The reverse of {@link commands.expandWorldDesign} (ADR 0139 D8 and D9; B925 part 2: **Open
+   * in the World designer** on a world an old Make a world flow wrote): removes the elements the
+   * design replaces, gives the shared elements their new data (the World Type list without the
+   * World Type, the language file without its name; a shared element that would end up empty is
+   * in `removes` instead), then adds `design` to the namespace of its id (created, in sorted order, when the
+   * project lacks it) at its sorted place. One undo step that is never coalesced; undo puts every
+   * element back exactly as it was.
+   *
+   * Core knows no kinds (the package's rule): the caller recognises the world and checks that
+   * the project lowers to the same files afterwards. The design may take the id of an element it
+   * replaces (its World Type does), since those are removed first.
+   *
+   * @param design - The design element to add.
+   * @param removes - The elements to remove, by id and kind, each once.
+   * @param updates - Shared elements that take new data, by id and kind (none also removed).
+   * @throws Error If an id is named twice or `removes` is empty; `InvalidResourceLocationError`
+   *   if an id is malformed (immediately).
+   * @throws {@link ElementNotFoundError} On execute, if an element to remove or update does not
+   *   exist.
+   * @throws Error On execute, if an element has another kind than the one named.
+   * @throws {@link DuplicateElementError} On execute, if the design's id is still used.
+   */
+  collapseIntoWorldDesign(
+    design: Element,
+    removes: readonly { readonly id: ResourceLocation; readonly kind: string }[],
+    updates: readonly {
+      readonly id: ResourceLocation;
+      readonly kind: string;
+      readonly data: Json;
+    }[],
+  ): ProjectCommand {
+    parseResourceLocation(design.id);
+    if (removes.length === 0) {
+      throw new Error(`World design ${design.id} would replace nothing.`);
+    }
+    const seen = new Set<string>();
+    for (const entry of [...removes, ...updates]) {
+      parseResourceLocation(entry.id);
+      if (seen.has(entry.id)) {
+        throw new Error(`World design ${design.id} names ${entry.id} twice.`);
+      }
+      seen.add(entry.id);
+    }
+    const copy = structuredClone(design);
+    const removed = removes.map((entry) => ({ id: entry.id, kind: entry.kind }));
+    const changed = updates.map((entry) => ({
+      id: entry.id,
+      kind: entry.kind,
+      data: structuredClone(entry.data),
+    }));
+    return {
+      id: 'core.collapse-into-world-design',
+      label: `Open ${design.id} in the World designer`,
+      apply(draft) {
+        const kindCheck = (element: Draft<Element>, kind: string) => {
+          if (element.kind !== kind) {
+            throw new Error(`${element.id} is a ${element.kind}, not a ${kind}.`);
+          }
+        };
+        for (const entry of changed) {
+          const { namespace, index } = locate(draft, entry.id);
+          const element = namespace.elements[index] as Draft<Element>;
+          kindCheck(element, entry.kind);
+          element.data = structuredClone(entry.data) as Draft<Json>;
+        }
+        for (const entry of removed) {
+          const { namespace, index } = locate(draft, entry.id);
+          kindCheck(namespace.elements[index] as Draft<Element>, entry.kind);
+          namespace.elements.splice(index, 1);
+        }
+        for (const other of draft.namespaces) {
+          if (other.elements.some((element) => element.id === copy.id)) {
+            throw new DuplicateElementError(copy.id);
+          }
+        }
+        const { namespace: name } = parseResourceLocation(copy.id);
+        let namespace = findNamespace(draft, name);
+        if (namespace === undefined) {
+          const index = sortedIndex(draft.namespaces, (entry) => entry.name, name);
+          draft.namespaces.splice(index, 0, { name, elements: [], assets: [] });
+          namespace = draft.namespaces[index] as DraftNamespace;
+        }
+        const index = sortedIndex(namespace.elements, (entry) => entry.id, copy.id);
+        namespace.elements.splice(index, 0, structuredClone(copy) as Draft<Element>);
+      },
+    };
+  },
+
+  /**
    * Sets or clears an element's notes.
    *
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.

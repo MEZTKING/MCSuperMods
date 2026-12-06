@@ -269,6 +269,23 @@ const SHOWS_OWN_FORM: ReadonlySet<string> = new Set([
   'msm.tag',
 ]);
 
+/**
+ * The banner of a world an old Make a world flow wrote (ADR 0139 D8; B925 part 2), from a chunk
+ * of its own (the recogniser is never in the first paint).
+ */
+const FlowWorldBanner = lazy(() =>
+  import('./worldgen/MadeByDesign').then((module) => ({ default: module.FlowWorldBanner })),
+);
+
+/** The kinds of such a world's elements (`flow-world.ts` `FLOW_WORLD_KINDS`). */
+const FLOW_WORLD_KINDS: ReadonlySet<string> = new Set([
+  'minecraft:worldgen/world_preset',
+  'minecraft:worldgen/noise_settings',
+  'minecraft:worldgen/density_function',
+  'minecraft:worldgen/noise',
+  'minecraft:dimension_type',
+]);
+
 /** The plugins' data sections (ADR 0137 D2 `studioSections`, B850), from a chunk of their own. */
 const PluginSections = lazy(() => import('./plugin/LayoutSection'));
 
@@ -404,9 +421,18 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
       </Suspense>
     );
 
+  const target = schema.context.target;
+  const flowBanner =
+    FLOW_WORLD_KINDS.has(element.kind) && target.worldgen?.designer !== undefined ? (
+      <Suspense fallback={null}>
+        <FlowWorldBanner project={project} element={element} target={target} />
+      </Suspense>
+    ) : null;
+
   if (studio === undefined) {
     return (
       <>
+        {flowBanner}
         <div data-testid="schema-form">{form}</div>
         {pluginSections}
       </>
@@ -445,6 +471,7 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
   return (
     <CommonSectionsContext.Provider value={commonSections}>
       <PlainThingsContext.Provider value={plainThings}>
+        {flowBanner}
         <Studio
           project={project}
           element={element}

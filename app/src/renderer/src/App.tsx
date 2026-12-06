@@ -4512,6 +4512,8 @@ export function App({
   // Type that took the design's id.
   const worldDesignerHost: WorldDesignerHost = {
     makeOwnFiles: (designId, elements) => session.expandWorldDesign(designId, elements),
+    // B925 part 2: Open in the World designer on an old Make a world flow's world.
+    openFlowWorld: (change) => session.collapseIntoWorldDesign(change),
   };
 
   const scriptTypings = session.scriptTypings;
