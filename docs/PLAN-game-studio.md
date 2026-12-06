@@ -867,6 +867,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** none of its own. Named for the later briefs: Try it (B904), the showroom's cards and detail (B907), the building view's **Run its redstone** (B906).
 - **Exit criteria:** every fact on both targets checked against `facts.json` in `redstone.test.ts`, and every block id in it found in the target's vendored block list; the plugin API tests, report and CHANGELOG; `GameRuleFacts.defaults` for every name in `vanillaNames`; the library's goldens unchanged with `UPDATE_GOLDENS` unset; nothing new in the Add dialog, Home or the palette; `pnpm lint`, `pnpm typecheck`, `node tools/check-deps/index.ts`, the plugin API, targets, sim and library tests, `pnpm --filter @msm/app build`, `node tools/check-size/index.ts` (first paint before and after). Notes: the final names of the facts' fields and the showroom's field for B902 to B908; the queries for B911.
 - **Out of scope:** any behaviour; the sim beyond the stub.
+- **Added at B900's merge:** take `docs/reference/spikes/b900/facts.json` as it is: the phases, `updateOrder: "tick_state"`, timing, priorities, the dust, piston, comparator and plate rules, 34 part families and `honeySupports` (26.4 only).
 
 ### B902 The signal engine (wave D2; Opus, medium; after B901; Gradle for the sim-parity scenarios)
 
@@ -877,6 +878,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** Try it is this engine's view (B904); nothing is drawn by this brief. Named: the trace and `strengthOf` for B904, B906 and B907.
 - **Exit criteria:** every trace in B900's `results/traces/` that the spike kept plays tick for tick the same in `packages/sim/test/redstone/spike-traces.test.ts` on both targets' facts, the rest named with their reason; a sim-parity scenario for each first-level behaviour (at least one a modelled family: dust strength, torch delay, repeater delay and locking, comparator subtract and container read, observer pulse, piston push and the push limit, lamp off delay, plate release, hopper lock, dropper fire), played by `MsmSimParityGameTest` on both versions (`./gradlew build`, `-Pmc=26.4`); a schema walk test fails on any block of `TargetFacts.redstone` neither handled nor said; determinism (the same steps give the same trace twice, and at another place and turn for every case R22 found the same); F11's cost bars (or B900's) met in `packages/sim/test/redstone/cost.test.ts`, the figures reported; the command block tests of B744 and every older sim test green unchanged; `app/test/sim-first-paint.test.ts` green; `pnpm lint`, `pnpm typecheck`, `node tools/check-deps/index.ts`, sim tests. Notes: the line words for the guide, the "Only in Minecraft" lines, the scenario count for `packages/sim/CLAUDE.md`, the limits as found (RL), anything B904 must draw.
 - **Out of scope:** drawing anything; the showroom; quasi-connectivity or sticking if B900 said "later" (reserve B913).
+- **Added at B900's merge:** implement R1's phase list and compare traces per tick (the order inside a tick is not part of the trace, RL5); command blocks run on a travelling signal (drop "only the blocks right beside"); project blocks emit a weak signal on all six sides with their events in the same tick; add the bar "the stress build's switching ticks at most 1 ms median"; no quasi-connectivity or sticking (B913).
 
 ### B903 Batch 3's small follow-ups (wave D2; Opus, medium; after B901)
 
@@ -904,6 +906,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** Try it itself; it follows a project edit as today (lowered again 300 ms after an edit, the world kept), and a project block with `msm:redstone` reacts to a real signal.
 - **Exit criteria:** a headless run in a component test of a lever, 15 dust and a lamp (the numbers 15 to 1 drawn, the lamp lit at once and unlit after the off delay), a button opening an iron door that closes after the button's time, a sticky piston door, a command block lit by a plate through dust; using each part by hand changes its state as the game does (one test a part); the Showcase's contract test green; screenshots at scale 2, with and without a jar; `expectPlain` on the Redstone group and the readout; `pnpm lint`, `pnpm typecheck`, app tests, app build, check-size (first paint unchanged, Try it's chunk before and after). Notes: labels for the guide, what B910 should walk.
 - **Out of scope:** the showroom; building views; practice players pressing parts.
+- **Added at B900's merge:** draw dust colour by strength (a client tint, not a model) and the moving piston (it has no model); add the spike's "say it" lines (items and arrows on plates and buttons, target block, lightning rod, rails, crafter, bell, TNT, sculk sensors, torch burnout).
 
 ### B905 The showroom's contraptions (wave D3; Opus, medium; after B902)
 
@@ -914,6 +917,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** none drawn here; each contraption is the content of the showroom's live views (B907) and plays in Try it (B904).
 - **Exit criteria:** every kept contraption plays its steps in the sim from the real lowered files to its `expect` and, where B900 recorded a trace, tick for tick the same (`showroom-plays.test.ts`); `UPDATE_GOLDENS=1` once, then clean; `tools/check-project` on each example; the library's counts reported (examples 283 plus the contraptions); search words for each contraption ("piston door", "t flip flop", "clock", "and gate", "item sorter", "doorbell"); `pnpm lint`, `pnpm typecheck`, library, exporters and app tests. Notes: ids, titles, the audit line, the queries for B911, any contraption dropped and why.
 - **Out of scope:** the view; card pictures (drawn live by B907, no art recipe).
+- **Added at B900's merge:** 25 builds in `docs/reference/spikes/b900/results/builds/` (the item sorter in, the flying machine out); the XOR bulb starts lit (observers fire once when built, RL13), the AND gate's lamp lights at tick 13; label the daylight lamp (RL2).
 
 ### B906 Redstone in the building views (wave D3; Opus, medium; after B902)
 
@@ -924,6 +928,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** the structure preview's run, following edits. Audit line for `minecraft:structure_template`: "its redstone runs in the preview (**Run its redstone**)".
 - **Exit criteria:** component tests (Run its redstone on a lever and lamp; a click on a lever in the view; an edit of a repeater's delay heard in the next run; a template without redstone shows no button); the section's pickers write the block states one undo step each; `expectPlain` on the section's default view; screenshots at scale 2; `pnpm lint`, `pnpm typecheck`, app tests, app build, check-size (the structure preview's chunk before and after; first paint unchanged). Notes: labels, the audit line, queries.
 - **Out of scope:** the Command blocks section (B903 item 6 only); templates bigger than Try it's area run (a sentence says so).
+- **Added at B900's merge:** settling a build after placing fires its observers once (RL13).
 
 ### B907 The Redstone showroom view (wave D4; Opus, medium; after B904 and B905)
 
@@ -934,6 +939,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** the cards' clips and the detail's run are the showroom's live views; no kind is added.
 - **Exit criteria:** component tests (the groups and cards from the library's list; one live clip at a time; reduced motion gives stills; a press in the detail changes the lamp; Put it in a building into an open mod's building at a picked place, one undo step; with no mod open); `expectPlain` on the view's default and the detail; screenshots at scale 2; the showroom's chunk size and first paint reported (first paint unchanged), check-size under the stop lines; `pnpm lint`, `pnpm typecheck`, app tests, app build. Notes: test ids, labels, the measured clicks from an open mod to a contraption in a building in Try it (F13's path, without the wiring), what B910 should walk.
 - **Out of scope:** `App.tsx`, the Help menu, Home and the palette (B911).
+- **Added at B900's merge:** the place-dependent label is needed only for the daylight lamp.
 
 ### B908 Redstone in the Game and map Studio (wave D4; Opus, medium; after B905 and B906)
 
@@ -944,6 +950,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Live view:** the chain's view and the lobby building's view run their redstone (B906's run); the round view is unchanged.
 - **Exit criteria:** every written block entity checked against the target's schema; every command line passes the offline checker on both targets; one undo step an edit; a game's start button pressed in the sim starts its round (from the real lowered files); `expectPlain`; `pnpm lint`, `pnpm typecheck`, structures and app tests, app build, check-size. Notes: labels, queries ("start button", "pressure plate start", "clock that runs a command"), what B910 should walk.
 - **Out of scope:** a new mechanic; redstone in the round engine.
+- **Added at B900's merge:** use the R17 clock periods (comparator 4, observer 6, repeater loop 16).
 
 ### B909 Fixture, parity and CI (wave D4; Opus, medium; Gradle; after B902 and B905)
 
@@ -952,6 +959,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 - **Owner files:** new `fixtures/redstone-parity/` (`README.md` with the in-game checks a GameTest cannot make: sounds, dust's colour, the client's piston animation; `builds/` the spike's cases and the showroom's contraptions; `expectations.json` the traces on 26.3 and 26.4; a record script), new `engine-mod/parity/src/main/java/dev/mcsupermods/parity/RedstoneParityTest.java` (places each build, plays its steps, compares the trace; a record mode rewrites the expectations), the parity mod's `fabric.mod.json` entry, new `packages/sim/test/redstone-parity.test.ts` (plays the same file on both targets' facts), `.github/workflows/ci.yml` and the `tools/run-fabric-server` lists if needed.
 - **Scope and exit criteria:** every case on both versions green on the game against its recorded trace (`./gradlew -p parity build`); the sim plays every kept case tick for tick the same (F13's second line), the rest listed with their reason; the tests counted in the report; CI runs the redstone parity in the `engine-mod` job; `pnpm lint`, `pnpm typecheck`, sim tests. Notes: the README's check list for HANDOFF, the measured share, any case the game itself ran differently from run to run.
 - **Out of scope:** Paper.
+- **Added at B900's merge:** compare blocks only; for the tripwire trap only its hooks and dispenser (RL4); run the daylight lamp at a fixed time phase; add R18 (project blocks) as a GameTest; one small case each for the item frame and shelf comparator readings and the fluid tick phase (RL9).
 
 ### B910 e2e (wave D5; Opus, medium; after B907 and B908)
 
@@ -966,6 +974,7 @@ Merge order inside a wave: B901 before anything of D2; B902 before anything of D
 ### B912 Close of batch 4 (wave D6; main session; after B909 to B911)
 
 ADR 0138 accepted with findings (what each brief delivered, R1 to R24, the limits RL as found, open follow-ups) and ADR 0132's amendment D13 and D14 accepted; `docs/DESIGN.md` (a new section at the end for the signal engine, its seams and the showroom; headings 1 to 19 untouched); `docs/LIVE-VIEW-AUDIT.md` (the structure template's run, the showroom's views), `docs/ONE-MODE-AUDIT.md` (the showroom and the Redstone section), `docs/COVERAGE-AUDIT.md` (a row **Redstone**: what vanilla redstone the app builds, runs and explains, and what is only said); ROADMAP ticks and a Milestone Log row; HANDOFF (the in-game checks of `fixtures/redstone-parity/README.md`, the defaults to put to the user); root and scoped `CLAUDE.md` lines (plugin API 1.35.0, `packages/plugin-api/CLAUDE.md`'s version line, which still read 1.33.0 at batch 3's close; the library's counts; 73 e2e spec files; the sim-parity count; `packages/sim/CLAUDE.md`'s `redstone/` line); the measured goal (F13: clicks and seconds by B739's method; the parity share); `app.asar` measured (B700's method); then a release (F14). This plan stays open for Paper's place in it, or is deleted if nothing remains (its records move into ADRs 0132 and 0138).
+- **Added at B900's merge:** copy R1 to R24 and RL1 to RL13 into ADR 0138.
 
 ### Draft amendment to ADR 0132 (to be filed as Proposed after B900; accepted at close B912)
 
