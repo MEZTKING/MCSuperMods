@@ -329,6 +329,36 @@ describe('the structure ground', () => {
   });
 });
 
+describe('a template that does not fit the test area (B903)', () => {
+  it('says once, in plain words, which part is left out and why', () => {
+    const { source, lines } = voidArea();
+    source.tick();
+    const { corner } = source.functions.state;
+    const [sx] = ISLAND.size;
+    const said = () => lines().filter((line) => line.includes('Island is not placed here'));
+    // Its east blocks past the area's east edge.
+    const x = corner.x + AREA_SIZE_X - sx + 2;
+    expect(
+      source.chat(`/place template sky:island ${x} ${corner.y + 4} ${corner.z + 4}`).result,
+    ).toBe('ran');
+    expect(said()).toEqual([
+      `Part of Island is not placed here: the east 2 blocks of it lie outside the test area (${AREA_SIZE_X} by ${AREA_SIZE_X} blocks across and 32 high). In the game all of it is placed.`,
+    ]);
+    // Placed again (an area's reset each round): not said again.
+    source.chat(`/place template sky:island ${x} ${corner.y + 4} ${corner.z + 4}`);
+    expect(said()).toHaveLength(1);
+    // A template wholly outside, after the area is emptied: said for it once.
+    source.clear();
+    source.chat(`/place template sky:island ${corner.x - 100} ${corner.y + 4} ${corner.z}`);
+    expect(
+      lines().filter((line) => line.startsWith('Island is not placed here: it lies outside')),
+    ).toHaveLength(1);
+    expect(
+      lines().some((line) => line.includes('lies outside the test area and was not placed')),
+    ).toBe(false);
+  });
+});
+
 describe('the engine’s games commands', () => {
   it('rolls random values in range and places templates only with a host', () => {
     const { source } = voidArea();

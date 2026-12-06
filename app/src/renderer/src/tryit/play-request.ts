@@ -25,6 +25,7 @@ import { MainLobbyRun } from '../gamehub/rounds/main-lobby';
 import { bundlePreviewProject } from '../preview/bundle-source';
 import { type ExampleFilesDeps, exampleFiles } from '../showcase/example-files';
 import { SHOWCASE_NAMESPACE } from '../showcase/namespace';
+import { fitMainLobby, mainLobbyPlace } from './games/main-lobby-visit';
 import { gamesProjectOf } from './grounds';
 import type { TryItArea } from './session-source';
 import { type ExampleSource, type LoadedExample, useTryItStore } from './tryit-store';
@@ -163,6 +164,8 @@ function watchMainLobby(
     return null;
   }
   source.practice.removeAll();
+  // B903: the test area round the main lobby, its building placed there.
+  fitMainLobby(source, mainLobbyPlace(lobby, spawn as [number, number, number], element?.data));
   const run = new MainLobbyRun(source, lobby, spawn as [number, number, number], {
     ...(pick === undefined ? {} : { pick }),
   });

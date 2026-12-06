@@ -34,7 +34,7 @@ import type { PlayerController } from '../player/controller.js';
 import type { BlockPos, Box, SimLog, SimOrigin } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import { type AreaView, AreaWatch, areaOutline, areaViews } from './areas.js';
-import { type GamesProject, hasGames, NO_GAMES } from './data.js';
+import { type GamesProject, hasGames, idWords, NO_GAMES } from './data.js';
 import { MockGenerator } from './generator.js';
 import { type OneBlockStatus, oneBlockStatuses } from './one-block.js';
 import type { GamesPlan } from './setup.js';
@@ -87,6 +87,8 @@ export class GamesArea {
   private joinPending = false;
   private readonly generator: MockGenerator;
   private readonly watch = new AreaWatch();
+  /** The templates a cut was said for (B903: once each, until the area is emptied). */
+  private readonly saidCut = new Set<string>();
 
   constructor(host: GamesHost) {
     this.host = host;
@@ -124,11 +126,13 @@ export class GamesArea {
         ? this.prepared
         : null;
     this.prepared = null;
+    this.saidCut.clear();
     this.host.functions.state.corner = this.plan?.corner ?? ZERO;
   }
 
   /** The area was emptied and filled again: the join waits for the next tick. */
   clear(): void {
+    this.saidCut.clear();
     this.generator.clear();
     this.watch.clear();
     this.host.functions.state.games.gameModes.delete(PREVIEW_PLAYER_NAME);
@@ -288,14 +292,14 @@ export class GamesArea {
     const integrity = options.integrity ?? 1;
     const seed = options.seed ?? 0;
     let placed = 0;
-    let cut = false;
+    const cut = new CutSides();
     // B882: turned and mirrored about its corner, partly placed by its integrity and seed.
     for (const { pos: own, state: raw } of templateCells(template, { x: 0, y: 0, z: 0 })) {
       if (!keptByIntegrity(integrity, seed, own)) continue;
       const shift = turned(own, options.rotation, options.mirror);
       const pos = { x: corner.x + shift.x, y: corner.y + shift.y, z: corner.z + shift.z };
       if (!world.inBounds(pos)) {
-        cut = true;
+        cut.add(pos, { x: world.sizeX, y: world.sizeY, z: world.sizeZ });
         continue;
       }
       const state = options.change === undefined ? raw : options.change(raw, pos);
@@ -310,8 +314,9 @@ export class GamesArea {
       world.set(pos, normal);
       placed += 1;
     }
-    if (cut) {
-      this.host.log.info(`Part of ${id} lies outside the test area and was not placed.`, origin);
+    if (cut.any && !this.saidCut.has(id)) {
+      this.saidCut.add(id);
+      this.host.log.info(cut.words(idWords(id), placed > 0, world), origin);
     }
     return placed;
   }
@@ -367,6 +372,51 @@ export class GamesArea {
       hearts: playerHearts(state.games, PREVIEW_PLAYER_NAME),
       border: borderOf(state.games, this.host.now()),
     };
+  }
+}
+
+/**
+ * Which sides of a template fall outside the test area, and by how many blocks (B903), so the cut
+ * is said in plain words: "Part of Platform is not placed here: the east 6 blocks of it lie outside
+ * the test area (48 by 48 blocks across and 64 high). In the game all of it is placed."
+ */
+class CutSides {
+  private readonly over = new Map<string, number>();
+
+  get any(): boolean {
+    return this.over.size > 0;
+  }
+
+  /** A block at `pos` (area position) outside an area of `size`. */
+  add(pos: BlockPos, size: BlockPos): void {
+    const side = (name: string, by: number): void => {
+      if (by > 0) this.over.set(name, Math.max(this.over.get(name) ?? 0, by));
+    };
+    side('west', -pos.x);
+    side('east', pos.x - size.x + 1);
+    side('below', -pos.y);
+    side('top', pos.y - size.y + 1);
+    side('north', -pos.z);
+    side('south', pos.z - size.z + 1);
+  }
+
+  /** The sentence: `name` is the template's name, `some` whether any of it was placed. */
+  words(
+    name: string,
+    some: boolean,
+    size: { sizeX: number; sizeY: number; sizeZ: number },
+  ): string {
+    const blocks = (n: number): string => (n === 1 ? '1 block' : `${n} blocks`);
+    const parts = [...this.over].map(([where, n]) =>
+      where === 'below' ? `the bottom ${blocks(n)}` : `the ${where} ${blocks(n)}`,
+    );
+    const list =
+      parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+    const single = this.over.size === 1 && [...this.over.values()][0] === 1;
+    const area = `the test area (${size.sizeX} by ${size.sizeZ} blocks across and ${size.sizeY} high`;
+    return some
+      ? `Part of ${name} is not placed here: ${list} of it ${single ? 'lies' : 'lie'} outside ${area}). In the game all of it is placed.`
+      : `${name} is not placed here: it lies outside ${area}, round what you are watching). In the game it is placed.`;
   }
 }
 
