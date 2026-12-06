@@ -223,6 +223,7 @@ The other plans are closed, so nothing here waits on them. At most five executor
 - **Owner files:** `tools/run-paper-server/checks/` (one file per project of `fixtures/sample-community-games`, and a shared `round.ts`), `.github/workflows/engine-paper.yml` (the last steps), `packages/exporters/test/sample-community-games.golden.test.ts` (the env-gated Paper jars and their `games.txt`, as it writes the content jars today).
 - **Scope:** the checks `SampleCommunityGamesParityTest` makes on the vanilla data pack (`engine-mod/parity/src/main/java/dev/mcsupermods/parity/SampleCommunityGamesParityTest.java`, 40 tests over nineteen projects), replayed on Paper by stand-in players and console commands. First for every project: the game loads, a round starts with its players, the win condition ends it and the world is handed back. Then each project's own tests in the order of the Java file. The tick-cost tests are replaced by one reading of the server's own tick time with 16 stand-ins (`/tick query` or the API's value through the runtime's log), reported, not asserted.
 - **Exit criteria:** every one of the 40 is green on Paper or listed with its reason and a limit for the guide; nothing loosened; a check that cannot be replayed without a GameTest helper is listed for reserve B796, not dropped silently; the workflow's whole run under 15 minutes, or the checks split into two jobs.
+- **Added at B787 part 2's merge:** add check suites to `tools/run-paper-server` `CHECKS` (a World Type plus a run function each) and Paper outputs to the golden tests; a stand-in player who is not an operator cannot use selectors on Paper either (use `op` or plain names); the runtime counts the signal command among its signals in the load report. `engine-paper.yml` has not run on GitHub yet: a `[skip ci]` push skips it and `workflow_dispatch` needs it on `main`, so its first run is the next release commit (B792 checks it).
 
 ### B791 e2e, guide, AI helper lines and changelog (wave C4)
 
@@ -235,6 +236,7 @@ The other plans are closed, so nothing here waits on them. At most five executor
 ### B792 Close (wave C5; main session)
 
 - ADR 0134 to "accepted with findings" with P1 to P18 and section 10's notes; ADR 0113 and ADR 0133 each gain one line (D10 here; the `paper` kind and the closed follow-up there); `docs/DESIGN.md` gains the Paper host beside the Fabric one; `docs/COVERAGE-AUDIT.md` gains its Paper column; the ROADMAP's "Other loaders and servers" ticked for Paper; root `CLAUDE.md` and `docs/CLAUDE.md` state lines; `engine-paper.yml` run once by hand and green; a release on the user's standing word; this plan deleted, its notes moved into the ADR.
+- **Added at B787 part 2's merge:** check the first real run of `engine-paper.yml` (minutes, cache) on the release commit; estimated 3 to 4 minutes a run.
 
 ## 6. The main session's own steps
 

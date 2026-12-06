@@ -458,7 +458,17 @@ describe('the paper-plugin exporter (B786)', () => {
     // same commands, so the two sides of the format cannot drift apart.
     const runtimeFixture = JSON.parse(
       readFileSync(
-        join(here, '..', '..', '..', 'engine-paper', 'src', 'test', 'resources', 'index-sample.json'),
+        join(
+          here,
+          '..',
+          '..',
+          '..',
+          'engine-paper',
+          'src',
+          'test',
+          'resources',
+          'index-sample.json',
+        ),
         'utf8',
       ),
     );
