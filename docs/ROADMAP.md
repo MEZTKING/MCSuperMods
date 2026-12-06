@@ -1253,8 +1253,9 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 - [x] B927 Where people find it: Home, palette, search, Try it (wave W3; Opus, medium)
 - [x] B928 The parity fixture and its GameTest (wave W3; Opus, high; Gradle)
 - [ ] B929 e2e, guide, AI helper lines, search queries and changelog (wave W4; Opus and Sonnet)
+- [ ] B936 Designs without the cell cache; the tall type's clouds (reserve, run on B928's finding; Opus, medium)
 - [ ] B930 Close (wave W5; main session)
-- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B936 to B939 free.
+- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B937 to B939 free.
 
 ### Block picture quality (ADRs 0140 and 0141 accepted with findings at B949, 2026-12-06, plan deleted; user 2026-12-06: "how can we improve the texture models, so far its not great"; chosen: a pick-the-best loop and a quality report sheet)
 
