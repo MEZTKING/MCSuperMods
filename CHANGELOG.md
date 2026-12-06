@@ -6,10 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-### Changed
-
-- **The guide's Drawing pictures page is rewritten around Blockloom:** what Draw draws, the eight drawings, I like this, More like these, My style, Match my picture, what to do where "Blockloom can't draw this yet", and what was removed on 2026-12-06 (Draw a skin, particle frames, Block picture style). The pages on the Creator, AI pictures, blocks and items, Try it and the first mod say the same.
-- **Search finds My style by the old words.** "blockloom" and "pixel art" find Settings > Pictures > My style again, and "block picture style" or "why can't I draw a skin" find the guide's line saying they were removed.
+Nothing yet since 1.5.22.
 
 ## [1.5.22] - 2026-12-06
 
@@ -29,9 +26,12 @@ This release carries everything prepared as 1.5.21, whose build stopped on Windo
 - **The AI helper draws only block faces.** For items, armour layers, icons and particles it puts a plain placeholder of the right size and says so, and points to Make with AI, your own picture or Picture to texture. Older chats that asked for such a picture still work.
 - **Draw uses Blockloom only.** **Draw…** is offered on block pictures Blockloom can draw (stone, bricks, ores, dirt, grass, sand, gravel, planks, logs, leaves and storage blocks of gem or metal). Item, armour, pattern, icon, particle, skin and villager pictures say "Blockloom can't draw this yet." beside the other ways to get one: Make it with AI, Choose picture… or Start from a Minecraft texture. **Draw a skin** and **Draw frames…** are gone.
 - **Make it with AI starts from Blockloom's drawing** where Blockloom draws the picture, and from the plain placeholder elsewhere. Try it draws its ground with Blockloom; stripped logs and wood are plain-coloured there.
-- **My style in Settings > Pictures.** Settings has a place for the picture style MSM will learn from your picks: on or off, how many picks, Forget my style, and saving or using a style file. Picking from eight drawings comes in a later version.
+- **My style in Settings > Pictures.** Settings has a place for the picture style MSM will learn from your picks: on or off, how many picks, Forget my style, and saving or using a style file.
 - **Draw shows eight drawings to pick from.** Press **I like this** on the ones you like and **More like these** for a new page around them; **Match my picture** takes the colours of a picture you choose, drop or paste; a picture Draw made offers **Draw again with my style**. The Draw dialog opens faster.
 - **Block picture style is gone from Settings.** Every block picture is drawn by Blockloom; a style chosen in an earlier version is ignored.
+- **Home uses the whole window when no mod is open.** The empty list on the left and the Problems panel are gone there, so Your mods shows several cards a row. A panel opened from Home (a problem after Play, an export that failed) appears beside it with **Close the side panel**.
+- **The guide's Drawing pictures page is rewritten around Blockloom:** what Draw draws, the eight drawings, I like this, More like these, My style, Match my picture, what to do where "Blockloom can't draw this yet", and what was removed on 2026-12-06 (Draw a skin, particle frames, Block picture style). The pages on the Creator, AI pictures, blocks and items, Try it and the first mod say the same.
+- **Search finds My style by the old words.** "blockloom" and "pixel art" find Settings > Pictures > My style again, and "block picture style" or "why can't I draw a skin" find the guide's line saying they were removed.
 
 ### Fixed
 

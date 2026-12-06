@@ -53,6 +53,7 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'worldgen.noiseSettingsDefaultBlock': 'D',
   'worldgen.vanillaFeatureOrder': 'D',
   'worldgen.terrainPreview': 'H',
+  'worldgen.designer': 'D+H',
   'blocks.bedRules': 'H',
   'blocks.cauldrons': 'D+H',
   'blocks.containerSounds': 'H',
