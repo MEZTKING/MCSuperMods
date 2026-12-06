@@ -239,3 +239,6 @@ Rules of section 3 apply. Also: never touch a project's existing PNG; never add 
 #### Reserves (only on the user's or the main session's word)
 
 B965 a placeholder look of MSM's own that is clearer than today's 70 patterns (not a drawer: flat shapes only, only if the user asks); B966 picking up a Blockloom tag that draws items (with B950); B967 to B969 free.
+
+- **Added at B964's merge:** `docs/guide/pictures.md` still has "### Block picture style" (B948); decide whether My style's catalogue words take "blockloom" and "draw it for me" (B948); `readClassicNote` and `CLASSIC_NOTE_KEYWORD` stay exported for ADR 0141 D9's note reporting (B949 decides).
+
