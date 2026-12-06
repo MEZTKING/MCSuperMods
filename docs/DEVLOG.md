@@ -15207,3 +15207,21 @@ Run times (cached Paper): shard 1 363 s for ten suites, shard 2 347 s; a suite 2
 
 **Next**
 - B943: `blockloomOptions` honours `BlockloomKnobs` (finish, grain, contrast, hue, effects into the recipe object, as the test's `drawKnobs` does) and Classic's `hueShift`; B946 and B947 use these functions. Re-measure the variant spread with B940's checks once it merges.
+
+## 2026-12-06 — executor — B941 the picture quality report
+
+**What**
+- New tool `tools/art-quality/` (ADR 0140 D9): `node tools/art-quality/index.ts [--out <dir>] [--recipe <id>]` draws the 15 recipes MSM draws with Blockloom (through the adapter, `blockloomDrawing`) in Ruby, Frost, Moss and Amber, and the core's 89 materials on side and top in the rugged, balanced and smooth finishes in their own colours and the four tinted by `colourTint`, each with seeds 0 to 3; measures every picture with `art/quality/` and keeps each check's worst value per case (549 cases). Writes `recipes.png`, `materials.png` (4x, seed 0, a 2 by 2 repeat to judge seams, labels in the tool's own 3 by 5 pixel font), `report.md` (cases past a threshold with their waivers, what moved since the goldens, the worst ten per check for recipes and materials) and `metrics.json`. 7.6 to 9.7 s on the cloud machine. `README.md`, 7 tool tests (arguments, font, a PNG round trip, a small sheet, the report).
+- The cases, drawing and comparisons live in `packages/plugins/library/test/art-quality-measure.ts`, shared by the tool and the new `packages/plugins/library/test/art-quality.test.ts` (9 tests): every case within its group's bounds unless waived, a waiver only while its case is past its bound, nothing worse than its golden by more than the tolerance (`UPDATE_GOLDENS=1` accepts), a tolerance for every check. Goldens and thresholds in `packages/plugins/library/test/fixtures/art-quality/`.
+- Proven failing on a scratch change (Blockloom's bricks drawn as `concrete_gray`: past three bounds and three goldens), not committed.
+- The first sheets and report in `docs/reference/art/quality/` (with a README; `metrics.json` there is ignored, the goldens are the copy), 0.46 MB of PNGs.
+- Library tests 2606 passed, tools tests 428 passed, typecheck, lint and check-deps green.
+
+**Decisions**
+- Blockloom only (the user, through the coordinator, mid-brief): MSM's Classic drawer is being removed, so no Classic cases, sheets, goldens or thresholds, and the brief's `--only blockloom|classic` is dropped; Classic's own tests and `docs/reference/art/sheet.png` are left to the brief that removes Classic.
+- Threshold groups: `blockloom:<family>` (ADR 0140 D3's families) and `material:<core group>`. Each bound is the worst value of the cases judged acceptable by eye on the sheets. Where every member of a group was judged bad, the bound is borrowed: `blockloom:plants` from the `leaves` material, `blockloom:earth`'s coherence from the `grass_block` material's top and side.
+- Judged bad and waived (inputs for B945 and B944, not fixed here): Blockloom's `bark` (a tinted `oak_log` side goes flat: 3 colours, spread 0.04 in Frost), `leaves` (`leaves_cutout` draws one stray shape, not a leafy face), `grass_top` against `grass_side` (the top takes the colour, the side stays green); the materials `leaves_cutout`, the four coppers (soft gradients of 38 to 100 colours, seams to 0.37, the patina keeps its hue), `oak_log` side tinted, `grass_block` side tinted (the dirt takes the tint).
+- Flat concrete, glass, snow and terracotta, speckled rugged wool and plank or brick joints on the tile edge are accepted as made that way.
+
+**Next**
+- B944 and B945 take the waivers; each fix removes its waiver (the test fails on a stale one). The checks do not catch `leaves_cutout` (only 93 of 256 pixels seen) or the tinted plain, stone, dirt, sand and grass top looking alike: an opaque-share check for tiling faces and a recipe-to-recipe distance are suggested for the plan.

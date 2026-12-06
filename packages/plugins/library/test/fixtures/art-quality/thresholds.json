@@ -1,0 +1,369 @@
+{
+  "groups": {
+    "blockloom:earth": {
+      "coherence.distance": 0.3199,
+      "coherence.overlap": 0,
+      "colours.fewest": 4,
+      "colours.most": 11,
+      "seam.score": 0.5954,
+      "speckle.share": 0.0313,
+      "tint.error": 4.7923,
+      "values.gap": 0.08,
+      "values.levels": 4,
+      "values.spread": 0.11
+    },
+    "blockloom:ore": {
+      "colours.fewest": 7,
+      "colours.most": 27,
+      "seam.score": 0.5524,
+      "speckle.share": 0.1523,
+      "values.gap": 0.3,
+      "values.levels": 7,
+      "values.spread": 0.31
+    },
+    "blockloom:plants": {
+      "colours.fewest": 5,
+      "colours.most": 8,
+      "seam.score": 0.7598,
+      "speckle.share": 0.082,
+      "tint.error": 3.6869,
+      "values.gap": 0.08,
+      "values.levels": 5,
+      "values.spread": 0.11
+    },
+    "blockloom:stone": {
+      "colours.fewest": 4,
+      "colours.most": 35,
+      "seam.score": 0.3721,
+      "speckle.share": 0.0234,
+      "tint.error": 5.843,
+      "values.gap": 0.38,
+      "values.levels": 4,
+      "values.spread": 0.09
+    },
+    "blockloom:wood": {
+      "coherence.distance": 0.1103,
+      "coherence.overlap": 0.3945,
+      "colours.fewest": 5,
+      "colours.most": 9,
+      "seam.score": 0.2692,
+      "speckle.share": 0.0391,
+      "tint.error": 8.2039,
+      "values.gap": 0.17,
+      "values.levels": 5,
+      "values.spread": 0.11
+    },
+    "material:concrete": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 1,
+      "colours.most": 3,
+      "seam.score": 0.4678,
+      "speckle.share": 0.1484,
+      "tint.error": 4.3875,
+      "values.gap": 0.08,
+      "values.levels": 1,
+      "values.spread": 0
+    },
+    "material:earth": {
+      "coherence.distance": 0.3199,
+      "coherence.overlap": 0,
+      "colours.fewest": 2,
+      "colours.most": 13,
+      "seam.score": 0.4001,
+      "speckle.share": 0.0547,
+      "tint.error": 10.4983,
+      "values.gap": 0.09,
+      "values.levels": 2,
+      "values.spread": 0.02
+    },
+    "material:glass": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 1,
+      "colours.most": 4,
+      "seam.score": 0.4372,
+      "speckle.share": 0.207,
+      "tint.error": 11.796,
+      "values.gap": 0.08,
+      "values.levels": 1,
+      "values.spread": 0
+    },
+    "material:metal": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 5,
+      "colours.most": 7,
+      "seam.score": 1,
+      "speckle.share": 0.1914,
+      "tint.error": 3.1099,
+      "values.gap": 0.21,
+      "values.levels": 4,
+      "values.spread": 0.15
+    },
+    "material:ores": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 6,
+      "colours.most": 12,
+      "seam.score": 0.4084,
+      "speckle.share": 0.1914,
+      "tint.error": 22.5982,
+      "values.gap": 0.31,
+      "values.levels": 5,
+      "values.spread": 0.27
+    },
+    "material:other": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 2,
+      "colours.most": 8,
+      "seam.score": 0.4597,
+      "speckle.share": 0.0313,
+      "tint.error": 5.3087,
+      "values.gap": 0.08,
+      "values.levels": 2,
+      "values.spread": 0.03
+    },
+    "material:stone": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 4,
+      "colours.most": 35,
+      "seam.score": 0.3721,
+      "speckle.share": 0.0703,
+      "tint.error": 5.8822,
+      "values.gap": 0.4,
+      "values.levels": 4,
+      "values.spread": 0.07
+    },
+    "material:wood": {
+      "coherence.distance": 0.1152,
+      "coherence.overlap": 0.375,
+      "colours.fewest": 4,
+      "colours.most": 9,
+      "seam.score": 0.2319,
+      "speckle.share": 0.082,
+      "tint.error": 9.0697,
+      "values.gap": 0.17,
+      "values.levels": 4,
+      "values.spread": 0.07
+    },
+    "material:wool": {
+      "coherence.distance": 0,
+      "coherence.overlap": 1,
+      "colours.fewest": 3,
+      "colours.most": 4,
+      "seam.score": 0.691,
+      "speckle.share": 0.2773,
+      "tint.error": 5.4815,
+      "values.gap": 0.08,
+      "values.levels": 3,
+      "values.spread": 0.04
+    }
+  },
+  "tolerance": {
+    "coherence.distance": 0.02,
+    "coherence.overlap": 0.05,
+    "colours.fewest": 1,
+    "colours.most": 2,
+    "seam.score": 0.03,
+    "speckle.share": 0.02,
+    "tint.error": 3,
+    "values.gap": 0.02,
+    "values.levels": 1,
+    "values.spread": 0.02
+  },
+  "version": 1,
+  "waivers": {
+    "blockloom/bark": {
+      "colours.fewest": "B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side",
+      "values.levels": "B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side",
+      "values.spread": "B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side"
+    },
+    "blockloom/grass_top": {
+      "coherence.distance": "B945: the top takes the colour but the side is left untinted (a red top over a green fringe)"
+    },
+    "blockloom/leaves": {
+      "tint.error": "B945: leaves_cutout draws one stray shape, not a leafy face; use the leaves material; B944: leaves_cutout"
+    },
+    "material/copper_block/side/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/copper_block/side/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/copper_block/side/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/copper_block/top/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/copper_block/top/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/copper_block/top/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/exposed_copper/side/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/exposed_copper/side/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/exposed_copper/side/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/exposed_copper/top/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/exposed_copper/top/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/exposed_copper/top/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/grass_block/side/balanced": {
+      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass"
+    },
+    "material/grass_block/side/rugged": {
+      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass"
+    },
+    "material/grass_block/side/smooth": {
+      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass"
+    },
+    "material/leaves_cutout/side/rugged": {
+      "speckle.share": "B944: leaves_cutout draws one stray shape, not a leafy face"
+    },
+    "material/leaves_cutout/top/rugged": {
+      "speckle.share": "B944: leaves_cutout draws one stray shape, not a leafy face"
+    },
+    "material/oak_log/side/balanced": {
+      "colours.fewest": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
+      "values.levels": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
+      "values.spread": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)"
+    },
+    "material/oak_log/side/rugged": {
+      "colours.fewest": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
+      "values.levels": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
+      "values.spread": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)"
+    },
+    "material/oak_log/side/smooth": {
+      "values.spread": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)"
+    },
+    "material/oxidized_copper/side/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/oxidized_copper/side/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/oxidized_copper/side/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/oxidized_copper/top/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/oxidized_copper/top/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/oxidized_copper/top/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/weathered_copper/side/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/weathered_copper/side/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/weathered_copper/side/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/weathered_copper/top/balanced": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/weathered_copper/top/rugged": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/weathered_copper/top/smooth": {
+      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    }
+  }
+}
