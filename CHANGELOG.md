@@ -6,7 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.18.
+Nothing yet since 1.5.19.
+
+## [1.5.19] - 2026-12-06
+
+### Added
+
+- **Several games in one mod.** Make this on a game type now asks **Add it to this mod** or **Start a new mod**. Adding one makes a main lobby: players choose the game on pads, from a menu, by a vote or in turn, play its round and come back. The new Main lobby Studio lists the games, moves their pads on a view from above and plays the lobby as you edit. A row of your games sits above the Game and map Studio's tabs.
+- **Six more game types.** Capture the flag, King of the hill, Duels and Prison are working games that play without mods, each with a finished example in Help > Examples…. Skyblock and One block now have a Game tab, and Skyblock can give every player an island of their own. Prison can also use MSM's mod for real /sell and /rankup commands and money on the screen.
+- **A round hands the world back.** When a round ends, the border, the game rules, the scoreboard's display and the spawn points are put back as they were, unless the game keeps them. **What it is made of** says what a round puts back.
+- **Try it** on a catalogue card plays that game type's example without adding it to your mod; **Back to my mod** puts your mod back.
+- Search finds the new games and the main lobby by the words players use (ctf, 1v1, koth, game night, several games). The palette has **Main lobby: several games in one mod**, Things to fix explains every new problem in plain words, and the AI helper and the guide know all of it.
+
+### Fixed
+
+- **What it is made of** now says "Needs MSM's mod" when the mod's own commands, on-screen lines or scripts use the game, as in Prison with MSM's mod.
+- **Watch a round** from a main lobby now brings in the practice players.
 
 ## [1.5.18] - 2026-12-05
 

@@ -1119,7 +1119,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B889 The hub with several games and the Main lobby Studio (wave C4; Opus, medium)
   - [x] B891 Fixture, parity and CI (wave C4; Opus, medium; Gradle)
   - [x] B892 e2e (wave C5; Opus, medium)
-  - [ ] B893 Search, AI helper, guide and wiring (wave C5; Opus, medium; Sonnet for the guide)
+  - [x] B893 Search, AI helper, guide and wiring (wave C5; Opus, medium; Sonnet for the guide)
   - [ ] B894 Close of batch 3 (wave C6; main session)
 - [ ] Batch 4: a signal engine in the sim, then the Redstone showroom (ids from B900 onward when its briefs are written; the outline's B756 and B757 were used for the test clean-up)
 
