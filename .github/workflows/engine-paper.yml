@@ -1,8 +1,11 @@
 name: engine-paper
 
-# The Paper runtime (ADR 0134 D6, B781). Its own workflow, because a job in ci.yml cannot have a
-# path filter and ci.yml stays untouched: it runs only when the Paper runtime, the Paper exporter,
-# the games plugin, the Paper server tool or this file change. Like ci.yml it runs sparingly (user,
+# The Paper runtime (ADR 0134 D6, B781, B787). Its own workflow, because a job in ci.yml cannot
+# have a path filter and ci.yml stays untouched: it runs only when the Paper runtime, the Paper
+# exporter, the games plugin, the Paper server tool, the sample it runs or this file change. It
+# builds the runtime, exports the Paper plugin of fixtures/sample-game-modes with it and runs that
+# plugin on a real Paper server with headless stand-in players (tools/run-paper-server). Like
+# ci.yml it runs sparingly (user,
 # 2026-11-22): a newer push cancels an older run of the same branch, and a commit whose message
 # has [skip ci] is not built (GitHub skips push and pull_request runs for it). Run it by hand
 # (workflow_dispatch) before a release that carries Paper changes.
@@ -13,6 +16,8 @@ on:
       - "packages/exporters/src/paper-plugin/**"
       - "packages/plugins/games/**"
       - "tools/run-paper-server/**"
+      - "packages/exporters/test/sample-game-modes.golden.test.ts"
+      - "fixtures/sample-game-modes/**"
       - ".github/workflows/engine-paper.yml"
   pull_request:
     paths:
@@ -20,6 +25,8 @@ on:
       - "packages/exporters/src/paper-plugin/**"
       - "packages/plugins/games/**"
       - "tools/run-paper-server/**"
+      - "packages/exporters/test/sample-game-modes.golden.test.ts"
+      - "fixtures/sample-game-modes/**"
       - ".github/workflows/engine-paper.yml"
   workflow_dispatch:
 
@@ -46,8 +53,78 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-paper-${{ hashFiles('engine-paper/*.gradle.kts', 'engine-paper/gradle.properties', 'engine-paper/versions/*.properties', 'engine-paper/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-paper-
-      # Unit tests (MockBukkit) and the API-only check (checkPaperApiOnly); no server run here yet
-      # (B787 part 2 adds the server steps).
+      # Unit tests (MockBukkit), the API-only check (checkPaperApiOnly) and the runtime jar for
+      # the default version (default_mc).
       - name: Build msm_paper (unit tests and the API-only check)
         working-directory: engine-paper
         run: ./gradlew build --no-daemon
+      # The server steps (B787 part 2). The target is the runtime's default version, read from
+      # engine-paper/gradle.properties (check-deps does not scan workflow files, so no version is
+      # written here); the exporter golden test writes for it (MSM_TARGET_ID).
+      - name: Find the msm_paper jar and its target
+        run: |
+          mc=$(sed -n 's/^default_mc=//p' engine-paper/gradle.properties | tr -d '[:space:]')
+          mapfile -t jars < <(ls "$GITHUB_WORKSPACE"/engine-paper/build/libs/msm_paper-*+mc"$mc".jar | grep -v -e '-sources\.jar$' -e '-dev\.jar$')
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "::error::Expected one msm_paper +mc$mc jar in engine-paper/build/libs, found ${#jars[@]}: ${jars[*]}"
+            exit 1
+          fi
+          echo "Runtime jar: ${jars[0]} (Minecraft $mc)"
+          echo "MSM_PAPER_RUNTIME_JAR=${jars[0]}" >> "$GITHUB_ENV"
+          echo "MSM_TARGET_ID=mc-$mc" >> "$GITHUB_ENV"
+          echo "PAPER_MC=$mc" >> "$GITHUB_ENV"
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The Paper plugin of fixtures/sample-game-modes (without its lucky block, a block of its
+      # own that a Paper plugin cannot carry) with the just-built runtime, and paper-facts.json:
+      # minecraft, jar, mod, and build, sha256 and api from the target's Paper facts.
+      - name: Export the sample's Paper plugin with the real runtime
+        run: |
+          MSM_SAMPLE_GAME_MODES_OUT="$RUNNER_TEMP/sample-game-modes" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-game-modes.golden.test.ts -t "Paper plugin jar"
+          cat "$RUNNER_TEMP/sample-game-modes/paper-facts.json"
+          jar=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).jar' "$RUNNER_TEMP/sample-game-modes/paper-facts.json")
+          test -f "$RUNNER_TEMP/sample-game-modes/$jar"
+      - name: Read the Paper facts
+        id: paper
+        run: |
+          facts="$RUNNER_TEMP/sample-game-modes/paper-facts.json"
+          minecraft=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).minecraft' "$facts")
+          sha256=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).sha256' "$facts")
+          if [ "$minecraft" != "$PAPER_MC" ]; then
+            echo "::error::paper-facts.json names Minecraft $minecraft, the runtime was built for $PAPER_MC (is MSM_TARGET_ID honoured?)"
+            exit 1
+          fi
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+      # The tool's cache of one Paper build, whole: the jar, Paper's cache/ (Mojang's server jar),
+      # libraries/, versions/, the packet report and the .unpacked marker (about 220 MB), keyed by
+      # the build's SHA-256, so a cached run downloads nothing.
+      - name: Cache the Paper server
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/msm-paper-server/${{ steps.paper.outputs.sha256 }}
+          key: paper-server-${{ steps.paper.outputs.sha256 }}
+      # Fetches the pinned build through PaperMC's Fill service (checksum checked) when it is not
+      # cached, accepts the EULA only in the throwaway run folder, and runs the sample's checks
+      # with the plugin in plugins/: the seven parity checks, the bridge's signals in the
+      # runtime's log and a project command's player arguments.
+      - name: Paper server checks (sample-game-modes)
+        run: |
+          node tools/run-paper-server/index.ts \
+            --facts "$RUNNER_TEMP/sample-game-modes/paper-facts.json" \
+            --checks sample-game-modes --work "$RUNNER_TEMP/paper-run" \
+            --cache ~/.cache/msm-paper-server --report "$RUNNER_TEMP/paper-report.json" \
+            --timeout 600 --quiet
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-server-check
+          path: |
+            ${{ runner.temp }}/paper-report.json
+            ${{ runner.temp }}/paper-run/run-paper-server.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,56 +1,92 @@
 import { describe, expect, it } from 'vitest';
-import { analyseLog, CHECKS, fillDeps, parseArgs, toolVersion, USAGE } from './index.ts';
+import {
+  analyseLog,
+  CHECKS,
+  type FactsFile,
+  fillDeps,
+  LOAD_REPORT,
+  parseArgs,
+  toolVersion,
+  USAGE,
+} from './index.ts';
 
 const SHA = 'a'.repeat(64);
-const base = [
-  '--build',
-  '12',
-  '--sha256',
-  SHA,
-  '--datapack',
-  '/out/msm_sample_game_modes.zip',
-  '--checks',
-  'sample-game-modes',
-];
+const base = ['--checks', 'sample-game-modes'];
 const facts = {
   minecraft: '99.1',
+  build: 12,
+  sha256: SHA.toUpperCase(),
+  api: '99.1.build.12-stable',
+  jar: 'ns-1.0.0-paper.jar',
+  mod: 'ns',
+};
+/** The facts without one key. */
+function without(key: keyof typeof facts): FactsFile {
+  const copy: FactsFile = { ...facts };
+  delete copy[key];
+  return copy;
+}
+const packs = {
   packs: [{ zip: 'msm_sample_game_modes.zip', skippedFunctions: ['ns:msm_rules/signal/a'] }],
 };
 
 describe('parseArgs', () => {
-  it('takes the version from the facts and the build and checksum from the command line', () => {
-    const options = parseArgs([...base, '--work', '/w', '--cache', '/c', '--quiet'], facts, {
-      JAVA_HOME: '/jdk',
-    });
+  it('takes the version, the build and its checksum from the facts, and the plugin beside them', () => {
+    const options = parseArgs(
+      [...base, '--work', '/w', '--cache', '/c', '--quiet'],
+      facts,
+      { JAVA_HOME: '/jdk' },
+      { factsPath: '/out/paper-facts.json' },
+    );
     expect(options).toMatchObject({
       minecraft: '99.1',
       build: 12,
       sha256: SHA,
-      datapack: '/out/msm_sample_game_modes.zip',
+      plugin: '/out/ns-1.0.0-paper.jar',
+      datapack: undefined,
+      mod: 'ns',
       checks: 'sample-game-modes',
       workDir: '/w',
       cacheDir: '/c',
-      skippedFunctions: ['ns:msm_rules/signal/a'],
+      skippedFunctions: [],
       java: '/jdk/bin/java',
       memory: '2G',
       timeoutSeconds: 900,
       echo: false,
       report: undefined,
     });
+    expect(parseArgs([...base, '--plugin', '/x.jar'], facts, {}).plugin).toBe('/x.jar');
   });
 
-  it('reads fabric-facts.json too, with no skipped functions', () => {
-    expect(parseArgs(base, { minecraft: '99.1' }, {}).skippedFunctions).toEqual([]);
+  it('runs a plain data pack with the skipped functions of the packs.json beside it', () => {
+    const options = parseArgs(
+      [...base, '--datapack', '/out/msm_sample_game_modes.zip'],
+      facts,
+      {},
+      { factsPath: '/out/paper-facts.json', packs },
+    );
+    expect(options).toMatchObject({
+      plugin: undefined,
+      datapack: '/out/msm_sample_game_modes.zip',
+      skippedFunctions: ['ns:msm_rules/signal/a'],
+    });
+    expect(
+      parseArgs([...base, '--datapack', '/out/other.zip'], facts, {}, { packs }).skippedFunctions,
+    ).toEqual([]);
   });
 
   it('refuses missing or bad values', () => {
-    expect(() => parseArgs(base, {}, {})).toThrow(/names no minecraft version/);
-    expect(() => parseArgs(base.slice(2), facts, {})).toThrow(/--build is required/);
-    expect(() => parseArgs([...base, '--sha256', 'xyz'], facts, {})).toThrow(/64 hex/);
-    expect(() => parseArgs([...base, '--checks', 'nope'], facts, {})).toThrow(
-      /unknown --checks nope/,
+    expect(() => parseArgs(base, without('minecraft'), {})).toThrow(/names no minecraft version/);
+    expect(() => parseArgs(base, { minecraft: '99.1' }, {})).toThrow(/names no Paper build/);
+    expect(() => parseArgs(base, { ...facts, sha256: 'xyz' }, {})).toThrow(/64 hex/);
+    expect(() => parseArgs(base, without('jar'), {})).toThrow(/--plugin or --datapack is required/);
+    expect(() =>
+      parseArgs([...base, '--plugin', 'a.jar', '--datapack', 'b.zip'], facts, {}),
+    ).toThrow(/not both/);
+    expect(() => parseArgs(['--checks', 'nope'], facts, {})).toThrow(/unknown --checks nope/);
+    expect(() => parseArgs([...base, '--build', '12'], facts, {})).toThrow(
+      /unknown option --build/,
     );
-    expect(() => parseArgs([...base, '--frob'], facts, {})).toThrow(/unknown option --frob/);
     expect(() => parseArgs([...base, '--work'], facts, {})).toThrow(/--work needs a value/);
   });
 
@@ -76,7 +112,24 @@ describe('analyseLog', () => {
       failures: [],
       failedFunctions: ['ns:msm_rules/signal/a'],
       doneSeconds: 26.34,
+      loadReport: undefined,
     });
+  });
+
+  it("with a plugin, needs the runtime's load report for its mod", () => {
+    const report =
+      '[12:56:30 INFO]: [msm_sample_game_modes] [msm_paper] msm_sample_game_modes: pack on, 1 command, 1 signal';
+    const ok = analyseLog([report, done], [], 'msm_sample_game_modes');
+    expect(ok.failures).toEqual([]);
+    expect(ok.loadReport).toBe('msm_sample_game_modes: pack on, 1 command, 1 signal');
+    expect(analyseLog([report, done], [], true).failures).toEqual([]);
+    expect(analyseLog([done], [], 'msm_sample_game_modes').failures).toEqual([
+      'the Paper runtime never logged its load report ("[msm_paper] msm_sample_game_modes: pack on, ...")',
+    ]);
+    expect(analyseLog([report, done], [], 'other').failures).toHaveLength(1);
+    expect(
+      LOAD_REPORT.exec('[x] [msm_paper] m: pack on, 12 commands, 3 signals (after a reload)')?.[0],
+    ).toBe('m: pack on, 12 commands, 3 signals');
   });
 
   it('fails on another function, an error line, a runtime error and no Done', () => {

@@ -9,6 +9,7 @@ import {
   passed,
   scoreOf,
   signals,
+  storedText,
 } from './sample-game-modes.ts';
 
 // The answers below are the vanilla command feedback a Paper server logged in the B787 runs.
@@ -67,6 +68,29 @@ describe('reading the answers of vanilla commands', () => {
       executors: ['msmarena'],
     });
     expect(signals(lines, 'break2+x').n).toBe(0);
+  });
+
+  it("reads the runtime's own signal lines (B783), closing bracket and all", () => {
+    // Lines as the Paper runtime logged them in the B787 part 2 runs.
+    const lines = [
+      '[12:56:56 INFO]: [msm_sample_game_modes] [msm_paper] msm_sample_game_modes signal #14 msm_signal_msm_sample_game_modes enter+msm_sample_game_modes+arena+arena (sender=CONSOLE executor=msmarena)',
+      '[12:56:53 INFO]: [msm_sample_game_modes] [msm_paper] msm_sample_game_modes signal #11 msm_signal_msm_sample_game_modes end+msm_sample_game_modes+arena+round (sender=CONSOLE executor=none)',
+    ];
+    expect(signals(lines, 'enter+msm_sample_game_modes+arena+arena')).toEqual({
+      n: 1,
+      executors: ['msmarena'],
+    });
+    expect(signals(lines, 'end+msm_sample_game_modes+arena+round').executors).toEqual(['none']);
+  });
+
+  it('reads a string kept in storage', () => {
+    const answer = (value: string) =>
+      `Storage msm_sample_game_modes:paper_check has the following contents: ${value}`;
+    expect(storedText(answer('"msmcmdone msmcmdtwo"'))).toBe('msmcmdone msmcmdtwo');
+    expect(storedText(answer("'it''s'"))).toBe("it''s");
+    expect(storedText(answer('3b'))).toBe('3b');
+    expect(storedText('Found no elements matching who')).toBe('? Found no elements matching who');
+    expect(storedText(undefined)).toBe('? no answer');
   });
 });
 

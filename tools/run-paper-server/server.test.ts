@@ -73,6 +73,18 @@ describe('prepareRunDir', () => {
     await writeFile(join(runDir, 'world', 'level.dat'), 'old');
     await prepareRunDir({ workDir: runDir, paperDir, properties: '', datapack: undefined });
     expect(existsSync(join(runDir, 'world'))).toBe(false);
+    expect(existsSync(join(runDir, 'plugins'))).toBe(false);
+    const jar = join(root, 'ns-1.0.0-paper.jar');
+    await writeFile(jar, 'jar');
+    await prepareRunDir({
+      workDir: runDir,
+      paperDir,
+      properties: '',
+      datapack: undefined,
+      plugin: jar,
+    });
+    expect(await readFile(join(runDir, 'plugins', 'ns-1.0.0-paper.jar'), 'utf8')).toBe('jar');
+    expect(existsSync(join(runDir, 'world'))).toBe(false);
   });
 
   it('refuses a folder with files it did not make', async () => {

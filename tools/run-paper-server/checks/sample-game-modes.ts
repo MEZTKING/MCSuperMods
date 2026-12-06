@@ -2,16 +2,20 @@
  * The seven checks of `SampleGameModesParityTest` (`fixtures/sample-game-modes`) on a Paper
  * server, ported from the B780 spike's `parity.mjs`: console commands and headless stand-in
  * players, with the expectations of the fixture README's "Vanilla data pack" column (no Rules,
- * no lucky block).
+ * no lucky block); with the exported plugin, an eighth: a project command's `player` and
+ * `players` arguments typed by the stand-in players.
  *
- * The spike read the game's state through its own plugin's probes; with no plugin on the server
- * (part 1: the plain data pack zip in `world/datapacks`) every probe here is a vanilla console
- * command (`execute if`, `data get`, `scoreboard players get`, `clear ... 0`, `bossbar get`,
- * `team modify` answering "Nothing changed"), and what only a player's client can see (a team's
- * prefix, chat, titles, the death screen) is read from the stand-in players' packets.
+ * The spike read the game's state through its own plugin's probes; here every probe is a vanilla
+ * console command, with the plain data pack zip and with the exported plugin alike (`execute
+ * if`, `data get`, `scoreboard players get`, `clear ... 0`, `bossbar get`, `team modify`
+ * answering "Nothing changed"), and what only a player's client can see (a team's prefix, chat,
+ * titles, the death screen) is read from the stand-in players' packets.
  *
- * `bridge` is for part 2 (the pack inside the Paper runtime's jar): the bridge's functions then
- * load and their signals reach the runtime, counted from its log lines.
+ * With `bridge` (part 2: the pack inside the exported Paper plugin, `--plugin`) the bridge's
+ * functions load, their signals reach the runtime and are counted from its log lines
+ * (`[msm_paper] <mod> signal #<n> msm_signal_<ns> <word> (sender=<name> executor=<name|none>)`,
+ * B783), and check 8 runs the command `msm_paper_mark` that the exporter golden test adds to the
+ * plugin (`packages/exporters/test/sample-game-modes.golden.test.ts`, `PAPER_CHECK_COMMAND`).
  */
 import type { Bot } from '../bot/client.ts';
 import type { Commands } from '../server.ts';
@@ -21,6 +25,10 @@ export const NS = 'msm_sample_game_modes';
 export const LEVEL_TYPE = `${NS}:sky_survival`;
 /** The game's chunks, force-loaded before any console check (26.x has no spawn chunks). */
 export const FORCELOAD = 'forceload add -16 -16 15 15';
+/** The check command of the Paper plugin (check 8), its tag and its storage. */
+export const MARK_COMMAND = 'msm_paper_mark';
+export const MARK_TAG = 'msm_paper_marked';
+export const MARK_STORAGE = `${NS}:paper_check`;
 
 /** One result: `pass` is `null` for a note. */
 export interface Row {
@@ -37,7 +45,10 @@ export interface CheckContext {
   /** A stand-in player in play (its first teleport confirmed). */
   join(name: string): Promise<Bot>;
   sleep(ms: number): Promise<void>;
-  /** Whether the bridge's signals reach a runtime (part 2), or the bridge is absent (part 1). */
+  /**
+   * Whether the pack is inside the exported Paper plugin (the bridge's signals reach the runtime
+   * and check 8 runs), or a plain data pack zip with the bridge absent.
+   */
   bridge: boolean;
   report(row: Row): void;
 }
@@ -220,7 +231,7 @@ export function signals(
   const found = lines.filter((l) => l.includes(`msm_signal_${NS} ${word}`));
   return {
     n: found.length,
-    executors: [...new Set(found.map((l) => /executor=(\S+)/.exec(l)?.[1] ?? '?'))],
+    executors: [...new Set(found.map((l) => /executor=([^\s)]+)/.exec(l)?.[1] ?? '?'))],
   };
 }
 
@@ -734,8 +745,89 @@ export async function sampleGameModes(ctx: CheckContext): Promise<Row[]> {
         );
       }
     }
+
+    // ------------------------------------------------------------ 8 a project command's player arguments (Paper plugin)
+    if (ctx.bridge) {
+      const T = '8 player_and_players_arguments_of_a_project_command';
+      const one = await join('msmcmdone');
+      const two = await join('msmcmdtwo');
+      await until(
+        ctx,
+        async () =>
+          (await probe.player('msmcmdone')).joined && (await probe.player('msmcmdtwo')).joined,
+      );
+      const marked = async (): Promise<string[]> => {
+        const [a, b] = await c.askAll(
+          [
+            `execute if entity @a[name=msmcmdone,tag=${MARK_TAG}]`,
+            `execute if entity @a[name=msmcmdtwo,tag=${MARK_TAG}]`,
+          ],
+          TEST,
+        );
+        return [
+          ...(passed(a) === true ? ['msmcmdone'] : []),
+          ...(passed(b) === true ? ['msmcmdtwo'] : []),
+        ];
+      };
+      const stored = async (): Promise<{ who: string; crowd: string }> => {
+        const [who, crowd] = await c.askAll(
+          [`data get storage ${MARK_STORAGE} who`, `data get storage ${MARK_STORAGE} crowd`],
+          DATA,
+        );
+        return { who: storedText(who), crowd: storedText(crowd) };
+      };
+      // A player who is not an operator, with plain names (a selector needs level 2 in vanilla).
+      one.takeChat();
+      one.command(`${MARK_COMMAND} msmcmdtwo msmcmdone`);
+      const first = await until(ctx, async () => (await marked()).includes('msmcmdtwo'), 5000);
+      const firstMarked = await marked();
+      const firstStored = await stored();
+      check(
+        T,
+        `/${MARK_COMMAND} by a player: the player argument reaches the function as a name`,
+        first && firstMarked.join(',') === 'msmcmdtwo' && firstStored.who === 'msmcmdtwo',
+        `marked ${firstMarked.join(',')} ${JSON.stringify(firstStored)} chat ${one.takeChat().join(' | ')}`,
+      );
+      check(
+        T,
+        'the players argument with one name',
+        firstStored.crowd === 'msmcmdone',
+        JSON.stringify(firstStored),
+      );
+      // An operator, through the namespaced label, with a selector for the players argument.
+      await c.ask('op msmcmdtwo', /operator|Nothing changed/);
+      await ctx.sleep(300);
+      two.takeChat();
+      two.command(`${NS}:${MARK_COMMAND} msmcmdone @a`);
+      const second = await until(ctx, async () => (await marked()).includes('msmcmdone'), 5000);
+      const secondStored = await stored();
+      check(
+        T,
+        `/${NS}:${MARK_COMMAND} by an operator: the player argument`,
+        second && secondStored.who === 'msmcmdone',
+        `${JSON.stringify(secondStored)} chat ${two.takeChat().join(' | ')}`,
+      );
+      check(
+        T,
+        'the players argument from @a: both names, separated by a space',
+        secondStored.crowd.split(' ').sort().join(' ') === 'msmcmdone msmcmdtwo',
+        JSON.stringify(secondStored),
+      );
+      await c.ask('deop msmcmdtwo', /operator|Nothing changed/);
+      one.close();
+      two.close();
+      await ctx.sleep(300);
+    }
   } finally {
     for (const bot of bots) bot.close();
   }
   return rows;
+}
+
+/** The string of a `data get storage <id> <path>` answer (`"a b"` gives `a b`). */
+export function storedText(answer: string | undefined): string {
+  const value = dataOf(answer);
+  if (value === undefined) return `? ${answer ?? 'no answer'}`;
+  const m = /^"(.*)"$|^'(.*)'$/.exec(value);
+  return m === null ? value : (m[1] ?? m[2] ?? '');
 }

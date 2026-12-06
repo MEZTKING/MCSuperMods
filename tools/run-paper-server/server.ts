@@ -94,14 +94,15 @@ export async function ensureUnpacked(
 
 /**
  * Makes a fresh run folder: refuses a folder with files the tool did not make, empties one it
- * did, links the cached jar and launcher folders, and writes `eula.txt`, `server.properties` and
- * the data pack into `world/datapacks/`.
+ * did, links the cached jar and launcher folders, and writes `eula.txt`, `server.properties`, the
+ * plugin jar into `plugins/` and the data pack into `world/datapacks/`.
  */
 export async function prepareRunDir(options: {
   workDir: string;
   paperDir: string;
   properties: string;
   datapack: string | undefined;
+  plugin?: string | undefined;
 }): Promise<string> {
   const runDir = resolve(options.workDir);
   if (existsSync(runDir)) {
@@ -130,6 +131,10 @@ export async function prepareRunDir(options: {
       options.datapack,
       join(runDir, 'world', 'datapacks', basename(options.datapack)),
     );
+  }
+  if (options.plugin !== undefined) {
+    await mkdir(join(runDir, 'plugins'), { recursive: true });
+    await copyFile(options.plugin, join(runDir, 'plugins', basename(options.plugin)));
   }
   return runDir;
 }

@@ -82,7 +82,7 @@ import rulesPlugin, {
   ruleScriptPath,
   rulesGeneratedIds,
 } from '@msm/plugin-rules';
-import scriptingPlugin, { findHandlerDefinitions } from '@msm/plugin-scripting';
+import scriptingPlugin, { COMMAND_KIND, findHandlerDefinitions } from '@msm/plugin-scripting';
 import structuresPlugin from '@msm/plugin-structures';
 import worldgenPlugin from '@msm/plugin-worldgen';
 import {
@@ -103,6 +103,7 @@ import {
   createMemorySink,
   createZipSink,
   dataPackExporter,
+  ExportProblemCodes,
   type FabricContentJarOptions,
   MOD_ONLY_FUNCTION,
   MOD_ONLY_REFERENCE,
@@ -113,6 +114,11 @@ import {
   type ScriptTranspileResult,
   vanillaSafeExporter,
 } from '../src/index';
+import {
+  createPaperPluginExporter,
+  PAPER_INDEX_PATH,
+  paperPluginFileName,
+} from '../src/paper-plugin/index';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -620,6 +626,23 @@ const GAMES_FUNCTIONS = [
   'msm_games/objective/arena/points/load',
 ] as const;
 
+/**
+ * The command the Paper server check runs with its stand-in players (B787 part 2): its `player`
+ * and `players` arguments reach the function as macro values (a name, and names separated by
+ * spaces). `tools/run-paper-server/checks/sample-game-modes.ts` names the same command, tag and
+ * storage.
+ */
+const PAPER_CHECK_COMMAND = {
+  name: 'msm_paper_mark',
+  function: `${NAMESPACE}:paper_check/mark`,
+  lines: [
+    '# Run by tools/run-paper-server through /msm_paper_mark <who> <crowd> (B787 part 2).',
+    '$tag $(who) add msm_paper_marked',
+    `$data modify storage ${NAMESPACE}:paper_check who set value "$(who)"`,
+    `$data modify storage ${NAMESPACE}:paper_check crowd set value "$(crowd)"`,
+  ],
+} as const;
+
 // Tests -------------------------------------------------------------------------------------
 
 describe('sample game modes project', () => {
@@ -981,6 +1004,111 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           join(out, `${NAMESPACE}_pack.jar`),
           zipSync(modFiles, { mtime: new Date(1980, 0, 1) }),
         );
+      },
+      120_000,
+    );
+
+    // The Paper plugin of the sample (ADR 0134, B787 part 2) for tools/run-paper-server, with
+    // the just-built Paper runtime (`MSM_PAPER_RUNTIME_JAR`, engine-paper/build/libs). The
+    // lucky block is a block of the sample's own, which a Paper plugin cannot carry (D4, B786),
+    // so its elements and assets are left out, as in paper-plugin.samples.test.ts. Two elements
+    // are added for the server check alone: the command `msm_paper_mark` with a `player` and a
+    // `players` argument, run by the check's stand-in players, and the function it runs, which
+    // tags the player and keeps both values in storage.
+    const paperRuntimeJarPath = process.env.MSM_PAPER_RUNTIME_JAR;
+    it.runIf(
+      paperRuntimeJarPath !== undefined && outDir !== undefined && bundle === selectedTarget(),
+    )(
+      'writes the Paper plugin jar and paper-facts.json for the Paper server check',
+      async () => {
+        const paper = target.paper;
+        if (paper === undefined) throw new Error(`${target.id} has no Paper facts`);
+        const out = outDir as string;
+        const runtimeJar = new Uint8Array(await readFile(paperRuntimeJarPath as string));
+        const lucky = (id: string): boolean => id.includes('lucky_block');
+        const sample = await loadSample();
+        const checkElements: Element[] = [
+          createElement({
+            id: ns(PAPER_CHECK_COMMAND.function.slice(`${NAMESPACE}:`.length)),
+            kind: 'minecraft:function',
+            data: { lines: [...PAPER_CHECK_COMMAND.lines] },
+            now: () => NOW,
+          }),
+          createElement({
+            id: ns(PAPER_CHECK_COMMAND.name),
+            kind: COMMAND_KIND,
+            data: {
+              arguments: [
+                { name: 'who', type: 'player' },
+                { name: 'crowd', type: 'players' },
+              ],
+              function: PAPER_CHECK_COMMAND.function,
+              name: PAPER_CHECK_COMMAND.name,
+            },
+            now: () => NOW,
+          }),
+        ];
+        const trimmed: Project = {
+          ...sample,
+          namespaces: sample.namespaces.map((namespace) => ({
+            ...namespace,
+            elements: [
+              ...namespace.elements.filter((element) => !lucky(element.id)),
+              ...(namespace.name === NAMESPACE ? checkElements : []),
+            ],
+            assets: namespace.assets.filter((asset) => !lucky(asset.path)),
+          })),
+        };
+        const expansion = await expandProject(trimmed, PLUGINS, target);
+        expect(expansion.problems).toEqual([]);
+        const sink = createZipSink();
+        const report = await runExport({
+          project: expansion.project,
+          registry,
+          target,
+          schemaIndex: context.schemaIndex,
+          // The registries know the sample's own ids, not the check's two (as in the samples
+          // test of B786, the ids are not checked here).
+          exporter: createPaperPluginExporter({
+            loadPaperRuntimeJar: async () => runtimeJar,
+            modOnly: modOnlyIdsOf(projectIds(trimmed, expansion.project)),
+          }),
+          sink,
+          readAsset: (namespace, path) => sampleFs.readFile(`assets/${namespace}/${path}`),
+          meta,
+        });
+        // Rules do not run on Paper yet (B793); nothing else is above info.
+        expect(
+          report.problems
+            .filter((problem) => problem.severity !== 'info')
+            .map((problem) => problem.code),
+        ).toEqual([ExportProblemCodes.paperRulesNotRun]);
+        expect(report.ok).toBe(true);
+        const jar = sink.finish();
+        const entries = unzipSync(jar);
+        const index = JSON.parse(utf8.decode(entries[PAPER_INDEX_PATH] as Uint8Array)) as {
+          mod: string;
+          commands: { label: string }[];
+        };
+        expect(index.commands.map((command) => command.label).sort()).toEqual(
+          [PAPER_CHECK_COMMAND.name, `msm_signal_${NAMESPACE}`].sort(),
+        );
+        // Every class of the runtime is carried.
+        for (const path of Object.keys(unzipSync(runtimeJar))) {
+          if (path.endsWith('.class')) expect(entries[path], path).toBeDefined();
+        }
+        const name = paperPluginFileName({ id: index.mod, version: '1.0.0' });
+        await mkdir(out, { recursive: true });
+        await writeFile(join(out, name), jar);
+        const facts = {
+          api: paper.api,
+          build: paper.minBuild,
+          jar: name,
+          minecraft: target.mcVersion,
+          mod: index.mod,
+          sha256: paper.sha256,
+        };
+        await writeFile(join(out, 'paper-facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
       },
       120_000,
     );
