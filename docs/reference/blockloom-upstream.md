@@ -185,3 +185,8 @@ Listed so that nothing from the report is missing here; none needs the core chan
 - **U13 plant sprites:** the report shows nothing that would serve a slot: `leaves_cutout` (U20) is not a plant sprite.
 - **U14 shaped faces:** `oak_log` side and top exist as materials with a bark and a cut end, so a stripped log could be derived from `oak_log` top on the side, but only once the tint keeps the grain (U18); the stone brick and plank materials have joints on the face edge (U6), which a `polished` or `pillar` variant would have to avoid.
 - **U7, U8, U9, U10, U11, U12, U15, U16:** nothing in the report; no measurement.
+
+### U22 A training system for item pictures (the user's request, 2026-12-06)
+
+- **What:** the user judged the tools and items "not good" and asked for a system to train Blockloom on example pictures they will add later. Asked of the Blockloom session: `training/items/<shape>/*.png` (16 by 16, see-through background) with a `SOURCE.md` per folder (only pictures the user drew or may use; never Mojang's textures), `npm run train` learning a small deterministic model per shape (silhouette map, shading ramp, outline, light, highlights) into `core/trained/<shape>.json`, `generate({ kind: 'item' })` drawing from a trained model when one exists (`trained: false` for the old drawing), and a report sheet and score per shape in `docs/training/`. Later: blocks, plants, skins and MSM's My style picks in the same model format.
+- **Status:** asked 2026-12-06, to become core 1.17.0; MSM re-vendors after the user tags core-v1.16.0 (38f7de2).

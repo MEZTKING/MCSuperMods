@@ -135,7 +135,7 @@ The guide (`pictures.md` rewritten around Blockloom by B948, with "Removed on 20
 
 ### F7 Upstream since
 
-Blockloom's core 1.6.0 to 1.15.0 are finished on its branch `claude/core-1.7.0` but not yet tagged on GitHub: the user pushes the tags `core-v1.6.0` (fa5733a) and `core-v1.15.0` (b743798); then reserve B950 with B966 re-vendors the core by tag (ADR 0135 D1), runs the report before and after, gives **Draw** back to every slot the new tag draws, regenerates the flows' pictures for those slots and marks the wishlist entries done.
+Blockloom's core 1.6.0 to 1.16.0 are finished on its branch `claude/core-1.7.0` but not yet tagged on GitHub: the user pushes the tags `core-v1.6.0` (fa5733a) and `core-v1.16.0` (38f7de2); then reserve B950 with B966 re-vendors the core by tag (ADR 0135 D1), runs the report before and after, gives **Draw** back to every slot the new tag draws, regenerates the flows' pictures for those slots and marks the wishlist entries done.
 
 ### F8 The inventory (moved from the plan's section 8.1)
 
