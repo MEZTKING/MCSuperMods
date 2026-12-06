@@ -1,0 +1,9 @@
+# For MockBukkit only (the tests load MsmPaperPlugin with it). An exported jar carries the paper-plugin.yml the
+# exporter writes (name = the mod id; ADR 0134 D2, B786); the runtime jar itself has none.
+name: msm_paper_test
+version: "0.0.0-test"
+main: dev.mcsupermods.paper.MsmPaperPlugin
+bootstrapper: dev.mcsupermods.paper.MsmPaperBootstrap
+api-version: "26.3"
+description: MCSuperMods Paper runtime (unit tests)
+authors: [MCSuperMods]

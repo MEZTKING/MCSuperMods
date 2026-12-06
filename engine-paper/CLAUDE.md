@@ -1,6 +1,6 @@
 # engine-paper/ — Paper server runtime
 
-Status: scaffold (B781, 2026-12-06): `mod_version` 1.5.20, equal to the app's; it builds, loads on a Paper server of the pinned build and logs one `[msm_paper]` line at bootstrap and one when enabled. The data pack and commands come with B783, the games extras with B784 (`docs/PLAN-paper.md`). Unreleased; nothing exports it yet.
+Status: runtime 1 (B783, 2026-12-06; scaffold B781): `mod_version` 1.5.20, equal to the app's. At bootstrap it reads the jar's `msm/paper/index.json`, registers the pack folder it names and every command of the index (the signal command among them), and logs a load report. The games extras come with B784 (`docs/PLAN-paper.md`). Unreleased; the exporter is B786.
 
 ## Purpose
 
@@ -11,9 +11,12 @@ Status: scaffold (B781, 2026-12-06): `mod_version` 1.5.20, equal to the app's; i
 - `build.gradle.kts`, `settings.gradle.kts` — Gradle 9.8.2 (wrapper copied from `engine-mod/`), Kotlin DSL, the plain `java` plugin, toolchain 25; `-Pmc=<mc>` (default `default_mc`) selects the version facts, as `engine-mod` (ADR 0038 D1).
 - `gradle.properties` — `default_mc`, `mod_version` (equal to the app's: `app/test/runtime-version.test.ts`), `archives_base_name=msm_paper`, the JUnit BOM (6.1.3, which MockBukkit needs).
 - `versions/<mc>.properties` — the one copy Gradle reads of the Paper facts (ADR 0134 D1): `minecraft_version`, `paper_api` (the `paper-api` Maven version, `<mc>.build.<n>-stable`), `paper_api_version` (`api-version`), `paper_build` (the pinned server build), each with its source and date; MockBukkit's line (`mockbukkit_module`, `mockbukkit_version`) and, when MockBukkit lags, `test_paper_api` (the tests' API build). `packages/targets/all/test/paper.test.ts` checks them against `Target.paper` (B782). PaperMC builds released versions only: no file for a snapshot.
-- `src/main/java/dev/mcsupermods/paper/` — `MsmPaperBootstrap` (the `PluginBootstrap`: runs before data packs load; the only place packs and commands are registered, B780 P9), `MsmPaperPlugin` (the `JavaPlugin`, not `final`: MockBukkit subclasses it).
-- `src/main/resources/paper-plugin.yml` — for the scaffold's own test runs only (`msm_paper_scaffold`); an exported jar carries the one the exporter writes (`@msm/exporters/paper-plugin`, B786).
-- `src/test/` — JUnit 5 API with MockBukkit (event logic only; no data packs or functions, B780 P7).
+- `src/main/java/dev/mcsupermods/paper/` — `MsmPaperBootstrap` (the `PluginBootstrap`: runs before data packs load; the only place packs and commands are registered, B780 P9), `MsmPaperPlugin` (the `JavaPlugin`, not `final`: MockBukkit subclasses it; declares the permission nodes, writes the load report). Exported jars name both classes in `paper-plugin.yml`.
+  - `content/` — `PaperIndex` (the index, format 1, documented in its Javadoc), `IndexReader` (closed keys, errors in words; the Fabric `CommandParser`'s command rules), `ArgumentKind` (the 44 types, 11 plain).
+  - `commands/` — `CommandRegistrar` (one tree per literal, clashes refused as on Fabric), `CommandTree` (generic Brigadier builder), `PaperArgumentTypes`, `ArgumentValues` (macro values as the Fabric runtime's), `PlainToken` and `PlainValues` (the 11 plain types, checked by the server at run time), `FunctionLine` (`execute in .. positioned .. rotated .. [as ..] run function <id> {..}`), `CommandRunner` (runs it with a quiet sender whose red failures are logged; logs signals), `Permissions` (level above 0 = node `<mod id>.command.<label>`, operators' by default).
+  - `bootstrap/` — `ServerCheck` (Folia, not Paper, or below `minBuild`: one line, nothing registered), `LoadState`, `MsmLog`.
+- No `src/main/resources`: the runtime jar has no `paper-plugin.yml`; the exporter writes it (`@msm/exporters/paper-plugin`, B786).
+- `src/test/` — JUnit 5 with MockBukkit (event logic only; no data packs, functions or Paper's argument types, B780 P7). `resources/index-sample.json` is the index fixture shared with B786 (copied to `packages/exporters/test/fixtures/paper/`); `resources/paper-plugin.yml` is MockBukkit's.
 - Built jar: `build/libs/msm_paper-<mod_version>+mc<mc>.jar`, staged by `app/scripts/stage-runtime.mjs` as `app/build/runtime/msm_paper-mc-<mc>.jar` (never a name beginning `msm_runtime`).
 
 ## Conventions
@@ -22,7 +25,7 @@ Status: scaffold (B781, 2026-12-06): `mod_version` 1.5.20, equal to the app's; i
 - Repositories: PaperMC's (`https://repo.papermc.io/repository/maven-public/`) first, then Maven Central.
 - `includeEmptyDirs = false` on resources and the jar: an empty `data/<ns>/` folder makes the game warn at every reload.
 - Packs and every command a function names are registered in the bootstrapper's lifecycle handlers only, never from `onEnable` (B780 P9). A command run from inside another runs after it finishes.
-- Every log line begins `[msm_paper]`. Paper and servers built on it; not Spigot, not Folia (D8).
+- Every log line begins `[msm_paper]`. Load report: `[msm_paper] <mod>: pack on, <n> commands, <n> signals` (again with ` (after a reload)`). Signal: `[msm_paper] <mod> signal #<n> msm_signal_<ns> <word> (sender=<name> executor=<name|none>)`, which `tools/run-paper-server` counts. Paper and servers built on it; not Spigot, not Folia (D8).
 - Version facts only in `versions/` (and `packages/targets`); shared code names no class of one version only.
 - Every session: append an entry to `docs/DEVLOG.md` (`## YYYY-MM-DD — <agent> — <topic>`, then What / Decisions / Next).
 
@@ -37,7 +40,7 @@ Status: scaffold (B781, 2026-12-06): `mod_version` 1.5.20, equal to the app's; i
 - `JAVA_HOME=<jdk 25> ./gradlew build` (default version: the API-only check, JUnit, the jar); `./gradlew build -Pmc=<mc>` for another version.
 - `./gradlew test` (JUnit only); `./gradlew checkPaperApiOnly`.
 - CI: `.github/workflows/engine-paper.yml` (its own workflow with path filters; `ci.yml` stays untouched), also by `workflow_dispatch` before a release with Paper changes. The headless server runs are `tools/run-paper-server` (B787).
-- A manual load check: drop the jar into `plugins/` of a Paper server of the pinned build (fetched through PaperMC's Fill service, checksum checked, EULA accepted only in a scratch folder) and look for both `[msm_paper]` lines.
+- A manual check: a jar put together from the built classes, a pack folder, `msm/paper/index.json` and a `paper-plugin.yml` (no directory entries), in `plugins/` of a Paper server of the pinned build (fetched through PaperMC's Fill service, checksum checked, EULA accepted only in a scratch folder); look for the load report and no `ERROR`.
 
 ## Read next
 

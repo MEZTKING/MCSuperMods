@@ -1,24 +1,55 @@
 package dev.mcsupermods.paper;
 
-import io.papermc.paper.plugin.configuration.PluginMeta;
+import dev.mcsupermods.paper.bootstrap.LoadState;
+import dev.mcsupermods.paper.bootstrap.MsmLog;
+import dev.mcsupermods.paper.commands.Permissions;
+import dev.mcsupermods.paper.content.PaperIndex;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * The Paper runtime's plugin class (ADR 0134). Every exported plugin jar names it as {@code main}; the
- * scaffold (B781) only logs one line when Paper enables it. Not {@code final}: MockBukkit subclasses
- * plugin classes in the unit tests (B780 P7).
+ * The Paper runtime's plugin class (ADR 0134). Every exported plugin jar names it as {@code main}. The pack and the
+ * commands are registered by {@link MsmPaperBootstrap}, never here (B780 P9); when Paper enables the plugin it declares
+ * the commands' permission nodes (operators have them) and writes the load report. Not {@code final}: MockBukkit
+ * subclasses plugin classes in the unit tests (B780 P7).
  */
 public class MsmPaperPlugin extends JavaPlugin {
     /** The prefix of every log line the runtime writes (docs/PLAN-paper.md section 3). */
-    public static final String PREFIX = "[msm_paper]";
+    public static final String PREFIX = MsmLog.PREFIX;
 
     @Override
     public void onEnable() {
-        getComponentLogger().info(enabledLine(getPluginMeta()));
+        LoadState state = LoadState.current().orElse(null);
+        if (state == null) {
+            // Under MockBukkit, or a server that skipped the bootstrapper: nothing was registered.
+            getComponentLogger().info(enabledLine(getPluginMeta().getName(), "enabled without its bootstrapper; nothing is registered"));
+            return;
+        }
+        if (state.refusal().isPresent() || state.index().isEmpty()) {
+            return;
+        }
+        PaperIndex index = state.index().get();
+        declarePermissions(getServer().getPluginManager(), index);
+        state.log().infoRaw(state.report());
     }
 
-    /** The enable log line: {@code [msm_paper] <plugin name> <version>: enabled}. */
-    static String enabledLine(PluginMeta meta) {
-        return PREFIX + " " + meta.getName() + " " + meta.getVersion() + ": enabled";
+    /** Declares {@code <mod id>.command.<label>} for each command above level 0, operators' by default. */
+    static void declarePermissions(PluginManager manager, PaperIndex index) {
+        for (PaperIndex.Command command : index.commands()) {
+            if (command.permission() <= 0) {
+                continue;
+            }
+            String node = Permissions.node(index.mod(), command.label());
+            if (manager.getPermission(node) == null) {
+                manager.addPermission(new Permission(node, "Run /" + command.label() + " of " + index.mod(), PermissionDefault.OP));
+            }
+        }
+    }
+
+    /** {@code [msm_paper] <plugin name>: <words>}. */
+    static String enabledLine(String plugin, String words) {
+        return PREFIX + " " + plugin + ": " + words;
     }
 }

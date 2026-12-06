@@ -1,0 +1,70 @@
+{
+  "commands": [
+    {
+      "aliases": ["msm_greet"],
+      "arguments": [
+        {
+          "max": 64,
+          "min": 1,
+          "name": "count",
+          "type": "integer"
+        },
+        {
+          "name": "who",
+          "optional": true,
+          "type": "player"
+        }
+      ],
+      "label": "greet",
+      "namespace": "msm_sample_paper",
+      "permission": 0,
+      "runs": {
+        "function": "msm_sample_paper:greet"
+      }
+    },
+    {
+      "aliases": [],
+      "arguments": [
+        {
+          "name": "arena",
+          "type": "word"
+        },
+        {
+          "name": "team",
+          "type": "team"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "label": "arena_reset",
+      "namespace": "msm_sample_paper",
+      "permission": 2,
+      "runs": {
+        "function": "msm_sample_paper:arena/reset"
+      }
+    },
+    {
+      "aliases": [],
+      "arguments": [
+        {
+          "name": "signal",
+          "type": "word"
+        }
+      ],
+      "label": "msm_signal_msm_sample_paper",
+      "namespace": "msm_sample_paper",
+      "permission": 2,
+      "runs": {
+        "signal": "msm_sample_paper:msm_signal"
+      }
+    }
+  ],
+  "format": 1,
+  "games": ["msm/msm_sample_paper/paper/arena.json"],
+  "minBuild": 273,
+  "mod": "msm_sample_paper",
+  "namespaces": ["msm_sample_paper"],
+  "pack": "msm_pack"
+}

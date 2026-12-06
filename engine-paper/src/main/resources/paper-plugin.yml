@@ -1,9 +1,0 @@
-# For the scaffold's own test run only (B781): an exported plugin jar carries a paper-plugin.yml the
-# exporter writes (name = the mod id; ADR 0134 D2), not this one.
-name: msm_paper_scaffold
-version: "${version}"
-main: dev.mcsupermods.paper.MsmPaperPlugin
-bootstrapper: dev.mcsupermods.paper.MsmPaperBootstrap
-api-version: "${apiVersion}"
-description: MCSuperMods Paper runtime (scaffold)
-authors: [MCSuperMods]
