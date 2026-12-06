@@ -1165,7 +1165,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [x] B782 Plugin API 1.37.0 and the Paper facts (wave C1; Opus, medium; the reservation of 1.28.0 is released)
 - [x] B787 part 1 `tools/run-paper-server` on the plain data pack (wave C1; Opus, high)
 - [x] B785 Format: the five Paper settings (wave C1; Opus, medium)
-- [ ] B783 Paper runtime 1: the pack and the commands (wave C2; Opus, high)
+- [x] B783 Paper runtime 1: the pack and the commands (wave C2; Opus, high)
 - [x] B786 The exporter, `@msm/exporters/paper-plugin` (wave C2; Opus, high)
 - [x] B788 part 1 The app's Paper runtime loader (wave C2; Opus, medium)
 - [ ] B787 part 2 The tool with an exported plugin, and the workflow's server steps (wave C2, after B783 and B786; Opus, medium)

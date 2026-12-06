@@ -453,6 +453,34 @@ describe('the paper-plugin exporter (B786)', () => {
     ).toBe(fixture);
   });
 
+  it('writes, for its input, the index the Paper runtime reads in its own tests (engine-paper)', () => {
+    // engine-paper's IndexReaderTest reads this file; the writer must give the same index for the
+    // same commands, so the two sides of the format cannot drift apart.
+    const runtimeFixture = JSON.parse(
+      readFileSync(
+        join(here, '..', '..', '..', 'engine-paper', 'src', 'test', 'resources', 'index-sample.json'),
+        'utf8',
+      ),
+    );
+    const commands = (runtimeFixture.commands as Json[]).map((command, i) => ({
+      ...(command as object),
+      file: `msm/${runtimeFixture.mod}/command/${i}.json`,
+    })) as unknown as PaperCommand[];
+    expect(
+      JSON.parse(
+        stableStringify(
+          paperIndexJson({
+            mod: runtimeFixture.mod,
+            minBuild: runtimeFixture.minBuild,
+            namespaces: runtimeFixture.namespaces,
+            commands,
+            games: runtimeFixture.games,
+          }),
+        ),
+      ),
+    ).toEqual(runtimeFixture);
+  });
+
   it('gives the same bytes for the same input', async () => {
     const first = await run(gameFiles());
     const second = await run([...gameFiles()].reverse());
