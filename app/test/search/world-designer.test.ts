@@ -29,7 +29,14 @@ describe.each(TARGET_IDS)('the search finds the World designer on %s (B927)', (t
   const opensDesigner = (id: string): boolean => {
     const entry = search.entries.get(id);
     if (entry === undefined) return false;
-    const action = actionOf(entry) as { type: string; kind?: string; command?: string };
+    const action = actionOf(entry) as {
+      type: string;
+      kind?: string;
+      command?: string;
+      flowId?: string;
+    };
+    // B924's Creator flow **World designer** opens the designer too.
+    if (id === 'flow:world_designer') return true;
     return (
       (action.type === 'kind' && action.kind === 'msm:world_design') ||
       (action.type === 'command' && action.command === 'openWorldDesigner')

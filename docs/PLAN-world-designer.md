@@ -176,6 +176,8 @@ B928 holds the Gradle slot in W3. With the picture quality plan (closed at B949;
 - **Out of scope:** `custom-world.ts` and `starters/index.ts` (B924), the guide (B929).
 - **Exit criteria:** search finds the designer for "design a world", "world designer", "bigger continents", "more caves", "no structures" (tests in the worldgen plugin's search tests); Home and palette open a new design in two clicks; Try it lists a design; app and worldgen tests, typecheck, lint.
 
+- **Added at B927's merge:** Home.test's `awaitingTile` skip is gone (Make a world's designer choice counts as reaching the `world_designer` flow); B924's `flow:world_designer` ranks first for "world designer" and counts as opening the designer. First paint +1,388 bytes (5,745,070). For B929: the guide strings at `docs/guide/more-options.md:88` and `docs/guide/try-it.md:100`; e2e ids `home-tile-world` > `make-choice-blank`, palette `command-openWorldDesigner`; the search copy of the designer's words is held in step by `entry-search.test.ts`.
+
 ### B928 The parity fixture and its GameTest (wave W3; Opus, high; Gradle)
 
 - **Purpose:** ADR 0139 D13 on the real game.
