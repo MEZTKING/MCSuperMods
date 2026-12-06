@@ -1131,7 +1131,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B904 Redstone in Try it (wave D3; Opus, medium)
   - [x] B905 The showroom's contraptions (wave D3; Opus, medium)
   - [x] B906 Redstone in the building views (wave D3; Opus, medium)
-  - [ ] B907 The Redstone showroom view (wave D4; Opus, medium)
+  - [x] B907 The Redstone showroom view (wave D4; Opus, medium)
   - [ ] B908 Redstone in the Game and map Studio (wave D4; Opus, medium)
   - [ ] B909 Fixture, parity and CI (wave D4; Opus, medium; Gradle)
   - [ ] B910 e2e (wave D5; Opus, medium)

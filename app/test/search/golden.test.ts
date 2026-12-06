@@ -97,21 +97,27 @@ describe('the fixed query set', () => {
     }
   });
 
-  it('names only results the search has, on every target', () => {
-    const missing: string[] = [];
-    for (const target of TARGET_IDS) {
-      const search = plain.get(target);
-      const withMod = buildSearch(shared, { target, names: false, project: 'sample-mod' });
-      for (const query of queries) {
-        const has = query.project === 'sample-mod' ? withMod : search;
-        for (const id of [query.expect, ...(query.same ?? []), ...(query.top3 ?? [])]) {
-          if (id !== null && has?.entries.has(id) !== true)
-            missing.push(`${target} ${query.q}: ${id}`);
+  it(
+    'names only results the search has, on every target',
+    () => {
+      const missing: string[] = [];
+      for (const target of TARGET_IDS) {
+        const search = plain.get(target);
+        const withMod = buildSearch(shared, { target, names: false, project: 'sample-mod' });
+        for (const query of queries) {
+          const has = query.project === 'sample-mod' ? withMod : search;
+          for (const id of [query.expect, ...(query.same ?? []), ...(query.top3 ?? [])]) {
+            if (id !== null && has?.entries.has(id) !== true)
+              missing.push(`${target} ${query.q}: ${id}`);
+          }
         }
       }
-    }
-    expect(missing).toEqual([]);
-  });
+      expect(missing).toEqual([]);
+      // Builds the search again: as heavy as the set-up on a busy runner (timed out at 15 s twice
+      // during B905's and B907's full runs beside a typecheck).
+    },
+    HEAVY,
+  );
 
   for (const config of CONFIGS) {
     it(`meets the bars: ${configName(config)}`, () => {
@@ -151,16 +157,21 @@ describe('the fixed query set', () => {
 });
 
 describe('order and availability', () => {
-  it('gives the same order for the same query on a fresh build', () => {
-    for (const target of TARGET_IDS) {
-      const again = buildSearch(shared, { target, names: false, project: 'empty' });
-      const first = orders.get(target) ?? [];
-      const second = queries.map((query) =>
-        ranked(again.ask(query.q, query.mode)).map((hit) => hit.id),
-      );
-      expect(second, target).toEqual(first);
-    }
-  });
+  it(
+    'gives the same order for the same query on a fresh build',
+    () => {
+      for (const target of TARGET_IDS) {
+        const again = buildSearch(shared, { target, names: false, project: 'empty' });
+        const first = orders.get(target) ?? [];
+        const second = queries.map((query) =>
+          ranked(again.ask(query.q, query.mode)).map((hit) => hit.id),
+        );
+        expect(second, target).toEqual(first);
+      }
+      // Two fresh builds and every query again: as heavy as the set-up on a busy runner.
+    },
+    HEAVY,
+  );
 
   it(
     'never puts an unavailable entry first while an available one scores within a fifth',
