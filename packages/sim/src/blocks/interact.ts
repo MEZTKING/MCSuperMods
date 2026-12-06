@@ -3,7 +3,14 @@
  * type lets a hand do it (ADR 0067 D2), and a button starts its press. Releasing the button
  * after its press time is the clock's job (B391). Uses of any other block are left to the
  * caller (triggers and screens come in later slices).
+ *
+ * Vanilla redstone parts (B902) are the redstone engine's: {@link useVanillaPart} hands a lever,
+ * a button, a repeater (its delay), a comparator (its mode), a note block (its pitch), a door, a
+ * trapdoor, a fence gate or dust (a dot or a cross) to it, which changes them as the game does
+ * and lets the signal travel. An iron door or trapdoor does not open by hand.
  */
+import type { Actor } from '../events/actions.js';
+import type { RedstoneEngine } from '../redstone/types.js';
 import type { BlockPos } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import type { BlockCatalogue } from './catalogue.js';
@@ -104,4 +111,27 @@ export function useBlock(world: SimWorld, catalogue: BlockCatalogue, input: UseI
   for (const change of sets) if (world.set(change.pos, change.state)) changes.push(change);
   for (const change of sets) changes.push(...updateNeighbours(world, catalogue, change.pos));
   return { handled: true, changes };
+}
+
+/** The vanilla families a hand uses in Try it (a trapped chest opens only with a screen). */
+const NOT_BY_HAND = new Set(['minecraft:trapped_chest']);
+
+/**
+ * Uses a vanilla redstone part by hand through the redstone engine (B902): `handled` when the
+ * engine took the use. A project block, or a vanilla block that is no part, is left to the
+ * caller. The world changes through the engine; its changes go out as block changes.
+ */
+export function useVanillaPart(
+  world: SimWorld,
+  catalogue: BlockCatalogue,
+  redstone: Pick<RedstoneEngine, 'use'>,
+  pos: BlockPos,
+  actor: Actor,
+): UseResult {
+  const state = world.get(pos);
+  if (state === null || !state.name.startsWith('minecraft:') || NOT_BY_HAND.has(state.name)) {
+    return { handled: false };
+  }
+  if (catalogue.blockFor(state.name)?.prop !== true) return { handled: false };
+  return redstone.use(pos, actor) ? { handled: true, changes: [] } : { handled: false };
 }

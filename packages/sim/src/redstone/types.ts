@@ -7,9 +7,9 @@
  * @packageDocumentation
  */
 
-import type { RedstoneFacts, RedstonePhaseName } from '@msm/plugin-api';
+import type { Json, JsonObject, RedstoneFacts, RedstonePhaseName } from '@msm/plugin-api';
 import type { Actor } from '../events/actions.js';
-import type { BlockPos, BlockState } from '../types.js';
+import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
 
 /**
  * One line of a redstone trace: the state a block was left in at the end of a game tick (ADR
@@ -24,6 +24,74 @@ export interface RedstoneTraceEntry {
   readonly state: BlockState | undefined;
 }
 
+/**
+ * The blocks the engine runs on (B902): Try it's `SimWorld` fits it as it is. Positions outside
+ * the area hold air; `isFloor` names the drawn floor under the area, a solid block that holds
+ * nothing (it conducts like the grass it stands for).
+ */
+export interface RedstoneWorld {
+  readonly sizeX: number;
+  readonly sizeY: number;
+  readonly sizeZ: number;
+  get(pos: BlockPos): BlockState | null;
+  set(pos: BlockPos, state: BlockState | null): boolean;
+  inBounds(pos: BlockPos): boolean;
+  isFloor?(pos: BlockPos): boolean;
+  blockEntity(pos: BlockPos): Record<string, Json> | undefined;
+  setBlockEntity(pos: BlockPos, data: JsonObject | undefined): boolean;
+}
+
+/** A thing that can press a plate or trip a string: the player, a mob, an item or an arrow. */
+export interface RedstoneEntity {
+  /** What it is: stone plates feel players and mobs only (R11). */
+  readonly kind: 'player' | 'mob' | 'item' | 'arrow';
+  /** Its box in area coordinates (blocks). */
+  readonly box: Box;
+}
+
+/**
+ * The project's own blocks as the engine meets them (F10, R18), answered by the host from the
+ * project's lowered block definitions. Every member is optional; a block it does not answer for
+ * is a plain block.
+ */
+export interface RedstoneProjectBlocks {
+  /** `msm:redstone` `emit`: the weak signal the block gives on all six sides, or `undefined`. */
+  emit?(state: BlockState): number | undefined;
+  /**
+   * Whether the block hears its own power (`on_powered`, `on_unpowered`, or a machine with power
+   * `redstone`): the engine sets its `powered` property (and `lit` for a machine) in the tick
+   * the signal changes, and calls {@link powerChanged}.
+   */
+  listens?(state: BlockState): boolean;
+  /** Whether the block is a machine run by redstone (its `lit` follows the signal). */
+  machine?(state: BlockState): boolean;
+  /** A project container's slots, for a comparator reading it (`undefined` for none). */
+  containerSlots?(state: BlockState): number | undefined;
+  /** Whether the block conducts (a full, solid block); `undefined` leaves it to the engine. */
+  conducts?(state: BlockState): boolean | undefined;
+  /** The block's power changed in this tick (the host fires `on_powered` or `on_unpowered`). */
+  powerChanged?(pos: BlockPos, on: boolean): void;
+}
+
+/**
+ * A piston moving its blocks, for the view to draw (R24: `moving_piston` has no model): each
+ * block goes from `from` to `to`, `progress` 0 to 1 at the end of the current tick.
+ */
+export interface MovingPiston {
+  /** The piston's base. */
+  readonly piston: BlockPos;
+  /** True while pushing out, false while pulling back. */
+  readonly extending: boolean;
+  /** The blocks moving, with where they go. */
+  readonly blocks: readonly {
+    readonly from: BlockPos;
+    readonly to: BlockPos;
+    readonly state: BlockState;
+  }[];
+  /** How far they are, 0 to 1. */
+  readonly progress: number;
+}
+
 /** What a {@link RedstoneEngine} is made from. */
 export interface RedstoneEngineOptions {
   /**
@@ -31,6 +99,27 @@ export interface RedstoneEngineOptions {
    * redstone facts has no redstone in the preview).
    */
   readonly facts: RedstoneFacts | undefined;
+  /** The blocks it runs on (B902). Without a world the engine does nothing. */
+  readonly world?: RedstoneWorld;
+  /** The number of the first tick (0 by default): the trace counts from it. */
+  readonly startTick?: number;
+  /** Where plain lines and "Only in Minecraft" lines go (What happened). */
+  readonly log?: {
+    info(text: string): void;
+    onlyInMinecraft(what: string): void;
+  };
+  /** An item's stack size, for the comparator's fill rule (64 when not given). */
+  readonly maxStackOf?: (item: string) => number;
+  /** The things that press plates and trip strings, read in the entities phase. */
+  readonly entities?: () => readonly RedstoneEntity[];
+  /** The time of day (0 to 23999) for daylight detectors; 6000 when not given. */
+  readonly timeOfDay?: () => number;
+  /** Where a player or mob stands, for a fence gate opening away from them. */
+  readonly positionOf?: (actor: Actor) => Vec3 | undefined;
+  /** The project's own blocks (F10). */
+  readonly project?: RedstoneProjectBlocks;
+  /** At most this many trace entries are kept (20,000 by default). */
+  readonly traceLimit?: number;
 }
 
 /**
@@ -64,4 +153,31 @@ export interface RedstoneEngine {
   use(pos: BlockPos, actor: Actor): boolean;
   /** The trace so far: each changed block's state at the end of each tick, in tick order. */
   trace(): readonly RedstoneTraceEntry[];
+  /**
+   * A build was placed at once (a template, a contraption, a ground): the engine settles it the
+   * way the game does after a build is placed, so every observer in it fires once (R7, RL13).
+   * Optional: the B901 stub has none.
+   */
+  settle?(positions: readonly BlockPos[]): void;
+  /** Whether the block at `pos` gets any signal (what a command block or project block hears). */
+  powered?(pos: BlockPos): boolean;
+  /** The pistons moving now, for the view (R24). */
+  movingPistons?(): readonly MovingPiston[];
+  /**
+   * The Power tool on a part (B902): the block gets a full signal as from a lever beside it, or
+   * loses it when it had one. Returns whether it is now powered by hand, or `undefined` for a
+   * block that is no part (the tool then keeps its own toggle).
+   */
+  powerByHand?(pos: BlockPos): boolean | undefined;
+  /**
+   * Something at `pos` that is no block state changed (a container's items, a command block's
+   * `SuccessCount`): a comparator reading it looks again.
+   */
+  dataChanged?(pos: BlockPos): void;
+  /** A container a player held open closed (a trapped chest stops giving its signal). */
+  closed?(pos: BlockPos): void;
+  /** How many parts the area holds (the view shows **Signal strength** while there are any). */
+  partCount?(): number;
+  /** Forgets everything waiting (the area was cleared or a ground loaded); the trace too. */
+  reset?(): void;
 }

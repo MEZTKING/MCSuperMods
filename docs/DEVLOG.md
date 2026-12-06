@@ -14407,3 +14407,20 @@ Decisions:
 
 Next:
 - B904 and later: the New mod path (no mod open) does not yet ask Prison's question; comments in the targets files and `targets/all/test/redstone.test.ts` still name `VANILLA_RULE_DEFAULTS`; a plain sentence for `games.round.never-back` in `plain-problems.ts` (B911).
+## 2026-12-06 — executor — B902 The signal engine
+
+**What**
+- `@msm/sim` `redstone/`: the signal engine behind B901's interface, every number and part property read from `TargetFacts.redstone`. R1's phases in order; scheduled ticks by due tick, priority and order; block events; dust settled at once (only the part of a network within 15 links of a change); observers seeing changes as they are made; pistons moving over `pistonMove` ticks, with the short pulse's drop; the 34 families in `parts/` (`PARTS`, `PART_COVERAGE`); project blocks (F10: weak `emit` on six sides, `on_powered`/`on_unpowered` in the tick their power changes, machines run by redstone, containers by the fill rule); the trace in the B900 format; What happened's lines in plain words, at most one a second for each block.
+- Try it: `LocalWorldSource.redstone` runs the facts' phases around the area's own work (command blocks after the tick function and before the scheduled ticks, R19, with `CommandBlockHost.signal` asking the engine; the entities phase after the player, mobs, vehicles and summoned things move). Every change the engine did not make is told to it, and a ground settles once. A vanilla lever, button, repeater, comparator, note block, door, trapdoor, fence gate or dust used by hand goes through the engine (`useVanillaPart`), the Power tool gives a part a lever's signal (`powerByHand`), and `on_powered`/`on_unpowered` fire on a real signal (`TriggerEngine.signalChanged`). A vanilla part has its properties and the game's defaults from the facts without the jar (F7, `redstone/defaults.ts`). The "only the blocks right beside" line of the command blocks went.
+- Tests in `packages/sim/test/redstone/`: the B900 traces (86 cases, `test/fixtures/redstone-spike-cases.json`): 139 of 172 runs match tick for tick (70 cases on both targets and `tripwire_arrow_trap` on 26.4); the other 16 cases (and that one on 26.3) are named with their cause in `not-matched.ts`. Determinism (twice, shifted and turned a quarter). A schema walk that fails on any family, block, property or other redstone fact neither handled nor said. Cost: showroom worst median 0.018 ms a tick (bar 0.2), stress 48 by 48 dust median 0.080 ms (bar 2), its switching ticks 0.54 ms (bar 1). Integration in `local-source.test.ts`.
+- Twelve sim-parity scenarios (108 in all): dust strength, a torch tower, a repeater's delay and lock, a comparator subtracting and reading a dropper, an observer's pulse, a piston pushing and pulling back, a lamp's off delay, a plate letting go, a hopper lock and a dropper firing into a chest. `MsmSimParityGameTest` plays them: `./gradlew build` and `-Pmc=26.4`, all 877 GameTests passed on each.
+
+**Decisions**
+- The engine is told of changes lazily and settles them at the next phase or question, so a build placed block by block settles once (the stress build's setup went from 47 s to under one).
+- The push limit (13 blocks in a line) does not fit the 8 by 8 GameTest area; the spike's `piston_limit` trace covers it. A powered lever set by `setblock` does not start a scenario: the game updates only the blocks right beside it, the preview the parts around its block (a limit in `packages/sim/CLAUDE.md`).
+- Project buttons and plates stay with `tick/timers.ts`; command blocks keep the Power tool's own toggle (B744's tests unchanged).
+- The torch's burnout lines cite RL8 (the spike's numbering), not RL6.
+
+**Next**
+- B904 draws it: dust strength from `strengthOf`, `movingPistons()`, the Redstone picker group, Pause and Step (the clock has both); a vanilla trapped chest needs a screen before it opens by hand.
+- B909 replays the kept traces and adds R18 as a GameTest; B913 takes quasi-connectivity and sticking.

@@ -11,6 +11,7 @@
  */
 import { parseJson, utf8 } from '@msm/core';
 import type { Json, JsonObject, TargetFacts } from '@msm/plugin-api';
+import { partProperties } from '../redstone/defaults.js';
 import type { BlockShapes, BlockState, Box, SimFiles, SimLog, SimOrigin } from '../types.js';
 import { freezeState, stateKey } from '../world/sim-world.js';
 import { HORIZONTALS } from './directions.js';
@@ -88,7 +89,13 @@ export const pressTicksFor = (setType: string): number =>
 export const DEFAULT_CROP_MAX_AGE = 7;
 
 /** The facts the catalogue reads from a target: its folder names and block names. */
-export type CatalogueTarget = Pick<TargetFacts, 'id' | 'folders' | 'blocks'>;
+/**
+ * What the catalogue reads of a target. `redstone` (optional) gives a vanilla redstone part its
+ * properties and the game's defaults when the jar's block state definitions are missing (B902,
+ * F7).
+ */
+export type CatalogueTarget = Pick<TargetFacts, 'id' | 'folders' | 'blocks'> &
+  Partial<Pick<TargetFacts, 'redstone'>>;
 
 /** One block the simulation knows. */
 export interface CatalogueBlock extends ShapeFacts {
@@ -552,9 +559,13 @@ export class BlockCatalogue implements BlockShapes {
         blockstate = undefined;
       }
     }
-    const block = propBlock(id, plainName(id), blockstate);
+    // A vanilla redstone part takes its properties and defaults from the facts (B902, F7); the
+    // engine runs it, so it gets no "prop for looks only" line.
+    const part =
+      this.target.redstone === undefined ? undefined : partProperties(this.target.redstone, id);
+    const block = propBlock(id, plainName(id), blockstate, part);
     this.blocks.set(id, block);
-    if (this.options.quietProps?.(id) !== true) {
+    if (part === undefined && this.options.quietProps?.(id) !== true) {
       this.sayOnce(
         `prop:${id}`,
         `${block.displayName} is a vanilla block; here it is a prop for looks only`,
@@ -675,8 +686,22 @@ export class BlockCatalogue implements BlockShapes {
   }
 }
 
-function propBlock(id: string, displayName: string, blockstate: Json | undefined): CatalogueBlock {
-  const { properties, defaults } = mergeProperties({}, blockstateProperties(blockstate));
+function propBlock(
+  id: string,
+  displayName: string,
+  blockstate: Json | undefined,
+  part?: {
+    readonly properties: Record<string, readonly string[]>;
+    readonly defaults: Record<string, string>;
+  },
+): CatalogueBlock {
+  const table: PropertyTable = {};
+  if (part !== undefined) {
+    for (const [name, values] of Object.entries(part.properties)) {
+      table[name] = { values, fallback: part.defaults[name] as string };
+    }
+  }
+  const { properties, defaults } = mergeProperties(table, blockstateProperties(blockstate));
   return Object.freeze({
     id,
     displayName,

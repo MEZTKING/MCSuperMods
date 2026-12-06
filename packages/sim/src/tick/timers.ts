@@ -1,8 +1,10 @@
 /**
  * Timed blocks (B391): a pressed button lets go after its press time, and pressure plates are
  * pressed while an entity's box rests on them. Entities come in as plain world boxes (the
- * player's now, mobs' later), so this file knows no entity type. No redstone travels anywhere
- * (ADR 0085 L6): only the plate's or button's own state changes.
+ * player's now, mobs' later), so this file knows no entity type. These are the project's own
+ * buttons and plates (their block types): only the plate's or button's own state changes (ADR
+ * 0085 L6). Vanilla buttons and plates are the redstone engine's (B902, `redstone/`), which
+ * presses and lets them go with the game's timing and carries their signal.
  */
 
 import type { BlockCatalogue } from '../blocks/catalogue.js';

@@ -66,12 +66,29 @@
  * due schedules at the start of every tick, before the player moves, all within 10,000 commands
  * a tick; {@link LocalWorldSource.runFunction} is the Function editor's "Run in Try it", and the
  * chat box runs the game's own commands and project commands' functions through it.
+ *
+ * Redstone (B902, ADR 0138, `redstone/`): {@link LocalWorldSource.redstone} runs the target's
+ * redstone facts over the area. A tick runs the facts' phases in the game's order (the B900
+ * spike's R1): the player's actions, the tick function, the world's time, then command blocks
+ * (they read the engine's signal, R19), the scheduled block ticks and block events; then the
+ * player and mobs move and the engine's entities phase feels their boxes (plates, strings);
+ * then the block entities (pistons finish, hoppers move items). Every block change the engine
+ * did not make (a block placed or broken, a command, a tool) is told to it; a ground or template
+ * placed at once settles as the game settles a build. Using a vanilla part by hand and the Power
+ * tool on a part go through the engine; a project block with `msm:redstone` `emit` gives a
+ * signal, and its `on_powered` and `on_unpowered` fire on a real signal (F10).
  */
 
-import type { Json, JsonObject, TargetFacts } from '@msm/plugin-api';
+import type {
+  Json,
+  JsonObject,
+  RedstoneFacts,
+  RedstonePhaseName,
+  TargetFacts,
+} from '@msm/plugin-api';
 import { AdvancementCriteria } from './advancements/criteria.js';
 import { type BlockCatalogue, buildCatalogue, type CatalogueTarget } from './blocks/catalogue.js';
-import { useBlock } from './blocks/interact.js';
+import { useBlock, useVanillaPart } from './blocks/interact.js';
 import { breakBlock, placeBlock } from './blocks/placement.js';
 import { type ScreenSpec, screensFromFiles } from './blocks/screens.js';
 import { Types2Area } from './blocks/types2/area.js';
@@ -150,6 +167,10 @@ import { practiceActor } from './players/actor.js';
 import { entityConditionMatches, PracticePlayers } from './players/practice.js';
 import { type EvalContext, type Situation, testPredicate } from './predicates/api.js';
 import { unsupportedWords } from './predicates/words.js';
+import { partProperties } from './redstone/defaults.js';
+import { createRedstoneEngine } from './redstone/index.js';
+import { projectRedstoneBlocks } from './redstone/project-blocks.js';
+import type { RedstoneEngine, RedstoneEntity, RedstoneProjectBlocks } from './redstone/types.js';
 import type { ScriptApiDescription } from './script/api.js';
 import {
   ScriptBridge as Bridge,
@@ -167,6 +188,7 @@ import type { CompiledScript, ScriptProblem } from './script/sources.js';
 import type { DataLookup } from './tags/api.js';
 import { filesLookup, layeredLookup } from './tags/lookup.js';
 import { createTagResolver } from './tags/resolve.js';
+import { POWER_TOOL, powerBlock } from './tick/power.js';
 import { BlockTimers } from './tick/timers.js';
 import { applyTool } from './tick/tools.js';
 import { TraderArea } from './traders/area.js';
@@ -195,6 +217,23 @@ import { SimWorld, sameState, stateKey, type WorldChange } from './world/sim-wor
  * when it has them, the runtime's vehicle keys (B429).
  */
 export type LocalSourceTarget = CatalogueTarget & ControlsTarget & CommandsTarget & TradersTarget;
+
+/** The size of a summoned thing the redstone engine feels (B902), by type; others are mob-sized. */
+const THING_SIZES: Readonly<Record<string, { readonly width: number; readonly height: number }>> = {
+  'minecraft:armor_stand': { width: 0.5, height: 1.975 },
+  'minecraft:item': { width: 0.25, height: 0.25 },
+  'minecraft:arrow': { width: 0.5, height: 0.5 },
+};
+const THING_SIZE = { width: 0.6, height: 1.8 };
+/** Things that press nothing: markers, displays, interactions and falling blocks. */
+const NOT_PRESSING: ReadonlySet<string> = new Set([
+  'minecraft:marker',
+  'minecraft:interaction',
+  'minecraft:text_display',
+  'minecraft:block_display',
+  'minecraft:item_display',
+  'minecraft:falling_block',
+]);
 
 /** Options of a {@link LocalWorldSource}. */
 export interface LocalSourceOptions {
@@ -427,6 +466,16 @@ export class LocalWorldSource implements WorldSource {
     { readonly pos: BlockPos; readonly data: JsonObject }[]
   >();
   private evalNow: { readonly files: SimFiles; readonly ctx: EvalContext } | null = null;
+  /** The redstone engine (B902); made again when the target changes. */
+  private redstoneNow!: RedstoneEngine;
+  /** The project's blocks as the engine meets them, read again after an edit. */
+  private redstoneProject: RedstoneProjectBlocks = {};
+  /** The facts the engine was made with. */
+  private redstoneFacts: RedstoneFacts | undefined;
+  /** Above 0 while the engine runs: its own block changes are not told back to it. */
+  private redstoneBusy = 0;
+  /** True while a ground fills the area: the engine settles it once afterwards. */
+  private filling = false;
 
   /** The log every part of the simulation writes to; lines go out as `log` events. */
   readonly log: SimLog = {
@@ -486,9 +535,17 @@ export class LocalWorldSource implements WorldSource {
       },
       this.vehicleTypes(),
     );
-    this.unsubscribeWorld = this.world.onChange((change: WorldChange) =>
-      this.emit({ type: 'blockChanged', pos: change.pos, state: change.state }),
-    );
+    this.unsubscribeWorld = this.world.onChange((change: WorldChange) => {
+      // A change the engine did not make wakes the parts around it (B902).
+      if (this.redstoneBusy === 0 && !this.filling && this.redstoneNow !== undefined) {
+        this.redstoneNow.onBlockChanged(
+          change.pos,
+          change.previous ?? undefined,
+          change.state ?? undefined,
+        );
+      }
+      this.emit({ type: 'blockChanged', pos: change.pos, state: change.state });
+    });
     this.traceNow = new SimTrace(this.log, () => this.ticks);
     this.ruleBooksNow = options.ruleBooks ?? [];
     this.scripts =
@@ -722,11 +779,133 @@ export class LocalWorldSource implements WorldSource {
         return games.rules.known;
       },
       effect: (effect) => this.emit({ type: 'effect', effect }),
+      // A travelling signal powers a command block (B902, R19), and a comparator reads it.
+      signal: (pos) =>
+        this.target.redstone === undefined
+          ? undefined
+          : this.withRedstone((engine) => engine.powered?.(pos) === true),
+      outputChanged: (pos) => this.withRedstone((engine) => engine.dataChanged?.(pos)),
     });
+    this.redstoneProject = this.readRedstoneProject();
+    this.redstoneNow = this.makeRedstone();
+    this.redstoneFacts = this.target.redstone;
     this.setTemplateData(options.templateData ?? new Map());
     this.parity2.commands.useFunctions({
       runLine: (line) => this.functions.runChatLine(line),
       runFunction: (id, args, origin) => this.functions.runFunction(id, { args, origin }).answer,
+    });
+  }
+
+  /** The redstone engine of the area (B902): its signals, strengths, moving pistons and trace. */
+  get redstone(): RedstoneEngine {
+    return this.redstoneNow;
+  }
+
+  /** Runs `then` on the engine without telling the engine of its own changes. */
+  private withRedstone<T>(then: (engine: RedstoneEngine) => T): T {
+    this.redstoneBusy += 1;
+    try {
+      return then(this.redstoneNow);
+    } finally {
+      this.redstoneBusy -= 1;
+    }
+  }
+
+  /** Runs one phase of the redstone tick. */
+  private redstonePhase(phase: RedstonePhaseName): void {
+    this.withRedstone((engine) => engine.tick(phase));
+  }
+
+  /** The project's blocks for the engine, from the current files (F10). */
+  private readRedstoneProject(): RedstoneProjectBlocks {
+    return projectRedstoneBlocks(this.files, this.screens, (pos, on) => {
+      // The block's events change the world as any action does: those changes are told.
+      const busy = this.redstoneBusy;
+      this.redstoneBusy = 0;
+      try {
+        this.triggers.signalChanged(pos, on);
+      } finally {
+        this.redstoneBusy = busy;
+      }
+    });
+  }
+
+  /** A redstone engine over the area with the target's facts (none without them). */
+  private makeRedstone(): RedstoneEngine {
+    const project: RedstoneProjectBlocks = {
+      emit: (state) => this.redstoneProject.emit?.(state),
+      listens: (state) => this.redstoneProject.listens?.(state) === true,
+      machine: (state) => this.redstoneProject.machine?.(state) === true,
+      containerSlots: (state) => this.redstoneProject.containerSlots?.(state),
+      powerChanged: (pos, on) => this.redstoneProject.powerChanged?.(pos, on),
+    };
+    return createRedstoneEngine({
+      facts: this.target.redstone,
+      world: this.world,
+      startTick: this.ticks,
+      log: {
+        info: (text) => this.log.info(text),
+        onlyInMinecraft: (what) => this.log.onlyInMinecraft(what),
+      },
+      maxStackOf: (item) => this.triggers.stackSizeOf(item),
+      entities: () => this.redstoneEntities(),
+      timeOfDay: () => this.traders.timeOfDay,
+      positionOf: (actor) =>
+        actor.kind === 'player' ? this.player.position : this.entities.entity(actor.id)?.position,
+      project,
+    });
+  }
+
+  /** The player, the mobs and the vehicles as things that press plates and trip strings. */
+  private redstoneEntities(): RedstoneEntity[] {
+    const out: RedstoneEntity[] = [];
+    if (this.games.mayTouch()) out.push({ kind: 'player', box: this.player.box });
+    for (const box of this.entities.boxes()) out.push({ kind: 'mob', box });
+    for (const box of this.vehicles.boxes()) out.push({ kind: 'mob', box });
+    // Things summoned by commands (an armour stand, a dropped item, an arrow) press plates too.
+    for (const thing of this.functions.state.games.things.values()) {
+      const size =
+        THING_SIZES[thing.type] ?? (NOT_PRESSING.has(thing.type) ? undefined : THING_SIZE);
+      if (size === undefined) continue;
+      const half = size.width / 2;
+      const { x, y, z } = thing.pos;
+      out.push({
+        kind:
+          thing.type === 'minecraft:item'
+            ? 'item'
+            : thing.type === 'minecraft:arrow'
+              ? 'arrow'
+              : 'mob',
+        box: [x - half, y, z - half, x + half, y + size.height, z + half],
+      });
+    }
+    return out;
+  }
+
+  /**
+   * Whether the engine runs the block at `pos` (a vanilla part, or a project block that gives or
+   * hears a signal); not a command block, whose Power tool toggle stays its own (B744).
+   */
+  private redstonePart(pos: BlockPos): boolean {
+    const state = this.world.get(pos);
+    if (state === null || this.target.redstone === undefined) return false;
+    if (commandBlockKind(state.name) !== undefined) return false;
+    if (state.name.startsWith('minecraft:')) {
+      return partProperties(this.target.redstone, state.name) !== undefined;
+    }
+    return (
+      this.redstoneProject.emit?.(state) !== undefined ||
+      this.redstoneProject.listens?.(state) === true
+    );
+  }
+
+  /** Settles the redstone parts of the whole area at once (a ground or template placed). */
+  private settleRedstone(): void {
+    const parts: BlockPos[] = [];
+    for (const { pos } of this.world.blocks()) parts.push(pos);
+    this.withRedstone((engine) => {
+      engine.reset?.();
+      engine.settle?.(parts);
     });
   }
 
@@ -892,6 +1071,19 @@ export class LocalWorldSource implements WorldSource {
 
   /** Empties the area and fills it with the current ground. */
   private fillGround(): GroundLoadResult {
+    // The engine is not told block by block: the ground settles once when it is in (B902).
+    this.filling = true;
+    let result: GroundLoadResult;
+    try {
+      result = this.fillGroundNow();
+    } finally {
+      this.filling = false;
+    }
+    this.settleRedstone();
+    return result;
+  }
+
+  private fillGroundNow(): GroundLoadResult {
     this.scripts?.resync();
     this.screenNow = null;
     this.vehicles.clear();
@@ -1050,6 +1242,7 @@ export class LocalWorldSource implements WorldSource {
       if (this.world.get(pos) === null) continue;
       const known = this.world.blockEntity(pos) ?? {};
       this.world.setBlockEntity(pos, { ...known, ...(structuredClone(one.data) as JsonObject) });
+      this.withRedstone((engine) => engine.dataChanged?.(pos));
     }
     return placed;
   }
@@ -1285,6 +1478,13 @@ export class LocalWorldSource implements WorldSource {
           );
           return;
         }
+        // The Power tool on a part the engine runs gives it a lever's signal (B902).
+        if (action.tool === POWER_TOOL && this.redstonePart(action.pos)) {
+          this.withRedstone((engine) =>
+            powerBlock(this.world, this.blockCatalogue, this.log, action.pos, engine),
+          );
+          return;
+        }
         const before = this.world.get(action.pos);
         applyTool(this.world, this.blockCatalogue, this.log, action.tool, action.pos, () =>
           this.toolRandom.next(),
@@ -1319,9 +1519,19 @@ export class LocalWorldSource implements WorldSource {
   /** Runs one tick; see the module comment. */
   tick(): void {
     this.ticks += 1;
+    // Redstone (B902): the facts' phases in the game's order around the area's own work (R1).
+    this.redstonePhase('player_actions');
     this.functions.tick();
-    // B744 (K29): command blocks run after the tick function; then things fall.
+    this.redstonePhase('server_functions_tick');
+    this.redstonePhase('world_time');
+    // B744 (K29): command blocks run after the tick function, before the redstone engine's
+    // scheduled ticks (R19); then things fall.
     this.commandBlocksNow.tick();
+    this.redstonePhase('scheduled_block_ticks');
+    this.redstonePhase('fluid_ticks');
+    this.redstonePhase('random_ticks_and_chunks');
+    this.redstonePhase('spawners');
+    this.redstonePhase('block_events');
     this.tickThings();
     // The games' join and generator follow the functions (B558); then the practice players walk
     // and fall, and deaths are settled (B728).
@@ -1338,6 +1548,10 @@ export class LocalWorldSource implements WorldSource {
     const snapshots = this.entities.step();
     this.emit({ type: 'entities', entities: snapshots });
     this.timers.tick([this.player.box, ...this.entities.boxes(), ...this.vehicles.boxes()]);
+    // Plates and strings feel the boxes that moved; then pistons finish and hoppers move items.
+    this.redstonePhase('entities');
+    this.redstonePhase('block_entities');
+    this.redstonePhase('network');
     this.triggers.tick();
     this.controls.tick();
     this.parity2.tick();
@@ -1536,6 +1750,11 @@ export class LocalWorldSource implements WorldSource {
     this.fluids.setFiles(files, target);
     this.traders.setFiles(files, target);
     this.functions.setFiles(files, target);
+    this.redstoneProject = this.readRedstoneProject();
+    if (this.redstoneNow === undefined || target.redstone !== this.redstoneFacts) {
+      this.redstoneNow = this.makeRedstone();
+      this.redstoneFacts = target.redstone;
+    }
     const open = this.screenNow;
     if (open !== null) {
       const spec = this.screens.get(open.block);
@@ -1560,7 +1779,12 @@ export class LocalWorldSource implements WorldSource {
     this.vehicles.clear();
     this.timers.clear();
     this.entities.clear();
-    this.world.clear();
+    this.filling = true;
+    try {
+      this.world.clear();
+    } finally {
+      this.filling = false;
+    }
     this.triggers.clear();
     this.controls.clear();
     this.parity2.clear();
@@ -1571,6 +1795,7 @@ export class LocalWorldSource implements WorldSource {
     this.functions.clear();
     this.games.clear();
     this.commandBlocksNow.reset();
+    this.withRedstone((engine) => engine.reset?.());
     this.traceNow.clear();
     this.emit({ type: 'entities', entities: [] });
     this.log.info('You cleared the area.');
@@ -1637,6 +1862,13 @@ export class LocalWorldSource implements WorldSource {
         taken = true;
       } else if (block !== undefined && this.parity2.use(action.pos, target, block, item).taken) {
         taken = true;
+      }
+      // A vanilla redstone part by hand goes through the redstone engine (B902).
+      if (!taken && block?.prop === true) {
+        const result = this.withRedstone((engine) =>
+          useVanillaPart(this.world, this.blockCatalogue, engine, action.pos, PLAYER),
+        );
+        if (result.handled) taken = true;
       }
       if (
         block !== undefined &&

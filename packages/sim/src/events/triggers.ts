@@ -19,7 +19,9 @@
  *   `(tick + id) % interval == 0` (the runtime's stagger, `MobDriver.due`); then random ticks.
  * - **Mobs:** `msm:on_spawn` after the spawn; `msm:on_interact` on a right click; a hit removes
  *   the mob and fires `msm:on_death` (never `msm:on_hurt`, as on a lethal hit in the runtime).
- * - **Power tool:** `msm:redstone`'s `on_powered` and `on_unpowered` when it changes `powered`.
+ * - **Power:** `msm:redstone`'s `on_powered` and `on_unpowered` when a real signal reaches the
+ *   block or leaves it (the redstone engine, B902, in the tick its power changes), and when the
+ *   Power tool changes `powered` on a block the engine does not run.
  * - **Screens** (B398): a container's `on_close` when the player closes its mock-up screen.
  *
  * Random ticks are approximate (limit L9): each block with `msm:on_random_tick` gets one with
@@ -297,6 +299,26 @@ export class TriggerEngine {
       this.blockContext(pos, true, PLAYER),
       `You placed ${owner.displayName}`,
     );
+  }
+
+  /**
+   * A signal reached the block at `pos` or left it (the redstone engine, B902, in the tick its
+   * power changed): `on_powered` or `on_unpowered`.
+   */
+  signalChanged(pos: BlockPos, on: boolean): void {
+    const owner = this.blockOwner(pos);
+    if (owner === undefined) return;
+    this.fire(
+      owner,
+      on ? T.powered : T.unpowered,
+      this.blockContext(pos, false, undefined),
+      `${owner.displayName} ${on ? 'became powered' : 'stopped being powered'}`,
+    );
+  }
+
+  /** An item's stack size (its `max_stack_size`, 64 for items the simulation does not know). */
+  stackSizeOf(id: string): number {
+    return this.stackSize(id);
   }
 
   /** A block's `powered` changed (the Power tool): `on_powered` or `on_unpowered`. */

@@ -7,8 +7,8 @@
  * own `CommandBlock` code as the spike observed it):
  *
  * - A block is **active** while `auto` is set or it is powered. An impulse or repeating block
- *   that becomes active (a rising edge: the Power tool, a redstone block, lever, button or plate
- *   beside it, or `auto:1b` set by `setblock`, `data merge` or a placed template) checks its
+ *   that becomes active (a rising edge: the Power tool, a redstone signal reaching it, or
+ *   `auto:1b` set by `setblock`, `data merge` or a placed template) checks its
  *   condition and is due: the game schedules its block tick one game tick on, and its block
  *   ticks come after the tick function, so a block that became active between ticks (your click,
  *   a command typed) or in the tick function runs in the next block ticks, and one made active by
@@ -30,10 +30,15 @@
  *   `SuccessCount` is 1 when the command succeeded and 0 when it failed (the game counts each
  *   success of a command that forks, such as `execute as @a`; the preview counts one).
  *
+ * Power (B902, the B900 spike's R19): with the host's {@link CommandBlockHost.signal} (the
+ * redstone engine's `powered`), a signal that travels powers a block as in the game (dust, a
+ * repeater, a torch under it); the engine runs after the tick function and before the redstone
+ * engine's scheduled ticks. Each run tells the host ({@link CommandBlockHost.outputChanged}), so
+ * a comparator reading the block follows its `SuccessCount`. Without a `signal` the blocks right
+ * beside a command block power it, as before (a host with no redstone facts).
+ *
  * Approximations, said once as "Only in Minecraft": a block's output (`TrackOutput`,
- * `command_block_output`), its custom name as the speaker of `say`, and a signal that travels
- * (comparators reading a block, redstone dust carrying power: only the blocks right beside a
- * command block power it).
+ * `command_block_output`) and its custom name as the speaker of `say`.
  */
 import type { JsonObject } from '@msm/plugin-api';
 import type { SimTrace } from '../events/trace.js';
@@ -85,6 +90,14 @@ export interface CommandBlockHost {
   readonly knownRules?: readonly string[] | undefined;
   /** Shows an effect (the block lighting up or dimming). */
   effect?(effect: SimEffect): void;
+  /**
+   * Whether a redstone signal reaches the block at `pos` (the redstone engine's `powered`, B902).
+   * Without it, or when it answers `undefined` (no redstone facts), only the blocks right beside
+   * a command block power it.
+   */
+  signal?(pos: BlockPos): boolean | undefined;
+  /** A block's `SuccessCount` may have changed (a comparator reading it looks again, B902). */
+  outputChanged?(pos: BlockPos): void;
 }
 
 /** What a command block did last. */
@@ -276,6 +289,8 @@ export class CommandBlockEngine {
   }
 
   private signalAround(pos: BlockPos): boolean {
+    const signal = this.host.signal?.(pos);
+    if (signal !== undefined) return signal;
     const { world } = this.host;
     for (const side of SIDES) {
       if (givesSignal(world.get({ x: pos.x + side.x, y: pos.y + side.y, z: pos.z + side.z }))) {
@@ -438,6 +453,7 @@ export class CommandBlockEngine {
     const key = this.key(pos);
     const success = numberField(data.SuccessCount) > 0;
     this.lastRun.set(key, { tick: now, ran, success });
+    this.host.outputChanged?.(pos);
     const outcome = `${ran}:${success}`;
     const lit = this.lastLit.get(key);
     if (lit === undefined || lit.key !== outcome || now - lit.tick >= LIGHT_EVERY_TICKS) {
@@ -486,7 +502,7 @@ export class CommandBlockEngine {
     if (this.saidApprox) return;
     this.saidApprox = true;
     this.host.log.onlyInMinecraft(
-      "a command block's output and its name as the speaker of /say, and a signal that travels from or to it (the preview says each run in What happened; only blocks right beside a command block power it)",
+      "a command block's output and its name as the speaker of /say (the preview says each run in What happened)",
     );
   }
 }

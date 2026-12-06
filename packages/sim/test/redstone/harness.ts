@@ -1,0 +1,593 @@
+/**
+ * Plays a case of the B900 spike (`spike-src/cases.py`) through the redstone engine and compares
+ * the area with the game's trace at the end of every tick (plan brief B902; RL5: the order of
+ * changes inside a tick is not compared).
+ *
+ * The case's area stands on the spike's floor: its `y = -1` layer is grass (a conductor) over the
+ * drawn floor. The build is placed in its first tick from the states the game's trace shows for
+ * that tick (so dust shapes and properties the case leaves out are the game's), its setup
+ * commands fill containers, then each step runs at the start of its tick, as the spike's tracer
+ * ran it.
+ */
+
+import { readFileSync } from 'node:fs';
+import type { JsonObject, RedstoneFacts } from '@msm/plugin-api';
+import { parseSnbt } from '../../src/commands/vanilla.js';
+import { PLAYER } from '../../src/events/actions.js';
+import { createRedstoneEngine } from '../../src/redstone/index.js';
+import { parseTraceState, traceState } from '../../src/redstone/trace.js';
+import type {
+  RedstoneEngine,
+  RedstoneEntity,
+  RedstoneProjectBlocks,
+} from '../../src/redstone/types.js';
+import type { BlockPos, BlockState } from '../../src/types.js';
+import { SimWorld } from '../../src/world/sim-world.js';
+
+type Pos3 = readonly [number, number, number];
+
+export interface SpikeStep {
+  readonly at: number;
+  readonly do: string;
+  readonly pos?: readonly number[];
+  readonly block?: string;
+  readonly cmd?: string;
+  readonly n?: number;
+  readonly face?: string;
+}
+
+export interface SpikeTarget {
+  readonly trace: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  readonly end: number;
+  readonly runs: number;
+  readonly sameTrace: number;
+}
+
+export interface SpikeCase {
+  readonly name: string;
+  readonly group: string;
+  readonly build: readonly (readonly [Pos3, string])[];
+  readonly steps: readonly SpikeStep[];
+  readonly lo: Pos3;
+  readonly hi: Pos3;
+  readonly setup?: readonly string[];
+  readonly settle?: number;
+  readonly sameOnBothTargets: boolean;
+  readonly targets: Readonly<Record<string, SpikeTarget>>;
+}
+
+/** The spike's cases with both targets' traces. */
+export function loadSpikeCases(): readonly SpikeCase[] {
+  const url = new URL('../fixtures/redstone-spike-cases.json', import.meta.url);
+  return (JSON.parse(readFileSync(url, 'utf8')) as { cases: SpikeCase[] }).cases;
+}
+
+/** One difference between the engine and the game. */
+export interface Mismatch {
+  readonly tick: number;
+  readonly pos: string;
+  readonly game: string;
+  readonly engine: string;
+}
+
+export interface PlayResult {
+  /** The first tick that differs with every block that differs in it, or none. */
+  readonly mismatches: readonly Mismatch[];
+  /** Steps the harness cannot play (a summoned arrow, lightning): the case cannot match. */
+  readonly unplayable: readonly string[];
+  /** The engine's trace, by tick, in case coordinates (for determinism checks). */
+  readonly trace: string;
+  /** The engine, for further checks. */
+  readonly engine: RedstoneEngine;
+  /** Each tick's time in milliseconds from the build on, when asked for. */
+  readonly tickTimes: readonly number[];
+  /** The lines it wrote, and what it said happens only in Minecraft. */
+  readonly lines: readonly string[];
+  readonly said: readonly string[];
+}
+
+const MARGIN = 4;
+
+/** Where a case is moved to in the area, and how it is turned. */
+export interface Placement {
+  /** Added to the case's coordinates (after turning). */
+  readonly shift?: BlockPos;
+  /** Measure each tick (all its phases and steps), in milliseconds. */
+  readonly timed?: boolean;
+}
+
+const STACK_16 = new Set([
+  'minecraft:ender_pearl',
+  'minecraft:snowball',
+  'minecraft:egg',
+  'minecraft:honey_bottle',
+]);
+const STACK_1 =
+  /_(sword|pickaxe|axe|shovel|hoe|helmet|chestplate|leggings|boots)$|^minecraft:(bucket|water_bucket|lava_bucket|bow|crossbow|shears|totem_of_undying)$/;
+
+export function maxStackOf(item: string): number {
+  if (STACK_16.has(item)) return 16;
+  if (STACK_1.test(item)) return 1;
+  return 64;
+}
+
+/** A case's block string completed with the properties the game wrote for it later. */
+function completeState(text: string, gameLater: string | undefined): BlockState | null {
+  const own = parseTraceState(text);
+  if (own === null) return null;
+  const later = gameLater === undefined ? null : parseTraceState(gameLater);
+  if (later === null || later.name !== own.name) return own;
+  const properties: Record<string, string> = {};
+  for (const key of Object.keys(later.properties)) {
+    properties[key] = own.properties[key] ?? DEFAULTS[key] ?? (later.properties[key] as string);
+  }
+  return { name: own.name, properties };
+}
+
+/**
+ * A build's block: the case's block with the properties the game's trace shows for it (its dust
+ * shape, a note block's instrument), but the signal properties the game's own default (the game
+ * placed the build in its default state and its parts reacted in that same tick).
+ */
+function buildState(
+  text: string,
+  game: string | undefined,
+  existing: BlockState | null,
+): BlockState | null {
+  const own = parseTraceState(text);
+  if (own === null) return null;
+  if (
+    existing !== null &&
+    existing.name === own.name &&
+    Object.keys(own.properties).length === 0 &&
+    game === undefined
+  ) {
+    return existing;
+  }
+  const traced = game === undefined ? null : parseTraceState(game);
+  if (traced === null || traced.name !== own.name) return completeState(text, undefined);
+  const properties: Record<string, string> = {};
+  for (const [key, value] of Object.entries(traced.properties)) {
+    const signal = SIGNAL_DEFAULTS[key];
+    properties[key] =
+      own.properties[key] ??
+      (signal === undefined
+        ? value
+        : typeof signal === 'string'
+          ? signal
+          : signal(own.name, value));
+  }
+  return { name: own.name, properties };
+}
+
+/** The signal properties of a block placed by a build, as the game places it. */
+const SIGNAL_DEFAULTS: Readonly<
+  Record<string, string | ((name: string, traced: string) => string)>
+> = {
+  powered: 'false',
+  power: '0',
+  extended: 'false',
+  enabled: 'true',
+  triggered: 'false',
+  locked: 'false',
+  attached: 'false',
+  lit: (name, traced) =>
+    name.endsWith('torch') ? 'true' : name.includes('copper_bulb') ? traced : 'false',
+};
+
+/** Defaults the game gives a placed block where the case names none. */
+const DEFAULTS: Readonly<Record<string, string>> = {
+  waterlogged: 'false',
+  powered: 'false',
+  power: '0',
+  north: 'none',
+  south: 'none',
+  east: 'none',
+  west: 'none',
+};
+
+/**
+ * The spike's project blocks (`spike-src/r18/`): `b900:emitter` gives 7, `b900:listener` sets gold
+ * above itself when powered and iron when unpowered (its `on_powered` and `on_unpowered` events,
+ * which the host fires), `b900:crate` holds three rows and `b900:press` is a machine run by
+ * redstone that holds one slot.
+ */
+function SPIKE_PROJECT(
+  world: SimWorld,
+  changed: (pos: BlockPos, before: BlockState | undefined, after: BlockState | undefined) => void,
+): RedstoneProjectBlocks {
+  return {
+    emit: (state) => (state.name === 'b900:emitter' ? 7 : undefined),
+    listens: (state) => state.name === 'b900:listener' || state.name === 'b900:press',
+    machine: (state) => state.name === 'b900:press',
+    containerSlots: (state) =>
+      state.name === 'b900:crate' ? 27 : state.name === 'b900:press' ? 1 : undefined,
+    conducts: (state) => (state.name.startsWith('b900:') ? true : undefined),
+    powerChanged(pos, on) {
+      const above = { x: pos.x, y: pos.y + 1, z: pos.z };
+      if (world.get(pos)?.name !== 'b900:listener') return;
+      const before = world.get(above);
+      const after: BlockState = {
+        name: on ? 'minecraft:gold_block' : 'minecraft:iron_block',
+        properties: {},
+      };
+      if (world.set(above, after)) changed(above, before ?? undefined, after);
+    },
+  };
+}
+
+/** Plays one case on one target's facts. */
+export function playCase(
+  spike: SpikeCase,
+  target: string,
+  facts: RedstoneFacts,
+  placement: Placement = {},
+): PlayResult {
+  const game = spike.targets[target] as SpikeTarget;
+  const buildTick = spike.settle === 0 ? 0 : -20;
+  const shift = placement.shift ?? { x: 0, y: 0, z: 0 };
+  const origin = {
+    x: spike.lo[0] - MARGIN - shift.x,
+    y: -1 - shift.y,
+    z: spike.lo[2] - MARGIN - shift.z,
+  };
+  const world = new SimWorld(
+    spike.hi[0] - spike.lo[0] + 2 * MARGIN + 1 + shift.x,
+    spike.hi[1] + 6 + shift.y,
+    spike.hi[2] - spike.lo[2] + 2 * MARGIN + 1 + shift.z,
+  );
+  const toArea = (p: readonly number[]): BlockPos => ({
+    x: (p[0] as number) - origin.x,
+    y: (p[1] as number) - origin.y,
+    z: (p[2] as number) - origin.z,
+  });
+  const keyOf = (p: BlockPos): string => `${p.x + origin.x},${p.y + origin.y},${p.z + origin.z}`;
+  const grass: BlockState = { name: 'minecraft:grass_block', properties: { snowy: 'false' } };
+  for (let x = 0; x < world.sizeX; x++) {
+    for (let z = 0; z < world.sizeZ; z++) world.set({ x, y: shift.y, z }, grass);
+  }
+  const entities: RedstoneEntity[] = [];
+  const mobs: { type: string; entity: RedstoneEntity }[] = [];
+  let player: RedstoneEntity | undefined;
+  let dayTime = 1000;
+  const lines: string[] = [];
+  const said: string[] = [];
+  const engine = createRedstoneEngine({
+    facts,
+    world,
+    startTick: buildTick,
+    entities: () => entities,
+    timeOfDay: () => dayTime,
+    maxStackOf,
+    positionOf: () =>
+      player === undefined
+        ? undefined
+        : {
+            x: (player.box[0] + player.box[3]) / 2,
+            y: player.box[1],
+            z: (player.box[2] + player.box[5]) / 2,
+          },
+    log: { info: (text) => lines.push(text), onlyInMinecraft: (what) => said.push(what) },
+    project: SPIKE_PROJECT(world, (pos, before, after) =>
+      engine.onBlockChanged(pos, before, after),
+    ),
+  });
+  const unplayable: string[] = [];
+  const opened: BlockPos[] = [];
+
+  // The game's states, tick by tick.
+  const gameTicks = Object.keys(game.trace)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const laterState = (key: string, from: number): string | undefined => {
+    for (const t of gameTicks) {
+      if (t < from) continue;
+      const value = game.trace[String(t)]?.[key];
+      if (typeof value === 'string') return value;
+    }
+    return undefined;
+  };
+
+  const setBlock = (pos: BlockPos, state: BlockState | null): void => {
+    const before = world.get(pos);
+    if (!world.set(pos, state)) return;
+    engine.onBlockChanged(pos, before ?? undefined, state ?? undefined);
+  };
+
+  const containerCommand = (text: string): boolean => {
+    const m =
+      /^item replace block \$\((-?\d+),(-?\d+),(-?\d+)\) container\.(\d+) with (\S+?)(?:\[[^\]]*\])?(?: (\d+))?$/.exec(
+        text,
+      );
+    if (m === null) return false;
+    const pos = toArea([Number(m[1]), Number(m[2]), Number(m[3])]);
+    const data: JsonObject = { ...((world.blockEntity(pos) as JsonObject | undefined) ?? {}) };
+    const items = Array.isArray(data.Items) ? [...(data.Items as JsonObject[])] : [];
+    const slot = Number(m[4]);
+    const kept = items.filter((one) => one.Slot !== slot);
+    kept.push({ Slot: slot, id: m[5] as string, count: Number(m[6] ?? '1') });
+    data.Items = kept;
+    world.setBlockEntity(pos, data);
+    const state = world.get(pos);
+    if (state !== null) engine.onBlockChanged(pos, state, state);
+    return true;
+  };
+
+  const entityBox = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+  ): RedstoneEntity['box'] => [x - w / 2, y, z - w / 2, x + w / 2, y + h, z + w / 2];
+
+  const command = (text: string): void => {
+    if (containerCommand(text)) return;
+    let m = /^time set (\d+)$/.exec(text);
+    if (m !== null) {
+      dayTime = Number(m[1]);
+      return;
+    }
+    m = /^summon (pig|armor_stand|item) \$f\(([-\d.]+),([-\d.]+),([-\d.]+)\)/.exec(text);
+    if (m !== null) {
+      const at = toArea([Number(m[2]), Number(m[3]), Number(m[4])].map(Math.floor));
+      const fx = Number(m[2]) - Math.floor(Number(m[2]));
+      const fz = Number(m[4]) - Math.floor(Number(m[4]));
+      const type = m[1] as string;
+      const size =
+        type === 'pig' ? [0.9, 0.9] : type === 'armor_stand' ? [0.5, 1.975] : [0.25, 0.25];
+      const count = type === 'item' ? 1 : 1;
+      for (let i = 0; i < count; i++) {
+        const entity: RedstoneEntity = {
+          kind: type === 'item' ? 'item' : 'mob',
+          box: entityBox(at.x + fx, at.y, at.z + fz, size[0] as number, size[1] as number),
+        };
+        entities.push(entity);
+        mobs.push({ type, entity });
+      }
+      return;
+    }
+    m = /^kill @e\[type=(\w+)\]$/.exec(text);
+    if (m !== null) {
+      for (const one of mobs.filter((x) => x.type === m?.[1])) {
+        const i = entities.indexOf(one.entity);
+        if (i >= 0) entities.splice(i, 1);
+      }
+      return;
+    }
+    m = /^data merge block \$\((-?\d+),(-?\d+),(-?\d+)\) (\{.*\})$/.exec(text);
+    if (m !== null) {
+      const pos = toArea([Number(m[1]), Number(m[2]), Number(m[3])]);
+      const merged = parseSnbt(m[4] as string) as JsonObject;
+      world.setBlockEntity(pos, {
+        ...((world.blockEntity(pos) as JsonObject | undefined) ?? {}),
+        ...merged,
+      });
+      const state = world.get(pos);
+      if (state !== null) engine.onBlockChanged(pos, state, state);
+      return;
+    }
+    unplayable.push(text);
+  };
+
+  const step = (one: SpikeStep): void => {
+    switch (one.do) {
+      case 'use': {
+        const at = toArea(one.pos as number[]);
+        if (world.get(at) === null) {
+          // The spike's player holds redstone dust: using where a block dropped places dust (a
+          // cross, as a player places it).
+          setBlock(at, {
+            name: 'minecraft:redstone_wire',
+            properties: { east: 'side', north: 'side', power: '0', south: 'side', west: 'side' },
+          });
+          break;
+        }
+        if (engine.use(at, PLAYER) && world.get(at)?.name === 'minecraft:trapped_chest')
+          opened.push(at);
+        break;
+      }
+      case 'place': {
+        const pos = toArea(one.pos as number[]);
+        setBlock(pos, completeState(one.block as string, laterState(keyOf(pos), one.at)));
+        break;
+      }
+      case 'break':
+        setBlock(toArea(one.pos as number[]), null);
+        break;
+      case 'step_on': {
+        const at = toArea(one.pos as number[]);
+        if (player !== undefined) entities.splice(entities.indexOf(player), 1);
+        player = { kind: 'player', box: entityBox(at.x + 0.5, at.y, at.z + 0.5, 0.6, 1.8) };
+        entities.push(player);
+        break;
+      }
+      case 'step_off':
+        if (player !== undefined) entities.splice(entities.indexOf(player), 1);
+        player = undefined;
+        break;
+      case 'items': {
+        const p = one.pos as number[];
+        const at = toArea(p.map(Math.floor));
+        for (let i = 0; i < (one.n ?? 1); i++) {
+          const entity: RedstoneEntity = {
+            kind: 'item',
+            box: entityBox(
+              at.x + ((p[0] as number) % 1),
+              at.y,
+              at.z + ((p[2] as number) % 1),
+              0.25,
+              0.25,
+            ),
+          };
+          entities.push(entity);
+          mobs.push({ type: 'item', entity });
+        }
+        break;
+      }
+      case 'cmd':
+        command(one.cmd as string);
+        break;
+      case 'close':
+        for (const at of opened.splice(0)) engine.closed?.(at);
+        break;
+      case 'probe':
+        break;
+      default:
+        unplayable.push(one.do);
+    }
+  };
+
+  // The build, from the game's states of its first tick.
+  const buildStates = game.trace[String(buildTick)] ?? {};
+  const phases = facts.phases;
+  const mismatches: Mismatch[] = [];
+  const gameNow = new Map<string, string>();
+  const touched = new Set<string>();
+  let gameIndex = 0;
+  const end = game.end;
+  const tickTimes: number[] = [];
+  for (let tick = buildTick; tick <= end; tick++) {
+    const started = placement.timed === true ? performance.now() : 0;
+    for (const phase of phases) {
+      engine.tick(phase);
+      if (phase !== 'player_actions') continue;
+      if (tick === buildTick) {
+        const placed: BlockPos[] = [];
+        for (const [p, text] of spike.build) {
+          const pos = toArea(p);
+          const key = keyOf(pos);
+          const own = buildStates[key];
+          // The game dropped it (placed before the block that holds it, R2): so does the case.
+          if (own === 'air') continue;
+          const state = buildState(
+            text,
+            typeof own === 'string' ? own : laterState(key, buildTick),
+            world.get(pos),
+          );
+          // One block after another, as the spike's tracer placed them.
+          setBlock(pos, state);
+          placed.push(pos);
+        }
+        for (const text of spike.setup ?? []) command(text);
+        engine.settle?.(placed);
+      }
+      for (const one of spike.steps) if (one.at === tick) step(one);
+    }
+    if (placement.timed === true && tick > buildTick) tickTimes.push(performance.now() - started);
+    // The game's state at the end of this tick.
+    while (gameIndex < gameTicks.length && (gameTicks[gameIndex] as number) <= tick) {
+      const changes = game.trace[String(gameTicks[gameIndex])] ?? {};
+      for (const [key, value] of Object.entries(changes)) {
+        if (typeof value === 'string') {
+          gameNow.set(key, value);
+          touched.add(key);
+        }
+      }
+      gameIndex += 1;
+    }
+    for (const entry of engine.trace()) {
+      if (entry.tick === tick) touched.add(keyOf(entry.pos));
+    }
+    if (mismatches.length > 0) continue;
+    for (const key of touched) {
+      const [x, y, z] = key.split(',').map(Number) as [number, number, number];
+      const pos = toArea([x, y, z]);
+      const engineState = world.inBounds(pos) ? traceState(world.get(pos)) : '(outside)';
+      const gameState = gameNow.get(key) ?? (y === -1 ? 'grass_block[snowy=false]' : 'air');
+      if (engineState !== gameState)
+        mismatches.push({ tick, pos: key, game: gameState, engine: engineState });
+    }
+  }
+  const byTick: Record<string, Record<string, string>> = {};
+  for (const entry of engine.trace()) {
+    const t = String(entry.tick);
+    byTick[t] = byTick[t] ?? {};
+    (byTick[t] as Record<string, string>)[keyOf(entry.pos)] = traceState(entry.state);
+  }
+  return { mismatches, unplayable, trace: JSON.stringify(byTick), engine, lines, said, tickTimes };
+}
+
+const TURN: Readonly<Record<string, string>> = {
+  north: 'east',
+  east: 'south',
+  south: 'west',
+  west: 'north',
+};
+
+/** A block state text turned a quarter clockwise (seen from above). */
+export function turnStateText(text: string): string {
+  const open = text.indexOf('[');
+  if (open < 0) return text;
+  const id = text.slice(0, open);
+  const pairs = text
+    .slice(open + 1, text.lastIndexOf(']'))
+    .split(',')
+    .map((pair) => {
+      const [key, value] = pair.split('=') as [string, string];
+      if (key in TURN) return `${TURN[key]}=${value}`;
+      if (key === 'facing' || key === 'orientation' || key === 'shape' || key === 'axis') {
+        if (key === 'axis') return `axis=${value === 'x' ? 'z' : value === 'z' ? 'x' : value}`;
+        if (key === 'shape' && (value === 'north_south' || value === 'east_west')) {
+          return `shape=${value === 'north_south' ? 'east_west' : 'north_south'}`;
+        }
+        return `${key}=${value
+          .split('_')
+          .map((word) => TURN[word] ?? word)
+          .join('_')}`;
+      }
+      return `${key}=${value}`;
+    });
+  if (id.endsWith('redstone_wire') || id.endsWith('tripwire')) pairs.sort();
+  return `${id}[${pairs.sort().join(',')}]`;
+}
+
+/** A position turned a quarter clockwise about the case's origin column. */
+function turnPos(p: readonly number[]): [number, number, number] {
+  return [-(p[2] as number), p[1] as number, p[0] as number];
+}
+
+/**
+ * A case turned a quarter clockwise, with its game traces turned the same way (only for cases
+ * whose steps name blocks, not points or commands): the determinism check plays it there.
+ */
+export function turnCase(spike: SpikeCase): SpikeCase | undefined {
+  if (spike.steps.some((one) => one.do === 'cmd' || one.do === 'items')) return undefined;
+  if ((spike.setup ?? []).some((line) => !line.startsWith('item replace'))) return undefined;
+  const build = spike.build.map(([p, text]) => [turnPos(p), turnStateText(text)] as const);
+  const xs = build.map(([p]) => p[0]);
+  const zs = build.map(([p]) => p[2]);
+  const targets: Record<string, SpikeTarget> = {};
+  for (const [key, target] of Object.entries(spike.targets)) {
+    const trace: Record<string, Record<string, unknown>> = {};
+    for (const [tick, changes] of Object.entries(target.trace)) {
+      const out: Record<string, unknown> = {};
+      for (const [where, value] of Object.entries(changes)) {
+        if (!/^-?\d+,-?\d+,-?\d+$/.test(where) || typeof value !== 'string') continue;
+        out[turnPos(where.split(',').map(Number)).join(',')] = turnStateText(value);
+      }
+      trace[tick] = out;
+    }
+    targets[key] = { ...target, trace };
+  }
+  return {
+    ...spike,
+    build,
+    steps: spike.steps.map((one) =>
+      one.pos === undefined ? one : { ...one, pos: turnPos(one.pos) },
+    ),
+    ...(spike.setup === undefined
+      ? {}
+      : {
+          setup: spike.setup.map((line) =>
+            line.replace(
+              /\$\((-?\d+),(-?\d+),(-?\d+)\)/,
+              (_all, x, y, z) => `$(${turnPos([Number(x), Number(y), Number(z)]).join(',')})`,
+            ),
+          ),
+        }),
+    lo: [Math.min(...xs) - 2, spike.lo[1], Math.min(...zs) - 2],
+    hi: [Math.max(...xs) + 2, spike.hi[1], Math.max(...zs) + 2],
+    targets,
+  };
+}

@@ -1,0 +1,841 @@
+/**
+ * The redstone signal engine (ADR 0138 D1 to D6; plan brief B902): a signal travels in the
+ * preview tick for tick as the B900 spike measured it on both targets.
+ *
+ * **The tick (R1).** The host calls {@link RedstoneEngineImpl.tick} once a phase, in
+ * `facts.phases` order. `player_actions` opens a tick: a player's use and any block the host
+ * changes from then until `world_time` belong to the new tick and schedule from the old game
+ * time, so a part they wake with delay `d` changes `d - 1` ticks later (the facts' timing note).
+ * `world_time` moves the game time on; `scheduled_block_ticks` runs every tick due, lowest
+ * priority first, then in the order they were scheduled; `block_events` starts pistons and plays
+ * note blocks; `entities` lets plates and strings feel what stands on them; `block_entities`
+ * finishes moving pistons and moves hoppers' items. The other phases have nothing here.
+ *
+ * **Inside a tick (F2, RL5).** One fixed order of the engine's own, compared with the game tick
+ * by tick: after every change the engine settles all dust it touched at once (dust changes in the
+ * same tick as its source, R2) and only then lets the other parts near the change look at their
+ * power, so no part sees half-settled dust. A change wakes only the parts within two blocks of it
+ * (the engine never scans the area a tick, D5).
+ *
+ * **Signals.** A part gives a weak signal and a strong one in each direction (its part file
+ * says which). A block that conducts passes on the strongest strong signal it gets; dust's signal
+ * into a block counts for parts but not for other dust (dust's signal is "weak", R2).
+ *
+ * Every number comes from `TargetFacts.redstone` (D3) through {@link RedstoneFactsIndex}; the
+ * engine holds none. What it does not model is said once (ADR 0085 D5) through the log.
+ *
+ * @packageDocumentation
+ */
+
+import type { Json, JsonObject, RedstonePhaseName } from '@msm/plugin-api';
+import type { Actor } from '../events/actions.js';
+import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
+import { factId, RedstoneFactsIndex } from './facts.js';
+import { type DustLink, dustLinks, dustShape, isDust } from './parts/dust.js';
+import { fillSignal, itemsAt, slotsAt } from './parts/hopper.js';
+import { PARTS, projectPart } from './parts/index.js';
+import { specialReading } from './parts/others.js';
+import {
+  DIRS,
+  type Dir,
+  dirOf,
+  opposite,
+  type Part,
+  type PartContext,
+  type PistonMove,
+  step,
+} from './parts/part.js';
+import { BlockEvents, TickSchedule } from './schedule.js';
+import { TraceRecorder } from './trace.js';
+import type {
+  MovingPiston,
+  RedstoneEngine,
+  RedstoneEngineOptions,
+  RedstoneEntity,
+  RedstoneTraceEntry,
+  RedstoneWorld,
+} from './types.js';
+import { partName, plainLine } from './words.js';
+
+/** Dust powers as block states write them. */
+const POWER_TEXT: readonly string[] = Array.from({ length: 16 }, (_, i) => String(i));
+
+/** The default number of trace entries kept. */
+export const DEFAULT_TRACE_LIMIT = 20_000;
+
+/** Offsets within two steps of a block (25 cells: itself, six neighbours and theirs). */
+const NEAR: readonly (readonly [number, number, number])[] = (() => {
+  const seen = new Set<string>();
+  const out: [number, number, number][] = [];
+  const unit: [number, number, number][] = [
+    [0, -1, 0],
+    [0, 1, 0],
+    [0, 0, -1],
+    [0, 0, 1],
+    [-1, 0, 0],
+    [1, 0, 0],
+  ];
+  const add = (x: number, y: number, z: number) => {
+    const key = `${x},${y},${z}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push([x, y, z]);
+  };
+  add(0, 0, 0);
+  for (const a of unit) add(a[0], a[1], a[2]);
+  for (const a of unit) for (const b of unit) add(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
+  return out;
+})();
+
+interface Change {
+  readonly key: number;
+  /** Only a dust's power changed by settling (its network is already settled). */
+  readonly dustOnly: boolean;
+}
+
+/** The engine (see the file's comment). */
+export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
+  readonly facts: RedstoneFactsIndex;
+  private readonly world: RedstoneWorld;
+  private readonly options: RedstoneEngineOptions;
+  private readonly ticks = new TickSchedule();
+  private readonly events = new BlockEvents();
+  private readonly recorder: TraceRecorder;
+  /** The game time of the last `world_time` phase. */
+  private time: number;
+  /** True from `world_time` until the tick's last phase: changes belong to `time`. */
+  private afterTime = false;
+  private readonly changes: Change[] = [];
+  private readonly woken = new Set<number>();
+  private readonly dirtyDust = new Set<number>();
+  /** Blocks the Power tool powers by hand, as a lever would (B902). */
+  private readonly forced = new Set<number>();
+  private flushing = false;
+  /** Computing what dust gets: dust gives no signal (R2: dust's power is weak). */
+  private dustSilent = false;
+  /** Cells holding a part, by key, with the part. */
+  private readonly parts = new Map<number, Part>();
+  private readonly moves = new Map<number, PistonMove>();
+  private readonly said = new Set<string>();
+  private readonly partCache = new WeakMap<BlockState, Part | null>();
+  private readonly conductCache = new WeakMap<BlockState, boolean>();
+  /** Cells holding a part that is not dust (what a change of dust's power can wake). */
+  private readonly otherParts: Uint8Array;
+  /** The tick each block last had a line in What happened (a clock says it once a second). */
+  private readonly told = new Map<number, number>();
+
+  constructor(options: RedstoneEngineOptions & { readonly world: RedstoneWorld }) {
+    if (options.facts === undefined) throw new Error('The redstone engine needs facts.');
+    this.options = options;
+    this.facts = new RedstoneFactsIndex(options.facts);
+    this.world = options.world;
+    this.time = (options.startTick ?? 0) - 1;
+    this.recorder = new TraceRecorder(options.traceLimit ?? DEFAULT_TRACE_LIMIT);
+    this.otherParts = new Uint8Array(this.world.sizeX * this.world.sizeY * this.world.sizeZ);
+    this.rescan();
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // The public interface.
+
+  /** The game time scheduling counts from now. */
+  get now(): number {
+    return this.time;
+  }
+
+  /** The tick the trace writes a change made now in. */
+  get stamp(): number {
+    return this.afterTime ? this.time : this.time + 1;
+  }
+
+  get project() {
+    return this.options.project;
+  }
+
+  get piston() {
+    return {
+      start: (move: PistonMove) => this.moves.set(this.key(move.piston), move),
+      moveOf: (pos: BlockPos) => this.moves.get(this.key(pos)),
+      finish: (pos: BlockPos) => this.finishMove(this.key(pos), false),
+    };
+  }
+
+  tick(phase: RedstonePhaseName): void {
+    // Changes the host told of settle before the phase runs (a build placed block by block
+    // settles once).
+    this.flush();
+    switch (phase) {
+      case 'player_actions':
+        this.afterTime = false;
+        break;
+      case 'world_time':
+        this.time += 1;
+        this.afterTime = true;
+        break;
+      case 'scheduled_block_ticks':
+        this.runScheduled();
+        break;
+      case 'block_events':
+        this.runEvents();
+        break;
+      case 'entities':
+        this.runEach('entities');
+        break;
+      case 'block_entities':
+        this.runMoves();
+        this.runEach('blockEntity');
+        break;
+      default:
+        break;
+    }
+    if (phase === this.facts.facts.phases[this.facts.facts.phases.length - 1]) {
+      this.afterTime = false;
+    }
+  }
+
+  onBlockChanged(
+    pos: BlockPos,
+    before: BlockState | undefined,
+    after: BlockState | undefined,
+  ): void {
+    if (!this.world.inBounds(pos)) return;
+    const key = this.key(pos);
+    if (before !== undefined && (after === undefined || before.name !== after.name)) {
+      this.forced.delete(key);
+      this.partAt(before)?.removed?.(this, pos, before);
+      this.ticks.drop(key);
+      if (this.moves.has(key) && after?.name !== 'minecraft:moving_piston') this.moves.delete(key);
+    }
+    this.index(key, after ?? null);
+    this.recorder.note(this.stamp, pos, after ?? null);
+    this.changes.push({ key, dustOnly: false });
+    this.observe(pos);
+    // A part placed or changed by hand looks at its own power too.
+    this.woken.add(key);
+    if (after !== undefined && isDust(this, after)) this.dirtyDust.add(key);
+    // Settled at the next phase or question, so a build told block by block settles once.
+  }
+
+  settle(positions: readonly BlockPos[]): void {
+    for (const pos of positions) {
+      const state = this.world.get(pos);
+      if (state === null) continue;
+      this.partAt(state)?.settle?.(this, pos, state);
+    }
+    this.flush();
+  }
+
+  signalAt(pos: BlockPos): number {
+    this.flush();
+    return this.bestSignal(pos);
+  }
+
+  powered(pos: BlockPos): boolean {
+    this.flush();
+    return this.bestSignal(pos) > 0;
+  }
+
+  strengthOf(pos: BlockPos): number {
+    this.flush();
+    const state = this.world.get(pos);
+    if (state === null) return 0;
+    return this.partAt(state)?.strength?.(this, pos, state) ?? 0;
+  }
+
+  use(pos: BlockPos, actor: Actor): boolean {
+    this.flush();
+    const state = this.world.get(pos);
+    if (state === null) return false;
+    const part = this.partAt(state);
+    if (part?.use === undefined) return false;
+    const taken = part.use(this, pos, state, actor);
+    this.flush();
+    return taken;
+  }
+
+  powerByHand(pos: BlockPos): boolean | undefined {
+    this.flush();
+    const state = this.world.get(pos);
+    if (state === null || this.partAt(state) === undefined) return undefined;
+    const key = this.key(pos);
+    const on = !this.forced.has(key);
+    if (on) this.forced.add(key);
+    else this.forced.delete(key);
+    this.woken.add(key);
+    this.changes.push({ key, dustOnly: false });
+    if (isDust(this, state)) this.dirtyDust.add(key);
+    this.flush();
+    return on;
+  }
+
+  dataChanged(pos: BlockPos): void {
+    this.notify(pos);
+  }
+
+  closed(pos: BlockPos): void {
+    this.flush();
+    const state = this.world.get(pos);
+    if (state === null) return;
+    const data = this.blockEntity(pos);
+    if (data === undefined || typeof data.msmOpenedBy !== 'number') return;
+    const left = Math.max(0, data.msmOpenedBy - 1);
+    this.setBlockEntity(pos, { ...data, msmOpenedBy: left });
+    this.woken.add(this.key(pos));
+    this.flush();
+  }
+
+  trace(): readonly RedstoneTraceEntry[] {
+    this.flush();
+    return this.recorder.entries();
+  }
+
+  movingPistons(): readonly MovingPiston[] {
+    this.flush();
+    const out: MovingPiston[] = [];
+    for (const move of this.moves.values()) {
+      const total = Math.max(1, move.ends - move.started);
+      const progress = Math.min(1, Math.max(0, (this.time - move.started + 1) / total));
+      out.push({ piston: move.piston, extending: move.extending, blocks: move.blocks, progress });
+    }
+    return out;
+  }
+
+  partCount(): number {
+    return this.parts.size;
+  }
+
+  reset(): void {
+    this.ticks.clear();
+    this.events.clear();
+    this.moves.clear();
+    this.changes.length = 0;
+    this.woken.clear();
+    this.dirtyDust.clear();
+    this.recorder.clear();
+    this.told.clear();
+    this.forced.clear();
+    this.rescan();
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // PartContext.
+
+  get(pos: BlockPos): BlockState | null {
+    return this.world.get(pos);
+  }
+
+  set(pos: BlockPos, state: BlockState | null): void {
+    this.setBlock(pos, state, false);
+  }
+
+  with(state: BlockState, props: Readonly<Record<string, string>>): BlockState {
+    let same = true;
+    for (const [k, v] of Object.entries(props)) {
+      if (state.properties[k] !== v) {
+        same = false;
+        break;
+      }
+    }
+    if (same) return state;
+    return { name: state.name, properties: { ...state.properties, ...props } };
+  }
+
+  schedule(pos: BlockPos, delay: number, priority: number): void {
+    if (!this.world.inBounds(pos)) return;
+    this.ticks.add(this.key(pos), this.time + delay, priority);
+  }
+
+  scheduled(pos: BlockPos): boolean {
+    return this.ticks.has(this.key(pos));
+  }
+
+  event(pos: BlockPos, type: string): void {
+    this.events.add(this.key(pos), type);
+  }
+
+  blockEntity(pos: BlockPos): Record<string, Json> | undefined {
+    return this.world.blockEntity(pos);
+  }
+
+  setBlockEntity(pos: BlockPos, data: JsonObject | undefined): void {
+    this.world.setBlockEntity(pos, data);
+  }
+
+  conducts(pos: BlockPos): boolean {
+    if (!this.world.inBounds(pos)) return this.world.isFloor?.(pos) === true;
+    const state = this.world.get(pos);
+    if (state === null) return false;
+    let conducts = this.conductCache.get(state);
+    if (conducts === undefined) {
+      const own = state.name.startsWith('minecraft:')
+        ? undefined
+        : this.options.project?.conducts?.(state);
+      conducts = own ?? this.facts.blockKind(state) === 'conductor';
+      this.conductCache.set(state, conducts);
+    }
+    return conducts;
+  }
+
+  signalFrom(from: BlockPos, towards: Dir): number {
+    const state = this.world.get(from);
+    if (state === null) return 0;
+    const own = this.weakOf(from, state, towards);
+    if (own >= 15 || !this.conducts(from)) return own;
+    return Math.max(own, this.strongInto(from));
+  }
+
+  bestSignal(pos: BlockPos, except?: Dir): number {
+    if (this.forced.size > 0 && this.forced.has(this.key(pos))) return this.facts.facts.dust.max;
+    let best = 0;
+    for (const d of DIRS) {
+      if (d === except) continue;
+      const s = this.signalFrom(step(pos, d), opposite(d));
+      if (s > best) {
+        best = s;
+        if (best >= 15) return 15;
+      }
+    }
+    return best;
+  }
+
+  sideSignal(pos: BlockPos, side: Dir): number {
+    const at = step(pos, side);
+    const state = this.world.get(at);
+    if (state === null) return 0;
+    const family = this.facts.familyOf(state.name);
+    if (family === 'redstone_block') return this.facts.facts.dust.max;
+    if (family === 'dust') return Number(state.properties.power ?? '0');
+    const part = this.partAt(state);
+    return part?.strong?.(this, at, state, opposite(side)) ?? 0;
+  }
+
+  analog(pos: BlockPos): number | undefined {
+    const state = this.world.get(pos);
+    if (state === null) return undefined;
+    const part = this.partAt(state);
+    const own = part?.analog?.(this, pos, state);
+    if (own !== undefined) return own;
+    const slots = slotsAt(this, state);
+    if (slots !== undefined) return fillSignal(this, pos, slots);
+    const special = specialReading(this, pos, state);
+    if (special !== undefined) return special;
+    const holding = itemsAt(this, pos)
+      .filter((one) => one.stack.count > 0)
+      .map((one) => `${factId(one.stack.id)} ${one.stack.count}`);
+    return this.facts.otherReading(state, holding);
+  }
+
+  inBounds(pos: BlockPos): boolean {
+    return this.world.inBounds(pos);
+  }
+
+  notify(pos: BlockPos): void {
+    if (!this.world.inBounds(pos)) return;
+    this.changes.push({ key: this.key(pos), dustOnly: false });
+    this.flush();
+  }
+
+  entitiesIn(box: Box): readonly RedstoneEntity[] {
+    const all = this.options.entities?.() ?? [];
+    return all.filter(
+      (one) =>
+        one.box[0] < box[3] &&
+        one.box[3] > box[0] &&
+        one.box[1] < box[4] &&
+        one.box[4] > box[1] &&
+        one.box[2] < box[5] &&
+        one.box[5] > box[2],
+    );
+  }
+
+  say(key: string, what: string): void {
+    if (this.said.has(key)) return;
+    this.said.add(key);
+    this.options.log?.onlyInMinecraft(what);
+  }
+
+  line(text: string): void {
+    this.options.log?.info(text);
+  }
+
+  nameOf(state: BlockState): string {
+    return partName(state.name);
+  }
+
+  timeOfDay(): number {
+    return this.options.timeOfDay?.() ?? 6000;
+  }
+
+  positionOf(actor: Actor): Vec3 | undefined {
+    return this.options.positionOf?.(actor);
+  }
+
+  maxStackOf(item: string): number {
+    return this.options.maxStackOf?.(item) ?? 64;
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Signals.
+
+  /** The part a state belongs to, or `undefined`. */
+  partAt(state: BlockState): Part | undefined {
+    const cached = this.partCache.get(state);
+    if (cached !== undefined) return cached ?? undefined;
+    let part: Part | undefined;
+    const family = this.facts.familyOf(state.name);
+    if (family !== undefined) part = PARTS[family];
+    else if (!state.name.startsWith('minecraft:') && this.options.project !== undefined) {
+      const project = this.options.project;
+      if (
+        project.emit?.(state) !== undefined ||
+        project.listens?.(state) === true ||
+        project.containerSlots?.(state) !== undefined
+      ) {
+        part = projectPart;
+      }
+    }
+    this.partCache.set(state, part ?? null);
+    return part;
+  }
+
+  private weakOf(pos: BlockPos, state: BlockState, towards: Dir): number {
+    if (this.dustSilent && isDust(this, state)) return 0;
+    const part = this.partAt(state);
+    return part?.weak?.(this, pos, state, towards) ?? 0;
+  }
+
+  private strongOf(pos: BlockPos, towards: Dir): number {
+    const state = this.world.get(pos);
+    if (state === null) return 0;
+    if (isDust(this, state)) return this.dustSilent ? 0 : this.weakOf(pos, state, towards);
+    const part = this.partAt(state);
+    return part?.strong?.(this, pos, state, towards) ?? 0;
+  }
+
+  /** The strongest strong signal a conducting block gets from its neighbours. */
+  private strongInto(pos: BlockPos): number {
+    let best = 0;
+    for (const d of DIRS) {
+      const s = this.strongOf(step(pos, d), opposite(d));
+      if (s > best) {
+        best = s;
+        if (best >= 15) return 15;
+      }
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Changes and settling.
+
+  private key(pos: BlockPos): number {
+    return (pos.y * this.world.sizeZ + pos.z) * this.world.sizeX + pos.x;
+  }
+
+  private posOf(key: number): BlockPos {
+    const { sizeX, sizeZ } = this.world;
+    return {
+      x: key % sizeX,
+      z: Math.floor(key / sizeX) % sizeZ,
+      y: Math.floor(key / (sizeX * sizeZ)),
+    };
+  }
+
+  private index(key: number, state: BlockState | null): void {
+    const part = state === null ? undefined : this.partAt(state);
+    if (part === undefined) this.parts.delete(key);
+    else this.parts.set(key, part);
+    this.otherParts[key] = part !== undefined && part.family !== 'dust' ? 1 : 0;
+  }
+
+  private rescan(): void {
+    this.parts.clear();
+    this.otherParts.fill(0);
+    const { sizeX, sizeY, sizeZ } = this.world;
+    for (let y = 0; y < sizeY; y++) {
+      for (let z = 0; z < sizeZ; z++) {
+        for (let x = 0; x < sizeX; x++) {
+          const state = this.world.get({ x, y, z });
+          if (state !== null) this.index(this.key({ x, y, z }), state);
+        }
+      }
+    }
+  }
+
+  /** Sets a block from inside the engine. */
+  private setBlock(pos: BlockPos, state: BlockState | null, dustOnly: boolean): void {
+    if (!this.world.inBounds(pos)) return;
+    const before = this.world.get(pos);
+    if (!this.world.set(pos, state)) return;
+    const key = this.key(pos);
+    if (before !== null && (state === null || before.name !== state.name)) {
+      this.partAt(before)?.removed?.(this, pos, before);
+      this.ticks.drop(key);
+    }
+    this.index(key, state);
+    this.recorder.note(this.stamp, pos, state);
+    this.changes.push({ key, dustOnly });
+    this.observe(pos);
+    if (!dustOnly && state !== null && isDust(this, state)) this.dirtyDust.add(key);
+    if (this.options.log !== undefined && !dustOnly) {
+      const line = plainLine(before, state);
+      if (line !== undefined && this.mayTell(key)) this.line(line);
+    }
+    if (state !== null && before !== null && state.name === before.name) {
+      const project = this.options.project;
+      const heard = (one: BlockState) => one.properties.powered ?? one.properties.lit;
+      if (
+        project?.powerChanged !== undefined &&
+        heard(before) !== heard(state) &&
+        this.partAt(state)?.family === 'project'
+      ) {
+        project.powerChanged(pos, heard(state) === 'true');
+      }
+    }
+  }
+
+  /** Whether a block may have a line now (at most one a second, so a clock does not flood the log). */
+  private mayTell(key: number): boolean {
+    const last = this.told.get(key);
+    if (last !== undefined && this.stamp - last < 20) return false;
+    this.told.set(key, this.stamp);
+    return true;
+  }
+
+  /** Works through every change until nothing more moves (see the file's comment). */
+  private flush(): void {
+    if (this.flushing) return;
+    this.flushing = true;
+    try {
+      let guard = 0;
+      for (;;) {
+        if (++guard > 1_000_000) throw new Error('The redstone engine did not settle.');
+        if (this.changes.length > 0) {
+          const list = this.changes.splice(0, this.changes.length);
+          for (const change of list) this.spread(change);
+          continue;
+        }
+        if (this.dirtyDust.size > 0) {
+          this.settleDust();
+          continue;
+        }
+        if (this.woken.size > 0) {
+          const list = [...this.woken];
+          this.woken.clear();
+          for (const key of list) {
+            const pos = this.posOf(key);
+            const state = this.world.get(pos);
+            if (state === null) continue;
+            const part = this.partAt(state);
+            if (part === undefined || isDust(this, state)) continue;
+            part.update?.(this, pos, state);
+          }
+          continue;
+        }
+        break;
+      }
+    } finally {
+      this.flushing = false;
+    }
+  }
+
+  /**
+   * Observers watching a changed block see it at once, inside the change (the game tells them in
+   * the same call that sets the block, R7): an observer that pulses schedules after what it saw.
+   */
+  private observe(pos: BlockPos): void {
+    for (const d of DIRS) {
+      const at = step(pos, d);
+      if (!this.world.inBounds(at)) continue;
+      const state = this.world.get(at);
+      if (state === null || this.facts.familyOf(state.name) !== 'observer') continue;
+      // The observer at `at` watches the block in its `facing`; that block is `pos`.
+      if (dirOf(state.properties.facing) === opposite(d)) PARTS.observer.update?.(this, at, state);
+    }
+  }
+
+  /** One change: dust and parts near it wake. */
+  private spread(change: Change): void {
+    const pos = this.posOf(change.key);
+    const { sizeX, sizeY, sizeZ } = this.world;
+    for (const [dx, dy, dz] of NEAR) {
+      const x = pos.x + dx;
+      const y = pos.y + dy;
+      const z = pos.z + dz;
+      if (x < 0 || y < 0 || z < 0 || x >= sizeX || y >= sizeY || z >= sizeZ) continue;
+      const key = (y * sizeZ + z) * sizeX + x;
+      // Dust's power changing (the network is settled) wakes only the other parts near it.
+      if (change.dustOnly && this.otherParts[key] === 0) continue;
+      const part = this.parts.get(key);
+      if (part === undefined) continue;
+      if (part.family === 'dust') {
+        if (!change.dustOnly) this.dirtyDust.add(key);
+      } else if (part.family !== 'observer') this.woken.add(key);
+    }
+  }
+
+  /**
+   * Settles every dirty piece of dust at once (R2). Only dust within `max / loss` links of a
+   * dirty piece can change its power (a signal reaches no further), so the engine settles that
+   * part of the network and holds the dust just past it at the power it has: a long line or a
+   * field of dust costs what the change near it touches, not the whole network (D5).
+   */
+  private settleDust(): void {
+    const dirty: number[] = [];
+    for (const key of this.dirtyDust) {
+      const state = this.world.get(this.posOf(key));
+      if (state !== null && isDust(this, state)) dirty.push(key);
+    }
+    const dirtySet = new Set(dirty);
+    this.dirtyDust.clear();
+    if (dirty.length === 0) return;
+    const { loss, max } = this.facts.facts.dust;
+    const reach = Math.ceil(max / Math.max(1, loss));
+    // The region: dust within `reach` links of a dirty piece, either way.
+    const nodes: number[] = [];
+    const depth: number[] = [];
+    const at = new Map<number, number>();
+    const links: DustLink[][] = [];
+    for (const key of dirty) {
+      at.set(key, nodes.length);
+      nodes.push(key);
+      depth.push(0);
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      const d = depth[i] as number;
+      const own = d < reach ? dustLinks(this, this.posOf(nodes[i] as number)) : [];
+      links.push(own);
+      for (const other of own) {
+        const okey = this.key(other.pos);
+        if (!at.has(okey)) {
+          at.set(okey, nodes.length);
+          nodes.push(okey);
+          depth.push(d + 1);
+        }
+      }
+    }
+    // What each piece inside gets: from outside the network, and from the held pieces at the edge.
+    const n = nodes.length;
+    const power = new Int8Array(n);
+    const inside = (i: number) => (depth[i] as number) < reach;
+    const buckets: number[][] = Array.from({ length: max + 1 }, () => []);
+    this.dustSilent = true;
+    for (let i = 0; i < n; i++) {
+      if (!inside(i)) {
+        const state = this.world.get(this.posOf(nodes[i] as number));
+        power[i] = Number(state?.properties.power ?? '0');
+        continue;
+      }
+      power[i] = this.bestSignal(this.posOf(nodes[i] as number));
+    }
+    this.dustSilent = false;
+    for (let i = 0; i < n; i++) {
+      if (!inside(i)) continue;
+      for (const link of links[i] as DustLink[]) {
+        if (!link.into) continue;
+        const j = at.get(this.key(link.pos)) as number;
+        if (inside(j)) continue;
+        const from = (power[j] as number) - loss;
+        if (from > (power[i] as number)) power[i] = from;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const p = power[i] as number;
+      if (inside(i) && p > 0) (buckets[p] as number[]).push(i);
+    }
+    for (let level = max; level > 0; level--) {
+      const bucket = buckets[level] as number[];
+      for (let b = 0; b < bucket.length; b++) {
+        const i = bucket[b] as number;
+        if (power[i] !== level) continue;
+        const next = level - loss;
+        if (next <= 0) continue;
+        for (const link of links[i] as DustLink[]) {
+          if (!link.out) continue;
+          const j = at.get(this.key(link.pos)) as number;
+          if (!inside(j) || (power[j] as number) >= next) continue;
+          power[j] = next;
+          (buckets[next] as number[]).push(j);
+        }
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      if (!inside(i)) continue;
+      const key = nodes[i] as number;
+      const pos = this.posOf(key);
+      const state = this.world.get(pos);
+      if (state === null) continue;
+      // Only dust a change touched can change its shape; the rest only its power.
+      const shaped = dirtySet.has(key) ? dustShape(this, pos, state) : state;
+      const level = power[i] as number;
+      const next =
+        Number(shaped.properties.power ?? '0') === level
+          ? shaped
+          : this.with(shaped, { power: POWER_TEXT[level] as string });
+      if (next !== state) this.setBlock(pos, next, shaped === state);
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Phases.
+
+  private runScheduled(): void {
+    const due = this.ticks.takeDue(this.time);
+    for (const one of due) {
+      const pos = this.posOf(one.key);
+      const state = this.world.get(pos);
+      if (state === null) continue;
+      this.partAt(state)?.tick?.(this, pos, state);
+      this.flush();
+    }
+  }
+
+  private runEvents(): void {
+    for (let event = this.events.next(); event !== undefined; event = this.events.next()) {
+      const pos = this.posOf(event.key);
+      const state = this.world.get(pos);
+      if (state === null) continue;
+      this.partAt(state)?.event?.(this, pos, state, event.type);
+      this.flush();
+    }
+  }
+
+  private runEach(hook: 'entities' | 'blockEntity'): void {
+    const list: [number, Part][] = [];
+    // In the order the parts came into the area (the game ticks block entities in the order they
+    // were added).
+    for (const [key, part] of this.parts) if (part[hook] !== undefined) list.push([key, part]);
+    for (const [key, part] of list) {
+      const pos = this.posOf(key);
+      const state = this.world.get(pos);
+      if (state === null) continue;
+      part[hook]?.(this, pos, state);
+      this.flush();
+    }
+  }
+
+  private runMoves(): void {
+    const ending = [...this.moves.entries()].filter(([, move]) => move.ends <= this.time);
+    for (const [key] of ending) this.finishMove(key);
+  }
+
+  /** A piston move ends: its blocks land, the base and head take their final states. */
+  private finishMove(key: number, settle = true): void {
+    const move = this.moves.get(key);
+    if (move === undefined) return;
+    this.moves.delete(key);
+    const moving = (pos: BlockPos) => this.world.get(pos)?.name === 'minecraft:moving_piston';
+    for (const block of move.blocks) {
+      if (moving(block.to)) this.setBlock(block.to, block.state, false);
+    }
+    if (move.head !== undefined && moving(move.head.pos)) {
+      this.setBlock(move.head.pos, move.head.state, false);
+    }
+    if (moving(move.piston) || !move.extending) {
+      if (moving(move.piston)) this.setBlock(move.piston, move.base, false);
+    }
+    // The piston looks at its power again now it stands still.
+    this.woken.add(key);
+    if (settle) this.flush();
+  }
+}

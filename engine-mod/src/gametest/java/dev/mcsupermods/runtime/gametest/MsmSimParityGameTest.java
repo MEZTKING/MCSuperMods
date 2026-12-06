@@ -587,6 +587,68 @@ public class MsmSimParityGameTest {
         play(helper, "execute_if_blocks_is_all_or_nothing");
     }
 
+    // Redstone (B902): the first-level behaviours of the signal engine, as commands and waits.
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneDustLosesOneABlock(GameTestHelper helper) {
+        play(helper, "redstone_dust_loses_one_a_block");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneTorchTurnsOffTwoTicksAfterItsBlockIsPowered(GameTestHelper helper) {
+        play(helper, "redstone_torch_turns_off_two_ticks_after_its_block_is_powered");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneRepeaterWaitsItsDelay(GameTestHelper helper) {
+        play(helper, "redstone_repeater_waits_its_delay");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneRepeaterLockedFromTheSide(GameTestHelper helper) {
+        play(helper, "redstone_repeater_locked_from_the_side");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneComparatorSubtractsItsSide(GameTestHelper helper) {
+        play(helper, "redstone_comparator_subtracts_its_side");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneComparatorReadsAContainer(GameTestHelper helper) {
+        play(helper, "redstone_comparator_reads_a_container");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneObserverGivesAShortPulse(GameTestHelper helper) {
+        play(helper, "redstone_observer_gives_a_short_pulse");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstonePistonPushesAndPullsBack(GameTestHelper helper) {
+        play(helper, "redstone_piston_pushes_and_pulls_back");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneLampGoesOutAfterItsOffDelay(GameTestHelper helper) {
+        play(helper, "redstone_lamp_goes_out_after_its_off_delay");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstonePlateLetsGoAfterItsTime(GameTestHelper helper) {
+        play(helper, "redstone_plate_lets_go_after_its_time");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneHopperLockedWhilePowered(GameTestHelper helper) {
+        play(helper, "redstone_hopper_locked_while_powered");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneDropperFiresIntoAChest(GameTestHelper helper) {
+        play(helper, "redstone_dropper_fires_into_a_chest");
+    }
+
     // The file and the fixture
 
     @GameTest

@@ -7,9 +7,15 @@
  * A command block (B744, K29) has neither property: the tool turns its own redstone input (its
  * data's `powered` field) on and off, as a lever beside it would, so an impulse block runs once
  * and a repeating block runs while it stays powered.
+ *
+ * With the redstone engine (B902), a block the engine runs (a vanilla redstone part, or a project
+ * block that gives or hears a signal) gets a full signal as from a lever beside it, and the
+ * signal travels on as in the game: dust carries it, a lamp lights, a piston pushes. The tool
+ * keeps its own toggle for every other block.
  */
 import type { BlockCatalogue } from '../blocks/catalogue.js';
 import { commandBlockDefaults, commandBlockKind, flag } from '../command-blocks/data.js';
+import type { RedstoneEngine } from '../redstone/types.js';
 import type { BlockPos, SimLog } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import type { ToolResult } from './growth.js';
@@ -28,6 +34,7 @@ export function powerBlock(
   catalogue: BlockCatalogue,
   log: SimLog,
   pos: BlockPos,
+  redstone?: Pick<RedstoneEngine, 'powerByHand'>,
 ): ToolResult {
   const state = world.get(pos);
   if (state === null) {
@@ -37,6 +44,12 @@ export function powerBlock(
   const block = catalogue.blockFor(state.name);
   const name = block?.displayName ?? state.name;
   const origin = block?.origin;
+  const byHand =
+    commandBlockKind(state.name) === undefined ? redstone?.powerByHand?.(pos) : undefined;
+  if (byHand !== undefined) {
+    log.info(`${name} ${byHand ? 'now gets' : 'no longer gets'} a redstone signal`, origin);
+    return { changed: true, changes: [] };
+  }
   if (commandBlockKind(state.name) !== undefined) {
     let data = world.blockEntity(pos);
     if (data === undefined) {

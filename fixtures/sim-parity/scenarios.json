@@ -2399,6 +2399,195 @@
       ],
       "events": [],
       "actions": []
+    },
+    {
+      "name": "redstone_dust_loses_one_a_block",
+      "description": "Dust next to a redstone block has strength 15 and loses one a block along a line (B902, R2).",
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~0 ~2 minecraft:redstone_block"},
+        {"step": "command", "command": "setblock ~2 ~0 ~2 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~4 ~0 ~2 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~5 ~0 ~2 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~6 ~0 ~2 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~7 ~0 ~2 minecraft:redstone_wire"},
+        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [2, 0, 2], "state": "minecraft:redstone_wire[power=15]"}, {"pos": [4, 0, 2], "state": "minecraft:redstone_wire[power=13]"}, {"pos": [7, 0, 2], "state": "minecraft:redstone_wire[power=10]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_torch_turns_off_two_ticks_after_its_block_is_powered",
+      "description": "A tower of three torches on stone settles; a repeater powering the bottom stone turns the torches over one after another, two ticks each (B902, R3).",
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {"step": "command", "command": "setblock ~3 ~1 ~3 minecraft:redstone_torch"},
+        {"step": "command", "command": "setblock ~3 ~2 ~3 minecraft:stone"},
+        {"step": "command", "command": "setblock ~3 ~3 ~3 minecraft:redstone_torch"},
+        {"step": "command", "command": "setblock ~3 ~4 ~3 minecraft:stone"},
+        {"step": "command", "command": "setblock ~3 ~5 ~3 minecraft:redstone_torch"},
+        {"step": "wait", "ticks": 12, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=true]"}, {"pos": [3, 3, 3], "state": "minecraft:redstone_torch[lit=false]"}, {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=true]"}]}},
+        {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:repeater[delay=1,facing=north]"},
+        {"step": "wait", "ticks": 4},
+        {"step": "command", "command": "setblock ~3 ~0 ~1 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=false]"}, {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=true]"}]}},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 1, 3], "state": "minecraft:redstone_torch[lit=false]"}, {"pos": [3, 3, 3], "state": "minecraft:redstone_torch[lit=true]"}, {"pos": [3, 5, 3], "state": "minecraft:redstone_torch[lit=false]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_repeater_waits_its_delay",
+      "description": "A repeater set to 4 lights a lamp eight ticks after its input is powered (B902, R4).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:repeater[delay=4,facing=west]"},
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:redstone_lamp"},
+        {"step": "wait", "ticks": 4},
+        {"step": "command", "command": "setblock ~1 ~0 ~3 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:repeater[powered=false]"}, {"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=false]"}]}},
+        {"step": "wait", "ticks": 8, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:repeater[powered=true]"}, {"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=true]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_repeater_locked_from_the_side",
+      "description": "A powered repeater pointing into another's side locks it: the locked repeater passes no new signal on (B902, R4).",
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~4 minecraft:repeater[delay=1,facing=west]"},
+        {"step": "command", "command": "setblock ~4 ~0 ~4 minecraft:redstone_lamp"},
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:repeater[delay=1,facing=north]"},
+        {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:repeater[locked=true,powered=false]"}]}},
+        {"step": "command", "command": "setblock ~2 ~0 ~4 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:repeater[locked=true,powered=false]"}, {"pos": [4, 0, 4], "state": "minecraft:redstone_lamp[lit=false]"}]}},
+        {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:air"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:repeater[locked=false,powered=true]"}, {"pos": [4, 0, 4], "state": "minecraft:redstone_lamp[lit=true]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_comparator_subtracts_its_side",
+      "description": "A comparator in subtract mode gives its back (15) less its side (13): the dust in front has strength 2 (B902, R5).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:redstone_block"},
+        {"step": "command", "command": "setblock ~2 ~0 ~4 minecraft:comparator[facing=north,mode=subtract]"},
+        {"step": "command", "command": "setblock ~2 ~0 ~5 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~3 ~0 ~4 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~4 ~0 ~4 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~5 ~0 ~4 minecraft:redstone_wire"},
+        {"step": "command", "command": "setblock ~6 ~0 ~4 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:redstone_wire[power=13]"}, {"pos": [2, 0, 5], "state": "minecraft:redstone_wire[power=2]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_comparator_reads_a_container",
+      "description": "A comparator reads a dropper holding four full stacks of nine slots as 7 (the fill rule, B902, R6).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:dropper[facing=up]{Items:[{Slot:0b,id:\"minecraft:stone\",count:64},{Slot:1b,id:\"minecraft:stone\",count:64},{Slot:2b,id:\"minecraft:stone\",count:64},{Slot:3b,id:\"minecraft:stone\",count:64}]}"},
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:comparator[facing=west]"},
+        {"step": "command", "command": "setblock ~4 ~0 ~3 minecraft:redstone_wire"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:comparator[powered=true]"}, {"pos": [4, 0, 3], "state": "minecraft:redstone_wire[power=7]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_observer_gives_a_short_pulse",
+      "description": "An observer sees the block in front change and gives a short pulse from its back: the lamp behind lights and goes out again (B902, R7).",
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:observer[facing=north]"},
+        {"step": "command", "command": "setblock ~3 ~0 ~4 minecraft:redstone_lamp"},
+        {"step": "wait", "ticks": 6},
+        {"step": "command", "command": "setblock ~3 ~0 ~2 minecraft:stone"},
+        {"step": "wait", "ticks": 4, "expect": {"blocks": [{"pos": [3, 0, 4], "state": "minecraft:redstone_lamp[lit=true]"}]}},
+        {"step": "wait", "ticks": 10, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:observer[powered=false]"}, {"pos": [3, 0, 4], "state": "minecraft:redstone_lamp[lit=false]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_piston_pushes_and_pulls_back",
+      "description": "A powered piston pushes the three blocks in front one along and pulls its head back when the power goes; a piston facing obsidian does not move (B902, R8).",
+      "steps": [
+        {"step": "command", "command": "setblock ~1 ~0 ~3 minecraft:piston[facing=east]"},
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:stone"},
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:stone"},
+        {"step": "command", "command": "setblock ~4 ~0 ~3 minecraft:stone"},
+        {"step": "command", "command": "setblock ~1 ~0 ~5 minecraft:piston[facing=east]"},
+        {"step": "command", "command": "setblock ~2 ~0 ~5 minecraft:obsidian"},
+        {"step": "wait", "ticks": 4},
+        {"step": "command", "command": "setblock ~1 ~0 ~2 minecraft:redstone_block"},
+        {"step": "command", "command": "setblock ~1 ~0 ~6 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 0, 3], "state": "minecraft:piston[extended=true]"}, {"pos": [2, 0, 3], "state": "minecraft:piston_head[facing=east]"}, {"pos": [5, 0, 3], "state": "minecraft:stone"}, {"pos": [1, 0, 5], "state": "minecraft:piston[extended=false]"}, {"pos": [2, 0, 5], "state": "minecraft:obsidian"}]}},
+        {"step": "command", "command": "setblock ~1 ~0 ~2 minecraft:air"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 0, 3], "state": "minecraft:piston[extended=false]"}, {"pos": [2, 0, 3], "state": "minecraft:air"}, {"pos": [3, 0, 3], "state": "minecraft:stone"}, {"pos": [5, 0, 3], "state": "minecraft:stone"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_lamp_goes_out_after_its_off_delay",
+      "description": "A lamp lights at once when powered and goes out four ticks after the power goes (B902, R9).",
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:redstone_lamp"},
+        {"step": "wait", "ticks": 2},
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 1, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=true]"}]}},
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:air"},
+        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=true]"}]}},
+        {"step": "wait", "ticks": 5, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:redstone_lamp[lit=false]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_plate_lets_go_after_its_time",
+      "description": "An armour stand on a wooden plate presses it; once it is gone the plate lets go at its next look, twenty ticks after the press (B902, R11).",
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:oak_pressure_plate"},
+        {"step": "wait", "ticks": 2},
+        {"step": "command", "command": "summon minecraft:armor_stand ~3.5 ~ ~3.5 {Tags:[\"b902_plate\"]}"},
+        {"step": "wait", "ticks": 5, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:oak_pressure_plate[powered=true]"}]}},
+        {"step": "command", "command": "kill @e[type=minecraft:armor_stand,tag=b902_plate,distance=..8]"},
+        {"step": "wait", "ticks": 5, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:oak_pressure_plate[powered=true]"}]}},
+        {"step": "wait", "ticks": 20, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:oak_pressure_plate[powered=false]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_hopper_locked_while_powered",
+      "description": "A hopper is locked (enabled=false) while powered and unlocked when the power goes (B902, R14).",
+      "steps": [
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:hopper[facing=down]"},
+        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:hopper[enabled=true]"}]}},
+        {"step": "command", "command": "setblock ~4 ~0 ~3 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:hopper[enabled=false]"}]}},
+        {"step": "command", "command": "setblock ~4 ~0 ~3 minecraft:air"},
+        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [3, 0, 3], "state": "minecraft:hopper[enabled=true]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_dropper_fires_into_a_chest",
+      "description": "A dropper powered on a rising edge is triggered at once and puts one item into the chest it faces four ticks later; a comparator reads the chest (B902, R15).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:dropper[facing=east]{Items:[{Slot:0b,id:\"minecraft:stone\",count:1}]}"},
+        {"step": "command", "command": "setblock ~3 ~0 ~3 minecraft:chest[facing=north]"},
+        {"step": "command", "command": "setblock ~4 ~0 ~3 minecraft:comparator[facing=west]"},
+        {"step": "command", "command": "setblock ~5 ~0 ~3 minecraft:redstone_wire"},
+        {"step": "wait", "ticks": 4},
+        {"step": "command", "command": "setblock ~2 ~0 ~2 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 2, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:dropper[triggered=true]"}, {"pos": [5, 0, 3], "state": "minecraft:redstone_wire[power=0]"}]}},
+        {"step": "wait", "ticks": 8, "expect": {"blocks": [{"pos": [5, 0, 3], "state": "minecraft:redstone_wire[power=1]"}]}}
+      ],
+      "events": [],
+      "actions": []
     }
   ]
 }
