@@ -15510,3 +15510,19 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 - B924 (flow presets as designs): the mapping above is the scratch run's; the byte-equal test belongs there.
 - B926: the designer should drop hidden controls when the kind of land changes, or the validator warns about each.
 - Candidate facts: Minecraft's land's sea thresholds; the cell cache's cell sizes.
+## 2026-12-06 — executor — B970 Home gets the whole window
+
+**What**
+- With no mod open, the main area is Home alone at full width: no element sidebar (its "No mod is open" line and recent list repeated Home's **Your mods**) and no right dock. `components/main-layout.ts` (`mainLayout(projectOpen, homeDockOpen)`) picks the columns; `App.tsx` renders the parts it names on `<main data-testid="main-area" data-layout="mod|home|home-dock">`.
+- `store/ui-store.ts`: `homeDockOpen` (false at start). Any `setRightDock` opens the dock beside Home (a plugin's panel, Problems after a blocked Play or server start); the dock there has **Close the side panel** (`dock-close`, `RightDock`'s new `onClose`), and opening or closing a mod hides it again. With a mod open nothing changes (the flag is ignored, no Close button).
+- Screenshots at 1190x800 and 1600x900: the hero keeps its two columns, Your mods shows three cards a row.
+- Tests: `app/test/components/main-layout.test.ts` (the layouts and the store flag), `RightDock.test.tsx` (Close), `App.test.tsx` (Home alone, the dock opened and closed, a mod's layout unchanged); e2e `recent-path` now reads Home's Your mods cards instead of the sidebar list. Guide `getting-started.md` updated.
+
+**Decisions**
+- ADRs 0118, 0128 and 0130 say nothing about the sidebar or dock on Home; ADR 0128 D4 makes Your mods the place for recent mods, so the sidebar's copy goes.
+- The toolbar's AI helper button with no mod open still starts New project with the AI helper (ADR 0125 D2); it does not open the dock there.
+- A centre view with no mod (the Modpack Studio) also gets the whole width, since the layout follows whether a mod is open.
+
+**Next**
+- `ElementSidebar`'s no-mod branch and `RecentProjectsList` are no longer reached from the app; remove them in a later tidy-up.
+- Your mods is capped at `max-w-5xl` (three cards) while the hero spans wider at 1600 px; widen it if the user wants four a row.

@@ -53,6 +53,12 @@ export interface UiState {
   selectedRange: { start: number; end: number } | null;
   activeTab: EditorTab;
   rightDock: RightDockTab;
+  /**
+   * Whether the right dock shows beside Home while no mod is open (B970). Home takes the whole
+   * window until something opens a dock tab ({@link UiState.setRightDock}); the dock's Close
+   * button, or opening or closing a mod, hides it again. Ignored while a mod is open.
+   */
+  homeDockOpen: boolean;
   minecraft: MinecraftUiState;
   message: StatusMessage | null;
   /** Problems reported by the last export or install (cleared by the next one). */
@@ -75,7 +81,10 @@ export interface UiState {
   ): void;
   setExportProblems(problems: readonly Problem[]): void;
   setActiveTab(tab: EditorTab): void;
+  /** Selects a dock tab; with no mod open it also shows the dock beside Home (B970). */
   setRightDock(tab: RightDockTab): void;
+  /** Hides the dock beside Home again (B970); a mod's dock is not affected. */
+  closeHomeDock(): void;
   setMinecraftStatus(status: MinecraftStatus | null): void;
   setMinecraftProgress(progress: MinecraftProgress | null): void;
   setMinecraftLocations(locations: GameLocationList | null): void;
@@ -92,6 +101,7 @@ export const useUiStore = create<UiState>()((set) => ({
   selectedRange: null,
   activeTab: 'form',
   rightDock: 'problems',
+  homeDockOpen: false,
   minecraft: { status: null, progress: null, locations: null, launchers: null },
   message: null,
   exportProblems: [],
@@ -103,9 +113,14 @@ export const useUiStore = create<UiState>()((set) => ({
         snapshot.project?.namespaces.some((namespace) =>
           namespace.elements.some((element) => element.id === state.selectedId),
         ) === true;
+      // Opening or closing a mod hides the dock beside Home again (B970).
+      const projectChanged =
+        ((state.snapshot?.project ?? null) !== null) !== (snapshot.project !== null) ||
+        (state.snapshot?.root ?? null) !== snapshot.root;
+      const dock = projectChanged ? { homeDockOpen: false } : {};
       return stillExists
-        ? { snapshot }
-        : { snapshot, selectedId: null, selectedPointer: null, selectedRange: null };
+        ? { snapshot, ...dock }
+        : { snapshot, ...dock, selectedId: null, selectedPointer: null, selectedRange: null };
     }),
   select: (selectedId, pointer = null) =>
     set({ selectedId, selectedPointer: pointer, selectedRange: null }),
@@ -114,7 +129,8 @@ export const useUiStore = create<UiState>()((set) => ({
     set({ selectedId, selectedPointer, selectedRange: range, activeTab: 'form' }),
   setExportProblems: (exportProblems) => set({ exportProblems }),
   setActiveTab: (activeTab) => set({ activeTab }),
-  setRightDock: (rightDock) => set({ rightDock }),
+  setRightDock: (rightDock) => set({ rightDock, homeDockOpen: true }),
+  closeHomeDock: () => set({ homeDockOpen: false }),
   setMinecraftStatus: (status) => set((state) => ({ minecraft: { ...state.minecraft, status } })),
   setMinecraftProgress: (progress) =>
     set((state) => ({ minecraft: { ...state.minecraft, progress } })),

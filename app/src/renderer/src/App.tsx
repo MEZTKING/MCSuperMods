@@ -146,6 +146,7 @@ import {
 } from './components/install-target';
 import { OfferCardHost } from './components/instances/OfferCard';
 import { openPlayWithFriends, playWithFriendsAvailable } from './components/instances/server-words';
+import { mainLayout } from './components/main-layout';
 import { MC_TEXTURES_PREFIX } from './components/mc-textures/catalogue';
 import {
   type McTexturePick,
@@ -881,10 +882,18 @@ export function App({
   const selectedRange = useUiStore((state) => state.selectedRange);
   const activeTab = useUiStore((state) => state.activeTab);
   const rightDock = useUiStore((state) => state.rightDock);
+  const homeDockOpen = useUiStore((state) => state.homeDockOpen);
   const minecraft = useUiStore((state) => state.minecraft);
   const exportProblems = useUiStore((state) => state.exportProblems);
-  const { select, setMessage, setActiveTab, setRightDock, navigateTo, setExportProblems } =
-    useUiStore.getState();
+  const {
+    select,
+    setMessage,
+    setActiveTab,
+    setRightDock,
+    closeHomeDock,
+    navigateTo,
+    setExportProblems,
+  } = useUiStore.getState();
   const clearPointer = useCallback(() => useUiStore.getState().selectPointer(null), []);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   /** Settings, over the dialog (ADR 0131 D5); `null` while closed. */
@@ -1076,6 +1085,8 @@ export function App({
   }, [session, setMessage]);
 
   const project = snapshot.project;
+  /** Home takes the whole window with no mod open (B970). */
+  const layout = mainLayout(project !== null, homeDockOpen);
   const namespaces = useMemo(
     () => project?.namespaces.map((namespace) => namespace.name) ?? [],
     [project],
@@ -5028,8 +5039,12 @@ export function App({
                     </div>
                   )}
                 </div>
-                <main className="grid min-h-0 grid-cols-[minmax(200px,280px)_minmax(0,1fr)_minmax(260px,360px)]">
-                  {
+                <main
+                  className={`grid min-h-0 ${layout.columns}`}
+                  data-testid="main-area"
+                  data-layout={layout.sidebar ? 'mod' : layout.dock ? 'home-dock' : 'home'}
+                >
+                  {layout.sidebar && (
                     <ElementSidebar
                       project={project}
                       selectedId={selectedId}
@@ -5084,34 +5099,37 @@ export function App({
                       onToggleGroup={(key) => usePreferences.getState().toggleCollapsed(key)}
                       flowTitles={flowTitles}
                     />
-                  }
+                  )}
                   {editorArea}
-                  <RightDock
-                    problems={snapshot.problems}
-                    exportProblems={exportProblems}
-                    tab={rightDock}
-                    onTabChange={setRightDock}
-                    preview={dockPreview}
-                    onNavigate={(problem) => {
-                      setLastProblem(problem);
-                      navigateTo(problem.elementId, problem.path ?? null, problem.range ?? null);
-                    }}
-                    onReveal={reveal}
-                    {...(aiController === null
-                      ? {}
-                      : {
-                          assistant: (
-                            <AiPanel
-                              controller={aiController}
-                              onOpenSettings={openAiSettings}
-                              onShowMe={showAiStep}
-                              onUndo={() => undoAiStep(session)}
-                              onRedo={() => redoAiStep(session)}
-                            />
-                          ),
-                          onExplain: explainWithAi,
-                        })}
-                  />
+                  {layout.dock && (
+                    <RightDock
+                      problems={snapshot.problems}
+                      exportProblems={exportProblems}
+                      tab={rightDock}
+                      onTabChange={setRightDock}
+                      preview={dockPreview}
+                      onNavigate={(problem) => {
+                        setLastProblem(problem);
+                        navigateTo(problem.elementId, problem.path ?? null, problem.range ?? null);
+                      }}
+                      onReveal={reveal}
+                      {...(aiController === null
+                        ? {}
+                        : {
+                            assistant: (
+                              <AiPanel
+                                controller={aiController}
+                                onOpenSettings={openAiSettings}
+                                onShowMe={showAiStep}
+                                onUndo={() => undoAiStep(session)}
+                                onRedo={() => redoAiStep(session)}
+                              />
+                            ),
+                            onExplain: explainWithAi,
+                          })}
+                      {...(layout.sidebar ? {} : { onClose: closeHomeDock })}
+                    />
+                  )}
                 </main>
                 <div>
                   {project !== null && (

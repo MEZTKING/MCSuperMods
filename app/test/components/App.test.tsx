@@ -536,6 +536,7 @@ beforeEach(() => {
     selectedPointer: null,
     activeTab: 'form',
     rightDock: 'problems',
+    homeDockOpen: false,
     message: null,
     exportProblems: [],
     minecraft: { status: null, progress: null, locations: null, launchers: null },
@@ -2001,6 +2002,34 @@ describe('App showcase (ADR 0118 D1, D10; B569)', () => {
     await renderApp({ noProject: true });
     expect(await screen.findByTestId('home-hero')).toBeTruthy();
     expect(await screen.findByTestId('home-gallery')).toBeTruthy();
+  });
+
+  it('gives Home the whole window with no mod open, and the dock only once opened (B970)', async () => {
+    await renderApp({ noProject: true });
+    await screen.findByTestId('home-hero');
+    const main = screen.getByTestId('main-area');
+    expect(main.dataset.layout).toBe('home');
+    expect(main.className).toContain('grid-cols-[minmax(0,1fr)]');
+    expect(screen.queryByText('No mod is open. Start one or open one from Home.')).toBeNull();
+    expect(screen.queryByTestId('dock-tab-problems')).toBeNull();
+
+    act(() => useUiStore.getState().setRightDock('problems'));
+    expect(screen.getByTestId('main-area').dataset.layout).toBe('home-dock');
+    expect(screen.getByTestId('dock-tab-problems')).toBeTruthy();
+    expect(screen.queryByText('No mod is open. Start one or open one from Home.')).toBeNull();
+
+    await userEvent.setup().click(screen.getByTestId('dock-close'));
+    expect(screen.getByTestId('main-area').dataset.layout).toBe('home');
+    expect(screen.queryByTestId('dock-tab-problems')).toBeNull();
+    expect(screen.getByTestId('home-hero')).toBeTruthy();
+  });
+
+  it('keeps the sidebar and the dock, with no Close, while a mod is open (B970)', async () => {
+    await renderApp();
+    expect(screen.getByTestId('main-area').dataset.layout).toBe('mod');
+    expect(screen.getByRole('navigation', { name: 'Things in this mod' })).toBeTruthy();
+    expect(screen.getByTestId('dock-tab-problems')).toBeTruthy();
+    expect(screen.queryByTestId('dock-close')).toBeNull();
   });
 
   it('folds to a link once the mod has things and remembers the choice', async () => {

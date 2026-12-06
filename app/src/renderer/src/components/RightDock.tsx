@@ -1,10 +1,10 @@
-import { Box, ListChecks, Sparkles } from 'lucide-react';
+import { Box, ListChecks, Sparkles, X } from 'lucide-react';
 import { ScrollArea, Tabs } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useRef, useState } from 'react';
 import { hasPanels as anyPanels } from '../studios/plugin/plugin-studio-host';
 import { usePluginStudioData } from '../studios/plugin/use-plugin-studio-data';
 import { ProblemsPanel, type ProblemsPanelProps } from './ProblemsPanel';
-import { tabTriggerClass } from './ui/Button';
+import { iconButtonClass, tabTriggerClass } from './ui/Button';
 
 /** The Plugins tab's trigger and content (B852), from a chunk of their own. */
 const PluginDock = lazy(() => import('./plugins/PluginDock'));
@@ -23,6 +23,11 @@ export interface RightDockProps extends ProblemsPanelProps {
   onTabChange?(tab: DockTab): void;
   /** Leaves the Problems tab out (Very easy shows "Things to fix" instead, ADR 0083 D5). */
   hideProblems?: boolean;
+  /**
+   * Shows a Close button that hides the dock (beside Home with no mod open, B970); a mod's dock
+   * has none.
+   */
+  onClose?(): void;
 }
 
 function Scrolling({ children }: { children: ReactNode }) {
@@ -56,7 +61,15 @@ function dockTab(
  * panel) Plugins, the slot for the plugins' panels (ADR 0137 D2 `views`, B852).
  */
 export function RightDock(props: RightDockProps) {
-  const { preview, assistant, onTabChange, tab: controlled, hideProblems, ...problems } = props;
+  const {
+    preview,
+    assistant,
+    onTabChange,
+    tab: controlled,
+    hideProblems,
+    onClose,
+    ...problems
+  } = props;
   const [ownTab, setOwnTab] = useState<DockTab>('problems');
   const hasAssistant = assistant !== undefined;
   const hasPanels = anyPanels(usePluginStudioData());
@@ -104,6 +117,18 @@ export function RightDock(props: RightDockProps) {
           <Suspense fallback={null}>
             <PluginDock part="tab" />
           </Suspense>
+        )}
+        {onClose !== undefined && (
+          <button
+            type="button"
+            className={`${iconButtonClass} ml-auto self-center`}
+            aria-label="Close the side panel"
+            title="Close the side panel"
+            data-testid="dock-close"
+            onClick={onClose}
+          >
+            <X size={14} aria-hidden />
+          </button>
         )}
       </Tabs.List>
       <Tabs.Content value="preview" className="min-h-0 flex-1" data-testid="preview-panel">

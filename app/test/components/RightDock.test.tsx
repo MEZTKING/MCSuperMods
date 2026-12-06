@@ -39,4 +39,15 @@ describe('RightDock', () => {
     expect(screen.queryByTestId('dock-tab-assistant')).toBeNull();
     expect(screen.getByTestId('problems-panel')).toBeTruthy();
   });
+
+  it('has a Close button only when it can be closed (B970)', async () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<RightDock problems={[]} />);
+    expect(screen.queryByTestId('dock-close')).toBeNull();
+    rerender(<RightDock problems={[]} onClose={onClose} />);
+    const close = screen.getByTestId('dock-close');
+    expect(close.getAttribute('aria-label')).toBe('Close the side panel');
+    await userEvent.setup().click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

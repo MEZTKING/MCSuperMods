@@ -20,7 +20,7 @@ Starters and the Examples gallery come with the first release after 0.2.1. To ru
 
 ## 2. First launch: tell MCSuperMods where Minecraft is
 
-The window has a toolbar at the top, the list of things in your mod on the left, the editor in the middle and a dock on the right with **Preview** and **Problems** tabs. With no mod open, the list says "No mod is open. Start one or open one from Home."
+The window has a toolbar at the top, the list of things in your mod on the left, the editor in the middle and a dock on the right with **Preview** and **Problems** tabs. With no mod open, Home has the whole window: there is no list and no dock until something opens a dock tab, and the dock's **Close the side panel** button hides it again.
 
 The toolbar is one row: **Home**, **Undo**, **Redo**, **Save**, **Try it**, **Play** and its menu, **Share my mod**, the search field, **AI helper**, **Help** and **More**. **More** holds everything else: new and ready-made mods, **Examples…**, **Open a mod…** and **Recent mods**, **Make something…**, **Add from the full list…**, **Bring in pictures or sounds…**, **Export**, **Install**, **Test in Minecraft…**, **Modpacks…** and **Settings…**. The menu bar (**File**, **Edit**, **View**, **Help**) has the same entries in the same words, with their shortcuts.
 
