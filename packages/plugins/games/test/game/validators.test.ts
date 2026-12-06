@@ -314,7 +314,7 @@ describe('the game and kit validators', () => {
 
   it('every game code has a case above', () => {
     // Pinned so a new code without a case fails here.
-    expect(GAME_PROBLEM_CODES).toHaveLength(20);
+    expect(GAME_PROBLEM_CODES).toHaveLength(21);
   });
 });
 

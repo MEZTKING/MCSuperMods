@@ -39,6 +39,9 @@
  * - `games.game.withdraw-needs-heart` (error): hearts with withdraw but no Heart item.
  * - `games.game.at-zero-needs` (error): hearts kept out with no time, or started again with no
  *   number of hearts.
+ * - `games.round.never-back` (warning; B903): a game a main lobby lists whose round ends with
+ *   "The next round starts at once" (`round.after` `next_round`) and that has no `series`, so its
+ *   players never come back to the main lobby.
  *
  * Batch 2's parts (B741's dispatch lines): each win condition's own check is in
  * `validators-wins/` (B747, B748 fill them), run here for every win a game has; the lobby's new
@@ -106,6 +109,7 @@ export const GAME_PROBLEM_CODES = Object.freeze([
   'games.game.reserved-name',
   'games.game.withdraw-needs-heart',
   'games.game.at-zero-needs',
+  'games.round.never-back',
 ] as const);
 
 type GameCode = (typeof GAME_PROBLEM_CODES)[number];
@@ -548,6 +552,40 @@ function tooManyGames(games: readonly Element[], elements: readonly Element[]): 
     );
 }
 
+/**
+ * `games.round.never-back` (B903): a game a main lobby lists, played in rounds, whose round ends
+ * with "The next round starts at once" and that has no `series` (a match sends everyone to the
+ * lobby when it is over) starts round after round, so its players never come back to the main
+ * lobby. An endless game is the main lobby's own `games.main-lobby.endless-game`.
+ */
+function neverBack(games: readonly Element[], elements: readonly Element[]): Problem[] {
+  if (!MAIN_LOBBY_KIND_LISTED) return [];
+  const listed = new Set<string>();
+  for (const lobby of elements.filter((element) => element.kind === MAIN_LOBBY)) {
+    const list = dataOf(lobby.data).games;
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (isRecord(entry) && typeof entry.game === 'string') listed.add(entry.game);
+    }
+  }
+  return games
+    .filter((game) => {
+      if (!listed.has(game.id)) return false;
+      const round = dataOf(dataOf(game.data).round ?? null);
+      if (round.kind === 'endless' || round.after !== 'next_round') return false;
+      return !mechanicsOf(game).some(({ mechanic }) => mechanic.type === 'series');
+    })
+    .map((game) =>
+      problem(
+        'warning',
+        'games.round.never-back',
+        game,
+        '/round/after',
+        'A main lobby lists this game, but its round ends with "The next round starts at once", so its players never come back to the main lobby. Set "When a round ends" to "Everyone goes back to the lobby", or make it a match of several rounds.',
+      ),
+    );
+}
+
 /** The game validator: each game's own checks, its mechanics' checks and the project's. */
 export const gameValidator: ProjectValidator = {
   id: 'msm.games.game',
@@ -556,6 +594,7 @@ export const gameValidator: ProjectValidator = {
     const problems: Problem[] = [];
     const games = input.elements.filter((element) => element.kind === gameKind.id);
     problems.push(...tooManyGames(games, input.elements));
+    problems.push(...neverBack(games, input.elements));
     games.forEach((game) => {
       problems.push(...checkGame(game, input.elements));
       problems.push(...checkLobby(game, input.elements));

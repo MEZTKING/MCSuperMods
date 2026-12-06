@@ -188,3 +188,62 @@ describe('games.too-many-games once the main lobby is listed (B886)', () => {
     expect(padAreas(1)).toHaveLength(1);
   });
 });
+
+describe('games.round.never-back (B903)', () => {
+  const neverBack = (elements: readonly Element[]): Problem[] =>
+    (gameValidator.validate(input(elements)) as Problem[]).filter(
+      (one) => one.code === 'games.round.never-back',
+    );
+  /** The night with the first game's round changed by `change` (and its mechanics by `mechanics`). */
+  function firstGameWith(
+    change: (round: JsonObject) => JsonObject,
+    mechanics?: (list: JsonObject[]) => JsonObject[],
+  ): { elements: Element[]; first: Element } {
+    const { elements, games } = nightOf(THREE);
+    const [first] = games as [Element];
+    const changed = elements.map((one) => {
+      if (one.id !== first.id) return one;
+      const data = one.data as JsonObject;
+      const list = Array.isArray(data.mechanics) ? (data.mechanics as JsonObject[]) : [];
+      return {
+        ...one,
+        data: {
+          ...data,
+          round: change(data.round as JsonObject),
+          mechanics: mechanics === undefined ? list : mechanics(list),
+        },
+      };
+    });
+    return { elements: changed, first };
+  }
+
+  it('a game behind a main lobby whose next round starts at once is a warning', () => {
+    const { elements, first } = firstGameWith((round) => ({ ...round, after: 'next_round' }));
+    const problems = neverBack(elements);
+    expect(problems.map((one) => one.elementId)).toEqual([first.id]);
+    expect(problems[0]?.severity).toBe('warning');
+    expect(problems[0]?.path).toBe('/round/after');
+    expect(problems[0]?.message).toContain('never come back to the main lobby');
+  });
+
+  it('quiet for the night as made, a match of several rounds and a game no main lobby lists', () => {
+    expect(neverBack(nightOf(THREE).elements)).toEqual([]);
+    const { elements } = firstGameWith(
+      (round) => ({ ...round, after: 'next_round' }),
+      (list) => [...list, { type: 'series', best_of: 3 }],
+    );
+    expect(neverBack(elements)).toEqual([]);
+    const alone = fixtureElements('spleef').map((one) =>
+      one.kind === 'msm:game'
+        ? {
+            ...one,
+            data: {
+              ...(one.data as JsonObject),
+              round: { ...((one.data as JsonObject).round as JsonObject), after: 'next_round' },
+            },
+          }
+        : one,
+    );
+    expect(neverBack(alone)).toEqual([]);
+  });
+});
