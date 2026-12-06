@@ -297,6 +297,10 @@ export class RedstoneFactsIndex {
       const open = one.block.indexOf('[');
       const name = open < 0 ? one.block : one.block.slice(0, open);
       if (name !== id) continue;
+      // A plain solid block with nothing held gives no reading of its own: such a line is the
+      // spike's reading through it (a chest of stone behind stone, R6), and the game reads
+      // nothing through stone with nothing beyond it (B909's RL9 case `comparator_item_frame`).
+      if (open < 0 && one.holding.length === 0 && this.blockKind(state) === 'conductor') continue;
       if (open >= 0) {
         const props = one.block.slice(open + 1, -1).split(',');
         if (

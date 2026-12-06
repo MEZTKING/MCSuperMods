@@ -3,13 +3,64 @@
  * on both targets' facts (plan brief B902's first exit criterion). The traces the engine does not
  * match are named below with the cause; any other difference fails, and so does a named one that
  * starts to match (so the list stays true).
+ *
+ * Two cases are played the way B909's parity fixture plays them: the daylight lamp at the world
+ * clock's phase its trace shows (the tick its detector first looks, which the fixture fixes at 0),
+ * and the tripwire arrow trap at its hooks and dispenser only (where the dispenser's arrow lands
+ * is random in the game, RL4; the fixture's `compareOnly`).
  */
+
+import { readFileSync } from 'node:fs';
 
 import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { builtInTargets } from '../lower-fixture.js';
-import { loadSpikeCases, playCase } from './harness.js';
+import { builtInTargets, REPO_ROOT } from '../lower-fixture.js';
+import { loadSpikeCases, type Placement, playCase, type SpikeCase } from './harness.js';
 import { NOT_MATCHED, NOT_MATCHED_ON } from './not-matched.js';
+
+/** Cases whose world clock phase is read from the tick this block first changes after the build. */
+const PHASED: Readonly<Record<string, string>> = { daylight_lamp: '0,0,0' };
+
+/** The fixture's `compareOnly` blocks of each spike case, from its contraption (B909, RL4). */
+function compareOnlyByCase(): ReadonlyMap<string, readonly string[]> {
+  const path = `${REPO_ROOT}fixtures/redstone-parity/builds/contraptions.json`;
+  const { cases } = JSON.parse(readFileSync(path, 'utf8')) as {
+    cases: { spikeCase?: string; compareOnly?: (readonly number[])[] }[];
+  };
+  const out = new Map<string, readonly string[]>();
+  for (const one of cases) {
+    if (one.spikeCase === undefined || one.compareOnly === undefined) continue;
+    out.set(
+      one.spikeCase,
+      one.compareOnly.map((pos) => pos.join(',')),
+    );
+  }
+  return out;
+}
+
+/** How a spike case is played on a target: its clock phase and compared blocks, if any. */
+function placementOf(
+  one: SpikeCase,
+  key: string,
+  every: number,
+  compareOnly: ReadonlyMap<string, readonly string[]>,
+): Placement {
+  const only = compareOnly.get(one.name);
+  const watched = PHASED[one.name];
+  let phase: number | undefined;
+  if (watched !== undefined) {
+    const trace = one.targets[key]?.trace ?? {};
+    const first = Object.keys(trace)
+      .map(Number)
+      .filter((tick) => tick >= 0 && typeof trace[String(tick)]?.[watched] === 'string')
+      .sort((a, b) => a - b)[0];
+    if (first !== undefined) phase = (every - (first % every)) % every;
+  }
+  return {
+    ...(phase === undefined ? {} : { phase }),
+    ...(only === undefined ? {} : { compareOnly: only }),
+  };
+}
 
 describe('the B900 spike traces through the redstone engine', () => {
   let targets: readonly Target[] = [];
@@ -20,6 +71,8 @@ describe('the B900 spike traces through the redstone engine', () => {
   it('plays every kept trace tick for tick on both targets, but the named ones', () => {
     const cases = loadSpikeCases();
     expect(cases.length).toBe(86);
+    const compareOnly = compareOnlyByCase();
+    expect([...compareOnly.keys()]).toContain('tripwire_arrow_trap');
     const report: string[] = [];
     let matched = 0;
     let played = 0;
@@ -29,7 +82,8 @@ describe('the B900 spike traces through the redstone engine', () => {
       for (const one of cases) {
         if (one.targets[key] === undefined) continue;
         played += 1;
-        const result = playCase(one, key, facts);
+        const placement = placementOf(one, key, facts.timing.daylightDetectorEvery, compareOnly);
+        const result = playCase(one, key, facts, placement);
         const expectedOff = NOT_MATCHED[one.name] ?? NOT_MATCHED_ON[key]?.[one.name];
         const same = result.mismatches.length === 0;
         if (same) matched += 1;

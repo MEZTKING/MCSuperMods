@@ -412,11 +412,11 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     return part?.strong?.(this, at, state, opposite(side)) ?? 0;
   }
 
-  analog(pos: BlockPos): number | undefined {
+  analog(pos: BlockPos, towards?: Dir): number | undefined {
     const state = this.world.get(pos);
     if (state === null) return undefined;
     const part = this.partAt(state);
-    const own = part?.analog?.(this, pos, state);
+    const own = part?.analog?.(this, pos, state, towards);
     if (own !== undefined) return own;
     const slots = slotsAt(this, state);
     if (slots !== undefined) return fillSignal(this, pos, slots);

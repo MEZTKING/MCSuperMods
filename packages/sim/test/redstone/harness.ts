@@ -94,6 +94,14 @@ export interface Placement {
   readonly shift?: BlockPos;
   /** Measure each tick (all its phases and steps), in milliseconds. */
   readonly timed?: boolean;
+  /**
+   * The world clock's lead over the case's ticks (the engine's tick is the case's plus this):
+   * the spike's world clock is not in its traces, and a daylight detector looks only when it is
+   * a multiple of `timing.daylightDetectorEvery` (B909's fixture fixes it at 0).
+   */
+  readonly phase?: number;
+  /** Compare only these blocks (`x,y,z` in case coordinates; RL4's random arrow landing). */
+  readonly compareOnly?: readonly string[];
 }
 
 const STACK_16 = new Set([
@@ -225,6 +233,9 @@ export function playCase(
 ): PlayResult {
   const game = spike.targets[target] as SpikeTarget;
   const buildTick = spike.settle === 0 ? 0 : -20;
+  const phase = placement.phase ?? 0;
+  const compareOnly =
+    placement.compareOnly === undefined ? undefined : new Set(placement.compareOnly);
   const shift = placement.shift ?? { x: 0, y: 0, z: 0 };
   const origin = {
     x: spike.lo[0] - MARGIN - shift.x,
@@ -255,7 +266,7 @@ export function playCase(
   const engine = createRedstoneEngine({
     facts,
     world,
-    startTick: buildTick,
+    startTick: buildTick + phase,
     entities: () => entities,
     timeOfDay: () => dayTime,
     maxStackOf,
@@ -487,10 +498,11 @@ export function playCase(
       gameIndex += 1;
     }
     for (const entry of engine.trace()) {
-      if (entry.tick === tick) touched.add(keyOf(entry.pos));
+      if (entry.tick - phase === tick) touched.add(keyOf(entry.pos));
     }
     if (mismatches.length > 0) continue;
     for (const key of touched) {
+      if (compareOnly !== undefined && !compareOnly.has(key)) continue;
       const [x, y, z] = key.split(',').map(Number) as [number, number, number];
       const pos = toArea([x, y, z]);
       const engineState = world.inBounds(pos) ? traceState(world.get(pos)) : '(outside)';
@@ -501,7 +513,7 @@ export function playCase(
   }
   const byTick: Record<string, Record<string, string>> = {};
   for (const entry of engine.trace()) {
-    const t = String(entry.tick);
+    const t = String(entry.tick - phase);
     byTick[t] = byTick[t] ?? {};
     (byTick[t] as Record<string, string>)[keyOf(entry.pos)] = traceState(entry.state);
   }

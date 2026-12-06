@@ -14572,3 +14572,31 @@ shelf as a comparator source in the engine; the README's in-game checks into HAN
 **Next**
 - After B911 merges: set `WAITS_FOR_B911` to `false`, adjust the two selectors marked "B911" if its test ids differ, and run `redstone-showroom-path` three times.
 - `@msm/sim`: shapes for the redstone parts (the bug above); then Try it's test can also walk onto a plate.
+## 2026-12-06 — executor — B909 findings in the signal engine
+
+**What:** the RL9 findings of B909 in `@msm/sim`'s redstone engine. A comparator behind a solid
+block no longer turns on with nothing to read (`comparator_item_frame`): the cause was the
+fact line `stone` reads 1 in `comparator.otherBlocks`, which is the spike's chest of stone read
+through stone, so `RedstoneFactsIndex.otherReading` skips a plain conductor with no properties and
+nothing held. The preview has no item frames (RL1), so a comparator reading through a solid block
+with air beyond says "a comparator reading an item frame through a block happens only in
+Minecraft"; `item_frame_reading` stays named. Shelves are read from their back only (the side away
+from `facing`), one bit a filled slot (1, 3, 7), whatever the stack's size (`shelf_reading`
+matches): `PartContext.analog` and `Part.analog` take the side the comparator is on. The spike
+traces test plays `daylight_lamp` at the world clock's phase its trace shows (the tick the detector
+first changes; B909's fixture fixes it at 0) and `tripwire_arrow_trap` at its hooks and dispenser
+only (the fixture's `compareOnly`, read from `contraptions.json`), through two new harness options
+(`Placement.phase`, `Placement.compareOnly`); both match on both targets. Parity fixture: 98 of
+114 a version (196 of 228, was 96); spike traces: 144 of 172 (was 139). Sim tests 1471 passed;
+the app's redstone tests 115 passed.
+
+**Decisions:** no change to `packages/targets`: the wrong `stone` line is skipped in the engine
+rather than removed, and the shelf's bit rule has no fact (`comparator.notRead` still says
+"oak_shelf (0 with items: verify at implementation)" and the item frame "not measured"), so the
+rule is in `parts/others.ts` with its source.
+
+**Next:** in `packages/targets` (both versions): drop `{ block: 'stone', holding: [], signal: 1 }`
+from `comparator.otherBlocks`, replace the shelf and item frame lines of `comparator.notRead` with
+the measured rules (a fact for the shelf's one bit a slot, the frame's rotation plus one through a
+solid block, facing the comparator's way), and let the engine read them; item frames as things in
+the sim would close `item_frame_reading`.

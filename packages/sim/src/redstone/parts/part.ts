@@ -94,8 +94,11 @@ export interface PartContext {
   bestSignal(pos: BlockPos, except?: Dir): number;
   /** The signal a diode's side gets from the block in direction `side` (only parts, no blocks). */
   sideSignal(pos: BlockPos, side: Dir): number;
-  /** A comparator's reading of the block at `pos` (a container, a cake), or `undefined`. */
-  analog(pos: BlockPos): number | undefined;
+  /**
+   * A comparator's reading of the block at `pos` (a container, a cake), or `undefined`;
+   * `towards` is the side the reading comparator is on (a shelf is read from its back only).
+   */
+  analog(pos: BlockPos, towards?: Dir): number | undefined;
   /** The things inside a box (area coordinates). */
   entitiesIn(box: Box): readonly RedstoneEntity[];
   /** Says once that something is only in Minecraft. */
@@ -165,8 +168,8 @@ export interface Part {
   blockEntity?(ctx: PartContext, pos: BlockPos, state: BlockState): void;
   /** Used by hand; true when it took the use. */
   use?(ctx: PartContext, pos: BlockPos, state: BlockState, actor: Actor): boolean;
-  /** A comparator's reading of it. */
-  analog?(ctx: PartContext, pos: BlockPos, state: BlockState): number | undefined;
+  /** A comparator's reading of it, by a comparator on its side `towards` when known. */
+  analog?(ctx: PartContext, pos: BlockPos, state: BlockState, towards?: Dir): number | undefined;
   /** The strength it shows (dust's power, a comparator's output). */
   strength?(ctx: PartContext, pos: BlockPos, state: BlockState): number;
   /** A build holding it was placed at once (observers fire once, RL13). */

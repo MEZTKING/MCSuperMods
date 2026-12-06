@@ -4,7 +4,11 @@
  * `timing.comparator` ticks after its inputs. The back reads a container or another block with a
  * reading (a cake, a composter, a copper bulb: `comparator.otherBlocks`) directly, or through one
  * conducting block; the sides take only parts (dust, a redstone block, a diode pointing in).
- * Using it switches the mode at once. The output is kept as the game keeps it, in the block's
+ * A solid block itself gives no reading (B909's RL9 case `comparator_item_frame`: the game reads
+ * nothing through stone with nothing beyond it). Through a solid block the game also reads an
+ * item frame facing the comparator's own way (rotation 0 to 7 gives 1 to 8, an empty frame 0);
+ * the preview has no item frames (RL1), so that reading is said to be only in Minecraft. A shelf
+ * is read from its back only (`shelfPart`). Using it switches the mode at once. The output is kept as the game keeps it, in the block's
  * data (`OutputSignal`).
  *
  * @packageDocumentation
@@ -24,13 +28,22 @@ export function outputOf(ctx: PartContext, pos: BlockPos): number {
 function back(ctx: PartContext, pos: BlockPos, state: BlockState): number {
   const side = inputSide(state);
   const behind = step(pos, side);
-  const reading = ctx.analog(behind);
+  // The side of the read block the comparator is on, also through a conductor (a straight line).
+  const towards = outputSide(state);
+  const reading = ctx.analog(behind, towards);
   if (reading !== undefined) return reading;
-  let signal = ctx.signalFrom(behind, outputSide(state));
+  let signal = ctx.signalFrom(behind, towards);
   const max = ctx.facts.facts.dust.max;
   if (signal < max && ctx.facts.facts.comparator.readsThroughConductor && ctx.conducts(behind)) {
-    const further = ctx.analog(step(behind, side));
+    const beyond = step(behind, side);
+    const further = ctx.analog(beyond, towards);
     if (further !== undefined) signal = Math.max(signal, further);
+    else if (ctx.get(beyond) === null) {
+      ctx.say(
+        'comparator.item_frame',
+        'a comparator reading an item frame through a block happens only in Minecraft',
+      );
+    }
   }
   return signal;
 }

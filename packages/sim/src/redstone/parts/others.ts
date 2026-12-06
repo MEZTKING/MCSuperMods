@@ -11,7 +11,8 @@
  */
 
 import type { BlockPos, BlockState } from '../../types.js';
-import { type Dir, num, on, type Part, type PartContext, step } from './part.js';
+import { itemsAt } from './hopper.js';
+import { type Dir, dirOf, num, on, opposite, type Part, type PartContext, step } from './part.js';
 
 export const tntPart: Part = {
   family: 'tnt',
@@ -120,6 +121,9 @@ export const stickyPart: Part = { family: 'sticky' };
 
 export const jukeboxPart: Part = { family: 'jukebox' };
 
+/** A shelf's slots. */
+const SHELF_SLOTS = 3;
+
 export const shelfPart: Part = {
   family: 'shelf',
   update(ctx, pos, state) {
@@ -131,9 +135,20 @@ export const shelfPart: Part = {
       "a powered shelf swapping its items with the player's happens only in Minecraft",
     );
   },
-  analog(ctx) {
-    ctx.say('shelf.read', "a comparator reading a shelf's items is read only in Minecraft");
-    return undefined;
+  /**
+   * Read from its back only (the side away from its `facing`); one bit a filled slot, slot 0 the
+   * lowest, whatever the stack's size (B909's RL9 case `shelf_reading`: 1, 3 and 7 for slots 0,
+   * 0 and 1, and all three; a stack of 64 changes nothing). `TargetFacts.redstone` has no number
+   * for it yet (`comparator.notRead` names the shelf in words).
+   */
+  analog(ctx, pos, state, towards) {
+    const facing = dirOf(state.properties.facing);
+    if (facing === undefined || towards !== opposite(facing)) return 0;
+    let signal = 0;
+    for (const one of itemsAt(ctx, pos)) {
+      if (one.stack.count > 0 && one.slot >= 0 && one.slot < SHELF_SLOTS) signal |= 1 << one.slot;
+    }
+    return signal;
   },
 };
 

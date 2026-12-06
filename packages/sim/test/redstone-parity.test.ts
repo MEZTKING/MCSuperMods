@@ -56,10 +56,8 @@ const NOT_MATCHED: Readonly<Record<string, string>> = {
   conductors_lever:
     'a lever on the side of a piston drops when the piston moves; the preview keeps it',
   comparator_reads: 'a sculk sensor hears the comparators switch (vibrations are things, RL1)',
-  comparator_item_frame:
-    'the game reads no frame here (its frames face away from the comparator); the engine turns a comparator behind a solid block on with nothing to read (B909 follow-up)',
   item_frame_reading:
-    'an item frame is a thing (RL1), and the engine turns the comparator behind the stone on before any frame hangs there',
+    'an item frame is a thing (RL1): the preview has no frame for a comparator to read through the stone',
   piston_movers: 'a sculk sensor hears the piston move (RL1)',
   buttons: 'an arrow holding a wooden button down is a thing (RL1)',
   plates_pig: "a killed pig's body and its drop stay on the plate for a while (RL1)",
@@ -68,8 +66,6 @@ const NOT_MATCHED: Readonly<Record<string, string>> = {
   sources: 'arrows, lightning and vibrations are things or weather (RL1, RL2)',
   tnt: 'lit TNT and its explosion (RL1)',
   others: 'a minecart on a detector rail (RL1)',
-  shelf_reading:
-    'the engine does not read a shelf; the game reads it from its back only, one bit a filled slot (1, 3, 7)',
   fluid_tick_phase: 'flowing water is not played (fluids are not in the engine)',
 };
 

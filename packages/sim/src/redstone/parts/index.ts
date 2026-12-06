@@ -160,7 +160,7 @@ export const PART_COVERAGE: Readonly<Record<RedstonePartFamily, PartCoverage>> =
   shelf: {
     runs: ['powered'],
     kept: ['facing', 'side_chain'],
-    said: 'a shelf swapping or being read (RL1)',
+    said: "a shelf swapping its items with the player's (RL1)",
   },
   copper_golem_statue: { runs: ['copper_golem_pose'], kept: ['facing'] },
 };
