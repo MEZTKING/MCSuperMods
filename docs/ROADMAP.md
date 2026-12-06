@@ -1274,6 +1274,6 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 - [x] B960 Blockloom only: the library's Classic drawer removed, goldens and the examples mirror regenerated (wave Q4; Opus, high)
 - [x] B947 The Draw dialog: eight variants, picks and Match my picture (wave Q5; Opus, high)
 - [x] B964 Blockloom only: Settings' block picture style removed (wave Q5; Opus, medium)
-- [ ] B948 e2e, guide (with the Blockloom-only pages), search queries and changelog (wave Q6; Opus and Sonnet)
+- [x] B948 e2e, guide (with the Blockloom-only pages), search queries and changelog (wave Q6; Opus and Sonnet)
 - [ ] B949 Close, accepting ADRs 0140 and 0141 (wave Q7; main session)
 - Reserves: B950 a new Blockloom tag after upstream changes (and Draw back for what it draws), B951 the loop for item pictures (on hold: no item drawing), B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B954 to B959 free; B965 a clearer placeholder look (only on the user's word), B966 a Blockloom tag that draws items; B967 to B969 free.
