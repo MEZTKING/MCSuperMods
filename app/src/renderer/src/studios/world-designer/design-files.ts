@@ -8,8 +8,8 @@
  *
  * Only the design's own files are drawn: a design names vanilla ids and its own files, nothing
  * else of the project. Without vanilla's files, the seven Minecraft ids a design of its own names
- * are read from MCSuperMods' stand-ins (`stand-ins.ts`, ADR 0139 D3 as amended by B937), and the
- * prepared design lists the ones used so the map can say so.
+ * are read from MCSuperMods' stand-ins (`terrain/stand-ins.ts`, ADR 0139 D3 as amended by B937),
+ * and the prepared design lists the ones used so the map can say so.
  */
 
 import type { Element, MaybePromise, OutputFile, Target } from '@msm/plugin-api';
@@ -24,9 +24,9 @@ import {
   vanillaWorldgen,
 } from '../../terrain/files';
 import { DESIGN_DIMENSION, withNamespace } from '../../terrain/hosts';
+import { standInFiles, standInsNamed } from '../../terrain/stand-ins';
 import { landOf } from './design-model';
 import type { PreparedWorld } from './map-requests';
-import { standInFiles, standInsNamed } from './stand-ins';
 
 /** The part of the kind the designer lowers with. */
 export interface DesignKindLike {

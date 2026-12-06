@@ -45,6 +45,7 @@ import { Button, iconButtonClass } from '../components/ui/Button';
 import { useUiStore } from '../store/ui-store';
 import { PreviewTag, SeedControls, SetUpBanner } from '../terrain/controls';
 import type { WorldgenSession } from '../terrain/files';
+import { STAND_IN_NOTE } from '../terrain/stand-in-note';
 import { useTerrainView } from '../terrain/view-store';
 import { terrainSessionFor } from '../terrain/WorldMap';
 import {
@@ -1073,6 +1074,7 @@ export function GeneratedGroundPanel({
         data-features-ms={state.times.features ?? ''}
         data-edit-ms={state.editMs ?? ''}
         data-window={window === null ? '' : `${window.x0},${window.y0},${window.z0}`}
+        data-stand-ins={state.notes.includes(STAND_IN_NOTE) ? 'yes' : 'no'}
       >
         {`${state.status}; ${state.stage ?? 'nothing yet'}`}
       </output>

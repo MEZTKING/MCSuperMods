@@ -15,7 +15,7 @@
  * - **Honest:** the Preview tag; the notes say what the map leaves out (the live map's own lines,
  *   the target's approximate parts, the engine's unsupported parts) and the designer's own, and
  *   when a design of its own was drawn with MCSuperMods' stand-ins for the seven Minecraft ids it
- *   names because the Minecraft folder is not set up (`stand-ins.ts`, B937).
+ *   names because the Minecraft folder is not set up (`terrain/stand-ins.ts`, B937).
  * - Seed, place and zoom are the project's view (`terrain/view-store.ts`), shared with the
  *   preview panel and Try it; a design's `more.preview_seed` replaces the seed when set.
  */
@@ -49,6 +49,7 @@ import {
 import { factsOf, type ReadVanillaWorldgen, type TerrainFilesState } from '../../terrain/files';
 import { designHostKey } from '../../terrain/hosts';
 import SideCut from '../../terrain/SideCut';
+import { STAND_IN_NOTE } from '../../terrain/stand-in-note';
 import { type TerrainView, useTerrainView } from '../../terrain/view-store';
 import {
   hoverAt,
@@ -79,7 +80,6 @@ import {
   keepLayers,
 } from './map-requests';
 import { mapLayerOf, paintDesigner } from './paint';
-import { STAND_IN_NOTE } from './stand-ins';
 import { BUTTON_WORDS, DESIGNER_NOTES, MINECRAFT_DRAG_NOTE } from './words';
 
 /** What the screen calls on the map. */
@@ -354,6 +354,7 @@ export default function DesignerMap(props: DesignerMapProps) {
             vanilla: vanilla.files,
             vanillaKey: vanilla.key,
             needsSetUp: false,
+            standIns: [],
             filesHash: hashText(`designer-compare|${vanilla.key ?? ''}`),
             problems: [],
           },

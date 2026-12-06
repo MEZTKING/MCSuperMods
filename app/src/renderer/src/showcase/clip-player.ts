@@ -658,6 +658,7 @@ export function exampleTerrainFiles(example: ExampleFiles): TerrainFilesState {
     vanilla: null,
     vanillaKey: null,
     needsSetUp: facts.dataFolders.length > 0,
+    standIns: [],
     filesHash: hashText(`showcase:${example.exampleId}|${stableKey(facts)}|${stableKey(map)}`),
     problems: [],
   };

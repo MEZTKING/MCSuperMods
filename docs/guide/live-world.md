@@ -91,7 +91,7 @@ Vanilla's overworld and Nether choose their biomes from a list that is not in Mi
 
 ## Without your Minecraft folder
 
-A world made only of your project's files draws in full. The Make a world flows write their own land files, so their maps draw without Minecraft at all (except **Like the overworld**, which uses the overworld's own land). A World designer design of your own names a few of Minecraft's own land files by id (the bedrock floor, the ore veins, the underground water), so it needs your Minecraft folder ([The World designer](world-designer.md#the-map)). When a picture needs one of Minecraft's own world files, the map shows instead: "This world uses Minecraft's own land files. Set up your Minecraft folder to see it here." with **Set up Minecraft folder** ([Getting started](getting-started.md)).
+A world made only of your project's files draws in full. The Make a world flows write their own land files, so their maps draw without Minecraft at all (except **Like the overworld**, which uses the overworld's own land). A World designer design of your own names a few of Minecraft's own land files by id (the bedrock floor, the ore veins, the underground water); without your Minecraft folder the map, like Try it, draws those with MCSuperMods' own stand-ins and says so in a note: "Approximate without your Minecraft folder: ..." ([The World designer](world-designer.md#the-map)). **Compare with vanilla** still needs the folder. When a picture needs one of Minecraft's own world files, the map shows instead: "This world uses Minecraft's own land files. Set up your Minecraft folder to see it here." with **Set up Minecraft folder** ([Getting started](getting-started.md)).
 
 ## What the notes say
 

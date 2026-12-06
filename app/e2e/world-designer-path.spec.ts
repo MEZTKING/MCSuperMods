@@ -1,5 +1,5 @@
 /**
- * The World designer's path (ADR 0139 D7, D9, D10, D14, the close B930; B929, B937). Try it runs
+ * The World designer's path (ADR 0139 D7, D9, D10, D14, the close B930; B929, B937, B938). Try it runs
  * under SwiftShader WebGL.
  *
  * 1. Home: a new mod, then **Make a world** (`home-tile-world`) > **Design my own world**
@@ -10,9 +10,9 @@
  *    stand-ins (`data-stand-ins`, B937). A drag of **How much land** on Blank redraws the map:
  *    coarse pictures while held (`data-coarse-drags`, their median within ADR 0139 D14's 250 ms),
  *    a new world and a different picture after release, and the design's file on disk holds the
- *    new value. Then the **Islands** preset (no stand-ins), and **Walk in it** opens Try it on
- *    **My world generation** with the design chosen by its name, and the land is made (Try it's
- *    ground has no stand-ins: a design of its own needs the Minecraft folder there). **See the files** lists the files; one
+ *    new value. **Walk in it** on Blank itself opens Try it on **My world generation** with the
+ *    design chosen by its name, and the land is made with the same stand-ins and says so (the
+ *    note, `data-stand-ins`, B938). **See the files** lists the files; one
  *    opens read only under **Made by the world design**, and typing in it is refused. **Make them
  *    my own files** says it is one way, then the design becomes a World Type and its files;
  *    **Undo** brings the design back, byte for byte on disk.
@@ -244,17 +244,9 @@ test('Home > Make a world > Design my own world: drag, Walk in it, See the files
   };
   expect(dragged.data?.land_and_sea?.continents?.how_much_land).toBeGreaterThan(0);
 
-  // Walk in it: Try it on My world generation, the design chosen by its name. --------------
-  // Try it's ground reads the project's files as the preview panel does, without the designer
-  // map's stand-ins (B937 covers the designer's map only), so a design of its own needs the
-  // Minecraft folder there: the Islands preset, MCSuperMods land alone, is walked in.
-  await designer.getByTestId('designer-preset-islands').click();
-  await expect(designer.getByTestId('designer-preset-islands')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  state = await designerDrawn(window);
-  await expect(state).toHaveAttribute('data-stand-ins', 'no');
+  // Walk in it on Blank itself: Try it on My world generation, the design chosen by its name.
+  // Try it's ground reads the project's files through `terrain/files.ts`, which hands on the same
+  // stand-ins without the Minecraft folder (B938), so the land is made and says it is approximate.
   await designer.getByTestId('designer-walk-in').click();
   const view = window.getByTestId('tryit-view');
   await expect(view).toBeVisible();
@@ -274,6 +266,10 @@ test('Home > Make a world > Design my own world: drag, Walk in it, See the files
   await expect(window.getByTestId('tryit-state')).toHaveAttribute('data-ground', 'generated');
   const ground = window.getByTestId('tryit-generated-state');
   await expect(ground).toHaveAttribute('data-status', 'ready', { timeout: 60_000 });
+  await expect(ground).toHaveAttribute('data-stand-ins', 'yes');
+  await expect(window.getByTestId('tryit-generated-notes')).toContainText(
+    'Approximate without your Minecraft folder',
+  );
 
   // Back to the designer. -------------------------------------------------------------------
   await window.getByTestId(`element-row-${DESIGN_ID}`).click();

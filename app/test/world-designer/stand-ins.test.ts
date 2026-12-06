@@ -28,13 +28,13 @@ import {
   prepareDesign,
 } from '../../src/renderer/src/studios/world-designer/design-files';
 import { presetById } from '../../src/renderer/src/studios/world-designer/presets';
+import { hashText, stableKey, type WorldgenFileMap } from '../../src/renderer/src/terrain/client';
 import {
   STAND_IN_NOTE,
   standInFiles,
   standInIds,
   standInsNamed,
-} from '../../src/renderer/src/studios/world-designer/stand-ins';
-import { hashText, stableKey, type WorldgenFileMap } from '../../src/renderer/src/terrain/client';
+} from '../../src/renderer/src/terrain/stand-ins';
 
 const registry = new ElementKindRegistry();
 registerPlugin(registry, worldgenPlugin);

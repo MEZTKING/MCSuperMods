@@ -11,6 +11,7 @@ import { HILLS_FILES, hills, hillsFiles } from '../../../../packages/terrain/tes
 import { TerrainClient, type WorldgenFileMap } from '../../../src/renderer/src/terrain/client';
 import { SET_UP_WORDS } from '../../../src/renderer/src/terrain/controls';
 import type { TerrainFilesState } from '../../../src/renderer/src/terrain/files';
+import { STAND_IN_NOTE } from '../../../src/renderer/src/terrain/stand-in-note';
 import { GENERATED_WORDS } from '../../../src/renderer/src/tryit/grounds';
 import {
   type GeneratedGround,
@@ -23,7 +24,12 @@ import { demoOutputs, NS, TARGET } from './tryit-fixture';
 
 const FACTS = { dataFolders: [], approximate: [] as ('end' | 'biome_layout')[] };
 
-function filesState(project: WorldgenFileMap, hash: string, needsSetUp = false): TerrainFilesState {
+function filesState(
+  project: WorldgenFileMap,
+  hash: string,
+  needsSetUp = false,
+  standIns: readonly string[] = [],
+): TerrainFilesState {
   return {
     target: TARGET,
     facts: FACTS,
@@ -31,17 +37,18 @@ function filesState(project: WorldgenFileMap, hash: string, needsSetUp = false):
     vanilla: null,
     vanillaKey: null,
     needsSetUp,
+    standIns,
     filesHash: hash,
     problems: [],
   };
 }
 
 /** A link over the real engine; `edit` hands on new files as `TerrainFiles` would. */
-function link(project: WorldgenFileMap, needsSetUp = false) {
+function link(project: WorldgenFileMap, needsSetUp = false, standIns: readonly string[] = []) {
   const local = localWorker(terrain);
   const client = new TerrainClient({ createWorker: () => local.worker });
   const listeners = new Set<() => void>();
-  let state = filesState(project, 'h0', needsSetUp);
+  let state = filesState(project, 'h0', needsSetUp, standIns);
   let changed: number | null = null;
   let edits = 0;
   const value: GroundTerrainLink = {
@@ -59,7 +66,7 @@ function link(project: WorldgenFileMap, needsSetUp = false) {
     edit(next: WorldgenFileMap) {
       edits += 1;
       changed = performance.now();
-      state = filesState(next, `h${edits}`, needsSetUp);
+      state = filesState(next, `h${edits}`, needsSetUp, standIns);
       for (const listener of listeners) listener();
     },
   };
@@ -158,6 +165,24 @@ describe('the generated ground (B584)', () => {
     // The notes always carry the "about right" line and what is left out.
     expect(state?.notes).toContain(GENERATED_WORDS.aboutRight);
     expect(state?.notes).toContain(GENERATED_WORDS.carved);
+    area.dispose();
+  });
+
+  it("says the land is approximate when it was drawn with MCSuperMods' stand-ins (B938)", async () => {
+    const plain = link(hillsFiles());
+    const without = newArea();
+    void without.useGenerated(plain.link, SPEC, { retryMs: 0 });
+    await settle(plain.local, () => without.generated);
+    expect(without.generated?.state.notes).not.toContain(STAND_IN_NOTE);
+    without.dispose();
+
+    const { link: terrainLink, local } = link(hillsFiles(), true, ['minecraft:stand_in']);
+    const area = newArea();
+    void area.useGenerated(terrainLink, SPEC, { retryMs: 0 });
+    await settle(local, () => area.generated);
+    // Nothing else is missing, so the land is made, with the note first.
+    expect(area.generated?.state.status).toBe('ready');
+    expect(area.generated?.state.notes[0]).toBe(STAND_IN_NOTE);
     area.dispose();
   });
 

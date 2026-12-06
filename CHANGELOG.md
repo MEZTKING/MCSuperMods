@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.23.
+### Changed
+
+- **Your own world designs draw without the Minecraft folder.** The World designer's map, **Walk in it** (Try it's **My world generation**) and the preview panel's world map now draw a design of your own without your Minecraft folder set up, approximately: the bedrock floor, the ore veins and the water underground use MCSuperMods' own stand-ins until the folder is set up, and a note says so.
 
 ## [1.5.23] - 2026-12-06
 

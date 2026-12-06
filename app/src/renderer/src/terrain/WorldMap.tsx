@@ -25,6 +25,9 @@
  *   placed features, block state providers and biome additions (`Scatter.tsx`), and for a carver
  *   the line that its caves show only in the game (limit WL4).
  * - B926: a world design (`msm:world_design`) draws the overworld of the World Type it lowers to.
+ * - B938: without the Minecraft folder, a world that names the seven Minecraft ids a design of its
+ *   own uses is drawn with MCSuperMods' stand-ins (`files.ts`, `stand-ins.ts`), says so in a note
+ *   (`stand-in-note.ts`) and on `data-stand-ins`; Compare with vanilla still asks for the folder.
  * - B819: `compareWith` puts another session's world in the compare view's place (the upgrade
  *   report's "Before the move", ADR 0136 D13): the toggle names it, starts on and needs no jar.
  */
@@ -81,6 +84,7 @@ import {
 } from './controls';
 import {
   forgetVanillaWorldgen,
+  hasVanillaFiles,
   type ReadVanillaWorldgen,
   TERRAIN_DEBOUNCE_MS,
   TerrainFiles,
@@ -102,6 +106,7 @@ import {
 import { MARKER_WORDS, markerNear, setName, structureMarkers } from './markers';
 import Scatter, { BIOME_ADDITION_KIND } from './Scatter';
 import SideCut from './SideCut';
+import { STAND_IN_NOTE } from './stand-in-note';
 import ValueMap from './ValueMap';
 import { type TerrainMode, type TerrainView, useTerrainView } from './view-store';
 import { walkIn } from './walk-in';
@@ -672,6 +677,8 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   }, [client, state, currentHostKey, seed]);
 
   const banner = state?.needsSetUp === true && missesVanillaFile(world?.summary ?? null);
+  // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B938).
+  const standInsUsed = !banner && world !== null && (state?.standIns.length ?? 0) > 0;
   const modes: TerrainMode[] = isWorld
     ? ['biomes', 'height', 'side_cut', 'climate']
     : ['biomes', 'height', 'side_cut'];
@@ -1146,8 +1153,8 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
                   <input
                     type="checkbox"
                     data-testid="terrain-compare"
-                    checked={compareOn && (against !== null || state.vanilla !== null)}
-                    disabled={against === null && state.vanilla === null}
+                    checked={compareOn && (against !== null || hasVanillaFiles(state))}
+                    disabled={against === null && !hasVanillaFiles(state)}
                     onChange={(event) => setCompareOn(event.target.checked)}
                   />
                   {against === null
@@ -1189,7 +1196,7 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
                     />
                   )
                 ) : null
-              ) : state.vanilla === null ? (
+              ) : !hasVanillaFiles(state) ? (
                 <div
                   role="status"
                   data-testid="terrain-compare-set-up"
@@ -1230,10 +1237,10 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
             </>
           )}
           <TerrainNotes
-            lines={(markerResult === null
-              ? notes
-              : [...notes, MARKER_WORDS, ...markerResult.notes]
-            ).map((line) => (veryEasy ? plainWordsIn(line) : line))}
+            lines={[
+              ...(standInsUsed ? [STAND_IN_NOTE] : []),
+              ...(markerResult === null ? notes : [...notes, MARKER_WORDS, ...markerResult.notes]),
+            ].map((line) => (veryEasy ? plainWordsIn(line) : line))}
           />
         </>
       )}
@@ -1246,6 +1253,7 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
         data-drawn={drawn}
         data-drawing={drawing ? 'yes' : 'no'}
         data-banner={banner ? 'yes' : 'no'}
+        data-stand-ins={standInsUsed ? 'yes' : 'no'}
         data-markers={markerResult?.markers.length ?? ''}
         data-edit-ms={timing?.editMs ?? ''}
         data-debounce-ms={TERRAIN_DEBOUNCE_MS}

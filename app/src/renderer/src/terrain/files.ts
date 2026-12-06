@@ -20,6 +20,14 @@
  * - **Biome additions** (`msm:biome_addition`, ADR 0060 D2) lower to the runtime's own folder,
  *   `msm/<ns>/biome_addition/<path>.json`; they are passed under the folder key
  *   {@link ADDITIONS_FOLDER} with the id `<ns>:<path>`, so the features stage places them (B583).
+ * - **Stand-ins** (ADR 0139 D3 as amended by B938): without vanilla's files, when the project's
+ *   lowered files name any of the seven Minecraft ids a world design of its own uses (the bedrock
+ *   floor rule, the two ore vein rules, the four aquifer noises; found by value, `stand-ins.ts`
+ *   `standInsNamed`), MCSuperMods' stand-ins for those ids are handed on in vanilla's place and
+ *   listed in `standIns`, so the views can say the picture is approximate. `needsSetUp` stays true
+ *   (anything else of Minecraft's still shows the set-up banner, and the views keep looking for
+ *   the folder). With vanilla's files nothing changes (the same files, key and hash). The
+ *   stand-ins module is imported only then, so it stays out of first paint.
  * - **Facts:** the target's `terrainPreview` (data folders, approximate parts) with its feature
  *   steps and vanilla feature order (`worldgen.featureSteps`, `worldgen.vanillaFeatureOrder`).
  * - **Live:** a project change is picked up {@link TERRAIN_DEBOUNCE_MS} after the last edit; a
@@ -87,7 +95,10 @@ export interface TerrainFilesState {
   readonly facts: TerrainFacts;
   /** The project's files. */
   readonly project: WorldgenFileMap;
-  /** Vanilla's files, or `null` without the jar cache. */
+  /**
+   * Vanilla's files, or `null` without the jar cache; MCSuperMods' stand-ins when {@link standIns}
+   * is not empty.
+   */
   readonly vanilla: WorldgenFileMap | null;
   /** A key for {@link vanilla} (the version it came from), `null` with it. */
   readonly vanillaKey: string | null;
@@ -96,9 +107,19 @@ export interface TerrainFilesState {
    * a vanilla file shows the set-up banner (ADR 0119 D10).
    */
   readonly needsSetUp: boolean;
+  /**
+   * The Minecraft ids read from MCSuperMods' stand-ins (no vanilla files and the project's files
+   * name them), in the facts' order; empty otherwise (B938).
+   */
+  readonly standIns: readonly string[];
   /** The hash of the project files, the vanilla key and the facts. */
   readonly filesHash: string;
   readonly problems: readonly TerrainFileProblem[];
+}
+
+/** True when `state` carries Minecraft's own files (not none, and not the stand-ins). */
+export function hasVanillaFiles(state: TerrainFilesState): boolean {
+  return state.vanilla !== null && state.standIns.length === 0;
 }
 
 /** The engine's facts from the target's fact, or empty lists on a target without it. */
@@ -225,6 +246,21 @@ function listsKey(lists: ResolvedBiomeListsView): string {
     .join(',');
 }
 
+/**
+ * MCSuperMods' stand-ins for the Minecraft ids `project` names (`stand-ins.ts`), or `null` when it
+ * names none or the target has no designer facts. The module is loaded here, on demand.
+ */
+async function standInsFor(
+  project: WorldgenFileMap,
+  target: Target,
+): Promise<{ ids: readonly string[]; files: WorldgenFileMap } | null> {
+  const { standInFiles, standInsNamed } = await import('./stand-ins');
+  const ids = standInsNamed(project, target);
+  if (ids.length === 0) return null;
+  const files = standInFiles(target);
+  return files === null ? null : { ids, files };
+}
+
 /** Options of {@link TerrainFiles}. */
 export interface TerrainFilesOptions {
   /** Called with each new set of files (not when the hash is the same). */
@@ -286,12 +322,20 @@ export class TerrainFiles {
       const projectFiles = await this.#projectFiles(project, target, facts);
       const vanilla = await vanillaAsk;
       if (this.#disposed || generation !== this.#generation) return this.#current;
+      const map = projectFiles.map;
+      // Without vanilla's files, MCSuperMods' stand-ins for the ids the project names (B938).
+      const standIn =
+        vanilla === null && facts.dataFolders.length > 0 && Object.keys(map).length > 0
+          ? await standInsFor(map, target)
+          : null;
+      if (this.#disposed || generation !== this.#generation) return this.#current;
       const lists = vanilla?.resolvedBiomeLists ?? null;
       const vanillaKey =
         vanilla === null
-          ? null
+          ? standIn === null
+            ? null
+            : `stand-ins:${target.id}`
           : `${target.id}:${vanilla.version}:${lists === null ? 'no-lists' : `lists-${listsKey(lists)}`}`;
-      const map = projectFiles.map;
       const filesHash = hashText(
         `${vanillaKey ?? 'none'}:${vanilla?.fileCount ?? 0}|${stableKey(facts)}|${stableKey(map)}`,
       );
@@ -301,9 +345,10 @@ export class TerrainFiles {
         target,
         facts,
         project: map,
-        vanilla: vanilla === null ? null : vanillaFiles(vanilla),
+        vanilla: vanilla === null ? (standIn?.files ?? null) : vanillaFiles(vanilla),
         vanillaKey,
         needsSetUp: vanilla === null && facts.dataFolders.length > 0,
+        standIns: standIn?.ids ?? [],
         filesHash,
         problems: projectFiles.problems,
       };

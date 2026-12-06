@@ -107,6 +107,7 @@ import type {
 import { SET_UP_WORDS } from '../terrain/controls';
 import type { TerrainFilesState, WorldgenSession } from '../terrain/files';
 import { type MarkerStart, markerStarts, structureMarkers } from '../terrain/markers';
+import { STAND_IN_NOTE } from '../terrain/stand-in-note';
 import { AmbientParticles } from './ambient';
 import { PortalHums, type ReadProjectAsset, type SoundOut, TryItEffects } from './effects';
 import { assembledNotes, generatedNotes } from './grounds';
@@ -1282,7 +1283,8 @@ export class GeneratedGround {
     void this.#run('edit', { kind: 'keep' });
   }
 
-  #notes(state: TerrainFilesState, summary: WorldSummary | null): string[] {
+  /** The ground's notes; `drawn` false when the set-up banner shows instead of land. */
+  #notes(state: TerrainFilesState, summary: WorldSummary | null, drawn = true): string[] {
     const dimension = dimensionOf(state, this.spec.source);
     const end =
       this.spec.source.dimension.replace(/^minecraft:/, '') === 'the_end' ||
@@ -1296,7 +1298,9 @@ export class GeneratedGround {
       cutAtTop: this.#cutTop,
       problems: state.problems,
     });
-    return [...new Set([...lines, ...this.#pieceNotes])];
+    // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B938).
+    const standIns = drawn && state.standIns.length > 0 ? [STAND_IN_NOTE] : [];
+    return [...new Set([...standIns, ...lines, ...this.#pieceNotes])];
   }
 
   /**
@@ -1479,7 +1483,7 @@ export class GeneratedGround {
     }
     if (!live()) return;
     if (state.needsSetUp && needsVanillaFile(summary)) {
-      this.#set({ summary, notes: this.#notes(state, summary) });
+      this.#set({ summary, notes: this.#notes(state, summary, false) });
       this.#fail('needsSetUp', SET_UP_WORDS);
       return;
     }

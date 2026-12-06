@@ -4,8 +4,11 @@
  * examples, is lowered with the real built-in plugins for both targets, and `@msm/terrain`'s
  * engine builds the World Type's overworld from the project files alone (vanilla files `null`).
  * Nothing is left out (`unsupported()` is empty) except, for "Like the overworld", the vanilla
- * noise settings it names by id, which needs the jar. The pictures are checked too: islands have
- * land and sea, mountains rise high, caves have rock and air below a roof, an empty sky is air.
+ * noise settings it names by id, which needs the jar, and for the example Four Climes the seven
+ * Minecraft ids a design of its own names, which the live map reads from MCSuperMods' stand-ins
+ * without the jar (B938; drawn in `test/world-designer/stand-ins-preview.test.ts`). The pictures
+ * are checked too: islands have land and sea, mountains rise high, caves have rock and air below a
+ * roof, an empty sky is air.
  * The worldgen plugin's world templates, one file each, name the vanilla surface noise by id and
  * so need the jar for everything but the empty sky; nothing else is left out.
  */
@@ -211,13 +214,16 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         const world = worldOf(await filesOf(bundle, target), sourceOf(bundle), target);
         if (example.id === 'example_world_four_climes') {
           // The World designer's Blank preset (B924) names vanilla's aquifer noises, bedrock
-          // floor and ore vein rules by id, so only those need the jar.
+          // floor and ore vein rules by id, so on their own the files need those of the jar.
           expect(
             world
               .unsupported()
               .every((entry) => entry.kind === 'file' && /\/minecraft:/.test(entry.type)),
             example.id,
           ).toBe(true);
+          // Without the jar the live map and Try it read MCSuperMods' stand-ins for exactly
+          // those ids (`terrain/files.ts`, B938), and then nothing is missing: drawn in
+          // `test/world-designer/stand-ins-preview.test.ts` (this file cannot import the renderer).
           continue;
         }
         expect(world.unsupported(), example.id).toEqual([]);

@@ -15814,3 +15814,20 @@ Next: none.
 
 **Next**
 - Orchestrator: whether the stand-ins should also serve `terrain/files.ts` (the preview panel and Try it) for a world design, with the same note there (a free reserve, B938 or B939); the ADR's Close section still lists B937 as not run.
+
+## 2026-12-06 — executor — B938 stand-ins for Walk in it and the preview
+
+**What**
+- B937's stand-ins now serve Try it's **My world generation** (Walk in it) and the preview panel's world map, which read the project's files through `app/src/renderer/src/terrain/files.ts`. `stand-ins.ts` moved from `studios/world-designer/` to `app/src/renderer/src/terrain/stand-ins.ts` (one source; the designer's `design-files.ts` imports it there), and its note to a small module of its own, `terrain/stand-in-note.ts` (`STAND_IN_NOTE`, re-exported by `stand-ins.ts`), so the views that show the note do not carry the stand-ins.
+- `TerrainFiles.refresh`: when vanilla's files are absent (the target has the fact) and the project's lowered files name any of the seven ids (found by value, `standInsNamed`), the stand-ins go in vanilla's place, `TerrainFilesState.standIns` lists them and the worker key is `stand-ins:<target>`; `needsSetUp` stays true, so anything else of Minecraft's still shows the set-up banner and the views keep looking for the folder. The stand-ins module is loaded by a dynamic import only then. With vanilla's files the state is what it was (the same files, key and hash). New `hasVanillaFiles(state)`.
+- Try it (`tryit/session-source.ts`): the ground's notes start with the note when it was drawn with stand-ins (not while the set-up banner shows); `GroundPicker.tsx` adds `data-stand-ins` to `tryit-generated-state`. The preview panel's map (`terrain/WorldMap.tsx`): the note first among the notes and `data-stand-ins` on `terrain-state`; **Compare with vanilla** treats the stand-ins as no vanilla (it still asks for the folder).
+- Tests: new `app/test/world-designer/stand-ins-preview.test.ts` (8 on both targets: Blank's state through `TerrainFiles` with no jar has the stand-ins, its key, `needsSetUp` and draws with nothing missing, land and sea; Four Climes draws; the Islands preset gets none and its hash is the old formula; with vanilla's files no stand-ins and the old key and hash); `generated-ground.test.ts` one more (the note first and the land made with stand-ins, absent without); `world-flows-preview.test.ts` comments for Four Climes (it cannot import the renderer under `tsconfig.node.json`, so the drawing is in the new file); `TerrainFilesState` literals gain `standIns: []`. The e2e `world-designer-path` walks in on Blank itself (no switch to Islands) and checks `data-stand-ins` yes and the note in `tryit-generated-notes`.
+- Words: `docs/guide/world-designer.md`, `try-it.md`, `live-world.md`; ADR 0139 an "Amended 2026-12-06 (B938)" line under D3 and the Close section (D3's outcome, L7, F2, the e2e note, the reserves, the Status); CHANGELOG `[Unreleased]`.
+- Checked: app `test/world-designer`, `test/world-flows-*`, `test/components/tryit`, `test/components/terrain`, `test/components/preview`, `creator-world-map` 84 files, 621 tests; `@msm/terrain` 579 (9 skipped); `pnpm typecheck`; `pnpm lint`; e2e `world-designer-path` four times green under `xvfb-run -a` after `pnpm --filter @msm/app build` (2 tests each; drag medians 94 to 114 ms). First paint from an empty `app/out`: 5,658,232 bytes (was about 5,658,196; the stand-ins are lazy chunks).
+
+**Decisions**
+- `needsSetUp` keeps meaning "Minecraft's real files are absent": the banner still decides by the world's missing files, and the five-second recheck finds the folder once it is set up. `vanilla` carries the stand-ins (the worker and the views need no new path); `standIns` and `hasVanillaFiles` tell them apart where it matters (Compare with vanilla).
+- The showcase's clip files (`showcase/clip-player.ts`) get no stand-ins (`standIns: []`): outside the brief.
+
+**Next**
+- Orchestrator: the in-app look at Walk in it and the preview panel on Blank without the Minecraft folder; reserve B939 stays free.

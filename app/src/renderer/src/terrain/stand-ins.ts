@@ -1,26 +1,27 @@
 /**
  * MCSuperMods' own stand-ins for the seven Minecraft ids a design of its own names (ADR 0139 D3
- * as amended by B937; finding F2): the bedrock floor rule (`designer.bedrockFloorRule`), the two
- * ore vein rules (`oreVeinRules`) and the four aquifer noises (`aquiferNoises`). A design lowers
- * to those ids unchanged (its files and the game are untouched); only the designer's map, and
- * only when the user's Minecraft files are absent, reads these stand-ins in their place, so a
- * design of its own draws without the Minecraft folder. With the folder the real files are read
- * exactly as before and nothing here is used.
+ * as amended by B937 and B938; finding F2): the bedrock floor rule (`designer.bedrockFloorRule`),
+ * the two ore vein rules (`oreVeinRules`) and the four aquifer noises (`aquiferNoises`). A design
+ * lowers to those ids unchanged (its files and the game are untouched); only the previews, and only
+ * when the user's Minecraft files are absent, read these stand-ins in their place, so a design of
+ * its own draws without the Minecraft folder: the World designer's map (`design-files.ts`
+ * `prepareDesign`, B937) and, through `files.ts` `TerrainFiles`, the preview panel's world map and
+ * Try it's **My world generation** (B938). With the folder the real files are read exactly as
+ * before and nothing here is used.
  *
  * Nothing here is Minecraft's data: every number below was chosen by MCSuperMods for the preview
  * (the bedrock floor a plain gradient over the bottom five layers, as the flows write their own;
  * the aquifer noises one or two octaves each; the ore veins ridges of one stand-in noise in a band
- * of heights). The map says so in a note when it draws with them ({@link STAND_IN_NOTE}).
+ * of heights). The views say so in a note when they draw with them (`stand-in-note.ts`).
  *
- * The ids come from the target's facts (`worldgen.designer`), never written here.
+ * The ids come from the target's facts (`worldgen.designer`), never written here. Kept out of first
+ * paint: `files.ts` imports this module only when it is needed.
  */
 
 import type { Target } from '@msm/plugin-api';
-import type { WorldgenFileMap } from '../../terrain/client';
+import type { WorldgenFileMap } from './client';
 
-/** The note under the map when stand-ins were drawn. */
-export const STAND_IN_NOTE =
-  "Approximate without your Minecraft folder: the bedrock floor, the ore veins and the water underground are MCSuperMods' stand-ins for Minecraft's own. Set up your Minecraft folder in Settings to draw them as the game makes them.";
+export { STAND_IN_NOTE } from './stand-in-note';
 
 /** The folders the stand-ins live in (as the engine's `FOLDERS`). */
 const NOISE_FOLDER = 'worldgen/noise';

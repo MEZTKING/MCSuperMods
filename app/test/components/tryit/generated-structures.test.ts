@@ -83,6 +83,7 @@ function link(project: WorldgenFileMap): {
     vanilla: null,
     vanillaKey: null,
     needsSetUp: false,
+    standIns: [],
     filesHash: 'h0',
     problems: [],
   };
