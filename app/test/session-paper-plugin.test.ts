@@ -108,6 +108,18 @@ describe('ProjectSession: Export as a Paper plugin (B788)', () => {
     expect(entries.some((path) => path.startsWith('msm_pack/data/msm_examples/'))).toBe(true);
   });
 
+  it('builds the jar for Play with friends without asking where to save it (B789)', async () => {
+    const { session, calls } = await paperSession();
+    const built = await session.buildPaperPlugin();
+    expect(built.report.ok).toBe(true);
+    expect(built.fileName).toBe((await session.paperPluginPreview()).fileName);
+    expect(built.data).toBeDefined();
+    expect(Object.keys(unzipSync(built.data ?? new Uint8Array()))).toContain(
+      'msm/paper/index.json',
+    );
+    expect(calls.saved).toEqual([]);
+  });
+
   it('turns a missing Paper runtime into export.paper.runtime-missing and writes nothing', async () => {
     const { session, calls } = await paperSession({ runtime: null });
     const result = await session.exportPaperPlugin();

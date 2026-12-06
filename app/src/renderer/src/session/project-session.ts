@@ -3378,15 +3378,13 @@ export class ProjectSession {
   }
 
   /**
-   * Exports the open mod as one Paper plugin jar (`paper-plugin`, ADR 0134 D2; B788) and asks
-   * where to save it as `<mod id>-<version>-paper.jar`. The exporter is loaded by `import()`.
-   * Every error blocks, as for the Fabric mod jar; nothing is asked or written then. A target
-   * without Paper facts is `export.no-paper-target`; no Paper runtime from main (`null` from
-   * `exports.paperRuntimeJar`, or a host without it) is `export.paper.runtime-missing`.
+   * Builds the open mod's Paper plugin jar in memory, as {@link exportPaperPlugin} writes it, without
+   * asking where to save it: Play with friends puts it in a local Paper server's `plugins/`
+   * (B789). `data` is absent when an error blocked the jar.
    *
    * @throws Error If no project is open.
    */
-  async exportPaperPlugin(): Promise<ExportResult> {
+  async buildPaperPlugin(): Promise<{ report: ExportResult; fileName: string; data?: Uint8Array }> {
     const paper = await import('@msm/exporters/paper-plugin');
     const platform = this.#platform;
     let fileName: string | undefined;
@@ -3415,13 +3413,29 @@ export class ProjectSession {
         };
       },
     );
-    if (!report.ok) return report;
+    const name = fileName ?? 'paper-plugin.jar';
+    if (!report.ok) return { report, fileName: name };
     const written = sink.files();
-    if (written.size === 0) return report;
+    if (written.size === 0) return { report, fileName: name };
     const data = createZipBytes([...written].map(([path, bytes]) => ({ path, data: bytes })));
-    const location = await platform.dialogs.saveFile({
+    return { report, fileName: name, data };
+  }
+
+  /**
+   * Exports the open mod as one Paper plugin jar (`paper-plugin`, ADR 0134 D2; B788) and asks
+   * where to save it as `<mod id>-<version>-paper.jar`. The exporter is loaded by `import()`.
+   * Every error blocks, as for the Fabric mod jar; nothing is asked or written then. A target
+   * without Paper facts is `export.no-paper-target`; no Paper runtime from main (`null` from
+   * `exports.paperRuntimeJar`, or a host without it) is `export.paper.runtime-missing`.
+   *
+   * @throws Error If no project is open.
+   */
+  async exportPaperPlugin(): Promise<ExportResult> {
+    const { report, fileName, data } = await this.buildPaperPlugin();
+    if (!report.ok || data === undefined) return report;
+    const location = await this.#platform.dialogs.saveFile({
       title: 'Export as a Paper plugin',
-      defaultName: fileName ?? 'paper-plugin.jar',
+      defaultName: fileName,
       filters: [{ name: 'Paper plugin', extensions: ['jar'] }],
       data,
     });
