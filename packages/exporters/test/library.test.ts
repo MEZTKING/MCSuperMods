@@ -50,6 +50,7 @@ import {
 } from '@msm/core';
 import type {
   ContentBundle,
+  Element,
   ExampleProject,
   Exporter,
   Json,
@@ -1512,6 +1513,35 @@ function isMachine(data: Json): boolean {
   }
 }
 
+/**
+ * Each game id a main lobby lists and the first main lobby that lists it, as the main lobby's
+ * expander (`listedGames` in `@msm/plugin-games`) reads the saved project (B903).
+ */
+function heldGames(project: Project): Map<string, string> {
+  const held = new Map<string, string>();
+  for (const namespace of project.namespaces) {
+    for (const element of namespace.elements) {
+      if (element.kind !== 'msm:main_lobby') continue;
+      const games = (element.data as { games?: unknown } | null)?.games;
+      if (!Array.isArray(games)) continue;
+      for (const entry of games) {
+        const game = (entry as { game?: unknown } | null)?.game;
+        if (typeof game === 'string' && !held.has(game)) held.set(game, element.id);
+      }
+    }
+  }
+  return held;
+}
+
+/** A game a main lobby lists with its `behind` written, as the expander writes it (B903). */
+function asHeld(element: Element, held: ReadonlyMap<string, string>): Element {
+  const lobby = held.get(element.id);
+  if (element.kind !== 'msm:game' || lobby === undefined) return element;
+  if (typeof element.data !== 'object' || element.data === null || Array.isArray(element.data))
+    return element;
+  return { ...element, data: { ...element.data, behind: lobby } };
+}
+
 function projectRegistryIds(
   project: Project,
   target: TargetFacts = DEFAULT_BUNDLE.target,
@@ -1531,14 +1561,17 @@ function projectRegistryIds(
   for (const [registry, list] of Object.entries(batch2)) {
     for (const id of list) add(registry, id);
   }
+  const held = heldGames(project);
   for (const namespace of project.namespaces) {
     for (const element of namespace.elements) {
       const kind = registry.get(element.kind);
       const name = kind?.registry ?? element.kind.replace(/^minecraft:/, '');
       // The ids the games lowering writes (B551b): functions, function tags, predicates, the
       // world type and sky biome, and the objective, team, entity tag and boss bar names the
-      // mcfunction checker takes (`GAMES_CHECKER_CATEGORIES`).
-      for (const [category, list] of Object.entries(gamesGeneratedIds(element))) {
+      // mcfunction checker takes (`GAMES_CHECKER_CATEGORIES`). A game a main lobby lists is
+      // held (its `choose` and `release`, its own round objective), as the main lobby's
+      // expander makes it on the lowered copy (B903).
+      for (const [category, list] of Object.entries(gamesGeneratedIds(asHeld(element, held)))) {
         for (const id of list) add(category, id);
       }
       if (name.includes(':')) continue;

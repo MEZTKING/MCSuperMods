@@ -1,6 +1,5 @@
 {
   "data": {
-    "behind": "msm_examples:example_main_lobby",
     "lobby": {
       "spawn": [
         64,

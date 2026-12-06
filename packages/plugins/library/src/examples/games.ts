@@ -523,12 +523,10 @@ export const gameKindExamples: readonly ExampleProject[] = Object.freeze([
       const tagPad = rl(namespace, 'example_main_lobby/pad_tag');
       const racePad = rl(namespace, 'example_main_lobby/pad_dash');
       const lobbyId = rl(namespace, 'example_main_lobby');
-      // `behind` is what the main lobby's expander writes from its list; it is written here too
-      // so the saved games already say so (the function checker reads the saved project).
+      // No `behind`: the main lobby's expander writes it from the list on the lowered copies.
       const game = (name: string, spawn: [number, number, number]): Json => ({
         type: 'custom',
         name,
-        behind: lobbyId,
         players: { min: 1, max: 16 },
         round: {
           kind: 'rounds',
