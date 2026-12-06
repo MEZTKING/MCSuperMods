@@ -14179,3 +14179,28 @@ Next:
 - B891 parity: a 3-round match won 2 to 1, a player with no choice given the default kit, `series` on an endless game refused by `games.series.needs-rounds`.
 - B893 search words: "one on one", "1v1", "choose a kit" (the queries "duels" and "best of three" were moved to `starter:duels` here).
 - Screenshots at scale 2 of the two sections (e2e) were not taken.
+## 2026-12-05 — executor — B890 Follow-ups on this ground
+
+**What**
+- Item 1: Try it plays a game type's example in the mod's place. A new Try it request kind `example` lowers the library example in memory (as the showcase does) and plays its round. The mod's own files are left alone, and the banner offers **Back to my mod** to put them back (`tryit-store.ts`, `play-request.ts`, `TryItView.tsx`).
+- Item 2: the round view spreads players who stand together over rings and moves labels that would overlap (`sceneMarks` in `round-play.ts`). A Lifesteal round ends on its hearts: the last frames keep the hearts from the last frame of play.
+- Item 3: under a vanishing floor no tool field is offered; a sentence says the floor goes by itself. Secret roles say the open roles win together. Places show X/Y/Z once under a named legend. Item names write TNT in capitals.
+- Item 4: an endless course with no winner gets the info `games.checkpoints.no-winner`. The lobby's board check knows that a game which keeps best times sets its board, and it finds an objective by its id as a whole word.
+- Item 5: Turn into a function keeps "only if the one before worked" by a stored result. The line before a conditional one stores its result in `<ns>:msm_chain`, and the conditional line runs `unless data storage ... {ok:0}`. Without the target's forms, the old comment stays.
+- Item 6: no change was needed. The floor was already toolless under a vanishing floor; item 3's form follows it.
+- Item 7: the floor's `block_drops` and the checkpoints' `immediate_respawn` are recorded at start and put back as found by each mechanic's `hand_back`. `putBackRule` gains `unrecorded: 'leave'`. In @msm/sim, a `gamerule` query for a rule never set answers vanilla's value (`VANILLA_RULE_DEFAULTS`).
+- Item 8: a test that the main lobby's expander keeps a mine's corners when it takes `behind` away.
+- Item 9: `ROOM_BELOW` is exported from `rounds/run.ts` and used by Capture the flag.
+- Item 10: Try it's `gamesProjectOf` gives a game's mines their corners and ore templates, so Prison plays there.
+- Goldens changed (item 7 only):
+  - `b726_pattern` and `b726_spleef` (games, both targets);
+  - the parkour, spleef and tnt-run community games jar hashes (exporters, both targets).
+
+**Decisions**
+- Vanilla's game rule defaults are a measured table in @msm/sim, identical on both built-in targets (B880 K46). They belong in a target fact; the plugin API has none yet.
+- The Structure Studio's own Turn into a function button (`CommandBlocksSection.tsx`) was outside the brief's files and still writes the comment.
+
+**Next**
+- A plugin API `GameRuleFacts` defaults field to replace the sim's table.
+- The Structure Studio's Turn into a function should pass the target's facts and a storage.
+- The exporters test `library.test.ts` "per-kind example" lacks `msm:main_lobby` (it failed before this brief).
