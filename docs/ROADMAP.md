@@ -1159,7 +1159,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 
 ### Paper server plugins (ADR 0134, `docs/PLAN-paper.md`, 2026-11-23)
 
-- [ ] B780 Spike: Paper for game modes (wave C0; Opus, high)
+- [x] B780 Spike: Paper for game modes (wave C0; Opus, high)
 - [ ] B781 Scaffold (wave C1; Opus, medium)
 - [ ] B782 Plugin API 1.28.0 and the Paper facts (wave C1; Opus, medium)
 - [ ] B783 Paper runtime 1: the pack and the commands (wave C2; Opus, high)
