@@ -271,6 +271,8 @@ The ROADMAP's section "Paper server plugins" has one checkbox per brief and part
 
 ## 10. Notes from implementation
 
+- **Added at B782's merge:** `tools/new-target/verify.ts` (`FACT_CLASSES`, `GROUPS`) does not know `paper`: make it a group with its members classed `U` (from Fill), so `--from mc-26.3` does not copy 26.3's Paper facts onto a new version.
+
 (The main session appends each executor's "Notes for the plan" here.)
 
 ### The refresh of 2026-12-06 (orchestrator)
