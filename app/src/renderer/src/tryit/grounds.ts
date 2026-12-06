@@ -22,7 +22,7 @@
  * preferences (`store/preferences.ts`): per user of this computer, never in the project.
  */
 
-import type { Project } from '@msm/plugin-api';
+import type { Json, Project } from '@msm/plugin-api';
 import {
   AREA_KIND,
   type AssembledGround,
@@ -54,6 +54,7 @@ import {
 import { create } from 'zustand';
 import type { TryItAreaCentre, TryItWorldArea, TryItWorldInfo } from '../../../shared/platform';
 import { thingWords } from '../components/thing-picker/thing-sources';
+import { mineTemplatesOf, withMineCorners } from '../gamehub/rounds/prison';
 import { useUiStore } from '../store/ui-store';
 import type { TerrainFacts, TerrainSource, Unsupported, WorldSummary } from '../terrain/client';
 import { presetDimensions, withNamespace } from '../terrain/hosts';
@@ -227,7 +228,12 @@ export function projectHasGames(project: Project | null | undefined): boolean {
   );
 }
 
-/** The project's games elements and structure templates, as `@msm/sim` reads them. */
+/**
+ * The project's games elements and structure templates, as `@msm/sim` reads them. A game's mines
+ * get their corners from their areas as the plugin's project expander gives them (and as the
+ * Studio's `round-play.ts` does), and their ore templates are added as the lowering writes them
+ * (B888), so Prison plays in Try it (B890).
+ */
 export function gamesProjectOf(project: Project | null | undefined): GamesProject {
   const elements: GamesElement[] = [];
   const templates = new Map<string, StructureTemplateBlocks>();
@@ -241,8 +247,35 @@ export function gamesProjectOf(project: Project | null | undefined): GamesProjec
       }
     }
   }
-  return { elements, templates };
+  const withMines = withMineBoxesOf(elements);
+  for (const [id, template] of mineTemplatesOf(withMines)) {
+    if (!templates.has(id)) templates.set(id, template);
+  }
+  return { elements: withMines, templates };
 }
+
+/** `elements` with each game's mines given their areas' corners where they have none. */
+function withMineBoxesOf(elements: readonly GamesElement[]): GamesElement[] {
+  const areas = new Map<string, { readonly from?: Json; readonly to?: Json }>();
+  for (const one of elements) {
+    if (one.kind === AREA_KIND && isJsonRecord(one.data)) areas.set(one.id, one.data);
+  }
+  return elements.map((one) => {
+    if (one.kind !== GAME_KIND || !isJsonRecord(one.data)) return one;
+    const mechanics = one.data.mechanics;
+    if (!Array.isArray(mechanics)) return one;
+    let changed = false;
+    const next = mechanics.map((mechanic) => {
+      const copied = withMineCorners(mechanic, (id) => areas.get(id));
+      if (copied !== mechanic) changed = true;
+      return copied;
+    });
+    return changed ? { ...one, data: { ...one.data, mechanics: next } } : one;
+  });
+}
+
+const isJsonRecord = (value: Json): value is { readonly [key: string]: Json } =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The project's buildings the structure ground offers, in plain words. */
 export function groundBuildings(games: GamesProject): { id: string; label: string }[] {
