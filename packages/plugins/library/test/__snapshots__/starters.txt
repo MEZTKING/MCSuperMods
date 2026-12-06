@@ -87,7 +87,10 @@ build-battle        content   yes     -         creative
 parkour             content   yes     -         course
 survival-games      content   yes     -         battle
 uhc                 content   yes     -         survival
+capture-the-flag    content   yes     -         team
+king-of-the-hill    content   yes     -         team
 duels               content   yes     -         battle
+prison              content   yes     -         economy
 skyblock            content   yes     games     survival
 one-block           content   yes     games     survival
 sky-islands         content   yes     games     -
