@@ -14600,3 +14600,19 @@ from `comparator.otherBlocks`, replace the shelf and item frame lines of `compar
 the measured rules (a fact for the shelf's one bit a slot, the frame's rotation plus one through a
 solid block, facing the comparator's way), and let the engine read them; item frames as things in
 the sim would close `item_frame_reading`.
+
+## 2026-12-06 — executor — Redstone part shapes in Try it
+
+**What**
+- `@msm/sim`: vanilla redstone parts keep their prop type but now have the game's shapes by their state. `blocks/catalogue.ts` marks a vanilla block found in `TargetFacts.redstone.parts` with `vanillaPart` (its family and id), also for a state met before `blockFor`; `blocks/shapes.ts` gives each family an outline and a collision: dust (dot and arms, up the wall for `up`), standing and wall torches, levers on floor, wall and ceiling, buttons and plates (the existing type shapes), repeaters and comparators (2 pixels), daylight detectors (6), doors, trapdoors and fence gates (open or shut panels), pistons (extended base), piston heads, moving pistons (nothing), hoppers (hollow bowl to walk in), trapped chests, tripwire and hooks, lightning rods, detector, powered and activator rails (flat or sloped), sculk sensors, bells and honey blocks. Nothing collides with dust, torches, levers, buttons, plates, tripwire, hooks or rails.
+- `test/blocks/part-shapes.test.ts` (7 tests, both targets): the walk-through parts, the thin walls, levers, torches and dust turned by state, doors, trapdoors and gates, pistons and hoppers, a wall lever leaving the cell open, and the Try it player walking east over two dust and onto a stone pressure plate, which the engine powers and which lights a lamp beside it.
+- Checked: `@msm/sim` vitest (81 files, 1478 tests), the app's tryit and showcase tests (513), `pnpm typecheck`, `pnpm lint`.
+
+**Decisions**
+- Sizes read by eye (wall torch, tripwire hook, short piston head, bells) carry "verify at implementation" comments.
+- Plain `minecraft:rail` is not in the redstone facts, so it stays a full-cube prop; naming it here would put a vanilla name in the package.
+- Shelves, copper golem statues, crafters and the other full blocks keep the full cube.
+
+**Next**
+- Plain rails (and other non-part thin vanilla props: carpets, snow layers, flowers) still collide as whole blocks; they need a shape source in `TargetFacts` first.
+- The app's Try it e2e can now walk onto a plate.

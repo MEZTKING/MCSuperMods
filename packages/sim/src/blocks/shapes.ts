@@ -243,6 +243,180 @@ function portalBoxes(state: BlockState): readonly Box[] {
   return prop(state, 'axis') === 'z' ? boxes([6, 0, 0, 10, 16, 16]) : boxes([0, 0, 6, 16, 16, 10]);
 }
 
+// Vanilla redstone parts (B910's finding). Try it keeps them as props, but a player walks over dust and
+// onto plates, and points past a lever at the block behind it, as in the game. The boxes are
+// MSM's own reading of the outlines and walls a player sees in the game (clean room), in pixels,
+// written facing north and turned to the state's facing; a size marked "verify at
+// implementation" is a best reading, not yet measured against the game.
+
+/** Redstone dust: a one-pixel dot with arms to its connected sides and up the wall of an `up` side. */
+function dustBoxes(state: BlockState): readonly Box[] {
+  const out: PixelBox[] = [[3, 0, 3, 13, 1, 13]];
+  for (const side of HORIZONTALS) {
+    const value = prop(state, side);
+    if (value === 'side' || value === 'up') out.push(onSide(side, [3, 0, 0, 13, 1, 3]));
+    if (value === 'up') out.push(onSide(side, [3, 0, 0, 13, 16, 1]));
+  }
+  return boxes(...out);
+}
+
+/** Torches: a stick in the middle of the floor, or leaning out from the wall it faces away from. */
+function torchBoxes(state: BlockState, wall: boolean): readonly Box[] {
+  if (!wall) return boxes([6, 0, 6, 10, 10, 10]);
+  // Facing north, it hangs on the block to its south (verify at implementation).
+  return boxes(onSide(horizontalOf(state), [5.5, 3, 11, 10.5, 13, 16]));
+}
+
+/** Levers: a 6 by 8 base, 6 pixels out, on a floor, ceiling or wall (the handle has no box). */
+function leverBoxes(state: BlockState): readonly Box[] {
+  const facing = horizontalOf(state);
+  const face = prop(state, 'face') ?? 'wall';
+  // On a wall facing north, the base lies against the block to its south.
+  if (face === 'wall') return boxes(onSide(facing, [5, 3, 10, 11, 13, 16]));
+  const alongZ = facing === 'north' || facing === 'south';
+  const [x1, x2, z1, z2] = alongZ ? [5, 11, 4, 12] : [4, 12, 5, 11];
+  return face === 'ceiling' ? boxes([x1, 10, z1, x2, 16, z2]) : boxes([x1, 0, z1, x2, 6, z2]);
+}
+
+/** Pistons: a full block, or, extended, the base without the head's four pixels. */
+function pistonBoxes(state: BlockState): readonly Box[] {
+  if (prop(state, 'extended') !== 'true') return [FULL_CUBE];
+  return boxes(facingTurn(prop(state, 'facing') ?? 'north')([0, 0, 4, 16, 16, 16]));
+}
+
+/** A piston head: the 4-pixel plate and the 4-pixel arm back through its block. */
+function pistonHeadBoxes(state: BlockState): readonly Box[] {
+  const turn = facingTurn(prop(state, 'facing') ?? 'north');
+  // A short head (still moving out) has an arm 4 pixels shorter (verify at implementation).
+  const armEnd = prop(state, 'short') === 'true' ? 12 : 16;
+  return boxes(turn([0, 0, 0, 16, 16, 4]), turn([6, 6, 4, 10, 10, armEnd]));
+}
+
+/** Hoppers: the bowl, the middle and the spout towards the facing; the bowl hollow to walk in. */
+function hopperBoxes(state: BlockState, collision: boolean): readonly Box[] {
+  const facing = prop(state, 'facing') ?? 'down';
+  const spout: PixelBox =
+    facing === 'down' ? [6, 0, 6, 10, 4, 10] : facingTurn(facing)([6, 4, 0, 10, 8, 4]);
+  const middle: PixelBox = [4, 4, 4, 12, 10, 12];
+  if (!collision) return boxes([0, 10, 0, 16, 16, 16], middle, spout);
+  return boxes(
+    [0, 10, 0, 16, 11, 16],
+    [0, 11, 0, 2, 16, 16],
+    [14, 11, 0, 16, 16, 16],
+    [2, 11, 0, 14, 16, 2],
+    [2, 11, 14, 14, 16, 16],
+    middle,
+    spout,
+  );
+}
+
+/** Tripwire string: low and thin when hooked up, a half block to point at when loose. */
+function tripwireBoxes(state: BlockState): readonly Box[] {
+  return prop(state, 'attached') === 'true'
+    ? boxes([0, 1, 0, 16, 2.5, 16])
+    : boxes([0, 0, 0, 16, 8, 16]);
+}
+
+/** Rails: two pixels flat, half a block on a slope. */
+function railBoxes(state: BlockState): readonly Box[] {
+  const shape = prop(state, 'shape') ?? '';
+  return boxes([0, 0, 0, 16, shape.startsWith('ascending') ? 8 : 2, 16]);
+}
+
+/** Bells: the frame on the floor, or the bell hung from a ceiling or one or two walls. */
+function bellBoxes(state: BlockState): readonly Box[] {
+  const facing = horizontalOf(state);
+  const alongZ = facing === 'north' || facing === 'south';
+  // Verify at implementation: the bell's boxes are read by eye.
+  switch (prop(state, 'attachment')) {
+    case 'ceiling':
+      return boxes([4, 4, 4, 12, 16, 12]);
+    case 'single_wall':
+      return boxes([4, 4, 4, 12, 13, 12], onSide(facing, [7, 13, 0, 9, 15, 13]));
+    case 'double_wall':
+      return boxes([4, 4, 4, 12, 13, 12], alongZ ? [7, 13, 0, 9, 15, 16] : [0, 13, 7, 16, 15, 9]);
+    default:
+      return boxes(alongZ ? [0, 0, 4, 16, 16, 12] : [4, 0, 0, 12, 16, 16]);
+  }
+}
+
+/** The outline of a vanilla redstone part in a state (B910's finding). */
+function partOutline(part: VanillaPartShape, state: BlockState): readonly Box[] {
+  switch (part.family) {
+    case 'dust':
+      return dustBoxes(state);
+    case 'torch':
+      return torchBoxes(state, part.block === 'redstone_wall_torch');
+    case 'repeater':
+    case 'comparator':
+      return boxes([0, 0, 0, 16, 2, 16]);
+    case 'piston':
+      if (part.block === 'piston_head') return pistonHeadBoxes(state);
+      if (part.block === 'moving_piston') return NO_BOXES;
+      return pistonBoxes(state);
+    case 'lever':
+      return leverBoxes(state);
+    case 'button':
+      return buttonBoxes(state);
+    case 'plate':
+      return plateBoxes(state);
+    case 'door':
+      return doorBoxes(state);
+    case 'trapdoor':
+      return trapdoorBoxes(state);
+    case 'fence_gate':
+      return gateBoxes(state, false);
+    case 'hopper':
+      return hopperBoxes(state, false);
+    case 'daylight_detector':
+      return boxes([0, 0, 0, 16, 6, 16]);
+    case 'trapped_chest':
+      return chestBoxes(state);
+    case 'tripwire':
+      if (part.block === 'tripwire_hook') {
+        // Facing north, it hangs on the block to its south (verify at implementation).
+        return boxes(onSide(horizontalOf(state), [5, 0, 10, 11, 10, 16]));
+      }
+      return tripwireBoxes(state);
+    case 'lightning_rod':
+      return boxes(facingTurn(prop(state, 'facing') ?? 'up')([6, 6, 0, 10, 10, 16]));
+    case 'rail':
+      return railBoxes(state);
+    case 'sculk_sensor':
+      return boxes([0, 0, 0, 16, 8, 16]);
+    case 'bell':
+      return bellBoxes(state);
+    default:
+      return [FULL_CUBE];
+  }
+}
+
+/** The boxes a vanilla redstone part stops the player with (B910's finding). */
+function partCollision(part: VanillaPartShape, state: BlockState): readonly Box[] {
+  switch (part.family) {
+    case 'dust':
+    case 'torch':
+    case 'lever':
+    case 'button':
+    case 'plate':
+    case 'rail':
+    case 'tripwire':
+      return NO_BOXES;
+    case 'piston':
+      // A moving piston's block is held by its moving blocks, which the preview does not collide.
+      return part.block === 'moving_piston' ? NO_BOXES : partOutline(part, state);
+    case 'fence_gate':
+      return gateBoxes(state, true);
+    case 'hopper':
+      return hopperBoxes(state, true);
+    case 'sticky':
+      // Honey is a pixel smaller on each side and the top, so things sink in and slide down it.
+      return part.block === 'honey_block' ? boxes([1, 0, 1, 15, 15, 15]) : [FULL_CUBE];
+    default:
+      return partOutline(part, state);
+  }
+}
+
 /** What the type shapes need to know about a block beyond its state. */
 export interface ShapeFacts {
   /** The block type. */
@@ -259,6 +433,16 @@ export interface ShapeFacts {
   readonly types3?: Types3Facts;
   /** A double chest (B519): the chest's own shape, joined to its other half. */
   readonly storage?: { readonly double: boolean };
+  /** A vanilla redstone part's family and block id without `minecraft:` (B910's finding). */
+  readonly vanillaPart?: VanillaPartShape;
+}
+
+/** Which vanilla redstone part a prop is, for its shape (B910's finding). */
+export interface VanillaPartShape {
+  /** The family in `TargetFacts.redstone.parts` (`dust`, `lever`, `plate`...). */
+  readonly family: string;
+  /** The block id without `minecraft:`. */
+  readonly block: string;
 }
 
 /**
@@ -292,6 +476,7 @@ function msmShapeBoxes(facts: ShapeFacts, state: BlockState): readonly Box[] {
 
 /** The outline of a block of a type in a state. */
 export function outlineBoxes(facts: ShapeFacts, state: BlockState): readonly Box[] {
+  if (facts.vanillaPart !== undefined) return partOutline(facts.vanillaPart, state);
   if (facts.shapeBoxes !== undefined) return msmShapeBoxes(facts, state);
   if (isType2(facts.type)) return types2Outline(facts.type, facts.types2, state);
   if (isType3(facts.type)) return types3Outline(facts.type, facts.types3, state);
@@ -333,6 +518,7 @@ export function outlineBoxes(facts: ShapeFacts, state: BlockState): readonly Box
 
 /** The boxes a block of a type in a state stops the player with. */
 export function collisionBoxes(facts: ShapeFacts, state: BlockState): readonly Box[] {
+  if (facts.vanillaPart !== undefined) return partCollision(facts.vanillaPart, state);
   if (facts.shapeBoxes !== undefined) {
     return facts.shapeCollision === false ? NO_BOXES : msmShapeBoxes(facts, state);
   }

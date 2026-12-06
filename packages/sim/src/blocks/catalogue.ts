@@ -24,6 +24,7 @@ import {
   type PixelBox,
   type ShapeFacts,
   supportsCentre,
+  type VanillaPartShape,
 } from './shapes.js';
 import { types2Entries } from './types2/catalogue.js';
 import { isType2, type SimBlockType2, type Types2Facts } from './types2/facts.js';
@@ -563,7 +564,7 @@ export class BlockCatalogue implements BlockShapes {
     // engine runs it, so it gets no "prop for looks only" line.
     const part =
       this.target.redstone === undefined ? undefined : partProperties(this.target.redstone, id);
-    const block = propBlock(id, plainName(id), blockstate, part);
+    const block = propBlock(id, plainName(id), blockstate, part, this.vanillaPartOf(id));
     this.blocks.set(id, block);
     if (part === undefined && this.options.quietProps?.(id) !== true) {
       this.sayOnce(
@@ -573,6 +574,20 @@ export class BlockCatalogue implements BlockShapes {
       );
     }
     return block;
+  }
+
+  /**
+   * The redstone family of a vanilla part, for its shape (B910's finding): from `TargetFacts.redstone.parts`,
+   * `undefined` for any other block or without the facts.
+   */
+  private vanillaPartOf(id: string): VanillaPartShape | undefined {
+    const parts = this.target.redstone?.parts;
+    if (parts === undefined || !id.startsWith('minecraft:')) return undefined;
+    const block = id.slice('minecraft:'.length);
+    for (const [family, part] of Object.entries(parts)) {
+      if (part.blocks.includes(block)) return Object.freeze({ family, block });
+    }
+    return undefined;
   }
 
   /**
@@ -627,7 +642,10 @@ export class BlockCatalogue implements BlockShapes {
       return cached;
     }
     const block = this.blocks.get(state.name);
-    const facts: ShapeFacts = block ?? { type: 'prop' };
+    // A vanilla part not met through `blockFor` yet still takes its own shape (B910's finding).
+    const part = block === undefined ? this.vanillaPartOf(state.name) : undefined;
+    const facts: ShapeFacts =
+      block ?? (part === undefined ? { type: 'prop' } : { type: 'prop', vanillaPart: part });
     const shapes = this.isLiquid(state)
       ? { collision: NO_BOXES, outline: NO_BOXES }
       : { collision: collisionBoxes(facts, state), outline: outlineBoxes(facts, state) };
@@ -694,6 +712,7 @@ function propBlock(
     readonly properties: Record<string, readonly string[]>;
     readonly defaults: Record<string, string>;
   },
+  vanillaPart?: VanillaPartShape,
 ): CatalogueBlock {
   const table: PropertyTable = {};
   if (part !== undefined) {
@@ -712,6 +731,7 @@ function propBlock(
     opensByHand: false,
     hasBlockstate: blockstate !== undefined,
     origin: { elementId: id },
+    ...(vanillaPart === undefined ? {} : { vanillaPart }),
   });
 }
 
