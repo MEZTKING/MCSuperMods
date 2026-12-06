@@ -64,7 +64,7 @@ What each brief delivered:
 
 - **The goal (F13): MEASURE_F13.** From an open mod to a showroom contraption working in one of the mod's buildings in Try it; B739's method (the built app under `xvfb-run -a`, a throwaway Playwright script outside the repository, three runs); the bar is 5 clicks and no key presses. The path B911 wired: Help, **Redstone showroom…**, the card's **Put it in a building**, **Put it here**, **See it in Try it**.
 - **Parity (F13's second line):** `fixtures/redstone-parity/` plays 114 cases a version green on the game on both targets; the preview matches 98 of 114 on each (all 25 contraptions, the four R18 cases, `comparator_item_frame`, `shelf_reading` and 67 of the spike's other cases); the 16 others are named with their cause (quasi-connectivity and sticking, a lever dropping off a moved piston, things and weather, flowing water). The bar was every case the spike kept: every contraption the showroom shows is met.
-- **Size:** `app.asar` MEASURE_ASAR of 32 (stop line 31), B700's method; first paint MEASURE_PAINT of 6 (stop line 5.5; 5,683,621 bytes, 5.4 MB, at B911); renderer 19.2 MB of 21 (stop line 20.8) at B911.
+- **Size:** `app.asar` 28.6 MB of 32 (stop line 31), B700's method; first paint 5.4 MB of 6 (stop line 5.5; 5,683,621 bytes, 5.4 MB, at B911); renderer 19.2 MB of 21 (stop line 20.8) at B911.
 - **Cost** (B902, Node on the CI runner, median a tick): the showroom's worst contraption 0.018 ms (bar 0.2), the 48 by 48 dust stress 0.080 ms (bar 2), its switching ticks 0.54 ms (bar 1).
 
 ### The spike's answers (R1 to R24)
@@ -125,7 +125,7 @@ Further limits found while building (in `packages/sim/CLAUDE.md`): a lever on a 
 - `partProperties` is copied in `studios/structures/redstone-model.ts`: export it from `@msm/sim` instead.
 - An import cycle through the hub's `command-blocks-model.ts` (seen in review; untangle it when the file is next touched).
 - The yaw of `/tp` in Try it (seen in review; check the facing a `/tp` with a rotation leaves).
-- First paint is near its stop line (MEASURE_PAINT of 6, stop line 5.5): the target facts are in the first-paint chunk.
+- First paint is near its stop line (5.4 MB of 6, stop line 5.5): the target facts are in the first-paint chunk.
 - The lobby's start button and the Map tab's **Redstone in your map** have no e2e; `redstone-showroom-path` is still `test.fixme` (`WAITS_FOR_B911` in `app/e2e/redstone-showroom-path.spec.ts`): set it to `false`, check the two selectors marked "B911" and run it three times.
 - The search words "one on one" and "skyblock game" still put the right game second (`needs` in `app/test/search/golden-queries.json`); "and gate" misses with the sample mod open.
 - The `search-path` case "Ctrl+K with > and @" fails on main without batch 4 (a setting row among the `>` command rows; B911's note).
