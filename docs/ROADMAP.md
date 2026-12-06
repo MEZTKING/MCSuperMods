@@ -1248,7 +1248,7 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 - [x] B922 Format: the `msm:world_design` kind (wave W1; Opus, medium)
 - [x] B923 The design's lowering (wave W2; Opus, high)
 - [x] B926 The World designer screen (wave W2; Opus, high)
-- [ ] B924 Make a world writes designs; the recogniser (wave W3; Opus, high)
+- [x] B924 Make a world writes designs; the recogniser (wave W3; Opus, high)
 - [ ] B925 See the files and Make them my own files (wave W3, part 2 after B924; Opus, medium)
 - [ ] B927 Where people find it: Home, palette, search, Try it (wave W3; Opus, medium)
 - [ ] B928 The parity fixture and its GameTest (wave W3; Opus, high; Gradle)

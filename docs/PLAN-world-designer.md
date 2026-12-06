@@ -158,6 +158,8 @@ B928 holds the Gradle slot in W3. With the picture quality plan (closed at B949;
 - **Out of scope:** the app's button for the recogniser (B925), Home tiles (B927), the design's lowering (B923; a byte difference found here goes back to B923's files through the orchestrator, not edited here).
 - **Exit criteria:** the byte-equality test green for every one of the 4,689 answers on both targets (B920 found no difference), or each difference listed with its reason and accepted by the orchestrator; no `examples/` golden of the five world examples changes (the mirror changes only by the new World designer flow's example, if any); the recogniser finds all five examples' old files and nothing in `fixtures/worldgen-parity`, under 200 ms per project (one lowering, B920: well under 1 ms); the starter count in the report for the root `CLAUDE.md` line at merge; `pnpm --filter @msm/plugin-library test`, `pnpm --filter @msm/plugin-worldgen test`, typecheck, lint.
 
+- **Added at B924's merge:** the shared kind folder constant is B926's exported `WORLD_DESIGN_KIND_FOLDER` (B924's private copy dropped in the merge). B925 part 2 takes B924's notes: `recogniseWorlds(elements, target, lower)`, `worldFlowTable(target, lower)` built in a worker and passed as `prebuilt`, `replaces[]` and `shared {tag, lang}`.
+
 ### B925 See the files and Make them my own files (wave W3; Opus, medium)
 
 - **Purpose:** ADR 0139 D9 and the recogniser's button.
