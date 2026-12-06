@@ -81,7 +81,14 @@ export const SEARCH: PluginSearchData = {
     ],
   },
   keywords: {
-    // Kinds.
+    // Kinds. The world design's first words (B922); B927 adds its controls and questions.
+    'msm:world_design': [
+      'world design',
+      'world designer',
+      'design a world',
+      'world type',
+      'my own world type',
+    ],
     'minecraft:worldgen/biome': [
       'biome',
       'forest',

@@ -1,0 +1,407 @@
+// MSM world designs, the element data of the worldgen plugin's kind `msm:world_design` (ADR 0139
+// D1, D4 as amended after the spike B920; plan `docs/PLAN-world-designer.md`, B922). A design is
+// one World Type held as plain values: the controls of the World designer as numbers and named
+// steps, never raw density function JSON. It is editor-only: `@msm/plugin-worldgen` lowers it to
+// plain worldgen files (a world preset, its noise settings, density functions and noises, an own
+// dimension type when the height differs, biomes of its own, tag entries and the English name),
+// so the runtime never reads this format and the conformance corpus has no design files.
+//
+// One rule for every optional number or step below: a term of the land is written only when its
+// field is present (and, for a weight, above 0). Absent means off, never "a default the plugin
+// picks", except where a field says "absent: ..." with a value. The Blank preset (the kind's
+// default data) sets every control it uses explicitly.
+//
+// Ranges are the controls' ranges as measured on the real game (B920 S1); the checks the schema
+// cannot make (a mountain top above the base, a share list that adds up, a height the target
+// allows, a biome named by exactly one of `biome` and `land`, land kind ids that are paths) are
+// the plugin validators' (B923).
+
+// ---------------------------------------------------------------------------------------------
+// The kind of land (ADR 0139 D3)
+// ---------------------------------------------------------------------------------------------
+
+/// What the land is made of.
+enum(string) LandKind {
+	/// MCSuperMods land: MSM's own noises and density functions in one parameterised recipe
+	/// (the default). Every control applies. Previews without the user's Minecraft files.
+	Msm = "msm",
+	/// Minecraft's land, reshaped: the overworld's own density functions by id, wrapped. Only the
+	/// family, the sea level, fewer caves, the biome size, warmer or colder, wetter or drier and
+	/// the biome mix apply (ADR 0139 D3, L9). Its preview needs the user's jar.
+	Minecraft = "minecraft",
+	/// Caves only: a roof, rock, lakes and a glow block, in a dimension type of its own (the Caves
+	/// only preset of Make a world). Only `caves`, `surface.rock` and a `fixed` biome apply.
+	Caves = "caves",
+	/// Empty: air everywhere, the sea level at the bottom (the Empty sky preset). Only a `fixed`
+	/// biome applies; the start island stays Skyblock's.
+	Empty = "empty",
+}
+
+// ---------------------------------------------------------------------------------------------
+// Land and sea (MCSuperMods land; Minecraft's land reads only `sea_level`)
+// ---------------------------------------------------------------------------------------------
+
+/// Where land and sea lie.
+struct Continents {
+	/// How much land: the land noise's value at the shore, turned round so that more is more land.
+	/// -0.35 is mostly sea, 0 about half, 0.35 mostly land (the slider's range, B920 S1); up to
+	/// -2 or 2 for all sea or all land.
+	how_much_land: double @ -2..2,
+	/// How big are the continents: the land noise's lowest octave. -7 small, -8 medium, -9 large,
+	/// -11 huge; each step down doubles their size.
+	size: int @ -12..-6,
+}
+
+/// Land and sea.
+struct LandAndSea {
+	/// Sea level, the height of the sea's surface (40 to 90 measured; the land moves with it).
+	/// The validator checks it against the world's height.
+	sea_level: int @ -2032..2031,
+	/// How much land and how big the continents are. Absent: no continents, one land everywhere
+	/// at the slope's height (as Tall mountains and One biome everywhere make).
+	continents?: Continents,
+	/// Coastline: the weight of a shore noise added to the land noise, 0 smooth to 0.4 ragged.
+	/// Needs `continents`. Absent or 0: no shore noise.
+	coastline?: double @ 0..0.4,
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hills and mountains (MCSuperMods land)
+// ---------------------------------------------------------------------------------------------
+
+/// Rivers, in named steps.
+enum(string) Rivers {
+	/// No rivers.
+	None = "none",
+	/// A few narrow rivers (channel half-width 0.04 of the river noise unless `more.river_width`).
+	Few = "few",
+	/// Many wide rivers (0.09 unless `more.river_width`).
+	Many = "many",
+}
+
+/// Hills and mountains.
+struct HillsAndMountains {
+	/// How tall are the mountains: about the height of the highest peaks (110 to 290 measured).
+	/// Absent: no mountains. The validator checks that it is above the slope's base.
+	mountain_top?: int @ -2032..2031,
+	/// How jagged: the weight of the ridges on the peaks, 0 smooth to about 3 (ADR 0139 D4, wider
+	/// than the spike's 0 to 1.2). Needs `mountain_top`. Absent or 0: no ridges.
+	jagged?: double @ 0..3,
+	/// How flat are the lowlands, in blocks: how high the hills off the mountains rise, 0 flat to
+	/// 40 (ADR 0139 D4, re-specified in blocks; measured again in B928). Absent or 0: no hills.
+	lowland_hills?: double @ 0..40,
+	/// Rivers. Absent: none.
+	rivers?: Rivers,
+}
+
+// ---------------------------------------------------------------------------------------------
+// Biomes (ADR 0139 D5)
+// ---------------------------------------------------------------------------------------------
+
+/// How the biomes are laid out.
+enum(string) BiomeLayout {
+	/// The allocator: the climate sliced so that each biome covers about its share (B920 S3).
+	Mix = "mix",
+	/// Even temperature bands, coldest first, shares not used (what Islands and Tall mountains
+	/// write); with `sea_biomes`, deep ocean, ocean and beach by continentalness.
+	Bands = "bands",
+	/// One biome everywhere: the first of the list (One biome everywhere, Empty sky, Caves only).
+	Fixed = "fixed",
+}
+
+/// One biome of the list and how much of the land it covers. Names exactly one of `biome` and
+/// `land` (the validator checks it).
+struct BiomeShare {
+	/// A vanilla biome, by id.
+	biome?: #[id="worldgen/biome"] string,
+	/// A land kind of my own, by its `id` in `lands`.
+	land?: string @ 1..32,
+	/// Its share, in any unit: the shares are scaled to add up to 100 % (the validator notes a
+	/// list that does not). Only the `mix` layout reads it.
+	share: double @ 0..100,
+}
+
+/// The biomes and the climate.
+struct Biomes {
+	/// How the biomes are laid out.
+	layout: BiomeLayout,
+	/// Which biomes, coldest first for `bands`. Empty only for Like Minecraft
+	/// (`minecraft.like_minecraft`); otherwise the validator says "no biome".
+	list: [BiomeShare] @ 0..64,
+	/// Deep ocean, ocean and beach by continentalness around the land biomes (MCSuperMods land
+	/// with `land_and_sea.continents`). Absent: false.
+	sea_biomes?: boolean,
+	/// How big are the biomes: the climate noises' lowest octave, -7 small to -11 huge (MCSuperMods
+	/// land). Absent: no climate noise (a `fixed` biome needs none).
+	size?: int @ -12..-6,
+	/// Warmer or colder: added to the temperature, -0.4 colder to 0.4 warmer (-0.3 to 0.3 on
+	/// Minecraft's land). Absent or 0: as it is.
+	warmer?: double @ -0.4..0.4,
+	/// Wetter or drier: added to the vegetation (humidity), -0.4 drier to 0.4 wetter. Absent or 0:
+	/// as it is.
+	wetter?: double @ -0.4..0.4,
+}
+
+// ---------------------------------------------------------------------------------------------
+// Underground (MCSuperMods land; Minecraft's land has `minecraft.fewer_caves`)
+// ---------------------------------------------------------------------------------------------
+
+/// Underground water and lava: the noise settings' aquifers (B920 S5).
+enum(string) Aquifers {
+	/// No aquifers: every open space below the sea level fills with water.
+	None = "none",
+	/// Vanilla's aquifer noises by id: pockets of water and lava at their own levels.
+	Normal = "normal",
+	/// Normal, with more flooded pockets (+0.5 on the floodedness).
+	Wet = "wet",
+}
+
+/// Underground.
+struct Underground {
+	/// How many caves: the land's own cave terms, 0 none to 1 many. Absent or 0: no caves (land
+	/// kinds of my own still carve with their carvers switch).
+	caves?: double @ 0..1,
+	/// Underground water and lava. Absent: none (as the Make a world flows write).
+	aquifers?: Aquifers,
+	/// Big ore veins: vanilla's two vein rules named in the surface rule. Absent: false.
+	ore_veins?: boolean,
+	/// How deep the deepslate starts: the height where stone turns to deepslate (-40 to 40
+	/// measured). Absent: no deepslate.
+	deepslate?: int @ -2032..2031,
+}
+
+// ---------------------------------------------------------------------------------------------
+// Surface, height, the other land kinds
+// ---------------------------------------------------------------------------------------------
+
+/// The surface.
+struct Surface {
+	/// The rock every solid cell starts as (MCSuperMods land and Caves only).
+	rock: #[id="block"] string,
+}
+
+/// World height: the lowest block and how many blocks tall. An own dimension type is written only
+/// when it differs from the overworld's (ADR 0139 D2); the validator checks it against the
+/// target's `dimensionHeight`.
+struct WorldHeight {
+	/// The lowest block's height, a multiple of 16.
+	min_y: int @ -2032..2031,
+	/// How many blocks tall, a multiple of 16.
+	height: int @ 16..4064,
+}
+
+/// The overworld's land family Minecraft's land, reshaped, takes its router inputs from.
+enum(string) MinecraftFamily {
+	/// The overworld's own.
+	Normal = "normal",
+	/// Large biomes: bigger continents and biomes.
+	LargeBiomes = "large_biomes",
+	/// Amplified: much taller mountains.
+	Amplified = "amplified",
+}
+
+/// Minecraft's land, reshaped (`land` = `minecraft`).
+struct MinecraftLand {
+	/// The family: How big are the continents and How tall are the mountains, in steps.
+	family: MinecraftFamily,
+	/// Fewer caves: the weight of a floor under vanilla's density below its surface, 0 to 0.2
+	/// (0.05 nearly closes them, B920 S2). Absent or 0: vanilla's caves.
+	fewer_caves?: double @ 0..0.2,
+	/// How big are the biomes: the horizontal scale of an own climate noise over vanilla's, 0.5
+	/// smaller to 0.125 bigger. Absent: vanilla's climate.
+	biome_scale?: double @ 0.03125..1,
+	/// Like Minecraft: vanilla's own biome layout (the `minecraft:overworld` parameter list); the
+	/// biome list is not used. Absent: false.
+	like_minecraft?: boolean,
+}
+
+/// Lakes in the caves.
+enum(string) CaveLakes {
+	/// Lakes of water.
+	Water = "water",
+	/// Lakes of lava.
+	Lava = "lava",
+	/// No lakes.
+	None = "none",
+}
+
+/// Caves only (`land` = `caves`).
+struct CavesLand {
+	/// A rock roof over the caves (else open to the sky above hills).
+	roof: boolean,
+	/// What fills the low caves.
+	lakes: CaveLakes,
+	/// The block glowing on the ceilings. Absent: none.
+	glow?: #[id="block"] string,
+}
+
+// ---------------------------------------------------------------------------------------------
+// Land kinds of my own (ADR 0139 D6)
+// ---------------------------------------------------------------------------------------------
+
+/// A land kind's plain look, one of MSM's own presets (its colours, grass, water, spawns and
+/// vanilla features by id; never a copied biome file).
+enum(string) LandLook {
+	Plains = "plains",
+	Forest = "forest",
+	Taiga = "taiga",
+	Snowy = "snowy",
+	Desert = "desert",
+	Savanna = "savanna",
+	Jungle = "jungle",
+	Swamp = "swamp",
+	Badlands = "badlands",
+	Cherry = "cherry",
+}
+
+/// How much of an ore, in steps.
+enum(string) OreAmount {
+	/// None of it.
+	None = "none",
+	/// Fewer than vanilla's.
+	Fewer = "fewer",
+	/// As vanilla places it.
+	Normal = "normal",
+	/// About twice as much (B920 S4).
+	More = "more",
+}
+
+/// The ores of a land kind of my own (the target's `designer.ores`). Absent: normal.
+struct LandOres {
+	coal?: OreAmount,
+	iron?: OreAmount,
+	copper?: OreAmount,
+	gold?: OreAmount,
+	redstone?: OreAmount,
+	lapis?: OreAmount,
+	diamond?: OreAmount,
+	emerald?: OreAmount,
+}
+
+/// The exact counts behind "more" or "fewer" of an ore (More options): how many times the own
+/// placed feature runs a chunk. Absent: the plugin's own count for the step.
+struct LandOreCounts {
+	coal?: int @ 0..256,
+	iron?: int @ 0..256,
+	copper?: int @ 0..256,
+	gold?: int @ 0..256,
+	redstone?: int @ 0..256,
+	lapis?: int @ 0..256,
+	diamond?: int @ 0..256,
+	emerald?: int @ 0..256,
+}
+
+/// A land kind of my own: a biome the design writes itself. Its ores and structures act in this
+/// World Type only (ADR 0139 D6).
+struct OwnLand {
+	/// Its id, the last part of its biome file `worldgen/biome/<design>/<id>`: lower case letters,
+	/// digits and `_` (the validator checks the pattern and that ids differ).
+	id: string @ 1..32,
+	/// Its plain name.
+	name: string @ 1..64,
+	/// Its look.
+	look: LandLook,
+	/// The vanilla biome its look was started from by **Make it a land kind of my own**, if any.
+	like?: #[id="worldgen/biome"] string,
+	/// The top block. Absent: the look's own.
+	top_block?: #[id="block"] string,
+	/// Vanilla's overworld carvers (caves and canyons) in this land.
+	carvers: boolean,
+	/// Its ores.
+	ores?: LandOres,
+	/// The exact counts behind the ore steps (More options).
+	ore_counts?: LandOreCounts,
+	/// The vanilla structures that may start in it, by id (through their `has_structure` tags).
+	structures?: [#[id="worldgen/structure"] string] @ 0..64,
+}
+
+// ---------------------------------------------------------------------------------------------
+// More options (ADR 0139 D4, D8)
+// ---------------------------------------------------------------------------------------------
+
+/// One of the design's noises: its lowest octave and the weight of each octave. A design's noise
+/// ids are fixed (`<ns>:<id>/noise/<name>`) whatever these say (ADR 0139 D2).
+struct NoiseShape {
+	/// The lowest octave: -8 makes shapes about 256 blocks across. Left out for `land`,
+	/// `temperature`, `humidity`, `caverns` and `tunnels`, whose octave the controls set (How big
+	/// are the continents, How big are the biomes, `cave_scale`). Absent: the plugin's own.
+	octave?: int @ -16..0,
+	/// One weight per octave, the first the largest. Absent: the plugin's own.
+	amplitudes?: [double] @ 1..16,
+}
+
+/// The design's noises by name. Absent: the plugin's own shape for that noise.
+struct Noises {
+	land?: NoiseShape,
+	coast?: NoiseShape,
+	temperature?: NoiseShape,
+	humidity?: NoiseShape,
+	mountains?: NoiseShape,
+	ridges?: NoiseShape,
+	hills?: NoiseShape,
+	detail?: NoiseShape,
+	river?: NoiseShape,
+	caverns?: NoiseShape,
+	tunnels?: NoiseShape,
+}
+
+/// The exact numbers behind the controls (More options; ADR 0139 D4, D8). The Make a world
+/// presets set them so that a design lowers to the same bytes as its flow.
+struct MoreOptions {
+	/// The land's height where every term is 0, before How much land shifts it. Absent: the sea
+	/// level.
+	base?: double @ -2032..2031,
+	/// Blocks per density unit of the slope: higher is gentler. Absent: 24.
+	scale?: double @ 1..512,
+	/// How many blocks the land rises for each unit of the land noise above the shore. Absent: 48.
+	continents_rise?: double @ 0..512,
+	/// The noises' octaves and amplitudes.
+	noises?: Noises,
+	/// The weight of the 3D detail (cliffs and overhangs). Absent: no detail.
+	detail?: double @ 0..2,
+	/// How deep the valleys between mountains sink below the base, in blocks. Absent: 0.
+	valley_depth?: double @ 0..512,
+	/// Cave scale: the cavern noise's lowest octave, -5 small to -7 big (it changes the caves'
+	/// shape and spacing, not their amount; B920 S1). Absent: -6.
+	cave_scale?: int @ -12..0,
+	/// The exact channel half-width behind Rivers. Absent: the step's own.
+	river_width?: double @ 0..0.5,
+	/// Snow on the ground above this height. Absent: no snow line.
+	snow_line?: int @ -2032..2031,
+	/// The seed the live map starts with. Absent: the project's.
+	preview_seed?: long,
+	/// The game's legacy random source. Absent: false.
+	legacy_random_source?: boolean,
+}
+
+// ---------------------------------------------------------------------------------------------
+// msm:world_design (ADR 0139 D1)
+// ---------------------------------------------------------------------------------------------
+
+/// A world design: one World Type, its land, biomes and underground as plain values.
+struct WorldDesign {
+	/// The World Type's name on the Create New World screen (its English name).
+	display_name: string @ 1..64,
+	/// What the land is made of.
+	land: LandKind,
+	/// Land and sea (MCSuperMods land; Minecraft's land reads `sea_level` only).
+	land_and_sea?: LandAndSea,
+	/// Hills and mountains (MCSuperMods land).
+	hills_and_mountains?: HillsAndMountains,
+	/// The biomes and the climate.
+	biomes: Biomes,
+	/// Underground (MCSuperMods land).
+	underground?: Underground,
+	/// The surface. Absent: stone.
+	surface?: Surface,
+	/// World height (MCSuperMods land). Absent: the overworld's.
+	height?: WorldHeight,
+	/// Minecraft's land, reshaped (for `land` = `minecraft`).
+	minecraft?: MinecraftLand,
+	/// Caves only (for `land` = `caves`).
+	caves?: CavesLand,
+	/// Land kinds of my own.
+	lands?: [OwnLand] @ 0..16,
+	/// The exact numbers behind the controls.
+	more?: MoreOptions,
+}

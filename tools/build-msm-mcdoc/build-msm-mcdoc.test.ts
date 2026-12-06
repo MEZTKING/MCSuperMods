@@ -47,6 +47,7 @@ describe('build-msm-mcdoc', () => {
       'rules.mcdoc',
       'vanilla_overlay.mcdoc',
       'vehicle.mcdoc',
+      'world_design.mcdoc',
     ]);
     const fresh = await exportMsmMcdoc();
     const current = await readCheckedIn();

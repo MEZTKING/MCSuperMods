@@ -138,3 +138,46 @@ export const WORLDGEN_DEFAULTS: Readonly<Record<WorldgenRegistry, Json>> = {
   },
   'worldgen/material_rule': { type: 'minecraft:block', result_state: 'minecraft:stone' },
 };
+
+/**
+ * The data of a new `msm:world_design` (ADR 0139 D1, D4): the World designer's **Blank** preset,
+ * the spike B920's base design (`docs/reference/spikes/b920/spike-src/make_designs.py`,
+ * `MSM_DEFAULTS`) on MCSuperMods land with four vanilla biomes in equal shares, coldest first.
+ * Every control it uses is set; the More options numbers it leaves out take their documented
+ * values (`::msm::world_design::MoreOptions`). How flat are the lowlands is in blocks (ADR 0139
+ * D4: the spike's 0.2 density units at its scale of 24 are about 5 blocks; 8 here).
+ */
+export const WORLD_DESIGN_BLANK: Json = {
+  display_name: 'My World',
+  land: 'msm',
+  land_and_sea: {
+    sea_level: 63,
+    continents: { how_much_land: 0, size: -9 },
+    coastline: 0.15,
+  },
+  hills_and_mountains: {
+    mountain_top: 200,
+    jagged: 0.6,
+    lowland_hills: 8,
+    rivers: 'few',
+  },
+  biomes: {
+    layout: 'mix',
+    list: [
+      { biome: 'minecraft:snowy_plains', share: 25 },
+      { biome: 'minecraft:forest', share: 25 },
+      { biome: 'minecraft:plains', share: 25 },
+      { biome: 'minecraft:desert', share: 25 },
+    ],
+    sea_biomes: true,
+    size: -9,
+  },
+  underground: {
+    caves: 0.5,
+    aquifers: 'normal',
+    ore_veins: true,
+    deepslate: 0,
+  },
+  surface: { rock: 'minecraft:stone' },
+  more: { detail: 0.1 },
+};

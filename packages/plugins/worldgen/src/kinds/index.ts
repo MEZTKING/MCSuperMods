@@ -5,12 +5,19 @@
  * under `target.folders.data.worldgen` plus the registry name after `worldgen/`.
  */
 import type { ElementKind, TargetFacts } from '@msm/plugin-api';
+import { MSM_SCHEMA_REFS } from '@msm/schemas';
+import { lowerWorldDesign, WORLD_DESIGN_KIND_ID } from '../design/index';
 import { lowerJsonData } from '../lowering/json-data';
-import { WORLDGEN_DEFAULTS } from './defaults';
+import { WORLD_DESIGN_BLANK, WORLDGEN_DEFAULTS } from './defaults';
 import { noiseSettingsFor } from './per-target';
 import { kindId, WORLDGEN_PREFIX, WORLDGEN_REGISTRIES, type WorldgenRegistry } from './registries';
 
-export { VANILLA_END, VANILLA_NETHER, VANILLA_OVERWORLD } from './defaults';
+export {
+  VANILLA_END,
+  VANILLA_NETHER,
+  VANILLA_OVERWORLD,
+  WORLD_DESIGN_BLANK,
+} from './defaults';
 export { noiseSettingsFor, noiseSettingsHaveDefaultBlock } from './per-target';
 export {
   kindId,
@@ -97,6 +104,22 @@ export function worldgenKind(registry: WorldgenRegistry): ElementKind {
 export const worldgenKinds: readonly ElementKind[] = Object.freeze(
   WORLDGEN_REGISTRIES.map(worldgenKind),
 );
+
+/**
+ * `msm:world_design` (ADR 0139 D1): one World Type as the World designer's plain values
+ * (`::msm::world_design::WorldDesign`), kind-folder `world_design`. Its live view is the world map
+ * (`previewKind: 'worldgen_map'`, ADR 0139 D12) over its lowered files; its Studio is the World
+ * designer (B926). New designs start as the Blank preset. It lowers itself to every file of the
+ * World Type (`../design/`; a stub writing the Islands flow's default files until B923).
+ */
+export const worldDesignKind: ElementKind = {
+  id: WORLD_DESIGN_KIND_ID,
+  schema: MSM_SCHEMA_REFS.worldDesign,
+  folder: 'world_design',
+  defaultData: structuredClone(WORLD_DESIGN_BLANK),
+  previewKind: 'worldgen_map',
+  lower: lowerWorldDesign,
+};
 
 /** The kind of `registry`. */
 export function kindFor(registry: WorldgenRegistry): ElementKind {

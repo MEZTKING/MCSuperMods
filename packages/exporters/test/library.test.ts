@@ -2182,6 +2182,8 @@ const KINDS_AWAITING_EXAMPLES: readonly string[] = [
   // The Game and map Studio's kinds (ADR 0132), listed by B724: examples in B733.
   'msm:game',
   'msm:kit',
+  // The world design (ADR 0139 D1), added by B922: its example comes with the flows' designs (B924).
+  'msm:world_design',
 ];
 
 // Tests --------------------------------------------------------------------------------------

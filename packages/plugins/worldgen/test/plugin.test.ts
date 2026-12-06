@@ -35,6 +35,9 @@ const KIND_IDS = [
 
 const kinds = (): ElementKind[] => plugin.contributes.elementKinds ?? [];
 
+/** The registry kinds: every kind but the world design (ADR 0139 D1, B922). */
+const registryKinds = (): ElementKind[] => kinds().filter((kind) => kind.id !== 'msm:world_design');
+
 const element = (kind: string, id: `${string}:${string}`, data: Json): Element => ({
   formatVersion: 1,
   id,
@@ -71,16 +74,17 @@ describe('@msm/plugin-worldgen', () => {
     expect(Object.isFrozen(plugin)).toBe(true);
   });
 
-  it('contributes the fourteen documented kinds in order', () => {
-    expect(kinds().map((kind) => kind.id)).toEqual(KIND_IDS);
+  it('contributes the fourteen documented kinds in order, then the world design', () => {
+    expect(kinds().map((kind) => kind.id)).toEqual([...KIND_IDS, 'msm:world_design']);
+    expect(kinds()).toHaveLength(15);
     expect(worldgenKinds.map((kind) => kind.id)).toEqual(KIND_IDS);
     expect([...TIER_A_REGISTRIES, ...TIER_B_REGISTRIES].map((r) => `minecraft:${r}`)).toEqual(
       KIND_IDS,
     );
   });
 
-  it('gives every kind its registry schema and folder, and no registry override', () => {
-    for (const kind of kinds()) {
+  it('gives every registry kind its registry schema and folder, and no registry override', () => {
+    for (const kind of registryKinds()) {
       const registry = kind.id.slice('minecraft:'.length);
       expect(kind.schema, kind.id).toBe(`resource:${registry}`);
       expect(kind.folder, kind.id).toBe(registry);

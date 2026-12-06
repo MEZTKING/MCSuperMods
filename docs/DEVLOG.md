@@ -15442,3 +15442,19 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 
 **Next**
 - B923 reads `target.worldgen.designer`; B922 runs beside this in W1.
+## 2026-12-06 — executor — B922 the world design kind
+
+**What**
+- `packages/schemas/mcdoc/msm/world_design.mcdoc` (module `::msm::world_design`, ref `msm:world_design` in `src/msm/symbols.ts`, `symbols.json` rebuilt: 826 types): `WorldDesign` with `display_name`, `land` (`msm | minecraft | caves | empty`), the groups of ADR 0139 D4 as amended by B920 (`land_and_sea` with `sea_level`, `continents` `{ how_much_land, size }` and `coastline`; `hills_and_mountains` with `mountain_top`, `jagged` 0 to 3, `lowland_hills` 0 to 40 blocks and `rivers` none, few, many; `biomes` with `layout` `mix | bands | fixed`, `list` of `{ biome | land, share }`, `sea_biomes`, `size`, `warmer`, `wetter`; `underground` with `caves`, `aquifers` `none | normal | wet`, `ore_veins`, `deepslate`), `surface.rock`, `height`, `minecraft` (`family` `normal | large_biomes | amplified`, `fewer_caves`, `biome_scale`, `like_minecraft`), `caves` (roof, lakes, glow), `lands` (land kinds of my own: id, name, look, like, top block, carvers, ores and ore counts by ore, structures) and `more` (base, scale, continents' rise, each noise's octave and amplitudes, detail, valley depth, cave scale, river width, snow line, preview seed, legacy random source).
+- `@msm/plugin-worldgen`: the kind `msm:world_design` (`worldDesignKind`, folder `world_design`, `previewKind: 'worldgen_map'`, default data the Blank preset `WORLD_DESIGN_BLANK`), `src/design/index.ts` (`WorldDesignData`, `lowerWorldDesign`) and the stub `src/design/stub.ts`: the Islands flow's default files named after the design (checked equal to the flow's own output, element by element, on both targets, in a scratch run); first search words for the kind.
+- Tests: `packages/plugins/worldgen/test/design-kind.test.ts` (the kind, eight designs valid on both targets, values outside the format refused, a sorted 2-space round trip, the stub's paths, `default_block` per target, every lowered file valid); `packages/exporters/test/world-design.test.ts` (saved and loaded through `@msm/core`, the worldgen validators quiet, the data pack and the content jar export with no error or warning on both targets); the worldgen plugin's kind list, the MSM mcdoc source list, the library test's kinds awaiting examples, the sidebar heading "World designs".
+- `docs/LIVE-VIEW-AUDIT.md`: the row and the count (129 kinds, has one 120).
+
+**Decisions**
+- One rule for the format: a term of the land is written only when its field is present (and a weight above 0); absent means off, except the More options numbers, which say what absent means. So the flows' presets carry no term they do not write (B920 S7), and Blank sets every control it uses.
+- How much land is stored turned round from the spike's shore value (more is more land); the size controls are the noises' lowest octaves; How flat are the lowlands is in blocks; Rivers are named steps with an optional exact width in More options.
+- A biome of the list names either a vanilla biome or a land kind of my own (`land`), so a land kind's generated biome id never has to resolve as a registry id in the project.
+- The lang key replaces `/` in the design's path with `.`, as the game's description ids do.
+
+**Next**
+- B923 replaces the stub with the design's lowering; B926 builds the designer; the preview panel's world map needs `msm:world_design` as a host of its lowered world preset (`terrain/hosts.ts`), which no brief owns yet.
