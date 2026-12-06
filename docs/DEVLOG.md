@@ -14551,3 +14551,24 @@ a solid block and facing its way; shelves are read from the back, one bit a fill
 **Next:** the engine turns a comparator behind a solid block on with nothing to read
 (`comparator_item_frame`, `item_frame_reading`) — a fix in `packages/sim/src` for its owner; the
 shelf as a comparator source in the engine; the README's in-game checks into HANDOFF.
+
+## 2026-12-06 — executor — B910 e2e for redstone
+
+**What**
+- `app/e2e/redstone-path.spec.ts` (new), three tests, under SwiftShader WebGL where a view draws:
+  - Try it: a lamp, a lever and a piece of dust between them taken from the picker's **Redstone** group (`tryit-picker-redstone`) and placed on the floor by key; the lever used: the dust reads "Redstone Dust, signal 15", one visible `tryit-signal-label` "15", a red mark on the lit lamp; paused, the lever off: the dust at 0 at once, the lamp still lit for three presses of **Step one tick** (`data-tick` one more each) and out on the fourth (`timing.lampOff`); **Signal strength** off hides the numbers and the legend, on shows them again.
+  - The Structure Studio on a copy of the showroom's Wire strength (`examples/redstone/wire_strength`): **Redstone in this building** counts 31 dust and says what each lever reaches; **Run its redstone** (off by default) plays by itself; the first lever gives 15 to 1 along its dust and lights its lamp, the second's line is one dust too long and its lamp stays out; **Step one tick** pauses and moves the run on by one tick; **Start again** puts both levers off; **Stop its redstone**.
+  - The Command blocks tab on a brand-new install: **Make a chain** with **A pressure plate** (its sentence), **Make it**; the row "Starts from a pressure plate"; **Try how it starts**, held by **Step one tick**, "Waiting for a signal."; **Stand on the stone pressure plate**, two ticks, both blocks `data-lit="true"` and "A signal reached the first command block once."; the saved building holds the plate and the command blocks.
+- `app/e2e/redstone-showroom-path.spec.ts` (new), two tests, both `test.fixme` until B911 merges (`WAITS_FOR_B911` at the top): Help > **Redstone showroom** (seven groups, 25 cards, one clip; a card's picture pressed plays its clip and the picture changes), **See how it works** on Lever and lamp with the lever pressed, **Put it in a building** into the mod's Castle at 1, 1, 1 (the saved file checked as B907's unit test does), **See it in Try it**, then **Open in Try it** on Doorbell with the clock running and the mod's files and element rows unchanged; Home's **Learn** row opening the showroom, and **Put it in a building** with no mod offering **Start a new mod with it**.
+- 73 spec files in `app/e2e`. Three runs in a row of both files under `xvfb-run -a`, one process at a time: 3 passed and 2 skipped each time (18.5/11.5/5.6 s, 12.4/9.5/5.9 s, 14.2/9.1/7.5 s). `pnpm typecheck` and `pnpm lint` clean.
+
+**Decisions**
+- No app source was changed; the showroom spec is written against the brief's labels (the Help entry found by its name "Redstone showroom", the Learn row by its region name) since its entry points are B911's.
+- In Try it the parts are placed in a row across the look (dust ahead, the lamp and the lever 30 degrees to either side) so no ray to one part crosses another part's cell: see the bug below, which would otherwise make the test depend on it.
+
+**Bug found (not fixed: not one line)**
+- In Try it, vanilla redstone parts are catalogue props (`packages/sim/src/blocks/catalogue.ts` `propBlock`, `type: 'prop'`), so `collisionBoxes` and `outlineBoxes` give them a full cube: a lever, dust, a plate, a button, a repeater or a torch is pointed at, outlined and walked into as a whole block. In Minecraft dust and plates have no collision and thin outlines, so here a player cannot walk over dust or onto a pressure plate, and a lever blocks the view of the block behind it. The fix is a shape per part family (the engine's `RedstoneFacts` families) in `blocks/shapes.ts`.
+
+**Next**
+- After B911 merges: set `WAITS_FOR_B911` to `false`, adjust the two selectors marked "B911" if its test ids differ, and run `redstone-showroom-path` three times.
+- `@msm/sim`: shapes for the redstone parts (the bug above); then Try it's test can also walk onto a plate.
