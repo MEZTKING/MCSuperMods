@@ -249,6 +249,13 @@ describe('the settings catalogue (B662)', () => {
       screen.getByTestId('settings-dialog').querySelector('[data-setting="block-style"]'),
     ).toBeNull();
   });
+
+  it("gives My style the removed line's words, so they still find Pictures (B948)", () => {
+    const words = SETTINGS_CATALOGUE.find((line) => line.id === 'my-style')?.words ?? [];
+    for (const word of ['blockloom', 'draw it for me', 'pixel art', 'art style', 'drawn blocks']) {
+      expect(words).toContain(word);
+    }
+  });
 });
 
 describe('Search settings (ADR 0124 D11)', () => {

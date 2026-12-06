@@ -146,6 +146,11 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
       'favorite',
       'preferences',
       'texture style',
+      'art style',
+      'blockloom',
+      'draw it for me',
+      'drawn blocks',
+      'pixel art',
     ],
   },
   {

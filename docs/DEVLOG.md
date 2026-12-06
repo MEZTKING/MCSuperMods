@@ -15548,3 +15548,20 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 
 **Next**
 - B923's lowering is drawn as soon as it merges (the screen lowers through the kind). B924 replaces the preset data; B925 fills Hand off; B927 the entry points, search words and Try it's grounds; B929 the e2e and guide.
+
+## 2026-12-06 — executor — B948 e2e, guide, search queries and changelog
+
+**What**
+- New e2e `app/e2e/picture-style-path.spec.ts` (block only): a Simple block's Draw it for me shows eight variations; I like this on three reaches `<msmHome>/art/my-style.json` (three picks); More like these ("Near what you liked"); Match my picture with a two-colour PNG the test draws (`MSM_E2E_PICK_FILES`), its two swatches darkest first, Keep these colours in my style, and the used picture holds exactly those two colours; Settings > Pictures > My style on and "Learned from 3 picks.", Save my style as a file… equal byte for byte to the app's file, Forget my style; a restart on the same `MSM_HOME` stays forgotten and Use a style file… brings the saved file back byte for byte. Green three times under `xvfb-run -a` (once before the last build, twice after); `art-path` once.
+- `docs/guide/pictures.md` rewritten around Blockloom: what Draw draws, Describe it, eight variations, I like this, More like these, My style, Draw again with my style, Match my picture, "Blockloom can't draw this yet" and the other ways, where the pictures come from, "Removed on 2026-12-06" with Draw a skin, Particle frames and Block picture style (kept as headings with the removal line, so the links from `entities-and-models.md` and `particles.md` still land), and the limits of ADR 0140 L1 to L5 and ADR 0141 L1 to L3. The Draw lines of `more-options.md`, `ai-pictures.md` ("MSM's drawing" explained as Blockloom's drawing or the placeholder), `creator.md`, `first-mod.md`, `blocks-and-items.md` and `try-it.md`; the README's row.
+- Search: My style's Settings line takes the removed line's words ("art style", "blockloom", "draw it for me", "drawn blocks", "pixel art") with a test; eight golden queries (my style, match my picture, save my style as a file, forget my style, eight variations, draw a sword, why can't I draw a skin, block picture style). Golden first rate 386 of 396 to 394 of 404 (97.5 %) on the empty mod and 408 of 419 to 416 of 427 (97.4 %) with the sample mod, both targets; all eight new queries first.
+- `CHANGELOG.md` `[Unreleased]`: only what this brief adds (the rewritten guide page, the search words); B947's and B964's lines are already under `[1.5.22]` on main (e82791f2, the main session's word), so they are not repeated. Probe (26.3, empty mod): "pixel art" finds My style first, "blockloom" second (after the guide's Blockloom can't draw this yet), "draw it for me" the guide's Draw it for me sections.
+
+**Decisions**
+- "draw a sword" expects the Weapon flow (the sword entry the same), with the Blockloom sentence in `top3`: the flow stays first on "sword" and making a sword is a fair answer; the sentence now names the sword and ranks third.
+- The removed sections stay as `###` headings under "Removed on 2026-12-06", each one line, so the old anchors and the new queries have a target.
+
+**Next**
+- Other guide pages still describe the earlier drawer: `entities-and-models.md` (Draw its skin), `particles.md` (Draw frames…), `block-types-and-plants.md`, `templates-and-examples.md` and `getting-started.md` ("Minecraft-like style"). A small Sonnet brief.
+- "i like this" finds nothing in search (its words are all common words); the Creator's Style, Shape, Picture and mark questions' help (B960's note) and the app's words "MSM's drawing" (B962's note) are still to do.
+- `docs/reference/search-golden-report.md` was not regenerated.

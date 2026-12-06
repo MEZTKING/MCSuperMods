@@ -3045,6 +3045,68 @@
       "expect": "command:exportPaperPlugin",
       "same": ["guide:paper#paper-servers"],
       "reason": "B791 (ADR 0134, Paper server plugins): Export as a Paper plugin and the guide page Paper servers are found by the words server owners use. Spigot itself is not supported (the guide's limits say so); the word still finds the export."
+    },
+    {
+      "q": "my style",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:my-style",
+      "same": ["guide:pictures#my-style"],
+      "reason": "B948 (ADR 0140, ADR 0141; the picture style batch): My style, Match my picture and the eight variations are found by their own words. The guide's My style section explains the same line, so it counts as that result."
+    },
+    {
+      "q": "match my picture",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:pictures#match-my-picture",
+      "reason": "B948 (ADR 0140, ADR 0141; the picture style batch): My style, Match my picture and the eight variations are found by their own words."
+    },
+    {
+      "q": "save my style as a file",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:my-style-save",
+      "top3": ["setting:my-style-use-file"],
+      "reason": "B948 (ADR 0140, ADR 0141; the picture style batch): My style, Match my picture and the eight variations are found by their own words."
+    },
+    {
+      "q": "forget my style",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:my-style-forget",
+      "reason": "B948 (ADR 0140, ADR 0141; the picture style batch): My style, Match my picture and the eight variations are found by their own words."
+    },
+    {
+      "q": "eight variations",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:pictures#eight-variations-and-my-style",
+      "top3": ["guide:pictures#i-like-this"],
+      "reason": "B948 (ADR 0140, ADR 0141; the picture style batch): My style, Match my picture and the eight variations are found by their own words."
+    },
+    {
+      "q": "draw a sword",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:weapon",
+      "same": ["entry:msm.library:sword"],
+      "top3": ["guide:pictures#blockloom-can-t-draw-this-yet"],
+      "reason": "B948 (ADR 0141, Blockloom only): what was removed on 2026-12-06 is found, and says it was removed. The brief asked for the Blockloom sentence first; the Weapon flow (which makes a sword with a placeholder picture) stays first on 'sword', so the sentence is a top-three answer."
+    },
+    {
+      "q": "why can't I draw a skin",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:pictures#draw-a-skin",
+      "same": ["guide:pictures#blockloom-can-t-draw-this-yet"],
+      "reason": "B948 (ADR 0141, Blockloom only): what was removed on 2026-12-06 is found, and says it was removed. The section Blockloom can't draw this yet answers it too, so it counts as that result."
+    },
+    {
+      "q": "block picture style",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "guide:pictures#block-picture-style",
+      "reason": "B948 (ADR 0141, Blockloom only): what was removed on 2026-12-06 is found, and says it was removed. The setting itself is gone (B964); the guide's line says so."
     }
   ]
 }

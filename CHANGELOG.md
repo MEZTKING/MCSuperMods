@@ -6,7 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.22.
+### Changed
+
+- **The guide's Drawing pictures page is rewritten around Blockloom:** what Draw draws, the eight drawings, I like this, More like these, My style, Match my picture, what to do where "Blockloom can't draw this yet", and what was removed on 2026-12-06 (Draw a skin, particle frames, Block picture style). The pages on the Creator, AI pictures, blocks and items, Try it and the first mod say the same.
+- **Search finds My style by the old words.** "blockloom" and "pixel art" find Settings > Pictures > My style again, and "block picture style" or "why can't I draw a skin" find the guide's line saying they were removed.
 
 ## [1.5.22] - 2026-12-06
 
