@@ -1115,7 +1115,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B888 Type: Prison (wave C2; Opus, medium; art by Sonnet)
   - [x] B885 Type: Duels (wave C3; Opus, medium; art by Sonnet)
   - [x] B886 `msm:main_lobby`: lowering, the expander and the checks (wave C3; Opus, medium)
-  - [ ] B890 Follow-ups on this ground (wave C3; Opus, medium)
+  - [x] B890 Follow-ups on this ground (wave C3; Opus, medium)
   - [ ] B889 The hub with several games and the Main lobby Studio (wave C4; Opus, medium)
   - [ ] B891 Fixture, parity and CI (wave C4; Opus, medium; Gradle)
   - [ ] B892 e2e (wave C5; Opus, medium)
