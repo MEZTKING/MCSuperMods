@@ -165,23 +165,33 @@ export interface NewThing {
 
 /**
  * **Turn into a function**: a new function next to the building, named after it, with the
- * chain's commands as its lines in running order (a conditional block's line keeps a comment
- * saying so).
+ * chain's commands as its lines in running order. A conditional block's line keeps "only if the
+ * one before worked" in commands (B890: the result kept in the storage `<ns>:msm_chain`) when the
+ * target's facts are given, else a comment saying so.
  */
-export function functionFromChain(project: Project | null, chain: ModChain): NewThing {
+export function functionFromChain(
+  project: Project | null,
+  chain: ModChain,
+  facts?: TargetFacts | null,
+): NewThing {
   const [namespace, path = 'chain'] = chain.elementId.split(':') as [string, string?];
   const last = path.split('/').at(-1) ?? 'chain';
   const base = `${namespace}:${last}${chain.index === 0 ? '' : `_${chain.index + 1}`}`;
-  const lines = chainFunctionLines({
-    blocks: chain.blocks.map((entry) => entry.block),
-    starts: chain.starts,
-  });
+  const lines = chainFunctionLines(
+    { blocks: chain.blocks.map((entry) => entry.block), starts: chain.starts },
+    facts === undefined || facts === null
+      ? {}
+      : { facts, storage: `${namespace}:${CHAIN_STORAGE_PATH}` },
+  );
   return {
     id: freeThingId(project, base),
     kind: FUNCTION_KIND,
     data: { lines: lines.length === 0 ? ['# This chain had no commands.'] : lines },
   };
 }
+
+/** The storage path a chain turned into a function keeps its last result in (B890). */
+export const CHAIN_STORAGE_PATH = 'msm_chain';
 
 /** Options of **Make a chain**. */
 export interface MakeChainOptions {

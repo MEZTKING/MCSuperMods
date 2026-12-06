@@ -125,7 +125,8 @@ export function CommandBlocksPanel(props: CommandBlocksTabProps) {
                 )
               }
               onFunction={() => {
-                if (addElement !== undefined) addElement(functionFromChain(hub.project, chain));
+                if (addElement !== undefined)
+                  addElement(functionFromChain(hub.project, chain, facts));
                 else
                   hub.onOpen(
                     chain.elementId,

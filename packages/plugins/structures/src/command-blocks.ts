@@ -472,18 +472,62 @@ export function chainTemplateData(
   };
 }
 
+/** Where a chain turned into a function keeps the last line's result (B890). */
+export interface ChainFunctionOptions {
+  /** The target's facts: their command forms keep "only if the one before worked". */
+  readonly facts?: TargetFacts;
+  /** The storage that holds the result, such as `demo:msm_chain`. */
+  readonly storage?: string;
+}
+
+/** The comment a conditional line keeps when the target's forms cannot say it in commands. */
+export const CONDITIONAL_COMMENT = '# In the chain, this ran only if the line before worked.';
+
 /**
- * A chain's commands as a function's lines, in running order. A conditional block's command is
- * kept as it is with a comment above it: a function runs every line, so it is said, not done.
+ * A chain's commands as a function's lines, in running order. A conditional block keeps "only
+ * if the one before worked" (B890): the line before stores its result in `storage` (`ok`), and
+ * the conditional line runs unless that result is 0 (a command block's `SuccessCount`), storing
+ * its own when another conditional line follows; a line that did not run leaves 0, so the next
+ * one does not run either. Built from the target's forms `store_result_storage_run` and
+ * `unless_storage_run`; without them (or without `storage`), the command is kept as it is with
+ * a comment above it, as before.
  */
-export function chainFunctionLines(chain: CommandChain): string[] {
+export function chainFunctionLines(
+  chain: CommandChain,
+  options: ChainFunctionOptions = {},
+): string[] {
+  const forms = options.facts?.commands?.forms;
+  const store = forms?.store_result_storage_run;
+  const unless = forms?.unless_storage_run;
+  const storage = options.storage;
+  const inCommands = store !== undefined && unless !== undefined && storage !== undefined;
+  const blocks = chain.blocks
+    .map((block) => ({ conditional: block.conditional, command: normaliseCommand(block.command) }))
+    .filter((block) => block.command !== '');
   const lines: string[] = [];
-  for (const block of chain.blocks) {
-    const command = normaliseCommand(block.command);
-    if (command === '') continue;
-    if (block.conditional) lines.push('# In the chain, this ran only if the line before worked.');
-    lines.push(command);
-  }
+  blocks.forEach((block, i) => {
+    if (!inCommands) {
+      if (block.conditional) lines.push(CONDITIONAL_COMMENT);
+      lines.push(block.command);
+      return;
+    }
+    const keep = blocks[i + 1]?.conditional === true;
+    let line = keep
+      ? fillCommandForm(store, {
+          storage,
+          nbt_path: 'ok',
+          scale: '1',
+          command: block.command,
+        })
+      : block.command;
+    if (block.conditional && i > 0) {
+      line = fillCommandForm(unless, { storage, nbt_path: '{ok:0}', command: line });
+    } else if (block.conditional) {
+      // Nothing comes before the first line: said, as before.
+      lines.push(CONDITIONAL_COMMENT);
+    }
+    lines.push(line);
+  });
   return lines;
 }
 

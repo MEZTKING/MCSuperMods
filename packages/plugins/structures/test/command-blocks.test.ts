@@ -13,6 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   behindOf,
   COMMAND_BLOCK_RUNTIME_FIELDS,
+  CONDITIONAL_COMMENT,
   CommandBlockError,
   chainFunctionLines,
   chainTemplateData,
@@ -436,6 +437,39 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         }
       }
     });
+
+    it('turns a chain into lines that keep “only if the one before worked” (B890), all checked', async () => {
+      const chain = {
+        starts: true,
+        blocks: [
+          { conditional: false, command: 'say one' },
+          { conditional: true, command: '/tp @s ~ ~1 ~' },
+          { conditional: true, command: 'give @p minecraft:bread 2' },
+          { conditional: false, command: 'say four' },
+          { conditional: true, command: 'say five' },
+        ],
+      };
+      const lines = chainFunctionLines(chain as never, { facts, storage: 'demo:msm_chain' });
+      expect(lines).toEqual([
+        'execute store result storage demo:msm_chain ok int 1 run say one',
+        'execute unless data storage demo:msm_chain {ok:0} run execute store result storage demo:msm_chain ok int 1 run tp @s ~ ~1 ~',
+        'execute unless data storage demo:msm_chain {ok:0} run give @p minecraft:bread 2',
+        'execute store result storage demo:msm_chain ok int 1 run say four',
+        'execute unless data storage demo:msm_chain {ok:0} run say five',
+      ]);
+      expect(await check(lines.join('\n')), lines.join('\n')).toEqual([]);
+      // Without the forms (or a storage) the comment stays, as before.
+      expect(chainFunctionLines(chain as never)).toEqual([
+        'say one',
+        CONDITIONAL_COMMENT,
+        'tp @s ~ ~1 ~',
+        CONDITIONAL_COMMENT,
+        'give @p minecraft:bread 2',
+        'say four',
+        CONDITIONAL_COMMENT,
+        'say five',
+      ]);
+    }, 60_000);
 
     it('checks each block’s command with the offline checker, at its block', async () => {
       const good = element(

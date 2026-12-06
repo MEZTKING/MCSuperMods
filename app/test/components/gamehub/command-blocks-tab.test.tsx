@@ -12,6 +12,7 @@ import {
   chainTemplateData,
   commandBlocksOf,
   commandChainsOf,
+  withCommandBlock,
 } from '@msm/plugin-structures/command-blocks';
 import { builtInTargets } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -224,6 +225,38 @@ describe('the Command blocks tab', () => {
     show(value);
     fireEvent.click(screen.getByTestId('command-blocks-row-0-function'));
     expect(value.onOpen).toHaveBeenCalledWith('demo:gate', '/block_entities/0/nbt');
+  });
+
+  it.each([
+    [T263, 'mc-26.3'],
+    [T264, 'mc-26.4'],
+  ])('Turn into a function keeps “only if the one before worked” on %s (B890)', (target) => {
+    const plain = chainTemplateData(['say The gate opens', 'give @a bread 2'], target);
+    const data = withCommandBlock(plain, [1, 0, 0], { conditional: true }, target);
+    const project = {
+      ...PROJECT,
+      namespaces: [
+        {
+          ...(PROJECT.namespaces[0] as Project['namespaces'][number]),
+          elements: [
+            thing('demo:gate', 'minecraft:structure_template', data as unknown as Json, 'Gate'),
+          ],
+        },
+      ],
+    };
+    const addElement = vi.fn<NonNullable<BlocksItemsStudioHost['addElement']>>();
+    show(hubValue(project, target), { host: hostWith(addElement) });
+    fireEvent.click(screen.getByTestId('command-blocks-row-0-function'));
+    expect(addElement).toHaveBeenCalledWith({
+      id: 'demo:gate_2',
+      kind: 'minecraft:function',
+      data: {
+        lines: [
+          'execute store result storage demo:msm_chain ok int 1 run say The gate opens',
+          'execute unless data storage demo:msm_chain {ok:0} run give @a bread 2',
+        ],
+      },
+    });
   });
 
   it.each([
