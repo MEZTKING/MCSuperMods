@@ -1260,7 +1260,7 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 The Draw dialog draws eight variants of a block picture, the user likes the ones they want, and MSM keeps the likes as **My style** (the user's own, shareable as a file) to lean later draws; **Match my picture** takes colours from the user's own picture. A tool measures every recipe of both engines into contact sheets with checks, goldens and thresholds; what only Blockloom can fix goes to `docs/reference/blockloom-upstream.md`.
 
 - [x] B940 The checks (wave Q1; Opus, medium)
-- [ ] B942 The style model and Match my picture (wave Q1; Opus, high)
+- [x] B942 The style model and Match my picture (wave Q1; Opus, high)
 - [ ] B941 The report tool, goldens and thresholds (wave Q2; Opus, high)
 - [ ] B943 The PNG notes (wave Q2; Opus, medium)
 - [ ] B946 My style in the app: storage and Settings (wave Q2; Opus, medium)
