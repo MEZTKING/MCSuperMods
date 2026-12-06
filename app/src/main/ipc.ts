@@ -191,6 +191,10 @@ export function createIpcHandlers(
     [InvokeChannels.exportsPickFolder]: (req) => platform.exports.pickFolder(req.title),
     [InvokeChannels.exportsWriteFiles]: (req) => platform.exports.writeFiles(req.folder, req.files),
     [InvokeChannels.exportsRuntimeJar]: (req) => platform.exports.runtimeJar(req.targetId),
+    [InvokeChannels.exportsPaperRuntimeJar]: (req) =>
+      platform.exports.paperRuntimeJar === undefined
+        ? Promise.resolve(null)
+        : platform.exports.paperRuntimeJar(req.targetId),
     [InvokeChannels.exportsGeckolibJar]: (req) => platform.exports.geckolibJar(req.targetId),
     [InvokeChannels.exportsWriteTree]: (req) => platform.exports.writeTree(req.folder, req.files),
     [InvokeChannels.exportsGradleWrapper]: () => platform.exports.gradleWrapper(),

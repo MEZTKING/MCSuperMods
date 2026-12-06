@@ -1004,6 +1004,10 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'export.runtime-missing': entry(
     () => 'MCSuperMods is missing a part it needs to build mods. Reinstall MCSuperMods.',
   ),
+  'export.paper.runtime-missing': entry(
+    () =>
+      'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
+  ),
   'export.geckolib-missing': entry(
     () =>
       'Your mobs need GeckoLib, which could not be downloaded. Check your internet and try again.',

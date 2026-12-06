@@ -2183,6 +2183,14 @@ export interface PlatformAdapter {
      */
     runtimeJar(targetId: string): Promise<Uint8Array | null>;
     /**
+     * The Paper runtime an exported Paper plugin carries (ADR 0134, B788), for the target named
+     * by `targetId`: the packaged app's `resources/runtime/msm_paper-mc-<mc>.jar`, or in
+     * development the newest `msm_paper-*+mc<mc>.jar` in `engine-paper/build/libs/`. `null` when
+     * there is none, the target is unknown or has no Paper facts (`Target.paper`); the export
+     * then reports `export.paper.runtime-missing`. Optional: hosts without it have no Paper export.
+     */
+    paperRuntimeJar?(targetId: string): Promise<Uint8Array | null>;
+    /**
      * The GeckoLib jar the Fabric content jar nests for projects with entities (ADR 0029 D4),
      * for the target named by `targetId`: the cached copy in the download cache, or downloaded
      * once from the target's `geckolib.url` and checked against its SHA-512. `null` when it is

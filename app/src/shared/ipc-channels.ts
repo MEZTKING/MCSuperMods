@@ -55,6 +55,7 @@ export const InvokeChannels = {
   exportsPickFolder: 'msm:v1:exports:pickFolder',
   exportsWriteFiles: 'msm:v1:exports:writeFiles',
   exportsRuntimeJar: 'msm:v1:exports:runtimeJar',
+  exportsPaperRuntimeJar: 'msm:v1:exports:paperRuntimeJar',
   exportsGeckolibJar: 'msm:v1:exports:geckolibJar',
   exportsWriteTree: 'msm:v1:exports:writeTree',
   exportsGradleWrapper: 'msm:v1:exports:gradleWrapper',

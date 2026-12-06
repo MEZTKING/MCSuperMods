@@ -14862,3 +14862,26 @@ the sim would close `item_frame_reading`.
 - `tools/README.md`'s table and root `CLAUDE.md`'s directory map do not list the new tool yet (outside this brief's folder); part 2 or the close can add the line.
 - On the shared container a cold run is 67 s and a cached one 46 s, both below P7's server part of the estimate; the workflow should cache `<cache>/<sha256>/` whole (jar, `cache/`, `libraries/`, `versions/`, `reports/packets.json`, the `.unpacked` marker), keyed by the SHA-256.
 - `server.properties` also gets `spawn-protection=0` and `enforce-whitelist=false` beside section 3's settings, and Paper's "moved too quickly" warnings from teleported stand-ins are harmless.
+
+## 2026-12-06 — executor — B788 part 1 the Paper runtime's loader and its IPC
+
+**What**
+- `app/src/main/platform/runtime-jar.ts`: a second name pattern for the Paper runtime (`msm_paper-<version>+mc<mc>.jar`, not `-sources` or `-dev`) and `stagedPaperRuntimeJarName`, `paperRuntimeJarVersionKey`, `isPaperRuntimeJarName`, `newestPaperRuntimeJars`, `resolvePaperRuntimeJarPath` and `readPaperRuntimeJar(location, mcVersion)`: packaged, `resources/runtime/msm_paper-mc-<mc>.jar`; from source, the newest jar in `engine-paper/build/libs/`. The Fabric functions are unchanged; neither pattern matches the other's jars or staged names.
+- The IPC channel `msm:v1:exports:paperRuntimeJar` (`ipc-channels.ts`, its zod contract, `ipc.ts`, the preload) and the optional `PlatformAdapter.exports.paperRuntimeJar(targetId)`, served by `node-platform.ts` from a new `paperRuntimeJar` location that `main/index.ts` fills (`MSM_E2E_RUNTIME_DIR` when set, as the Fabric runtime). It answers `null` for an unknown target or one without `Target.paper` (mc-26.4 today).
+- `plain-problems.ts`: `export.paper.runtime-missing` reads "MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods."
+- Tests: 6 in `main-runtime-jar.test.ts` (names both ways, development beside a Fabric jar, packaged, the platform per target, the plain sentence for an absent jar), 1 in `plain-problems.test.ts`, the contract sample in `ipc-contract.test.ts`.
+- Checked: `pnpm lint`, `pnpm typecheck`, 222 tests in the six touched or nearby app files, `pnpm --filter @msm/app build`, `dist:dir` and `node tools/check-size/index.ts` (OK). First paint 5,683,938 bytes before, 5,684,072 after (+134 bytes; 5.4 MB of the 5.5 stop line); `app.asar` 28.6 MB. No Paper runtime was staged (no Gradle in this brief: `engine-paper/build/libs/` is empty, stage-runtime warned), so its packaged size is not measured here; B781 reported the scaffold jar at 2.8 KB, outside `app.asar`.
+
+**Decisions**
+- `readPaperRuntimeJar` takes the location as well as the `mcVersion`, as `readRuntimeJar` does, so tests and e2e can point it at a folder; the version key is taken inside it.
+- `exports.paperRuntimeJar` is optional on `PlatformAdapter` (as `scanJavaProject`), so the test stubs need no change; `ipc.ts` answers `null` when a host lacks it.
+- The platform checks `Target.paper` before looking for a jar, so a target without Paper facts never picks up a stray jar.
+- `electron-builder.yml` is unchanged: it already ships the whole `build/runtime/` folder.
+
+**Next**
+- B788 part 2: the dialog, the session method through `import('@msm/exporters/paper-plugin')` that turns a `null` from `paperRuntimeJar` into `export.paper.runtime-missing`, the hub's handler and the settings.
+
+**Notes for the plan**
+- `app/scripts/stage-runtime.mjs` (B781) keeps its own copy of the Paper name pattern (`paperJarVersionKey`, `stagedPaperJarName`, `newestPaperJars`); it can now import `paperRuntimeJarVersionKey`, `stagedPaperRuntimeJarName` and `newestPaperRuntimeJars` from `runtime-jar.ts`, as it does for the Fabric runtime (whoever next owns that file).
+- The code `export.paper.runtime-missing` has plain words now; B786 should add it to `ExportProblemCodes` under that exact string, so `plain-problems.test.ts`'s check over the export codes keeps passing.
+- Touched beyond the brief's named files, because the channel needs them: `ipc-channels.ts`, `ipc.ts`, `main/index.ts`, `main/platform/node-platform.ts`, `main/platform/exports.ts`, `plain-problems.ts` and its test, `ipc-contract.test.ts`.

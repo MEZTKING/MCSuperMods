@@ -5,15 +5,22 @@ import { builtInTargets, defaultTargetId } from '@msm/targets';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createNodePlatform } from '../src/main/platform/node-platform';
 import {
+  isPaperRuntimeJarName,
   isRuntimeJarName,
+  newestPaperRuntimeJars,
   newestRuntimeJar,
   newestRuntimeJars,
+  paperRuntimeJarVersionKey,
+  readPaperRuntimeJar,
   readRuntimeJar,
+  resolvePaperRuntimeJarPath,
   resolveRuntimeJarPath,
   runtimeJarVersionKey,
   runtimeVersionKey,
+  stagedPaperRuntimeJarName,
   stagedRuntimeJarName,
 } from '../src/main/platform/runtime-jar';
+import { plainProblem } from '../src/renderer/src/session/plain-problems';
 
 let temp: string;
 let libs: string;
@@ -158,5 +165,102 @@ describe('platform exports.runtimeJar', () => {
     }
     expect(await located.exports.runtimeJar('mc-0.0')).toBeNull();
     expect(await platform().exports.runtimeJar(defaultTargetId)).toBeNull();
+  });
+});
+
+describe('the Paper runtime jar (B788)', () => {
+  const decode = (bytes: Uint8Array | null) =>
+    bytes === null ? null : new TextDecoder().decode(bytes);
+
+  it('names the staged jar msm_paper-mc-<mc>.jar', () => {
+    expect(stagedPaperRuntimeJarName('26.3')).toBe('msm_paper-mc-26.3.jar');
+  });
+
+  it('accepts Gradle Paper jars and never a Fabric runtime name, nor the other way round', () => {
+    expect(paperRuntimeJarVersionKey('msm_paper-1.5.20+mc26.3.jar')).toBe('26.3');
+    expect(isPaperRuntimeJarName('msm_paper-1.5.20+mc26.3-sources.jar')).toBe(false);
+    expect(isPaperRuntimeJarName('msm_paper-1.5.20+mc26.3-dev.jar')).toBe(false);
+    expect(isPaperRuntimeJarName('msm_paper-mc-26.3.jar')).toBe(false);
+    for (const fabric of [
+      'msm_runtime-1.5.20+mc26.3.jar',
+      'msm_runtime_paper-1.5.20+mc26.3.jar',
+      'msm_runtime-mc-26.3.jar',
+    ]) {
+      expect(isPaperRuntimeJarName(fabric), fabric).toBe(false);
+    }
+    for (const paper of ['msm_paper-1.5.20+mc26.3.jar', 'msm_paper-mc-26.3.jar']) {
+      expect(isRuntimeJarName(paper), paper).toBe(false);
+    }
+    expect(stagedPaperRuntimeJarName('26.3')).not.toBe(stagedRuntimeJarName('26.3'));
+    expect(stagedPaperRuntimeJarName('26.3').startsWith('msm_runtime')).toBe(false);
+  });
+
+  it('finds msm_paper in development and skips the Fabric runtime in the same folder', async () => {
+    await jar('msm_runtime-1.5.20+mc26.3.jar', 5000, 'fabric');
+    await jar('msm_paper-1.5.19+mc26.3.jar', 1000, 'old paper');
+    const newest = await jar('msm_paper-1.5.20+mc26.3.jar', 2000, 'paper');
+    await jar('msm_paper-1.5.20+mc26.3-sources.jar', 3000);
+    expect(await newestPaperRuntimeJars(libs)).toEqual(new Map([['26.3', newest]]));
+    const location = { isPackaged: false, resourcesPath: resources, devLibsDir: libs };
+    expect(await resolvePaperRuntimeJarPath(location, '26.3')).toBe(newest);
+    expect(decode(await readPaperRuntimeJar(location, '26.3'))).toBe('paper');
+    expect(decode(await readRuntimeJar(location, '26.3'))).toBe('fabric');
+    expect(await readPaperRuntimeJar(location, '26.4-snapshot-7')).toBeNull();
+    expect(await readPaperRuntimeJar(location, '../26.3')).toBeNull();
+  });
+
+  it('reads the packaged msm_paper-mc-<mc>.jar and never the Fabric one', async () => {
+    await jar('msm_paper-1.5.20+mc26.3.jar', 1000, 'dev');
+    const location = { isPackaged: true, resourcesPath: resources, devLibsDir: libs };
+    await writeFile(join(resources, 'runtime', 'msm_runtime-mc-26.3.jar'), 'fabric');
+    expect(await readPaperRuntimeJar(location, '26.3')).toBeNull();
+    await writeFile(join(resources, 'runtime', 'msm_paper-mc-26.3.jar'), 'packaged paper');
+    expect(await resolvePaperRuntimeJarPath(location, '26.3')).toBe(
+      join(resources, 'runtime', 'msm_paper-mc-26.3.jar'),
+    );
+    expect(decode(await readPaperRuntimeJar(location, '26.3'))).toBe('packaged paper');
+    expect(decode(await readRuntimeJar(location, '26.3'))).toBe('fabric');
+  });
+
+  it('serves it through exports.paperRuntimeJar only for targets with Paper facts', async () => {
+    const platform = (paperRuntimeJar?: Parameters<typeof createNodePlatform>[0]['runtimeJar']) =>
+      createNodePlatform({
+        info: async () => ({ version: '0', electron: '0', platform: 'test' }),
+        dialogs: {
+          pickDirectory: async () => null,
+          confirmDiscard: async () => true,
+          openFiles: async () => [],
+          saveFilePath: async () => null,
+        },
+        showItemInFolder: () => {},
+        resizePng: (png) => png,
+        msmHome: join(temp, 'msm-home'),
+        installEnv: { platform: 'linux', home: join(temp, 'home') },
+        ...(paperRuntimeJar === undefined ? {} : { paperRuntimeJar }),
+      });
+    for (const { target } of builtInTargets) {
+      const key = runtimeVersionKey(target.mcVersion);
+      await jar(`msm_paper-1.5.20+mc${key}.jar`, 1000, target.id);
+    }
+    const located = platform({ isPackaged: false, resourcesPath: resources, devLibsDir: libs });
+    const paperTargets = builtInTargets.filter(({ target }) => target.paper !== undefined);
+    expect(paperTargets.map(({ target }) => target.id)).toContain('mc-26.3');
+    for (const { target } of builtInTargets) {
+      const bytes = await located.exports.paperRuntimeJar?.(target.id);
+      expect(decode(bytes ?? null), target.id).toBe(target.paper === undefined ? null : target.id);
+    }
+    expect(await located.exports.paperRuntimeJar?.('mc-0.0')).toBeNull();
+    expect(await platform().exports.paperRuntimeJar?.('mc-26.3')).toBeNull();
+  });
+
+  it('turns an absent jar into the plain sentence export.paper.runtime-missing', async () => {
+    const location = { isPackaged: true, resourcesPath: resources, devLibsDir: libs };
+    expect(await readPaperRuntimeJar(location, '26.3')).toBeNull();
+    const words = plainProblem(
+      { severity: 'error', code: 'export.paper.runtime-missing', message: 'missing' },
+      'your game',
+    );
+    expect(words.known).toBe(true);
+    expect(words.text).toMatch(/^MCSuperMods is missing the part it needs to make Paper/);
   });
 });

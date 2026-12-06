@@ -13,6 +13,13 @@
  * exporter then reports `export.runtime-missing` and the user can still choose "Separate
  * runtime and GeckoLib (for modpacks)".
  *
+ * It also finds the Paper runtime an exported Paper plugin carries (ADR 0134, B788): the
+ * packaged `<process.resourcesPath>/runtime/msm_paper-mc-<mc>.jar`, staged by
+ * `scripts/stage-runtime.mjs`, or in development the newest `msm_paper-<version>+mc<mc>.jar` in
+ * `engine-paper/build/libs/`. The two name patterns never match each other's jars: a Fabric
+ * runtime name is never taken for the Paper runtime, nor the other way round. A missing Paper jar
+ * is `null`; the renderer then reports `export.paper.runtime-missing` in plain words.
+ *
  * Pure Node (no `@msm/targets`), so `scripts/stage-runtime.mjs` can import it.
  *
  * @packageDocumentation
@@ -146,6 +153,121 @@ export async function readRuntimeJar(
   versionKey: string,
 ): Promise<Uint8Array | null> {
   const path = await resolveRuntimeJarPath(location, versionKey);
+  if (path === null) return null;
+  try {
+    const info = await stat(path);
+    if (info.size > MAX_RUNTIME_JAR_BYTES) return null;
+    const buffer = await readFile(path);
+    return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  } catch {
+    return null;
+  }
+}
+
+// The Paper runtime (ADR 0134, B788) ---------------------------------------------------------
+
+/** A Gradle Paper runtime jar name: `msm_paper-<version>+mc<mc>.jar`, not `-sources` or `-dev`. */
+const PAPER_RUNTIME_JAR_NAME = /^msm_paper-.+\+mc([0-9][0-9A-Za-z.]*)\.jar$/;
+
+/** The staged and packaged file name of the Paper runtime for a version key: `msm_paper-mc-<mc>.jar`. */
+export function stagedPaperRuntimeJarName(versionKey: string): string {
+  return `msm_paper-mc-${versionKey}.jar`;
+}
+
+/**
+ * The version key of a Gradle Paper runtime jar name (`msm_paper-<version>+mc<mc>.jar` → `<mc>`),
+ * or `null` for anything else (sources and dev jars, Fabric runtime jars, staged names).
+ */
+export function paperRuntimeJarVersionKey(name: string): string | null {
+  if (EXCLUDED_SUFFIX.test(name)) return null;
+  return PAPER_RUNTIME_JAR_NAME.exec(name)?.[1] ?? null;
+}
+
+/** Whether `name` is a Paper runtime jar Gradle built for a version (not its sources or dev jar). */
+export function isPaperRuntimeJarName(name: string): boolean {
+  return paperRuntimeJarVersionKey(name) !== null;
+}
+
+/**
+ * The newest jar of every version key in `dir` whose name `versionKeyOf` accepts (an empty map
+ * when there is none or `dir` is missing).
+ */
+async function newestJarsBy(
+  dir: string,
+  versionKeyOf: (name: string) => string | null,
+): Promise<Map<string, string>> {
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return new Map();
+  }
+  const best = new Map<string, { path: string; name: string; mtime: number }>();
+  for (const name of names) {
+    const key = versionKeyOf(name);
+    if (key === null) continue;
+    const path = join(dir, name);
+    const info = await stat(path).catch(() => null);
+    if (info === null || !info.isFile()) continue;
+    const mtime = info.mtimeMs;
+    const current = best.get(key);
+    if (
+      current === undefined ||
+      mtime > current.mtime ||
+      (mtime === current.mtime && name > current.name)
+    ) {
+      best.set(key, { path, name, mtime });
+    }
+  }
+  return new Map([...best].map(([key, entry]) => [key, entry.path]));
+}
+
+/**
+ * The newest Paper runtime jar of every version key in `dir` (by modification time, then name,
+ * as {@link newestRuntimeJars}).
+ *
+ * @param dir - `engine-paper/build/libs/`.
+ */
+export function newestPaperRuntimeJars(dir: string): Promise<Map<string, string>> {
+  return newestJarsBy(dir, paperRuntimeJarVersionKey);
+}
+
+/**
+ * The Paper runtime jar's path for this run and Minecraft version, or `null` when there is none.
+ *
+ * @param location - Packaged or development facts; `devLibsDir` is `engine-paper/build/libs/`.
+ * @param mcVersion - The target's `mcVersion` (its runtime version key is taken here).
+ */
+export async function resolvePaperRuntimeJarPath(
+  location: RuntimeJarLocation,
+  mcVersion: string,
+): Promise<string | null> {
+  const versionKey = runtimeVersionKey(mcVersion);
+  if (!VERSION_KEY.test(versionKey)) return null;
+  if (!location.isPackaged) {
+    return (await newestPaperRuntimeJars(location.devLibsDir)).get(versionKey) ?? null;
+  }
+  const path = join(
+    location.resourcesPath,
+    PACKAGED_RUNTIME_DIR,
+    stagedPaperRuntimeJarName(versionKey),
+  );
+  const info = await stat(path).catch(() => null);
+  return info?.isFile() === true ? path : null;
+}
+
+/**
+ * Reads the Paper runtime jar's bytes for a Minecraft version, or `null` when there is no jar or
+ * it cannot be read (the renderer then shows `export.paper.runtime-missing`).
+ *
+ * @param location - Packaged or development facts; `devLibsDir` is `engine-paper/build/libs/`.
+ * @param mcVersion - The target's `mcVersion`.
+ */
+export async function readPaperRuntimeJar(
+  location: RuntimeJarLocation,
+  mcVersion: string,
+): Promise<Uint8Array | null> {
+  const path = await resolvePaperRuntimeJarPath(location, mcVersion);
   if (path === null) return null;
   try {
     const info = await stat(path);

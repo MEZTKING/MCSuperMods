@@ -32,7 +32,7 @@ function isInside(parent: string, child: string): boolean {
 /** The main-process exports service. */
 export type ExportsService = Omit<
   PlatformAdapter['exports'],
-  'runtimeJar' | 'geckolibJar' | 'gradleWrapper'
+  'runtimeJar' | 'paperRuntimeJar' | 'geckolibJar' | 'gradleWrapper'
 >;
 
 /** Root-level files of an export tree that are made executable (the Gradle wrapper script). */

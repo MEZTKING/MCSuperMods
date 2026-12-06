@@ -196,6 +196,14 @@ describe('plain-language problems', () => {
     expect(removeAtPointer(book, '/rules/0/key')).toBeNull();
   });
 
+  it('says in plain words that the Paper runtime is missing (B788)', () => {
+    const missing = problem('export.paper.runtime-missing');
+    expect(plainProblem(missing, 'your mod')).toEqual({
+      text: 'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
+      known: true,
+    });
+  });
+
   it('offers "Paint the picture" for a missing mob picture at the right asset path', () => {
     const mob = element('ruby:spark', 'msm:entity', {
       components: { 'msm:animated_model': { texture: 'ruby:entity/spark' } },

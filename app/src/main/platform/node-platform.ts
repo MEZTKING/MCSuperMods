@@ -49,7 +49,12 @@ import { createModpackService, type ModpackService } from './modpacks';
 import { createPlainWorlds } from './plain-play';
 import { createPlayService, type PlayService } from './play';
 import { readRecentSummary } from './recent-summary';
-import { type RuntimeJarLocation, readRuntimeJar, runtimeVersionKey } from './runtime-jar';
+import {
+  type RuntimeJarLocation,
+  readPaperRuntimeJar,
+  readRuntimeJar,
+  runtimeVersionKey,
+} from './runtime-jar';
 import { createScopedFileSystem, isWithin, type ScopedFileSystem } from './scoped-fs';
 import { createScriptingService, type ScriptingService } from './scripting';
 import { createSettingsStore, type SettingsStore } from './settings';
@@ -208,6 +213,12 @@ export interface NodePlatformDeps {
    * absent, `exports.runtimeJar(targetId)` returns `null`.
    */
   runtimeJar?: RuntimeJarLocation;
+  /**
+   * Where the `msm_paper` jars are (ADR 0134, B788): packaged, the same `resources/runtime/`
+   * folder; from source, `engine-paper/build/libs/`. When absent,
+   * `exports.paperRuntimeJar(targetId)` returns `null`.
+   */
+  paperRuntimeJar?: RuntimeJarLocation;
   /**
    * Where the Gradle wrapper is (ADR 0033 D2). When absent, `exports.gradleWrapper()`
    * returns `null`.
@@ -691,6 +702,12 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
         const mcVersion = targetById(targetId)?.target.mcVersion;
         if (deps.runtimeJar === undefined || mcVersion === undefined) return null;
         return readRuntimeJar(deps.runtimeJar, runtimeVersionKey(mcVersion));
+      },
+      paperRuntimeJar: async (targetId) => {
+        // ADR 0134: only a target with Paper facts (`Target.paper`) has a Paper runtime.
+        const target = targetById(targetId)?.target;
+        if (deps.paperRuntimeJar === undefined || target?.paper === undefined) return null;
+        return readPaperRuntimeJar(deps.paperRuntimeJar, target.mcVersion);
       },
       geckolibJar: (targetId) => geckolib.jar(targetId),
       // B822: an ejected Java project, only read, for its upgrade notes (ADR 0136 D8).

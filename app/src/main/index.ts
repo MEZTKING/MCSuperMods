@@ -294,6 +294,16 @@ const platform = createNodePlatform({
     devLibsDir:
       readE2eRuntimeDir(process.env) ?? join(app.getAppPath(), '..', 'engine-mod', 'build', 'libs'),
   },
+  // ADR 0134 (B788): packaged, `resources/runtime/msm_paper-mc-<mc>.jar` beside the Fabric
+  // runtime; from source, the Gradle output of `engine-paper/`. The e2e folder may hold both
+  // runtimes: their name patterns never match each other's jars.
+  paperRuntimeJar: {
+    isPackaged: app.isPackaged,
+    resourcesPath: process.resourcesPath,
+    devLibsDir:
+      readE2eRuntimeDir(process.env) ??
+      join(app.getAppPath(), '..', 'engine-paper', 'build', 'libs'),
+  },
   // ADR 0033 D2: packaged, `resources/runtime/gradle-wrapper/`; from source, `engine-mod/`'s
   // own wrapper.
   gradleWrapper: {
