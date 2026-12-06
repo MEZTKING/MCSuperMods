@@ -2,15 +2,17 @@
  * MSM's own pictures for Minecraft blocks (B405, B499): without the user's client jar (ADR 0011)
  * a vanilla block of a ground or the picker has no picture. The terrain and wood families
  * (stone, cobblestone, dirt, grass top and side, sand, gravel, planks, logs and their ends,
- * leaves) are drawn by the library's vanilla-style recipes (ADR 0092 D16) in the colours of the
- * table below, seeded by the block id; every other block is a cube of one colour from the table
- * by block id or family, with a little shading so faces read. Water and lava always draw as
- * one-colour cubes (see-through blue, orange), because the game draws liquids with code, not
- * with a block model (ADR 0087, limit L7).
+ * leaves) are drawn by Blockloom (ADR 0092 D16 as amended by ADR 0141 D8: Blockloom is the only
+ * drawer) in the colours of the table below, seeded by the block id; stripped logs and every
+ * other block are a cube of one colour from the table by block id or family, with a little
+ * shading so faces read. Water and lava always draw as one-colour cubes (see-through blue,
+ * orange), because the game draws liquids with code, not with a block model (ADR 0087, limit
+ * L7).
  *
- * Nothing here is Mojang's: the colours are MSM's own picks, the drawn pictures are MSM's own
- * recipes (`@msm/plugin-library`, never read from or compared with the game) and the plain
- * pictures are made here as 16 by 16 PNGs (a stored-deflate encoder, no dependency).
+ * Nothing here is Mojang's: the colours are MSM's own picks, the drawn pictures are Blockloom's
+ * (`@blockloom/core` through `@msm/plugin-library`, never read from or compared with the game)
+ * and the plain pictures are made here as 16 by 16 PNGs (a stored-deflate encoder, no
+ * dependency).
  */
 
 import type { JsonObject } from '@msm/plugin-api';
@@ -21,7 +23,10 @@ import type { ArtRecipeId } from '@msm/plugin-library';
 /** An RGBA colour, 0..255 each. */
 export type Rgba = readonly [number, number, number, number];
 
-/** The art recipes Try it draws Minecraft's terrain and wood with (ADR 0092 D16). */
+/**
+ * The recipes Blockloom draws that Try it draws Minecraft's terrain and wood with (ADR 0092
+ * D16, ADR 0141 D8); each is one `blockloomDraws` accepts.
+ */
 export const DRAWN_RECIPES = [
   'stone',
   'cobblestone',
@@ -33,8 +38,6 @@ export const DRAWN_RECIPES = [
   'planks',
   'bark',
   'log_top',
-  'stripped_log',
-  'stripped_log_top',
   'leaves',
 ] as const satisfies readonly ArtRecipeId[];
 
@@ -242,7 +245,8 @@ const all = (recipe: DrawnRecipe): FallbackDrawing => ({
 
 /**
  * The drawn look of a terrain or wood block (ADR 0092 D16), or `null` when the block stays a
- * one-colour cube. Liquids never draw here.
+ * one-colour cube: liquids, and stripped logs and wood, which Blockloom does not draw (ADR 0141
+ * L1).
  */
 function drawnLook(path: string): FallbackLook | null {
   const grass = GRASSES[path];
@@ -271,10 +275,11 @@ function drawnLook(path: string): FallbackLook | null {
   }
   if (path === 'sand' || path === 'red_sand') return plain(EXACT[path] as Rgba, 'sand');
   if (path === 'gravel') return plain(EXACT[path] as Rgba, 'gravel');
+  // Stripped logs and wood stay plain-colour cubes (see `fallbackLook`).
+  if (path.startsWith('stripped_')) return null;
   for (const [wood, tones] of Object.entries(WOODS)) {
-    const stripped = path.startsWith(`stripped_${wood}_`);
-    if (!path.startsWith(`${wood}_`) && !stripped) continue;
-    const rest = path.slice(stripped ? `stripped_${wood}_`.length : `${wood}_`.length);
+    if (!path.startsWith(`${wood}_`)) continue;
+    const rest = path.slice(`${wood}_`.length);
     if (rest === 'leaves' || rest === 'flowering_leaves') {
       return { ...same(rgb(tones.leaves), 'leaves'), drawn: all('leaves') };
     }
@@ -282,17 +287,13 @@ function drawnLook(path: string): FallbackLook | null {
     if (rest === 'log' || rest === 'stem') {
       return {
         top: rgb(tones.inner),
-        side: rgb(stripped ? tones.inner : tones.bark),
+        side: rgb(tones.bark),
         bottom: rgb(tones.inner),
         shape: 'cube',
-        drawn: stripped
-          ? { top: 'stripped_log_top', side: 'stripped_log', bottom: 'stripped_log_top' }
-          : { top: 'log_top', side: 'bark', bottom: 'log_top' },
+        drawn: { top: 'log_top', side: 'bark', bottom: 'log_top' },
       };
     }
-    if (rest === 'wood' || rest === 'hyphae') {
-      return stripped ? plain(rgb(tones.inner), 'stripped_log') : plain(rgb(tones.bark), 'bark');
-    }
+    if (rest === 'wood' || rest === 'hyphae') return plain(rgb(tones.bark), 'bark');
   }
   if (path.endsWith('_leaves')) return { ...same(rgb(0x4a8a2c), 'leaves'), drawn: all('leaves') };
   return null;
@@ -518,19 +519,24 @@ export function parseDrawnTextureId(
 }
 
 /**
- * The PNG of a fallback texture id: a drawn face (the library's recipe, byte-stable for the same
- * id) or a plain colour; `null` for any other id. The library is imported on the first drawn
- * face (it is already in the app's main chunk, so this costs no download).
+ * The PNG of a fallback texture id: a face drawn by Blockloom (byte-stable for the same id, with
+ * its `blockloom` note, the same bytes as the library's `artLookPng` gives) or a plain colour;
+ * `null` for any other id. The library is imported on the first drawn face (it is already in the
+ * app's main chunk, so this costs no download).
  */
 export async function fallbackTexturePng(id: string): Promise<Uint8Array | null> {
   const drawn = parseDrawnTextureId(id);
   if (drawn !== null) {
-    const { artLookPng, hashSeed } = await import('@msm/plugin-library');
-    return artLookPng({
+    const { blockloomDrawing, blockloomDrawingNote, encodePng, hashSeed } = await import(
+      '@msm/plugin-library'
+    );
+    const face = blockloomDrawing({
       recipe: drawn.recipe,
       colour: drawn.colour,
       seed: hashSeed('tryit', drawn.path),
     });
+    if (face === undefined) return fallbackPicture([...drawn.colour, 255]);
+    return encodePng(face.data, 16, 16, { blockloom: blockloomDrawingNote(face) });
   }
   const plain = parseFallbackTextureId(id);
   return plain === null ? null : fallbackPicture(plain.colour, plain.holes);

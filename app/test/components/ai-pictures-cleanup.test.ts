@@ -163,7 +163,7 @@ describe('AI picture clean-up', () => {
     expect(lightHue).toBeLessThan(120);
   });
 
-  it("quantises to the drawn art's ramps (ADR 0092 D15), keeping the rank order", () => {
+  it('quantises to the library’s ramps (ADR 0092 D15, kept by ADR 0141 D2), keeping the rank order', () => {
     for (const hue of [10, 120, 210, 300]) {
       const width = 60;
       const data = new Uint8ClampedArray(width * 4);
@@ -177,7 +177,7 @@ describe('AI picture clean-up', () => {
         ([r, g, b]) => [r, g, b] as [number, number, number],
       );
       expect(colours).toHaveLength(6);
-      // The same ramp the drawn art makes of its anchor shade (the third of six).
+      // The same ramp the library's ramp maths makes of its anchor shade (the third of six).
       const drawn = minecraftArt.generateRamp(colours[2] ?? [0, 0, 0], {
         count: 6,
         anchor: 2,
@@ -207,7 +207,7 @@ describe('AI picture clean-up', () => {
     }
   });
 
-  it('caps a ramp at eight shades, as the drawn art does', () => {
+  it('caps a ramp at eight shades', () => {
     const width = 80;
     const data = new Uint8ClampedArray(width * 4);
     for (let x = 0; x < width; x += 1) {

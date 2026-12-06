@@ -10,8 +10,10 @@
  *   `validateClip` and played to their end on both targets by the app's tests; they are not
  *   showcase cards (`showcases.ts` keeps the thirteen featured ones, whose clips the wood set,
  *   crop, machine, portal and world cards here reuse).
- * - The pictures are art generator looks (`artLookPng` of `@msm/plugin-library`); this file
- *   imports only the library's types, so Home's first paint does not load the library.
+ * - The pictures are looks drawn by the library's `artLookPng` (`@msm/plugin-library`): since
+ *   ADR 0141 D8 Blockloom's drawing where it draws the look's recipe (block faces), else the
+ *   recipe's placeholder pattern (items, patterns, icons, particles); no card is removed. This
+ *   file imports only the library's types, so Home's first paint does not load the library.
  * - Captions and words are plain, with no ids; what only the game does is said "… in the game"
  *   (ADR 0118 D11).
  *
@@ -41,7 +43,10 @@ export interface FlowCard {
   readonly exampleId: string | null;
   /** The clip of the example, or `null` where the card shows its drawn still. */
   readonly clip: ShowcaseClip | null;
-  /** A drawn picture of what the flow makes: the still without a clip, else the fallback. */
+  /**
+   * A picture of what the flow makes (Blockloom's or a placeholder, ADR 0141 D8): the still
+   * without a clip, else the fallback.
+   */
   readonly picture: ArtLook;
 }
 

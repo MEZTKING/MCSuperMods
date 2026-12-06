@@ -2,15 +2,18 @@
  * The gallery's flow cards (ADR 0129 D1, D2): a card for every library starter and Creator flow,
  * naming the example the library names for it (`FLOW_EXAMPLE_IDS`); every clip passes
  * `validateClip` against its example's own blocks and items and plays to its end on both targets
- * with every step run and no problem; every card has a drawn picture the art generator draws.
+ * with every step run and no problem; every card has a picture: Blockloom's drawing where it
+ * draws the look, else the recipe's placeholder (ADR 0141 D8); no card is removed.
  */
 
 import {
   ART_RECIPE_IDS,
   artLookPng,
+  blockloomDraws,
   FLOW_EXAMPLE_IDS,
   libraryExamples,
   libraryStarters,
+  pngTextEntries,
 } from '@msm/plugin-library';
 import { SCRIPT_API } from '@msm/plugin-scripting';
 import { type CompiledScript, inProcessRunner, type ScriptModuleFn } from '@msm/sim';
@@ -100,12 +103,20 @@ describe('the flow cards', () => {
     }
   });
 
-  it('draws a picture for every card', () => {
+  it('draws a picture for every card: Blockloom’s where it draws the look', () => {
+    let blockloom = 0;
     for (const card of Object.values(FLOW_CARDS)) {
       expect(ART_RECIPE_IDS, card.flowId).toContain(card.picture.recipe);
       const png = artLookPng(card.picture);
       expect([...png.subarray(1, 4)].map((byte) => String.fromCharCode(byte)).join('')).toBe('PNG');
+      if (blockloomDraws(card.picture.recipe, card.picture.finish)) {
+        expect(pngTextEntries(png).blockloom, card.flowId).toBeDefined();
+        blockloom += 1;
+      }
     }
+    // Measured 2026-12-06 (B962): 31 of the 98 cards' looks are Blockloom's; the rest show their
+    // recipe's placeholder once the library's drawer is gone (B960).
+    expect(blockloom).toBe(31);
   });
 
   it('says what each clip shows in plain words, with no ids', () => {

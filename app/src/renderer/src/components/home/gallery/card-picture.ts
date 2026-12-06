@@ -1,8 +1,9 @@
 /**
  * A gallery card's still (ADR 0129 D1, D2, D5): its example's drawn still when the example has
- * pictures of its own (`textures/`), else the card's drawn picture (`FLOW_CARDS`' `picture`, an
- * art generator look drawn with the library's `artLookPng`), composed the drawn-still way: scaled
- * by a whole number, centred on a tint of its own colour, at the card's device pixels, shown
+ * pictures of its own (`textures/`), else the card's picture (`FLOW_CARDS`' `picture`, a look
+ * drawn with the library's `artLookPng`: Blockloom's drawing where Blockloom draws the recipe,
+ * else the recipe's placeholder pattern, ADR 0141 D8), composed the drawn-still way: scaled by a
+ * whole number, centred on a tint of its own colour, at the card's device pixels, shown
  * `pixelated`. A card with no entry in `FLOW_CARDS` keeps the old way (its example's still, or
  * the flow's bundle with its default answers).
  *
@@ -24,7 +25,7 @@ import {
 import type { FlowCard } from '../../../showcase/flow-clips';
 import { imageDataUrl } from '../../texture-editor/png-canvas';
 
-/** Draws an art look as PNG bytes (the library's `artLookPng`). */
+/** Draws a look as PNG bytes (the library's `artLookPng`: Blockloom or the placeholder). */
 export type LookDrawer = (look: ArtLook) => Promise<Uint8Array>;
 
 /** The library's drawer, loaded on first use. */
@@ -56,7 +57,8 @@ export function lookStill(
   codec: StillCodec = CANVAS_CODEC,
   draw: LookDrawer = libraryLookDrawer,
 ): Promise<string> {
-  // Who draws block faces is part of the key (ADR 0135 D5): a style or engine change redraws.
+  // Blockloom's engine version is part of the key (ADR 0135 D5, ADR 0141 D8): a new engine
+  // redraws.
   const key = `${JSON.stringify(look)}\u0000${blockPictureCacheKey()}\u0000${size.width}x${size.height}`;
   const hit = looks.get(key);
   if (hit !== undefined) return hit;

@@ -15354,3 +15354,21 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 
 **Next**
 - B964 removes `BLOCK_PICTURE_STYLES` and `BLOCK_PICTURE_STYLE_LABELS` from `SettingsDialog.tsx` (the only app source left naming them); B961's `ai-art-scenario.test.ts` still imports `checkArtRules`. B962 owns `ai-pictures-path.spec.ts` (one line changed here). B947 adds My style's variants to the Draw dialog.
+
+## 2026-12-06 — executor — B962 AI reference, Try it, Showcase and Home, Blockloom only
+
+**What**
+- ADR 0141 D8 in the app. Make with AI's reference (`components/ai-pictures/reference.ts`) is now Blockloom's drawing (`blockloomDrawing`, its PNG with the `blockloom` note) where Blockloom draws the slot's recipe, else the recipe's placeholder pattern in the asked colour (a stub's own placeholder through `artPixels`; a recipe the library still draws, the pattern `PATTERN_RECIPES` names for it, `plain` for the storage block). `DrawnReference.by` says which. It does not go through the Classic setting, so it is the same before and after B960 and B964.
+- Try it without the client jar (`tryit/render/fallback-colours.ts`): `DRAWN_RECIPES` is the 11 recipes Blockloom draws (stone, cobblestone, dirt, grass top and side, sand, gravel, planks, bark, log top, leaves); `fallbackTexturePng` draws them with `blockloomDrawing` (the same bytes as `artLookPng` in the Blockloom style); stripped logs, wood, stems and hyphae are the plain-colour cubes the rest already are.
+- The Showcase, Home's gallery and the game hub keep their calls (`artLookPng`, `blockPictureCacheKey()`); comments say Blockloom or the placeholder. `flow-clips.test.ts` pins that 31 of the 98 flow cards' looks are Blockloom's and carry its note.
+- Tests: `ai-pictures-outline` and `-exact` measure the checks on the real references (placeholders for every item slot); new tests: a planks reference is Blockloom's, a sword reference is the sword placeholder with no note, and Make with AI on a sword sends the placeholder and still rejects a blob (mocked service). `ai-pictures-places`' Draw it for me tests moved to a block field (they used an item field, which loses Draw in B963). `fallback-colours` tests Blockloom faces with notes and plain stripped logs. `ai-pictures-path` checks the reference picture on the block and no longer expects Draw a skin.
+- Checked: app tests (6511; 6 timeouts under load from a parallel run, all 163 of those files green alone), typecheck, lint, `ai-pictures-path` twice, `showcase-path` and `home-gallery-path` once, under `xvfb-run -a`. `tools/check-size`: renderer 19.3 MB and first paint 5.5 MB before and after.
+
+**Decisions**
+- The outline check (`checks.ts`, not this brief's) is not loosened. Measured on the placeholders: a round blob still fails every slot but the ingot (blob marks 0.11 to 0.36 against the 0.45 kept; overlap 0.19 to 0.76). The ingot's placeholder is a wide rounded bar: a blob shares 0.579 of its marks and 0.684 of its area and passes. Pinned in `ai-pictures-outline` as a known limit, not fixed.
+- The colour test's "wrong colour" is now blue: a placeholder is the asked colour itself, so brown red (34 degrees from gold, under `MAX_HUE_DISTANCE` 40) passed once Classic's hue-shifted ramps were gone.
+
+**Next**
+- The dialog and the batch still say "MSM's drawing" (`MakeWithAiDialog.tsx`, `AiPicturesSwitch.tsx`, `generate.ts`' `fallbackLine`); after ADR 0141 that should be "the reference" or "Blockloom's drawing or a plain placeholder" (not this brief's files).
+- The ingot check wants a tighter rule (for example the bar's straight top and bottom edges) or a taller placeholder.
+- B960 makes `artPixels` give placeholders; the Showcase and gallery pictures then follow with no app change.

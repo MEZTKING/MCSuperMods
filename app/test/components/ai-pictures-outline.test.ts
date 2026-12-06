@@ -1,10 +1,11 @@
 /**
- * The outline check per slot (2026-11-22, after MSM's leggings drawing let a round blob pass):
- * for every armour piece, tool, bow, ingot and gem a round blob and a plain oval in the
- * drawing's own box fail the shape check, while MSM's drawing of the slot in another colour,
- * seed and place passes. The leggings drawing has a real gap between the legs.
+ * The outline check per slot (2026-11-22, after MSM's leggings drawing let a round blob pass;
+ * since ADR 0141, 2026-12-06, against the slot's reference: Blockloom's drawing or, for every
+ * item here, the recipe's placeholder pattern): for every armour piece, tool, bow and gem a
+ * round blob and a plain oval in the reference's own box fail the shape check, while the
+ * reference in another colour, seed and place passes. The leggings placeholder has a real gap
+ * between the legs. The ingot's placeholder is too round to tell from a blob (a known limit).
  */
-import { artPixels } from '@msm/plugin-library';
 import { describe, expect, it } from 'vitest';
 import {
   boxOval,
@@ -13,22 +14,16 @@ import {
   MIN_MARKS_KEPT,
   shapeMatch,
 } from '../../src/renderer/src/components/ai-pictures/checks';
-import { AI_SLOTS } from '../../src/renderer/src/components/ai-pictures/prompt';
+import { AI_SLOTS, type AiSlot } from '../../src/renderer/src/components/ai-pictures/prompt';
+import { drawnReference } from '../../src/renderer/src/components/ai-pictures/reference';
 import type { RgbaImage } from '../../src/renderer/src/components/texture-editor/pixels';
 
 const GOLD = [230, 180, 40] as const;
 
 function drawing(recipe: string, colour: readonly [number, number, number], seed = 0): RgbaImage {
-  const pixels = artPixels({
-    recipe: recipe as never,
-    colour: [...colour] as [number, number, number],
-    seed,
-  });
-  return {
-    width: pixels.width,
-    height: pixels.height,
-    data: new Uint8ClampedArray(pixels.data.subarray(0, pixels.width * pixels.height * 4)),
-  };
+  const drawn = drawnReference({ recipe } as AiSlot, colour, seed);
+  if (drawn === null) throw new Error(`No reference for ${recipe}.`);
+  return drawn.image;
 }
 
 /** A filled round blob of `colour`, 16 by 16, like the onion the user got. */
@@ -64,6 +59,12 @@ function moved(image: RgbaImage, dx: number, dy: number): RgbaImage {
   return { width: 32, height: 32, data };
 }
 
+/**
+ * The slots whose placeholder reference a round blob fails (ADR 0141 D8, measured by B962 on
+ * 2026-12-06). The ingot's placeholder is a wide, rounded bar: a round blob shares 0.579 of its
+ * marks (at least 0.45 kept) and 0.684 of its area (at least 0.6), so the outline check cannot
+ * tell them apart; see the ingot test below.
+ */
 const SLOTS = [
   'helmet',
   'chestplate',
@@ -75,15 +76,31 @@ const SLOTS = [
   'shovel',
   'hoe',
   'bow',
-  'ingot',
   'gem',
 ] as const;
 
 describe('the outline check per slot', () => {
   it('covers the slots the brief names, each with its recipe', () => {
-    for (const id of SLOTS) {
+    for (const id of [...SLOTS, 'ingot']) {
       expect(AI_SLOTS.find((slot) => slot.id === id)?.recipe, id).toBe(id);
     }
+  });
+
+  it('every reference is a placeholder (no Blockloom drawing for items)', () => {
+    for (const id of [...SLOTS, 'ingot']) {
+      expect(drawnReference({ recipe: id } as AiSlot, GOLD)?.by, id).toBe('placeholder');
+    }
+  });
+
+  it('the ingot: its own shape passes, a round blob passes too (a known limit)', () => {
+    const reference = drawing('ingot', GOLD);
+    const own = moved(drawing('ingot', [240, 196, 60], 5), 7, 3);
+    expect(checkPicture(own, { reference, colour: GOLD }).ok).toBe(true);
+    // Measured 2026-12-06 (B962): marks 0.579, overlap 0.684. Pinned so a change shows here.
+    const check = checkPicture(blob(GOLD), { reference, colour: GOLD });
+    expect(check.ok).toBe(true);
+    expect(check.marks).toBeCloseTo(0.579, 2);
+    expect(check.overlap).toBeCloseTo(0.684, 2);
   });
 
   for (const id of SLOTS) {
@@ -103,7 +120,7 @@ describe('the outline check per slot', () => {
         expect(check.marks).toBeLessThan(MIN_MARKS_KEPT);
       });
 
-      it('MSM’s drawing passes, in another colour and seed and moved', () => {
+      it('the reference passes, in another colour and seed and moved', () => {
         const own = moved(drawing(id, [240, 196, 60], 5), 7, 3);
         const check = checkPicture(own, { reference, colour: GOLD });
         expect(check.ok).toBe(true);

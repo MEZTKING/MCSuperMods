@@ -321,12 +321,12 @@ describe('Very easy, Draw it for me', () => {
     render(
       <DrawButton
         testId="d"
-        target="sun_mod:textures/item/sun_helmet.png"
-        field={{ kinds: ['block'], width: 16, height: 16, name: 'sun_helmet' }}
+        target="sun_mod:textures/block/sun_planks.png"
+        field={{ kinds: ['block'], width: 16, height: 16, name: 'sun_planks' }}
         onPick={vi.fn()}
         ai={{
-          defaultPrompt: 'a sun helmet',
-          defaultStyle: 'item',
+          defaultPrompt: 'sun planks',
+          defaultStyle: 'block',
           size: 16,
           colour: [230, 180, 40],
           onPick: vi.fn(),
@@ -339,7 +339,7 @@ describe('Very easy, Draw it for me', () => {
     expect(offer.textContent).toBe(MAKE_IT_WITH_AI_INSTEAD);
     fireEvent.click(offer);
     expect((await screen.findByTestId('ai-pictures-sent')).textContent).toContain(
-      'golden a sun helmet, a Minecraft-style pixel art helmet icon',
+      'golden sun planks',
     );
     expect(await screen.findByTestId('ai-pictures-use-drawing')).toBeTruthy();
   });
@@ -351,7 +351,7 @@ describe('Very easy, Draw it for me', () => {
         target="x"
         field={{ kinds: ['block'], width: 16, height: 16 }}
         onPick={vi.fn()}
-        ai={{ defaultPrompt: 'x', defaultStyle: 'item', size: 16, onPick: vi.fn() }}
+        ai={{ defaultPrompt: 'x', defaultStyle: 'block', size: 16, onPick: vi.fn() }}
       />,
       { wrapper: withHost({ ...host(), status: null }) },
     );

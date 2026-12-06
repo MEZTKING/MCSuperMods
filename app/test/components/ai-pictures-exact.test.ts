@@ -4,7 +4,7 @@
  * MSM's own drawing (a blob fails the chestplate check, a chestplate passes), the retry and the
  * fall-back to MSM's drawing with a plain line, and a set made with one seed and one palette.
  */
-import { artPixels } from '@msm/plugin-library';
+import { placeholderPixels, pngTextEntries } from '@msm/plugin-library';
 import { describe, expect, it } from 'vitest';
 import type { ChangeItem } from '../../src/renderer/src/changeset/changeset';
 import {
@@ -26,6 +26,7 @@ import {
 import { dialogPrompt } from '../../src/renderer/src/components/ai-pictures/MakeWithAiDialog';
 import {
   AI_SLOTS,
+  type AiSlot,
   buildPrompt,
   colourWords,
   materialWords,
@@ -37,18 +38,13 @@ import { encoded, fakePictures, testCodec } from './ai-pictures-fake';
 
 const GOLD = [230, 180, 40] as const;
 const BROWN_RED = [150, 60, 40] as const;
+const BLUE = [60, 90, 200] as const;
 
 /** MSM's drawing of `recipe` in `colour`, 16 by 16. */
 function drawing(recipe: string, colour: readonly [number, number, number]): RgbaImage {
-  const pixels = artPixels({
-    recipe: recipe as never,
-    colour: [...colour] as [number, number, number],
-  });
-  return {
-    width: pixels.width,
-    height: pixels.height,
-    data: new Uint8ClampedArray(pixels.data.subarray(0, pixels.width * pixels.height * 4)),
-  };
+  const drawn = drawnReference({ recipe } as AiSlot, colour);
+  if (drawn === null) throw new Error(`No reference for ${recipe}.`);
+  return drawn.image;
 }
 
 /** A filled round blob of `colour`, 16 by 16, like the onion the user got. */
@@ -156,7 +152,9 @@ describe('the checks', () => {
   });
 
   it('a picture in the wrong colour fails the colour check', () => {
-    const wrong = checkPicture(drawing('chestplate', BROWN_RED), {
+    // A clearly other hue: the placeholder is the asked colour itself (ADR 0141 D8), so a brown
+    // red (34 degrees from gold, inside MAX_HUE_DISTANCE) no longer differs enough.
+    const wrong = checkPicture(drawing('chestplate', BLUE), {
       reference: chestplate,
       colour: GOLD,
     });
@@ -275,5 +273,55 @@ describe('a set made together', () => {
     expect(drawn?.recipe).toBe('helmet');
     expect(drawn?.image.width).toBe(16);
     expect(drawnReference(undefined, GOLD)).toBeNull();
+  });
+});
+
+describe('the reference under ADR 0141 (Blockloom is the only drawer)', () => {
+  it('a block face Blockloom draws is Blockloom’s drawing, with its note', () => {
+    const planks = drawnReference(slotOf('ruby_planks', 'block'), GOLD);
+    expect(planks?.recipe).toBe('planks');
+    expect(planks?.by).toBe('blockloom');
+    expect(pngTextEntries(planks?.png ?? new Uint8Array()).blockloom).toBeDefined();
+  });
+
+  it('a sword is its placeholder pattern in the asked colour, with no note', () => {
+    const sword = drawnReference(slotOf('sun_sword', 'tool'), GOLD);
+    expect(sword?.recipe).toBe('sword');
+    expect(sword?.by).toBe('placeholder');
+    expect([...(sword?.image.data ?? [])]).toEqual([
+      ...placeholderPixels('sword', { colour: [...GOLD] as [number, number, number] }),
+    ]);
+    expect(pngTextEntries(sword?.png ?? new Uint8Array())).toEqual({});
+  });
+
+  it('Make with AI on a sword sends the placeholder and still checks the outline', async () => {
+    const sword = drawnReference(slotOf('sun_sword', 'tool'), GOLD);
+    if (sword === null) throw new Error('no sword reference');
+    const round = { prompt: 'golden sun sword', style: 'item' as const, size: 16, count: 4 };
+    const platform = fakePictures();
+    platform.next = { ok: true, images: [encoded(blob(GOLD)), encoded(blob(GOLD))] };
+    const failed = await runCheckedRound(platform, testCodec, round, {
+      noun: 'sword',
+      reference: sword.image,
+      referencePng: sword.png,
+      colour: GOLD,
+      strongPrompt: 'strong words',
+      seed: 3,
+    });
+    expect(platform.requests[0]?.reference).toEqual(rasterOf(sword.image));
+    expect(failed.candidates).toEqual([]);
+    expect(failed.rejected[0]?.words).toBe('did not look like a sword');
+    expect(failed.fallback?.image).toBe(sword.image);
+
+    const answered = fakePictures();
+    const made = await runCheckedRound(answered, testCodec, round, {
+      noun: 'sword',
+      reference: sword.image,
+      referencePng: sword.png,
+      colour: GOLD,
+      seed: 3,
+    });
+    expect(answered.requests[0]?.reference).toEqual(rasterOf(sword.image));
+    expect(made.candidates).toHaveLength(4);
   });
 });

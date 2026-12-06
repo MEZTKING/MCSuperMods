@@ -89,7 +89,11 @@ export interface GameTypeEntry {
   readonly category: GameCategory;
   /** The mock-up's players, used while the starter does not declare them. */
   readonly players: readonly [min: number, max: number];
-  /** The card's picture while the starter has no picture of its own in Home's gallery. */
+  /**
+   * The card's picture while the starter has no picture of its own in Home's gallery: a look the
+   * library draws (Blockloom's drawing where it draws the recipe, else its placeholder pattern,
+   * ADR 0141 D8).
+   */
   readonly picture: ArtLook;
   /** What people type to find it (for the app's search, B735), in plain words. */
   readonly words: readonly string[];
@@ -373,7 +377,7 @@ export function markWithAnswers(
   return answers[MOD_QUESTION_ID] === true ? 'needs-mod' : base;
 }
 
-/** The flag drawn for a flow of More to start from with no picture of its own. */
+/** The flag (its placeholder, ADR 0141 D8) for a flow of More to start from with no picture. */
 const FLOW_PICTURE: ArtLook = look('flag', '#3cb060');
 
 /** Builds the catalogue from the session's library. */

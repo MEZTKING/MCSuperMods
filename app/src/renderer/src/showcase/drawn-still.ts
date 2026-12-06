@@ -275,7 +275,8 @@ function drawn(
   codec: StillCodec,
   size: StillSize,
 ): Promise<Drawn> {
-  // Who draws block faces is part of the key (ADR 0135 D5): a style or engine change redraws.
+  // Blockloom's engine version is part of the key (ADR 0135 D5, ADR 0141 D8): a new engine
+  // redraws.
   const key = `${example.id}\u0000${target.id}\u0000${blockPictureCacheKey()}\u0000${size.width}x${size.height}`;
   const hit = cache.get(key);
   if (hit !== undefined) return hit;

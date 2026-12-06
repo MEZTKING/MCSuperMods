@@ -1,4 +1,13 @@
-import { artLookPng, artRecipeInfo, hashSeed } from '@msm/plugin-library';
+import {
+  artLookPng,
+  artRecipeInfo,
+  blockloomDrawing,
+  blockloomDrawingNote,
+  blockloomDraws,
+  encodePng,
+  hashSeed,
+  pngTextEntries,
+} from '@msm/plugin-library';
 import { unzlibSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
@@ -115,7 +124,7 @@ describe('fallback colours', () => {
     expect(clear).toBeLessThan(128);
   });
 
-  it('draws the terrain and wood families from the art recipes (B499, ADR 0092 D16)', () => {
+  it('draws the terrain and wood families with Blockloom (B499, ADR 0092 D16, ADR 0141 D8)', () => {
     const cases: [string, Record<string, string>][] = [
       ['minecraft:stone', { top: 'stone', side: 'stone', bottom: 'stone' }],
       ['minecraft:deepslate', { top: 'stone', side: 'stone', bottom: 'stone' }],
@@ -128,10 +137,6 @@ describe('fallback colours', () => {
       ['minecraft:oak_planks', { top: 'planks', side: 'planks', bottom: 'planks' }],
       ['minecraft:spruce_log', { top: 'log_top', side: 'bark', bottom: 'log_top' }],
       ['minecraft:crimson_stem', { top: 'log_top', side: 'bark', bottom: 'log_top' }],
-      [
-        'minecraft:stripped_birch_log',
-        { top: 'stripped_log_top', side: 'stripped_log', bottom: 'stripped_log_top' },
-      ],
       ['minecraft:oak_wood', { top: 'bark', side: 'bark', bottom: 'bark' }],
       ['minecraft:oak_leaves', { top: 'leaves', side: 'leaves', bottom: 'leaves' }],
       ['minecraft:cherry_leaves', { top: 'leaves', side: 'leaves', bottom: 'leaves' }],
@@ -162,12 +167,37 @@ describe('fallback colours', () => {
     expect(modelTextures('minecraft:oak_log').top).not.toBe(
       modelTextures('minecraft:oak_log').side,
     );
-    // Every recipe used is drawn by the library (no stub) and is a block face.
+    // Every recipe used is one Blockloom draws (ADR 0141 D8) and is a block face.
+    expect(DRAWN_RECIPES).toHaveLength(11);
     for (const recipe of DRAWN_RECIPES) {
-      const info = artRecipeInfo(recipe);
-      expect(info.drawn, recipe).toBe(true);
-      expect(info.kind).toBe('block');
+      expect(blockloomDraws(recipe), recipe).toBe(true);
+      expect(artRecipeInfo(recipe).kind).toBe('block');
     }
+  });
+
+  it('keeps stripped logs and wood as plain-colour cubes (Blockloom does not draw them)', () => {
+    for (const id of [
+      'minecraft:stripped_birch_log',
+      'minecraft:stripped_oak_wood',
+      'minecraft:stripped_crimson_stem',
+      'minecraft:stripped_warped_hyphae',
+    ]) {
+      const look = fallbackLook(id);
+      expect(look.drawn, id).toBeUndefined();
+      expect(look.shape).toBe('cube');
+      for (const texture of Object.values(modelTextures(id))) {
+        expect(parseDrawnTextureId(texture), `${id} ${texture}`).toBeNull();
+        expect(parseFallbackTextureId(texture), `${id} ${texture}`).not.toBeNull();
+      }
+    }
+    // The stripped log keeps the wood's inner colour on every face.
+    const stripped = fallbackLook('minecraft:stripped_birch_log');
+    expect(stripped.side).toEqual(stripped.top);
+    expect(stripped.top).toEqual(fallbackLook('minecraft:birch_planks').top);
+    // Old drawn ids of the stripped recipes are no longer read as drawn faces.
+    expect(
+      parseDrawnTextureId('msm:tryit_drawn/stripped_log/c5b077/stripped_birch_log'),
+    ).toBeNull();
   });
 
   it('keeps other blocks and the liquids as one-colour cubes', () => {
@@ -190,11 +220,20 @@ describe('fallback colours', () => {
     }
   });
 
-  it('writes the drawn faces as the library draws them, 16 by 16', async () => {
+  it('writes the drawn faces as Blockloom draws them, 16 by 16, with its note', async () => {
     const stone = modelTextures('minecraft:stone').top as string;
     const parsed = parseDrawnTextureId(stone);
     if (parsed === null) throw new Error('not drawn');
     const png = await fallbackTexturePng(stone);
+    const face = blockloomDrawing({
+      recipe: 'stone',
+      colour: parsed.colour,
+      seed: hashSeed('tryit', 'stone'),
+    });
+    if (face === undefined) throw new Error('Blockloom does not draw stone');
+    expect(png).toEqual(encodePng(face.data, 16, 16, { blockloom: blockloomDrawingNote(face) }));
+    expect(pngTextEntries(png as Uint8Array).blockloom).toBeDefined();
+    // The same bytes the library's own look drawing gives.
     expect(png).toEqual(
       artLookPng({ recipe: 'stone', colour: parsed.colour, seed: hashSeed('tryit', 'stone') }),
     );
@@ -212,6 +251,8 @@ describe('fallback colours', () => {
       for (const texture of Object.values(modelTextures(id))) {
         const bytes = await fallbackTexturePng(texture);
         expect(bytes, texture).not.toBeNull();
+        // With the client jar missing, every drawn terrain and wood face is Blockloom's.
+        expect(pngTextEntries(bytes as Uint8Array).blockloom, texture).toBeDefined();
         expect(view(bytes).getUint32(16)).toBe(16);
         expect(view(bytes).getUint32(20)).toBe(16);
       }

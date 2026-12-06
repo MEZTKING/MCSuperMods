@@ -2,8 +2,9 @@
  * AI pictures (ADR 0093) with the fake image service (`MSM_E2E_AI_PICTURES_FAKE=1`: no key, no
  * network; main draws four 64 by 64 pictures). `fixtures/sample-mod` is opened, a block is made
  * with the Creator's Simple block flow, and its picture is made with "Make with AI": four
- * pictures, before and after the clean-up, one picked. The block's texture changes on disk to
- * a 16 by 16 picture, and one Undo puts the old one back.
+ * pictures, before and after the clean-up, one picked. The reference beside the colour is
+ * Blockloom's drawing of the block (ADR 0141 D8). The block's texture changes on disk to a 16 by
+ * 16 picture, and one Undo puts the old one back.
  */
 
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -70,6 +71,10 @@ test('make a block picture with AI, then undo it', async () => {
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('ai-pictures-prompt')).toHaveValue('an amber tile');
   await expect(dialog.getByTestId('ai-pictures-style-block')).toBeChecked();
+  // The reference beside the colour: Blockloom's drawing of the block face.
+  const reference = dialog.getByTestId('ai-pictures-reference');
+  await expect(reference).toBeVisible();
+  await expect(reference).toHaveAttribute('src', /^data:image\/png/);
   await dialog.getByTestId('ai-pictures-generate').click();
   await expect(dialog.getByTestId('ai-pictures-result-3')).toBeVisible();
   await expect(dialog.getByTestId('ai-pictures-before-0')).toHaveAttribute(
