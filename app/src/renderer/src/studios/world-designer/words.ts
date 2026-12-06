@@ -166,7 +166,7 @@ export const HIDDEN_WHY: Readonly<Record<'minecraft' | 'caves' | 'empty', string
 
 /** What each kind of land is, in a line. */
 export const LAND_WORDS: Readonly<Record<'msm' | 'minecraft' | 'caves' | 'empty', string>> = {
-  msm: "MCSuperMods land: every control works, and the map draws it without Minecraft's own files.",
+  msm: "MCSuperMods land: every control works; the map reads a few of Minecraft's own files (bedrock, ore veins, underground water), so it needs your Minecraft folder like every live map.",
   minecraft:
     "Minecraft's land, reshaped: the game's own land with a few controls. The map needs Minecraft's own files.",
   caves: 'Caves only: a world of caves under a roof of rock, with lakes and a glow.',
