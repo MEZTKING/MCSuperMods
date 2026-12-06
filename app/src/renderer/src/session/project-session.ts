@@ -2269,6 +2269,32 @@ export class ProjectSession {
     stack.execute(command);
   }
 
+  /**
+   * **Make them my own files** (ADR 0139 D9; B925): replaces the world design `designId` with
+   * ordinary elements as one undo step (`commands.expandWorldDesign`). The caller (the World
+   * designer's Hand off, `studios/world-designer/hand-off-files.ts`) has mapped the design's
+   * files to these elements and checked they lower to the same files; an element the project
+   * already has (a shared tag, a language file) takes the merged data and keeps its `meta`.
+   *
+   * @throws Error If no project is open or the command refuses (the design is gone, an id is
+   *   already used by another kind); nothing changes then.
+   */
+  expandWorldDesign(
+    designId: ResourceLocation,
+    elements: readonly { id: ResourceLocation; kind: string; data: Json; notes?: string }[],
+  ): void {
+    const made = elements.map((entry) =>
+      createElement({
+        id: entry.id,
+        kind: entry.kind,
+        data: structuredClone(entry.data),
+        ...(entry.notes === undefined ? {} : { notes: entry.notes }),
+        ...(this.#now === undefined ? {} : { now: this.#now }),
+      }),
+    );
+    this.#requireStack().execute(commands.expandWorldDesign(designId, made));
+  }
+
   /** Removes an element. */
   removeElement(id: ResourceLocation): void {
     this.#requireStack().execute(commands.removeElement(id));

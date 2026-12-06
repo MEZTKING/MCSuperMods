@@ -110,6 +110,31 @@ export const BUTTON_WORDS: Readonly<Record<string, { label: string; words: reado
   remove_land: { label: 'Remove', words: ['remove land kind', 'delete land kind'] },
   add_biome: { label: 'Add a biome', words: ['add a biome', 'more biomes', 'biome list'] },
   seed: { label: 'Seed', words: ['seed', 'roll a new seed', 'world seed'] },
+  // Hand off (ADR 0139 D9; B925).
+  see_files: {
+    label: 'See the files',
+    words: [
+      'see the files',
+      'show the files',
+      'what it writes',
+      'noise settings',
+      'density functions',
+    ],
+  },
+  make_own_files: {
+    label: 'Make them my own files',
+    words: [
+      'make them my own files',
+      'edit by hand',
+      'detailed studios',
+      'turn into files',
+      'hand off',
+    ],
+  },
+  open_designer: {
+    label: 'Open the World designer',
+    words: ['open the world designer', 'world designer', 'edit the design', 'back to the designer'],
+  },
 };
 
 /** Search words of each preset of the strip, by preset id (`presets.ts`). */

@@ -577,6 +577,71 @@ export const commands = {
   },
 
   /**
+   * Replaces a world design (ADR 0139 D9 **Make them my own files**) with the ordinary elements
+   * its lowering's files map to, as one undo step that is never coalesced: the design is
+   * removed, then each element is added to the namespace of its id (created, in sorted order,
+   * when the project lacks it) at its sorted place. An element whose id the project already has
+   * with the same kind (a tag both share, a language file) keeps its place and `meta` and takes
+   * the given data, which the caller has already merged; the same id with another kind is a
+   * conflict. Undo puts the design back exactly as it was.
+   *
+   * Core knows no kinds (the package's rule): the caller maps the design's files to elements and
+   * checks that they lower to the same files. The elements may reuse the design's own id (its
+   * World Type does), since the design is removed first.
+   *
+   * @param designId - The design to replace.
+   * @param elements - The elements that take its place, each id once.
+   * @throws Error If `elements` is empty or names an id twice; `InvalidResourceLocationError`
+   *   if an id is malformed (immediately).
+   * @throws {@link ElementNotFoundError} On execute, if the design does not exist.
+   * @throws {@link DuplicateElementError} On execute, if an id is already used by another kind.
+   */
+  expandWorldDesign(designId: ResourceLocation, elements: readonly Element[]): ProjectCommand {
+    parseResourceLocation(designId);
+    if (elements.length === 0) {
+      throw new Error(`World design ${designId} would be replaced by nothing.`);
+    }
+    const seen = new Set<string>();
+    for (const element of elements) {
+      parseResourceLocation(element.id);
+      if (seen.has(element.id)) {
+        throw new Error(`The elements replacing ${designId} name ${element.id} twice.`);
+      }
+      seen.add(element.id);
+    }
+    const copies = elements.map((element) => structuredClone(element));
+    return {
+      id: 'core.expand-world-design',
+      label: `Make ${designId} my own files`,
+      apply(draft) {
+        const { namespace: home, index: at } = locate(draft, designId);
+        home.elements.splice(at, 1);
+        for (const copy of copies) {
+          let existing: Draft<Element> | undefined;
+          for (const other of draft.namespaces) {
+            existing = other.elements.find((element) => element.id === copy.id);
+            if (existing !== undefined) break;
+          }
+          if (existing !== undefined) {
+            if (existing.kind !== copy.kind) throw new DuplicateElementError(copy.id);
+            existing.data = structuredClone(copy.data) as Draft<Json>;
+            continue;
+          }
+          const { namespace: name } = parseResourceLocation(copy.id);
+          let namespace = findNamespace(draft, name);
+          if (namespace === undefined) {
+            const index = sortedIndex(draft.namespaces, (entry) => entry.name, name);
+            draft.namespaces.splice(index, 0, { name, elements: [], assets: [] });
+            namespace = draft.namespaces[index] as DraftNamespace;
+          }
+          const index = sortedIndex(namespace.elements, (entry) => entry.id, copy.id);
+          namespace.elements.splice(index, 0, structuredClone(copy) as Draft<Element>);
+        }
+      },
+    };
+  },
+
+  /**
    * Sets or clears an element's notes.
    *
    * @throws {@link ElementNotFoundError} On execute, if the element does not exist.

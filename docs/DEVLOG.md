@@ -15590,3 +15590,23 @@ Next: none.
 
 **Next**
 - The main session releases 1.5.22 from `13c55706` and asks the user "Waiting on the user" item 43. After the user pushes Blockloom's tags: reserve B950 with B966. The follow-ups of ADR 0140 F12 and ADR 0141 F6 (the quality checks out of first paint is the one with a measured cost).
+## 2026-12-06 — executor — B925 part 1 See the files and Make them my own files
+
+**What**
+- `@msm/core` `commands.expandWorldDesign(designId, elements)`: removes the design and puts the given elements in its place (namespaces created in sorted order, elements at their sorted place; an id the project already has with the same kind takes the given data and keeps its `meta`; the same id with another kind is a `DuplicateElementError` and nothing changes), one undo step, never coalesced. Core still knows no kinds: the caller maps the files. Test `packages/core/test/expand-world-design.test.ts` (stand-in kinds: same lowered files after, undo byte for byte through `saveProject`, a merge, a clash, input checks).
+- `app/src/renderer/src/studios/world-designer/hand-off-files.ts` (pure): `elementOfFile` maps a lowered file to the element id and kind that write it (worldgen registries, dimension types, dimensions, tags with `worldgen/` registries of two segments, the language file), `designFiles` lists a design's files with the kind in plain words, `planMakeOwn` makes the elements and checks each lowers to exactly the design's file; an element the mod already has (the `#minecraft:normal` tag, `<ns>:en_us`) takes the two merged by core's `mergeOutputFiles` in lowering order, so the export stays the same; anything else refuses with a sentence.
+- `HandOff.tsx` filled: **See the files** (grouped by kind, each opens read only), **Make them my own files** with its one-way sentence (`ONE_WAY_SENTENCE`) and **Keep the design** before it acts; the session runs it through a new host context `world-designer/host.ts` (`WorldDesignerHostContext`, provided by `App.tsx` around the form) and `ProjectSession.expandWorldDesign`. After it, the form shows the World Type that kept the design's id.
+- The banner file: `app/src/renderer/src/studios/worldgen/MadeByDesign.tsx`: `MadeByDesignBanner` ("Made by the world design <name>", **Open the World designer**) and `DesignFileView` (the file read only: a read-only text area; a key press, paste or cut shows `refusedEditSentence`).
+- Search words for the three new buttons in `words.ts` `BUTTON_WORDS` (`see_files`, `make_own_files`, `open_designer`).
+- Tests `app/test/world-designer/hand-off.test.ts` (Blank and every preset of the strip on both targets: the project after Make them my own files lowers to the same files with no problem, undo restores the design byte for byte; merging into the World Type list and the language file; a clash refused) and `hand-off-view.test.tsx` (the read-only view refuses edits, the one-way sentence before the host is asked, the problems shown).
+
+- Checked: `pnpm typecheck`, `pnpm lint`, `pnpm --filter @msm/core test` (24 files, 244 tests), the app's `test/world-designer` (6 files), `App.test.tsx` and `settings-over-dialog.test.tsx` (8 files, 146 tests). The whole `pnpm --filter @msm/app test` did not finish within 25 minutes on the shared machine, so it was not seen through; check-size not run (the only first-paint change is the small `world-designer/host.ts` context in `App.tsx`).
+
+**Decisions**
+- Core takes the elements rather than a lowering: it may not know kinds, so the app maps and checks, and the command stays generic.
+- See the files shows each file in a read-only view inside the designer, under the banner, rather than in the detailed Studio itself: the files are not elements, and a Studio needs the element's form context. The detailed Studios edit them after Make them my own files.
+- New elements carry the note "Made from the world design <name>. Edit it here: the World designer no longer changes it."
+
+**Next**
+- Part 2 (after B924): the recogniser's banner **Open in the World designer** for old flow worlds, in `MadeByDesign.tsx`.
+- B929: test ids `designer-hand-off`, `hand-off-see-files`, `hand-off-files`, `hand-off-file` (`data-file`), `design-file-view`, `design-file-text`, `design-file-refused`, `made-by-design`, `made-by-design-open`, `hand-off-make-own`, `hand-off-confirm`, `hand-off-one-way`, `hand-off-confirm-yes`, `hand-off-confirm-no`, `hand-off-problem`, `hand-off-back`; guide words: "See the files", "Make them my own files" (one way; Undo brings the design back), "Made by the world design", "Open the World designer".

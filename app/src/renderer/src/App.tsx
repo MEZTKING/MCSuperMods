@@ -291,6 +291,7 @@ import { projectScripts } from './studios/scripting/script-model';
 import { type StructureStudioHost, StructureStudioHostContext } from './studios/structures/host';
 import { templateContext, templatesFor } from './studios/templates';
 import { useSchemaContext } from './studios/use-schema-context';
+import { type WorldDesignerHost, WorldDesignerHostContext } from './studios/world-designer/host';
 import { rollSurprise, type SurpriseMod, themeById, themeOfSeed } from './surprise/surprise';
 import { retexture, textureIdOf } from './textures/retexture';
 import { TextureDropContext, type TextureDropHandler } from './textures/texture-drop';
@@ -4455,6 +4456,12 @@ export function App({
     openElement: (id) => select(id),
   };
 
+  // ADR 0139 D9 (B925): Make them my own files, one undo step; the form then shows the World
+  // Type that took the design's id.
+  const worldDesignerHost: WorldDesignerHost = {
+    makeOwnFiles: (designId, elements) => session.expandWorldDesign(designId, elements),
+  };
+
   const scriptTypings = session.scriptTypings;
   const scriptHost = useMemo(() => ({ typings: scriptTypings }), [scriptTypings]);
 
@@ -4528,18 +4535,20 @@ export function App({
       <StructureStudioHostContext.Provider value={structureHost}>
         <ScriptStudioHostContext.Provider value={scriptHost}>
           <BlocksItemsStudioHostContext.Provider value={blocksItemsHost}>
-            <ElementForm
-              complete={completeFunction}
-              project={project}
-              element={selected}
-              kind={selectedKind}
-              problems={selectedProblems}
-              schema={schema}
-              onChange={editValue}
-              focusPointer={selectedPointer}
-              {...(selectedRange === null ? {} : { focusColumn: selectedRange.start })}
-              onFocused={clearPointer}
-            />
+            <WorldDesignerHostContext.Provider value={worldDesignerHost}>
+              <ElementForm
+                complete={completeFunction}
+                project={project}
+                element={selected}
+                kind={selectedKind}
+                problems={selectedProblems}
+                schema={schema}
+                onChange={editValue}
+                focusPointer={selectedPointer}
+                {...(selectedRange === null ? {} : { focusColumn: selectedRange.start })}
+                onFocused={clearPointer}
+              />
+            </WorldDesignerHostContext.Provider>
           </BlocksItemsStudioHostContext.Provider>
         </ScriptStudioHostContext.Provider>
       </StructureStudioHostContext.Provider>
