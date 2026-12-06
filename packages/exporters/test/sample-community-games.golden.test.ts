@@ -35,6 +35,12 @@
  *   the parity GameTests "as a vanilla pack"), plus one `fabric-facts.json` for
  *   `tools/run-fabric-server`, one `packs.json` for `vanilla-packs.ts` and `games.txt` (one line a
  *   game: its folder, namespace and test prefix) for CI's loops.
+ * - With `MSM_PAPER_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT` (B790), for the selected
+ *   target, each game's Paper plugin `<namespace>-paper.jar` (and the game night's menu variant's,
+ *   `msm_sample_game_night_menu-paper.jar`) over that runtime jar, `paper-facts.json` for
+ *   `tools/run-paper-server` (`minecraft`, and `build`, `sha256` and `api` from the target's Paper
+ *   facts, and `games`: each suite's mod and jar) and `paper-games.txt` (one line a suite: its
+ *   name, mod and jar).
  */
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -92,9 +98,11 @@ import {
   createZipSink,
   dataPackExporter,
   type FabricContentJarOptions,
+  modOnlyIdsOf,
   nestedRuntimePath,
   runExport,
 } from '../src/index';
+import { createPaperPluginExporter, PAPER_INDEX_PATH } from '../src/paper-plugin/index';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -1246,6 +1254,89 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           `${JSON.stringify({ minecraft: target.mcVersion, packs }, null, 2)}\n`,
         );
         await writeFile(join(out, 'games.txt'), `${lines.join('\n')}\n`);
+      },
+      240_000,
+    );
+
+    // The Paper plugins of the nineteen games and the menu variant (B790), with the just-built
+    // Paper runtime (`MSM_PAPER_RUNTIME_JAR`, engine-paper/build/libs), for the Paper server
+    // checks of `tools/run-paper-server` (one suite a game, named by its folder). Every game
+    // exports whole with nothing above info (B786); its suite's name is its folder's.
+    const paperRuntimeJarPath = process.env.MSM_PAPER_RUNTIME_JAR;
+    it.runIf(
+      paperRuntimeJarPath !== undefined && outDir !== undefined && bundle === selectedTarget(),
+    )(
+      'writes the Paper plugin jars and paper-facts.json for the Paper server checks',
+      async () => {
+        const paper = target.paper;
+        if (paper === undefined) throw new Error(`${target.id} has no Paper facts`);
+        const out = outDir as string;
+        const runtimeJar = new Uint8Array(await readFile(paperRuntimeJarPath as string));
+        await mkdir(out, { recursive: true });
+        const suites: { suite: string; mod: string; jar: string }[] = [];
+        const writePaper = async (
+          game: SampleGame,
+          suite: string,
+          name: string,
+          variant?: Variant,
+        ) => {
+          const project = variant?.project ?? (await expandGame(game, target));
+          const sink = createZipSink();
+          const report = await runExport({
+            project,
+            registry,
+            target,
+            schemaIndex: context.schemaIndex,
+            registries: (variant?.context ?? gameContext(game)).registries,
+            exporter: createPaperPluginExporter({
+              loadPaperRuntimeJar: async () => runtimeJar,
+              modOnly: modOnlyIdsOf(projectIds(project)),
+            }),
+            sink,
+            readAsset: (namespace, path) => gameFs(game).readFile(`assets/${namespace}/${path}`),
+            meta,
+            validateText: validateTextFor(game, variant),
+          });
+          expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+          expect(report.ok).toBe(true);
+          const jar = sink.finish();
+          const entries = unzipSync(jar);
+          const index = JSON.parse(utf8.decode(entries[PAPER_INDEX_PATH] as Uint8Array)) as {
+            mod: string;
+          };
+          expect(index.mod).toBe(game.namespace);
+          // Every class of the runtime is carried.
+          for (const path of Object.keys(unzipSync(runtimeJar))) {
+            if (path.endsWith('.class')) expect(entries[path], path).toBeDefined();
+          }
+          const file = `${name}-paper.jar`;
+          await writeFile(join(out, file), jar);
+          suites.push({ suite, mod: index.mod, jar: file });
+        };
+        for (const game of GAMES) await writePaper(game, game.folder, game.namespace);
+        const night = GAMES.find((game) => game.build === gameNightBundle) as SampleGame;
+        const loaded = await loadGame(night);
+        for (const element of elementsOf(loaded)) {
+          if (element.kind === 'msm:main_lobby') (element.data as JsonRecord).choose = 'menu';
+        }
+        const expansion = await expandProject(loaded, PLUGINS, target);
+        expect(expansion.problems).toEqual([]);
+        await writePaper(night, `${night.folder}-menu`, `${night.namespace}_menu`, {
+          project: expansion.project,
+          context: gameContextOf(expansion.project, context.vanilla),
+        });
+        const facts = {
+          api: paper.api,
+          build: paper.minBuild,
+          games: suites,
+          minecraft: target.mcVersion,
+          sha256: paper.sha256,
+        };
+        await writeFile(join(out, 'paper-facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
+        await writeFile(
+          join(out, 'paper-games.txt'),
+          `${suites.map((entry) => `${entry.suite} ${entry.mod} ${entry.jar}`).join('\n')}\n`,
+        );
       },
       240_000,
     );

@@ -11,6 +11,7 @@ import {
   prepareRunDir,
   RUN_MARKER,
   type ServerConsole,
+  SPIGOT_YML,
   serverArguments,
   serverProperties,
   stripColours,
@@ -32,6 +33,32 @@ describe('server settings', () => {
     expect(serverProperties({ port: 1, levelType: undefined })).not.toMatch(/level-type/);
     expect(() => serverProperties({ port: 1, levelType: 'bad\nmotd=x' })).toThrow(
       /not a world type id/,
+    );
+  });
+
+  it("lets sixteen stand-ins in, keeps them when they hang in the air and adds a suite's lines", () => {
+    const lines = serverProperties({
+      port: 1,
+      levelType: 'minecraft:flat',
+      extra: [
+        'enable-command-block=true',
+        'generator-settings={"layers":[],"biome":"minecraft:plains"}',
+      ],
+    })
+      .trim()
+      .split('\n');
+    expect(lines).toContain('max-players=20');
+    expect(lines).toContain('allow-flight=true');
+    expect(lines).toContain('spawn-protection=0');
+    expect(lines.slice(-2)).toEqual([
+      'enable-command-block=true',
+      'generator-settings={"layers":[],"biome":"minecraft:plains"}',
+    ]);
+    expect(() =>
+      serverProperties({ port: 1, levelType: undefined, extra: ['motd=a\nwhite-list=true'] }),
+    ).toThrow(/not a server.properties line/);
+    expect(() => serverProperties({ port: 1, levelType: undefined, extra: ['Bad Key=1'] })).toThrow(
+      /not a server.properties line/,
     );
   });
 
@@ -63,6 +90,8 @@ describe('prepareRunDir', () => {
     });
     expect(await readFile(join(runDir, 'eula.txt'), 'utf8')).toBe('eula=true\n');
     expect(await readFile(join(runDir, 'server.properties'), 'utf8')).toBe('online-mode=false\n');
+    expect(await readFile(join(runDir, 'spigot.yml'), 'utf8')).toBe(SPIGOT_YML);
+    expect(SPIGOT_YML).toContain('  - /msm_paper_sync\n');
     expect(await readFile(join(runDir, 'world', 'datapacks', 'pack.zip'), 'utf8')).toBe('zip');
     for (const name of ['paper.jar', ...LAUNCHER_FOLDERS]) {
       expect(await readlink(join(runDir, name))).toBe(join(paperDir, name));

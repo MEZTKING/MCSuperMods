@@ -15085,3 +15085,60 @@ the sim would close `item_frame_reading`.
 **Next**
 - Fix the two fresh_world sentences in the app to match B784's put-back.
 - The golden miss "add plugin" (the Paper export first, the plugins guide second) predates this brief (B788's command words).
+## 2026-12-06 — executor — B790 the games' parity on Paper
+
+**What**
+- `tools/run-paper-server` replays the 40 tests of `SampleCommunityGamesParityTest` on Paper build 273 (26.3) with stand-in players and console commands: one suite a game in `checks/` (twenty: the nineteen projects of `fixtures/sample-community-games`, the game night's menu jar as `game-night-menu`), all on `checks/round.ts` (the game tick read with every console batch, waits that pass only within the Java test's ticks, kills, arrows, survival mining, uses, hits, `/trigger` typed by a stand-in, the chat barrier, the world's shape read from the saved `world_border.dat` and `scoreboard.dat`). Each test reports the game loads, a round starts with its players, the win condition ends it and the world is handed back, then the Java test's own checks in the order of the Java file. Each tick cost test is one `tick query` reading with 16 stand-ins after 110 ticks of a round, reported as a note.
+- `index.ts`: the twenty suites in `CHECKS` (a flat world for the ground games, the games' own World Types for Skyblock and One block, command blocks on), `--checks` takes a comma list and the group `sample-community-games` (every suite the facts' `games` list names), `--shard k/n`; each suite runs on a server of its own in `<work>/<suite>`, the report lists the suites with their times.
+- `bot/`: survival mining (start 0, stop 3), `use_item_on`, `use_item`, `set_carried_item`, `interact`, `attack`, `container_close`, `add_entity`/`remove_entities` tracking, `show_dialog`/`clear_dialog` counted, `player_loaded` after a respawn's teleport. `server.ts`: `max-players=20`, `allow-flight=true`, a suite's extra lines, `spigot.yml` leaving the barrier out of the spam count, a wait ends at once when the server has closed.
+- `sample-community-games.golden.test.ts`: with `MSM_PAPER_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT`, the twenty Paper plugins, `paper-facts.json` (with `games`) and `paper-games.txt`.
+- `engine-paper.yml`: the job `community-games`, two shards side by side (every second suite each), path filters for the community fixture and its golden test, the report and the run logs uploaded on failure.
+
+| # | Test | Paper |
+|---|---|---|
+| 1 | lifestealAKillMovesAHeartAndAPlayerWithNoneIsKeptOutForATime | green |
+| 2 | manhuntTheCompassFollowsTheRunnerAndTheHuntEndsAtTheRunnersDeath | green |
+| 3 | bedWarsABrokenBedStopsRespawnsAndTheLastTeamWins | green |
+| 4 | spleefABrokenFloorDropsAPlayerOutAndTheLastOneWins | green |
+| 5 | skyBattlesIslandsArePlacedAndChestsRollWhenOpened | green |
+| 6 | survivalGamesTheSafeStartStopsHitsAndTheChestsAreFilledAgain | green |
+| 7 | uhcNoNaturalHealingInTheRound | green |
+| 8 | tntRunAStepRemovesTheBlockAndTheFloorsAreRebuilt | green |
+| 9 | parkourCheckpointsGoInOrderAndTheBestTimeIsKept | green |
+| 10 | murderMysteryTheMurderersDeathByAnArrowEndsTheRoundQuietly | green |
+| 11 | murderMysteryStoryStepsGoInOrderAndAPlacedChainRuns | green |
+| 12 | hideAndSeekAHitOrAnArrowFindsAHiderAndTheRoundEndsBothWays | green |
+| 13 | buildBattleBuildersStayOnTheirPlotsAndTheVotesAreAdded | green |
+| 14 | captureTheFlagAFlagIsTakenDroppedSentHomeAndCapturedOnlyWithTheOwnFlagHome | green |
+| 15 | kingOfTheHillTheOnlyTeamOnTheHillScoresAndAContestedHillScoresForNobody | green |
+| 16 | duelsABestOfThreeIsWonTwoToOneWithAChosenKitAndTheDefaultKit | green |
+| 17 | prisonAMineRefillsAfterMovingPlayersOutSalesAndARankUpOpenTheNextMine | green (endless: win condition a note) |
+| 18 | skyblockAnIslandEachOnTheGridAndTheSameIslandAfterLeavingAndJoining | green (endless: win condition a note) |
+| 19 | oneBlockTheMagicBlockComesBackAndItsPhasesTurn | green (endless: win condition a note) |
+| 20 | gameNightAGameChosenByItsPadPlaysWhileTheOthersAreHeldAndEveryoneComesBack | green |
+| 21 | menuNightASecondGameIsChosenByTheMenuAndEveryoneComesBack | green |
+| 22 to 40 | the nineteen `<game>TickCost` tests | read, reported (16 stand-ins, below) |
+
+All 21 tests green on the final run (shard 1: 49 rows passed, shard 2: 50, none failed); the 19 tick cost tests are each one reading, as the brief asks. Nothing goes to B796.
+
+Server tick time with 16 stand-ins (`tick query`, Paper's last 100 ticks, mean / P50 / P95 / P99 in ms; players in the round): Lifesteal 10.9 / 10.2 / 18.1 / 36.5 (16), Manhunt 8.2 / 7.6 / 12.4 / 29.2 (10), Bed Wars 6.2 / 5.8 / 8.9 / 26.0 (16), Spleef 7.8 / 7.5 / 11.4 / 14.6 (16), Sky battles 5.7 / 5.0 / 8.5 / 26.5 (8), Survival games 5.3 / 5.2 / 7.4 / 10.5 (8), UHC 9.4 / 8.6 / 14.9 / 24.6 (16), TNT run 10.6 / 10.2 / 14.7 / 31.1 (16), Parkour 8.7 / 7.6 / 13.0 / 56.3 (16), Murder mystery 9.1 / 8.2 / 16.2 / 29.9 (16), Hide and seek 10.0 / 8.7 / 15.4 / 58.0 (16), Build battle 8.5 / 7.6 / 11.5 / 33.9 (16), Capture the flag 8.5 / 7.7 / 11.0 / 48.7 (10), King of the hill 8.0 / 7.3 / 12.3 / 32.0 (16), Duels 7.4 / 7.1 / 9.6 / 19.5 (2), Prison 8.5 / 7.7 / 12.9 / 24.2 (16), Skyblock 14.9 / 12.7 / 31.5 / 67.5 (8), One block 8.7 / 8.1 / 14.2 / 28.0 (8), Game night 7.0 / 6.7 / 10.5 / 19.5 (16). A shared 4-core cloud container; earlier runs read within a few ms of these. This is the whole server tick (sixteen players, chunks, the runtime), not K19's 1 ms bar for the namespace's function, so the two are not compared.
+
+Run times (cached Paper): shard 1 363 s for ten suites, shard 2 347 s; a suite 25.6 to 44.5 s (the server's start about 12 s, the checks 14 to 30 s, its stop about 1 s). With setup (Java, the Gradle build of the runtime jar, `pnpm install`, the export) each shard job is estimated at about 10 minutes, in parallel with the `engine-paper` job, so the workflow stays under 15 minutes.
+
+**Decisions**
+- Bed Wars: red breaks blue's bed by survival mining from blue's island (10 ticks held; a bed takes 6), where the GameTest uses the server's `destroyBlock` with no reach.
+- UHC's `feed` (health, food and saturation set directly in the GameTest): `generic_kill` damage down to the health and the Saturation effect (food 20, saturation up to the food level rather than 5; the round's check is that nothing heals).
+- The endless games (Prison, Skyblock, One block) have no round to win: their win condition row is a note. Their Java tests use `steps`, which checks no hand-back; here the shape is read before anyone joins and must be the same after `stop` (passes for all three; Prison's `keep_inventory` and `show_advancement_messages` are its world setup's, set at load, and stay).
+- A time the Java test measures (Lifesteal's kept-out time, King of the hill's five points) is checked over every tick it can have been, both ends inside the Java bounds.
+- A stand-in's use or break right after a teleport first waits for the chat barrier: Paper drops `use_item_on` while it waits for the teleport's confirmation (Survival games' chest stayed shut until this).
+- The barrier `msm_paper_sync` is left out of Spigot's spam count (`spigot.yml`); Build battle's three stand-ins were kicked (`disconnect.spam`) without it. The games' own commands (`/trigger`) are still counted.
+- No new dependencies.
+
+**Next**
+- B792: the workflow's first run on GitHub (with the next release commit) checks the `community-games` job and its time.
+
+**Notes for the plan**
+- Paper's console names a player on a team with the team's prefix (`[Red] kh_ben has 0 [Hill points]`): probes of scores must allow it (King of the hill and Capture the flag failed until they did).
+- `place template` answers `Loaded template ...` on 26.3.
+- The players in the round during the tick reading follow the games' own caps: 8 for Sky battles, Survival games, Skyblock and One block, 10 for Manhunt and Capture the flag, 2 for Duels.
+- The hand-back of the endless games after `stop` could become a GameTest check too; the Java tests have none.

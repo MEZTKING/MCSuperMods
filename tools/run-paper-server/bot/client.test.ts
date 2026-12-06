@@ -45,6 +45,11 @@ const names = {
       'set_player_team',
       'player_combat_kill',
       'set_health',
+      'add_entity',
+      'remove_entities',
+      'show_dialog',
+      'clear_dialog',
+      'respawn',
     ],
     serverbound: [
       'accept_teleportation',
@@ -53,6 +58,12 @@ const names = {
       'player_action',
       'chat_command',
       'client_command',
+      'move_player_status_only',
+      'use_item_on',
+      'use_item',
+      'set_carried_item',
+      'attack',
+      'interact',
     ],
   },
 } as const;
@@ -213,6 +224,97 @@ describe('a stand-in player on a recorded stream', () => {
     expect(confirm.rest().length).toBe(32);
     const action = frames[10]?.body as Reader;
     expect(action.varint()).toBe(0);
+  });
+
+  it('tracks entities and dialogs, mines, uses, hits and loads again after a respawn (B790)', () => {
+    const bot = new Bot({ name: 'msmtest', port: 25565, ids, protocol: 4242, format });
+    const sent: Buffer[] = [];
+    const thresholds: number[] = [];
+    bot.start((bytes) => {
+      sent.push(bytes);
+      thresholds.push(bot.threshold);
+    });
+    const teleport = (n: number) =>
+      Buffer.concat([
+        varint(n),
+        f64(0.5),
+        f64(101),
+        f64(0.5),
+        f64(0),
+        f64(0),
+        f64(0),
+        f32(0),
+        f32(0),
+        Buffer.alloc(4),
+      ]);
+    bot.receive(
+      Buffer.concat([
+        frame(id('login', 'clientbound', 'login_finished'), Buffer.alloc(20), -1),
+        frame(id('configuration', 'clientbound', 'finish_configuration'), Buffer.alloc(0), -1),
+        frame(id('play', 'clientbound', 'player_position'), teleport(1), -1),
+      ]),
+    );
+    expect(bot.phase).toBe('play');
+    const uuid = Buffer.from('00112233445566778899aabbccddeeff', 'hex');
+    bot.receive(
+      Buffer.concat([
+        frame(
+          id('play', 'clientbound', 'add_entity'),
+          Buffer.concat([varint(77), uuid, varint(5)]),
+          -1,
+        ),
+        frame(id('play', 'clientbound', 'show_dialog'), varint(1), -1),
+        frame(id('play', 'clientbound', 'clear_dialog'), Buffer.alloc(0), -1),
+      ]),
+    );
+    expect(bot.errors).toEqual([]);
+    expect(bot.entityId('00112233445566778899AABBCCDDEEFF')).toBe(77);
+    expect(bot.dialogs).toBe(1);
+    expect(bot.clearedDialogs).toBe(1);
+    bot.receive(
+      frame(
+        id('play', 'clientbound', 'remove_entities'),
+        Buffer.concat([varint(1), varint(77)]),
+        -1,
+      ),
+    );
+    expect(bot.entityId('00112233445566778899aabbccddeeff')).toBeUndefined();
+
+    const from = sent.length;
+    bot.standOnGround();
+    const start = bot.startBreaking([1, 64, 2]);
+    const stop = bot.stopBreaking([1, 64, 2]);
+    expect(stop).toBe(start + 1);
+    bot.useOn([3, 101, 0]);
+    bot.select(8);
+    bot.useItem();
+    bot.attack(77);
+    bot.interact(78);
+    // After the respawn button, the next teleport is answered and loads the player again.
+    bot.respawn();
+    bot.receive(frame(id('play', 'clientbound', 'respawn'), Buffer.alloc(0), -1));
+    bot.receive(frame(id('play', 'clientbound', 'player_position'), teleport(2), -1));
+    bot.receive(frame(id('play', 'clientbound', 'player_position'), teleport(3), -1));
+    const frames = sentNames(sent.slice(from), thresholds.slice(from));
+    expect(frames.map((f) => Number(f.name))).toEqual([
+      id('play', 'serverbound', 'move_player_status_only'),
+      id('play', 'serverbound', 'player_action'),
+      id('play', 'serverbound', 'player_action'),
+      id('play', 'serverbound', 'use_item_on'),
+      id('play', 'serverbound', 'set_carried_item'),
+      id('play', 'serverbound', 'use_item'),
+      id('play', 'serverbound', 'attack'),
+      id('play', 'serverbound', 'interact'),
+      id('play', 'serverbound', 'client_command'),
+      id('play', 'serverbound', 'accept_teleportation'),
+      id('play', 'serverbound', 'player_loaded'),
+      id('play', 'serverbound', 'accept_teleportation'),
+    ]);
+    // Start destroying is action 0 and stop destroying 3 (2 is abort: the block never breaks).
+    expect(frames[1]?.body.varint()).toBe(0);
+    expect(frames[2]?.body.varint()).toBe(3);
+    expect(frames[4]?.body.rest()).toEqual(Buffer.from([0, 8]));
+    expect(frames[6]?.body.varint()).toBe(77);
   });
 
   it('keeps a reason for a packet it cannot read, and goes on', () => {

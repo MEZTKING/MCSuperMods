@@ -25,7 +25,12 @@ export const UNPACKED_MARKER = '.unpacked';
 export const RUN_MARKER = '.run-paper-server';
 
 /** The server's settings (docs/PLAN-paper.md section 3, "Test server settings"). */
-export function serverProperties(options: { port: number; levelType: string | undefined }): string {
+export function serverProperties(options: {
+  port: number;
+  levelType: string | undefined;
+  /** More `key=value` lines a check suite asks for (B790: a flat world, command blocks). */
+  extra?: readonly string[];
+}): string {
   const lines = [
     'online-mode=false',
     'server-ip=127.0.0.1',
@@ -34,13 +39,21 @@ export function serverProperties(options: { port: number; levelType: string | un
     'enforce-whitelist=false',
     'spawn-protection=0',
     'motd=MSM run-paper-server',
-    'max-players=8',
+    // Sixteen stand-ins for the tick time reading (B790) and the players of a test.
+    'max-players=20',
+    // The stand-ins send no movement: one left in the air (a game's lobby, a test's place) is
+    // not kicked for flying, as the GameTest's stand-ins are not.
+    'allow-flight=true',
   ];
   if (options.levelType !== undefined) {
     if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(options.levelType)) {
       throw new Error(`not a world type id: ${options.levelType}`);
     }
     lines.push(`level-type=${options.levelType}`);
+  }
+  for (const line of options.extra ?? []) {
+    if (!/^[a-z0-9-]+=[^\n]*$/.test(line)) throw new Error(`not a server.properties line: ${line}`);
+    lines.push(line);
   }
   return `${lines.join('\n')}\n`;
 }
@@ -93,9 +106,18 @@ export async function ensureUnpacked(
 }
 
 /**
+ * The stand-ins' chat barrier (`msm_paper_sync <n>`, an unknown command typed so that its error
+ * comes back after every earlier packet, B790) is left out of the server's spam count, as
+ * Spigot's own `/skill` is: a GameTest stand-in's commands are never counted, and a round's
+ * barriers alone would get the stand-ins kicked (`disconnect.spam`). Paper fills in every other
+ * setting of `spigot.yml` with its defaults.
+ */
+export const SPIGOT_YML = 'commands:\n  spam-exclusions:\n  - /skill\n  - /msm_paper_sync\n';
+
+/**
  * Makes a fresh run folder: refuses a folder with files the tool did not make, empties one it
- * did, links the cached jar and launcher folders, and writes `eula.txt`, `server.properties`, the
- * plugin jar into `plugins/` and the data pack into `world/datapacks/`.
+ * did, links the cached jar and launcher folders, and writes `eula.txt`, `server.properties`,
+ * `spigot.yml` ({@link SPIGOT_YML}), the plugin jar into `plugins/` and the data pack into `world/datapacks/`.
  */
 export async function prepareRunDir(options: {
   workDir: string;
@@ -125,6 +147,7 @@ export async function prepareRunDir(options: {
   // The EULA is accepted only here: a throwaway folder the tool made and empties at each run.
   await writeFile(join(runDir, 'eula.txt'), 'eula=true\n');
   await writeFile(join(runDir, 'server.properties'), options.properties);
+  await writeFile(join(runDir, 'spigot.yml'), SPIGOT_YML);
   if (options.datapack !== undefined) {
     await mkdir(join(runDir, 'world', 'datapacks'), { recursive: true });
     await copyFile(
@@ -208,10 +231,15 @@ export function startServer(options: {
   };
   createInterface({ input: child.stdout }).on('line', onLine);
   createInterface({ input: child.stderr }).on('line', onLine);
+  let closed = false;
   const exited = new Promise<number | null>((resolveExit, reject) => {
     child.once('error', reject);
     child.once('close', (code) => {
       process.off('exit', killOnExit);
+      // A line still awaited never comes: its wait ends now, not at its timeout (B790: a check
+      // batch of hundreds of probes on a server that died would otherwise wait for each).
+      closed = true;
+      for (const waiter of waiters.splice(0)) waiter.resolve(undefined);
       resolveExit(code);
     });
   });
@@ -227,6 +255,7 @@ export function startServer(options: {
     waitFor(pattern, from, seconds) {
       const earlier = lines.slice(from).find((line) => matchesLine(pattern, line));
       if (earlier !== undefined) return Promise.resolve(earlier);
+      if (closed) return Promise.resolve(undefined);
       return new Promise<string | undefined>((resolveLine) => {
         const waiter = {
           pattern,

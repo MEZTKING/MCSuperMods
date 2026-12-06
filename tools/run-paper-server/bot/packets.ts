@@ -222,6 +222,21 @@ export class Reader {
     return this.tag(this.byte());
   }
 
+  /** File NBT (a saved `.dat` once unzipped): a type byte, the root's name, then the payload. */
+  fileNbt(): Nbt {
+    const type = this.byte();
+    this.nbtString();
+    return this.tag(type);
+  }
+
+  /** A UUID as 32 hex digits. */
+  uuid(): string {
+    this.need(16);
+    const hex = this.b.toString('hex', this.o, this.o + 16);
+    this.o += 16;
+    return hex;
+  }
+
   private tag(type: number): Nbt {
     switch (type) {
       case 0:
@@ -364,6 +379,22 @@ export interface PacketFormat {
   };
   /** `container_click` for a left click with nothing carried. */
   containerClick(container: number, stateId: number, slot: number): Buffer;
+  /** `player_action` starting (a click) or stopping (letting go) the breaking of a block, from above. */
+  playerAction(action: 'start' | 'stop', pos: readonly number[], sequence: number): Buffer;
+  /** `attack`: a left click on an entity. */
+  attack(entity: number): Buffer;
+  /** `interact`: a right click on an entity with the main hand. */
+  interact(entity: number): Buffer;
+  /** `use_item_on`: a right click on the top of a block with the main hand. */
+  useItemOn(pos: readonly number[], sequence: number): Buffer;
+  /** `use_item`: a right click in the air with the main hand. */
+  useItem(sequence: number, rot: readonly number[]): Buffer;
+  /** `set_carried_item`: a hotbar slot, 0 to 8. */
+  setCarriedItem(slot: number): Buffer;
+  /** `move_player_status_only`: standing on the ground or not. */
+  statusOnly(onGround: boolean): Buffer;
+  /** Reads `add_entity` after its id: the entity's network id and its UUID (32 hex digits). */
+  readAddEntity(r: Reader): { id: number; uuid: string };
 }
 
 /** The layouts of the protocol MSM's first target speaks. */
@@ -438,6 +469,36 @@ const FIRST: PacketFormat = {
       varint(0), // no changed slots
       Buffer.from([0]), // nothing carried
     ]),
+  // The action's enum has CHANGE_DESTROY_DIRECTION second (B790: read from the server's own
+  // classes), so STOP_DESTROY_BLOCK is 3, not the older protocols' 2. The face is up (1).
+  playerAction: (action, pos, sequence) =>
+    Buffer.concat([
+      varint(action === 'start' ? 0 : 3),
+      position(pos[0] ?? 0, pos[1] ?? 0, pos[2] ?? 0),
+      Buffer.from([1]),
+      varint(sequence),
+    ]),
+  attack: (entity) => varint(entity),
+  // The entity, the hand, the place on it (a packed vector: one 0 byte for none) and sneaking
+  // (B790: found from the server's own decode errors).
+  interact: (entity) => Buffer.concat([varint(entity), varint(0), Buffer.from([0]), bool(false)]),
+  useItemOn: (pos, sequence) =>
+    Buffer.concat([
+      varint(0), // main hand
+      position(pos[0] ?? 0, pos[1] ?? 0, pos[2] ?? 0),
+      varint(1), // the top face
+      f32(0.5),
+      f32(1),
+      f32(0.5),
+      bool(false), // inside the block
+      bool(false), // the world border hit
+      varint(sequence),
+    ]),
+  useItem: (sequence, rot) =>
+    Buffer.concat([varint(0), varint(sequence), f32(rot[0] ?? 0), f32(rot[1] ?? 0)]),
+  setCarriedItem: (slot) => i16(slot),
+  statusOnly: (onGround) => Buffer.from([onGround ? 1 : 0]),
+  readAddEntity: (r) => ({ id: r.varint(), uuid: r.uuid() }),
 };
 
 /**

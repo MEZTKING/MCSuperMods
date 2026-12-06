@@ -37,12 +37,31 @@ import { describeError, fetchRetrying, freePort } from '../run-fabric-server/ind
 import { Bot, statusProtocol } from './bot/client.ts';
 import { packetFormat } from './bot/packets.ts';
 import { ensurePacketReport, readPacketIds } from './bot/report.ts';
+import { bedWars } from './checks/bed-wars.ts';
+import { buildBattle } from './checks/build-battle.ts';
+import { captureTheFlag } from './checks/capture-the-flag.ts';
+import { duels } from './checks/duels.ts';
+import { gameNight, menuNight } from './checks/game-night.ts';
+import { hideAndSeek } from './checks/hide-and-seek.ts';
+import { kingOfTheHill } from './checks/king-of-the-hill.ts';
+import { lifesteal } from './checks/lifesteal.ts';
+import { manhunt } from './checks/manhunt.ts';
+import { murderMystery } from './checks/murder-mystery.ts';
+import { oneBlock } from './checks/one-block.ts';
+import { parkour } from './checks/parkour.ts';
+import { prison } from './checks/prison.ts';
 import {
   type CheckContext,
   LEVEL_TYPE,
   type Row,
   sampleGameModes,
 } from './checks/sample-game-modes.ts';
+import { skyBattles } from './checks/sky-battles.ts';
+import { skyblock } from './checks/skyblock.ts';
+import { spleef } from './checks/spleef.ts';
+import { survivalGames } from './checks/survival-games.ts';
+import { tntRun } from './checks/tnt-run.ts';
+import { uhc } from './checks/uhc.ts';
 import { ensurePaperJar, type FillDeps, userAgent } from './fill.ts';
 import {
   Commands,
@@ -53,15 +72,74 @@ import {
   startServer,
 } from './server.ts';
 
-/** A check suite: the World Type its server is made with, and its run. */
+/**
+ * A check suite: the World Type its server is made with, any more server settings, and its
+ * run. A suite with `game` is one project of `fixtures/sample-community-games` (B790): its
+ * plugin and mod come from the facts' `games` list, where `suite` names it.
+ */
 export interface CheckSuite {
   levelType: string | undefined;
+  properties?: readonly string[];
+  game?: true;
   run(ctx: CheckContext): Promise<Row[]>;
+}
+
+/**
+ * The games that play on the ground: a flat world with no structures (the GameTest world is
+ * flat), command blocks on (the GameTest server has them on, and Murder mystery's story places
+ * a chain of them).
+ */
+const FLAT: Pick<CheckSuite, 'levelType' | 'properties' | 'game'> = {
+  levelType: 'minecraft:flat',
+  properties: [
+    'generate-structures=false',
+    'enable-command-block=true',
+    'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}',
+  ],
+  game: true,
+};
+
+/** A game that makes its own world: its World Type, command blocks on. */
+function ownWorld(levelType: string): Pick<CheckSuite, 'levelType' | 'properties' | 'game'> {
+  return { levelType, properties: ['enable-command-block=true'], game: true };
 }
 
 export const CHECKS: Readonly<Record<string, CheckSuite>> = {
   'sample-game-modes': { levelType: LEVEL_TYPE, run: sampleGameModes },
+  lifesteal: { ...FLAT, run: lifesteal },
+  manhunt: { ...FLAT, run: manhunt },
+  'bed-wars': { ...FLAT, run: bedWars },
+  spleef: { ...FLAT, run: spleef },
+  'sky-battles': { ...FLAT, run: skyBattles },
+  'survival-games': { ...FLAT, run: survivalGames },
+  uhc: { ...FLAT, run: uhc },
+  'tnt-run': { ...FLAT, run: tntRun },
+  parkour: { ...FLAT, run: parkour },
+  'murder-mystery': { ...FLAT, run: murderMystery },
+  'hide-and-seek': { ...FLAT, run: hideAndSeek },
+  'build-battle': { ...FLAT, run: buildBattle },
+  'capture-the-flag': { ...FLAT, run: captureTheFlag },
+  'king-of-the-hill': { ...FLAT, run: kingOfTheHill },
+  duels: { ...FLAT, run: duels },
+  prison: { ...FLAT, run: prison },
+  skyblock: { ...ownWorld('msm_sample_skyblock:sky_survival'), run: skyblock },
+  'one-block': { ...ownWorld('msm_sample_one_block:one_block'), run: oneBlock },
+  'game-night': { ...FLAT, run: gameNight },
+  'game-night-menu': { ...FLAT, run: menuNight },
 };
+
+/** `--checks` names that stand for several suites: every game of the facts' `games` list. */
+export const GROUPS: Readonly<Record<string, (facts: FactsFile) => string[]>> = {
+  'sample-community-games': (facts) => (facts.games ?? []).map((g) => g.suite ?? ''),
+};
+
+/** One suite's server: its name, and the plugin (or data pack) and mod it runs. */
+export interface SuiteRun {
+  name: string;
+  plugin: string | undefined;
+  datapack: string | undefined;
+  mod: string | undefined;
+}
 
 export interface Options {
   minecraft: string;
@@ -74,6 +152,8 @@ export interface Options {
   /** The mod id whose load report a plugin run waits for. */
   mod: string | undefined;
   checks: string;
+  /** Every suite `--checks` names, each run on a server of its own, one after another. */
+  suites: SuiteRun[];
   workDir: string;
   cacheDir: string;
   report: string | undefined;
@@ -98,6 +178,8 @@ export interface FactsFile {
   /** The plugin's mod id, named by the runtime's load report. */
   mod?: string;
   packs?: { zip?: string; skippedFunctions?: string[] }[];
+  /** The games of `fixtures/sample-community-games` (B790): each suite's plugin and mod. */
+  games?: { suite?: string; mod?: string; jar?: string }[];
 }
 
 /** `packs.json` beside a data pack zip: each zip's functions that fail without a runtime. */
@@ -113,13 +195,17 @@ export const USAGE = `Usage: node tools/run-paper-server/index.ts --facts <paper
                      beside the facts file)
   --datapack <zip>   a plain data pack instead, put into world/datapacks/ (functions that fail
                      to load without a runtime are read from a packs.json beside it)
-  --checks <suite>   ${Object.keys(CHECKS).join(', ')}
+  --checks <suites>  one suite or several, comma separated, each on a server of its own:
+                     ${Object.keys(CHECKS).join(', ')};
+                     or ${Object.keys(GROUPS).join(', ')} (every game the facts list)
   --work <dir>       run folder (default <tmp>/msm-paper-server; emptied at each run, refused if
                      it holds files the tool did not make)
   --cache <dir>      Paper cache (default ~/.cache/msm-paper-server), one folder per SHA-256
   --report <file>    write the rows, failures and times as JSON
   --java <path>      Java 25 (default $JAVA_HOME/bin/java, else java)
   --memory <size>    heap (default 2G)
+  --shard <k/n>      run only every n-th suite of --checks from the k-th (two CI jobs split
+                     the community games this way)
   --timeout <s>      kill a server still running after this many seconds (default 900)
   --quiet            do not echo the server's output`;
 
@@ -159,6 +245,7 @@ export function parseArgs(
         '--java',
         '--memory',
         '--timeout',
+        '--shard',
       ].includes(flag)
     ) {
       throw new Error(`unknown option ${flag}\n${USAGE}`);
@@ -185,17 +272,60 @@ export function parseArgs(
   if (!/^[0-9a-f]{64}$/.test(sha256))
     throw new Error("the facts file's sha256 is not 64 hex digits");
   const checks = need('--checks');
-  if (CHECKS[checks] === undefined)
-    throw new Error(`unknown --checks ${checks}; known: ${Object.keys(CHECKS).join(', ')}`);
+  const names = checks
+    .split(',')
+    .map((n) => n.trim())
+    .filter((n) => n !== '')
+    .flatMap((n) => GROUPS[n]?.(facts) ?? [n]);
+  if (names.length === 0) throw new Error(`--checks names no suite in ${checks}`);
+  const shard = flags['--shard'];
+  if (shard !== undefined) {
+    const m = /^(\d+)\/(\d+)$/.exec(shard);
+    const k = Number(m?.[1]);
+    const n = Number(m?.[2]);
+    if (m === null || n < 1 || k < 1 || k > n)
+      throw new Error(`--shard must be k/n with 1 <= k <= n, not ${shard}`);
+    // Every n-th suite from the k-th: the shards of one list are disjoint and cover it.
+    const mine = names.filter((_, i) => i % n === k - 1);
+    if (mine.length === 0) throw new Error(`--shard ${shard} leaves no suite of ${names.length}`);
+    names.splice(0, names.length, ...mine);
+  }
+  for (const name of names) {
+    if (CHECKS[name] === undefined)
+      throw new Error(`unknown --checks ${name}; known: ${Object.keys(CHECKS).join(', ')}`);
+  }
   const datapack = flags['--datapack'];
   if (datapack !== undefined && flags['--plugin'] !== undefined)
     throw new Error('give --plugin or --datapack, not both');
-  let plugin = flags['--plugin'];
-  if (plugin === undefined && datapack === undefined) {
-    if (typeof facts.jar !== 'string' || facts.jar === '')
-      throw new Error(`--plugin or --datapack is required (the facts name no jar)\n${USAGE}`);
-    plugin = join(dirname(beside.factsPath ?? '.'), facts.jar);
-  }
+  if (names.length > 1 && (datapack !== undefined || flags['--plugin'] !== undefined))
+    throw new Error(
+      '--plugin and --datapack go with one suite; several take theirs from the facts',
+    );
+  const nextTo = (jar: string) => join(dirname(beside.factsPath ?? '.'), jar);
+  const suites: SuiteRun[] = names.map((name) => {
+    const game = CHECKS[name]?.game === true;
+    const entry = (facts.games ?? []).find((g) => g.suite === name);
+    if (game && entry === undefined && flags['--plugin'] === undefined && datapack === undefined)
+      throw new Error(
+        `the facts' games list has no ${name} (use the community games' paper-facts.json)`,
+      );
+    let plugin = flags['--plugin'];
+    if (plugin === undefined && datapack === undefined) {
+      const jar = game ? entry?.jar : facts.jar;
+      if (typeof jar !== 'string' || jar === '')
+        throw new Error(`--plugin or --datapack is required (the facts name no jar)\n${USAGE}`);
+      plugin = nextTo(jar);
+    }
+    const mod = game ? entry?.mod : facts.mod;
+    return {
+      name,
+      plugin,
+      datapack,
+      mod: typeof mod === 'string' && mod !== '' ? mod : undefined,
+    };
+  });
+  const first = suites[0] as SuiteRun;
+  const plugin = first.plugin;
   const zip = datapack === undefined ? undefined : basename(datapack);
   const pack = [...(facts.packs ?? []), ...(beside.packs?.packs ?? [])].find((p) => p.zip === zip);
   const timeoutSeconds = Number(flags['--timeout'] ?? 900);
@@ -207,8 +337,9 @@ export function parseArgs(
     sha256,
     plugin,
     datapack,
-    mod: typeof facts.mod === 'string' && facts.mod !== '' ? facts.mod : undefined,
+    mod: first.mod,
     checks,
+    suites,
     workDir: flags['--work'] ?? join(tmpdir(), 'msm-paper-server'),
     cacheDir: flags['--cache'] ?? join(homedir(), '.cache', 'msm-paper-server'),
     report: flags['--report'],
@@ -322,21 +453,23 @@ export interface Outcome {
   loadReport: string | undefined;
   /** How many signal lines the runtime logged. */
   signals: number;
+  /** Each suite's server: whether it passed, how long it took, its load report. */
+  suites: { name: string; ok: boolean; seconds: number; loadReport: string | undefined }[];
 }
 
 const sleep = (ms: number) => new Promise<void>((wake) => setTimeout(wake, ms));
 
-/** Runs everything. */
+/** Runs everything: each suite on a server of its own, one after another (one server at a time). */
 export async function runPaperCheck(options: Options, deps: FillDeps): Promise<Outcome> {
   const started = Date.now();
   const times: Record<string, number> = {};
   const since = (t: number) => Math.round((Date.now() - t) / 100) / 10;
-  const content = options.plugin ?? options.datapack;
-  if (content === undefined) throw new Error('no plugin or data pack to run');
-  if (!existsSync(content))
-    throw new Error(`no ${options.plugin ? 'plugin' : 'data pack'} at ${content}`);
-  const bridge = options.plugin !== undefined;
-  const suite = CHECKS[options.checks] as CheckSuite;
+  for (const suite of options.suites) {
+    const content = suite.plugin ?? suite.datapack;
+    if (content === undefined) throw new Error(`no plugin or data pack to run for ${suite.name}`);
+    if (!existsSync(content))
+      throw new Error(`no ${suite.plugin ? 'plugin' : 'data pack'} at ${content}`);
+  }
   const format = packetFormat(options.minecraft);
 
   let t = Date.now();
@@ -349,16 +482,72 @@ export async function runPaperCheck(options: Options, deps: FillDeps): Promise<O
   const ids = await readPacketIds(await ensurePacketReport(paper.dir, options.java, log));
   times.reportSeconds = since(t);
 
+  const outcome: Outcome = {
+    ok: true,
+    rows: [],
+    failures: [],
+    times,
+    loadReport: undefined,
+    signals: 0,
+    suites: [],
+  };
+  const several = options.suites.length > 1;
+  for (const suite of options.suites) {
+    const one = await runSuite(options, suite, {
+      paperDir: paper.dir,
+      ids,
+      format,
+      workDir: several ? join(options.workDir, suite.name) : options.workDir,
+    });
+    const prefix = several ? `${suite.name}: ` : '';
+    outcome.rows.push(...one.rows.map((row) => (several ? { ...row, suite: suite.name } : row)));
+    outcome.failures.push(...one.failures.map((f) => `${prefix}${f}`));
+    for (const [k, v] of Object.entries(one.times)) times[several ? `${suite.name}.${k}` : k] = v;
+    outcome.loadReport ??= one.loadReport;
+    outcome.signals += one.signals;
+    outcome.suites.push({
+      name: suite.name,
+      ok: one.failures.length === 0,
+      seconds: one.times.totalSeconds ?? 0,
+      loadReport: one.loadReport,
+    });
+  }
+  times.totalSeconds = since(started);
+  outcome.ok = outcome.failures.length === 0;
+  return outcome;
+}
+
+/** One suite's server: start, checks, stop, and the log read against the rules. */
+async function runSuite(
+  options: Options,
+  suite: SuiteRun,
+  env: {
+    paperDir: string;
+    ids: Awaited<ReturnType<typeof readPacketIds>>;
+    format: ReturnType<typeof packetFormat>;
+    workDir: string;
+  },
+): Promise<Omit<Outcome, 'suites' | 'ok'>> {
+  const started = Date.now();
+  const times: Record<string, number> = {};
+  const since = (t: number) => Math.round((Date.now() - t) / 100) / 10;
+  const bridge = suite.plugin !== undefined;
+  const checks = CHECKS[suite.name] as CheckSuite;
+  const { ids, format } = env;
   const port = await freePort();
   const runDir = await prepareRunDir({
-    workDir: options.workDir,
-    paperDir: paper.dir,
-    properties: serverProperties({ port, levelType: suite.levelType }),
-    datapack: options.datapack === undefined ? undefined : resolve(options.datapack),
-    plugin: options.plugin === undefined ? undefined : resolve(options.plugin),
+    workDir: env.workDir,
+    paperDir: env.paperDir,
+    properties: serverProperties({
+      port,
+      levelType: checks.levelType,
+      ...(checks.properties === undefined ? {} : { extra: checks.properties }),
+    }),
+    datapack: suite.datapack === undefined ? undefined : resolve(suite.datapack),
+    plugin: suite.plugin === undefined ? undefined : resolve(suite.plugin),
   });
-  log(`starting Paper build ${options.build} in ${runDir} on port ${port}`);
-  t = Date.now();
+  log(`${suite.name}: starting Paper build ${options.build} in ${runDir} on port ${port}`);
+  let t = Date.now();
   const server = startServer({
     java: options.java,
     memory: options.memory,
@@ -387,14 +576,15 @@ export async function runPaperCheck(options: Options, deps: FillDeps): Promise<O
         },
         sleep,
         bridge,
+        runDir,
         report: (row) =>
           log(
-            `${row.pass === null ? 'NOTE' : row.pass ? 'PASS' : 'FAIL'} ${row.test} :: ${row.name}${row.detail ? ` -- ${row.detail.slice(0, 200)}` : ''}`,
+            `${row.pass === null ? 'NOTE' : row.pass ? 'PASS' : 'FAIL'} ${row.test} :: ${row.name}${row.detail ? ` -- ${row.detail.slice(0, 300)}` : ''}`,
           ),
       };
       t = Date.now();
       try {
-        rows.push(...(await suite.run(ctx)));
+        rows.push(...(await checks.run(ctx)));
       } catch (error) {
         failures.push(`the checks stopped: ${describeError(error)}`);
       }
@@ -425,7 +615,7 @@ export async function runPaperCheck(options: Options, deps: FillDeps): Promise<O
   const analysis = analyseLog(
     server.lines,
     bridge ? [] : options.skippedFunctions,
-    bridge ? (options.mod ?? true) : undefined,
+    bridge ? (suite.mod ?? true) : undefined,
   );
   if (analysis.doneSeconds !== undefined) times.doneSeconds = analysis.doneSeconds;
   if (analysis.loadReport !== undefined) log(`the runtime: ${analysis.loadReport}`);
@@ -436,7 +626,6 @@ export async function runPaperCheck(options: Options, deps: FillDeps): Promise<O
   }
   times.totalSeconds = since(started);
   return {
-    ok: failures.length === 0,
     rows,
     failures,
     times,
@@ -486,6 +675,7 @@ async function main(): Promise<number> {
           ok: outcome.ok,
           loadReport: outcome.loadReport,
           signals: outcome.signals,
+          suites: outcome.suites,
           passed: outcome.rows.filter((r) => r.pass === true).length,
           failed: outcome.rows.filter((r) => r.pass === false).length,
           times: outcome.times,

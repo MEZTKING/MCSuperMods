@@ -90,8 +90,106 @@ describe('parseArgs', () => {
     expect(() => parseArgs([...base, '--work'], facts, {})).toThrow(/--work needs a value/);
   });
 
+  it("runs the community games' suites from the facts' games list, each with its own jar and mod", () => {
+    const games = {
+      ...facts,
+      games: [
+        { suite: 'lifesteal', mod: 'msm_sample_lifesteal', jar: 'msm_sample_lifesteal-paper.jar' },
+        { suite: 'spleef', mod: 'msm_sample_spleef', jar: 'msm_sample_spleef-paper.jar' },
+        {
+          suite: 'game-night-menu',
+          mod: 'msm_sample_game_night',
+          jar: 'msm_sample_game_night_menu-paper.jar',
+        },
+      ],
+    };
+    const all = parseArgs(
+      ['--checks', 'sample-community-games'],
+      games,
+      {},
+      { factsPath: '/out/paper-facts.json' },
+    );
+    expect(all.suites).toEqual([
+      {
+        name: 'lifesteal',
+        plugin: '/out/msm_sample_lifesteal-paper.jar',
+        datapack: undefined,
+        mod: 'msm_sample_lifesteal',
+      },
+      {
+        name: 'spleef',
+        plugin: '/out/msm_sample_spleef-paper.jar',
+        datapack: undefined,
+        mod: 'msm_sample_spleef',
+      },
+      {
+        name: 'game-night-menu',
+        plugin: '/out/msm_sample_game_night_menu-paper.jar',
+        datapack: undefined,
+        mod: 'msm_sample_game_night',
+      },
+    ]);
+    expect(all.mod).toBe('msm_sample_lifesteal');
+    const two = parseArgs(
+      ['--checks', 'spleef,sample-game-modes'],
+      games,
+      {},
+      { factsPath: '/out/f.json' },
+    );
+    expect(two.suites.map((x) => [x.name, x.mod])).toEqual([
+      ['spleef', 'msm_sample_spleef'],
+      ['sample-game-modes', 'ns'],
+    ]);
+    expect(() => parseArgs(['--checks', 'uhc'], games, {})).toThrow(/games list has no uhc/);
+    expect(() =>
+      parseArgs(['--checks', 'spleef,lifesteal', '--plugin', '/x.jar'], games, {}),
+    ).toThrow(/go with one suite/);
+    expect(() => parseArgs(['--checks', 'sample-community-games'], facts, {})).toThrow(
+      /names no suite/,
+    );
+  });
+
+  it('splits the suites into disjoint shards that cover them', () => {
+    const games = {
+      ...facts,
+      games: ['lifesteal', 'manhunt', 'spleef', 'uhc', 'parkour'].map((suite) => ({
+        suite,
+        mod: suite,
+        jar: `${suite}.jar`,
+      })),
+    };
+    const shard = (k: string) =>
+      parseArgs(['--checks', 'sample-community-games', '--shard', k], games, {}).suites.map(
+        (x) => x.name,
+      );
+    expect(shard('1/2')).toEqual(['lifesteal', 'spleef', 'parkour']);
+    expect(shard('2/2')).toEqual(['manhunt', 'uhc']);
+    expect(shard('1/1')).toHaveLength(5);
+    for (const bad of ['0/2', '3/2', '1', 'a/b'])
+      expect(() => shard(bad)).toThrow(/--shard must be k\/n/);
+    expect(() => parseArgs(['--checks', 'spleef', '--shard', '2/2'], games, {})).toThrow(
+      /leaves no suite/,
+    );
+  });
+
+  it('makes the ground games on a flat world and the island games in their own world types', () => {
+    for (const [name, suite] of Object.entries(CHECKS)) {
+      if (suite.game !== true) continue;
+      expect(suite.properties, name).toContain('enable-command-block=true');
+    }
+    expect(CHECKS.spleef?.levelType).toBe('minecraft:flat');
+    expect(CHECKS.spleef?.properties).toContain('generate-structures=false');
+    expect(CHECKS.skyblock?.levelType).toBe('msm_sample_skyblock:sky_survival');
+    expect(CHECKS['one-block']?.levelType).toBe('msm_sample_one_block:one_block');
+    expect(CHECKS['sample-game-modes']?.game).toBeUndefined();
+    // Nineteen projects; the game night's two jars are two suites.
+    expect(Object.values(CHECKS).filter((x) => x.game === true)).toHaveLength(20);
+  });
+
   it('lists every check suite in the usage', () => {
     for (const name of Object.keys(CHECKS)) expect(USAGE).toContain(name);
+    expect(USAGE).toContain('sample-community-games');
+    expect(USAGE).toContain('--shard');
   });
 });
 

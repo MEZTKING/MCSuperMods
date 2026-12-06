@@ -2,7 +2,11 @@
  * A headless stand-in player for a local offline-mode server (B780 P7): it logs in, finishes the
  * configuration phase, answers keep-alives, pings and teleports, and can break a block (in
  * creative), respawn, run a command and click a menu slot; it keeps the chat, titles, teams,
- * menus, dialogs and death screens it is sent. Ported from the B780 spike's `bot.mjs`.
+ * menus, dialogs and death screens it is sent. Ported from the B780 spike's `bot.mjs`. B790 adds
+ * what the games' checks do as a player: survival mining (start, stop and the footing), the
+ * hotbar slot, a right click in the air or on a block, a hit or a right click on an entity (the
+ * entities it is sent are kept by UUID), closing a menu, the end of loading after a respawn, and
+ * the dialogs cleared.
  *
  * The socket is wired in {@link Bot.connect}; {@link Bot.start} and {@link Bot.receive} take
  * any writer and any bytes, so tests drive a bot with a recorded packet stream and no network.
@@ -14,7 +18,6 @@ import {
   offlineUuid,
   type PacketFormat,
   plain,
-  position,
   type Reader,
   splitFrames,
   str,
@@ -64,7 +67,14 @@ export class Bot {
   deathScreens = 0;
   health = 20;
   dialogs = 0;
+  /** How many times a dialog was cleared (`clear_dialog`). */
+  clearedDialogs = 0;
   teleports = 0;
+  /** The entities the bot was sent: network id by UUID (32 hex digits). */
+  entities = new Map<string, number>();
+  /** After a respawn: the next teleport ends the loading (`player_loaded`), as a client does. */
+  private respawning = false;
+  private sequence = 1;
   /** The highest block action sequence the server has acknowledged (`block_changed_ack`). */
   acked = 0;
   pos: number[] = [0, 0, 0];
@@ -231,6 +241,9 @@ export class Bot {
           this.loaded = true;
           this.send('play', 'player_loaded');
           this.ready();
+        } else if (this.respawning) {
+          this.respawning = false;
+          this.send('play', 'player_loaded');
         }
         break;
       }
@@ -296,8 +309,25 @@ export class Bot {
         this.dialogs++;
         this.events.push('show_dialog');
         break;
+      case 'clear_dialog':
+        this.clearedDialogs++;
+        this.events.push('clear_dialog');
+        break;
+      case 'add_entity': {
+        const { id, uuid } = this.format.readAddEntity(r);
+        this.entities.set(uuid, id);
+        break;
+      }
+      case 'remove_entities': {
+        const n = r.varint();
+        const gone = new Set<number>();
+        for (let i = 0; i < n; i++) gone.add(r.varint());
+        for (const [uuid, id] of this.entities) if (gone.has(id)) this.entities.delete(uuid);
+        break;
+      }
       case 'respawn':
         this.events.push('respawn');
+        this.respawning = true;
         break;
       case 'start_configuration':
         this.send('play', 'configuration_acknowledged');
@@ -313,11 +343,75 @@ export class Bot {
 
   /** A creative break: one START_DESTROY_BLOCK action. */
   breakBlock(x: number, y: number, z: number, sequence: number): void {
-    this.send(
-      'play',
-      'player_action',
-      Buffer.concat([varint(0), position(x, y, z), Buffer.from([1]), varint(sequence)]),
-    );
+    this.send('play', 'player_action', this.format.playerAction('start', [x, y, z], sequence));
+  }
+
+  /** The next block action sequence number (one per break, use and click on a block). */
+  nextSequence(): number {
+    return this.sequence++;
+  }
+
+  /** Starts breaking the block at `pos` from above, as a click does; returns the sequence. */
+  startBreaking(pos: readonly number[]): number {
+    const sequence = this.nextSequence();
+    this.send('play', 'player_action', this.format.playerAction('start', pos, sequence));
+    return sequence;
+  }
+
+  /**
+   * Stops breaking the block at `pos`, as letting go of the button does: the server breaks it
+   * when the ticks since {@link Bot.startBreaking} are enough (survival mining).
+   */
+  stopBreaking(pos: readonly number[]): number {
+    const sequence = this.nextSequence();
+    this.send('play', 'player_action', this.format.playerAction('stop', pos, sequence));
+    return sequence;
+  }
+
+  /** Says it stands on the ground (off the ground a player breaks blocks at a fifth of the speed). */
+  standOnGround(): void {
+    this.send('play', 'move_player_status_only', this.format.statusOnly(true));
+  }
+
+  /** Chooses the hotbar slot `slot` (0 to 8). */
+  select(slot: number): void {
+    this.send('play', 'set_carried_item', this.format.setCarriedItem(slot));
+  }
+
+  /** Uses the held item in the air (a right click); returns the sequence. */
+  useItem(): number {
+    const sequence = this.nextSequence();
+    this.send('play', 'use_item', this.format.useItem(sequence, this.rot));
+    return sequence;
+  }
+
+  /** Uses the block at `pos` from above (a right click on it: opens a chest); returns the sequence. */
+  useOn(pos: readonly number[]): number {
+    const sequence = this.nextSequence();
+    this.send('play', 'use_item_on', this.format.useItemOn(pos, sequence));
+    return sequence;
+  }
+
+  /** The network id of the entity with `uuid` (32 hex digits) the bot was sent, if any. */
+  entityId(uuid: string): number | undefined {
+    return this.entities.get(uuid.toLowerCase());
+  }
+
+  /** Hits the entity with network id `entity` (a left click). */
+  attack(entity: number): void {
+    this.send('play', 'attack', this.format.attack(entity));
+  }
+
+  /** Uses the entity with network id `entity` with the main hand (a right click). */
+  interact(entity: number): void {
+    this.send('play', 'interact', this.format.interact(entity));
+  }
+
+  /** Closes the open menu, as Esc does. */
+  closeScreen(): void {
+    if (this.screen === undefined) return;
+    this.send('play', 'container_close', varint(this.screen.container));
+    this.screen = undefined;
   }
 
   /** Waits until the server has handled block action `sequence`; false after `ms`. */
@@ -330,7 +424,9 @@ export class Bot {
     return true;
   }
 
+  /** The respawn button; the teleport that follows ends the loading (`player_loaded`). */
   respawn(): void {
+    this.respawning = true;
     this.send('play', 'client_command', varint(0));
   }
 

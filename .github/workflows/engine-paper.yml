@@ -4,7 +4,10 @@ name: engine-paper
 # have a path filter and ci.yml stays untouched: it runs only when the Paper runtime, the Paper
 # exporter, the games plugin, the Paper server tool, the sample it runs or this file change. It
 # builds the runtime, exports the Paper plugin of fixtures/sample-game-modes with it and runs that
-# plugin on a real Paper server with headless stand-in players (tools/run-paper-server). Like
+# plugin on a real Paper server with headless stand-in players (tools/run-paper-server); the
+# job community-games does the same for the twenty plugins of fixtures/sample-community-games
+# (B790: the games' parity checks, a server each, split into two shards that run side by side so
+# the workflow stays under 15 minutes). Like
 # ci.yml it runs sparingly (user,
 # 2026-11-22): a newer push cancels an older run of the same branch, and a commit whose message
 # has [skip ci] is not built (GitHub skips push and pull_request runs for it). Run it by hand
@@ -18,6 +21,8 @@ on:
       - "tools/run-paper-server/**"
       - "packages/exporters/test/sample-game-modes.golden.test.ts"
       - "fixtures/sample-game-modes/**"
+      - "packages/exporters/test/sample-community-games.golden.test.ts"
+      - "fixtures/sample-community-games/**"
       - ".github/workflows/engine-paper.yml"
   pull_request:
     paths:
@@ -27,6 +32,8 @@ on:
       - "tools/run-paper-server/**"
       - "packages/exporters/test/sample-game-modes.golden.test.ts"
       - "fixtures/sample-game-modes/**"
+      - "packages/exporters/test/sample-community-games.golden.test.ts"
+      - "fixtures/sample-community-games/**"
       - ".github/workflows/engine-paper.yml"
   workflow_dispatch:
 
@@ -126,5 +133,95 @@ jobs:
           path: |
             ${{ runner.temp }}/paper-report.json
             ${{ runner.temp }}/paper-run/run-paper-server.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # B790: the games' parity on Paper. SampleCommunityGamesParityTest's checks replayed by stand-in
+  # players and console commands, one Paper server a game (twenty suites: the nineteen projects,
+  # the game night with both of its jars), every n-th suite in each shard. Each suite takes about
+  # 40 s (a server start, the round, the tick time reading with 16 stand-ins).
+  community-games:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-paper-${{ hashFiles('engine-paper/*.gradle.kts', 'engine-paper/gradle.properties', 'engine-paper/versions/*.properties', 'engine-paper/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-paper-
+      # The runtime jar only: its unit tests and the API-only check run in the job above.
+      - name: Build the msm_paper jar
+        working-directory: engine-paper
+        run: ./gradlew assemble --no-daemon
+      - name: Find the msm_paper jar and its target
+        run: |
+          mc=$(sed -n 's/^default_mc=//p' engine-paper/gradle.properties | tr -d '[:space:]')
+          mapfile -t jars < <(ls "$GITHUB_WORKSPACE"/engine-paper/build/libs/msm_paper-*+mc"$mc".jar | grep -v -e '-sources\.jar$' -e '-dev\.jar$')
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "::error::Expected one msm_paper +mc$mc jar in engine-paper/build/libs, found ${#jars[@]}: ${jars[*]}"
+            exit 1
+          fi
+          echo "MSM_PAPER_RUNTIME_JAR=${jars[0]}" >> "$GITHUB_ENV"
+          echo "MSM_TARGET_ID=mc-$mc" >> "$GITHUB_ENV"
+          echo "PAPER_MC=$mc" >> "$GITHUB_ENV"
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Every game's Paper plugin with the just-built runtime, paper-facts.json (the Paper build,
+      # its SHA-256 and a games list: each suite's jar and mod) and paper-games.txt.
+      - name: Export the community games' Paper plugins with the real runtime
+        run: |
+          MSM_SAMPLE_COMMUNITY_GAMES_OUT="$RUNNER_TEMP/community-games" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-community-games.golden.test.ts -t "Paper plugin jars"
+          cat "$RUNNER_TEMP/community-games/paper-games.txt"
+      - name: Read the Paper facts
+        id: paper
+        run: |
+          facts="$RUNNER_TEMP/community-games/paper-facts.json"
+          minecraft=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).minecraft' "$facts")
+          sha256=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).sha256' "$facts")
+          if [ "$minecraft" != "$PAPER_MC" ]; then
+            echo "::error::paper-facts.json names Minecraft $minecraft, the runtime was built for $PAPER_MC (is MSM_TARGET_ID honoured?)"
+            exit 1
+          fi
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+      - name: Cache the Paper server
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/msm-paper-server/${{ steps.paper.outputs.sha256 }}
+          key: paper-server-${{ steps.paper.outputs.sha256 }}
+      # Each suite on a server of its own in its own folder under paper-run (a flat world for the
+      # ground games, the game's World Type for Skyblock and One block); the tick time readings
+      # are reported (NOTE rows), not asserted.
+      - name: Paper server checks (sample-community-games, shard ${{ matrix.shard }} of 2)
+        run: |
+          node tools/run-paper-server/index.ts \
+            --facts "$RUNNER_TEMP/community-games/paper-facts.json" \
+            --checks sample-community-games --shard ${{ matrix.shard }}/2 \
+            --work "$RUNNER_TEMP/paper-run" --cache ~/.cache/msm-paper-server \
+            --report "$RUNNER_TEMP/paper-report.json" --timeout 300 --quiet
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-community-games-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/paper-report.json
+            ${{ runner.temp }}/paper-run/*/run-paper-server.log
           if-no-files-found: ignore
           retention-days: 7

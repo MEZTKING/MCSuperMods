@@ -213,6 +213,43 @@ describe('per-target formats', () => {
     expect([r.varint(), r.varint(), r.i32() >> 16]).toEqual([3, 7, 13]);
   });
 
+  it('writes the B790 actions: mining, a use on a block, a use of an entity, a hotbar slot', () => {
+    const start = new Reader(format.playerAction('start', [1, 2, 3], 9));
+    expect(start.varint()).toBe(0);
+    expect(start.rest()).toEqual(Buffer.concat([position(1, 2, 3), Buffer.from([1]), varint(9)]));
+    expect(new Reader(format.playerAction('stop', [1, 2, 3], 10)).varint()).toBe(3);
+    const use = new Reader(format.useItemOn([3, 101, 0], 4));
+    expect(use.varint()).toBe(0);
+    expect(use.rest()).toEqual(
+      Buffer.concat([
+        position(3, 101, 0),
+        varint(1),
+        f32(0.5),
+        f32(1),
+        f32(0.5),
+        Buffer.from([0, 0]),
+        varint(4),
+      ]),
+    );
+    expect(format.interact(300)).toEqual(
+      Buffer.concat([varint(300), varint(0), Buffer.from([0, 0])]),
+    );
+    expect(format.attack(300)).toEqual(varint(300));
+    expect(format.setCarriedItem(8)).toEqual(Buffer.from([0, 8]));
+    expect(format.statusOnly(true)).toEqual(Buffer.from([1]));
+    const added = new Reader(
+      Buffer.concat([
+        varint(42),
+        Buffer.from('0123456789abcdef0123456789ABCDEF', 'hex'),
+        varint(1),
+      ]),
+    );
+    expect(format.readAddEntity(added)).toEqual({
+      id: 42,
+      uuid: '0123456789abcdef0123456789abcdef',
+    });
+  });
+
   it('describes the client in the configuration phase', () => {
     const r = new Reader(format.clientInformation());
     expect(r.str()).toBe('en_us');

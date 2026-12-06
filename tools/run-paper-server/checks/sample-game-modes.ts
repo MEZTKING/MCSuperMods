@@ -36,6 +36,8 @@ export interface Row {
   name: string;
   pass: boolean | null;
   detail: string;
+  /** The suite whose server made it, when a run has several. */
+  suite?: string;
 }
 
 export interface CheckContext {
@@ -50,6 +52,8 @@ export interface CheckContext {
    * and check 8 runs), or a plain data pack zip with the bridge absent.
    */
   bridge: boolean;
+  /** The server's run folder (B790: the saved world is read from it). */
+  runDir?: string;
   report(row: Row): void;
 }
 
