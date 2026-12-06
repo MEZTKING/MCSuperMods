@@ -5,6 +5,13 @@
  * the list tabs), the new-thing dialog, the Story tab, or a handler of the host (a button whose
  * handler the host lacks is not shown).
  *
+ * B908: **Redstone in your map** below the steps: the buildings that hold a contraption, counted
+ * and listed with their parts ({@link redstoneInMap}), each opening its Studio (whose preview runs
+ * its redstone, **Run its redstone**, B906), and **Add a contraption**, which opens the Redstone
+ * showroom (the host's `onOpenShowroom`; hidden without it). Test ids: `game-hub-map-redstone`,
+ * `game-hub-map-redstone-count`, `game-hub-map-redstone-row-<n>` (`-words`, `-open`),
+ * `game-hub-map-add-contraption`.
+ *
  * @packageDocumentation
  */
 
@@ -18,6 +25,7 @@ import {
   type MapStep,
   mapProgress,
   mapSteps,
+  redstoneInMap,
   visibleButtons,
 } from '../map-steps';
 import { useHub } from './shared/hub-context';
@@ -28,6 +36,8 @@ export function MapTab() {
   const hub = useHub();
   const steps = useMemo(() => mapSteps(hub.project, hub.game), [hub.project, hub.game]);
   const progress = mapProgress(steps);
+  const target = hub.library?.target ?? null;
+  const redstone = useMemo(() => redstoneInMap(hub.project, target), [hub.project, target]);
   // The thing a button of this tab opened: its Studio shows beside the list while selected.
   const [opened, setOpened] = useState<string | null>(null);
   const showing = opened !== null && hub.selectedId === opened;
@@ -68,6 +78,55 @@ export function MapTab() {
               />
             ))}
           </ol>
+          <section
+            aria-labelledby="game-hub-map-redstone-title"
+            className="flex flex-col gap-1.5 rounded border border-border p-2"
+            data-testid="game-hub-map-redstone"
+          >
+            <h3 id="game-hub-map-redstone-title" className="font-semibold text-sm">
+              Redstone in your map
+            </h3>
+            <p className="text-sm" data-testid="game-hub-map-redstone-count">
+              {redstone.sentence}
+            </p>
+            {redstone.buildings.length > 0 && (
+              <ul className="flex flex-col gap-1.5" aria-label="Buildings with redstone">
+                {redstone.buildings.map((building, n) => (
+                  <li
+                    key={building.id}
+                    className="flex flex-wrap items-center gap-2 text-sm"
+                    data-testid={`game-hub-map-redstone-row-${n}`}
+                  >
+                    <b className="[overflow-wrap:anywhere]">{building.name}</b>
+                    <span
+                      className="text-muted text-xs"
+                      data-testid={`game-hub-map-redstone-row-${n}-words`}
+                    >
+                      {building.words}
+                    </span>
+                    <button
+                      type="button"
+                      className={`${buttonClass} ml-auto text-xs`}
+                      data-testid={`game-hub-map-redstone-row-${n}-open`}
+                      onClick={() => run({ type: 'open', elementId: building.id, pointer: null })}
+                    >
+                      Open it
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {hub.actions.onOpenShowroom !== undefined && (
+              <button
+                type="button"
+                className={`${buttonClass} self-start`}
+                data-testid="game-hub-map-add-contraption"
+                onClick={() => hub.actions.onOpenShowroom?.()}
+              >
+                Add a contraption
+              </button>
+            )}
+          </section>
         </div>
         <div
           className="min-w-0 flex-1 rounded border border-border p-3"

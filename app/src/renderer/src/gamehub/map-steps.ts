@@ -16,6 +16,11 @@
  * tab's rows are worked out here too: one per handler the host provides, each with one sentence
  * and its state.
  *
+ * B908: **Redstone in your map** ({@link redstoneInMap}): the buildings that hold a contraption of
+ * vanilla redstone, counted and listed with their parts in words (read with the target's redstone
+ * facts, without the signal engine, so the hub's chunk stays light), and **Add a contraption**,
+ * which opens the Redstone showroom through the host's `onOpenShowroom`.
+ *
  * Pure: no React, no session. A button that calls a handler is shown only when the host
  * provides it ({@link visibleButtons}).
  *
@@ -23,6 +28,7 @@
  */
 
 import type { Element, Json, Project } from '@msm/core';
+import type { RedstoneFacts, RedstonePartFamily, TargetFacts } from '@msm/plugin-api';
 import { displayNameOf } from '../session/plain-problems';
 import { gameOf, HUB_KINDS, type HubTabId, placeWords } from './hub-model';
 import type { HubActions } from './tabs/shared/hub-context';
@@ -540,4 +546,131 @@ export function shareRows(
     },
   ];
   return rows.filter((row) => actions[row.action] !== undefined);
+}
+
+// -----------------------------------------------------------------------------------------------
+// Redstone in your map (B908).
+
+/**
+ * The families that make no contraption on their own (as the Structure Studio's Redstone section
+ * counts them, B906: honey and slime only stick, a command block chain has its own tab).
+ */
+const NOT_A_CONTRAPTION: ReadonlySet<RedstonePartFamily> = new Set([
+  'sticky',
+  'command_block',
+  'jukebox',
+  'shelf',
+  'copper_golem_statue',
+]);
+
+/** One building holding a contraption. */
+export interface MapContraption {
+  readonly id: string;
+  readonly name: string;
+  /** How many redstone parts it holds. */
+  readonly parts: number;
+  /** Its parts in words: "a lever, 2 redstone lamps and 6 pieces of redstone dust". */
+  readonly words: string;
+}
+
+/** **Redstone in your map**: the buildings with a contraption, and one sentence. */
+export interface MapRedstone {
+  readonly buildings: readonly MapContraption[];
+  readonly sentence: string;
+}
+
+/** A block id's name in words ("redstone_wire" is "redstone dust"). */
+function partWords(id: string): string {
+  const name = id.slice(id.indexOf(':') + 1);
+  if (name === 'redstone_wire') return 'redstone dust';
+  if (name === 'redstone_wall_torch') return 'redstone torch';
+  return name.replace(/_/g, ' ');
+}
+
+/** "a lever", "2 redstone lamps", "6 pieces of redstone dust". */
+function counted(words: string, n: number): string {
+  if (words === 'redstone dust')
+    return n === 1 ? 'a piece of redstone dust' : `${n} pieces of redstone dust`;
+  if (n === 1) return /^[aeiou]/.test(words) ? `an ${words}` : `a ${words}`;
+  return `${n} ${/(?:ch|sh|s|x)$/.test(words) ? `${words}es` : `${words}s`}`;
+}
+
+/** Words joined with commas and a last "and". */
+function listWords(items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+/** The part block names of the target's facts, by full id. */
+function partFamilies(facts: RedstoneFacts): Map<string, RedstonePartFamily> {
+  const out = new Map<string, RedstonePartFamily>();
+  for (const [family, part] of Object.entries(facts.parts) as [
+    RedstonePartFamily,
+    RedstoneFacts['parts'][RedstonePartFamily],
+  ][]) {
+    for (const block of part.blocks) out.set(`minecraft:${block}`, family);
+  }
+  return out;
+}
+
+/** How many of each redstone part block a template holds, in the order first met. */
+function partCounts(
+  template: Element,
+  families: ReadonlyMap<string, RedstonePartFamily>,
+): Map<string, number> {
+  const data = asObject(template.data);
+  const palette = asArray(data?.palette).map((entry) =>
+    typeof entry === 'string' ? entry.replace(/\[.*$/, '') : '',
+  );
+  const counts = new Map<string, number>();
+  let contraption = false;
+  for (const tuple of asArray(data?.blocks)) {
+    const at = Array.isArray(tuple) ? tuple[3] : undefined;
+    const name = typeof at === 'number' ? palette[at] : undefined;
+    const family = name === undefined ? undefined : families.get(name);
+    if (name === undefined || family === undefined) continue;
+    if (!NOT_A_CONTRAPTION.has(family)) contraption = true;
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return contraption ? counts : new Map();
+}
+
+/** The most kinds of part one building's words name before "and more". */
+const MOST_KINDS = 4;
+
+/**
+ * **Redstone in your map**: the mod's buildings that hold a contraption (a redstone part that
+ * acts or gives a signal, by the target's `TargetFacts.redstone.parts`), by name, each with its
+ * parts in words. Without the target's redstone facts there is nothing to count by.
+ */
+export function redstoneInMap(project: Project | null, facts: TargetFacts | null): MapRedstone {
+  const redstone = facts?.redstone;
+  if (redstone === undefined) {
+    return {
+      buildings: [],
+      sentence: 'Redstone is counted once the mod’s Minecraft version is known.',
+    };
+  }
+  const families = partFamilies(redstone);
+  const buildings: MapContraption[] = [];
+  for (const template of ofKind(project, MAP_KINDS.structure)) {
+    const counts = partCounts(template, families);
+    if (counts.size === 0) continue;
+    const kinds = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const named = kinds.slice(0, MOST_KINDS).map(([id, n]) => counted(partWords(id), n));
+    const words = kinds.length > MOST_KINDS ? `${named.join(', ')} and more` : listWords(named);
+    buildings.push({
+      id: template.id,
+      name: displayNameOf(template),
+      parts: kinds.reduce((sum, [, n]) => sum + n, 0),
+      words: `${words.charAt(0).toUpperCase()}${words.slice(1)}.`,
+    });
+  }
+  const sentence =
+    buildings.length === 0
+      ? 'No redstone in your buildings yet. Add a contraption from the Redstone showroom: a door, a trap or a start button.'
+      : buildings.length === 1
+        ? '1 building holds redstone.'
+        : `${buildings.length} buildings hold redstone.`;
+  return { buildings, sentence };
 }

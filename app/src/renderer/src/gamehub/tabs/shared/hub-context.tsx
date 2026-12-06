@@ -42,6 +42,11 @@ export interface HubActions {
   /** Chests and containers of a building (ADR 0116). */
   readonly onChests?: () => void;
   /**
+   * B908: the Map tab's **Add a contraption** opens the Redstone showroom (wired by B911); the
+   * button is hidden without it.
+   */
+  readonly onOpenShowroom?: () => void;
+  /**
    * The catalogue's **Make this** (B731; ADR 0132 D7): makes a game type from its library starter
    * (asks for a name only; with a game already in the mod, offers to start a new mod).
    */

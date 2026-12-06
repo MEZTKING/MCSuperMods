@@ -14,17 +14,37 @@
 import type { Element, Json, Project, ResourceLocation } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
 import {
+  CHAIN_CLOCK_SENTENCES,
+  CHAIN_CLOCK_WORDS,
+  CHAIN_CLOCKS,
+  CHAIN_START_SENTENCES,
+  CHAIN_START_WORDS,
+  CHAIN_STARTS,
+  type ChainClock,
+  type ChainStart,
   COMMAND_BLOCK_KIND_WORDS,
   type CommandBlock,
   type CommandBlockKind,
   chainFunctionLines,
+  chainStarter,
+  chainStartOf,
   chainTemplateData,
+  clockPeriodTicks,
   commandBlockGiveLine,
   commandBlocksOf,
   commandChainsOf,
+  everyWords,
+  START_BUTTON_LENGTH,
+  type StructureTemplateData,
+  startButtonFits,
+  startButtonPlaces,
+  startButtonTemplateData,
+  withStartButton,
 } from '@msm/plugin-structures/command-blocks';
+import type { ChangeItem } from '../changeset/changeset';
 import { commandSentence } from '../components/command-builder/sentence';
 import { displayNameOf } from '../session/plain-problems';
+import { createItem, updateItem } from './add-game';
 
 /** The kind of a building (a structure template), where command blocks live. */
 export const STRUCTURE_TEMPLATE_KIND = 'minecraft:structure_template';
@@ -89,6 +109,12 @@ export interface ModChain {
   readonly index: number;
   /** Whether it starts on its own (an impulse or repeating block leads it). */
   readonly starts: boolean;
+  /**
+   * How it starts (B908): always on, by a button, lever, plate or clock built beside its first
+   * block, or by some other redstone (`redstone`). Absent where it was not read (the Structure
+   * Studio's own rows).
+   */
+  readonly start?: ChainStart | 'redstone';
   readonly blocks: readonly ChainRowBlock[];
 }
 
@@ -117,6 +143,10 @@ export function modChains(project: Project | null): ModChain[] {
       name: displayNameOf(element),
       index,
       starts: chain.starts,
+      start:
+        chain.blocks[0] === undefined
+          ? ('redstone' as const)
+          : chainStartOf(element.data, chain.blocks[0]),
       blocks: chain.blocks.map((block) => ({
         block,
         kindWords: COMMAND_BLOCK_KIND_WORDS[block.kind],
@@ -201,6 +231,10 @@ export interface MakeChainOptions {
   readonly repeating?: boolean;
   /** The first block is always on instead of needing redstone. */
   readonly alwaysOn?: boolean;
+  /** How it starts (B908); absent: by {@link alwaysOn}, nothing built beside it. */
+  readonly start?: ChainStart;
+  /** The clock of `start: 'clock'`. */
+  readonly clock?: ChainClock;
 }
 
 /**
@@ -223,6 +257,8 @@ export function makeChain(
   const data = chainTemplateData(commands.length === 0 ? ['say Hello'] : commands, facts, {
     ...(options.repeating === true ? { repeating: true } : {}),
     ...(options.alwaysOn === true ? { alwaysOn: true } : {}),
+    ...(options.start === undefined ? {} : { start: options.start }),
+    ...(options.clock === undefined ? {} : { clock: options.clock }),
   });
   return { id, kind: STRUCTURE_TEMPLATE_KIND, data: data as unknown as Json };
 }
@@ -245,3 +281,187 @@ export const KIND_CHOICES: readonly { value: CommandBlockKind; words: string }[]
   { value: 'chain', words: 'Runs after the block before it (chain)' },
   { value: 'repeating', words: 'Runs every tick (repeating)' },
 ]);
+
+// -----------------------------------------------------------------------------------------------
+// How it starts (B908): the choices of **Make a chain**.
+
+/** One choice of **How it starts**. */
+export interface StartChoice {
+  readonly value: ChainStart;
+  /** "Always on", "A pressure plate". */
+  readonly words: string;
+  /** What is built and how it is used. */
+  readonly sentence: string;
+}
+
+/** The choices of **How it starts**, in order. */
+export const START_CHOICES: readonly StartChoice[] = Object.freeze(
+  CHAIN_STARTS.map((value) => ({
+    value,
+    words: CHAIN_START_WORDS[value],
+    sentence: CHAIN_START_SENTENCES[value],
+  })),
+);
+
+/** One clock of **How it starts**, with how often it runs the chain on this target. */
+export interface ClockChoice {
+  readonly value: ChainClock;
+  /** "Observer clock, every 0.3 seconds". */
+  readonly words: string;
+  readonly sentence: string;
+  /** Game ticks a turn, or `undefined` without the target's redstone facts. */
+  readonly ticks: number | undefined;
+}
+
+/** The clocks of **How it starts**, with their periods from the target's facts (R17). */
+export function clockChoices(facts: TargetFacts | null): ClockChoice[] {
+  return CHAIN_CLOCKS.map((value) => {
+    const ticks = facts === null ? undefined : clockPeriodTicks(value, facts);
+    return {
+      value,
+      words:
+        ticks === undefined
+          ? CHAIN_CLOCK_WORDS[value]
+          : `${CHAIN_CLOCK_WORDS[value]}, ${everyWords(ticks)}`,
+      sentence: CHAIN_CLOCK_SENTENCES[value],
+      ticks,
+    };
+  });
+}
+
+/** "How it starts: a pressure plate", for a chain's row. */
+export function startWordsOf(chain: Pick<ModChain, 'start'>): string {
+  if (chain.start === undefined) return '';
+  if (chain.start === 'redstone') return 'Starts from redstone';
+  if (chain.start === 'always') return 'Always on';
+  return `Starts from ${CHAIN_START_WORDS[chain.start].toLowerCase()}`;
+}
+
+/** The place of a chain's first block where its starter put it (for the run's watch). */
+export function firstBlockOf(start: ChainStart, clock?: ChainClock): readonly number[] {
+  return chainStarter(start, clock).first;
+}
+
+// -----------------------------------------------------------------------------------------------
+// A button that starts the round (B908): the showroom's Start button in the lobby's building.
+
+/** The game's start function: `<ns>:msm_games/game/<path>/start` (the games plugin's names). */
+export function gameStartFunction(game: Element): string {
+  const at = game.id.indexOf(':');
+  const namespace = at < 0 ? 'minecraft' : game.id.slice(0, at);
+  const path = at < 0 ? game.id : game.id.slice(at + 1);
+  return `${namespace}:msm_games/game/${path}/start`;
+}
+
+/** The command the lobby's start button runs: the game's start function. */
+export function gameStartCommand(game: Element): string {
+  return `function ${gameStartFunction(game)}`;
+}
+
+type JsonRecord = { readonly [key: string]: Json };
+const asRecord = (value: Json | undefined): JsonRecord | undefined =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) ? value : undefined;
+
+/** The game's lobby building (`lobby.building.structure`) in the mod, or `null`. */
+export function lobbyBuildingOf(project: Project | null, game: Element | null): Element | null {
+  const building = asRecord(asRecord(asRecord(game?.data)?.lobby)?.building);
+  const id = building?.structure;
+  if (typeof id !== 'string') return null;
+  return (
+    elementsOf(project).find(
+      (element) => element.id === id && element.kind === STRUCTURE_TEMPLATE_KIND,
+    ) ?? null
+  );
+}
+
+/** Whether the game has a lobby at all. */
+export function hasLobby(game: Element | null): boolean {
+  return asRecord(asRecord(game?.data)?.lobby) !== undefined;
+}
+
+/** The start buttons already in a building: the command blocks running the game's start. */
+export function startButtonsIn(building: Element, game: Element): CommandBlock[] {
+  const command = gameStartCommand(game);
+  return commandBlocksIn(building).filter((block) => block.command.trim() === command);
+}
+
+/** The places the start button fits in the lobby's building. */
+export function lobbyButtonPlaces(building: Element): number[][] {
+  return startButtonPlaces(building.data as unknown as StructureTemplateData).map((pos) => [
+    ...pos,
+  ]);
+}
+
+/** What **Put the button here** changes: one undo step. */
+export interface LobbyButtonPlan {
+  readonly items: ChangeItem[];
+  readonly label: string;
+  /** The building that holds the button afterwards. */
+  readonly buildingId: string;
+}
+
+/**
+ * **A button that starts the round**: the showroom's Start button placed in the lobby's building
+ * at `at` (its button's place), its command block running the game's start function. With no
+ * lobby building yet, a new building holding the button alone is made and set as the lobby's
+ * building at the lobby's place (`lobby.spawn`, one block east). Nothing else of the game
+ * changes, so its lowering is the same but for the building it places.
+ *
+ * @throws When the button does not fit at `at`, or the target has no command block facts.
+ */
+export function lobbyButtonPlan(
+  project: Project | null,
+  game: Element,
+  facts: TargetFacts,
+  at?: readonly number[],
+): LobbyButtonPlan {
+  const command = gameStartCommand(game);
+  const building = lobbyBuildingOf(project, game);
+  if (building !== null) {
+    const place = at ?? lobbyButtonPlaces(building)[0];
+    if (place === undefined || !startButtonFits(building.data, place)) {
+      throw new Error(
+        `There is no free floor ${START_BUTTON_LENGTH} blocks long at that place in the lobby’s building.`,
+      );
+    }
+    const data = withStartButton(
+      building.data as unknown as StructureTemplateData,
+      place,
+      command,
+      facts,
+    );
+    return {
+      items: [updateItem(building, data as unknown as Json)],
+      label: 'Add a start button to the lobby',
+      buildingId: building.id,
+    };
+  }
+  const lobby = asRecord(asRecord(game.data)?.lobby);
+  if (lobby === undefined) throw new Error('The game has no lobby yet.');
+  const namespace = game.id.slice(0, Math.max(0, game.id.indexOf(':'))) || firstNamespace(project);
+  const path = game.id.slice(game.id.indexOf(':') + 1);
+  const id = freeThingId(project, `${namespace}:${path}_start_button`);
+  const spawn = Array.isArray(lobby.spawn) ? lobby.spawn : [0, 64, 0];
+  const [sx, sy, sz] = [0, 1, 2].map((i) => (typeof spawn[i] === 'number' ? spawn[i] : 0)) as [
+    number,
+    number,
+    number,
+  ];
+  const gameData = {
+    ...(game.data as JsonRecord),
+    lobby: { ...lobby, building: { structure: id, at: [sx + 1, sy - 1, sz] } },
+  };
+  return {
+    items: [
+      createItem({
+        id,
+        kind: STRUCTURE_TEMPLATE_KIND,
+        data: startButtonTemplateData(command, facts) as unknown as Json,
+        notes: `The lobby's start button: pressing it runs the start of ${displayNameOf(game)}.`,
+      }),
+      updateItem(game, gameData as Json),
+    ],
+    label: 'Add a start button to the lobby',
+    buildingId: id,
+  };
+}

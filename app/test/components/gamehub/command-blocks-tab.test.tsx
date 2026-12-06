@@ -193,7 +193,8 @@ describe('the Command blocks tab', () => {
     expect(made?.kind).toBe('minecraft:structure_template');
     const blocks = commandBlocksOf(made?.data as Json);
     expect(blocks.map((block) => [block.kind, block.command, block.auto])).toEqual([
-      ['impulse', 'say The chain starts here', false],
+      // B908: How it starts is Always on unless another start is picked.
+      ['impulse', 'say The chain starts here', true],
       ['chain', 'give @p bread', true],
     ]);
     expect(commandChainsOf(blocks)).toHaveLength(1);

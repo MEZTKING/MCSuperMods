@@ -10,23 +10,44 @@
  * step), and **<game>'s own lobby** the chosen game's lobby as before. Each part selects its thing
  * when it is opened; another thing opened from it brings a **Back to** button.
  *
+ * B908 (F9, ADR 0132 D14 draft): above a game's own lobby, **A button that starts the round**: the
+ * Redstone showroom's Start button (a stone button, two pieces of dust and a command block)
+ * placed in the lobby's building at a picked place (or, with no lobby building, in a small
+ * building of its own set as the lobby's), its command block running the game's start function;
+ * one undo step. **Try the button** runs the building's redstone on the signal engine (the lazy
+ * `StartRun` chunk). Nothing of `msm:game`'s lowering changes.
+ *
  * Test ids: `game-hub-tab-lobby-view`, `game-hub-lobby-parts`, `game-hub-lobby-part-main`,
  * `game-hub-lobby-part-game`, `game-hub-make-main-lobby`, `game-hub-no-main-lobby`,
  * `game-hub-main-lobby-studio`, `game-hub-back-to-main-lobby`, `game-hub-lobby-studio`,
- * `game-hub-back-to-lobby`.
+ * `game-hub-back-to-lobby`; B908: `lobby-start-button` (the part), `lobby-start-button-state`,
+ * `lobby-start-button-place` (the place picker), `lobby-start-button-add`,
+ * `lobby-start-button-make` (no lobby building yet), `lobby-start-button-error`,
+ * `lobby-start-button-try` and `lobby-start-button-run` (the run, `StartRun`'s ids).
  *
  * @packageDocumentation
  */
 
 import { ArrowLeft, Plus } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { buttonClass, tabTriggerClass } from '../../components/ui/Button';
+import { inputClass } from '../../forms';
 import { displayNameOf } from '../../session/plain-problems';
 import { useBlocksItemsStudioHost } from '../../studios/blocks-items/host';
 import { mainLobbyPlan } from '../add-game';
+import {
+  hasLobby,
+  lobbyBuildingOf,
+  lobbyButtonPlaces,
+  lobbyButtonPlan,
+  startButtonsIn,
+} from '../command-blocks-model';
 import { gamesOf, mainLobbyOf } from '../hub-model';
 import { HubProvider, useHub } from './shared/hub-context';
 import { TabIntro } from './shared/TabIntro';
+
+/** The run of **Try the button**: a lazy chunk (it brings the signal engine). */
+const StartRun = lazy(() => import('../redstone/StartRun'));
 
 /** The "Lobby" tab. */
 export function LobbyTab() {
@@ -82,20 +103,167 @@ function OwnLobbyPart(props: { several: boolean }) {
   useEffect(() => {
     if (props.several && game !== null && hub.selectedId !== game.id) hub.onOpen(game.id, '/lobby');
   }, [props.several, game?.id]);
-  return game !== null && !showing ? (
-    <button
-      type="button"
-      className={`${buttonClass} self-start`}
-      data-testid="game-hub-back-to-lobby"
-      onClick={() => hub.onOpen(game.id, '/lobby')}
+  return (
+    <>
+      {game !== null && hasLobby(game) && <LobbyStartButton />}
+      {game !== null && !showing ? (
+        <button
+          type="button"
+          className={`${buttonClass} self-start`}
+          data-testid="game-hub-back-to-lobby"
+          onClick={() => hub.onOpen(game.id, '/lobby')}
+        >
+          <ArrowLeft size={14} aria-hidden />
+          Back to the lobby
+        </button>
+      ) : (
+        <div className="min-w-0 flex-1" data-testid="game-hub-lobby-studio">
+          <HubProvider value={{ ...hub, part: 'lobby' }}>{hub.studio}</HubProvider>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The run's one block: the start button's command block. */
+const START_BLOCK_WORDS: readonly string[] = Object.freeze([
+  'The command block that starts the round',
+]);
+
+const placeWords = (pos: readonly number[]): string => `On the floor at ${pos.join(', ')}`;
+
+/** **A button that starts the round** (B908); see the module comment. */
+function LobbyStartButton() {
+  const hub = useHub();
+  const host = useBlocksItemsStudioHost();
+  const placeId = useId();
+  const { game } = hub;
+  const facts = hub.library?.target ?? null;
+  const building = useMemo(() => lobbyBuildingOf(hub.project, game), [hub.project, game]);
+  const places = useMemo(() => (building === null ? [] : lobbyButtonPlaces(building)), [building]);
+  const buttons = useMemo(
+    () => (building === null || game === null ? [] : startButtonsIn(building, game)),
+    [building, game],
+  );
+  const [place, setPlace] = useState(0);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [trying, setTrying] = useState(false);
+  const canAdd = host?.applyChanges !== undefined && facts !== null && game !== null;
+  const watch = buttons[0]?.pos;
+  if (game === null) return null;
+  const add = (at?: readonly number[]): void => {
+    if (facts === null || host?.applyChanges === undefined) return;
+    setFailed(null);
+    try {
+      const plan = lobbyButtonPlan(hub.project, game, facts, at);
+      host.applyChanges(plan.items, plan.label, []).catch((error: unknown) => {
+        setFailed(error instanceof Error ? error.message : String(error));
+      });
+    } catch (error) {
+      setFailed(error instanceof Error ? error.message : String(error));
+    }
+  };
+  const name = displayNameOf(game);
+  return (
+    <section
+      aria-label="A button that starts the round"
+      className="flex max-w-3xl flex-col gap-2 rounded border border-border p-3"
+      data-testid="lobby-start-button"
     >
-      <ArrowLeft size={14} aria-hidden />
-      Back to the lobby
-    </button>
-  ) : (
-    <div className="min-w-0 flex-1" data-testid="game-hub-lobby-studio">
-      <HubProvider value={{ ...hub, part: 'lobby' }}>{hub.studio}</HubProvider>
-    </div>
+      <h3 className="font-semibold text-sm">A button that starts the round</h3>
+      <p className="text-muted text-xs">
+        The Redstone showroom’s start button: a stone button and two pieces of redstone dust lead to
+        a command block that starts a round of {name} when the button is pressed. It is built into
+        the lobby’s building, so it is placed with the lobby.
+      </p>
+      <p className="text-sm" data-testid="lobby-start-button-state">
+        {building === null
+          ? 'Your lobby has no building yet.'
+          : buttons.length === 0
+            ? 'The lobby’s building has no start button yet.'
+            : buttons.length === 1
+              ? 'The lobby’s building has a start button.'
+              : `The lobby’s building has ${buttons.length} start buttons.`}
+      </p>
+      {canAdd && building === null && (
+        <button
+          type="button"
+          className={`${buttonClass} self-start`}
+          data-testid="lobby-start-button-make"
+          onClick={() => add()}
+        >
+          <Plus size={14} aria-hidden />
+          Make a lobby building with the button
+        </button>
+      )}
+      {canAdd && building !== null && places.length === 0 && (
+        <p className="text-sm">
+          There is no free floor 4 blocks long in the lobby’s building. Make room in its Studio
+          first.
+        </p>
+      )}
+      {canAdd && building !== null && places.length > 0 && (
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-0.5 text-xs">
+            <label htmlFor={placeId} className="text-muted">
+              Where it goes (the row runs east from the button)
+            </label>
+            <select
+              id={placeId}
+              className={inputClass}
+              data-testid="lobby-start-button-place"
+              value={Math.min(place, places.length - 1)}
+              onChange={(event) => setPlace(Number(event.target.value))}
+            >
+              {places.map((pos, index) => (
+                <option key={pos.join(',')} value={index}>
+                  {placeWords(pos)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            className={buttonClass}
+            data-testid="lobby-start-button-add"
+            onClick={() => add(places[Math.min(place, places.length - 1)])}
+          >
+            <Plus size={14} aria-hidden />
+            Put the button here
+          </button>
+        </div>
+      )}
+      {failed !== null && (
+        <p className="text-error text-sm" role="alert" data-testid="lobby-start-button-error">
+          The button was not added: {failed}
+        </p>
+      )}
+      {building !== null && watch !== undefined && facts?.redstone !== undefined && (
+        <>
+          <button
+            type="button"
+            className={`${buttonClass} self-start`}
+            aria-expanded={trying}
+            data-testid="lobby-start-button-try"
+            onClick={() => setTrying((before) => !before)}
+          >
+            {trying ? 'Stop trying it' : 'Try the button'}
+          </button>
+          {trying && (
+            <Suspense fallback={<p className="text-muted text-sm">Loading the redstone…</p>}>
+              <StartRun
+                facts={facts.redstone}
+                data={building.data}
+                watch={watch}
+                blocks={START_BLOCK_WORDS}
+                {...(hub.project === null ? {} : { project: hub.project })}
+                testId="lobby-start-button-run"
+              />
+            </Suspense>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
