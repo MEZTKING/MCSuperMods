@@ -28,6 +28,7 @@ import type {
   GameCategory,
   ProjectStarter,
   StarterGameInfo,
+  StarterParameter,
   TargetFacts,
 } from '@msm/plugin-api';
 import type { ArtLook, ArtRecipeId } from '@msm/plugin-library';
@@ -344,6 +345,32 @@ export function markOf(starter: ProjectStarter, needsMod?: ReadonlyMap<string, b
   const computed = needsMod?.get(starter.id);
   const needs = computed ?? starter.layers.includes('msm');
   return needs ? 'needs-mod' : 'without-mods';
+}
+
+/**
+ * The id of a starter's yes-or-no question that puts MSM's mod in the game (Prison's **Use MSM's
+ * mod for real /sell and /rankup commands and money on the screen**, B888): ticked, the game needs
+ * the mod.
+ */
+export const MOD_QUESTION_ID = 'use_mod';
+
+/**
+ * A starter's yes-or-no questions, which **Make this** asks under the name (B903): its `boolean`
+ * parameters in the starter's order; none for a starter without them.
+ */
+export function yesNoQuestions(starter: ProjectStarter | undefined): StarterParameter[] {
+  return (starter?.parameters ?? []).filter((parameter) => parameter.type === 'boolean');
+}
+
+/**
+ * The pill once the yes-or-no questions are answered (B903): the starter's own mark, or "Needs
+ * MSM's mod" when {@link MOD_QUESTION_ID} is ticked.
+ */
+export function markWithAnswers(
+  base: GameMark,
+  answers: Readonly<Record<string, boolean>>,
+): GameMark {
+  return answers[MOD_QUESTION_ID] === true ? 'needs-mod' : base;
 }
 
 /** The flag drawn for a flow of More to start from with no picture of its own. */

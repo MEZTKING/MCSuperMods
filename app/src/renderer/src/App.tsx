@@ -2805,19 +2805,28 @@ export function App({
     );
   };
   /** Adds a game type named `name` to the open mod, then opens the Studio on it. */
-  const addGameType = (starterId: string, name: string): void => {
+  const addGameType = (
+    starterId: string,
+    name: string,
+    answers: Readonly<Record<string, boolean>> = {},
+  ): void => {
     const starter = session.library.starters.find((entry) => entry.id === starterId);
     setDialog(null);
     if (starter === undefined || ownNamespace === undefined) return;
     const parameter = gameNameParameter(starter);
-    const source: ProjectStarter =
-      parameter === undefined
-        ? starter
-        : {
-            ...starter,
-            build: (context) =>
-              starter.build({ ...context, values: { ...context.values, [parameter.id]: name } }),
-          };
+    // The name and the answers to the yes-or-no questions the dialog asked (B903).
+    const source: ProjectStarter = {
+      ...starter,
+      build: (context) =>
+        starter.build({
+          ...context,
+          values: {
+            ...context.values,
+            ...answers,
+            ...(parameter === undefined ? {} : { [parameter.id]: name }),
+          },
+        }),
+    };
     session.addBundle(source, { namespace: ownNamespace, label: `Make ${starter.title}` }).then(
       (result) => {
         setAssetRevision((revision) => revision + 1);
@@ -5596,8 +5605,11 @@ export function App({
                       );
                       return starter === undefined ? undefined : gameNameParameter(starter);
                     })()}
+                    starter={session.library.starters.find(
+                      (entry) => entry.id === dialog.starterId,
+                    )}
                     onCancel={() => setDialog(null)}
-                    onSubmit={(name) => addGameType(dialog.starterId, name)}
+                    onSubmit={(name, answers) => addGameType(dialog.starterId, name, answers)}
                   />
                 </Suspense>
               )}

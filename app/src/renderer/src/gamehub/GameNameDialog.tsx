@@ -9,14 +9,20 @@
  * (what batches 1 and 2 did; the New mod dialog asks its name). A name a game of the mod has
  * already is refused, since ids come from the name.
  *
+ * B903: a starter's yes-or-no questions are asked under the name (Prison's **Use MSM's mod for
+ * real /sell and /rankup commands and money on the screen**), each off unless the starter says
+ * otherwise, with the pill that says whether the game plays without mods or needs MSM's mod
+ * following the answers; the answers go to `onSubmit` with the name.
+ *
  * A lazy chunk of its own, as the hub is.
  *
  * @packageDocumentation
  */
 
-import type { StarterParameter } from '@msm/plugin-api';
+import type { ProjectStarter, StarterParameter } from '@msm/plugin-api';
 import { useId, useState } from 'react';
 import { fieldClass, Modal } from '../components/NewElementDialog';
+import { MARK_LABELS, markOf, markWithAnswers, yesNoQuestions } from './catalogue-model';
 
 /** Props of {@link GameNameDialog}. */
 export interface GameNameDialogProps {
@@ -25,8 +31,16 @@ export interface GameNameDialogProps {
   /** The type's name question, when it has one (its default, pattern and length). */
   readonly parameter: StarterParameter | undefined;
   readonly onCancel: () => void;
-  /** Makes the game with this name (in the open mod). */
-  readonly onSubmit: (name: string) => void;
+  /**
+   * Makes the game with this name (in the open mod), with the answers to the starter's yes-or-no
+   * questions by question id.
+   */
+  readonly onSubmit: (name: string, answers: Readonly<Record<string, boolean>>) => void;
+  /**
+   * B903: the type's starter: its yes-or-no questions are asked under the name
+   * (`yesNoQuestions`) and its pill (`markOf`) follows the answers. Without it, only the name.
+   */
+  readonly starter?: ProjectStarter | undefined;
   /**
    * B889: the open mod has a game already. **Start a new mod** calls this; without it the
    * dialog only asks the name.
@@ -68,6 +82,13 @@ export default function GameNameDialog(props: GameNameDialogProps) {
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [where, setWhere] = useState<'add' | 'new'>('add');
+  const questions = yesNoQuestions(props.starter);
+  const mark = props.starter === undefined ? undefined : markOf(props.starter);
+  const [answers, setAnswers] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      questions.map((question) => [question.id, question.default === true] as const),
+    ),
+  );
   const id = useId();
   const asking = props.onStartNewMod !== undefined;
   const adding = !asking || where === 'add';
@@ -88,7 +109,7 @@ export default function GameNameDialog(props: GameNameDialogProps) {
           setError(problem);
           return;
         }
-        props.onSubmit(name.trim());
+        props.onSubmit(name.trim(), answers);
       }}
     >
       {asking && (
@@ -135,6 +156,39 @@ export default function GameNameDialog(props: GameNameDialogProps) {
               setError(null);
             }}
           />
+          {questions.map((question) => (
+            <label
+              key={question.id}
+              className="flex cursor-pointer items-start gap-2 rounded px-1 py-0.5 hover:bg-bg"
+            >
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={answers[question.id] === true}
+                data-testid={`game-name-question-${question.id}`}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setAnswers((before) => ({ ...before, [question.id]: checked }));
+                }}
+              />
+              <span className="flex flex-col">
+                <span className="text-sm">{question.label}</span>
+                {question.description !== undefined && (
+                  <span className="text-muted text-xs">{question.description}</span>
+                )}
+              </span>
+            </label>
+          ))}
+          {mark !== undefined && (
+            <p>
+              <span
+                className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 font-medium text-[10px]"
+                data-testid="game-name-mark"
+              >
+                {MARK_LABELS[markWithAnswers(mark, answers)]}
+              </span>
+            </p>
+          )}
         </>
       )}
     </Modal>

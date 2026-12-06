@@ -23,7 +23,7 @@
  * @packageDocumentation
  */
 
-import type { Element, Json, Project, ResourceLocation } from '@msm/core';
+import type { Element, Project, ResourceLocation } from '@msm/core';
 import type { ContentBundle } from '@msm/plugin-api';
 import { LayoutGrid, X } from 'lucide-react';
 import { Tabs } from 'radix-ui';
@@ -41,7 +41,7 @@ import { displayNameOf } from '../session/plain-problems';
 import { useUiStore } from '../store/ui-store';
 import { useBlocksItemsStudioHost } from '../studios/blocks-items/host';
 import { useTryItStore } from '../tryit/tryit-store';
-import { AddGameError, addGamePlan } from './add-game';
+import { AddGameError, addGamePlan, starterValues } from './add-game';
 import { Catalogue } from './Catalogue';
 import { chosenGameOf, gamesOf, HUB_TABS, type HubTabId } from './hub-model';
 import { hubProjectKey, useHubStore } from './hub-store';
@@ -153,7 +153,11 @@ export default function GameHub(props: GameHubProps) {
   const library = props.library ?? null;
   const given = props.actions ?? {};
   /** **Add it to this mod** (E5): the type beside the mod's games, as one undo step. */
-  const addGameType = async (starterId: string, name: string): Promise<void> => {
+  const addGameType = async (
+    starterId: string,
+    name: string,
+    answers: Readonly<Record<string, boolean>> = {},
+  ): Promise<void> => {
     const starter = library?.starters.find((entry) => entry.id === starterId);
     const first = games[0];
     if (
@@ -167,12 +171,7 @@ export default function GameHub(props: GameHubProps) {
       return;
     }
     const namespace = namespaceOf(first.id);
-    const values: Record<string, Json> = Object.fromEntries(
-      (starter.parameters ?? []).map((parameter) => [parameter.id, parameter.default as Json]),
-    );
-    if (starter.parameters?.some((parameter) => parameter.id === 'game_name') === true) {
-      values.game_name = name;
-    }
+    const values = starterValues(starter, name, answers);
     try {
       const bundle = (await starter.build({
         namespace,
@@ -333,14 +332,15 @@ export default function GameHub(props: GameHubProps) {
             typeTitle={addingStarter.title}
             parameter={addingStarter.parameters?.find((parameter) => parameter.id === 'game_name')}
             takenNames={games.map((one) => displayNameOf(one))}
+            starter={addingStarter}
             onCancel={() => setAdding(null)}
             onStartNewMod={() => {
               setAdding(null);
               given.onMakeGameType?.(addingStarter.id);
             }}
-            onSubmit={(name) => {
+            onSubmit={(name, answers) => {
               setAdding(null);
-              void addGameType(addingStarter.id, name);
+              void addGameType(addingStarter.id, name, answers);
             }}
           />
         </Suspense>

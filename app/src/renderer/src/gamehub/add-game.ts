@@ -21,10 +21,31 @@
  */
 
 import type { Element, Json, Project, ResourceLocation } from '@msm/core';
-import type { ContentBundle, ContentBundleElement } from '@msm/plugin-api';
+import type { ContentBundle, ContentBundleElement, ProjectStarter } from '@msm/plugin-api';
 import type { ChangeItem } from '../changeset/changeset';
 import { isMergeableKind, mergeShared, SINGLETON_KINDS } from '../session/element-defaults';
 import { gamesOf, mainLobbyOf } from './hub-model';
+
+/**
+ * The values a game type's starter is built with by **Make this** (B903): each question's default,
+ * the name (`game_name`) the dialog asked, and its answers to the starter's yes-or-no questions
+ * (an answer to a question the starter does not ask, or that is not yes-or-no, is left out).
+ */
+export function starterValues(
+  starter: Pick<ProjectStarter, 'parameters'>,
+  name: string,
+  answers: Readonly<Record<string, boolean>> = {},
+): Record<string, Json> {
+  const values: Record<string, Json> = {};
+  for (const parameter of starter.parameters ?? []) {
+    if (parameter.default !== undefined) values[parameter.id] = parameter.default as Json;
+    if (parameter.id === 'game_name') values.game_name = name;
+    else if (parameter.type === 'boolean' && typeof answers[parameter.id] === 'boolean') {
+      values[parameter.id] = answers[parameter.id] as boolean;
+    }
+  }
+  return values;
+}
 
 /** The kinds this plan reads and writes. */
 export const ADD_GAME_KINDS = Object.freeze({
