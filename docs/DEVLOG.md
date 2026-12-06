@@ -14678,3 +14678,36 @@ the sim would close `item_frame_reading`.
 - `app/e2e/redstone-showroom-path.spec.ts` still has `WAITS_FOR_B911 = true`: set it to `false` and run it three times.
 - `AGENTS.md` still names "the Modpack Studio B750–B752 and batch 3 next" for `PLAN-game-studio.md` (outside this brief's files).
 - Then Paper (ADR 0134, `docs/PLAN-paper.md`).
+## 2026-12-06 — executor — The showroom's e2e and the palette's settings rows
+
+**What**
+- `search-path`'s "Ctrl+K with > and @" failed because the setting **Check for updates automatically** came among the `>` rows of "> what's new". In `@msm/search`, `rankingIntent` let the words' own intent win over the commands scope. "what's" reads as learn, and learn weighs settings and commands alike (0.6 each). So whether a setting came among the six rows shown (three Best matches and three section rows) depended only on the index's word statistics. When the redstone contraptions joined the library (B905, B907), the setting moved from seventh to sixth: 1.1063 against **New with AI…**'s 1.1054, where at B893 it had 1.0996 against 1.1037.
+  - Fix in `packages/search/src/rank/signals.ts`: the commands scope (`>`, its chip, the palette) always leans to commands, so commands weigh 1.3 and settings 1.1. The scope keeps only settings and commands, so this changes nothing but their order against each other.
+  - Tests: `packages/search/test/rank/signals.test.ts` (the lean for every intent); `app/test/search/answer-regressions.test.ts` ("> what's new" has command rows only, on both targets, with and without the names file). The app test fails without the fix.
+  - Checked: search package 234 tests; the app's search tests including the golden set, with the bars unchanged; the palette and shortcuts tests.
+- Bug found by `redstone-showroom-path`: **Put it in a building** opened from a contraption's detail never said it was done. `PutInBuilding` and `ContraptionDetail` were siblings with the same React key (the contraption's id), so when the project changed React left the busy panel in place and mounted new ones beside it: three panels, none done.
+  - Fix in `redstone/RedstoneShowroom.tsx`: the keys are now `put:<id>` and `detail:<id>`.
+  - Test in `showroom.test.tsx` ("from its detail with one panel"). It fails without the fix.
+- `redstone-showroom-path` now runs:
+  - `WAITS_FOR_B911` and the fixme machinery are removed.
+  - It uses B911's test ids: `toolbar-help-redstone-showroom` (its label checked), `home-learn`, `home-learn-showroom` first, and `home-learn-showroom-open` ("Open the showroom").
+  - The second opening goes through the palette (`command-redstoneShowroom`).
+  - After **Open in Try it** it checks `tryit-example` with `tryit-example-words` (`BUILDING_EXAMPLE_WORDS`), then **Back to my mod** (`tryit-example-leave`) takes the banner away. It also checks `redstone-detail-map` and `redstone-put-try`.
+  - The detail's press: **Run it again** plays the run's first step (the lever on) at tick 0, so the spec now holds the run with **Step one tick**, takes the lever by hand and leaves it off until the lamp is out, then presses it. Same assertion, without the race.
+- `redstone-path`'s Try it test had failed since "Redstone part shapes in Try it". Dust is now one pixel high, and B910's aims hit the floor beside a dust line running across the look. The parts now stand in a line going away from the player, one cell to the right: the lever at 90 and 60 degrees, the dust at 45 and 45, the lamp at 30 and 30. Each aim lands on the middle of its part, and no ray meets another part's box.
+- `@msm/sim`: a lone redstone dust placed by hand is a cross, as the game places it (the game places dust from its cross state; the engine kept the all-`none` default, a dot). `blocks/placement.ts` sets the four sides to `side` for the dust family on `on_ground`. Test in `test/redstone/placement.test.ts`. Sim 1479 tests pass; the app's Try it, redstone and showcase tests 551.
+- Runs under `xvfb-run -a`, one process at a time, after `pnpm --filter @msm/app build`:
+  - `redstone-showroom-path`: 2 passed, three runs in a row (15.6, 15.7, 15.6 s).
+  - `search-path`: 3 passed, three runs in a row (21.0, 19.7, 20.6 s).
+  - `redstone-path` and `redstone-showroom-path` together: 5 passed, three runs in a row (39.2, 38.9, 39.0 s).
+  - `search-keyboard-path`: 2 passed.
+- `pnpm typecheck` and `pnpm lint` are clean.
+
+**Decisions**
+- The search fix is in `@msm/search`, the cause, not the app. The spec is unchanged.
+- The two spec changes (the detail held by hand, the parts' places in Try it) follow the app as it now is. No assertion was removed or widened.
+- The sim's dust placement is outside the brief. It is small and has its own commit (`dd799b28`), so it can be dropped on its own; neither e2e depends on it.
+
+**Next**
+- B912 can count `redstone-path`, `redstone-showroom-path` and `search-path` as green.
+- Other sibling pairs keyed by the same id may exist elsewhere in the app; nothing was found here beyond the showroom.
