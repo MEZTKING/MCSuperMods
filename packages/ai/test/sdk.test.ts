@@ -128,7 +128,8 @@ describe('createAnthropicModelClient against a local stub', () => {
         .join(''),
     ).toBe('Hello from the stub.');
     const request = seen[0];
-    expect(request?.url).toBe('/v1/messages?beta=true');
+    // SDK 1.3.0 and later no longer add `?beta=true`; the beta flags travel in `anthropic-beta`.
+    expect(request?.url).toBe('/v1/messages');
     // SDK 1.x sends the API key as a bearer token.
     expect(request?.headers.authorization).toBe('Bearer sk-test-dummy');
     expect(String(request?.headers['anthropic-beta'])).toBe(

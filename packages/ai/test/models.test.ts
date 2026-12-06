@@ -29,7 +29,7 @@ describe('models', () => {
     expect(DEFAULT_AI_MODEL).toBe('claude-opus-5-5');
     expect(AI_MODELS.find((m) => m.id === 'claude-haiku-5-5')?.supportsFallbacks).toBe(false);
     for (const m of AI_MODELS) expect(m.pricing.checkedOn).toBe(PRICES_CHECKED_ON);
-    expect(PRICES_CHECKED_ON).toBe('2026-11-22');
+    expect(PRICES_CHECKED_ON).toBe('2026-12-06');
     expect(PRICES_SOURCE).toBe('https://platform.claude.com/docs/en/about-claude/pricing');
   });
 

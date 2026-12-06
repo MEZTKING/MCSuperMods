@@ -10,7 +10,7 @@ import type { AiModelId, AiUsage } from './protocol';
 export const PRICES_SOURCE = 'https://platform.claude.com/docs/en/about-claude/pricing';
 
 /** The day the prices of {@link AI_MODELS} were read from {@link PRICES_SOURCE} (ISO date). */
-export const PRICES_CHECKED_ON = '2026-11-22';
+export const PRICES_CHECKED_ON = '2026-12-06';
 
 /** The per-token prices of one tier, in USD per million tokens. */
 export interface AiPriceTier {

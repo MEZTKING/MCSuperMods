@@ -49,7 +49,10 @@ export const KEY_TEST_MODEL: AiModelId = 'claude-haiku-5-5';
 
 /**
  * Makes one tiny request (Haiku 5.5, `max_tokens: 16`) to check a key. API failures become
- * `{ ok: false }` with the error class; other errors are rethrown.
+ * `{ ok: false }` with the error class; other errors are rethrown. Checked 2026-12-06 against the
+ * Haiku 5.5 migration notes: `max_tokens: 16` is accepted, and as thinking is on by default the
+ * reply may stop at `max_tokens` before any text; that is still a success, which is all the test
+ * reads (only `message.model` is used).
  */
 export async function testApiKey(
   client: ModelClient,

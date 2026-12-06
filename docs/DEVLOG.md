@@ -15785,3 +15785,17 @@ Next: none.
 
 ### Next
 - B937 (the designer's map without the Minecraft folder) and the `@anthropic-ai/sdk` 1.12.0 housekeeping are running; they go into the next version.
+
+## 2026-12-06 — executor — housekeeping: @anthropic-ai/sdk 1.12.0
+
+**What**
+- Catalogue pin `@anthropic-ai/sdk` in `pnpm-workspace.yaml` moved from 1.1.0 to 1.12.0 (published 2026-11-20, the newest at least two weeks old today; 1.13.0 came out 2026-11-23); `pnpm-lock.yaml` updated with `pnpm i`.
+- Read the SDK's CHANGELOG from 1.2.0 to 1.12.0. One change reached our code: 1.3.0 stopped sending query params hardcoded in endpoint paths, so `client.beta.messages.stream` now posts to `/v1/messages` without `?beta=true` (the beta flags still go in `anthropic-beta`); `packages/ai/test/sdk.test.ts` now expects that URL. The rest needs no change: 1.5.0's new status error classes (402, 408, 412, 413, 431, 499; 501, 503, 504 and 529 as subclasses of `InternalServerError`) keep `mapSdkError` and `classifyError` as they were, since 529 and 413 are still classified by status; 1.9.0's stricter streamed tool input throws an `AnthropicError`, which `mapSdkError` already turns into `ModelOutputError` (retried); the client still reads no credential but the given key (`authToken: null`, `webhookKey: null`, explicit `baseURL`).
+- Verified against the pricing page (read 2026-12-06): Opus 5.5, Sonnet 5.5 and Haiku 5.5 prices and cache prices are unchanged (Haiku 5.5 $0.10 / $0.50, cache hits $0.01; over 100,000 prompt tokens $0.50 / $2.50, cache hits $0.05; cache writes 1.25 and 2 times input); `PRICES_CHECKED_ON` is now 2026-12-06. The three model ids are in 1.12.0's `Model` list. `max_tokens: 16` on Haiku 5.5 for the key test is accepted; as Haiku 5.5 thinks by default the reply can stop at `max_tokens` before any text, which is still a success for the key test (it reads only `message.model`); said in `client.ts`.
+- Checked: `@msm/ai` 163 tests, the app's `test/ai*` 222 tests, `pnpm typecheck`, Biome, `tools/check-deps`.
+
+**Decisions**
+- No new error class names in `API_ERROR_CLASSES`: behaviour stays the same, and `errors.ts` classifies by status.
+
+**Next**
+- Move to 1.17.0 or newer after 2026-12-17 (HANDOFF Housekeeping).
