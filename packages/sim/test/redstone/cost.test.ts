@@ -16,6 +16,34 @@ import { SimWorld } from '../../src/world/sim-world.js';
 import { builtInTargets } from '../lower-fixture.js';
 import { loadSpikeCases, playCase } from './harness.js';
 
+/**
+ * A fixed piece of plain JavaScript work (map writes and a sort), timed as the best of seven: how
+ * fast this machine runs the kind of code the engine is, right now. The bars below were set on
+ * the cloud machine where this took about {@link CALIBRATION_REFERENCE_MS}; a slower or busier
+ * runner (GitHub's measured 1.7 times slower, 2026-12-06) scales the bars by its own reading, so
+ * the test checks the engine's cost and not the runner's speed. The bars never go below their
+ * written values on a faster machine.
+ */
+function calibrate(): number {
+  const times: number[] = [];
+  for (let round = 0; round < 7; round++) {
+    const started = performance.now();
+    const map = new Map<string, number>();
+    for (let i = 0; i < 200_000; i++) {
+      const key = `${i % 4096},${(i * 7) % 64}`;
+      map.set(key, (map.get(key) ?? 0) + i);
+    }
+    const values = Array.from({ length: 50_000 }, (_, i) => (i * 2654435761) % 1000003);
+    values.sort((a, b) => a - b);
+    if (map.size === 0 || values.length === 0) throw new Error('unreachable');
+    times.push(performance.now() - started);
+  }
+  return Math.min(...times);
+}
+
+/** {@link calibrate}'s reading on the machine where the bars were set (cloud machine, idle). */
+const CALIBRATION_REFERENCE_MS = 20;
+
 function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   if (sorted.length === 0) return 0;
@@ -87,6 +115,7 @@ describe('redstone engine cost', () => {
       return { all, switching, engine, world };
     };
     run();
+    const scale = Math.max(1, calibrate() / CALIBRATION_REFERENCE_MS);
     // The engine's cost, not the runner's: a shared CI runner's load and the garbage collector
     // only ever add time, so the bars read the best median of three measured runs (one run once
     // read 1.08 ms for the switching ticks on a loaded runner, 2026-12-06).
@@ -97,9 +126,9 @@ describe('redstone engine cost', () => {
     const allMedian = Math.min(...runs.map((one) => median(one.all)));
     const switchMedian = Math.min(...runs.map((one) => median(one.switching)));
     console.log(
-      `stress 48x48 dust: median ${allMedian.toFixed(4)} ms a tick, switching ticks ${switchMedian.toFixed(4)} ms`,
+      `stress 48x48 dust: median ${allMedian.toFixed(4)} ms a tick, switching ticks ${switchMedian.toFixed(4)} ms; bars scaled by ${scale.toFixed(2)} for this machine`,
     );
-    expect(allMedian).toBeLessThanOrEqual(2);
-    expect(switchMedian).toBeLessThanOrEqual(1);
+    expect(allMedian).toBeLessThanOrEqual(2 * scale);
+    expect(switchMedian).toBeLessThanOrEqual(1 * scale);
   });
 });
