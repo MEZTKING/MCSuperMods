@@ -11,13 +11,13 @@ node tools/art-quality/index.ts [--out <dir>] [--recipe <id>]
 
 Blockloom only (the user, 2026-12-06): MSM's own Classic drawer is being removed, so the tool draws and measures none of it; the brief's `--only blockloom|classic` was dropped with it. Classic's own tests and its sheet (`docs/reference/art/sheet.png`) are left to the brief that removes Classic.
 
-It takes 8 to 10 s for everything (549 cases) on the cloud machine and prints what it measured. It never fails on a threshold: `packages/plugins/library/test/art-quality.test.ts` does that.
+It takes 8 to 10 s for everything (550 cases) on the cloud machine and prints what it measured. It never fails on a threshold: `packages/plugins/library/test/art-quality.test.ts` does that.
 
 ## What it draws and measures
 
 | What | Cases | Colours | Case id |
 |---|---|---|---|
-| Blockloom recipes | the 15 recipes Blockloom draws in MSM (`BLOCKLOOM_RECIPE_IDS`), through MSM's adapter (`blockloomDrawing`) | Ruby, Frost, Moss, Amber | `blockloom/<recipe>` |
+| Blockloom recipes | the 16 recipes Blockloom draws in MSM (the storage block in its first finish, gem; metal draws the same) (`BLOCKLOOM_RECIPE_IDS`), through MSM's adapter (`blockloomDrawing`) | Ruby, Frost, Moss, Amber | `blockloom/<recipe>` |
 | Core materials | the 89 materials of `@blockloom/core` on side and top in the rugged, balanced and smooth finishes (534) | their own colours, then the four tinted by `colourTint` | `material/<id>/<face>/<finish>` |
 
 Every case is drawn with seeds 0 to 3 (the core's 1 to 4); each number is the worst over its colours and seeds. The checks per case:

@@ -21,6 +21,15 @@
       "values.levels": 7,
       "values.spread": 0.31
     },
+    "blockloom:other": {
+      "colours.fewest": 5,
+      "colours.most": 7,
+      "speckle.share": 0.1914,
+      "tint.error": 3.1099,
+      "values.gap": 0.21,
+      "values.levels": 4,
+      "values.spread": 0.15
+    },
     "blockloom:plants": {
       "colours.fewest": 5,
       "colours.most": 8,
@@ -177,15 +186,8 @@
   "version": 1,
   "waivers": {
     "blockloom/bark": {
-      "colours.fewest": "B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side",
-      "values.levels": "B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side",
-      "values.spread": "B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side"
-    },
-    "blockloom/grass_top": {
-      "coherence.distance": "B945: the top takes the colour but the side is left untinted (a red top over a green fringe)"
-    },
-    "blockloom/leaves": {
-      "tint.error": "B945: leaves_cutout draws one stray shape, not a leafy face; use the leaves material; B944: leaves_cutout"
+      "colours.fewest": "B944: the oak_log side renderer draws three or four shades (tinted, at most 4 colours and 4 lightness levels even with B945's grain 80 and lightness cap; the spread is fixed)",
+      "values.levels": "B944: the oak_log side renderer draws three or four shades (tinted, at most 4 colours and 4 lightness levels even with B945's grain 80 and lightness cap; the spread is fixed)"
     },
     "material/copper_block/side/balanced": {
       "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",

@@ -27,6 +27,7 @@ export {
   blockPictureStyle,
   colourTint,
   nearestOre,
+  nearestStorageBlock,
   parseBlockDescription,
   readBlockloomNote,
   resolvedKnobs,

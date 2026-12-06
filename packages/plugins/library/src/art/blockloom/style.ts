@@ -77,11 +77,39 @@ interface BlockloomRecipe {
   readonly smoother?: true;
   /** The colour picks the ore (the nearest vein colour); on deepslate, crystals and flecks. */
   readonly ore?: 'stone' | 'deepslate';
-  /** The look's colour does not tint it (a grass side: a tint would colour its dirt too). */
-  readonly untinted?: true;
+  /**
+   * The colour picks the nearest of Blockloom's metal blocks and tints it (a storage block,
+   * ADR 0141 D4); a grey picks the nearer of iron and netherite and keeps its colours.
+   */
+  readonly storage?: true;
+  /**
+   * The grass side (B945): the colour turns the grass fringe's hue (the core draws the fringe
+   * from its own green, which only the `hue` knob turns) and the dirt keeps its own colour.
+   */
+  readonly fringe?: true;
+  /** The lightest the tint may make the face (HSL lightness, 0 to 1): pale colours go flat. */
+  readonly lightest?: number;
+  /** The core's grain for this face when no knobs say otherwise (its default is 58). */
+  readonly grain?: number;
+  /** The core's contrast for this face when no knobs say otherwise (its default is 55). */
+  readonly contrast?: number;
+  /** The recipe's finishes Blockloom draws; any other finish is not Blockloom's. */
+  readonly finishes?: readonly string[];
 }
 
-/** The recipes Blockloom draws (ADR 0135 D3); every other recipe is MSM's in both styles. */
+/**
+ * The recipes Blockloom draws (ADR 0135 D3, ADR 0141 D4); every other recipe is MSM's in both
+ * styles. Measured by the picture quality report (ADR 0140 D9) at B945:
+ * - `leaves` draws the opaque `leaves` material: `leaves_cutout` cut one stray shape out of
+ *   the face, not a leafy one.
+ * - `bark` and `log_top` hold a tint at lightness 0.55 at most (a pale tint flattened the log
+ *   side to three shades of almost one lightness) and the bark is drawn with grain 80 (four
+ *   shades in place of three).
+ * - `grass_top` holds a tint at lightness 0.63 at most, with contrast 60 so a pale top keeps
+ *   its spread, and `grass_side` turns its fringe to the colour's hue, so the top and its side
+ *   match (a red top had sat over a green fringe).
+ * - `block` (the storage block, finishes gem and metal) draws the nearest metal block, tinted.
+ */
 const BLOCKLOOM_RECIPES: Readonly<Partial<Record<ArtRecipeId, BlockloomRecipe>>> = Object.freeze({
   plain: { material: 'stone', face: 'side', smoother: true },
   stone: { material: 'stone', face: 'side' },
@@ -89,15 +117,16 @@ const BLOCKLOOM_RECIPES: Readonly<Partial<Record<ArtRecipeId, BlockloomRecipe>>>
   bricks: { material: 'bricks', face: 'side' },
   ore: { material: 'gold_ore', face: 'side', ore: 'stone' },
   deepslate_ore: { material: 'deepslate', face: 'side', ore: 'deepslate' },
+  block: { material: 'iron_block', face: 'side', storage: true, finishes: ['gem', 'metal'] },
   dirt: { material: 'dirt', face: 'side' },
-  grass_top: { material: 'grass_block', face: 'top' },
-  grass_side: { material: 'grass_block', face: 'side', untinted: true },
+  grass_top: { material: 'grass_block', face: 'top', lightest: 0.63, contrast: 60 },
+  grass_side: { material: 'grass_block', face: 'side', fringe: true },
   sand: { material: 'sand', face: 'side' },
   gravel: { material: 'gravel', face: 'side' },
   planks: { material: 'oak_planks', face: 'side' },
-  bark: { material: 'oak_log', face: 'side' },
-  log_top: { material: 'oak_log', face: 'top' },
-  leaves: { material: 'leaves_cutout', face: 'side' },
+  bark: { material: 'oak_log', face: 'side', lightest: 0.55, grain: 80 },
+  log_top: { material: 'oak_log', face: 'top', lightest: 0.55 },
+  leaves: { material: 'leaves', face: 'side' },
 });
 
 /** The recipes Blockloom draws. */
@@ -105,9 +134,14 @@ export const BLOCKLOOM_RECIPE_IDS: readonly ArtRecipeId[] = Object.freeze(
   Object.keys(BLOCKLOOM_RECIPES) as ArtRecipeId[],
 );
 
-/** Whether the Blockloom style draws `recipe` (else MSM's generator does, in both styles). */
-export function blockloomDraws(recipe: string): boolean {
-  return Object.hasOwn(BLOCKLOOM_RECIPES, recipe);
+/**
+ * Whether the Blockloom style draws `recipe` (else MSM's generator does, in both styles); with
+ * a `finish`, whether it draws the recipe in that finish (a rough storage block it does not).
+ */
+export function blockloomDraws(recipe: string, finish?: string): boolean {
+  if (!Object.hasOwn(BLOCKLOOM_RECIPES, recipe)) return false;
+  const finishes = BLOCKLOOM_RECIPES[recipe as ArtRecipeId]?.finishes;
+  return finish === undefined || finishes === undefined || finishes.includes(finish);
 }
 
 /** Blockloom's materials (89 in core 1.1.0), as `listMaterials` gives them. */
@@ -188,11 +222,73 @@ export function nearestOre(colour: Rgb): string {
   return best;
 }
 
+const METAL_BLOCKS = listMaterials().filter((entry) => entry.type === 'metal');
+
+/** The metal blocks without a colour of their own (iron and netherite), for a grey. */
+const GREY_METAL_BLOCKS = METAL_BLOCKS.filter(
+  (entry) => hsl(rgbOfHex(entry.base)).s < GREY_SATURATION,
+);
+
+/**
+ * The metal block whose colour is nearest `colour` (ADR 0141 D4): a grey picks the nearer of
+ * the grey ones (iron, netherite), so a grey storage block never turns blue.
+ */
+export function nearestStorageBlock(colour: Rgb): string {
+  const grey = hsl(colour).s < GREY_SATURATION;
+  let best = 'iron_block';
+  let distance = Number.POSITIVE_INFINITY;
+  for (const entry of grey ? GREY_METAL_BLOCKS : METAL_BLOCKS) {
+    const d = colourDistance(colour, rgbOfHex(entry.base));
+    if (d < distance) {
+      distance = d;
+      best = entry.id;
+    }
+  }
+  return best;
+}
+
+/** The core's own green of a grass side's fringe (`NATURAL_GREEN`, engine 1.0.0). */
+const FRINGE_GREEN: Rgb = [0x68, 0x89, 0x3e];
+
+/** `degrees` as a whole number of degrees from -180 to 180 (the core's `hue` knob). */
+const hueTurn = (degrees: number): number => {
+  const turned = Math.round((((degrees % 360) + 540) % 360) - 180);
+  return turned === -180 ? 180 : turned;
+};
+
+/**
+ * How a grass side takes the look's colour (B945): the `hue` knob turns the fringe from the
+ * core's green to the colour's hue, and a tint of no saturation turned back by the same amount
+ * keeps the dirt its own brown (the core lifts a tint's saturation only up to the dirt's own).
+ * `undefined` for a grey, which leaves the side as it is.
+ */
+function fringeOptions(colour: Rgb): { hue: number; promptColor: PromptColor } | undefined {
+  const own = hsl(colour);
+  if (own.s < GREY_SATURATION) return undefined;
+  const hue = hueTurn(own.h - hsl(FRINGE_GREEN).h);
+  const dirt = hsl(rgbOfHex(getMaterial('grass_block').dirt ?? '#79573d'));
+  return { hue, promptColor: { hue: dirt.h - hue, sat: 0, light: 0 } };
+}
+
+/** The look's colour as a tint of `material`, no lighter than `lightest` (HSL lightness). */
+function tintOf(
+  colour: Rgb,
+  material: string,
+  lightest: number | undefined,
+): PromptColor | undefined {
+  const tint = colourTint(colour, material);
+  if (tint === undefined || lightest === undefined) return tint;
+  const base = hsl(rgbOfHex(getMaterial(material).base)).l;
+  return { ...tint, light: Math.min(base + (tint.light ?? 0), lightest) - base };
+}
+
 /** A look as the Blockloom style takes it. */
 export interface BlockloomLook {
   readonly recipe: string;
   readonly colour: Rgb;
   readonly detail?: ArtDetail | undefined;
+  /** One of the recipe's finishes; a finish Blockloom does not draw gives no options. */
+  readonly finish?: string | undefined;
   readonly seed?: number | undefined;
   /** Words such as "mossy cobblestone with cyan crystals" (ADR 0135 D4). */
   readonly description?: string | undefined;
@@ -232,15 +328,18 @@ export function blockloomOptions(look: BlockloomLook): GenerateOptions | undefin
   if (options === undefined || knobs === undefined) return options;
   // ADR 0140 D2: the knobs go where the core reads them first; inside a recipe object its own
   // fields win over the top-level ones (a deepslate ore's effects would otherwise be ignored).
+  // A grass side's fringe takes the look's colour by the hue knob (B945): the knobs' hue does
+  // not turn it, so a note's knobs given back as a look's knobs draw the same picture.
+  const recipe = options.recipe;
+  const ownHue = typeof recipe === 'object' && 'hue' in recipe ? recipe.hue : undefined;
   const fields = {
     finish: knobs.finish,
     grain: knobs.grain,
     contrast: knobs.contrast,
-    hue: knobs.hue,
+    hue: ownHue ?? knobs.hue,
     modifiers: [...knobs.modifiers],
     ...(knobs.accent === undefined ? {} : { accent: knobs.accent }),
   };
-  const recipe = options.recipe;
   return typeof recipe === 'object'
     ? { ...options, recipe: { ...recipe, ...fields } }
     : { ...options, ...fields };
@@ -248,6 +347,7 @@ export function blockloomOptions(look: BlockloomLook): GenerateOptions | undefin
 
 /** {@link blockloomOptions} without the knobs: the look as ADR 0135 draws it. */
 function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
+  if (!blockloomDraws(look.recipe, look.finish)) return undefined;
   const recipe = BLOCKLOOM_RECIPES[look.recipe as ArtRecipeId];
   if (recipe === undefined) return undefined;
   const prompt = look.description?.trim() ?? '';
@@ -260,10 +360,15 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
     size: 16,
     face: recipe.face,
     finish: recipe.smoother === true ? SMOOTHER[finish] : finish,
+    ...(recipe.grain === undefined ? {} : { grain: recipe.grain }),
+    ...(recipe.contrast === undefined ? {} : { contrast: recipe.contrast }),
   };
   if (words?.materialId != null) return { ...common, prompt };
+  // A colour word in the words tints the block in place of the look's colour.
+  const ownColour = !(words?.color != null && !words.colorAsAccent);
   let materialId = recipe.material;
   let promptColor: PromptColor | undefined;
+  let hue: number | undefined;
   let deepslateOre: { modifiers: string[]; accent: string } | undefined;
   if (recipe.ore === 'stone') materialId = nearestOre(look.colour);
   else if (recipe.ore === 'deepslate') {
@@ -272,14 +377,20 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
       modifiers: [...new Set(['crystal', 'flecked', ...(words?.modifiers ?? [])])],
       accent: hexOf(look.colour),
     };
-  } else if (recipe.untinted !== true) promptColor = colourTint(look.colour, materialId);
-  // A colour word in the words tints the block in place of the look's colour.
-  if (words?.color != null && !words.colorAsAccent) promptColor = undefined;
+  } else if (recipe.fringe === true) {
+    const fringe = ownColour ? fringeOptions(look.colour) : undefined;
+    hue = fringe?.hue;
+    promptColor = fringe?.promptColor;
+  } else {
+    if (recipe.storage === true) materialId = nearestStorageBlock(look.colour);
+    if (ownColour) promptColor = tintOf(look.colour, materialId, recipe.lightest);
+  }
   return {
     ...common,
     ...(prompt === '' ? {} : { prompt }),
     recipe: {
       materialId,
+      ...(hue === undefined ? {} : { hue }),
       ...(promptColor === undefined ? {} : { promptColor }),
       ...(deepslateOre === undefined ? {} : deepslateOre),
     },
@@ -292,7 +403,10 @@ export interface BlockloomDrawing {
   readonly recipe: ResolvedRecipe;
   /** The palette mapped onto it after the core (ADR 0140 D6), when the look had one. */
   readonly palette?: ArtPalette | undefined;
-  /** Whether the look carried Blockloom knobs (ADR 0140 D2). */
+  /**
+   * Whether the look carried Blockloom knobs (ADR 0140 D2), or its recipe drew with a grain,
+   * contrast or hue of its own (B945): its note records the knobs.
+   */
   readonly knobbed?: true | undefined;
 }
 
@@ -306,6 +420,19 @@ export function blockloomDrawing(look: BlockloomLook): BlockloomDrawing | undefi
   return drawnWith(options, paletteOf(look), blockloomKnobsOf(look) !== undefined);
 }
 
+/** The core's own grain and contrast, which a note without knobs is redrawn with. */
+const CORE_GRAIN = 58;
+const CORE_CONTRAST = 55;
+
+/**
+ * Whether a picture was drawn with a grain, contrast or hue other than the core's own (knobs,
+ * or a recipe's own: the bark, the grass top and side, B945): its note then records the
+ * knobs, so it redraws exactly.
+ */
+function ownKnobs(recipe: ResolvedRecipe): boolean {
+  return recipe.grain !== CORE_GRAIN || recipe.contrast !== CORE_CONTRAST || recipe.hue !== 0;
+}
+
 function drawnWith(
   options: GenerateOptions,
   palette: ArtPalette | undefined,
@@ -317,7 +444,7 @@ function drawnWith(
     data: palette === undefined ? data : applyPalette(data, palette),
     recipe: drawn.recipe,
     ...(palette === undefined ? {} : { palette }),
-    ...(knobbed ? { knobbed: true as const } : {}),
+    ...(knobbed || ownKnobs(drawn.recipe) ? { knobbed: true as const } : {}),
   };
 }
 
@@ -359,8 +486,8 @@ export function asciiJson(value: unknown): string {
  * `blockloom`: the engine version, the words, the material, effects, seed, face and finish, so
  * the same picture can be drawn again. A picture drawn with knobs or a palette (ADR 0140 D7)
  * also records `knobs` (the finish, grain, contrast, hue, effects and effect colour the core
- * resolved) and `palette`; a plain look's note is as before. ASCII JSON (other characters
- * escaped). Readers that do not know a field ignore it.
+ * resolved) and `palette`; a plain look's note is as before. ASCII JSON (other characters escaped). Readers that do not
+ * know a field ignore it.
  */
 export function blockloomPictureNote(
   recipe: ResolvedRecipe,

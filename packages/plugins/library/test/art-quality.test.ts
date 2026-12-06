@@ -49,10 +49,11 @@ beforeAll(() => {
 describe('the picture quality report', () => {
   it('measures every Blockloom recipe and every core material, and nothing of Classic', () => {
     const ids = Object.keys(measured.cases);
-    expect(ids.filter((id) => id.startsWith('blockloom/'))).toHaveLength(15);
+    // The 15 recipes of ADR 0135 D3 and the storage block (ADR 0141 D4, B945).
+    expect(ids.filter((id) => id.startsWith('blockloom/'))).toHaveLength(16);
     // 89 materials, on side and top, in three finishes.
     expect(ids.filter((id) => id.startsWith('material/'))).toHaveLength(89 * 2 * 3);
-    expect(ids).toHaveLength(15 + 89 * 2 * 3);
+    expect(ids).toHaveLength(16 + 89 * 2 * 3);
     expect(qualityCases({ recipe: 'planks' }).map((entry) => entry.id)).toEqual([
       'blockloom/planks',
     ]);

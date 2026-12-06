@@ -205,7 +205,7 @@ export function artVariantPixels(look: ArtVariantLook): ArtPixels {
   const { knobs: givenKnobs, palette, ...plain } = look;
   const knobs = givenKnobs?.engine === 'blockloom' ? givenKnobs : undefined;
   const style = look.style ?? blockPictureStyle();
-  if (style !== 'blockloom' || !blockloomDraws(look.recipe)) return artPixels(plain);
+  if (style !== 'blockloom' || !blockloomDraws(look.recipe, look.finish)) return artPixels(plain);
   if (knobs === undefined && (palette === undefined || palette.length === 0)) {
     return artPixels(plain);
   }
@@ -214,6 +214,7 @@ export function artVariantPixels(look: ArtVariantLook): ArtPixels {
     recipe: look.recipe,
     colour: look.colour ?? DEFAULT_COLOUR,
     detail: look.detail,
+    finish: look.finish,
     seed: look.seed,
     description: look.description,
     knobs,

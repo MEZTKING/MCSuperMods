@@ -3,14 +3,26 @@
     "blockloom/bark": {
       "group": "blockloom:wood",
       "metrics": {
-        "colours.fewest": 3,
-        "colours.most": 4,
-        "seam.score": 0.7472,
-        "speckle.share": 0,
-        "tint.error": 8.2039,
+        "colours.fewest": 4,
+        "colours.most": 5,
+        "seam.score": 0.8708,
+        "speckle.share": 0.0039,
+        "tint.error": 8.0757,
         "values.gap": 0.08,
-        "values.levels": 3,
-        "values.spread": 0.04
+        "values.levels": 4,
+        "values.spread": 0.13
+      }
+    },
+    "blockloom/block": {
+      "group": "blockloom:other",
+      "metrics": {
+        "colours.fewest": 7,
+        "colours.most": 7,
+        "speckle.share": 0.1133,
+        "tint.error": 2.0549,
+        "values.gap": 0.2,
+        "values.levels": 7,
+        "values.spread": 0.25
       }
     },
     "blockloom/bricks": {
@@ -69,25 +81,25 @@
       "metrics": {
         "colours.fewest": 10,
         "colours.most": 11,
-        "seam.score": 0.6976,
+        "seam.score": 0.6978,
         "speckle.share": 0.0313,
-        "values.gap": 0.07,
+        "values.gap": 0.08,
         "values.levels": 9,
-        "values.spread": 0.37
+        "values.spread": 0.24
       }
     },
     "blockloom/grass_top": {
       "group": "blockloom:earth",
       "metrics": {
-        "coherence.distance": 0.3691,
+        "coherence.distance": 0.3136,
         "coherence.overlap": 0,
-        "colours.fewest": 5,
+        "colours.fewest": 6,
         "colours.most": 6,
-        "seam.score": 0.6627,
-        "speckle.share": 0.0156,
-        "tint.error": 0.9971,
+        "seam.score": 0.709,
+        "speckle.share": 0.0195,
+        "tint.error": 3.8107,
         "values.gap": 0.08,
-        "values.levels": 5,
+        "values.levels": 6,
         "values.spread": 0.11
       }
     },
@@ -107,25 +119,25 @@
     "blockloom/leaves": {
       "group": "blockloom:plants",
       "metrics": {
-        "colours.fewest": 6,
+        "colours.fewest": 7,
         "colours.most": 8,
-        "seam.score": 0.8822,
-        "speckle.share": 0.0682,
-        "tint.error": 3.7123,
+        "seam.score": 0.7598,
+        "speckle.share": 0.0586,
+        "tint.error": 3.447,
         "values.gap": 0.08,
-        "values.levels": 6,
-        "values.spread": 0.13
+        "values.levels": 7,
+        "values.spread": 0.18
       }
     },
     "blockloom/log_top": {
       "group": "blockloom:wood",
       "metrics": {
-        "coherence.distance": 0.1103,
-        "coherence.overlap": 0.3945,
+        "coherence.distance": 0.1076,
+        "coherence.overlap": 0.418,
         "colours.fewest": 5,
         "colours.most": 6,
         "speckle.share": 0.0391,
-        "tint.error": 3.2531,
+        "tint.error": 5.4855,
         "values.gap": 0.08,
         "values.levels": 5,
         "values.spread": 0.11

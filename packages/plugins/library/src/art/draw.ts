@@ -9,7 +9,7 @@
  */
 
 import { DEFAULT_COLOUR, encodePng, placeholderPixels } from '../assets/png';
-import { blockloomDrawing, blockloomPictureNote, blockPictureStyle } from './blockloom/style';
+import { blockloomDrawing, blockloomDrawingNote, blockPictureStyle } from './blockloom/style';
 import {
   type ArtLook,
   type ArtPixels,
@@ -50,11 +50,12 @@ export function artPixels(look: ArtLook): ArtPixels {
       recipe: look.recipe,
       colour: look.colour ?? DEFAULT_COLOUR,
       detail: look.detail,
+      finish: look.finish,
       seed: look.seed,
       description: look.description,
     });
     if (drawn !== undefined) {
-      return { width, height, frames, data: drawn.data, note: blockloomPictureNote(drawn.recipe) };
+      return { width, height, frames, data: drawn.data, note: blockloomDrawingNote(drawn) };
     }
   }
   if (draw === undefined) {

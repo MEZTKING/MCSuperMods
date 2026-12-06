@@ -71,6 +71,7 @@ const FAMILY_OF_RECIPE: Readonly<Partial<Record<ArtRecipeId, RecipeFamily>>> = O
   bricks: 'stone',
   ore: 'ore',
   deepslate_ore: 'ore',
+  block: 'other',
   dirt: 'earth',
   grass_top: 'earth',
   grass_side: 'earth',
@@ -282,8 +283,10 @@ function blockloomCases(): QualityCase[] {
       ...(side === undefined ? {} : { side: `blockloom/${side}` }),
       colours: QUALITY_COLOURS,
       // Measured where MSM passes Blockloom a tint: not for an ore (the colour picks the ore)
-      // nor for a grass side (left untinted on purpose).
+      // nor for a grass side (its fringe takes the colour's hue and its dirt stays brown, B945;
+      // the side is measured against its top instead).
       tinted: (colour) => {
+        if (recipe === 'grass_side') return false;
         const options = blockloomOptions({ recipe, colour: colour.rgb });
         const asked = options?.recipe;
         return typeof asked === 'object' && 'promptColor' in asked;

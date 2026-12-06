@@ -108,14 +108,17 @@ describe('knobs reach Blockloom (ADR 0140 D2)', () => {
     for (const recipe of BLOCKLOOM_RECIPE_IDS) {
       const look = { recipe, colour: MOSS };
       const options = blockloomOptions({ ...look, seed: KNOBS.seed });
+      const recipeOption = options?.recipe;
+      // A grass side keeps the hue that turns its fringe to the look's colour (B945).
+      const ownHue =
+        typeof recipeOption === 'object' && 'hue' in recipeOption ? recipeOption.hue : undefined;
       const fields = {
         finish: KNOBS.finish,
         grain: KNOBS.grain,
         contrast: KNOBS.contrast,
-        hue: KNOBS.hue,
+        hue: ownHue ?? KNOBS.hue,
         modifiers: [...KNOBS.modifiers],
       };
-      const recipeOption = options?.recipe;
       const byHand = generate(
         typeof recipeOption === 'object'
           ? { ...options, recipe: { ...recipeOption, ...fields } }
@@ -241,6 +244,10 @@ describe('redrawn from the note alone (ADR 0140 D7)', () => {
   it('redraws an older note of a plain look', () => {
     for (const recipe of ['stone', 'cobblestone', 'grass_top', 'leaves'] as ArtRecipeId[]) {
       const png = artLookPng({ recipe, colour: RUBY, seed: 6, description: 'mossy' });
+      // The grass top draws with a contrast of its own, so its note records the knobs (B945).
+      expect('knobs' in JSON.parse(pngTextEntries(png).blockloom ?? '{}'), recipe).toBe(
+        recipe === 'grass_top',
+      );
       const note = readArtNote(png);
       if (note === undefined) throw new Error(`${recipe}: no note`);
       const again = redrawArtNote(note);

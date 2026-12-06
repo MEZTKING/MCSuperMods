@@ -25,6 +25,7 @@ import {
   blockPictureStyle,
   colourTint,
   nearestOre,
+  nearestStorageBlock,
   parseBlockDescription,
   type Rgb,
   setBlockPictureStyle,
@@ -87,8 +88,8 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
       {
         "bricks": "7ce1ff2631ebd5b2",
         "deepslate_ore": "44291c6fbce8e339",
-        "grass_top": "e02d48331ed514fb",
-        "leaves": "14a079c08ab13762",
+        "grass_top": "8ea4eab473bbc59a",
+        "leaves": "0f7fa61399636365",
         "ore": "e884ad0abbe9faf6",
         "stone": "de8a094b7813bb29",
       }
@@ -134,11 +135,18 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
     expect(blockloomOptions({ recipe: 'deepslate_ore', colour: [80, 220, 210] })).toMatchObject({
       recipe: { materialId: 'deepslate', modifiers: ['crystal', 'flecked'], accent: '#50dcd2' },
     });
-    expect(blockloomOptions({ recipe: 'grass_side', colour: [80, 140, 60] })?.recipe).toEqual({
+    // A grass side turns its fringe to the colour's hue and keeps its dirt (B945); a grey
+    // leaves it as it is.
+    expect(blockloomOptions({ recipe: 'grass_side', colour: [200, 40, 40] })?.recipe).toEqual({
+      materialId: 'grass_block',
+      hue: -86,
+      promptColor: { hue: 112, sat: 0, light: 0 },
+    });
+    expect(blockloomOptions({ recipe: 'grass_side', colour: [128, 128, 128] })?.recipe).toEqual({
       materialId: 'grass_block',
     });
     expect(blockloomOptions({ recipe: 'leaves', colour: [80, 140, 60] })).toMatchObject({
-      recipe: { materialId: 'leaves_cutout' },
+      recipe: { materialId: 'leaves' },
     });
     expect(blockloomOptions({ recipe: 'sword', colour: [80, 140, 60] })).toBeUndefined();
   });
@@ -147,6 +155,70 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
     expect(nearestOre([216, 74, 62])).toBe('redstone_ore');
     expect(nearestOre([60, 110, 210])).toBe('lapis_ore');
     expect(nearestOre([240, 200, 80])).toBe('gold_ore');
+  });
+
+  it('draws the storage block as the nearest metal block, tinted, but not when rough', () => {
+    expect(nearestStorageBlock([216, 40, 40])).toBe('redstone_block');
+    expect(nearestStorageBlock([60, 200, 110])).toBe('emerald_block');
+    // A grey picks the nearer grey block, never a coloured one.
+    expect(nearestStorageBlock([200, 200, 200])).toBe('iron_block');
+    expect(nearestStorageBlock([128, 128, 128])).toBe('netherite_block');
+    expect(blockloomOptions({ recipe: 'block', colour: [216, 40, 40] })).toMatchObject({
+      recipe: { materialId: 'redstone_block', promptColor: { hue: 0 } },
+    });
+    expect(blockloomOptions({ recipe: 'block', colour: [200, 200, 200] })?.recipe).toEqual({
+      materialId: 'iron_block',
+    });
+    expect(blockloomDraws('block')).toBe(true);
+    expect(blockloomDraws('block', 'metal')).toBe(true);
+    expect(blockloomDraws('block', 'rough')).toBe(false);
+    expect(blockloomDraws('stone', 'anything')).toBe(true);
+    const rough = { recipe: 'block' as ArtRecipeId, colour: [216, 40, 40] as Rgb, finish: 'rough' };
+    expect(blockloomOptions(rough)).toBeUndefined();
+    expect(artPixels(rough).note).toBeUndefined();
+    expect(artPixels({ ...rough, finish: 'metal' }).note).toContain('redstone_block');
+  });
+
+  it('keeps a pale tint of a log or a grass top from going flat', () => {
+    const frost: Rgb = [0x8f, 0xd3, 0xff];
+    for (const [recipe, lightest] of [
+      ['bark', 0.55],
+      ['log_top', 0.55],
+      ['grass_top', 0.63],
+    ] as const) {
+      const asked = blockloomOptions({ recipe, colour: frost })?.recipe;
+      if (typeof asked !== 'object' || !('promptColor' in asked)) throw new Error(recipe);
+      const material = asked.materialId ?? '';
+      const base = blockloomMaterials().find((entry) => entry.id === material)?.base ?? '#000000';
+      // The tint's light is a shift from the material's own HSL lightness.
+      const channels = [1, 3, 5].map((at) => Number.parseInt(base.slice(at, at + 2), 16) / 255);
+      const own = (Math.max(...channels) + Math.min(...channels)) / 2;
+      expect(own + (asked.promptColor?.light ?? 0), recipe).toBeCloseTo(lightest, 6);
+      // A dark colour is passed as it is.
+      expect(blockloomOptions({ recipe, colour: [60, 20, 20] })?.recipe, recipe).toMatchObject({
+        promptColor: colourTint([60, 20, 20], material),
+      });
+    }
+    expect(blockloomOptions({ recipe: 'bark', colour: frost })).toMatchObject({ grain: 80 });
+    expect(blockloomOptions({ recipe: 'grass_top', colour: frost })).toMatchObject({
+      contrast: 60,
+    });
+  });
+
+  it('keeps the dirt of a grass side its own brown under any colour', () => {
+    const dirtRows = (colour: Rgb): Uint8Array =>
+      artPixels({ recipe: 'grass_side', colour, seed: 2 }).data.subarray(9 * 16 * 4);
+    const grey = dirtRows([128, 128, 128]);
+    for (const colour of [
+      [196, 28, 52],
+      [143, 211, 255],
+      [222, 148, 32],
+    ] as Rgb[]) {
+      expect([...dirtRows(colour)], colour.join()).toEqual([...grey]);
+      expect(sha256(artPixels({ recipe: 'grass_side', colour, seed: 2 }).data)).not.toBe(
+        sha256(artPixels({ recipe: 'grass_side', colour: [128, 128, 128], seed: 2 }).data),
+      );
+    }
   });
 });
 
@@ -193,7 +265,7 @@ describe('the block picture style (ADR 0135 D3, D5, D8)', () => {
     );
   });
 
-  it('follows the description, gives leaves see-through gaps and opaque faces otherwise', () => {
+  it('follows the description and draws opaque faces', () => {
     const look = { recipe: 'stone' as ArtRecipeId, colour, seed: 1 };
     const plain = sha256(artLookPng(look));
     expect(sha256(artLookPng({ ...look, description: 'mossy and cracked' }))).not.toBe(plain);
@@ -202,13 +274,8 @@ describe('the block picture style (ADR 0135 D3, D5, D8)', () => {
     ).toBe(sha256(artLookPng({ ...look, style: 'classic' })));
     for (const id of BLOCKLOOM_RECIPE_IDS) {
       const data = artPixels({ recipe: id, colour, seed: 1 }).data;
-      let gaps = 0;
-      for (let i = 3; i < data.length; i += 4) {
-        expect([0, 255], id).toContain(data[i]);
-        if (data[i] === 0) gaps += 1;
-      }
-      if (id === 'leaves') expect(gaps).toBeGreaterThan(4);
-      else expect(gaps, id).toBe(0);
+      // Leaves too since B945: `leaves_cutout` cut one stray shape out of the face.
+      for (let i = 3; i < data.length; i += 4) expect(data[i], id).toBe(255);
     }
   });
 

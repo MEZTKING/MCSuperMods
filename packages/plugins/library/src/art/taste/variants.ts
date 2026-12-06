@@ -63,6 +63,8 @@ export interface TasteLook {
   readonly recipe: string;
   readonly colour: Rgb;
   readonly detail?: ArtDetail | undefined;
+  /** One of the recipe's finishes; Blockloom draws a storage block only as gem or metal. */
+  readonly finish?: string | undefined;
   readonly seed?: number | undefined;
   readonly style?: BlockPictureStyle | undefined;
   readonly description?: string | undefined;
@@ -75,13 +77,16 @@ export interface TasteLook {
 /** Which generator draws `look`: its style (or the library's) where Blockloom draws its recipe. */
 export function engineOf(look: TasteLook): ArtEngine {
   const style = look.style ?? blockPictureStyle();
-  return style === 'blockloom' && blockloomDraws(look.recipe) ? 'blockloom' : 'classic';
+  return style === 'blockloom' && blockloomDraws(look.recipe, look.finish)
+    ? 'blockloom'
+    : 'classic';
 }
 
 /**
  * The look's own knobs: the knobs it carries for its engine, or the ones it is drawn with
- * today (Blockloom: the finish its detail gives, the core's grain 58, contrast 55 and hue 0,
- * the effects of its words; Classic: its detail and the hue shift 12), with its seed.
+ * today (Blockloom: the finish its detail gives, the recipe's grain and contrast (the core's 58
+ * and 55 unless the recipe sets its own), hue 0, the effects of its words; Classic: its detail
+ * and the hue shift 12), with its seed.
  */
 export function lookKnobs(look: TasteLook): ArtKnobs {
   const engine = engineOf(look);
@@ -108,8 +113,9 @@ export function lookKnobs(look: TasteLook): ArtKnobs {
     engine: 'blockloom',
     seed,
     finish: (options?.finish ?? 'balanced') as BlockloomFinish,
-    grain: BLOCKLOOM_GRAIN,
-    contrast: BLOCKLOOM_CONTRAST,
+    // A recipe may draw with its own grain and contrast (the bark, the grass top; B945).
+    grain: options?.grain ?? BLOCKLOOM_GRAIN,
+    contrast: options?.contrast ?? BLOCKLOOM_CONTRAST,
     hue: 0,
     modifiers,
     accent: recipe?.accent,
