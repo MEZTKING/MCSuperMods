@@ -38,7 +38,7 @@
 import type { OutputFile } from '@msm/plugin-api';
 import { type SharedContribution, sharedFunctionFiles } from '../shared-functions';
 import { type GameBuild, gameBuild } from './build';
-import { HAND_BACK_FUNCTION, roundHandBackLines } from './hand-back';
+import { clearDisplayLine, HAND_BACK_FUNCTION, roundHandBackLines } from './hand-back';
 import { GAME_CHOSEN_HOLDER, heldFiles, heldGuard, isHeld } from './held';
 import {
   boardSecondLines,
@@ -56,6 +56,8 @@ import {
   readyTest,
 } from './lobby';
 import type { GameLoweringContext } from './mechanics/index';
+import { ranksDisplaySlots } from './mechanics/ranks';
+import { sellingDisplaySlots } from './mechanics/selling';
 import {
   ENDING_SECONDS,
   GAME_HOOKS,
@@ -502,8 +504,10 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
     ifHolder('count', '1..', build.hook('won')),
     build.hook('ended'),
   ];
-  // E11: what the round changed is put back (an endless game's only when it is stopped).
-  const handBack = roundHandBackLines(build);
+  // E11: what the round changed is put back (an endless game's only when it is stopped). B903:
+  // the slots `selling` and `ranks` show in are emptied too (Prison's money and rank stop
+  // showing), unless the game keeps its display slots.
+  const handBack = [...roundHandBackLines(build), ...shownSlotLines(build)];
   const runHandBack = handBack.length > 0 ? [build.run(HAND_BACK_FUNCTION)] : [];
   if (!game.endless) ending.push(...runHandBack);
   const reset = [
@@ -604,4 +608,18 @@ export function roundFiles(context: GameLoweringContext): OutputFile[] {
   if (wins.some(({ win }) => win.teamWins === true)) files.push(...teamWonFiles(build));
   files.push(...[...GAME_HOOKS, ...GAME_HOOKS_3].map((hook) => build.hookFile(hook)));
   return files;
+}
+
+/**
+ * The lines that empty the display slots the game's `selling` and `ranks` fill when a round starts
+ * (B903), unless the game keeps its display slots (`Game.keeps`); each slot once.
+ */
+function shownSlotLines(build: GameBuild): string[] {
+  if (build.keeps('display_slots')) return [];
+  const { mechanics } = build.game;
+  const slots = new Set<string>([
+    ...mechanics.filter((one) => one.type === 'selling').flatMap(sellingDisplaySlots),
+    ...ranksDisplaySlots(mechanics),
+  ]);
+  return [...slots].map((slot) => clearDisplayLine(build, slot));
 }

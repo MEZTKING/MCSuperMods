@@ -30,7 +30,8 @@
  * - `second` (hook `second`, with the area or the action bar): the area's sales, the money above the
  *   hotbar;
  * - `start` (hook `starting`): money shown, the trader made; `stop` (hooks `ended`, `stopped`, with a
- *   trader): the trader taken away;
+ *   trader): the trader taken away; the slots money shows in are emptied by the round's own
+ *   `hand_back` (an endless game's when it is stopped; {@link sellingDisplaySlots}, B903);
  * - `person`, `remake` (as the trader's box): who used it, and the box made again.
  */
 import type { JsonObject, OutputFile } from '@msm/plugin-api';
@@ -109,6 +110,16 @@ export function readSelling(mechanic: JsonObject): SellingSettings {
     person: Array.isArray(mechanic.person) ? blockPos(mechanic.person) : undefined,
     shows,
   };
+}
+
+/**
+ * The display slots a `selling` mechanic fills when a round starts (`shows` but the action bar), so
+ * the round's `hand_back` can empty them (B903); none without a price, as nothing is lowered.
+ */
+export function sellingDisplaySlots(mechanic: JsonObject): MoneyShows[] {
+  const settings = readSelling(mechanic);
+  if (settings.prices.length === 0) return [];
+  return settings.shows.filter((slot) => slot !== 'action_bar');
 }
 
 /** The trigger players sell with: `<ns>.msm_sell` (B882's contract: set 1). */

@@ -107,6 +107,16 @@ export const moneyUnderNames = (mechanics: readonly JsonObject[]): boolean => {
   return Array.isArray(selling?.shows) && selling.shows.includes('below_name');
 };
 
+/**
+ * The display slots the game's `ranks` fill when a round starts: `below_name` when the ranks are
+ * shown there (not when money is), so the round's `hand_back` can empty it (B903).
+ */
+export function ranksDisplaySlots(mechanics: readonly JsonObject[]): string[] {
+  const ranks = mechanics.find((one) => one.type === 'ranks');
+  if (ranks === undefined || readRanks(ranks).ranks.length === 0) return [];
+  return moneyUnderNames(mechanics) ? [] : ['below_name'];
+}
+
 /** A rank's name as the number format shows it: `{"text":"Rank B","color":"aqua"}`. */
 export const rankLook = (rank: RankSettings): string =>
   JSON.stringify(

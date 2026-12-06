@@ -217,6 +217,9 @@ const CHANGES: readonly string[] = Object.freeze([
   'uhc',
 ]);
 
+/** The endless games whose `stop` empties the display slots they showed from the start (B903). */
+const STOP_EMPTIES_SLOTS: readonly string[] = Object.freeze(['prison']);
+
 const builtGame = (folder: string): BuiltGame => {
   const found = BUILT.find((one) => one.folder === folder);
   if (found === undefined) throw new Error(`no built game ${folder}`);
@@ -247,7 +250,13 @@ describe('the twelve built games hand the world back (B883)', () => {
       startRound(world, built.game);
       run(world, built.game, 'stop');
       world.ticks(2);
-      expect(snapshot(world)).toEqual(before);
+      // An endless game that shows scores plays from the world's start, so `before` shows them;
+      // its `stop` empties those slots (B903).
+      expect(snapshot(world)).toEqual(
+        STOP_EMPTIES_SLOTS.includes(built.folder)
+          ? { ...(before as JsonObject), display: {} }
+          : before,
+      );
       // A world whose rules are not a new world's gets its own back.
       const turned = await ready(built, built.game, true);
       const own = snapshot(turned);
@@ -285,6 +294,25 @@ describe('the twelve built games hand the world back (B883)', () => {
     kept.ticks(2);
     expect(traders(kept)).toBe(4);
     expect(spawns(kept)).toEqual(keptInRound);
+  }, 60_000);
+
+  it("Prison: stop hands back the rank and the money's display slots; kept with keeps (B903)", async () => {
+    const built = builtGame('prison');
+    const display = (world: Play): Json => (snapshot(world) as { display: Json }).display;
+    const world = await ready(built);
+    startRound(world, built.game);
+    expect(Object.keys(display(world) as JsonObject)).toEqual(['below_name', 'sidebar']);
+    run(world, built.game, 'stop');
+    world.ticks(2);
+    expect(display(world)).toEqual({});
+
+    const keeping = withData(built.game, { keeps: ['display_slots'] });
+    const kept = await ready(built, keeping);
+    startRound(kept, keeping);
+    const shown = display(kept);
+    run(kept, keeping, 'stop');
+    kept.ticks(2);
+    expect(display(kept)).toEqual(shown);
   }, 60_000);
 
   it('UHC and Sky battles: kept display slots and a kept border stay as the round left them', async () => {
