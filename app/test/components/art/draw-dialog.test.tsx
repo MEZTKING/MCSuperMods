@@ -9,7 +9,7 @@
  * Draw again with my style.
  */
 import type { StarterParameter } from '@msm/plugin-api';
-import { artLookPng, minecraftArt } from '@msm/plugin-library';
+import { artLookPng, blockloomDrawsFace, minecraftArt } from '@msm/plugin-library';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -87,9 +87,10 @@ describe('the Draw dialog', () => {
       .filter((tile) => tile.dataset.testid?.startsWith('draw-option-'));
     expect(tiles[0]?.dataset.testid).toBe('draw-option-ore');
     expect(screen.getByTestId('draw-option-ore').getAttribute('aria-selected')).toBe('true');
+    // Blockloom's block slots only: no item, and no lucky block (its placeholder stays, B950).
     expect(screen.queryByTestId('draw-option-sword')).toBeNull();
-    expect(screen.queryByTestId('draw-option-door_bottom')).toBeNull();
-    expect(screen.queryByTestId('draw-option-polished')).toBeNull();
+    expect(screen.queryByTestId('draw-option-lucky_block')).toBeNull();
+    expect(screen.getByTestId('draw-option-door_bottom')).toBeTruthy();
     expect(screen.queryByTestId('draw-style-classic')).toBeNull();
     expect(screen.getByTestId('draw-option-bricks').textContent).toContain('Bricks');
     expect(seeds()).toEqual(['0', '1', '2', '3', '4', '5', '6', '7']);
@@ -200,7 +201,7 @@ describe('the Draw dialog', () => {
     expect(screen.queryByTestId('draw-style-blockloom')).toBeNull();
   });
 
-  it('offers Describe it on every recipe it shows', () => {
+  it('offers Describe it on every block face it shows', () => {
     render(
       <DrawPictureDialog
         field={{ kinds: ['block'], width: 16, height: 16, name: 'oak_log' }}
@@ -216,14 +217,15 @@ describe('the Draw dialog', () => {
     expect(ids[0]).toBe('bark');
     for (const id of ids) {
       click(`draw-option-${id}`);
-      expect(screen.getByTestId('draw-description')).toBeTruthy();
+      // The block faces take words; the plant sprites among the block slots do not (B950).
+      expect(screen.queryByTestId('draw-description') !== null, id).toBe(blockloomDrawsFace(id));
     }
   });
 
   it('says Blockloom cannot draw a field it has no recipe for', () => {
     render(
       <DrawPictureDialog
-        field={{ kinds: ['item'], width: 16, height: 16, name: 'ruby_sword' }}
+        field={{ kinds: ['entity'], width: 64, height: 64, name: 'golem' }}
         target="t"
         onPick={vi.fn()}
         onClose={vi.fn()}
@@ -543,11 +545,10 @@ describe('the Draw button', () => {
 
   it('is the sentence with the remaining routes on a field Blockloom cannot draw', () => {
     const kinds = [
-      { kinds: ['item'], width: 16, height: 16 },
       { kinds: ['entity'], width: 64, height: 32 },
       { kinds: ['entity'], width: 64, height: 64 },
-      { kinds: ['icon'], width: 18, height: 18 },
-      { kinds: ['particle'], width: 8, height: 8 },
+      { kinds: ['icon'], width: 16, height: 16 },
+      { kinds: ['particle'], width: 16, height: 16 },
       { kinds: ['block'], width: 32, height: 32 },
       { kinds: ['block'], width: 16, height: 16, name: 'ruby_block', finish: 'rough' },
     ] as const;
@@ -603,11 +604,21 @@ describe('the Creator image field', () => {
     expect(url).toBe(`data:image/png;base64,${Buffer.from(bytes).toString('base64')}`);
   });
 
-  it('has no Draw on an item or a skin field: the sentence and Choose picture instead', () => {
-    for (const parameter of [
-      imageParameter('sword_picture', 'Sword picture'),
-      imageParameter('skin', 'Skin'),
-    ]) {
+  it('draws an item field, and has no Draw on a skin field: the sentence instead', () => {
+    const sword = render(
+      <CreatorImageField
+        parameter={imageParameter('sword_picture', 'Sword picture')}
+        value=""
+        error={null}
+        pickImage={async () => []}
+        onChange={vi.fn()}
+        nameHint="Ruby Sword"
+      />,
+    );
+    // Blockloom draws items since core 1.17.0 (B950).
+    expect(screen.getByTestId('param-sword_picture-draw').textContent).toBe('Draw it for me');
+    sword.unmount();
+    for (const parameter of [imageParameter('skin', 'Skin')]) {
       const { unmount } = render(
         <CreatorImageField
           parameter={parameter}
@@ -656,12 +667,12 @@ describe('the painter', () => {
     expect([...drawnPixels.slice(3, 4)]).toEqual([255]);
   });
 
-  it('has no Draw on an item picture: the sentence instead', async () => {
+  it('has no Draw on a mob skin: the sentence instead', async () => {
     render(
       <TextureEditorDialog
-        name="demo:textures/item/ruby.png"
+        name="demo:textures/entity/golem.png"
         bytes={null}
-        size={{ width: 16, height: 16 }}
+        size={{ width: 64, height: 64 }}
         onSave={vi.fn()}
         onClose={vi.fn()}
       />,
@@ -691,7 +702,9 @@ describe('New texture', () => {
     const onPaint = vi.fn();
     render(<NewTextureDialog namespace="demo" existing={[]} onPaint={onPaint} onClose={vi.fn()} />);
     expect(screen.getByTestId('new-texture-start-blank')).toHaveProperty('checked', true);
-    // An item cannot start from a drawing.
+    // An item starts from a drawing too since core 1.17.0 (B950); a mob skin cannot.
+    expect(screen.getByTestId('new-texture-start-drawn')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('new-texture-kind'), { target: { value: 'skin' } });
     expect(screen.queryByTestId('new-texture-start-drawn')).toBeNull();
     expect(screen.getByTestId('new-texture-cant-draw').textContent).toContain(BLOCKLOOM_CANT_DRAW);
     fireEvent.change(screen.getByTestId('new-texture-kind'), { target: { value: 'block' } });

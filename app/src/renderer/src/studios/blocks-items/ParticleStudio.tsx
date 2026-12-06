@@ -4,9 +4,10 @@
  *
  * - Pictures: the frames in order (a project sprite `<ns>:<name>`, the picture
  *   `textures/particle/<name>.png`, or a vanilla sprite id), "Add frame", reorder, remove,
- *   "Paint" and "New picture" (the texture editor at 8 by 8), the sentence "Blockloom can't draw
- *   this yet." in place of the removed "Draw frames…" (ADR 0141 D5), "Split a strip into frames"
- *   (one PNG cut into `<id>_<n>` frames in one undo step, ADR 0045) and "Animation".
+ *   "Paint" and "New picture" (the texture editor at 8 by 8), "Draw it for me" (Blockloom's four
+ *   particle frames, written as `<id>_0` to `<id>_3` in one undo step; back since core 1.17.0,
+ *   B950), "Split a strip into frames" (one PNG cut into `<id>_<n>` frames in one undo step,
+ *   ADR 0045) and "Animation".
  * - Life and size: "Lifetime" (one number or "Between" two), "Size", "Size at the end".
  * - Movement: "Gravity" with "Floats up", "None" and "Falls", "Drag", "Stops on blocks",
  *   "Spin".
@@ -31,7 +32,8 @@ import { MakeWithAiButton } from '../../components/ai-pictures/MakeWithAiButton'
 import { defaultPrompt } from '../../components/ai-pictures/prompt';
 import { particleShape } from '../../components/ai-pictures/shapes';
 import { textureChange } from '../../components/ai-pictures/texture-write';
-import { CantDrawNote, usePictureRoutes } from '../../components/art/DrawButton';
+import { DrawButton, usePictureRoutes } from '../../components/art/DrawButton';
+import type { DrawnPicture } from '../../components/art/draw-model';
 import { pictureChange } from '../../components/mc-textures/picture-change';
 import { StartFromMinecraftButton } from '../../components/mc-textures/StartFromMinecraftButton';
 import { buttonClass, iconButtonClass } from '../../components/ui/Button';
@@ -134,6 +136,19 @@ export default function ParticleStudio(props: StudioProps) {
     } catch (error) {
       setStatus({ text: messageOf(error), error: true });
     }
+  };
+
+  // Blockloom's frames written as the particle's own, as a split strip is (one undo step).
+  const drawFrames = async (picture: DrawnPicture) => {
+    if (host?.applyChanges === undefined) {
+      throw new Error('Drawing frames needs the full app (it writes picture files).');
+    }
+    const change = splitChangeset(project, target, element, picture.pngs);
+    await host.applyChanges(change.items, 'Draw the frames', change.writes);
+    setStatus({
+      text: `Drew ${change.sprites.length} frames, ${change.sprites[0]} to ${change.sprites.at(-1)}. Undo puts the old frames back.`,
+      error: false,
+    });
   };
 
   const life = data.lifetime;
@@ -360,7 +375,18 @@ export default function ParticleStudio(props: StudioProps) {
       <p className="text-muted text-xs">
         Each frame is a picture of 8 by 8 or 16 by 16; paint it or make it with AI.
       </p>
-      <CantDrawNote testId="particle-cant-draw" routes={drawRoutes} />
+      <DrawButton
+        testId="particle-draw"
+        field={{
+          kinds: ['particle'],
+          width: NEW_PICTURE_SIZE.width,
+          height: NEW_PICTURE_SIZE.height,
+          name: `particle_${element.id.slice(element.id.indexOf(':') + 1)}`,
+        }}
+        target={`the frames of ${element.id}`}
+        routes={drawRoutes}
+        onPick={drawFrames}
+      />
       <InMore>
         <p className="text-muted text-xs">
           A project picture <code>mymod:spark_0</code> is the file{' '}

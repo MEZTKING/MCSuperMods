@@ -2,9 +2,9 @@
  * The **Draw…** button of picture fields (ADR 0092 D10 (b)), beside **Make with AI**: it opens
  * the Draw dialog, which draws the picture on this machine with Blockloom (no key, no internet),
  * so it is shown without an AI host too. It reads "Draw it for me" (ADR 0130 D5). Since ADR 0141
- * (D3, D5) only a field Blockloom can draw (a 16 by 16 block face, {@link drawable}) gets the
- * button; any other field shows {@link BLOCKLOOM_CANT_DRAW} with the routes it still has
- * ({@link CantDrawNote}).
+ * (D3, D5) only a field Blockloom can draw ({@link drawable}: block faces, items, plants, worn
+ * layers, masks, effect icons and particles since core 1.17.0, B950) gets the button; any other
+ * field shows {@link BLOCKLOOM_CANT_DRAW} with the routes it still has ({@link CantDrawNote}).
  * The dialog and the drawing code load lazily on the first click, so the renderer's main chunk
  * does not carry them (ADR 0092 D17).
  *
@@ -95,8 +95,8 @@ export interface DrawAiOffer {
 /**
  * What the Draw dialog draws for a texture at `name` (`ns:textures/block/ruby_ore.png` or a
  * bare path) of `width` by `height`: the picture kind from its folder (`block`, `item`,
- * `particle`, `mob_effect` an icon, `entity` worn and mob pictures). Only a block face can be
- * drawn ({@link drawable}).
+ * `particle`, `mob_effect` an icon, `entity` worn and mob pictures); {@link drawable} says
+ * whether Blockloom has a recipe of that kind and size.
  */
 export function drawFieldForTexture(name: string, width: number, height: number): DrawField {
   const path = name.slice(name.indexOf(':') + 1);
@@ -280,7 +280,7 @@ export function DrawButton(props: DrawButtonProps) {
         data-testid={props.testId}
         className={props.className}
         disabled={props.disabled}
-        title={props.title ?? 'Let Blockloom draw this block picture'}
+        title={props.title ?? 'Let Blockloom draw this picture'}
         onPointerEnter={preloadDialog}
         onFocus={preloadDialog}
         onClick={() => setOpen(true)}

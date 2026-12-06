@@ -4,8 +4,8 @@
  * Draw… in the blocks and items Studios (B495, ADR 0092 D10 (b); Blockloom only since ADR 0141
  * D5, B963): a texture slot of a typed block drawn as a new texture that the slot then names,
  * one undo step that Undo takes back; a block model's picture row drawn over an existing texture
- * as one undoable write; an item's row says "Blockloom can't draw this yet." with the routes
- * left. None needs an AI host.
+ * as one undoable write; an item's row draws the item's picture the same way (Blockloom draws
+ * items since core 1.17.0, B950). None needs an AI host.
  */
 import {
   type CommandStack,
@@ -14,7 +14,7 @@ import {
   type Json,
   type ResourceLocation,
 } from '@msm/core';
-import { artLookPng } from '@msm/plugin-library';
+import { artLookPng, readArtNote } from '@msm/plugin-library';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -24,7 +24,6 @@ import {
   type ChangeItem,
   planChangeItems,
 } from '../../../src/renderer/src/changeset/changeset';
-import { BLOCKLOOM_CANT_DRAW } from '../../../src/renderer/src/components/art/DrawButton';
 import {
   type BlocksItemsStudioHost,
   BlocksItemsStudioHostContext,
@@ -154,8 +153,8 @@ describe('Draw… on a model picture row', () => {
     ]);
   });
 
-  it('has no Draw on an item picture: the sentence instead', async () => {
-    renderWithHost(
+  it('draws an item picture over its texture as one write (B950)', async () => {
+    const { calls } = renderWithHost(
       element(ID, 'msm:item', {
         format: 1,
         display_name: 'Ruby Sword',
@@ -163,8 +162,21 @@ describe('Draw… on a model picture row', () => {
       }),
       ['demo:item/ruby_sword'],
     );
-    const note = await screen.findByTestId('item-model-ai-demo-item-ruby-sword-draw-cant');
-    expect(note.textContent).toContain(BLOCKLOOM_CANT_DRAW);
-    expect(screen.queryByTestId('item-model-ai-demo-item-ruby-sword-draw')).toBeNull();
+    expect(screen.queryByTestId('item-model-ai-demo-item-ruby-sword-draw-cant')).toBeNull();
+    fireEvent.click(await screen.findByTestId('item-model-ai-demo-item-ruby-sword-draw'));
+    await screen.findByTestId('draw-dialog', undefined, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+    expect(screen.getByTestId('draw-option-sword').getAttribute('aria-selected')).toBe('true');
+    click('draw-use');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.label).toBe('Draw textures/item/ruby_sword.png');
+    // A new texture is an asset item; an existing one a write.
+    const written = [
+      ...(calls[0]?.writes ?? []),
+      ...(calls[0]?.items ?? []).flatMap((item) =>
+        'asset' in item && item.asset !== undefined ? [item.asset] : [],
+      ),
+    ];
+    expect(written.map((asset) => asset.path)).toEqual(['textures/item/ruby_sword.png']);
+    expect(readArtNote(written[0]?.bytes ?? new Uint8Array())?.engine).toBe('blockloom');
   });
 });

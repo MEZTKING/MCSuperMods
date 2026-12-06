@@ -32,7 +32,7 @@ The element list on the left now holds one element, `pack`, which every project 
 2. Under **Gear**, pick **Gear set**.
 3. Fill in the first fields:
    - **Material name**: `Ruby`.
-   - **Colour**: a red you like. The Creator makes its pictures in it: Blockloom draws the ore and the block, and the gem and tools start as plain placeholders.
+   - **Colour**: a red you like. The Creator makes its pictures in it: Blockloom draws the ore, the block, the gem and the tools.
    - **Where the material comes from**: keep the new ore with a storage block, so rubies are found in the world.
 4. Leave everything else as it is for now. Look at the tabs on the right: **Items** shows every new item, **Recipes** how each one is crafted, **Armour** the armour on a figure, **Stats** the numbers in words, **Elements** everything that will be added.
 5. Choose **Create**.

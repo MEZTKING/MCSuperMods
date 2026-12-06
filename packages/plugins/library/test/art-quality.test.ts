@@ -1,6 +1,7 @@
 /**
- * The picture quality goldens and thresholds (ADR 0140 D11, B941): the block recipes MSM draws
- * with Blockloom and the core's materials (Blockloom only: MSM's Classic drawer is being
+ * The picture quality goldens and thresholds (ADR 0140 D11, B941): the recipes MSM draws with
+ * Blockloom (the block faces and, since core 1.17.0, B950, the items, plants, worn layers, masks,
+ * effect icon and particles, each family a group of its own) and the core's materials (Blockloom only: MSM's Classic drawer is being
  * removed), measured by the checks of `art/quality/` over four theme
  * colours and seeds 0 to 3 (`art-quality-measure.ts`), must stay within its group's thresholds
  * (unless waived until a named brief fixes it) and must not get worse than its golden by more
@@ -11,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { BLOCKLOOM_RECIPE_IDS } from '../src/art/blockloom/style';
 import {
   measureQuality,
   movedSinceGolden,
@@ -49,11 +51,14 @@ beforeAll(() => {
 describe('the picture quality report', () => {
   it('measures every Blockloom recipe and every core material, and nothing of Classic', () => {
     const ids = Object.keys(measured.cases);
-    // The 15 recipes of ADR 0135 D3 and the storage block (ADR 0141 D4, B945).
-    expect(ids.filter((id) => id.startsWith('blockloom/'))).toHaveLength(16);
-    // 89 materials, on side and top, in three finishes.
-    expect(ids.filter((id) => id.startsWith('material/'))).toHaveLength(89 * 2 * 3);
-    expect(ids).toHaveLength(16 + 89 * 2 * 3);
+    // Every slot Blockloom draws since core 1.17.0 (B950): every slot but the lucky block.
+    expect(ids.filter((id) => id.startsWith('blockloom/'))).toHaveLength(
+      BLOCKLOOM_RECIPE_IDS.length,
+    );
+    expect(BLOCKLOOM_RECIPE_IDS).toHaveLength(100);
+    // 96 materials, on side and top, in three finishes.
+    expect(ids.filter((id) => id.startsWith('material/'))).toHaveLength(96 * 2 * 3);
+    expect(ids).toHaveLength(100 + 96 * 2 * 3);
     expect(qualityCases({ recipe: 'planks' }).map((entry) => entry.id)).toEqual([
       'blockloom/planks',
     ]);

@@ -15715,3 +15715,24 @@ Next: none.
 **Next**
 - For the orchestrator: a design of its own cannot be previewed without the user's Minecraft folder, which contradicts the designer's own line "the map draws it without Minecraft's own files" (`words.ts` `LAND_WORDS.msm`) and ADR 0139 D3; either the preview gets MSM's own stand-ins for those seven ids or the words change. Also: the first open of the designer takes up to 3.3 s under xvfb on this machine.
 - B930: fill the two "(measured in B928; filled in at the close)" lines of `docs/guide/world-designer.md` from B928.
+
+## 2026-12-06 — executor — B950 and B966 Blockloom 1.17.0 and Draw back
+
+**What**
+- Re-vendored `@blockloom/core` 1.17.0 from tag `core-v1.17.0` (commit `bc16f7de`): `vendor/blockloom-core/` is the tag's `core/` folder unchanged (checked with `diff -r` against `git archive`). Engines: block 2.0.0, item art 1.2.0, skin, mask, icon and painting 1.0.0. `vendor/README.md` and the README notice name 1.17.0.
+- Blockloom now draws **100 of the 101 picture slots** (it was 16): 27 block faces, 10 plants, 45 items, 13 worn layers and masks (armour, horse and wolf armour, banner and shield patterns in the mask grey, trims in MSM's trim key greys, the glider, boats, pot patterns, the villager robe), the effect icon and 4 particles (four frames each). Only the lucky block stays a placeholder, with a few finishes (the rough storage block, the strand's tip and berries, the cactus, bamboo and stalk leaves, the dripleaf top and stem, the chest boat, the robe's sash). New adapter `art/blockloom/shapes.ts`; shape drawings carry a `blockloom` note (engine version, kind, recipe, call, seed, colour, knobs, palette) and face notes now carry the face variant, so every drawing can be drawn again from its note. Paintings are Blockloom's landscape.
+- Draw back on the new slots through the one path of the Draw dialog (eight variants, Match my picture, My style): Draw… on item, plant, worn, icon and particle fields of the right size, the Particle Studio's Draw (four frames) and the Villager look Studio's robe; mob skins still say "Blockloom can't draw this yet.".
+- Make with AI: a drawing that fails its own colour check after the clean-up (Blockloom's tools have a brown handle) holds the pictures to its own hue (`AiCheckTarget.hue`).
+- AI prompt: the textures topic lists the recipes in five families with their sizes (108,264 characters, budget 110,300); pins in `@msm/ai` moved.
+- `tools/art-quality`: 676 cases (was 550), six new groups at the measured worst, wishlist U23 to U28; no block threshold loosened, engine-2.0.0 drift waived by name. Goldens of the library, examples, fixtures and exporters regenerated.
+- Wishlist U1 to U22 marked done with the core version that answered them.
+- Checked: library 1158 tests, `@msm/ai` 163, exporters 2746 (65 skipped), the app 611 files (6 failing files on the first full run, all fixed and re-run: 76 art, draw, picture, AI and showcase files, 902 tests), `tools/art-quality` 7, `pnpm typecheck`, `pnpm lint`. Sizes from an empty `app/out`: renderer 20,302,543 to 20,377,072 bytes, first paint 5,747,140 to 5,820,616 (over the 5.5 MB stop line by 53,448).
+- Found on the way: Blockloom varies a gem's cut and a sword's blade with the seed, so the outline check compares a picture with the drawing of the same seed; the ingot's sharp corners now let the check tell it from a blob.
+
+**Decisions**
+- The ARMOR_LAYER box masks were compared with MSM's layout: the glider and villager boxes match; Blockloom paints the whole helmet front (no face opening) and the whole leg box for boots, where MSM paints the lower rows only. Kept as drawn; wishlist U23.
+- Trim greys come from MSM's `trimKeyColours(TRIM_KEY_GREY)`, the same function lowering uses.
+- First paint was not lowered: the engine was already in the first paint at 1.1.0 (through the library's static chunk); a `sideEffects: false` rule for the vendored core changed nothing and was dropped. Keeping it out needs an async art path or a loader, an orchestrator decision.
+
+**Next**
+- Orchestrator: the "16 drawn" lines in `CLAUDE.md`, `packages/plugins/CLAUDE.md`, `docs/HANDOFF.md`, ROADMAP; a CHANGELOG line; the first-paint decision; mob skins with `generateSkin`.

@@ -438,7 +438,7 @@ function decode(png: Uint8Array): { width: number; height: number; data: Uint8Ar
   return { width, height, data };
 }
 
-describe('the pictures the game flows draw are their slots’ placeholders (ADR 0141 D3)', () => {
+describe('the pictures the game flows draw are their slots’ own (ADR 0141 D3; B950)', () => {
   const looks: [ArtRecipeId, Build, string, Record<string, Json>][] = [
     ['lucky_block', luckyBlockBundle, 'textures/block/lucky_block.png', {}],
     [
@@ -468,7 +468,9 @@ describe('the pictures the game flows draw are their slots’ placeholders (ADR 
     const pixels = decode(asset?.bytes as Uint8Array);
     const info = artRecipeInfo(recipe);
     expect([pixels.width, pixels.height]).toEqual([info.width, info.height]);
-    expect(info.drawn).toBe(false);
+    // Blockloom draws the flag and the timer since core 1.17.0 (B950); the lucky block keeps
+    // its placeholder.
+    expect(info.drawn).toBe(recipe !== 'lucky_block');
     expect(pixels.data.some((value, index) => index % 4 === 3 && value === 255)).toBe(true);
   });
 

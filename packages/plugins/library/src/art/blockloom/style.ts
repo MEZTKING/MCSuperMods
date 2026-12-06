@@ -5,59 +5,77 @@
  *
  * `@blockloom/core` is the texture engine of Blockloom (https://github.com/MEZTKING/blockloom,
  * MIT Licence, Copyright (c) 2026 Lelouch), vendored unchanged in `vendor/blockloom-core/` at the
- * tag `core-v1.1.0`. This file only adapts MSM's looks to it; MSM encodes the PNGs itself.
+ * tag `core-v1.17.0`. This file only adapts MSM's looks to it; MSM encodes the PNGs itself.
+ * Since core 1.17.0 (B950 with B966) Blockloom also draws items, plants, worn layers, masks, the
+ * effect icon and particles (`shapes.ts`); this file dispatches a look to the face or the shape
+ * and writes and reads the notes of both.
  *
  * @packageDocumentation
  */
 
 import {
   ENGINE_VERSION,
+  FACE_VARIANTS,
+  type FaceVariant,
   type Finish,
   type GenerateOptions,
   generate,
   getMaterial,
+  ICON_ENGINE_VERSION,
+  ITEM_ART_ENGINE_VERSION,
   listMaterials,
+  MASK_ENGINE_VERSION,
   type MaterialRecipe,
   type ParsedPrompt,
   type PromptColor,
   parsePrompt,
   type ResolvedRecipe,
+  SKIN_ENGINE_VERSION,
 } from '@blockloom/core';
 import type { Rgb } from '../../assets/png';
 import { colourDistance } from '../colour';
-import type { ArtDetail, ArtRecipeId } from '../info';
+import { ART_RECIPE_IDS, type ArtDetail, type ArtRecipeId } from '../info';
 import { applyPalette, normalisePalette } from '../taste/palette';
 import type { ArtKnobs, ArtPalette, BlockloomKnobs } from '../taste/types';
+import {
+  type BlockloomShapeKind,
+  blockloomDrawsShape,
+  drawShapeCall,
+  keepsFixedGreys,
+  type ShapeCall,
+  shapeCall,
+} from './shapes';
 
-/** The engine version of the vendored `@blockloom/core`: the same inputs draw the same pixels. */
+/**
+ * The block engine version of the vendored `@blockloom/core`: the same inputs draw the same
+ * pixels.
+ */
 export const BLOCKLOOM_ENGINE_VERSION: string = ENGINE_VERSION;
 
 /**
- * The part of a picture cache key that names who draws block faces (ADR 0141 D8):
- * `blockloom@<engine version>`, so a cached picture is redrawn when the engine changes.
+ * The part of a picture cache key that names who draws (ADR 0141 D8): `blockloom@<block engine
+ * version>`, and since core 1.17.0 the item, skin, mask and icon engines' versions after a `+`
+ * each, so a cached picture is redrawn when any engine that draws a slot changes.
  */
 export function blockPictureCacheKey(): string {
-  return `blockloom@${BLOCKLOOM_ENGINE_VERSION}`;
+  return `blockloom@${BLOCKLOOM_ENGINE_VERSION}+item${ITEM_ART_ENGINE_VERSION}+skin${SKIN_ENGINE_VERSION}+mask${MASK_ENGINE_VERSION}+icon${ICON_ENGINE_VERSION}`;
 }
 
 /** How a recipe is drawn in the Blockloom style. */
 interface BlockloomRecipe {
   readonly material: string;
   readonly face: 'side' | 'top' | 'bottom';
+  /** A shaped face drawn from the material's ramp (core 1.13.0, U14): a door, a pillar. */
+  readonly variant?: FaceVariant;
   /** One step smoother than the detail asks (the plain block). */
   readonly smoother?: true;
-  /** The colour picks the ore (the nearest vein colour); on deepslate, crystals and flecks. */
+  /** The colour picks the ore (the nearest vein colour), in stone or in deepslate (U3). */
   readonly ore?: 'stone' | 'deepslate';
   /**
    * The colour picks the nearest of Blockloom's metal blocks and tints it (a storage block,
    * ADR 0141 D4); a grey picks the nearer of iron and netherite and keeps its colours.
    */
   readonly storage?: true;
-  /**
-   * The grass side (B945): the colour turns the grass fringe's hue (the core draws the fringe
-   * from its own green, which only the `hue` knob turns) and the dirt keeps its own colour.
-   */
-  readonly fringe?: true;
   /** The lightest the tint may make the face (HSL lightness, 0 to 1): pale colours go flat. */
   readonly lightest?: number;
   /** The core's grain for this face when no knobs say otherwise (its default is 58). */
@@ -69,17 +87,21 @@ interface BlockloomRecipe {
 }
 
 /**
- * The recipes Blockloom draws (ADR 0135 D3, ADR 0141 D4); every other recipe is MSM's in both
- * styles. Measured by the picture quality report (ADR 0140 D9) at B945:
+ * The block faces Blockloom draws (ADR 0135 D3, ADR 0141 D4, B950); the other slots it draws
+ * are in `shapes.ts`. Measured by the picture quality report (ADR 0140 D9) at B945:
  * - `leaves` draws the opaque `leaves` material: `leaves_cutout` cut one stray shape out of
  *   the face, not a leafy one.
  * - `bark` and `log_top` hold a tint at lightness 0.55 at most (a pale tint flattened the log
  *   side to three shades of almost one lightness) and the bark is drawn with grain 80 (four
  *   shades in place of three).
  * - `grass_top` holds a tint at lightness 0.63 at most, with contrast 60 so a pale top keeps
- *   its spread, and `grass_side` turns its fringe to the colour's hue, so the top and its side
- *   match (a red top had sat over a green fringe).
+ *   its spread; `grass_side` takes the same tint, which since core 1.6.0 colours only its grass
+ *   fringe (U19), so the top and its side match.
  * - `block` (the storage block, finishes gem and metal) draws the nearest metal block, tinted.
+ * - `deepslate_ore` draws the core's deepslate ore nearest the colour (core 1.6.0, U3).
+ * - The shaped faces of core 1.13.0 (U14): polished stone and stone brick pillars, the stripped
+ *   log, doors and trapdoors of oak planks, a cobblestone furnace front and an obsidian portal
+ *   and portal frame, each from its material's ramp, so they take the colour as the others do.
  */
 const BLOCKLOOM_RECIPES: Readonly<Partial<Record<ArtRecipeId, BlockloomRecipe>>> = Object.freeze({
   plain: { material: 'stone', face: 'side', smoother: true },
@@ -87,35 +109,60 @@ const BLOCKLOOM_RECIPES: Readonly<Partial<Record<ArtRecipeId, BlockloomRecipe>>>
   cobblestone: { material: 'cobblestone', face: 'side' },
   bricks: { material: 'bricks', face: 'side' },
   ore: { material: 'gold_ore', face: 'side', ore: 'stone' },
-  deepslate_ore: { material: 'deepslate', face: 'side', ore: 'deepslate' },
+  deepslate_ore: { material: 'deepslate_gold_ore', face: 'side', ore: 'deepslate' },
   block: { material: 'iron_block', face: 'side', storage: true, finishes: ['gem', 'metal'] },
   dirt: { material: 'dirt', face: 'side' },
   grass_top: { material: 'grass_block', face: 'top', lightest: 0.63, contrast: 60 },
-  grass_side: { material: 'grass_block', face: 'side', fringe: true },
+  grass_side: { material: 'grass_block', face: 'side', lightest: 0.63 },
   sand: { material: 'sand', face: 'side' },
   gravel: { material: 'gravel', face: 'side' },
   planks: { material: 'oak_planks', face: 'side' },
   bark: { material: 'oak_log', face: 'side', lightest: 0.55, grain: 80 },
   log_top: { material: 'oak_log', face: 'top', lightest: 0.55 },
   leaves: { material: 'leaves', face: 'side' },
+  polished_stone: { material: 'stone', face: 'side', variant: 'polished' },
+  pillar_side: { material: 'stone_bricks', face: 'side', variant: 'pillar_side' },
+  pillar_top: { material: 'stone_bricks', face: 'top', variant: 'pillar_top' },
+  block_front: { material: 'cobblestone', face: 'side', variant: 'block_front' },
+  stripped_log: { material: 'oak_log', face: 'side', variant: 'stripped_side' },
+  stripped_log_top: { material: 'oak_log', face: 'top', variant: 'stripped_top' },
+  door_top: { material: 'oak_planks', face: 'side', variant: 'door_top' },
+  door_bottom: { material: 'oak_planks', face: 'side', variant: 'door_bottom' },
+  trapdoor: { material: 'oak_planks', face: 'side', variant: 'trapdoor' },
+  portal: { material: 'obsidian', face: 'side', variant: 'portal' },
+  portal_frame: { material: 'obsidian', face: 'side', variant: 'portal_frame' },
 });
 
-/** The recipes Blockloom draws. */
-export const BLOCKLOOM_RECIPE_IDS: readonly ArtRecipeId[] = Object.freeze(
-  Object.keys(BLOCKLOOM_RECIPES) as ArtRecipeId[],
-);
-
-/**
- * Whether Blockloom draws `recipe` (else the recipe's placeholder stands in, ADR 0141); with a
- * `finish`, whether it draws the recipe in that finish (a rough storage block it does not).
- */
-export function blockloomDraws(recipe: string, finish?: string): boolean {
+/** Whether Blockloom draws `recipe` as a material face (in `finish`, when one is given). */
+function drawsFace(recipe: string, finish?: string): boolean {
   if (!Object.hasOwn(BLOCKLOOM_RECIPES, recipe)) return false;
   const finishes = BLOCKLOOM_RECIPES[recipe as ArtRecipeId]?.finishes;
   return finish === undefined || finishes === undefined || finishes.includes(finish);
 }
 
-/** Blockloom's materials (89 in core 1.1.0), as `listMaterials` gives them. */
+/**
+ * Whether `recipe` is a block face Blockloom draws from a material (it reads **Describe it**,
+ * effects and the core's finish); the rest of its slots are items, sprites, layers and masks.
+ */
+export function blockloomDrawsFace(recipe: string): boolean {
+  return drawsFace(recipe);
+}
+
+/** The recipes Blockloom draws, faces and shapes, in the table's order (`ART_RECIPE_IDS`). */
+export const BLOCKLOOM_RECIPE_IDS: readonly ArtRecipeId[] = Object.freeze(
+  ART_RECIPE_IDS.filter((id) => drawsFace(id) || blockloomDrawsShape(id)),
+);
+
+/**
+ * Whether Blockloom draws `recipe` (else the recipe's placeholder stands in, ADR 0141); with a
+ * `finish`, whether it draws the recipe in that finish (a rough storage block, a strand's tip
+ * or a chest boat it does not).
+ */
+export function blockloomDraws(recipe: string, finish?: string): boolean {
+  return drawsFace(recipe, finish) || blockloomDrawsShape(recipe, finish);
+}
+
+/** Blockloom's materials (96 in core 1.17.0), as `listMaterials` gives them. */
 export function blockloomMaterials(): MaterialRecipe[] {
   return listMaterials();
 }
@@ -153,9 +200,6 @@ function hsl(colour: Rgb): { h: number; s: number; l: number } {
   return { h: h * 60, s, l };
 }
 
-const hexOf = (colour: Rgb): string =>
-  `#${colour.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
-
 const rgbOfHex = (value: string): Rgb => [
   Number.parseInt(value.slice(1, 3), 16),
   Number.parseInt(value.slice(3, 5), 16),
@@ -179,11 +223,15 @@ export function colourTint(colour: Rgb, material: string): PromptColor | undefin
 
 const ORES = listMaterials().filter((entry) => entry.type === 'ore');
 
-/** The ore whose vein colour is nearest `colour`: its veins and shape draw the ore. */
-export function nearestOre(colour: Rgb): string {
-  let best = 'gold_ore';
+/**
+ * The ore whose vein colour is nearest `colour`: its veins and shape draw the ore; in stone, or
+ * with `host` `deepslate` among the core's deepslate ores (core 1.6.0, U3).
+ */
+export function nearestOre(colour: Rgb, host: 'stone' | 'deepslate' = 'stone'): string {
+  let best = host === 'deepslate' ? 'deepslate_gold_ore' : 'gold_ore';
   let distance = Number.POSITIVE_INFINITY;
   for (const entry of ORES) {
+    if ((entry.host === 'deepslate') !== (host === 'deepslate')) continue;
     const d = colourDistance(colour, rgbOfHex(entry.accent ?? '#b8e264'));
     if (d < distance) {
       distance = d;
@@ -218,29 +266,6 @@ export function nearestStorageBlock(colour: Rgb): string {
   return best;
 }
 
-/** The core's own green of a grass side's fringe (`NATURAL_GREEN`, engine 1.0.0). */
-const FRINGE_GREEN: Rgb = [0x68, 0x89, 0x3e];
-
-/** `degrees` as a whole number of degrees from -180 to 180 (the core's `hue` knob). */
-const hueTurn = (degrees: number): number => {
-  const turned = Math.round((((degrees % 360) + 540) % 360) - 180);
-  return turned === -180 ? 180 : turned;
-};
-
-/**
- * How a grass side takes the look's colour (B945): the `hue` knob turns the fringe from the
- * core's green to the colour's hue, and a tint of no saturation turned back by the same amount
- * keeps the dirt its own brown (the core lifts a tint's saturation only up to the dirt's own).
- * `undefined` for a grey, which leaves the side as it is.
- */
-function fringeOptions(colour: Rgb): { hue: number; promptColor: PromptColor } | undefined {
-  const own = hsl(colour);
-  if (own.s < GREY_SATURATION) return undefined;
-  const hue = hueTurn(own.h - hsl(FRINGE_GREEN).h);
-  const dirt = hsl(rgbOfHex(getMaterial('grass_block').dirt ?? '#79573d'));
-  return { hue, promptColor: { hue: dirt.h - hue, sat: 0, light: 0 } };
-}
-
 /** The look's colour as a tint of `material`, no lighter than `lightest` (HSL lightness). */
 function tintOf(
   colour: Rgb,
@@ -257,6 +282,8 @@ function tintOf(
 export interface BlockloomLook {
   readonly recipe: string;
   readonly colour: Rgb;
+  /** The second colour, for the slots that take one (items, plants, the villager clothes). */
+  readonly accent?: Rgb | undefined;
   readonly detail?: ArtDetail | undefined;
   /** One of the recipe's finishes; a finish Blockloom does not draw gives no options. */
   readonly finish?: string | undefined;
@@ -285,8 +312,9 @@ function paletteOf(look: BlockloomLook): ArtPalette | undefined {
 }
 
 /**
- * The `@blockloom/core` options of a look, or `undefined` when Blockloom does not draw its
- * recipe. The recipe names the material and face; the colour tints it (an ore's colour picks
+ * The `@blockloom/core` options of a block face look, or `undefined` when Blockloom does not
+ * draw its recipe as a material face (an item or a mask is {@link blockloomShapeCall}'s). The
+ * recipe names the material and face; the colour tints it (an ore's colour picks
  * the ore); the detail picks the finish; MSM's seed `s` is Blockloom's `s + 1`. A description
  * is passed as the prompt: a material it names replaces the recipe's with its own colours, its
  * effects are added, and its colour word tints the block or colours the effects. Blockloom
@@ -318,7 +346,7 @@ export function blockloomOptions(look: BlockloomLook): GenerateOptions | undefin
 
 /** {@link blockloomOptions} without the knobs: the look as ADR 0135 draws it. */
 function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
-  if (!blockloomDraws(look.recipe, look.finish)) return undefined;
+  if (!drawsFace(look.recipe, look.finish)) return undefined;
   const recipe = BLOCKLOOM_RECIPES[look.recipe as ArtRecipeId];
   if (recipe === undefined) return undefined;
   const prompt = look.description?.trim() ?? '';
@@ -331,6 +359,7 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
     size: 16,
     face: recipe.face,
     finish: recipe.smoother === true ? SMOOTHER[finish] : finish,
+    ...(recipe.variant === undefined ? {} : { variant: recipe.variant }),
     ...(recipe.grain === undefined ? {} : { grain: recipe.grain }),
     ...(recipe.contrast === undefined ? {} : { contrast: recipe.contrast }),
   };
@@ -339,20 +368,8 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
   const ownColour = !(words?.color != null && !words.colorAsAccent);
   let materialId = recipe.material;
   let promptColor: PromptColor | undefined;
-  let hue: number | undefined;
-  let deepslateOre: { modifiers: string[]; accent: string } | undefined;
-  if (recipe.ore === 'stone') materialId = nearestOre(look.colour);
-  else if (recipe.ore === 'deepslate') {
-    // Blockloom has no deepslate ore: deepslate with crystals and flecks in the ore's colour.
-    deepslateOre = {
-      modifiers: [...new Set(['crystal', 'flecked', ...(words?.modifiers ?? [])])],
-      accent: hexOf(look.colour),
-    };
-  } else if (recipe.fringe === true) {
-    const fringe = ownColour ? fringeOptions(look.colour) : undefined;
-    hue = fringe?.hue;
-    promptColor = fringe?.promptColor;
-  } else {
+  if (recipe.ore !== undefined) materialId = nearestOre(look.colour, recipe.ore);
+  else {
     if (recipe.storage === true) materialId = nearestStorageBlock(look.colour);
     if (ownColour) promptColor = tintOf(look.colour, materialId, recipe.lightest);
   }
@@ -361,17 +378,35 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
     ...(prompt === '' ? {} : { prompt }),
     recipe: {
       materialId,
-      ...(hue === undefined ? {} : { hue }),
       ...(promptColor === undefined ? {} : { promptColor }),
-      ...(deepslateOre === undefined ? {} : deepslateOre),
     },
   };
 }
 
-/** A face drawn by Blockloom: its RGBA pixels and the recipe Blockloom resolved. */
-export interface BlockloomDrawing {
+/**
+ * The core call of a look Blockloom draws as an item, plant, layer, mask, icon or particle
+ * (`shapes.ts`), with its Blockloom knobs, or `undefined` for any other look.
+ */
+export function blockloomShapeCall(look: BlockloomLook): ShapeCall | undefined {
+  return shapeCall({
+    recipe: look.recipe,
+    colour: look.colour,
+    accent: look.accent,
+    finish: look.finish,
+    seed: look.seed,
+    knobs: blockloomKnobsOf(look),
+  });
+}
+
+/** What a drawing of Blockloom shares, whatever drew it. */
+interface DrawingBase {
+  /** RGBA pixels, frames one under the other. */
   readonly data: Uint8Array;
-  readonly recipe: ResolvedRecipe;
+  /** One frame's width and height in pixels. */
+  readonly width: number;
+  readonly height: number;
+  /** The number of frames (4 for a particle, else 1). */
+  readonly frames: number;
   /** The palette mapped onto it after the core (ADR 0140 D6), when the look had one. */
   readonly palette?: ArtPalette | undefined;
   /**
@@ -381,14 +416,68 @@ export interface BlockloomDrawing {
   readonly knobbed?: true | undefined;
 }
 
+/** A block face drawn by Blockloom: its pixels and the recipe the core resolved. */
+export interface BlockloomFaceDrawing extends DrawingBase {
+  readonly kind: 'face';
+  readonly recipe: ResolvedRecipe;
+}
+
+/** An item, plant, layer, mask, icon or particle drawn by Blockloom, with the call it took. */
+export interface BlockloomShapeDrawing extends DrawingBase {
+  readonly kind: BlockloomShapeKind;
+  /** MSM's recipe id. */
+  readonly msmRecipe: string;
+  readonly call: ShapeCall;
+  /** The engine version of the core's family that drew it. */
+  readonly version: string;
+}
+
+/** A picture drawn by Blockloom: a block face or a shape. */
+export type BlockloomDrawing = BlockloomFaceDrawing | BlockloomShapeDrawing;
+
 /**
- * A look drawn by `@blockloom/core`, 16 by 16, or `undefined` (not a Blockloom recipe). A look
- * with a palette has the core's shades mapped onto it by lightness, alpha kept (ADR 0140 D6).
+ * A look drawn by `@blockloom/core` at its slot's size, or `undefined` (not a Blockloom recipe,
+ * or not in its finish). A look with a palette has the core's shades mapped onto it by
+ * lightness, alpha kept (ADR 0140 D6), except the banner, shield and trim masks, whose greys
+ * the game reads.
  */
 export function blockloomDrawing(look: BlockloomLook): BlockloomDrawing | undefined {
+  return blockloomFaceDrawing(look) ?? shapeDrawing(look);
+}
+
+/** {@link blockloomDrawing} of a block face only: `undefined` for any other look. */
+export function blockloomFaceDrawing(look: BlockloomLook): BlockloomFaceDrawing | undefined {
   const options = blockloomOptions(look);
   if (options === undefined) return undefined;
   return drawnWith(options, paletteOf(look), blockloomKnobsOf(look) !== undefined);
+}
+
+function shapeDrawing(look: BlockloomLook): BlockloomShapeDrawing | undefined {
+  const call = blockloomShapeCall(look);
+  if (call === undefined) return undefined;
+  return drawnShape(look.recipe, call, paletteOf(look), blockloomKnobsOf(look) !== undefined);
+}
+
+function drawnShape(
+  recipe: string,
+  call: ShapeCall,
+  palette: ArtPalette | undefined,
+  knobbed: boolean,
+): BlockloomShapeDrawing {
+  const drawn = drawShapeCall(call);
+  const mapped = palette !== undefined && !keepsFixedGreys(recipe);
+  return {
+    kind: call.kind,
+    msmRecipe: recipe,
+    call,
+    version: drawn.version,
+    data: mapped ? applyPalette(drawn.data, palette) : drawn.data,
+    width: drawn.width,
+    height: drawn.height,
+    frames: drawn.frames,
+    ...(mapped ? { palette } : {}),
+    ...(knobbed ? { knobbed: true as const } : {}),
+  };
 }
 
 /** The core's own grain and contrast, which a note without knobs is redrawn with. */
@@ -408,10 +497,14 @@ function drawnWith(
   options: GenerateOptions,
   palette: ArtPalette | undefined,
   knobbed: boolean,
-): BlockloomDrawing {
+): BlockloomFaceDrawing {
   const drawn = generate(options);
   const data = new Uint8Array(drawn.rgba.buffer, drawn.rgba.byteOffset, drawn.rgba.byteLength);
   return {
+    kind: 'face',
+    width: drawn.width,
+    height: drawn.height / drawn.recipe.frames,
+    frames: drawn.recipe.frames,
     data: palette === undefined ? data : applyPalette(data, palette),
     recipe: drawn.recipe,
     ...(palette === undefined ? {} : { palette }),
@@ -475,21 +568,82 @@ export function blockloomPictureNote(
     face: recipe.face,
     finish: recipe.finish,
     ...(recipe.promptColor === null ? {} : { promptColor: recipe.promptColor }),
+    ...(recipe.variant === null || recipe.variant === undefined ? {} : { variant: recipe.variant }),
     ...(extras.knobs === true || palette !== undefined ? { knobs: resolvedKnobs(recipe) } : {}),
     ...(palette === undefined ? {} : { palette: [...palette] }),
   };
   return asciiJson(note);
 }
 
-/** The note of a drawing: {@link blockloomPictureNote} with its knobs and palette. */
+/**
+ * The note of a drawing: {@link blockloomPictureNote} with its knobs and palette for a face;
+ * for a shape, {@link blockloomShapeNote}.
+ */
 export function blockloomDrawingNote(drawing: BlockloomDrawing): string {
+  if (drawing.kind !== 'face') return blockloomShapeNote(drawing);
   return blockloomPictureNote(drawing.recipe, {
     knobs: drawing.knobbed === true,
     palette: drawing.palette,
   });
 }
 
-/** A `blockloom` note as {@link readBlockloomNote} reads it. */
+/**
+ * What is stored with a shape drawn by Blockloom (B950), as the PNG's `tEXt` entry `blockloom`
+ * like a face's: the family's engine version, the family (`kind`), MSM's recipe, the core call's
+ * options (`call`, so the same picture is drawn again byte for byte), the core's seed, the colour
+ * asked and, for a variant of the taste loop, its knobs and palette. ASCII JSON.
+ */
+export function blockloomShapeNote(drawing: BlockloomShapeDrawing): string {
+  const options = drawing.call.options;
+  const palette =
+    drawing.palette === undefined || drawing.palette.length === 0 ? undefined : drawing.palette;
+  const seed = typeof options.seed === 'number' ? options.seed : 1;
+  const colour = typeof options.colour === 'string' ? options.colour : undefined;
+  return asciiJson({
+    engineVersion: drawing.version,
+    kind: drawing.kind,
+    recipe: drawing.msmRecipe,
+    call: options,
+    seed,
+    ...(colour === undefined ? {} : { colour }),
+    ...(drawing.knobbed === true || palette !== undefined ? { knobs: shapeKnobs(seed) } : {}),
+    ...(palette === undefined ? {} : { palette: [...palette] }),
+  });
+}
+
+/**
+ * The knobs a shape's note records: its seed (MSM's), the rest the core's own; the colours the
+ * knobs turned are in the call itself.
+ */
+function shapeKnobs(seed: number): BlockloomKnobs {
+  return {
+    engine: 'blockloom',
+    seed: Math.max(0, seed - 1),
+    finish: 'balanced',
+    grain: CORE_GRAIN,
+    contrast: CORE_CONTRAST,
+    hue: 0,
+    modifiers: [],
+  };
+}
+
+/** A shape's `blockloom` note as {@link readBlockloomNote} reads it (B950). */
+export interface BlockloomShapeNote {
+  readonly engineVersion: string;
+  readonly kind: BlockloomShapeKind;
+  /** MSM's recipe id. */
+  readonly recipe: string;
+  /** The core call's options. */
+  readonly call: Readonly<Record<string, unknown>>;
+  /** The core's seed (MSM's seed plus one; 1 for an effect icon, which has none). */
+  readonly seed: number;
+  /** The colour asked (`#rrggbb`), when the call has one. */
+  readonly colour?: string | undefined;
+  readonly knobs?: BlockloomKnobs | undefined;
+  readonly palette?: ArtPalette | undefined;
+}
+
+/** A block face's `blockloom` note as {@link readBlockloomNote} reads it. */
 export interface BlockloomNote {
   readonly engineVersion: string;
   readonly prompt: string;
@@ -500,6 +654,8 @@ export interface BlockloomNote {
   readonly face: 'side' | 'top' | 'bottom';
   readonly finish: Finish;
   readonly promptColor?: PromptColor | undefined;
+  /** The core's face variant (a door, a pillar, a portal: core 1.6.0, B950), when it has one. */
+  readonly variant?: FaceVariant | undefined;
   /** The resolved knobs (ADR 0140 D7); absent in notes written before it and for plain looks. */
   readonly knobs?: BlockloomKnobs | undefined;
   readonly palette?: ArtPalette | undefined;
@@ -544,11 +700,41 @@ export function readNotePalette(value: unknown): ArtPalette | undefined {
   return value.every((colour) => HEX_COLOUR.test(colour)) ? value : undefined;
 }
 
+const SHAPE_KINDS: readonly string[] = ['item', 'plant', 'skin', 'mask', 'icon', 'particle'];
+
+/** A shape's note as data, or `undefined` when it is not one. */
+function readShapeNote(value: Record<string, unknown>): BlockloomShapeNote | undefined {
+  const { engineVersion, kind, recipe, call, seed, colour } = value;
+  if (typeof engineVersion !== 'string' || typeof kind !== 'string') return undefined;
+  if (!SHAPE_KINDS.includes(kind) || typeof recipe !== 'string' || !isRecord(call)) {
+    return undefined;
+  }
+  if (!isNumber(seed)) return undefined;
+  const knobs = readKnobs(value.knobs);
+  const palette = readNotePalette(value.palette);
+  return {
+    engineVersion,
+    kind: kind as BlockloomShapeKind,
+    recipe,
+    call,
+    seed,
+    ...(typeof colour === 'string' && HEX_COLOUR.test(colour) ? { colour } : {}),
+    ...(knobs === undefined ? {} : { knobs }),
+    ...(palette === undefined ? {} : { palette }),
+  };
+}
+
+/** Whether a note is a shape's (an item, a mask...) rather than a block face's. */
+export function isShapeNote(note: BlockloomNote | BlockloomShapeNote): note is BlockloomShapeNote {
+  return 'kind' in note && 'call' in note;
+}
+
 /**
- * A `blockloom` note's text as data, or `undefined` when it is not one. Notes written before
- * ADR 0140 (no `knobs` or `palette`) are read too; unknown fields are ignored.
+ * A `blockloom` note's text as data, or `undefined` when it is not one: a block face's note
+ * (notes written before ADR 0140, without `knobs` or `palette`, too) or a shape's (B950).
+ * Unknown fields are ignored.
  */
-export function readBlockloomNote(text: string): BlockloomNote | undefined {
+export function readBlockloomNote(text: string): BlockloomNote | BlockloomShapeNote | undefined {
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -556,6 +742,7 @@ export function readBlockloomNote(text: string): BlockloomNote | undefined {
     return undefined;
   }
   if (!isRecord(value)) return undefined;
+  if (typeof value.kind === 'string' && 'call' in value) return readShapeNote(value);
   const { engineVersion, prompt, materialId, modifiers, seed, face, finish, promptColor } = value;
   if (typeof engineVersion !== 'string' || typeof prompt !== 'string') return undefined;
   if (typeof materialId !== 'string' || !isStrings(modifiers) || !isNumber(seed)) return undefined;
@@ -567,6 +754,11 @@ export function readBlockloomNote(text: string): BlockloomNote | undefined {
       : undefined;
   const knobs = readKnobs(value.knobs);
   const palette = readNotePalette(value.palette);
+  const variant =
+    typeof value.variant === 'string' &&
+    (FACE_VARIANTS as readonly string[]).includes(value.variant)
+      ? (value.variant as FaceVariant)
+      : undefined;
   return {
     engineVersion,
     prompt,
@@ -576,6 +768,7 @@ export function readBlockloomNote(text: string): BlockloomNote | undefined {
     face: face as BlockloomNote['face'],
     finish: finish as Finish,
     ...(colour === undefined ? {} : { promptColor: colour }),
+    ...(variant === undefined ? {} : { variant }),
     ...(knobs === undefined ? {} : { knobs }),
     ...(palette === undefined ? {} : { palette }),
   };
@@ -587,7 +780,16 @@ export function readBlockloomNote(text: string): BlockloomNote | undefined {
  * hue (which MSM never changed before) and the effect colour its words or effects give (a
  * deepslate ore's colour, which the older note does not keep, is lost).
  */
-export function blockloomRedraw(note: BlockloomNote): BlockloomDrawing {
+export function blockloomRedraw(note: BlockloomNote | BlockloomShapeNote): BlockloomDrawing {
+  if (isShapeNote(note)) {
+    const palette = note.palette === undefined ? undefined : normalisePalette(note.palette);
+    return drawnShape(
+      note.recipe,
+      { kind: note.kind, options: note.call },
+      palette === undefined || palette.length === 0 ? undefined : palette,
+      note.knobs !== undefined,
+    );
+  }
   const knobs = note.knobs;
   const options: GenerateOptions = {
     ...(note.prompt === '' ? {} : { prompt: note.prompt }),
@@ -595,6 +797,7 @@ export function blockloomRedraw(note: BlockloomNote): BlockloomDrawing {
     size: 16,
     face: note.face,
     finish: note.finish,
+    ...(note.variant === undefined ? {} : { variant: note.variant }),
     recipe: {
       materialId: note.materialId,
       modifiers: [...note.modifiers],

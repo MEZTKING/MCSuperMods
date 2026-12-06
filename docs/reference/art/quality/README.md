@@ -1,12 +1,12 @@
 # Picture quality sheets
 
-The measured contact sheets of [ADR 0140](../../../adr/0140-block-picture-taste-loop-and-quality-report.md) D9: the 16 block slots MSM draws with Blockloom (the 15 of ADR 0135 D3 and the storage block, B945), and the 89 materials of `@blockloom/core`, with numbers. Everything here is drawn by the vendored core through MSM's adapter; no Minecraft texture is read (ADR 0092 D12). Blockloom only: MSM's own Classic drawer was removed (the user, 2026-12-06; [ADR 0141](../../../adr/0141-blockloom-is-the-only-drawer.md)), and its sheet `../sheet.png` went with it (B960). Last regenerated at the close B949 (2026-12-06): 550 cases, 116 numbers past a bound, all waived.
+The measured contact sheets of [ADR 0140](../../../adr/0140-block-picture-taste-loop-and-quality-report.md) D9: the 100 slots MSM draws with Blockloom (every slot but the lucky block since core 1.17.0, B950: 27 block faces, plants, items, worn layers and masks, the effect icon and particles; the 15 of ADR 0135 D3 and the storage block before it), and the 96 materials of `@blockloom/core` 1.17.0, with numbers. Everything here is drawn by the vendored core through MSM's adapter; no Minecraft texture is read (ADR 0092 D12). Blockloom only: MSM's own Classic drawer was removed (the user, 2026-12-06; [ADR 0141](../../../adr/0141-blockloom-is-the-only-drawer.md)), and its sheet `../sheet.png` went with it (B960). Last regenerated at B950 (2026-12-06, core 1.17.0): 676 cases, 147 numbers past a bound, all waived (the bounds of the block and material groups kept; what engine 2.0.0 moved waived under U24 to U26 of `docs/reference/blockloom-upstream.md`).
 
 - `recipes.png`: a row per Blockloom recipe in Ruby, Frost, Moss and Amber, then a 2 by 2 repeat in Moss to judge the seams.
 - `materials.png`: each material in its own colours on the side (S) and top (T) in the rugged, balanced and smooth finishes, the balanced side in the four theme colours, and its 2 by 2 repeat.
 - `report.md`: the cases past their threshold (each waived until a named brief fixes it), what moved since the goldens, and the worst ten per check.
 
-All pictures are seed 0 at 4x; the numbers are the worst over seeds 0 to 3 and every colour. How each check works and which cases it applies to: [`tools/art-quality/README.md`](../../../../tools/art-quality/README.md).
+All pictures are seed 0 at 4x (a picture larger than 16 by 16 shrunk to the tile, a particle's first frame); the numbers are the worst over seeds 0 to 3 and every colour. How each check works and which cases it applies to: [`tools/art-quality/README.md`](../../../../tools/art-quality/README.md).
 
 ## Reading the report
 

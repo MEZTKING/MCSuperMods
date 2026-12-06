@@ -53,7 +53,8 @@ function imageOf(data: Uint8Array, width: number, height: number): RgbaImage {
 
 /**
  * The reference of `slot` in `colour` (seed `seed`), at the recipe's own size (16 by 16 for items
- * and block faces), or `null` when the slot has no recipe.
+ * and block faces, the layer's own for a worn layer, the first frame of a particle), or `null`
+ * when the slot has no recipe.
  */
 export function drawnReference(
   slot: AiSlot | undefined,
@@ -66,8 +67,12 @@ export function drawnReference(
   try {
     const drawn = blockloomDrawing({ recipe, colour: rgb, seed });
     if (drawn !== undefined) {
-      const image = imageOf(drawn.data, 16, 16);
-      const png = encodePng(drawn.data, 16, 16, { blockloom: blockloomDrawingNote(drawn) });
+      // The first frame at the drawing's own size (a particle's first of four).
+      const frame = drawn.data.subarray(0, drawn.width * drawn.height * 4);
+      const image = imageOf(frame, drawn.width, drawn.height);
+      const png = encodePng(frame, drawn.width, drawn.height, {
+        blockloom: blockloomDrawingNote(drawn),
+      });
       return { image, png, recipe, by: 'blockloom' };
     }
     if (!artRecipeInfo(recipe).drawn) {

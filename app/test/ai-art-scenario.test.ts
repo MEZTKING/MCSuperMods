@@ -3,8 +3,8 @@
  * ADR 0141 D7, B961): "frost tools and a frost ore". The scripted model client drives
  * `runAssistant` in build mode with the real tool executor over a session with the built-in
  * plugins. The ore, its shard and five tools are written by hand and every picture comes from
- * `create_texture` with a recipe: the ore is Blockloom's drawing, the shard and the tools are
- * their slots' placeholders and their results say so. The test checks the run reports no errors
+ * `create_texture` with a recipe: Blockloom draws them all since core 1.17.0 (B950), and a
+ * recipe it cannot draw would be its slot's placeholder with a note. The test checks the run reports no errors
  * and applies the changeset as one undo step.
  */
 
@@ -182,7 +182,7 @@ function frostScript(mod: Json): AiModelScript {
 }
 
 describe('AI helper scenario: frost tools and a frost ore (build mode, Blockloom and placeholders)', () => {
-  it('draws the ore with Blockloom, places placeholders for the rest, and applies in one step', async () => {
+  it('draws the ore, the shard and the tools with Blockloom, and applies in one step', async () => {
     const fs = createMemoryFileSystem();
     const { session } = newSession(fs);
     await session.newProject({});
@@ -235,7 +235,7 @@ describe('AI helper scenario: frost tools and a frost ore (build mode, Blockloom
       .find((value) => value.counts !== undefined);
     expect(checks?.counts?.error).toBe(0);
 
-    // The ore is Blockloom's drawing; the shard and the tools are their slots' placeholders.
+    // Blockloom draws them all since core 1.17.0 (B950): the ore, the shard and the tools.
     const textures = [...results.values()]
       .map(
         (answer) =>
@@ -270,6 +270,8 @@ describe('AI helper scenario: frost tools and a frost ore (build mode, Blockloom
     }
     expect(textures.filter((texture) => texture.note === undefined).map((t) => t.recipe)).toEqual([
       'ore',
+      'gem',
+      ...TOOLS,
     ]);
     // Two frost tools of different kinds never share a picture, nor do two seeds of one.
     expect(

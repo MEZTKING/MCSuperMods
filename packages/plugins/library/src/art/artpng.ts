@@ -23,6 +23,7 @@ import {
 } from '../assets/png';
 import {
   type BlockloomNote,
+  type BlockloomShapeNote,
   blockloomDrawing,
   blockloomDrawingNote,
   blockloomDraws,
@@ -139,7 +140,15 @@ export function artPng(pattern: PlaceholderPattern, options: ArtPngOptions = {})
     detail: options.detail,
     seed: options.seed,
   });
-  return encodePng(pixels.data, pixels.width, pixels.height, textOf(pixels));
+  // A particle's frames: the one `options.frame` asks for, as the placeholder gives.
+  const size = pixels.width * pixels.height * 4;
+  const frame = Math.min(pixels.frames - 1, Math.max(0, Math.trunc(options.frame ?? 0)));
+  return encodePng(
+    pixels.data.subarray(frame * size, (frame + 1) * size),
+    pixels.width,
+    pixels.height,
+    textOf(pixels),
+  );
 }
 
 /** The `tEXt` keyword of a Blockloom picture's note (ADR 0135 D8). */
@@ -174,7 +183,8 @@ export interface ClassicArtNote {
 export type ArtNote =
   | {
       readonly engine: 'blockloom';
-      readonly note: BlockloomNote;
+      /** A block face's note, or since B950 a shape's (an item, a mask, a particle). */
+      readonly note: BlockloomNote | BlockloomShapeNote;
       /** Absent for a plain look's note and notes written before ADR 0140. */
       readonly knobs?: BlockloomKnobs | undefined;
       readonly palette?: ArtPalette | undefined;
@@ -201,6 +211,7 @@ export function artVariantPixels(look: ArtVariantLook): ArtPixels {
   const drawn = blockloomDrawing({
     recipe: look.recipe,
     colour: look.colour ?? DEFAULT_COLOUR,
+    accent: look.accent,
     detail: look.detail,
     finish: look.finish,
     seed: look.seed,
@@ -220,6 +231,27 @@ export function artVariantPixels(look: ArtVariantLook): ArtPixels {
 export function artVariantPng(look: ArtVariantLook): Uint8Array {
   const pixels = artVariantPixels(look);
   return encodePng(pixels.data, pixels.width, pixels.height * pixels.frames, textOf(pixels));
+}
+
+/**
+ * A Draw dialog variant as one byte-stable PNG a frame (a particle's four frames as four
+ * pictures, as the Particle Studio keeps them); one PNG, the bytes of {@link artVariantPng},
+ * for a recipe of one frame.
+ */
+export function artVariantFramePngs(look: ArtVariantLook): Uint8Array[] {
+  const pixels = artVariantPixels(look);
+  if (pixels.frames <= 1) {
+    return [encodePng(pixels.data, pixels.width, pixels.height, textOf(pixels))];
+  }
+  const size = pixels.width * pixels.height * 4;
+  return Array.from({ length: pixels.frames }, (_, frame) =>
+    encodePng(
+      pixels.data.subarray(frame * size, (frame + 1) * size),
+      pixels.width,
+      pixels.height,
+      textOf(pixels),
+    ),
+  );
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -326,5 +358,7 @@ export function readArtNote(png: Uint8Array): ArtNote | undefined {
 export function redrawArtNote(note: ArtNote): Uint8Array | undefined {
   if (note.engine !== 'blockloom') return undefined;
   const drawn = blockloomRedraw(note.note);
-  return encodePng(drawn.data, 16, 16, { [BLOCKLOOM_NOTE_KEYWORD]: blockloomDrawingNote(drawn) });
+  return encodePng(drawn.data, drawn.width, drawn.height * drawn.frames, {
+    [BLOCKLOOM_NOTE_KEYWORD]: blockloomDrawingNote(drawn),
+  });
 }

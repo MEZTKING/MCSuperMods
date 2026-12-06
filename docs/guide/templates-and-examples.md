@@ -10,7 +10,7 @@ MCSuperMods ships three kinds of ready-made content. All of it is checked in CI:
 
 Templates come from the resource pack, data pack, structures, worldgen, blocks and items, entities, models and animations, scripting, rules and games plugins, starters and examples from the built-in library plugin. Third-party plugins can add their own through the same plugin API ([ADR 0020](https://github.com/MEZTKING/MCSuperMods/blob/main/docs/adr/0020-templates-starters-examples.md)).
 
-No starter or example contains Mojang files. Textures are small pictures that Blockloom draws for block faces, with a plain placeholder in your colour for the rest ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)); the music disc plays a track from your own copy of the game.
+No starter or example contains Mojang files. Textures are small pictures that Blockloom draws, with a plain placeholder in your colour for the few it cannot draw ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)); the music disc plays a track from your own copy of the game.
 
 ## Element templates
 

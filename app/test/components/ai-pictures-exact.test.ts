@@ -13,6 +13,7 @@ import {
   dominantColour,
   hueDistance,
   MIN_GAPS_KEPT,
+  MIN_MARKS_KEPT,
   maskOverlap,
 } from '../../src/renderer/src/components/ai-pictures/checks';
 import {
@@ -141,7 +142,10 @@ describe('the checks', () => {
     const lumpy = checkPicture(blob(GOLD), { reference: chestplate, colour: GOLD });
     expect(lumpy.ok).toBe(false);
     expect(lumpy.failures).toContain('shape');
-    expect(lumpy.gaps).toBeLessThan(MIN_GAPS_KEPT);
+    // Blockloom's chestplate (B950) has a narrow neck, so the blob keeps half its gaps; it shares
+    // few of the drawing's marks.
+    expect(lumpy.gaps).toBeLessThanOrEqual(MIN_GAPS_KEPT);
+    expect(lumpy.marks).toBeLessThan(MIN_MARKS_KEPT);
     expect(checkWords(lumpy, 'chestplate', 'golden')).toBe('did not look like a chestplate');
     // The same outline in another gold: passes.
     const own = drawing('chestplate', [240, 196, 60]);
@@ -284,17 +288,17 @@ describe('the reference under ADR 0141 (Blockloom is the only drawer)', () => {
     expect(pngTextEntries(planks?.png ?? new Uint8Array()).blockloom).toBeDefined();
   });
 
-  it('a sword is its placeholder pattern in the asked colour, with no note', () => {
+  it('a sword is Blockloom’s drawing too since core 1.17.0 (B950), with its note', () => {
     const sword = drawnReference(slotOf('sun_sword', 'tool'), GOLD);
     expect(sword?.recipe).toBe('sword');
-    expect(sword?.by).toBe('placeholder');
-    expect([...(sword?.image.data ?? [])]).toEqual([
+    expect(sword?.by).toBe('blockloom');
+    expect([...(sword?.image.data ?? [])]).not.toEqual([
       ...placeholderPixels('sword', { colour: [...GOLD] as [number, number, number] }),
     ]);
-    expect(pngTextEntries(sword?.png ?? new Uint8Array())).toEqual({});
+    expect(pngTextEntries(sword?.png ?? new Uint8Array()).blockloom).toBeDefined();
   });
 
-  it('Make with AI on a sword sends the placeholder and still checks the outline', async () => {
+  it('Make with AI on a sword sends Blockloom’s drawing and still checks the outline', async () => {
     const sword = drawnReference(slotOf('sun_sword', 'tool'), GOLD);
     if (sword === null) throw new Error('no sword reference');
     const round = { prompt: 'golden sun sword', style: 'item' as const, size: 16, count: 4 };
@@ -310,7 +314,11 @@ describe('the reference under ADR 0141 (Blockloom is the only drawer)', () => {
     });
     expect(platform.requests[0]?.reference).toEqual(rasterOf(sword.image));
     expect(failed.candidates).toEqual([]);
-    expect(failed.rejected[0]?.words).toBe('did not look like a sword');
+    // Blockloom's sword has a brown handle, so the pictures are held to the drawing's own hue
+    // (B950): the golden blob fails on both counts.
+    expect(failed.rejected[0]?.words).toBe(
+      'did not look like a sword and was not in the asked colour',
+    );
     expect(failed.fallback?.image).toBe(sword.image);
 
     const answered = fakePictures();

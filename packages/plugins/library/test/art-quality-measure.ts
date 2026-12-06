@@ -18,10 +18,12 @@ import {
   listMaterials,
   type PromptColor,
 } from '@blockloom/core';
+import { blockloomShapeKind, keepsFixedGreys } from '../src/art/blockloom/shapes';
 import {
   BLOCKLOOM_ENGINE_VERSION,
   BLOCKLOOM_RECIPE_IDS,
   blockloomDrawing,
+  blockloomDrawsFace,
   blockloomOptions,
   colourTint,
 } from '../src/art/blockloom/style';
@@ -60,18 +62,38 @@ export type QualityEngine = 'blockloom' | 'material';
 
 /**
  * The families of MSM's block recipes (ADR 0140 D3's: stone, earth, wood, ore, leaves and
- * plants, other). The core's materials keep the core's own nine groups.
+ * plants, other) and, since core 1.17.0 (B950), one family for each kind of shape Blockloom
+ * draws: items, plant sprites, worn layers (`worn`), masks, the effect icon and particles. The
+ * core's materials keep the core's own groups.
  */
-export type RecipeFamily = 'stone' | 'earth' | 'wood' | 'ore' | 'plants' | 'other';
+export type RecipeFamily =
+  | 'stone'
+  | 'earth'
+  | 'wood'
+  | 'ore'
+  | 'plants'
+  | 'other'
+  | 'item'
+  | 'plant'
+  | 'worn'
+  | 'mask'
+  | 'icon'
+  | 'particle';
 
 const FAMILY_OF_RECIPE: Readonly<Partial<Record<ArtRecipeId, RecipeFamily>>> = Object.freeze({
   plain: 'stone',
   stone: 'stone',
   cobblestone: 'stone',
+  polished_stone: 'stone',
   bricks: 'stone',
+  pillar_side: 'stone',
+  pillar_top: 'stone',
+  block_front: 'stone',
   ore: 'ore',
   deepslate_ore: 'ore',
   block: 'other',
+  portal: 'other',
+  portal_frame: 'other',
   dirt: 'earth',
   grass_top: 'earth',
   grass_side: 'earth',
@@ -80,11 +102,28 @@ const FAMILY_OF_RECIPE: Readonly<Partial<Record<ArtRecipeId, RecipeFamily>>> = O
   planks: 'wood',
   bark: 'wood',
   log_top: 'wood',
+  stripped_log: 'wood',
+  stripped_log_top: 'wood',
+  door_top: 'wood',
+  door_bottom: 'wood',
+  trapdoor: 'wood',
   leaves: 'plants',
 });
 
-/** The family of one of MSM's Blockloom recipes (`other` for any recipe added later). */
+/** The family of each kind of shape (B950): a skin is a worn layer. */
+const FAMILY_OF_SHAPE: Readonly<Record<string, RecipeFamily>> = Object.freeze({
+  item: 'item',
+  plant: 'plant',
+  skin: 'worn',
+  mask: 'mask',
+  icon: 'icon',
+  particle: 'particle',
+});
+
+/** The family of one of MSM's Blockloom recipes (`other` for any face added later). */
 export function recipeFamily(recipe: string): RecipeFamily {
+  const shape = blockloomShapeKind(recipe);
+  if (shape !== undefined) return FAMILY_OF_SHAPE[shape] ?? 'other';
   return FAMILY_OF_RECIPE[recipe as ArtRecipeId] ?? 'other';
 }
 
@@ -92,6 +131,8 @@ export function recipeFamily(recipe: string): RecipeFamily {
 const SIDE_OF_TOP: Readonly<Partial<Record<ArtRecipeId, ArtRecipeId>>> = Object.freeze({
   grass_top: 'grass_side',
   log_top: 'bark',
+  pillar_top: 'pillar_side',
+  stripped_log_top: 'stripped_log',
 });
 
 /**
@@ -283,10 +324,12 @@ function blockloomCases(): QualityCase[] {
       ...(side === undefined ? {} : { side: `blockloom/${side}` }),
       colours: QUALITY_COLOURS,
       // Measured where MSM passes Blockloom a tint: not for an ore (the colour picks the ore)
-      // nor for a grass side (its fringe takes the colour's hue and its dirt stays brown, B945;
-      // the side is measured against its top instead).
+      // nor for a grass side (its dirt stays brown, B945; the side is measured against its top
+      // instead). A shape is drawn in the colour asked, but for the masks of fixed greys (the
+      // banner, shield and trims, B950).
       tinted: (colour) => {
         if (recipe === 'grass_side') return false;
+        if (!blockloomDrawsFace(recipe)) return !keepsFixedGreys(recipe);
         const options = blockloomOptions({ recipe, colour: colour.rgb });
         const asked = options?.recipe;
         return typeof asked === 'object' && 'promptColor' in asked;
@@ -298,7 +341,12 @@ function blockloomCases(): QualityCase[] {
           seed,
         });
         if (drawn === undefined) throw new Error(`Blockloom does not draw ${recipe}.`);
-        return rgbaImage(info.width, info.height, drawn.data);
+        // The first frame of a particle; every other drawing is one frame.
+        return rgbaImage(
+          drawn.width,
+          drawn.height,
+          drawn.data.subarray(0, drawn.width * drawn.height * 4),
+        );
       },
     };
   });

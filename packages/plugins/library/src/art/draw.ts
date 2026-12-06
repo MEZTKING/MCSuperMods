@@ -1,6 +1,7 @@
 /**
  * Drawing a look (ADR 0141 D3): Blockloom draws the block faces it has a material for (ADR
- * 0135), and every other slot gets its placeholder in the look's colours: the slot's own
+ * 0135) and, since core 1.17.0 (B950), items, plants, worn layers, masks, the effect icon and
+ * particles; every other slot gets its placeholder in the look's colours: the slot's own
  * layout where it has one, else its placeholder pattern, repeated over the slot when the slot
  * is larger (the boat bodies). Output is a pure function of the look: no `Math.random`, no
  * clock, no locale.
@@ -55,10 +56,12 @@ export function artPixels(look: ArtLook): ArtPixels {
   const entry = artRecipe(look.recipe);
   const { width, height, frames } = entry.info;
   const colour = look.colour ?? DEFAULT_COLOUR;
-  // ADR 0135 D3, ADR 0141 D3: Blockloom draws the whole tiling block faces it has a material for.
+  // ADR 0135 D3, ADR 0141 D3, B950: Blockloom draws the block faces it has a material for and
+  // the items, plants, layers, masks, icon and particles of core 1.17.0.
   const drawn = blockloomDrawing({
     recipe: look.recipe,
     colour,
+    accent: look.accent,
     detail: look.detail,
     finish: look.finish,
     seed: look.seed,

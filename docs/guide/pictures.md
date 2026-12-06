@@ -1,23 +1,25 @@
 # Drawing pictures
 
-MCSuperMods draws block pictures for you with **Blockloom**, a texture maker made alongside MCSuperMods and built into it, so it works offline, without a key and without Blockloom itself. Blockloom draws the faces of blocks: stone, cobblestone, bricks, ores, storage blocks, dirt, grass, sand, gravel, planks, logs and leaves. Every other picture (items, tools, armour, mob skins, plants, crops, doors, particles, patterns) gets a plain placeholder in your colour for now, which you replace with a picture of your own, your painting, **Picture to texture**, **Start from a Minecraft texture** or **Make with AI** ([When Blockloom can't draw it](#blockloom-cant-draw-this-yet)).
+MCSuperMods draws pictures for you with **Blockloom**, a texture maker made alongside MCSuperMods and built into it, so it works offline, without a key and without Blockloom itself. Blockloom draws block faces (stone, cobblestone, polished stone, bricks, pillars, ores, storage blocks, machine fronts, dirt, grass, sand, gravel, planks, logs and stripped logs, doors, trapdoors, leaves and portals), plants (saplings, crops, vines, cane, lichen, dripleaf, flower pots), items (tools, weapons, gems, ingots, food, armour, bows and crossbows in each state, shields, boats and the rest), worn pictures (armour and horse and wolf armour layers, trims, banner and shield patterns, glider wings, pot faces, boat bodies and the villager's robe), the effect icon and particles. Only the lucky block and a few kinds of plant (cave vine tips and berries, cactus, bamboo, the dripleaf's top and stem), the chest boat, the robe's sash and a rough storage block get a plain placeholder in your colour, which you replace with a picture of your own, your painting, **Picture to texture**, **Start from a Minecraft texture** or **Make with AI** ([When Blockloom can't draw it](#blockloom-cant-draw-this-yet)). Mob skins have no **Draw it for me** yet.
 
 The pictures are Blockloom's own drawings. They are never copied, traced, recoloured or learned from Minecraft's textures, and no Minecraft picture is read to make them. See [Limits](#limits) for what drawing does not do.
 
 ## Draw a picture
 
-**Draw it for me** sits beside **Make it with AI** on a picture field that Blockloom can draw: a 16 by 16 block face. You find it on:
+**Draw it for me** sits beside **Make it with AI** on a picture field that Blockloom can draw: a block face, a plant, an item, a worn layer, the effect icon or a particle, at its own size. You find it on:
 
-- the **Creator's** picture fields for those blocks (a stone, an ore, planks and so on);
-- the **Block Studio**'s picture rows and texture slots;
+- the **Creator's** picture fields (a stone, an ore, planks, a sword, a gem and so on);
+- the **Block Studio**'s and **Item Studio**'s picture rows and texture slots;
+- the **Particle Studio**, where the four drawn frames become the particle's frames in one undo step;
+- the **Villager look Studio**, for the villager's and the zombie villager's clothes (a robe);
 - the **texture painter**, where a pick replaces the picture on the canvas as one painter step;
-- **New texture…** for a block, under **Start from** ([New texture from a drawn picture](#new-texture-from-a-drawn-picture)).
+- **New texture…** for a block, an item, an armour layer, leggings or an effect icon, under **Start from** ([New texture from a drawn picture](#new-texture-from-a-drawn-picture)).
 
 Once a key for AI pictures is set, the **Draw it for me** window also offers **Make it with AI instead**.
 
 The window says "Blockloom draws it here, without a key or the internet. You can paint over it afterwards." and asks for a **Colour**, then shows **eight variations**. **Describe it** and **Match my picture** sit between the two. Its **More options** asks the rest:
 
-- **What is it?** Tiles with a small picture and a name for each block face Blockloom draws: the plain block, stone, cobblestone, bricks, an ore (on stone or deepslate), a storage block, dirt, the grass top and side, sand, gravel, planks, a log's bark and its cut end, and leaves. The tile that matches the field's name is chosen to begin with.
+- **What is it?** Tiles with a small picture and a name for each picture Blockloom draws at the field's size: for a block, the block faces and the plants; for an item, the items; for a particle, the four particles. The tile that matches the field's name is chosen to begin with.
 - **Colour.** A colour well, ten theme swatches (Ruby, Frost, Ember, Moss, Sky, Void, Sun, Coral, Amber and Storm, the same ones Surprise me uses) and, where the field knows it, **The thing's colour**. In the Creator the field knows the colour you gave the thing, and the window starts on it.
 - **Finish**, for a storage block: **Gem** or **Metal**.
 - **Detail**: **Smooth**, **Normal** or **Rough**, Blockloom's finish from smooth to rugged.
@@ -26,13 +28,13 @@ Click a variation, then **Use this picture**. **New looks** shows eight more; **
 
 ### Describe it
 
-**Describe it** is a box for a few words about the block. The variations follow your words as you type:
+**Describe it** is a box for a few words about a block face (it is not offered for items, plants, worn pictures, icons or particles, which Blockloom draws from their shape and colours). The variations follow your words as you type:
 
 - **Name a block** to draw that block instead: stone, cobblestone, deepslate, gravel, bricks, stone bricks, nether bricks, mud bricks, obsidian, dirt, grass, sand, snow, ice, moss, planks, log, leaves, netherrack, end stone, prismarine, terracotta, glass or stained glass, wool and concrete in the sixteen colours, iron, gold, diamond, emerald, redstone, lapis, netherite or copper blocks (copper also exposed, weathered or oxidized), or a gold, diamond, redstone, emerald, copper or lapis ore. A named block brings its own colours.
 - **Add effects**: mossy (or overgrown), cracked, glowing, frosted (or icy), ancient (or weathered), charred (or burnt), gilded, flecks (or veins), crystals (or gems), wet and flowers. Several can go together.
 - **Name a colour**: a colour next to crystals, gems, veins, flecks or glow colours them ("tiny cyan crystals"); any other colour tints the whole block ("blue stone").
 
-For example "mossy cobblestone with cyan crystals", "cracked deepslate with glowing amber veins" or "frosted oak planks". Words that name nothing leave the picture as it is. **Colour** tints the block; a grey keeps the block's own colours, a grass side keeps its own dirt, an ore's colour chooses which ore is drawn (cyan a diamond-like ore, red a redstone-like one), and a deepslate ore gets crystals and flecks in the colour.
+For example "mossy cobblestone with cyan crystals", "cracked deepslate with glowing amber veins" or "frosted oak planks". Words that name nothing leave the picture as it is. **Colour** tints the picture; a grey keeps a block's own colours, a grass side keeps its own dirt, an ore's colour chooses which ore is drawn (cyan a diamond-like ore, red a redstone-like one, on stone or on deepslate). Banner and shield patterns and armour trims are drawn in the fixed greys the game dyes, whatever the colour.
 
 Each picture keeps a note inside its PNG file of the words, block, seed, Blockloom's version and the colours it was drawn with, so it can be drawn again the same way, even in someone else's copy of your mod. Minecraft ignores the note.
 
@@ -68,18 +70,18 @@ The picture itself is not kept, only its colours. **Keep these colours in my sty
 
 ## Blockloom can't draw this yet
 
-Blockloom cannot draw a sword, any other item, a mob skin or a particle yet. Where it cannot draw a picture, the field has no **Draw it for me** and says "Blockloom can't draw this yet." with the ways that remain:
+Blockloom cannot draw the lucky block or a mob skin yet, nor a few kinds of plant (see the list below). Where it cannot draw a picture, the field has no **Draw it for me** and says "Blockloom can't draw this yet." with the ways that remain:
 
 - **Make it with AI** with your own key ([AI pictures](ai-pictures.md)). It starts from the slot's placeholder, which gives the shape but no shading.
 - **Choose picture…**, or paint it yourself in the texture painter.
 - **Picture to texture** turns a picture of your own into a texture ([Picture to texture](creator.md#picture-to-texture)).
 - **Start from a Minecraft texture** begins from one of the textures of your own Minecraft ([Start from a Minecraft texture](#start-from-a-minecraft-texture)).
 
-This is the case for items (swords, gems, ingots, food, spawn eggs, bows and the rest), worn pictures (armour layers, trims, glider wings, banner and pot patterns), mob skins, the effect icon, particle frames, villager looks, and blocks such as polished stone, pillars, doors, trapdoors, saplings, crops, portals, plants and pots. Flows, starters, examples and Surprise me give those slots a plain placeholder pattern in your colour, so they look plainer than the blocks next to them. When Blockloom learns to draw more, **Draw it for me** comes back on those fields.
+This is the case for the lucky block, mob skins, the cave vine's tip and berries, cactus, bamboo, the dripleaf's top and stem, the chest boat, the villager robe's sash and a rough storage block. Flows, starters, examples and Surprise me give those slots a plain placeholder in your colours.
 
 ## Where the pictures come from
 
-The Creator, starters, examples, Surprise me, Try it's ground (when your Minecraft folder is not set up) and the AI helper draw block faces with Blockloom and put a placeholder everywhere else, in the same way as the fields above. Each picture is decided by what it is, its colours, finish, detail and a number called the seed. The same choices always give the same picture, and a different seed gives a different one. Creator flows and examples pick a seed from the picture's own path, so two blocks in one project differ, and the same project always draws the same pictures. Nothing is stored in the project but the PNG.
+The Creator, starters, examples, Surprise me, Try it's ground (when your Minecraft folder is not set up) and the AI helper draw every picture Blockloom draws (block faces, plants, items, worn pictures, the effect icon, particles and, in the Painting flow, the painting's landscape) and put a placeholder everywhere else, in the same way as the fields above. Each picture is decided by what it is, its colours, finish, detail and a number called the seed. The same choices always give the same picture, and a different seed gives another.
 
 ## Removed on 2026-12-06
 
@@ -91,7 +93,7 @@ MCSuperMods used to have its own, simpler drawing style beside Blockloom. It was
 
 ### Particle frames
 
-**Draw frames…** in the Particle Studio was removed on 2026-12-06 for the same reason. Add your own frames with **New picture**, start from a Minecraft texture or make them with AI ([Particles](particles.md#pictures)).
+**Draw frames…** in the Particle Studio was removed on 2026-12-06 for the same reason. Since Blockloom draws particles, the Particle Studio has **Draw it for me** again: the four drawn frames become the particle's frames in one undo step. You can still add your own frames with **New picture**, start from a Minecraft texture or make them with AI ([Particles](particles.md#pictures)).
 
 ### Block picture style
 
@@ -99,7 +101,7 @@ MCSuperMods used to have its own, simpler drawing style beside Blockloom. It was
 
 ## New texture from a drawn picture
 
-**New texture…** (the brush beside the namespace's assets heading) asks **Start from**: **Blank**, or **Drawn picture** for a block. With a drawn picture the button reads **Draw…**; you pick the look in the same window, and the picture opens in the texture painter to change before you **Save**. Any other kind of texture says "Blockloom can't draw this yet." and starts blank, from a Minecraft texture or, with a key, from AI. Paintings start blank: "Paintings start blank."
+**New texture…** (the brush beside the namespace's assets heading) asks **Start from**: **Blank**, or **Drawn picture** for a block, an item, an armour layer, leggings or an effect icon. With a drawn picture the button reads **Draw…**; you pick the look in the same window, and the picture opens in the texture painter to change before you **Save**. A mob skin or a painting larger than one block says "Blockloom can't draw this yet." and starts blank, from a Minecraft texture or from AI.
 
 ## Start from a Minecraft texture
 
@@ -121,13 +123,13 @@ The resource pack export and **Install** carry your picture; turn the pack on in
 
 ## Draw it for me
 
-On a block face Blockloom draws, **Draw it for me** draws it: pick the **Colour**, pick one of the eight variations and **Use this picture**. The mod's own blocks are already drawn when you make them ([Plain words and More options](more-options.md)); this is for choosing another look afterwards.
+On a picture Blockloom draws, **Draw it for me** draws it: pick the **Colour**, pick one of the eight variations and **Use this picture**. The mod's own things are already drawn when you make them ([Plain words and More options](more-options.md)); this is for choosing another look afterwards.
 
 ## Drawing, painting, Picture to texture and Make with AI
 
 Five ways to get a picture, which you can mix:
 
-- **Draw it for me** makes a block face with Blockloom. It works offline and costs nothing.
+- **Draw it for me** makes a block face, plant, item, worn picture, icon or particle with Blockloom. It works offline and costs nothing.
 - **Paint this texture** (the texture editor) changes any picture pixel by pixel. Paint over a drawn picture or a placeholder to make it yours ([Replacing the placeholders](creator.md#replacing-the-placeholders)).
 - **Start from a Minecraft texture** begins from one of the textures of your own Minecraft ([Start from a Minecraft texture](#start-from-a-minecraft-texture)).
 - **Picture to texture** turns a picture of your own into a texture ([Picture to texture](creator.md#picture-to-texture)). It does not make the picture look like Minecraft.
@@ -135,17 +137,17 @@ Five ways to get a picture, which you can mix:
 
 ## Limits
 
-- **Blockloom draws block faces only.** About 86 of the 101 kinds of picture have no drawing yet: all items, worn pictures, mob skins, the effect icon, particles and many blocks (see [Blockloom can't draw this yet](#blockloom-cant-draw-this-yet)). They get a plain placeholder until Blockloom supports them.
-- **Flows and examples look plainer** where they used to have drawn items, skins and furniture pictures; the Showcase's item and mob cards show placeholders.
-- **Make with AI starts from a placeholder** for pictures Blockloom cannot draw, so it gets the shape but not the shading to start from.
+- **Not everything yet.** 100 of the 101 kinds of picture are drawn; the lucky block, mob skins and a few finishes (see [Blockloom can't draw this yet](#blockloom-cant-draw-this-yet)) get a plain placeholder until Blockloom supports them.
+- **Armour covers the face.** Blockloom's armour layer paints the whole helmet front and the whole leg for boots, so a worn helmet hides the player's face; paint the face opening clear if you need it.
+- **Make with AI starts from a placeholder** for the pictures Blockloom cannot draw, so it gets the shape but not the shading to start from.
 - **My style learns by simple counting.** It leans towards the settings and colours you liked; it does not invent new kinds of block.
 - **Match my picture takes colours, not shapes.** The block keeps its own pattern; only its colours come from your picture.
 - **Blockloom takes one colour at a time.** Richer colour control waits on Blockloom itself.
-- **My style is only for block faces Blockloom draws.**
+- **Describe it is only for block faces.** My style and Match my picture work on everything Blockloom draws; words steer only block faces.
 - **The checks measure, they do not judge.** MCSuperMods measures each Blockloom picture (colours, light and dark, seams, speckle) to catch a picture that gets worse; whether it looks good is still for your eyes.
 - **Vanilla-like, not vanilla.** Drawn pictures are in a similar style, not the same pixels: the drawing never copies, recolours or learns from Minecraft's textures. To start from Minecraft's own picture, use [Start from a Minecraft texture](#start-from-a-minecraft-texture), which reads it from your own game when you ask.
 - **Nothing is redrawn by itself.** Projects you made before keep their pictures. Only what flows make from now on is drawn, and **Draw it for me** or **Edit in Creator** redraws one on request.
-- **16 by 16 only.** Blockloom draws 16 by 16 block faces, the size of Minecraft's own. There are no high-resolution drawn pictures.
+- **Minecraft's sizes only.** Blockloom draws each picture at the size Minecraft uses for it (16 by 16 blocks and items, 64 by 32 armour, 8 by 8 particles and so on). There are no high-resolution drawn pictures.
 
 ## Where next
 

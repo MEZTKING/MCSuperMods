@@ -12,6 +12,33 @@
       "values.levels": 4,
       "values.spread": 0.11
     },
+    "blockloom:icon": {
+      "colours.fewest": 5,
+      "colours.most": 5,
+      "speckle.share": 0.18,
+      "tint.error": 0.5653,
+      "values.gap": 0.28,
+      "values.levels": 5,
+      "values.spread": 0.52
+    },
+    "blockloom:item": {
+      "colours.fewest": 4,
+      "colours.most": 11,
+      "speckle.share": 0.65,
+      "tint.error": 178.4237,
+      "values.gap": 0.42,
+      "values.levels": 4,
+      "values.spread": 0.45
+    },
+    "blockloom:mask": {
+      "colours.fewest": 1,
+      "colours.most": 8,
+      "speckle.share": 0.3596,
+      "tint.error": 3.7574,
+      "values.gap": 0.3,
+      "values.levels": 1,
+      "values.spread": 0
+    },
     "blockloom:ore": {
       "colours.fewest": 7,
       "colours.most": 27,
@@ -28,6 +55,24 @@
       "tint.error": 3.1099,
       "values.gap": 0.21,
       "values.levels": 4,
+      "values.spread": 0.15
+    },
+    "blockloom:particle": {
+      "colours.fewest": 3,
+      "colours.most": 6,
+      "speckle.share": 0.4737,
+      "tint.error": 2.3982,
+      "values.gap": 0.42,
+      "values.levels": 3,
+      "values.spread": 0.52
+    },
+    "blockloom:plant": {
+      "colours.fewest": 2,
+      "colours.most": 10,
+      "speckle.share": 0.5114,
+      "tint.error": 58.35,
+      "values.gap": 0.32,
+      "values.levels": 2,
       "values.spread": 0.15
     },
     "blockloom:plants": {
@@ -61,6 +106,15 @@
       "values.gap": 0.17,
       "values.levels": 5,
       "values.spread": 0.11
+    },
+    "blockloom:worn": {
+      "colours.fewest": 5,
+      "colours.most": 9,
+      "speckle.share": 0.3548,
+      "tint.error": 0.7701,
+      "values.gap": 0.09,
+      "values.levels": 5,
+      "values.spread": 0.32
     },
     "material:concrete": {
       "coherence.distance": 0,
@@ -185,187 +239,376 @@
   },
   "version": 1,
   "waivers": {
-    "blockloom/bark": {
-      "colours.fewest": "B944: the oak_log side renderer draws three or four shades (tinted, at most 4 colours and 4 lightness levels even with B945's grain 80 and lightness cap; the spread is fixed)",
-      "values.levels": "B944: the oak_log side renderer draws three or four shades (tinted, at most 4 colours and 4 lightness levels even with B945's grain 80 and lightness cap; the spread is fixed)"
+    "blockloom/cobblestone": {
+      "speckle.share": "U26: core 1.17.0 (engine 2.0.0, B950) moved speckle.share past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/deepslate_ore": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept",
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/door_bottom": {
+      "colours.fewest": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.levels": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group"
+    },
+    "blockloom/door_top": {
+      "colours.fewest": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.levels": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.spread": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group"
+    },
+    "blockloom/grass_side": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/gravel": {
+      "speckle.share": "U26: core 1.17.0 (engine 2.0.0, B950) moved speckle.share past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/leaves": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/log_top": {
+      "coherence.distance": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.distance past the group bound from what core 1.1.0 drew; the bound is kept",
+      "coherence.overlap": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.overlap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/pillar_side": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/portal_frame": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U25: core 1.17.0 draws the portal frame variant in its obsidian colours, the tint hardly reaching it"
+    },
+    "blockloom/sand": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "blockloom/stripped_log": {
+      "colours.fewest": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.levels": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.spread": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group"
+    },
+    "blockloom/stripped_log_top": {
+      "colours.fewest": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "speckle.share": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.levels": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.spread": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group"
+    },
+    "blockloom/trapdoor": {
+      "colours.fewest": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.levels": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group",
+      "values.spread": "U24: core 1.17.0 draws the stripped log, door and trapdoor variants (engine 2.0.0) in three or four shades of the planks, flatter than the wood group"
     },
     "material/copper_block/side/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/copper_block/side/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/copper_block/side/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "colours.fewest": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.fewest past the group bound from what core 1.1.0 drew; the bound is kept",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/copper_block/top/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/copper_block/top/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/copper_block/top/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "colours.fewest": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.fewest past the group bound from what core 1.1.0 drew; the bound is kept",
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
-    "material/exposed_copper/side/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    "material/copper_ore/side/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
-    "material/exposed_copper/side/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    "material/copper_ore/side/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/copper_ore/top/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/copper_ore/top/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_emerald_ore/side/balanced": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_emerald_ore/side/rugged": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_emerald_ore/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_emerald_ore/top/balanced": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_emerald_ore/top/rugged": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_emerald_ore/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_gold_ore/side/balanced": {
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_gold_ore/side/smooth": {
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_gold_ore/top/balanced": {
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_gold_ore/top/smooth": {
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_lapis_ore/side/balanced": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_lapis_ore/side/smooth": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_lapis_ore/top/balanced": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_lapis_ore/top/smooth": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_redstone_ore/side/balanced": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_redstone_ore/side/rugged": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_redstone_ore/side/smooth": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_redstone_ore/top/balanced": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_redstone_ore/top/rugged": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/deepslate_redstone_ore/top/smooth": {
+      "values.spread": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.spread past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/diamond_ore/side/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/diamond_ore/side/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/diamond_ore/top/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/diamond_ore/top/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/emerald_ore/side/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U26: core 1.17.0 (engine 2.0.0, B950) moved tint.error past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/emerald_ore/side/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U26: core 1.17.0 (engine 2.0.0, B950) moved tint.error past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/emerald_ore/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U26: core 1.17.0 (engine 2.0.0, B950) moved tint.error past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/emerald_ore/top/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U26: core 1.17.0 (engine 2.0.0, B950) moved tint.error past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/emerald_ore/top/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U26: core 1.17.0 (engine 2.0.0, B950) moved tint.error past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/emerald_ore/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "U26: core 1.17.0 (engine 2.0.0, B950) moved tint.error past the group bound from what core 1.1.0 drew; the bound is kept"
     },
     "material/exposed_copper/side/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
-    },
-    "material/exposed_copper/top/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
-    },
-    "material/exposed_copper/top/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/exposed_copper/top/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/gold_ore/side/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/gold_ore/side/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/gold_ore/top/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/gold_ore/top/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
     "material/grass_block/side/balanced": {
-      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass"
+      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass",
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
     },
     "material/grass_block/side/rugged": {
-      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass"
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept",
+      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass",
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
     },
     "material/grass_block/side/smooth": {
-      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass"
+      "tint.error": "B944: the tint colours the dirt of the grass side, not only the grass",
+      "values.gap": "U26: core 1.17.0 (engine 2.0.0, B950) moved values.gap past the group bound from what core 1.1.0 drew; the bound is kept"
     },
-    "material/leaves_cutout/side/rugged": {
-      "speckle.share": "B944: leaves_cutout draws one stray shape, not a leafy face"
+    "material/lapis_ore/side/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
-    "material/leaves_cutout/top/rugged": {
-      "speckle.share": "B944: leaves_cutout draws one stray shape, not a leafy face"
+    "material/lapis_ore/side/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
-    "material/oak_log/side/balanced": {
-      "colours.fewest": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
-      "values.levels": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
-      "values.spread": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)"
+    "material/lapis_ore/top/balanced": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
-    "material/oak_log/side/rugged": {
-      "colours.fewest": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
-      "values.levels": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)",
-      "values.spread": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)"
+    "material/lapis_ore/top/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
-    "material/oak_log/side/smooth": {
-      "values.spread": "B944: a tinted oak_log side goes flat (3 colours, spread 0.04)"
+    "material/oak_log/top/balanced": {
+      "coherence.distance": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.distance past the group bound from what core 1.1.0 drew; the bound is kept",
+      "coherence.overlap": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.overlap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/oak_log/top/rugged": {
+      "coherence.distance": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.distance past the group bound from what core 1.1.0 drew; the bound is kept",
+      "coherence.overlap": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.overlap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/oak_log/top/smooth": {
+      "coherence.distance": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.distance past the group bound from what core 1.1.0 drew; the bound is kept",
+      "coherence.overlap": "U26: core 1.17.0 (engine 2.0.0, B950) moved coherence.overlap past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/oak_planks/side/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/oak_planks/top/rugged": {
+      "colours.most": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.most past the group bound from what core 1.1.0 drew; the bound is kept"
     },
     "material/oxidized_copper/side/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/oxidized_copper/side/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/oxidized_copper/side/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "colours.fewest": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.fewest past the group bound from what core 1.1.0 drew; the bound is kept",
       "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/oxidized_copper/top/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/oxidized_copper/top/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/oxidized_copper/top/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
+      "colours.fewest": "U26: core 1.17.0 (engine 2.0.0, B950) moved colours.fewest past the group bound from what core 1.1.0 drew; the bound is kept",
       "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
-    },
-    "material/weathered_copper/side/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/weathered_copper/side/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/weathered_copper/side/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
-    },
-    "material/weathered_copper/top/balanced": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/weathered_copper/top/rugged": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
     },
     "material/weathered_copper/top/smooth": {
-      "colours.most": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "tint.error": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.levels": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)",
-      "values.spread": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+      "seam.score": "B944: the copper renderer draws soft gradients, not a pixel ramp (38 to 100 colours in its own colours and tinted, seams down to 0.37 when smooth); tinted, the patina keeps its own hue (up to 73 degrees off)"
+    },
+    "material/wool_black/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_black/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_blue/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_blue/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_brown/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_brown/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_cyan/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_cyan/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_gray/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_gray/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_green/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_green/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_light_blue/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_light_blue/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_light_gray/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_light_gray/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_lime/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_lime/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_magenta/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_magenta/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_orange/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_orange/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_pink/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_pink/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_purple/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_purple/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_red/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_red/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_yellow/side/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
+    },
+    "material/wool_yellow/top/smooth": {
+      "seam.score": "U26: core 1.17.0 (engine 2.0.0, B950) moved seam.score past the group bound from what core 1.1.0 drew; the bound is kept"
     }
   }
 }

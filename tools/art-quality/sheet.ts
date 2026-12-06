@@ -62,11 +62,23 @@ function blit(canvas: Canvas, picture: QualityImage, x: number, y: number, scale
   }
 }
 
+/**
+ * The zoom that fits `picture` in a tile: {@link SCALE} for a 16 by 16 picture, a whole number
+ * for a smaller one (a particle, an effect icon), a fraction for a worn layer of 64 or 128 (B950).
+ */
+function fitScale(picture: QualityImage, scale: number): number {
+  const side = Math.max(picture.width, picture.height);
+  const fit = (16 * scale) / side;
+  return fit >= 1 ? Math.floor(fit) : 1 / Math.ceil(side / (16 * scale));
+}
+
 /** Draws `picture` repeated 2 by 2 at {@link REPEAT_SCALE}: a seam shows as a cross. */
 function blitRepeat(canvas: Canvas, picture: QualityImage, x: number, y: number): void {
-  const side = picture.width * REPEAT_SCALE;
+  const scale = fitScale(picture, REPEAT_SCALE);
+  const side = Math.round(picture.width * scale);
+  const tall = Math.round(picture.height * scale);
   for (let ty = 0; ty < 2; ty += 1) {
-    for (let tx = 0; tx < 2; tx += 1) blit(canvas, picture, x + tx * side, y + ty * side, 2);
+    for (let tx = 0; tx < 2; tx += 1) blit(canvas, picture, x + tx * side, y + ty * tall, scale);
   }
 }
 
@@ -85,7 +97,8 @@ function caseTiles(
   let left = x;
   entry.colours.forEach((colour, index) => {
     if (colour === undefined) return;
-    blit(canvas, drawings.picture(entry.id, index, 0), left, y, SCALE);
+    const picture = drawings.picture(entry.id, index, 0);
+    blit(canvas, picture, left, y, fitScale(picture, SCALE));
     left += PITCH;
   });
   blitRepeat(canvas, drawings.picture(entry.id, colourIndex(entry, REPEAT_COLOUR), 0), left, y);

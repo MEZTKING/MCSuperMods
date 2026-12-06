@@ -1,6 +1,6 @@
 {
   "name": "@blockloom/core",
-  "version": "1.1.0",
+  "version": "1.17.0",
   "description": "Deterministic, DOM-free Minecraft texture generation core for Blockloom and other apps.",
   "type": "module",
   "main": "./index.js",
@@ -16,6 +16,36 @@
     },
     "./golden.json": {
       "default": "./golden.json"
+    },
+    "./item-golden.json": {
+      "default": "./item-golden.json"
+    },
+    "./itemtheme-golden.json": {
+      "default": "./itemtheme-golden.json"
+    },
+    "./itemart-golden.json": {
+      "default": "./itemart-golden.json"
+    },
+    "./itemshape-golden.json": {
+      "default": "./itemshape-golden.json"
+    },
+    "./itemstate-golden.json": {
+      "default": "./itemstate-golden.json"
+    },
+    "./skin-golden.json": {
+      "default": "./skin-golden.json"
+    },
+    "./plant-golden.json": {
+      "default": "./plant-golden.json"
+    },
+    "./mask-golden.json": {
+      "default": "./mask-golden.json"
+    },
+    "./icon-golden.json": {
+      "default": "./icon-golden.json"
+    },
+    "./painting-golden.json": {
+      "default": "./painting-golden.json"
     }
   },
   "files": [
@@ -23,7 +53,29 @@
     "index.d.ts",
     "engine.js",
     "data.js",
+    "items.js",
+    "itemthemes.js",
+    "themes.js",
+    "itemart.js",
+    "itemart-golden.json",
+    "itemshape-golden.json",
+    "itemstate-golden.json",
+    "skins.js",
+    "skin-golden.json",
+    "plant-golden.json",
+    "masks.js",
+    "mask-golden.json",
+    "icons.js",
+    "icon-golden.json",
+    "paintings.js",
+    "painting-golden.json",
+    "learn.js",
+    "trained/index.js",
+    "trained/items/",
     "golden.json",
+    "item-golden.json",
+    "itemtheme-golden.json",
+    "theme-golden.json",
     "README.md",
     "LICENSE"
   ],

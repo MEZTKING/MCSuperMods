@@ -1,15 +1,47 @@
 /**
- * Tests for Blockloom's block pictures (ADR 0135): the vendored `@blockloom/core` draws its own
- * golden cases byte for byte (`golden.json`, pinned SHA-256 per engine version), Blockloom draws
- * its recipes (the only drawer, ADR 0141), the looks'
- * colours, details, seeds and words reach Blockloom, the pictures are whole 16 by 16 faces with
- * hard alpha (leaves with see-through gaps) and carry their note. Every picture here is made in
- * code; no Minecraft texture is read.
+ * Tests for Blockloom's pictures (ADR 0135; core 1.17.0, B950): the vendored `@blockloom/core`
+ * draws every one of its golden cases byte for byte (the block, item, item art, item shape, item
+ * state, plant, skin, mask, icon and particle, painting, theme and item theme files, pinned
+ * SHA-256 per engine version), Blockloom draws its recipes (the only drawer, ADR 0141), the
+ * looks' colours, details, seeds and words reach Blockloom, every drawn slot is its slot's own
+ * size, the banner and shield masks keep the grey MSM's lowering reads and the trims only the
+ * trim key's greys, and the pictures carry their note. Every picture here is made in code; no
+ * Minecraft texture is read.
  */
 import { createHash } from 'node:crypto';
-import { generate } from '@blockloom/core';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import {
+  generate,
+  generateItem,
+  generateItemMotif,
+  generateItemPicture,
+  generateMask,
+  generateSkin,
+  generateThemeMotif,
+  ICON_ENGINE_VERSION,
+  ITEM_ART_ENGINE_VERSION,
+  ITEM_ENGINE_VERSION,
+  ITEM_THEME_ENGINE_VERSION,
+  MASK_ENGINE_VERSION,
+  PAINTING_ENGINE_VERSION,
+  SKIN_ENGINE_VERSION,
+  THEME_ENGINE_VERSION,
+} from '@blockloom/core';
 import golden from '@blockloom/core/golden.json' with { type: 'json' };
+import iconGolden from '@blockloom/core/icon-golden.json' with { type: 'json' };
+import itemGolden from '@blockloom/core/item-golden.json' with { type: 'json' };
+import itemArtGolden from '@blockloom/core/itemart-golden.json' with { type: 'json' };
+import itemShapeGolden from '@blockloom/core/itemshape-golden.json' with { type: 'json' };
+import itemStateGolden from '@blockloom/core/itemstate-golden.json' with { type: 'json' };
+import itemThemeGolden from '@blockloom/core/itemtheme-golden.json' with { type: 'json' };
+import maskGolden from '@blockloom/core/mask-golden.json' with { type: 'json' };
+import paintingGolden from '@blockloom/core/painting-golden.json' with { type: 'json' };
+import plantGolden from '@blockloom/core/plant-golden.json' with { type: 'json' };
+import skinGolden from '@blockloom/core/skin-golden.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
+import { PATTERN_MASK_GREY } from '../src/art/recipes';
 import {
   ART_RECIPE_INFO,
   type ArtRecipeId,
@@ -18,7 +50,9 @@ import {
   artPng,
   BLOCKLOOM_ENGINE_VERSION,
   BLOCKLOOM_RECIPE_IDS,
+  BLOCKLOOM_SHAPE_RECIPE_IDS,
   blockloomDraws,
+  blockloomDrawsFace,
   blockloomMaterials,
   blockloomOptions,
   blockPictureCacheKey,
@@ -27,31 +61,186 @@ import {
   nearestStorageBlock,
   parseBlockDescription,
   type Rgb,
+  shapeCall,
+  trimKeyGreys,
 } from '../src/index';
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
+/** A golden file: its engine version, seed and cases, each with its options and hash. */
+interface Golden {
+  readonly engineVersion: string;
+  readonly seed: number;
+  readonly cases: readonly ({ readonly hash: string } & Record<string, unknown>)[];
+}
+
+/** The theme goldens, which the core's package does not export (read beside its entry). */
+const themeGolden = JSON.parse(
+  readFileSync(
+    join(
+      dirname(createRequire(import.meta.url).resolve('@blockloom/core/golden.json')),
+      'theme-golden.json',
+    ),
+    'utf8',
+  ),
+) as Golden;
+
+/** The block golden's options as the core's own `scripts/core-goldens.mjs` builds them. */
+function blockGoldenOptions(item: Record<string, unknown>, seed: number): Record<string, unknown> {
+  const options: Record<string, unknown> = {
+    prompt: item.prompt,
+    seed,
+    size: item.size,
+    face: item.face,
+    finish: item.finish ?? 'balanced',
+  };
+  for (const key of [
+    'tint',
+    'palette',
+    'depth',
+    'dither',
+    'clutter',
+    'tintStrength',
+    'variant',
+    'frames',
+    'accent',
+    'recipe',
+  ]) {
+    if (item[key] !== undefined) options[key] = item[key];
+  }
+  return options;
+}
+
+type Draw = (options: Record<string, unknown>, seed: number) => { rgba: Uint8Array };
+const core = (fn: unknown) => fn as (options: Record<string, unknown>) => { rgba: Uint8Array };
+
+/**
+ * Every golden file of core 1.17.0 with its engine version and how the core's own tests draw a
+ * case (`tests/*.test.mjs` at the tag).
+ */
+const GOLDENS: readonly (readonly [string, Golden, string, Draw])[] = [
+  [
+    'block',
+    golden as Golden,
+    BLOCKLOOM_ENGINE_VERSION,
+    (item, seed) => core(generate)(blockGoldenOptions(item, seed)),
+  ],
+  [
+    'item',
+    itemGolden as Golden,
+    ITEM_ENGINE_VERSION,
+    (item, seed) =>
+      core(generateItem)({ type: item.type, material: item.material, seed, size: 16 }),
+  ],
+  [
+    'itemart',
+    itemArtGolden as Golden,
+    ITEM_ART_ENGINE_VERSION,
+    (item, seed) => core(generateItemPicture)({ ...item, seed }),
+  ],
+  [
+    'itemshape',
+    itemShapeGolden as Golden,
+    ITEM_ART_ENGINE_VERSION,
+    (item, seed) => core(generate)({ kind: 'item', ...item, seed }),
+  ],
+  [
+    'itemstate',
+    itemStateGolden as Golden,
+    ITEM_ART_ENGINE_VERSION,
+    (item, seed) => core(generate)({ kind: 'item', ...item, seed }),
+  ],
+  [
+    'plant',
+    plantGolden as Golden,
+    ITEM_ART_ENGINE_VERSION,
+    (item, seed) => core(generate)({ kind: 'plant', ...item, seed }),
+  ],
+  [
+    'skin',
+    skinGolden as Golden,
+    SKIN_ENGINE_VERSION,
+    (item, seed) => core(generateSkin)({ ...item, seed }),
+  ],
+  [
+    'mask',
+    maskGolden as Golden,
+    MASK_ENGINE_VERSION,
+    (item, seed) => core(generateMask)({ ...item, seed }),
+  ],
+  [
+    'icon',
+    iconGolden as Golden,
+    ICON_ENGINE_VERSION,
+    (item, seed) => core(generate)({ ...item, seed }),
+  ],
+  [
+    'painting',
+    paintingGolden as Golden,
+    PAINTING_ENGINE_VERSION,
+    (item, seed) => core(generate)({ ...item, seed }),
+  ],
+  [
+    'theme',
+    themeGolden,
+    THEME_ENGINE_VERSION,
+    (item, seed) =>
+      core(generateThemeMotif)({ themeId: item.theme, motifId: item.motif, seed, size: 16 }),
+  ],
+  [
+    'itemtheme',
+    itemThemeGolden as Golden,
+    ITEM_THEME_ENGINE_VERSION,
+    (item, seed) =>
+      core(generateItemMotif)({ themeId: item.theme, motifId: item.motif, seed, size: 16 }),
+  ],
+];
+
 describe('the vendored @blockloom/core (ADR 0135 D1, D2)', () => {
-  it('draws every golden case of its engine version byte for byte', () => {
-    expect(golden.engineVersion).toBe(BLOCKLOOM_ENGINE_VERSION);
-    expect(golden.cases.length).toBeGreaterThanOrEqual(20);
-    for (const entry of golden.cases) {
-      const drawn = generate({
-        prompt: entry.prompt,
-        seed: golden.seed,
-        size: entry.size,
-        face: entry.face as 'side' | 'top' | 'bottom',
-      });
-      expect(drawn.version).toBe(golden.engineVersion);
-      const bytes = new Uint8Array(drawn.rgba.buffer, drawn.rgba.byteOffset, drawn.rgba.byteLength);
-      expect(sha256(bytes), entry.prompt).toBe(entry.hash);
-    }
+  it.each(GOLDENS)(
+    'draws every %s golden case of its engine version byte for byte',
+    (_, file, version, draw) => {
+      expect(file.engineVersion).toBe(version);
+      expect(file.cases.length).toBeGreaterThanOrEqual(12);
+      for (const entry of file.cases) {
+        const { hash, ...options } = entry;
+        const drawn = draw(options, file.seed);
+        const bytes = new Uint8Array(
+          drawn.rgba.buffer,
+          drawn.rgba.byteOffset,
+          drawn.rgba.byteLength,
+        );
+        expect(sha256(bytes), JSON.stringify(options)).toBe(hash);
+      }
+    },
+  );
+
+  it('runs every golden file the core ships', () => {
+    const files = GOLDENS.map(([name]) => name);
+    expect(files).toEqual([
+      'block',
+      'item',
+      'itemart',
+      'itemshape',
+      'itemstate',
+      'plant',
+      'skin',
+      'mask',
+      'icon',
+      'painting',
+      'theme',
+      'itemtheme',
+    ]);
+    expect(BLOCKLOOM_ENGINE_VERSION).toBe('2.0.0');
+    expect(ITEM_ART_ENGINE_VERSION).toBe('1.2.0');
   });
 
-  it('has its 89 recipes, the ores among them', () => {
+  it('has its 96 recipes, the ores among them, six of them in deepslate', () => {
     const materials = blockloomMaterials();
-    expect(materials.length).toBe(89);
-    expect(materials.filter((entry) => entry.type === 'ore')).toHaveLength(6);
+    expect(materials.length).toBe(96);
+    const ores = materials.filter((entry) => entry.type === 'ore');
+    expect(ores).toHaveLength(12);
+    expect(ores.filter((entry) => entry.host === 'deepslate')).toHaveLength(6);
   });
 
   it('reads descriptions', () => {
@@ -82,12 +271,12 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
     );
     expect(pinned).toMatchInlineSnapshot(`
       {
-        "bricks": "7ce1ff2631ebd5b2",
-        "deepslate_ore": "44291c6fbce8e339",
-        "grass_top": "8ea4eab473bbc59a",
-        "leaves": "0f7fa61399636365",
-        "ore": "e884ad0abbe9faf6",
-        "stone": "de8a094b7813bb29",
+        "bricks": "6d79b9c019816607",
+        "deepslate_ore": "d5374f7dfe59ca53",
+        "grass_top": "8fe73ca4e1068cc2",
+        "leaves": "939c143c61811ee5",
+        "ore": "a87c07855fdb165a",
+        "stone": "b22d4b5a8e8100ae",
       }
     `);
   });
@@ -128,16 +317,18 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
       description: 'blue',
     });
     expect(tinted?.recipe).toEqual({ materialId: 'oak_planks' });
+    // A deepslate ore is the core's own deepslate ore nearest the colour (core 1.6.0, U3).
     expect(blockloomOptions({ recipe: 'deepslate_ore', colour: [80, 220, 210] })).toMatchObject({
-      recipe: { materialId: 'deepslate', modifiers: ['crystal', 'flecked'], accent: '#50dcd2' },
+      recipe: { materialId: 'deepslate_diamond_ore' },
     });
-    // A grass side turns its fringe to the colour's hue and keeps its dirt (B945); a grey
+    // A grass side is the core's grass block side, tinted as a whole (core 1.6.0, U19); a grey
     // leaves it as it is.
-    expect(blockloomOptions({ recipe: 'grass_side', colour: [200, 40, 40] })?.recipe).toEqual({
-      materialId: 'grass_block',
-      hue: -86,
-      promptColor: { hue: 112, sat: 0, light: 0 },
-    });
+    expect(blockloomOptions({ recipe: 'grass_side', colour: [200, 40, 40] })?.recipe).toMatchObject(
+      {
+        materialId: 'grass_block',
+        promptColor: { hue: 0 },
+      },
+    );
     expect(blockloomOptions({ recipe: 'grass_side', colour: [128, 128, 128] })?.recipe).toEqual({
       materialId: 'grass_block',
     });
@@ -147,10 +338,12 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
     expect(blockloomOptions({ recipe: 'sword', colour: [80, 140, 60] })).toBeUndefined();
   });
 
-  it('chooses the ore by the nearest vein colour', () => {
+  it('chooses the ore by the nearest vein colour, in stone or in deepslate', () => {
     expect(nearestOre([216, 74, 62])).toBe('redstone_ore');
     expect(nearestOre([60, 110, 210])).toBe('lapis_ore');
     expect(nearestOre([240, 200, 80])).toBe('gold_ore');
+    expect(nearestOre([216, 74, 62], 'deepslate')).toBe('deepslate_redstone_ore');
+    expect(nearestOre([240, 200, 80], 'deepslate')).toBe('deepslate_gold_ore');
   });
 
   it('draws the storage block as the nearest metal block, tinted, but not when rough', () => {
@@ -221,15 +414,87 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
 describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
   const colour: Rgb = [120, 150, 90];
 
-  it('names Blockloom and its engine version in the cache key (ADR 0141 D8)', () => {
-    expect(blockPictureCacheKey()).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
+  it('names Blockloom and every engine version it draws with in the cache key (ADR 0141 D8)', () => {
+    expect(blockPictureCacheKey()).toBe(
+      `blockloom@${BLOCKLOOM_ENGINE_VERSION}+item${ITEM_ART_ENGINE_VERSION}+skin${SKIN_ENGINE_VERSION}+mask${MASK_ENGINE_VERSION}+icon${ICON_ENGINE_VERSION}`,
+    );
   });
 
-  it('draws only whole block faces with Blockloom', () => {
+  it('draws every slot of the table but the lucky block, each at its own size (B950)', () => {
+    expect(ART_RECIPE_INFO).toHaveLength(101);
+    expect(BLOCKLOOM_RECIPE_IDS).toHaveLength(100);
+    expect(ART_RECIPE_INFO.filter((info) => !info.drawn).map((info) => info.id)).toEqual([
+      'lucky_block',
+    ]);
+    expect(BLOCKLOOM_RECIPE_IDS.filter((id) => blockloomDrawsFace(id))).toHaveLength(27);
+    expect(BLOCKLOOM_SHAPE_RECIPE_IDS).toHaveLength(73);
     for (const id of BLOCKLOOM_RECIPE_IDS) {
       const info = ART_RECIPE_INFO.find((entry) => entry.id === id);
-      expect(info?.kind, id).toBe('block');
-      expect([info?.width, info?.height, info?.frames], id).toEqual([16, 16, 1]);
+      if (info === undefined) throw new Error(id);
+      for (const finish of info.finishes.length === 0 ? [undefined] : info.finishes) {
+        const pixels = artPixels({ recipe: id, colour, seed: 2, ...(finish ? { finish } : {}) });
+        expect([pixels.width, pixels.height, pixels.frames], `${id}/${finish}`).toEqual([
+          info.width,
+          info.height,
+          info.frames,
+        ]);
+        expect(pixels.data.length, `${id}/${finish}`).toBe(
+          info.width * info.height * info.frames * 4,
+        );
+        // Drawn by Blockloom exactly where it draws the finish; its placeholder otherwise.
+        expect(pixels.note !== undefined, `${id}/${finish}`).toBe(blockloomDraws(id, finish));
+      }
+    }
+  });
+
+  it('keeps the banner and shield pattern grey MSM lowers, and only the trim key greys', () => {
+    const greys = (data: Uint8Array): Set<string> => {
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) {
+        if (data[at + 3] !== 0) seen.add(`${data[at]},${data[at + 1]},${data[at + 2]}`);
+      }
+      return seen;
+    };
+    for (const recipe of ['banner_pattern', 'shield_pattern'] as const) {
+      for (const finish of ['diamond', 'ring', 'chevrons', 'star']) {
+        for (const tint of [colour, [200, 30, 40] as Rgb]) {
+          const data = artPixels({ recipe, colour: tint, finish, seed: 4 }).data;
+          expect([...greys(data)], `${recipe}/${finish}`).toEqual([PATTERN_MASK_GREY.join()]);
+        }
+      }
+    }
+    const key = new Set(
+      trimKeyGreys().map((hex) =>
+        [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(),
+      ),
+    );
+    expect(key.size).toBe(8);
+    expect(
+      shapeCall({ recipe: 'trim_layer_1', colour, finish: 'bands', seed: 0 })?.options,
+    ).toMatchObject({
+      greys: trimKeyGreys(),
+    });
+    for (const recipe of ['trim_layer_1', 'trim_layer_2'] as const) {
+      for (const finish of ['bands', 'edges', 'studs']) {
+        const data = artPixels({ recipe, colour: [200, 30, 40], finish, seed: 4 }).data;
+        for (const grey of greys(data))
+          expect(key.has(grey), `${recipe}/${finish} ${grey}`).toBe(true);
+      }
+    }
+  });
+
+  it('draws sprites with see-through gaps and block faces whole, but doors, trapdoors and portals', () => {
+    const seeThrough = new Set(['door_top', 'trapdoor', 'portal']);
+    for (const id of BLOCKLOOM_RECIPE_IDS) {
+      const data = artPixels({ recipe: id, colour, seed: 1 }).data;
+      let clear = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) clear += 1;
+      // A pot's pattern face is a whole clay face, as its placeholder (ADR 0141 D6); the core
+      // paints a boat's sheet whole in planks (core 1.11.0, U12: no boxes).
+      if (['pot_pattern', 'boat_layer', 'chest_boat_layer'].includes(id)) expect(clear, id).toBe(0);
+      else if (!blockloomDrawsFace(id)) expect(clear, id).toBeGreaterThan(0);
+      else if (seeThrough.has(id)) expect(clear, id).toBeGreaterThan(0);
+      else expect(clear, id).toBe(0);
     }
   });
 
@@ -244,15 +509,10 @@ describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
     expect(blockloomDraws('planks')).toBe(true);
   });
 
-  it('follows the description and draws opaque faces', () => {
+  it('follows the description', () => {
     const look = { recipe: 'stone' as ArtRecipeId, colour, seed: 1 };
     const plain = sha256(artLookPng(look));
     expect(sha256(artLookPng({ ...look, description: 'mossy and cracked' }))).not.toBe(plain);
-    for (const id of BLOCKLOOM_RECIPE_IDS) {
-      const data = artPixels({ recipe: id, colour, seed: 1 }).data;
-      // Leaves too since B945: `leaves_cutout` cut one stray shape out of the face.
-      for (let i = 3; i < data.length; i += 4) expect(data[i], id).toBe(255);
-    }
   });
 
   it('stores the engine version, words, material and seed in the PNG', () => {

@@ -1,0 +1,28 @@
+{
+  "engineVersion": "1.0.0",
+  "seed": 20261124,
+  "hash": "sha256",
+  "cases": [
+    { "layout": "humanoid", "coat": "fur", "colour": "#8a6a4a", "accent": "#e0d0b0", "hash": "849ba7f7d948fb917157bf1a4ece358e1fbc43e531b89794a1c903e9a3ec8779" },
+    { "layout": "quadruped", "coat": "fur", "colour": "#3a8a5a", "hash": "822b1d0357c4674088ca6fe3ffa4c110836a5959adc741f571a4cd1312db6abc" },
+    { "layout": "humanoid", "coat": "scales", "colour": "#8a6a4a", "accent": "#e0d0b0", "hash": "12c19a2b9f4fdd9958b3967e1cee05ff1e4a889321a0c1372a2200d9c24c5121" },
+    { "layout": "quadruped", "coat": "scales", "colour": "#3a8a5a", "hash": "a753c43d8bf3a0b059a622021c8c7f618020bde66f4ed9cba9523f4b9f69a1b0" },
+    { "layout": "humanoid", "coat": "smooth", "colour": "#8a6a4a", "accent": "#e0d0b0", "hash": "a443dc2626e47d00ec8535e62e70ace958f9226ae85d96bd58d9c5e52ef95b45" },
+    { "layout": "quadruped", "coat": "smooth", "colour": "#3a8a5a", "hash": "4c558901df336026b9be40127d9882e54a390c7f5a7bfc9fed46cea7dfc6cb7e" },
+    { "layout": "humanoid", "coat": "stone", "colour": "#8a6a4a", "accent": "#e0d0b0", "hash": "e2b8c82acac712a53329ca67e8798638dfc4b9103f87ef99190986914f63a72a" },
+    { "layout": "quadruped", "coat": "stone", "colour": "#3a8a5a", "hash": "89d89dd5123eac254fc75408ff29ea5311ee75dfd64713af45f188c1fe34b3b3" },
+    { "layout": "humanoid", "coat": "slime", "colour": "#8a6a4a", "accent": "#e0d0b0", "hash": "62294e3288aad0b8358ae4917aedfa7cac42d2a5bcc0de4040e5d7ce82e74260" },
+    { "layout": "quadruped", "coat": "slime", "colour": "#3a8a5a", "hash": "240691ff8953041b2355c752d20f89b0901837f13c3926fb0855e56ccc306fc2" },
+    { "width": 64, "height": 32, "coat": "fur", "colour": "#c8a080", "hash": "d676c0d592a7d86e0ad4cc13d182a242dac86d8914e4978898b462417de7e249" },
+    { "boxes": [{"u": 0, "v": 0, "w": 6, "h": 6, "d": 6}], "width": 32, "height": 16, "coat": "slime", "colour": "#6ac04a", "hash": "c029f4f6db5f4d9c834fa387e647de3fdb6151e45b051eeec57c880f4202747d" },
+    { "layout": "armor_layer_1", "colour": "#b8bcc4", "accent": "#e0c040", "hash": "bf1bbf827c5315a4b6c8568f422f04d2eb74df597a2ce128f5557c29e227a71d" },
+    { "layout": "armor_layer_2", "colour": "#5a8ad0", "hash": "f52d82567d43f505e73c62d8fd32efb1f2beeae8ffd9b613ec0043473f513bb9" },
+    { "layout": "horse_armor_layer", "colour": "#c0a040", "hash": "8853038dffa458254232265705e0c748f466c5f7a82813f8e518db8c7524af80" },
+    { "layout": "wolf_armor_layer", "colour": "#7a5a8a", "hash": "0fe8b826661372fac23172e9b74207ed2c3830db603d62bf994bfe39074305aa" },
+    { "layout": "villager_robe", "colour": "#6a4a8a", "accent": "#e0c040", "hash": "2c5fae9b3ccfbc733db9c0ff21a500dbda4960f2d05201aa59ee3471c65edfbb" },
+    { "layout": "boat_layer", "colour": "#a0763f", "hash": "69398535b71054ad54754ccb4380da9a05379240fba49bb5cbbde1768f531343" },
+    { "layout": "chest_boat_layer", "colour": "#6a4a2a", "hash": "e8c37910a4325a48b0d3d3de225cef224a9651f43c12b67fa323860e616a7400" },
+    { "layout": "humanoid", "coat": "smooth", "colour": "#c8a080", "face": true, "hash": "67c2ac83146c015942eb2dd7401c1aa2341f2d2abb498d2233fd0c822b7badf4" },
+    { "layout": "quadruped", "coat": "fur", "colour": "#e0a0a8", "accent": "#f0c0c8", "face": true, "eyeColour": "#2a2a34", "hash": "3ff6c24867acd9d00e8850ef936fcf832c8b50dd0f08dac63cc47dd9cf2a0734" }
+  ]
+}

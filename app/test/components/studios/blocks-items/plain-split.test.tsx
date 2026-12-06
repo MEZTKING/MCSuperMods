@@ -257,8 +257,8 @@ const STRUCTURE = /^id:(more-options-.*|.*-why)$/;
 
 /** The parts each Studio gained on purpose (beyond {@link STRUCTURE}). */
 const ADDED: Readonly<Record<string, readonly string[]>> = {
-  // Draw frames gave way to the sentence "Blockloom can't draw this yet." (ADR 0141 D5, B963).
-  Particle: ['id:particle-cant-draw'],
+  // Draw it for me, Blockloom's four frames (B950; the sentence of ADR 0141 D5 before it).
+  Particle: ['id:particle-draw'],
   // On the map: the live map of the addition (ADR 0119 D7), through the worldgen map line.
   'World addition': [
     'id:studio-map-line',

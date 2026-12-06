@@ -1,0 +1,28 @@
+{
+  "engineVersion": "1.0.0",
+  "seed": 20261124,
+  "hash": "sha256",
+  "cases": [
+    { "kind": "painting", "scene": "landscape", "width": 32, "height": 16, "hash": "40f54fd3700da685bcbec6d666b30a6e536deae404efbbea83d2a20443ae118d" },
+    { "kind": "painting", "scene": "landscape", "width": 16, "height": 32, "hash": "00641e491ba65229bc768fcfc57e74228b43f09888acc49bf1d09d90e965a9f8" },
+    { "kind": "painting", "scene": "sea", "width": 32, "height": 16, "hash": "b682ff5fe2e744acd7d08641bc345b83ef4a716c8a7c431f9d823abb40f40d09" },
+    { "kind": "painting", "scene": "sea", "width": 16, "height": 32, "hash": "1b8cbfd7f4b7ce38229649b746d1c777d65763100f33030a41a95f2834fb30b2" },
+    { "kind": "painting", "scene": "night", "width": 32, "height": 16, "hash": "d728a8e3055eae9f621343aa47b1e541cec72b7e2bceae66b4b4e09218872d62" },
+    { "kind": "painting", "scene": "night", "width": 16, "height": 32, "hash": "373f4f7bd291a9f1956c480e0cbeab6b00dd6d6f55846a1585a185ad4d83df9a" },
+    { "kind": "painting", "scene": "mountains", "width": 32, "height": 16, "hash": "ca9af10219df410a37bd58d3f45eb66c3448373329745452b8d2e044982e003b" },
+    { "kind": "painting", "scene": "mountains", "width": 16, "height": 32, "hash": "0e5564aa9b90d6e88bbad36bb3b583e04ed43072c9e49ad38ec52da9a4033e57" },
+    { "kind": "painting", "scene": "meadow", "width": 32, "height": 16, "hash": "4d07df8dc9667391503d40331d54471fb8e3f254963de56f3a6b36120e76f5ee" },
+    { "kind": "painting", "scene": "meadow", "width": 16, "height": 32, "hash": "caa5fe2fe7c6caf18894958704e486007d8f32aaa15c933e5e46d70b7474b000" },
+    { "kind": "painting", "scene": "abstract", "width": 32, "height": 16, "hash": "34c4b882cf8b1557b4dd583f479db559807126246d44ee9c0f69ef52c17f93da" },
+    { "kind": "painting", "scene": "abstract", "width": 16, "height": 32, "hash": "1d078b7ff9ffd5766f1bb97d6aa4698436801c7dab0ad0d19a56497aa72a52f3" },
+    { "kind": "painting", "scene": "landscape", "width": 64, "height": 64, "palette": ["#1b2a3a", "#2f5d62", "#5e8b7e", "#a7c4bc", "#dfeeea"], "hash": "bcaf5425dc5f4ada943df7406046f5a2fa5cc50848ebbb0ba5377e92bb7d9a44" },
+    { "kind": "item", "shape": "heart", "hash": "01f6d2ae216e1cf190fd4fff7158f509443047bb99f60229a501377a31955f0a" },
+    { "kind": "item", "shape": "heart", "tint": "#3b62c9", "hash": "fa833a04212f25fd7fe1ba2f31c4c6d2a96f8ae2526295db460e9d5fa3340dd1" },
+    { "kind": "item", "shape": "beacon", "hash": "d73fbe3d6f916b3047f8d82235dcc563719be2c99adaaea07b90d0b604a7e894" },
+    { "kind": "item", "shape": "beacon", "tint": "#3b62c9", "hash": "a4e325858a47770c032047e1ca2be69f863b0e9c264ab93d08524aae4a1705e7" },
+    { "kind": "item", "shape": "generator", "hash": "10ae1b15a7e59828e9dfd97f6c53a4c696023b63c4831ffdcac9e756721c7cba" },
+    { "kind": "item", "shape": "generator", "tint": "#3b62c9", "hash": "2b5e8f8d07f0f1ad3d575fae77e2948713c2ba7ddd6dfa91624abc2a6647b97d" },
+    { "kind": "item", "shape": "card", "hash": "38879336e6bc58cdb93abbd03d43c88a577035f34ef0247d53fc46a4b1a6663d" },
+    { "kind": "item", "shape": "card", "tint": "#3b62c9", "hash": "38879336e6bc58cdb93abbd03d43c88a577035f34ef0247d53fc46a4b1a6663d" }
+  ]
+}

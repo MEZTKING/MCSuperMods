@@ -85,8 +85,8 @@ export const TEXTURE_PATTERN_NAMES = [
 /**
  * The picture slots of the library (`ART_RECIPE_IDS` in `@msm/plugin-library`, ADR 0092 D7,
  * D15), in the table's order; kept in step by hand like {@link TEXTURE_PATTERN_NAMES}. Every id
- * stays accepted so older chats still run; Blockloom draws only some, the rest get a placeholder
- * (ADR 0141 D7).
+ * stays accepted so older chats still run; Blockloom draws every slot but the lucky block, which
+ * gets a placeholder (ADR 0141 D7; core 1.17.0, B950).
  */
 export const ART_RECIPE_NAMES = [
   'plain',
@@ -239,7 +239,7 @@ export const createTextureInput = z
       .enum(ART_RECIPE_NAMES)
       .optional()
       .describe(
-        'What to draw. Blockloom draws these block faces, 16x16 under textures/block: plain, stone, cobblestone, bricks, ore, deepslate_ore, dirt, grass_top, grass_side, sand, gravel, planks, bark, log_top, leaves. Any other recipe gets a plain placeholder of its size.',
+        'What to draw. Blockloom draws every recipe at its own size (blocks and items 16x16, worn layers and masks their layout, the effect icon 18x18, particles four 8x8 frames); the lucky block and a few finishes get a plain placeholder of its size.',
       ),
     pattern: z
       .enum(TEXTURE_PATTERN_NAMES)
@@ -327,7 +327,7 @@ export const PROPOSE_TOOLS = [
     group: 'propose',
     input: createTextureInput,
     description:
-      'Proposes a PNG texture at assets/<namespace>/textures/<path>.png from a recipe (what it is), a colour, an optional second colour, finish and seed; the size follows the recipe (16x16 for blocks and items). Blockloom draws the block faces it has a recipe for; any other recipe gets a plain placeholder, and the result says so. This is the only way to create textures: Mojang textures are never copied, traced or recoloured. The user can redraw a Blockloom face (Draw...) or paint over any picture. Models refer to the texture as "<namespace>:<path>". The result gives the recipe and seed used; call again on a new path with another seed for another variation.',
+      'Proposes a PNG texture at assets/<namespace>/textures/<path>.png from a recipe (what it is), a colour, an optional second colour, finish and seed; the size follows the recipe (16x16 for blocks and items). Blockloom draws every recipe but the lucky block (and a few finishes), which get a plain placeholder, and the result says so. This is the only way to create textures: Mojang textures are never copied, traced or recoloured. The user can redraw a Blockloom picture (Draw...) or paint over any picture. Models refer to the texture as "<namespace>:<path>". The result gives the recipe and seed used; call again on a new path with another seed for another variation.',
   },
   {
     name: 'add_starter',

@@ -9,9 +9,10 @@
  * picture**. Plain by default (ADR 0130; title "Draw it for me"): Colour, Describe it, Match my
  * picture and the variants, drawing what the field's name points at; What is it?, Second colour,
  * Finish, Detail and where the picture is saved are under **More options**. Since ADR 0141 (D5)
- * the dialog offers only the block pictures Blockloom draws (ADR 0135), each with **Describe
- * it**; the variants follow the words live. Everything is drawn on this machine by Blockloom: no
- * key, no internet.
+ * the dialog offers only the pictures Blockloom draws (ADR 0135; since core 1.17.0, B950, block
+ * faces, items, plants, worn layers, masks, effect icons and particles), the block faces with
+ * **Describe it**; the variants follow the words live. Everything is drawn on this machine by
+ * Blockloom: no key, no internet.
  *
  * With My style off a page is the look as set at eight seeds (the first six are the pictures of
  * the six-a-page dialog); with it on (or **Draw again with my style**, given `again`) a page is

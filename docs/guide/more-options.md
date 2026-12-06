@@ -115,13 +115,13 @@ In the Creator, **Pick for me** fills in every question with random answers that
 
 ## Draw it for me
 
-Next to a block's picture, **Draw it for me** draws it with Blockloom: pick a **Colour**, pick one of the eight variations (**New looks** shows eight more) and **Use this picture**. **I like this** under a variation teaches **My style** your taste. The mod's own blocks are already drawn when they are made, so this is for choosing another look; **Edit > Undo** puts the old picture back. Other pictures (items, mob skins, particles, patterns) say "Blockloom can't draw this yet." and offer the other ways, such as **Make it with AI** or a picture of your own. Blockloom never copies pictures from Minecraft ([Drawing pictures](pictures.md)).
+Next to a picture, **Draw it for me** draws it with Blockloom: pick a **Colour**, pick one of the eight variations (**New looks** shows eight more) and **Use this picture**. **I like this** under a variation teaches **My style** your taste. The mod's own things are already drawn when they are made, so this is for choosing another look; **Edit > Undo** puts the old picture back. The few it cannot draw (mob skins, the lucky block, some plants) say "Blockloom can't draw this yet." and offer the other ways, such as **Make it with AI** or a picture of your own. Blockloom never copies pictures from Minecraft ([Drawing pictures](pictures.md)).
 
 ## Surprise me
 
 Not sure what to make? **Surprise me** makes a small random mod to start from. It is the first tile on Home, a button on Home when no mod is open, **File > Surprise me…**, and "Surprise me: make a random mod" in the command palette.
 
-Every block face in a surprise is drawn by Blockloom, and the other pictures are plain placeholders ([Drawing pictures](pictures.md)). A surprise has a theme, such as Ruby, Frost, Ember, Moss, Sky or Void, and three to five things named after it: always an ore with its gem (or a set of tools and armour with its ore), then a few of a block, a weapon, a food, a mob or pet, a potion or effect, a plant or tree, sparkles and a portal. Sometimes it also has a rule, for example "When a player breaks Ruby Ore, 25 times in 100 an extra Ruby drops." The pictures are placeholders in the theme's colours: paint over them later.
+Every picture in a surprise is drawn by Blockloom but the few it cannot draw, which are plain placeholders ([Drawing pictures](pictures.md)). A surprise has a theme, such as Ruby, Frost, Ember, Moss, Sky or Void, and three to five things named after it: always an ore with its gem (or a set of tools and armour with its ore), then a few of a block, a weapon, a food, a mob or pet, a potion or effect, a plant or tree, sparkles and a portal. Sometimes it also has a rule, for example "When a player breaks Ruby Ore, 25 times in 100 an extra Ruby drops." The pictures are in the theme's colours: paint over them later.
 
 The **Surprise me** window shows everything before anything is made: each thing with its pictures and what it makes, and the rule. Then:
 

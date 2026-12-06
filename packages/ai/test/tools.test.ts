@@ -264,11 +264,13 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
   // Before that with B498: create_texture draws MSM's Minecraft-like art from a recipe (with the
   // older pattern still accepted), a second colour, a finish and a seed, and its description and
   // add_starter's and list_starters' no longer call the pictures placeholders (ADR 0092 D15).
+  // B950 changed create_texture's and propose's descriptions for core 1.17.0 (every recipe but the
+  // lucky block drawn).
   it('has 24 tools in the documented order with unchanged schemas', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
     expect(TOOL_CATALOGUE).toHaveLength(24);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      'c0699d1d226d2564e513465c7732bbc16801fad8a4ad98a9efc18a639b20200a',
+      '33890deb1ad2597ac69b8459e3252cdd63e5733d743a64f777db65e8f9220b2e',
     );
   });
 });

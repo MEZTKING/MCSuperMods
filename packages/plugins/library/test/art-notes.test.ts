@@ -14,10 +14,13 @@ import {
   artVariantPng,
   BLOCKLOOM_RECIPE_IDS,
   blockloomDrawing,
+  blockloomDrawsFace,
+  blockloomFaceDrawing,
   blockloomOptions,
   blockloomPictureNote,
   encodePng,
   minecraftArt,
+  nearestOre,
   pngTextEntries,
   type Rgb,
   readArtNote,
@@ -82,9 +85,10 @@ describe('knobs reach Blockloom (ADR 0140 D2)', () => {
   it('passes the knobs where the core reads them first, the seed included', () => {
     const options = blockloomOptions({ recipe: 'deepslate_ore', colour: RUBY, knobs: KNOBS });
     expect(options?.seed).toBe(42);
+    // The core's own deepslate ore nearest the colour (core 1.6.0, U3), no longer a crystal
+    // emulation with the colour as its accent.
     expect(options?.recipe).toMatchObject({
-      materialId: 'deepslate',
-      accent: '#c41c34',
+      materialId: nearestOre(RUBY, 'deepslate'),
       finish: 'rugged',
       grain: 72,
       contrast: 38,
@@ -101,11 +105,12 @@ describe('knobs reach Blockloom (ADR 0140 D2)', () => {
   });
 
   it('draws what B942 drew by merging the knobs by hand', () => {
-    for (const recipe of BLOCKLOOM_RECIPE_IDS) {
+    // The block faces: items, plants, layers and the rest take no knobs of the core (B950).
+    for (const recipe of BLOCKLOOM_RECIPE_IDS.filter((id) => blockloomDrawsFace(id))) {
       const look = { recipe, colour: MOSS };
       const options = blockloomOptions({ ...look, seed: KNOBS.seed });
       const recipeOption = options?.recipe;
-      // A grass side keeps the hue that turns its fringe to the look's colour (B945).
+      // A recipe with a hue of its own keeps it (the grass side's fringe until core 1.6.0, B945).
       const ownHue =
         typeof recipeOption === 'object' && 'hue' in recipeOption ? recipeOption.hue : undefined;
       const fields = {
@@ -163,7 +168,7 @@ describe('the palette (ADR 0140 D6)', () => {
 
 describe('the blockloom note gains knobs and palette (ADR 0140 D7)', () => {
   it('adds only the knobs and palette to the fields of the older note', () => {
-    const drawn = blockloomDrawing({
+    const drawn = blockloomFaceDrawing({
       recipe: 'cobblestone',
       colour: RUBY,
       knobs: KNOBS,

@@ -1,7 +1,7 @@
 /**
  * The Draw dialog's model (B495, ADR 0092 D9, D10, D11; Blockloom only since ADR 0141 D5,
  * B963): the Blockloom recipes that fit a 16 by 16 block face, the guess from the field's name,
- * the field's finish, eight seeds a page and New looks, the look's changes, the drawing itself
+ * the field's finish, since core 1.17.0 (B950) the items, icons, particles and named worn layers, eight seeds a page and New looks, the look's changes, the drawing itself
  * (the library's bytes), and the field a texture path asks for; since B947 (ADR 0140 D2, D3,
  * D6, D8) the eight variants of a plain page and a style page, likes and More like these, Match
  * my picture's palette, the pick a like records and Draw again from a picture's note.
@@ -13,6 +13,7 @@ import {
   artVariantPng,
   BLOCKLOOM_RECIPE_IDS,
   blockloomDraws,
+  blockloomDrawsFace,
   minecraftArt,
   readArtNote,
 } from '@msm/plugin-library';
@@ -53,11 +54,13 @@ describe('which pictures fit a field', () => {
   it('offers only the recipes Blockloom draws, on a 16 by 16 block face', () => {
     const blocks = drawOptions({ kinds: ['block'], width: 16, height: 16 });
     expect(blocks.map((option) => option.id).sort()).toEqual(
-      ART_RECIPE_INFO.filter((info) => blockloomDraws(info.id))
+      ART_RECIPE_INFO.filter((info) => info.kind === 'block' && blockloomDraws(info.id))
         .map((info) => info.id)
         .sort(),
     );
-    expect(blocks.length).toBe(BLOCKLOOM_RECIPE_IDS.length);
+    // Every block slot but the lucky block (B950).
+    expect(blocks.length).toBe(37);
+    expect(BLOCKLOOM_RECIPE_IDS).toHaveLength(100);
     for (const option of blocks) {
       const info = ART_RECIPE_INFO.find((entry) => entry.id === option.id) as ArtRecipeInfo;
       expect(info.kind).toBe('block');
@@ -66,13 +69,43 @@ describe('which pictures fit a field', () => {
     expect(drawOptions({ kinds: ['block', 'item'], width: 16, height: 16 })).toEqual(blocks);
   });
 
-  it('offers nothing on an item, worn, skin, icon or particle field, or another size', () => {
+  it('offers items, icons, particles and a named worn layer at their sizes (B950)', () => {
+    const items = drawOptions({
+      kinds: ['item', 'block'],
+      width: 16,
+      height: 16,
+      name: 'ruby_sword',
+    });
+    expect(items[0]?.id).toBe('sword');
+    expect(items).toHaveLength(45);
+    expect(drawOptions({ kinds: ['icon'], width: 18, height: 18 }).map((o) => o.id)).toEqual([
+      'effect_icon',
+    ]);
+    expect(
+      drawOptions({ kinds: ['particle'], width: 8, height: 8, name: 'particle_puff' }).map(
+        (o) => o.id,
+      ),
+    ).toEqual(['particle_puff', 'particle_spark', 'particle_orb', 'particle_leaf']);
+    expect(
+      drawOptions({ kinds: ['entity'], width: 64, height: 64, name: 'villager_robe' }).map(
+        (o) => o.id,
+      ),
+    ).toEqual(['villager_robe']);
+    // A particle is drawn as its four frames, one PNG each.
+    const [spark] = drawOptions({ kinds: ['particle'], width: 8, height: 8 });
+    if (spark === undefined) throw new Error('No particle.');
+    const frames = drawPicture(spark, initialDrawState([spark], RUBY), 0);
+    expect([frames.width, frames.height, frames.pngs.length, frames.rgba.length]).toEqual([
+      8, 8, 4, 4,
+    ]);
+  });
+
+  it('offers nothing on a mob skin, an unnamed worn layer, or another size', () => {
     for (const field of [
-      { kinds: ['item', 'block'], width: 16, height: 16, name: 'ruby_sword' },
       { kinds: ['entity'], width: 64, height: 32 },
       { kinds: ['entity'], width: 64, height: 64 },
-      { kinds: ['icon'], width: 18, height: 18 },
-      { kinds: ['particle'], width: 8, height: 8 },
+      { kinds: ['entity'], width: 64, height: 64, name: 'textures/entity/golem.png' },
+      { kinds: ['icon'], width: 16, height: 16 },
       { kinds: ['block'], width: 32, height: 32 },
       { kinds: ['block'], width: 5, height: 7 },
     ] as const) {
@@ -193,7 +226,7 @@ describe('looks, variations and New looks', () => {
     expect(drawPicture(bricks, state, 5).pngs[0]).not.toEqual(picture.pngs[0]);
   });
 
-  it('draws the storage block in its first Blockloom finish, and describes every option', () => {
+  it('draws the storage block in its first Blockloom finish, and describes every face', () => {
     const [storage] = drawOptions({ kinds: ['block'], width: 16, height: 16, name: 'ruby_block' });
     if (storage === undefined) throw new Error('No storage block.');
     const picture = drawPicture(storage, initialDrawState([storage], RUBY), 1);
@@ -201,7 +234,8 @@ describe('looks, variations and New looks', () => {
       artLookPng({ recipe: 'block', colour: RUBY, detail: 'normal', seed: 1, finish: 'gem' }),
     );
     for (const option of drawOptions({ kinds: ['block'], width: 16, height: 16 })) {
-      expect(describes(option)).toBe(true);
+      // The plant sprites among the block slots take no words (B950).
+      expect(describes(option), option.id).toBe(blockloomDrawsFace(option.id));
     }
     expect(describes(storage, 'rough')).toBe(false);
     expect(describes(undefined)).toBe(false);
@@ -380,9 +414,9 @@ describe('eight variants, picks and Match my picture (ADR 0140 D2, D3, D6)', () 
     expect(again?.words).toBe(
       "Drawn by MSM's earlier drawer: Bricks. Blockloom draws it again here.",
     );
-    const door = againFromNote({ engine: 'classic', note: { recipe: 'door_bottom' } }, options);
-    expect(door?.option).toBeUndefined();
-    expect(door?.words).toBe(`Drawn by MSM's earlier drawer: door bottom. ${BLOCKLOOM_CANT_DRAW}`);
+    const lucky = againFromNote({ engine: 'classic', note: { recipe: 'lucky_block' } }, options);
+    expect(lucky?.option).toBeUndefined();
+    expect(lucky?.words).toBe(`Drawn by MSM's earlier drawer: lucky block. ${BLOCKLOOM_CANT_DRAW}`);
   });
 });
 
@@ -394,7 +428,9 @@ describe('the field of a texture path', () => {
     expect(drawFieldForTexture('textures/mob_effect/rush.png', 18, 18).kinds).toEqual(['icon']);
     expect(drawFieldForTexture('textures/entity/golem.png', 64, 64).kinds).toEqual(['entity']);
     expect(drawable(drawFieldForTexture('demo:textures/block/ruby_ore.png', 16, 16))).toBe(true);
-    expect(drawable(drawFieldForTexture('demo:textures/item/ruby.png', 16, 16))).toBe(false);
+    expect(drawable(drawFieldForTexture('demo:textures/item/ruby.png', 16, 16))).toBe(true);
+    expect(drawable(drawFieldForTexture('textures/particle/spark_0.png', 8, 8))).toBe(true);
+    expect(drawable(drawFieldForTexture('textures/mob_effect/rush.png', 18, 18))).toBe(true);
     expect(drawable(drawFieldForTexture('textures/entity/golem.png', 64, 64))).toBe(false);
   });
 });

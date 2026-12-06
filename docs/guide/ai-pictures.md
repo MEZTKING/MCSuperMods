@@ -1,8 +1,8 @@
 # AI pictures
 
-**AI pictures** make textures from a description. You say what you want ("a sun chestplate"), an image service draws four pictures starting from MCSuperMods' picture of that thing (Blockloom's drawing for a block face it draws, the slot's plain placeholder for anything else), MCSuperMods checks that each one really looks like the thing and is in your colour, and cleans the good ones up into Minecraft-style textures. You pick the one you like, or keep MCSuperMods' picture.
+**AI pictures** make textures from a description. You say what you want ("a sun chestplate"), an image service draws four pictures starting from MCSuperMods' picture of that thing (Blockloom's drawing for a picture it draws, the slot's plain placeholder for anything else), MCSuperMods checks that each one really looks like the thing and is in your colour, and cleans the good ones up into Minecraft-style textures. You pick the one you like, or keep MCSuperMods' picture.
 
-AI pictures are optional and use your own account with an image service. Without a key, MCSuperMods works exactly as before: **Draw it for me** still draws block faces for free, and everything else keeps its placeholder until you replace it ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)). For the pictures Blockloom cannot draw (items, skins, particles, patterns and the like), Make with AI is the way to a finished picture without painting it yourself.
+AI pictures are optional and use your own account with an image service. Without a key, MCSuperMods works exactly as before: **Draw it for me** still draws block faces, items, plants, worn pictures, the effect icon and particles for free, and the rest keeps its placeholder until you replace it ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)). For the pictures Blockloom cannot draw (mob skins, the lucky block and a few plants), Make with AI is the way to a finished picture without painting it yourself.
 
 ## Choose a service and get a key
 
@@ -33,7 +33,7 @@ The words shown under the description (**Sent: …**) go to the service with you
 
 ## Where Make with AI appears
 
-**Make with AI** sits beside **Draw it for me** on block faces, and beside "Blockloom can't draw this yet." everywhere else MCSuperMods makes a picture:
+**Make with AI** sits beside **Draw it for me** on the pictures Blockloom draws, and beside "Blockloom can't draw this yet." everywhere else MCSuperMods makes a picture:
 
 | Where | What it makes | Retro Diffusion style | Size |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Without a key the button reads **Set up AI pictures in Settings** and opens Sett
 - **Description**: filled in from the thing's name, for example "a sun chestplate". Change it as you like.
 - **Sent**: the exact words that go to the service. MCSuperMods never sends a bare description: it adds what the thing is (a chestplate, a sword, an ore…), how Minecraft draws it ("front view, a torso piece with two shoulder pads and a round neck opening, same outline as an iron chestplate"), that it is only that thing on a plain background (no creature, no plant, no text), and your colour in words ("golden").
 - The style (**Minecraft block texture**, **Item icon**, **Tool**) and **Size** for square textures; skins, paintings, patterns and particles show their fixed size instead.
-- **Main colour** and **MSM's drawing**: the shape every picture is checked against, in your colour. It is Blockloom's drawing for a block face Blockloom draws and the slot's plain placeholder for anything else. In the Creator the colour starts on the colour you gave the thing; elsewhere pick one, and only then are its words, its shades and the colour check used.
+- **Main colour** and **MSM's drawing**: the shape every picture is checked against, in your colour. It is Blockloom's drawing for a picture Blockloom draws and the slot's plain placeholder for anything else. In the Creator the colour starts on the colour you gave the thing; elsewhere pick one, and only then are its words, its shades and the colour check used.
 - The price: "4 pictures cost $0.24 on your account (balance $9.76)." It is asked again when you change the style or size, before anything is made.
 - **Make 4** asks for four pictures; afterwards it reads **Try again**. It can take up to a minute; **Cancel** stops it.
 - **Use MSM's drawing** takes that picture instead, for free.
@@ -62,7 +62,7 @@ Each picture shows twice: on the left as the service drew it, on the right clean
 
 ## How MCSuperMods keeps the pictures right
 
-- **It starts from MCSuperMods' picture.** Retro Diffusion is sent MCSuperMods' picture of the same thing (Blockloom's drawing of a block face, or a chestplate's placeholder outline in your gold) as the picture to start from, so the shape comes from MCSuperMods and only the look from the service. Its palette is sent too, so the colours stay yours. A placeholder gives the shape but no shading, so the service does more of the look there.
+- **It starts from MCSuperMods' picture.** Retro Diffusion is sent MCSuperMods' picture of the same thing (Blockloom's drawing of a block face or a chestplate in your gold, or a placeholder outline for what Blockloom cannot draw) as the picture to start from, so the shape comes from MCSuperMods and only the look from the service. Its palette is sent too, so the colours stay yours. A placeholder gives the shape but no shading, so the service does more of the look there.
 - **Every picture is checked before you see it.** Its outline is compared with the drawing's (a round blob fills a chestplate's neck and the gaps between its arms, and fails), its main colour with your colour, and a block face must tile without a seam.
 - **One more try, then MCSuperMods' picture.** If none of the four passes, MCSuperMods asks once more with stronger words and a closer start (for the same price again, which the window says beforehand). If those fail too, it shows its own picture with the line "The AI picture did not look like a chestplate, so here is MSM's drawing; try again or edit it." A wrong picture is never placed without telling you.
 - **A set is made together.** With **Use AI pictures** in the Creator, all the pictures of one thing you make (a gear set's helmet, chestplate, leggings and boots, a wood set's planks and logs) use one seed and one palette, so they match.

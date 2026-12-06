@@ -29,7 +29,7 @@ Selecting a particle in the sidebar (heading **Particles**) opens the Particle S
 
 A particle has one to 64 frames, each a picture under `textures/particle/`. Each frame row has **Paint this picture** (the texture editor), move up, move down and remove. Under the list:
 
-- Blockloom cannot draw particle frames yet, so a new particle starts with plain placeholder frames in your colour. Add your own with **New picture**, start from a Minecraft texture or make them with AI ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)).
+- A new particle starts with frames drawn by Blockloom in your colour, and **Draw it for me** draws four new ones in one undo step. Add your own with **New picture**, start from a Minecraft texture or make them with AI ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)).
 - **Add a frame** adds a frame and opens the painter on a new 8 by 8 picture (**New picture**).
 - **Split a strip into frames**: pick **Picture to split into frames** (a strip or a grid of frames, such as a sprite sheet), then **Frames (empty: square frames)** and **Columns** if needed. One undoable step writes one picture per frame and adds them to the list.
 - **Animation**: **Once over its life** (the frames run from first to last across the particle's lifetime), **Loop** (with **Ticks per frame**) or **A random frame** (each particle picks one and keeps it). It matters only with more than one frame.

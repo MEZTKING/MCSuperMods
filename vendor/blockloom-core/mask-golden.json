@@ -1,0 +1,33 @@
+{
+  "engineVersion": "1.0.0",
+  "seed": 20261124,
+  "hash": "sha256",
+  "cases": [
+    { "target": "banner_pattern", "shape": "diamond", "hash": "f72647b45ed1c68758d2cead7ffe25d4abc2b39c77e42813ee584e449f2e5054" },
+    { "target": "banner_pattern", "shape": "ring", "hash": "4d2574f43f8699c4685912ea8a5f6227f02b913de2b634cbfd7f16dd4358a369" },
+    { "target": "banner_pattern", "shape": "chevrons", "hash": "aa141f254cb947563986efbf0d79459307261135dc7cbf40f660eb8bdb325701" },
+    { "target": "banner_pattern", "shape": "star", "hash": "0a450809ffa086de09c74b80ee312055edf8e3f010ff367b3d26e370d29363f5" },
+    { "target": "banner_pattern", "shape": "cross", "hash": "ee1164e94d8d4135a10301ccf48d72c18a121bf2d53aa80080bfb232a95d6528" },
+    { "target": "banner_pattern", "shape": "saltire", "hash": "b45a684ae80f648fd8b52acbcb3793550c04dce9577dec1d642bb2a5281d5290" },
+    { "target": "banner_pattern", "shape": "border", "hash": "9eaf179de841792de1142e0279cd2cb20674aa5803bedd69f2b1b6d22b2f6014" },
+    { "target": "banner_pattern", "shape": "stripes", "hash": "930d062c453ae1fa6d10555ef25076ff071b8f71af3cd6ab64a2af3f37f8966b" },
+    { "target": "banner_pattern", "shape": "circle", "hash": "300a3cb1bfd83d57f8f3d800b547c23f0de09650ee180814078d21e8db60d471" },
+    { "target": "banner_pattern", "shape": "half", "hash": "ebbdef4579707f52cd2680989402226f0f95c0cf31cba4f4315861458fca3ed5" },
+    { "target": "banner_pattern", "shape": "checks", "hash": "e3e1b1606c50b0c7d76ab1fc0c7ad65b77cde81c87995ce2522ef158724e0420" },
+    { "target": "banner_pattern", "shape": "wave", "hash": "2a8d264bfb68b75c67d432d1822ebdb3c2da7b0bc34c92ea069ba4daff6a3e9a" },
+    { "target": "shield_pattern", "shape": "diamond", "hash": "0cd1c6c1595647ef28c7e9d84f0eb4aebc9cf29a2448a7e185cae9a0a5590bbc" },
+    { "target": "shield_pattern", "shape": "ring", "hash": "bd3381e99e1d48619e6f748e19c15ef732e0aa19fb9a95a30b3cfbd1fde47c2a" },
+    { "target": "shield_pattern", "shape": "chevrons", "hash": "cd3e76c453d67e8af5e9e08c70f6879c064edfe94e133667ccea999a57f808e0" },
+    { "target": "shield_pattern", "shape": "star", "hash": "b03874f479f534a85d0e73f9f8ab8fb2551960a1103268f8879a912854730698" },
+    { "target": "trim_layer_1", "shape": "bands", "hash": "78565a216da3657b9993101fc22a3646f0f46ee40e8f0d77a207357dc19d294b" },
+    { "target": "trim_layer_2", "shape": "bands", "hash": "d82b117b8ff1eb5154318494e46d42565940d0b7ffc5c6fa4dbea8906b1f864f" },
+    { "target": "trim_layer_1", "shape": "edges", "hash": "f52b276bbc8fa6ff8b26377b93e6452ce8e5f247e2fc36514b2156e1504bda32" },
+    { "target": "trim_layer_2", "shape": "edges", "hash": "b6d25e1f3090041a28876e452bd7fa1019539aed7e648ba61a579eb8822ec4ce" },
+    { "target": "trim_layer_1", "shape": "studs", "hash": "53bf5d8340f5785397ca41437d719721de5d071ae4932bda4fe03a5eae9e43da" },
+    { "target": "trim_layer_2", "shape": "studs", "hash": "09f23f008f0c4b08e840027c9186f05e38a9b11a0878a97a0b53bd9e42132bef" },
+    { "target": "pot_pattern", "shape": "sun", "colour": "#b06a48", "hash": "c8a5eb029a0f65742cf414d3c1488163fa9c0f8003629899632d30e53754db0d" },
+    { "target": "pot_pattern", "shape": "fish", "colour": "#b06a48", "hash": "385164994717dcafe20ec38e7482380dc788e43cff98fcb253357b61ae816f8b" },
+    { "target": "pot_pattern", "shape": "leaf", "colour": "#b06a48", "hash": "df07038898810a51f6c9cfc23e458f929ce568c50a2ffb2299a161c06a8f7d54" },
+    { "target": "glider_wings", "colour": "#8a6ab0", "hash": "0476a7324df0bd03e8636af6383e931c4d98f4f2ba8510afb7b8fbc9a540de0f" }
+  ]
+}

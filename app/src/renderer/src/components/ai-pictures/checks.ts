@@ -253,6 +253,12 @@ export interface AiCheckTarget {
   reference?: RgbaImage;
   /** The asked colour. */
   colour?: readonly [number, number, number];
+  /**
+   * The hue a picture is held to in place of the asked colour's: the drawing's own, when the
+   * drawing itself reads too far from the asked colour (B950: Blockloom's tools have a brown
+   * handle, so a golden sword reads as orange-brown after the clean-up).
+   */
+  hue?: number;
   /** A block face: it must tile; its shape is the whole square. */
   face?: boolean;
 }
@@ -274,7 +280,7 @@ export function checkPicture(image: RgbaImage, target: AiCheckTarget): AiCheck {
       failures.push('shape');
     }
   }
-  const asked = target.colour === undefined ? null : hueOf(target.colour);
+  const asked = target.hue ?? (target.colour === undefined ? null : hueOf(target.colour));
   if (asked !== null) {
     const hue = mainHue(image);
     if (hue === null) {

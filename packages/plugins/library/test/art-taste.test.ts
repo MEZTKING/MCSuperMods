@@ -13,8 +13,10 @@ import { describe, expect, it } from 'vitest';
 import {
   BLOCKLOOM_RECIPE_IDS,
   blockloomDrawing,
+  blockloomDrawsFace,
   blockloomOptions,
   minecraftArt,
+  nearestOre,
   type Rgb,
 } from '../src/index';
 
@@ -126,12 +128,16 @@ describe('the eight variants (ADR 0140 D2, D5)', () => {
     expect(described?.knobs).toEqual(lookKnobs(look));
     const own = blockloom(lookKnobs(look));
     expect(own).toMatchObject({ finish: 'rugged', grain: 58, contrast: 55, hue: 0, seed: 3 });
-    // A deepslate ore keeps its crystals, flecks and the ore's colour in every variant.
+    // A deepslate ore stays the core's deepslate ore nearest the colour in every variant (core
+    // 1.6.0, U3: no crystals and flecks standing in for it).
     const ore = drawVariants({ recipe: 'deepslate_ore', colour: RUBY }, emptyArtStyle(), 0);
     for (const variant of ore) {
-      const knobs = blockloom(variant.knobs);
-      expect(knobs.modifiers).toEqual(expect.arrayContaining(['crystal', 'flecked']));
-      expect(knobs.accent).toBe('#be283c');
+      const options = blockloomOptions({
+        recipe: 'deepslate_ore',
+        colour: RUBY,
+        knobs: blockloom(variant.knobs),
+      });
+      expect(options?.recipe).toMatchObject({ materialId: nearestOre(RUBY, 'deepslate') });
     }
   });
 
@@ -267,7 +273,9 @@ describe('the eight variants (ADR 0140 D2, D5)', () => {
       });
     const withKnobs: number[] = [];
     const plain: number[] = [];
-    for (const recipe of BLOCKLOOM_RECIPE_IDS) {
+    // The block faces, whose knobs reach the core's look (B950: the shapes take only a seed and
+    // colours, timed with the rest of the Draw dialog in the app).
+    for (const recipe of BLOCKLOOM_RECIPE_IDS.filter((id) => blockloomDrawsFace(id))) {
       const look: TasteLook = { recipe, colour: RUBY };
       withKnobs.push(
         Math.min(

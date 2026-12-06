@@ -180,10 +180,12 @@ test('art: Draw on a Block Studio row with Undo, New texture from a drawn block 
   const newTexture = window.getByTestId('new-texture-dialog');
   await expect(newTexture).toBeVisible();
   await newTexture.getByTestId('new-texture-name').fill('drawn_planks');
-  // An item picture cannot start from a drawing.
-  await newTexture.getByTestId('new-texture-kind').selectOption('item');
+  // A mob skin cannot start from a drawing; an item can since core 1.17.0 (B950).
+  await newTexture.getByTestId('new-texture-kind').selectOption('skin');
   await expect(newTexture.getByTestId('new-texture-start-drawn')).toHaveCount(0);
   await expect(newTexture.getByTestId('new-texture-cant-draw')).toContainText(CANT_DRAW);
+  await newTexture.getByTestId('new-texture-kind').selectOption('item');
+  await expect(newTexture.getByTestId('new-texture-cant-draw')).toHaveCount(0);
   await newTexture.getByTestId('new-texture-kind').selectOption('block');
   await expect(newTexture.getByTestId('new-texture-cant-draw')).toHaveCount(0);
   await newTexture.getByTestId('new-texture-start-drawn').check();
@@ -218,21 +220,19 @@ test('art: Draw on a Block Studio row with Undo, New texture from a drawn block 
   await window.screenshot({ path: join(outputDir, 'art-path.png') });
 });
 
-test('art: no Draw on a particle or a mob skin, the sentence and Make with AI instead', async () => {
+test('art: Draw… on a particle, no Draw on a mob skin, the sentence and Make with AI instead', async () => {
   test.setTimeout(150_000);
   const { window } = await blankProject('msm-art-mobs-');
 
-  // The Particle flow's particle: no Draw frames…, the sentence with the routes left. -----------
+  // The Particle flow's particle: Blockloom 1.17.0 draws particle frames (B950), so Draw… is there
+  // beside New picture, and no sentence. ------------------------------------------------------
   const particleFlow = await openFlow(window, 'particle');
   await create(window, particleFlow, 'Particle');
   await window.getByTestId(`element-row-${id('golden_spark')}`).click();
   const particleStudio = window.getByTestId('particle-studio');
   await expect(particleStudio).toBeVisible();
-  await expect(particleStudio.getByTestId('particle-draw-frames')).toHaveCount(0);
-  const particleNote = particleStudio.getByTestId('particle-cant-draw');
-  await expect(particleNote).toContainText(CANT_DRAW);
-  await expect(particleNote).toContainText('New picture');
-  await expect(particleNote).toContainText('Make it with AI');
+  await expect(particleStudio.getByTestId('particle-draw')).toBeVisible();
+  await expect(particleStudio.getByTestId('particle-draw-cant')).toHaveCount(0);
   await expect(particleStudio.getByTestId('particle-new-picture')).toBeVisible();
 
   // The Pet flow's mob: no Draw a skin, the sentence, and Make with AI beside it. ---------------

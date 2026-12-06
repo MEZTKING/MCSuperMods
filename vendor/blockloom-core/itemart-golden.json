@@ -1,0 +1,32 @@
+{
+  "engineVersion": "1.2.0",
+  "seed": 20261124,
+  "hash": "sha256",
+  "cases": [
+    { "kind": "ingot", "hash": "5a25834cf1171b5fa1a2aca70dd0843d52bfe1f4fe29e2e80b149064f996daf6" },
+    { "kind": "gem", "hash": "994d089f288d37f4cb6b911826bfcd3cb46ccfdea5693a403a9609b485d444b2" },
+    { "kind": "nugget", "hash": "502af76e9724f5e53d1b58f49652cba303c4737aef977dccffc615015519d790" },
+    { "kind": "dust", "hash": "c8be444b5277603e91dc58b2cf144b02233a033b4d73978ba2ca66371f81c3d1" },
+    { "kind": "shard", "hash": "fab60e8de6e162f5c0d69c35dca388bb6e0aaf5f4544a1afc61a7630a42baabf" },
+    { "kind": "sword", "hash": "2184296edaf69dd1face700cd104080091c3b623ef2923c2873847f0ea4b1270" },
+    { "kind": "dagger", "hash": "e13edd592f5c46c0cb5e09abbf44116beb32b116e5fd8fef25c2c9a9e4fdd93f" },
+    { "kind": "pickaxe", "hash": "dbe34d2b2f2ca616b6f47c3dde556092d6955dae2ec288e316537d4be1dd5137" },
+    { "kind": "axe", "hash": "9ce068bee7e1c345f3acca986e154feed30bf9eb8fceca37957466ef1a913814" },
+    { "kind": "shovel", "hash": "8123df1fc2b8be0f1295758fd438b61964b6d85abbda883e4a006152aa361e45" },
+    { "kind": "hoe", "hash": "70be17b740d87fdfa6e58826ac2ecac7d5724eb47debce3e4afe77195c368986" },
+    { "kind": "fruit", "hash": "810e6c53c71668c58c4bf258f7228e66f68a65f91fa70b8236f02ca846598e3a" },
+    { "kind": "bread", "hash": "dccbd4e2cda29bb1d9138f97cf99b8402ec457cc665b2d90e21ba1460ee6c86f" },
+    { "kind": "meat", "hash": "d4cc145fc5c7344afe6bd107e674db5bf8727b4038997de26426d958dbc33e62" },
+    { "kind": "cookie", "hash": "2a264a659751b5a0a2875550336d1e69152316a7d081ff9b4612bd690ed39dec" },
+    { "kind": "potion", "hash": "ad515cd00d8b287a82c2deb9840bb71ad2678b4718b6ba1da2d274d4696f29bf" },
+    { "kind": "bottle", "hash": "05c0d9038e792926e74acda9c8ef84612dcd43e70fd840d712a4bb5ed30dc604" },
+    { "kind": "ingot", "material": "gold", "hash": "0ff841a00f6c294bfb0f1a93305b4c4fca887d7ff7bab38348ab3523d4c107b4" },
+    { "kind": "gem", "material": "emerald", "hash": "d2590baa6a4d4b4ed32c4ea5dc563b0b8ce3b02b0e0bd82a96971c5773463ebe" },
+    { "kind": "sword", "material": "diamond", "hash": "66120e51ea350f9287118d6eac1aa2c8a4d0aaeb39d7729a106de71a8da3424d" },
+    { "kind": "pickaxe", "material": "netherite", "hash": "d639fcf7fcddee70f2fecf433d9a1304dbafc40bed9790b250ef6d4bb2fbc457" },
+    { "kind": "nugget", "material": "copper", "hash": "ad18515d32a9c24f2268cb6fc732f924bc8e3f67b57373c26618cbd9d4d8bb01" },
+    { "kind": "potion", "colour": "#4fb04f", "hash": "30d31ae7de20185ca6a2863735b0c6f8ab473c233be9145ab6fe25e8c27f086e" },
+    { "kind": "gem", "palette": ["#1b2a3a", "#2f5d62", "#5e8b7e", "#a7c4bc", "#dfeeea"], "hash": "9360dc3594079838e2994e23536e83f01af145ee48e1a3ed675a1c7e1a4b86cb" },
+    { "kind": "axe", "material": "gold", "size": 32, "hash": "c4ed576e3a2740bfe33810b7e79ab250ac0284aa3f9d4f41fbe7e0896fed5308" }
+  ]
+}

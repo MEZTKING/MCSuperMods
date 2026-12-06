@@ -3,7 +3,8 @@
  * with an English title and author, a size in blocks from the vanilla sizes and its picture at
  * `textures/painting/<id>.png`: the PNG the user picked (an `image` parameter, written
  * unchanged; the game stretches it over the painting, so any resolution with the painting's
- * proportions works) or a tinted landscape placeholder at 16 pixels per block. The variant
+ * proportions works) or a landscape drawn by Blockloom in the colour at 16 pixels per block
+ * (core 1.17.0, B950; MSM's tinted placeholder for a size Blockloom does not draw). The variant
  * joins the vanilla `#minecraft:placeable` tag, so placed painting items can pick it. No
  * runtime: it works in a resource pack and a data pack. Ids derive from `painting_name`.
  */
@@ -13,7 +14,8 @@ import type {
   ContentBundleAsset,
   StarterParameter,
 } from '@msm/plugin-api';
-import { paintingPng } from '../assets/png';
+import { blockloomPaintingPixels } from '../art/blockloom/shapes';
+import { encodePng, paintingPng } from '../assets/png';
 import { COLOURS, element, KINDS, PACK_NOTES, packElement, rl } from '../content/bundle';
 import {
   decodePngDataUrl,
@@ -79,7 +81,7 @@ export const PAINTING_PARAMETERS: readonly StarterParameter[] = Object.freeze([
     id: 'image',
     label: 'Picture',
     description:
-      'A PNG with the proportions of the size above, 16 pixels per block or more (up to 256 by 256 and 1 MB). Leave it empty for a placeholder landscape.',
+      'A PNG with the proportions of the size above, 16 pixels per block or more (up to 256 by 256 and 1 MB). Leave it empty for a landscape drawn by Blockloom.',
     group: 'Picture',
     type: 'image',
     default: null,
@@ -89,7 +91,7 @@ export const PAINTING_PARAMETERS: readonly StarterParameter[] = Object.freeze([
   {
     id: 'colour',
     label: 'Placeholder colour',
-    description: 'The colour of the placeholder landscape. Used when no picture is chosen.',
+    description: 'The colour of the drawn landscape. Used when no picture is chosen.',
     group: 'Picture',
     type: 'colour',
     default: hexFromRgb(COLOURS.amber),
@@ -114,11 +116,11 @@ export function paintingBundle(context: BundleContext): ContentBundle {
   const picture: ContentBundleAsset = {
     namespace,
     path: texturePath,
-    bytes: picked?.bytes ?? paintingPng(size.width, size.height, colour),
+    bytes: picked?.bytes ?? drawnPainting(size.width, size.height, colour),
   };
   const pictureText =
     picked === null
-      ? `a placeholder landscape of ${size.width * 16} by ${size.height * 16} pixels (16 per block): paint over it or replace the file`
+      ? `a landscape drawn by Blockloom, ${size.width * 16} by ${size.height * 16} pixels (16 per block): paint over it or replace the file`
       : `the picture you chose (${picked.width} by ${picked.height} pixels), stretched over the painting`;
   return {
     elements: [
@@ -150,4 +152,19 @@ export function paintingBundle(context: BundleContext): ContentBundle {
     ],
     assets: [picture],
   };
+}
+
+/**
+ * The picture of a painting of `width` by `height` blocks without one chosen: Blockloom's
+ * landscape in the colour's shades (B950), else MSM's tinted placeholder.
+ */
+function drawnPainting(
+  width: number,
+  height: number,
+  colour: Parameters<typeof paintingPng>[2],
+): Uint8Array {
+  const pixels = colour === undefined ? undefined : blockloomPaintingPixels(width, height, colour);
+  return pixels === undefined
+    ? paintingPng(width, height, colour)
+    : encodePng(pixels, width * 16, height * 16);
 }

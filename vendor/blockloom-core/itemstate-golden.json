@@ -1,0 +1,29 @@
+{
+  "engineVersion": "1.2.0",
+  "seed": 20261124,
+  "hash": "sha256",
+  "cases": [
+    { "shape": "bow", "state": "standby", "hash": "a8cedee54c6afc5b1c28cb0c63fdd64dab4b4e4b3c296852bafd73cb31b3aa5f" },
+    { "shape": "bow", "state": "standby", "tint": "#3b62c9", "hash": "4f511884a4b159518a46edbc22ff9dfa1bd177cc8e77e71d7187a9d3cc23657e" },
+    { "shape": "bow", "state": "pulling_0", "hash": "22ed6c3ba0fca1b8756983fc7d4f0cf125027f244f6d7477065c63daf7eb9e82" },
+    { "shape": "bow", "state": "pulling_0", "tint": "#3b62c9", "hash": "934b297b97fa09ea5ac027b2f7188a0e57565c03c8eb33a758540a58a5fc3a44" },
+    { "shape": "bow", "state": "pulling_1", "hash": "15242a4666a9b141f4d05efc4c715576f9d690e622698d684ba2e3cd1b267bc8" },
+    { "shape": "bow", "state": "pulling_1", "tint": "#3b62c9", "hash": "1e4338a0f9fa1888c8d2623b02b039c078935ccadd85f4c7a1ca2fe503238089" },
+    { "shape": "bow", "state": "pulling_2", "hash": "12a4884a1c6aad3628cd2a9cc1584b0b2c0d44996ac9e01de0f0befecab025e3" },
+    { "shape": "bow", "state": "pulling_2", "tint": "#3b62c9", "hash": "a3b9654cf931cf12f1321505dab64e91751866b5b83b6fd73bf75f97e183944e" },
+    { "shape": "crossbow", "state": "standby", "hash": "a6151023b7fb700ce55b0d8c9d26b584f488f0062af6cd640a815db799a78272" },
+    { "shape": "crossbow", "state": "standby", "tint": "#3b62c9", "hash": "f128bc9eb59f7d4f5dfaa83f8e2b550c13b227071d4df433b25cf5739fc90698" },
+    { "shape": "crossbow", "state": "pulling_0", "hash": "c0b02b74e130df80a7b2bd7cbbd57a64491851a425313a92b6cc710d26d172e4" },
+    { "shape": "crossbow", "state": "pulling_0", "tint": "#3b62c9", "hash": "f562afe23ac7df105a03ee6eb3f9709cd67eb9c066eda8eaf1a37a0bb1aece54" },
+    { "shape": "crossbow", "state": "pulling_1", "hash": "9051928f876364ca20064bf9f14e612938c5dc2bd7168e48fdfabeff9bf22286" },
+    { "shape": "crossbow", "state": "pulling_1", "tint": "#3b62c9", "hash": "109c2580592252c467eb48cb2439b09bc3acbdb737f7726899d0fa05cf39d93e" },
+    { "shape": "crossbow", "state": "pulling_2", "hash": "5a7cbede4975d2ac5f2d110bef7f36e62a08ffe644ac1cec326a3705dac8e0fa" },
+    { "shape": "crossbow", "state": "pulling_2", "tint": "#3b62c9", "hash": "d6a770af95bd2446beba806dea00eadf2b510b7a55cca97d0cfec75929d5ec71" },
+    { "shape": "crossbow", "state": "arrow", "hash": "f568148e08962dd3334de5929704fa77594afc5740abb278df5ba02bd3eb10ab" },
+    { "shape": "crossbow", "state": "arrow", "tint": "#3b62c9", "hash": "bedcab9c91b65118b6520faa09d512f3ffe6ac730c82744509311dfaf08670c9" },
+    { "shape": "crossbow", "state": "firework", "hash": "a7afcaf3706e34a657462b6ecf4d955ed4830863c7d0fed689ce330431e51742" },
+    { "shape": "crossbow", "state": "firework", "tint": "#3b62c9", "hash": "e27b26c12c91e62a3deb74023709fac8fbf8025c141a49e3529d4f74c8f5dbbb" },
+    { "shape": "shield", "state": "standby", "hash": "d328317f7228cc41073f5be74fd5ab0c12e95c8d41c35b4b1ba2fdfb519148ae" },
+    { "shape": "shield", "state": "standby", "tint": "#3b62c9", "hash": "b51fe877ce8178d15b19238ef21c368832317aee3f3261e6a8de1453c0e17b7c" }
+  ]
+}

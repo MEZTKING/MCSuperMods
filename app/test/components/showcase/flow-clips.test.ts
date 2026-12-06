@@ -116,8 +116,9 @@ describe('the flow cards', () => {
     }
     // Measured 2026-12-06 (B962): 31 of the 98 cards' looks are Blockloom's; the rest show their
     // recipe's placeholder once the library's drawer is gone (B960). The World designer's card
-    // (B924, a grass side) makes 32 of 99.
-    expect(blockloom).toBe(32);
+    // (B924, a grass side) makes 32 of 99. Blockloom core 1.17.0 (B950) draws 98 of the 99: all
+    // but the lucky block's.
+    expect(blockloom).toBe(98);
   });
 
   it('says what each clip shows in plain words, with no ids', () => {

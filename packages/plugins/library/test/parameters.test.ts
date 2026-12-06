@@ -33,10 +33,10 @@ import {
   rgbFromHex,
 } from '../src/content/parameters';
 import {
+  blockloomPaintingPixels,
   encodePng,
   libraryStarters,
   nearestTrimPalette,
-  paintingPng,
   placeholderPng,
 } from '../src/index';
 
@@ -1278,7 +1278,7 @@ describe('Creator flows', () => {
     expect(worn.map((entry) => entry.id)).not.toContain('demo:ruby');
   });
 
-  it('Painting: a placeholder sized by the choice, or the picked PNG unchanged', () => {
+  it('Painting: Blockloom’s landscape sized by the choice, or the picked PNG unchanged', () => {
     const placeholder = build(starter('painting'), { size: '4x3' });
     expect(data(placeholder, 'demo:ruby_sunset')).toEqual({
       asset_id: 'demo:ruby_sunset',
@@ -1291,7 +1291,8 @@ describe('Creator flows', () => {
       {
         namespace: 'demo',
         path: 'textures/painting/ruby_sunset.png',
-        bytes: paintingPng(4, 3, [222, 148, 32]),
+        // Drawn by Blockloom since core 1.17.0 (B950).
+        bytes: encodePng(blockloomPaintingPixels(4, 3, [222, 148, 32]) as Uint8Array, 64, 48),
       },
     ]);
     const picture = encodePng(new Uint8Array(32 * 16 * 4).fill(200), 32, 16);

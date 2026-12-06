@@ -26,9 +26,11 @@ import {
   type ArtNote,
   type ArtRecipeId,
   type ArtRecipeInfo,
+  artVariantFramePngs,
   artVariantPixels,
-  artVariantPng,
   blockloomDraws,
+  blockloomDrawsFace,
+  isShapeNote,
   minecraftArt,
   type Rgb,
 } from '@msm/plugin-library';
@@ -320,12 +322,17 @@ export function selectedSeed(state: DrawState): number {
 }
 
 /**
- * Whether the dialog offers **Describe it** for `option` in `finish` (ADR 0135 D6): every
- * recipe it shows, since Blockloom draws them all (a finish it does not draw, such as a rough
- * storage block, never reaches the dialog).
+ * Whether the dialog offers **Describe it** for `option` (ADR 0135 D6): the block faces, whose
+ * materials Blockloom's words steer. Items, plants, layers, masks, icons and particles are drawn
+ * from their shape and colours alone (core 1.17.0 takes no words for them), so the box is not
+ * shown there.
  */
 export function describes(option: DrawOption | undefined, finish?: string): boolean {
-  return option !== undefined && blockloomDraws(option.id, finish ?? option.finishes[0]);
+  return (
+    option !== undefined &&
+    blockloomDrawsFace(option.id) &&
+    blockloomDraws(option.id, finish ?? option.finishes[0])
+  );
 }
 
 /** The look of `option` in `state` as the taste functions take it. */
@@ -408,7 +415,7 @@ export function variantPick(option: DrawOption, variant: DrawVariant): ArtPick {
 
 /**
  * Draws a variant: every frame's PNG and RGBA pixels through the library's `artVariantPixels`
- * and `artVariantPng` (Blockloom, ADR 0141 D3), with its knobs and palette in the picture's
+ * and `artVariantFramePngs` (Blockloom, ADR 0141 D3), with its knobs and palette in the picture's
  * note (ADR 0140 D7). A plain variant without a palette draws exactly today's bytes.
  */
 export function drawVariant(
@@ -446,13 +453,12 @@ function drawLook(
     ...(palette === undefined || palette.length === 0 ? {} : { palette }),
   };
   const pixels = artVariantPixels(look);
-  const png = artVariantPng(look);
   const size = pixels.width * pixels.height * 4;
   return {
     width: pixels.width,
     height: pixels.height,
-    // Blockloom draws one frame; a strip would be one PNG of every frame.
-    pngs: [png],
+    // One PNG a frame: a particle's four frames go to its four pictures.
+    pngs: artVariantFramePngs(look),
     rgba: Array.from({ length: pixels.frames }, (_, frame) =>
       pixels.data.slice(frame * size, (frame + 1) * size),
     ),
@@ -512,11 +518,26 @@ export function againFromNote(
   options: readonly DrawOption[],
 ): DrawAgain | undefined {
   if (note === undefined) return undefined;
+  if (note.engine === 'blockloom' && isShapeNote(note.note)) {
+    const shape = note.note;
+    const colour = shape.colour === undefined ? null : hexToRgb(shape.colour);
+    const match = options.find((option) => option.id === shape.recipe);
+    return {
+      ...(match === undefined ? {} : { option: match.id }),
+      ...(note.knobs === undefined ? {} : { knobs: note.knobs }),
+      seed: Math.max(0, shape.seed - 1),
+      ...(note.palette === undefined ? {} : { palette: note.palette }),
+      ...(colour === null ? {} : { colour }),
+      words: 'Drawn again from the picture in the field, leaning towards your style.',
+    };
+  }
   if (note.engine === 'blockloom') {
-    const tint = note.note.promptColor;
+    const face = note.note;
+    if (isShapeNote(face)) return undefined;
+    const tint = face.promptColor;
     return {
       ...(note.knobs === undefined ? {} : { knobs: note.knobs }),
-      seed: Math.max(0, note.note.seed - 1),
+      seed: Math.max(0, face.seed - 1),
       ...(note.palette === undefined ? {} : { palette: note.palette }),
       ...(tint === undefined
         ? {}

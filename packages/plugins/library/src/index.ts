@@ -35,6 +35,7 @@ export {
   type ArtPngOptions,
   type ArtVariantLook,
   artPng,
+  artVariantFramePngs,
   artVariantPixels,
   artVariantPng,
   BLOCKLOOM_NOTE_KEYWORD,

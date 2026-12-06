@@ -823,7 +823,9 @@ describe('systemPrompt textures (ADR 0141 D7)', () => {
     for (const id of ids) expect(ART_RECIPE_NAMES as readonly string[], id).toContain(id);
     const text = systemPrompt();
     for (const row of rows) expect(text, row[0]).toContain(recipeInWords(row));
-    // No recipe Blockloom does not draw is offered by name.
+    // No recipe Blockloom does not draw is offered by name (core 1.17.0, B950: only the lucky
+    // block, named in words as a placeholder).
+    expect(TEXTURES).not.toMatch(/\blucky_block\b/);
     for (const id of [
       'sword',
       'polished_stone',
@@ -831,7 +833,7 @@ describe('systemPrompt textures (ADR 0141 D7)', () => {
       'effect_icon',
       'particle_spark',
     ]) {
-      expect(TEXTURES, id).not.toMatch(new RegExp(`\\b${id}\\b`));
+      expect(ids, id).toContain(id);
     }
     // Words that only repeat the id are left out; the others stay.
     expect(recipeInWords(['sword', 'a sword'])).toBe('sword');
@@ -839,10 +841,10 @@ describe('systemPrompt textures (ADR 0141 D7)', () => {
     expect(recipeInWords(['knife', 'a throwing knife'])).toBe('knife (a throwing knife)');
   });
 
-  it('says Blockloom draws block faces and the rest are placeholders, with the other routes', () => {
+  it('says Blockloom draws the recipes and the rest are placeholders, with the other routes', () => {
     for (const mode of ['chat', 'build'] as const) {
       const text = systemPrompt(mode);
-      expect(text).toContain('Blockloom draws block faces');
+      expect(text).toContain('Blockloom draws them from a recipe');
       expect(text).toContain('plain placeholder');
       expect(text).toContain(
         `"${APP_MAP_LABELS.makeWithAi}", their own picture or Picture to texture`,
@@ -991,7 +993,9 @@ describe('the prompt in topic files (B681)', () => {
   // B929 moved it for the World designer (the worlds topic's line: the kind msm:world_design, the
   // flow world_designer with its presets, Design my own world, Open the World designer, Open in
   // the World designer, Make them my own files), after trims in the same topic.
-  const PINNED = '6f54cf50ce8dbc501c19531182cfaa25e87ac180c960b71a9f9139722645349e';
+  // B950 moved it for Blockloom core 1.17.0 (the textures topic: every recipe but the lucky block
+  // drawn, in five families with their sizes; the app map's and read tools' wording).
+  const PINNED = '46af469ea4f8a5f4142e45d8c7a1862bc647ce5ab34d6370d88dee5ca17a15a1';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -110,7 +110,7 @@ export type NewTextureKind = (typeof NEW_TEXTURE_KINDS)[number];
  */
 export type NewTextureStart = 'blank' | 'drawn' | 'ai' | 'minecraft';
 
-/** Whether a kind of texture can start from a drawn picture: a block face Blockloom draws. */
+/** Whether a kind of texture can start from a drawn picture: one Blockloom draws (B950). */
 export function drawableKind(kind: NewTextureKind): boolean {
   return drawable(drawFieldForTexture(`${kind.folder}/${kind.id}.png`, kind.width, kind.height));
 }

@@ -1,0 +1,25 @@
+{
+  "engineVersion": "1.0.0",
+  "seed": 20261124,
+  "hash": "sha256",
+  "cases": [
+    { "kind": "icon", "shape": "drop", "hash": "5eb72d736b02d568809f0040a6a89f3ea3f01e81046e35b343b51b7bf45f4c35" },
+    { "kind": "icon", "shape": "drop", "tint": "#3a8fd0", "hash": "5eb72d736b02d568809f0040a6a89f3ea3f01e81046e35b343b51b7bf45f4c35" },
+    { "kind": "icon", "shape": "heart", "hash": "002221212c701d6805495d0ba8ad9d3dd6a568d15a10b7c8ed173da023deaf5f" },
+    { "kind": "icon", "shape": "heart", "tint": "#3a8fd0", "hash": "933263f02e8e9c02724d238b5be1d4f9f8168274042546b2443c6bbf363c484d" },
+    { "kind": "icon", "shape": "star", "hash": "2a871683122449e5bb84c9af6c804ed4dbad2c9a3451eb9616b0bf77cba2df5a" },
+    { "kind": "icon", "shape": "star", "tint": "#3a8fd0", "hash": "1f16ab8f8230ae635cbc614649272768dd9bf54f57120e73a883687f2e5fa62e" },
+    { "kind": "icon", "shape": "flame", "hash": "d427097c05a7a1e3c8866fdb5cdb62ba3ad55f4a7d6aca6261d2187d7c53c6d7" },
+    { "kind": "icon", "shape": "flame", "tint": "#3a8fd0", "hash": "6a3c76f8eaac95e1817c3593c3705c65c69ec16ab6e1853db655cec45b79216d" },
+    { "kind": "icon", "shape": "swirl", "hash": "5ec5588256bf4d17ed7e73d4bba94b46b41daf56a606dfddc41a315652176d3b" },
+    { "kind": "icon", "shape": "swirl", "tint": "#3a8fd0", "hash": "5225405ee2f6e0a71e14a957f48f0e1ff8dc6b9f70505c3ccc1a000c1fb88090" },
+    { "kind": "particle", "shape": "spark", "hash": "490a7c7998d5876ee74f5d365fc1162de17028bc73662b3600efd10b30a097fa" },
+    { "kind": "particle", "shape": "spark", "tint": "#c41c34", "hash": "24407297866600c885d856b165946ae4637e1b68c7efea7cf580bb13b74b180a" },
+    { "kind": "particle", "shape": "orb", "hash": "c38b6a4f9da9d12b5c7a17510da8ab6baafd864cbc46861979060f180c8e2941" },
+    { "kind": "particle", "shape": "orb", "tint": "#c41c34", "hash": "607d801a08fe792f3370651cac5f6f1426b6a2f07a0c79342865d9ae5d9d79a0" },
+    { "kind": "particle", "shape": "puff", "hash": "c06f876866ea0e745185a8db5e63740e9e3329495dbb147917d84f284ea7ae6b" },
+    { "kind": "particle", "shape": "puff", "tint": "#c41c34", "hash": "d5d858ac68fd5aa9daa734dfb2d6bc0fc69b52d1d37d7316a062ab1ffb2757e2" },
+    { "kind": "particle", "shape": "leaf", "hash": "cf63de371e63dcee2d97ea00bd7e7ff02b28df03b288f8920b6451f2a0869023" },
+    { "kind": "particle", "shape": "leaf", "tint": "#c41c34", "hash": "0cbe94da7eee4a12a85f75ad99f88004a7329d2340bd55f4f715bfca3333a0a4" }
+  ]
+}

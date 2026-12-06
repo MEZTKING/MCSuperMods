@@ -1,5 +1,6 @@
 const BASE_MATERIALS = [
   { id: 'stone', name: 'Stone', group: 'Stone', base: '#858585', type: 'stone', keywords: ['stone', 'rock', 'boulder'] },
+  { id: 'marble', name: 'Marble', group: 'Stone', base: '#bfbcb8', type: 'stone', accent: '#8fc8f5', keywords: ['marble', 'alabaster', 'cloudstone', 'heavenstone'] },
   { id: 'cobblestone', name: 'Cobblestone', group: 'Stone', base: '#81837d', type: 'cobble', keywords: ['cobblestone', 'cobble', 'rocky'] },
   { id: 'deepslate', name: 'Deepslate', group: 'Stone', base: '#4d4e55', type: 'deepslate', keywords: ['deepslate', 'slate', 'deep stone'] },
   { id: 'gravel', name: 'Gravel', group: 'Stone', base: '#898680', type: 'gravel', keywords: ['gravel', 'pebbles', 'pebble'] },
@@ -26,6 +27,19 @@ const BASE_MATERIALS = [
   { id: 'copper_ore', name: 'Copper Ore', group: 'Ores', base: '#837c70', accent: '#d08758', type: 'ore', ore: 'copper', keywords: ['copper ore', 'copper', 'verdigris'] },
   { id: 'lapis_ore', name: 'Lapis Ore', group: 'Ores', base: '#7d7d78', accent: '#3f6fd2', type: 'ore', ore: 'lapis', keywords: ['lapis ore', 'lapis', 'azure ore'] },
 ];
+
+/* U3: each ore set in deepslate, drawn on the deepslate renderer with the same vein shapes. */
+const DEEPSLATE_ORES = BASE_MATERIALS.filter((material) => material.type === 'ore').map((ore) => ({
+  id: `deepslate_${ore.id}`,
+  name: `Deepslate ${ore.name}`,
+  group: 'Ores',
+  base: '#4d4e55',
+  accent: ore.accent,
+  type: 'ore',
+  ore: ore.ore,
+  host: 'deepslate',
+  keywords: [`deepslate ${ore.id.replace('_ore', '')} ore`, `deepslate ${ore.id.replace('_ore', '')}`],
+}));
 const DYE_COLORS = [
   { id: 'white', name: 'White', hex: '#e9ecec' },
   { id: 'orange', name: 'Orange', hex: '#f07613' },
@@ -92,7 +106,13 @@ const FAMILY_MATERIALS = [
   { id: 'leaves_cutout', name: 'Cutout Leaves', group: 'Wood', base: '#4f833d', type: 'leaves_cutout', keywords: ['cutout leaves', 'transparent leaves', 'leaves cutout', 'leaf cutout'] },
 ];
 
-export const MATERIALS = [...BASE_MATERIALS, ...FAMILY_MATERIALS, ...colorVariants];
+/* U6: whether a material's faces are meant to repeat. 'both' tiles on both axes on every face
+ * and finish (tests/tiling.test.mjs checks it); 'horizontal' repeats side by side only: a
+ * grass block's side has grass above soil by design (its top and bottom tile both ways). */
+const TILES = { grass_block: 'horizontal' };
+
+export const MATERIALS = [...BASE_MATERIALS, ...DEEPSLATE_ORES, ...FAMILY_MATERIALS, ...colorVariants]
+  .map((material) => ({ ...material, tiles: TILES[material.id] || 'both' }));
 const MATERIAL_BY_ID = new Map(MATERIALS.map((material) => [material.id, material]));
 export const getMaterial = (id) => MATERIAL_BY_ID.get(id) || MATERIALS[1];
 
@@ -153,3 +173,7 @@ export const FINISH_CONFIG = {
   balanced: { grain: 1, depth: 1, dither: 1, clutter: 1 },
   smooth: { grain: 0.38, depth: 0.82, dither: 0.35, clutter: 0.7 },
 };
+
+export const THEME_WORDS = [
+  { id: 'celestial', words: ['heaven', 'celestial', 'sky city', 'above the clouds', 'angelic', 'nimbus', 'halo', 'cloud city'] },
+];

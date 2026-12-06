@@ -1,10 +1,11 @@
 /**
  * The outline check per slot (2026-11-22, after MSM's leggings drawing let a round blob pass;
- * since ADR 0141, 2026-12-06, against the slot's reference: Blockloom's drawing or, for every
- * item here, the recipe's placeholder pattern): for every armour piece, tool, bow and gem a
- * round blob and a plain oval in the reference's own box fail the shape check, while the
- * reference in another colour, seed and place passes. The leggings placeholder has a real gap
- * between the legs. The ingot's placeholder is too round to tell from a blob (a known limit).
+ * since ADR 0141, 2026-12-06, against the slot's reference; since Blockloom core 1.17.0, B950,
+ * that reference is Blockloom's drawing for every item here): for every armour piece, tool, bow,
+ * gem and ingot a round blob and a plain oval in the reference's own box fail the shape check,
+ * while the reference in another colour and place passes. Blockloom varies a gem's cut and a
+ * sword's blade with the seed, so the reference is compared at its own seed (Make with AI sends
+ * the drawing of the seed it checks against).
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -60,10 +61,9 @@ function moved(image: RgbaImage, dx: number, dy: number): RgbaImage {
 }
 
 /**
- * The slots whose placeholder reference a round blob fails (ADR 0141 D8, measured by B962 on
- * 2026-12-06). The ingot's placeholder is a wide, rounded bar: a round blob shares 0.579 of its
- * marks (at least 0.45 kept) and 0.684 of its area (at least 0.6), so the outline check cannot
- * tell them apart; see the ingot test below.
+ * The slots whose reference a round blob fails (ADR 0141 D8, measured by B962 on 2026-12-06;
+ * since B950 the ingot too: Blockloom's ingot has sharp corners, where the placeholder's rounded
+ * bar let a blob pass).
  */
 const SLOTS = [
   'helmet',
@@ -77,30 +77,20 @@ const SLOTS = [
   'hoe',
   'bow',
   'gem',
+  'ingot',
 ] as const;
 
 describe('the outline check per slot', () => {
   it('covers the slots the brief names, each with its recipe', () => {
-    for (const id of [...SLOTS, 'ingot']) {
+    for (const id of SLOTS) {
       expect(AI_SLOTS.find((slot) => slot.id === id)?.recipe, id).toBe(id);
     }
   });
 
-  it('every reference is a placeholder (no Blockloom drawing for items)', () => {
-    for (const id of [...SLOTS, 'ingot']) {
-      expect(drawnReference({ recipe: id } as AiSlot, GOLD)?.by, id).toBe('placeholder');
+  it('every reference is Blockloom’s drawing (core 1.17.0, B950)', () => {
+    for (const id of SLOTS) {
+      expect(drawnReference({ recipe: id } as AiSlot, GOLD)?.by, id).toBe('blockloom');
     }
-  });
-
-  it('the ingot: its own shape passes, a round blob passes too (a known limit)', () => {
-    const reference = drawing('ingot', GOLD);
-    const own = moved(drawing('ingot', [240, 196, 60], 5), 7, 3);
-    expect(checkPicture(own, { reference, colour: GOLD }).ok).toBe(true);
-    // Measured 2026-12-06 (B962): marks 0.579, overlap 0.684. Pinned so a change shows here.
-    const check = checkPicture(blob(GOLD), { reference, colour: GOLD });
-    expect(check.ok).toBe(true);
-    expect(check.marks).toBeCloseTo(0.579, 2);
-    expect(check.overlap).toBeCloseTo(0.684, 2);
   });
 
   for (const id of SLOTS) {
@@ -120,8 +110,8 @@ describe('the outline check per slot', () => {
         expect(check.marks).toBeLessThan(MIN_MARKS_KEPT);
       });
 
-      it('the reference passes, in another colour and seed and moved', () => {
-        const own = moved(drawing(id, [240, 196, 60], 5), 7, 3);
+      it('the reference passes, in another colour and moved', () => {
+        const own = moved(drawing(id, [240, 196, 60]), 7, 3);
         const check = checkPicture(own, { reference, colour: GOLD });
         expect(check.ok).toBe(true);
         expect(check.overlap).toBeGreaterThan(0.95);
@@ -138,17 +128,12 @@ describe('the outline check per slot', () => {
     }
   });
 
-  it('the leggings drawing has a gap between the legs a blob fills', () => {
+  it('the leggings drawing parts only at the feet, so a blob fails on its marks', () => {
+    // Measured 2026-12-06 (B950): Blockloom's leggings are a solid block from the waist down
+    // with the legs apart in the last row, too few clear pixels to count as gaps.
     const reference = drawing('leggings', GOLD);
     const match = shapeMatch(blob(GOLD), reference);
-    expect(match.gaps).not.toBeNull();
-    expect(match.gaps ?? 1).toBeLessThan(0.5);
-    expect(shapeMatch(reference, reference).gaps).toBe(1);
-    // Rows 7 to 11 of the drawing are clear between the legs.
-    for (let y = 7; y <= 11; y += 1) {
-      for (const x of [7, 8]) {
-        expect(reference.data[(y * 16 + x) * 4 + 3], `${x},${y}`).toBe(0);
-      }
-    }
+    expect(match.gaps).toBeNull();
+    expect(match.marks ?? 1).toBeLessThan(MIN_MARKS_KEPT);
   });
 });

@@ -1,15 +1,18 @@
 /**
- * Which picture fields MSM can draw (ADR 0141 D3, D5): only block faces Blockloom draws. A field
- * is drawable when its picture kind is a block's, it is 16 by 16 (Blockloom's face size) and
- * Blockloom has a recipe for it; everywhere else the field shows {@link BLOCKLOOM_CANT_DRAW}
- * with the routes that remain. This module is light on purpose (Blockloom's recipe ids and
- * `blockloomDraws` only, no recipe table and no drawing), so the Draw buttons can ask it from the
- * renderer's main chunk while the Draw dialog stays lazy.
+ * Which picture fields MSM can draw (ADR 0141 D3, D5; B950): the slots Blockloom draws. A field
+ * is drawable when Blockloom has a recipe of the field's picture kind and size (a 16 by 16
+ * block face or item, an 18 by 18 effect icon, an 8 by 8 particle, a worn layer or mask of its
+ * own size); everywhere else the field shows {@link BLOCKLOOM_CANT_DRAW} with the routes that
+ * remain. A worn layer, mask or robe has its own layout, so an entity field is drawable only
+ * when its name points at one (a mob's skin is not a villager's robe). This module draws
+ * nothing (Blockloom's recipe ids, the recipe sizes and `blockloomDraws` only), so the Draw
+ * buttons can ask it from the renderer's main chunk while the Draw dialog stays lazy.
  *
  * @packageDocumentation
  */
 
 import {
+  ART_RECIPE_INFO,
   type ArtPictureKind,
   BLOCKLOOM_RECIPE_IDS,
   blockloomDraws,
@@ -19,8 +22,9 @@ import {
 /** What a picture field tells the Draw dialog about the picture it wants. */
 export interface DrawField {
   /**
-   * The picture kinds that suit the field, best first (`block` for a block's texture). Only a
-   * field whose first kind is `block` can be drawn.
+   * The picture kinds that suit the field, best first (`block` for a block's texture). The
+   * dialog offers the recipes of the first kind; a later kind's recipe only when the field's
+   * name points at it.
    */
   readonly kinds: readonly ArtPictureKind[];
   /** The picture's width in pixels. */
@@ -54,6 +58,10 @@ const ALIASES: Readonly<Record<string, string>> = Object.freeze({
   brick: 'bricks',
   leaf: 'leaves',
   grass: 'grass_top',
+  // A worn layer by its picture's name (New texture's armour and leggings, B950).
+  armour: 'armor_layer_1',
+  armor: 'armor_layer_1',
+  leggings: 'armor_layer_2',
 });
 
 /** A name as `_`-separated lower-case words: `Ruby Ore`, `ruby-ore` and `rubyOre` agree. */
@@ -97,25 +105,50 @@ export function guessRecipe(
   return undefined;
 }
 
+/** Each recipe's picture kind and size (one frame), from the recipe table. */
+const RECIPE_SHAPE: ReadonlyMap<string, { kind: ArtPictureKind; width: number; height: number }> =
+  new Map(
+    ART_RECIPE_INFO.map(
+      (info) => [info.id, { kind: info.kind, width: info.width, height: info.height }] as const,
+    ),
+  );
+
+/** Whether `id` is a recipe of `kind` at the field's size. */
+function fits(id: string, kind: ArtPictureKind, field: DrawField): boolean {
+  const shape = RECIPE_SHAPE.get(id);
+  return (
+    shape !== undefined &&
+    shape.kind === kind &&
+    shape.width === field.width &&
+    shape.height === field.height
+  );
+}
+
 /**
  * The Blockloom recipes a field may draw, best first (the guess from its name, then Blockloom's
- * order); empty when the field is not a 16 by 16 block face, or when its name points at a recipe
- * Blockloom does not draw in the field's finish (a rough storage block).
+ * order): the recipes of the field's first picture kind at its size, and a recipe of a later
+ * kind at its size when the name points at it. An entity field offers only the layer its name
+ * points at. Empty when nothing fits, or when the name points at a recipe Blockloom does not
+ * draw in the field's finish (a rough storage block).
  */
 export function blockloomRecipesFor(
   field: DrawField,
   recipes: readonly string[] = BLOCKLOOM_RECIPE_IDS,
 ): string[] {
-  if (field.kinds[0] !== 'block') return [];
-  if (field.width !== BLOCKLOOM_FACE_SIZE || field.height !== BLOCKLOOM_FACE_SIZE) return [];
+  const [first, ...later] = field.kinds;
+  if (first === undefined) return [];
   const all = recipes.filter((id) => blockloomDraws(id));
+  const sized = all.filter((id) => [first, ...later].some((kind) => fits(id, kind, field)));
   const guess = guessRecipe(
     field.name ?? '',
-    all.map((id) => ({ id })),
+    sized.map((id) => ({ id })),
   );
+  const own = first === 'entity' ? [] : sized.filter((id) => fits(id, first, field));
+  const offered = guess === undefined || own.includes(guess) ? own : [guess, ...own];
   const { finish } = field;
   if (finish !== undefined && guess !== undefined && !blockloomDraws(guess, finish)) return [];
-  const fitting = finish === undefined ? all : all.filter((id) => blockloomDraws(id, finish));
+  const fitting =
+    finish === undefined ? offered : offered.filter((id) => blockloomDraws(id, finish));
   if (guess === undefined) return fitting;
   return [...fitting.filter((id) => id === guess), ...fitting.filter((id) => id !== guess)];
 }

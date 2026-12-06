@@ -1,6 +1,6 @@
 # Pictures: where the reference sheets are
 
-MSM draws pictures with Blockloom only ([ADR 0141](../../adr/0141-blockloom-is-the-only-drawer.md)): the vendored `@blockloom/core` draws the block faces it has a material for, and every other picture slot gets its placeholder in the look's colours (the slot's own layout where it has one: banner and shield masks in the mask grey, trim layers in one of the trim key's greys, box skins for the glider wings and villager clothes, the planks pattern over the boat bodies). No Minecraft texture is opened, traced, measured or compared (ADR 0092 D12).
+MSM draws pictures with Blockloom only ([ADR 0141](../../adr/0141-blockloom-is-the-only-drawer.md)): the vendored `@blockloom/core` 1.17.0 draws every picture slot but the lucky block (B950: block faces, plants, items, worn layers, masks, the effect icon and particles; the banner and shield masks in the mask grey, the trims in the trim key's greys), and the lucky block and the few finishes it does not draw get their placeholder in the look's colours (the slot's own layout where it has one). No Minecraft texture is opened, traced, measured or compared (ADR 0092 D12).
 
 The measured contact sheets, the report and how to regenerate them are in [`quality/`](quality/README.md) (ADR 0140 D9, B941).
 

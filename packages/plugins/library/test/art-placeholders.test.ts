@@ -1,6 +1,7 @@
 /**
- * Tests for the picture slots after ADR 0141 (B960): Blockloom is the only drawer, and every
- * slot it does not draw gets its placeholder. The recipe table keeps its rows; each slot's
+ * Tests for the picture slots after ADR 0141 (B960) and core 1.17.0 (B950): Blockloom is the
+ * only drawer and draws every slot but the lucky block, and every slot or finish it does not
+ * draw gets its placeholder. The recipe table keeps its rows; each slot's
  * placeholder is the slot's own size, frames included; the slots with a layout of their own
  * (ADR 0141 D6) keep the colours the game needs (the banner and shield mask grey, the trim key's
  * greys); the pot pattern face is the plain placeholder in the clay colour; a flow of each family
@@ -14,6 +15,7 @@ import type { ContentBundle, JsonObject } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { blockloomDraws } from '../src/art/blockloom/style';
+import { placeholderStrip } from '../src/art/draw';
 import { PATTERN_MASK_GREY, TRIM_KEY_GREY, trimKeyColours } from '../src/art/recipes';
 import { ART_TABLE, artRecipe } from '../src/art/table';
 import { bipedGeometry, cubeCreatureGeometry } from '../src/content/entities';
@@ -97,7 +99,8 @@ describe('the recipe table (ADR 0092 D7 as amended by ADR 0141 D2)', () => {
 
   it('says a slot is drawn exactly when Blockloom draws it', () => {
     for (const info of ART_RECIPE_INFO) expect(info.drawn, info.id).toBe(blockloomDraws(info.id));
-    expect(ART_RECIPE_INFO.filter((info) => info.drawn).length).toBe(16);
+    // Since core 1.17.0 (B950) every slot but the lucky block.
+    expect(ART_RECIPE_INFO.filter((info) => info.drawn).length).toBe(100);
   });
 
   it('throws for an id that is not in the table', () => {
@@ -145,8 +148,9 @@ describe('every placeholder is the slot’s own size, frames included (ADR 0141 
   });
 
   it('draws the placeholder pattern of a slot without a layout, repeated over a larger slot', () => {
+    // Blockloom draws the boat bodies since core 1.17.0 (B950); their placeholder is kept.
     const boat = artRecipe('boat_layer');
-    const pixels = artPixels({ recipe: 'boat_layer', colour: DEFAULT_COLOUR });
+    const pixels = { data: placeholderStrip(boat, DEFAULT_COLOUR, undefined) };
     const tile = placeholderPixels(boat.fallback, { colour: DEFAULT_COLOUR });
     const size = placeholderSize(boat.fallback);
     for (const [x, y] of [
@@ -243,13 +247,16 @@ describe('the slots with a layout of their own keep the colours the game needs (
     }
   });
 
-  it('draws the pot pattern face as the plain placeholder in the clay colour, fully opaque', () => {
+  it('draws the pot pattern face fully opaque, its placeholder the plain clay colour', () => {
     const clay: Rgb = [176, 96, 64];
     for (const finish of artRecipe('pot_pattern').info.finishes) {
+      // Blockloom's pot picture since core 1.17.0 (B950): a whole face, as the game needs.
       const png = decode(artLookPng({ recipe: 'pot_pattern', colour: clay, finish }));
-      expect(png.rgba).toEqual(placeholderPixels('plain', { colour: clay }));
-      expect(opaqueColours(png.rgba).partial).toBe(false);
+      expect(opaqueColours(png.rgba).partial, finish).toBe(false);
     }
+    expect(placeholderStrip(artRecipe('pot_pattern'), clay, undefined)).toEqual(
+      placeholderPixels('plain', { colour: clay }),
+    );
   });
 
   it('paints the glider wings and the villager robe only inside their boxes', () => {
