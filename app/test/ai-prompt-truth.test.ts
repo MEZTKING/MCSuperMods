@@ -5,8 +5,8 @@
  * parameters and choices against the library's starters, the Script API's versions, members and
  * events against `script-api-v1.json` both ways, Try it's numbers, grounds, tools and commands
  * against `@msm/sim` and the Try it view, the app's labels against the components, the Rules
- * limits against `@msm/plugin-rules`, the drawn recipes against the art table, and every "not
- * available" claim against a probe that fails once the thing exists.
+ * limits against `@msm/plugin-rules`, the recipes against Blockloom's and the art table, and
+ * every "not available" claim against a probe that fails once the thing exists.
  *
  * Each check is a function of the prompt's facts and the code's sources that returns the facts
  * it finds false, so the mutation cases at the end run the same checks on a copy of a source
@@ -575,9 +575,9 @@ function checkRulesLimits(sources: TruthSources): string[] {
 }
 
 /**
- * The drawn recipes against the art table: the same ids, each size the words name ("64 by 32")
- * the recipe's size, a family's size its recipes', and the finishes named after "finish" the
- * recipe's own.
+ * The prompt's recipes against the art table: exactly the recipes Blockloom draws (ADR 0141 D7),
+ * each size the words name ("64 by 32") the recipe's size, a family's size its recipes', and the
+ * finishes named after "finish" the recipe's own.
  */
 function checkTextures(sources: TruthSources): string[] {
   const problems: string[] = [];
@@ -586,9 +586,10 @@ function checkTextures(sources: TruthSources): string[] {
     recipes.map(([id, words]) => ({ family, id, words })),
   );
   const ids = rows.map((row) => row.id).sort();
-  if (JSON.stringify(ids) !== JSON.stringify([...info.keys()].sort())) {
-    problems.push('the drawn recipes are not ART_RECIPE_INFO');
+  if (JSON.stringify(ids) !== JSON.stringify([...sources.blockloom].sort())) {
+    problems.push("the prompt's recipes are not the ones Blockloom draws");
   }
+  for (const id of ids) if (!info.has(id)) problems.push(`${id} is not in ART_RECIPE_INFO`);
   const familySize: Readonly<Record<string, string>> = { blocks: '16x16', items: '16x16' };
   for (const { family, id, words } of rows) {
     const entry = info.get(id);
@@ -962,7 +963,7 @@ describe('the prompt against the code (ADR 0125 D7)', () => {
     expect(checkRulesLimits(sources)).toEqual([]);
   });
 
-  it('lists the drawn recipes with their sizes and finishes', () => {
+  it("lists only Blockloom's recipes, with their sizes and finishes", () => {
     expect(checkTextures(sources)).toEqual([]);
   });
 
@@ -1161,7 +1162,10 @@ describe('the checks bite: one fact changed in a copy of a source fails its case
     ).toEqual(['the Rules limit steps is 50 in the prompt']);
     expect(checkTryIt(facts, withSources({ tryIt: { ...sources.tryIt, tickCap: 5000 } }))).toEqual([
       'the tick cap (TICK_COMMAND_CAP): the prompt says 10000, the code 5000',
-    ]);
+    ]); // Blockloom gains a recipe the prompt does not offer (ADR 0141 D7).
+    expect(
+      checkTextures(withSources({ blockloom: [...sources.blockloom, 'polished_stone'] })),
+    ).toEqual(["the prompt's recipes are not the ones Blockloom draws"]);
   });
 });
 

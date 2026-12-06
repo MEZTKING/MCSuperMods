@@ -4,6 +4,7 @@ import {
   AI_TOOL_NAMES,
   type AiToolInputs,
   type AiToolName,
+  ART_RECIPE_NAMES,
   parseToolInput,
   TOOL_CATALOGUE,
   toolParams,
@@ -156,6 +157,14 @@ describe('tool catalogue', () => {
     );
   });
 
+  it('create_texture still takes every recipe id, drawn by Blockloom or not (ADR 0141 D7)', () => {
+    const base = { namespace: 'frost', path: 'item/frost_sword' };
+    expect(ART_RECIPE_NAMES).toHaveLength(101);
+    for (const recipe of ART_RECIPE_NAMES) {
+      expect(parseToolInput('create_texture', { ...base, recipe }).ok, recipe).toBe(true);
+    }
+  });
+
   it('search_library takes words, a bounded limit and a cursor (ADR 0124 D12)', () => {
     expect(parseToolInput('search_library', { query: 'ore' }).ok).toBe(true);
     expect(parseToolInput('search_library', { query: 'ore', limit: 25, cursor: '25' }).ok).toBe(
@@ -239,7 +248,10 @@ function order(group: string): number {
 }
 
 describe('tool catalogue is frozen (ADR 0055 D11)', () => {
-  // The hash last changed with B825: the read-only upgrade_report after target_facts (ADR 0136
+  // The hash last changed with B961: create_texture's recipe description lists only Blockloom's
+  // recipes and both descriptions say any other recipe gets a plain placeholder (ADR 0141 D7);
+  // list_starters says Blockloom draws the starters' block faces.
+  // Before that with B825: the read-only upgrade_report after target_facts (ADR 0136
   // D15: the helper reads a move through the report). Before that with B669: the read-only search_library (ADR 0124 D12) before
   // list_templates. Before that with B557: create_texture's recipe list gained the lucky block, flag
   // and timer of the game flows (ADR 0117 D2). Before that with B682: propose_plan is called first only for a whole mod or more
@@ -256,7 +268,7 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
     expect(TOOL_CATALOGUE).toHaveLength(24);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      'bff0e9a5092d51ca3c7fc0f51ccf985568ca2b3addaf7a931b268ecc2873cf34',
+      'c0699d1d226d2564e513465c7732bbc16801fad8a4ad98a9efc18a639b20200a',
     );
   });
 });

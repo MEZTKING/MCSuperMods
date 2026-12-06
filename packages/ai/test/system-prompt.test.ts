@@ -45,6 +45,8 @@ import {
   WORLD_FLOW_ANSWERS,
 } from '../src/index';
 import { countWord } from '../src/prompt/core';
+import { HOW_TO_WORK } from '../src/prompt/modes';
+import { TEXTURES } from '../src/prompt/textures';
 
 describe('systemPrompt', () => {
   it.each(['chat', 'build'] as const)('is identical across calls in %s mode', (mode) => {
@@ -674,7 +676,6 @@ describe('systemPrompt plants, pots, storage, sounds and vanilla block rules (AD
         'follow the player, not the block',
         'a machine cannot age',
         'from its spawn egg',
-        'no palette file',
       ]) {
         expect(text, term).toContain(term);
       }
@@ -814,25 +815,43 @@ describe('systemPrompt Try it line', () => {
   });
 });
 
-describe('systemPrompt textures (ADR 0092 D15)', () => {
-  it('lists every drawn recipe once, in words', () => {
+describe('systemPrompt textures (ADR 0141 D7)', () => {
+  it("lists only Blockloom's recipes once, in words", () => {
     const rows = Object.values(TEXTURE_PROMPT_RECIPES).flat();
-    expect(rows.map(([id]) => id).sort()).toEqual([...ART_RECIPE_NAMES].sort());
+    const ids = rows.map(([id]) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(ART_RECIPE_NAMES as readonly string[], id).toContain(id);
     const text = systemPrompt();
     for (const row of rows) expect(text, row[0]).toContain(recipeInWords(row));
+    // No recipe Blockloom does not draw is offered by name.
+    for (const id of [
+      'sword',
+      'polished_stone',
+      'armor_layer_1',
+      'effect_icon',
+      'particle_spark',
+    ]) {
+      expect(TEXTURES, id).not.toMatch(new RegExp(`\\b${id}\\b`));
+    }
     // Words that only repeat the id are left out; the others stay.
     expect(recipeInWords(['sword', 'a sword'])).toBe('sword');
     expect(recipeInWords(['door_top', 'a door top'])).toBe('door_top');
     expect(recipeInWords(['knife', 'a throwing knife'])).toBe('knife (a throwing knife)');
   });
 
-  it('says MSM draws the pictures in a Minecraft-like style and never calls them placeholders', () => {
+  it('says Blockloom draws block faces and the rest are placeholders, with the other routes', () => {
     for (const mode of ['chat', 'build'] as const) {
       const text = systemPrompt(mode);
-      expect(text).toContain('Minecraft-like style');
+      expect(text).toContain('Blockloom draws block faces');
+      expect(text).toContain('plain placeholder');
+      expect(text).toContain(
+        `"${APP_MAP_LABELS.makeWithAi}", their own picture or Picture to texture`,
+      );
+      expect(text).toContain('which pictures Blockloom drew and which are placeholders');
       expect(text).toContain('never copied, traced or recoloured');
       expect(text).toContain('"Draw it for me"');
-      expect(text).not.toMatch(/placeholder/i);
+      expect(text).not.toContain('Minecraft-like style');
+      expect(text).not.toContain('MSM drew');
     }
   });
 });
@@ -957,6 +976,10 @@ describe('the prompt in topic files (B681)', () => {
   // B893 moved it for batch 3 in the game studio topic (the main lobby's labels and Studio, the
   // eight mechanics with their types, behind and keeps, Add it to this mod, the limits), after a
   // trim in the game studio and games topics (B893's report).
+  // B961 moved it for Blockloom only (ADR 0141 D7): the textures topic lists only Blockloom's
+  // recipes and says every other recipe gets a placeholder; the summary step says which pictures
+  // Blockloom drew and which are placeholders; the app map's Draw button is Blockloom's drawing
+  // of a block face.
   // B911 moved it for redstone (the try-it topic's REDSTONE line: Try it's Redstone group, Run its
   // redstone, the Redstone showroom's contraptions as library examples search_library finds and Put
   // it in a building; redstone dropped from Try it's "not there"), after a trim of five "a note"
@@ -965,7 +988,7 @@ describe('the prompt in topic files (B681)', () => {
   // B791 moved it for the Paper export (the game studio topic's testing paragraph: Export as a
   // Paper plugin, what it refuses, test versions and Rules, by the exporter's problem codes), after
   // trims of the same length in the game studio and games topics (B791's report).
-  const PINNED = 'd170554c792b921b141562a5e618c34ac5e1da75d8648729ac34d40c6ed239dc';
+  const PINNED = '2dce2d55f4fae5a79845b9ca9d4c915946c918f3510150668efe7225946cce6b';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -1078,7 +1101,8 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     expect(text).toContain('"this" or "it" means');
     expect(text).toContain('no ids, kind ids, file paths, field names or JSON unless asked');
     expect(text).not.toMatch(/the changeset|in the changeset/);
-    expect(text).not.toMatch(/placeholder/i);
+    // "Placeholder" only where ADR 0141 D7 says it: the textures topic and the summary step.
+    expect(text.replace(TEXTURES, '').replace(HOW_TO_WORK, '')).not.toMatch(/placeholder/i);
     expect(text).not.toContain('Apply');
     // The context block writes the lines the prompt explains.
     const block = projectContextBlock({
@@ -1155,12 +1179,18 @@ describe('the prompt made true (B682, ADR 0125 D2, D6, D7)', () => {
     );
   });
 
-  it('keeps "placeholder" out of the tool descriptions and names the plan threshold', () => {
+  it('keeps "placeholder" out of the tool descriptions but create_texture\'s and names the plan threshold', () => {
     for (const tool of TOOL_CATALOGUE) {
-      expect(tool.description, tool.name).not.toMatch(/placeholder|changeset/i);
+      expect(tool.description, tool.name).not.toMatch(/changeset/i);
+      // ADR 0141 D7: create_texture says which recipes get a placeholder; no other tool does.
+      if (tool.name !== 'create_texture') {
+        expect(tool.description, tool.name).not.toMatch(/placeholder/i);
+      }
     }
     // The schemas' descriptions too (the enum's values are pattern names, not words).
-    const params = JSON.stringify(toolParams()).replace(/"enum":\[[^\]]*\]/g, '');
+    const params = JSON.stringify(
+      toolParams().filter((tool) => tool.name !== 'create_texture'),
+    ).replace(/"enum":\[[^\]]*\]/g, '');
     expect(params).not.toMatch(/placeholder/i);
     const plan = TOOL_CATALOGUE.find((tool) => tool.name === 'propose_plan');
     expect(plan?.description).toContain(`more than ${countWord(PLAN_FIRST_ABOVE)} main things`);

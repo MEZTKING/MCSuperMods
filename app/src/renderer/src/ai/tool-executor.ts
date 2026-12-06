@@ -60,11 +60,15 @@ import {
   type ArtRecipeId,
   artFramePngs,
   artRecipeInfo,
+  blockloomDraws,
   DEFAULT_COLOUR,
+  encodePng,
   hashSeed,
   PATTERN_RECIPES,
   PLACEHOLDER_PATTERNS,
   type PlaceholderPattern,
+  placeholderPixels,
+  placeholderSize,
 } from '@msm/plugin-library';
 import type { SearchHit } from '@msm/search';
 import {
@@ -244,6 +248,54 @@ function page<T>(
   const out: { items: T[]; nextCursor?: string } = { items: items.slice(start, end) };
   if (end < items.length) out.nextCursor = String(end);
   return out;
+}
+
+/**
+ * What `create_texture`'s result says when Blockloom does not draw the recipe (ADR 0141 D7).
+ */
+export const CREATE_TEXTURE_PLACEHOLDER_NOTE =
+  "Blockloom can't draw this yet; MSM put a plain placeholder there.";
+
+/**
+ * The placeholder PNG `create_texture` writes for a recipe Blockloom does not draw (ADR 0141 D3,
+ * D7), of the recipe's size: the recipe's own pattern (`egg` for `spawn_egg`), else a pattern of
+ * the same size (a block face `plain`, another 16 by 16 picture `ingot`, a worn layer the armour
+ * layer of its size), else `plain` repeated over the slot (the boat bodies). A particle is its
+ * first frame. Once the library draws placeholders itself (B960) `artFramePngs` gives the same.
+ */
+function placeholderTexture(
+  recipe: ArtRecipeId,
+  info: { readonly kind: string; readonly width: number; readonly height: number },
+  colour: readonly [number, number, number],
+  accent: readonly [number, number, number] | undefined,
+): Uint8Array {
+  const own = (Object.keys(PATTERN_RECIPES) as PlaceholderPattern[]).find(
+    (pattern) => PATTERN_RECIPES[pattern] === recipe,
+  );
+  const sized = (pattern: PlaceholderPattern): boolean => {
+    const size = placeholderSize(pattern);
+    return size.width === info.width && size.height === info.height;
+  };
+  const candidates: PlaceholderPattern[] = [
+    ...(own === undefined ? [] : [own]),
+    info.kind === 'block' ? 'plain' : 'ingot',
+    'armor_layer_1',
+    'horse_armor_layer',
+  ];
+  const pattern = candidates.find(sized) ?? 'plain';
+  const tile = placeholderPixels(pattern, accent === undefined ? { colour } : { colour, accent });
+  const size = placeholderSize(pattern);
+  if (size.width === info.width && size.height === info.height) {
+    return encodePng(tile, info.width, info.height);
+  }
+  const rgba = new Uint8Array(info.width * info.height * 4);
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      const from = ((y % size.height) * size.width + (x % size.width)) * 4;
+      rgba.set(tile.subarray(from, from + 4), (y * info.width + x) * 4);
+    }
+  }
+  return encodePng(rgba, info.width, info.height);
 }
 
 /** The `#rrggbb` colour as RGB. */
@@ -1104,14 +1156,20 @@ export function createToolExecutor(
       }
       const assetPath = `textures/${inner}.png`;
       const variation = seed ?? hashSeed(namespace, inner, drawn);
-      // One picture: a particle recipe's first frame (ADR 0092 D15; the size follows the recipe).
-      const bytes = artFramePngs({
-        recipe: drawn,
-        colour: colour === undefined ? DEFAULT_COLOUR : rgbOf(colour),
-        accent: accent === undefined ? undefined : rgbOf(accent),
-        finish,
-        seed: variation,
-      })[0] as Uint8Array;
+      const main = colour === undefined ? DEFAULT_COLOUR : rgbOf(colour);
+      const second = accent === undefined ? undefined : rgbOf(accent);
+      // ADR 0141 D7: Blockloom draws the block faces it has a recipe for; any other recipe is
+      // its slot's placeholder, and the result says so. One picture: the size follows the recipe.
+      const placeholder = !blockloomDraws(drawn);
+      const bytes = placeholder
+        ? placeholderTexture(drawn, info, main, second)
+        : (artFramePngs({
+            recipe: drawn,
+            colour: main,
+            accent: second,
+            finish,
+            seed: variation,
+          })[0] as Uint8Array);
       const slash = assetPath.lastIndexOf('/');
       const reason = assetImportError(assetPath.slice(0, slash), assetPath.slice(slash + 1), bytes);
       if (reason !== undefined) {
@@ -1135,6 +1193,7 @@ export function createToolExecutor(
           recipe: drawn,
           seed: variation,
           size: `${info.width}x${info.height}`,
+          ...(placeholder ? { placeholder: true, note: CREATE_TEXTURE_PLACEHOLDER_NOTE } : {}),
         },
       };
     },

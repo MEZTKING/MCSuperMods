@@ -83,8 +83,10 @@ export const TEXTURE_PATTERN_NAMES = [
 ] as const;
 
 /**
- * The recipes of the library's drawn art (`ART_RECIPE_IDS` in `@msm/plugin-library`, ADR 0092 D7,
- * D15), in the table's order; kept in step by hand like {@link TEXTURE_PATTERN_NAMES}.
+ * The picture slots of the library (`ART_RECIPE_IDS` in `@msm/plugin-library`, ADR 0092 D7,
+ * D15), in the table's order; kept in step by hand like {@link TEXTURE_PATTERN_NAMES}. Every id
+ * stays accepted so older chats still run; Blockloom draws only some, the rest get a placeholder
+ * (ADR 0141 D7).
  */
 export const ART_RECIPE_NAMES = [
   'plain',
@@ -237,7 +239,7 @@ export const createTextureInput = z
       .enum(ART_RECIPE_NAMES)
       .optional()
       .describe(
-        'What to draw (the system prompt lists the recipes in words). Blocks, 16x16 under textures/block: plain, stone, cobblestone, polished_stone, bricks, pillar_side, pillar_top, ore (speckles on stone), deepslate_ore, block (storage block; finishes gem, metal, rough), block_front (furnace-like front), bark, log_top, stripped_log, stripped_log_top, planks, door_top, door_bottom, trapdoor, leaves, sapling (also the item texture), crop_stage0 to crop_stage3 (sprouts to ripe), portal (see-through portal surface), portal_frame, dirt, grass_top, grass_side, sand, gravel. Items, 16x16 under textures/item: gem, ingot, disc, spawn_egg, sword, pickaxe, axe, shovel, hoe, spear, mace, knife, boomerang, ball, bow and bow_pulling_0 to bow_pulling_2, crossbow, crossbow_pulling_0 to crossbow_pulling_2, crossbow_arrow, crossbow_firework, shield, bottle, flask, totem, smithing_template, horse_armor, wolf_armor, helmet, chestplate, leggings, boots, fruit, pie, seeds, produce. Worn armour: armor_layer_1 and armor_layer_2 (64x32, under textures/entity/equipment/humanoid and humanoid_leggings), horse_armor_layer (64x64, textures/entity/equipment/horse_body), wolf_armor_layer (64x32, textures/entity/equipment/wolf_body). effect_icon (18x18 status effect icon under textures/mob_effect; finishes drop, heart, star, flame, swirl). particle_spark, particle_orb, particle_puff, particle_leaf (8x8 under textures/particle; the first of four frames).',
+        'What to draw. Blockloom draws these block faces, 16x16 under textures/block: plain, stone, cobblestone, bricks, ore, deepslate_ore, dirt, grass_top, grass_side, sand, gravel, planks, bark, log_top, leaves. Any other recipe gets a plain placeholder of its size.',
       ),
     pattern: z
       .enum(TEXTURE_PATTERN_NAMES)
@@ -325,7 +327,7 @@ export const PROPOSE_TOOLS = [
     group: 'propose',
     input: createTextureInput,
     description:
-      'Proposes a PNG texture at assets/<namespace>/textures/<path>.png, drawn by MSM in a Minecraft-like style from a recipe (what it is), a colour, an optional second colour, finish and seed; the size follows the recipe (16x16 for blocks and items). This is the only way to create textures: Mojang textures are never copied, traced or recoloured. The pictures are MSM\'s own drawings; the user can redraw them (Draw...) or paint over them. Models refer to the texture as "<namespace>:<path>". The result gives the recipe and seed used; call again on a new path with another seed for another variation.',
+      'Proposes a PNG texture at assets/<namespace>/textures/<path>.png from a recipe (what it is), a colour, an optional second colour, finish and seed; the size follows the recipe (16x16 for blocks and items). Blockloom draws the block faces it has a recipe for; any other recipe gets a plain placeholder, and the result says so. This is the only way to create textures: Mojang textures are never copied, traced or recoloured. The user can redraw a Blockloom face (Draw...) or paint over any picture. Models refer to the texture as "<namespace>:<path>". The result gives the recipe and seed used; call again on a new path with another seed for another variation.',
   },
   {
     name: 'add_starter',

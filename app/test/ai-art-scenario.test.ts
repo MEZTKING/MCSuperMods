@@ -1,14 +1,13 @@
 /**
- * Scenario test of the AI helper's drawn textures (ADR 0092 D15, brief B498): "frost tools and a
- * frost ore". The scripted model client drives `runAssistant` in build mode with the real tool
- * executor over a session with the built-in plugins. The ore, its shard and five tools are
- * written by hand and every picture comes from `create_texture` with a recipe, so each texture
- * the changeset holds is MSM's drawn art: the test decodes the proposed PNGs and runs the
- * library's pixel rules (`checkArtRules`) on them, checks the run reports no errors, and applies
- * the changeset as one undo step.
+ * Scenario test of the AI helper's textures (ADR 0092 D15, brief B498; Blockloom only since
+ * ADR 0141 D7, B961): "frost tools and a frost ore". The scripted model client drives
+ * `runAssistant` in build mode with the real tool executor over a session with the built-in
+ * plugins. The ore, its shard and five tools are written by hand and every picture comes from
+ * `create_texture` with a recipe: the ore is Blockloom's drawing, the shard and the tools are
+ * their slots' placeholders and their results say so. The test checks the run reports no errors
+ * and applies the changeset as one undo step.
  */
 
-import { inflateSync } from 'node:zlib';
 import {
   type AiModelScript,
   type AiToolResult,
@@ -24,15 +23,18 @@ import {
 import { createMemoryFileSystem, type Json } from '@msm/core';
 import {
   type ArtRecipeId,
-  type ArtRulesImage,
   artFramePngs,
-  artRecipeInfo,
   blockloomDraws,
-  checkArtRules,
+  type PlaceholderPattern,
+  placeholderPng,
 } from '@msm/plugin-library';
 import { describe, expect, it } from 'vitest';
 import { projectContextOf } from '../src/renderer/src/ai/project-context';
-import { createToolExecutor, type DecisionHost } from '../src/renderer/src/ai/tool-executor';
+import {
+  CREATE_TEXTURE_PLACEHOLDER_NOTE,
+  createToolExecutor,
+  type DecisionHost,
+} from '../src/renderer/src/ai/tool-executor';
 import { PendingChangeset } from '../src/renderer/src/changeset/changeset';
 import { APPLY_CHANGESET_LABEL } from '../src/renderer/src/session/project-session';
 import { newSession } from './session-fixture';
@@ -40,53 +42,6 @@ import { newSession } from './session-fixture';
 const FROST_PROMPT = 'frost tools and a frost ore';
 const FROST = '#7fd4f0';
 const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'] as const;
-
-/** Decodes an 8-bit RGBA PNG (the library's `encodePng` output) into pixels. */
-function decodePng(bytes: Uint8Array): ArtRulesImage {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let at = 8;
-  let width = 0;
-  let height = 0;
-  const idat: Uint8Array[] = [];
-  while (at < bytes.length) {
-    const length = view.getUint32(at);
-    const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
-    const body = bytes.subarray(at + 8, at + 8 + length);
-    if (type === 'IHDR') {
-      width = view.getUint32(at + 8);
-      height = view.getUint32(at + 12);
-      expect([body[8], body[9]]).toEqual([8, 6]);
-    } else if (type === 'IDAT') {
-      idat.push(body);
-    }
-    at += 12 + length;
-  }
-  const raw = inflateSync(Buffer.concat(idat));
-  const stride = width * 4;
-  const data = new Uint8Array(stride * height);
-  for (let y = 0; y < height; y += 1) {
-    const filter = raw[y * (stride + 1)] ?? 0;
-    for (let x = 0; x < stride; x += 1) {
-      const value = raw[y * (stride + 1) + 1 + x] ?? 0;
-      const left = x >= 4 ? (data[y * stride + x - 4] ?? 0) : 0;
-      const up = y > 0 ? (data[(y - 1) * stride + x] ?? 0) : 0;
-      const corner = x >= 4 && y > 0 ? (data[(y - 1) * stride + x - 4] ?? 0) : 0;
-      let predicted = 0;
-      if (filter === 1) predicted = left;
-      else if (filter === 2) predicted = up;
-      else if (filter === 3) predicted = (left + up) >> 1;
-      else if (filter === 4) {
-        const p = left + up - corner;
-        const pa = Math.abs(p - left);
-        const pb = Math.abs(p - up);
-        const pc = Math.abs(p - corner);
-        predicted = pa <= pb && pa <= pc ? left : pb <= pc ? up : corner;
-      }
-      data[y * stride + x] = (value + predicted) & 255;
-    }
-  }
-  return { width, height, data };
-}
 
 function frostScript(mod: Json): AiModelScript {
   const plan: ProposePlanInput = {
@@ -218,7 +173,7 @@ function frostScript(mod: Json): AiModelScript {
         content: [
           {
             type: 'text',
-            text: 'The frost ore, its shard and five frost tools are ready to review. MSM drew their pictures in a Minecraft-like style; you can redraw them with Draw... or paint over them.',
+            text: 'The frost ore, its shard and five frost tools are ready to review. Blockloom drew the ore; the shard and the tools have plain placeholders for now, which you can replace with Make it with AI or your own picture.',
           },
         ],
       },
@@ -226,8 +181,8 @@ function frostScript(mod: Json): AiModelScript {
   }) as AiModelScript;
 }
 
-describe('AI helper scenario: frost tools and a frost ore (build mode, drawn textures)', () => {
-  it('draws every texture with a recipe, passing the art rules, and applies in one step', async () => {
+describe('AI helper scenario: frost tools and a frost ore (build mode, Blockloom and placeholders)', () => {
+  it('draws the ore with Blockloom, places placeholders for the rest, and applies in one step', async () => {
     const fs = createMemoryFileSystem();
     const { session } = newSession(fs);
     await session.newProject({});
@@ -280,11 +235,16 @@ describe('AI helper scenario: frost tools and a frost ore (build mode, drawn tex
       .find((value) => value.counts !== undefined);
     expect(checks?.counts?.error).toBe(0);
 
-    // Every texture is MSM's drawn art of its recipe and passes the pixel rules.
+    // The ore is Blockloom's drawing; the shard and the tools are their slots' placeholders.
     const textures = [...results.values()]
       .map(
         (answer) =>
-          JSON.parse(answer.content) as { file?: string; recipe?: ArtRecipeId; seed?: number },
+          JSON.parse(answer.content) as {
+            file?: string;
+            recipe?: ArtRecipeId;
+            seed?: number;
+            note?: string;
+          },
       )
       .filter((value) => value.recipe !== undefined);
     expect(textures.map((value) => value.recipe)).toEqual(['ore', 'gem', ...TOOLS]);
@@ -296,15 +256,21 @@ describe('AI helper scenario: frost tools and a frost ore (build mode, drawn tex
         (item) => `assets/${item.asset?.namespace}/${item.asset?.path}` === texture.file,
       )?.asset;
       if (asset === undefined) throw new Error(`no asset for ${texture.file}`);
-      expect(asset.bytes).toEqual(
-        artFramePngs({ recipe, colour: [127, 212, 240], seed: texture.seed })[0],
-      );
-      const image = decodePng(asset.bytes);
-      // The pixel rules are the Classic style's; Blockloom's block faces blend freely (ADR 0135 D7).
-      if (!blockloomDraws(recipe)) {
-        expect(checkArtRules(image, artRecipeInfo(recipe)), `${texture.file}`).toEqual([]);
+      if (blockloomDraws(recipe)) {
+        expect(texture.note, recipe).toBeUndefined();
+        expect(asset.bytes).toEqual(
+          artFramePngs({ recipe, colour: [127, 212, 240], seed: texture.seed })[0],
+        );
+      } else {
+        expect(texture.note, recipe).toBe(CREATE_TEXTURE_PLACEHOLDER_NOTE);
+        expect(asset.bytes).toEqual(
+          placeholderPng(recipe as PlaceholderPattern, { colour: [127, 212, 240] }),
+        );
       }
     }
+    expect(textures.filter((texture) => texture.note === undefined).map((t) => t.recipe)).toEqual([
+      'ore',
+    ]);
     // Two frost tools of different kinds never share a picture, nor do two seeds of one.
     expect(
       new Set(assets.map((item) => Buffer.from(item.asset?.bytes ?? []).toString('hex'))).size,

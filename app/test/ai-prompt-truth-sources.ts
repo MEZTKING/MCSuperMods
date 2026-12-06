@@ -4,7 +4,7 @@
  * one fact changed (the mutation cases that prove each check bites).
  *
  * Everything here is read from the merged code, never from the prompt: the plugin registry's kinds
- * and the session library's templates, the library's starters and drawn recipes, the Script API's
+ * and the session library's templates, the library's starters, picture slots and Blockloom's recipes, the Script API's
  * JSON, both targets' facts, the MSM mcdoc, Try it's constants and the components' source text.
  */
 
@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createMemoryFileSystem } from '@msm/core';
 import type { ProjectStarter, TargetFacts } from '@msm/plugin-api';
 import { ENTITIES_MOB_PROBLEM_CODES } from '@msm/plugin-entities';
-import { ART_RECIPE_INFO, libraryStarters } from '@msm/plugin-library';
+import { ART_RECIPE_INFO, BLOCKLOOM_RECIPE_IDS, libraryStarters } from '@msm/plugin-library';
 import {
   MAX_DEPTH,
   MAX_DROP_COUNT,
@@ -81,6 +81,8 @@ export interface TruthSources {
   readonly templates: readonly TemplateRow[];
   readonly starters: readonly ProjectStarter[];
   readonly art: typeof ART_RECIPE_INFO;
+  /** The recipes Blockloom draws, the only ones the prompt offers (ADR 0141 D7). */
+  readonly blockloom: readonly string[];
   readonly scriptApi: ScriptApiJson;
   readonly targets: readonly TargetFacts[];
   /** Every MSM mcdoc file, joined. */
@@ -177,6 +179,7 @@ export function truthSources(): TruthSources {
     ),
     starters: libraryStarters,
     art: ART_RECIPE_INFO,
+    blockloom: BLOCKLOOM_RECIPE_IDS,
     scriptApi: JSON.parse(
       readRepoFile('packages/plugins/scripting/api/script-api-v1.json'),
     ) as ScriptApiJson,

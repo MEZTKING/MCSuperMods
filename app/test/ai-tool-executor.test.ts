@@ -1,8 +1,12 @@
 import type { AiToolResult, CheckpointInput, PlanDecision, ProposePlanInput } from '@msm/ai';
 import { createMemoryFileSystem, type Json, type Project } from '@msm/core';
-import { artFramePngs, artPng, hashSeed } from '@msm/plugin-library';
+import { artFramePngs, hashSeed, placeholderPng } from '@msm/plugin-library';
 import { describe, expect, it } from 'vitest';
-import { createToolExecutor, type DecisionHost } from '../src/renderer/src/ai/tool-executor';
+import {
+  CREATE_TEXTURE_PLACEHOLDER_NOTE,
+  createToolExecutor,
+  type DecisionHost,
+} from '../src/renderer/src/ai/tool-executor';
 import { PendingChangeset } from '../src/renderer/src/changeset/changeset';
 import { newSession } from './session-fixture';
 
@@ -579,8 +583,45 @@ describe('createToolExecutor: proposals', () => {
     );
   });
 
-  it('create_texture draws a recipe in MSM art, sized by the recipe (ADR 0092 D15)', async () => {
+  it('create_texture draws a Blockloom recipe with Blockloom, sized by the recipe (ADR 0141 D7)', async () => {
     const fixture = await setup();
+    const { value } = await fixture.call('create_texture', {
+      namespace: 'demo',
+      path: 'block/frost_stone',
+      recipe: 'stone',
+      colour: '#7fd4f0',
+      seed: 4,
+    });
+    expect(value).toMatchObject({
+      file: 'assets/demo/textures/block/frost_stone.png',
+      textureId: 'demo:block/frost_stone',
+      recipe: 'stone',
+      seed: 4,
+      size: '16x16',
+    });
+    expect(value).not.toHaveProperty('placeholder');
+    expect(value).not.toHaveProperty('note');
+    expect(fixture.changeset.items[0]?.asset?.bytes).toEqual(
+      artFramePngs({ recipe: 'stone', colour: [127, 212, 240], seed: 4 })[0],
+    );
+
+    // Without a seed: the picture's own, from the namespace, path and recipe.
+    const own = await fixture.call('create_texture', {
+      namespace: 'demo',
+      path: 'block/frost_planks',
+      recipe: 'planks',
+      colour: '#7fd4f0',
+    });
+    const seed = hashSeed('demo', 'block/frost_planks', 'planks');
+    expect(own.value).toMatchObject({ recipe: 'planks', seed });
+    expect(fixture.changeset.items[1]?.asset?.bytes).toEqual(
+      artFramePngs({ recipe: 'planks', colour: [127, 212, 240], seed })[0],
+    );
+  });
+
+  it('create_texture writes a placeholder of the slot for any other recipe, and says so (ADR 0141 D7)', async () => {
+    const fixture = await setup();
+    // An older chat's sword still succeeds: the placeholder PNG, with the sentence.
     const { value } = await fixture.call('create_texture', {
       namespace: 'demo',
       path: 'item/frost_sword',
@@ -590,42 +631,52 @@ describe('createToolExecutor: proposals', () => {
     });
     expect(value).toMatchObject({
       file: 'assets/demo/textures/item/frost_sword.png',
-      textureId: 'demo:item/frost_sword',
       recipe: 'sword',
       seed: 4,
       size: '16x16',
+      placeholder: true,
+      note: CREATE_TEXTURE_PLACEHOLDER_NOTE,
     });
-    const sword = fixture.changeset.items[0]?.asset?.bytes;
-    expect(sword).toEqual(artFramePngs({ recipe: 'sword', colour: [127, 212, 240], seed: 4 })[0]);
+    expect(CREATE_TEXTURE_PLACEHOLDER_NOTE).toBe(
+      "Blockloom can't draw this yet; MSM put a plain placeholder there.",
+    );
+    expect(fixture.changeset.items[0]?.asset?.bytes).toEqual(
+      placeholderPng('sword', { colour: [127, 212, 240] }),
+    );
 
-    // Without a seed: the picture's own, from the namespace, path and recipe.
-    const own = await fixture.call('create_texture', {
+    // A recipe with no pattern of its own: a pattern of its size (a block face is plain).
+    const block = await fixture.call('create_texture', {
       namespace: 'demo',
       path: 'block/frost_block',
       recipe: 'block',
       colour: '#7fd4f0',
       finish: 'metal',
     });
-    const seed = hashSeed('demo', 'block/frost_block', 'block');
-    expect(own.value).toMatchObject({ recipe: 'block', seed });
+    expect(block.value).toMatchObject({ recipe: 'block', placeholder: true });
     expect(fixture.changeset.items[1]?.asset?.bytes).toEqual(
-      artFramePngs({ recipe: 'block', colour: [127, 212, 240], finish: 'metal', seed })[0],
+      placeholderPng('plain', { colour: [127, 212, 240] }),
     );
 
-    // Sizes follow the recipe: an effect icon is 18 by 18, a particle one 8 by 8 frame.
-    const icon = await fixture.call('create_texture', {
-      namespace: 'demo',
-      path: 'mob_effect/chill',
-      recipe: 'effect_icon',
-      finish: 'star',
-    });
-    expect(icon.value).toMatchObject({ size: '18x18' });
-    const spark = await fixture.call('create_texture', {
-      namespace: 'demo',
-      path: 'particle/frost_spark',
-      recipe: 'particle_spark',
-    });
-    expect(spark.value).toMatchObject({ size: '8x8' });
+    // Sizes follow the recipe: an effect icon is 18 by 18, a particle one 8 by 8 frame, a boat
+    // body 128 by 64 (the PNG's own width and height).
+    const sizeOf = (bytes: Uint8Array | undefined): string => {
+      const view = new DataView((bytes ?? new Uint8Array(24)).buffer);
+      return `${view.getUint32(16)}x${view.getUint32(20)}`;
+    };
+    for (const [recipe, path, size] of [
+      ['effect_icon', 'mob_effect/chill', '18x18'],
+      ['particle_spark', 'particle/frost_spark', '8x8'],
+      ['boat_layer', 'entity/boat/frost', '128x64'],
+      ['armor_layer_1', 'entity/equipment/humanoid/frost', '64x32'],
+      ['banner_pattern', 'entity/banner/frost', '64x64'],
+    ] as const) {
+      const result = await fixture.call('create_texture', { namespace: 'demo', path, recipe });
+      expect(result.value, recipe).toMatchObject({ size, placeholder: true });
+      const asset = fixture.changeset.items.find(
+        (item) => item.asset?.path === `textures/${path}.png`,
+      );
+      expect(sizeOf(asset?.asset?.bytes), recipe).toBe(size);
+    }
 
     await expectError(
       fixture,
@@ -647,7 +698,7 @@ describe('createToolExecutor: proposals', () => {
     );
   });
 
-  it('create_texture still takes the older pattern, drawn with its recipe (ADR 0092 D14)', async () => {
+  it('create_texture still takes the older pattern, by its recipe (ADR 0092 D14)', async () => {
     const fixture = await setup();
     const { value } = await fixture.call('create_texture', {
       namespace: 'demo',
@@ -657,9 +708,9 @@ describe('createToolExecutor: proposals', () => {
       accent: '#203040',
     });
     const seed = hashSeed('demo', 'item/frost_egg', 'spawn_egg');
-    expect(value).toMatchObject({ recipe: 'spawn_egg', seed });
+    expect(value).toMatchObject({ recipe: 'spawn_egg', seed, placeholder: true });
     expect(fixture.changeset.items[0]?.asset?.bytes).toEqual(
-      artPng('egg', { colour: [127, 212, 240], accent: [32, 48, 64], seed }),
+      placeholderPng('egg', { colour: [127, 212, 240], accent: [32, 48, 64] }),
     );
     // A recipe wins over a pattern.
     const both = await fixture.call('create_texture', {
