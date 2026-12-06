@@ -14795,3 +14795,21 @@ the sim would close `item_frame_reading`.
 - `level-type=minecraft:flat` in `server.properties` with no `generator-settings` makes Paper 273 log `ERROR No key layers in MapLike[{}]` while creating the world (the server's own line, not the plugin's); B787 should write `generator-settings` with a flat level type, or not count that line.
 - `actionlint` is not installed in this container; the workflow was read against `ci.yml` and parsed as YAML.
 - The scaffold jar is 2.8 KB; a build with a warm cache takes 3 s, cold about 65 s.
+## 2026-12-06 — executor — B785 stopped: the Fabric runtime warns on `msm/<ns>/paper/`
+
+**What**
+- Read the engine-mod code before writing anything, as the brief's exit criteria ask. No code changed and nothing was implemented.
+- `engine-mod/src/main/java/dev/mcsupermods/runtime/loader/DefinitionScanner.java` walks every `.json` under `msm/` in every loaded mod, takes `msm/<namespace>/<kind>/...` and checks `<kind>` against a fixed list (`KINDS`). An unknown kind is not read, but it is logged as a warning at every start: `[msm_runtime] ignoring msm/<ns>/paper/<game>.json (mod <id>): unknown kind 'paper'` (line 64). The content jar exporter puts every `msm` layer file in the jar (`fabric-content-jar/index.ts`, `placement`), so a game with any Paper setting on would warn on every Fabric start.
+- Dev mode also complains: `dev/EventOverlay.java` reports an `overlay/msm/<ns>/paper/...` file as "unknown kind 'paper'; ignored" (line 147) once Reload writes the changed `msm` files into the overlay.
+- `ScriptScanner` takes only `.js` files and `SoundScanner` only checks whether `msm/` exists, so neither is affected.
+
+**Decisions**
+- Stopped as the brief says ("if it would warn, report it and stop").
+
+**Next**
+- The main session picks one: leave `msm/*/paper/` out of the content jar (and the Java eject and the dev mode overlay), or have the runtime skip a `paper` folder without a warning (an engine-mod change, so older runtimes would still warn). Then B785 runs again.
+
+**Notes for the plan**
+- Without a change, `game-model.ts` `madeOf` would turn "Plays without mods" into "Needs MSM's mod" for a game with Paper settings, because it counts every file that is not on the data pack or resource pack layer. B785 must filter `msm/<ns>/paper/` there; the brief already allows that.
+- `export-state.ts` `hasMsmOutput` would add `MSM_CONTENT_NOTE` ("Blocks and items do not fit in resource or data packs...") to vanilla pack exports of such a game, and `run-export.ts` would add the info "1 msm file(s) are not packaged". Both are outside B785's files: B786 or B788 part 2 should handle them.
+- There are no games cases under `packages/schemas/mcdoc/msm/conformance/`. The games format is tested in `packages/schemas/test/games-schema.test.ts`, so B785's schema cases belong there.
