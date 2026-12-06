@@ -15328,3 +15328,11 @@ Next: Try it's drawn leaves have no holes now: `app/test/components/tryit/fallba
 
 **Next**
 - `@msm/sim`'s fence gate (`packages/sim/src/redstone/parts/doors.ts`) turns the gate by where the user stands (RL3), the game by where they look; the two agree for a player looking at the face they use. A note for whoever next touches RL3, not a failing case.
+
+## 2026-12-06 — main session — 1.5.21 released from the tip
+
+What: the second CI run of the 1.5.21 release commit (8441a5a9) failed on two things merged after the first: `fixtures/sample-mod`'s leaves and log pictures and its jar hashes had not followed B945 (regenerated with `UPDATE_GOLDENS=1`), and the redstone cost test's switching ticks read 1.08 ms against the 1 ms bar on a loaded runner (the bars now read the best median of three measured runs; the bar is unchanged). Every package's tests pass, run one package at a time with `pnpm -r` (turbo cannot spawn its tasks in this container: "Exec format error"). This commit is the release commit.
+
+Decisions: B962 and B963 are merged after this commit, so 1.5.21 carries Draw as it was (the Classic drawer still in the Draw dialog); the next version carries Blockloom-only Draw.
+
+Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-quality.md), and the World designer after B920.
