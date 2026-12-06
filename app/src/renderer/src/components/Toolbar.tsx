@@ -144,6 +144,11 @@ export interface ToolbarProps {
    * Fabric mod jar).
    */
   onExportJavaProject?(): void;
+  /**
+   * More > Export > Export as a Paper plugin… (B788, ADR 0134): opens the card **What your server
+   * gets**; hidden without it.
+   */
+  onExportPaperPlugin?(): void;
   /** More > Test in Minecraft… (disabled for the same reason as the Fabric mod jar). */
   onTestInMinecraft?(): void;
   /** Installs the resource pack into the resourcepacks folder. */
@@ -782,6 +787,16 @@ function MoreMenu(props: ToolbarProps) {
       reason: busyReason ?? fabricJarReason,
       onSelect: props.onExportJavaProject,
     },
+    ...(props.onExportPaperPlugin === undefined
+      ? []
+      : [
+          {
+            label: 'Paper server plugin (.jar)…',
+            testId: 'export-paper-plugin',
+            reason: modReason(null),
+            onSelect: props.onExportPaperPlugin,
+          },
+        ]),
     ...(props.onExportMap === undefined
       ? []
       : [

@@ -4,7 +4,7 @@
  * kept, the kit given when the round puts them in, and a player who picks nothing gets the
  * default kit. The kits offered (2 to 8, each with its button's words and the item shown beside
  * it), when the menu opens and the default kit are in the main area; how long players have to
- * choose is in More options.
+ * choose and, on a Paper server, a chest menu in place of the dialog (B788) are in More options.
  *
  * Its live view is the menu itself, drawn as Minecraft draws the dialog (ADR 0120's dialog view,
  * the same dialog the lowering writes), and the kits practice players played with in a match on
@@ -40,6 +40,7 @@ import {
 } from './fields';
 import { KIT_KIND } from './game-model';
 import { useSectionMatch } from './match-play';
+import { ChestMenuSetting } from './PaperSettings';
 
 /** Whether the Game Studio offers the mechanic: `true` since B885. */
 export const LISTED = true;
@@ -146,6 +147,13 @@ export function KitChoiceSection(props: MechanicProps) {
               }
             />
           </At>
+          <ChestMenuSetting
+            parts={props.parts}
+            value={data}
+            path={['mechanics', props.mechanic.index]}
+            field={`${F}.on_paper.chest_menu`}
+            testId="game-kit-choice-paper-menu"
+          />
           <TakeOut {...props} label="Take the kit menu out of this game" />
         </>
       }

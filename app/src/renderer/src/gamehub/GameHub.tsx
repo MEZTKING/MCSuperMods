@@ -38,6 +38,7 @@ import {
 } from 'react';
 import { buttonClass, tabTriggerClass } from '../components/ui/Button';
 import { displayNameOf } from '../session/plain-problems';
+import type { PaperPluginPreview } from '../session/project-session';
 import { useUiStore } from '../store/ui-store';
 import { useBlocksItemsStudioHost } from '../studios/blocks-items/host';
 import { useTryItStore } from '../tryit/tryit-store';
@@ -111,6 +112,11 @@ export interface GameHubProps {
   readonly actions?: HubActions;
   /** The session's library, for the catalogue of game types (B731). */
   readonly library?: HubLibrary | null;
+  /**
+   * The Paper check of the mod (B788): Export as a Paper plugin's row says "Works on Paper
+   * servers" or the first reason it does not. Absent without that export.
+   */
+  readonly paperCheck?: () => Promise<PaperPluginPreview>;
 }
 
 function openInApp(elementId: string, pointer: string | null): void {
@@ -233,6 +239,7 @@ export default function GameHub(props: GameHubProps) {
     onMakeNew: props.onMakeNew,
     actions,
     library,
+    ...(props.paperCheck === undefined ? {} : { paperCheck: props.paperCheck }),
   };
   const addingStarter =
     adding === null ? undefined : library?.starters.find((entry) => entry.id === adding);

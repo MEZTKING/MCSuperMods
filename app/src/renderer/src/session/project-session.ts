@@ -78,6 +78,8 @@ import {
   sanitiseModId,
   vanillaSafeExporter,
 } from '@msm/exporters';
+// Types only: the Paper exporter is its own chunk, reached by `import()` (ADR 0134 D10).
+import type { PaperCheck } from '@msm/exporters/paper-plugin';
 import type {
   BundleContext,
   Command,
@@ -295,6 +297,18 @@ export interface RenameResult {
   renamed: boolean;
   /** How many references were rewritten. */
   references: number;
+}
+
+/**
+ * What the card "What your server gets" reads (B788, ADR 0134 D4): the Paper check of the open
+ * mod, the same rule the export runs ({@link ProjectSession.paperPluginPreview}). Nothing is
+ * written.
+ */
+export interface PaperPluginPreview {
+  /** What the plugin would carry, refuse and leave out (`checkPaperPlugin`). */
+  readonly check: PaperCheck;
+  /** The jar's file name, `<mod id>-<version>-paper.jar`. */
+  readonly fileName: string;
 }
 
 /** The result of an export: the pipeline report plus where the pack went. */
@@ -3330,6 +3344,127 @@ export class ProjectSession {
     }
     await this.#recordExport(project, target, 'jar', 'java-project');
     return { ...report, location: result.root };
+  }
+
+  /**
+   * What a Paper plugin of the open mod would carry, refuse and leave out (ADR 0134 D4; B788):
+   * the expanded project lowered in memory and checked by `checkPaperPlugin` with the mod-only
+   * ids the vanilla data pack uses, each file named by the element that made it. The card "What
+   * your server gets" and the hub's pill read it; the export runs the same check. The Paper
+   * exporter is loaded by `import()` here, never at first paint. Writes nothing.
+   *
+   * @throws Error If no project is open or the schemas cannot be loaded.
+   */
+  async paperPluginPreview(): Promise<PaperPluginPreview> {
+    const project = this.#requireStack().state;
+    const paper = await import('@msm/exporters/paper-plugin');
+    const context = await this.schemas();
+    const target = context.target;
+    const expansion = await this.#expand(project, target);
+    const owners = new Map<string, ResourceLocation>();
+    const { files } = await lowerProjectAsync(expansion.project, this.registry, target, {
+      onLowered: (element, lowered) => {
+        for (const file of lowered) if (!owners.has(file.path)) owners.set(file.path, element.id);
+      },
+    });
+    const check = paper.checkPaperPlugin({
+      files,
+      target,
+      modOnly: this.#modOnlyIds(project, target),
+      elementOf: (path) => owners.get(path),
+    });
+    const identity = paper.paperPluginIdentity({ projectName: project.name, files });
+    return { check, fileName: paper.paperPluginFileName(identity) };
+  }
+
+  /**
+   * Exports the open mod as one Paper plugin jar (`paper-plugin`, ADR 0134 D2; B788) and asks
+   * where to save it as `<mod id>-<version>-paper.jar`. The exporter is loaded by `import()`.
+   * Every error blocks, as for the Fabric mod jar; nothing is asked or written then. A target
+   * without Paper facts is `export.no-paper-target`; no Paper runtime from main (`null` from
+   * `exports.paperRuntimeJar`, or a host without it) is `export.paper.runtime-missing`.
+   *
+   * @throws Error If no project is open.
+   */
+  async exportPaperPlugin(): Promise<ExportResult> {
+    const paper = await import('@msm/exporters/paper-plugin');
+    const platform = this.#platform;
+    let fileName: string | undefined;
+    const sink = createMemorySink();
+    const { report } = await this.#runPipeline(
+      paper.createPaperPluginExporter(),
+      sink,
+      undefined,
+      undefined,
+      async (_exporter, project, lowered, target) => {
+        const owners = await this.#dataPackOwners(lowered, target, ['datapack', 'msm']);
+        const exporter = paper.createPaperPluginExporter({
+          loadPaperRuntimeJar: async () =>
+            (await platform.exports.paperRuntimeJar?.(target.id)) ?? undefined,
+          modOnly: this.#modOnlyIds(project, target),
+          elementOf: (path) => owners.get(path),
+        });
+        return {
+          ...exporter,
+          run: (input) => {
+            fileName = paper.paperPluginFileName(
+              paper.paperPluginIdentity({ projectName: input.projectName, files: input.files }),
+            );
+            return exporter.run(input);
+          },
+        };
+      },
+    );
+    if (!report.ok) return report;
+    const written = sink.files();
+    if (written.size === 0) return report;
+    const data = createZipBytes([...written].map(([path, bytes]) => ({ path, data: bytes })));
+    const location = await platform.dialogs.saveFile({
+      title: 'Export as a Paper plugin',
+      defaultName: fileName ?? 'paper-plugin.jar',
+      filters: [{ name: 'Paper plugin', extensions: ['jar'] }],
+      data,
+    });
+    if (location === null) return { ...report, cancelled: true };
+    return { ...report, location };
+  }
+
+  /**
+   * The ids only MSM's mod jar registers in `project` (ADR 0066), as the vanilla data pack and
+   * the Paper plugin refuse them: data registry ids, fluids and professions, and the project's
+   * command literals.
+   */
+  #modOnlyIds(project: Project, target: Target): ReturnType<typeof modOnlyIdsOf> {
+    return modOnlyIdsOf(
+      withExtraIds(
+        dataRegistryIds(project, this.registry, target),
+        fluidProfessionIdsOf(projectElements(project), target.blocks?.fluidModel === 'two_fluids'),
+      ),
+      commandLiteralsOf(projectElements(project)),
+    );
+  }
+
+  /** The element that lowers each file of `layers` in `lowered`, by path (the first one). */
+  async #dataPackOwners(
+    lowered: Project,
+    target: Target,
+    layers: readonly OutputFile['layer'][],
+  ): Promise<Map<string, ResourceLocation>> {
+    const owners = new Map<string, ResourceLocation>();
+    for (const element of projectElements(lowered)) {
+      const kind = this.registry.get(element.kind);
+      if (kind === undefined) continue;
+      try {
+        for (const file of await kind.lower(element, target)) {
+          if (layers.includes(file.layer) && !owners.has(file.path)) {
+            owners.set(file.path, element.id);
+          }
+        }
+      } catch {
+        // The export reports the lowering failure itself.
+      }
+    }
+    return owners;
   }
 
   /**

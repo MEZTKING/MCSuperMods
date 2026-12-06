@@ -1008,6 +1008,26 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
     () =>
       'MCSuperMods is missing the part it needs to make Paper server plugins. Reinstall MCSuperMods.',
   ),
+  // Export as a Paper plugin (B786's codes, worded by B788).
+  'export.no-paper-target': entry(
+    () =>
+      'This mod is made for a test version of Minecraft. PaperMC makes Paper only for released versions, so move your mod to a released version to make a Paper plugin.',
+  ),
+  'export.paper.fabric-only': entry(
+    (t) => `${t} needs MSM’s Fabric mod, so it cannot go into a Paper plugin.`,
+  ),
+  'export.paper.rules-not-run': entry(
+    () =>
+      'Rules do not run on a Paper server yet. Your game plays from its data pack, but nothing acts on its Rules until a later version of MCSuperMods.',
+  ),
+  'export.paper.resource-pack-apart': entry(
+    () =>
+      'A plugin cannot carry pictures, sounds or words, so they were left out. Export the resource pack too and set it as your server’s resource pack.',
+  ),
+  'export.paper.plain-argument': entry(
+    (t) =>
+      `Players typing a command of ${t} see some of its parts as plain text: the server checks them only when the command runs.`,
+  ),
   'export.geckolib-missing': entry(
     () =>
       'Your mobs need GeckoLib, which could not be downloaded. Check your internet and try again.',

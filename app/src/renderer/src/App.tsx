@@ -229,6 +229,7 @@ import {
   findProjectElement,
   missingPictureOf,
   type PlainFix,
+  plainProblem,
   plainProblemWords,
   removeAtPointer,
   stepPointerOf,
@@ -337,6 +338,8 @@ const RedstoneShowroom = lazy(() => import('./redstone/RedstoneShowroom'));
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
 const ExportMapDialog = lazy(() => import('./components/ExportMapDialog'));
+// Export as a Paper plugin (B788): the dialog and the Paper exporter are chunks of their own.
+const ExportPaperDialog = lazy(() => import('./components/ExportPaperDialog'));
 
 /** The search's actions (`run-action.ts`), loaded with the panel (ADR 0124 D9; B664). */
 let searchActions: typeof import('./search/run-action') | null = null;
@@ -607,6 +610,7 @@ type DialogState =
   | { type: 'worlds'; worlds: readonly WorldInfo[] }
   | { type: 'fabric-jar' }
   | { type: 'export-map' }
+  | { type: 'paper-plugin' }
   | { type: 'plugin-export'; exporterId: string }
   | { type: 'java-project' }
   | { type: 'test-in-minecraft' }
@@ -1473,6 +1477,40 @@ export function App({
     }
   };
 
+  /** Runs the Paper plugin export (B788, ADR 0134), which asks where to save the jar. */
+  const runPaperExport = async (): Promise<void> => {
+    setExporting(true);
+    try {
+      const result = await session.exportPaperPlugin();
+      setExportProblems(userFacingExportProblems(result.problems));
+      if (!result.ok) {
+        setRightDock('problems');
+        const missing = result.problems.find(
+          (problem) => problem.code === 'export.paper.runtime-missing',
+        );
+        setMessage({
+          kind: 'error',
+          text:
+            missing === undefined
+              ? `Export blocked by ${errorCount(result.problems)} error(s); nothing was written. See Problems.`
+              : plainProblem(missing, 'your mod').text,
+        });
+        return;
+      }
+      if (result.cancelled === true) return;
+      const warnings = result.problems.filter((problem) => problem.severity === 'warning').length;
+      const suffix = warnings > 0 ? ` ${warnings} warning(s), see Problems.` : '';
+      setMessage({
+        kind: 'info',
+        text: `Exported the Paper plugin to ${result.location ?? 'the chosen file'}. Put it in your server's plugins folder.${suffix}`,
+      });
+    } catch (error) {
+      setMessage({ kind: 'error', text: `Export failed: ${messageOf(error)}` });
+    } finally {
+      setExporting(false);
+    }
+  };
+
   /** Runs the Java project export (ADR 0033), which asks for the folder, and reports it. */
   const runJavaProjectExport = async (): Promise<void> => {
     setExporting(true);
@@ -1612,6 +1650,11 @@ export function App({
   );
   // The eject generates code from every layer, so every error blocks it, as for the jar.
   const exportJavaProject = guarded(fabricJarReason, () => setDialog({ type: 'java-project' }));
+  // Export as a Paper plugin (B788, ADR 0134): the card says why a mod cannot be one.
+  const exportPaperPlugin =
+    project !== null && bridge.exports.paperRuntimeJar !== undefined
+      ? () => setDialog({ type: 'paper-plugin' })
+      : undefined;
   const testInMinecraft = guarded(fabricJarReason, () => setDialog({ type: 'test-in-minecraft' }));
   const exportStructures = guarded(
     structureExportReason,
@@ -3298,6 +3341,7 @@ export function App({
     exportSchematics: structureExportReason === null ? exportSchematics : null,
     exportFabricJar: fabricJarReason === null ? exportFabricJar : null,
     exportJavaProject: fabricJarReason === null ? exportJavaProject : null,
+    exportPaperPlugin: exportPaperPlugin ?? null,
     exportMap: project === null || bridge.maps === undefined ? null : handlers.exportMap,
     testInMinecraft: fabricJarReason === null ? testInMinecraft : null,
     renameElement: selected === null ? null : renameSelected,
@@ -4571,6 +4615,7 @@ export function App({
     ...(hubWithoutMods && dataExportReason === null ? { onExportDataPack: exportDataZip } : {}),
     ...(project !== null && bridge.maps !== undefined ? { onExportMap: handlers.exportMap } : {}),
     ...(bridge.modpacks !== undefined ? { onAddToModpack: handlers.modpacks } : {}),
+    ...(exportPaperPlugin === undefined ? {} : { onExportPaperPlugin: exportPaperPlugin }),
     ...(canAddElement && bridge.maps !== undefined && importersFor('structure').length > 0
       ? {
           onBringBuilds: () =>
@@ -4605,6 +4650,9 @@ export function App({
           onMakeNew={(kind) => setDialog({ type: 'element', kind })}
           library={hubLibrary}
           actions={hubActions}
+          {...(exportPaperPlugin === undefined
+            ? {}
+            : { paperCheck: () => session.paperPluginPreview() })}
         />
       </BlocksItemsStudioHostContext.Provider>
     </Suspense>
@@ -4908,6 +4956,9 @@ export function App({
                     fabricJarExportDisabledReason={fabricJarReason}
                     onExportFabricJar={exportFabricJar}
                     onExportJavaProject={exportJavaProject}
+                    {...(exportPaperPlugin === undefined
+                      ? {}
+                      : { onExportPaperPlugin: exportPaperPlugin })}
                     onTestInMinecraft={testInMinecraft}
                     onInstall={installResource}
                     onInstallData={installData}
@@ -5798,6 +5849,19 @@ export function App({
                     />
                   </Suspense>
                 )}
+              {dialog?.type === 'paper-plugin' && project !== null && (
+                <Suspense fallback={null}>
+                  <ExportPaperDialog
+                    project={project}
+                    preview={() => session.paperPluginPreview()}
+                    onClose={() => setDialog(null)}
+                    onExport={() => {
+                      setDialog(null);
+                      void runPaperExport();
+                    }}
+                  />
+                </Suspense>
+              )}
               {dialog?.type === 'fabric-jar' && (
                 <ExportFabricJarDialog
                   options={session.fabricJarOptions}

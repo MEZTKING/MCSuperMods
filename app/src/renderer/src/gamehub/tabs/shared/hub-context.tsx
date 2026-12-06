@@ -14,11 +14,12 @@
 import type { Element, Project } from '@msm/core';
 import type { ExampleProject, ProjectStarter, TargetFacts } from '@msm/plugin-api';
 import { createContext, type ReactNode, useContext } from 'react';
+import type { PaperPluginPreview } from '../../../session/project-session';
 
 /**
  * The app's handlers for the Map and Test and share tabs (B734's buttons, wired by B735). Each
  * is optional: a button whose handler is absent is not shown (Play with friends until Plan B's
- * B769, Export as a Paper plugin until Plan C's B788).
+ * B769; Export as a Paper plugin where the host has the Paper runtime, B788).
  */
 export interface HubActions {
   /** Plays the mod in Try it. */
@@ -105,6 +106,11 @@ export interface HubContextValue {
    * game's lobby section alone; absent for the whole Studio.
    */
   readonly part?: 'lobby';
+  /**
+   * The Paper check of the mod (B788, ADR 0134 D4): the exporter's own check, read by the Test
+   * and share tab for Export as a Paper plugin's state line. Absent without that export.
+   */
+  readonly paperCheck?: () => Promise<PaperPluginPreview>;
 }
 
 const NO_HUB: HubContextValue = Object.freeze({

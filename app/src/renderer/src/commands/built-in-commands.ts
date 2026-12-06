@@ -39,6 +39,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'exportSchematics',
   'exportFabricJar',
   'exportJavaProject',
+  // Export as a Paper plugin (B788, ADR 0134).
+  'exportPaperPlugin',
   'exportMap',
   'testInMinecraft',
   'renameElement',
@@ -231,6 +233,11 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Export Java project…',
     sentence: 'Turn the mod into a Java project to keep working on in code.',
     words: ['java', 'eject', 'source code', 'gradle', 'intellij', 'code'],
+  },
+  exportPaperPlugin: {
+    title: 'Export as a Paper plugin…',
+    sentence: 'Turn your game into one plugin file for a Paper server, so players need no mods.',
+    words: ['paper', 'paper plugin', 'server plugin', 'spigot', 'bukkit'],
   },
   exportMap: {
     title: 'Export as a map…',

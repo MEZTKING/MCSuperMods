@@ -462,12 +462,13 @@ export interface ShareRow {
  * The Test and share tab's rows, in order, for the handlers the host provides: Try it, Watch a
  * round, Play my game, Play with friends (Plan B), Export as a data pack (the host provides it
  * only when the game plays without mods), Export as a map, Add to a modpack and Export as a Paper
- * plugin (Plan C).
+ * plugin (Plan C; `paper` is its state line, the pill of `export-paper-model.ts`, B788).
  */
 export function shareRows(
   project: Project | null,
   actions: HubActions,
   game: Element | null = gameOf(project),
+  paper?: string,
 ): readonly ShareRow[] {
   const worldSetup = ofKind(project, MAP_KINDS.worldSetup)[0];
   const name = game === null ? null : displayNameOf(game);
@@ -541,7 +542,10 @@ export function shareRows(
       id: 'export-paper-plugin',
       label: 'Export as a Paper plugin',
       sentence: 'Turns your game into a plugin for a Paper server.',
-      state: name === null ? 'Needs a game: pick a game type on the Game tab.' : 'Ready.',
+      // B788: "Works on Paper servers." or the first reason it does not, from the exporter's
+      // own check (`paperPill`); while it is worked out, it says so.
+      state:
+        name === null ? 'Needs a game: pick a game type on the Game tab.' : (paper ?? 'Ready.'),
       ready: game !== null,
     },
   ];

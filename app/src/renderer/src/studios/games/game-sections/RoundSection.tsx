@@ -8,6 +8,8 @@
  * match: the first to win 2 of 3 rounds wins it."), and what a round leaves as it is when it ends
  * (`keeps`, ADR 0132 D11) is chosen in More options.
  *
+ * B788: the game's three Paper settings (`on_paper`, ADR 0134 D5) are in More options too.
+ *
  * @packageDocumentation
  */
 
@@ -32,6 +34,7 @@ import {
 import { NamedIdField, ThingField } from '../pickers';
 import { At, type GameParts, OwnThingField, pointerOf, RemoveButton, RoleField } from './fields';
 import { GAME_TYPES, gameTypeWords } from './game-model';
+import { GamePaperSettings } from './PaperSettings';
 
 /** The kinds of win, in words. */
 export const WIN_LABELS: Readonly<Record<string, string>> = Object.freeze({
@@ -460,6 +463,7 @@ export function RoundSection(props: { parts: GameParts }) {
               </fieldset>
             </At>
           }
+          <GamePaperSettings parts={parts} />
           <At field="behind" pointer="/behind">
             <p className="text-muted text-xs" data-testid="game-round-behind">
               {behindWords(parts)}

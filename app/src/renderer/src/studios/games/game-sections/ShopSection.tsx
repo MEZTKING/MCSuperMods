@@ -1,7 +1,8 @@
 /**
  * **Shops** (B732; the `shop` mechanic): each shop's name, place (focused by the hub's Areas
  * tab), way (a trader that stands still or a menu) and offers, "4 iron ingots for 16 white
- * wool". A second cost, the bought item's components and whose shop it is are in More options.
+ * wool". A second cost, the bought item's components, whose shop it is and its Paper chest menu
+ * (B788) are in More options.
  *
  * @packageDocumentation
  */
@@ -28,6 +29,7 @@ import {
   TakeOut,
 } from './fields';
 import { itemWords } from './game-model';
+import { ChestMenuSetting } from './PaperSettings';
 
 const F = 'mechanics[shop]';
 
@@ -103,6 +105,14 @@ export function ShopSection(props: MechanicProps) {
           {shops.map((shop, s) => (
             <fieldset key={s} className="flex flex-col gap-2">
               <legend className="text-muted text-xs">{textOf(shop.name) || `Shop ${s + 1}`}</legend>
+              <ChestMenuSetting
+                parts={props.parts}
+                value={shop}
+                path={[...at, s]}
+                field={`${F}.shops[].on_paper.chest_menu`}
+                testId={`game-shop-${s}-paper-menu`}
+                trader={(textOf(shop.way) || 'trader') === 'trader'}
+              />
               <At field={`${F}.shops[].team`}>
                 <OwnThingField
                   parts={props.parts}

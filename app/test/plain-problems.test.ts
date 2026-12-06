@@ -94,6 +94,13 @@ const BEGINNER_CODES: readonly string[] = [
   ExportProblemCodes.runtimeMissing,
   ExportProblemCodes.geckolibMissing,
   ExportProblemCodes.noGeckolibTarget,
+  // What Export as a Paper plugin can say (B786's codes, worded by B788).
+  ExportProblemCodes.noPaperTarget,
+  ExportProblemCodes.paperRuntimeMissing,
+  ExportProblemCodes.paperFabricOnly,
+  ExportProblemCodes.paperRulesNotRun,
+  ExportProblemCodes.paperResourcePackApart,
+  ExportProblemCodes.paperPlainArgument,
 ];
 
 const element = (id: string, kind: string, data: Element['data']): Element =>

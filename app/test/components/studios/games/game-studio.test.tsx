@@ -800,8 +800,9 @@ const notOfferedYet = (path: string): boolean =>
   (!KEEPS_LISTED && path === 'keeps') ||
   // A mine's corners are copied from its area by `minesAreaExpander` (B888), never set by hand.
   /^mechanics\[mines\]\.mines\[\]\.(from|to)$/.test(path) ||
-  // The Paper settings (B785, ADR 0134 D10) get their controls under More options in B788 part 2.
-  /(^|\.)on_paper(\.|$)/.test(path);
+  // The play area's corners on `on_paper` are copied from the round's play area by the expander
+  // `msm.games.paper-area` (B785), never set by hand; the five Paper settings have controls (B788).
+  /^on_paper\.play_(from|to)$/.test(path);
 
 describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {
@@ -835,15 +836,19 @@ describe('every field has a place', () => {
           type,
         ).toBe(true);
     }
-    // Batch 1's mechanics leave out only their Paper settings (B785, controls in B788 part 2).
+    // Batch 1's mechanics leave out nothing, their Paper settings included (B788).
     expect(
-      left.filter(
-        (path) =>
-          /^mechanics\[(hearts|tracker|head_start|elimination|fall_out|floor|team_base|generators|shop|kit_on)\]/.test(
-            path,
-          ) && !/\.on_paper(\.|$)/.test(path),
+      left.filter((path) =>
+        /^mechanics\[(hearts|tracker|head_start|elimination|fall_out|floor|team_base|generators|shop|kit_on)\]/.test(
+          path,
+        ),
       ),
     ).toEqual([]);
+    // Of the Paper settings, only the copied play area corners are left out.
+    expect(left.filter((path) => path.includes('on_paper'))).toEqual([
+      'on_paper.play_from',
+      'on_paper.play_to',
+    ]);
     expect(left.some((path) => path.startsWith('round.win[last_standing]'))).toBe(false);
   });
 });

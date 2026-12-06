@@ -4,8 +4,9 @@
  * three endings and for how long) and **Heart items** (the recipe, the withdraw command and the
  * revive item), each with its labels and lines as the mock-up words them.
  *
- * A choice the data pack cannot give is shown with what it needs: a ban that counts while the
- * server is off and a real `/withdraw` command.
+ * A choice the data pack cannot give is shown with what it needs: a real `/withdraw` command
+ * needs MSM's mod, and a ban that counts while the server is off is the Paper setting
+ * `real_time_ban` under More options (B788, ADR 0134 D5).
  *
  * @packageDocumentation
  */
@@ -26,6 +27,7 @@ import {
   useAskedFor,
 } from './fields';
 import { atZeroLabels, heartsHelp, heartsWords, recipeWords } from './game-model';
+import { HeartsPaperSetting } from './PaperSettings';
 
 const num = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
@@ -145,9 +147,10 @@ export function HeartsZeroSection(props: MechanicProps) {
         <>
           {!inMain && againField}
           <p className="text-muted text-xs">
-            Time kept out is counted while the server runs. A ban that counts while the server is
-            off needs a server plugin, which is coming.
+            Time kept out is counted while the server runs. On a Paper server, a ban can count it
+            while the server is off too:
           </p>
+          <HeartsPaperSetting {...props} />
         </>
       }
     >
