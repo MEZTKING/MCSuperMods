@@ -1261,7 +1261,7 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 
 - [x] B940 The checks (wave Q1; Opus, medium)
 - [x] B942 The style model and Match my picture (wave Q1; Opus, high)
-- [ ] B941 The report tool, goldens and thresholds (wave Q2; Opus, high)
+- [x] B941 The report tool, goldens and thresholds (wave Q2; Opus, high)
 - [ ] B943 The PNG notes (wave Q2; Opus, medium)
 - [ ] B946 My style in the app: storage and Settings (wave Q2; Opus, medium)
 - [ ] B944 The upstream list from the report (wave Q3; Sonnet, medium)
