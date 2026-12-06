@@ -369,6 +369,11 @@ const bridge: MsmBridge = {
       };
     },
   },
+  artStyle: {
+    read: () => ipcRenderer.invoke(InvokeChannels.artStyleRead),
+    write: (text) => ipcRenderer.invoke(InvokeChannels.artStyleWrite, { text }),
+    forget: () => ipcRenderer.invoke(InvokeChannels.artStyleForget),
+  },
   worldBackups: {
     list: () => ipcRenderer.invoke(InvokeChannels.worldBackupsList),
     restore: (request) =>

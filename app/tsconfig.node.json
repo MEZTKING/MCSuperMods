@@ -96,7 +96,7 @@
     "e2e",
     "test"
   ],
-  "exclude": ["test/components", "src/renderer/src/plugins/views"],
+  "exclude": ["test/components", "test/art-style/*.tsx", "src/renderer/src/plugins/views"],
   "references": [
     { "path": "../packages/plugin-api" },
     { "path": "../packages/core" },

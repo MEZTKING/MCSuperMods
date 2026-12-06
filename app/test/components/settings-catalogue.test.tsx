@@ -7,6 +7,7 @@ import {
   BUILT_IN_COMMANDS,
   paletteCommands,
 } from '../../src/renderer/src/commands/built-in-commands';
+import { createMyStyleStore } from '../../src/renderer/src/components/art/use-my-style';
 import type { InstallTargetOption } from '../../src/renderer/src/components/install-target';
 import {
   SETTING_MARK_MS,
@@ -115,6 +116,13 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
       aiPictures={fakePictures()}
       worldBackups={backups()}
       instances={instances}
+      myStyle={createMyStyleStore({
+        platform: {
+          read: async () => ({ text: null, notice: null }),
+          write: async (text) => ({ ok: true, text }),
+          forget: async () => {},
+        },
+      })}
       {...extra}
     />,
   );
@@ -129,6 +137,8 @@ async function loaded(): Promise<HTMLElement> {
     expect(dialog.querySelector('[data-setting="plugins-add-file"]')).not.toBeNull();
     // Settings > Looks too (B848).
     expect(dialog.querySelector('[data-setting="looks"]')).not.toBeNull();
+    // Settings > Pictures > My style too (ADR 0140 D4, B946).
+    expect((screen.getByTestId('settings-my-style-on') as HTMLInputElement).disabled).toBe(false);
     expect(dialog.querySelector('[data-testid="settings-instance-0"]')).not.toBeNull();
     expect((screen.getByTestId('settings-instances-ask') as HTMLSelectElement).disabled).toBe(
       false,

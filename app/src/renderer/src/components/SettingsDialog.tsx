@@ -17,6 +17,7 @@ import type { ExternalPluginState } from '../plugins/external-plugins';
 import { usePreferences } from '../store/preferences';
 import { AiSettingsSection } from './ai/AiSettingsSection';
 import { AiPicturesSettingsSection } from './ai-pictures/AiPicturesSettingsSection';
+import type { MyStyleStore } from './art/use-my-style';
 import {
   type InstallTargetOption,
   installTargetName,
@@ -96,6 +97,11 @@ export interface SettingsDialogProps {
   aiPictures?: AiPicturesPlatform | undefined;
   /** Called after the image service or its key changed. */
   onAiPicturesChanged?: (() => void) | undefined;
+  /**
+   * My style's store (ADR 0140 D4) for Settings > Pictures > **My style**. Defaults to the
+   * window's over `window.msm.artStyle`; without either the part is not shown.
+   */
+  myStyle?: MyStyleStore | undefined;
   /** Main's world backups (ADR 0102 D3); the "World backups" section is shown only with them. */
   worldBackups?: WorldBackupsPlatform | undefined;
   /**
@@ -122,6 +128,9 @@ const PluginsPage = lazy(() => import('./plugins/PluginsPage'));
 
 /** Settings > Looks (B848), in a chunk of its own: loaded when Settings opens. */
 const LooksSection = lazy(() => import('../themes/LooksSection'));
+
+/** Settings > Pictures > My style (ADR 0140 D4), in a chunk of its own with the taste code. */
+const MyStyleSection = lazy(() => import('./art/MyStyleSection'));
 
 /** How long a line opened by `focusSetting` stays marked, in milliseconds. */
 export const SETTING_MARK_MS = 2000;
@@ -570,6 +579,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
   const heldBy = overrideInstance(view?.minecraftDir ?? null, props.locations);
   const instances =
     props.instances ?? (globalThis as { msm?: { instances?: InstancesPlatform } }).msm?.instances;
+  const hasMyStyle =
+    props.myStyle !== undefined ||
+    (globalThis as { msm?: { artStyle?: unknown } }).msm?.artStyle !== undefined;
 
   return (
     <DialogRoot
@@ -871,6 +883,17 @@ export function SettingsDialog(props: SettingsDialogProps) {
               cyan crystals". Classic is the earlier, simpler look. Items, mobs and everything else
               look the same either way.
             </p>
+            {hasMyStyle && (
+              <Suspense
+                fallback={
+                  <p className="text-sm text-muted" data-testid="settings-my-style-loading">
+                    Loading…
+                  </p>
+                }
+              >
+                <MyStyleSection store={props.myStyle} />
+              </Suspense>
+            )}
 
             <h3 className="mt-3 font-semibold">Search</h3>
             <div className="flex items-center gap-1.5" data-setting="remember-searches">

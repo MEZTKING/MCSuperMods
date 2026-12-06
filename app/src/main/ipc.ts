@@ -322,6 +322,12 @@ export function createIpcHandlers(
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
+    [InvokeChannels.artStyleRead]: () => platform.artStyle.read(),
+    [InvokeChannels.artStyleWrite]: async (req) => {
+      const result = await platform.artStyle.write(req.text);
+      return result.ok ? result : { ok: false, problems: [...result.problems] };
+    },
+    [InvokeChannels.artStyleForget]: () => platform.artStyle.forget(),
     [InvokeChannels.mapsListWorlds]: (req) => platform.maps.listWorlds(req.targetId),
     [InvokeChannels.mapsExport]: (req) =>
       platform.maps.exportMap({

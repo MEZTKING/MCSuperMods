@@ -208,6 +208,17 @@ const DEEPSLATE_SIDE_EFFECTS = [
   },
 ];
 
+/**
+ * Tree-shaking rule for `@msm/plugin-library` in main (ADR 0140 D4, B946): main uses only the
+ * pure style functions (`minecraftArt.parseArtStyle`, `serialiseArtStyle`) in
+ * `platform/art-style.ts`. The package declares no `sideEffects`, so the bundler kept every
+ * library module (the templates, starters and recipes, about 1.9 MB). In main nothing relies on
+ * a library module's side effects, so a module is kept only when something uses it.
+ */
+const MAIN_LIBRARY_SIDE_EFFECTS = [
+  { test: /[\\/]packages[\\/]plugins[\\/]library[\\/]src[\\/]/, sideEffects: false },
+];
+
 export default defineConfig({
   // Main is ESM and bundles every dependency (ADR 0013: the packaged app collects no
   // node_modules). electron-vite still externalises `electron` and Node built-ins when
@@ -220,6 +231,7 @@ export default defineConfig({
       rolldownOptions: {
         external: ['source-map-support'],
         output: { chunkFileNames: mainChunkFileName },
+        treeshake: { moduleSideEffects: MAIN_LIBRARY_SIDE_EFFECTS },
       },
     },
     plugins: [bundleVendoredData(), minifyLazyChunks()],

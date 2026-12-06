@@ -158,6 +158,38 @@ export interface WorldBackupRestoreRequest {
   fileName: string;
 }
 
+/**
+ * My style as main keeps it (ADR 0140 D4): the text of `<msmHome>/art/my-style.json`, or
+ * `null` when there is none, and a plain notice when the file could not be used (a broken file
+ * is moved aside as `my-style.broken-<stamp>.json`; the notice stays until the style is next
+ * written or forgotten in this run).
+ */
+export interface ArtStyleFile {
+  readonly text: string | null;
+  readonly notice: string | null;
+}
+
+/** What writing My style gives: the text as stored, or the problems that refused it. */
+export type ArtStyleWriteResult =
+  | { readonly ok: true; readonly text: string }
+  | { readonly ok: false; readonly problems: readonly string[] };
+
+/**
+ * My style (ADR 0140 D4), served by main: one style per user, across projects, kept at
+ * `<msmHome>/art/my-style.json` and never in a project. Main checks every write with the
+ * library's `parseArtStyle` and stores `serialiseArtStyle`'s text, so the file on disk is
+ * always a valid style in MSM's own layout. Saving it as a file and using a style file go
+ * through the ordinary save and pick dialogs with these texts.
+ */
+export interface ArtStylePlatform {
+  /** The stored style's text (exactly the file's bytes), or `null`, and any notice. */
+  read(): Promise<ArtStyleFile>;
+  /** Checks `text` as a style and stores it atomically; a refused text changes nothing. */
+  write(text: string): Promise<ArtStyleWriteResult>;
+  /** Forgets the style: the file is removed (Settings > Pictures > **Forget my style**). */
+  forget(): Promise<void>;
+}
+
 /** World backups (ADR 0102 D3), served by main. */
 export interface WorldBackupsPlatform {
   list(): Promise<WorldBackupList>;
@@ -2416,6 +2448,11 @@ export interface PlatformAdapter {
    * written before it may omit it.
    */
   worldBackups?: WorldBackupsPlatform;
+  /**
+   * My style (ADR 0140 D4). The preload always provides it; optional so that test doubles
+   * written before it may omit it.
+   */
+  artStyle?: ArtStylePlatform;
   /**
    * Export as a map and builds from the game (ADR 0116 D2, D3). The preload always provides
    * it; optional so that test doubles written before it may omit it.

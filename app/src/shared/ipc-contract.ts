@@ -515,6 +515,15 @@ const updateSettings = z.object({ autoCheck: z.boolean() }).strict();
 
 /** The most backups per world `backups.keep` may ask for (ADR 0102 D1). */
 export const WORLD_BACKUPS_KEEP_MAX = 50;
+
+/**
+ * The longest style text that crosses IPC (ADR 0140 D4): 200 picks in each of six families,
+ * the pinned looks and the kept palettes stay well below it.
+ */
+export const ART_STYLE_MAX_CHARS = 4 * 1024 * 1024;
+
+/** A problem with a style file, in a plain sentence. */
+const artStyleProblem = z.string().max(1000);
 /** The default of `backups.keep`. */
 export const WORLD_BACKUPS_KEEP_DEFAULT = 5;
 
@@ -2619,6 +2628,23 @@ export const ipcContract = {
     response: z.object({ dir: backupSegment, path: absolutePath }).strict(),
   },
   [InvokeChannels.worldBackupsOpenFolder]: { request: noRequest, response: voidResponse },
+  [InvokeChannels.artStyleRead]: {
+    request: noRequest,
+    response: z
+      .object({
+        text: z.string().max(ART_STYLE_MAX_CHARS).nullable(),
+        notice: z.string().max(4000).nullable(),
+      })
+      .strict(),
+  },
+  [InvokeChannels.artStyleWrite]: {
+    request: z.object({ text: z.string().max(ART_STYLE_MAX_CHARS) }).strict(),
+    response: z.discriminatedUnion('ok', [
+      z.object({ ok: z.literal(true), text: z.string().max(ART_STYLE_MAX_CHARS) }).strict(),
+      z.object({ ok: z.literal(false), problems: z.array(artStyleProblem).max(16) }).strict(),
+    ]),
+  },
+  [InvokeChannels.artStyleForget]: { request: noRequest, response: voidResponse },
   [InvokeChannels.mapsListWorlds]: {
     request: z.object({ targetId }).strict(),
     response: z.array(mapWorldSource).max(64),

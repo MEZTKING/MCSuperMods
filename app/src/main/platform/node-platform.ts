@@ -31,6 +31,7 @@ import {
   type RecentProjectView,
   type RootResult,
 } from '../../shared/platform';
+import { createArtStyleService } from './art-style';
 import { createExportsService } from './exports';
 import { createGeckolibJarService } from './geckolib-jar';
 import { type GradleWrapperLocation, readGradleWrapper } from './gradle-wrapper';
@@ -287,6 +288,8 @@ export interface MainPlatform
   tryItWorlds: TryItWorldsService;
   /** World backups (ADR 0102 D3); the IPC layer serves `worldBackups:*` from it. */
   worldBackups: NonNullable<PlatformAdapter['worldBackups']>;
+  /** My style (ADR 0140 D4), `<msmHome>/art/my-style.json`; served as `artStyle:*`. */
+  artStyle: NonNullable<PlatformAdapter['artStyle']>;
   /** Export as a map and builds from the game (ADR 0116 D2, D3); served as `maps:*`. */
   maps: NonNullable<PlatformAdapter['maps']>;
   /** Instances for anything (ADR 0133); served as `instances:*`. */
@@ -677,6 +680,10 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     targets,
     settings,
     minecraft,
+    artStyle: createArtStyleService({
+      msmHome: deps.msmHome,
+      writeFileAtomic: (path, data) => writeFileAtomic(path, data),
+    }),
     worldBackups: {
       list: () => minecraft.listWorldBackups(),
       restore: (request) => minecraft.restoreWorldBackup(request),

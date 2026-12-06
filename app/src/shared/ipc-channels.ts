@@ -169,6 +169,12 @@ export const InvokeChannels = {
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',
   worldBackupsOpenFolder: 'msm:v1:worldBackups:openFolder',
+  /** My style (ADR 0140 D4): `<msmHome>/art/my-style.json`'s text, or `null`, and a notice. */
+  artStyleRead: 'msm:v1:artStyle:read',
+  /** Checks a style's text with `parseArtStyle` and stores it; problems when refused. */
+  artStyleWrite: 'msm:v1:artStyle:write',
+  /** Forgets My style (Settings > Pictures > **Forget my style**). */
+  artStyleForget: 'msm:v1:artStyle:forget',
   // ADR 0116 D2, D3: Export as a map and builds from the game.
   mapsListWorlds: 'msm:v1:maps:listWorlds',
   mapsExport: 'msm:v1:maps:export',

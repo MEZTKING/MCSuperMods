@@ -1333,6 +1333,21 @@ const samples: Record<
     request: [undefined, { path: '/etc' }],
     response: [undefined, 'done'],
   },
+  [InvokeChannels.artStyleRead]: {
+    request: [undefined, { path: '/etc' }],
+    response: [
+      { text: null, notice: null },
+      { text: 3, notice: null },
+    ],
+  },
+  [InvokeChannels.artStyleWrite]: {
+    request: [{ text: '{}' }, { text: '{}', path: '/etc/passwd' }],
+    response: [{ ok: false, problems: ['Not a style.'] }, { ok: true }],
+  },
+  [InvokeChannels.artStyleForget]: {
+    request: [undefined, { all: true }],
+    response: [undefined, 'done'],
+  },
   [InvokeChannels.minecraftStructureTemplates]: {
     request: [
       { mcVersion: '1.0', ids: ['minecraft:made_up/hut', 'minecraft:made_up/houses/hut_2'] },
