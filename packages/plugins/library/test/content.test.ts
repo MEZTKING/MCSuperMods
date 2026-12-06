@@ -1308,6 +1308,8 @@ describe('structure and worldgen content', () => {
       'king-of-the-hill',
       'duels',
       'prison',
+      // The Redstone showroom's contraptions, listed since B907.
+      ...REDSTONE_CONTRAPTION_IDS,
       'example_flow_frost_realm',
       'example_popular_glowshard',
       'example_popular_sunken_crypt',

@@ -14480,3 +14480,26 @@ Next:
 
 **Next**
 - B910's e2e: `tryit-picker-redstone`, `tryit-picker-item-minecraft:<id>`, `tryit-redstone`, `tryit-signal-strength`, `tryit-signal-legend`, `tryit-redstone-pointed`, `tryit-signal-layer`, `tryit-signal-label`, `tryit-trapped-chest`, `tryit-trapped-chest-close`, `tryit-clock-step`. B911's guide: the labels Redstone, Signal strength, Step one tick, Trapped Chest.
+
+## 2026-12-06 — executor — B907 The Redstone showroom
+
+**What**
+- The Redstone showroom view in `app/src/renderer/src/redstone/` (default export `RedstoneShowroom.tsx`, lazy; B911 wires Help, Home, the palette and search to `useShowroomStore().show`). The cards are grouped by `REDSTONE_SHOWROOM_GROUPS` from the library's `REDSTONE_CONTRAPTIONS` (the session's examples). Each card has a still and a looping clip; at most one clip plays, chosen by the Showcase's `chooseLiveClip` (hover, focus, press, first in view; with reduced motion only a pressed card plays; **Pause clips**). Each card has **See how it works** and **Put it in a building**.
+- The detail (`ContraptionDetail.tsx`) runs the contraption live on `@msm/sim`'s signal engine (`contraption-run.ts`). The contraption is placed on a floor, settled once, then run for `REDSTONE_SETTLE_TICKS` before step 0, and the steps run by tick. It shows each part's `explanation` when pointed at. **Things you can use** offers `use` on levers and buttons and `step_on` on plates and string; the first press hands over to the player, and the steps still to come are dropped. The detail also has Pause, Step one tick, Run it again, Slower (5 ticks a second), Signal strength numbers, What happened and Only in Minecraft.
+- **Put it in a building** (`PutInBuilding.tsx`, `actions.ts`) copies the contraption, built for the mod's own namespace and air included, into one of the mod's buildings at a place picked from above, from the side, or by X/Y/Z. **A new building** adds it as a building of its own. Either way, the start button's function comes with it when the mod lacks one, and the whole change is one undo step (`applyChangeset`). With no mod open, the panel offers **Start a new mod with it**.
+- The daylight lamp (`REDSTONE_PLACE_SENSITIVE_IDS`) carries the label "Works differently by place in Minecraft" on its card and its detail.
+- Library: `REDSTONE_SHOWROOM_LISTED` is now true. The content test's example count went from 283 to 308 (the 25 contraption ids). The goldens and the mirror were unchanged under `UPDATE_GOLDENS=1`.
+- Tests: `app/test/components/redstone/contraption-run.test.ts` checks every contraption's expectations on both targets, including tick -1. `showroom.test.tsx` covers the groups, one clip at a time, reduced motion, the lever changing the lamp, putting into a building as one undo step, the no-mod case, and `expectPlain` on the cards and on the detail. 35 tests pass.
+- Sizes:
+  - First paint: 5,676,783 bytes before, 5,677,128 after (5.4 MB, 101 files).
+  - Renderer: 19.1 MB of 21.
+  - The showroom chunk is about 39 kB, measured with temporary wiring that is not committed.
+
+**Decisions**
+- The pictures are plain-colour isometric SVG, not WebGL, which F7 allows. B906's `RunScene` is private to `RedstoneRunView`, and its `RedstoneRun` has no time of day or standing on string, so the 3D textured view is left for a follow-up.
+- Cards have their own **Put it in a building** button, so an open mod reaches a contraption in one of its buildings in fewer clicks (F13).
+
+**Next**
+- B911: wire `useShowroomStore` and the lazy `RedstoneShowroom` into App.tsx, Help, Home's Learn row and the palette. Pass `onTryBuilding`, `onOpenInTryIt` and `onUseInMap`.
+- Try it needs a ground for a plain building (template) so that **See it in Try it** can open one; `exampleSourceOf` needs a game today.
+- B910's e2e test ids: `redstone-showroom`, `redstone-groups`, `redstone-group-<group>`, `redstone-card-<id>`, `redstone-see-<id>`, `redstone-put-<id>`, `redstone-detail-view`, `redstone-use-x-y-z`, `redstone-detail-state`, `redstone-put-building`, `redstone-put-confirm`, `redstone-put-done`, `redstone-put-try`, `redstone-put-new-mod`.

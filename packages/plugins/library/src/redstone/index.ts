@@ -28,7 +28,7 @@ export {
  * Whether the Redstone showroom is listed: while `false`, nothing of it is shown anywhere (no
  * contraption in the Examples gallery, the Add dialog, Home, the palette or search).
  */
-export const REDSTONE_SHOWROOM_LISTED = false;
+export const REDSTONE_SHOWROOM_LISTED = true;
 
 /** One group of the showroom. */
 export interface RedstoneShowroomGroup {
