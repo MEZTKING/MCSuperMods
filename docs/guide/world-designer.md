@@ -65,11 +65,11 @@ Its map needs your Minecraft folder (Settings, Game locations), and its biomes s
 
 The map is the [live world map](live-world.md): **Biomes**, **Height** and **Side cut**, the **Seed** (type one or **Roll a new seed**), **X**, **Z** and zoom. While you drag a control the map draws a coarse picture about ten times a second; when you let go, the full map follows. Hover the map to see the biome and height at a place.
 
-- **Walk in it** opens [Try it](try-it.md#my-world-generation) on the ground **My world generation** with this world type, at the map's seed and place (as saved).
+- **Walk in it** opens [Try it](try-it.md#my-world-generation) on the ground **My world generation** with this world type, at the map's seed and place (as saved). Try it has no stand-ins: for a design of your own (Blank included) it needs your Minecraft folder, as the preview panel's map does.
 - **Compare with vanilla** puts Minecraft's own overworld beside it. It needs your Minecraft folder.
 - The notes under the map say what the picture leaves out.
 
-Without your Minecraft folder, a world made only of MCSuperMods land draws in full: the presets **Islands**, **Tall mountains**, **One biome everywhere**, **Caves only** and **Empty sky**, and the worlds the Make a world flows write. **Blank**, and any design once a control makes it a world of your own, name a few of Minecraft's own land files by id (the bedrock floor, the big ore veins and the underground water's noises); until your Minecraft folder is set up, its map shows the set-up line instead. **Like Minecraft** and **Minecraft's land, reshaped** need the folder too.
+Without your Minecraft folder, a world made only of MCSuperMods land draws in full: the presets **Islands**, **Tall mountains**, **One biome everywhere**, **Caves only** and **Empty sky**, and the worlds the Make a world flows write. **Blank**, and any design once a control makes it a world of your own, name a few of Minecraft's own land files by id (the bedrock floor, the big ore veins and the underground water's noises); until your Minecraft folder is set up, the map draws them with MCSuperMods' own stand-ins and says so in a note under the map, so the bedrock, the ore veins and the water underground are approximate there. Your world in the game uses Minecraft's own files either way. **Like Minecraft** and **Minecraft's land, reshaped** need the folder.
 
 ## See the files, and making them your own
 
@@ -102,7 +102,7 @@ A world a flow made before this version is a set of loose files. When you open i
 | **Make them my own files is one way** | Undo brings the design back; afterwards the World designer cannot open those files. |
 | **New worlds only** | A World Type is chosen when a world is created; existing worlds keep their land. |
 | **The Nether and the End are Minecraft's** | A design shapes the overworld only. |
-| **Some maps need your Minecraft folder** | Like Minecraft and Minecraft's land, reshaped need it, and their full biome layout one Play first; a design of your own needs it for a few of Minecraft's land files. |
+| **Some maps need your Minecraft folder** | Like Minecraft and Minecraft's land, reshaped need it, and their full biome layout one Play first; a design of your own draws without it, its bedrock, ore veins and underground water approximate until it is set up. |
 | **A design is not a game's world** | A game picks a design as **My own world type** in its world setup ([Game modes](game-modes.md#how-my-world-starts)). |
 | **Minecraft's land honours only some controls** | The land shape, the sea level, fewer caves, the biome size, warmer or colder, wetter or drier and the biome mix; the rest are hidden for it. |
 

@@ -15799,3 +15799,18 @@ Next: none.
 
 **Next**
 - Move to 1.17.0 or newer after 2026-12-17 (HANDOFF Housekeeping).
+
+## 2026-12-06 — executor — B937 the designer's map without the Minecraft folder
+
+**What**
+- The World designer's map now draws a design of its own (Blank, any design with one of B920 S1's terms, the example Four Climes) without the Minecraft folder. New `app/src/renderer/src/studios/world-designer/stand-ins.ts`: MCSuperMods-made stand-ins for exactly the seven ids of the target's designer facts (the bedrock floor rule a vertical gradient over the bottom five layers; the four aquifer noises one octave each at MSM-chosen base octaves; the two ore vein rules `ore_vein` over ridges of the barrier stand-in in bands of heights, copper with granite 0 to 50, iron with tuff -60 to -8). `design-files.ts` `prepareDesign` hands them to the engine as the vanilla map only when vanilla's files are absent and the design's lowered files name any of the ids (found by value, never under a `random_name`, so a flow preset's inline bedrock does not count); `PreparedDesign.standIns` lists them, the worker key is `designer-stand-ins:<target>`. `DesignerMap.tsx` adds the note "Approximate without your Minecraft folder: ..." and `data-stand-ins` on its readout. With vanilla's files the prepared world is what it was (the same files, key and hash); what a design lowers to is unchanged.
+- Wording: `words.ts` `LAND_WORDS.msm`, `docs/guide/world-designer.md` (the Minecraft folder paragraph, the limits table, Walk in it), an amendment line under ADR 0139 D3. The three comments that named the deleted plan point at ADR 0139.
+- Tests: `app/test/world-designer/stand-ins.test.ts` (12 on both targets: exactly the seven ids; Blank's world with no jar files has nothing missing, land and sea, bedrock, copper and iron ore, and only the ore vein rule's own "about right" note on the stand-ins, while without them the seven ids are what is missing; Four Climes draws; the five flow presets get no stand-ins and their hash is the old formula; with vanilla's files the stand-ins are not used; ids by value). The e2e `world-designer-path` drags How much land on Blank itself (`data-stand-ins` yes), then picks Islands before Walk in it.
+- Checked: app `test/world-designer` and `test/world-flows-*` 12 files, 122 tests; `@msm/plugin-worldgen` 430; `@msm/terrain` 579 (9 skipped); `pnpm typecheck`; `pnpm lint`; e2e `world-designer-path` twice green under `xvfb-run -a` after `pnpm --filter @msm/app build` (drag medians 71 and 90 ms). No first-paint module touched (the new code is in the `WorldDesigner` chunk only).
+
+**Decisions**
+- Option (a) in the app, not in `@msm/terrain`: the stand-ins are a data source of the designer's map, the engine's interface stays as it is, and the ids come from the target facts. Ore veins drawn with a stand-in rather than left out, so Side cut shows them.
+- Try it's My world generation (Walk in it) and the preview panel's live map read the project's files through `terrain/files.ts` and keep asking for the folder for a design of its own: the brief named the designer's map only. The e2e therefore walks in on Islands.
+
+**Next**
+- Orchestrator: whether the stand-ins should also serve `terrain/files.ts` (the preview panel and Try it) for a world design, with the same note there (a free reserve, B938 or B939); the ADR's Close section still lists B937 as not run.

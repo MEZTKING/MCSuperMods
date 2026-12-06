@@ -7,7 +7,9 @@
  * World Type (the world preset with the design's own id).
  *
  * Only the design's own files are drawn: a design names vanilla ids and its own files, nothing
- * else of the project.
+ * else of the project. Without vanilla's files, the seven Minecraft ids a design of its own names
+ * are read from MCSuperMods' stand-ins (`stand-ins.ts`, ADR 0139 D3 as amended by B937), and the
+ * prepared design lists the ones used so the map can say so.
  */
 
 import type { Element, MaybePromise, OutputFile, Target } from '@msm/plugin-api';
@@ -24,6 +26,7 @@ import {
 import { DESIGN_DIMENSION, withNamespace } from '../../terrain/hosts';
 import { landOf } from './design-model';
 import type { PreparedWorld } from './map-requests';
+import { standInFiles, standInsNamed } from './stand-ins';
 
 /** The part of the kind the designer lowers with. */
 export interface DesignKindLike {
@@ -96,6 +99,11 @@ export interface PrepareInput {
 export interface PreparedDesign extends PreparedWorld {
   readonly files: WorldgenFileMap;
   readonly facts: TerrainFacts;
+  /**
+   * The Minecraft ids drawn from MCSuperMods' stand-ins (no Minecraft files and the design names
+   * them), in the facts' order; empty when vanilla's files are there or none is named.
+   */
+  readonly standIns: readonly string[];
 }
 
 /** Lowers the design with `data` and makes its world's spec (the World Type's overworld). */
@@ -108,21 +116,26 @@ export async function prepareDesign(input: PrepareInput): Promise<PreparedDesign
   if (files['worldgen/world_preset']?.[id] === undefined) {
     throw new Error('The design made no world type to draw.');
   }
-  const filesHash = hashText(
-    `${input.vanilla.key ?? 'none'}|${stableKey(facts)}|${stableKey(files)}`,
-  );
+  // Without vanilla's files, the stand-ins for the ids the design names (none for a flow preset).
+  const standIns = input.vanilla.files === null ? standInsNamed(files, input.target) : [];
+  const standInMap = standIns.length > 0 ? standInFiles(input.target) : null;
+  const vanillaFiles = standInMap ?? input.vanilla.files;
+  const vanillaKey =
+    standInMap === null ? input.vanilla.key : `designer-stand-ins:${input.target.id}`;
+  const filesHash = hashText(`${vanillaKey ?? 'none'}|${stableKey(facts)}|${stableKey(files)}`);
   return {
     spec: {
-      files: { vanilla: input.vanilla.files, project: files },
+      files: { vanilla: vanillaFiles, project: files },
       source: { preset: id, dimension: DESIGN_DIMENSION },
       seed: input.seed,
       facts,
     },
     filesHash,
-    vanillaKey: input.vanilla.key,
+    vanillaKey,
     land: landOf(input.data),
     files,
     facts,
+    standIns,
   };
 }
 

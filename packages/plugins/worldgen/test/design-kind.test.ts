@@ -1,5 +1,5 @@
 /**
- * The kind `msm:world_design` (ADR 0139 D1, D4; plan `docs/PLAN-world-designer.md`, B922): its
+ * The kind `msm:world_design` (ADR 0139 D1, D4, B922; notes in its "Close (B930)"): its
  * shape, its format (`::msm::world_design::WorldDesign`, `@msm/schemas`' `world_design.mcdoc`)
  * on the real indexes of every built-in target, the Blank preset as its default data, a sorted
  * 2-space round trip, and its lowering (B923): paths from the target's folders, `default_block`

@@ -13,7 +13,9 @@
  * - **Walk in it** opens Try it on this World Type at the map's seed and place; **Compare with
  *   vanilla** draws vanilla's overworld of the same seed beside it (`terrain/CompareView.tsx`).
  * - **Honest:** the Preview tag; the notes say what the map leaves out (the live map's own lines,
- *   the target's approximate parts, the engine's unsupported parts) and the designer's own.
+ *   the target's approximate parts, the engine's unsupported parts) and the designer's own, and
+ *   when a design of its own was drawn with MCSuperMods' stand-ins for the seven Minecraft ids it
+ *   names because the Minecraft folder is not set up (`stand-ins.ts`, B937).
  * - Seed, place and zoom are the project's view (`terrain/view-store.ts`), shared with the
  *   preview panel and Try it; a design's `more.preview_seed` replaces the seed when set.
  */
@@ -77,6 +79,7 @@ import {
   keepLayers,
 } from './map-requests';
 import { mapLayerOf, paintDesigner } from './paint';
+import { STAND_IN_NOTE } from './stand-ins';
 import { BUTTON_WORDS, DESIGNER_NOTES, MINECRAFT_DRAG_NOTE } from './words';
 
 /** What the screen calls on the map. */
@@ -363,6 +366,7 @@ export default function DesignerMap(props: DesignerMapProps) {
 
   const land = landOf(element.data);
   const facts = factsOf(target);
+  const standInsUsed = !banner && (prepared?.standIns.length ?? 0) > 0;
   const notes = [
     ...notesFor({
       facts,
@@ -375,6 +379,8 @@ export default function DesignerMap(props: DesignerMapProps) {
       litCondition: false,
     }),
     ...(land === 'minecraft' ? [MINECRAFT_DRAG_NOTE] : []),
+    // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B937).
+    ...(standInsUsed ? [STAND_IN_NOTE] : []),
     ...DESIGNER_NOTES,
   ];
   const dragMedian = median(coarse.drags);
@@ -540,6 +546,7 @@ export default function DesignerMap(props: DesignerMapProps) {
         data-world={world?.hash ?? ''}
         data-drawing={drawing ? 'yes' : 'no'}
         data-banner={banner ? 'yes' : 'no'}
+        data-stand-ins={standInsUsed ? 'yes' : 'no'}
         data-phase={lastPhase}
         data-coarse-ms={coarse.last ?? ''}
         data-coarse-drag-median={dragMedian === null ? '' : Math.round(dragMedian)}

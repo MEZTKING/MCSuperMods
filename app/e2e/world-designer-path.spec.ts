@@ -1,17 +1,18 @@
 /**
- * The World designer's path (ADR 0139 D7, D9, D10, D14; plan `docs/PLAN-world-designer.md`,
- * B929). Try it runs under SwiftShader WebGL.
+ * The World designer's path (ADR 0139 D7, D9, D10, D14, the close B930; B929, B937). Try it runs
+ * under SwiftShader WebGL.
  *
  * 1. Home: a new mod, then **Make a world** (`home-tile-world`) > **Design my own world**
  *    (`make-choice-blank`): two clicks to the World designer on a new design from Blank (the
  *    clicks and the time to the screen and to the map's first answer are logged). Blank names a
  *    few of Minecraft's own land files by id (the bedrock floor, the ore veins, the aquifer
- *    noises), so without a Minecraft folder its map shows the set-up banner; the **Islands**
- *    preset is MCSuperMods land alone and draws. A drag of **How much land** redraws the map:
+ *    noises); these runs have no Minecraft folder, so its map draws them with MCSuperMods'
+ *    stand-ins (`data-stand-ins`, B937). A drag of **How much land** on Blank redraws the map:
  *    coarse pictures while held (`data-coarse-drags`, their median within ADR 0139 D14's 250 ms),
  *    a new world and a different picture after release, and the design's file on disk holds the
- *    new value. **Walk in it** opens Try it on **My world generation** with
- *    the design chosen by its name, and the land is made. **See the files** lists the files; one
+ *    new value. Then the **Islands** preset (no stand-ins), and **Walk in it** opens Try it on
+ *    **My world generation** with the design chosen by its name, and the land is made (Try it's
+ *    ground has no stand-ins: a design of its own needs the Minecraft folder there). **See the files** lists the files; one
  *    opens read only under **Made by the world design**, and typing in it is refused. **Make them
  *    my own files** says it is one way, then the design becomes a World Type and its files;
  *    **Undo** brings the design back, byte for byte on disk.
@@ -212,13 +213,9 @@ test('Home > Make a world > Design my own world: drag, Walk in it, See the files
   expect(savedElement(projectDir, 'world_design', DESIGN_ID)).toBeDefined();
 
   // Blank names a few of Minecraft's own land files by id, which these runs have not got (no
-  // Minecraft folder): the Islands preset is MCSuperMods land alone, so its map draws.
-  await designer.getByTestId('designer-preset-islands').click();
-  await expect(designer.getByTestId('designer-preset-islands')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  // Minecraft folder): its map draws with MCSuperMods' stand-ins and says so (B937).
   state = await designerDrawn(window);
+  await expect(state).toHaveAttribute('data-stand-ins', 'yes');
   const canvas = designer.getByTestId('designer-map-canvas');
   await expect.poll(async () => (await canvasPrint(canvas)).colours).toBeGreaterThan(1);
 
@@ -248,6 +245,16 @@ test('Home > Make a world > Design my own world: drag, Walk in it, See the files
   expect(dragged.data?.land_and_sea?.continents?.how_much_land).toBeGreaterThan(0);
 
   // Walk in it: Try it on My world generation, the design chosen by its name. --------------
+  // Try it's ground reads the project's files as the preview panel does, without the designer
+  // map's stand-ins (B937 covers the designer's map only), so a design of its own needs the
+  // Minecraft folder there: the Islands preset, MCSuperMods land alone, is walked in.
+  await designer.getByTestId('designer-preset-islands').click();
+  await expect(designer.getByTestId('designer-preset-islands')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  state = await designerDrawn(window);
+  await expect(state).toHaveAttribute('data-stand-ins', 'no');
   await designer.getByTestId('designer-walk-in').click();
   const view = window.getByTestId('tryit-view');
   await expect(view).toBeVisible();

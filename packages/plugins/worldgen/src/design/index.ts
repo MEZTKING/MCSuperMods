@@ -1,5 +1,5 @@
 /**
- * `msm:world_design` (ADR 0139 D1; plan `docs/PLAN-world-designer.md`): one World Type held as the
+ * `msm:world_design` (ADR 0139 D1, its notes in "Close (B930)"): one World Type held as the
  * World designer's plain values ({@link WorldDesignData}, `./types.ts`), lowered by its own
  * {@link lowerWorldDesign} to plain worldgen files on both targets (ADR 0139 D2, D3, D5, D6; B923):
  *
