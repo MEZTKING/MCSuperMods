@@ -27,6 +27,7 @@ This release carries everything prepared as 1.5.21, whose build stopped on Windo
 - **Draw uses Blockloom only.** **Draw…** is offered on block pictures Blockloom can draw (stone, bricks, ores, dirt, grass, sand, gravel, planks, logs, leaves and storage blocks of gem or metal). Item, armour, pattern, icon, particle, skin and villager pictures say "Blockloom can't draw this yet." beside the other ways to get one: Make it with AI, Choose picture… or Start from a Minecraft texture. **Draw a skin** and **Draw frames…** are gone.
 - **Make it with AI starts from Blockloom's drawing** where Blockloom draws the picture, and from the plain placeholder elsewhere. Try it draws its ground with Blockloom; stripped logs and wood are plain-coloured there.
 - **My style in Settings > Pictures.** Settings has a place for the picture style MSM will learn from your picks: on or off, how many picks, Forget my style, and saving or using a style file. Picking from eight drawings comes in a later version.
+- **Draw shows eight drawings to pick from.** Press **I like this** on the ones you like and **More like these** for a new page around them; **Match my picture** takes the colours of a picture you choose, drop or paste; a picture Draw made offers **Draw again with my style**. The Draw dialog opens faster.
 - **Block picture style is gone from Settings.** Every block picture is drawn by Blockloom; a style chosen in an earlier version is ignored.
 
 ### Fixed
