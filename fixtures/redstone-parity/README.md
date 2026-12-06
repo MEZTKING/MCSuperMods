@@ -38,7 +38,8 @@ the spike's way: in a place of its own, one row eastwards from x 4096 at y 100 w
 between places, on cleared ground (grass over dirt), its chunks forced and ticking, the world
 at time 1000, clear weather, no random ticks, peaceful; steps at the start of a server tick,
 the snapshot at its end; a stand-in player (Pat, creative, holding redstone dust as the spike's
-did) uses and places. The build starts when `(game time + settle) % 20 == 19`, so tick 0's
+did) uses and places, looking into the face it uses (straight down on a top face) and parked
+looking south before each case, never with the random look a new player gets. The build starts when `(game time + settle) % 20 == 19`, so tick 0's
 level tick falls on a multiple of 20 (the daylight detector's phase; the signal engine looks on
 `now % 20` the same way). Contraptions are placed block by block in their template's order.
 
@@ -89,6 +90,14 @@ explosion (`tnt`, compared at its build only), the point where an arrow hits a t
 (`compareOnly` at the hooks and dispenser, RL4). An early record also differed in
 `comparator_fill` while places shared chunks that were still loading; that was the test's own
 layout, fixed by one row of places with a wait for ticking chunks.
+
+The two runs of a record share one server and one stand-in, so they cannot see what changes from
+one server to the next. One thing did (2026-12-06, the 1.5.21 release's 26.4 check): a new
+player's look is random (`LivingEntity`'s constructor) and `tp` without a rotation keeps it, and a
+fence gate opened by someone looking against its facing turns to face the way they look, so
+`doors`' oak gate, used through its west face, opened facing west whenever Pat happened to look
+west (about one server in four). The test now sets Pat's look for every use; the recorded
+traces were right (a player using the west face looks east) and are unchanged.
 
 ### What the RL9 cases found (the same on both versions)
 

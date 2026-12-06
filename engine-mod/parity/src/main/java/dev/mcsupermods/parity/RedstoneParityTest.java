@@ -76,11 +76,12 @@ import net.minecraft.world.phys.Vec3;
  * lines run, every placed block told of its neighbours once, then its steps played at the start of their ticks by a
  * stand-in player, {@code Pat} (the spike's: a real {@link ServerPlayer} on a vanilla {@code Connection} in a Netty
  * {@code EmbeddedChannel}, in creative mode, holding redstone dust as the spike's did, ticked at the end of every
- * server tick as a client would tick it). A step uses a block (from two blocks above it), stands on one or steps off,
- * places or breaks a block, runs a command, drops items, closes a screen, or hangs and turns an item frame (RL9; the
- * spike's summon line was refused). At the end of every tick the box is read and every block that differs from the end
- * of the tick before is the trace of that tick: the state a block was left in, written as the spike wrote it (the id
- * without {@code minecraft:}, the properties sorted, {@code air} for air); the build tick names every block of the build,
+ * server tick as a client would tick it, parked looking south before each case). A step uses a block (from two
+ * blocks above it, looking at the used face), stands on one or steps off, places or breaks a block, runs a command,
+ * drops items, closes a screen, or hangs and turns an item frame (RL9; the spike's summon line was refused). At the
+ * end of every tick the box is read and every block that differs from the end of the tick before is the trace of that
+ * tick: the state a block was left in, written as the spike wrote it (the id without {@code minecraft:}, the
+ * properties sorted, {@code air} for air); the build tick names every block of the build,
  * even one that dropped at once (a part placed before the block that holds it). Blocks only (RL1); the order of changes
  * inside a tick is not part of it (RL5). Cases run one after another, each at its own place.
  *
@@ -118,6 +119,8 @@ public class RedstoneParityTest {
     /** Ticks from forcing a case's chunks to its build, at the least. */
     static final int LOAD_TICKS = 20;
     static final String PAT = "Pat";
+    /** The stand-in's rotation when parked ({@code yaw pitch}): south, level. */
+    static final String PARKED = "0 0";
     static final String R18 = "R18";
 
     @GameTest(maxTicks = MAX_TICKS)
@@ -673,8 +676,10 @@ public class RedstoneParityTest {
                 case "use" -> {
                     BlockPos p = abs(st.getAsJsonArray("pos"));
                     Direction face = Direction.byName(st.has("face") ? st.get("face").getAsString() : "up");
-                    // stand two blocks over the used block (a chest counts its openers within reach)
-                    command("tp " + PAT + " " + (p.getX() + 0.5) + " " + (p.getY() + 2) + " " + (p.getZ() + 0.5));
+                    // stand two blocks over the used block (a chest counts its openers within reach), looking at the
+                    // used face: some uses follow the user's look (a fence gate opens to face the way they look)
+                    command("tp " + PAT + " " + (p.getX() + 0.5) + " " + (p.getY() + 2) + " " + (p.getZ() + 0.5) + " "
+                            + look(face));
                     ServerPlayer player = pat.player();
                     player.setShiftKeyDown(false);
                     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE, 64));
@@ -708,6 +713,18 @@ public class RedstoneParityTest {
                 case "probe" -> {}
                 default -> throw new IllegalArgumentException("unknown step " + d);
             }
+        }
+
+        /**
+         * The stand-in's rotation ({@code yaw pitch}) for using {@code face}: looking into the block through that
+         * face, or straight down on its top and up at its bottom, looking south. Never left to the stand-in's own look,
+         * which a new player takes at random (the 1.5.21 release's failure: the oak fence gate of {@code doors}, used
+         * through its west face, opened facing west in about one run in four).
+         */
+        static String look(Direction face) {
+            if (face == Direction.UP) return "0 90";
+            if (face == Direction.DOWN) return "0 -90";
+            return String.format(Locale.ROOT, "%.1f 0", face.getOpposite().toYRot());
         }
 
         /** Hangs an item frame in the block at {@code pos} (facing away from the block it hangs on), or changes it. */
@@ -775,9 +792,14 @@ public class RedstoneParityTest {
             park(driver);
         }
 
+        /**
+         * Out of the way, 40 blocks over the case's place, looking south and level ({@link RedstoneParityTest#PARKED}):
+         * a new player looks a random way ({@code LivingEntity}'s constructor) and {@code tp} without a rotation keeps
+         * it, so the stand-in starts every case with this look instead.
+         */
         void park(Driver driver) {
             driver.command("tp " + PAT + " " + driver.origin.getX() + " " + (driver.origin.getY() + 40) + " "
-                    + driver.origin.getZ());
+                    + driver.origin.getZ() + " " + PARKED);
         }
 
         /** What a client does each tick: its listener's tick, then the answers to what it was sent. */

@@ -15313,3 +15313,18 @@ Next: Try it's drawn leaves have no holes now: `app/test/components/tryit/fallba
 
 **Next**
 - B960 may fold `placeholderTexture` into `artFramePngs`. The effects topic still says an effect icon is made with create_texture (true; it is now a placeholder) and `decide.ts` says plan pictures are "drawn with create_texture"; both could say so in a later prompt pass.
+
+## 2026-12-06 — executor — the 26.4 redstone parity fence gate
+
+**What**
+- The 1.5.21 release commit (6d15a0c2) failed `engine-mod (26.4)` twice at `:redstoneParity`: `doors` tick 20, the oak fence gate at 1,0,12 opened facing west where `expectations.json` has east. 1.5.20's 26.4 job (606e43d4) ran the same task green, and nothing under `fixtures/redstone-parity`, `engine-mod/parity` or `packages/sim/src/redstone` had changed.
+- Cause: the stand-in player's look was random. `LivingEntity`'s constructor gives every new entity, a `ServerPlayer` too, a yaw of `random.nextFloat() * 360` from an unseeded random, `PlayerList.placeNewPlayer` keeps it, and every `tp Pat x y z` in `RedstoneParityTest` kept it. 26.4's `FenceGateBlock.useWithoutItem` (read in its bytecode) opens a gate with `player.getDirection()`: when the user looks against the gate's facing, the gate turns to face the way they look. Pat's yaw fell between 45 and 135 (west) in about one server in four, and then the gate used through its west face opened facing west. Both runs of a record share one server and one Pat, so the record's "two runs" check could not see it. The game and the expectations were right (a player using the west face looks east); the test's stand-in was not.
+- Fix (`engine-mod/parity/.../RedstoneParityTest.java`): a `use` step now teleports Pat with a rotation looking into the used face (`look(face)`: horizontal faces their opposite's yaw, a top face straight down, a bottom face straight up, both looking south), and `park` (also run by `reset` before every case) gives the rotation `0 0` (`PARKED`), so no case depends on the look Pat was born with or the case before it left. `fixtures/redstone-parity/README.md` says how Pat looks and records the finding under "Random in the game". `expectations.json`, the cases and the preview are unchanged.
+- Evidence, locally with JDK 25 (`./gradlew -p parity redstoneParity`), a temporary line forcing Pat's yaw at login to 90 (west, the unlucky draw) for the repro runs only: old code with yaw 90 on 26.4 failed with CI's exact message (`doors: tick 20: 1,0,12 expected ...facing=east..., game ...facing=west...`, 109 of 110 vanilla, 4 of 4 project blocks); the fix with yaw 90 on 26.4 passed 110 of 110 and 4 of 4; the same forced repro on 26.3 failed the same way (the rule is not 26.4's: 26.3 had only drawn well so far); the fix as committed passed 110 of 110 and 4 of 4 on 26.4 and on 26.3. `pnpm lint` and `pnpm typecheck` green.
+
+**Decisions**
+- Fixed at the cause (the stand-in's look), not by re-recording or narrowing `doors`: the recorded east is what a player using the west face gets.
+- Pat looks into the face it uses, as a real player would, rather than one fixed look for all uses, so the trace stays the one a player gets.
+
+**Next**
+- `@msm/sim`'s fence gate (`packages/sim/src/redstone/parts/doors.ts`) turns the gate by where the user stands (RL3), the game by where they look; the two agree for a player looking at the face they use. A note for whoever next touches RL3, not a failing case.
