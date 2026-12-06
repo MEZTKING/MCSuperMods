@@ -19,7 +19,7 @@
 import { type Element, type Json, type Project, stableStringify } from '@msm/core';
 import type { ElementKind, OutputFile, Target } from '@msm/plugin-api';
 import { gamesKinds } from '@msm/plugin-games';
-import { LocalWorldSource, VANILLA_RULE_DEFAULTS } from '@msm/sim';
+import { LocalWorldSource } from '@msm/sim';
 import {
   cornerFor,
   focusOf,
@@ -329,7 +329,10 @@ export function playRound(input: {
     // Over once it waits or counts down to the next round (`next_round`).
     const over = (): boolean => stateNow() === 'waiting' || stateNow() === 'countdown';
     for (let i = 0; i < HAND_BACK_TICKS && result.won && !over(); i += 1) source.tick();
-    const leftChanged = result.won && over() ? changedSince(worldBefore, worldOf(source)) : null;
+    const leftChanged =
+      result.won && over()
+        ? changedSince(worldBefore, worldOf(source), input.target.gameRules?.defaults ?? {})
+        : null;
     player.stop();
     const kept = thinFrames(frames);
     return {
@@ -351,7 +354,7 @@ export function playRound(input: {
 const HAND_BACK_TICKS = 400;
 
 /** What a round must hand back, as the view compares it. */
-interface WorldNow {
+export interface WorldNow {
   readonly border: string;
   readonly rules: ReadonlyMap<string, boolean | number>;
 }
@@ -374,15 +377,19 @@ function worldOf(source: LocalWorldSource): WorldNow {
 }
 
 /**
- * What is not as it was, in plain words. A game rule no command has set counts at vanilla's value
- * where Try it knows it (`@msm/sim`'s `VANILLA_RULE_DEFAULTS`, B890), so a rule a round turns and
- * puts back reads as unchanged whether or not the world set it first.
+ * What is not as it was, in plain words. A game rule no command has set counts at its value on a
+ * new world (`defaults`, the target's `GameRuleFacts.defaults`, B901; B903 in place of B890's
+ * list in `@msm/sim`), so a rule a round turns and puts back reads as unchanged whether or not the
+ * world set it first.
  */
-function changedSince(before: WorldNow, after: WorldNow): string[] {
+export function changedSince(
+  before: WorldNow,
+  after: WorldNow,
+  defaults: Readonly<Record<string, boolean | number>>,
+): string[] {
   const out: string[] = [];
   if (before.border !== after.border) out.push('the border');
-  const ruleIn = (rules: WorldNow['rules'], rule: string) =>
-    rules.get(rule) ?? VANILLA_RULE_DEFAULTS.get(rule);
+  const ruleIn = (rules: WorldNow['rules'], rule: string) => rules.get(rule) ?? defaults[rule];
   const names = new Set([...before.rules.keys(), ...after.rules.keys()]);
   if ([...names].some((rule) => ruleIn(before.rules, rule) !== ruleIn(after.rules, rule))) {
     out.push('game rules');

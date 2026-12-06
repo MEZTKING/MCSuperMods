@@ -30,7 +30,16 @@ const TARGET = {
     },
   },
   dev: { gameRules: { keepInventory: 'keep_inventory' } },
-  gameRules: { vanillaNames: ['block_drops', 'immediate_respawn', 'keep_inventory'] },
+  gameRules: {
+    vanillaNames: ['block_drops', 'immediate_respawn', 'keep_inventory', 'random_tick_speed'],
+    // As `GameRuleFacts.defaults` gives them (B901; the sim reads them since B903).
+    defaults: {
+      block_drops: true,
+      immediate_respawn: false,
+      keep_inventory: false,
+      random_tick_speed: 3,
+    },
+  },
 } as unknown as CatalogueTarget;
 
 function fn(path: string, lines: readonly string[]): [string, string] {
@@ -162,7 +171,7 @@ describe('death and respawn', () => {
     expect(run(source, '/gamerule doTileDrops false').result).toBe('error');
   });
 
-  it("answers vanilla's value for a recorded rule never set (B890), and stores it", () => {
+  it("answers the target's value on a new world for a rule never set (B890, B903), and stores it", () => {
     const { source, score, only } = area();
     run(source, '/scoreboard objectives add found dummy');
     expect(run(source, '/gamerule block_drops').answer[0]).toContain('true');
@@ -174,8 +183,13 @@ describe('death and respawn', () => {
     // Once set, the set value is answered.
     run(source, '/gamerule block_drops false');
     expect(run(source, '/gamerule block_drops').answer[0]).toContain('false');
+    // B903: every rule the target measured (`GameRuleFacts.defaults`), not only the seven the games
+    // record: a whole number answers as itself.
+    expect(run(source, '/gamerule random_tick_speed').answer[0]).toContain('3');
+    run(source, '/execute store result score #ticks found run gamerule random_tick_speed');
+    expect(score('#ticks', 'found')).toBe(3);
     expect(only().some((line) => line.includes('the default of the game rule'))).toBe(false);
-    // A rule the games never record still fails, said as only known in Minecraft.
+    // A target without the defaults still fails, said as only known in Minecraft.
     const other = new LocalWorldSource({
       files: new Map([...testFiles(), ...mobFiles()]),
       target: {

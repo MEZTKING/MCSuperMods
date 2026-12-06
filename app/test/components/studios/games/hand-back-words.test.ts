@@ -14,6 +14,7 @@ import {
   handBackWords,
 } from '../../../../src/renderer/src/studios/games/game-sections/hand-back-words';
 import {
+  changedSince,
   isRoundPlay,
   lowerRoundFiles,
   playRound,
@@ -109,4 +110,22 @@ describe('what a round puts back (B883)', () => {
       expect(play.leftChanged, id).toEqual([]);
     }
   }, 60_000);
+
+  it("B903: a rule never set counts at the target's value on a new world (GameRuleFacts.defaults)", () => {
+    for (const bundle of builtInTargets) {
+      const defaults = bundle.target.gameRules?.defaults;
+      if (defaults === undefined) throw new Error(`${bundle.target.id}: no game rule defaults`);
+      const world = (rules: [string, boolean | number][]) => ({
+        border: 'world',
+        rules: new Map(rules),
+      });
+      // Set by the round to the value a new world has: unchanged.
+      expect(changedSince(world([]), world([['random_tick_speed', 3]]), defaults)).toEqual([]);
+      expect(changedSince(world([]), world([['pvp', true]]), defaults)).toEqual([]);
+      // Left turned: changed.
+      expect(changedSince(world([]), world([['pvp', false]]), defaults)).toEqual(['game rules']);
+      // Without the defaults, a rule set only after counts as changed.
+      expect(changedSince(world([]), world([['pvp', true]]), {})).toEqual(['game rules']);
+    }
+  });
 });

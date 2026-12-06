@@ -30,7 +30,13 @@ import type { CommandActor } from '../players/actor.js';
 import type { DataLookup } from '../tags/api.js';
 import { createTagResolver } from '../tags/resolve.js';
 import type { SimFiles, SimOrigin, Vec3 } from '../types.js';
-import { GAMES_COMMAND_NAMES, playerDies, respawnDue, syncHealthScores } from './games-commands.js';
+import {
+  GAMES_COMMAND_NAMES,
+  type GameRuleWords,
+  playerDies,
+  respawnDue,
+  syncHealthScores,
+} from './games-commands.js';
 import { PREVIEW_PLAYER_NAME } from './parse.js';
 import {
   AREA_DIMENSION,
@@ -91,17 +97,25 @@ export interface FunctionsTarget {
   };
   /** The test tools' game rule names (B727: the keep-inventory rule the preview obeys). */
   readonly dev?: { readonly gameRules?: { readonly keepInventory?: string } };
-  /** The vanilla game rule ids (`gamerule` refuses others, as the game does). */
-  readonly gameRules?: { readonly vanillaNames?: readonly string[] };
+  /**
+   * The vanilla game rule ids (`gamerule` refuses others, as the game does) and each one's value on
+   * a new world (B903: what `gamerule <rule>` answers for one never set).
+   */
+  readonly gameRules?: {
+    readonly vanillaNames?: readonly string[];
+    readonly defaults?: Readonly<Record<string, boolean | number>>;
+  };
 }
 
 /** The game rule words of a target (B727). */
-function ruleWords(target: FunctionsTarget): { keepInventory?: string; known?: readonly string[] } {
+function ruleWords(target: FunctionsTarget): GameRuleWords {
   const keepInventory = target.dev?.gameRules?.keepInventory;
   const known = target.gameRules?.vanillaNames;
+  const defaults = target.gameRules?.defaults;
   return {
     ...(keepInventory === undefined ? {} : { keepInventory }),
     ...(known === undefined ? {} : { known }),
+    ...(defaults === undefined ? {} : { defaults }),
   };
 }
 
