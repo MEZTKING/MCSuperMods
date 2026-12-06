@@ -1,0 +1,23 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -12,
+      100,
+      -12
+    ],
+    "name": "Floor",
+    "to": [
+      11,
+      100,
+      11
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:spleef/floor",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The floor: the 24 by 24 layer of snow at height 100. The game fills it with snow again at the start of every round."
+  }
+}

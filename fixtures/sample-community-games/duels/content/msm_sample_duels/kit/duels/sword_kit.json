@@ -1,0 +1,41 @@
+{
+  "data": {
+    "armour": {
+      "chest": {
+        "item": "minecraft:iron_chestplate"
+      },
+      "feet": {
+        "item": "minecraft:iron_boots"
+      },
+      "head": {
+        "item": "minecraft:iron_helmet"
+      },
+      "legs": {
+        "item": "minecraft:iron_leggings"
+      }
+    },
+    "clear_first": true,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:iron_sword",
+        "slot": "hotbar.0"
+      },
+      {
+        "count": 1,
+        "item": "minecraft:golden_apple"
+      }
+    ],
+    "name": "Sword",
+    "off_hand": {
+      "item": "minecraft:shield"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_duels:duels/sword_kit",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The Sword kit: an iron sword, a shield and a golden apple, in iron armour. It is also the kit of a player who picks nothing."
+  }
+}

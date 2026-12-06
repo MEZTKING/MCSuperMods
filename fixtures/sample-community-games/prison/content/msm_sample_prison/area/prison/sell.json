@@ -1,0 +1,23 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      -4,
+      106,
+      9
+    ],
+    "name": "Sell pad",
+    "to": [
+      3,
+      108,
+      12
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_prison:prison/sell",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The room above the emerald pad by the south wall: a player standing here sells everything with a price they hold, once a second."
+  }
+}

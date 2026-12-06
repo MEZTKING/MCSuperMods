@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "name": "MSM Sample Prison",
+  "namespaces": [
+    "msm_sample_prison"
+  ],
+  "plugins": [
+    "msm.resourcepack",
+    "msm.datapack",
+    "msm.structures",
+    "msm.worldgen",
+    "msm.games"
+  ],
+  "settings": {},
+  "targets": [
+    "mc-26.3"
+  ]
+}

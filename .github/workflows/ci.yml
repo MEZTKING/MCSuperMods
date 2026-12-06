@@ -308,24 +308,30 @@ jobs:
           test -f "$RUNNER_TEMP/sample-game-modes/msm_sample_game_modes_pack.jar"
           cat "$RUNNER_TEMP/sample-game-modes/fabric-facts.json"
           cat "$RUNNER_TEMP/sample-game-modes/packs.json"
-      # Community games (ADR 0132; B721 placed these steps, B736 and B749 make the fixture): the
-      # twelve types of batches 1 and 2 (Lifesteal, Manhunt, Bed Wars-style, Spleef, Sky battles,
-      # Survival games, UHC, TNT run, Parkour, Murder mystery, Hide and seek, Build battle) from
-      # their starters, one project each (a mod has one game, ADR 0132 D6), each as a content jar,
-      # a vanilla data pack (all twelve in packs.json) and that pack as a mod of its own; games.txt
-      # lists each game's folder, namespace and parity test prefix. Every community games step
-      # runs only once the golden test exists.
+      # Community games (ADR 0132; B721 placed these steps, B736, B749 and B891 make the fixture):
+      # the twelve types of batches 1 and 2 (Lifesteal, Manhunt, Bed Wars-style, Spleef, Sky
+      # battles, Survival games, UHC, TNT run, Parkour, Murder mystery, Hide and seek, Build battle)
+      # and the six of batch 3 (Capture the flag, King of the hill, Duels, Prison, Skyblock, One
+      # block) from their starters, one project each (a mod has one game, ADR 0132 D6), and the game
+      # night (Spleef, King of the hill and Duels behind a main lobby): nineteen, each as a content
+      # jar, a vanilla data pack (all nineteen in packs.json) and that pack as a mod of its own;
+      # games.txt lists each game's folder, namespace and parity test prefix. variants.txt lists
+      # the same lines for variants exported only for parity (the game night chosen by the menu,
+      # B891), which the parity steps run too. Every community games step runs only once the
+      # golden test exists.
       - name: Export the sample community games with the real runtime
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: |
           MSM_SAMPLE_COMMUNITY_GAMES_OUT="$RUNNER_TEMP/sample-community-games" \
             pnpm --filter @msm/exporters exec vitest run test/sample-community-games.golden.test.ts
-          test "$(wc -l < "$RUNNER_TEMP/sample-community-games/games.txt")" -eq 12
-          while read -r folder namespace tests; do
-            test -f "$RUNNER_TEMP/sample-community-games/$namespace.jar"
-            test -f "$RUNNER_TEMP/sample-community-games/${namespace}_pack.jar"
-          done < "$RUNNER_TEMP/sample-community-games/games.txt"
+          test "$(wc -l < "$RUNNER_TEMP/sample-community-games/games.txt")" -eq 19
+          cat "$RUNNER_TEMP/sample-community-games/games.txt" "$RUNNER_TEMP/sample-community-games/variants.txt" |
+            while read -r folder namespace tests; do
+              test -f "$RUNNER_TEMP/sample-community-games/$namespace.jar"
+              test -f "$RUNNER_TEMP/sample-community-games/${namespace}_pack.jar"
+            done
           cat "$RUNNER_TEMP/sample-community-games/games.txt"
+          cat "$RUNNER_TEMP/sample-community-games/variants.txt"
           cat "$RUNNER_TEMP/sample-community-games/fabric-facts.json"
           cat "$RUNNER_TEMP/sample-community-games/packs.json"
       # The sample mod's potion and its long and strong versions (ADR 0063, B255) must register.
@@ -509,8 +515,10 @@ jobs:
           --expect-line '[msm_runtime] registered 1 command(s)'
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
-      # The sample community games (ADR 0132, B736, B749): data pack files only, so the twelve
-      # content jars load together (one nested runtime) with no runtime error.
+      # The sample community games (ADR 0132, B736, B749, B891): data pack files only, so the
+      # nineteen content jars load together (one nested runtime) with no runtime error. The game
+      # night's menu variant shares the game night's namespace and is left out (its parity runs
+      # load it alone).
       - name: Headless Fabric server check (sample community games)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: >-
@@ -527,6 +535,13 @@ jobs:
           --extra "$RUNNER_TEMP/sample-community-games/msm_sample_murder_mystery.jar"
           --extra "$RUNNER_TEMP/sample-community-games/msm_sample_hide_and_seek.jar"
           --extra "$RUNNER_TEMP/sample-community-games/msm_sample_build_battle.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_capture_the_flag.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_king_of_the_hill.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_duels.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_prison.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_skyblock.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_one_block.jar"
+          --extra "$RUNNER_TEMP/sample-community-games/msm_sample_game_night.jar"
           --facts "$RUNNER_TEMP/sample-community-games/fabric-facts.json"
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
@@ -636,8 +651,8 @@ jobs:
           --packs "$RUNNER_TEMP/sample-game-modes/packs.json"
           --work "$RUNNER_TEMP/vanilla-packs-game-modes"
           --cache ~/.cache/msm-fabric-server
-      # The sample community games' vanilla data packs (ADR 0132, B736, B749) on a vanilla server:
-      # all twelve types play without mods, so every function loads.
+      # The sample community games' vanilla data packs (ADR 0132, B736, B749, B891) on a vanilla
+      # server: all nineteen play without mods, so every function loads.
       - name: Headless vanilla server check (sample community games data pack)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: >-
@@ -1244,8 +1259,10 @@ jobs:
       # Community games (ADR 0132, B736, B749): SampleCommunityGamesParityTest on the content jar
       # of every version and on the vanilla data pack as a mod of its own (--no-runtime), with the
       # stand-in players of the B720 spike. Every game acts on every player, so each game runs
-      # alone: its own jar and only its own tests (games.txt: folder, namespace, test prefix),
-      # among them its tick cost with 16 stand-ins, logged as `[msm_parity] tick cost`.
+      # alone: its own jar and only its own tests (games.txt and variants.txt: folder, namespace,
+      # test prefix), among them its tick cost with 16 stand-ins, logged as `[msm_parity] tick
+      # cost`. B891: 40 tests (the world handed back after a round of each older game, the six
+      # types of batch 3, the game night chosen by its pads and by the menu, seven more costs).
       # No ejected run: games are data pack files.
       - name: Parity GameTests (sample community games, content jar)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
@@ -1259,7 +1276,7 @@ jobs:
               --report "$RUNNER_TEMP/parity-reports/sample-community-games-$folder-content.xml" \
               --work "$RUNNER_TEMP/fabric-server-parity" \
               --cache ~/.cache/msm-fabric-server < /dev/null
-          done < "$RUNNER_TEMP/sample-community-games/games.txt"
+          done < <(cat "$RUNNER_TEMP/sample-community-games/games.txt" "$RUNNER_TEMP/sample-community-games/variants.txt")
       - name: Parity GameTests (sample community games, vanilla data pack)
         if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
         run: |
@@ -1272,7 +1289,7 @@ jobs:
               --report "$RUNNER_TEMP/parity-reports/sample-community-games-$folder-pack.xml" \
               --work "$RUNNER_TEMP/fabric-server-parity" \
               --cache ~/.cache/msm-fabric-server < /dev/null
-          done < "$RUNNER_TEMP/sample-community-games/games.txt"
+          done < <(cat "$RUNNER_TEMP/sample-community-games/games.txt" "$RUNNER_TEMP/sample-community-games/variants.txt")
       # The fifth run (ADR 0058 D4): script behaviour on the content jar only, since scripts
       # are not part of the Java project eject (ADR 0033); since B255 also every Script API 1.1
       # behaviour (ADR 0065) on every version.

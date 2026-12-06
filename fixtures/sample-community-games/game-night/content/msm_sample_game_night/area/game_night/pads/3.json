@@ -1,0 +1,23 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      4,
+      101,
+      36
+    ],
+    "name": "Pad 3",
+    "to": [
+      6,
+      102,
+      38
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:game_night/pads/3",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Added for the game night: the pad of msm_sample_game_night:duels; walking onto it chooses that game."
+  }
+}

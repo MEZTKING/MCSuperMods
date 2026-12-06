@@ -1,0 +1,23 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      9,
+      101,
+      -2
+    ],
+    "name": "Mine C",
+    "to": [
+      16,
+      105,
+      5
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_prison:prison/mine_c",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Mine C's box: the pit in the yard's floor, eight by eight and five deep, which the game fills. Move it with the yard in the Structure Studio."
+  }
+}

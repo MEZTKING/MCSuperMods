@@ -1,0 +1,112 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        101,
+        0
+      ],
+      "teams": "auto"
+    },
+    "mechanics": [
+      {
+        "captures": "msm_sample_capture_the_flag:capture_the_flag/captures",
+        "flags": [
+          {
+            "at": [
+              -15,
+              101,
+              0
+            ],
+            "base": "msm_sample_capture_the_flag:capture_the_flag/red_base",
+            "team": "msm_sample_capture_the_flag:capture_the_flag/red"
+          },
+          {
+            "at": [
+              15,
+              101,
+              0
+            ],
+            "base": "msm_sample_capture_the_flag:capture_the_flag/blue_base",
+            "team": "msm_sample_capture_the_flag:capture_the_flag/blue"
+          }
+        ],
+        "glows": true,
+        "home_after_seconds": 15,
+        "needs_own_flag_home": true,
+        "teammate_returns": true,
+        "type": "flag",
+        "worn": true
+      },
+      {
+        "bases": [
+          {
+            "bed": [
+              -18,
+              101,
+              -2
+            ],
+            "spawn": [
+              -18,
+              101,
+              0
+            ],
+            "team": "msm_sample_capture_the_flag:capture_the_flag/red"
+          },
+          {
+            "bed": [
+              18,
+              101,
+              2
+            ],
+            "spawn": [
+              18,
+              101,
+              0
+            ],
+            "team": "msm_sample_capture_the_flag:capture_the_flag/blue"
+          }
+        ],
+        "respawn_seconds": 3,
+        "type": "team_base"
+      },
+      {
+        "respawn": "msm_sample_capture_the_flag:capture_the_flag/field_kit",
+        "start": "msm_sample_capture_the_flag:capture_the_flag/field_kit",
+        "type": "kit_on"
+      },
+      {
+        "action": "die",
+        "below_y": 90,
+        "type": "fall_out"
+      }
+    ],
+    "name": "Capture the flag",
+    "players": {
+      "max": 10,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "teams",
+          "objective": "msm_sample_capture_the_flag:capture_the_flag/captures",
+          "target": 3,
+          "type": "score_target"
+        }
+      ]
+    },
+    "type": "capture_the_flag"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_capture_the_flag:capture_the_flag",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Capture the flag, made by the Capture the flag type, for 2 teams of up to 5. Players wait in the middle of the field; ten seconds after two are there a round starts, they are split evenly into the teams and sent to their bases with the field kit. A player who walks into another team's base takes its flag: they wear its banner and glow, so everyone sees them. A carrier who dies drops the flag where they fell; a teammate of the flag's team who touches it sends it home, and so does lying there 15 seconds. A carrier who walks into their own base while their own flag is at home captures it. Players come back at their base 3 seconds after dying, and falling off the field kills. The first team to 3 captures wins, and everyone goes back to the middle. The field is placed again whole when everyone is back and as each round starts. Change any of it in the Game Studio; it all lowers to plain data pack files."
+  }
+}

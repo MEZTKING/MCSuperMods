@@ -1,0 +1,15 @@
+{
+  "data": {
+    "lines": [
+      "# Spreads the players of a round of Spleef over the floor (the game's started hook).",
+      "spreadplayers 0 0 3 10 under 102 false @a[tag=msm_sample_game_night.game.spleef.in]"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:spleef/onto_floor",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Spreads everyone in the round over the floor, at least three blocks apart, when the round starts: the game runs it from its started hook (the function tag beside it)."
+  }
+}

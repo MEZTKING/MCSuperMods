@@ -1,0 +1,13 @@
+{
+  "data": {
+    "pack": {
+      "description": "MSM Sample One Block: One Block, a one block game"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_one_block:pack",
+  "kind": "minecraft:pack_mcmeta",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "values": [
+      "msm_sample_game_night:duels/reset"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:msm_games/game/duels/starting",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Hangs msm_sample_game_night:duels/reset on the game's starting hook. The export merges it with the hook the game writes."
+  }
+}

@@ -14204,3 +14204,23 @@ Next:
 - A plugin API `GameRuleFacts` defaults field to replace the sim's table.
 - The Structure Studio's Turn into a function should pass the target's facts and a storage.
 - The exporters test `library.test.ts` "per-kind example" lacks `msm:main_lobby` (it failed before this brief).
+
+## 2026-12-06 — executor — B891 Fixture, parity and CI for batch 3
+
+**What**
+- `fixtures/sample-community-games/`: seven more projects from their starters, `capture-the-flag`, `king-of-the-hill`, `duels`, `prison`, `skyblock` (An island each) and `one-block` (each `msm_sample_<game>`), and `game-night`: Spleef, King of the hill and Duels in one namespace behind a main lobby (`msm_sample_game_night:game_night`, a hall with three wool pads at -8 100 34, chosen by walking onto a pad, everyone back after each round). Nineteen projects; the README has the new projects, the 40 tests, the in-game checks of the seven and the client-only items of GL35, GL36, GL39 to GL41.
+- `packages/exporters/test/sample-community-games.golden.test.ts`: nineteen projects; a game may have its own builder (`build`); the game night is built from three starters with King of the hill moved 48 blocks east and Duels 48 west (`movedGame`: positions, areas and function lines), each arena its lobby's building, and Spleef's world setup placing the hall with the spawn on it (`spleefInTheNight`); the checker's ids come from the expanded project (the held games' round objectives and `choose`/`release` functions); Skyblock's `games.world-setup.no-start` warning is allowed by name; the game night with its main lobby set to `choose: menu` is written as a variant jar (`msm_sample_game_night_menu.jar`, `_menu_pack.jar`) listed in `variants.txt`.
+- `SampleCommunityGamesParityTest`: 40 tests (25 before). The stand-ins acknowledge chunk batches, mine in survival (start, held ticks, stop), choose a hotbar slot, use the held item and count dialogs (K50; `ParityEars` unchanged, the stand-ins live in this file). New: Capture the flag, King of the hill, Duels (2 to 1 with a chosen and the default kit), Prison, Skyblock, One block, the game night by its pads and by the menu, seven tick costs; the world handed back (border, the eight turned game rules, the display slots) after every round test of the twelve older games and of the four new round games.
+- CI: the export checks 19 lines in `games.txt` and both jars for every line of `games.txt` and `variants.txt`; the Fabric server check loads the nineteen content jars; both parity loops read `games.txt` and `variants.txt`. `examples/README.md`: the four batch 3 examples and Cloud Farm and Deep Block as games.
+- Runs, both versions, both forms: 40 tests a version and form (20 runs each: 19 games and the menu variant), 160 test runs, all passed with the final jar; the nineteen jars on a Fabric server with no `[msm_runtime]` error and the nineteen packs on a vanilla server on both versions; `./gradlew -p parity build`, `pnpm lint`, `pnpm typecheck`, the exporters' tests (2579 passed).
+- Tick cost with 16 stand-ins (median, 26.4 / 26.3): Capture the flag 0.25 / 0.28 ms, King of the hill 0.33 / 0.34, Duels 0.09 / 0.06, Prison 0.34 / 0.32, Skyblock 0.10 / 0.11, One block 0.09 / 0.06, the game night with Spleef playing and two games held 0.31 / 0.39; all under K19's 1.0 ms.
+
+**Decisions**
+- The menu is a second export of the game night (a main lobby's `choose` is one way), not a second main lobby.
+- Prison, Skyblock and One block are endless: their tests start the game when another test stopped it and are not checked for the world handed back (Prison's rank and money stay shown after `stop`).
+- The border's numbers are compared to a millionth: a border handed back through a command reads its damage back as a float.
+
+**Next**
+- Main lobby (menu): the waiting tick gives the menu item again in the same tick its pick chose a game, so players keep it in the round; the parity test does not check it is taken back.
+- Main lobby and world setup: with the world setup placing an arena and its spawn elsewhere, the first player is welcomed to the hall and then sent to the world setup's spawn; the fixture places the hall by the world setup instead. The expander should own the world start (with GL44, arenas apart).
+- Skyblock's `games.world-setup.no-start` should not warn when the game gives each player an island.

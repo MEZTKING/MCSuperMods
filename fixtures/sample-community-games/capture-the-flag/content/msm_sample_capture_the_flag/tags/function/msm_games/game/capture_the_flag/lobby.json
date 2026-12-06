@@ -1,0 +1,14 @@
+{
+  "data": {
+    "values": [
+      "msm_sample_capture_the_flag:capture_the_flag/rebuild"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_capture_the_flag:msm_games/game/capture_the_flag/lobby",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Hangs msm_sample_capture_the_flag:capture_the_flag/rebuild on the game's lobby hook. The export merges it with the hook the game writes."
+  }
+}

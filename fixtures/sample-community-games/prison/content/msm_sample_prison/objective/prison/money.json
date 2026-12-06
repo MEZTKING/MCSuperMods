@@ -1,0 +1,15 @@
+{
+  "data": {
+    "criterion": "dummy",
+    "display": "none",
+    "name": "Money",
+    "render": "integer"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_prison:prison/money",
+  "kind": "msm:objective",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Each player's money: what selling adds and ranking up takes. The game shows it on the sidebar."
+  }
+}

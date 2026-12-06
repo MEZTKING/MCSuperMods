@@ -1,0 +1,23 @@
+{
+  "data": {
+    "dimension": "minecraft:overworld",
+    "from": [
+      29,
+      101,
+      -4
+    ],
+    "name": "Red base",
+    "to": [
+      37,
+      104,
+      4
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:king_of_the_hill/red_base",
+  "kind": "msm:area",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The Red team's base: the square of red concrete and the air above it, four blocks high, where its players start and come back."
+  }
+}

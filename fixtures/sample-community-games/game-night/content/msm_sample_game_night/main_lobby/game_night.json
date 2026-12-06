@@ -1,0 +1,45 @@
+{
+  "data": {
+    "after_round": "back_here",
+    "building": {
+      "at": [
+        -8,
+        100,
+        34
+      ],
+      "structure": "msm_sample_game_night:game_night/hall"
+    },
+    "choose": "walk",
+    "games": [
+      {
+        "game": "msm_sample_game_night:spleef",
+        "icon": "minecraft:snowball",
+        "pad": "msm_sample_game_night:game_night/pads/1"
+      },
+      {
+        "game": "msm_sample_game_night:king_of_the_hill",
+        "icon": "minecraft:yellow_banner",
+        "pad": "msm_sample_game_night:game_night/pads/2"
+      },
+      {
+        "game": "msm_sample_game_night:duels",
+        "icon": "minecraft:iron_sword",
+        "pad": "msm_sample_game_night:game_night/pads/3"
+      }
+    ],
+    "name": "Game night",
+    "spawn": [
+      0,
+      101,
+      44
+    ],
+    "welcome": "Welcome to Game night! Walk onto a pad to choose the next game."
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:game_night",
+  "kind": "msm:main_lobby",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Added for the game night: Spleef, King of the hill and Duels behind one main lobby, chosen by walking onto a pad."
+  }
+}

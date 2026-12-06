@@ -1,0 +1,44 @@
+{
+  "data": {
+    "mechanics": [
+      {
+        "columns": 10,
+        "home": true,
+        "island": "msm_sample_skyblock:sky_survival/island",
+        "origin": [
+          0,
+          64,
+          0
+        ],
+        "per": "player",
+        "spawn": [
+          5,
+          3,
+          3
+        ],
+        "step": 1000,
+        "type": "own_islands"
+      }
+    ],
+    "name": "Sky Survival",
+    "players": {
+      "max": 8,
+      "min": 1
+    },
+    "round": {
+      "after": "stay",
+      "countdown": 0,
+      "kind": "endless",
+      "start": "world_start",
+      "win": []
+    },
+    "type": "skyblock"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_skyblock:sky_survival/game",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Sky Survival, made by the Skyblock type. It never ends and starts when the world starts: each player who joins gets an island of their own on a grid, 1000 blocks apart from 0 64 0, placed the first time they play, with their spawn point on it; /trigger msm_sample_skyblock.msm_home takes them back. The island is remembered across leaving and a restart. Change it in the Game Studio; it lowers to plain data pack files."
+  }
+}

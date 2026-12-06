@@ -1,6 +1,6 @@
 # Sample community games projects
 
-The fixture of the Game and map Studio's twelve game types (ADR 0132; plan `docs/PLAN-game-studio.md`, B736 for batch 1, B749 for batch 2): Lifesteal, Manhunt, Bed Wars-style and Spleef, then Sky battles, Survival games, UHC, TNT run, Parkour, Murder mystery, Hide and seek and Build battle, each made by its library starter with its default answers. A mod has one game (ADR 0132 D6, `games.too-many-games`), so the fixture is twelve projects, one folder and one namespace each. All twelve play without mods: they lower to data pack files only, so the parity tests run on the content jar and on the vanilla data pack, on **26.3** and on **26.4**. Nothing in the folder is a Mojang file: the arenas are drawn by the starters from vanilla blocks named by id.
+The fixture of the Game and map Studio's game types (ADR 0132; plan `docs/PLAN-game-studio.md`, B736 for batch 1, B749 for batch 2, B891 for batch 3): Lifesteal, Manhunt, Bed Wars-style and Spleef, then Sky battles, Survival games, UHC, TNT run, Parkour, Murder mystery, Hide and seek and Build battle, then Capture the flag, King of the hill, Duels, Prison, Skyblock (an island each) and One block, each made by its library starter with its default answers, and the **game night**: Spleef, King of the hill and Duels in one mod behind a main lobby (`msm:main_lobby`, B886). A mod has one game unless a main lobby lists them (ADR 0132 D6 and E2, `games.too-many-games`), so the fixture is nineteen projects, one folder and one namespace each. All nineteen play without mods: they lower to data pack files only, so the parity tests run on the content jar and on the vanilla data pack, on **26.3** and on **26.4**. Nothing in the folder is a Mojang file: the arenas are drawn by the starters from vanilla blocks named by id.
 
 | Folder | Namespace | Starter | Game |
 |---|---|---|---|
@@ -16,15 +16,24 @@ The fixture of the Game and map Studio's twelve game types (ADR 0132; plan `docs
 | `murder-mystery/` | `msm_sample_murder_mystery` | `murder-mystery`, plus a story and a command chain | `msm_sample_murder_mystery:murder_mystery` |
 | `hide-and-seek/` | `msm_sample_hide_and_seek` | `hide-and-seek` | `msm_sample_hide_and_seek:hide_and_seek` |
 | `build-battle/` | `msm_sample_build_battle` | `build-battle` | `msm_sample_build_battle:build_battle` |
+| `capture-the-flag/` | `msm_sample_capture_the_flag` | `capture-the-flag` | `msm_sample_capture_the_flag:capture_the_flag` |
+| `king-of-the-hill/` | `msm_sample_king_of_the_hill` | `king-of-the-hill` | `msm_sample_king_of_the_hill:king_of_the_hill` |
+| `duels/` | `msm_sample_duels` | `duels` | `msm_sample_duels:duels` |
+| `prison/` | `msm_sample_prison` | `prison` | `msm_sample_prison:prison` |
+| `skyblock/` | `msm_sample_skyblock` | `skyblock` (an island each) | `msm_sample_skyblock:sky_survival/game` |
+| `one-block/` | `msm_sample_one_block` | `one-block` | `msm_sample_one_block:one_block/game` |
+| `game-night/` | `msm_sample_game_night` | `spleef`, `king-of-the-hill` and `duels`, plus a main lobby | `msm_sample_game_night:spleef`, `king_of_the_hill`, `duels` behind `msm_sample_game_night:game_night` |
 
-`packages/exporters/test/sample-community-games.golden.test.ts` builds the twelve projects from their starters, plus the changes below, and checks on every run: each folder equals its project (`UPDATE_GOLDENS=1` rewrites them; this README is the one file written by hand), every element validates, the projects expand with no problem and the validators report nothing above info, the content jar exports with zero problems and holds the round's functions and no runtime files (SHA-256 pinned per target in `packages/exporters/test/fixtures/<target>/sample-community-games-<folder>-jar.sha256`), and the vanilla data pack exports with no problem above info. With `MSM_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT` it also writes, for the selected target (`MSM_TARGET_ID`), each game's `<namespace>.jar` (the content jar), `<namespace>.zip` (the vanilla data pack) and `<namespace>_pack.jar` (that data pack as a Fabric mod of its own), and once `fabric-facts.json`, `packs.json` (the twelve packs) and `games.txt` (one line a game: folder, namespace, parity test prefix).
+`packages/exporters/test/sample-community-games.golden.test.ts` builds the nineteen projects from their starters, plus the changes below, and checks on every run: each folder equals its project (`UPDATE_GOLDENS=1` rewrites them; this README is the one file written by hand), every element validates, the projects expand with no problem and the validators report nothing above info, the content jar exports with zero problems and holds the round's functions and no runtime files (SHA-256 pinned per target in `packages/exporters/test/fixtures/<target>/sample-community-games-<folder>-jar.sha256`), and the vanilla data pack exports with no problem above info. With `MSM_RUNTIME_JAR` and `MSM_SAMPLE_COMMUNITY_GAMES_OUT` it also writes, for the selected target (`MSM_TARGET_ID`), each game's `<namespace>.jar` (the content jar), `<namespace>.zip` (the vanilla data pack) and `<namespace>_pack.jar` (that data pack as a Fabric mod of its own), and once `fabric-facts.json`, `packs.json` (the nineteen packs), `games.txt` (one line a game: folder, namespace, parity test prefix) and `variants.txt` (the same for variants written only for the parity tests: `msm_sample_game_night_menu.jar` and `_menu_pack.jar`, the game night with its main lobby chosen by the menu, prefix `menu_night`). Skyblock's one validator warning, `games.world-setup.no-start` (a void world with no start structure, where each player's own island is placed at their first join instead), is the one problem above info the test allows, by name.
 
 The changes from the starters' defaults:
 
 - Lifesteal keeps a player with no hearts out for **5 seconds** of play (`kept_out_seconds`) and then brings them back (`at_zero: kept_out`), so the parity test sees the return in a few seconds.
+- Skyblock answers **An island each** (`islands: true`, B887): each player gets an island of their own on a grid, 1000 blocks apart in rows of ten, placed at their first join.
+- The game night (B891) is three starters in one namespace: Spleef's with its default answers, King of the hill's moved 48 blocks east and Duels' 48 blocks west (positions, areas and function lines; `movedGame` in the golden test), because every starter builds at the origin and the main lobby's expander does not yet place arenas apart (GL44). Each game's arena is its lobby's building, placed when the game is first chosen; the world setup (Spleef's, the one a mod has) places the main lobby's hall at the first join instead, at -8 100 34 with the spawn on it (0 101 44), and says no welcome of its own (the main lobby says it). The hall is a 17 by 13 smooth stone floor with three 3 by 3 wool pads (`game_night/pads/1` to `3`: Spleef light blue, King of the hill yellow, Duels red); players choose by walking onto a pad, and everyone comes back after each round.
 - Murder mystery's project also holds batch 2's two new pieces that are not game types, so the parity tests see them in a world of their own (the game needs four players, so one player there never starts a round): the story **The butler's errand** (`msm:story` `murder_mystery/butlers_errand`, B742): it starts at the first join and places **The butler**, a villager with a talk box at 4 101 -24; step 1, *Meet the butler* (talk to him: "The cellar is to the west."), step 2, *Find the cellar* (walk into the area `murder_mystery/cellar`, -24 100 -30 to -20 104 -26; a candle), step 3, *Back to the butler* (talk to him again; 10 experience), each only after the one before; and the structure template `murder_mystery/manor_lights` (B743's chain, `chainTemplateData`): an impulse command block that needs redstone and two chain blocks facing east, setting a gold, an emerald and a diamond block at 24 to 26 101 -24 in that order.
 
-CI (`.github/workflows/ci.yml`, job `engine-mod`, both versions): the export; a headless Fabric server with the twelve content jars together (one nested runtime, no `[msm_runtime]` error); the twelve vanilla data packs on a vanilla server (`tools/run-fabric-server/vanilla-packs.ts`, every function loads); and the parity GameTests, each game alone with its own jar, on the content jar and on the vanilla data pack as a mod (`--no-runtime`). There is no Java project eject run: games are data pack files.
+CI (`.github/workflows/ci.yml`, job `engine-mod`, both versions): the export (`games.txt` must have 19 lines); a headless Fabric server with the nineteen content jars together (one nested runtime, no `[msm_runtime]` error; the menu variant shares the game night's namespace and is left out); the nineteen vanilla data packs on a vanilla server (`tools/run-fabric-server/vanilla-packs.ts`, every function loads); and the parity GameTests, each game alone with its own jar (the lines of `games.txt` and `variants.txt`), on the content jar and on the vanilla data pack as a mod (`--no-runtime`). There is no Java project eject run: games are data pack files.
 
 ## Contents
 
@@ -45,7 +54,11 @@ CI (`.github/workflows/ci.yml`, job `engine-mod`, both versions): the export; a 
 
 ## Parity GameTests
 
-`engine-mod/parity/src/main/java/dev/mcsupermods/parity/SampleCommunityGamesParityTest.java`, 25 tests: one or two a game and a tick cost test a game, each game's run alone (filter `msm_parity_tests:sample_community_games_parity_test_<prefix>_*`, prefix from `games.txt`) with its own game's jar, because every game acts on every player. Tests of one game in different test environments run in different batches, one after the other: Murder mystery's story test in `msm_parity_tests:community_games_story`, every tick cost test in `msm_parity_tests:community_games_cost` (`max_entity_cramming` 0, GL26). The players are the B720 spike's stand-ins (K20): real server players on an in-memory connection that answer keep-alives, confirm teleports and finish loading after joining and respawning, respawn by the client's command and break blocks by the client's action; a kill is a melee hit's damage. They do not walk or fall by themselves, so the test moves them where a player would walk or fall (K33). Since B749 they also open a chest (the client's use on a block), hit an entity (the client's attack), use an entity (the client's interaction), type a command at permission 0 (`/trigger`), and the test reads the titles they are shown; an arrow is a damage source of an arrow shot by the player. Where a test would wait out a countdown it sets the countdown to its last second; where it would wait out a safe start, a head start or a round's time it sets that count to its last second too.
+`engine-mod/parity/src/main/java/dev/mcsupermods/parity/SampleCommunityGamesParityTest.java`, 40 tests (25 before B891): one or two a game and a tick cost test a game, each game's run alone (filter `msm_parity_tests:sample_community_games_parity_test_<prefix>_*`, prefix from `games.txt`) with its own game's jar, because every game acts on every player. Tests of one game in different test environments run in different batches, one after the other: Murder mystery's story test in `msm_parity_tests:community_games_story`, every tick cost test in `msm_parity_tests:community_games_cost` (`max_entity_cramming` 0, GL26). The players are the B720 spike's stand-ins (K20): real server players on an in-memory connection that answer keep-alives, confirm teleports and finish loading after joining and respawning, respawn by the client's command and break blocks by the client's action; a kill is a melee hit's damage. They do not walk or fall by themselves, so the test moves them where a player would walk or fall (K33). Since B749 they also open a chest (the client's use on a block), hit an entity (the client's attack), use an entity (the client's interaction), type a command at permission 0 (`/trigger`), and the test reads the titles they are shown; an arrow is a damage source of an arrow shot by the player. Since B891 (K50) they also acknowledge chunk batches (a client that does not stops being sent chunks once it moves away), mine in survival (the start, the ticks with the button held and the stop, standing on the ground), choose a hotbar slot and use the held item, and count the dialogs they are shown. Where a test would wait out a countdown it sets the countdown to its last second; where it would wait out a safe start, a head start, a round's time, a dropped flag's seconds or a pad's seconds it sets that count to its last second too.
+
+**The world handed back (B883, B891).** Every round test of the twelve older games and of Capture the flag, King of the hill, Duels and the game night reads the world's shape after the players' first joins (the border's size, centre, damage, buffer and warning; the game rules `pvp`, `natural_health_regeneration`, `keep_inventory`, `show_death_messages`, `show_advancement_messages`, `block_drops`, `immediate_respawn` and `fall_damage`; the objectives shown in the list, under names and on the sidebar) and checks it is the same once the round is over or stopped. Most health is checked where a game changes it (Lifesteal: 20 again after the round). Prison, Skyblock and One block are endless (they start with the world), so they are not checked this way: Prison's rank and money stay shown after `stop`.
+
+Tests of one jar share a world and may run in any order, so a test of an endless game starts it again when another test stopped it, Skyblock's counts its islands from those already placed, and the game night's tests first send a game left chosen back to the main lobby (its `over`).
 
 | Test | Shows (the same on the content jar and the vanilla data pack) |
 |---|---|
@@ -62,7 +75,15 @@ CI (`.github/workflows/ci.yml`, job `engine-mod`, both versions): the export; a 
 | `murder_mystery_story_steps_go_in_order_and_aplaced_chain_runs` | one player (in its own test environment; no round starts): the first join starts the story and places the butler (a villager and its talk box); the cellar first counts for nothing; talking to the butler (the client's use on the talk box) finishes step 1 with "The cellar is to the west." but not step 3; the cellar now finishes step 2 with a candle; talking again finishes step 3 with 10 experience; then `place template msm_sample_murder_mystery:murder_mystery/manor_lights` places the chain, which does nothing until a redstone block powers its impulse block and then sets the gold, emerald and diamond blocks |
 | `hide_and_seek_ahit_or_an_arrow_finds_ahider_and_the_round_ends_both_ways` | three players: one seeker on the seekers' team, held (speed 0) and blind; two hiders, invisible, each with an oak leaves look and a catch box that follow them (the look at the block corner, the box at the feet); the head start's end lets the seeker go ("Go! Seekers can move."); the seeker hits a hider's catch box (the client's attack): "… was found!", that hider loses the disguise and joins the seekers; the new seeker's arrow finds the other hider: "Every hider was found." and every player (all seekers now) wins; the next round, with nobody found when the time is up, is won by the hiders |
 | `build_battle_builders_stay_on_their_plots_and_the_votes_are_added` | three players: plots 1 to 3, one each, in creative at the plot's home; a theme rolled and shown; the barrier walls stand; a builder who leaves the plot is moved back at once; a broken wall block is put back within the 5 seconds; all three type `/trigger msm_sample_build_battle.msm_built`: judging starts early, everyone in adventure; plot by plot the builder's own vote is refused and the two others' votes are added to the builder's points ("… got N points for their plot."); the most points win; a block built in plot 1 stays until the next round's start clears it |
-| `<game>_tick_cost` (twelve) | sixteen players in a round of the game (the round started by its countdown, or by `start` for Manhunt); two seconds in, the namespace's whole tick (`#<namespace>:msm_games/tick`) is run 10 times untimed and 100 times timed as the server; the median, least, 90th percentile, most and mean are logged as `[msm_parity] tick cost` with the median against K19's bar of 1 ms ("under" or "OVER"), and the least must be under twice the bar (Hide and seek with 15 hiders sits near the bar itself, so the bar alone would fail by the machine's speed: after B753's cheaper follow and catch, 0.56 to 1.03 ms the median and 0.39 to 0.67 ms the least of 100 runs, against 0.69 to 1.21 and 0.50 to 0.76 before on the same machine; warmed up, about 0.2 ms) |
+| `capture_the_flag_aflag_is_taken_dropped_sent_home_and_captured_only_with_the_own_flag_home` | two players, one a team: both banners on their stands; blue walks into red's base and takes red's flag (the stand empty, red's banner on blue's head, glowing, "… took the Red flag."); red kills blue in the middle: the flag is dropped there ("… dropped the Red flag.", a marker and a banner on display, the stand still empty); with its 15 seconds brought to the last tick it goes home ("The Red flag is back at its base.", the marker gone); blue is back at its base after 3 seconds; red takes blue's flag and blue takes red's again; red in its own base scores nothing while red's own flag is away; red kills blue there: red touches its dropped flag home and captures in the next tick ("… captured the Blue flag."), its third capture winning the round; blue's flag back on its stand and nobody a carrier after the round; the world handed back |
+| `king_of_the_hill_the_only_team_on_the_hill_scores_and_acontested_hill_scores_for_nobody` | two players, one a team: red alone on the hill scores five points in about 100 ticks (80 to 125), blue none; with blue on the hill too, nobody scores for three seconds; blue walks off and red's hundredth point wins ("… won the round of King of the hill!"); the world handed back |
+| `duels_abest_of_three_is_won_two_to_one_with_achosen_kit_and_the_default_kit` | two players: in the countdown Amy picks the bow (`/trigger msm_sample_duels.msm_kit set 2`, as the kit menu's button runs it: "You will play with the Bow kit."), Ben picks nothing; each of three rounds Amy plays with the bow kit and Ben with the default sword kit, "Round N of 3 of the match: …"; Amy, Ben and Amy win the rounds ("… has won 1 of the 2 rounds needed." for each), Amy wins the match 2 to 1 ("… won the match of Duels!", no draw), both back in the lobby in adventure; the world handed back |
+| `prison_amine_refills_after_moving_players_out_sales_and_arank_up_open_the_next_mine` | two players, playing from the first join in survival at rank A with no money and the kit's stone pickaxe; Ben on Mine B is moved to its exit ("Mine B is for rank B and up: …"); Amy mines a stone block of Mine A in survival (K50) and picks up the cobblestone; with Mine A's top three layers mined and Amy inside, the mine fills up within a second, Amy moved to its exit first ("Mine A has filled up again.", every block back); Amy sells 36 coal and her cobblestone by `/trigger msm_sample_prison.msm_sell` (4 a coal, 1 a cobblestone: "Sold for N."), Ben sells 10 iron ore (8 each) on the sell pad; Amy's rank-up is refused below 250 ("Rank B costs 250: …"), then bought ("… is now rank B.", 250 paid, the rank B kit's iron pickaxe); at rank B she stays on Mine B while Ben is moved off again |
+| `skyblock_an_island_each_on_the_grid_and_the_same_island_after_leaving_and_joining` | two players, playing from the first join: each gets the next island of the grid (ten in a row, 1000 blocks apart, the spawn at 5 67 3 of each), placed under them, "…, this is your island: island N."; Ben leaves and Cat joins: Cat gets the next island; Ben comes back: no island is placed for him (the count unchanged), his island is the same, `/trigger msm_sample_skyblock.msm_home` takes him there ("You are back on your island.") and after a death he respawns on it |
+| `one_block_the_magic_block_comes_back_and_its_phases_turn` | one player, playing from the first join: standing on the magic block at 0 64 0, Amy breaks it by hand in survival (K50); within a tick a block of the first phase (Plains: grass, dirt, oak log, oak leaves, melon or a chest) takes its place and the break is counted; with the phase's hundredth break next, one more break turns the second phase ("Underground") and a block of its list (stone or an ore, or a chest) |
+| `game_night_agame_chosen_by_its_pad_plays_while_the_others_are_held_and_everyone_comes_back` | the game night, two players: both arrive on the hall in adventure with "Welcome to Game night! …", all three games held (not chosen, neither counting down nor playing); both walk onto Spleef's pad and, with its 10 seconds brought to the last, Spleef is chosen ("Next game: Spleef."), both are sent to its balcony and its round plays while King of the hill and Duels stay held; Ben falls out and Amy wins; after the round everyone is back on the hall in adventure ("Back in Game night."), nothing chosen and all three held; the world handed back |
+| `menu_night_asecond_game_is_chosen_by_the_menu_and_everyone_comes_back` | the menu variant (`msm_sample_game_night_menu.jar`), two players: on the hall each has the menu item (a carrot on a stick drawn as a compass) in the last hotbar slot; Amy chooses that slot and uses it (K50): the menu dialog opens; its King of the hill button (`/trigger msm_sample_game_night.msm_pick set 2`) chooses King of the hill ("Next game: King of the hill."), Spleef and Duels stay held, its field is placed 48 blocks east as its lobby's building and both are sent there; red's hundredth point wins; everyone is back on the hall with the menu item, all three held; the world handed back |
+| `<game>_tick_cost` (nineteen) | sixteen players in a round of the game (the round started by its countdown, or by `start` for Manhunt and the endless Prison, Skyblock and One block; the game night's by its main lobby choosing Spleef, measured while Spleef plays with the other two held); two seconds in, the namespace's whole tick (`#<namespace>:msm_games/tick`) is run 10 times untimed and 100 times timed as the server; the median, least, 90th percentile, most and mean are logged as `[msm_parity] tick cost` with the median against K19's bar of 1 ms ("under" or "OVER"), and the least must be under twice the bar (Hide and seek with 15 hiders sits near the bar itself, so the bar alone would fail by the machine's speed: after B753's cheaper follow and catch, 0.56 to 1.03 ms the median and 0.39 to 0.67 ms the least of 100 runs, against 0.69 to 1.21 and 0.50 to 0.76 before on the same machine; warmed up, about 0.2 ms) |
 
 ## In-game check (Windows, Minecraft Java 26.3 and 26.4)
 
@@ -71,7 +92,7 @@ Do the list once per version with the content jars; then the last section once w
 - **26.3:** the 26.3 content jars, Fabric Loader 0.20.1 or newer and Fabric API 0.165.2+26.3 (or newer for 26.3).
 - **26.4:** the 26.4 content jars (the app exports them when the project target is 26.4), Fabric Loader 0.20.1 and Fabric API 0.165.4+26.4. Each jar contains `msm_runtime`; do not install it separately.
 
-Get the jars from the latest CI run (Actions, CI, the run, Artifacts, `msm-sample-community-games-mc<version>`, which also holds the twelve vanilla data pack zips) or from the app: copy one game's folder outside the repository, open it in MCSuperMods, choose the target and export the Fabric mod jar. Install it with Prism Launcher as `fixtures/sample-mod/README.md` describes, one game in the instance at a time. Or use **Play my game** in the app, which makes the world for you.
+Get the jars from the latest CI run (Actions, CI, the run, Artifacts, `msm-sample-community-games-mc<version>`, which also holds the nineteen vanilla data pack zips) or from the app: copy one game's folder outside the repository, open it in MCSuperMods, choose the target and export the Fabric mod jar. Install it with Prism Launcher as `fixtures/sample-mod/README.md` describes, one game in the instance at a time. Or use **Play my game** in the app, which makes the world for you.
 
 ### Lifesteal
 
@@ -205,6 +226,80 @@ Get the jars from the latest CI run (Actions, CI, the run, Artifacts, `msm-sampl
 | The vote | A dialog with 1 to 5 for everyone but the builder; "… got N points for their plot." |
 | After the last plot | The most points win ("… won the round of Build battle!"); the next round clears the plots |
 
+### Capture the flag
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on, two players | "Welcome to Capture the flag! …"; a 10 second countdown; red and blue sent to their bases with the field kit |
+| Walk into the other team's base | "… took the Red flag." (or Blue); its banner leaves its stand and is on your head; you glow |
+| Be killed carrying it | "… dropped the Red flag."; the banner floats where you died |
+| Nobody touches it for 15 seconds | "The Red flag is back at its base."; the banner is on its stand again |
+| The flag's team touches it | It goes home at once |
+| Carry the other flag into your base while your own flag is away | Nothing: a capture counts only with your own flag at home |
+| Carry it home with your flag there | "… captured the Blue flag."; the third capture wins ("… won the round of Capture the flag!") |
+| Leave while carrying a flag and join again | No banner on your head and no glow (GL39) |
+
+### King of the hill
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on, two players | A countdown; red and blue sent to their bases with the field kit |
+| Stand on the hill alone | You score a point a second for your team |
+| Both teams on the hill | Nobody scores |
+| A team reaches 100 points | "… won the round of King of the hill!" |
+
+### Duels
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on; the first join | You stand on the balcony behind glass over the pit |
+| A second player joins | "Duels starts in 5 seconds."; a dialog **Choose a kit** with Sword, Bow and Axe |
+| Choose Bow; the other player closes the dialog | "You will play with the Bow kit."; in the pit you have the bow, a stone sword, 24 arrows and a golden apple; the other player "You chose no kit: you play with the Sword kit." |
+| Win a round | "… has won 1 of the 2 rounds needed."; "The next round starts in … seconds."; the kit dialog again |
+| Win two rounds | "… won the match of Duels!"; both back on the balcony |
+
+### Prison
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on; the first join | "Welcome to Prison! …"; you are in the yard in survival with a stone pickaxe and bread; your rank under your name (a fixed number format, GL35) and your money on the sidebar |
+| Walk onto Mine B at rank A | You are moved off: "Mine B is for rank B and up: rank up to mine here." |
+| Mine in Mine A | Stone, coal, copper; after 160 blocks mined or 2 minutes "Mine A has filled up again."; anyone inside is moved to its exit first |
+| Stand on the emerald pad, or `/trigger msm_sample_prison.msm_sell` | "Sold for N." (coal 4, iron ore 8, stone and cobblestone 1) |
+| `/trigger msm_sample_prison.msm_rankup` with 250 | "… is now rank B."; an iron pickaxe; Mine B lets you in |
+| Reach Free | "… reached Free and is free!"; you are sent out of the yard |
+
+### Skyblock (an island each)
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on; the first join | "…, this is your island: island 1."; you stand on a small island over the void with a chest |
+| A second player joins | Island 2, 1000 blocks east; the two never meet unless they travel |
+| Leave and join again | The same island, no new one placed |
+| `/trigger msm_sample_skyblock.msm_home` | "You are back on your island." |
+| Die | You respawn on your own island |
+| The advancements screen (L) | The goals tab: wood, cobblestone, iron, a furnace, the Nether |
+
+### One block
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on; the first join | You stand on one block over the void |
+| Break it | A new block at once, grass, dirt, logs, leaves or a melon, sometimes a chest; now and then an animal on top |
+| 100 breaks | "Underground" in chat; stone and ores from then on; later phases Deep dark, Nether, Ocean and End |
+
+### The game night (several games in one mod)
+
+| Check | Expected |
+|---|---|
+| A new world, cheats on; the first join | "Welcome to Game night! Walk onto a pad to choose the next game."; you stand on the hall in adventure, by three wool pads |
+| Both players on the light blue pad | "The game with the most players on its pad starts in … s" on the action bar; after 10 seconds "Next game: Spleef."; both on Spleef's balcony, its round starts |
+| King of the hill and Duels | Nothing happens to them while Spleef plays (no countdown, no messages) |
+| Spleef's round ends | "Back in Game night."; everyone back on the hall in adventure |
+| The yellow pad (King of the hill) | Its field is placed 48 blocks east when it is first chosen (you may stand in the air for up to a second); the round plays there |
+| After any round | The border, the game rules and the sidebar are as before the round |
+| The menu variant (`msm_sample_game_night_menu.jar`) | A compass in the last hotbar slot (a carrot on a stick drawn as a compass, GL36); using it opens **Game night** with three buttons; a button chooses that game at once |
+
 ### What only a client shows (GL25)
 
 The B740 spike had no client, so these are seen only in the game (any of the games above where they apply):
@@ -214,11 +309,17 @@ The B740 spike had no client, so these are seen only in the game (any of the gam
 | A disguise's look (Hide and seek) | The oak leaves follow the hider smoothly (the display's `teleport_duration` 1), not in jumps |
 | An invisible player's armour (Hide and seek) | A hider wearing armour shows the armour floating: tell hiders to wear none (the starter gives none) |
 | A dialog's score text (Build battle's vote) | The plot number and the count are written in when the dialog opens; they do not change while it is open (GL21) |
-| `quick_actions` and the pause screen | None of the twelve games adds a dialog there; in a project that does (a dialog tag `minecraft:quick_actions` or `pause_screen_additions`), it shows on the quick actions key and in the pause screen |
+| `quick_actions` and the pause screen | None of the games but Duels and the game night's menu adds a dialog there; in a project that does (a dialog tag `minecraft:quick_actions` or `pause_screen_additions`), it shows on the quick actions key and in the pause screen |
 | A dialog's command | Choosing **Vote** in Build battle's dialog asks nothing more (a `/trigger` runs at once); a dialog button that runs another command asks the player to confirm first |
 | The sidebar's fixed number format (Parkour) | Each player's line on **Best time** shows their time as m:ss.cc (a fixed number format), not the score in ticks |
 | The advancements screen (the story) | The story's tab looks right: a step shows only once it, its parent or its grandparent is done (GL23) |
 | A barrier (Build battle's walls) | A builder cannot reach past the wall to break or place in another plot |
+| The glowing outline's colour (Capture the flag, GL41) | A flag carrier glows in their team's colour |
+| The banner on a carrier's head (Capture the flag, GL41) | The carried flag shows as a banner on the carrier's head |
+| The rank under the name (Prison, GL35, GL41) | Each player's rank shows under their name as a fixed number format (a letter), not before the name |
+| The vote dialog's look (GL41) | The menu and kit dialogs show their buttons and pictures as above |
+| The action bar while other titles show (GL40, GL41) | The game night's pad countdown and Prison's money on the action bar are not lost behind a title |
+| The menu item (the game night's menu variant, GL36) | The item looks like a compass in the hotbar, and using it opens the menu each time, not only the first; it is also still held in the round once a game is chosen (a known fault, B891's report) |
 
 ### The vanilla data packs (no mods)
 

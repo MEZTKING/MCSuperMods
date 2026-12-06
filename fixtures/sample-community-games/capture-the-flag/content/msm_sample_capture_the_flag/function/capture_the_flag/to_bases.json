@@ -1,0 +1,16 @@
+{
+  "data": {
+    "lines": [
+      "# Sends each team of a round of Capture the flag to its base (the game's started hook).",
+      "tp @a[tag=msm_sample_capture_the_flag.game.capture_the_flag.in,team=msm_sample_capture_the_flag.capture_the_flag.red] -17.5 101 0.5",
+      "tp @a[tag=msm_sample_capture_the_flag.game.capture_the_flag.in,team=msm_sample_capture_the_flag.capture_the_flag.blue] 18.5 101 0.5"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_capture_the_flag:capture_the_flag/to_bases",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Sends each team's players to their base when the round starts: the game runs it from its started hook (the function tag beside it), after splitting the teams."
+  }
+}

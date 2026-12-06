@@ -1,0 +1,41 @@
+{
+  "data": {
+    "armour": {
+      "chest": {
+        "item": "minecraft:iron_chestplate"
+      },
+      "feet": {
+        "item": "minecraft:iron_boots"
+      },
+      "head": {
+        "item": "minecraft:iron_helmet"
+      },
+      "legs": {
+        "item": "minecraft:iron_leggings"
+      }
+    },
+    "clear_first": true,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:iron_axe",
+        "slot": "hotbar.0"
+      },
+      {
+        "count": 1,
+        "item": "minecraft:golden_apple"
+      }
+    ],
+    "name": "Axe",
+    "off_hand": {
+      "item": "minecraft:shield"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_duels:duels/axe_kit",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The Axe kit: an iron axe, slower than the sword but harder, which can knock a shield out of the other player's hand for a moment, a shield and a golden apple, in iron armour."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "name": "MSM Sample Game Night",
+  "namespaces": [
+    "msm_sample_game_night"
+  ],
+  "plugins": [
+    "msm.resourcepack",
+    "msm.datapack",
+    "msm.structures",
+    "msm.worldgen",
+    "msm.games"
+  ],
+  "settings": {},
+  "targets": [
+    "mc-26.3"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "data": {
+    "lines": [
+      "# Sends each team of a round of King of the hill to its base (the game's started hook).",
+      "tp @a[tag=msm_sample_king_of_the_hill.game.king_of_the_hill.in,team=msm_sample_king_of_the_hill.king_of_the_hill.red] -17.5 101 0.5",
+      "tp @a[tag=msm_sample_king_of_the_hill.game.king_of_the_hill.in,team=msm_sample_king_of_the_hill.king_of_the_hill.blue] 18.5 101 0.5"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_king_of_the_hill:king_of_the_hill/to_bases",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Sends each team's players to their base when the round starts: the game runs it from its started hook (the function tag beside it), after splitting the teams."
+  }
+}

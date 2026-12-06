@@ -1,0 +1,19 @@
+{
+  "data": {
+    "clear_first": false,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:diamond_pickaxe"
+      }
+    ],
+    "name": "Rank C"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_prison:prison/rank_c",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Given when a player reaches rank C: a better pickaxe, put in the first free slot."
+  }
+}

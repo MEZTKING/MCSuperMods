@@ -1,0 +1,25 @@
+{
+  "data": {
+    "clear_first": false,
+    "items": [
+      {
+        "count": 1,
+        "item": "minecraft:stone_pickaxe",
+        "slot": "hotbar.0"
+      },
+      {
+        "count": 8,
+        "item": "minecraft:bread",
+        "slot": "hotbar.8"
+      }
+    ],
+    "name": "Prisoner"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_prison:prison/pickaxe",
+  "kind": "msm:kit",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "What every new player gets once: a stone pickaxe and eight bread. The game gives it when a player first joins."
+  }
+}

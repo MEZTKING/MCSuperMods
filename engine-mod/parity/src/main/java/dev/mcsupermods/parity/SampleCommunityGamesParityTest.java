@@ -23,19 +23,24 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
+import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -43,6 +48,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Interaction;
@@ -58,12 +65,14 @@ import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 /**
  * Behaviour parity over {@code fixtures/sample-community-games} (ADR 0132; plan {@code docs/PLAN-game-studio.md} B736 and
@@ -128,6 +137,11 @@ public final class SampleCommunityGamesParityTest {
             return namespace + ".msm_game";
         }
 
+        /** The id path with {@code /} as {@code .}, as holders and tags have it (Skyblock's {@code sky_survival/game}). */
+        String dotted() {
+            return path.replace('/', '.');
+        }
+
         /** An objective of the game's mechanics, {@code <ns>.msm_<name>}. */
         String mechanic(String name) {
             return namespace + ".msm_" + name;
@@ -135,7 +149,7 @@ public final class SampleCommunityGamesParityTest {
 
         /** The game's entity tag {@code <ns>.game.<path>.<name>}. */
         String tag(String name) {
-            return namespace + ".game." + path + "." + name;
+            return namespace + ".game." + dotted() + "." + name;
         }
 
         String function(String name) {
@@ -143,7 +157,7 @@ public final class SampleCommunityGamesParityTest {
         }
 
         Integer holder(GameTestHelper helper, String name) {
-            return SampleGameModesParityTest.score(helper.getLevel().getServer(), "#" + path + "." + name, objective());
+            return SampleGameModesParityTest.score(helper.getLevel().getServer(), "#" + dotted() + "." + name, objective());
         }
 
         int state(GameTestHelper helper) {
@@ -152,7 +166,7 @@ public final class SampleCommunityGamesParityTest {
         }
 
         void setHolder(GameTestHelper helper, String name, int value) {
-            run(helper, "scoreboard players set #" + path + "." + name + " " + objective() + " " + value);
+            run(helper, "scoreboard players set #" + dotted() + "." + name + " " + objective() + " " + value);
         }
 
         /** Fails the test when this game's data is not loaded (the run has another game's jar). */
@@ -181,7 +195,11 @@ public final class SampleCommunityGamesParityTest {
         final List<String> chat = new ArrayList<>();
         /** The titles the player was shown (not the subtitles or the action bar), in order. */
         final List<String> titles = new ArrayList<>();
+        /** How many dialogs the player was shown. */
+        int dialogs;
         private int sequence = 1;
+        /** Whether the player has left: a closed stand-in is no longer ticked (B891: a step may follow the last one). */
+        private boolean closed;
 
         StandIn(GameTestHelper helper, String name, Vec3 at) {
             this.name = name;
@@ -209,6 +227,9 @@ public final class SampleCommunityGamesParityTest {
 
         /** What a client does each tick: its listener's tick, then the answers to what it was sent. */
         void tick() {
+            if (closed) {
+                return;
+            }
             ServerPlayer player = player();
             if (!player.isRemoved()) {
                 player.connection.tick();
@@ -234,6 +255,11 @@ public final class SampleCommunityGamesParityTest {
                                     player.getXRot()));
                     case ClientboundSystemChatPacket c when !c.overlay() -> chat.add(c.content().getString());
                     case ClientboundSetTitleTextPacket t -> titles.add(t.text().getString());
+                    case ClientboundShowDialogPacket d -> dialogs++;
+                    // K50: a client acknowledges each chunk batch, or the server stops sending it chunks (and the
+                    // entities and equipment in them) once it has moved away from where it joined.
+                    case ClientboundChunkBatchFinishedPacket b -> player.connection.handleChunkBatchReceived(
+                            new ServerboundChunkBatchReceivedPacket(25.0f));
                     default -> {}
                 }
             }
@@ -268,6 +294,32 @@ public final class SampleCommunityGamesParityTest {
             answer();
             player().connection.handlePlayerAction(new ServerboundPlayerActionPacket(
                     ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, Direction.UP, sequence++));
+            answer();
+        }
+
+        /**
+         * Stops breaking the block at {@code pos}, as letting go of the button does (K50: survival mining). The server
+         * breaks it when the ticks since {@link #startBreaking} are enough for the block, the tool and the footing.
+         */
+        void stopBreaking(BlockPos pos) {
+            answer();
+            player().connection.handlePlayerAction(new ServerboundPlayerActionPacket(
+                    ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos, Direction.UP, sequence++));
+            answer();
+        }
+
+        /** Chooses the hotbar slot {@code slot} (0 to 8), as a number key or the mouse wheel does (K50). */
+        void select(int slot) {
+            answer();
+            player().connection.handleSetCarriedItem(new ServerboundSetCarriedItemPacket(slot));
+            answer();
+        }
+
+        /** Uses the held item in the main hand, as a right click in the air does (K50: the menu item). */
+        void useItem() {
+            answer();
+            ServerPlayer p = player();
+            p.connection.handleUseItem(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, sequence++, p.getYRot(), p.getXRot()));
             answer();
         }
 
@@ -318,8 +370,14 @@ public final class SampleCommunityGamesParityTest {
             return chat.contains(line);
         }
 
+        /** Whether a line ends with {@code end}: a line naming a player on a team starts with the team's prefix. */
+        boolean heardEnding(String end) {
+            return chat.stream().anyMatch(line -> line.endsWith(end));
+        }
+
         @Override
         public void close() {
+            closed = true;
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player != null) {
                 server.getPlayerList().remove(player);
@@ -535,7 +593,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn cat = new StandIn(helper, "ls_cat", new Vec3(8.5, 100, 4.5));
         List<StandIn> players = List.of(amy, ben, cat);
         long[] keptOutAt = {0};
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben, cat),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
@@ -646,7 +704,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn[] hunter = {null};
         Vec3[] hunterAt = {null};
         String tracker = "minecraft:compass[minecraft:custom_data~{msm_tracker_" + game.namespace + ":1b}]";
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, one, two),
                 once(() -> {
                     helper.assertValueEqual(game.state(helper), WAITING, "the hunt before its start");
@@ -741,7 +799,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn[] red = {null};
         StandIn[] blue = {null};
         String team = game.namespace + ".bed_wars.";
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, one, two),
                 once(() -> {
                     helper.assertTrue(isBed(helper, RED.bedFoot) && isBed(helper, BLUE.bedFoot), "the islands' beds were not placed");
@@ -855,7 +913,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn ben = new StandIn(helper, "sp_ben", new Vec3(6.5, 100, 4.5));
         List<StandIn> players = List.of(amy, ben);
         BlockPos[] hole = {null};
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 within(helper, 40, "both players on the balcony", () -> players.stream().allMatch(p -> p.player().position().equals(BALCONY))),
                 once(() -> {
@@ -1068,7 +1126,7 @@ public final class SampleCommunityGamesParityTest {
         List<StandIn> players = standIns(helper, "sb", "amy", "ben");
         StandIn amy = players.get(0);
         StandIn ben = players.get(1);
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 within(helper, 60, "both players on the middle island", () -> players.stream().allMatch(p -> p.player().position().equals(SB_LOBBY))),
                 once(() -> players.forEach(p -> helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " in the lobby"))),
@@ -1141,7 +1199,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn amy = players.get(0);
         StandIn ben = players.get(1);
         String table = game.namespace + ":survival_games/centre_chest";
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
@@ -1219,7 +1277,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn amy = players.get(0);
         StandIn ben = players.get(1);
         String health = game.namespace + ".msm_health";
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 untilState(helper, game, COUNTDOWN, 60),
                 once(() -> feed(amy, 10.0f)),
@@ -1278,7 +1336,7 @@ public final class SampleCommunityGamesParityTest {
         BlockPos[] under = {null};
         long[] redAt = {0};
         long[] goneAt = {0};
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 within(helper, 60, "both players on the balcony", () -> players.stream().allMatch(p -> p.player().position().equals(TR_LOBBY))),
                 shortenCountdown(helper, game),
@@ -1385,7 +1443,7 @@ public final class SampleCommunityGamesParityTest {
         String clock = game.namespace + ".msm_clock";
         String best = game.namespace + ".parkour.best";
         int[] first = {0};
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
@@ -1483,7 +1541,7 @@ public final class SampleCommunityGamesParityTest {
         StandIn[] murderer = {null};
         StandIn[] detective = {null};
         List<StandIn> innocents = new ArrayList<>();
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, players.toArray(StandIn[]::new)),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
@@ -1661,7 +1719,7 @@ public final class SampleCommunityGamesParityTest {
         String catchBox = game.tag("disguise.catch");
         StandIn[] seeker = {null};
         List<StandIn> hiders = new ArrayList<>();
-        steps(helper, players, List.of(
+        stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, players.toArray(StandIn[]::new)),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
@@ -1830,7 +1888,806 @@ public final class SampleCommunityGamesParityTest {
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
                 })));
+        stepsHandingBack(helper, players, steps);
+    }
+
+    // Handing the world back (B883, K46; B891) ---------------------------------------------------
+
+    /** The game rules the games turn during a round; each is put back when the round ends or is stopped. */
+    private static final List<String> TURNED_RULES = List.of("pvp", "natural_health_regeneration", "keep_inventory",
+            "show_death_messages", "show_advancement_messages", "block_drops", "immediate_respawn", "fall_damage");
+
+    /** The display slots a round may show an objective in. */
+    private static final List<DisplaySlot> ROUND_SLOTS = List.of(DisplaySlot.LIST, DisplaySlot.BELOW_NAME, DisplaySlot.SIDEBAR);
+
+    /**
+     * What a round may change in the world and must hand back (ADR 0132 D11, E11): the border's size, centre, damage,
+     * buffer and warning, the game rules of {@link #TURNED_RULES}, and the objectives shown in {@link #ROUND_SLOTS}.
+     */
+    record WorldShape(double size, double centreX, double centreZ, double damage, double buffer, int warningBlocks,
+            int warningTime, List<Integer> rules, List<String> slots) {
+        static WorldShape of(GameTestHelper helper) {
+            WorldBorder border = helper.getLevel().getWorldBorder();
+            Scoreboard board = helper.getLevel().getServer().getScoreboard();
+            List<String> slots = ROUND_SLOTS.stream().map(slot -> {
+                Objective shown = board.getDisplayObjective(slot);
+                return shown == null ? "" : shown.getName();
+            }).toList();
+            return new WorldShape(border.getSize(), border.getCenterX(), border.getCenterZ(), border.getDamagePerBlock(),
+                    border.getSafeZone(), border.getWarningBlocks(), border.getWarningTime(),
+                    TURNED_RULES.stream().map(name -> rule(helper, name)).toList(), slots);
+        }
+
+        /**
+         * Whether {@code other} is the same shape. The border's numbers are compared to a millionth: a border handed back
+         * through a command reads its damage as a float (0.2 comes back as 0.20000000298…).
+         */
+        boolean same(WorldShape other) {
+            return near(size, other.size) && near(centreX, other.centreX) && near(centreZ, other.centreZ)
+                    && near(damage, other.damage) && near(buffer, other.buffer) && warningBlocks == other.warningBlocks
+                    && warningTime == other.warningTime && rules.equals(other.rules) && slots.equals(other.slots);
+        }
+
+        private static boolean near(double a, double b) {
+            return Math.abs(a - b) <= 1e-6 * Math.max(1.0, Math.abs(b));
+        }
+    }
+
+    /**
+     * {@link #steps} with the world handed back checked (B891): the world's shape is read after {@code given}'s first
+     * step (every player's first join, before any round), and once every step has run (the round over, or stopped) it
+     * must be the same: a round of any of the games leaves the border, the turned game rules and the display slots as
+     * it found them. Most health is checked where a game changes it (Lifesteal).
+     */
+    private static void stepsHandingBack(GameTestHelper helper, List<StandIn> players, List<Step> given) {
+        WorldShape[] before = {null};
+        List<Step> steps = new ArrayList<>();
+        steps.add(given.getFirst());
+        steps.add(once(() -> before[0] = WorldShape.of(helper)));
+        steps.addAll(given.subList(1, given.size()));
+        steps.add(once(() -> {
+            WorldShape after = WorldShape.of(helper);
+            helper.assertTrue(after.same(before[0]), "the world not handed back after the round: " + after + ", not " + before[0]);
+        }));
         steps(helper, players, steps);
+    }
+
+    // Batch 3: the six types and the game night (B891) --------------------------------------------
+
+    private static final Game CAPTURE_THE_FLAG = new Game("msm_sample_capture_the_flag", "capture_the_flag");
+    private static final Game KING_OF_THE_HILL = new Game("msm_sample_king_of_the_hill", "king_of_the_hill");
+    private static final Game DUELS = new Game("msm_sample_duels", "duels");
+    private static final Game PRISON = new Game("msm_sample_prison", "prison");
+    private static final Game SKYBLOCK = new Game("msm_sample_skyblock", "sky_survival/game");
+    private static final Game ONE_BLOCK = new Game("msm_sample_one_block", "one_block/game");
+    /** The game night's main lobby: its holders are {@code #game_night.<name>} on the namespace's {@code msm_game}. */
+    private static final Game NIGHT_LOBBY = new Game("msm_sample_game_night", "game_night");
+    private static final Game NIGHT_SPLEEF = new Game("msm_sample_game_night", "spleef");
+    private static final Game NIGHT_HILL = new Game("msm_sample_game_night", "king_of_the_hill");
+    private static final Game NIGHT_DUELS = new Game("msm_sample_game_night", "duels");
+
+    /** The team of {@code player} in a game with red and blue teams ({@code <ns>.<path>.red}), or {@code null}. */
+    private static String colourOf(GameTestHelper helper, Game game, StandIn player) {
+        String team = teamOf(helper, player);
+        String prefix = game.namespace + "." + game.path + ".";
+        return team != null && team.startsWith(prefix) ? team.substring(prefix.length()) : null;
+    }
+
+    /** The stand-in of {@code players} on the team {@code colour} of {@code game}. */
+    private static StandIn onTeam(GameTestHelper helper, Game game, List<StandIn> players, String colour) {
+        return players.stream().filter(p -> colour.equals(colourOf(helper, game, p))).findFirst().orElse(null);
+    }
+
+    /** A step that waits for the countdown (up to {@code ticks}) and cuts it to its last second. */
+    private static Step shortenCountdown(GameTestHelper helper, Game game, int ticks) {
+        return within(helper, ticks, game.path + " counting down", () -> {
+            if (game.state(helper) != COUNTDOWN) {
+                return false;
+            }
+            game.setHolder(helper, "time", 1);
+            return true;
+        });
+    }
+
+    /** Whether the player is within half a block of {@code x y z} (a place sent to by {@code tp}). */
+    private static boolean close(StandIn player, double x, double y, double z) {
+        return player.player().position().distanceTo(new Vec3(x, y, z)) < 0.5;
+    }
+
+    /** The steps of survival mining (K50): the start, {@code ticks} ticks with the button held, and the stop. */
+    private static List<Step> mine(StandIn player, BlockPos pos, int ticks) {
+        return List.of(once(() -> {
+            player.standOnGround();
+            player.startBreaking(pos);
+        }), waitTicks(ticks), once(() -> player.stopBreaking(pos)));
+    }
+
+    /**
+     * A step that starts an endless game (one that starts with the world) when it is not playing: another test of the run
+     * may have stopped it, and a stopped endless game waits for {@code start}.
+     */
+    private static Step playing(GameTestHelper helper, Game game) {
+        return once(() -> {
+            if (game.state(helper) != PLAYING) {
+                run(helper, "function " + game.function("start"));
+            }
+        });
+    }
+
+    /**
+     * A step that sends the game night back to its main lobby when another test of the run left a game chosen (the tick
+     * cost test chooses Spleef and stops it): the chosen game's {@code over}, as the end of its round runs it.
+     */
+    private static Step nightReset(GameTestHelper helper) {
+        return once(() -> {
+            Integer chosen = NIGHT_LOBBY.holder(helper, "chosen");
+            if (chosen != null && chosen > 0) {
+                run(helper, "function msm_sample_game_night:msm_games/main_lobby/game_night/game/" + chosen + "/over");
+            }
+        });
+    }
+
+    /** Whether the held game is doing nothing: not chosen, and neither counting down nor playing. */
+    private static boolean held(GameTestHelper helper, Game game) {
+        Integer chosen = game.holder(helper, "chosen");
+        int state = game.state(helper);
+        return (chosen == null || chosen == 0) && state != COUNTDOWN && state != PLAYING;
+    }
+
+    // Capture the flag ----------------------------------------------------------------------------
+
+    /** Where the fixture's flags stand: red's in the west base, blue's in the east. */
+    private static final BlockPos CTF_RED_FLAG = new BlockPos(-15, 101, 0);
+    private static final BlockPos CTF_BLUE_FLAG = new BlockPos(15, 101, 0);
+    /** A place inside each base, away from its flag and its spawn. */
+    private static final Vec3 CTF_IN_RED = new Vec3(-13.5, 101, 3.5);
+    private static final Vec3 CTF_IN_BLUE = new Vec3(13.5, 101, 3.5);
+
+    /**
+     * Capture the flag with two players, one a team. The round starts with both banners at home. Blue walks into red's
+     * base and takes red's flag: the banner leaves its stand, blue wears it and glows, and everyone is told. Red kills
+     * blue in the middle: the flag is dropped there (a marker and a banner on display); with its 15 seconds brought to
+     * the last tick it goes home. Red takes blue's flag and blue takes red's again; red carries blue's flag into red's own
+     * base but scores nothing while red's own flag is away. Red kills blue there: red's dropped flag is touched by red and
+     * goes home at once, and the capture counts in the same tick; red's third capture wins the round for red.
+     */
+    @GameTest(maxTicks = 1600)
+    public void captureTheFlagAFlagIsTakenDroppedSentHomeAndCapturedOnlyWithTheOwnFlagHome(GameTestHelper helper) {
+        Game game = CAPTURE_THE_FLAG;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "cf", "amy", "ben");
+        StandIn[] red = {null};
+        StandIn[] blue = {null};
+        String captures = game.namespace + ".capture_the_flag.captures";
+        String flagScore = game.namespace + ".msm_flag";
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, players.toArray(StandIn[]::new)),
+                shortenCountdown(helper, game),
+                untilState(helper, game, PLAYING, 40),
+                once(() -> {
+                    red[0] = onTeam(helper, game, players, "red");
+                    blue[0] = onTeam(helper, game, players, "blue");
+                    helper.assertTrue(red[0] != null && blue[0] != null, "the two players are not split into red and blue");
+                    helper.assertValueEqual(nameOf(helper, CTF_RED_FLAG), "minecraft:red_banner", "red's flag at the start");
+                    helper.assertValueEqual(nameOf(helper, CTF_BLUE_FLAG), "minecraft:blue_banner", "blue's flag at the start");
+                    tp(helper, blue[0], CTF_IN_RED.x, CTF_IN_RED.y, CTF_IN_RED.z);
+                }),
+                within(helper, 20, "blue taking red's flag", () -> blue[0].has(game.tag("flag.carry.0"))),
+                once(() -> {
+                    helper.assertValueEqual(nameOf(helper, CTF_RED_FLAG), "minecraft:air", "red's flag stand while carried");
+                    helper.assertTrue("minecraft:red_banner".equals(BuiltInRegistries.ITEM.getKey(blue[0].player().getItemBySlot(EquipmentSlot.HEAD).getItem()).toString()), "blue does not wear red's flag");
+                    helper.assertTrue(blue[0].player().hasEffect(MobEffects.GLOWING), "the carrier does not glow");
+                    helper.assertTrue(red[0].heardEnding(blue[0].name + " took the Red flag."), "no line for the flag taken: " + red[0].chat);
+                    // Red stands more than 1.5 blocks from where the flag will drop, or red would touch it home at once.
+                    tp(helper, blue[0], 0.5, 101, 6.5);
+                    tp(helper, red[0], 6.5, 101, 6.5);
+                }),
+                kill(helper, () -> red[0], () -> blue[0]),
+                within(helper, 5, "red's flag dropped", () -> Integer.valueOf(2).equals(game.holder(helper, "flag.0"))),
+                once(() -> {
+                    helper.assertFalse(blue[0].has(game.tag("flag.carrier")), "the dead carrier still carries the flag");
+                    helper.assertTrue(red[0].heardEnding(blue[0].name + " dropped the Red flag."), "no line for the flag dropped: " + red[0].chat);
+                    helper.assertValueEqual(tagged(helper, Entity.class, game.tag("flag.drop.0")).size(), 1, "the dropped flag's marker");
+                    helper.assertValueEqual(nameOf(helper, CTF_RED_FLAG), "minecraft:air", "red's flag stand while the flag is dropped");
+                    // The flag's 15 seconds (300 ticks) brought to their last tick.
+                    run(helper, "scoreboard players set @e[tag=" + game.tag("flag.drop.0") + "] " + flagScore + " 299");
+                    blue[0].respawn();
+                }),
+                within(helper, 5, "red's dropped flag home after its seconds", () -> "minecraft:red_banner".equals(nameOf(helper, CTF_RED_FLAG))),
+                once(() -> {
+                    helper.assertValueEqual(game.holder(helper, "flag.0"), 0, "red's flag at home");
+                    helper.assertTrue(red[0].heard("The Red flag is back at its base."), "no line for the flag home: " + red[0].chat);
+                    helper.assertTrue(tagged(helper, Entity.class, game.tag("flag.drop.0")).isEmpty(), "the dropped flag's marker is left");
+                }),
+                within(helper, 120, "blue back at its base", () -> !blue[0].has(game.tag("team_base.waiting")) && blue[0].mode() == GameType.SURVIVAL),
+                once(() -> tp(helper, red[0], CTF_IN_BLUE.x, CTF_IN_BLUE.y, CTF_IN_BLUE.z)),
+                within(helper, 20, "red taking blue's flag", () -> red[0].has(game.tag("flag.carry.1"))),
+                once(() -> tp(helper, blue[0], CTF_IN_RED.x, CTF_IN_RED.y, CTF_IN_RED.z)),
+                within(helper, 20, "blue taking red's flag again", () -> blue[0].has(game.tag("flag.carry.0"))),
+                once(() -> tp(helper, red[0], CTF_IN_RED.x, CTF_IN_RED.y, CTF_IN_RED.z)),
+                waitTicks(30),
+                once(() -> {
+                    helper.assertTrue(red[0].has(game.tag("flag.carry.1")), "red's carry ended with red's own flag away");
+                    Integer none = score(helper, red[0], captures);
+                    helper.assertTrue(none == null || none == 0, "a capture counted with red's own flag away: " + none);
+                    helper.assertValueEqual(game.holder(helper, "flag.1"), 1, "blue's flag still carried");
+                    // Two captures already: this one is the third and wins.
+                    run(helper, "scoreboard players set " + red[0].name + " " + captures + " 2");
+                }),
+                kill(helper, () -> red[0], () -> blue[0]),
+                within(helper, 40, "the capture winning the round", () -> game.state(helper) == ENDING),
+                once(() -> {
+                    helper.assertValueEqual(score(helper, red[0], captures), 3, "red's captures");
+                    helper.assertTrue(red[0].heardEnding(red[0].name + " captured the Blue flag."), "no line for the capture: " + red[0].chat);
+                    helper.assertTrue(red[0].heard("The Red flag is back at its base."), "no line for red's flag touched home");
+                    helper.assertTrue(red[0].has(game.tag("winner")), "red did not win");
+                    helper.assertFalse(blue[0].has(game.tag("winner")), "blue won");
+                    helper.assertValueEqual(nameOf(helper, CTF_BLUE_FLAG), "minecraft:blue_banner", "blue's flag back on its stand");
+                    blue[0].respawn();
+                }),
+                untilState(helper, game, WAITING, 200),
+                once(() -> {
+                    for (StandIn p : players) {
+                        helper.assertFalse(p.has(game.tag("flag.carrier")), p.name + " still carries a flag after the round");
+                    }
+                    run(helper, "function " + game.function("stop"));
+                    players.forEach(StandIn::close);
+                })));
+        stepsHandingBack(helper, players, steps);
+    }
+
+    // King of the hill ----------------------------------------------------------------------------
+
+    /** The middle of the fixture's hill (the area -3 101 -3 to 3 104 3). */
+    private static final Vec3 KH_HILL = new Vec3(0.5, 101, 0.5);
+
+    /**
+     * King of the hill with two players, one a team. Red alone on the hill scores a point a second: five points within
+     * about five seconds, and blue none. Blue joins red on the hill: while both teams stand on it nobody scores for three
+     * seconds. Blue walks off, and red's hundredth point wins the round.
+     */
+    @GameTest(maxTicks = 1200)
+    public void kingOfTheHillTheOnlyTeamOnTheHillScoresAndAContestedHillScoresForNobody(GameTestHelper helper) {
+        Game game = KING_OF_THE_HILL;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "kh", "amy", "ben");
+        StandIn[] red = {null};
+        StandIn[] blue = {null};
+        String points = game.namespace + ".king_of_the_hill.points";
+        long[] from = {0};
+        int[] kept = {0};
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, players.toArray(StandIn[]::new)),
+                shortenCountdown(helper, game),
+                untilState(helper, game, PLAYING, 40),
+                once(() -> {
+                    red[0] = onTeam(helper, game, players, "red");
+                    blue[0] = onTeam(helper, game, players, "blue");
+                    helper.assertTrue(red[0] != null && blue[0] != null, "the two players are not split into red and blue");
+                    tp(helper, red[0], KH_HILL.x, KH_HILL.y, KH_HILL.z);
+                    from[0] = helper.getLevel().getGameTime();
+                }),
+                within(helper, 140, "red's fifth point on the hill", () -> {
+                    Integer got = score(helper, red[0], points);
+                    return got != null && got >= 5;
+                }),
+                once(() -> {
+                    long took = helper.getLevel().getGameTime() - from[0];
+                    helper.assertTrue(took >= 80 && took <= 125, "five points took " + took + " ticks, not about 100");
+                    Integer none = score(helper, blue[0], points);
+                    helper.assertTrue(none == null || none == 0, "blue scored off the hill: " + none);
+                    tp(helper, blue[0], KH_HILL.x + 1, KH_HILL.y, KH_HILL.z + 1);
+                }),
+                waitTicks(2),
+                once(() -> kept[0] = score(helper, red[0], points)),
+                waitTicks(60),
+                once(() -> {
+                    helper.assertValueEqual(score(helper, red[0], points), kept[0], "red's points on a contested hill");
+                    Integer none = score(helper, blue[0], points);
+                    helper.assertTrue(none == null || none == 0, "blue scored on a contested hill: " + none);
+                    tp(helper, blue[0], 18.5, 101, 0.5);
+                    run(helper, "scoreboard players set " + red[0].name + " " + points + " 99");
+                }),
+                within(helper, 60, "red's hundredth point winning the round", () -> game.state(helper) == ENDING),
+                once(() -> {
+                    helper.assertTrue(red[0].has(game.tag("winner")), "red did not win");
+                    helper.assertFalse(blue[0].has(game.tag("winner")), "blue won");
+                    helper.assertTrue(red[0].heardEnding(red[0].name + " won the round of King of the hill!"), "no winner's line: " + red[0].chat);
+                }),
+                untilState(helper, game, WAITING, 200),
+                once(() -> {
+                    run(helper, "function " + game.function("stop"));
+                    players.forEach(StandIn::close);
+                })));
+        stepsHandingBack(helper, players, steps);
+    }
+
+    // Duels ---------------------------------------------------------------------------------------
+
+    /** The fixture's Duels lobby: the balcony behind glass. */
+    private static final Vec3 DU_LOBBY = new Vec3(0.5, 104, -7.5);
+
+    /**
+     * Duels with two players, a best of three. In the countdown Amy picks the bow from the kit menu
+     * ({@code /trigger <ns>.msm_kit set 2}, as the dialog's button runs it) and Ben picks nothing. Each round Amy plays
+     * with the bow kit and Ben with the default sword kit, given again each round. Amy wins round 1, Ben round 2 and Amy
+     * round 3: each round's win is counted and said, Amy wins the match 2 to 1, and everyone goes back to the lobby.
+     */
+    @GameTest(maxTicks = 2400)
+    public void duelsABestOfThreeIsWonTwoToOneWithAChosenKitAndTheDefaultKit(GameTestHelper helper) {
+        Game game = DUELS;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "du", "amy", "ben");
+        StandIn amy = players.get(0);
+        StandIn ben = players.get(1);
+        String wins = game.namespace + ".msm_wins";
+        List<Step> steps = new ArrayList<>();
+        steps.add(untilJoined(helper, game, amy, ben));
+        steps.add(untilState(helper, game, COUNTDOWN, 100));
+        steps.add(once(() -> helper.assertTrue(amy.command("trigger " + game.namespace + ".msm_kit set 2") != Integer.MIN_VALUE,
+                "amy could not pick a kit")));
+        steps.add(within(helper, 5, "amy's pick said", () -> amy.heard("You will play with the Bow kit.")));
+        String[] winners = {"amy", "ben", "amy"};
+        for (int round = 1; round <= 3; round++) {
+            int n = round;
+            StandIn winner = "amy".equals(winners[n - 1]) ? amy : ben;
+            StandIn loser = winner == amy ? ben : amy;
+            steps.add(shortenCountdown(helper, game, 300));
+            steps.add(untilState(helper, game, PLAYING, 40));
+            steps.add(once(() -> {
+                helper.assertTrue(amy.has(game.tag("in")) && ben.has(game.tag("in")), "both not in round " + n);
+                helper.assertTrue(count(amy, Items.BOW) >= 1, "amy's chosen bow kit in round " + n);
+                helper.assertValueEqual(count(amy, Items.IRON_SWORD), 0, "amy given the default kit in round " + n);
+                helper.assertTrue(count(ben, Items.IRON_SWORD) >= 1, "ben's default sword kit in round " + n);
+                helper.assertTrue(amy.heard("Round " + n + " of 3 of the match: the first to win 2 rounds wins it."),
+                        "no line for round " + n + ": " + amy.chat);
+            }));
+            steps.add(kill(helper, winner, loser));
+            steps.add(waitTicks(1));
+            steps.add(once(() -> {
+                helper.assertValueEqual(game.state(helper), ENDING, "round " + n + " after a kill");
+                helper.assertTrue(winner.has(game.tag("winner")), winner.name + " did not win round " + n);
+                loser.respawn();
+            }));
+        }
+        steps.add(once(() -> {
+            helper.assertValueEqual(score(helper, amy, wins), 2, "amy's rounds won");
+            helper.assertValueEqual(score(helper, ben, wins), 1, "ben's rounds won");
+            helper.assertTrue(amy.heard("du_amy has won 1 of the 2 rounds needed."), "no line for amy's first round");
+            helper.assertTrue(amy.heard("du_ben has won 1 of the 2 rounds needed."), "no line for ben's round");
+            helper.assertTrue(amy.heard("du_amy won the match of Duels!"), "no line for the match: " + amy.chat);
+        }));
+        steps.add(within(helper, 200, "both back in the lobby after the match",
+                () -> players.stream().allMatch(p -> close(p, DU_LOBBY.x, DU_LOBBY.y, DU_LOBBY.z) && !p.has(game.tag("in")))));
+        steps.add(once(() -> {
+            for (StandIn p : players) {
+                helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back in the lobby");
+            }
+            helper.assertFalse(amy.heard("Nobody won 2 rounds in 3: the match of Duels is a draw."), "a draw was said");
+            run(helper, "function " + game.function("stop"));
+            players.forEach(StandIn::close);
+        }));
+        stepsHandingBack(helper, players, steps);
+    }
+
+    // Prison --------------------------------------------------------------------------------------
+
+    /** Mine A's corners (stone, coal and copper for every rank) and Mine B's (rank B and up). */
+    private static final BlockPos PR_MINE_A_FROM = new BlockPos(-17, 101, -2);
+    private static final BlockPos PR_MINE_A_TO = new BlockPos(-10, 105, 5);
+    /** The exits players are moved to: Mine A's when it fills up again, Mine B's when it is closed to them. */
+    private static final Vec3 PR_EXIT_A = new Vec3(-12.5, 106, -4.5);
+    private static final Vec3 PR_EXIT_B = new Vec3(0.5, 106, -4.5);
+    /** On top of Mine B (the closed mine's box reaches one block above it, B888). */
+    private static final Vec3 PR_ON_MINE_B = new Vec3(0.5, 106, 1.5);
+    /** On the sell pad (the area -4 106 9 to 3 108 12). */
+    private static final Vec3 PR_SELL_PAD = new Vec3(0.5, 106, 10.5);
+
+    private static boolean mineFull(GameTestHelper helper, BlockPos from, BlockPos to) {
+        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
+            if (helper.getLevel().getBlockState(pos).isAir()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Prison with two players, playing from the first join (an endless game). Ben, at rank A, steps onto Mine B and is
+     * moved to its exit and told the rank it needs. Amy mines a stone block of Mine A in survival with the kit's stone
+     * pickaxe (K50) and picks up the cobblestone. With most of Mine A mined (its top three layers taken by command) and
+     * Amy inside it, the mine fills up again within a second: Amy is moved to its exit first, the mine is full and
+     * everyone in the game is told. Amy sells by {@code /trigger <ns>.msm_sell}: 36 coal and her cobblestone bring 145;
+     * Ben sells 10 iron ore by walking onto the sell pad: 80. Amy's rank-up is refused below 250, then bought; at rank B
+     * she may stand on Mine B, where Ben is still moved off.
+     */
+    @GameTest(maxTicks = 1600)
+    public void prisonAMineRefillsAfterMovingPlayersOutSalesAndARankUpOpenTheNextMine(GameTestHelper helper) {
+        Game game = PRISON;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "pr", "amy", "ben");
+        StandIn amy = players.get(0);
+        StandIn ben = players.get(1);
+        String money = game.namespace + ".prison.money";
+        String rank = game.namespace + ".msm_rank";
+        BlockPos mined = new BlockPos(-14, 105, 1);
+        int[] cobble = {0};
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, amy, ben),
+                playing(helper, game),
+                untilState(helper, game, PLAYING, 40),
+                within(helper, 20, "both in the game", () -> amy.has(game.tag("in")) && ben.has(game.tag("in"))),
+                once(() -> {
+                    for (StandIn p : players) {
+                        helper.assertValueEqual(p.mode(), GameType.SURVIVAL, p.name + " in the game");
+                        helper.assertValueEqual(score(helper, p, rank), 0, p.name + "'s rank at the start");
+                        helper.assertValueEqual(score(helper, p, money), 0, p.name + "'s money at the start");
+                    }
+                    helper.assertValueEqual(count(amy, Items.STONE_PICKAXE), 1, "amy's kit pickaxe");
+                    helper.assertTrue(mineFull(helper, PR_MINE_A_FROM, PR_MINE_A_TO), "Mine A not filled at the start");
+                    tp(helper, ben, PR_ON_MINE_B.x, PR_ON_MINE_B.y, PR_ON_MINE_B.z);
+                }),
+                within(helper, 5, "ben moved off the closed Mine B", () -> close(ben, PR_EXIT_B.x, PR_EXIT_B.y, PR_EXIT_B.z)),
+                once(() -> {
+                    helper.assertTrue(ben.heard("Mine B is for rank B and up: rank up to mine here."), "no line for the closed mine: " + ben.chat);
+                    run(helper, "setblock " + at(mined) + " minecraft:stone");
+                    tp(helper, amy, -12.5, 106, 1.5);
+                    amy.select(0);
+                })));
+        steps.addAll(mine(amy, mined, 30));
+        steps.add(within(helper, 5, "amy's stone mined", () -> helper.getLevel().getBlockState(mined).isAir()));
+        steps.add(within(helper, 60, "amy picking up the cobblestone", () -> {
+            List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(mined).inflate(3),
+                    e -> e.getItem().is(Items.COBBLESTONE));
+            if (!drops.isEmpty()) {
+                Vec3 there = drops.getFirst().position();
+                tp(helper, amy, there.x, there.y, there.z);
+            }
+            return count(amy, Items.COBBLESTONE) >= 1;
+        }));
+        steps.add(once(() -> {
+            cobble[0] = count(amy, Items.COBBLESTONE);
+            run(helper, "fill -17 103 -2 -10 105 5 minecraft:air");
+            tp(helper, amy, -13.5, 103, 1.5);
+        }));
+        steps.add(within(helper, 30, "amy moved out by Mine A's refill", () -> close(amy, PR_EXIT_A.x, PR_EXIT_A.y, PR_EXIT_A.z)));
+        steps.add(once(() -> {
+            helper.assertTrue(amy.heard("Mine A has filled up again."), "no line for the refill: " + amy.chat);
+            helper.assertTrue(mineFull(helper, PR_MINE_A_FROM, PR_MINE_A_TO), "Mine A not full after its refill");
+            run(helper, "give " + amy.name + " minecraft:coal 36");
+            helper.assertTrue(amy.command("trigger " + game.namespace + ".msm_sell") != Integer.MIN_VALUE, "amy could not sell");
+        }));
+        steps.add(within(helper, 5, "amy's sale", () -> Integer.valueOf(144 + cobble[0]).equals(score(helper, amy, money))));
+        steps.add(once(() -> {
+            helper.assertTrue(amy.heard("Sold for " + (144 + cobble[0]) + "."), "no line for the sale: " + amy.chat);
+            helper.assertValueEqual(count(amy, Items.COAL), 0, "amy's coal after selling");
+            run(helper, "give " + ben.name + " minecraft:iron_ore 10");
+            tp(helper, ben, PR_SELL_PAD.x, PR_SELL_PAD.y, PR_SELL_PAD.z);
+        }));
+        steps.add(within(helper, 40, "ben's sale on the pad", () -> Integer.valueOf(80).equals(score(helper, ben, money))));
+        steps.add(once(() -> {
+            helper.assertValueEqual(count(ben, Items.IRON_ORE), 0, "ben's iron ore after selling");
+            amy.command("trigger " + game.namespace + ".msm_rankup");
+        }));
+        steps.add(within(helper, 5, "amy's rank-up refused", () -> amy.heard("Rank B costs 250: sell more to rank up.")));
+        steps.add(once(() -> {
+            helper.assertValueEqual(score(helper, amy, rank), 0, "amy's rank after a refused rank-up");
+            run(helper, "give " + amy.name + " minecraft:coal 27");
+            amy.command("trigger " + game.namespace + ".msm_sell");
+        }));
+        steps.add(within(helper, 5, "amy's second sale", () -> Integer.valueOf(252 + cobble[0]).equals(score(helper, amy, money))));
+        steps.add(once(() -> amy.command("trigger " + game.namespace + ".msm_rankup")));
+        steps.add(within(helper, 5, "amy's rank-up", () -> Integer.valueOf(1).equals(score(helper, amy, rank))));
+        steps.add(once(() -> {
+            helper.assertValueEqual(score(helper, amy, money), 2 + cobble[0], "amy's money after paying 250");
+            helper.assertTrue(ben.heard("pr_amy is now rank B."), "no line for the rank-up: " + ben.chat);
+            helper.assertValueEqual(count(amy, Items.IRON_PICKAXE), 1, "rank B's kit");
+            tp(helper, amy, PR_ON_MINE_B.x, PR_ON_MINE_B.y, PR_ON_MINE_B.z);
+            tp(helper, ben, PR_ON_MINE_B.x + 1, PR_ON_MINE_B.y, PR_ON_MINE_B.z);
+        }));
+        steps.add(within(helper, 5, "ben moved off Mine B again", () -> close(ben, PR_EXIT_B.x, PR_EXIT_B.y, PR_EXIT_B.z)));
+        steps.add(waitTicks(25));
+        steps.add(once(() -> {
+            helper.assertTrue(close(amy, PR_ON_MINE_B.x, PR_ON_MINE_B.y, PR_ON_MINE_B.z), "amy at rank B was moved off Mine B");
+            run(helper, "function " + game.function("stop"));
+            players.forEach(StandIn::close);
+        }));
+        steps(helper, players, steps);
+    }
+
+    // Skyblock: an island each --------------------------------------------------------------------
+
+    /** Where the n-th island's spawn is (from 1): ten in a row, 1000 blocks apart, the spawn at 5 67 3 of each. */
+    private static Vec3 islandSpawn(int n) {
+        int i = n - 1;
+        return new Vec3((i % 10) * 1000 + 5.5, 67, (i / 10) * 1000 + 3.5);
+    }
+
+    /** Whether a block of an island is under {@code spawn} (within two blocks across and seven down). */
+    private static boolean placedNear(GameTestHelper helper, BlockPos spawn) {
+        for (BlockPos pos : BlockPos.betweenClosed(spawn.offset(-2, -7, -2), spawn.offset(2, -1, 2))) {
+            if (!helper.getLevel().getBlockState(pos).isAir()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Skyblock with an island each, playing from the first join. Amy and Ben join and get islands 1 and 2 of the grid
+     * (placed then, with their chunks kept loaded only while placed), each sent to their own and told its number. Ben
+     * leaves and Cat joins: Cat gets island 3, the next free place. Ben comes back: no new island is placed for him, his
+     * island is still 2, {@code /trigger <ns>.msm_home} takes him to it, and after a death he respawns on it.
+     */
+    @GameTest(maxTicks = 1200)
+    public void skyblockAnIslandEachOnTheGridAndTheSameIslandAfterLeavingAndJoining(GameTestHelper helper) {
+        Game game = SKYBLOCK;
+        game.require(helper);
+        Integer before = game.holder(helper, "islands");
+        List<StandIn> players = new ArrayList<>(standIns(helper, "sk", "amy", "ben"));
+        String island = game.namespace + ".msm_island";
+        StandIn[] ben = {players.get(1)};
+        // The islands another test of the run placed (the tick cost test's sixteen): the next ones follow them.
+        int[] base = {0};
+        StandIn[] cat = {null};
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, players.toArray(StandIn[]::new)),
+                once(() -> base[0] = before == null ? 0 : before),
+                playing(helper, game),
+                within(helper, 40, "both given islands", () -> players.stream().allMatch(p -> score(helper, p, island) != null)),
+                once(() -> {
+                    List<Integer> dealt = new ArrayList<>(players.stream().map(p -> score(helper, p, island)).toList());
+                    java.util.Collections.sort(dealt);
+                    helper.assertValueEqual(dealt, List.of(base[0] + 1, base[0] + 2), "the islands dealt");
+                    for (StandIn p : players) {
+                        int n = score(helper, p, island);
+                        Vec3 spawn = islandSpawn(n);
+                        helper.assertTrue(close(p, spawn.x, spawn.y, spawn.z), p.name + " not on island " + n + ": " + p.player().position());
+                        helper.assertTrue(placedNear(helper, BlockPos.containing(spawn)), "island " + n + " not placed under its spawn");
+                        helper.assertTrue(p.heard(p.name + ", this is your island: island " + n + "."), "no line for island " + n + ": " + p.chat);
+                    }
+                    run(helper, "scoreboard players set #" + game.dotted() + ".ben " + game.objective() + " " + score(helper, ben[0], island));
+                    players.remove(ben[0]);
+                    ben[0].close();
+                    cat[0] = new StandIn(helper, "sk_cat", new Vec3(4.5, 101, 4.5));
+                    players.add(cat[0]);
+                }),
+                within(helper, 40, "cat given an island", () -> score(helper, cat[0], island) != null),
+                once(() -> {
+                    int three = base[0] + 3;
+                    helper.assertValueEqual(score(helper, cat[0], island), three, "cat's island, the next free place");
+                    Vec3 spawn = islandSpawn(three);
+                    helper.assertTrue(close(cat[0], spawn.x, spawn.y, spawn.z), "cat not on island " + three + ": " + cat[0].player().position());
+                    ben[0] = new StandIn(helper, "sk_ben", new Vec3(4.5, 101, 4.5));
+                    players.add(ben[0]);
+                }),
+                waitTicks(10),
+                once(() -> {
+                    int n = game.holder(helper, "ben");
+                    helper.assertValueEqual(score(helper, ben[0], island), n, "ben's island after coming back");
+                    helper.assertValueEqual(game.holder(helper, "islands"), base[0] + 3, "islands placed (none more for ben)");
+                    helper.assertTrue(ben[0].command("trigger " + game.namespace + ".msm_home") != Integer.MIN_VALUE, "ben could not go home");
+                }),
+                within(helper, 10, "ben back on his island", () -> {
+                    Vec3 spawn = islandSpawn(game.holder(helper, "ben"));
+                    return close(ben[0], spawn.x, spawn.y, spawn.z);
+                }),
+                once(() -> {
+                    helper.assertTrue(ben[0].heard("You are back on your island."), "no line for going home: " + ben[0].chat);
+                    run(helper, "kill " + ben[0].name);
+                }),
+                within(helper, 5, "ben dead", () -> ben[0].player().isDeadOrDying()),
+                once(() -> ben[0].respawn()),
+                within(helper, 10, "ben respawned on his island", () -> {
+                    Vec3 spawn = islandSpawn(game.holder(helper, "ben"));
+                    return ben[0].player().position().distanceTo(spawn) < 1.5;
+                }),
+                once(() -> {
+                    run(helper, "function " + game.function("stop"));
+                    players.forEach(StandIn::close);
+                })));
+        steps(helper, players, steps);
+    }
+
+    // One block -----------------------------------------------------------------------------------
+
+    /** The magic block of the fixture's One block. */
+    private static final BlockPos OB_BLOCK = new BlockPos(0, 64, 0);
+    private static final List<String> OB_PLAINS = List.of("minecraft:grass_block", "minecraft:dirt", "minecraft:oak_log",
+            "minecraft:oak_leaves", "minecraft:melon", "minecraft:chest");
+    private static final List<String> OB_UNDERGROUND = List.of("minecraft:stone", "minecraft:coal_ore", "minecraft:iron_ore",
+            "minecraft:copper_ore", "minecraft:gold_ore", "minecraft:redstone_ore", "minecraft:lapis_ore", "minecraft:chest");
+
+    /**
+     * One block with one player, playing from the first join. Amy stands on the magic block and breaks it in survival by
+     * hand (K50): within a tick a new block of the first phase (Plains) takes its place and the break is counted. With
+     * the phase's hundredth break next, the block broken once more brings the second phase (Underground), said in chat,
+     * and a block of its own list.
+     */
+    @GameTest(maxTicks = 800)
+    public void oneBlockTheMagicBlockComesBackAndItsPhasesTurn(GameTestHelper helper) {
+        Game game = ONE_BLOCK;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "ob", "amy");
+        StandIn amy = players.getFirst();
+        String objective = game.namespace + ".msm_one_block";
+        int[] breaks = {0};
+        java.util.function.IntSupplier counted = () -> {
+            Integer got = SampleGameModesParityTest.score(helper.getLevel().getServer(), "#one_block.magic_block.breaks", objective);
+            return got == null ? -1 : got;
+        };
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, amy),
+                playing(helper, game),
+                untilState(helper, game, PLAYING, 40),
+                within(helper, 20, "the magic block", () -> !helper.getLevel().getBlockState(OB_BLOCK).isAir()),
+                once(() -> {
+                    helper.assertValueEqual(amy.mode(), GameType.SURVIVAL, "amy in the game");
+                    run(helper, "setblock " + at(OB_BLOCK) + " minecraft:dirt");
+                    tp(helper, amy, 0.5, 65, 0.5);
+                    breaks[0] = counted.getAsInt();
+                })));
+        steps.addAll(mine(amy, OB_BLOCK, 30));
+        steps.add(within(helper, 5, "a new block after the break", () -> counted.getAsInt() == breaks[0] + 1));
+        steps.add(once(() -> {
+            String now = nameOf(helper, OB_BLOCK);
+            helper.assertTrue(OB_PLAINS.contains(now), "the new block is not of the Plains: " + now);
+            run(helper, "scoreboard players set #one_block.magic_block.breaks " + objective + " 99");
+            run(helper, "setblock " + at(OB_BLOCK) + " minecraft:air");
+        }));
+        steps.add(within(helper, 5, "the second phase", () -> Integer.valueOf(1).equals(
+                SampleGameModesParityTest.score(helper.getLevel().getServer(), "#one_block.magic_block.phase", objective))));
+        steps.add(once(() -> {
+            String now = nameOf(helper, OB_BLOCK);
+            helper.assertTrue(OB_UNDERGROUND.contains(now), "the new block is not of the Underground: " + now);
+            helper.assertTrue(amy.heard("Underground"), "no line for the second phase: " + amy.chat);
+            run(helper, "function " + game.function("stop"));
+            players.forEach(StandIn::close);
+        }));
+        steps(helper, players, steps);
+    }
+
+    // The game night: three games behind a main lobby ------------------------------------------------
+
+    /** The main lobby's spawn on its hall, and where a player stands on each game's pad. */
+    private static final Vec3 GN_HALL = new Vec3(0.5, 101, 44.5);
+    private static final List<Vec3> GN_PADS = List.of(new Vec3(-4.5, 101, 37.5), new Vec3(0.5, 101, 37.5), new Vec3(5.5, 101, 37.5));
+    /** Spleef's balcony and King of the hill's lobby (48 blocks east, on its field). */
+    private static final Vec3 GN_SPLEEF_LOBBY = new Vec3(0.5, 103, -15.5);
+    private static final Vec3 GN_HILL_LOBBY = new Vec3(48.5, 102, 0.5);
+
+    /** A step that waits until every player is back on the main lobby's hall with nothing chosen. */
+    private static Step backInTheHall(GameTestHelper helper, List<StandIn> players, int ticks) {
+        return within(helper, ticks, "everyone back in the main lobby", () -> {
+            Integer chosen = NIGHT_LOBBY.holder(helper, "chosen");
+            return chosen != null && chosen == 0 && players.stream().allMatch(p -> close(p, GN_HALL.x, GN_HALL.y, GN_HALL.z));
+        });
+    }
+
+    /**
+     * The game night (Spleef, King of the hill and Duels behind one main lobby, chosen by walking onto a pad) with two
+     * players. Both arrive on the hall in adventure mode with the welcome, and all three games are held. Both walk onto
+     * Spleef's pad: when its seconds run out Spleef is chosen ("Next game: Spleef."), both are sent to its balcony, and its
+     * round plays while King of the hill and Duels stay held (not chosen, neither counting down nor playing). Ben falls
+     * out and Amy wins; after the round everyone is back on the hall, Spleef is held again and nothing is chosen.
+     */
+    @GameTest(maxTicks = 1600)
+    public void gameNightAGameChosenByItsPadPlaysWhileTheOthersAreHeldAndEveryoneComesBack(GameTestHelper helper) {
+        Game game = NIGHT_SPLEEF;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "gn", "amy", "ben");
+        StandIn amy = players.get(0);
+        StandIn ben = players.get(1);
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, amy, ben),
+                nightReset(helper),
+                within(helper, 40, "both on the hall", () -> players.stream().allMatch(p -> close(p, GN_HALL.x, GN_HALL.y, GN_HALL.z))),
+                once(() -> {
+                    for (StandIn p : players) {
+                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " on the hall");
+                        helper.assertTrue(p.heard("Welcome to Game night! Walk onto a pad to choose the next game."), "no welcome: " + p.chat);
+                    }
+                    for (Game held : List.of(NIGHT_SPLEEF, NIGHT_HILL, NIGHT_DUELS)) {
+                        helper.assertTrue(held(helper, held), held.path + " is not held on the hall");
+                    }
+                    Vec3 pad = GN_PADS.getFirst();
+                    tp(helper, amy, pad.x, pad.y, pad.z);
+                    tp(helper, ben, pad.x + 1, pad.y, pad.z);
+                }),
+                waitTicks(25),
+                // The pad's ten seconds brought to their last.
+                once(() -> NIGHT_LOBBY.setHolder(helper, "time", 1)),
+                within(helper, 40, "Spleef chosen by its pad", () -> Integer.valueOf(1).equals(NIGHT_LOBBY.holder(helper, "chosen"))),
+                once(() -> {
+                    helper.assertTrue(amy.heard("Next game: Spleef."), "no line for the choice: " + amy.chat);
+                    helper.assertValueEqual(NIGHT_SPLEEF.holder(helper, "chosen"), 1, "Spleef chosen");
+                }),
+                within(helper, 40, "both on Spleef's balcony",
+                        () -> players.stream().allMatch(p -> close(p, GN_SPLEEF_LOBBY.x, GN_SPLEEF_LOBBY.y, GN_SPLEEF_LOBBY.z))),
+                shortenCountdown(helper, game),
+                untilState(helper, game, PLAYING, 40),
+                once(() -> {
+                    helper.assertTrue(held(helper, NIGHT_HILL) && held(helper, NIGHT_DUELS), "a game not chosen is playing");
+                    tp(helper, ben, 0.5, 96, 0.5);
+                }),
+                within(helper, 20, "ben out and Spleef's round over", () -> game.state(helper) == ENDING),
+                once(() -> {
+                    helper.assertTrue(amy.has(game.tag("winner")), "amy did not win Spleef");
+                    helper.assertTrue(held(helper, NIGHT_HILL) && held(helper, NIGHT_DUELS), "a game not chosen started at Spleef's end");
+                }),
+                backInTheHall(helper, players, 200),
+                once(() -> {
+                    helper.assertTrue(amy.heard("Back in Game night."), "no line for coming back: " + amy.chat);
+                    for (StandIn p : players) {
+                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back on the hall");
+                    }
+                    for (Game held : List.of(NIGHT_SPLEEF, NIGHT_HILL, NIGHT_DUELS)) {
+                        helper.assertTrue(held(helper, held), held.path + " is not held after the round");
+                    }
+                    players.forEach(StandIn::close);
+                })));
+        stepsHandingBack(helper, players, steps);
+    }
+
+    /**
+     * The game night chosen by the menu (the fixture's game night with {@code choose: menu}, exported as its own jar):
+     * on the hall each player is given the menu item (a carrot on a stick drawn as a compass) in the last hotbar slot.
+     * Amy chooses that slot and uses the item (K50): the menu dialog opens. Its King of the hill button
+     * ({@code /trigger <ns>.msm_pick set 2}, typed as the button runs it) chooses King of the hill: its field is placed
+     * 48 blocks east as its lobby's building and both are sent there. Its round plays with Spleef and Duels held; red's
+     * hundredth point wins, everyone comes back to the hall and has the menu again.
+     */
+    @GameTest(maxTicks = 1600)
+    public void menuNightASecondGameIsChosenByTheMenuAndEveryoneComesBack(GameTestHelper helper) {
+        Game game = NIGHT_HILL;
+        game.require(helper);
+        List<StandIn> players = standIns(helper, "mn", "amy", "ben");
+        StandIn amy = players.get(0);
+        StandIn[] red = {null};
+        java.util.function.Predicate<StandIn> hasMenu = p -> p.player().getInventory().getItem(8).is(Items.CARROT_ON_A_STICK);
+        List<Step> steps = new ArrayList<>(List.of(
+                untilJoined(helper, game, players.toArray(StandIn[]::new)),
+                within(helper, 40, "both on the hall", () -> players.stream().allMatch(p -> close(p, GN_HALL.x, GN_HALL.y, GN_HALL.z))),
+                within(helper, 40, "the menu item in the last hotbar slot", () -> players.stream().allMatch(hasMenu)),
+                once(() -> {
+                    amy.select(8);
+                    amy.useItem();
+                }),
+                within(helper, 10, "the menu shown", () -> amy.dialogs > 0),
+                once(() -> helper.assertTrue(amy.command("trigger " + game.namespace + ".msm_pick set 2") != Integer.MIN_VALUE,
+                        "the menu's button could not run")),
+                within(helper, 40, "King of the hill chosen by the menu", () -> Integer.valueOf(2).equals(NIGHT_LOBBY.holder(helper, "chosen"))),
+                once(() -> {
+                    helper.assertTrue(amy.heard("Next game: King of the hill."), "no line for the choice: " + amy.chat);
+                    helper.assertTrue(held(helper, NIGHT_SPLEEF) && held(helper, NIGHT_DUELS), "a game not chosen is not held");
+                    // Not checked: the menu item taken back at the choice. The main lobby's waiting gives it again in
+                    // the same tick the menu's pick chose the game (its give line runs after the pick), so players
+                    // keep it in the round (B891's report, a follow-up for the main lobby's lowering).
+                }),
+                within(helper, 60, "King of the hill's field placed",
+                        () -> !helper.getLevel().getBlockState(BlockPos.containing(GN_HILL_LOBBY).below()).isAir()),
+                within(helper, 40, "both in King of the hill's lobby",
+                        () -> players.stream().allMatch(p -> close(p, GN_HILL_LOBBY.x, GN_HILL_LOBBY.y, GN_HILL_LOBBY.z))),
+                shortenCountdown(helper, game),
+                untilState(helper, game, PLAYING, 40),
+                once(() -> {
+                    helper.assertTrue(held(helper, NIGHT_SPLEEF) && held(helper, NIGHT_DUELS), "a game not chosen is playing");
+                    red[0] = onTeam(helper, game, players, "red");
+                    helper.assertTrue(red[0] != null, "nobody on red");
+                    run(helper, "scoreboard players set " + red[0].name + " " + game.namespace + ".king_of_the_hill.points 99");
+                    tp(helper, red[0], 48.5, 101, 0.5);
+                }),
+                within(helper, 60, "red's hundredth point winning the round", () -> game.state(helper) == ENDING),
+                once(() -> helper.assertTrue(red[0].has(game.tag("winner")), "red did not win")),
+                backInTheHall(helper, players, 200),
+                within(helper, 40, "the menu item given back", () -> players.stream().allMatch(hasMenu)),
+                once(() -> {
+                    for (Game held : List.of(NIGHT_SPLEEF, NIGHT_HILL, NIGHT_DUELS)) {
+                        helper.assertTrue(held(helper, held), held.path + " is not held after the round");
+                    }
+                    players.forEach(StandIn::close);
+                })));
+        stepsHandingBack(helper, players, steps);
     }
 
     // Tick cost (K19's bar) -----------------------------------------------------------------------
@@ -1843,6 +2700,14 @@ public final class SampleCommunityGamesParityTest {
      * the bar ({@link #TICK_GUARD_MS}).
      */
     private static void tickCost(GameTestHelper helper, Game game, String prefix, boolean byCommand) {
+        tickCost(helper, game, prefix, byCommand ? "function " + game.function("start") : null);
+    }
+
+    /**
+     * As {@link #tickCost(GameTestHelper, Game, String, boolean)}, {@code first} (a command, or {@code null}) run once
+     * every player has joined: a game's {@code start}, or a main lobby's choice of the game (B891).
+     */
+    private static void tickCost(GameTestHelper helper, Game game, String prefix, String first) {
         game.require(helper);
         List<StandIn> players = new ArrayList<>();
         for (int i = 0; i < 16; i++) {
@@ -1854,8 +2719,8 @@ public final class SampleCommunityGamesParityTest {
                     return players.stream().allMatch(p -> p.player().getAdvancements().getOrStartProgress(firstJoin).isDone());
                 }),
                 once(() -> {
-                    if (byCommand) {
-                        run(helper, "function " + game.function("start"));
+                    if (first != null) {
+                        run(helper, first);
                     }
                 }),
                 within(helper, 200, game.path + " counting down", () -> {
@@ -1959,5 +2824,44 @@ public final class SampleCommunityGamesParityTest {
     @GameTest(environment = COST, maxTicks = 800)
     public void buildBattleTickCost(GameTestHelper helper) {
         tickCost(helper, BUILD_BATTLE, "bbc", false);
+    }
+
+    @GameTest(environment = COST, maxTicks = 800)
+    public void captureTheFlagTickCost(GameTestHelper helper) {
+        tickCost(helper, CAPTURE_THE_FLAG, "cfc", false);
+    }
+
+    @GameTest(environment = COST, maxTicks = 800)
+    public void kingOfTheHillTickCost(GameTestHelper helper) {
+        tickCost(helper, KING_OF_THE_HILL, "khc", false);
+    }
+
+    @GameTest(environment = COST, maxTicks = 800)
+    public void duelsTickCost(GameTestHelper helper) {
+        tickCost(helper, DUELS, "duc", false);
+    }
+
+    @GameTest(environment = COST, maxTicks = 800)
+    public void prisonTickCost(GameTestHelper helper) {
+        tickCost(helper, PRISON, "prc", true);
+    }
+
+    @GameTest(environment = COST, maxTicks = 800)
+    public void skyblockTickCost(GameTestHelper helper) {
+        tickCost(helper, SKYBLOCK, "skc", true);
+    }
+
+    @GameTest(environment = COST, maxTicks = 800)
+    public void oneBlockTickCost(GameTestHelper helper) {
+        tickCost(helper, ONE_BLOCK, "obc", true);
+    }
+
+    /**
+     * The game night's tick while one of its three games plays: Spleef chosen by the main lobby (as its pad does), the
+     * namespace's whole tick timed with the main lobby, the two held games and Spleef's round in it.
+     */
+    @GameTest(environment = COST, maxTicks = 800)
+    public void gameNightTickCost(GameTestHelper helper) {
+        tickCost(helper, NIGHT_SPLEEF, "gnc", "function msm_sample_game_night:msm_games/main_lobby/game_night/game/1/choose");
     }
 }

@@ -1,0 +1,100 @@
+{
+  "data": {
+    "lobby": {
+      "spawn": [
+        0,
+        104,
+        -8
+      ],
+      "teams": "none"
+    },
+    "mechanics": [
+      {
+        "choose_seconds": 10,
+        "default_kit": "msm_sample_duels:duels/sword_kit",
+        "kits": [
+          {
+            "icon": "minecraft:iron_sword",
+            "kit": "msm_sample_duels:duels/sword_kit",
+            "name": "Sword"
+          },
+          {
+            "icon": "minecraft:bow",
+            "kit": "msm_sample_duels:duels/bow_kit",
+            "name": "Bow"
+          },
+          {
+            "icon": "minecraft:iron_axe",
+            "kit": "msm_sample_duels:duels/axe_kit",
+            "name": "Axe"
+          }
+        ],
+        "type": "kit_choice",
+        "when": "each_round"
+      },
+      {
+        "best_of": 3,
+        "by": "players",
+        "seconds_between": 5,
+        "type": "series",
+        "winner_stays": false
+      },
+      {
+        "per": "player",
+        "spots": [
+          {
+            "at": [
+              0,
+              101,
+              -2
+            ]
+          },
+          {
+            "at": [
+              0,
+              101,
+              6
+            ]
+          }
+        ],
+        "type": "start_spots"
+      },
+      {
+        "announce": true,
+        "lives": 1,
+        "out": "spectate",
+        "type": "elimination"
+      }
+    ],
+    "name": "Duels",
+    "players": {
+      "max": 2,
+      "min": 2
+    },
+    "round": {
+      "after": "next_round",
+      "countdown": 5,
+      "kind": "rounds",
+      "length": 180,
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "players",
+          "type": "last_standing"
+        },
+        {
+          "type": "timer_ends",
+          "winner": "nobody"
+        }
+      ]
+    },
+    "type": "duels"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_duels:duels",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: Duels, made by the Duels type, for two players. Players wait on the balcony; five seconds after two are there the menu of kits opens, and a round starts once they have had 10 seconds to pick (a player who picks nothing gets the Sword kit). The arena is put back, and the two start at either end of the pit with their kits. Each has one life: the one left standing wins the round, and after 3 minutes nobody does. Rounds follow each other 5 seconds apart until one player has won 2 of 3: the match is theirs, and everyone goes back to the balcony. Change any of it in the Game Studio; it all lowers to plain data pack files."
+  }
+}

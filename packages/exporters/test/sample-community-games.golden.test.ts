@@ -145,6 +145,8 @@ interface SampleGame {
   readonly values?: Record<string, Json>;
   /** Hand-made changes after the starter, with the note they add. */
   readonly edit?: (bundle: ContentBundle, namespace: string) => void;
+  /** Builds the project from several starters instead of the folder's one (the game night). */
+  readonly build?: (game: SampleGame) => Promise<ContentBundle>;
 }
 
 /** The fixture's twelve games (ids the parity tests, `SampleCommunityGamesParityTest`, name). */
@@ -248,6 +250,58 @@ const GAMES: readonly SampleGame[] = [
     projectName: 'MSM Sample Build Battle',
     game: 'build_battle',
     tests: 'build_battle',
+  },
+  // Batch 3 (B884 to B888; B891).
+  {
+    folder: 'capture-the-flag',
+    namespace: 'msm_sample_capture_the_flag',
+    projectName: 'MSM Sample Capture the Flag',
+    game: 'capture_the_flag',
+    tests: 'capture_the_flag',
+  },
+  {
+    folder: 'king-of-the-hill',
+    namespace: 'msm_sample_king_of_the_hill',
+    projectName: 'MSM Sample King of the Hill',
+    game: 'king_of_the_hill',
+    tests: 'king_of_the_hill',
+  },
+  {
+    folder: 'duels',
+    namespace: 'msm_sample_duels',
+    projectName: 'MSM Sample Duels',
+    game: 'duels',
+    tests: 'duels',
+  },
+  {
+    folder: 'prison',
+    namespace: 'msm_sample_prison',
+    projectName: 'MSM Sample Prison',
+    game: 'prison',
+    tests: 'prison',
+  },
+  {
+    folder: 'skyblock',
+    namespace: 'msm_sample_skyblock',
+    projectName: 'MSM Sample Skyblock',
+    game: 'sky_survival/game',
+    tests: 'skyblock',
+    values: { islands: true },
+  },
+  {
+    folder: 'one-block',
+    namespace: 'msm_sample_one_block',
+    projectName: 'MSM Sample One Block',
+    game: 'one_block/game',
+    tests: 'one_block',
+  },
+  {
+    folder: 'game-night',
+    namespace: 'msm_sample_game_night',
+    projectName: 'MSM Sample Game Night',
+    game: 'spleef',
+    tests: 'game_night',
+    build: gameNightBundle,
   },
 ];
 
@@ -354,32 +408,252 @@ function manorExtras(namespace: string): ContentBundle['elements'] {
   ];
 }
 
+/**
+ * Warnings the fixture keeps on purpose, as `<folder> <code>`. Skyblock's "an island each" leaves
+ * the shared start out of the void world's setup, and the world setup's check does not yet know
+ * that the game gives every player an island (B887's Next): a player stands in the air for the
+ * first tick only, until `own_islands` places their island.
+ */
+const KNOWN_WARNINGS = new Set(['skyblock games.world-setup.no-start']);
+
 /** How long the fixture's Lifesteal keeps a player with no hearts out, in seconds. */
 const KEPT_OUT_SECONDS = 5;
 
 /** The round functions every game's data pack must hold, by id path under its namespace. */
 const ROUND_FUNCTIONS = ['load', 'tick', 'start', 'stop', 'end', 'out', 'back'] as const;
 
-/** The game's starter bundle with its answers and edits, as the Creator builds it. */
-async function bundleOf(game: SampleGame): Promise<ContentBundle> {
-  const starter = libraryStarters.find((entry) => entry.id === game.folder);
-  if (starter === undefined) throw new Error(`no starter ${game.folder}`);
+/** A starter's bundle with its default answers and `values` over them, as the Creator builds it. */
+async function starterBundle(
+  id: string,
+  namespace: string,
+  projectName: string,
+  values: Record<string, Json> = {},
+): Promise<ContentBundle> {
+  const starter = libraryStarters.find((entry) => entry.id === id);
+  if (starter === undefined) throw new Error(`no starter ${id}`);
   const defaults: Record<string, Json> = {};
   for (const parameter of starter.parameters ?? []) {
     if ('default' in parameter && parameter.default !== undefined) {
       defaults[parameter.id] = parameter.default as Json;
     }
   }
-  const bundle = structuredClone(
+  return structuredClone(
     await starter.build({
-      namespace: game.namespace,
-      projectName: game.projectName,
+      namespace,
+      projectName,
       target: defaultTarget().target,
-      values: { ...defaults, ...(game.values ?? {}) },
+      values: { ...defaults, ...values },
     }),
   );
+}
+
+/** The game's bundle with its answers and edits, as the Creator builds it. */
+async function bundleOf(game: SampleGame): Promise<ContentBundle> {
+  const bundle =
+    game.build === undefined
+      ? await starterBundle(game.folder, game.namespace, game.projectName, game.values)
+      : await game.build(game);
   game.edit?.(bundle, game.namespace);
   return bundle;
+}
+
+// The game night (B891) -----------------------------------------------------------------------
+
+/** How far east (+) and west (-) of Spleef the game night moves King of the hill's and Duels' arenas. */
+const GAME_NIGHT_APART = 48;
+
+/** A position `[x, y, z]` given as three whole or decimal numbers in a row in a command line. */
+const LINE_POSITION =
+  /(?<![\w.~^-])(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)(?![\w.])/g;
+
+const isPosition = (value: Json): value is [number, number, number] =>
+  Array.isArray(value) && value.length === 3 && value.every((part) => typeof part === 'number');
+
+/** `value` with every position (an array of three numbers) moved `dx` blocks east. */
+function movedEast(value: Json, dx: number): Json {
+  if (isPosition(value)) return [value[0] + dx, value[1], value[2]];
+  if (Array.isArray(value)) return value.map((part) => movedEast(part, dx));
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, part]) => [key, movedEast(part, dx)]),
+    );
+  }
+  return value;
+}
+
+/** A command line with its positions and selector boxes' `x=` moved `dx` blocks east. */
+function lineMovedEast(line: string, dx: number): string {
+  if (line.startsWith('#')) return line;
+  const shift = (x: string): string => String(Number(x) + dx);
+  return line
+    .replaceAll(LINE_POSITION, (_whole, x: string, y: string, z: string) => `${shift(x)} ${y} ${z}`)
+    .replaceAll(/([[,]x=)(-?\d+(?:\.\d+)?)/g, (_whole, head: string, x: string) => head + shift(x));
+}
+
+/**
+ * One starter's elements for the game night, moved `dx` blocks east: its areas, its game's places
+ * and its functions' lines (the structure templates are relative and stay as they are). The world
+ * setup and the pack are left out (a mod has one of each: Spleef's); the arena the world setup
+ * placed at the first join becomes the game's lobby building instead, placed when the game is first
+ * chosen (the expander does not yet place arenas apart, GL44).
+ */
+function movedGame(bundle: ContentBundle, dx: number): ContentBundle['elements'] {
+  const setup = bundle.elements.find((entry) => entry.kind === 'msm:world_setup');
+  const start = (setup?.data as JsonRecord | undefined)?.start as JsonRecord | undefined;
+  if (start === undefined) throw new Error('no arena placed by the world setup');
+  const out: ContentBundle['elements'] = [];
+  for (const entry of bundle.elements) {
+    if (entry.kind === 'msm:world_setup' || entry.kind === 'msm:pack') continue;
+    if (entry.kind === 'msm:pack_mcmeta' || entry.kind === 'minecraft:pack_mcmeta') continue;
+    const moved = structuredClone(entry);
+    if (entry.kind === 'msm:area' || entry.kind === 'msm:game') {
+      moved.data = movedEast(entry.data, dx);
+    }
+    if (entry.kind === 'minecraft:function') {
+      const data = moved.data as JsonRecord;
+      data.lines = (data.lines as string[]).map((line) => lineMovedEast(line, dx));
+    }
+    if (entry.kind === 'msm:game') {
+      const lobby = (moved.data as JsonRecord).lobby as JsonRecord;
+      lobby.building = {
+        structure: start.structure as string,
+        at: movedEast(start.at as Json, dx),
+      };
+      moved.notes = `${entry.notes ?? ''} Changed for the game night: moved ${Math.abs(dx)} blocks ${dx > 0 ? 'east' : 'west'} of Spleef, and its arena is the lobby's building, placed when the game is first chosen.`;
+    }
+    out.push(moved);
+  }
+  return out;
+}
+
+/**
+ * Spleef's elements for the game night: its world setup places the hall at the first join (the
+ * spawn on it, where the main lobby's spawn is) and leaves the welcome to the main lobby; Spleef's
+ * arena becomes its lobby's building, placed when it is first chosen, as the other two games' are.
+ * Without this the first player's first join sent them to Spleef's balcony after the main lobby
+ * had welcomed them to the hall (a follow-up for the expander: a main lobby's world start).
+ */
+function spleefInTheNight(bundle: ContentBundle, hall: string): ContentBundle['elements'] {
+  const setup = bundle.elements.find((entry) => entry.kind === 'msm:world_setup');
+  const start = (setup?.data as JsonRecord | undefined)?.start as JsonRecord | undefined;
+  if (setup === undefined || start === undefined)
+    throw new Error('no arena placed by the world setup');
+  return bundle.elements.map((entry) => {
+    if (entry.kind === 'msm:world_setup') {
+      const moved = structuredClone(entry);
+      const data = moved.data as JsonRecord;
+      data.start = { structure: hall, at: [...HALL_AT], spawn: [8, 1, 10] };
+      delete data.new_player;
+      moved.notes = `${entry.notes ?? ''} Changed for the game night: the hall is placed at the first join instead, with the spawn on it, and the main lobby says the welcome.`;
+      return moved;
+    }
+    if (entry.kind === 'msm:game') {
+      const moved = structuredClone(entry);
+      const lobby = (moved.data as JsonRecord).lobby as JsonRecord;
+      lobby.building = { structure: start.structure as string, at: start.at as Json };
+      moved.notes = `${entry.notes ?? ''} Changed for the game night: its arena is the lobby's building, placed when the game is first chosen.`;
+      return moved;
+    }
+    return entry;
+  });
+}
+
+/** The main lobby's hall: a 17 by 13 floor of smooth stone at y 100 with three wool pads. */
+const HALL_AT = [-8, 100, 34] as const;
+/** The pads' corners in the hall (relative), each 3 by 3, in the order of the games. */
+const HALL_PADS = [
+  { x: 2, block: 'minecraft:light_blue_wool' },
+  { x: 7, block: 'minecraft:yellow_wool' },
+  { x: 12, block: 'minecraft:red_wool' },
+] as const;
+const HALL_PAD_Z = 2;
+
+function hallTemplate(): Json {
+  const palette = ['minecraft:smooth_stone', ...HALL_PADS.map((pad) => pad.block)];
+  const blocks: Json[] = [];
+  for (let x = 0; x < 17; x++) {
+    for (let z = 0; z < 13; z++) {
+      const pad = HALL_PADS.findIndex(
+        (one) => x >= one.x && x < one.x + 3 && z >= HALL_PAD_Z && z < HALL_PAD_Z + 3,
+      );
+      blocks.push([x, 0, z, pad + 1]);
+    }
+  }
+  return { size: [17, 1, 13], palette, blocks, block_entities: [] };
+}
+
+/**
+ * The game night: Spleef (its default answers, its world setup and arena at the origin), King of
+ * the hill 48 blocks east and Duels 48 blocks west, all in one namespace, behind a main lobby
+ * `game_night` on a hall south of Spleef (spawn 0 101 44) with a pad each (`game_night/pads/<n>`),
+ * chosen by walking onto a pad (E4's default), everyone back after each round.
+ */
+async function gameNightBundle(game: SampleGame): Promise<ContentBundle> {
+  const ns = game.namespace;
+  const spleef = await starterBundle('spleef', ns, game.projectName);
+  const hill = await starterBundle('king-of-the-hill', ns, game.projectName);
+  const duels = await starterBundle('duels', ns, game.projectName);
+  const hall = `${ns}:game_night/hall` as const;
+  const elements = [
+    ...spleefInTheNight(spleef, hall),
+    ...movedGame(hill, GAME_NIGHT_APART),
+    ...movedGame(duels, -GAME_NIGHT_APART),
+  ];
+  const games = elements.filter((entry) => entry.kind === 'msm:game');
+  expect(games.map((entry) => entry.id)).toEqual([
+    `${ns}:spleef`,
+    `${ns}:king_of_the_hill`,
+    `${ns}:duels`,
+  ]);
+  const ids = elements.map((entry) => entry.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  const pads = HALL_PADS.map((pad, i) => {
+    const x = HALL_AT[0] + pad.x;
+    const z = HALL_AT[2] + HALL_PAD_Z;
+    return {
+      id: `${ns}:game_night/pads/${i + 1}` as const,
+      kind: 'msm:area',
+      data: {
+        name: `Pad ${i + 1}`,
+        dimension: 'minecraft:overworld',
+        from: [x, HALL_AT[1] + 1, z],
+        to: [x + 2, HALL_AT[1] + 2, z + 2],
+      },
+      notes: `Added for the game night: the pad of ${games[i]?.id}; walking onto it chooses that game.`,
+    };
+  });
+  elements.push(
+    {
+      id: hall,
+      kind: 'minecraft:structure_template',
+      data: hallTemplate(),
+      notes:
+        'Added for the game night: the main lobby hall, a floor of smooth stone with three wool pads.',
+    },
+    ...pads,
+    {
+      id: `${ns}:game_night`,
+      kind: 'msm:main_lobby',
+      data: {
+        name: 'Game night',
+        spawn: [0, HALL_AT[1] + 1, 44],
+        building: { structure: hall, at: [...HALL_AT] },
+        games: games.map((entry, i) => ({
+          game: entry.id,
+          icon: ['minecraft:snowball', 'minecraft:yellow_banner', 'minecraft:iron_sword'][
+            i
+          ] as string,
+          pad: pads[i]?.id as string,
+        })),
+        choose: 'walk',
+        after_round: 'back_here',
+        welcome: 'Welcome to Game night! Walk onto a pad to choose the next game.',
+      },
+      notes:
+        'Added for the game night: Spleef, King of the hill and Duels behind one main lobby, chosen by walking onto a pad.',
+    },
+  );
+  return { elements, assets: [] };
 }
 
 /** Builds one game into a project the way the app's `newProject` does, then saves it. */
@@ -548,6 +822,17 @@ interface TargetContext {
   schemaIndex: SchemaIndex;
   mcfunction: McfunctionService;
   games: Map<string, GameContext>;
+  /** Vanilla's registries of the target, for a project's own context. */
+  vanilla: Record<string, string[]>;
+}
+
+/** A project's registries and the ids its functions are checked with. */
+function gameContextOf(project: Project, vanilla: Record<string, string[]>): GameContext {
+  const ids = projectIds(project);
+  return {
+    registries: createRegistryIndex({ vanilla, project: ids }),
+    checkerIds: checkerIdsOf(project, ids),
+  };
 }
 
 async function contextFor(bundle: TargetBundle): Promise<TargetContext> {
@@ -561,15 +846,10 @@ async function contextFor(bundle: TargetBundle): Promise<TargetContext> {
   ]);
   const games = new Map<string, GameContext>();
   for (const game of GAMES) {
-    const project = await loadGame(game);
-    const ids = projectIds(project);
-    games.set(game.folder, {
-      registries: createRegistryIndex({
-        vanilla: vanilla as Record<string, string[]>,
-        project: ids,
-      }),
-      checkerIds: checkerIdsOf(project, ids),
-    });
+    // The ids of the expanded project, as the app checks it: a game behind a main lobby gets its
+    // `behind` from the expander, and with it `choose`, `release` and its own round objective.
+    const project = await expandGame(game, bundle.target);
+    games.set(game.folder, gameContextOf(project, vanilla as Record<string, string[]>));
   }
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
@@ -580,6 +860,7 @@ async function contextFor(bundle: TargetBundle): Promise<TargetContext> {
       { mcVersion: bundle.target.mcVersion },
     ),
     games,
+    vanilla: vanilla as Record<string, string[]>,
   };
 }
 
@@ -649,12 +930,26 @@ describe('sample community games projects', () => {
     async (_folder, game) => {
       const project = await loadGame(game);
       expect(project.name).toBe(game.projectName);
-      expect(project.namespaces.map((namespace) => namespace.name)).toEqual([game.namespace]);
-      const data = gameOf(project);
-      expect(data.type).toBe(game.folder.replaceAll('-', '_'));
+      // Skyblock's extra wandering trader trades sit in vanilla's tag, under `minecraft`.
+      expect(
+        project.namespaces
+          .map((namespace) => namespace.name)
+          .filter((name) => name !== 'minecraft'),
+      ).toEqual([game.namespace]);
       const ofKind = (kind: string): number =>
         elementsOf(project).filter((element) => element.kind === kind).length;
       expect(ofKind('msm:world_setup')).toBe(1);
+      if (game.build === gameNightBundle) {
+        const types = elementsOf(project)
+          .filter((element) => element.kind === 'msm:game')
+          .map((element) => (element.data as JsonRecord).type);
+        expect(types.sort()).toEqual(['duels', 'king_of_the_hill', 'spleef']);
+        expect(ofKind('msm:main_lobby')).toBe(1);
+        return;
+      }
+      const data = gameOf(project);
+      expect(data.type).toBe(game.folder.replaceAll('-', '_'));
+      expect(ofKind('msm:main_lobby')).toBe(0);
     },
   );
 
@@ -682,13 +977,19 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       return found;
     };
 
-    function validateTextFor(game: SampleGame) {
+    /** A project other than the folder's (the game night's menu), with its own context. */
+    interface Variant {
+      project: Project;
+      context: GameContext;
+    }
+
+    function validateTextFor(game: SampleGame, variant?: Variant) {
       return async (file: { language?: string; contents: unknown; path: string }) => {
         if (file.language !== 'mcfunction') return [];
         const source = utf8.decode(file.contents as Uint8Array).replace(/\n$/, '');
         const found = await context.mcfunction.check(source, {
           uri: `file:///msm/${file.path}`,
-          projectIds: gameContext(game).checkerIds,
+          projectIds: (variant?.context ?? gameContext(game)).checkerIds,
         });
         return found.map(
           (problem): Problem => ({
@@ -704,19 +1005,20 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     async function exportJar(
       game: SampleGame,
       factory: FabricContentJarOptions = { loadRuntimeJar: async () => stubRuntimeJar },
+      variant?: Variant,
     ): Promise<Uint8Array> {
       const sink = createZipSink();
       const report = await runExport({
-        project: await expandGame(game, target),
+        project: variant?.project ?? (await expandGame(game, target)),
         registry,
         target,
         schemaIndex: context.schemaIndex,
-        registries: gameContext(game).registries,
+        registries: (variant?.context ?? gameContext(game)).registries,
         exporter: createFabricContentJarExporter(factory),
         sink,
         readAsset: (namespace, path) => gameFs(game).readFile(`assets/${namespace}/${path}`),
         meta,
-        validateText: validateTextFor(game),
+        validateText: validateTextFor(game, variant),
       });
       expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
       expect(report.ok).toBe(true);
@@ -724,19 +1026,19 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     }
 
     /** The vanilla data pack as the app exports it. */
-    async function exportDataPack(game: SampleGame) {
+    async function exportDataPack(game: SampleGame, variant?: Variant) {
       const sink = createMemorySink();
       const report = await runExport({
-        project: await expandGame(game, target),
+        project: variant?.project ?? (await expandGame(game, target)),
         registry,
         target,
         schemaIndex: context.schemaIndex,
-        registries: gameContext(game).registries,
+        registries: (variant?.context ?? gameContext(game)).registries,
         exporter: dataPackExporter,
         sink,
         readAsset: (namespace, path) => gameFs(game).readFile(`assets/${namespace}/${path}`),
         meta,
-        validateText: validateTextFor(game),
+        validateText: validateTextFor(game, variant),
       });
       return { report, files: sink.files() };
     }
@@ -772,7 +1074,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             ),
           )
         ).flat();
-        expect(found.filter((problem) => problem.severity !== 'info')).toEqual([]);
+        expect(
+          found.filter(
+            (problem) =>
+              problem.severity !== 'info' && !KNOWN_WARNINGS.has(`${game.folder} ${problem.code}`),
+          ),
+        ).toEqual([]);
       });
 
       it('exports the content jar with the round functions and no msm definitions', async () => {
@@ -862,38 +1169,28 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         await writeFile(join(out, 'fabric-facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
         const packs: JsonRecord[] = [];
         const lines: string[] = [];
-        for (const game of GAMES) {
-          const jar = await exportJar(game, {
-            loadRuntimeJar: async () => runtimeJar,
-            runtimeVersion,
-          });
+        /** Writes `<name>.jar` (the content jar) and `<name>_pack.jar`; returns the data pack. */
+        const writeJars = async (game: SampleGame, name: string, variant?: Variant) => {
+          const jar = await exportJar(
+            game,
+            { loadRuntimeJar: async () => runtimeJar, runtimeVersion },
+            variant,
+          );
           expect(unzipSync(jar)[nestedRuntimePath(runtimeVersion)]).toEqual(runtimeJar);
-          await writeFile(join(out, `${game.namespace}.jar`), jar);
-
-          // The vanilla data pack, as the app exports it, for vanilla-packs.ts.
-          const { report, files } = await exportDataPack(game);
+          await writeFile(join(out, `${name}.jar`), jar);
+          const { report, files } = await exportDataPack(game, variant);
+          expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
           expect(report.ok).toBe(true);
-          const zip = createZipSink();
-          for (const [path, bytes] of files) await zip.writeFile(path, bytes);
-          await writeFile(join(out, `${game.namespace}.zip`), zip.finish());
-          packs.push({
-            zip: `${game.namespace}.zip`,
-            source: `fixtures/sample-community-games/${game.folder}`,
-            mod: false,
-            leftOut: 0,
-            skippedFunctions: [],
-          });
-
-          // The same data pack as a Fabric mod of its own, for the parity GameTests: the GameTest
+          // The data pack as a Fabric mod of its own, for the parity GameTests: the GameTest
           // server makes its own world, so a world's datapacks folder is not read.
           const modFiles: Record<string, Uint8Array> = {
             'fabric.mod.json': utf8.encode(
               `${JSON.stringify(
                 {
                   schemaVersion: 1,
-                  id: `${game.namespace}_pack`,
+                  id: `${name}_pack`,
                   version: '1.0.0',
-                  name: `${game.projectName} (vanilla data pack)`,
+                  name: `${game.projectName}${variant === undefined ? '' : ', chosen by the menu'} (vanilla data pack)`,
                   description:
                     "The fixture's vanilla data pack as a mod, for the parity GameTests (B736).",
                   environment: '*',
@@ -908,11 +1205,44 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             if (path.startsWith('data/')) modFiles[path] = bytes;
           }
           await writeFile(
-            join(out, `${game.namespace}_pack.jar`),
+            join(out, `${name}_pack.jar`),
             zipSync(modFiles, { mtime: new Date(1980, 0, 1) }),
           );
+          return files;
+        };
+        for (const game of GAMES) {
+          const files = await writeJars(game, game.namespace);
+          // The vanilla data pack, as the app exports it, for vanilla-packs.ts.
+          const zip = createZipSink();
+          for (const [path, bytes] of files) await zip.writeFile(path, bytes);
+          await writeFile(join(out, `${game.namespace}.zip`), zip.finish());
+          packs.push({
+            zip: `${game.namespace}.zip`,
+            source: `fixtures/sample-community-games/${game.folder}`,
+            mod: false,
+            leftOut: 0,
+            skippedFunctions: [],
+          });
           lines.push(`${game.folder} ${game.namespace} ${game.tests}`);
         }
+        // The game night once more with its main lobby chosen by the menu (B891): a main lobby
+        // has one way to choose, so the menu's parity test plays this copy, in its own run
+        // (variants.txt: folder, jar name, test prefix). Not a fixture folder of its own.
+        const night = GAMES.find((game) => game.build === gameNightBundle) as SampleGame;
+        const loaded = await loadGame(night);
+        for (const element of elementsOf(loaded)) {
+          if (element.kind === 'msm:main_lobby') (element.data as JsonRecord).choose = 'menu';
+        }
+        const expansion = await expandProject(loaded, PLUGINS, target);
+        expect(expansion.problems).toEqual([]);
+        await writeJars(night, `${night.namespace}_menu`, {
+          project: expansion.project,
+          context: gameContextOf(expansion.project, context.vanilla),
+        });
+        await writeFile(
+          join(out, 'variants.txt'),
+          `${night.folder}-menu ${night.namespace}_menu menu_night\n`,
+        );
         await writeFile(
           join(out, 'packs.json'),
           `${JSON.stringify({ minecraft: target.mcVersion, packs }, null, 2)}\n`,

@@ -1,0 +1,101 @@
+{
+  "data": {
+    "lobby": {
+      "building": {
+        "at": [
+          28,
+          98,
+          -20
+        ],
+        "structure": "msm_sample_game_night:king_of_the_hill/field"
+      },
+      "spawn": [
+        48,
+        102,
+        0
+      ],
+      "teams": "auto"
+    },
+    "mechanics": [
+      {
+        "bases": [
+          {
+            "bed": [
+              30,
+              101,
+              -2
+            ],
+            "spawn": [
+              30,
+              101,
+              0
+            ],
+            "team": "msm_sample_game_night:king_of_the_hill/red"
+          },
+          {
+            "bed": [
+              66,
+              101,
+              2
+            ],
+            "spawn": [
+              66,
+              101,
+              0
+            ],
+            "team": "msm_sample_game_night:king_of_the_hill/blue"
+          }
+        ],
+        "respawn_seconds": 3,
+        "type": "team_base"
+      },
+      {
+        "by": "teams",
+        "contested": "nobody",
+        "hills": [
+          "msm_sample_game_night:king_of_the_hill/hill"
+        ],
+        "points": "msm_sample_game_night:king_of_the_hill/points",
+        "points_per_second": 1,
+        "type": "hill"
+      },
+      {
+        "respawn": "msm_sample_game_night:king_of_the_hill/field_kit",
+        "start": "msm_sample_game_night:king_of_the_hill/field_kit",
+        "type": "kit_on"
+      },
+      {
+        "action": "die",
+        "below_y": 90,
+        "type": "fall_out"
+      }
+    ],
+    "name": "King of the hill",
+    "players": {
+      "max": 20,
+      "min": 2
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 10,
+      "kind": "rounds",
+      "start": "enough_players",
+      "win": [
+        {
+          "by": "teams",
+          "objective": "msm_sample_game_night:king_of_the_hill/points",
+          "target": 100,
+          "type": "score_target"
+        }
+      ]
+    },
+    "type": "king_of_the_hill"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:king_of_the_hill",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "The game: King of the hill, made by the King of the hill type, for two teams of up to 10. Players wait on the hill; ten seconds after two are there a round starts, they are split evenly into Red and Blue and sent to their bases with the field kit. Each second a team whose players are the only ones on the hill scores a point; while both teams are on it nobody scores. A boss bar for each team shows its points. Players come back at their base three seconds after dying, and falling off the field kills. The first team to 100 points wins, and everyone goes back to the hill. The field is placed again whole when everyone is back and as each round starts. Change any of it in the Game Studio (up to three hills that take turns are in More options); it all lowers to plain data pack files. Changed for the game night: moved 48 blocks east of Spleef, and its arena is the lobby's building, placed when the game is first chosen."
+  }
+}

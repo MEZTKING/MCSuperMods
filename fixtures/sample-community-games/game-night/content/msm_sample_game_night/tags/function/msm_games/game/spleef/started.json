@@ -1,0 +1,14 @@
+{
+  "data": {
+    "values": [
+      "msm_sample_game_night:spleef/onto_floor"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_game_night:msm_games/game/spleef/started",
+  "kind": "minecraft:tag/function",
+  "meta": {
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "notes": "Hangs msm_sample_game_night:spleef/onto_floor on the game's started hook, so players go from the balcony onto the floor when a round starts. The export merges it with the hook the game writes."
+  }
+}
