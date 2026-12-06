@@ -18,6 +18,16 @@ Nothing yet since 1.5.21.
 - **A guide page, Paper servers,** with what works where, the five settings, what is downloaded from where and the limits.
 - **What a Paper plugin cannot carry.** A mod with blocks, items or mobs of its own, or other things only MSM's Fabric mod can carry, cannot be a Paper plugin: the card lists them by name, and nothing is left out quietly. Rules do not run on a Paper server yet. Resource pack files are left out of the plugin (export the resource pack too and set it as your server's), and 11 kinds of words after a command show as plain text in the player's Minecraft and are checked when the command runs. Paper exists only for released Minecraft versions, so a mod on the 26.4 test version cannot be a Paper plugin yet. Paper and servers built on it are supported; Spigot and Folia are not.
 
+### Changed
+
+- **Better block pictures.** Drawn leaves are a full leafy face (as with fast leaves) instead of a stray shape, bark keeps its shading when tinted, and a tinted grass side now matches its top while the dirt stays dirt. A storage block in gem or metal is drawn too.
+- **The AI helper draws only block faces.** For items, armour layers, icons and particles it puts a plain placeholder of the right size and says so, and points to Make with AI, your own picture or Picture to texture. Older chats that asked for such a picture still work.
+- **My style in Settings > Pictures.** Settings has a place for the picture style MSM will learn from your picks: on or off, how many picks, Forget my style, and saving or using a style file. Picking from eight drawings comes in a later version.
+
+### Fixed
+
+- A redstone check in MSM's own tests failed by chance on some runs: its stand-in player looked in a random direction, and a fence gate opens the way the player looks.
+
 ## [1.5.20] - 2026-12-06
 
 ### Added
