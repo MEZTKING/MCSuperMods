@@ -6,7 +6,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.19.
+Nothing yet since 1.5.20.
+
+## [1.5.20] - 2026-12-06
+
+### Added
+
+- **Redstone in Try it.** Try it's picker has a **Redstone** group: levers, buttons, plates, dust, torches, repeaters, comparators, observers, pistons, lamps, doors, hoppers, droppers and more, placed the way the game places them, with or without your Minecraft folder. Signals travel as they do in the game, tick for tick: **Signal strength** writes each piece of dust's number, the side panel says the part you point at in words ("Redstone Repeater, set to 2, waits 4 game ticks, locked, on"), and **Pause** and **Step one tick** let you watch it happen. You can walk over dust and onto a pressure plate, and command blocks and your mod's own redstone blocks follow a real signal.
+- **The Redstone showroom.** 25 working contraptions in seven groups (basics, timing, logic, movement, items, sound and light, and parts for map makers: a hidden piston door, a T flip-flop, an item sorter, a doorbell, a combination lock, an arrow trap, a start button and more), reached from **Help > Redstone showroom…**, Home's new row **Learn**, the command palette and search. **See how it works** runs one live: press its levers and buttons, step it one tick at a time or slow it down, and point at a part to hear what it does.
+- **Put it in a building.** Copy a contraption into one of your mod's buildings at a place you pick from above or from the side, in one step you can undo, then **See it in Try it**. **Use this in my map** adds it as a building of its own, and **Open in Try it** plays it there without changing your mod. With no mod open, **Start a new mod with it**.
+- **Run its redstone.** A building's preview in the Structure Studio can run its redstone (off until you turn it on): click its levers, buttons and plates in the view, see the signal on each piece of dust, **Show what powers what**, step and start again. **Redstone in this building** says each part in plain words and lets you change a repeater's delay, a comparator's mode or a lever's start without editing block states.
+- **How it starts.** **Make a chain** in the Game and map Studio's Command blocks tab asks how the chain starts: always on, a button, a lever, a pressure plate or a clock, built from ordinary redstone beside the first block, with **Try how it starts**. The Lobby tab can put **A button that starts the round** into the lobby's building, and **Try the button** runs it.
+- **Redstone in your map.** The Map tab lists the buildings that hold a contraption and their parts in words, with **Open it** and **Add a contraption**.
+- Try it can show one of your buildings, or a showroom contraption, as the ground without a game (**See it in Try it**, **Open in Try it**).
+- The guide has a new [Redstone](docs/guide/redstone.md) page, with what works differently in Minecraft.
+- For mod makers: a redstone parity fixture plays 114 builds on the real game on both Minecraft versions in every CI run and checks the preview against them; the preview matches 98 of them tick for tick, and the rest are named with their reason. Plugin API 1.36.0 gives plugins the redstone facts of each version, and a plugin can add contraptions to the showroom.
+
+### Changed
+
+- The AI helper knows that redstone runs in Try it and in a building's preview, and finds the showroom's contraptions in the library.
+- Search finds the contraptions and the redstone guide by the words people use ("piston door", "t flip flop", "item sorter", "how does redstone work"), and "choose a kit" finds Duels.
+- **Make this** on a game type asks the starter's yes-or-no questions under the name, such as Prison's **Use MSM's mod for real /sell and /rankup commands and money on the screen**.
+
+### Fixed
+
+- A game a main lobby lists whose rounds never end now has a plain sentence in Things to fix.
+- When an endless game such as Prison is stopped, the money and rank it showed on the screen go away.
+- **Turn into a function** in the Structure Studio keeps "only if the one before worked".
+- **An island each** uses the Skyblock starter's real island, written into your mod when you turn it on.
+- Try it's visit to a main lobby places the lobby's building when it fits, and says in plain words which part is left out when it does not.
+- Try it's game rules are put back to each version's own defaults after a round.
 
 ## [1.5.19] - 2026-12-06
 

@@ -14654,3 +14654,27 @@ the sim would close `item_frame_reading`.
 **Decisions:** the two new members are optional (additive) and `@experimental`; a target without `comparator.shelf` reads nothing from a shelf. `item_frame_reading` stays named in the parity test (RL1).
 
 **Next:** the orchestrator's review; HANDOFF and the root CLAUDE.md's plugin API line to 1.36.0 at the batch close.
+
+## 2026-12-06 — executor — B912 close (docs)
+
+**What**
+- ADR 0138 accepted with findings at close B912: the decision as amended by B900 (D1 to D6 with "as built"), what each brief B900 to B911 delivered (with B909's engine findings, the part shapes and the comparator facts of 1.36.0), the figures measured, the spike's answers R1 to R24 and the limits RL1 to RL13 as found (copied from `docs/reference/spikes/b900/README.md`, with what was found while building), the open follow-ups and the Status.
+- ADR 0132: amendment D13 and D14 filed and accepted with findings, with their as-built text; a short "Findings at the close of batch 4" (B903's closed batch 3 follow-ups, what stays open, the goal); a consequences line, the header and the Status.
+- `docs/DESIGN.md`: a new section 20 at the end (the signal engine in `packages/sim/src/redstone/`, its seams: `TargetFacts.redstone`, Try it, **Run its redstone** and **Redstone in this building**, the hub's **How it starts**; the showroom in `app/src/renderer/src/redstone/`). Sections 1 to 19 untouched.
+- Audits: `LIVE-VIEW-AUDIT.md` (`minecraft:structure_template` gains **Run its redstone**; three surface rows for the showroom, Try it's redstone and the hub's redstone; the count unchanged at 128, has one 119), `ONE-MODE-AUDIT.md` (**Redstone in this building**, **How it starts**, the lobby button, Redstone in your map, the showroom and Home's Learn row, each with its `expectPlain` test), `COVERAGE-AUDIT.md` (a row **Redstone**: what the app builds, runs and explains, and what is only said: quasi-connectivity and sticking (B913), item frames, things and weather).
+- `docs/ROADMAP.md`: B912 ticked with a summary line, the section heading, the Next line and a Milestone Log row for batch 4. `docs/PLAN-game-studio.md`: section 6d closed, the draft amendment's status, the header saying 6d was the plan's last batch.
+- `docs/HANDOFF.md`: a State line for B912, "Waiting on the user" item 41 (the in-app checks, the five in-game checks of `fixtures/redstone-parity/README.md`, the vetoable defaults of ADR 0138 D1 to D6 and F1 to F15), a batch 4 bullet in "Open follow-ups" and a first item in "Next" (fill the figures, release 1.5.20, then Paper).
+- `CHANGELOG.md`: `[1.5.20] - 2026-12-06` from B911's proposed lines plus redstone in Try it, the showroom, Put it in a building, Run its redstone, How it starts and the lobby button, Redstone in your map, the parity fixture and B903's fixes; `[Unreleased]` reads "Nothing yet since 1.5.20."
+- Root `CLAUDE.md`: 1.5.20 as "cut and published once CI is green", plugin API 1.36.0 with notes for 1.35.0 and 1.36.0, ADR 0138 among the accepted, library 308 examples, 877 runtime GameTests (B902), the redstone parity line, 73 e2e spec files, a batch 4 sentence, Next: Paper. `app/CLAUDE.md`: 73 spec files. `packages/plugin-api/CLAUDE.md`: its version line already read 1.36.0; "ADR 0138 (Proposed)" now reads accepted. `packages/sim/CLAUDE.md`: the duplicated, stale `src/redstone/` line removed and the kept one gives the parity figures and the shelf and item frame facts.
+- Counted from the code: 128 kinds and 313 templates by loading each built-in plugin's `contributes` (jiti, a throwaway script in the scratchpad), 98 starters and 308 examples from the library's; 73 by `ls app/e2e/*.spec.ts`; plugin API 1.36.0 from `packages/plugin-api/package.json`.
+
+**Decisions**
+- The three measured figures are left as the tokens MEASURE_F13, MEASURE_ASAR and MEASURE_PAINT (root `CLAUDE.md`, ADRs 0132 and 0138, ROADMAP, HANDOFF, the plan) for the main session to fill in.
+- The plan is kept, not deleted: section 6d was its last batch, but Plan C (`docs/PLAN-paper.md`) and other records still refer to its sections.
+- Two follow-ups seen only in review (the `/tp` yaw in Try it, the `command-blocks-model.ts` import cycle) are recorded in general words; no DEVLOG entry describes them.
+
+**Next**
+- The main session: measure F13, `app.asar` and first paint, replace the three tokens, commit, cut and publish 1.5.20 (F14).
+- `app/e2e/redstone-showroom-path.spec.ts` still has `WAITS_FOR_B911 = true`: set it to `false` and run it three times.
+- `AGENTS.md` still names "the Modpack Studio B750–B752 and batch 3 next" for `PLAN-game-studio.md` (outside this brief's files).
+- Then Paper (ADR 0134, `docs/PLAN-paper.md`).

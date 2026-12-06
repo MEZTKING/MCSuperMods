@@ -1132,3 +1132,28 @@ Resolved questions become ADRs in `docs/adr/` and update this document.
 | mcdoc | Spyglass's schema language describing Minecraft file formats; MSM extends it for its own kinds. |
 | mcmeta | `misode/mcmeta`: per-version registries and block states. |
 | ResourceLocation | A `namespace:path` identifier, e.g. `mymod:ruby_ore`. |
+
+## 20. Redstone: the signal engine and the showroom
+
+Added at the close of the Game and map Studio's batch 4 (B912, 2026-12-06). Decision records: [ADR 0138](adr/0138-redstone-signal-engine.md) (the engine, its facts R1 to R24 and its limits RL1 to RL13) and [ADR 0132](adr/0132-game-and-map-studio.md) amendment D13 and D14 (the showroom, and game parts made of redstone). Sections 1 to 19 are unchanged by it.
+
+### The signal engine
+
+- **Where:** `packages/sim/src/redstone/`, part of `@msm/sim` (Try it's rules of ADR 0085 apply: pure, deterministic, said out loud). `engine.ts` runs one game tick in the phases the spike observed on the real game (R1: player actions, the tick function, scheduled block ticks by due tick, priority and order, fluid ticks, block events, entities, block entities); `parts/` holds one file a part family (34 families); `project-blocks.ts` lets the mod's own `msm:redstone` blocks join (a weak `emit` on six sides, `on_powered` and `on_unpowered` on a real signal, machines powered by redstone, containers read by a comparator); `trace.ts` writes the trace in the spike's format; `words.ts` the plain lines of What happened.
+- **Measured, not guessed:** every behaviour it models was recorded on dedicated servers of both targets (spike B900, `docs/reference/spikes/b900/`) and is replayed tick for tick against the game's own trace in `fixtures/redstone-parity/` (`RedstoneParityTest` on the game in CI, `packages/sim/test/redstone-parity.test.ts` in the preview) and in the sim-parity scenarios. Behaviour is learned by observation only (clean room).
+- **One fixed order:** the engine follows one written-down order inside a tick and compares traces per tick; the order of changes inside one tick is not part of a trace (R3, RL5). A build whose outcome depends on where it stands or how it is turned is labelled "Works differently by place in Minecraft".
+- **What it says instead of running:** quasi-connectivity and slime or honey sticking (reserve B913), things and weather (items, arrows, minecarts, lit TNT, vibrations, rain and lightning), torch burnout's window, target blocks between their measured points, crafters, bells and most dispenser behaviours: each an "Only in Minecraft" line, once.
+- **Cost:** it wakes only around changes; bars in `packages/sim/test/redstone/cost.test.ts`: 0.2 ms median a tick for a showroom contraption, 2 ms for a 48 by 48 layer of dust, 1 ms for that layer's switching ticks. It lives in lazy chunks; first paint does not load it.
+
+### Its seams
+
+- **Facts:** `TargetFacts.redstone` (`RedstoneFacts`, plugin API 1.35.0 and 1.36.0, `@experimental`) in `packages/targets` holds every number and block state property the engine reads: the phases, `updateOrder` `tick_state`, timing and priorities, dust, strong power, buttons, plates, pistons (moves, breaks, will not move, the push limit 12), the comparator's fill rule, its other readings, the shelf and the item frame, the target block, the daylight detector and the part families. The engine holds no number of its own and runs without the client jar; only drawing needs the jar (ADR 0011).
+- **Try it** (`app/src/renderer/src/tryit/redstone/`): `LocalWorldSource.redstone` runs the engine in the area's phases (command blocks after the tick function, R19); the picker's **Redstone** group, parts placed as the game places them, **Signal strength**, **Step one tick**, the Power tool as a lever's signal, dust tinted by strength and pistons drawn moving where the jar's models give nothing (R24).
+- **Buildings:** the structure preview's **Run its redstone** (`preview/RedstoneRunView.tsx`, off by default) runs a template's redstone in a silent area of its own, settled once after placing as the game does (RL13); the Structure Studio's **Redstone in this building** (`studios/structures/RedstoneSection.tsx`, `redstone-model.ts`) explains each part and what powers what and edits its settings as one undo step.
+- **The Game and map Studio** (ADR 0132 D14): **Make a chain** asks **How it starts** (always on, a button, a lever, a pressure plate or a clock of the measured periods), built from vanilla blocks beside the chain's first block (`@msm/plugin-structures` `command-blocks.ts`); the Lobby tab's **A button that starts the round**; the Map tab's **Redstone in your map**. `msm:game`'s lowering does not change.
+
+### The showroom
+
+- **What:** the Redstone showroom (ADR 0132 D13), a lazy view in `app/src/renderer/src/redstone/`, reached from Help > **Redstone showroom…**, Home's row **Learn**, the palette and search. 25 contraptions in seven groups (Basics, Timing, Logic, Movement, Items, Sound and light, Map makers' parts), each a card with a clip (one at a time, as the Showcase's) and a detail that runs it on the engine, explains each part, steps and slows down.
+- **No new kind:** a contraption is a library example of `minecraft:structure_template` carrying `ExampleProject.showroom` (`packages/plugins/library/src/redstone/`), built from the spike's block lists, so a third-party plugin can add contraptions too. 128 kinds stay.
+- **Taking one:** **Put it in a building** copies it into one of the mod's buildings at a place picked from above or the side (one undo step); **Use this in my map** adds it as a building (the hub's Map tab when the mod has a game); **Open in Try it** plays it there without changing the mod.
