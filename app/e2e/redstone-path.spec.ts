@@ -114,14 +114,17 @@ function aimer(canvas: Locator): (yaw: number, pitch: number) => Promise<void> {
 }
 
 /*
- * Where the parts go: the player stands at the middle of a floor cell, eyes 1.62 above it. Two
- * cells ahead, in a row across the look: dust straight ahead (45 degrees down), the lamp to the
- * right and the lever to the left (30 degrees to the side, 30 degrees down). No ray to one part
- * crosses another part's cell, so the parts can be pointed at in any order.
+ * Where the parts go: the player stands at the middle of a floor cell, eyes 1.62 above it, and the
+ * parts stand in a line going away from the player, one cell to the right and one to three cells
+ * ahead: the lever nearest (90 degrees to the right, 60 degrees down), the dust next to it (45 and
+ * 45) and the lamp beyond (30 and 30), so the lever joins the dust and the line points into the
+ * lamp. Dust and a lever have their thin shapes in Try it, as in the game (a dot or line one pixel
+ * high, a lever's small base), so each aim lands on the middle of its part, and no ray to one part
+ * meets another part's box: the parts can be pointed at in any order.
  */
 const LAMP = [2, 2] as const;
-const LEVER = [-2, 2] as const;
-const DUST = [0, 3] as const;
+const LEVER = [6, 4] as const;
+const DUST = [3, 3] as const;
 
 test('Try it: a lever, dust and a lamp from the Redstone group, the numbers, Step one tick', async () => {
   const { window } = await openWireStrength(true);
