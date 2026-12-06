@@ -1161,7 +1161,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 
 - [x] B780 Spike: Paper for game modes (wave C0; Opus, high)
 - Plan refreshed 2026-12-06 against the code after Game and map Studio batches 1 to 4, ADR 0133 and ADR 0137; the user's two questions decided (user, 2026-12-06, by the standing instruction: PaperMC's download service from B789, and the User-Agent naming only the app, its version and its repository). Paper's newest STABLE build for 26.3 was 273 on that day; no build for 26.4.
-- [ ] B781 Scaffold: `engine-paper/`, `.github/workflows/engine-paper.yml`, staging (wave C1; Opus, medium)
+- [x] B781 Scaffold: `engine-paper/`, `.github/workflows/engine-paper.yml`, staging (wave C1; Opus, medium)
 - [x] B782 Plugin API 1.37.0 and the Paper facts (wave C1; Opus, medium; the reservation of 1.28.0 is released)
 - [ ] B787 part 1 `tools/run-paper-server` on the plain data pack (wave C1; Opus, high)
 - [ ] B785 Format: the five Paper settings (wave C1; Opus, medium)

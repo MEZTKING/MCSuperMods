@@ -124,7 +124,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', 'engine-mod/versions/*.properties', 'engine-mod/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', 'engine-mod/versions/*.properties', 'engine-mod/gradle/wrapper/gradle-wrapper.properties', 'engine-paper/*.gradle.kts', 'engine-paper/versions/*.properties') }}
           restore-keys: gradle-${{ runner.os }}-
       # One build per version, sequentially in one checkout (each writes its own +mc<mc> jar).
       - name: Build msm_runtime for every version
@@ -140,6 +140,19 @@ jobs:
           for file in "${files[@]}"; do
             mc=$(basename "$file" .properties)
             echo "::group::msm_runtime for Minecraft ${mc}"
+            ./gradlew build -Pmc="${mc}" --no-daemon
+            echo "::endgroup::"
+          done
+      # The Paper runtime, one per Minecraft version in engine-paper/versions/ (ADR 0134, B781),
+      # staged as app/build/runtime/msm_paper-mc-<mc>.jar; `--require` below fails without it.
+      - name: Build msm_paper for every version
+        working-directory: engine-paper
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for file in versions/*.properties; do
+            mc=$(basename "$file" .properties)
+            echo "::group::msm_paper for Minecraft ${mc}"
             ./gradlew build -Pmc="${mc}" --no-daemon
             echo "::endgroup::"
           done

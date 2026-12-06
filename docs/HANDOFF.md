@@ -189,7 +189,7 @@ Answered on 2026-11-21 and 2026-11-22 (DEVLOG "World safety and the user's answe
 - Studios register through `app/src/renderer/src/studios/<area>/studios.tsx`; never edit `ElementForm.tsx` for a new Studio.
 - Element ids are unique across kinds in a project.
 - Never bundle Mojang assets; anything from the game comes from the user's own jar at runtime.
-- `engine-mod/gradle.properties` `mod_version` equals `app/package.json` `version`; bump both together.
+- `engine-mod/gradle.properties` and `engine-paper/gradle.properties` `mod_version` equal `app/package.json` `version`; bump all three together.
 - MSM mcdoc changes: run `node tools/build-msm-mcdoc/index.ts` and keep `--check` green; the runtime's JUnit tests read the corpus in place.
 - Script API changes: edit `script-api-v1.json`, regenerate `api/msm-runtime.d.ts` (`UPDATE_GOLDENS=1` on the scripting plugin's tests) and the runtime's `ScriptApi`; `ScriptApiContractTest` must stay green. A runtime component added without a parity GameTest is the thing to refuse at review.
 
