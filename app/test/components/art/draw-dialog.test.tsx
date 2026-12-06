@@ -1,27 +1,37 @@
 // @vitest-environment happy-dom
 /**
  * The Draw dialog and its buttons outside the Studios (B495, ADR 0092 D9, D10; Blockloom only
- * since ADR 0141 D5, B963): the Blockloom tiles, colour, finish and detail, six variations and
+ * since ADR 0141 D5, B963): the Blockloom tiles, colour, finish and detail, eight variants and
  * New looks, Use this picture, the plain view, Describe it on every recipe, the Creator's image
  * fields (Draw on a block field, the sentence on an item or skin field), the painter's one undo
- * step, and New texture from a drawn block picture.
+ * step, and New texture from a drawn block picture; since B947 (ADR 0140 D2, D3, D6, D8) I like
+ * this reaching My style, More like these, the labels of a style page, Match my picture and
+ * Draw again with my style.
  */
 import type { StarterParameter } from '@msm/plugin-api';
-import { artLookPng } from '@msm/plugin-library';
+import { artLookPng, minecraftArt } from '@msm/plugin-library';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BLOCKLOOM_CANT_DRAW,
+  DRAW_AGAIN_BUTTON,
   DrawButton,
+  pictureDrawnByMsm,
 } from '../../../src/renderer/src/components/art/DrawButton';
 import {
+  DRAW_AGAIN_WITH_MY_STYLE,
   DRAW_IT_FOR_ME,
   DrawPictureDialog,
 } from '../../../src/renderer/src/components/art/DrawPictureDialog';
 import type { DrawnPicture } from '../../../src/renderer/src/components/art/draw-model';
+import {
+  createMyStyleStore,
+  type MyStyleStore,
+} from '../../../src/renderer/src/components/art/use-my-style';
 import { CreatorImageField } from '../../../src/renderer/src/components/creator/CreatorImageField';
 import { NewTextureDialog } from '../../../src/renderer/src/components/texture-editor/NewTextureDialog';
 import { TextureEditorDialog } from '../../../src/renderer/src/components/texture-editor/TextureEditorDialog';
+import type { ArtStylePlatform } from '../../../src/shared/platform';
 
 // The painter's PNG codec needs a canvas: here a PNG is its RGBA bytes after 8 bytes of size.
 vi.mock('../../../src/renderer/src/components/texture-editor/png-canvas', () => ({
@@ -53,10 +63,12 @@ const FROST = [0x8f, 0xd3, 0xff] as const;
 
 const click = (testId: string) => fireEvent.click(screen.getByTestId(testId));
 const seeds = () =>
-  [0, 1, 2, 3, 4, 5].map((index) => screen.getByTestId(`draw-variation-${index}`).dataset.seed);
+  [0, 1, 2, 3, 4, 5, 6, 7].map(
+    (index) => screen.getByTestId(`draw-variation-${index}`).dataset.seed,
+  );
 
 describe('the Draw dialog', () => {
-  it('offers the fitting recipes, six variations, New looks, and hands over the pick', async () => {
+  it('offers the fitting recipes, eight variants, New looks, and hands over the pick', async () => {
     const onPick = vi.fn<(picture: DrawnPicture) => void>();
     const onClose = vi.fn();
     render(
@@ -80,7 +92,12 @@ describe('the Draw dialog', () => {
     expect(screen.queryByTestId('draw-option-polished')).toBeNull();
     expect(screen.queryByTestId('draw-style-classic')).toBeNull();
     expect(screen.getByTestId('draw-option-bricks').textContent).toContain('Bricks');
-    expect(seeds()).toEqual(['0', '1', '2', '3', '4', '5']);
+    expect(seeds()).toEqual(['0', '1', '2', '3', '4', '5', '6', '7']);
+    expect(screen.queryByTestId('draw-variation-8')).toBeNull();
+    // My style off (no store): a plain page, without labels.
+    expect(screen.queryByTestId('draw-role-0')).toBeNull();
+    expect(screen.queryByTestId('draw-style-note')).toBeNull();
+    expect(screen.getByTestId('draw-more-like-these')).toHaveProperty('disabled', true);
     expect(screen.getByTestId('draw-detail-normal')).toHaveProperty('checked', true);
     expect(screen.queryByTestId('draw-swatch-thing')).toBeNull();
     expect(screen.getByLabelText('Frost')).toBeTruthy();
@@ -89,7 +106,7 @@ describe('the Draw dialog', () => {
     click('draw-swatch-frost');
     click('draw-detail-rough');
     click('draw-new-looks');
-    expect(seeds()).toEqual(['6', '7', '8', '9', '10', '11']);
+    expect(seeds()).toEqual(['8', '9', '10', '11', '12', '13', '14', '15']);
     click('draw-variation-2');
     expect(screen.getByTestId('draw-variation-2').getAttribute('aria-selected')).toBe('true');
     click('draw-use');
@@ -97,7 +114,7 @@ describe('the Draw dialog', () => {
     expect(onPick).toHaveBeenCalledTimes(1);
     const picture = onPick.mock.calls[0]?.[0] as DrawnPicture;
     expect(picture.pngs).toEqual([
-      artLookPng({ recipe: 'bricks', colour: FROST, detail: 'rough', seed: 8 }),
+      artLookPng({ recipe: 'bricks', colour: FROST, detail: 'rough', seed: 10 }),
     ]);
   });
 
@@ -135,7 +152,9 @@ describe('the Draw dialog', () => {
     expect(screen.queryByTestId('draw-detail-normal')).toBeNull();
     expect(screen.queryByTestId('draw-finish')).toBeNull();
     expect(screen.getByTestId('draw-colour')).toBeTruthy();
-    expect(screen.getByTestId('draw-variation-5')).toBeTruthy();
+    expect(screen.getByTestId('draw-variation-7')).toBeTruthy();
+    expect(screen.getByTestId('draw-match')).toBeTruthy();
+    expect(screen.getByTestId('draw-like-7').textContent).toBe('I like this');
     expect(screen.getByTestId('draw-new-looks').textContent).toBe('New looks');
     fireEvent.click(screen.getByTestId('more-options-draw-picture'));
     expect(screen.getByText('What is it?')).toBeTruthy();
@@ -247,7 +266,266 @@ describe('the Draw dialog', () => {
   });
 });
 
+/** Main's style service over a file kept in memory, checking writes as main does. */
+function fakeStyleMain(initial: string | null = null) {
+  const file = { text: initial };
+  const platform: ArtStylePlatform = {
+    read: vi.fn(async () => ({ text: file.text, notice: null })),
+    write: vi.fn(async (text: string) => {
+      const parsed = minecraftArt.parseArtStyle(text);
+      if (!parsed.ok) return { ok: false as const, problems: parsed.problems };
+      file.text = minecraftArt.serialiseArtStyle(parsed.style);
+      return { ok: true as const, text: file.text };
+    }),
+    forget: vi.fn(async () => {
+      file.text = null;
+    }),
+  };
+  return { file, platform };
+}
+
+function memoryStorage(use?: 'on' | 'off'): Pick<Storage, 'getItem' | 'setItem'> {
+  const items = new Map<string, string>();
+  if (use !== undefined) items.set('msm.my-style.v1', JSON.stringify({ use }));
+  return {
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => void items.set(key, value),
+  };
+}
+
+function storeOf(main: ReturnType<typeof fakeStyleMain>, use?: 'on' | 'off'): MyStyleStore {
+  return createMyStyleStore({ platform: main.platform, storage: memoryStorage(use) });
+}
+
+/** The fake codec's PNG (see the mock above): width and height, then the RGBA bytes. */
+function fakePicture(width: number, height: number, rgba: readonly number[]): Uint8Array {
+  const out = new Uint8Array(8 + rgba.length);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, width);
+  view.setUint32(4, height);
+  out.set(rgba, 8);
+  return out;
+}
+
+/** The distinct opaque colours of a variant's thumbnail. */
+async function variantColours(index: number): Promise<Set<string>> {
+  const src = screen.getByTestId(`draw-variation-${index}`).querySelector('img')?.src ?? '';
+  const png = Buffer.from(src.slice('data:image/png;base64,'.length), 'base64');
+  const { inflateSync } = await import('node:zlib');
+  // A 16 by 16 RGBA PNG: the IDAT data inflated is 16 rows of a filter byte and 64 bytes.
+  const chunks: Buffer[] = [];
+  let at = 8;
+  while (at < png.length) {
+    const length = png.readUInt32BE(at);
+    const type = png.subarray(at + 4, at + 8).toString('latin1');
+    if (type === 'IDAT') chunks.push(png.subarray(at + 8, at + 8 + length));
+    at += 12 + length;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  const colours = new Set<string>();
+  const stride = 1 + 16 * 4;
+  const prior = new Uint8Array(16 * 4);
+  for (let y = 0; y < 16; y += 1) {
+    const filter = raw[y * stride] ?? 0;
+    const row = new Uint8Array(raw.subarray(y * stride + 1, (y + 1) * stride));
+    for (let x = 0; x < row.length; x += 1) {
+      const left = x >= 4 ? (row[x - 4] ?? 0) : 0;
+      const up = prior[x] ?? 0;
+      const upLeft = x >= 4 ? (prior[x - 4] ?? 0) : 0;
+      const value = row[x] ?? 0;
+      if (filter === 1) row[x] = (value + left) & 255;
+      else if (filter === 2) row[x] = (value + up) & 255;
+      else if (filter === 3) row[x] = (value + ((left + up) >> 1)) & 255;
+      else if (filter === 4) {
+        const p = left + up - upLeft;
+        const pa = Math.abs(p - left);
+        const pb = Math.abs(p - up);
+        const pc = Math.abs(p - upLeft);
+        const predictor = pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft;
+        row[x] = (value + predictor) & 255;
+      }
+    }
+    prior.set(row);
+    for (let x = 0; x < 16; x += 1) {
+      if ((row[x * 4 + 3] ?? 0) > 0)
+        colours.add(`${row[x * 4]},${row[x * 4 + 1]},${row[x * 4 + 2]}`);
+    }
+  }
+  return colours;
+}
+
+describe('picks, My style and Match my picture (ADR 0140)', () => {
+  const field = { kinds: ['block'] as const, width: 16, height: 16, name: 'ruby_bricks' };
+
+  it('records I like this in My style through its store, and More like these moves on', async () => {
+    const main = fakeStyleMain();
+    const store = storeOf(main);
+    render(
+      <DrawPictureDialog
+        field={{ ...field, kinds: [...field.kinds] }}
+        target="t"
+        onPick={vi.fn()}
+        onClose={vi.fn()}
+        myStyle={store}
+      />,
+    );
+    // My style is empty and so off: a plain page.
+    await waitFor(() => expect(store.getState().status).toBe('ready'));
+    expect(screen.queryByTestId('draw-role-0')).toBeNull();
+    click('draw-like-1');
+    expect(screen.getByTestId('draw-like-1').getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() => expect(main.platform.write).toHaveBeenCalledTimes(1));
+    const stored = minecraftArt.parseArtStyle(main.file.text as string);
+    if (!stored.ok) throw new Error('Not a style file.');
+    expect(minecraftArt.pickCount(stored.style)).toBe(1);
+    const [liked] = stored.style.picks.stone;
+    expect(liked?.recipe).toBe('bricks');
+    expect(liked?.knobs.seed).toBe(1);
+    // Off again: the pick is taken back.
+    click('draw-like-1');
+    await waitFor(() => expect(main.platform.write).toHaveBeenCalledTimes(2));
+    const after = minecraftArt.parseArtStyle(main.file.text as string);
+    expect(after.ok && minecraftArt.pickCount(after.style)).toBe(0);
+    click('draw-like-1');
+    click('draw-like-4');
+    click('draw-more-like-these');
+    expect(screen.getByTestId('draw-variation-0').dataset.seed).toBe('8');
+    expect(screen.getByTestId('draw-role-0').textContent).toBe('As described');
+    expect(screen.getByTestId('draw-role-1').textContent).toBe('Near what you liked');
+    expect(screen.getByTestId('draw-role-7').textContent).toBe('Something different');
+    expect(screen.getByTestId('draw-style-note').textContent).toContain('you liked here');
+  });
+
+  it('leans towards My style when it is on, with the labels in words', async () => {
+    let style = minecraftArt.emptyArtStyle();
+    for (let seed = 0; seed < 3; seed += 1) {
+      style = minecraftArt.addPick(style, {
+        recipe: 'bricks',
+        knobs: {
+          engine: 'blockloom',
+          seed,
+          finish: 'rugged',
+          grain: 80,
+          contrast: 60,
+          hue: 0,
+          modifiers: [],
+        },
+      });
+    }
+    const store = storeOf(fakeStyleMain(minecraftArt.serialiseArtStyle(style)));
+    render(
+      <DrawPictureDialog
+        field={{ ...field, kinds: [...field.kinds] }}
+        target="t"
+        onPick={vi.fn()}
+        onClose={vi.fn()}
+        myStyle={store}
+      />,
+    );
+    expect(await screen.findByTestId('draw-role-0')).toBeTruthy();
+    expect(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((index) => screen.getByTestId(`draw-role-${index}`).textContent),
+    ).toEqual([
+      'As described',
+      'Near my style',
+      'Near my style',
+      'Near my style',
+      'Near my style',
+      'Something different',
+      'Something different',
+      'Something different',
+    ]);
+    expect(screen.getByTestId('draw-style-note').textContent).toContain('3 pictures');
+    // Liking does not reshuffle the page.
+    const before = screen.getByTestId('draw-variation-3').querySelector('img')?.src;
+    click('draw-like-3');
+    await waitFor(() => expect(store.getState().picks).toBe(4));
+    expect(screen.getByTestId('draw-variation-3').querySelector('img')?.src).toBe(before);
+  });
+
+  it('matches a two-colour picture: a two-colour drawing, and keeps the colours on request', async () => {
+    const main = fakeStyleMain();
+    const store = storeOf(main);
+    const two: number[] = [];
+    for (let i = 0; i < 16; i += 1)
+      two.push(...(i % 2 === 0 ? [20, 40, 160, 255] : [240, 220, 60, 255]));
+    render(
+      <DrawPictureDialog
+        field={{ ...field, kinds: [...field.kinds] }}
+        target="t"
+        onPick={vi.fn()}
+        onClose={vi.fn()}
+        myStyle={store}
+        pickPicture={async () => [{ name: 'mine.png', data: fakePicture(4, 4, two) }]}
+      />,
+    );
+    click('draw-match-choose');
+    expect((await screen.findByTestId('draw-match-swatch-0')).getAttribute('aria-label')).toBe(
+      '#1428a0',
+    );
+    expect(screen.getByTestId('draw-match-swatch-1').getAttribute('aria-label')).toBe('#f0dc3c');
+    expect(screen.queryByTestId('draw-match-swatch-2')).toBeNull();
+    for (const index of [0, 5, 7]) {
+      expect([...(await variantColours(index))].sort()).toEqual(['20,40,160', '240,220,60']);
+    }
+    click('draw-match-keep');
+    expect(await screen.findByTestId('draw-match-kept')).toBeTruthy();
+    const stored = minecraftArt.parseArtStyle(main.file.text as string);
+    expect(stored.ok && stored.style.palettes).toEqual([['#1428a0', '#f0dc3c']]);
+    click('draw-match-clear');
+    expect(screen.queryByTestId('draw-match-swatch-0')).toBeNull();
+    expect((await variantColours(0)).size).toBeGreaterThan(2);
+  });
+
+  it('says so when the picture has no colours', async () => {
+    render(
+      <DrawPictureDialog
+        field={{ ...field, kinds: [...field.kinds] }}
+        target="t"
+        onPick={vi.fn()}
+        onClose={vi.fn()}
+        myStyle={null}
+        pickPicture={async () => [{ name: 'clear.png', data: fakePicture(1, 1, [0, 0, 0, 0]) }]}
+      />,
+    );
+    click('draw-match-choose');
+    expect((await screen.findByTestId('draw-match-error')).textContent).toContain(
+      'no colours to take',
+    );
+    expect(screen.queryByTestId('draw-match-keep')).toBeNull();
+  });
+});
+
 describe('the Draw button', () => {
+  it('reads "Draw again with my style" on a field holding a picture MSM drew', async () => {
+    const drawn = artLookPng({ recipe: 'bricks', colour: RUBY, detail: 'normal', seed: 6 });
+    expect(pictureDrawnByMsm(drawn)).toBe(drawn);
+    expect(
+      pictureDrawnByMsm(`data:image/png;base64,${Buffer.from(drawn).toString('base64')}`),
+    ).toEqual(drawn);
+    expect(pictureDrawnByMsm(new Uint8Array([1, 2, 3]))).toBeUndefined();
+    expect(pictureDrawnByMsm(undefined)).toBeUndefined();
+    render(
+      <DrawButton
+        testId="x-draw"
+        field={{ kinds: ['block'], width: 16, height: 16, name: 'ruby_bricks', colour: RUBY }}
+        target="t"
+        current={drawn}
+        onPick={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('x-draw').textContent).toBe(DRAW_AGAIN_BUTTON);
+    click('x-draw');
+    const dialog = await screen.findByTestId('draw-dialog');
+    expect(dialog.querySelector('h2')?.textContent).toBe(DRAW_AGAIN_WITH_MY_STYLE);
+    expect(screen.getByTestId('draw-again-note').textContent).toContain(
+      'leaning towards your style',
+    );
+    // The page starts at the picture's own seed, as described first.
+    expect(screen.getByTestId('draw-variation-0').dataset.seed).toBe('6');
+    expect(screen.getByTestId('draw-variation-0').dataset.role).toBe('described');
+  });
+
   it('reads "Draw it for me" on a block field and opens the dialog lazily', async () => {
     render(
       <DrawButton

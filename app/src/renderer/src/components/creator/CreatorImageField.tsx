@@ -273,6 +273,7 @@ export function CreatorImageField({
               target={parameter.label}
               field={drawFieldOf(parameter, aiName, colourHint)}
               routes={routes}
+              current={value === '' ? undefined : value}
               onPick={(picture) => {
                 const bytes = picture.pngs[0];
                 if (bytes === undefined) return;

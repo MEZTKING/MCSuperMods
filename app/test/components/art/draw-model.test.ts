@@ -1,31 +1,45 @@
 /**
  * The Draw dialog's model (B495, ADR 0092 D9, D10, D11; Blockloom only since ADR 0141 D5,
  * B963): the Blockloom recipes that fit a 16 by 16 block face, the guess from the field's name,
- * the field's finish, six seeds a page and New looks, the look's changes, the drawing itself
- * (the library's bytes), and the field a texture path asks for.
+ * the field's finish, eight seeds a page and New looks, the look's changes, the drawing itself
+ * (the library's bytes), and the field a texture path asks for; since B947 (ADR 0140 D2, D3,
+ * D6, D8) the eight variants of a plain page and a style page, likes and More like these, Match
+ * my picture's palette, the pick a like records and Draw again from a picture's note.
  */
 import {
   ART_RECIPE_INFO,
   type ArtRecipeInfo,
   artLookPng,
+  artVariantPng,
   BLOCKLOOM_RECIPE_IDS,
   blockloomDraws,
+  minecraftArt,
+  readArtNote,
 } from '@msm/plugin-library';
 import { describe, expect, it } from 'vitest';
 import { drawFieldForTexture } from '../../../src/renderer/src/components/art/DrawButton';
 import {
+  againFromNote,
+  type DrawOption,
   describes,
   drawOptions,
   drawPicture,
   drawReducer,
+  drawVariant,
   finishLabel,
   guessRecipe,
   hexToRgb,
   initialDrawState,
+  isLiked,
+  likedStyle,
   pageSeeds,
+  pageVariants,
   rgbToHex,
+  roleLabel,
   selectedSeed,
   THEME_SWATCHES,
+  VARIATIONS_PER_PAGE,
+  variantPick,
 } from '../../../src/renderer/src/components/art/draw-model';
 import {
   BLOCKLOOM_CANT_DRAW,
@@ -143,16 +157,17 @@ describe('looks, variations and New looks', () => {
     expect(THEME_SWATCHES.map((swatch) => swatch.word)).toContain('Frost');
   });
 
-  it('shows six seeds a page; New looks moves on by six and picks the first', () => {
-    expect(pageSeeds(0)).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(pageSeeds(1)).toEqual([6, 7, 8, 9, 10, 11]);
+  it('shows eight seeds a page; New looks moves on by eight and picks the first', () => {
+    expect(VARIATIONS_PER_PAGE).toBe(8);
+    expect(pageSeeds(0)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(pageSeeds(1)).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
     let state = initialDrawState(options);
     state = drawReducer(state, { type: 'select', index: 3 });
     expect(selectedSeed(state)).toBe(3);
     state = drawReducer(state, { type: 'new-looks' });
-    expect(selectedSeed(state)).toBe(6);
+    expect(selectedSeed(state)).toBe(8);
     state = drawReducer(state, { type: 'select', index: 9 });
-    expect(state.selected).toBe(5);
+    expect(state.selected).toBe(7);
   });
 
   it('forgets the finish and second colour when the recipe changes', () => {
@@ -197,6 +212,177 @@ describe('looks, variations and New looks', () => {
     expect(finishLabel('deep_slate')).toBe('Deep slate');
     expect(hexToRgb('#c41c34')).toEqual([196, 28, 52]);
     expect(hexToRgb('nope')).toBeNull();
+  });
+});
+
+const { addPick, emptyArtStyle, paletteFromPicture } = minecraftArt;
+
+/** The distinct opaque colours of RGBA pixels. */
+function coloursOf(rgba: Uint8Array): Set<string> {
+  const colours = new Set<string>();
+  for (let i = 0; i < rgba.length; i += 4) {
+    if ((rgba[i + 3] ?? 0) > 0) colours.add(`${rgba[i]},${rgba[i + 1]},${rgba[i + 2]}`);
+  }
+  return colours;
+}
+
+describe('eight variants, picks and Match my picture (ADR 0140 D2, D3, D6)', () => {
+  const options = drawOptions({ kinds: ['block'], width: 16, height: 16, name: 'bricks' });
+  const bricks = options.find((option) => option.id === 'bricks') as DrawOption;
+
+  it('draws a plain page as before: the first six are the six-a-page pictures, then two more', () => {
+    const state = initialDrawState(options, RUBY);
+    const variants = pageVariants(bricks, state);
+    expect(variants.map((variant) => variant.seed)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    for (const variant of variants) {
+      expect(variant.role).toBeUndefined();
+      expect(drawVariant(bricks, state, variant).pngs[0]).toEqual(
+        artLookPng({ recipe: 'bricks', colour: RUBY, detail: 'normal', seed: variant.seed }),
+      );
+    }
+    // A like records the look's own knobs at the variant's seed, and no palette of its own.
+    const pick = variantPick(bricks, variants[2] as (typeof variants)[number]);
+    expect(pick.recipe).toBe('bricks');
+    expect(pick.knobs.seed).toBe(2);
+    expect(pick.palette).toBeUndefined();
+  });
+
+  it('draws a style page with drawVariants: one as described, four near and three different', () => {
+    let style = emptyArtStyle();
+    for (let seed = 0; seed < 5; seed += 1) {
+      style = addPick(style, {
+        recipe: 'bricks',
+        knobs: { ...minecraftArt.lookKnobs({ recipe: 'bricks', colour: RUBY }), seed, grain: 90 },
+      });
+    }
+    const state = { ...initialDrawState(options, RUBY), basis: { kind: 'style' as const, style } };
+    const variants = pageVariants(bricks, state);
+    expect(variants.map((variant) => variant.role)).toEqual([
+      'described',
+      'near',
+      'near',
+      'near',
+      'near',
+      'different',
+      'different',
+      'different',
+    ]);
+    expect(variants.map((variant) => variant.seed)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    // The same look, page and style give the same eight pictures.
+    const again = pageVariants(bricks, state);
+    expect(again).toEqual(variants);
+    const first = drawVariant(bricks, state, variants[1] as (typeof variants)[number]);
+    expect(first.pngs[0]).toEqual(
+      artVariantPng({
+        recipe: 'bricks',
+        colour: RUBY,
+        detail: 'normal',
+        seed: 1,
+        knobs: variants[1]?.knobs,
+      }),
+    );
+    expect(readArtNote(first.pngs[0] as Uint8Array)).toMatchObject({
+      engine: 'blockloom',
+      knobs: variants[1]?.knobs,
+    });
+    expect(roleLabel('near', false)).toBe('Near my style');
+    expect(roleLabel('near', true)).toBe('Near what you liked');
+    expect(roleLabel('different', true)).toBe('Something different');
+  });
+
+  it('toggles likes, and More like these draws the next page around them only', () => {
+    let state = initialDrawState(options, RUBY);
+    const variants = pageVariants(bricks, state);
+    const liked = variantPick(bricks, variants[3] as (typeof variants)[number]);
+    expect(drawReducer(state, { type: 'more-like-these' })).toBe(state);
+    state = drawReducer(state, { type: 'like', pick: liked });
+    expect(isLiked(state, liked)).toBe(true);
+    state = drawReducer(state, { type: 'like', pick: liked });
+    expect(isLiked(state, liked)).toBe(false);
+    state = drawReducer(state, { type: 'like', pick: liked });
+    state = drawReducer(state, { type: 'select', index: 4 });
+    state = drawReducer(state, { type: 'more-like-these' });
+    expect(state.page).toBe(1);
+    expect(state.selected).toBe(0);
+    expect(state.basis).toEqual({ kind: 'style', style: likedStyle([liked]), more: true });
+    const next = pageVariants(bricks, state);
+    expect(next.map((variant) => variant.seed)).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(next[0]?.role).toBe('described');
+    // New looks goes back to a plain page unless given My style's snapshot.
+    expect(drawReducer(state, { type: 'new-looks' }).basis).toEqual({ kind: 'plain' });
+  });
+
+  it('matches a two-colour picture: every variant is drawn in its two colours', () => {
+    const picture = new Uint8Array(4 * 4 * 4);
+    for (let i = 0; i < 16; i += 1) {
+      picture.set(i % 2 === 0 ? [20, 40, 160, 255] : [240, 220, 60, 255], i * 4);
+    }
+    const palette = paletteFromPicture(picture, 4, 4);
+    expect(palette).toEqual(['#1428a0', '#f0dc3c']);
+    let state = initialDrawState(options, RUBY);
+    state = drawReducer(state, { type: 'palette', palette });
+    for (const variant of pageVariants(bricks, state)) {
+      expect(variant.palette).toEqual(palette);
+      const drawn = drawVariant(bricks, state, variant);
+      expect([...coloursOf(drawn.rgba[0] as Uint8Array)].sort()).toEqual(
+        ['20,40,160', '240,220,60'].sort(),
+      );
+      expect(variantPick(bricks, variant).palette).toEqual(palette);
+    }
+    // On a style page too.
+    const styled = { ...state, basis: { kind: 'style' as const, style: emptyArtStyle() } };
+    for (const variant of pageVariants(bricks, styled)) {
+      expect(coloursOf(drawVariant(bricks, styled, variant).rgba[0] as Uint8Array).size).toBe(2);
+    }
+    expect(drawReducer(state, { type: 'palette', palette: undefined }).palette).toBeUndefined();
+    expect(drawReducer(state, { type: 'palette', palette: [] }).palette).toBeUndefined();
+  });
+
+  it('starts Draw again from a picture note: knobs, seed and palette', () => {
+    const knobs = { ...minecraftArt.lookKnobs({ recipe: 'bricks', colour: RUBY }), seed: 5 };
+    const png = artVariantPng({
+      recipe: 'bricks',
+      colour: RUBY,
+      seed: 5,
+      knobs,
+      palette: ['#202020', '#c0c0c0'],
+    });
+    const again = againFromNote(readArtNote(png), options);
+    expect(again?.seed).toBe(5);
+    expect(again?.knobs).toEqual(readArtNote(png)?.engine === 'blockloom' ? knobs : undefined);
+    expect(again?.palette).toEqual(['#202020', '#c0c0c0']);
+    const state = initialDrawState(options, undefined, again);
+    expect(state.again?.seed).toBe(5);
+    expect(state.palette).toEqual(['#202020', '#c0c0c0']);
+    // The colour comes back in its hue (the note keeps no exact colour).
+    const [r, g, b] = state.colour;
+    expect(r).toBeGreaterThan(g);
+    expect(r).toBeGreaterThan(b);
+    // In the same colour, the described variant on a style page is the picture again.
+    const styled = {
+      ...state,
+      colour: RUBY,
+      basis: { kind: 'style' as const, style: emptyArtStyle() },
+    };
+    const [described] = pageVariants(bricks, styled);
+    expect(described?.seed).toBe(5);
+    expect(drawVariant(bricks, styled, described as NonNullable<typeof described>).pngs[0]).toEqual(
+      png,
+    );
+    // A picture without a note starts as a new drawing.
+    expect(againFromNote(undefined, options)).toBeUndefined();
+  });
+
+  it('reads an msm-art note of the earlier drawer in plain words', () => {
+    const classic = { engine: 'classic' as const, note: { recipe: 'bricks', seed: 3 } };
+    const again = againFromNote(classic, options);
+    expect(again?.option).toBe('bricks');
+    expect(again?.words).toBe(
+      "Drawn by MSM's earlier drawer: Bricks. Blockloom draws it again here.",
+    );
+    const door = againFromNote({ engine: 'classic', note: { recipe: 'door_bottom' } }, options);
+    expect(door?.option).toBeUndefined();
+    expect(door?.words).toBe(`Drawn by MSM's earlier drawer: door bottom. ${BLOCKLOOM_CANT_DRAW}`);
   });
 });
 

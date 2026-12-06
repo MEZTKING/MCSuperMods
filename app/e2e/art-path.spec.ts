@@ -156,13 +156,13 @@ test('art: Draw on a Block Studio row with Undo, New texture from a drawn block 
   await expect(dialog.getByRole('heading')).toContainText('Draw it for me');
   await dialog.getByTestId('draw-option-bricks').click();
   await expect(dialog.getByTestId('draw-option-bricks')).toHaveAttribute('aria-selected', 'true');
-  // New looks shows the next six seeds and chooses the first.
+  // New looks shows the next eight seeds and chooses the first (ADR 0140 D2).
   await expect(dialog.getByTestId('draw-variation-0')).toHaveAttribute('data-seed', '0');
   await dialog.getByTestId('draw-new-looks').click();
-  await expect(dialog.getByTestId('draw-variation-0')).toHaveAttribute('data-seed', '6');
+  await expect(dialog.getByTestId('draw-variation-0')).toHaveAttribute('data-seed', '8');
   await expect(dialog.getByTestId('draw-variation-0')).toHaveAttribute('aria-selected', 'true');
   const seed = await chooseVariation(dialog, 2);
-  expect(seed).toBe(8);
+  expect(seed).toBe(10);
   const colour = await dialogColour(dialog);
   await dialog.getByTestId('draw-use').click();
   await expect(dialog).toBeHidden();
@@ -276,7 +276,7 @@ test('art: "Draw it for me" on a Creator picture field, More options closed', as
   await expect(dialog.getByTestId('draw-finish')).toHaveCount(0);
   await expect(dialog.getByTestId('draw-accent')).toHaveCount(0);
   await expect(dialog.locator('[data-testid^="draw-detail-"]')).toHaveCount(0);
-  await expect(dialog.locator('[data-testid^="draw-variation-"]')).toHaveCount(6);
+  await expect(dialog.locator('[data-testid^="draw-variation-"]')).toHaveCount(8);
   await dialog.getByTestId('draw-swatch-moss').click();
   await expect(dialog.getByTestId('draw-swatch-moss')).toHaveAttribute('aria-pressed', 'true');
   const seed = await chooseVariation(dialog, 1);

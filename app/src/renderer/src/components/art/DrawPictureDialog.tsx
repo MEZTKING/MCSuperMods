@@ -1,36 +1,52 @@
 /**
- * The Draw dialog (ADR 0092 D9): **What is it?** (tiles of the recipes that fit the field, in
- * words with a thumbnail), **Colour** (a colour well, the ten Surprise me theme colours and
- * "The thing's colour" when the field knows it), **Second colour** where the recipe takes one,
- * **Finish**, **Detail** (Smooth, Normal, Rough) and six variations, with **New looks** for six
- * more and **Use this picture**. Plain by default (ADR 0130; title "Draw it for me"): Colour and
- * the variations, drawing what the field's name points at; What is it?, Second colour, Finish,
- * Detail and where the picture is saved are under **More options**. Since ADR 0141 (D5) the
- * dialog offers only the block pictures Blockloom draws (ADR 0135), each with **Describe it**;
- * the variations follow the words live. Everything is drawn on this machine by Blockloom: no
- * key, no internet. The picked picture goes to the field's `onPick`, which writes it as one undo
- * step; nothing but the PNG is kept.
+ * The Draw dialog (ADR 0092 D9, ADR 0140 D2, D3, D6, D8): **What is it?** (tiles of the recipes
+ * that fit the field, in words with a thumbnail), **Colour** (a colour well, the ten Surprise me
+ * theme colours and "The thing's colour" when the field knows it), **Second colour** where the
+ * recipe takes one, **Finish**, **Detail** (Smooth, Normal, Rough) and **eight** variants a page,
+ * each with **I like this**; **New looks** for eight more, **More like these** for eight around
+ * the liked ones, **Match my picture** (choose, drop or paste a picture: its colours, shown as
+ * swatches, are mapped onto the drawing; **Keep these colours in my style**) and **Use this
+ * picture**. Plain by default (ADR 0130; title "Draw it for me"): Colour, Describe it, Match my
+ * picture and the variants, drawing what the field's name points at; What is it?, Second colour,
+ * Finish, Detail and where the picture is saved are under **More options**. Since ADR 0141 (D5)
+ * the dialog offers only the block pictures Blockloom draws (ADR 0135), each with **Describe
+ * it**; the variants follow the words live. Everything is drawn on this machine by Blockloom: no
+ * key, no internet.
  *
- * This module is a lazy chunk: `DrawButton` imports it with `lazy()`.
+ * With My style off a page is the look as set at eight seeds (the first six are the pictures of
+ * the six-a-page dialog); with it on (or **Draw again with my style**, given `again`) a page is
+ * one as described, four near my style and three something different, each labelled in words.
+ * **I like this** records a pick in My style through `useMyStyle` (B946) and in this dialog's
+ * list for **More like these**. The picked picture goes to the field's `onPick`, which writes it
+ * as one undo step; nothing but the PNG (and its note) is kept in the project.
+ *
+ * This module is a lazy chunk: `DrawButton` imports it with `lazy()`, and it alone imports My
+ * style's hook and the taste functions.
  *
  * Test ids: `draw-dialog`, `draw-option-<id>`, `draw-colour`, `draw-swatch-<word>`,
  * `draw-swatch-thing`, `draw-accent`, `draw-accent-reset`, `draw-finish`,
- * `draw-detail-<level>`, `draw-variation-<n>`, `draw-new-looks`, `draw-use`, `draw-cancel`,
- * `draw-description`,
- * `draw-empty`, `draw-error`.
+ * `draw-detail-<level>`, `draw-variation-<n>` (its `data-seed` and `data-role`),
+ * `draw-role-<n>`, `draw-like-<n>`, `draw-new-looks`, `draw-more-like-these`, `draw-use`,
+ * `draw-cancel`, `draw-description`, `draw-match`, `draw-match-choose`,
+ * `draw-match-swatch-<n>`, `draw-match-keep`, `draw-match-kept`, `draw-match-clear`,
+ * `draw-match-error`, `draw-style-note`, `draw-again-note`, `draw-empty`, `draw-error`.
  *
  * @packageDocumentation
  */
 
-import type { ArtDetail } from '@msm/plugin-library';
+import { type ArtDetail, minecraftArt, readArtNote } from '@msm/plugin-library';
+import { Heart } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import { useId, useMemo, useReducer, useState } from 'react';
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { fieldClass } from '../NewElementDialog';
+import { decodePicture } from '../texture-editor/png-canvas';
 import { Button } from '../ui/Button';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
 import { MoreOptions } from '../ui/MoreOptions';
 import {
+  againFromNote,
   DETAIL_LABELS,
+  type DrawBasis,
   type DrawField,
   type DrawnPicture,
   type DrawOption,
@@ -39,19 +55,36 @@ import {
   drawOptions,
   drawPicture,
   drawReducer,
+  drawVariant,
   finishLabel,
   hexToRgb,
   initialDrawState,
-  pageSeeds,
+  isLiked,
+  PLAIN_BASIS,
+  pageVariants,
   pngUrl,
   rgbToHex,
-  selectedSeed,
+  roleLabel,
   THEME_SWATCHES,
+  variantPick,
 } from './draw-model';
 import { BLOCKLOOM_CANT_DRAW } from './drawable';
+import { type MyStyleStore, useMyStyle, windowMyStyleStore } from './use-my-style';
 
 /** The dialog's title. */
 export const DRAW_IT_FOR_ME = 'Draw it for me';
+
+/** The dialog's title and the button's words when the field's picture is drawn again. */
+export const DRAW_AGAIN_WITH_MY_STYLE = 'Draw again with my style';
+
+/** The largest edge of a picture Match my picture reads (its colours, not its detail). */
+const MATCH_EDGE = 256;
+
+/** A picture the user gave Match my picture. */
+interface GivenPicture {
+  readonly name: string;
+  readonly data: Uint8Array;
+}
 
 /** Props of {@link DrawPictureDialog}. */
 export interface DrawPictureDialogProps {
@@ -62,7 +95,7 @@ export interface DrawPictureDialogProps {
   /** Writes the picked picture (one undo step); rejects with a message when it cannot. */
   onPick(picture: DrawnPicture): Promise<void> | void;
   onClose(): void;
-  /** The title in place of "Draw a picture" / "Draw it for me" (the Mob Studio's skins). */
+  /** The title in place of "Draw it for me". */
   title?: string;
   /** The pick button's words in place of "Use this picture". */
   useLabel?: string;
@@ -71,6 +104,15 @@ export interface DrawPictureDialogProps {
    * offers **Make it with AI instead** when an image service has a key (ADR 0093, 2026-11-22).
    */
   alternative?: { label: string; testId: string; onChoose(): void };
+  /**
+   * **Draw again with my style** (ADR 0140 D8): the field's picture (PNG bytes); its note
+   * gives the look to start from, and the page leans towards My style.
+   */
+  again?: Uint8Array;
+  /** My style's store; by default the window's (`null`: none, as without the bridge). */
+  myStyle?: MyStyleStore | null;
+  /** **Choose picture…** of Match my picture; by default the app's file dialog. */
+  pickPicture?: () => Promise<readonly GivenPicture[]>;
 }
 
 const DETAILS: readonly ArtDetail[] = ['smooth', 'normal', 'rough'];
@@ -78,14 +120,52 @@ const DETAILS: readonly ArtDetail[] = ['smooth', 'normal', 'rough'];
 const CHECKER =
   'bg-[repeating-conic-gradient(#d8d8d8_0_25%,#b8b8b8_0_50%)] bg-[length:8px_8px] [image-rendering:pixelated]';
 
+const PICTURE_FILTERS = [
+  { name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'] },
+];
+
+/** The app's file dialog for a picture, or none without the bridge. */
+async function pickWithApp(): Promise<readonly GivenPicture[]> {
+  const dialogs = (
+    globalThis as {
+      msm?: {
+        dialogs?: {
+          pickFiles(opts: {
+            title: string;
+            filters?: { name: string; extensions: string[] }[];
+          }): Promise<GivenPicture[]>;
+        };
+      };
+    }
+  ).msm?.dialogs;
+  if (dialogs === undefined) return [];
+  return dialogs.pickFiles({ title: 'Match my picture', filters: PICTURE_FILTERS });
+}
+
+/** The picture files among dropped or pasted files. */
+function pictureFiles(files: readonly File[]): File[] {
+  return files.filter(
+    (file) => file.type.startsWith('image/') || /\.(png|jpe?g|gif|bmp|webp)$/i.test(file.name),
+  );
+}
+
 export function DrawPictureDialog(props: DrawPictureDialogProps) {
   const { field } = props;
   const options = useMemo(() => drawOptions(field), [field]);
-  const [state, dispatch] = useReducer(drawReducer, field.colour, (colour) =>
-    initialDrawState(options, colour),
+  const again = useMemo(
+    () =>
+      props.again === undefined ? undefined : againFromNote(readArtNote(props.again), options),
+    [props.again, options],
   );
+  const drawingAgain = props.again !== undefined;
+  const [state, dispatch] = useReducer(drawReducer, field.colour, (colour) =>
+    initialDrawState(options, colour, again),
+  );
+  const my = useMyStyle(props.myStyle === undefined ? windowMyStyleStore() : props.myStyle);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [matchError, setMatchError] = useState<string | null>(null);
+  const [kept, setKept] = useState(false);
   const colourId = useId();
   const accentId = useId();
   const finishId = useId();
@@ -93,25 +173,63 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
   const option = options.find((entry) => entry.id === state.option) ?? options[0];
   const { colour, detail } = state;
   const describing = describes(option, state.finish);
+  const leaning = drawingAgain || my.state.active;
 
-  // The variations follow the colour and the words as they change (ADR 0135 D6).
+  // The style a page leans towards: My style as it is when the page is made (a snapshot, so a
+  // like does not reshuffle the page), once it has loaded.
+  const styleBasis = (): DrawBasis =>
+    leaning ? { kind: 'style', style: my.state.style } : PLAIN_BASIS;
+  const settled = useRef(false);
+  useEffect(() => {
+    if (settled.current || my.state.status !== 'ready') return;
+    settled.current = true;
+    if (leaning) dispatch({ type: 'basis', basis: { kind: 'style', style: my.state.style } });
+  }, [my.state.status, leaning, my.state.style]);
+
+  // The variants follow the look, the words and the palette as they change (ADR 0135 D6); a
+  // like changes neither.
+  const { option: optionId, accent, finish, description, page, basis, palette } = state;
+  const drawnAgain = state.again;
+  const look = useMemo<DrawState>(
+    () => ({
+      option: optionId,
+      colour,
+      accent,
+      finish,
+      detail,
+      description,
+      page,
+      basis,
+      palette,
+      again: drawnAgain,
+      liked: [],
+      selected: 0,
+    }),
+    [optionId, colour, accent, finish, detail, description, page, basis, palette, drawnAgain],
+  );
   const variations = useMemo(
     () =>
       option === undefined
         ? []
-        : pageSeeds(state.page).map((seed) => {
-            const picture = drawPicture(option, state, seed);
-            return { seed, picture, url: pngUrl(picture.pngs[0] as Uint8Array) };
+        : pageVariants(option, look).map((variant) => {
+            const picture = drawVariant(option, look, variant);
+            return {
+              variant,
+              picture,
+              pick: variantPick(option, variant),
+              url: pngUrl(picture.pngs[0] as Uint8Array),
+            };
           }),
-    [option, state],
+    [option, look],
   );
 
   const use = async (): Promise<void> => {
-    if (option === undefined) return;
+    const chosen = variations[state.selected] ?? variations[0];
+    if (chosen === undefined) return;
     setSaving(true);
     setError(null);
     try {
-      await props.onPick(drawPicture(option, state, selectedSeed(state)));
+      await props.onPick(chosen.picture);
       props.onClose();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
@@ -120,8 +238,67 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
     }
   };
 
-  const title = props.title ?? DRAW_IT_FOR_ME;
+  const toggleLike = (pick: (typeof variations)[number]['pick']): void => {
+    const liked = isLiked(state, pick);
+    dispatch({ type: 'like', pick });
+    void my.store?.update((style) =>
+      liked ? minecraftArt.removePick(style, pick) : minecraftArt.addPick(style, pick),
+    );
+  };
+
+  /** Match my picture: the colours of the first picture given. */
+  const match = async (pictures: readonly GivenPicture[]): Promise<void> => {
+    const first = pictures[0];
+    if (first === undefined) return;
+    setMatchError(null);
+    setKept(false);
+    try {
+      const image = await decodePicture(first.data, MATCH_EDGE);
+      const colours = minecraftArt.paletteFromPicture(image.data, image.width, image.height);
+      if (colours.length === 0) {
+        setMatchError('That picture is see-through all over: it has no colours to take.');
+        return;
+      }
+      dispatch({ type: 'palette', palette: colours });
+    } catch (caught) {
+      setMatchError(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+  const matchFiles = (files: readonly File[]): void => {
+    const images = pictureFiles(files);
+    if (images.length === 0) return;
+    void Promise.all(
+      images.map(async (file) => ({
+        name: file.name,
+        data: new Uint8Array(await file.arrayBuffer()),
+      })),
+    ).then(match);
+  };
+  const choosePicture = async (): Promise<void> => {
+    try {
+      await match(await (props.pickPicture ?? pickWithApp)());
+    } catch (caught) {
+      setMatchError(caught instanceof Error ? caught.message : String(caught));
+    }
+  };
+
+  // Paste a picture while the dialog is open: Match my picture takes its colours.
+  const matchRef = useRef(matchFiles);
+  matchRef.current = matchFiles;
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent): void => {
+      const files = pictureFiles([...(event.clipboardData?.files ?? [])]);
+      if (files.length === 0) return;
+      event.preventDefault();
+      matchRef.current(files);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
+  const title = props.title ?? (drawingAgain ? DRAW_AGAIN_WITH_MY_STYLE : DRAW_IT_FOR_ME);
   const thing = field.colour;
+  const more = basis.kind === 'style' && basis.more === true;
   return (
     <DialogRoot
       open
@@ -141,6 +318,11 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
             Blockloom draws it here, without a key or the internet. You can paint over it
             afterwards.
           </p>
+          {again !== undefined && (
+            <p className="text-xs" data-testid="draw-again-note">
+              {again.words}
+            </p>
+          )}
           {option === undefined ? (
             <p className="text-sm" data-testid="draw-empty">
               {BLOCKLOOM_CANT_DRAW} Paint it or choose a picture instead.
@@ -216,34 +398,94 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
                   </span>
                 </div>
               )}
+              <MatchMyPicture
+                palette={state.palette}
+                kept={kept}
+                error={matchError}
+                canKeep={my.store !== null}
+                onChoose={() => void choosePicture()}
+                onDropFiles={matchFiles}
+                onKeep={() => {
+                  const colours = state.palette;
+                  if (colours === undefined) return;
+                  void my.store
+                    ?.update((style) => minecraftArt.keepPalette(style, colours))
+                    .then((ok) => setKept(ok));
+                }}
+                onClear={() => {
+                  setKept(false);
+                  setMatchError(null);
+                  dispatch({ type: 'palette', palette: undefined });
+                }}
+              />
+              {basis.kind === 'style' && (
+                <p className="text-xs text-muted" data-testid="draw-style-note">
+                  {more
+                    ? 'These are drawn around the pictures you liked here.'
+                    : my.state.picks > 0
+                      ? `Leaning towards your style (learned from ${my.state.picks} ${my.state.picks === 1 ? 'picture' : 'pictures'} you liked).`
+                      : 'Like the pictures you like: your style learns from them.'}
+                </p>
+              )}
               <div
-                className="grid grid-cols-3 gap-2 sm:grid-cols-6"
+                className="grid grid-cols-2 gap-2 sm:grid-cols-4"
                 role="listbox"
                 aria-label="Variations"
               >
-                {variations.map(({ seed, url, picture }, index) => (
-                  <button
-                    key={seed}
-                    type="button"
-                    role="option"
-                    aria-selected={state.selected === index}
-                    aria-label={`Variation ${index + 1}`}
-                    data-testid={`draw-variation-${index}`}
-                    data-seed={seed}
-                    className={`flex flex-col items-center gap-1 rounded border p-1.5 ${state.selected === index ? 'border-accent' : 'border-border'}`}
-                    onClick={() => dispatch({ type: 'select', index })}
-                  >
-                    <img
-                      alt=""
-                      src={url}
-                      className={`size-20 object-contain ${CHECKER}`}
-                      style={{ aspectRatio: `${picture.width} / ${picture.height}` }}
-                    />
-                    {picture.pngs.length > 1 && (
-                      <span className="text-[10px] text-muted">{picture.pngs.length} frames</span>
-                    )}
-                  </button>
-                ))}
+                {variations.map(({ variant, url, picture, pick }) => {
+                  const index = variant.index;
+                  const liked = isLiked(state, pick);
+                  const words =
+                    variant.role === undefined ? undefined : roleLabel(variant.role, more);
+                  return (
+                    <fieldset
+                      key={`${variant.seed}-${index}`}
+                      aria-label={`Variation ${index + 1}`}
+                      className={`m-0 flex min-w-0 flex-col items-center gap-1 rounded border p-1.5 ${state.selected === index ? 'border-accent' : 'border-border'}`}
+                    >
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={state.selected === index}
+                        aria-label={
+                          words === undefined
+                            ? `Variation ${index + 1}`
+                            : `Variation ${index + 1}: ${words}`
+                        }
+                        data-testid={`draw-variation-${index}`}
+                        data-seed={variant.seed}
+                        data-role={variant.role ?? 'plain'}
+                        className="flex flex-col items-center gap-1"
+                        onClick={() => dispatch({ type: 'select', index })}
+                      >
+                        <img
+                          alt=""
+                          src={url}
+                          className={`size-20 object-contain ${CHECKER}`}
+                          style={{ aspectRatio: `${picture.width} / ${picture.height}` }}
+                        />
+                        {words !== undefined && (
+                          <span
+                            className="text-[10px] text-muted"
+                            data-testid={`draw-role-${index}`}
+                          >
+                            {words}
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={liked}
+                        data-testid={`draw-like-${index}`}
+                        className={`flex items-center gap-1 rounded px-1 text-[11px] ${liked ? 'text-accent' : 'text-muted'}`}
+                        onClick={() => toggleLike(pick)}
+                      >
+                        <Heart size={11} aria-hidden fill={liked ? 'currentColor' : 'none'} />
+                        <span>I like this</span>
+                      </button>
+                    </fieldset>
+                  );
+                })}
               </div>
             </>
           )}
@@ -330,16 +572,29 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
               {error}
             </p>
           )}
-          <div className="flex justify-end gap-1.5">
+          <div className="flex flex-wrap justify-end gap-1.5">
             {option !== undefined && (
-              <Button
-                data-testid="draw-new-looks"
-                className="mr-auto"
-                disabled={saving}
-                onClick={() => dispatch({ type: 'new-looks' })}
-              >
-                New looks
-              </Button>
+              <span className="mr-auto flex gap-1.5">
+                <Button
+                  data-testid="draw-new-looks"
+                  disabled={saving}
+                  onClick={() => dispatch({ type: 'new-looks', basis: styleBasis() })}
+                >
+                  New looks
+                </Button>
+                <Button
+                  data-testid="draw-more-like-these"
+                  disabled={saving || state.liked.length === 0}
+                  title={
+                    state.liked.length === 0
+                      ? 'Choose I like this on one or more pictures first.'
+                      : undefined
+                  }
+                  onClick={() => dispatch({ type: 'more-like-these' })}
+                >
+                  More like these
+                </Button>
+              </span>
             )}
             {props.alternative !== undefined && (
               <Button
@@ -368,6 +623,79 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
 }
 
 export default DrawPictureDialog;
+
+/**
+ * **Match my picture** (ADR 0140 D6): choose, drop or paste a picture of your own; its colours
+ * (up to eight, darkest first) are shown as swatches and mapped onto every variant. The picture
+ * itself is not kept.
+ */
+function MatchMyPicture(props: {
+  palette: DrawState['palette'];
+  kept: boolean;
+  error: string | null;
+  canKeep: boolean;
+  onChoose(): void;
+  onDropFiles(files: readonly File[]): void;
+  onKeep(): void;
+  onClear(): void;
+}) {
+  const { palette } = props;
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a drop target; Choose picture… is the keyboard path
+    <div
+      className="flex flex-wrap items-center gap-1.5 rounded border border-dashed border-border p-1.5"
+      data-testid="draw-match"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        props.onDropFiles([...event.dataTransfer.files]);
+      }}
+    >
+      <span className="text-sm font-medium">Match my picture</span>
+      <Button data-testid="draw-match-choose" onClick={props.onChoose}>
+        Choose picture…
+      </Button>
+      {palette === undefined ? (
+        <span className="text-xs text-muted">
+          Or drop or paste one: Blockloom draws in its colours.
+        </span>
+      ) : (
+        <>
+          <ul className="m-0 flex list-none gap-0.5 p-0" aria-label="The picture's colours">
+            {palette.map((hex, index) => (
+              <li
+                key={hex}
+                title={hex}
+                aria-label={hex}
+                data-testid={`draw-match-swatch-${index}`}
+                className="size-4 rounded-sm border border-border"
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+          </ul>
+          {props.canKeep &&
+            (props.kept ? (
+              <span className="text-xs text-muted" data-testid="draw-match-kept">
+                Kept in your style.
+              </span>
+            ) : (
+              <Button data-testid="draw-match-keep" onClick={props.onKeep}>
+                Keep these colours in my style
+              </Button>
+            ))}
+          <Button data-testid="draw-match-clear" onClick={props.onClear}>
+            Its own colours
+          </Button>
+        </>
+      )}
+      {props.error !== null && (
+        <span role="alert" className="text-xs text-error" data-testid="draw-match-error">
+          {props.error}
+        </span>
+      )}
+    </div>
+  );
+}
 
 /** **What is it?**: a tile per recipe that fits the field (drawn while More options is open). */
 function WhatIsIt(props: {

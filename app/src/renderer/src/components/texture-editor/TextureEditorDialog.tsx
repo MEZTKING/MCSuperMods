@@ -351,6 +351,7 @@ export function TextureEditorDialog(props: TextureEditorDialogProps) {
                   target={props.name}
                   field={drawFieldForTexture(props.name, image.width, image.height)}
                   routes={routes}
+                  current={props.bytes ?? undefined}
                   onPick={takeDrawnPicture}
                   ai={{
                     defaultPrompt: defaultPrompt(props.name, aiStyle),

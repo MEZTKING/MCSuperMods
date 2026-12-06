@@ -16,7 +16,7 @@
  */
 
 import { Palette } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import type { AiPictureStyle } from '../../../../shared/ai-pictures';
 import { aiPicturesReady, useAiPictures } from '../ai-pictures/ai-pictures-host';
 import { MAKE_IT_WITH_AI } from '../ai-pictures/MakeWithAiButton';
@@ -25,17 +25,56 @@ import type { AiPictureShape } from '../ai-pictures/shapes';
 import { useMinecraftTextures } from '../mc-textures/host';
 import { START_FROM_MINECRAFT } from '../mc-textures/StartFromMinecraftButton';
 import { Button } from '../ui/Button';
+import type { DrawPictureDialogProps } from './DrawPictureDialog';
 import type { DrawnPicture } from './draw-model';
 import { cantDrawWords, type DrawField, drawable } from './drawable';
 
 export { BLOCKLOOM_CANT_DRAW, cantDrawWords, drawable } from './drawable';
 
 /** The Draw dialog, loaded on first use (for callers that open it without the button). */
-export const LazyDrawPictureDialog = lazy(() => import('./DrawPictureDialog'));
+export const LazyDrawPictureDialog = lazy(() => loadDrawPictureDialog());
+
+let dialogModule: Promise<typeof import('./DrawPictureDialog')> | null = null;
+
+/**
+ * The Draw dialog's module once loaded: rendered directly, without a Suspense boundary, so
+ * React does not hold the dialog back (it throttles a boundary's reveal by about 300 ms).
+ */
+let loadedDialog: typeof import('./DrawPictureDialog') | null = null;
+
+/**
+ * Loads the Draw dialog's chunk once. The button starts it when the pointer or the focus
+ * reaches it, so the eight variants are drawn at once on the click (ADR 0140 D13); a failed
+ * load is tried again on the next use.
+ */
+export function loadDrawPictureDialog(): Promise<typeof import('./DrawPictureDialog')> {
+  if (dialogModule === null) {
+    dialogModule = import('./DrawPictureDialog').then(
+      (module) => {
+        loadedDialog = module;
+        return module;
+      },
+      (error: unknown) => {
+        dialogModule = null;
+        throw error;
+      },
+    );
+  }
+  return dialogModule;
+}
+
+const preloadDialog = (): void => {
+  void loadDrawPictureDialog().catch(() => {});
+};
 const DrawPictureDialog = LazyDrawPictureDialog;
 
 /** The button's words. */
 export const DRAW_IT_FOR_ME_BUTTON = 'Draw it for me';
+/**
+ * The button's words on a field whose picture MSM drew (its PNG carries a drawing note, ADR
+ * 0140 D7, D8; or an `msm-art` note, ADR 0141 D9).
+ */
+export const DRAW_AGAIN_BUTTON = 'Draw again with my style';
 export const MAKE_IT_WITH_AI_INSTEAD = 'Make it with AI instead';
 /** The words of the routes a field may still have when it cannot be drawn (ADR 0141 D3). */
 export const CHOOSE_PICTURE_ROUTE = 'Choose picture…';
@@ -100,6 +139,56 @@ export interface DrawButtonProps {
    * "Choose picture…"), named in the sentence a field Blockloom cannot draw shows.
    */
   routes?: readonly string[];
+  /**
+   * The picture the field holds now (PNG bytes or a `data:` URL), when it has one: a picture
+   * MSM drew (its PNG carries a drawing note) turns the button into **Draw again with my style**
+   * (ADR 0140 D8), which opens the dialog on that picture's look, leaning towards My style.
+   */
+  current?: Uint8Array | string | undefined;
+}
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** The `tEXt` keywords of a drawing's note (`blockloom`; `msm-art` of MSM's earlier drawer). */
+const NOTE_KEYWORDS = new Set(['blockloom', 'msm-art']);
+
+/** PNG bytes of a `data:` URL, or `undefined` for anything but a base64 PNG. */
+function bytesOfDataUrl(url: string): Uint8Array | undefined {
+  const match = /^data:image\/png;base64,(.*)$/s.exec(url);
+  if (match === null) return undefined;
+  try {
+    return Uint8Array.from(atob(match[1] as string), (ch) => ch.charCodeAt(0));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The field's picture when MSM drew it: PNG bytes with a `blockloom` or `msm-art` `tEXt` note
+ * (only the chunk headers are read; the Draw dialog reads the note itself), else `undefined`.
+ */
+export function pictureDrawnByMsm(
+  current: Uint8Array | string | undefined,
+): Uint8Array | undefined {
+  const png = typeof current === 'string' ? bytesOfDataUrl(current) : current;
+  if (png === undefined || png.length < 8) return undefined;
+  if (PNG_SIGNATURE.some((byte, i) => png[i] !== byte)) return undefined;
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  let at = 8;
+  while (at + 12 <= png.length) {
+    const length = view.getUint32(at);
+    const type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    if (type === 'IEND' || at + 12 + length > png.length) break;
+    if (type === 'tEXt') {
+      const data = png.subarray(at + 8, at + 8 + length);
+      const nul = data.indexOf(0);
+      if (nul > 0 && NOTE_KEYWORDS.has(String.fromCharCode(...data.subarray(0, nul)))) {
+        return png;
+      }
+    }
+    at += 12 + length;
+  }
+  return undefined;
 }
 
 /**
@@ -156,6 +245,7 @@ export function DrawButton(props: DrawButtonProps) {
   const [aiOpen, setAiOpen] = useState(false);
   const host = useAiPictures();
   const offer = props.ai !== undefined && host !== null && aiPicturesReady(host.status);
+  const again = useMemo(() => pictureDrawnByMsm(props.current), [props.current]);
   if (!drawable(props.field)) {
     return (
       <CantDrawNote
@@ -165,6 +255,25 @@ export function DrawButton(props: DrawButtonProps) {
       />
     );
   }
+  const dialogProps: DrawPictureDialogProps = {
+    field: props.field,
+    target: props.target,
+    onPick: props.onPick,
+    onClose: () => setOpen(false),
+    ...(again === undefined ? {} : { again }),
+    ...(offer
+      ? {
+          alternative: {
+            label: MAKE_IT_WITH_AI_INSTEAD,
+            testId: `${props.testId}-ai-instead`,
+            onChoose: () => {
+              setOpen(false);
+              setAiOpen(true);
+            },
+          },
+        }
+      : {}),
+  };
   return (
     <>
       <Button
@@ -172,33 +281,21 @@ export function DrawButton(props: DrawButtonProps) {
         className={props.className}
         disabled={props.disabled}
         title={props.title ?? 'Let Blockloom draw this block picture'}
+        onPointerEnter={preloadDialog}
+        onFocus={preloadDialog}
         onClick={() => setOpen(true)}
       >
         <Palette size={12} aria-hidden />
-        {DRAW_IT_FOR_ME_BUTTON}
+        {again === undefined ? DRAW_IT_FOR_ME_BUTTON : DRAW_AGAIN_BUTTON}
       </Button>
-      {open && (
-        <Suspense fallback={null}>
-          <DrawPictureDialog
-            field={props.field}
-            target={props.target}
-            onPick={props.onPick}
-            onClose={() => setOpen(false)}
-            {...(offer
-              ? {
-                  alternative: {
-                    label: MAKE_IT_WITH_AI_INSTEAD,
-                    testId: `${props.testId}-ai-instead`,
-                    onChoose: () => {
-                      setOpen(false);
-                      setAiOpen(true);
-                    },
-                  },
-                }
-              : {})}
-          />
-        </Suspense>
-      )}
+      {open &&
+        (loadedDialog === null ? (
+          <Suspense fallback={null}>
+            <DrawPictureDialog {...dialogProps} />
+          </Suspense>
+        ) : (
+          <loadedDialog.DrawPictureDialog {...dialogProps} />
+        ))}
       {aiOpen && host !== null && props.ai !== undefined && (
         <MakeWithAiDialog
           host={host}

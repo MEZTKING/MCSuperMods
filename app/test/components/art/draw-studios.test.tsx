@@ -114,7 +114,7 @@ describe('Draw… on a Block Studio texture slot', () => {
     const asset = call?.items.find((item) => item.op === 'asset')?.asset;
     expect(asset?.path).toBe('textures/block/thing_all.png');
     expect(asset?.bytes).toEqual(
-      artLookPng({ recipe: 'leaves', colour: RUBY, detail: 'normal', seed: 8 }),
+      artLookPng({ recipe: 'leaves', colour: RUBY, detail: 'normal', seed: 10 }),
     );
     expect((data() as { textures?: Json }).textures).toEqual({ all: 'demo:block/thing_all' });
     expect(assetsOf(stack)).toContain('textures/block/thing_all.png');
