@@ -1170,7 +1170,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [x] B788 part 1 The app's Paper runtime loader (wave C2; Opus, medium)
 - [x] B787 part 2 The tool with an exported plugin, and the workflow's server steps (wave C2, after B783 and B786; Opus, medium)
 - [ ] B784 Paper runtime 2: the games extras (wave C3; Opus, high)
-- [ ] B788 part 2 Export as a Paper plugin in the app, the settings' controls (wave C3; Opus, medium)
+- [x] B788 part 2 Export as a Paper plugin in the app, the settings' controls (wave C3; Opus, medium)
 - [ ] B789 Play my game on a local Paper server (wave C3; Opus, medium)
 - [ ] B790 The games' parity on Paper: the 40 community checks (wave C4; Opus, high)
 - [ ] B791 e2e, guide, AI helper lines and changelog (wave C4)
