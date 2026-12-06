@@ -159,7 +159,7 @@ describe('Catalogue', () => {
     show({ game: GAME });
     expect((screen.getByTestId('catalogue-empty-game') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId('catalogue-has-game').textContent).toContain(
-      'Make this starts a new mod',
+      'Make this asks whether to add the new game to this mod',
     );
   });
 

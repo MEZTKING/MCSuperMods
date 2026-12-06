@@ -101,7 +101,7 @@ describe('the six steps', () => {
       elementId: 'msm_examples:blossom_isles/island',
       pointer: null,
     });
-    expect(step(BLOSSOM, 'story').stateWords).toBe('No goals or dialogs yet.');
+    expect(step(BLOSSOM, 'story').stateWords).toBe('No stories, goals or dialogs yet.');
   });
 
   it('a Bed Wars-style game: the lobby sets the start and adventure mode', () => {

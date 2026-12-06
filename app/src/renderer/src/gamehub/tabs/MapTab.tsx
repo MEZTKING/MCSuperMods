@@ -26,7 +26,7 @@ import { TabIntro } from './shared/TabIntro';
 /** The "Map" tab. */
 export function MapTab() {
   const hub = useHub();
-  const steps = useMemo(() => mapSteps(hub.project), [hub.project]);
+  const steps = useMemo(() => mapSteps(hub.project, hub.game), [hub.project, hub.game]);
   const progress = mapProgress(steps);
   // The thing a button of this tab opened: its Studio shows beside the list while selected.
   const [opened, setOpened] = useState<string | null>(null);

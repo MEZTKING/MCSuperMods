@@ -10,6 +10,10 @@
  * take the area's place while it is shown (the mod's files come back with **Back to my mod**,
  * `TryItView.tsx`), and its round is played by its type's round script.
  *
+ * B889: a round of a game that plays a match (Duels's best of three) is watched to the match's
+ * end; a main lobby's visit (`main-lobby`) is played by `MainLobbyRun`: practice players arrive,
+ * choose a game the main lobby's way, play its round and come back.
+ *
  * @packageDocumentation
  */
 
@@ -17,6 +21,7 @@ import { createEmptyProject } from '@msm/core';
 import type { ExampleProject, Project, Target } from '@msm/plugin-api';
 import { useEffect, useRef } from 'react';
 import { mainLobbyOf, RoundPlayer, roundFactsOf, roundScriptFor } from '../gamehub/rounds';
+import { MainLobbyRun } from '../gamehub/rounds/main-lobby';
 import { bundlePreviewProject } from '../preview/bundle-source';
 import { type ExampleFilesDeps, exampleFiles } from '../showcase/example-files';
 import { SHOWCASE_NAMESPACE } from '../showcase/namespace';
@@ -57,7 +62,7 @@ export function usePlayRequest(
 ): void {
   const request = useTryItStore((state) => state.playRequest);
   const example = useTryItStore((state) => state.example);
-  const round = useRef<RoundPlayer | null>(null);
+  const round = useRef<Watched | null>(null);
   // Whether the round being watched is an example's (B890).
   const exampleRound = useRef(false);
   useEffect(() => {
@@ -98,7 +103,11 @@ export function usePlayRequest(
       );
       return;
     }
-    round.current = watchRound(area, gamesProjectOf(project).elements, request.gameId);
+    const elements = gamesProjectOf(project).elements;
+    round.current =
+      request.kind === 'main-lobby'
+        ? watchMainLobby(area, elements, request.lobbyId, request.pick)
+        : watchRound(area, elements, request.gameId);
     exampleRound.current = false;
     onChanged();
   }, [request, area]);
@@ -122,9 +131,49 @@ export function usePlayRequest(
   useEffect(() => () => round.current?.stop(), []);
 }
 
+/** What is being watched: a round, or (B889) a main lobby's visit. */
+interface Watched {
+  readonly done: boolean;
+  afterTick(): void;
+  stop(): void;
+}
+
+/**
+ * Starts a main lobby's visit (B889) on `area`: the practice players replaced, the `pick`-th
+ * game chosen the main lobby's way; the visit, or `null` when the mod has no such main lobby.
+ */
+function watchMainLobby(
+  area: TryItArea,
+  elements: Parameters<typeof roundFactsOf>[0],
+  lobbyId: string,
+  pick: number | undefined,
+): MainLobbyRun | null {
+  const source = area.source;
+  const lobby = mainLobbyOf(elements);
+  const element = elements.find((one) => one.id === lobbyId);
+  const spawn = (element?.data as { spawn?: unknown } | undefined)?.spawn;
+  if (
+    lobby === undefined ||
+    lobby.id !== lobbyId ||
+    !Array.isArray(spawn) ||
+    spawn.length !== 3 ||
+    !spawn.every((part) => typeof part === 'number')
+  ) {
+    source.log.info('This main lobby cannot be played here yet.');
+    return null;
+  }
+  source.practice.removeAll();
+  const run = new MainLobbyRun(source, lobby, spawn as [number, number, number], {
+    ...(pick === undefined ? {} : { pick }),
+  });
+  run.begin();
+  return run;
+}
+
 /**
  * Starts watching the round of the game `gameId` of `elements` on `area` (its type's round
- * script, the practice players replaced), or says there is none; the player, or `null`.
+ * script, the practice players replaced; a match to its end, B889), or says there is none; the
+ * player, or `null`.
  */
 function watchRound(
   area: TryItArea,
@@ -140,7 +189,7 @@ function watchRound(
   }
   source.practice.removeAll();
   // B882: a main lobby's pads and menu for the choose_game step, when Try it has one.
-  const player = new RoundPlayer(source, script, facts, mainLobbyOf(elements));
+  const player = new RoundPlayer(source, script, facts, mainLobbyOf(elements), { match: true });
   player.begin();
   return player;
 }

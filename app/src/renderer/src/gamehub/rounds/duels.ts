@@ -8,6 +8,10 @@
  * in round 3 Ann knocks Sam out again, and Ann wins the match 2 to 1. Cid, who came late, is not
  * in the match: its two players stay until it is over.
  *
+ * B889: {@link DUELS_ROUND} also gives the later rounds' steps (`laterRound`), so the runner's
+ * match mode (`RoundPlayer` with `match`, as **Watch a round** plays it) goes on to the match's
+ * end on its own.
+ *
  * The match's own words are read back from what the game said (`series`'s lines: "Round 2 of 3
  * of the match", "Ann has won 1 of the 2 rounds needed.", "Ann won the match of Duels!"; and
  * `kit_choice`'s: "You will play with the Bow kit.") by {@link matchOf}, for the live views.
@@ -87,6 +91,7 @@ export const DUELS_ROUND: RoundScript = {
     });
     return steps;
   },
+  laterRound: (_facts, round) => laterSteps(round),
 };
 
 /** The rounds after the first: who knocks whom out, a script each, begun once the round plays. */
@@ -95,17 +100,23 @@ const LATER_ROUNDS: readonly { readonly winner: string; readonly loser: string }
   { winner: ANN, loser: SAM },
 ];
 
-function laterRound(round: (typeof LATER_ROUNDS)[number]): RoundScript {
-  return {
-    ...DUELS_ROUND,
-    steps: () => [
-      {
-        at: FIGHT,
-        action: { do: 'knock_out', who: round.loser, by: round.winner },
-        caption: `${round.winner} knocks ${round.loser} out`,
-      },
-    ],
-  };
+/** The steps of the match's round `round` (2 on), from the moment it plays. */
+function laterSteps(round: number): readonly RoundScriptStep[] | undefined {
+  const later = LATER_ROUNDS[round - 2];
+  return later === undefined
+    ? undefined
+    : [
+        {
+          at: FIGHT,
+          action: { do: 'knock_out', who: later.loser, by: later.winner },
+          caption: `${later.winner} knocks ${later.loser} out`,
+        },
+      ];
+}
+
+function laterRound(round: number): RoundScript {
+  const { laterRound: _later, ...rest } = DUELS_ROUND;
+  return { ...rest, steps: () => laterSteps(round) ?? [] };
 }
 
 /** A match played: its rounds, every line said, and what {@link matchOf} reads from them. */
@@ -152,7 +163,7 @@ export function playDuelMatch(
   };
   try {
     playOne(DUELS_ROUND);
-    for (const round of LATER_ROUNDS) {
+    for (let round = 2; round < LATER_ROUNDS.length + 2; round += 1) {
       // Through the ending and the pause, to the moment the next round plays.
       while (left() > 0 && !over() && state() !== ROUND_STATES.playing) source.tick();
       if (over() || left() <= 0) break;

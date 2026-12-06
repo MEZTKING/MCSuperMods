@@ -70,7 +70,8 @@ export function ThingsTab({
   const hub = useHub();
   const chosenKey = useHubStore((state) => state.chosen[tab]);
   const choose = useHubStore((state) => state.choose);
-  const groups = useMemo(() => hubGroups(hub.project, tab), [hub.project, tab]);
+  // B889: the game's own parts are the chosen game's.
+  const groups = useMemo(() => hubGroups(hub.project, tab, hub.game), [hub.project, tab, hub.game]);
   const shown = shownItem(groups, chosenKey, hub.selectedId, hub.selectedPointer);
   const listRef = useRef<HTMLElement>(null);
 

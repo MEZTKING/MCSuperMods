@@ -183,6 +183,12 @@ const GAME_KITS_CATEGORY = 'Game kits';
 /** The story kind (ADR 0132 batch 2, B742). */
 const STORY_KIND = 'msm:story';
 
+/** The main lobby's kind (ADR 0132 D10; B886, its example B889). */
+const MAIN_LOBBY_KIND = 'msm:main_lobby';
+
+/** The game's kind (ADR 0132). */
+const GAME_KIND = 'msm:game';
+
 /**
  * The per-kind examples of the six games kinds (ADR 0113 D2 to D7): a world setup, a one block,
  * a team, an objective, a timer and an area; and of the story (ADR 0132 batch 2, B742; its example
@@ -497,6 +503,92 @@ export const gameKindExamples: readonly ExampleProject[] = Object.freeze([
               to: [34, 66, 34],
             },
             'The area the second step waits for: a box round the old well, from 30 60 30 to 34 66 34.',
+          ),
+        ],
+        assets: [],
+      };
+    },
+  }),
+  defineExample({
+    id: 'example_msm_main_lobby',
+    title: 'Game night: two games to choose from',
+    description:
+      'A place where players arrive and choose between two games by walking onto a pad; after a round everyone comes back to choose again.',
+    kind: MAIN_LOBBY_KIND,
+    category: GAME_KITS_CATEGORY,
+    tags: ['several games', 'pads', 'choose', 'game night'],
+    build: ({ namespace }) => {
+      const tag = rl(namespace, 'example_tag');
+      const race = rl(namespace, 'example_dash');
+      const tagPad = rl(namespace, 'example_main_lobby/pad_tag');
+      const racePad = rl(namespace, 'example_main_lobby/pad_dash');
+      const lobbyId = rl(namespace, 'example_main_lobby');
+      // `behind` is what the main lobby's expander writes from its list; it is written here too
+      // so the saved games already say so (the function checker reads the saved project).
+      const game = (name: string, spawn: [number, number, number]): Json => ({
+        type: 'custom',
+        name,
+        behind: lobbyId,
+        players: { min: 1, max: 16 },
+        round: {
+          kind: 'rounds',
+          start: 'enough_players',
+          countdown: 5,
+          length: 120,
+          win: [{ type: 'timer_ends', winner: 'still_in' }],
+          after: 'lobby',
+        },
+        lobby: { spawn, teams: 'none' },
+        mechanics: [],
+      });
+      const pad = (name: string, x: number): Json => ({
+        name,
+        dimension: 'minecraft:overworld',
+        from: [x, 64, 4],
+        to: [x + 2, 64, 6],
+      });
+      return {
+        elements: [
+          element(
+            tag,
+            GAME_KIND,
+            game('Tag', [64, 64, 0]),
+            'The first game: rounds of two minutes, played from its own lobby 64 blocks east of the main lobby.',
+          ),
+          element(
+            race,
+            GAME_KIND,
+            game('Dash', [128, 64, 0]),
+            'The second game, the same way, from its own lobby 128 blocks east.',
+          ),
+          element(
+            tagPad,
+            GAME_KINDS.area,
+            pad('Pad of Tag', -4),
+            'Tag’s pad: three by three blocks west of the spawn.',
+          ),
+          element(
+            racePad,
+            GAME_KINDS.area,
+            pad('Pad of Dash', 2),
+            'Dash’s pad: three by three blocks east of the spawn.',
+          ),
+          element(
+            lobbyId,
+            MAIN_LOBBY_KIND,
+            {
+              name: 'Game night',
+              spawn: [0, 64, 0],
+              games: [
+                { game: tag, icon: 'minecraft:feather', pad: tagPad },
+                { game: race, icon: 'minecraft:leather_boots', pad: racePad },
+              ],
+              choose: 'walk',
+              after_round: 'back_here',
+              board: { title: 'Game night' },
+              welcome: 'Walk onto a game’s pad to choose it.',
+            },
+            `A main lobby: players arrive at 0 64 0, and the pad with the most players on it after 10 seconds starts its game; one game plays at a time and the other waits. After a round everyone comes back here to choose again, and the board on the sidebar shows each game's players. MSM writes each game's behind from this list, and it all lowers to plain data pack files under msm_games/main_lobby/.`,
           ),
         ],
         assets: [],

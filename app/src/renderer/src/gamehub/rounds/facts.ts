@@ -121,7 +121,8 @@ export function splitId(id: string): { readonly namespace: string; readonly path
     : { namespace: id.slice(0, at), path: id.slice(at + 1) };
 }
 
-const dotted = (path: string): string => path.replaceAll('/', '.');
+/** A path with `/` as `.`, as the games plugin names holders and tags. */
+export const dotted = (path: string): string => path.replaceAll('/', '.');
 
 /** A team's (or objective's) scoreboard name: `<ns>.<path>` with `/` as `.`. */
 export const teamName = (id: string): string => {

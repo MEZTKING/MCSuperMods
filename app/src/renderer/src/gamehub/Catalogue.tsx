@@ -161,8 +161,8 @@ export function Catalogue() {
       </div>
       {hasGame && (
         <p className="text-muted text-sm" data-testid="catalogue-has-game">
-          Your mod has a game already, and a mod holds one game. Make this starts a new mod for the
-          game you pick.
+          Your mod has a game already. Make this asks whether to add the new game to this mod, where
+          players choose between them in a main lobby, or to start a new mod for it.
         </p>
       )}
       <div

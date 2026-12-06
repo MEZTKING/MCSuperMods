@@ -51,6 +51,11 @@ export interface HubActions {
    * the mod; shown on the cards whose type has an example.
    */
   readonly onTryGameType?: (starterId: string, exampleId: string) => void;
+  /**
+   * B889: plays a main lobby's visit in Try it with practice players (they choose a game, play
+   * its round and come back); the hub provides it beside **Watch a round**.
+   */
+  readonly onWatchMainLobby?: (lobbyId: string) => void;
 }
 
 /**
@@ -71,7 +76,10 @@ export interface HubLibrary {
 export interface HubContextValue {
   /** The open mod, or `null` (the hub then shows its empty states). */
   readonly project: Project | null;
-  /** The mod's game (`msm:game`, one per mod), or `null`. */
+  /**
+   * The game the tabs show (`msm:game`): the mod's only game, or (B889) the one chosen in the
+   * row of games of a mod with several; `null` when the mod has none.
+   */
   readonly game: Element | null;
   /** The thing whose Studio {@link studio} shows, or `null`. */
   readonly selectedId: string | null;

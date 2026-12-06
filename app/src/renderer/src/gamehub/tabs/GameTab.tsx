@@ -5,13 +5,61 @@
  * why line is shown; its **New here?** is the Game Studio's own, written for the game's type.
  * When another thing is shown (a kit opened from the game), **Back to my game** returns.
  *
+ * B889: with several games the tab shows the one chosen in the hub's row of games. A mod with a
+ * world setup or a magic block and no game gets **Turn this into a game** above the catalogue
+ * (E6; {@link TurnIntoGame}): it adds the endless game Skyblock's and One block's flows add.
+ *
  * @packageDocumentation
  */
 
-import { ArrowLeft } from 'lucide-react';
+import type { ResourceLocation } from '@msm/core';
+import { ArrowLeft, Wand2 } from 'lucide-react';
+import { useMemo } from 'react';
 import { buttonClass } from '../../components/ui/Button';
+import { useBlocksItemsStudioHost } from '../../studios/blocks-items/host';
+import { turnIntoGame } from '../add-game';
 import { hubTab } from '../hub-model';
 import { useHub } from './shared/hub-context';
+
+/**
+ * **Turn this into a game** (E6): shown on the Game tab of a mod with a world setup or a magic
+ * block and no game, where the host can add a thing; adds one endless game in one undo step and
+ * shows it.
+ */
+export function TurnIntoGame() {
+  const hub = useHub();
+  const host = useBlocksItemsStudioHost();
+  const turned = useMemo(() => turnIntoGame(hub.project), [hub.project]);
+  if (turned === null || host?.addElement === undefined) return null;
+  return (
+    <aside
+      className="flex flex-wrap items-center gap-3 rounded border border-accent/40 bg-accent/10 p-3"
+      data-testid="game-hub-turn-into-game"
+    >
+      <p className="min-w-0 flex-1 text-sm">
+        Your mod already makes a world to play in. Turn it into a game to see it here: it runs from
+        the moment the world starts, with no lobby and no winner, and you can add teams, timers and
+        more to it. Nothing you made is changed.
+      </p>
+      <button
+        type="button"
+        className={buttonClass}
+        data-testid="game-hub-turn-into-game-button"
+        onClick={() => {
+          host.addElement?.({
+            id: turned.id as ResourceLocation,
+            kind: turned.kind,
+            data: turned.data,
+          });
+          hub.onOpen(turned.id, null);
+        }}
+      >
+        <Wand2 size={14} aria-hidden />
+        Turn this into a game
+      </button>
+    </aside>
+  );
+}
 
 /** The "Game" tab. */
 export function GameTab() {

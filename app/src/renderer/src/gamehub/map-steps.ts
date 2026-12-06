@@ -8,7 +8,7 @@
  * 2. Buildings: its structure templates, and the chests and containers inside them.
  * 3. Where players start and what they may break: the start place (the world setup's start, the
  *    game's lobby or its team bases), adventure mode and tools that break only chosen blocks.
- * 4. The story: goals (advancements) and dialogs.
+ * 4. The story: stories (`msm:story`, B889), goals (advancements) and dialogs.
  * 5. Try it and Play my game.
  * 6. Export as a map.
  *
@@ -34,10 +34,14 @@ export const MAP_KINDS = Object.freeze({
   kit: HUB_KINDS.kit,
   advancement: HUB_KINDS.advancement,
   dialog: HUB_KINDS.dialog,
+  story: HUB_KINDS.story,
 } as const);
 
 /** A handler of the host that takes no argument (a button of the two tabs). */
-export type HubActionName = Exclude<keyof HubActions, 'onMakeGameType' | 'onTryGameType'>;
+export type HubActionName = Exclude<
+  keyof HubActions,
+  'onMakeGameType' | 'onTryGameType' | 'onWatchMainLobby'
+>;
 
 /** What a step's button does. */
 export type MapOpen =
@@ -164,9 +168,14 @@ function startWords(worldSetup: Element | undefined, game: Element | null): stri
   return undefined;
 }
 
-/** The checklist for a mod; see the module comment. */
-export function mapSteps(project: Project | null): readonly MapStep[] {
-  const game = gameOf(project);
+/**
+ * The checklist for a mod; see the module comment. Its game is `game` (B889: the game chosen in
+ * the hub's row of games), by default the mod's first.
+ */
+export function mapSteps(
+  project: Project | null,
+  game: Element | null = gameOf(project),
+): readonly MapStep[] {
   const worldSetup = ofKind(project, MAP_KINDS.worldSetup)[0];
   const setup = asObject(worldSetup?.data);
   const buildings = ofKind(project, MAP_KINDS.structure);
@@ -174,6 +183,7 @@ export function mapSteps(project: Project | null): readonly MapStep[] {
   const kits = ofKind(project, MAP_KINDS.kit);
   const goals = ofKind(project, MAP_KINDS.advancement);
   const dialogs = ofKind(project, MAP_KINDS.dialog);
+  const stories = ofKind(project, MAP_KINDS.story);
 
   // 1 The world.
   const worldType = asObject(setup?.world)?.type;
@@ -338,18 +348,23 @@ export function mapSteps(project: Project | null): readonly MapStep[] {
         : `${partsSet} of ${startDraft.parts.length} parts set.`,
   };
 
-  // 4 The story.
-  const storyCount = goals.length + dialogs.length;
+  // 4 The story (B889: stories count too).
+  const storyCount = stories.length + goals.length + dialogs.length;
+  const storyParts = [
+    ...(stories.length === 0 ? [] : [count(stories.length, 'story', 'stories')]),
+    count(goals.length, 'goal', 'goals'),
+    count(dialogs.length, 'dialog', 'dialogs'),
+  ];
   const story: MapStep = {
     id: 'story',
     number: 4,
     title: 'The story',
-    why: 'Goals in the advancements screen and dialogs with buttons tell players what to do.',
+    why: 'Stories, goals in the advancements screen and dialogs with buttons tell players what to do.',
     state: storyCount === 0 ? 'to-do' : 'done',
     stateWords:
       storyCount === 0
-        ? 'No goals or dialogs yet.'
-        : `${count(goals.length, 'goal', 'goals')} and ${count(dialogs.length, 'dialog', 'dialogs')}.`,
+        ? 'No stories, goals or dialogs yet.'
+        : `${storyParts.slice(0, -1).join(', ')} and ${storyParts.at(-1)}.`,
     buttons: [
       { id: 'story-tab', label: 'Open the Story tab', open: { type: 'tab', tab: 'story' } },
       {
@@ -443,8 +458,11 @@ export interface ShareRow {
  * only when the game plays without mods), Export as a map, Add to a modpack and Export as a Paper
  * plugin (Plan C).
  */
-export function shareRows(project: Project | null, actions: HubActions): readonly ShareRow[] {
-  const game = gameOf(project);
+export function shareRows(
+  project: Project | null,
+  actions: HubActions,
+  game: Element | null = gameOf(project),
+): readonly ShareRow[] {
   const worldSetup = ofKind(project, MAP_KINDS.worldSetup)[0];
   const name = game === null ? null : displayNameOf(game);
   const playable = game !== null || worldSetup !== undefined;

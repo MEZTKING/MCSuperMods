@@ -232,9 +232,28 @@ function elementsOfKind(project: Project | null, kind: string): Element[] {
     );
 }
 
-/** The mod's game (one per mod, ADR 0132 D6; the first one when there are more), or `null`. */
+/** The mod's first game, or `null` (the one the hub shows when none is chosen). */
 export function gameOf(project: Project | null): Element | null {
   return elementsOf(project).find((element) => element.kind === HUB_KINDS.game) ?? null;
+}
+
+/** The mod's games in its namespaces' order (B889: a mod may hold several, ADR 0132 D10). */
+export function gamesOf(project: Project | null): Element[] {
+  return elementsOf(project).filter((element) => element.kind === HUB_KINDS.game);
+}
+
+/**
+ * The game the hub shows (B889): the chosen one while the mod still has it, else the mod's first
+ * game, else `null`. With one game nothing is chosen and nothing looks different.
+ */
+export function chosenGameOf(project: Project | null, chosenId: string | null): Element | null {
+  const games = gamesOf(project);
+  return games.find((game) => game.id === chosenId) ?? games[0] ?? null;
+}
+
+/** The mod's main lobby (`msm:main_lobby`, at most one a mod), or `null`. */
+export function mainLobbyOf(project: Project | null): Element | null {
+  return elementsOf(project).find((element) => element.kind === HUB_KINDS.mainLobby) ?? null;
 }
 
 /** The name of the mod's thing `id`, or words made from the id when the mod lacks it. */
@@ -482,9 +501,15 @@ export function placeItems(project: Project | null, game: Element | null): HubIt
 
 const makeKind = (kind: string, label: string): HubMake => ({ type: 'kind', kind, label });
 
-/** The groups of list tab `tab` for `project`. */
-export function hubGroups(project: Project | null, tab: HubListTabId): HubGroup[] {
-  const game = gameOf(project);
+/**
+ * The groups of list tab `tab` for `project`; the game's own parts (roles, places) are those of
+ * `game` (B889: the game chosen in the row of games), by default the mod's first.
+ */
+export function hubGroups(
+  project: Project | null,
+  tab: HubListTabId,
+  game: Element | null = gameOf(project),
+): HubGroup[] {
   const uses = usesOf(game);
   const things = (kind: string, detail: (element: Element) => string | undefined): HubItem[] =>
     elementsOfKind(project, kind).map((element) => itemOf(element, uses, detail(element)));

@@ -191,6 +191,12 @@ export interface RoundScript {
    * (a game wider than the area plays where these are).
    */
   focus?(facts: RoundFacts): readonly WorldPos[];
+  /**
+   * B889: the steps of a match's later round `round` (2 on), from the moment it plays, for a
+   * game that plays a match of several rounds (the `series` mechanic); `undefined` or empty when
+   * the script has none for it. The runner's match mode (`RoundPlayer`'s `match`) plays them.
+   */
+  laterRound?(facts: RoundFacts, round: number): readonly RoundScriptStep[] | undefined;
 }
 
 /** The action names of {@link ScriptAction}, for the tests and the notes of later briefs. */

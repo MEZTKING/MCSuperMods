@@ -795,10 +795,8 @@ const notOfferedYet = (path: string): boolean =>
   ) ||
   (!LOBBY_2_LISTED && /^lobby\.(team_areas|ready|board)\b/.test(path)) ||
   (!BORDER_2_LISTED && /^mechanics\[border\]\.(damage|warning)\b/.test(path)) ||
-  // Batch 3's game fields (B881): `behind` is written by the main lobby's expander, `keeps` by
-  // B883's hand-back; each is reachable once its flag is set.
-  // `behind` is written by the main lobby's expander, never by hand (B886); B889 shows it read-only.
-  path === 'behind' ||
+  // Batch 3's game fields (B881): `keeps` (B883's hand-back) is reachable once its flag is set;
+  // `behind` is written by the main lobby's expander and shown read-only since B889.
   (!KEEPS_LISTED && path === 'keeps') ||
   // A mine's corners are copied from its area by `minesAreaExpander` (B888), never set by hand.
   /^mechanics\[mines\]\.mines\[\]\.(from|to)$/.test(path);

@@ -17,7 +17,10 @@ import { TabIntro } from './shared/TabIntro';
 /** The "Test and share" tab. */
 export function TestShareTab() {
   const hub = useHub();
-  const rows = useMemo(() => shareRows(hub.project, hub.actions), [hub.project, hub.actions]);
+  const rows = useMemo(
+    () => shareRows(hub.project, hub.actions, hub.game),
+    [hub.project, hub.actions, hub.game],
+  );
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3" data-testid="game-hub-tab-test-share-view">
       <TabIntro tab="test-share" />

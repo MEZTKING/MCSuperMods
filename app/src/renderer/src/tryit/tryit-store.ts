@@ -71,7 +71,12 @@ export type GroundRequest =
 export type PlayRequest =
   | { readonly kind: 'story'; readonly lines: readonly string[] }
   | { readonly kind: 'round'; readonly gameId: string }
-  | { readonly kind: 'example'; readonly source: ExampleSource };
+  | { readonly kind: 'example'; readonly source: ExampleSource }
+  /**
+   * B889: a main lobby's visit: practice players arrive, choose a game the lobby's way (the
+   * `pick`-th, from 1; the first by default), play its round and come back.
+   */
+  | { readonly kind: 'main-lobby'; readonly lobbyId: string; readonly pick?: number };
 // --- end of B742's block. ---
 
 /** A game type's example as Try it plays it (B890; `play-request.ts` `exampleSourceOf`). */

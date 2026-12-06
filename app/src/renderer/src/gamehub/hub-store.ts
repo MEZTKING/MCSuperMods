@@ -4,7 +4,8 @@
  *
  * The chosen tab is the mod's view state (B730): kept per mod, by its root folder, in the
  * renderer's local storage with the app's other view preferences (as the live world map's view
- * is), never in the project file. The last {@link MAX_HUB_PROJECTS} mods are kept; storage
+ * is), never in the project file. B889: so is the game a mod with several games shows (`game`,
+ * the row of games above the tabs). The last {@link MAX_HUB_PROJECTS} mods are kept; storage
  * failures are ignored (the tab then lasts for this run only).
  *
  * Imported by the app shell (B735), so it holds no Studio or tab code: the hub stays in its own
@@ -46,8 +47,14 @@ export function hubProjectKey(root: string | null, projectName: string | null): 
   return root ?? `unsaved:${projectName ?? ''}`;
 }
 
-function readStoredTabs(): Map<string, HubTabId> {
-  const out = new Map<string, HubTabId>();
+/** What is kept for one mod: its tab and (B889) the game it shows. */
+interface StoredView {
+  readonly tab: HubTabId;
+  readonly game?: string;
+}
+
+function readStoredViews(): Map<string, StoredView> {
+  const out = new Map<string, StoredView>();
   try {
     const text = globalThis.localStorage?.getItem(HUB_VIEW_STORAGE_KEY);
     if (text === null || text === undefined) return out;
@@ -59,8 +66,11 @@ function readStoredTabs(): Map<string, HubTabId> {
     if (!Array.isArray(projects)) return out;
     for (const entry of projects) {
       if (!Array.isArray(entry) || typeof entry[0] !== 'string') continue;
-      const tab = (entry[1] as { tab?: unknown } | null)?.tab;
-      if (isHubTabId(tab)) out.set(entry[0], tab);
+      const kept = entry[1] as { tab?: unknown; game?: unknown } | null;
+      const tab = kept?.tab;
+      if (!isHubTabId(tab)) continue;
+      const game = kept?.game;
+      out.set(entry[0], typeof game === 'string' && game !== '' ? { tab, game } : { tab });
     }
   } catch {
     // Unreadable storage: nothing kept.
@@ -68,9 +78,9 @@ function readStoredTabs(): Map<string, HubTabId> {
   return out;
 }
 
-function writeStoredTabs(tabs: ReadonlyMap<string, HubTabId>): void {
+function writeStoredViews(views: ReadonlyMap<string, StoredView>): void {
   try {
-    const projects = [...tabs].slice(-MAX_HUB_PROJECTS).map(([key, tab]) => [key, { tab }]);
+    const projects = [...views].slice(-MAX_HUB_PROJECTS).map(([key, view]) => [key, view]);
     globalThis.localStorage?.setItem(HUB_VIEW_STORAGE_KEY, JSON.stringify({ projects }));
   } catch {
     // Storage is unavailable: the tab lasts for this run only.
@@ -79,7 +89,26 @@ function writeStoredTabs(tabs: ReadonlyMap<string, HubTabId>): void {
 
 /** The tab kept for the mod `key`, or `undefined`. */
 export function storedHubTab(key: string): HubTabId | undefined {
-  return readStoredTabs().get(key);
+  return readStoredViews().get(key)?.tab;
+}
+
+/** The game kept for the mod `key` (B889), or `undefined`. */
+export function storedHubGame(key: string): string | undefined {
+  return readStoredViews().get(key)?.game;
+}
+
+/** Keeps `change` of the mod `key`'s view, newest last. */
+function keepView(
+  key: string,
+  change: { readonly game?: string | undefined },
+  tab: HubTabId,
+): void {
+  const views = readStoredViews();
+  const before = views.get(key);
+  views.delete(key);
+  const game = 'game' in change ? change.game : before?.game;
+  views.set(key, game === undefined ? { tab } : { tab, game });
+  writeStoredViews(views);
 }
 
 /** The hub store's shape. */
@@ -95,6 +124,11 @@ export interface HubState {
   /** The item key each list tab last showed, for this mod. */
   chosen: Readonly<Partial<Record<HubTabId, string>>>;
   /**
+   * B889: the game the tabs show in a mod with several games (its id), kept per mod; `null` for
+   * the mod's first game.
+   */
+  game: string | null;
+  /**
    * Shows the hub for the mod `projectKey`: on `tab` when given (Make this opens the Game tab,
    * ADR 0132 D7), else on the tab kept for that mod, else on the Game tab.
    */
@@ -109,6 +143,8 @@ export interface HubState {
   setCatalogue(catalogue: boolean): void;
   /** Remembers the item a list tab shows. */
   choose(tab: HubTabId, key: string | null): void;
+  /** B889: shows the game `gameId` in the tabs, kept for the mod. */
+  chooseGame(gameId: string | null): void;
 }
 
 /** The hub's store. */
@@ -118,6 +154,7 @@ export const useHubStore = create<HubState>((set, get) => ({
   tab: 'game',
   catalogue: false,
   chosen: {},
+  game: null,
   show: (projectKey, tab) => {
     const sameMod = get().projectKey === projectKey;
     const next = tab ?? storedHubTab(projectKey) ?? (sameMod ? get().tab : 'game');
@@ -127,13 +164,9 @@ export const useHubStore = create<HubState>((set, get) => ({
       tab: next,
       catalogue: false,
       chosen: sameMod ? get().chosen : {},
+      game: sameMod ? get().game : (storedHubGame(projectKey) ?? null),
     });
-    if (tab !== undefined) {
-      const tabs = readStoredTabs();
-      tabs.delete(projectKey);
-      tabs.set(projectKey, tab);
-      writeStoredTabs(tabs);
-    }
+    if (tab !== undefined) keepView(projectKey, {}, tab);
   },
   hide: () => set({ open: false, catalogue: false }),
   setOpen: (open) => set(open ? { open } : { open, catalogue: false }),
@@ -141,10 +174,7 @@ export const useHubStore = create<HubState>((set, get) => ({
     set({ tab, catalogue: false });
     const key = get().projectKey;
     if (key === null) return;
-    const tabs = readStoredTabs();
-    tabs.delete(key);
-    tabs.set(key, tab);
-    writeStoredTabs(tabs);
+    keepView(key, {}, tab);
   },
   setCatalogue: (catalogue) => set({ catalogue }),
   choose: (tab, key) =>
@@ -154,4 +184,10 @@ export const useHubStore = create<HubState>((set, get) => ({
       else chosen[tab] = key;
       return { chosen };
     }),
+  chooseGame: (gameId) => {
+    set({ game: gameId, chosen: {} });
+    const key = get().projectKey;
+    if (key === null) return;
+    keepView(key, { game: gameId ?? undefined }, get().tab);
+  },
 }));

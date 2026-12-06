@@ -182,6 +182,8 @@ const KIND_IDS = [
   'msm:area',
   // The story kind (ADR 0132 batch 2, B742; its example B749).
   'msm:story',
+  // B889: the main lobby's example, after the story's.
+  'msm:main_lobby',
 ];
 
 /**
@@ -713,8 +715,8 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 125 per-kind examples, one per built-in kind, 57 behaviour examples, 5 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
-    expect(kindExamples).toHaveLength(125);
+  it('has 126 per-kind examples, one per built-in kind, 57 behaviour examples, 5 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+    expect(kindExamples).toHaveLength(126);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
       [
@@ -844,9 +846,9 @@ describe('examples', () => {
       expect(example.description, example.id).toMatch(/ Inspired by: [a-z][^.]*\.$/);
     }
     // Batch 2's game types add their examples to their own lists (B746 to B748), counted here;
-    // 270 with the story's per-kind example (B749).
+    // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889).
     expect(libraryExamples).toHaveLength(
-      270 +
+      271 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +

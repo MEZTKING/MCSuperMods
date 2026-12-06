@@ -1,0 +1,44 @@
+{
+  "data": {
+    "behind": "msm_examples:example_main_lobby",
+    "lobby": {
+      "spawn": [
+        64,
+        64,
+        0
+      ],
+      "teams": "none"
+    },
+    "mechanics": [],
+    "name": "Tag",
+    "players": {
+      "max": 16,
+      "min": 1
+    },
+    "round": {
+      "after": "lobby",
+      "countdown": 5,
+      "kind": "rounds",
+      "length": 120,
+      "start": "enough_players",
+      "win": [
+        {
+          "type": "timer_ends",
+          "winner": "still_in"
+        }
+      ]
+    },
+    "type": "custom"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:example_tag",
+  "kind": "msm:game",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The first game: rounds of two minutes, played from its own lobby 64 blocks east of the main lobby.",
+    "tags": [
+      "example",
+      "game-kits"
+    ]
+  }
+}

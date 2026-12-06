@@ -14224,3 +14224,41 @@ Next:
 - Main lobby (menu): the waiting tick gives the menu item again in the same tick its pick chose a game, so players keep it in the round; the parity test does not check it is taken back.
 - Main lobby and world setup: with the world setup placing an arena and its spawn elsewhere, the first player is welcomed to the hall and then sent to the world setup's spawn; the fixture places the hall by the world setup instead. The expander should own the world start (with GL44, arenas apart).
 - Skyblock's `games.world-setup.no-start` should not warn when the game gives each player an island.
+## 2026-12-06 — executor — B889 The hub with several games and the Main lobby Studio
+
+**What**
+- Which game: with two or more games, a row of the mod's games (`game-hub-games`) sits above the hub's tabs. The chosen game is remembered per mod in the hub store, and every tab follows it.
+- The world's start (B891's parity finding): when a mod gets a main lobby, the world setup's start building becomes the first game's lobby building and the world setup loses its start, so the first player stays in the main lobby. This happens for 13 of the 18 types. Skyblock and One block keep theirs: they have no lobby. The lowering in `packages/plugins/games` is unchanged.
+- Make this, again (E5): the name dialog asks **Add it to this mod** or **Start a new mod**. Adding (`gamehub/add-game.ts`) does all of this as one undo step:
+  - makes the type's elements beside the existing game, with ids from the game's name and the new game's places moved apart (GL44);
+  - makes a main lobby if there is none, with a pad for each game;
+  - opens the Game tab on the new game.
+- Turn this into a game (E6) on the Lobby tab, and **Make a main lobby** there.
+- The Main lobby Studio (`studios/games/MainLobbyStudio.tsx`, `studios/games/main-lobby/`):
+  - the games as cards, with names, icons, pads, up, down and remove;
+  - How players choose, with its four ways;
+  - pads picked on the view from above (a click on an area or on open floor);
+  - After a round, with the board and the welcome line;
+  - ids, the area, the other way's settings and the game's id in More options;
+  - New here?.
+- Its live view, **The lobby, played as you edit**: the visit of `gamehub/rounds/main-lobby.ts` played headless 120 ms after an edit. Practice players arrive, choose, play the chosen game's small round and come back. The visit counts as "back" only with everyone at the spawn and the game waiting, so a game that starts its next round at once says so in plain words.
+- Map step 4 counts stories.
+- Watch a round plays a whole Duels match (`RoundPlayer`'s match mode). Other games' Watch a round goes to Try it's round.
+- The Game Studio shows `behind` read-only in Players and rounds.
+- The library has a per-kind `msm:main_lobby` example (`example_msm_main_lobby`, "Game night: two games to choose from"; no bare "lobby" in its words, so the query "lobby" still finds the hub's Lobby tab first). `msm:main_lobby` is gone from `KINDS_AWAITING_EXAMPLES`, and the `examples/` mirror is updated.
+- Tests:
+  - `add-game.test.ts`, with 306 pairs, of which 156 are measured apart;
+  - `several-games.test.tsx`;
+  - `main-lobby-studio.test.tsx`, which includes the three-game play-through, `expectPlain` and the mcdoc walk;
+  - `round-match-and-lobby.test.ts`.
+
+**Decisions**
+- The hub edits through `useBlocksItemsStudioHost()` (`applyChanges`), so `App.tsx` is unchanged (B893's).
+- The example writes `behind` on its two games explicitly. The plugin's generated ids are worked out from the saved project, without the expander, so a listed game that is not held is warned about ("Cannot find objective …msm_round…").
+- In the view, the menu way picks through its trigger, not a dialog click.
+
+**Next**
+- `gamesGeneratedIds` in `@msm/plugin-games` should treat a game a main lobby lists as held, so the example need not write `behind`.
+- A game whose round ends with "The next round starts at once" (and has no series) never sends players back to a main lobby. The Studio says so; the lowering could refuse or warn.
+- The AI helper's prompt still says a mod holds one game.
+- B892's specs and B893's search words, both in the B889 report.

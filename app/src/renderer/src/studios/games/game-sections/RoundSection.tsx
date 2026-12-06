@@ -54,6 +54,21 @@ export const winChoices = (current: string): string[] =>
 
 const BY_LABELS = { players: 'Single players', teams: 'Whole teams' };
 
+/**
+ * What the game's `behind` says (B889, ADR 0132 D10): the main lobby it is played behind, by its
+ * name, or that it plays on its own. The main lobby sets it when it lists the game, so the Studio
+ * only shows it.
+ */
+export function behindWords(parts: GameParts): string {
+  const id = textOf(parts.game.behind);
+  if (id === '') return 'Played on its own: no main lobby lists it.';
+  const lobby = parts.studio.project.namespaces
+    .flatMap((one) => one.elements)
+    .find((one) => one.id === id);
+  const name = textOf(objectOf(lobby?.data).name) || 'the main lobby';
+  return `Played behind ${name}: players choose it there and go back there after a round. The main lobby sets this.`;
+}
+
 /** What a round can leave as it is when it ends (`keeps`), in the schema's order and in words. */
 export const KEEPS_LABELS: Readonly<Record<string, string>> = Object.freeze({
   border: 'The world border',
@@ -445,6 +460,11 @@ export function RoundSection(props: { parts: GameParts }) {
               </fieldset>
             </At>
           }
+          <At field="behind" pointer="/behind">
+            <p className="text-muted text-xs" data-testid="game-round-behind">
+              {behindWords(parts)}
+            </p>
+          </At>
           <div className="flex flex-wrap items-end gap-3">
             <At field="type">
               <ChoiceField
@@ -514,6 +534,11 @@ export function RoundSection(props: { parts: GameParts }) {
               <WinFields key={at} parts={parts} win={win} at={at} />
             ))}
           </ol>
+          {textOf(game.behind) !== '' && (
+            <p className="text-muted text-xs" data-testid="game-round-behind-shown">
+              {behindWords(parts)}
+            </p>
+          )}
           {match !== null && (
             <p className="text-muted text-xs" data-testid="game-round-match">
               {match}

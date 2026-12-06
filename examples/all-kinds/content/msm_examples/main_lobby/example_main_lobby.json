@@ -1,0 +1,39 @@
+{
+  "data": {
+    "after_round": "back_here",
+    "board": {
+      "title": "Game night"
+    },
+    "choose": "walk",
+    "games": [
+      {
+        "game": "msm_examples:example_tag",
+        "icon": "minecraft:feather",
+        "pad": "msm_examples:example_main_lobby/pad_tag"
+      },
+      {
+        "game": "msm_examples:example_dash",
+        "icon": "minecraft:leather_boots",
+        "pad": "msm_examples:example_main_lobby/pad_dash"
+      }
+    ],
+    "name": "Game night",
+    "spawn": [
+      0,
+      64,
+      0
+    ],
+    "welcome": "Walk onto a game’s pad to choose it."
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:example_main_lobby",
+  "kind": "msm:main_lobby",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A main lobby: players arrive at 0 64 0, and the pad with the most players on it after 10 seconds starts its game; one game plays at a time and the other waits. After a round everyone comes back here to choose again, and the board on the sidebar shows each game's players. MSM writes each game's behind from this list, and it all lowers to plain data pack files under msm_games/main_lobby/.",
+    "tags": [
+      "example",
+      "game-kits"
+    ]
+  }
+}

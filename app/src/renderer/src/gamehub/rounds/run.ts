@@ -102,7 +102,7 @@ export class RoundPlayer {
   private readonly source: LocalWorldSource;
   private readonly facts: RoundFacts;
   private readonly script: RoundScript;
-  private readonly steps: readonly RoundScriptStep[];
+  private steps: readonly RoundScriptStep[];
   private readonly heard: string[] = [];
   private next = 0;
   private beganTick = 0;
@@ -124,16 +124,32 @@ export class RoundPlayer {
   private readonly actions: GameActions;
   /** The caption of the step done last, for the panel. */
   caption: string | undefined;
+  /** B889: whether a match of several rounds is played to its end (the `series` mechanic). */
+  private readonly match: boolean;
+  /** B889: the match's round being played (from 1). */
+  private round = 1;
+  /** B889: the tick a match's round ended at, while the next one has not begun. */
+  private betweenSince: number | null = null;
 
+  /**
+   * With `options.match`, a game that plays a match of several rounds (the `series` mechanic)
+   * whose script has later rounds is played to the match's end: after each round the runner
+   * waits for the next one and plays its steps (B889; Duels's best of three).
+   */
   constructor(
     source: LocalWorldSource,
     script: RoundScript,
     facts: RoundFacts,
     lobby?: MainLobbyFacts,
+    options: { readonly match?: boolean } = {},
   ) {
     this.source = source;
     this.script = script;
     this.facts = facts;
+    this.match =
+      options.match === true &&
+      script.laterRound !== undefined &&
+      facts.mechanics.some((one) => one.type === 'series');
     this.actions = new GameActions(source, facts, lobby, (ref) => this.resolve(ref));
     this.steps = [...script.steps(facts)].sort((a, b) => a.at - b.at);
     this.lastAt = this.steps.at(-1)?.at ?? 0;
@@ -186,6 +202,10 @@ export class RoundPlayer {
       this.stepLobby();
       return;
     }
+    if (this.betweenSince !== null) {
+      this.stepBetween();
+      return;
+    }
     const elapsed = this.source.ticksRun - this.startTick;
     this.due(elapsed);
     const state = this.source.functions.state.score(
@@ -194,10 +214,52 @@ export class RoundPlayer {
     );
     if (state === ROUND_STATES.ending && this.next > 0) {
       this.ended = true;
-      this.finish();
+      if (this.match && !this.matchOver()) this.betweenSince = this.source.ticksRun;
+      else this.finish();
     } else if (this.next >= this.steps.length && elapsed > this.lastAt + ROUND_GRACE_TICKS) {
       this.finish();
     }
+  }
+
+  /** The match's round being played (from 1; 1 for a game of single rounds). */
+  get matchRound(): number {
+    return this.round;
+  }
+
+  /** Whether the game said the match is over (its winner, or a draw; `series`'s last lines). */
+  private matchOver(): boolean {
+    return this.heard.some(
+      (line) => / won the match of .+!$/.test(line) || /^Nobody won \d+ rounds in \d+:/.test(line),
+    );
+  }
+
+  /**
+   * B889: between two rounds of a match: the match ends when the game says so (or the players
+   * are back in its lobby); the next round's steps start when it plays.
+   */
+  private stepBetween(): void {
+    const since = this.betweenSince ?? this.source.ticksRun;
+    const state = this.source.functions.state.score(
+      gameHolder(this.facts, 'state'),
+      gameObjective(this.facts),
+    );
+    if (this.matchOver() || this.source.ticksRun - since > LOBBY_MOST_TICKS) {
+      this.finish();
+      return;
+    }
+    if (state !== ROUND_STATES.playing) return;
+    const steps = this.script.laterRound?.(this.facts, this.round + 1) ?? [];
+    if (steps.length === 0) {
+      this.finish();
+      return;
+    }
+    this.round += 1;
+    this.betweenSince = null;
+    this.steps = [...steps].sort((a, b) => a.at - b.at);
+    this.next = 0;
+    this.early.clear();
+    this.lastAt = this.steps.at(-1)?.at ?? 0;
+    this.startTick = this.source.ticksRun;
   }
 
   /** How the round went so far. */

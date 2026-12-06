@@ -1,8 +1,13 @@
 /**
  * The name a game type's **Make this** asks for when the open mod has no game yet (ADR 0132 D7;
  * B735): one field, the type's own name question (`game_name`), checked by its pattern and
- * length before the game is made. With no mod open, or a mod that already has a game (D2: one per
- * mod), the app asks for a new mod's name instead (the New mod dialog).
+ * length before the game is made. With no mod open the app asks for a new mod's name instead (the
+ * New mod dialog).
+ *
+ * B889 (E5): in a mod that has a game already, the dialog asks one question first: **Add it to this
+ * mod** (the default: the game goes beside the others, behind a main lobby) or **Start a new mod**
+ * (what batches 1 and 2 did; the New mod dialog asks its name). A name a game of the mod has
+ * already is refused, since ids come from the name.
  *
  * A lazy chunk of its own, as the hub is.
  *
@@ -20,17 +25,33 @@ export interface GameNameDialogProps {
   /** The type's name question, when it has one (its default, pattern and length). */
   readonly parameter: StarterParameter | undefined;
   readonly onCancel: () => void;
-  /** Makes the game with this name. */
+  /** Makes the game with this name (in the open mod). */
   readonly onSubmit: (name: string) => void;
+  /**
+   * B889: the open mod has a game already. **Start a new mod** calls this; without it the
+   * dialog only asks the name.
+   */
+  readonly onStartNewMod?: () => void;
+  /** B889: the names of the mod's games (a new game needs a name of its own). */
+  readonly takenNames?: readonly string[];
 }
 
 /** The problem with a name, in plain words, or `null`. */
 export function gameNameProblem(
   name: string,
   parameter: StarterParameter | undefined,
+  takenNames: readonly string[] = [],
 ): string | null {
   const trimmed = name.trim();
   if (trimmed === '') return 'Type a name.';
+  const key = (text: string): string =>
+    text
+      .trim()
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, '_');
+  if (takenNames.some((taken) => key(taken) === key(trimmed))) {
+    return `A game called ${trimmed} is in this mod already: pick another name.`;
+  }
   if (parameter?.type !== 'string') return null;
   if (parameter.maxLength !== undefined && trimmed.length > parameter.maxLength) {
     return `Use at most ${parameter.maxLength} letters and numbers.`;
@@ -46,16 +67,23 @@ export default function GameNameDialog(props: GameNameDialogProps) {
   const initial = typeof props.parameter?.default === 'string' ? props.parameter.default : '';
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  const [where, setWhere] = useState<'add' | 'new'>('add');
   const id = useId();
+  const asking = props.onStartNewMod !== undefined;
+  const adding = !asking || where === 'add';
   return (
     <Modal
       title={`Make ${props.typeTitle}`}
       error={error}
       testId="game-name-dialog"
-      submitLabel="Make it"
+      submitLabel={adding ? 'Make it' : 'Next'}
       onCancel={props.onCancel}
       onSubmit={() => {
-        const problem = gameNameProblem(name, props.parameter);
+        if (!adding) {
+          props.onStartNewMod?.();
+          return;
+        }
+        const problem = gameNameProblem(name, props.parameter, props.takenNames);
         if (problem !== null) {
           setError(problem);
           return;
@@ -63,19 +91,81 @@ export default function GameNameDialog(props: GameNameDialogProps) {
         props.onSubmit(name.trim());
       }}
     >
-      <label htmlFor={id} className="text-sm">
-        {props.parameter?.label ?? 'What is your game called?'}
-      </label>
-      <input
-        id={id}
-        data-testid="game-name-field"
-        className={fieldClass}
-        value={name}
-        onChange={(event) => {
-          setName(event.target.value);
-          setError(null);
-        }}
-      />
+      {asking && (
+        <fieldset className="flex flex-col gap-1" data-testid="game-name-where">
+          <legend className="text-sm">Your mod has a game already. Where does this one go?</legend>
+          <ChoiceRow
+            name={`${id}-where`}
+            value="add"
+            checked={where === 'add'}
+            label="Add it to this mod"
+            help="Both games stay in this mod; players choose one in a main lobby."
+            testId="game-name-add"
+            onChoose={() => {
+              setWhere('add');
+              setError(null);
+            }}
+          />
+          <ChoiceRow
+            name={`${id}-where`}
+            value="new"
+            checked={where === 'new'}
+            label="Start a new mod"
+            help="The game gets a mod of its own; you name the mod next."
+            testId="game-name-new-mod"
+            onChoose={() => {
+              setWhere('new');
+              setError(null);
+            }}
+          />
+        </fieldset>
+      )}
+      {adding && (
+        <>
+          <label htmlFor={id} className="text-sm">
+            {props.parameter?.label ?? 'What is your game called?'}
+          </label>
+          <input
+            id={id}
+            data-testid="game-name-field"
+            className={fieldClass}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setError(null);
+            }}
+          />
+        </>
+      )}
     </Modal>
+  );
+}
+
+/** A radio button with its label and help line. */
+function ChoiceRow(props: {
+  readonly name: string;
+  readonly value: string;
+  readonly checked: boolean;
+  readonly label: string;
+  readonly help: string;
+  readonly testId: string;
+  onChoose(): void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2 rounded px-1 py-0.5 hover:bg-bg">
+      <input
+        type="radio"
+        name={props.name}
+        value={props.value}
+        checked={props.checked}
+        className="mt-1"
+        data-testid={props.testId}
+        onChange={props.onChoose}
+      />
+      <span className="flex flex-col">
+        <span className="text-sm">{props.label}</span>
+        <span className="text-muted text-xs">{props.help}</span>
+      </span>
+    </label>
   );
 }
