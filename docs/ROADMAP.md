@@ -1134,7 +1134,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B907 The Redstone showroom view (wave D4; Opus, medium)
   - [x] B908 Redstone in the Game and map Studio (wave D4; Opus, medium)
   - [x] B909 Fixture, parity and CI (wave D4; Opus, medium; Gradle)
-  - [ ] B910 e2e (wave D5; Opus, medium)
+  - [x] B910 e2e (wave D5; Opus, medium)
   - [ ] B911 Search, AI helper, guide and wiring (wave D5; Opus, medium; Sonnet for the guide)
   - [ ] B912 Close of batch 4 (wave D6; main session; a release)
 
