@@ -1,0 +1,249 @@
+[
+  {
+    "contents": {
+      "default_fluid": "minecraft:water",
+      "disable_mob_generation": false,
+      "legacy_random_source": false,
+      "material_rule": {
+        "sequence": [
+          {
+            "if_true": {
+              "false_at_and_above": {
+                "above_bottom": 5
+              },
+              "random_name": "minecraft:bedrock_floor",
+              "true_at_and_below": {
+                "above_bottom": 0
+              },
+              "type": "minecraft:vertical_gradient"
+            },
+            "then_run": {
+              "result_state": "minecraft:bedrock",
+              "type": "minecraft:block"
+            },
+            "type": "minecraft:condition"
+          },
+          {
+            "if_true": {
+              "add_surface_depth": false,
+              "offset": 0,
+              "secondary_depth_range": 0,
+              "surface_type": "floor",
+              "type": "minecraft:stone_depth"
+            },
+            "then_run": {
+              "sequence": [
+                {
+                  "if_true": {
+                    "add_stone_depth": false,
+                    "offset": -1,
+                    "surface_depth_multiplier": 0,
+                    "type": "minecraft:water"
+                  },
+                  "then_run": {
+                    "sequence": [
+                      {
+                        "result_state": "minecraft:grass_block",
+                        "type": "minecraft:block"
+                      }
+                    ],
+                    "type": "minecraft:sequence"
+                  },
+                  "type": "minecraft:condition"
+                },
+                {
+                  "result_state": "minecraft:sand",
+                  "type": "minecraft:block"
+                }
+              ],
+              "type": "minecraft:sequence"
+            },
+            "type": "minecraft:condition"
+          },
+          {
+            "if_true": {
+              "add_surface_depth": true,
+              "offset": 0,
+              "secondary_depth_range": 0,
+              "surface_type": "floor",
+              "type": "minecraft:stone_depth"
+            },
+            "then_run": {
+              "sequence": [
+                {
+                  "if_true": {
+                    "add_stone_depth": false,
+                    "offset": -1,
+                    "surface_depth_multiplier": 0,
+                    "type": "minecraft:water"
+                  },
+                  "then_run": {
+                    "result_state": "minecraft:dirt",
+                    "type": "minecraft:block"
+                  },
+                  "type": "minecraft:condition"
+                },
+                {
+                  "result_state": "minecraft:sand",
+                  "type": "minecraft:block"
+                }
+              ],
+              "type": "minecraft:sequence"
+            },
+            "type": "minecraft:condition"
+          },
+          {
+            "result_state": "minecraft:stone",
+            "type": "minecraft:block"
+          }
+        ],
+        "type": "minecraft:sequence"
+      },
+      "noise": {
+        "height": 384,
+        "min_y": -64
+      },
+      "noise_router": {
+        "chunk_surface_level": 0,
+        "continents": 0,
+        "depth": 0,
+        "erosion": 0,
+        "final_density": "demo:one_biome/final_density",
+        "ridges": 0,
+        "temperature": 0,
+        "vegetation": 0
+      },
+      "sea_level": 63,
+      "spawn_target": []
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise_settings/one_biome/terrain.json",
+    "schema": "resource:worldgen/noise_settings"
+  },
+  {
+    "contents": {
+      "left": {
+        "left": {
+          "axis": "y",
+          "from_coordinate": -64,
+          "from_value": 4.25,
+          "to_coordinate": 320,
+          "to_value": -7.75,
+          "type": "minecraft:gradient"
+        },
+        "right": {
+          "left": 0.6,
+          "right": {
+            "noise": "demo:one_biome/noise/hills",
+            "type": "minecraft:noise",
+            "xz_scale": 1,
+            "y_scale": 0
+          },
+          "type": "minecraft:mul"
+        },
+        "type": "minecraft:add"
+      },
+      "right": {
+        "left": 0.08,
+        "right": {
+          "noise": "demo:one_biome/noise/detail",
+          "type": "minecraft:noise",
+          "xz_scale": 1,
+          "y_scale": 1
+        },
+        "type": "minecraft:mul"
+      },
+      "type": "minecraft:add"
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/density_function/one_biome/final_density.json",
+    "schema": "resource:worldgen/density_function"
+  },
+  {
+    "contents": {
+      "amplitude_modifiers": [
+        1,
+        0.5,
+        0.25
+      ],
+      "base_octave": -7,
+      "octave_count": 3
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise/one_biome/noise/hills.json",
+    "schema": "resource:worldgen/noise"
+  },
+  {
+    "contents": {
+      "amplitude_modifiers": [
+        1
+      ],
+      "base_octave": -4,
+      "octave_count": 1
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise/one_biome/noise/detail.json",
+    "schema": "resource:worldgen/noise"
+  },
+  {
+    "contents": {
+      "dimensions": {
+        "minecraft:overworld": {
+          "generator": {
+            "biome_source": {
+              "biome": "minecraft:cherry_grove",
+              "type": "minecraft:fixed"
+            },
+            "settings": "demo:one_biome/terrain",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:overworld"
+        },
+        "minecraft:the_end": {
+          "generator": {
+            "biome_source": {
+              "type": "minecraft:the_end"
+            },
+            "settings": "minecraft:end",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:the_end"
+        },
+        "minecraft:the_nether": {
+          "generator": {
+            "biome_source": {
+              "preset": "minecraft:nether",
+              "type": "minecraft:multi_noise"
+            },
+            "settings": "minecraft:nether",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:the_nether"
+        }
+      }
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/world_preset/one_biome.json",
+    "schema": "resource:worldgen/world_preset"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:one_biome"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/worldgen/world_preset/normal.json",
+    "schema": "tag:worldgen/world_preset"
+  },
+  {
+    "contents": {
+      "generator.demo.one_biome": "Cherry World"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json",
+    "schema": "::java::assets::lang::Lang"
+  }
+]

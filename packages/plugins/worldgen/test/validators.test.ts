@@ -102,7 +102,7 @@ function run(elements: Element[], code: string, on: Target = target): Problem[] 
 describe('worldgen validators', () => {
   it('declares the twelve codes and reads only the kinds they name', () => {
     expect(WORLDGEN_PROBLEM_CODES).toHaveLength(12);
-    expect(new Set(worldgenValidators.map((validator) => validator.id)).size).toBe(7);
+    expect(new Set(worldgenValidators.map((validator) => validator.id)).size).toBe(8);
     for (const validator of worldgenValidators) expect(validator.kinds.length).toBeGreaterThan(0);
   });
 

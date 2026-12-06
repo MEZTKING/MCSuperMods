@@ -1,160 +1,32 @@
 /**
  * `msm:world_design` (ADR 0139 D1; plan `docs/PLAN-world-designer.md`): one World Type held as the
- * World designer's plain values. The format is `::msm::world_design::WorldDesign` in
- * `@msm/schemas` (`mcdoc/msm/world_design.mcdoc`); {@link WorldDesignData} is its TypeScript
- * shape. B922 made the kind with a stub lowering ({@link lowerWorldDesign} writes the Islands
- * flow's default files whatever the design says, `./stub.ts`); B923 replaces it with the design's
- * own lowering (ADR 0139 D2, D3, D5, D6).
+ * World designer's plain values ({@link WorldDesignData}, `./types.ts`), lowered by its own
+ * {@link lowerWorldDesign} to plain worldgen files on both targets (ADR 0139 D2, D3, D5, D6; B923):
  *
- * One rule runs through the format: a term of the land is written only when its field is present
- * (and, for a weight, above 0); absent means off unless the field documents a value for absent.
+ * - the land by its kind: MCSuperMods land (`land-msm.ts`), Minecraft's land reshaped
+ *   (`land-minecraft.ts`), Caves only and Empty (`land-special.ts`);
+ * - the biomes and their layout (`biomes.ts`), land kinds of my own (`lands.ts`);
+ * - the height and the dimension types (`height.ts`, `dimension-type.ts`);
+ * - the world preset, its tag entry and its name (`preset.ts`).
+ *
+ * Every file is MSM's own; vanilla content is named by id only (no vanilla file is ever copied).
+ * Every version fact comes from the target's `worldgen.designer` (`WorldDesignerFacts`).
  */
 import type { Element, OutputFile, TargetFacts } from '@msm/plugin-api';
-import { islandsDefaultFiles } from './stub';
+import { WorldgenLoweringError } from '../lowering/paths';
+import { type DesignContext, designContext, type LandFiles } from './context';
+import { minecraftLand } from './land-minecraft';
+import { msmLand } from './land-msm';
+import { cavesLand, emptyLand } from './land-special';
+import { landFiles } from './lands';
+import { presetNameFile, presetTagFile, worldPresetFile } from './preset';
+import type { WorldDesignData } from './types';
 
-/** The kind's id. */
-export const WORLD_DESIGN_KIND_ID = 'msm:world_design';
+export { reshapesMinecraftLand } from './land-minecraft';
+export { cellCache, isFlowPreset, ownDesignTerms } from './land-msm';
+export * from './types';
 
-/** What the land is made of (ADR 0139 D3). */
-export type WorldDesignLand = 'msm' | 'minecraft' | 'caves' | 'empty';
-
-/** How the biomes are laid out (ADR 0139 D5). */
-export type WorldDesignBiomeLayout = 'mix' | 'bands' | 'fixed';
-
-/** Underground water and lava (B920 S5). */
-export type WorldDesignAquifers = 'none' | 'normal' | 'wet';
-
-/** Rivers, in steps. */
-export type WorldDesignRivers = 'none' | 'few' | 'many';
-
-/** The overworld family Minecraft's land takes its router inputs from. */
-export type WorldDesignFamily = 'normal' | 'large_biomes' | 'amplified';
-
-/** The ores a land kind of my own can change (the target's `designer.ores`). */
-export type WorldDesignOre =
-  | 'coal'
-  | 'iron'
-  | 'copper'
-  | 'gold'
-  | 'redstone'
-  | 'lapis'
-  | 'diamond'
-  | 'emerald';
-
-/** How much of an ore. */
-export type WorldDesignOreAmount = 'none' | 'fewer' | 'normal' | 'more';
-
-/** A land kind's plain look, one of MSM's own presets. */
-export type WorldDesignLook =
-  | 'plains'
-  | 'forest'
-  | 'taiga'
-  | 'snowy'
-  | 'desert'
-  | 'savanna'
-  | 'jungle'
-  | 'swamp'
-  | 'badlands'
-  | 'cherry';
-
-/** One of the design's noises (More options). */
-export interface WorldDesignNoiseShape {
-  octave?: number;
-  amplitudes?: number[];
-}
-
-/** The noises a design may shape by name; their ids are fixed whatever the shape. */
-export type WorldDesignNoiseName =
-  | 'land'
-  | 'coast'
-  | 'temperature'
-  | 'humidity'
-  | 'mountains'
-  | 'ridges'
-  | 'hills'
-  | 'detail'
-  | 'river'
-  | 'caverns'
-  | 'tunnels';
-
-/** One biome of the list: a vanilla `biome` or a land kind of my own (`land`), and its share. */
-export interface WorldDesignBiomeShare {
-  biome?: string;
-  land?: string;
-  share: number;
-}
-
-/** A land kind of my own (ADR 0139 D6). */
-export interface WorldDesignOwnLand {
-  id: string;
-  name: string;
-  look: WorldDesignLook;
-  like?: string;
-  top_block?: string;
-  carvers: boolean;
-  ores?: Partial<Record<WorldDesignOre, WorldDesignOreAmount>>;
-  ore_counts?: Partial<Record<WorldDesignOre, number>>;
-  structures?: string[];
-}
-
-/**
- * The data of a `msm:world_design` element (`::msm::world_design::WorldDesign`); see the mcdoc
- * for each field's meaning, range and what absent means.
- */
-export interface WorldDesignData {
-  display_name: string;
-  land: WorldDesignLand;
-  land_and_sea?: {
-    sea_level: number;
-    continents?: { how_much_land: number; size: number };
-    coastline?: number;
-  };
-  hills_and_mountains?: {
-    mountain_top?: number;
-    jagged?: number;
-    lowland_hills?: number;
-    rivers?: WorldDesignRivers;
-  };
-  biomes: {
-    layout: WorldDesignBiomeLayout;
-    list: WorldDesignBiomeShare[];
-    sea_biomes?: boolean;
-    size?: number;
-    warmer?: number;
-    wetter?: number;
-  };
-  underground?: {
-    caves?: number;
-    aquifers?: WorldDesignAquifers;
-    ore_veins?: boolean;
-    deepslate?: number;
-  };
-  surface?: { rock: string };
-  height?: { min_y: number; height: number };
-  minecraft?: {
-    family: WorldDesignFamily;
-    fewer_caves?: number;
-    biome_scale?: number;
-    like_minecraft?: boolean;
-  };
-  caves?: { roof: boolean; lakes: 'water' | 'lava' | 'none'; glow?: string };
-  lands?: WorldDesignOwnLand[];
-  more?: {
-    base?: number;
-    scale?: number;
-    continents_rise?: number;
-    noises?: Partial<Record<WorldDesignNoiseName, WorldDesignNoiseShape>>;
-    detail?: number;
-    valley_depth?: number;
-    cave_scale?: number;
-    river_width?: number;
-    snow_line?: number;
-    preview_seed?: number;
-    legacy_random_source?: boolean;
-  };
-}
-
-/** The display name of a design's data, or a fallback when the data has none. */
+/** The display name of a design's data, or the element id when the data has none. */
 function displayNameOf(element: Element): string {
   const data = element.data;
   if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
@@ -164,16 +36,66 @@ function displayNameOf(element: Element): string {
   return element.id;
 }
 
+/** The design's data, or an error naming what is wrong (the schema catches the rest). */
+function designOf(element: Element): WorldDesignData {
+  const data = element.data;
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    throw new WorldgenLoweringError(`World design ${element.id} has no data.`);
+  }
+  const design = data as unknown as WorldDesignData;
+  if (!['msm', 'minecraft', 'caves', 'empty'].includes(design.land)) {
+    throw new WorldgenLoweringError(
+      `World design ${element.id} has an unknown kind of land ${JSON.stringify(design.land)}.`,
+    );
+  }
+  return design;
+}
+
+/** The land of the design's kind. */
+function landOf(ctx: DesignContext): LandFiles {
+  switch (ctx.design.land) {
+    case 'minecraft':
+      return minecraftLand(ctx);
+    case 'caves':
+      return cavesLand(ctx);
+    case 'empty':
+      return emptyLand(ctx);
+    default:
+      return msmLand(ctx);
+  }
+}
+
 /**
- * Lowers a world design to the files of its World Type. **Stub (B922):** writes the Islands flow's
- * files at its default answers, named after the element's id and display name, whatever the
- * design's controls say; B923 replaces it.
+ * Lowers a world design to the files of its World Type: the land's files (noise settings, density
+ * functions, noises, a dimension type of its own), the land kinds of my own (biomes, placed
+ * features, `has_structure` tag entries) on MCSuperMods and Minecraft's land, the world preset,
+ * its `#minecraft:normal` tag entry and its English name, in that fixed order.
  *
- * @param element - The `msm:world_design` element.
- * @param target - The target's facts.
+ * Lowering never fails on a design the schema accepts but that makes little sense (no biome, an
+ * unknown land kind named in the list): it falls back (plains) and the validators say what is
+ * wrong.
+ *
+ * @param element - The `msm:world_design` element; its id is the World Type's.
+ * @param target - The target's facts; its `worldgen.designer` names what the design reads.
  * @returns The files, in a fixed order.
- * @throws {@link WorldgenLoweringError} If the element id is not a valid resource location.
+ * @throws {@link WorldgenLoweringError} If the element id is not a valid resource location, the
+ *   data is not a design, or the target offers no World designer.
  */
 export function lowerWorldDesign(element: Element, target: TargetFacts): OutputFile[] {
-  return islandsDefaultFiles(element.id, displayNameOf(element), target);
+  const designer = target.worldgen.designer;
+  if (designer === undefined) {
+    throw new WorldgenLoweringError(
+      `Target ${target.id} offers no World designer, so world design ${element.id} cannot be lowered.`,
+    );
+  }
+  const ctx = designContext(element.id, designOf(element), target, designer);
+  const land = landOf(ctx);
+  const own = ctx.design.land === 'msm' || ctx.design.land === 'minecraft' ? landFiles(ctx) : [];
+  return [
+    ...land.files,
+    ...own,
+    worldPresetFile(ctx, land.overworld),
+    presetTagFile(ctx),
+    presetNameFile(ctx, displayNameOf(element)),
+  ];
 }

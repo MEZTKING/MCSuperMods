@@ -127,8 +127,9 @@ describe('@msm/plugin-worldgen', () => {
       'msm.worldgen.placed-feature-usage',
       'msm.worldgen.dimension-height',
       'msm.worldgen.dimension-attributes',
+      'msm.worldgen.world-design',
     ]);
-    expect(worldgenValidators).toHaveLength(7);
+    expect(worldgenValidators).toHaveLength(8);
   });
 
   it('returns a fresh copy of the default data for every kind', () => {

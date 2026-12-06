@@ -2,10 +2,10 @@
  * The kind `msm:world_design` (ADR 0139 D1, D4; plan `docs/PLAN-world-designer.md`, B922): its
  * shape, its format (`::msm::world_design::WorldDesign`, `@msm/schemas`' `world_design.mcdoc`)
  * on the real indexes of every built-in target, the Blank preset as its default data, a sorted
- * 2-space round trip, and the stub lowering (the Islands flow's default files, B923 replaces it):
- * paths from the target's folders, `default_block` only where the target has it, and every file
- * valid against its schema with the ids it writes. The export through both exporters is
- * `packages/exporters/test/world-design.test.ts`.
+ * 2-space round trip, and its lowering (B923): paths from the target's folders, `default_block`
+ * only where the target has it, and every file of every sample valid against its schema with the
+ * ids it writes. The goldens, the controls and the validators are the other `design-*.test.ts`;
+ * the export through both exporters is `packages/exporters/test/world-design.test.ts`.
  */
 import type { Element, ElementKind, Json, OutputFile, TargetFacts } from '@msm/plugin-api';
 import {
@@ -193,6 +193,11 @@ function idsOfFiles(files: readonly OutputFile[], target: TargetFacts): Record<s
   const worldgen = target.folders.data.worldgen;
   for (const file of files) {
     const match = new RegExp(`^data/([^/]+)/${worldgen}/([^/]+)/(.+)\\.json$`).exec(file.path);
+    const type = /^data\/([^/]+)\/dimension_type\/(.+)\.json$/.exec(file.path);
+    if (type !== null) {
+      const [, namespace, path] = type as unknown as [string, string, string];
+      ids.dimension_type = [...(ids.dimension_type ?? []), `${namespace}:${path}`];
+    }
     if (match === null) continue;
     const [, namespace, registry, path] = match as unknown as [string, string, string, string];
     const key = `worldgen/${registry}`;
@@ -295,65 +300,73 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       ).toEqual(['/biomes/list/0/biome schema.unknown-id']);
     });
 
-    it('the stub lowers any design to the Islands defaults, named after the design', async () => {
+    it('lowers Blank to the World Type, its land, its tag entry and its name', () => {
       const files = lowerWorldDesign(element('demo:worlds/sunny', WORLD_DESIGN_BLANK), target);
       const worldgen = `data/demo/${target.folders.data.worldgen}`;
-      expect(files.map((file) => file.path)).toEqual([
+      const paths = files.map((file) => file.path);
+      expect(paths[0]).toBe(`${worldgen}/noise_settings/worlds/sunny/terrain.json`);
+      expect(paths.slice(-3)).toEqual([
         `${worldgen}/world_preset/worlds/sunny.json`,
-        `${worldgen}/noise_settings/worlds/sunny/terrain.json`,
-        `${worldgen}/density_function/worlds/sunny/continents.json`,
-        `${worldgen}/density_function/worlds/sunny/temperature.json`,
-        `${worldgen}/density_function/worlds/sunny/final_density.json`,
-        `${worldgen}/noise/worlds/sunny/noise/land.json`,
-        `${worldgen}/noise/worlds/sunny/noise/temperature.json`,
-        `${worldgen}/noise/worlds/sunny/noise/detail.json`,
         `data/minecraft/${target.folders.data.tags}/worldgen/world_preset/normal.json`,
         `assets/demo/${target.folders.resource.lang}/en_us.json`,
       ]);
       expect(files.map((file) => file.layer)).toEqual([
-        ...Array<string>(9).fill('datapack'),
+        ...Array<string>(files.length - 1).fill('datapack'),
         'resourcepack',
       ]);
-      const [preset, settings] = files as [OutputFile, OutputFile];
+      const settings = files[0] as OutputFile;
+      const preset = files[files.length - 3] as OutputFile;
       const overworld = (preset.contents as { dimensions: Record<string, Json> }).dimensions[
         'minecraft:overworld'
       ] as { generator: { settings: string; biome_source: { biomes: { biome: string }[] } } };
       expect(overworld.generator.settings).toBe('demo:worlds/sunny/terrain');
-      expect(overworld.generator.biome_source.biomes.map((entry) => entry.biome)).toEqual([
-        'minecraft:deep_ocean',
-        'minecraft:ocean',
-        'minecraft:beach',
-        'minecraft:forest',
-        'minecraft:cherry_grove',
-      ]);
+      expect(new Set(overworld.generator.biome_source.biomes.map((entry) => entry.biome))).toEqual(
+        new Set([
+          'minecraft:deep_ocean',
+          'minecraft:ocean',
+          'minecraft:beach',
+          'minecraft:river',
+          'minecraft:snowy_plains',
+          'minecraft:forest',
+          'minecraft:plains',
+          'minecraft:desert',
+        ]),
+      );
       expect('default_block' in (settings.contents as object)).toBe(
         target.worldgen.noiseSettingsDefaultBlock !== false,
       );
-      expect(files[8]?.contents).toEqual({ values: ['demo:worlds/sunny'] });
-      expect(files[8]?.merge).toBe('tag');
-      expect(files[9]?.contents).toEqual({ 'generator.demo.worlds.sunny': 'My World' });
-      expect(files[9]?.merge).toBe('object');
-      // A stub: the design's controls do not reach the files yet (B923).
+      expect(files[files.length - 2]?.contents).toEqual({ values: ['demo:worlds/sunny'] });
+      expect(files[files.length - 2]?.merge).toBe('tag');
+      expect(files[files.length - 1]?.contents).toEqual({
+        'generator.demo.worlds.sunny': 'My World',
+      });
+      expect(files[files.length - 1]?.merge).toBe('object');
+      // The design's controls reach the files.
       const other = lowerWorldDesign(element('demo:worlds/sunny', asJson(TALL)), target);
-      expect(other.slice(0, 9)).toEqual(files.slice(0, 9));
-      expect(other[9]?.contents).toEqual({ 'generator.demo.worlds.sunny': 'Tall World' });
+      expect(other).not.toEqual(files);
+      expect(other[other.length - 1]?.contents).toEqual({
+        'generator.demo.worlds.sunny': 'Tall World',
+      });
     });
 
-    it('every lowered file validates against its schema on the target', async () => {
-      const indexes = await indexesFor(bundle);
-      const files = lowerWorldDesign(element('demo:sunny_isles', asJson(ISLANDS)), target);
-      const registries = createRegistryIndex({
-        vanilla: indexes.vanilla,
-        project: idsOfFiles(files, target),
-      });
-      for (const file of files) {
-        const node = indexes.schemaIndex.resolveSchemaRef(file.schema ?? '');
-        const found = validateJson(file.contents as Json, node, { registries })
-          .filter((p) => p.severity === 'error' || p.code === 'schema.unknown-id')
-          .map((p) => `${p.path} ${p.code}`);
-        expect(found, file.path).toEqual([]);
-      }
-    });
+    it.each(Object.entries(VALID))(
+      'every lowered file of the %s design validates against its schema',
+      async (_name, data) => {
+        const indexes = await indexesFor(bundle);
+        const files = lowerWorldDesign(element('demo:sunny_isles', asJson(data)), target);
+        const registries = createRegistryIndex({
+          vanilla: indexes.vanilla,
+          project: idsOfFiles(files, target),
+        });
+        for (const file of files) {
+          const node = indexes.schemaIndex.resolveSchemaRef(file.schema ?? '');
+          const found = validateJson(file.contents as Json, node, { registries })
+            .filter((p) => p.severity === 'error' || p.code === 'schema.unknown-id')
+            .map((p) => `${p.path} ${p.code}`);
+          expect(found, file.path).toEqual([]);
+        }
+      },
+    );
 
     it('lowers the same files every time (pure and deterministic)', () => {
       const design = element('demo:sunny_isles', asJson(ISLANDS));

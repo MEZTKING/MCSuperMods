@@ -48,6 +48,26 @@
  *
  * The height checks are skipped on a target without `dimensionHeight`, the attribute check on
  * one without `environmentAttributes`; values the schema rejects (not numbers) are left to it.
+ *
+ * World designs (`msm:world_design`, ADR 0139; B923), the checks the schema cannot make:
+ *
+ * - `worldgen.design-no-designer` (error): the target offers no World designer.
+ * - `worldgen.design-no-biome` (error): no biome to lay out (Like Minecraft aside).
+ * - `worldgen.design-biome-entry` (error): a biome naming both or neither of a vanilla biome and
+ *   a land kind of my own, or a land kind the design does not have.
+ * - `worldgen.design-shares` (info): the mix's shares do not add up to 100 % (they are scaled).
+ * - `worldgen.design-land-id` (error): a land kind id that is not a path, or used twice.
+ * - `worldgen.design-structure` (error): a structure the target's `designer.structures` lacks.
+ * - `worldgen.design-spawn-no-land` (warning): the spawn target's continentalness range holds
+ *   almost no land (under 0.1 % by MSM's climate noise table).
+ * - `worldgen.design-height` (error): a height outside the target's `dimensionHeight`.
+ * - `worldgen.design-sea-level` (error): a sea level not above the world's lowest block.
+ * - `worldgen.design-mountain-top` (warning): a mountain top not above the land's base.
+ * - `worldgen.design-control-ignored` (warning): "Minecraft's land does not honour <control>"
+ *   (or Caves only, Empty) for a control the kind of land leaves alone that is set by hand.
+ * - `worldgen.design-feature-order` (error or warning): the land kinds of my own, as lowered,
+ *   joined with the project's biomes and vanilla's order (`vanillaFeatureOrder`), form a feature
+ *   order cycle (the checks of `worldgen.feature-order` and `worldgen.vanilla-feature-order`).
  */
 import type {
   Element,
@@ -57,6 +77,15 @@ import type {
   ResourceLocation,
   TargetFacts,
 } from '@msm/plugin-api';
+import { climateShare } from './design/biomes';
+import {
+  DEFAULT_SEA_LEVEL,
+  designContext,
+  OVERWORLD_HEIGHT,
+  OVERWORLD_MIN_Y,
+} from './design/context';
+import { landBiomes } from './design/lands';
+import { WORLD_DESIGN_KIND_ID, type WorldDesignData } from './design/types';
 
 const BIOME = 'minecraft:worldgen/biome';
 const PLACED_FEATURE = 'minecraft:worldgen/placed_feature';
@@ -617,6 +646,332 @@ function dimensionAttributes(elements: readonly Element[], target: TargetFacts):
 }
 
 // ---------------------------------------------------------------------------------------------
+// World designs (ADR 0139; B923)
+
+/** A land kind id: lower case letters, digits and `_`. */
+const LAND_ID = /^[a-z0-9_]+$/;
+
+/** The controls each kind of land leaves alone, by JSON pointer, with their plain names. */
+const HIDDEN_CONTROLS: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  minecraft: [
+    ['/land_and_sea/continents', 'How much land and How big are the continents'],
+    ['/land_and_sea/coastline', 'Coastline'],
+    ['/hills_and_mountains', 'Hills and mountains'],
+    ['/biomes/size', "How big are the biomes (use the biome size of Minecraft's land)"],
+    ['/biomes/sea_biomes', "Sea biomes (Minecraft's land always has its oceans)"],
+    ['/underground', 'Underground'],
+    ['/surface', 'The rock'],
+    ['/height', 'World height'],
+    ['/caves', "Caves only's settings"],
+    ['/more/base', 'The base height'],
+    ['/more/scale', 'The slope'],
+    ['/more/continents_rise', 'How far the continents rise'],
+    ['/more/noises', 'The noises'],
+    ['/more/detail', 'The detail'],
+    ['/more/valley_depth', 'The valley depth'],
+    ['/more/cave_scale', 'The cave size'],
+    ['/more/river_width', 'The river width'],
+    ['/more/snow_line', 'The snow line'],
+  ],
+  caves: [
+    ['/land_and_sea', 'Land and sea'],
+    ['/hills_and_mountains', 'Hills and mountains'],
+    ['/biomes/size', 'How big are the biomes'],
+    ['/biomes/warmer', 'Warmer or colder'],
+    ['/biomes/wetter', 'Wetter or drier'],
+    ['/biomes/sea_biomes', 'Sea biomes'],
+    ['/underground', 'Underground'],
+    ['/height', 'World height'],
+    ['/minecraft', "Minecraft's land's settings"],
+    ['/lands', 'Land kinds of my own'],
+  ],
+  empty: [
+    ['/land_and_sea', 'Land and sea'],
+    ['/hills_and_mountains', 'Hills and mountains'],
+    ['/biomes/size', 'How big are the biomes'],
+    ['/biomes/warmer', 'Warmer or colder'],
+    ['/biomes/wetter', 'Wetter or drier'],
+    ['/biomes/sea_biomes', 'Sea biomes'],
+    ['/underground', 'Underground'],
+    ['/surface', 'The rock'],
+    ['/height', 'World height'],
+    ['/minecraft', "Minecraft's land's settings"],
+    ['/caves', "Caves only's settings"],
+    ['/lands', 'Land kinds of my own'],
+  ],
+  msm: [
+    ['/minecraft', "Minecraft's land's settings"],
+    ['/caves', "Caves only's settings"],
+  ],
+};
+
+const LAND_NAMES: Readonly<Record<string, string>> = {
+  msm: 'MCSuperMods land',
+  minecraft: "Minecraft's land",
+  caves: 'Caves only',
+  empty: 'Empty',
+};
+
+/** The value at a JSON pointer of `data`, or undefined. */
+function at(data: Json, pointer: string): Json | undefined {
+  let value: Json | undefined = data;
+  for (const key of pointer.split('/').slice(1)) {
+    if (!isRecord(value)) return undefined;
+    value = value[key];
+  }
+  return value;
+}
+
+/** Whether a control at `value` is set: present, and for a group, with something in it. */
+const isSet = (value: Json | undefined): boolean =>
+  value !== undefined &&
+  value !== null &&
+  !(isRecord(value) && Object.keys(value).length === 0) &&
+  !(Array.isArray(value) && value.length === 0);
+
+/** The checks of one world design the schema cannot make. */
+function worldDesignProblems(element: Element, target: TargetFacts): Problem[] {
+  const problems: Problem[] = [];
+  const elementId = element.id;
+  const report = (
+    severity: Problem['severity'],
+    code: string,
+    path: string,
+    message: string,
+  ): void => {
+    problems.push({ severity, code, elementId, path, message });
+  };
+  if (!isRecord(element.data)) return problems;
+  const design = element.data as unknown as WorldDesignData;
+  const designer = target.worldgen.designer;
+  if (designer === undefined) {
+    report(
+      'error',
+      'worldgen.design-no-designer',
+      '',
+      'This Minecraft version offers no World designer, so this World Type cannot be made for it. Pick another version.',
+    );
+    return problems;
+  }
+  const land = typeof design.land === 'string' ? design.land : 'msm';
+
+  // Land kinds of my own: ids, structures.
+  const lands = Array.isArray(design.lands) ? design.lands : [];
+  const landIds = new Set<string>();
+  lands.forEach((own, i) => {
+    if (typeof own?.id !== 'string') return;
+    if (!LAND_ID.test(own.id)) {
+      report(
+        'error',
+        'worldgen.design-land-id',
+        `/lands/${i}/id`,
+        `The land kind id "${own.id}" may hold only lower case letters, digits and _.`,
+      );
+    } else if (landIds.has(own.id)) {
+      report(
+        'error',
+        'worldgen.design-land-id',
+        `/lands/${i}/id`,
+        `Two land kinds have the id "${own.id}". Give each its own.`,
+      );
+    }
+    landIds.add(own.id);
+    const known = new Set(designer.structures.map((entry) => entry.id));
+    (own.structures ?? []).forEach((structure, j) => {
+      if (!known.has(structure)) {
+        report(
+          'error',
+          'worldgen.design-structure',
+          `/lands/${i}/structures/${j}`,
+          `"${structure}" is not a structure a land kind can have on this Minecraft version.`,
+        );
+      }
+    });
+  });
+
+  // Biomes: each entry names one of a biome and a land; something to show; shares.
+  const likeMinecraft = land === 'minecraft' && design.minecraft?.like_minecraft === true;
+  const entries = Array.isArray(design.biomes?.list) ? design.biomes.list : [];
+  let usable = 0;
+  entries.forEach((entry, i) => {
+    const hasBiome = typeof entry?.biome === 'string';
+    const hasLand = typeof entry?.land === 'string';
+    if (hasBiome === hasLand) {
+      report(
+        'error',
+        'worldgen.design-biome-entry',
+        `/biomes/list/${i}`,
+        hasBiome
+          ? 'This biome names both a vanilla biome and a land kind of my own. Keep one.'
+          : 'This biome names neither a vanilla biome nor a land kind of my own.',
+      );
+    } else if (hasLand && !landIds.has(entry.land as string)) {
+      report(
+        'error',
+        'worldgen.design-biome-entry',
+        `/biomes/list/${i}/land`,
+        `There is no land kind "${entry.land}" in this design's land kinds of my own.`,
+      );
+    } else {
+      usable += 1;
+    }
+  });
+  if (!likeMinecraft && usable === 0) {
+    report(
+      'error',
+      'worldgen.design-no-biome',
+      '/biomes/list',
+      'This World Type has no biome. Add at least one (until then it is all plains).',
+    );
+  }
+  if (!likeMinecraft && design.biomes?.layout === 'mix' && usable > 0) {
+    const total = entries.reduce(
+      (sum, entry) => sum + (typeof entry?.share === 'number' && entry.share > 0 ? entry.share : 0),
+      0,
+    );
+    if (total === 0) {
+      report(
+        'info',
+        'worldgen.design-shares',
+        '/biomes/list',
+        'Every biome has a share of 0, so each gets the same share.',
+      );
+    } else if (Math.abs(total - 100) > 0.05) {
+      report(
+        'info',
+        'worldgen.design-shares',
+        '/biomes/list',
+        `The shares add up to ${Math.round(total * 10) / 10} %, so they are scaled to make 100 %.`,
+      );
+    }
+  }
+
+  // Height and sea level.
+  const minY = design.height?.min_y ?? (land === 'caves' ? 0 : OVERWORLD_MIN_Y);
+  const height = design.height?.height ?? OVERWORLD_HEIGHT;
+  const bounds = target.worldgen.dimensionHeight;
+  if (land === 'msm' && design.height !== undefined && bounds !== undefined) {
+    const top = minY + height - 1;
+    if (minY % bounds.step !== 0 || height % bounds.step !== 0) {
+      report(
+        'error',
+        'worldgen.design-height',
+        '/height',
+        `The lowest block and the height must each be a whole multiple of ${bounds.step}.`,
+      );
+    } else if (minY < bounds.minY || top > bounds.maxY || height < bounds.step) {
+      report(
+        'error',
+        'worldgen.design-height',
+        '/height',
+        `This Minecraft version allows worlds from y ${bounds.minY} to y ${bounds.maxY}; this one runs from y ${minY} to y ${top}.`,
+      );
+    }
+  }
+  const seaLevel = design.land_and_sea?.sea_level;
+  if ((land === 'msm' || land === 'minecraft') && typeof seaLevel === 'number') {
+    const floor = land === 'msm' ? minY : OVERWORLD_MIN_Y;
+    if (seaLevel <= floor) {
+      report(
+        'error',
+        'worldgen.design-sea-level',
+        '/land_and_sea/sea_level',
+        `The sea level ${seaLevel} is not above the world's lowest block (y ${floor}). Raise it or lower the world.`,
+      );
+    }
+  }
+
+  if (land === 'msm') {
+    // Mountains above the base.
+    const top = design.hills_and_mountains?.mountain_top;
+    const base = design.more?.base ?? seaLevel ?? DEFAULT_SEA_LEVEL;
+    if (typeof top === 'number' && top <= base) {
+      report(
+        'warning',
+        'worldgen.design-mountain-top',
+        '/hills_and_mountains/mountain_top',
+        `The mountains' top (${top}) is not above the land's base height (${base}), so the mountains sink into the ground. Raise it.`,
+      );
+    }
+    // The spawn's climate range must hold land.
+    const continents = design.land_and_sea?.continents;
+    if (continents !== undefined && typeof continents.how_much_land === 'number') {
+      const shore = -continents.how_much_land;
+      if (1 - climateShare(shore + 0.1) < 0.001) {
+        report(
+          'warning',
+          'worldgen.design-spawn-no-land',
+          '/land_and_sea/continents/how_much_land',
+          'There is almost no land far enough from the sea for players to start on, so they may start in the sea. Give the world more land.',
+        );
+      }
+    }
+  }
+
+  // Controls the kind of land leaves alone.
+  for (const [pointer, name] of HIDDEN_CONTROLS[land] ?? []) {
+    if (isSet(at(element.data, pointer))) {
+      report(
+        'warning',
+        'worldgen.design-control-ignored',
+        pointer,
+        `${LAND_NAMES[land] ?? land} does not honour ${name}; it is left out of the World Type.`,
+      );
+    }
+  }
+  return problems;
+}
+
+/**
+ * The world designs' checks, and the feature order of their land kinds of my own joined with the
+ * project's biomes and vanilla's order (the game's "Feature order cycle"), reported on the design.
+ */
+function worldDesigns(elements: readonly Element[], target: TargetFacts): Problem[] {
+  const designs = ofKind(elements, WORLD_DESIGN_KIND_ID);
+  const problems = designs.flatMap((design) => worldDesignProblems(design, target));
+  const designer = target.worldgen.designer;
+  if (designer === undefined) return problems;
+  const owners = new Map<string, { design: string; index: number }>();
+  const synthesised: Element[] = [];
+  for (const element of designs) {
+    if (!isRecord(element.data)) continue;
+    const design = element.data as unknown as WorldDesignData;
+    if (design.land !== 'msm' && design.land !== 'minecraft') continue;
+    let ctx: ReturnType<typeof designContext>;
+    try {
+      ctx = designContext(element.id, design, target, designer);
+    } catch {
+      continue;
+    }
+    const lands = Array.isArray(design.lands) ? design.lands : [];
+    for (const biome of landBiomes(ctx)) {
+      const index = lands.findIndex((own) => ctx.own(own.id) === biome.id);
+      owners.set(biome.id, { design: element.id, index });
+      synthesised.push({ id: biome.id, kind: BIOME, data: biome.data } as Element);
+    }
+  }
+  if (synthesised.length === 0) return problems;
+  const found = featureOrder(
+    [...ofKind(elements, BIOME), ...synthesised],
+    target.worldgen.featureSteps,
+    target.worldgen.vanillaFeatureOrder,
+  );
+  for (const problem of found) {
+    if (problem.code === 'worldgen.feature-step-differs') continue;
+    const owner = problem.elementId === undefined ? undefined : owners.get(problem.elementId);
+    if (owner === undefined) continue;
+    problems.push({
+      severity: problem.code === 'worldgen.feature-order' ? 'error' : 'warning',
+      code: 'worldgen.design-feature-order',
+      elementId: owner.design as ResourceLocation,
+      path: `/lands/${owner.index}`,
+      message: `The land kind "${problem.elementId}": ${problem.message}`,
+    });
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------------------------
 
 /** Kinds whose elements can name a placed feature (biomes, features, tags, template pools). */
 const PLACED_FEATURE_USERS = [
@@ -665,7 +1020,28 @@ export const worldgenValidators: readonly ProjectValidator[] = Object.freeze([
     kinds: [DIMENSION_TYPE, DIMENSION, PARTICLE],
     validate: ({ elements, target }) => dimensionAttributes(elements, target),
   },
+  {
+    id: 'msm.worldgen.world-design',
+    kinds: [WORLD_DESIGN_KIND_ID, BIOME],
+    validate: ({ elements, target }) => worldDesigns(elements, target),
+  },
 ] satisfies ProjectValidator[]);
+
+/** The problem codes of the world design validator (ADR 0139; B923). */
+export const WORLD_DESIGN_PROBLEM_CODES = Object.freeze([
+  'worldgen.design-no-designer',
+  'worldgen.design-no-biome',
+  'worldgen.design-biome-entry',
+  'worldgen.design-shares',
+  'worldgen.design-land-id',
+  'worldgen.design-structure',
+  'worldgen.design-spawn-no-land',
+  'worldgen.design-height',
+  'worldgen.design-sea-level',
+  'worldgen.design-mountain-top',
+  'worldgen.design-control-ignored',
+  'worldgen.design-feature-order',
+] as const);
 
 /** The problem codes the validators report. */
 export const WORLDGEN_PROBLEM_CODES = Object.freeze([
