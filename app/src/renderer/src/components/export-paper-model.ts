@@ -145,7 +145,7 @@ export function extrasOf(settings: Json | undefined): string[] {
     out.push(`${name}: a player who dies goes straight on, with no death screen.`);
   }
   if (settings.fresh_world === true) {
-    out.push(`${name}: each round is played in a fresh copy of the world.`);
+    out.push(`${name}: the world is put back in place at the end of each round.`);
   }
   if (isObject(settings.real_time_ban)) {
     const seconds = settings.real_time_ban.seconds;

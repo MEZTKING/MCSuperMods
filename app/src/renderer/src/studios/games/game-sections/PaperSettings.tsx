@@ -126,7 +126,7 @@ export function GamePaperSettings(props: { parts: GameParts }) {
       />
       <PaperBox
         label="A fresh world each round"
-        sentence="Each round is played in a new copy of the world, thrown away afterwards, in place of putting back what a round changed."
+        sentence="At the end of each round, the game's world is put back as it was: the blocks the round changed, chests and things left lying about."
         checked={onPaper.fresh_world === true}
         notNow={freshWorldNotNow(parts.game)}
         field="on_paper.fresh_world"
