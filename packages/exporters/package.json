@@ -8,6 +8,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./paper-plugin": {
+      "types": "./src/paper-plugin/index.ts",
+      "default": "./src/paper-plugin/index.ts"
     }
   },
   "scripts": {

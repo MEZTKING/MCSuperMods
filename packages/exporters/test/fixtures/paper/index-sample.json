@@ -1,0 +1,57 @@
+{
+  "commands": [
+    {
+      "aliases": [],
+      "arguments": [
+        {
+          "name": "signal",
+          "type": "word"
+        }
+      ],
+      "label": "msm_signal_msm_sample",
+      "namespace": "msm_sample",
+      "permission": 2,
+      "runs": {
+        "signal": "msm_sample:msm_signal"
+      }
+    },
+    {
+      "aliases": [
+        "arena_start"
+      ],
+      "arguments": [
+        {
+          "max": 10,
+          "min": 1,
+          "name": "rounds",
+          "type": "integer"
+        },
+        {
+          "name": "who",
+          "type": "players"
+        },
+        {
+          "name": "team",
+          "optional": true,
+          "type": "team"
+        }
+      ],
+      "label": "start_arena",
+      "namespace": "msm_sample",
+      "permission": 2,
+      "runs": {
+        "function": "msm_sample:arena/start"
+      }
+    }
+  ],
+  "format": 1,
+  "games": [
+    "msm/msm_sample/paper/arena/game.json"
+  ],
+  "minBuild": 273,
+  "mod": "msm_sample",
+  "namespaces": [
+    "msm_sample"
+  ],
+  "pack": "msm_pack"
+}

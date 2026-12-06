@@ -133,6 +133,39 @@ export const ExportProblemCodes = {
    * made by `needsJarNotes` for the host to add to a vanilla pack export's report.
    */
   needsJar: 'export.needs-jar',
+  /**
+   * Paper plugin (ADR 0134 D1, B786): the target has no Paper facts (`Target.paper`), so no
+   * Paper plugin can be built for it (Paper builds released versions only). Nothing is written.
+   */
+  noPaperTarget: 'export.no-paper-target',
+  /**
+   * Paper plugin (ADR 0134 D2): the host supplied no Paper runtime jar (`msm_paper`), or its
+   * bytes are not a jar. Nothing is written. The app has plain words for this code (B788).
+   */
+  paperRuntimeMissing: 'export.paper.runtime-missing',
+  /**
+   * Paper plugin (ADR 0134 D4): something only MSM's Fabric mod can carry (a block, item, mob,
+   * fluid, particle, vehicle, key, screen element, script or any other runtime definition, or a
+   * data pack file naming one). One error per element; nothing is written, nothing is trimmed.
+   */
+  paperFabricOnly: 'export.paper.fabric-only',
+  /**
+   * Paper plugin (ADR 0134 D4, D5): the project has Rules. Their scripts are left out and the
+   * signal command is registered, but nothing acts on the signals until Rules on Paper (B793).
+   * One warning; the export goes ahead.
+   */
+  paperRulesNotRun: 'export.paper.rules-not-run',
+  /**
+   * Paper plugin (ADR 0134 D4): a plugin cannot carry resource pack files, so they were left out
+   * (the warning gives the count). Warning; the export goes ahead.
+   */
+  paperResourcePackApart: 'export.paper.resource-pack-apart',
+  /**
+   * Paper plugin (ADR 0134 D4, B780 P8): a command has arguments of a type Paper has no native
+   * form for; players' clients show them as plain arguments, checked by the server when the
+   * command runs. One warning per command; the export goes ahead.
+   */
+  paperPlainArgument: 'export.paper.plain-argument',
 } as const;
 
 /** Any problem code reported by `@msm/exporters` itself (schema problems keep `schema.*`). */
