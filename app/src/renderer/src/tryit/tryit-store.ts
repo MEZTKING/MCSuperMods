@@ -8,6 +8,8 @@
  * Try it chunk.
  */
 
+import type { Target } from '@msm/plugin-api';
+import type { GamesProject, SimFiles } from '@msm/sim';
 import { create } from 'zustand';
 import type { TryItArea } from './session-source';
 
@@ -62,11 +64,43 @@ export type GroundRequest =
     };
 
 // --- B742: what a Studio asks Try it to play once the area is ready (`play-request.ts`). ---
-/** A story started at a step (its lines run as the player), or a game's round watched. */
+/**
+ * A story started at a step (its lines run as the player), a game's round watched, or (B890) a
+ * game type's library example played from the catalogue's **Try it** without adding it to a mod.
+ */
 export type PlayRequest =
   | { readonly kind: 'story'; readonly lines: readonly string[] }
-  | { readonly kind: 'round'; readonly gameId: string };
+  | { readonly kind: 'round'; readonly gameId: string }
+  | { readonly kind: 'example'; readonly source: ExampleSource };
 // --- end of B742's block. ---
+
+/** A game type's example as Try it plays it (B890; `play-request.ts` `exampleSourceOf`). */
+export interface ExampleSource {
+  /** The game type's starter (what **Make this** makes). */
+  readonly starterId: string;
+  readonly exampleId: string;
+  /** The example's name, as the banner says it. */
+  readonly name: string;
+  /** Builds and lowers the example off the mod: its files, target, game id and games side. */
+  load(): Promise<LoadedExample>;
+}
+
+/** An example built and lowered in memory (never added to the open mod). */
+export interface LoadedExample {
+  readonly files: SimFiles;
+  readonly target: Target;
+  /** The example's game (its round is the one played). */
+  readonly gameId: string;
+  /** The example's games elements and structure templates. */
+  readonly games: GamesProject;
+}
+
+/** The example Try it is showing in place of the mod (B890). */
+export interface ShownExample {
+  readonly starterId: string;
+  readonly exampleId: string;
+  readonly name: string;
+}
 
 /** The Try it store's shape. */
 export interface TryItState {
@@ -110,6 +144,10 @@ export interface TryItState {
   /** Opens the view and plays `request` once the area is ready. */
   play(request: PlayRequest): void;
   clearPlayRequest(): void;
+  /** B890: the example shown in place of the mod (its files in the area), or `null`. */
+  example: ShownExample | null;
+  /** Back to the mod: the area takes the mod's files again. */
+  leaveExample(): void;
 }
 
 const stored = readStored();
@@ -156,6 +194,7 @@ export const useTryItStore = create<TryItState>((set, get) => ({
       selected: 0,
       groundRequest: null,
       playRequest: null,
+      example: null,
     });
   },
   setSlot(index, id) {
@@ -175,9 +214,22 @@ export const useTryItStore = create<TryItState>((set, get) => ({
   // B742.
   playRequest: null,
   play(playRequest) {
-    set({ open: true, playRequest });
+    // B890: an example plays in place of the mod; anything else is the mod again.
+    const example =
+      playRequest.kind === 'example'
+        ? {
+            starterId: playRequest.source.starterId,
+            exampleId: playRequest.source.exampleId,
+            name: playRequest.source.name,
+          }
+        : null;
+    set({ open: true, playRequest, example });
   },
   clearPlayRequest() {
     set({ playRequest: null });
+  },
+  example: null,
+  leaveExample() {
+    set({ example: null });
   },
 }));

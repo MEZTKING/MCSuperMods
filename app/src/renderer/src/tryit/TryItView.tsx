@@ -468,6 +468,8 @@ export default function TryItView(props: TryItViewProps) {
       onFiles: ({ files: next, target }) => {
         const store = useTryItStore.getState();
         const ruleBooks = ruleBooksOf(session.snapshot.project);
+        // B890: an example is shown in the mod's place; the mod's files wait for Back to my mod.
+        if (store.example !== null && store.area !== null && store.areaRoot === root) return;
         if (store.area !== null && store.areaRoot === root) {
           store.area.setFiles(next, target, vanillaStatesRef.current);
           store.area.setRuleBooks(ruleBooks);
@@ -507,6 +509,23 @@ export default function TryItView(props: TryItViewProps) {
   }, [session]);
   // B742: a Studio's Play from here, or a game's round to watch (`play-request.ts`).
   usePlayRequest(area, project, rerender);
+  // B890: a game type's example shown in the mod's place, until Back to my mod.
+  const example = useTryItStore((state) => state.example);
+  const showedExample = useRef(false);
+  useEffect(() => {
+    if (example !== null) {
+      showedExample.current = true;
+      return;
+    }
+    if (!showedExample.current || area === null) return;
+    showedExample.current = false;
+    const mine = filesRef.current?.files;
+    if (mine !== undefined && mine !== null) {
+      area.setFiles(mine.files, mine.target, vanillaStatesRef.current);
+    }
+    area.source.games.setProject(gamesProjectOf(project));
+    rerender();
+  }, [example, area]);
 
   // The rule books name plain rules by key (B396); a renamed rule may not change the files.
   useEffect(() => {
@@ -1105,6 +1124,25 @@ export default function TryItView(props: TryItViewProps) {
         <span className="ml-auto" />
         {playButton('tryit-play')}
       </div>
+      {example !== null && (
+        <div
+          role="status"
+          data-testid="tryit-example"
+          className="flex flex-wrap items-center gap-2 border-b border-border bg-accent/10 px-3 py-1.5 text-sm"
+        >
+          <strong data-testid="tryit-example-name">{example.name}</strong>
+          <span data-testid="tryit-example-words">
+            This is the example. <b>Make this</b> to change it.
+          </span>
+          <span className="ml-auto" />
+          <Button
+            data-testid="tryit-example-leave"
+            onClick={() => useTryItStore.getState().leaveExample()}
+          >
+            Back to my mod
+          </Button>
+        </div>
+      )}
       {error !== null && (
         <p role="alert" data-testid="tryit-error" className="px-3 py-1 text-sm text-error">
           Try it could not read the project: {error}
