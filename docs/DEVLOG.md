@@ -14724,3 +14724,27 @@ the sim would close `item_frame_reading`.
 
 **Next**
 - Follow-up: `MoreIdeas.tsx`'s 800 px "near" margin has no effect on Home, since the implicit-root observer clips the target by the scrolling parent first; passing that scroll parent as the observer's `root` would load the row before it comes into view, as its comment intends.
+
+## 2026-12-06 — orchestrator — Paper plan refreshed
+
+**What**
+- `docs/PLAN-paper.md` (Plan C) brought up to date with the code at `6e3bb36f`, so wave C1 can start. Docs only; no code changed.
+- Section 1's table checked again and extended: the exporters' single package entry and the session's static import, plugin API 1.36.0, the 30 mechanics and eighteen game types in `games.mcdoc` and `packages/plugins/games/src/lowering/game/`, the two parity classes (7 and 40 tests), ADR 0133's local server as built (`ServerKind` in `packages/interop/src/server/layout.ts`, `app/src/main/platform/local-server.ts`, `ServerPanel.tsx`), the hub's existing row **Export as a Paper plugin**, how `stage-runtime.mjs` names and removes jars, and the budgets (first paint 5.4 of 5.5 MB, the prompt at 110,216 of 110,300, 73 e2e spec files).
+- PaperMC's Fill v3 service and the `paper-api` Maven metadata read on 2026-12-06 with a generic client name: the newest STABLE build for 26.3 is 273 (2026-12-01; the spike used 259); Fill lists no 26.4 version; Maven holds `26.4-rc-1` alpha API builds.
+- Briefs B781 to B792 rewritten with owner files that exist, scope, out-of-scope and exit criteria; section 4's waves no longer wait on other plans; section 10 lists every change and its reason.
+- Draft ADR 0134 amended (D1, D4, D5, D6, D7, a new D10, the user's answers); the ROADMAP's Paper section, HANDOFF's next step and the root `CLAUDE.md` line on the reserved API version updated.
+
+**Decisions**
+- B782 takes plugin API 1.37.0; the reservation of 1.28.0 is released (a version below 1.36.0 cannot be published now). `PaperFacts` gains `sha256`.
+- The user's two questions are recorded as decided (user, 2026-12-06, by the standing instruction "Do all the recommended"): Paper is downloaded from `fill.papermc.io` and `fill-data.papermc.io`, with Mojang's server jar through paperclip, from B789 on; the User-Agent names the app, its version and the public repository, nothing about the user.
+- Paper gets its own workflow file, `.github/workflows/engine-paper.yml`, with path filters; `ci.yml` is not touched.
+- The staged Paper runtime is `runtime/msm_paper-mc-<mc>.jar` (the old name would have been removed by staging and taken for the Fabric runtime); the exporter is the package entry `@msm/exporters/paper-plugin`, loaded on demand, and stays out of `packages/exporters/src/index.ts`.
+- The Paper settings are five: `protect_blocks`, `no_death_screen` and `fresh_world` on the game, `real_time_ban` on `hearts`, `chest_menu` on shops and kit choice. They lower to `msm/<namespace>/paper/<game path>.json` on the `msm` layer, only when set (ADR 0134 D10; ADR 0113's wording is narrowed at the close).
+- B785 moved to wave C1; B787 and B788 are each in two parts; B790 covers all 40 community checks, with reserve B796 for what cannot be replayed; reserve B795 is Paper's facts for mc-26.4.
+- The exporter warns, and still exports, for Rules (not run on Paper yet), resource pack files and the 11 plain argument types.
+
+**Next**
+- Wave C1, four executors at once, two on Gradle or a server: B781 (scaffold), B782 (plugin API 1.37.0 and the facts), B787 part 1 (the server tool on the plain data pack), B785 (the settings).
+- Then C2: B783, B786 and B788 part 1 together, and B787 part 2 after B783 and B786.
+- Watch Minecraft 26.4's release: Paper's fixes for 26.3 end a few weeks after its first stable 26.4 build.
+- Not checked here: MockBukkit's line for build 273 (B781), and whether the Fabric runtime ignores `msm/<ns>/paper/` (B785).

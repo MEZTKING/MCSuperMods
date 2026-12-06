@@ -1160,18 +1160,22 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 ### Paper server plugins (ADR 0134, `docs/PLAN-paper.md`, 2026-11-23)
 
 - [x] B780 Spike: Paper for game modes (wave C0; Opus, high)
-- [ ] B781 Scaffold (wave C1; Opus, medium)
-- [ ] B782 Plugin API 1.28.0 and the Paper facts (wave C1; Opus, medium)
+- Plan refreshed 2026-12-06 against the code after Game and map Studio batches 1 to 4, ADR 0133 and ADR 0137; the user's two questions decided (user, 2026-12-06, by the standing instruction: PaperMC's download service from B789, and the User-Agent naming only the app, its version and its repository). Paper's newest STABLE build for 26.3 was 273 on that day; no build for 26.4.
+- [ ] B781 Scaffold: `engine-paper/`, `.github/workflows/engine-paper.yml`, staging (wave C1; Opus, medium)
+- [ ] B782 Plugin API 1.37.0 and the Paper facts (wave C1; Opus, medium; the reservation of 1.28.0 is released)
+- [ ] B787 part 1 `tools/run-paper-server` on the plain data pack (wave C1; Opus, high)
+- [ ] B785 Format: the five Paper settings (wave C1; Opus, medium)
 - [ ] B783 Paper runtime 1: the pack and the commands (wave C2; Opus, high)
-- [ ] B786 The exporter (wave C2; Opus, high)
-- [ ] B787 `tools/run-paper-server` and CI (wave C2; Opus, high)
-- [ ] B785 Format: the Paper settings of mechanics (wave C3; Opus, medium)
+- [ ] B786 The exporter, `@msm/exporters/paper-plugin` (wave C2; Opus, high)
+- [ ] B788 part 1 The app's Paper runtime loader (wave C2; Opus, medium)
+- [ ] B787 part 2 The tool with an exported plugin, and the workflow's server steps (wave C2, after B783 and B786; Opus, medium)
 - [ ] B784 Paper runtime 2: the games extras (wave C3; Opus, high)
-- [ ] B788 Export as a Paper plugin in the app (wave C4; Opus, medium)
-- [ ] B789 Play my game on a local Paper server (wave C4; Opus, medium)
-- [ ] B790 The games' parity on Paper (wave C4; Opus, high)
-- [ ] B791 e2e, guide, AI helper lines and changelog (wave C5)
+- [ ] B788 part 2 Export as a Paper plugin in the app, the settings' controls (wave C3; Opus, medium)
+- [ ] B789 Play my game on a local Paper server (wave C3; Opus, medium)
+- [ ] B790 The games' parity on Paper: the 40 community checks (wave C4; Opus, high)
+- [ ] B791 e2e, guide, AI helper lines and changelog (wave C4)
 - [ ] B792 Close (wave C5; main session)
+- Reserves: B793 Rules on Paper, B794 a lobby across servers, B795 Paper facts for mc-26.4 once 26.4 is released, B796 the community checks B790 could not replay, B797 to B799 free.
 
 ### Blockloom block pictures (ADR 0135, 2026-11-24)
 
