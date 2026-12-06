@@ -1,0 +1,290 @@
+{
+ "mc_amplified": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_base": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_biomes_big": {
+  "biomes": 0.9554,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_biomes_small": {
+  "biomes": 0.9424,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_cold": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_fill": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_large": {
+  "biomes": 0.9873,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_router_continents": {
+  "biomes": 0.973,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_sea_hi": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_sea_lo": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_shift_hi": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_shift_lo": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_shift_small_hi": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_shift_small_lo": {
+  "biomes": 0.9518,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mc_warm": {
+  "biomes": 0.9515,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "mix_five": {
+  "biomes": 0.9573
+ },
+ "mix_five_big": {
+  "biomes": 0.9894
+ },
+ "mix_one": {
+  "biomes": 1.0
+ },
+ "mix_twenty": {
+  "biomes": 0.8894
+ },
+ "mix_twenty_mixed": {
+  "biomes": 0.893
+ },
+ "msm_aquifers_lava": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_aquifers_none": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_aquifers_wet": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_base": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_biome_size_hi": {
+  "biomes": 0.8812,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_biome_size_lo": {
+  "biomes": 0.8268,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_carvers": {
+  "biomes": 0.8851,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_cave_size_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_cave_size_lo": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_caves_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_caves_lo": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_coast_hi": {
+  "biomes": 0.8109,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "msm_coast_lo": {
+  "biomes": 0.9037,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "msm_continents_hi": {
+  "biomes": 0.8949,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "msm_continents_lo": {
+  "biomes": 0.7822,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "msm_deepslate_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_deepslate_lo": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_height_low": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_height_tall": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_jagged_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_jagged_lo": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_land_hi": {
+  "biomes": 0.8786,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "msm_land_lo": {
+  "biomes": 0.9339,
+  "heights": 1.0,
+  "topBlocks": 1.0
+ },
+ "msm_lowland_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9994
+ },
+ "msm_lowland_lo": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9998
+ },
+ "msm_mountains_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_mountains_lo": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_rivers_hi": {
+  "biomes": 0.876,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_rivers_lo": {
+  "biomes": 0.9013,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_sea_hi": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_sea_lo": {
+  "biomes": 0.8698,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_veins_off": {
+  "biomes": 0.8701,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_warmer_hi": {
+  "biomes": 0.8763,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_warmer_lo": {
+  "biomes": 0.8763,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_wetter_hi": {
+  "biomes": 0.875,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "msm_wetter_lo": {
+  "biomes": 0.8737,
+  "heights": 1.0,
+  "topBlocks": 0.9996
+ },
+ "preset_base": {
+  "biomes": 0.7233
+ },
+ "preset_cold": {
+  "biomes": 0.6996
+ },
+ "preset_dry": {
+  "biomes": 0.7764
+ },
+ "preset_warm": {
+  "biomes": 0.7334
+ },
+ "preset_wet": {
+  "biomes": 0.5147
+ },
+ "probe": {
+  "biomes": 0.723
+ }
+}

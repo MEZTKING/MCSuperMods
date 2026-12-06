@@ -15372,3 +15372,17 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 - The dialog and the batch still say "MSM's drawing" (`MakeWithAiDialog.tsx`, `AiPicturesSwitch.tsx`, `generate.ts`' `fallbackLine`); after ADR 0141 that should be "the reference" or "Blockloom's drawing or a plain placeholder" (not this brief's files).
 - The ingot check wants a tighter rule (for example the bar's straight top and bottom edges) or a taller placeholder.
 - B960 makes `artPixels` give placeholders; the Showcase and gallery pictures then follow with no app change.
+## 2026-12-06 — executor — B920 World designer spike
+
+**What**
+- `docs/reference/spikes/b920/README.md` answers S1 to S12 of `docs/PLAN-world-designer.md` on the real game (26.3 and 26.4-snapshot-7, three seeds, a GameTest against a local copy of `engine-mod/parity` through the `WorldgenLevels` seam) and in an Electron worker. `spike-src/` holds the throwaway tools (the designs' generator, the GameTest, the batch runner, the analysis, the facts and jar-diff scripts, the S9 harness, the flows recipe); `results/` holds ids and numbers only.
+- S1: on MCSuperMods land every D4 control moves its measure the asked way on both targets, except "How flat are the lowlands" (no measurable change), "How big are the caves" (shape, not amount) and the "more lava" aquifer setting (no effect); "How jagged" is weak (14 %). S2: Minecraft's land honours the family (normal, large biomes, amplified), the sea level, fewer caves, biome size, warmer and wetter; an offset on `final_density` or the router's `continents` is unsound. S3: the allocator with a measured climate table is within 0.7 points for five or twenty biomes, 4.3 for five big ones. S4: ores none, normal and more, the feature-order check and a village through a `has_structure` entry all work. S7: all 4,689 answers of the five flows lower to the same elements through one recipe. S9: the coarse map takes 199 ms (26.3) and 254 ms (26.4) at the median on MCSuperMods land, about 0.8 s on Minecraft's land. S10: the same land on both targets; 26.4 drops `default_block`, uses `upscale`, and gives slightly different biomes. S12: a draft `WorldDesignerFacts` with values for both targets.
+
+**Decisions**
+- Noise ids named by content in the spike, so designs share random fields; B923 must keep a design's noise ids fixed while its controls move.
+- The run is batched (five designs a fresh server) and samples chunks in clusters, because a closed level keeps its chunk holders; B928 needs the same.
+- The amendments to ADR 0139 and the plan are listed at the end of the README for the orchestrator; nothing in the ADR or plan was changed here.
+
+**Next**
+- The orchestrator folds the amendments into ADR 0139 and `docs/PLAN-world-designer.md` (lowlands re-specified, cave size to More options, aquifers None/Normal/Wet, Minecraft's land's honoured controls, the cell cache choice, per-target biome floors) before wave W1.
+- Beds, sky and portals in an own dimension type are format-checked only: B928 or the close's in-game check.

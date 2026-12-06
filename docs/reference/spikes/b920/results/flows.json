@@ -1,0 +1,78 @@
+{
+  "mc-26.3": {
+    "perFlow": {
+      "world-islands": {
+        "answers": 2286,
+        "distinctOutputs": 2277,
+        "sameElements": 2286,
+        "differences": []
+      },
+      "world-mountains": {
+        "answers": 2268,
+        "distinctOutputs": 2268,
+        "sameElements": 2268,
+        "differences": []
+      },
+      "world-one-biome": {
+        "answers": 39,
+        "distinctOutputs": 39,
+        "sameElements": 39,
+        "differences": []
+      },
+      "world-caves": {
+        "answers": 90,
+        "distinctOutputs": 90,
+        "sameElements": 90,
+        "differences": []
+      },
+      "world-empty-sky": {
+        "answers": 6,
+        "distinctOutputs": 6,
+        "sameElements": 6,
+        "differences": []
+      }
+    },
+    "enumerateAllMs": 1560,
+    "fingerprints": 4680,
+    "lookupMs": 0.38307399999985137,
+    "found": "world-mountains {\"biomes\":[\"meadow\",\"stony\"],\"height\":\"tallest\",\"jagged\":\"jagged\",\"snow_line\":\"low\",\"world_name\":\"High Peaks\"}"
+  },
+  "mc-26.4": {
+    "perFlow": {
+      "world-islands": {
+        "answers": 2286,
+        "distinctOutputs": 2277,
+        "sameElements": 2286,
+        "differences": []
+      },
+      "world-mountains": {
+        "answers": 2268,
+        "distinctOutputs": 2268,
+        "sameElements": 2268,
+        "differences": []
+      },
+      "world-one-biome": {
+        "answers": 39,
+        "distinctOutputs": 39,
+        "sameElements": 39,
+        "differences": []
+      },
+      "world-caves": {
+        "answers": 90,
+        "distinctOutputs": 90,
+        "sameElements": 90,
+        "differences": []
+      },
+      "world-empty-sky": {
+        "answers": 6,
+        "distinctOutputs": 6,
+        "sameElements": 6,
+        "differences": []
+      }
+    },
+    "enumerateAllMs": 1649,
+    "fingerprints": 4680,
+    "lookupMs": 0.2451069999997344,
+    "found": "world-mountains {\"biomes\":[\"meadow\",\"stony\"],\"height\":\"tallest\",\"jagged\":\"jagged\",\"snow_line\":\"low\",\"world_name\":\"High Peaks\"}"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_parity_tests",
+  "version": "${version}",
+  "name": "MSM B920 spike GameTests",
+  "description": "Throwaway B920 spike: measures World designer test designs.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.mcsupermods.parity.B920SpikeTest"]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "${minecraft}",
+    "fabric-gametest-api-v1": "*"
+  }
+}

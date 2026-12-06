@@ -1,0 +1,654 @@
+[
+ {
+  "control": "land",
+  "metric": "landColumns",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_land_lo",
+   "hi": "msm_land_hi"
+  },
+  "26.3": {
+   "lo": 0.1246,
+   "hi": 0.9023,
+   "base": 0.5319
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.1246,
+   "hi": 0.9023,
+   "base": 0.5319
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "continents",
+  "metric": "coastCrossingsPerKm",
+  "asked": -1,
+  "ends": {
+   "lo": "msm_continents_lo",
+   "hi": "msm_continents_hi"
+  },
+  "26.3": {
+   "lo": 6.5036,
+   "hi": 1.5134,
+   "base": 2.0997
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 6.3809,
+   "hi": 1.4316,
+   "base": 1.9634
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "coast",
+  "metric": "coastCrossingsPerKm",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_coast_lo",
+   "hi": "msm_coast_hi"
+  },
+  "26.3": {
+   "lo": 1.7997,
+   "hi": 3.3131,
+   "base": 2.0997
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 1.7179,
+   "hi": 3.4086,
+   "base": 1.9634
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "sea",
+  "metric": "h50",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_sea_lo",
+   "hi": "msm_sea_hi"
+  },
+  "26.3": {
+   "lo": 43.3333,
+   "hi": 93.3333,
+   "base": 66.6667
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 43.3333,
+   "hi": 93.3333,
+   "base": 66.6667
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mountains",
+  "metric": "h95",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_mountains_lo",
+   "hi": "msm_mountains_hi"
+  },
+  "26.3": {
+   "lo": 87.6667,
+   "hi": 134.0,
+   "base": 108.3333
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 87.6667,
+   "hi": 134.0,
+   "base": 108.3333
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "jagged",
+  "metric": "landRoughness",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_jagged_lo",
+   "hi": "msm_jagged_hi"
+  },
+  "26.3": {
+   "lo": 1.0967,
+   "hi": 1.25,
+   "base": 1.1767
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 1.0967,
+   "hi": 1.25,
+   "base": 1.1767
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "lowland",
+  "metric": "landRelief",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_lowland_lo",
+   "hi": "msm_lowland_hi"
+  },
+  "26.3": {
+   "lo": 37.6,
+   "hi": 38.7,
+   "base": 37.6
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 37.6,
+   "hi": 38.7,
+   "base": 37.6
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "rivers",
+  "metric": "riverShare",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_rivers_lo",
+   "hi": "msm_rivers_hi"
+  },
+  "26.3": {
+   "lo": 0.0,
+   "hi": 0.1104,
+   "base": 0.0472
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.0,
+   "hi": 0.1029,
+   "base": 0.0495
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "biome_size",
+  "metric": "biomeChangesPerKm",
+  "asked": -1,
+  "ends": {
+   "lo": "msm_biome_size_lo",
+   "hi": "msm_biome_size_hi"
+  },
+  "26.3": {
+   "lo": 7.8398,
+   "hi": 5.1811,
+   "base": 6.1218
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 7.6625,
+   "hi": 5.1265,
+   "base": 5.9719
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "warmer",
+  "metric": "warmShare",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_warmer_lo",
+   "hi": "msm_warmer_hi"
+  },
+  "26.3": {
+   "lo": 0.0664,
+   "hi": 0.9301,
+   "base": 0.488
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.0625,
+   "hi": 0.937,
+   "base": 0.4883
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "wetter",
+  "metric": "wetShare",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_wetter_lo",
+   "hi": "msm_wetter_hi"
+  },
+  "26.3": {
+   "lo": 0.0785,
+   "hi": 0.9218,
+   "base": 0.4808
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.0772,
+   "hi": 0.9248,
+   "base": 0.4835
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "caves",
+  "metric": "cave.air",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_caves_lo",
+   "hi": "msm_caves_hi"
+  },
+  "26.3": {
+   "lo": 0.0,
+   "hi": 0.2165,
+   "base": 0.0519
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.0,
+   "hi": 0.2165,
+   "base": 0.0519
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "cave_size",
+  "metric": "cave.air",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_cave_size_lo",
+   "hi": "msm_cave_size_hi"
+  },
+  "26.3": {
+   "lo": 0.0499,
+   "hi": 0.0407,
+   "base": 0.0519
+  },
+  "direction26.3": "down",
+  "asExpected26.3": false,
+  "26.4": {
+   "lo": 0.0499,
+   "hi": 0.0407,
+   "base": 0.0519
+  },
+  "direction26.4": "down",
+  "asExpected26.4": false
+ },
+ {
+  "control": "deepslate",
+  "metric": "deepslateTop50",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_deepslate_lo",
+   "hi": "msm_deepslate_hi"
+  },
+  "26.3": {
+   "lo": -36.0,
+   "hi": 44.0,
+   "base": 4.0
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": -36.0,
+   "hi": 44.0,
+   "base": 4.0
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "aquifers",
+  "metric": "cave.water",
+  "asked": 1,
+  "ends": {
+   "none": "msm_aquifers_none",
+   "wet": "msm_aquifers_wet",
+   "lava": "msm_aquifers_lava"
+  },
+  "26.3": {
+   "none": 0.0548,
+   "wet": 0.0169,
+   "lava": 0.0034,
+   "base": 0.0034
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "none": 0.0548,
+   "wet": 0.0169,
+   "lava": 0.0034,
+   "base": 0.0034
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "ore_veins",
+  "metric": "veinsPerColumn",
+  "asked": -1,
+  "ends": {
+   "off": "msm_veins_off"
+  },
+  "26.3": {
+   "off": 0.0,
+   "base": 0.044
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "off": 0.0,
+   "base": 0.044
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "height",
+  "metric": "h95",
+  "asked": 1,
+  "ends": {
+   "lo": "msm_height_low",
+   "hi": "msm_height_tall"
+  },
+  "26.3": {
+   "lo": 108.3333,
+   "hi": 108.3333,
+   "base": 108.3333
+  },
+  "direction26.3": "flat",
+  "asExpected26.3": false,
+  "26.4": {
+   "lo": 108.3333,
+   "hi": 108.3333,
+   "base": 108.3333
+  },
+  "direction26.4": "flat",
+  "asExpected26.4": false
+ },
+ {
+  "control": "carvers",
+  "metric": "cave.air",
+  "asked": 1,
+  "ends": {
+   "on": "msm_carvers"
+  },
+  "26.3": {
+   "on": 0.0114,
+   "base": 0.0
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "on": 0.0114,
+   "base": 0.0
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_continents",
+  "metric": "coastCrossingsPerKm",
+  "asked": -1,
+  "ends": {
+   "hi": "mc_large"
+  },
+  "26.3": {
+   "hi": 0.3545,
+   "base": 0.9681
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "hi": 0.3817,
+   "base": 0.9408
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_mountains",
+  "metric": "h95",
+  "asked": 1,
+  "ends": {
+   "hi": "mc_amplified"
+  },
+  "26.3": {
+   "hi": 192.6667,
+   "base": 106.3333
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "hi": 192.6667,
+   "base": 106.3333
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_shift",
+  "metric": "landColumns",
+  "asked": 1,
+  "ends": {
+   "lo": "mc_shift_lo",
+   "hi": "mc_shift_hi"
+  },
+  "26.3": {
+   "lo": 0.2956,
+   "hi": 1.0,
+   "base": 0.4691
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.2956,
+   "hi": 1.0,
+   "base": 0.4691
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_shift_small",
+  "metric": "landColumns",
+  "asked": 1,
+  "ends": {
+   "lo": "mc_shift_small_lo",
+   "hi": "mc_shift_small_hi"
+  },
+  "26.3": {
+   "lo": 0.4356,
+   "hi": 0.5108,
+   "base": 0.4691
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.4356,
+   "hi": 0.5108,
+   "base": 0.4691
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_router_continents",
+  "metric": "oceanShare",
+  "asked": -1,
+  "ends": {
+   "hi": "mc_router_continents"
+  },
+  "26.3": {
+   "hi": 0.0879,
+   "base": 0.3106
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "hi": 0.0869,
+   "base": 0.3132
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_sea",
+  "metric": "landColumns",
+  "asked": -1,
+  "ends": {
+   "lo": "mc_sea_lo",
+   "hi": "mc_sea_hi"
+  },
+  "26.3": {
+   "lo": 0.9106,
+   "hi": 0.2065,
+   "base": 0.4691
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.9106,
+   "hi": 0.2065,
+   "base": 0.4691
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_caves",
+  "metric": "cave.air",
+  "asked": -1,
+  "ends": {
+   "lo": "mc_fill"
+  },
+  "26.3": {
+   "lo": 0.0025,
+   "base": 0.0569
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 0.0025,
+   "base": 0.0569
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_biome_size",
+  "metric": "biomeChangesPerKm",
+  "asked": -1,
+  "ends": {
+   "lo": "mc_biomes_small",
+   "hi": "mc_biomes_big"
+  },
+  "26.3": {
+   "lo": 3.8995,
+   "hi": 2.8223,
+   "base": 3.3268
+  },
+  "direction26.3": "down",
+  "asExpected26.3": true,
+  "26.4": {
+   "lo": 3.7767,
+   "hi": 2.686,
+   "base": 3.1768
+  },
+  "direction26.4": "down",
+  "asExpected26.4": true
+ },
+ {
+  "control": "mc_warmer",
+  "metric": "warmShare",
+  "asked": 1,
+  "ends": {
+   "hi": "mc_warm",
+   "lo": "mc_cold"
+  },
+  "26.3": {
+   "hi": 0.8663,
+   "lo": 0.209,
+   "base": 0.5667
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "hi": 0.8647,
+   "lo": 0.2091,
+   "base": 0.5655
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "preset_warmer",
+  "metric": "meanTemperature",
+  "asked": 1,
+  "ends": {
+   "hi": "preset_warm",
+   "lo": "preset_cold"
+  },
+  "26.3": {
+   "hi": 1.1682,
+   "lo": 0.5034,
+   "base": 0.7703
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "hi": 1.0444,
+   "lo": 0.5495,
+   "base": 0.7573
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ },
+ {
+  "control": "preset_wetter",
+  "metric": "meanDownfall",
+  "asked": 1,
+  "ends": {
+   "hi": "preset_wet",
+   "lo": "preset_dry"
+  },
+  "26.3": {
+   "hi": 0.665,
+   "lo": 0.4323,
+   "base": 0.5539
+  },
+  "direction26.3": "up",
+  "asExpected26.3": true,
+  "26.4": {
+   "hi": 0.5327,
+   "lo": 0.4166,
+   "base": 0.5036
+  },
+  "direction26.4": "up",
+  "asExpected26.4": true
+ }
+]
