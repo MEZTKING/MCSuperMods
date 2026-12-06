@@ -68,6 +68,7 @@ A game made only of data packs plays without any mods, so players need nothing b
 - When your game has no world yet, the card says: "Your game has no world yet. Press Play my game once: Minecraft makes the world, then Play without mods opens a copy of it." Its button starts **Play my game**.
 - A game that needs its mod (custom blocks, mobs or anything else only the mod jar has) cannot be played without mods; the card says so and points to **Play my game**.
 - Leave your game's world in the test instance (or close Minecraft) first: a world that is open is not copied.
+- The same Plain instance joins a Paper server of your game: **Play with friends** with **Paper server**, then **Join** ([Paper servers](paper.md#a-paper-server-on-this-computer)).
 
 ## Reload
 

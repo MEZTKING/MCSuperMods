@@ -162,10 +162,11 @@ Under the steps, **Redstone in your map** counts the buildings that hold a contr
 - **Try it**: plays your mod in the app at once ([Try it](try-it.md#games)).
 - **Watch a round**: opens Try it and starts a round at once: practice players play your game while you watch ([Try it](try-it.md#games)). A Duels game plays its whole match. In a mod with several games it plays the game chosen in the row of games.
 - **Play my game**: opens your game in Minecraft, in a world made for it ([Game modes](game-modes.md#play-my-game)).
-- **Play with friends**: starts a server on this computer that your friends can join ([Instances](instances.md)).
+- **Play with friends**: starts a server on this computer that your friends can join ([Instances](instances.md)), a Paper server among them when the game exports as a Paper plugin ([Paper servers](paper.md#a-paper-server-on-this-computer)).
 - **Export as a data pack**: saves your game as a data pack anyone can add to a world. It is offered only while the game plays without mods.
 - **Export as a map**: saves a world you played as a file others can open ([Maps](maps.md)).
 - **Add to a modpack**: puts your mod into a modpack ([Modpacks](modpacks.md)).
+- **Export as a Paper plugin**: turns your game into a plugin for a Paper server, so players join with no mods. The row says "Works on Paper servers." or the first reason it does not ([Paper servers](paper.md)).
 
 Each row says in one sentence what it does and where it stands.
 
@@ -187,7 +188,7 @@ The [AI helper](ai-helper.md) knows the Game and map Studio by its labels. It ca
 | The game menu item | A carrot on a stick drawn as a compass, kept in its hotbar slot; a real compass could not be noticed when used. |
 | Practice players are stand-ins | They walk, hit, break the block under someone and leave, as the round's script says; they are not real players. |
 | Adventure mode does not stop thrown things | Ender pearls, snowballs, eggs, splash potions and wind charges still work. |
-| Lifesteal's time kept out counts game time | It counts only while the server runs; a real timed ban needs MSM's mod or a server plugin. |
+| Lifesteal's time kept out counts game time | It counts only while the server runs. For a real timed ban, turn on **Ban for real time** under More options of When someone has no hearts left and play the game as a Paper plugin ([Paper servers](paper.md#the-five-paper-settings)). |
 | Rules need the jar | A rule for a game (**A player dies**, **The game starts**, **Give a kit**) makes the game need MSM's mod; the game itself does not. |
 | A start building is at most 48 blocks a side | So the Bed Wars-style arena is 47 blocks wide ([Game modes](game-modes.md#limits)). |
 | Hide and seek's disguises | A hider's armour and what they hold would show to seekers, so the game keeps them empty. A hider disguised as a mob can still be hit. How smooth a disguise block looks on a seeker's screen is checked only in the game. |

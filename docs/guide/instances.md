@@ -58,6 +58,10 @@ The panel then shows the server's state (**Running**, **Stopped**, **Needs the M
 
 Under **More options** are the server's name, ports, addresses, folder, Java and its log.
 
+### A Paper server
+
+For a game that exports as a Paper plugin, on a Minecraft that has Paper, the card offers two kinds of server: **Fabric server** (players need your mod and Fabric) and **Paper server** (players join without any mods). A Paper server has your game as a plugin and no mods; it has its own folder ending in `-paper`, so the mod keeps its Fabric server too. Before the first download the card says "MCSuperMods will download the Paper server from papermc.io. Paper then downloads Minecraft's server from Mojang." (about 220 MB in the download cache in all, once). Paper's statistics service, bStats, is off by default. **Join** opens Minecraft without mods through **MCSuperMods Plain**, which **Play without mods** makes: press **Play without mods** once first. The whole story is in [Paper servers](paper.md#a-paper-server-on-this-computer).
+
 Good to know:
 
 - Your friends need the same mods as the server: your mod and Fabric. A modpack of your mod gives them both ([Modpacks](modpacks.md)).
@@ -98,6 +102,7 @@ MCSuperMods writes only inside the folders it made (each holds a small marker fi
 |---|---|
 | Launchers | Instances are made in Prism Launcher, and in MultiMC or PolyMC in a folder you added. CurseForge and the official launcher are install-only. |
 | A local server | It runs on your own computer while MCSuperMods is open; it is not hosting. Friends outside your network need your own router set up. |
+| A Paper server | Only for a game that exports as a Paper plugin, and only on a released Minecraft (26.3; the 26.4 test version has no Paper). |
 | Reload | Works in the single-player test world and your game's world only; a server needs **Restart the server**. |
 | Worlds | A world is always made by the game. MCSuperMods copies worlds; it does not write them. |
 | Snapshots | When a launcher does not offer a snapshot version, it says so when the game starts. |

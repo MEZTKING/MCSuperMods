@@ -15068,3 +15068,20 @@ the sim would close `item_frame_reading`.
 
 **Next**
 - Orchestrator: B791's guide, golden queries, AI helper lines and changelog are the docs executor's.
+## 2026-12-06 — executor — B791 docs: the Paper guide, search words, AI helper lines and changelog
+
+**What**
+- New guide page `docs/guide/paper.md` (Paper servers): what works where (any server as a data pack, a Paper server as a plugin, MSM's mod on Fabric), **Export as a Paper plugin…** and where to find it (More > Export > **Paper server plugin (.jar)…**, the palette, search, the Test and share row and its pill), the card **What your server gets** and its five headings, what is refused and what exports with a sentence (Rules, resource pack files, the 11 plain argument types), the five settings with their sections, a Paper server on this computer (Paper 26.3 build 273 from papermc.io, about 55 MB, then Mojang's server jar through Paper's launcher, about 220 MB in the cache; the `-paper` folder; bStats off; Join through the Plain instance made by Play without mods), versions (released only, none for 26.4) and plan section 7's limits. Its line in `docs/guide/README.md`, the sidebar of `docs/site/.vitepress/config.ts` and `docs/CLAUDE.md`'s guide list.
+- `game-studio.md` (the Lifesteal limit points to **Ban for real time**; the rows Play with friends and Export as a Paper plugin), `instances.md` (the subsection A Paper server and a limits row), `targets.md` (a Paper row in What differs per version, a sentence in When 26.4 is released), `playing-and-testing.md` (the Plain instance joins a Paper server).
+- Every label checked against `ExportPaperDialog.tsx`, `export-paper-model.ts`, `PaperSettings.tsx`, `server-words.ts`, `Toolbar.tsx`, `map-steps.ts`, `built-in-commands.ts` and the sections' titles.
+- `app/test/search/golden-queries.json`: "paper plugin", "server plugin" (command, the export first), "paper server" (how-to, the guide page first) and "spigot" (slang, the export first); 422 queries. Every configuration 386 of 396 first (97.5 %) and 394 in the top three (99.5 %) without the names file, 408 of 419 and 417 with it; the misses are the base's ten.
+- AI prompt: the game studio topic's testing paragraph names "Export as a Paper plugin" (a jar for Paper servers, no mods needed; "export.paper.fabric-only" refuses mod-only things, "export.no-paper-target" test versions; Rules do not run there yet, "export.paper.rules-not-run"); `GAME_STUDIO_PROMPT_PAPER_CODES` exported from `@msm/ai`; the truth test pins the codes to `ExportProblemCodes` both ways and the label to `map-steps.ts`, with two mutation cases. 252 characters added, 258 trimmed in the game studio and games topics; `systemPrompt().length` 110,210 of 110,300 (was 110,216). PINNED repinned.
+- `CHANGELOG.md` `[Unreleased]`: five Added lines in place of "Nothing yet since 1.5.20."
+
+**Decisions**
+- The guide follows the code for **A fresh world each round**: it puts the game's world back in place at a round's end. `PaperSettings.tsx`'s sentence ("a new copy of the world, thrown away afterwards") and the card's extra line ("played in a fresh copy of the world") still say otherwise; left for their owner (not this brief's files).
+- The changelog's limits are one Added bullet, as the file uses only Added, Changed and Fixed headings.
+
+**Next**
+- Fix the two fresh_world sentences in the app to match B784's put-back.
+- The golden miss "add plugin" (the Paper export first, the plugins guide second) predates this brief (B788's command words).

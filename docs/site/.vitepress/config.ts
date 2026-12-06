@@ -72,6 +72,7 @@ export default defineConfig({
           { text: 'The Game and map Studio', link: '/game-studio' },
           { text: 'Command blocks', link: '/command-blocks' },
           { text: 'Redstone', link: '/redstone' },
+          { text: 'Paper servers', link: '/paper' },
           { text: 'Maps', link: '/maps' },
           { text: 'The Creator', link: '/creator' },
           { text: 'Rules', link: '/rules' },

@@ -3012,6 +3012,39 @@
       "mode": "easy",
       "expect": "guide:redstone#what-works-differently-in-minecraft",
       "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "paper plugin",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:exportPaperPlugin",
+      "top3": ["guide:paper#export-as-a-paper-plugin"],
+      "reason": "B791 (ADR 0134, Paper server plugins): Export as a Paper plugin and the guide page Paper servers are found by the words server owners use."
+    },
+    {
+      "q": "server plugin",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:exportPaperPlugin",
+      "top3": ["guide:paper#export-as-a-paper-plugin"],
+      "reason": "B791 (ADR 0134, Paper server plugins): Export as a Paper plugin and the guide page Paper servers are found by the words server owners use."
+    },
+    {
+      "q": "paper server",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:paper#paper-servers",
+      "same": ["guide:paper#a-paper-server-on-this-computer", "command:exportPaperPlugin"],
+      "top3": ["guide:instances#a-paper-server"],
+      "reason": "B791 (ADR 0134, Paper server plugins): Export as a Paper plugin and the guide page Paper servers are found by the words server owners use."
+    },
+    {
+      "q": "spigot",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "command:exportPaperPlugin",
+      "same": ["guide:paper#paper-servers"],
+      "reason": "B791 (ADR 0134, Paper server plugins): Export as a Paper plugin and the guide page Paper servers are found by the words server owners use. Spigot itself is not supported (the guide's limits say so); the word still finds the export."
     }
   ]
 }

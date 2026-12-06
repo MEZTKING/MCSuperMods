@@ -6,7 +6,8 @@
  * is the catalogue's; the mechanics are `games.mcdoc`'s `MechanicType`, both ways, and every
  * field and lower-case value the kinds' paragraph names is in `games.mcdoc`; the Rules ids are
  * the catalogue's; every quoted label is in the source of the component that shows it, and
- * every capitalised quote of the topic is such a label. Each check returns the facts it finds
+ * every capitalised quote of the topic is such a label; the Paper problem codes the testing
+ * paragraph quotes are the exporter's, both ways (B791). Each check returns the facts it finds
  * false, so the mutation cases at the end prove that it bites.
  */
 
@@ -14,6 +15,7 @@ import {
   GAME_STUDIO_PROMPT_KINDS,
   GAME_STUDIO_PROMPT_LABELS,
   GAME_STUDIO_PROMPT_MECHANICS,
+  GAME_STUDIO_PROMPT_PAPER_CODES,
   GAME_STUDIO_PROMPT_RULES,
   GAME_STUDIO_PROMPT_TYPE_COUNT,
   GAME_STUDIO_PROMPT_TYPES,
@@ -21,6 +23,7 @@ import {
   PROMPT_KINDS,
   systemPrompt,
 } from '@msm/ai';
+import { ExportProblemCodes } from '@msm/exporters';
 import { GAMES_KIND_IDS } from '@msm/plugin-games';
 import { libraryStarters } from '@msm/plugin-library';
 import { CATALOGUE_IDS } from '@msm/plugin-rules';
@@ -82,6 +85,7 @@ function labelRows(): readonly (readonly [label: string, file: FileKey])[] {
     [L.storyStudio, 'storyStudio'],
     [L.playFromHere, 'storySections'],
     ...L.share.map((label) => [label, 'mapSteps'] as const),
+    [L.paper, 'mapSteps'],
   ];
 }
 
@@ -93,6 +97,8 @@ interface StudioSources {
   readonly types: Readonly<Record<string, string>>;
   readonly typeCount: number;
   readonly rules: readonly string[];
+  /** The exporter's problem codes (`ExportProblemCodes`). */
+  readonly exportCodes: readonly string[];
 }
 
 /**
@@ -120,6 +126,7 @@ function studioSources(): StudioSources {
     ),
     typeCount: gameTypeCount(files.catalogueModel),
     rules: Object.values(CATALOGUE_IDS).flat(),
+    exportCodes: Object.values(ExportProblemCodes),
   };
 }
 
@@ -236,6 +243,25 @@ function checkRules(paragraphs: readonly string[], sources: StudioSources): stri
   return problems;
 }
 
+/**
+ * The Paper export (ADR 0134 D4, B791): every listed code is the exporter's and quoted in the
+ * testing paragraph, and every `export.` code quoted there is listed.
+ */
+function checkPaperCodes(paragraphs: readonly string[], sources: StudioSources): string[] {
+  const problems: string[] = [];
+  const text = paragraphs[2] ?? '';
+  for (const code of GAME_STUDIO_PROMPT_PAPER_CODES) {
+    if (!sources.exportCodes.includes(code)) problems.push(`${code} is no export problem code`);
+    if (!text.includes(`"${code}"`)) problems.push(`${code} is not quoted`);
+  }
+  for (const match of text.matchAll(/"(export\.[a-z.-]+)"/g)) {
+    const code = match[1] as string;
+    if (!GAME_STUDIO_PROMPT_PAPER_CODES.includes(code))
+      problems.push(`"${code}" is quoted but not listed`);
+  }
+  return problems;
+}
+
 /** Every label is in its component, and every capitalised quote of the topic is a label. */
 function checkLabels(paragraphs: readonly string[], sources: StudioSources): string[] {
   const problems: string[] = [];
@@ -277,6 +303,10 @@ describe('the Game and map Studio topic against the code (B738)', () => {
     expect(checkLabels(paragraphs, sources)).toEqual([]);
   });
 
+  it("quotes the Paper exporter's problem codes (B791)", () => {
+    expect(checkPaperCodes(paragraphs, sources)).toEqual([]);
+  });
+
   it('states one game per mod unless a main lobby lists them, the export rule and the limits', () => {
     const text = paragraphs.join('\n');
     for (const words of [
@@ -290,6 +320,7 @@ describe('the Game and map Studio topic against the code (B738)', () => {
       'rules still need the jar',
       'adventure mode does not stop thrown things',
       "you cannot press the Studio's buttons",
+      'Rules do not run there yet',
     ]) {
       expect(text, words).toContain(words);
     }
@@ -366,6 +397,28 @@ describe('the Game and map Studio checks bite (B738)', () => {
     expect(checkLabels(paragraphs, changed)).toEqual([
       `"Make a game or map…" is not shown by ${FILES.toolbar}`,
     ]);
+  });
+
+  it('a Paper problem code dropped from the exporter', () => {
+    expect(
+      checkPaperCodes(paragraphs, {
+        ...sources,
+        exportCodes: sources.exportCodes.filter((code) => code !== 'export.paper.rules-not-run'),
+      }),
+    ).toEqual(['export.paper.rules-not-run is no export problem code']);
+  });
+
+  it('a Paper problem code quoted but not listed', () => {
+    expect(
+      checkPaperCodes(
+        [
+          paragraphs[0] ?? '',
+          paragraphs[1] ?? '',
+          `${paragraphs[2]} "export.paper.plain-argument"`,
+        ],
+        sources,
+      ),
+    ).toEqual(['"export.paper.plain-argument" is quoted but not listed']);
   });
 
   it('a quoted label no constant lists', () => {

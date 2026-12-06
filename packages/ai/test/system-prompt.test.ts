@@ -962,7 +962,10 @@ describe('the prompt in topic files (B681)', () => {
   // it in a building; redstone dropped from Try it's "not there"), after a trim of five "a note"
   // explanations (plants and storage, villagers and fluids, mobs and commands) and the Try it
   // paragraph's wording.
-  const PINNED = '6db4056269db8fe2d98e48ffa3d5417edb1e1e57ab5229bfe8dcc85b63a317aa';
+  // B791 moved it for the Paper export (the game studio topic's testing paragraph: Export as a
+  // Paper plugin, what it refuses, test versions and Rules, by the exporter's problem codes), after
+  // trims of the same length in the game studio and games topics (B791's report).
+  const PINNED = 'd170554c792b921b141562a5e618c34ac5e1da75d8648729ac34d40c6ed239dc';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

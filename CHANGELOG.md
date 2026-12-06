@@ -6,7 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.20.
+### Added
+
+- **Export as a Paper plugin.** A game made in the Game and map Studio can become one plugin file for a Paper server, so players join and play it with no mods. Find it under **More > Export > Paper server plugin (.jar)…**, in the command palette and in search ("paper plugin", "server plugin", "spigot"), and on the Test and share tab, whose row says "Works on Paper servers." or why not. The card **What your server gets** shows the commands players can type, what the plugin adds, what stays as the data pack does it and anything good to know before anything is saved. Put the file in your server's `plugins` folder.
+- **Five Paper settings.** Under More options in the Game Studio, each marked "Only on a Paper server with this game's plugin.": **Keep blocks safe**, **No death screen** and **A fresh world each round** (it puts the game's world back in place when a round ends) in Players and rounds, **Ban for real time** when someone has no hearts left, and **A chest menu** for each shop and for Choosing a kit. Without the plugin the game plays as it always did.
+- **A Paper server on this computer.** Play with friends can start a Paper server for a game that exports as a Paper plugin, and **Join** opens Minecraft without any mods (press **Play without mods** once first). The first start downloads Paper 26.3 from papermc.io (about 55 MB), and Paper then downloads Minecraft's server from Mojang: about 220 MB in the download cache in all, once. The server has its own folder ending in `-paper`, and Paper's statistics (bStats) are off.
+- **A guide page, Paper servers,** with what works where, the five settings, what is downloaded from where and the limits.
+- **What a Paper plugin cannot carry.** A mod with blocks, items or mobs of its own, or other things only MSM's Fabric mod can carry, cannot be a Paper plugin: the card lists them by name, and nothing is left out quietly. Rules do not run on a Paper server yet. Resource pack files are left out of the plugin (export the resource pack too and set it as your server's), and 11 kinds of words after a command show as plain text in the player's Minecraft and are checked when the command runs. Paper exists only for released Minecraft versions, so a mod on the 26.4 test version cannot be a Paper plugin yet. Paper and servers built on it are supported; Spigot and Folia are not.
 
 ## [1.5.20] - 2026-12-06
 
