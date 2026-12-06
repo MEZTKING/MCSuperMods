@@ -983,6 +983,19 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'games.own-islands.one-block-shared': entry(
     (t) => `The magic block of ${t} stays one block that everyone shares, not one on each island.`,
   ),
+  // Paper settings (ADR 0134 D10; B785).
+  'games.paper.fresh-world': entry(
+    (t) =>
+      `${t} asks for a fresh world each round, but its world has to stay: players own islands in it, a round keeps some changes, or a main lobby shares it. Turn the fresh world off.`,
+  ),
+  'games.paper.real-time-ban': entry(
+    (t) =>
+      `${t} bans players for a real time, but nobody is kept out when their hearts run out. Keep them out for a time, or turn the ban off.`,
+  ),
+  'games.paper.chest-menu-trader': entry(
+    (t) =>
+      `A shop of ${t} is a trader, which has its own trading screen, so it cannot be a chest menu. Show it as a menu, or turn the chest menu off.`,
+  ),
 
   // Play and Share my mod ------------------------------------------------------------------
   'export.no-fabric-target': entry(

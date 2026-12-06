@@ -12,7 +12,7 @@
  * @packageDocumentation
  */
 
-import { utf8 } from '@msm/core';
+import { isPaperOnlyFile, utf8 } from '@msm/core';
 import type {
   DefinitionInput,
   Exporter,
@@ -413,6 +413,8 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       let outside = 0;
       const sorted = [...input.files].sort((a, b) => comparePaths(a.path, b.path));
       for (const file of sorted) {
+        // A game's Paper settings are for the Paper plugin alone (ADR 0134 D10).
+        if (isPaperOnlyFile(file)) continue;
         if (file.layer !== 'msm') {
           const prefix = file.layer === 'resourcepack' ? 'assets/' : 'data/';
           if (file.path.startsWith(prefix)) resources.push(file);

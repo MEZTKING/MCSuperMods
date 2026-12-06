@@ -14813,3 +14813,28 @@ the sim would close `item_frame_reading`.
 - Without a change, `game-model.ts` `madeOf` would turn "Plays without mods" into "Needs MSM's mod" for a game with Paper settings, because it counts every file that is not on the data pack or resource pack layer. B785 must filter `msm/<ns>/paper/` there; the brief already allows that.
 - `export-state.ts` `hasMsmOutput` would add `MSM_CONTENT_NOTE` ("Blocks and items do not fit in resource or data packs...") to vanilla pack exports of such a game, and `run-export.ts` would add the info "1 msm file(s) are not packaged". Both are outside B785's files: B786 or B788 part 2 should handle them.
 - There are no games cases under `packages/schemas/mcdoc/msm/conformance/`. The games format is tested in `packages/schemas/test/games-schema.test.ts`, so B785's schema cases belong there.
+
+## 2026-12-06 — executor — B785 the Paper settings of a game
+
+**What**
+- The main session chose "leave the folder out" after the stop above (TypeScript only; it also covers the runtimes players already have), and B785 then ran in full.
+- Format (`packages/schemas/mcdoc/msm/games.mcdoc`, `symbols.json` regenerated): `Game.on_paper?: GameOnPaper` with `protect_blocks`, `no_death_screen`, `fresh_world` and the copied `play_from`/`play_to`; `HeartsMechanic.on_paper?: HeartsOnPaper` with `real_time_ban`; `Shop.on_paper?` and `KitChoiceMechanic.on_paper?: MenuOnPaper` with `chest_menu`. Each doc comment says what the data pack does instead and that only a Paper server with the game's plugin acts on it. All absent by default.
+- Lowering (`packages/plugins/games/src/lowering/game/paper.ts`, one call in `lowering/game/index.ts`): when at least one setting is on, the game writes one more file, `msm/<ns>/paper/<game path>.json` on the `msm` layer, format 1: the game's names (state objective and holder, states, entity tags, eight hook tags), the lobby spawn, and per setting the boxes where blocks may be broken or placed (floor, mines, team beds, plots with the plot objective, the play area), the real-time ban (seconds, the kept-out tag, the `out_until` objective, the `hearts/return` function) and the chest menus (each menu shop's offers with the trigger values, the kit choice's kits with their give functions). The shape is in the file's header and pinned by the golden `packages/plugins/games/test/fixtures/paper/arena.json`. A new expander `msm.games.paper-area` copies the round's play area corners onto `on_paper` only when `protect_blocks` is on.
+- Validators (`validators-paper.ts`, listed with the game validator): `games.paper.fresh-world` (with `own_islands`, with `keeps`, behind a main lobby), `games.paper.real-time-ban` (an `at_zero` other than `kept_out`), `games.paper.chest-menu-trader`; plain words in the app's `plain-problems.ts`.
+- One shared predicate, `isPaperOnlyFile` in `@msm/core` (`packages/core/src/lowering/paper-files.ts`, with `paperFilePath` and `PAPER_FOLDER`), used to leave the file out of the Fabric content jar, the Java eject, `run-export.ts`'s "msm file(s) are not packaged" count, the app's `hasMsmOutput`, Play and Reload's files (`playOutputs`, so it never reaches the dev overlay) and `madeOf` ("Plays without mods" stays).
+- Checked: `pnpm lint`, `pnpm typecheck`, `node tools/build-msm-mcdoc/index.ts --check`, `node tools/check-deps/index.ts`; tests of core 239, schemas 2171, plugin-games 815, plugin-library 2575 (45 skipped), exporters 2678 (61 skipped), and the app's games, gamehub, play, export and plain-problems tests. No golden changed and `UPDATE_GOLDENS` was run only to write the new `arena.json`.
+
+**Decisions**
+- The predicate lives in `@msm/core`: both the exporters and the app may import it, and `@msm/plugin-api` belongs to B782 this wave. The games plugin cannot import core, so `paper.ts` writes the same path itself; the exporters test checks that every file it writes passes `isPaperOnlyFile`.
+- The schema cases are in `packages/schemas/test/games-schema.test.ts` (the conformance corpus has no games cases).
+- The play area's box is copied by an expander (as the floor's and mines' are), into `on_paper.play_from` and `play_to`, because a game is lowered without the project's areas.
+- The game Studio's "every field has a place" walk skips `on_paper` until B788 part 2 adds the controls.
+
+**Next**
+- B788 part 2: the five settings' controls under More options; then remove the `on_paper` skip in `app/test/components/studios/games/game-studio.test.tsx`.
+- B784 reads the file as documented in `paper.ts`.
+
+**Notes for the plan**
+- The Fabric runtime does not read `msm/<ns>/paper/`, but it would warn "unknown kind 'paper'" at every start (`DefinitionScanner.java` line 64) and dev mode's overlay would report it (`EventOverlay.java` line 147). The file is therefore never handed to Fabric: the content jar, the eject and Play/Reload leave it out.
+- B786 (the Paper exporter) is the only reader. It should import `isPaperOnlyFile` (and `paperFilePath` if it needs to build a path) from `@msm/core`, and `PAPER_SETTINGS_FORMAT` and `readPaperSettings` from `@msm/plugin-games`, then carry every file that passes `isPaperOnlyFile` into the plugin jar.
+- A vanilla data pack export of a game with Paper settings is byte for byte the one without, and says nothing about the left-out file.

@@ -973,6 +973,17 @@ dispatch msm:game_mechanic[hearts] to struct HeartsMechanic {
 	withdraw: boolean,
 	/// The revive item; absent means there is none.
 	revive?: ReviveItem,
+	/// What a Paper server does in place of the data pack (ADR 0134 D5, D10); absent means
+	/// nothing more.
+	on_paper?: HeartsOnPaper,
+}
+
+/// The Paper setting of the `hearts` mechanic (ADR 0134 D5, D10).
+struct HeartsOnPaper {
+	/// With `at_zero` `kept_out`: the player is banned from the server until `kept_out_seconds`
+	/// of real time have passed, the server on or off. The data pack instead counts the time only
+	/// while the server runs, and keeps the player out as a spectator. Only a Paper server with this game's plugin acts on it.
+	real_time_ban?: boolean,
 }
 
 /// Where a tracker points when its target is in another dimension.
@@ -1143,6 +1154,16 @@ struct Shop {
 	team?: string @ 1..,
 	/// What it sells.
 	offers: [ShopOffer] @ 1..64,
+	/// What a Paper server does in place of the data pack (ADR 0134 D5, D10); absent means
+	/// nothing more. A `trader` shop does not take it (checked by the plugin validators).
+	on_paper?: MenuOnPaper,
+}
+
+/// The Paper setting of a menu: a shop's or the kit choice's (ADR 0134 D5, D10).
+struct MenuOnPaper {
+	/// A chest menu the player clicks, in place of the dialog whose buttons run `/trigger`, which
+	/// the data pack shows. Only a Paper server with this game's plugin acts on it.
+	chest_menu?: boolean,
 }
 
 /// Fields of the `shop` mechanic.
@@ -1573,6 +1594,9 @@ dispatch msm:game_mechanic[kit_choice] to struct KitChoiceMechanic {
 	default_kit: string @ 1..,
 	/// How long players have to choose, 5 to 120 seconds.
 	choose_seconds: int @ 5..120,
+	/// What a Paper server does in place of the data pack (ADR 0134 D5, D10); absent means
+	/// nothing more.
+	on_paper?: MenuOnPaper,
 }
 
 /// One block of a mine's mix.
@@ -1753,6 +1777,34 @@ struct Game {
 	/// What a round leaves as it is when it ends or is stopped (ADR 0132 D11); absent means a round
 	/// puts all of it back.
 	keeps?: [KeptChange] @ 1..4,
+	/// What a Paper server with this game's plugin does beyond the data pack (ADR 0134 D5, D10);
+	/// absent means nothing more. The game still plays from its data pack alone.
+	on_paper?: GameOnPaper,
+}
+
+/// The Paper settings of a game (ADR 0134 D5, D10): each is off when absent, and only a Paper
+/// server with this game's plugin acts on them.
+struct GameOnPaper {
+	/// No block is broken or placed outside what the game's mechanics allow: the `floor`'s box,
+	/// each player's own plot of `plots`, the `mines`' boxes, the beds of `team_base`, and blocks
+	/// placed during a round inside its play area; the lobby never. The data pack instead protects
+	/// blocks with adventure mode, `can_break` and the tools it gives. Only a Paper server with this game's plugin acts on it.
+	protect_blocks?: boolean,
+	/// A death in a round goes straight to what the game does with a dead player, with no death
+	/// screen; drops follow the game's rules. The data pack instead shows the death screen and
+	/// waits for the player to respawn. Only a Paper server with this game's plugin acts on it.
+	no_death_screen?: boolean,
+	/// Each round is played in a new copy of the game's world, deleted afterwards, in place of
+	/// putting the areas back. Not with `own_islands`, with `keeps`, or behind a main lobby
+	/// (checked by the plugin validators). The data pack instead puts back what a round changed
+	/// in place. Only a Paper server with this game's plugin acts on it.
+	fresh_world?: boolean,
+	/// The play area's lowest corner, copied from the round's `play_area` by MSM before the game
+	/// is lowered when `protect_blocks` is on; you do not set it yourself.
+	play_from?: BlockPos,
+	/// The play area's highest corner, copied from the round's `play_area` by MSM before the game
+	/// is lowered.
+	play_to?: BlockPos,
 }
 
 /// What a round changed that a game keeps on purpose (ADR 0132 D11, B880 K46).

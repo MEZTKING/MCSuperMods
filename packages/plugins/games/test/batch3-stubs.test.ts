@@ -212,6 +212,7 @@ describe('batch 3 shared points (B881)', () => {
       'msm.games.floor-area',
       'msm.games.mines-area',
       'msm.games.main-lobby',
+      'msm.games.paper-area',
     ]);
     expect(mainLobbyExpander.id).toBe('msm.games.main-lobby');
     expect(typeof mainLobbyPatches).toBe('function');

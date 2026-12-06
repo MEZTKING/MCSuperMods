@@ -22,7 +22,7 @@
  * @packageDocumentation
  */
 
-import type { Element, Problem, Project } from '@msm/core';
+import { type Element, isPaperOnlyFile, type Problem, type Project } from '@msm/core';
 import type { OutputFile } from '@msm/plugin-api';
 import { blockItemIdOf } from '@msm/plugin-blocks-items';
 import { create } from 'zustand';
@@ -358,7 +358,9 @@ export function playNames(project: Project): Record<string, string> {
  * the project element its path names (`msm/<ns>/<folder>/<path>.json`, also under `data/`
  * and `assets/`), so restart reasons can name the thing. Pack files the content jar leaves out
  * (a resource or data layer file outside `assets/` or `data/`, such as `pack.mcmeta`) are not
- * sent: they never reach the game, so a change to them must not ask for a restart (B379).
+ * sent: they never reach the game, so a change to them must not ask for a restart (B379). Nor are
+ * a game's Paper settings (`msm/<ns>/paper/`, ADR 0134 D10), which the content jar leaves out, so
+ * they never reach Reload's overlay.
  */
 export function playOutputs(files: readonly OutputFile[], project: Project): PlayOutputFile[] {
   const ids = new Set<string>();
@@ -376,11 +378,11 @@ export function playOutputs(files: readonly OutputFile[], project: Project): Pla
   });
 }
 
-/** Whether the content jar holds `file` (the exporter's rule for pack layers). */
+/** Whether the content jar holds `file` (the exporter's rule for pack layers and Paper files). */
 function inContentJar(file: OutputFile): boolean {
   if (file.layer === 'resourcepack') return file.path.startsWith('assets/');
   if (file.layer === 'datapack') return file.path.startsWith('data/');
-  return true;
+  return !isPaperOnlyFile(file);
 }
 
 function elementOfPath(path: string, ids: ReadonlySet<string>): string | undefined {

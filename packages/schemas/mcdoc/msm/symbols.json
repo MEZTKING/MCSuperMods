@@ -20921,6 +20921,16 @@
               "min": 1
             }
           }
+        },
+        {
+          "desc": "What a Paper server with this game's plugin does beyond the data pack (ADR 0134 D5, D10);\nabsent means nothing more. The game still plays from its data pack alone.",
+          "key": "on_paper",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::GameOnPaper"
+          }
         }
       ],
       "kind": "struct"
@@ -21029,6 +21039,58 @@
           "value": "spectator"
         }
       ]
+    },
+    "::msm::games::GameOnPaper": {
+      "fields": [
+        {
+          "desc": "No block is broken or placed outside what the game's mechanics allow: the `floor`'s box,\neach player's own plot of `plots`, the `mines`' boxes, the beds of `team_base`, and blocks\nplaced during a round inside its play area; the lobby never. The data pack instead protects\nblocks with adventure mode, `can_break` and the tools it gives. Only a Paper server with this game's plugin acts on it.",
+          "key": "protect_blocks",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "A death in a round goes straight to what the game does with a dead player, with no death\nscreen; drops follow the game's rules. The data pack instead shows the death screen and\nwaits for the player to respawn. Only a Paper server with this game's plugin acts on it.",
+          "key": "no_death_screen",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "Each round is played in a new copy of the game's world, deleted afterwards, in place of\nputting the areas back. Not with `own_islands`, with `keeps`, or behind a main lobby\n(checked by the plugin validators). The data pack instead puts back what a round changed\nin place. Only a Paper server with this game's plugin acts on it.",
+          "key": "fresh_world",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        {
+          "desc": "The play area's lowest corner, copied from the round's `play_area` by MSM before the game\nis lowered when `protect_blocks` is on; you do not set it yourself.",
+          "key": "play_from",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        },
+        {
+          "desc": "The play area's highest corner, copied from the round's `play_area` by MSM before the game\nis lowered.",
+          "key": "play_to",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::BlockPos"
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::games::GameType": {
       "enumKind": "string",
@@ -21633,6 +21695,30 @@
             "kind": "reference",
             "path": "::msm::games::ReviveItem"
           }
+        },
+        {
+          "desc": "What a Paper server does in place of the data pack (ADR 0134 D5, D10); absent means\nnothing more.",
+          "key": "on_paper",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::HeartsOnPaper"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::games::HeartsOnPaper": {
+      "fields": [
+        {
+          "desc": "With `at_zero` `kept_out`: the player is banned from the server until `kept_out_seconds`\nof real time have passed, the server on or off. The data pack instead counts the time only\nwhile the server runs, and keeps the player out as a spectator. Only a Paper server with this game's plugin acts on it.",
+          "key": "real_time_ban",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
         }
       ],
       "kind": "struct"
@@ -21989,6 +22075,16 @@
               "max": 120,
               "min": 5
             }
+          }
+        },
+        {
+          "desc": "What a Paper server does in place of the data pack (ADR 0134 D5, D10); absent means\nnothing more.",
+          "key": "on_paper",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::MenuOnPaper"
           }
         }
       ],
@@ -23087,6 +23183,20 @@
           "value": "kit_on"
         }
       ]
+    },
+    "::msm::games::MenuOnPaper": {
+      "fields": [
+        {
+          "desc": "A chest menu the player clicks, in place of the dialog whose buttons run `/trigger`, which\nthe data pack shows. Only a Paper server with this game's plugin acts on it.",
+          "key": "chest_menu",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::games::Mine": {
       "fields": [
@@ -25091,6 +25201,16 @@
               "max": 64,
               "min": 1
             }
+          }
+        },
+        {
+          "desc": "What a Paper server does in place of the data pack (ADR 0134 D5, D10); absent means\nnothing more. A `trader` shop does not take it (checked by the plugin validators).",
+          "key": "on_paper",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::games::MenuOnPaper"
           }
         }
       ],
@@ -36927,5 +37047,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:3bc18340c1c8c501981db14c79d690532c8c7d856df4371d3f6538c04d4335c5"
+  "ref": "msm-mcdoc:sha256:15111390a8e7eb8c654ba4dfe270e5373df2001983df3cc0f6131dd068d1e6f0"
 }

@@ -799,7 +799,9 @@ const notOfferedYet = (path: string): boolean =>
   // `behind` is written by the main lobby's expander and shown read-only since B889.
   (!KEEPS_LISTED && path === 'keeps') ||
   // A mine's corners are copied from its area by `minesAreaExpander` (B888), never set by hand.
-  /^mechanics\[mines\]\.mines\[\]\.(from|to)$/.test(path);
+  /^mechanics\[mines\]\.mines\[\]\.(from|to)$/.test(path) ||
+  // The Paper settings (B785, ADR 0134 D10) get their controls under More options in B788 part 2.
+  /(^|\.)on_paper(\.|$)/.test(path);
 
 describe('every field has a place', () => {
   it('with every More options open, each field of the game schema is reachable', async () => {
@@ -833,11 +835,13 @@ describe('every field has a place', () => {
           type,
         ).toBe(true);
     }
+    // Batch 1's mechanics leave out only their Paper settings (B785, controls in B788 part 2).
     expect(
-      left.filter((path) =>
-        /^mechanics\[(hearts|tracker|head_start|elimination|fall_out|floor|team_base|generators|shop|kit_on)\]/.test(
-          path,
-        ),
+      left.filter(
+        (path) =>
+          /^mechanics\[(hearts|tracker|head_start|elimination|fall_out|floor|team_base|generators|shop|kit_on)\]/.test(
+            path,
+          ) && !/\.on_paper(\.|$)/.test(path),
       ),
     ).toEqual([]);
     expect(left.some((path) => path.startsWith('round.win[last_standing]'))).toBe(false);

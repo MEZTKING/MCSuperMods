@@ -1,0 +1,221 @@
+{
+  "chest_menus": [
+    {
+      "at": [
+        2,
+        64,
+        2
+      ],
+      "name": "Red stall",
+      "offers": [
+        {
+          "cost": {
+            "count": 2,
+            "item": "minecraft:gold_ingot"
+          },
+          "cost_b": {
+            "count": 1,
+            "item": "minecraft:iron_ingot"
+          },
+          "gives": {
+            "components": {
+              "minecraft:rarity": "epic"
+            },
+            "count": 1,
+            "item": "minecraft:golden_apple"
+          },
+          "value": 101
+        }
+      ],
+      "shop": 1,
+      "team": "demo.red",
+      "trigger": "demo.msm_shop",
+      "what": "shop"
+    },
+    {
+      "default_kit": "demo:sword_kit",
+      "kept": "demo.msm_kit_kept",
+      "kits": [
+        {
+          "give": "demo:msm_games/kit/sword_kit/give",
+          "icon": "minecraft:iron_sword",
+          "kit": "demo:sword_kit",
+          "name": "Sword Kit",
+          "value": 1
+        },
+        {
+          "give": "demo:msm_games/kit/bow_kit/give",
+          "icon": "minecraft:bow",
+          "kit": "demo:bow_kit",
+          "name": "Archer",
+          "value": 2
+        }
+      ],
+      "trigger": "demo.msm_kit",
+      "what": "kit_choice"
+    }
+  ],
+  "dimension": "minecraft:overworld",
+  "format": 1,
+  "fresh_world": true,
+  "game": "demo:arena/main",
+  "lobby": {
+    "spawn": [
+      0,
+      100,
+      0
+    ]
+  },
+  "name": "Arena",
+  "no_death_screen": true,
+  "protect_blocks": {
+    "break": [
+      {
+        "max": [
+          5,
+          60,
+          5
+        ],
+        "min": [
+          -5,
+          60,
+          -5
+        ],
+        "what": "floor"
+      },
+      {
+        "max": [
+          30,
+          50,
+          30
+        ],
+        "min": [
+          20,
+          40,
+          20
+        ],
+        "name": "Coal pit",
+        "what": "mine"
+      },
+      {
+        "max": [
+          40,
+          64,
+          0
+        ],
+        "min": [
+          40,
+          64,
+          0
+        ],
+        "team": "demo.red",
+        "what": "bed"
+      },
+      {
+        "max": [
+          107,
+          80,
+          107
+        ],
+        "min": [
+          100,
+          64,
+          100
+        ],
+        "plot": 1,
+        "what": "plot"
+      },
+      {
+        "max": [
+          119,
+          80,
+          107
+        ],
+        "min": [
+          112,
+          64,
+          100
+        ],
+        "plot": 2,
+        "what": "plot"
+      }
+    ],
+    "place": [
+      {
+        "max": [
+          107,
+          80,
+          107
+        ],
+        "min": [
+          100,
+          64,
+          100
+        ],
+        "plot": 1,
+        "what": "plot"
+      },
+      {
+        "max": [
+          119,
+          80,
+          107
+        ],
+        "min": [
+          112,
+          64,
+          100
+        ],
+        "plot": 2,
+        "what": "plot"
+      },
+      {
+        "max": [
+          20,
+          90,
+          20
+        ],
+        "min": [
+          -20,
+          60,
+          -20
+        ],
+        "what": "play_area"
+      }
+    ],
+    "plot_objective": "demo.msm_plot"
+  },
+  "real_time_ban": {
+    "back": "demo:msm_games/game/arena/main/hearts/return",
+    "seconds": 3600,
+    "tag": "demo.game.arena.main.kept_out",
+    "until": "demo.msm_out_until"
+  },
+  "round": {
+    "hooks": {
+      "ended": "#demo:msm_games/game/arena/main/ended",
+      "lobby": "#demo:msm_games/game/arena/main/lobby",
+      "player_died": "#demo:msm_games/game/arena/main/player_died",
+      "player_out": "#demo:msm_games/game/arena/main/player_out",
+      "player_respawned": "#demo:msm_games/game/arena/main/player_respawned",
+      "started": "#demo:msm_games/game/arena/main/started",
+      "starting": "#demo:msm_games/game/arena/main/starting",
+      "stopped": "#demo:msm_games/game/arena/main/stopped"
+    },
+    "objective": "demo.msm_game",
+    "state": "#arena.main.state",
+    "states": {
+      "countdown": 1,
+      "ending": 3,
+      "playing": 2,
+      "waiting": 0
+    },
+    "tags": {
+      "dead": "demo.game.arena.main.dead",
+      "in": "demo.game.arena.main.in",
+      "out": "demo.game.arena.main.out",
+      "player": "demo.game.arena.main.player",
+      "watching": "demo.game.arena.main.watching"
+    }
+  }
+}

@@ -6,6 +6,7 @@
 
 import {
   type ElementKindRegistry,
+  isPaperOnlyFile,
   lowerProjectAsync,
   type MergeEntry,
   mergeOutputFiles,
@@ -474,7 +475,9 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
   for (const [list, source] of sources) {
     for (const file of list) {
       if (!layers.has(file.layer)) {
-        skipped.set(file.layer, (skipped.get(file.layer) ?? 0) + 1);
+        // A game's Paper settings are left out without a word: only the Paper plugin carries
+        // them (ADR 0134 D10), and the game plays without them.
+        if (!isPaperOnlyFile(file)) skipped.set(file.layer, (skipped.get(file.layer) ?? 0) + 1);
         continue;
       }
       if (!isProjectRelativePath(file.path)) {

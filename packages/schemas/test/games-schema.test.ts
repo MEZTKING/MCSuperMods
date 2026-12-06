@@ -1275,6 +1275,57 @@ describe('game and kit format (ADR 0132 D1 to D3)', () => {
   });
 });
 
+describe('Paper settings of a game (ADR 0134 D5, D10, B785)', () => {
+  const valid = (type: string): Record<string, Json> =>
+    structuredClone((MECHANIC_CASES[type] as Case).valid) as Record<string, Json>;
+
+  it("takes the game's three settings and the copied play area, and refuses bad ones", () => {
+    const onPaper = {
+      protect_blocks: true,
+      no_death_screen: false,
+      fresh_world: true,
+      play_from: [-10, 60, -10],
+      play_to: [10, 80, 10],
+    };
+    expect(errors('msm:game', gameWith({ on_paper: onPaper }))).toEqual([]);
+    expect(errors('msm:game', gameWith({ on_paper: {} }))).toEqual([]);
+    expect(errors('msm:game', gameWith({ on_paper: { protect_blocks: 'yes' } }))).toEqual([
+      '/on_paper/protect_blocks schema.type-mismatch',
+    ]);
+    expect(errors('msm:game', gameWith({ on_paper: { chest_menu: true } }))).toEqual([
+      '/on_paper/chest_menu schema.unknown-field',
+    ]);
+    expect(errors('msm:game', gameWith({ on_paper: { play_from: [0, 64] } }))).toEqual([
+      '/on_paper/play_from schema.invalid-length',
+    ]);
+  });
+
+  it('takes a real time ban on hearts and refuses another setting there', () => {
+    const hearts = { ...valid('hearts'), at_zero: 'kept_out', kept_out_seconds: 60 };
+    expect(
+      errors(
+        'msm:game',
+        gameWith({ mechanics: [{ ...hearts, on_paper: { real_time_ban: true } }] }),
+      ),
+    ).toEqual([]);
+    expect(
+      errors('msm:game', gameWith({ mechanics: [{ ...hearts, on_paper: { chest_menu: true } }] })),
+    ).toEqual(['/mechanics/0/on_paper/chest_menu schema.unknown-field']);
+  });
+
+  it('takes a chest menu on a shop and on the kit choice', () => {
+    const shop = valid('shop');
+    const shops = shop.shops as Record<string, Json>[];
+    shops[0] = { ...(shops[0] as Record<string, Json>), on_paper: { chest_menu: true } };
+    expect(errors('msm:game', gameWith({ mechanics: [shop] }))).toEqual([]);
+    const kits = { ...valid('kit_choice'), on_paper: { chest_menu: true } };
+    expect(errors('msm:game', gameWith({ mechanics: [kits] }))).toEqual([]);
+    expect(
+      errors('msm:game', gameWith({ mechanics: [{ ...kits, on_paper: { chest_menu: 1 } }] })),
+    ).toEqual(['/mechanics/0/on_paper/chest_menu schema.type-mismatch']);
+  });
+});
+
 /** A step of the smallest story with `extra` fields (B741). */
 const storyWith = (step: Record<string, Json>, extra: Record<string, Json> = {}): Json => {
   const base = MINIMAL['msm:story'] as Record<string, Json>;

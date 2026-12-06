@@ -50,6 +50,7 @@ export { lowerProject } from './lowering/lower-project';
 export { lowerProjectAsync } from './lowering/lower-project-async';
 export type { MergeEntry, MergeOptions, MergeOutputResult } from './lowering/merge-outputs';
 export { mergeOutputFiles } from './lowering/merge-outputs';
+export { isPaperOnlyFile, PAPER_FOLDER, paperFilePath } from './lowering/paper-files';
 export { AsyncResultError, requireSyncResult } from './lowering/sync-result';
 export * from './model/index';
 export type { Modpack, ModpackMod, ModpackProject } from './modpack/modpack';

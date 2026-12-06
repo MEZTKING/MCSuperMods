@@ -12,7 +12,7 @@
  * @packageDocumentation
  */
 
-import { utf8 } from '@msm/core';
+import { isPaperOnlyFile, utf8 } from '@msm/core';
 import type {
   Exporter,
   ExporterInput,
@@ -585,6 +585,9 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
       let provided: OutputFile | undefined;
       let outside = 0;
       for (const file of input.files) {
+        // A game's Paper settings are for the Paper plugin alone (ADR 0134 D10): the Fabric
+        // runtime would warn about the unknown folder at every start.
+        if (isPaperOnlyFile(file)) continue;
         if (file.layer === 'msm' && file.path === FABRIC_MOD_JSON_FILE) {
           provided = file;
           continue;

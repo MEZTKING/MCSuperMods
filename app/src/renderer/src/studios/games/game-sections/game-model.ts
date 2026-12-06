@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 
-import type { Json, Project } from '@msm/core';
+import { isPaperOnlyFile, type Json, type Project } from '@msm/core';
 import { displayNameOf } from '../../../session/plain-problems';
 import { elementsOf, isObject, type JsonObject, listOf, objectOf, textOf } from '../games-model';
 
@@ -984,8 +984,13 @@ export function modPartsOf(
   return count;
 }
 
-/** Counts the files a game lowers to (with its pieces); see {@link MadeOf}. */
-export function madeOf(files: readonly MadeOfFile[], timers: number, modParts = 0): MadeOf {
+/**
+ * Counts the files a game lowers to (with its pieces); see {@link MadeOf}. A game's Paper settings
+ * (`msm/<ns>/paper/`, ADR 0134 D10) are left out: only a Paper server's plugin reads them, and the
+ * game plays without mods all the same.
+ */
+export function madeOf(allFiles: readonly MadeOfFile[], timers: number, modParts = 0): MadeOf {
+  const files = allFiles.filter((file) => !isPaperOnlyFile(file));
   const counts = new Map<string, number>();
   const scores = new Set<string>();
   let other = 0;

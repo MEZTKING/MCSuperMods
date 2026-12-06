@@ -37,6 +37,7 @@ describe('mainLobbyExpander (B886)', () => {
       'msm.games.floor-area',
       'msm.games.mines-area',
       'msm.games.main-lobby',
+      'msm.games.paper-area',
     ]);
     expect(mainLobbyExpander.kinds).toEqual(['msm:main_lobby', 'msm:game']);
   });

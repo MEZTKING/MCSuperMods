@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 
-import type { Element, Problem, Project } from '@msm/core';
+import { type Element, isPaperOnlyFile, type Problem, type Project } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
 import type { OutputFile, OutputLayer } from '@msm/plugin-api';
 import type { GameLocationView, MinecraftStatus } from '../../../shared/platform';
@@ -78,7 +78,9 @@ export function installDisabledReason(
 }
 
 /** Lowers one element; throws for elements whose kind cannot lower them. */
-export type LowerElement = (element: Element) => readonly Pick<OutputFile, 'layer'>[];
+export type LowerElement = (
+  element: Element,
+) => readonly (Pick<OutputFile, 'layer'> & { readonly path?: string })[];
 
 /** The kind every project has, which writes `pack.mcmeta` into both packs. */
 const PACK_MCMETA_KIND = 'minecraft:pack_mcmeta';
@@ -233,7 +235,8 @@ export const MSM_CONTENT_NOTE =
 
 /**
  * Whether any element of `project` lowers to an `msm` layer file (blocks, items, the mod
- * element). Elements that fail to lower are not counted: their errors already show.
+ * element). Elements that fail to lower are not counted: their errors already show. A game's
+ * Paper settings (`msm/<ns>/paper/`, ADR 0134 D10) do not count: the game plays without them.
  *
  * @param project - The open project.
  * @param lower - Lowers one element through its kind.
@@ -242,7 +245,10 @@ export function hasMsmOutput(project: Project, lower: LowerElement): boolean {
   return project.namespaces.some((namespace) =>
     namespace.elements.some((element) => {
       try {
-        return lower(element).some((file) => file.layer === 'msm');
+        return lower(element).some(
+          (file) =>
+            file.layer === 'msm' && !isPaperOnlyFile({ layer: 'msm', path: file.path ?? '' }),
+        );
       } catch {
         return false;
       }

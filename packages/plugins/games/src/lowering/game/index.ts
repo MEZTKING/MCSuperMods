@@ -8,10 +8,14 @@ import type { Element, OutputFile, TargetFacts } from '@msm/plugin-api';
 import { dataOf, isRecord, splitId } from '../shared-functions';
 import { lobbyFiles } from './lobby';
 import { lowerMechanic } from './mechanics/index';
+import { paperFiles } from './paper';
 import { rolesFiles } from './roles';
 import { roundFiles } from './round';
 
-/** Lowers one game: its round, lobby, roles and every mechanic, in that order. */
+/**
+ * Lowers one game: its round, lobby, roles and every mechanic, in that order, then its Paper
+ * settings file when a Paper setting is on (`paper.ts`, ADR 0134 D10: on the `msm` layer only).
+ */
 export function lowerGame(element: Element, target: TargetFacts): OutputFile[] {
   const data = dataOf(element.data);
   const { namespace } = splitId(element.id);
@@ -22,5 +26,6 @@ export function lowerGame(element: Element, target: TargetFacts): OutputFile[] {
     ...lobbyFiles(context),
     ...rolesFiles(context),
     ...mechanics.flatMap((mechanic) => lowerMechanic(mechanic, context)),
+    ...paperFiles(context),
   ];
 }

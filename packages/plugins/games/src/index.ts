@@ -43,6 +43,14 @@ export {
   type SeriesSettings,
   winsNeeded,
 } from './lowering/game/mechanics/series';
+export {
+  hasPaperSettings,
+  PAPER_SETTINGS_FORMAT,
+  type PaperSettings,
+  paperAreaExpander,
+  paperAreaPatches,
+  readPaperSettings,
+} from './lowering/game/paper';
 export { GAMES_CHECKER_CATEGORIES, gamesGeneratedIds } from './lowering/generated-ids';
 export {
   BORDER_2_LISTED,
@@ -103,6 +111,7 @@ export {
   type MechanicCheckContext,
 } from './validators-mechanics/index';
 export { NOT_READY_CODE } from './validators-mechanics/not-ready';
+export { checkPaper, PAPER_PROBLEM_CODES, paperValidator } from './validators-paper';
 export {
   MAX_ONE_BLOCKS,
   MAX_TIMER_SECONDS,
@@ -115,6 +124,7 @@ export { worldSetupValidators } from './validators-world-setup';
 
 import { floorAreaExpander } from './lowering/game/mechanics/floor';
 import { minesAreaExpander } from './lowering/game/mechanics/mines';
+import { paperAreaExpander } from './lowering/game/paper';
 import { mainLobbyExpander } from './lowering/main-lobby/expander';
 
 export default definePlugin({
@@ -127,7 +137,7 @@ export default definePlugin({
     elementTemplates: [...piecesTemplates, ...worldSetupTemplates],
     // The floor mechanic's area corners, copied onto the game before lowering (B726), and each
     // game's `behind`, written from the main lobby that lists it (B881, B886); a mine's corners
-    // from its area (B888).
-    projectExpanders: [floorAreaExpander, minesAreaExpander, mainLobbyExpander],
+    // from its area (B888); the play area's corners of a game whose blocks Paper protects (B785).
+    projectExpanders: [floorAreaExpander, minesAreaExpander, mainLobbyExpander, paperAreaExpander],
   },
 });

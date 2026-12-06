@@ -123,6 +123,8 @@ describe('plain-language problems', () => {
     const root = join(import.meta.dirname, '..', '..', 'packages', 'plugins', 'games', 'src');
     const files = [
       'validators-main-lobby.ts',
+      // B785: a game's Paper settings.
+      'validators-paper.ts',
       ...['flag', 'hill', 'series', 'kit-choice', 'mines', 'selling', 'ranks', 'own-islands'].map(
         (name) => `validators-mechanics/${name}.ts`,
       ),
