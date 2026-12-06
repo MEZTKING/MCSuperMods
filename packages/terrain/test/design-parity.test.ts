@@ -20,9 +20,10 @@
  *    the target's version (`vanilla-jar.ts`, read at test time, never kept): without it that
  *    design's floors are skipped, as in the engine-mod CI job they run with it.
  *
- * Also measured and printed with `DESIGN_PARITY=1`: the cell cache (Blank with the target's cache
- * against the same design without it, on the game) and How flat are the lowlands' change of
- * `landRelief` (ADR 0139 D4: under 10 % it is dropped).
+ * Also: no design's files carry a cell cache (ADR 0139 D2, option (a) since B936: B928 measured
+ * on the game that the target's cache changes Blank's land, heights exact in 82.06 % of columns),
+ * so group `a`'s Blank and its twin in group `b` lower the same; and How flat are the lowlands'
+ * change of `landRelief` (ADR 0139 D4: under 10 % it is dropped).
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -64,6 +65,48 @@ const BELOW_FLOOR: Readonly<
   'a wdp:aquifers': { heightExact: 0.9427, heightNear: 0.9531, top4: 0.9186 },
   'a wdp:lowlands': { heightExact: 0.9479, heightNear: 0.9739, top4: 0.9408 },
 };
+/**
+ * The terrain designs whose game readings in `expectations.json` were taken by B928 with the
+ * target's cell cache in their files (every MCSuperMods land design sampled for terrain but
+ * group `b`'s Blank, which had it taken out). B936 took the cache out of every design, so the
+ * engine now draws them without it while the readings still have it: their cells, heights and
+ * top four are not scored against those readings (biome cells are, which the cache never moved)
+ * until the GameTest re-measures them (`-PupdateWorldDesignerParity` on both targets). The test
+ * below notices the re-measure (Blank's readings in groups `a` and `b` become the same) and then
+ * fails until this list is emptied and `BELOW_FLOOR` reviewed.
+ */
+const READ_WITH_CACHE: ReadonlySet<string> = new Set(
+  [
+    'a world',
+    'a land',
+    'b land',
+    'a mountains',
+    'b mountains',
+    'a caves',
+    'b caves',
+    'a aquifers',
+    'b aquifers',
+    'a veins',
+    'b veins',
+    'a tall',
+    'b tall',
+    'a jagged',
+    'b jagged',
+    'a lowlands',
+    'b lowlands',
+  ].map((key) => key.replace(' ', ' wdp:')),
+);
+
+/** Whether a target's readings predate B936: Blank's surface heights differ between the groups. */
+function readCachedBlank(e: Expectations): boolean {
+  const a = e.groups.a?.designs['wdp:world'];
+  const b = e.groups.b?.designs['wdp:world'];
+  if (a === undefined || b === undefined) return false;
+  return Object.entries(a.seeds).some(
+    ([seed, s]) => JSON.stringify(s.h ?? []) !== JSON.stringify(b.seeds[seed]?.h ?? []),
+  );
+}
+
 const report = process.env.DESIGN_PARITY === '1';
 const update = process.env.UPDATE_DESIGN_PARITY === '1';
 
@@ -75,7 +118,6 @@ interface DesignEntry {
   readonly number: string;
   readonly sample: 'terrain' | 'biomes' | 'ores';
   readonly about: string;
-  readonly withoutCellCache: boolean;
 }
 
 interface SeedMeasures {
@@ -753,43 +795,37 @@ describe.each(TARGETS)('the World designer on the game, %s: directions', (target
     }
   });
 
-  it('the cell cache: Blank with the cache against the same design without it (printed)', () => {
-    const cached = of('a', 'world');
-    const plain = of('b', 'world');
-    let n = 0;
-    let exact = 0;
-    let near = 0;
-    let topSame = 0;
-    let topN = 0;
-    let biomes = 0;
-    let biomeN = 0;
-    for (const [seed, s] of Object.entries(cached.seeds)) {
-      const p = plain.seeds[seed] as SeedMeasures;
-      (s.h ?? []).forEach((y, i) => {
-        const q = p.h?.[i] as number;
-        n += 1;
-        if (y === q) exact += 1;
-        if (Math.abs(y - q) <= 1) near += 1;
-        if (y === q) {
-          topN += 1;
-          if (cached.blocks[s.top?.[i] as number] === plain.blocks[p.top?.[i] as number])
-            topSame += 1;
-        }
-      });
-      s.grid.forEach((b, i) => {
-        biomeN += 1;
-        if (cached.biomes[b] === plain.biomes[p.grid[i] as number]) biomes += 1;
-      });
-    }
-    const a = measures(cached, step);
-    const b = measures(plain, step);
-    if (report) {
-      console.log(
-        `${target} cell cache: heights exact ${percent(exact / n)}, within one ${percent(near / n)}, top blocks ${percent(topSame / topN)}, biomes ${percent(biomes / biomeN)}; land columns ${a.landColumns.toFixed(4)} against ${b.landColumns.toFixed(4)}, cave air ${a.caveAir.toFixed(4)} against ${b.caveAir.toFixed(4)}`,
+  it('no design carries a cell cache; Blank and its twin lower the same (B936)', () => {
+    const CACHE = /"minecraft:(interpolated|upscale)"/;
+    const files = (group: string, folder: string) => {
+      const root = join(FIXTURE, target, group, 'lowered', 'data', 'wdp', folder);
+      return Object.fromEntries(
+        walk(root, '', []).map((rel) => [rel, readFileSync(join(root, rel), 'utf8')]),
       );
+    };
+    for (const group of ['a', 'b']) {
+      for (const [rel, text] of Object.entries(files(group, 'worldgen'))) {
+        expect(CACHE.test(text), `${group} ${rel}`).toBe(false);
+      }
     }
-    // The cache moves no biome: it wraps only the land's final density.
-    expect(biomes).toBe(biomeN);
+    const world = (group: string) =>
+      Object.fromEntries(
+        Object.entries(files(group, 'worldgen')).filter(([rel]) =>
+          /(^|\/)world(\/|\.json$)/.test(rel),
+        ),
+      );
+    expect(Object.keys(world('a')).length).toBeGreaterThan(0);
+    expect(world('b')).toEqual(world('a'));
+  });
+
+  it('readings taken with the cell cache are listed until the GameTest re-measures them', () => {
+    if (readCachedBlank(e)) {
+      if (report) console.log(`${target}: ${READ_WITH_CACHE.size} designs await the re-measure`);
+      expect(READ_WITH_CACHE.size).toBeGreaterThan(0);
+    } else {
+      // Re-measured: Blank and its twin read the same, so empty READ_WITH_CACHE.
+      expect([...READ_WITH_CACHE]).toEqual([]);
+    }
   });
 });
 
@@ -805,6 +841,7 @@ describe.each(TARGETS)(
     const facts = targetFacts(target);
     const jar = jarOf(target);
     const gateBiomes = target === BIOMES_GATED_ON;
+    const cachedReadings = readCachedBlank(e);
     const recorded: Record<string, { cells: number; match: number }> = {};
 
     const entries = designs.map((d) => [`${d.group} ${d.id} (${d.number})`, d] as const);
@@ -844,7 +881,13 @@ describe.each(TARGETS)(
       }
       expect(score.notes.filter(missingVanilla)).toEqual([]);
       if (gateBiomes && score.biomesKnown) expect(r.biomes).toBeGreaterThanOrEqual(FLOORS.biomes);
-      if (score.columns > 0) {
+      const readWithCache = cachedReadings && READ_WITH_CACHE.has(`${entry.group} ${entry.id}`);
+      if (report && readWithCache) {
+        console.log(
+          `${target} ${entry.group} ${entry.id}: read with the cell cache, columns not scored`,
+        );
+      }
+      if (score.columns > 0 && !readWithCache) {
         const below = BELOW_FLOOR[`${entry.group} ${entry.id}`] ?? {};
         for (const key of ['cells', 'heightExact', 'heightNear', 'top4'] as const) {
           const floor = Math.min(FLOORS[key], below[key] ?? FLOORS[key]);

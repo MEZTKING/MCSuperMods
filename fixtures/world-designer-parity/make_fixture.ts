@@ -13,9 +13,10 @@
  * `a`, the high end in group `b`; each group is a fixture jar of its own, measured by a server of
  * its own (`WorldDesignerParityTest`). Designs with no partner are in group `a`.
  *
- * One variant is not the lowering's own output: group `b`'s `wdp:world` is Blank with the target's
- * cell cache taken out of its files (`withoutCellCache`), the "same design without it" of the
- * cell cache check (ADR 0139 D2 and its risk). Every other file is exactly what the plugin lowers.
+ * Every file is exactly what the plugin lowers. Group `b`'s `wdp:world` is Blank again, a twin of
+ * group `a`'s: until B936 it was Blank with the target's cell cache taken out of its files, the
+ * cell cache check of ADR 0139 D2 (B928 found that the cache changes the land, so since B936 no
+ * design carries one and the two lower the same).
  *
  * Clean room: every file is the plugin's own output; vanilla content is named by id only.
  */
@@ -55,8 +56,6 @@ interface Design {
   readonly about: string;
   readonly sample: Sample;
   readonly data: JsonObject;
-  /** Take the target's cell cache out of the lowered files (the cell cache check only). */
-  readonly withoutCellCache?: boolean;
 }
 
 const BLANK = worldgen.WORLD_DESIGN_BLANK as JsonObject;
@@ -155,11 +154,10 @@ const DESIGNS: readonly Design[] = [
   {
     pair: 'world',
     group: 'b',
-    number: 'cache',
-    about: 'Blank with the cell cache taken out of its files (the cell cache check)',
+    number: 'twin',
+    about: "Blank, a twin of group a's (no design carries a cell cache since B936)",
     sample: 'terrain',
     data: blank(),
-    withoutCellCache: true,
   },
   {
     pair: 'land',
@@ -403,31 +401,14 @@ const DESIGNS: readonly Design[] = [
   },
 ];
 
-/** `value` with every cell cache node (`interpolated`, `upscale`) replaced by its input. */
-function withoutCache(value: Json): Json {
-  if (Array.isArray(value)) return value.map(withoutCache);
-  if (typeof value === 'object' && value !== null) {
-    if (
-      (value.type === 'minecraft:interpolated' || value.type === 'minecraft:upscale') &&
-      'input' in value
-    ) {
-      return withoutCache(value.input as Json);
-    }
-    const out: JsonObject = {};
-    for (const [key, item] of Object.entries(value)) out[key] = withoutCache(item);
-    return out;
-  }
-  return value;
-}
-
-const element = (design: Design, target: string) => ({
+const element = (design: Design) => ({
   data: design.data,
   formatVersion: 1,
   id: `${NS}:${design.pair}`,
   kind: worldgen.WORLD_DESIGN_KIND_ID,
   meta: {
     createdAt: '2026-12-06T00:00:00.000Z',
-    notes: `World designer parity (B928), design ${design.number}: ${design.about}${design.withoutCellCache ? ` (the lowered files of this group have the ${target} cell cache taken out)` : ''}.`,
+    notes: `World designer parity (B928), design ${design.number}: ${design.about}.`,
   },
 });
 
@@ -473,7 +454,7 @@ for (const bundle of builtInTargets) {
     const tags = new Map<string, Set<string>>();
     let count = 0;
     for (const design of designs) {
-      const el = element(design, target.id);
+      const el = element(design);
       await put(join(dir, 'content', NS, 'world_design', `${design.pair}.json`), sorted(el));
       const files = worldgen.lowerWorldDesign(el, target) as OutputFile[];
       for (const file of files) {
@@ -484,13 +465,7 @@ for (const bundle of builtInTargets) {
           tags.set(file.path, values);
           continue;
         }
-        const contents = design.withoutCellCache
-          ? withoutCache(file.contents as Json)
-          : file.contents;
-        await put(
-          join(dir, 'lowered', ...file.path.split('/')),
-          outputFileBytes({ ...file, contents }),
-        );
+        await put(join(dir, 'lowered', ...file.path.split('/')), outputFileBytes(file));
         count += 1;
       }
     }
@@ -516,7 +491,6 @@ await put(
       id: `${NS}:${design.pair}`,
       number: design.number,
       sample: design.sample,
-      withoutCellCache: design.withoutCellCache ?? false,
     })),
   }),
 );

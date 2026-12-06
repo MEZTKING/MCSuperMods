@@ -558,13 +558,11 @@ public class WorldDesignerParityTest {
      * overworld's old height. Does nothing in group b (no tall design there).
      */
     /**
-     * The attributes in which B923's own dimension type differs from the overworld's on the server, as measured by
-     * B928 on both targets: its sky colour is written as {@code #78a8ff} where the overworld's is a step bluer in green
-     * ({@code #78a7ff}), and it writes no cloud colour, so the overworld's timelines have nothing to scale and the
-     * clouds come out clear (B928's report, for the lowering). Empty this when the lowering matches.
+     * The attributes in which the design's own dimension type differs from the overworld's on the server: none. B928
+     * measured two on both targets (B923 wrote the sky colour {@code #78a8ff} for the overworld's {@code #78a7ff} and
+     * no cloud colour, so the clouds came out clear); B936 writes the overworld's sky, fog and cloud colours.
      */
-    private static final Set<String> TYPE_DIFFERENCES = Set.of("minecraft:visual/sky_color",
-            "minecraft:visual/cloud_color");
+    private static final Set<String> TYPE_DIFFERENCES = Set.of();
 
     @GameTest(maxTicks = 20)
     public void ownDimensionType(GameTestHelper helper) throws IOException {

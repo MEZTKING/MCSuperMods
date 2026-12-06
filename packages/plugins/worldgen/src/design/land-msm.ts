@@ -14,10 +14,12 @@
  *
  * Noise ids are fixed (`<ns>:<path>/noise/<name>`) whatever the controls say, so moving a control
  * reshapes the same world (ADR 0139 D2). A design that uses only S7's terms is shaped as a flow
- * preset and lowers to exactly the files its flow writes (ADR 0139 D8): no cell cache, the bedrock
- * written in the surface rule. Any S1 term makes it a design of its own: its land and cave terms
- * are wrapped in the target's cell cache (`designer.cellCache`) and its bedrock is the target's
- * bedrock floor rule by id (`designer.bedrockFloorRule`).
+ * preset and lowers to exactly the files its flow writes (ADR 0139 D8): the bedrock written in the
+ * surface rule. Any S1 term makes it a design of its own: its bedrock is the target's bedrock floor
+ * rule by id (`designer.bedrockFloorRule`). No design is wrapped in the target's cell cache
+ * (ADR 0139 D2, option (a) since B936): B928 measured on the game that the cache changes a
+ * design's land (Blank's heights exact in 82 % of columns), so a design's land generates as its
+ * preview draws it, slower than vanilla's land (B928's chunk times, in the plan).
  */
 import type { Json, OutputFile } from '@msm/plugin-api';
 import {
@@ -84,9 +86,6 @@ const DEFAULT_RISE = 48;
 const DEFAULT_CAVE_SCALE = -6;
 /** Rivers' channel half-width in river noise units, per step (B920 S1). */
 const RIVER_WIDTH = { few: 0.04, many: 0.09 } as const;
-/** The cell grid a design's cell cache uses: 4 blocks across, 8 high (the noise cells). */
-const CELL_XZ = 4;
-const CELL_Y = 8;
 
 const positive = (value: number | undefined): value is number =>
   typeof value === 'number' && value > 0;
@@ -119,26 +118,9 @@ export function ownDesignTerms(design: WorldDesignData): string[] {
   return terms;
 }
 
-/** Whether a design lowers as a Make a world flow preset: no cell cache, the flows' bytes. */
+/** Whether a design lowers as a Make a world flow preset: the flows' bytes. */
 export function isFlowPreset(design: WorldDesignData): boolean {
   return design.land !== 'msm' || ownDesignTerms(design).length === 0;
-}
-
-/**
- * `input` in the target's cell cache (`designer.cellCache`): `interpolated` with its cell sizes,
- * or `upscale` linear on every axis (which the preview reads as `interpolated`, ADR 0119 F4).
- * No cache when the target has none, or names a type this plugin cannot write.
- */
-export function cellCache(ctx: DesignContext, input: Json): Json {
-  const type = ctx.designer.cellCache?.type;
-  if (type === 'minecraft:interpolated') {
-    return { type, input, cell_size_xz: CELL_XZ, cell_size_y: CELL_Y };
-  }
-  if (type === 'minecraft:upscale') {
-    const axis = (size: number): JsonObject => ({ mode: 'interpolate_linear', cell_size: size });
-    return { type, input, x: axis(CELL_XZ), y: axis(CELL_Y), z: axis(CELL_XZ) };
-  }
-  return input;
 }
 
 /** Ground by biome: the surface rule reads the listed biomes and the snow line only (S7). */
@@ -393,7 +375,7 @@ export function msmLand(ctx: DesignContext): LandFiles {
     }
     // A solid floor under everything, whatever the land and caves say (S1).
     final = max(gradientY(minY, 2, minY + 6, -2), final);
-    putFunction('final_density', cellCache(ctx, final));
+    putFunction('final_density', final);
   } else {
     putFunction('final_density', land);
   }

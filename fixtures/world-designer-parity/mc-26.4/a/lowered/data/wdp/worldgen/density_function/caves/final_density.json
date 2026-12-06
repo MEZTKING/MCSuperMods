@@ -1,27 +1,12 @@
 {
-  "input": {
-    "left": {
-      "axis": "y",
-      "from_coordinate": -64,
-      "from_value": 2,
-      "to_coordinate": -58,
-      "to_value": -2,
-      "type": "minecraft:gradient"
-    },
-    "right": "wdp:caves/land",
-    "type": "minecraft:max"
+  "left": {
+    "axis": "y",
+    "from_coordinate": -64,
+    "from_value": 2,
+    "to_coordinate": -58,
+    "to_value": -2,
+    "type": "minecraft:gradient"
   },
-  "type": "minecraft:upscale",
-  "x": {
-    "cell_size": 4,
-    "mode": "interpolate_linear"
-  },
-  "y": {
-    "cell_size": 8,
-    "mode": "interpolate_linear"
-  },
-  "z": {
-    "cell_size": 4,
-    "mode": "interpolate_linear"
-  }
+  "right": "wdp:caves/land",
+  "type": "minecraft:max"
 }

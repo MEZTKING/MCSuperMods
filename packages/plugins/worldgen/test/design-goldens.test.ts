@@ -4,8 +4,9 @@
  * `fixtures/design/<target>/<name>.json` (`UPDATE_GOLDENS=1` rewrites them). The terrain
  * package's `test/design.test.ts` plays these files through the preview engine.
  *
- * Also: the flow presets carry no cell cache while a design of its own carries the target's
- * (`interpolated` on the older target, `upscale` on the newer), no file on a target without
+ * Also: no design carries a cell cache (ADR 0139 D2, option (a) since B936: B928 measured that
+ * the target's cache changes the land on the game), a tall world's own dimension type carries the
+ * overworld's sky, fog and cloud colours, no file on a target without
  * `default_block` has one, no vanilla file is written (only the design's own folder and tag
  * entries that merge), and lowering a design takes under 20 ms (median of 50).
  */
@@ -235,16 +236,28 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       expect(actual).toBe(await readFile(url, 'utf8'));
     });
 
-    it('writes no cell cache for a flow preset, the target cache for a design of its own', () => {
-      for (const [name, design] of Object.entries(FLOW_PRESETS)) {
+    it('writes no cell cache, for a flow preset or a design of its own (B936)', () => {
+      for (const [name, design] of Object.entries(GOLDENS)) {
         expect(cacheTypes(lowerWorldDesign(element(idOf(name), design), target)), name).toEqual([]);
       }
       const blank = lowerWorldDesign(element('demo:blank', WORLD_DESIGN_BLANK), target);
-      const expected = target.worldgen.designer?.cellCache?.type;
-      expect(expected).toBeDefined();
       const finalDensity = blank.find((file) => file.path.endsWith('/blank/final_density.json'));
-      expect((finalDensity?.contents as { type?: string } | undefined)?.type).toBe(expected);
-      expect(cacheTypes(blank)).toEqual([expected]);
+      expect(finalDensity).toBeDefined();
+      expect(cacheTypes(blank)).toEqual([]);
+    });
+
+    it("gives a tall world's own type the overworld's sky, fog and cloud colours (B936)", () => {
+      const tall = {
+        ...(WORLD_DESIGN_BLANK as unknown as WorldDesignData),
+        height: { min_y: -128, height: 512 },
+      } as WorldDesignData;
+      const files = lowerWorldDesign(element('demo:tall', tall), target);
+      const type = files.find((file) => file.path.includes('/dimension_type/'));
+      const attributes = (type?.contents as { attributes?: Record<string, Json> } | undefined)
+        ?.attributes;
+      expect(attributes?.['minecraft:visual/sky_color']).toBe('#78a7ff');
+      expect(attributes?.['minecraft:visual/fog_color']).toBe('#c0d8ff');
+      expect(attributes?.['minecraft:visual/cloud_color']).toBe('#ccffffff');
     });
 
     it('writes default_block only where the target has it', () => {

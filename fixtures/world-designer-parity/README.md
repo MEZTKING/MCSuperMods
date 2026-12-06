@@ -5,7 +5,7 @@ Parity fixture for the World designer (ADR 0139 D13; plan brief B928): designs m
 ## What is here
 
 - `make_fixture.ts`: writes everything below (`node fixtures/world-designer-parity/make_fixture.ts` from the repository root). It lowers each design with the plugin's own lowering (B923's code, not edited here).
-- `designs.json`: every design with its group, its number in the plan (B920 S11) or its role (`twin`, `cache`, `jagged low` ...), what the GameTest samples (`terrain`, `biomes` or `ores`) and a line about it.
+- `designs.json`: every design with its group, its number in the plan (B920 S11) or its role (`twin`, `jagged low` ...), what the GameTest samples (`terrain`, `biomes` or `ores`) and a line about it.
 - `mc-26.3/` and `mc-26.4/`: per target, two projects `a/` and `b/` (`msm.project.json`, `content/wdp/world_design/`) and their lowered data packs (`lowered/data/`), and `expectations.json`, the game's measurements (about 1.3 MB on 26.3).
 
 ### Why two groups
@@ -18,7 +18,7 @@ Namespace `wdp`, seeds 0, 12345 and -7046235981325167892.
 
 | Id | Group a | Group b | Sample | Checks (game) |
 |---|---|---|---|---|
-| `world` | 1 Blank (with the target's cell cache) | Blank with the cache taken out of its files | terrain | the cell cache check; D13's floors |
+| `world` | 1 Blank | Blank again (until B936: Blank with the target's cell cache taken out) | terrain | the two read the same; D13's floors |
 | `land` | 2 How much land -0.35 | 3 How much land 0.35 | terrain | land columns up |
 | `continents` | Blank | 4 bigger continents (size -11) | biomes | coast crossings a km down |
 | `mountains` | Blank | 5 tallest mountains (top 290) | terrain | h95 up |
@@ -87,6 +87,8 @@ On the cloud machine (shared with other workers; load about 5 to 8), `-PupdateWo
 ### The cell cache changes the land
 
 Blank with the target's cell cache against the same design without it, on the game (both targets the same): surface heights exact 82.06 %, within one 93.81 %, top blocks 100 % where the heights match, biomes 100 %; land columns 0.4253 against 0.4288, cave air 0.0485 against 0.0643. The engine's rates are the same for both (it gives the same land either way). Reported to the orchestrator (reserve B936).
+
+Since B936 no design carries the cell cache (ADR 0139 D2, option (a)) and the tall type writes the overworld's sky, fog and cloud colours: the lowered files of every MCSuperMods land design changed, so the terrain readings in both `expectations.json` files are B928's, taken with the cache, until the GameTest re-measures them (`-PupdateWorldDesignerParity` on both targets). Until then the Vitest scores those designs' biome cells only (`READ_WITH_CACHE` in `design-parity.test.ts`), and fails once Blank reads the same in both groups, so the list is emptied with the re-measure. The chunk times above are B928's: a design's own land now generates at the "without it" times.
 
 ### The heap
 

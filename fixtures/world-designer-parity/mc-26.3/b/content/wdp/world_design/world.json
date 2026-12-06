@@ -57,6 +57,6 @@
   "kind": "msm:world_design",
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
-    "notes": "World designer parity (B928), design cache: Blank with the cell cache taken out of its files (the cell cache check) (the lowered files of this group have the mc-26.3 cell cache taken out)."
+    "notes": "World designer parity (B928), design twin: Blank, a twin of group a's (no design carries a cell cache since B936)."
   }
 }

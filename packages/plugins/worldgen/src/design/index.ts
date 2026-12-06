@@ -23,7 +23,7 @@ import { presetNameFile, presetTagFile, worldPresetFile } from './preset';
 import type { WorldDesignData } from './types';
 
 export { reshapesMinecraftLand } from './land-minecraft';
-export { cellCache, isFlowPreset, ownDesignTerms } from './land-msm';
+export { isFlowPreset, ownDesignTerms } from './land-msm';
 export * from './types';
 
 /** The display name of a design's data, or the element id when the data has none. */

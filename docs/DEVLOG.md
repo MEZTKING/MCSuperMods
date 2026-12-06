@@ -15679,3 +15679,20 @@ Next: none.
 - The cell cache changes Blank's land on the game (heights exact 82 %, cave air 0.049 against 0.064): reserve B936.
 - B923: the tall type writes no cloud colour (clear clouds) and a sky colour a hair from the overworld's.
 - B930: a real player sleeping in the tall world, a Nether portal round trip below y -64 and above 320, the sky, fog and clouds, on both targets.
+
+## 2026-12-06 — executor — B936 designs without the cell cache; the tall type's clouds
+
+**What**
+- `packages/plugins/worldgen/src/design/land-msm.ts`: no design wraps its land in the target's cell cache any more (ADR 0139 D2, option (a)); the `cellCache` helper and its export are gone (nothing else used it). The fact `designer.cellCache` stays in the targets and the plugin API, unused by the lowering. The Make a world flows never had the cache, so their worlds keep their bytes (B924's byte test, `app/test/world-flows-design.test.ts`, green).
+- `dimension-type.ts`: a tall or low world's own type writes the overworld's sky (`#78a7ff`, was `#78a8ff`), fog and cloud colour (`#ccffffff`, was missing, so clouds came out clear), from the file's one copy of the overworld's attributes (the one the Caves only type already uses).
+- Goldens: `packages/plugins/worldgen/test/fixtures/design/mc-26.{3,4}/blank.json` moved (no cache); the flow presets' and Like Minecraft's did not; the examples mirror did not change. `fixtures/world-designer-parity/` regenerated: group `b`'s `wdp:world` is now Blank again (a twin), every MCSuperMods land design's `final_density.json` lost its cache, `a/.../dimension_type/tall_type.json` has the overworld's colours.
+- Tests: the goldens test checks that no design writes a cache and that a tall type carries the overworld's sky, fog and cloud colours; `packages/terrain/test/design-parity.test.ts` checks that no lowered file has a cache and that Blank and its twin lower the same (the printed cache comparison is gone), and holds the 17 terrain designs whose game readings were taken with the cache in `READ_WITH_CACHE` (their biome cells still scored, their columns not) until the GameTest re-measures them; it fails once Blank reads the same in both groups, so the list is emptied then. `WorldDesignerParityTest.TYPE_DIFFERENCES` is now empty.
+
+**Decisions**
+- The overworld's colours come from `OVERWORLD_ATTRIBUTES` in `dimension-type.ts` (ADR 0139 D8's own copy of the library's overworld attributes, the same on both targets), not from new target facts: a new `WorldDesignerFacts` member would need a plugin API minor bump for two colours the code already held.
+- Floors stay honest by skipping only the column scores of designs whose readings predate the change, with a test that forces the list's removal after the re-measure; nothing was lowered.
+- Guide line (for the close): a world of a design of your own generates its land more slowly than Minecraft's in the game: in B928's measure a chunk took about 1.4 times as long on average and about 3 times as long at the median (26.3: 73.4 against 53.1 ms mean, 67.0 against 20.8 ms median; 26.4: 71.2 against 54.9 ms, 59.9 against 20.1 ms); the Make a world flows' worlds are as fast as before.
+
+**Next**
+- Main session: re-measure `fixtures/world-designer-parity/mc-26.3/expectations.json` and `mc-26.4/expectations.json` (`./gradlew -p parity worldDesignerParity -PupdateWorldDesignerParity`, both targets, both groups); then empty `READ_WITH_CACHE`, review `BELOW_FLOOR` (`a wdp:world` should read as `b wdp:world`) and rerun `UPDATE_DESIGN_PARITY=1` for 26.4's `reported` if its biome cells moved. CI's World designer parity GameTest fails on the terrain groups until then.
+- ADR 0139 D2 and its risk line still describe option (b): the orchestrator amends them at the close.

@@ -25,6 +25,7 @@ const ATTRIBUTE = {
   strawBedRule: 'minecraft:gameplay/straw_bed_rule',
   skyColour: 'minecraft:visual/sky_color',
   fogColour: 'minecraft:visual/fog_color',
+  cloudColour: 'minecraft:visual/cloud_color',
   cloudHeight: 'minecraft:visual/cloud_height',
 } as const;
 
@@ -56,7 +57,7 @@ const OVERWORLD_ATTRIBUTES: JsonObject = {
   'minecraft:gameplay/respawn_anchor_works': false,
   [ATTRIBUTE.strawBedRule]: STRAW_BED_WORKS,
   'minecraft:visual/ambient_light_color': '#0a0a0a',
-  'minecraft:visual/cloud_color': '#ccffffff',
+  [ATTRIBUTE.cloudColour]: '#ccffffff',
   [ATTRIBUTE.cloudHeight]: 192.33,
   [ATTRIBUTE.fogColour]: '#c0d8ff',
   // Only targets that list it keep it.
@@ -120,16 +121,18 @@ export function cavesDimensionType(
 
 /**
  * A tall or low World Type's dimension type (B920 S6): the overworld's clock and timelines by id,
- * the overworld's bed rule, sky and fog colours, and clouds at the overworld's height or 8 blocks
- * under the top, whichever is lower.
+ * the overworld's bed rule, sky, fog and cloud colours (taken from {@link OVERWORLD_ATTRIBUTES}, so
+ * they are the overworld's exactly: B928 found clear clouds and a sky a hair off before B936), and
+ * clouds at the overworld's height or 8 blocks under the top, whichever is lower.
  */
 export function heightDimensionType(target: TargetFacts, minY: number, height: number): JsonObject {
   const cloudHeight: Json = Math.min(192.33, minY + height - 8);
   const attributes = knownAttributes(
     {
       [ATTRIBUTE.bedRule]: BED_WORKS,
-      [ATTRIBUTE.skyColour]: '#78a8ff',
-      [ATTRIBUTE.fogColour]: '#c0d8ff',
+      [ATTRIBUTE.skyColour]: OVERWORLD_ATTRIBUTES[ATTRIBUTE.skyColour] as Json,
+      [ATTRIBUTE.fogColour]: OVERWORLD_ATTRIBUTES[ATTRIBUTE.fogColour] as Json,
+      [ATTRIBUTE.cloudColour]: OVERWORLD_ATTRIBUTES[ATTRIBUTE.cloudColour] as Json,
       [ATTRIBUTE.cloudHeight]: cloudHeight,
     },
     target,

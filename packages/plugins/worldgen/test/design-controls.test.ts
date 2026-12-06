@@ -5,7 +5,7 @@
  * control reshapes the same world. The one exception is `more.preview_seed`, which only the
  * preview reads.
  *
- * Also the parts of each recipe: the inland mask and the cell cache only for a design of its own,
+ * Also the parts of each recipe: the inland mask only for a design of its own,
  * the river biome on its weirdness band, the land kinds' features in vanilla's order, the
  * look presets' features known to both targets.
  */
