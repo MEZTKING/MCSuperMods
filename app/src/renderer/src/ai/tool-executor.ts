@@ -1160,7 +1160,7 @@ export function createToolExecutor(
       const second = accent === undefined ? undefined : rgbOf(accent);
       // ADR 0141 D7: Blockloom draws the block faces it has a recipe for; any other recipe is
       // its slot's placeholder, and the result says so. One picture: the size follows the recipe.
-      const placeholder = !blockloomDraws(drawn);
+      const placeholder = !blockloomDraws(drawn, finish);
       const bytes = placeholder
         ? placeholderTexture(drawn, info, main, second)
         : (artFramePngs({

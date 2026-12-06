@@ -644,13 +644,14 @@ describe('createToolExecutor: proposals', () => {
       placeholderPng('sword', { colour: [127, 212, 240] }),
     );
 
-    // A recipe with no pattern of its own: a pattern of its size (a block face is plain).
+    // A recipe with no pattern of its own: a pattern of its size (a block face is plain). A rough
+    // storage block is not Blockloom's (B945: gem and metal are).
     const block = await fixture.call('create_texture', {
       namespace: 'demo',
       path: 'block/frost_block',
       recipe: 'block',
       colour: '#7fd4f0',
-      finish: 'metal',
+      finish: 'rough',
     });
     expect(block.value).toMatchObject({ recipe: 'block', placeholder: true });
     expect(fixture.changeset.items[1]?.asset?.bytes).toEqual(

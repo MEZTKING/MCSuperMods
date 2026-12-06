@@ -29,6 +29,7 @@ export const TEXTURE_PROMPT_RECIPES: Readonly<Record<'blocks', readonly PromptRe
       ['bark', 'a log side'],
       ['log_top', 'a log end'],
       ['leaves', 'leaves'],
+      ['block', 'a storage block in gem or metal; rough gets a placeholder'],
     ),
   });
 

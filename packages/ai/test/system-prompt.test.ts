@@ -988,7 +988,7 @@ describe('the prompt in topic files (B681)', () => {
   // B791 moved it for the Paper export (the game studio topic's testing paragraph: Export as a
   // Paper plugin, what it refuses, test versions and Rules, by the exporter's problem codes), after
   // trims of the same length in the game studio and games topics (B791's report).
-  const PINNED = '2dce2d55f4fae5a79845b9ca9d4c915946c918f3510150668efe7225946cce6b';
+  const PINNED = '3b6e1562e9a88b3fe346d2be5478e160f2ac247dc3d50e7590fa9268a72a59af';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
