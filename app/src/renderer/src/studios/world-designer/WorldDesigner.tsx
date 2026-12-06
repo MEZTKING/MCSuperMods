@@ -1,0 +1,305 @@
+/**
+ * The World designer (ADR 0139 D7, D12, D14; B926): the Studio of `msm:world_design`, loaded as
+ * a chunk of its own (`studios.tsx`). Controls in a column on the left, grouped, each group with
+ * More options for its rarer controls; the live map large on the right (`DesignerMap.tsx`).
+ *
+ * - **Presets** at the top fill every control at once (`presets.ts`); the **kind of land**
+ *   switches the controls shown: Minecraft's land shows only the controls ADR 0139 D3 lets it
+ *   honour and says why the rest are hidden (L9); Caves only and Empty show only their own.
+ * - **Find a control** filters the controls by their labels and search words (`words.ts`).
+ * - **Dragging**: a held control changes a draft only, handed to the map at most every 100 ms;
+ *   on release the draft is saved as one undo step (the changed top-level fields, coalesced).
+ *   Any other change (a step, a switch, a preset) is saved at once.
+ * - **Hand off** (B925) sits under the controls; the entry points (B927) live elsewhere.
+ * - A target without `worldgen.designer` has no World designer and says so.
+ */
+
+import type { Json } from '@msm/core';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MoreOptions } from '../../components/ui/MoreOptions';
+import { matchesLocally } from '../../search/local-match';
+import { stableKey } from '../../terrain/client';
+import type { StudioProps } from '../types';
+import { DesignerControlView, type EditApi } from './controls';
+import DesignerMap, { type DesignerMapApi, type DesignerMapHooks } from './DesignerMap';
+import {
+  CONTROLS,
+  changedKeys,
+  type DesignerControl,
+  type DesignLand,
+  GROUPS,
+  hiddenFor,
+  LAND_LABELS,
+  LANDS,
+  landOf,
+  shows,
+  withLand,
+} from './design-model';
+import { HandOff } from './HandOff';
+import type { DesignerPhase } from './map-requests';
+import { applyPreset, PRESET_OF_LAND, PRESETS, presetById, presetOf } from './presets';
+import { BUTTON_WORDS, CONTROL_WORDS, HIDDEN_WHY, LAND_WORDS, PRESET_WORDS } from './words';
+
+/** The coalesce key of the designer's saves (`studios.tsx` lists it). */
+export const DESIGNER_COALESCE = 'world-designer';
+
+/** A JSON Pointer token. */
+function pointerOf(key: string): string {
+  return `/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+}
+
+/** The controls a search finds on a kind of land (plain and More options alike). */
+export function controlsMatching(query: string, land: DesignLand): DesignerControl[] {
+  if (query.trim() === '') return [];
+  return CONTROLS.filter(
+    (control) =>
+      shows(control, land) &&
+      matchesLocally(query, [control.label, ...(CONTROL_WORDS[control.id] ?? [])]),
+  );
+}
+
+/** Props of {@link WorldDesigner}: a Studio's, plus the map's test hooks. */
+export type WorldDesignerProps = StudioProps & { readonly mapHooks?: DesignerMapHooks };
+
+/** The World designer; see the module comment. */
+export default function WorldDesigner(props: WorldDesignerProps) {
+  const { element, target, project, onChange } = props;
+  const saved = element.data as Json;
+  const [draft, setDraft] = useState<Json>(saved);
+  const draftRef = useRef<Json>(saved);
+  const savedRef = useRef<Json>(saved);
+  savedRef.current = saved;
+  const [held, setHeld] = useState(false);
+  const heldRef = useRef(false);
+  const mapRef = useRef<DesignerMapApi | null>(null);
+
+  // The saved design changed by anything but a held control (undo, a raw edit): show it.
+  const savedKey = stableKey(saved);
+  useEffect(() => {
+    if (heldRef.current) return;
+    if (stableKey(draftRef.current) === savedKey) return;
+    draftRef.current = savedRef.current;
+    setDraft(savedRef.current);
+  }, [savedKey]);
+
+  const commit = useCallback(
+    (next: Json) => {
+      const before = savedRef.current;
+      const keys = changedKeys(before, next);
+      const after = typeof next === 'object' && next !== null && !Array.isArray(next) ? next : {};
+      for (const key of keys) {
+        onChange(pointerOf(key), (after as Record<string, Json>)[key], {
+          coalesce: DESIGNER_COALESCE,
+        });
+      }
+    },
+    [onChange],
+  );
+
+  const api = useMemo<EditApi>(
+    () => ({
+      edit(next: Json, phase: DesignerPhase) {
+        draftRef.current = next;
+        setDraft(next);
+        if (phase === 'drag') {
+          if (!heldRef.current) {
+            heldRef.current = true;
+            setHeld(true);
+          }
+          mapRef.current?.push(next, 'drag');
+          return;
+        }
+        heldRef.current = false;
+        setHeld(false);
+        mapRef.current?.push(next, 'release');
+        commit(next);
+      },
+      release() {
+        if (!heldRef.current) return;
+        heldRef.current = false;
+        setHeld(false);
+        mapRef.current?.push(draftRef.current, 'release');
+        commit(draftRef.current);
+      },
+    }),
+    [commit],
+  );
+
+  const [query, setQuery] = useState('');
+  const land = landOf(draft);
+  const current = presetOf(draft);
+  const found = useMemo(() => controlsMatching(query, land), [query, land]);
+  const hidden = land === 'msm' ? [] : hiddenFor(land);
+  const name =
+    typeof draft === 'object' && draft !== null && !Array.isArray(draft)
+      ? draft.display_name
+      : undefined;
+
+  if (target.worldgen.designer === undefined) {
+    return (
+      <p role="status" className="text-muted text-sm" data-testid="designer-no-facts">
+        This Minecraft version offers no World designer. Switch the project to another version in
+        its settings to design a world type.
+      </p>
+    );
+  }
+
+  const controlProps = {
+    data: draft,
+    land,
+    target,
+    designId: element.id,
+    api,
+  };
+  return (
+    <div className="flex min-w-0 flex-col gap-3" data-testid="world-designer">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm" htmlFor="designer-name">
+          Name
+        </label>
+        <input
+          id="designer-name"
+          data-testid="designer-name"
+          className="rounded border border-border bg-surface px-2 py-1 text-sm"
+          value={typeof name === 'string' ? name : ''}
+          onChange={(event) => {
+            const next = { ...(draft as Record<string, Json>), display_name: event.target.value };
+            draftRef.current = next;
+            setDraft(next);
+            onChange('/display_name', event.target.value, { coalesce: DESIGNER_COALESCE });
+          }}
+        />
+      </div>
+
+      <section aria-label="Start from" className="flex flex-col gap-1">
+        <h3 className="font-medium text-sm">Start from</h3>
+        <div className="flex flex-wrap gap-1" data-testid="designer-presets">
+          {PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              data-testid={`designer-preset-${preset.id}`}
+              aria-pressed={current?.id === preset.id}
+              title={`${preset.line} (${(PRESET_WORDS[preset.id] ?? []).join(', ')})`}
+              className={`rounded border px-2 py-0.5 text-sm ${
+                current?.id === preset.id ? 'border-accent text-text' : 'border-border text-muted'
+              }`}
+              onClick={() => api.edit(applyPreset(draft, preset), 'release')}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label={BUTTON_WORDS.land_kind?.label} className="flex flex-col gap-1">
+        <h3 className="font-medium text-sm">{BUTTON_WORDS.land_kind?.label}</h3>
+        <div role="radiogroup" className="flex flex-wrap gap-1" data-testid="designer-land">
+          {LANDS.map((entry) => (
+            // biome-ignore lint/a11y/useSemanticElements: a row of buttons reads better than radios here.
+            <button
+              key={entry}
+              type="button"
+              role="radio"
+              aria-checked={entry === land}
+              data-testid={`designer-land-${entry}`}
+              className={`rounded border px-2 py-0.5 text-sm ${
+                entry === land ? 'border-accent text-text' : 'border-border text-muted'
+              }`}
+              onClick={() => {
+                if (entry === land) return;
+                const start = presetById(PRESET_OF_LAND[entry])?.data ?? {};
+                api.edit(withLand(draft, entry, start), 'release');
+              }}
+            >
+              {LAND_LABELS[entry]}
+            </button>
+          ))}
+        </div>
+        <p className="text-muted text-xs" data-testid="designer-land-line">
+          {LAND_WORDS[land]}
+        </p>
+        {hidden.length > 0 && land !== 'msm' ? (
+          <p className="text-muted text-xs" data-testid="designer-hidden">
+            {`${HIDDEN_WHY[land]} Hidden here: ${hidden.join(', ')}.`}
+          </p>
+        ) : null}
+      </section>
+
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-3" data-testid="designer-controls">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm" htmlFor="designer-find">
+              {BUTTON_WORDS.find_control?.label}
+            </label>
+            <input
+              id="designer-find"
+              type="search"
+              data-testid="designer-find"
+              className="rounded border border-border bg-surface px-2 py-1 text-sm"
+              placeholder="For example: sea, mountains, caves"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          {query.trim() !== '' ? (
+            <section
+              aria-label="Controls found"
+              className="flex flex-col gap-3"
+              data-testid="designer-found"
+            >
+              {found.length === 0 ? (
+                <p className="text-muted text-sm">No control on this kind of land matches.</p>
+              ) : (
+                found.map((control) => (
+                  <DesignerControlView key={control.id} control={control} {...controlProps} />
+                ))
+              )}
+            </section>
+          ) : (
+            GROUPS.map((group) => {
+              const plain = CONTROLS.filter(
+                (control) => control.group === group.id && !control.more && shows(control, land),
+              );
+              const more = CONTROLS.filter(
+                (control) => control.group === group.id && control.more && shows(control, land),
+              );
+              if (plain.length === 0 && more.length === 0) return null;
+              return (
+                <section
+                  key={group.id}
+                  aria-label={group.title}
+                  className="flex flex-col gap-2 rounded border border-border p-2"
+                  data-testid={`designer-group-${group.id}`}
+                >
+                  <h3 className="font-medium text-sm">{group.title}</h3>
+                  <p className="text-muted text-xs">{group.why}</p>
+                  {plain.map((control) => (
+                    <DesignerControlView key={control.id} control={control} {...controlProps} />
+                  ))}
+                  {more.length > 0 ? (
+                    <MoreOptions storageKey={`world-designer-${group.id}`}>
+                      {more.map((control) => (
+                        <DesignerControlView key={control.id} control={control} {...controlProps} />
+                      ))}
+                    </MoreOptions>
+                  ) : null}
+                </section>
+              );
+            })
+          )}
+          <HandOff project={project} element={element} target={target} onChange={onChange} />
+        </div>
+        <DesignerMap
+          project={project}
+          element={element}
+          kind={props.kind}
+          target={target}
+          held={held}
+          apiRef={mapRef}
+          {...(props.mapHooks === undefined ? {} : { hooks: props.mapHooks })}
+        />
+      </div>
+    </div>
+  );
+}

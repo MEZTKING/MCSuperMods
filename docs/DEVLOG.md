@@ -15526,3 +15526,25 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 **Next**
 - `ElementSidebar`'s no-mod branch and `RecentProjectsList` are no longer reached from the app; remove them in a later tidy-up.
 - Your mods is capped at `max-w-5xl` (three cards) while the hero spans wider at 1600 px; widen it if the user wants four a row.
+## 2026-12-06 — executor — B926 The World designer screen
+
+**What**
+- `app/src/renderer/src/studios/world-designer/`: the World designer, the Studio of `msm:world_design`, discovered through its own `studios.tsx` and loaded with `React.lazy` as a chunk of its own (no edit to `studio-registry.ts`; first paint unchanged).
+  - `design-model.ts` (pure): every control (slider, steps, switch, number, block and four editors) with its group, plain label, kinds of land, field and Where it goes; read and write of a control, the controls a land shows and hides (ADR 0139 D3, L9), taking out what a new land does not honour, the biome list and land kinds of my own.
+  - `presets.ts`: Blank, Islands, Tall mountains, One biome everywhere, Caves only, Empty sky and Like Minecraft as designs (approximations until B924's mapping).
+  - `words.ts`: search words of every control, button and preset (B927 feeds them to search), the hidden-controls lines and the designer's notes.
+  - `map-requests.ts`: the drag plan (biomes step 16 and Height step 32 while held, the biomes only on Minecraft's land; Height step 16 on release, then the full pass in bands) and a throttle of at most one round every 100 ms.
+  - `DesignerMap.tsx`, `design-files.ts`, `paint.ts`: its own terrain worker; the design lowered by its kind with the draft values; Biomes (shaded by the last Height kept, the sea tinted), Height and Side cut; Walk in it, Compare with vanilla, the Preview tag and notes.
+  - `WorldDesigner.tsx`, `controls.tsx`: name, presets, kind of land, Find a control, grouped controls with More options at the bottom of each group; a held control changes a draft and is saved on release as one undo step.
+  - `HandOff.tsx` (B925) and `DesignerEntry.ts` (B927) as stubs.
+- The preview panel's world map draws a design: `terrain/files.ts` lowers `world_design` elements, `terrain/hosts.ts` gives a design its world type's overworld (`designHostKey`), `terrain/WorldMap.tsx` hides the host picker and words the missing host for a design.
+- `terrain/client.ts`: `SampleQuery.once` asks a region in one pass at its own step.
+- Tests in `app/test/world-designer/` (added to `tsconfig.web.json`'s includes and `tsconfig.node.json`'s excludes, as `test/art-style` is).
+- Checked: the app tests (604 files, 6540 tests), `pnpm typecheck`, `pnpm lint`; check-size from an empty `app/out`: renderer 19.3 MB, first paint 5.4 MB (1,177 bytes more than before: the Studio entry and Tailwind classes), the chunk `WorldDesigner` 64.0 kB. A one-off probe under xvfb-run in the built app (not committed): a control change (the preview seed, a new world each time) to the coarse map, median 108 ms on 26.3 and 133 ms on 26.4 over 15 changes, on the stub's Islands land (the stub ignores the other controls, so a drag of them is answered from the cache until B923).
+
+**Decisions**
+- The designer runs its own worker rather than the session's: the session's files wait 150 ms after the last edit, which a 100 ms drag cannot.
+- Only a new saved design pushes a redraw; letting go of a control pushes its own values first, so the old values are never drawn in between.
+
+**Next**
+- B923's lowering is drawn as soon as it merges (the screen lowers through the kind). B924 replaces the preset data; B925 fills Hand off; B927 the entry points, search words and Try it's grounds; B929 the e2e and guide.

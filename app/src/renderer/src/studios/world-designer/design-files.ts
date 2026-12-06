@@ -1,0 +1,141 @@
+/**
+ * A design's world for the designer's own map (ADR 0139 D7, D12; B926): the design is lowered by
+ * its kind (the worldgen plugin's `lower`, a stub until B923), its files are sorted into the
+ * engine's map of folder to id to JSON as the live map does it (`terrain/files.ts`
+ * `folderAndId`), vanilla's files are read once a version (only Minecraft's land, Like
+ * Minecraft and Compare with vanilla need them), and the world drawn is the overworld of the
+ * World Type (the world preset with the design's own id).
+ *
+ * Only the design's own files are drawn: a design names vanilla ids and its own files, nothing
+ * else of the project.
+ */
+
+import type { Element, MaybePromise, OutputFile, Target } from '@msm/plugin-api';
+import type { VanillaWorldgenFiles } from '../../../../shared/platform';
+import { bridge } from '../../session/bridge-fs';
+import { hashText, stableKey, type TerrainFacts, type WorldgenFileMap } from '../../terrain/client';
+import {
+  factsOf,
+  folderAndId,
+  RESOLVED_BIOME_LISTS_FOLDER,
+  type ReadVanillaWorldgen,
+  vanillaWorldgen,
+} from '../../terrain/files';
+import { DESIGN_DIMENSION, withNamespace } from '../../terrain/hosts';
+import { landOf } from './design-model';
+import type { PreparedWorld } from './map-requests';
+
+/** The part of the kind the designer lowers with. */
+export interface DesignKindLike {
+  lower(element: Element, target: Target): MaybePromise<OutputFile[]>;
+}
+
+/** Vanilla's files as the engine reads them, with a key for the worker. */
+export interface DesignerVanilla {
+  readonly files: WorldgenFileMap | null;
+  readonly key: string | null;
+  /** True when the target has the fact but Minecraft's files are not set up. */
+  readonly needsSetUp: boolean;
+}
+
+/** The folders the design's files are sorted into: the target's data folders and dimensions. */
+export function designFolders(facts: TerrainFacts): string[] {
+  return [...new Set([...facts.dataFolders, 'dimension'])];
+}
+
+/** The engine's map of the design's lowered JSON files (others, as its lang file, left out). */
+export function designFileMap(
+  files: readonly OutputFile[],
+  folders: readonly string[],
+): WorldgenFileMap {
+  const map: Record<string, Record<string, unknown>> = {};
+  for (const file of files) {
+    if (file.contents instanceof Uint8Array) continue;
+    const where = folderAndId(file.path, folders);
+    if (where === null) continue;
+    map[where.folder] ??= {};
+    (map[where.folder] as Record<string, unknown>)[where.id] = file.contents;
+  }
+  return map;
+}
+
+/** Vanilla's files for `target` (read once a version, `terrain/files.ts` `vanillaWorldgen`). */
+export async function designerVanilla(
+  target: Target,
+  read: ReadVanillaWorldgen = (version) => bridge().minecraft.readWorldgenFiles(version),
+): Promise<DesignerVanilla> {
+  const facts = factsOf(target);
+  if (facts.dataFolders.length === 0) return { files: null, key: null, needsSetUp: false };
+  let vanilla: VanillaWorldgenFiles | null = null;
+  try {
+    vanilla = await vanillaWorldgen(target.mcVersion, read);
+  } catch {
+    vanilla = null;
+  }
+  if (vanilla === null) return { files: null, key: null, needsSetUp: true };
+  const lists = vanilla.resolvedBiomeLists;
+  const files =
+    lists === null ? vanilla.files : { ...vanilla.files, [RESOLVED_BIOME_LISTS_FOLDER]: lists };
+  const key = `designer:${target.id}:${vanilla.version}:${vanilla.fileCount}:${
+    lists === null ? 'no-lists' : `lists-${Object.keys(lists).sort().join(',')}`
+  }`;
+  return { files, key, needsSetUp: false };
+}
+
+/** What {@link prepareDesign} needs. */
+export interface PrepareInput {
+  readonly element: Element;
+  readonly data: unknown;
+  readonly kind: DesignKindLike;
+  readonly target: Target;
+  readonly vanilla: DesignerVanilla;
+  readonly seed: string;
+}
+
+/** A design's world, ready for the worker, and the files it was made of. */
+export interface PreparedDesign extends PreparedWorld {
+  readonly files: WorldgenFileMap;
+  readonly facts: TerrainFacts;
+}
+
+/** Lowers the design with `data` and makes its world's spec (the World Type's overworld). */
+export async function prepareDesign(input: PrepareInput): Promise<PreparedDesign> {
+  const facts = factsOf(input.target);
+  const element = { ...input.element, data: input.data } as Element;
+  const lowered = await input.kind.lower(element, input.target);
+  const files = designFileMap(lowered, designFolders(facts));
+  const id = withNamespace(input.element.id);
+  if (files['worldgen/world_preset']?.[id] === undefined) {
+    throw new Error('The design made no world type to draw.');
+  }
+  const filesHash = hashText(
+    `${input.vanilla.key ?? 'none'}|${stableKey(facts)}|${stableKey(files)}`,
+  );
+  return {
+    spec: {
+      files: { vanilla: input.vanilla.files, project: files },
+      source: { preset: id, dimension: DESIGN_DIMENSION },
+      seed: input.seed,
+      facts,
+    },
+    filesHash,
+    vanillaKey: input.vanilla.key,
+    land: landOf(input.data),
+    files,
+    facts,
+  };
+}
+
+/** The overworld's dimension JSON of the design's World Type, or `null`. */
+export function designDimension(
+  files: WorldgenFileMap,
+  id: string,
+): Record<string, unknown> | null {
+  const preset = files['worldgen/world_preset']?.[withNamespace(id)] as
+    | { dimensions?: Record<string, unknown> }
+    | undefined;
+  const json = preset?.dimensions?.[DESIGN_DIMENSION];
+  return typeof json === 'object' && json !== null && !Array.isArray(json)
+    ? (json as Record<string, unknown>)
+    : null;
+}

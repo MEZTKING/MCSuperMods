@@ -13,6 +13,7 @@
     "src/shared",
     "test/components",
     "test/art-style/*.tsx",
+    "test/world-designer",
     "test/helpers/worker-probe.ts",
     "test/helpers/plugins-fixtures.ts"
   ],

@@ -3,6 +3,9 @@
  *
  * - A **dimension** is a world by itself; a **world preset** gives one choice per dimension it
  *   names (the picker reads "Dimension" then).
+ * - A **world design** (`msm:world_design`, ADR 0139 D12; B926) is drawn as the overworld of the
+ *   World Type it lowers to (the world preset with the design's own id); its Nether and End are
+ *   vanilla's, so they are not offered.
  * - Every other kind the map draws (noise settings, a biome, a parameter list, a flat preset, a
  *   surface rule or condition) is shown inside a world that uses it: each project dimension, and
  *   each dimension of a project world preset, whose files lead to the element's id (a reference
@@ -92,6 +95,17 @@ function leadsTo(start: unknown, id: string, project: WorldgenFileMap): boolean 
     for (const json of byId.get(next) ?? []) queue.push(...idsIn(json, new Set()));
   }
   return false;
+}
+
+/** The kind folder of `msm:world_design` (`files.ts` lowers it with the worldgen kinds). */
+export const WORLD_DESIGN_FOLDER = 'world_design';
+
+/** The dimension a world design draws: the overworld of its World Type. */
+export const DESIGN_DIMENSION = 'minecraft:overworld';
+
+/** The map's key of a world design's World Type (`preset:<id>:minecraft:overworld`). */
+export function designHostKey(id: string): string {
+  return `preset:${withNamespace(id)}:${DESIGN_DIMENSION}`;
 }
 
 /** The dimensions a world preset names, in its order. */
@@ -206,6 +220,17 @@ export function hostsFor(
     return presetDimensions(data).map((dimension) => ({
       key: `preset:${id}:${dimension}`,
       label: withNamespace(dimension),
+      source: { preset: id, dimension },
+      extra: {},
+      plain: false,
+    }));
+  }
+  if (folder === WORLD_DESIGN_FOLDER) {
+    const dimensions = presetDimensions(project['worldgen/world_preset']?.[id]);
+    const overworld = dimensions.filter((name) => withNamespace(name) === DESIGN_DIMENSION);
+    return (overworld.length > 0 ? overworld : dimensions).map((dimension) => ({
+      key: `preset:${id}:${dimension}`,
+      label: `${withNamespace(dimension)} of ${id}`,
       source: { preset: id, dimension },
       extra: {},
       plain: false,

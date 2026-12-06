@@ -1,0 +1,161 @@
+/**
+ * The World designer's words (ADR 0139 D4, D15; B926): the plain sentences the screen says, and
+ * the search words of every control, button and preset (the findable rule, ADR 0124 D15). The
+ * search words are kept here, beside the screen, so the worldgen plugin's search data (B927,
+ * `packages/plugins/worldgen/src/search.ts`) and the screen's own "Find a control" box read the
+ * same words; a test checks that each control, button and preset has some.
+ *
+ * Pure: no React, no app state.
+ */
+
+/** Search words of each control, by control id (`design-model.ts` `CONTROLS`). */
+export const CONTROL_WORDS: Readonly<Record<string, readonly string[]>> = {
+  continents_on: ['sea', 'ocean', 'continents', 'islands', 'one land', 'no sea'],
+  how_much_land: [
+    'how much land',
+    'more land',
+    'more sea',
+    'ocean',
+    'water',
+    'islands',
+    'land share',
+  ],
+  continent_size: [
+    'bigger continents',
+    'continent size',
+    'big islands',
+    'small islands',
+    'landmass',
+  ],
+  coastline: ['coastline', 'coast', 'shore', 'ragged coast', 'smooth coast', 'beaches'],
+  sea_level: ['sea level', 'water level', 'ocean height', 'flood'],
+  family: ['land shape', 'large biomes', 'amplified', 'normal', 'minecraft land', 'family'],
+  base: ['base height', 'land height', 'slope', 'more options'],
+  scale: ['slope scale', 'gentle', 'steep', 'blocks per unit'],
+  continents_rise: ['continents rise', 'land rise', 'how high the land rises'],
+  mountain_top: ['mountains', 'mountain height', 'tall mountains', 'peaks', 'how tall'],
+  jagged: ['jagged', 'rugged', 'ridges', 'sharp peaks', 'rough mountains'],
+  lowland_hills: ['hills', 'flat lowlands', 'flat land', 'rolling hills', 'lowlands'],
+  rivers: ['rivers', 'streams', 'no rivers', 'many rivers', 'river'],
+  detail: ['detail', 'cliffs', 'overhangs', 'rough land'],
+  valley_depth: ['valleys', 'valley depth', 'deep valleys'],
+  river_width: ['river width', 'wide rivers', 'narrow rivers'],
+  snow_line: ['snow line', 'snow', 'snowy peaks', 'snow height'],
+  biome_mix: [
+    'biomes',
+    'biome mix',
+    'which biomes',
+    'biome list',
+    'how much of each biome',
+    'like minecraft',
+  ],
+  biome_size: ['biome size', 'bigger biomes', 'smaller biomes', 'large biomes'],
+  mc_biome_size: ['biome size', 'bigger biomes', 'smaller biomes', 'large biomes'],
+  warmer: ['warmer', 'colder', 'temperature', 'hot', 'cold', 'snowy', 'climate'],
+  wetter: ['wetter', 'drier', 'humidity', 'rain', 'dry', 'jungle', 'desert', 'climate'],
+  sea_biomes: ['ocean biomes', 'beach', 'deep ocean', 'sea biomes'],
+  biome_one: ['one biome', 'single biome', 'the biome', 'biome everywhere'],
+  lands: [
+    'land kind of my own',
+    'own biome',
+    'custom biome',
+    'ores',
+    'more ores',
+    'no ores',
+    'structures',
+    'no structures',
+    'villages',
+    'carvers',
+  ],
+  caves: ['caves', 'more caves', 'fewer caves', 'no caves', 'tunnels', 'caverns', 'underground'],
+  fewer_caves: ['fewer caves', 'less caves', 'no caves', 'solid underground'],
+  aquifers: ['underground water', 'lava', 'aquifers', 'flooded caves', 'wet caves', 'dry caves'],
+  ore_veins: ['ore veins', 'big ore veins', 'iron veins', 'copper veins', 'veins'],
+  deepslate: ['deepslate', 'how deep the deepslate starts', 'deepslate level'],
+  cave_scale: ['cave scale', 'big caves', 'small caves', 'cave size'],
+  rock: ['rock', 'stone', 'deepslate', 'surface', 'ground block', 'what the world is made of'],
+  min_y: ['world height', 'lowest block', 'deeper world', 'bottom of the world', 'build limit'],
+  top_y: ['world height', 'highest block', 'taller world', 'build height', 'build limit'],
+  caves_roof: ['roof', 'cave roof', 'ceiling', 'open sky', 'caves only'],
+  caves_lakes: ['lakes', 'lava lakes', 'water lakes', 'underground lakes', 'caves only'],
+  caves_glow: ['glowstone', 'shroomlight', 'light in caves', 'glow', 'caves only'],
+  legacy_random_source: ['legacy random', 'old random', 'random source'],
+  preview_seed: ['preview seed', 'seed', 'map seed'],
+  noises: ['noise', 'octaves', 'amplitudes', 'noise shape'],
+};
+
+/** Search words of each button of the screen, by its id. */
+export const BUTTON_WORDS: Readonly<Record<string, { label: string; words: readonly string[] }>> = {
+  walk_in: { label: 'Walk in it', words: ['walk in it', 'try it', 'explore', 'walk around'] },
+  compare: {
+    label: 'Compare with vanilla',
+    words: ['compare with vanilla', 'vanilla world', 'side by side', 'compare'],
+  },
+  find_control: {
+    label: 'Find a control',
+    words: ['find a control', 'search controls', 'filter', 'find a slider'],
+  },
+  land_kind: {
+    label: 'What the land is made of',
+    words: ['land kind', 'minecraft land', 'mcsupermods land', 'caves only', 'empty world'],
+  },
+  add_land: {
+    label: 'Add a land kind of my own',
+    words: ['add a land kind', 'own biome', 'custom biome', 'new biome'],
+  },
+  make_own: {
+    label: 'Make it a land kind of my own',
+    words: ['make it a land kind of my own', 'own ores', 'own structures', 'custom biome'],
+  },
+  remove_land: { label: 'Remove', words: ['remove land kind', 'delete land kind'] },
+  add_biome: { label: 'Add a biome', words: ['add a biome', 'more biomes', 'biome list'] },
+  seed: { label: 'Seed', words: ['seed', 'roll a new seed', 'world seed'] },
+};
+
+/** Search words of each preset of the strip, by preset id (`presets.ts`). */
+export const PRESET_WORDS: Readonly<Record<string, readonly string[]>> = {
+  blank: ['blank', 'start from scratch', 'new world design', 'default world'],
+  islands: ['islands', 'island world', 'archipelago', 'sea and islands'],
+  mountains: ['tall mountains', 'mountain world', 'peaks', 'alps'],
+  one_biome: ['one biome everywhere', 'single biome world', 'all one biome'],
+  caves_only: ['caves only', 'cave world', 'underground world', 'no sky'],
+  empty_sky: ['empty sky', 'skyblock', 'void world', 'empty world', 'sky island'],
+  like_minecraft: ['like minecraft', 'vanilla world', 'normal world', 'default minecraft'],
+};
+
+/** The plain name of an id: `minecraft:cherry_grove` reads "Cherry grove". */
+export function idName(id: string): string {
+  const path = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id;
+  const last = path.slice(path.lastIndexOf('/') + 1).replaceAll('_', ' ');
+  return last.length === 0 ? id : `${last[0]?.toUpperCase() ?? ''}${last.slice(1)}`;
+}
+
+/** Why each kind of land hides the controls it does not honour (ADR 0139 D3, L9). */
+export const HIDDEN_WHY: Readonly<Record<'minecraft' | 'caves' | 'empty', string>> = {
+  minecraft:
+    "Minecraft's land is the game's own, so only some controls change it soundly: the land shape, the sea level, fewer caves, the biome size, warmer or colder, wetter or drier and the biome mix. The rest would move the biomes off their land or fill the world, so they are hidden.",
+  caves:
+    'Caves only has its own controls: the roof, the lakes, what glows, the rock and its one biome.',
+  empty: 'Empty is air everywhere: only its one biome can be chosen.',
+};
+
+/** What each kind of land is, in a line. */
+export const LAND_WORDS: Readonly<Record<'msm' | 'minecraft' | 'caves' | 'empty', string>> = {
+  msm: "MCSuperMods land: every control works, and the map draws it without Minecraft's own files.",
+  minecraft:
+    "Minecraft's land, reshaped: the game's own land with a few controls. The map needs Minecraft's own files.",
+  caves: 'Caves only: a world of caves under a roof of rock, with lakes and a glow.',
+  empty: 'Empty: air everywhere, for a sky island game.',
+};
+
+/** The lines the designer adds to the map's notes (ADR 0139 L1, L3, L5, L6). */
+export const DESIGNER_NOTES: readonly string[] = [
+  'While you drag a control the map draws a coarse picture; the full map follows when you let go.',
+  'Vanilla biomes keep their own ores and structures; a land kind of my own changes them in this world type only.',
+  'A world type applies to new worlds only: a world made before keeps its land.',
+  "The Nether and the End of this world type are Minecraft's own.",
+];
+
+/** The line on Minecraft's land while dragging (ADR 0139 D14). */
+export const MINECRAFT_DRAG_NOTE =
+  "On Minecraft's land the map draws the biomes while you drag and the height when you let go.";

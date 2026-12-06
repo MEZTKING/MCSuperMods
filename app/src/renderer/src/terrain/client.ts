@@ -11,6 +11,7 @@
  *   its token, and answers of a cancelled token are dropped.
  * - **Coarse, then fine.** Every kind but the ground's columns asks for a coarse pass first
  *   (every 4th column: the step times {@link COARSE_FACTOR}); each answer replaces the last.
+ *   A request marked `once` is asked in one pass at its own step (the World designer, B926).
  * - **A small cache** keyed by the world's hash (the files' hash, the seed and the source), the
  *   kind and the region answers a repeated view without the worker.
  * - Typed arrays come back transferred, not copied. Views must not write into them: a cached
@@ -288,6 +289,11 @@ export interface SampleQuery {
   readonly fn?: string | unknown;
   /** For `columns`: how far to build. */
   readonly stage?: ColumnStage;
+  /**
+   * Ask for the region in one pass at its own step, without the coarse pass first (the World
+   * designer picks its own coarse steps while a control is dragged, ADR 0139 D14; B926).
+   */
+  readonly once?: boolean;
 }
 
 function cacheKeyOf(world: string, query: SampleQuery, pass: TerrainPass): string {
@@ -415,7 +421,7 @@ export class TerrainClient {
     this.cancel(lane);
     const world = this.#world;
     if (world === null || this.#disposed) return Promise.resolve(null);
-    const passes = passesFor(query.type);
+    const passes: readonly TerrainPass[] = query.once === true ? ['fine'] : passesFor(query.type);
     const last = passes[passes.length - 1] as TerrainPass;
     const lastCached = this.#cacheGet(cacheKeyOf(world.hash, query, last));
     if (lastCached !== undefined) {

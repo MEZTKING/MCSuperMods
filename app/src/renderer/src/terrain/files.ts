@@ -15,6 +15,8 @@
  *   mode after a Play) go into vanilla's files under {@link RESOLVED_BIOME_LISTS_FOLDER}, where the
  *   engine's `resolvePreset` reads them. An answer without them is asked again after
  *   {@link BIOME_LISTS_RECHECK_MS}, so a Play made while the app runs shows vanilla's biomes.
+ * - **World designs** (`msm:world_design`, ADR 0139 D12) are lowered like the worldgen kinds:
+ *   their world preset and its files go into the map, so the design's World Type is drawn.
  * - **Biome additions** (`msm:biome_addition`, ADR 0060 D2) lower to the runtime's own folder,
  *   `msm/<ns>/biome_addition/<path>.json`; they are passed under the folder key
  *   {@link ADDITIONS_FOLDER} with the id `<ns>:<path>`, so the features stage places them (B583).
@@ -48,6 +50,12 @@ export const BIOME_LISTS_RECHECK_MS = 30_000;
 
 /** The kind folder of `msm:biome_addition` (its elements are lowered for the features). */
 const ADDITION_KIND_FOLDER = 'biome_addition';
+
+/**
+ * The kind folder of `msm:world_design` (ADR 0139 D12; B926): a design lowers to a world preset
+ * and its worldgen files, so its elements are lowered too and its World Type is drawn.
+ */
+export const WORLD_DESIGN_KIND_FOLDER = 'world_design';
 
 /** The part of an element kind `files.ts` uses. */
 export interface WorldgenKindLike {
@@ -328,7 +336,13 @@ export class TerrainFiles {
       for (const element of namespace.elements) {
         const kind = this.#session.registry.get(element.kind);
         if (kind === undefined) continue;
-        if (!wanted.has(kind.folder) && kind.folder !== ADDITION_KIND_FOLDER) continue;
+        if (
+          !wanted.has(kind.folder) &&
+          kind.folder !== ADDITION_KIND_FOLDER &&
+          kind.folder !== WORLD_DESIGN_KIND_FOLDER
+        ) {
+          continue;
+        }
         seen.add(loweredKey(element));
         const lowered = await this.#lower(element, kind, target, folders);
         if (lowered.problem !== null) {

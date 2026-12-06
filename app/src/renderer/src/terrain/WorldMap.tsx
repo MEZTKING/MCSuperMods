@@ -24,6 +24,7 @@
  *   **Value map** for density functions and noises (`ValueMap.tsx`), a **Scatter** for features,
  *   placed features, block state providers and biome additions (`Scatter.tsx`), and for a carver
  *   the line that its caves show only in the game (limit WL4).
+ * - B926: a world design (`msm:world_design`) draws the overworld of the World Type it lowers to.
  * - B819: `compareWith` puts another session's world in the compare view's place (the upgrade
  *   report's "Before the move", ADR 0136 D13): the toggle names it, starts on and needs no jar.
  */
@@ -95,6 +96,7 @@ import {
   LIT_BLOCK,
   type TerrainHost,
   usesClimate,
+  WORLD_DESIGN_FOLDER,
   withNamespace,
 } from './hosts';
 import { MARKER_WORDS, markerNear, setName, structureMarkers } from './markers';
@@ -619,6 +621,8 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   // Where the element is seen.
   const folder = folderOfKind(element.kind);
   const isWorld = folder === 'dimension' || folder === 'worldgen/world_preset';
+  // A world design draws its World Type's overworld (B926): one world, no picker, no climate tab.
+  const isDesign = folder === WORLD_DESIGN_FOLDER;
   const hosts = useMemo(
     () => (state === null ? [] : hostsFor(element, state.project, state.vanilla)),
     [element, state],
@@ -1004,7 +1008,9 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
       <p role="status" className="text-sm text-muted" data-testid="terrain-no-host">
         {folder === 'worldgen/world_preset'
           ? 'This world type names no dimensions yet.'
-          : 'Nothing in the project uses this yet, and it has no plain world to show it in.'}
+          : isDesign
+            ? 'This world design has not made its world type yet. Things to fix says why.'
+            : 'Nothing in the project uses this yet, and it has no plain world to show it in.'}
       </p>
     );
   }
@@ -1037,7 +1043,7 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
           </span>
         ) : null}
       </div>
-      {hosts.length > 1 || !isWorld ? (
+      {hosts.length > 1 || (!isWorld && !isDesign) ? (
         <label className="flex items-center gap-2 text-sm">
           {folder === 'worldgen/world_preset' ? 'Dimension' : 'Seen in'}
           <select
