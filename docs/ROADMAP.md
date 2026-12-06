@@ -1256,8 +1256,9 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 - [x] B929 e2e, guide, AI helper lines, search queries and changelog (wave W4; Opus and Sonnet)
 - [x] B936 Designs without the cell cache; the tall type's clouds (reserve, run on B928's finding; Opus, medium)
 - [x] B930 Close (wave W5; main session)
-- [ ] B937 The designer's map without the Minecraft folder (reserve, run on the main session's word after the close; Opus, medium)
-- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B938 and B939 free.
+- [x] B937 The designer's map without the Minecraft folder (reserve, run on the main session's word after the close; Opus, medium)
+- [ ] B938 The stand-ins for Try it's My world generation and the preview panel too (`terrain/files.ts`), so Walk in it works on a design of its own without the Minecraft folder; ADR 0139's Close section brought up to date for B937 (Opus, medium)
+- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B939 free.
 
 **Closed 2026-12-06 (B930):** ADR 0139 accepted with findings, the plan deleted (its notes, each decision's outcome, the spike's answers, limits L1 to L10, budgets and parity rates in the ADR); D2 amended (designs carry no cell cache, B936) and D3 amended (a design of its own names seven Minecraft ids, so its map needs the Minecraft folder). In 1.5.23. Open follow-ups (ADR 0139 "Reserves and open follow-ups"): wider ranges for Tallest mountains (+1.3 % h95) and How jagged (+5.4 % roughness); one map worker while a design is open; `WORLD_DESIGN_PROBLEM_CODES` exported; Minecraft's land's sea thresholds as target facts; the shore aquifer and beach border shortfalls; the user's in-game checks (HANDOFF item 44).
 
