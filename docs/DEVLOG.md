@@ -15386,3 +15386,22 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 **Next**
 - The orchestrator folds the amendments into ADR 0139 and `docs/PLAN-world-designer.md` (lowlands re-specified, cave size to More options, aquifers None/Normal/Wet, Minecraft's land's honoured controls, the cell cache choice, per-target biome floors) before wave W1.
 - Beds, sky and portals in an own dimension type are format-checked only: B928 or the close's in-game check.
+
+## 2026-12-06 — orchestrator — B920's answers folded into ADR 0139
+
+**What**
+- ADR 0139 amended from `docs/reference/spikes/b920/README.md`: D2 (fixed noise ids; the own dimension type names the overworld's clock and timelines and carries its own attributes; the target's cell cache for designs that are not flow presets; only the target's noise settings fields), D3 (what Minecraft's land honours, what is hidden and what is never offered; the land kinds Caves only and Empty), D4 (the controls as measured: How jagged wider, How flat are the lowlands in blocks and measured again, How big are the caves to More options as cave scale, aquifers None, Normal and Wet, carvers as a land kind's switch), D5 (the allocator and its quantile table; layouts `mix`, `bands`, `fixed`), D6 (veins as named rules, aquifers, carvers, ores and structure tags as measured), D8 (all 4,689 flow answers through one recipe; the recogniser by a structural parse and one lowering), D11 (the drafted `WorldDesignerFacts` and its values), D13 (the 16 designs, clustered sampling, per-target biome floors, the leak, the in-game check), D14 (the drag passes), L2, L9, a new risk (MCSuperMods land about 2 times slower for the game), and a section "Amendment after the spike (B920)".
+- `docs/PLAN-world-designer.md`: C10, section 3 answered, a file-owner table per wave, B921 to B929 rewritten from the report (names, paths, the spike's sources, exit criteria, models), reserve B936 (the cell cache fallback), section 8's first note.
+- `docs/reference/spikes/README.md`: the `b920/` line.
+
+**Decisions**
+- The cell cache: option (b), the target's cell cache (`interpolated` on 26.3, `upscale` on 26.4) for designs that are not flow presets; flow presets keep today's bytes. B921 carries the fact `cellCache`, B923 uses it, B928 measures it, B936 falls back to (a) if it changes the land.
+- The 26.4 biome difference over identical land (7 to 22 % on MCSuperMods land) is a finding, not a blocker: B928 measures it per target and the biome floors are per target (gated on 26.3, reported on 26.4).
+- Beds, sky and portals in an own dimension type are B928's in-game check; the `WorldgenLevels` heap leak (about 480 MB a closed level) is B928's to fix in the seam or batch around.
+- The caves flow's dimension type presets are copied into `@msm/plugin-worldgen` (`src/design/dimension-type.ts`, B923), since a built-in plugin cannot import the library; B924's byte test keeps them equal.
+- The recogniser takes the lowering as a parameter, so the library still imports only the plugin API.
+- Root `CLAUDE.md` belongs to B921 alone in W1 (the plugin API line and the kind count), so B921 and B922 share no file.
+- B924 starts only after the picture batch's B960 has merged; B929 never runs beside B948 or an AI prompt brief.
+
+**Next**
+- Wave W1 now: B921 (Opus, medium) and B922 (Opus, medium) in parallel; then W2 (B923, B926).
