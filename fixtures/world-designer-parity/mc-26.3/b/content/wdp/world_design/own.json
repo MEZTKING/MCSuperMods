@@ -1,0 +1,64 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "mix",
+      "list": [
+        {
+          "land": "deep",
+          "share": 100
+        }
+      ],
+      "sea_biomes": false,
+      "size": -9
+    },
+    "display_name": "Own land, more",
+    "hills_and_mountains": {
+      "jagged": 0.6,
+      "lowland_hills": 8,
+      "mountain_top": 200,
+      "rivers": "few"
+    },
+    "land": "msm",
+    "land_and_sea": {
+      "coastline": 0.15,
+      "continents": {
+        "how_much_land": 0.35,
+        "size": -9
+      },
+      "sea_level": 63
+    },
+    "lands": [
+      {
+        "carvers": false,
+        "id": "deep",
+        "look": "plains",
+        "name": "Deep plains",
+        "ores": {
+          "diamond": "more"
+        },
+        "structures": [
+          "minecraft:village_plains"
+        ]
+      }
+    ],
+    "more": {
+      "detail": 0.1
+    },
+    "surface": {
+      "rock": "minecraft:stone"
+    },
+    "underground": {
+      "aquifers": "normal",
+      "caves": 0.5,
+      "deepslate": 0,
+      "ore_veins": true
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:own",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design 16: A land kind of my own with diamonds more and the village_plains tag."
+  }
+}

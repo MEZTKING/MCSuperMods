@@ -1,0 +1,29 @@
+{
+  "left": {
+    "left": {
+      "axis": "y",
+      "from_coordinate": -64,
+      "from_value": 5.1917,
+      "to_coordinate": 320,
+      "to_value": -10.8083,
+      "type": "minecraft:gradient"
+    },
+    "right": {
+      "left": 2,
+      "right": "wdp:islands/continents",
+      "type": "minecraft:mul"
+    },
+    "type": "minecraft:add"
+  },
+  "right": {
+    "left": 0.15,
+    "right": {
+      "noise": "wdp:islands/noise/detail",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 1
+    },
+    "type": "minecraft:mul"
+  },
+  "type": "minecraft:add"
+}

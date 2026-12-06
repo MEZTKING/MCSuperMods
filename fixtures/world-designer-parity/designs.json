@@ -1,0 +1,245 @@
+{
+  "about": "The designs of the World designer parity fixture (B928), written by make_fixture.ts: element id, group, number in the plan (B920 S11) or role, what WorldDesignerParityTest samples.",
+  "designs": [
+    {
+      "about": "Blank",
+      "group": "a",
+      "id": "wdp:world",
+      "number": "1",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank with the cell cache taken out of its files (the cell cache check)",
+      "group": "b",
+      "id": "wdp:world",
+      "number": "cache",
+      "sample": "terrain",
+      "withoutCellCache": true
+    },
+    {
+      "about": "How much land at its low end (-0.35, mostly sea)",
+      "group": "a",
+      "id": "wdp:land",
+      "number": "2",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "How much land at its high end (0.35, mostly land)",
+      "group": "b",
+      "id": "wdp:land",
+      "number": "3",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank's values, the partner of design 4",
+      "group": "a",
+      "id": "wdp:continents",
+      "number": "twin",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Bigger continents (size -11, Blank -9)",
+      "group": "b",
+      "id": "wdp:continents",
+      "number": "4",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank's values, the partner of design 5",
+      "group": "a",
+      "id": "wdp:mountains",
+      "number": "twin",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Tallest mountains (top 290, Blank 200)",
+      "group": "b",
+      "id": "wdp:mountains",
+      "number": "5",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank's values (few rivers), the partner of design 6",
+      "group": "a",
+      "id": "wdp:rivers",
+      "number": "twin",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Many rivers",
+      "group": "b",
+      "id": "wdp:rivers",
+      "number": "6",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Caves none (0)",
+      "group": "a",
+      "id": "wdp:caves",
+      "number": "7",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Caves many (1)",
+      "group": "b",
+      "id": "wdp:caves",
+      "number": "8",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank's values (aquifers normal), the partner of design 9",
+      "group": "a",
+      "id": "wdp:aquifers",
+      "number": "twin",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Underground water None",
+      "group": "b",
+      "id": "wdp:aquifers",
+      "number": "9",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank's values (big ore veins on), the partner of design 10",
+      "group": "a",
+      "id": "wdp:veins",
+      "number": "twin",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Big ore veins off",
+      "group": "b",
+      "id": "wdp:veins",
+      "number": "10",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "A tall world with its own dimension type (min_y -128, height 512)",
+      "group": "a",
+      "id": "wdp:tall",
+      "number": "11",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Blank's values, the partner of design 11 (the same columns)",
+      "group": "b",
+      "id": "wdp:tall",
+      "number": "twin",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "How jagged at its low end (0) on a mountain world",
+      "group": "a",
+      "id": "wdp:jagged",
+      "number": "jagged low",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "How jagged at its high end (3) on a mountain world",
+      "group": "b",
+      "id": "wdp:jagged",
+      "number": "jagged high",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "How flat are the lowlands at its low end (hills 0 blocks)",
+      "group": "a",
+      "id": "wdp:lowlands",
+      "number": "lowlands low",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "How flat are the lowlands at its high end (hills 40 blocks)",
+      "group": "b",
+      "id": "wdp:lowlands",
+      "number": "lowlands high",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "A five-biome mix (40, 25, 15, 10, 10 %)",
+      "group": "a",
+      "id": "wdp:mix",
+      "number": "12",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "The Islands flow preset at its default answers (no cell cache)",
+      "group": "a",
+      "id": "wdp:islands",
+      "number": "13",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Minecraft's land, normal, sea level 63: the partner of design 14",
+      "group": "a",
+      "id": "wdp:minecraft",
+      "number": "twin",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Minecraft's land, large biomes, sea level 90",
+      "group": "b",
+      "id": "wdp:minecraft",
+      "number": "14",
+      "sample": "terrain",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Like Minecraft: the partner of design 15",
+      "group": "a",
+      "id": "wdp:like",
+      "number": "twin",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "Like Minecraft, warmer (0.3)",
+      "group": "b",
+      "id": "wdp:like",
+      "number": "15",
+      "sample": "biomes",
+      "withoutCellCache": false
+    },
+    {
+      "about": "A land kind of my own, diamonds normal, no village tag: the partner of design 16",
+      "group": "a",
+      "id": "wdp:own",
+      "number": "twin",
+      "sample": "ores",
+      "withoutCellCache": false
+    },
+    {
+      "about": "A land kind of my own with diamonds more and the village_plains tag",
+      "group": "b",
+      "id": "wdp:own",
+      "number": "16",
+      "sample": "ores",
+      "withoutCellCache": false
+    }
+  ]
+}

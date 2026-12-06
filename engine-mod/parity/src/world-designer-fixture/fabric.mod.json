@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_world_designer_parity_fixture",
+  "version": "${version}",
+  "name": "MSM World designer parity fixture, group ${group}",
+  "description": "One group of fixtures/world-designer-parity (the World designer's designs as lowered by the worldgen plugin, ADR 0139 D13) as mod data, for the parity build's worldDesignerParity tasks only (B928); never loaded with the other parity GameTests.",
+  "license": "MIT",
+  "environment": "*"
+}

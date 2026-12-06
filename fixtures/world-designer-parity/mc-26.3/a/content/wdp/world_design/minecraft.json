@@ -1,0 +1,42 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "mix",
+      "list": [
+        {
+          "biome": "minecraft:snowy_plains",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:forest",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:plains",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:desert",
+          "share": 25
+        }
+      ],
+      "sea_biomes": true,
+      "size": -9
+    },
+    "display_name": "Minecraft's land, normal, sea 63",
+    "land": "minecraft",
+    "land_and_sea": {
+      "sea_level": 63
+    },
+    "minecraft": {
+      "family": "normal"
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:minecraft",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design twin: Minecraft's land, normal, sea level 63: the partner of design 14."
+  }
+}

@@ -1309,6 +1309,23 @@ jobs:
       - name: Worldgen parity GameTest (fixtures/worldgen-parity)
         working-directory: engine-mod
         run: ./gradlew -p parity worldgenParity -Pmc=${{ matrix.mc }} --no-daemon
+      # World designer parity (B928, ADR 0139 D13): WorldDesignerParityTest builds every design of
+      # fixtures/world-designer-parity (two groups, each its lowered data pack as a mod jar of its
+      # own and a server run of its own) at three seeds through the WorldgenLevels seam, measures
+      # biomes, terrain columns, caves, veins, ores and village starts, and compares them with the
+      # version's expectations.json exactly; group a also checks the tall design's own dimension
+      # type (beds, sky attributes, portals). `-PupdateWorldDesignerParity` rewrites the file.
+      # About 4 minutes a version on the cloud machine (README of the fixture).
+      - name: World designer parity GameTest (fixtures/world-designer-parity)
+        working-directory: engine-mod
+        timeout-minutes: 25
+        run: ./gradlew -p parity worldDesignerParity -Pmc=${{ matrix.mc }} --no-daemon
+      # The same file through @msm/terrain with the Loom cache's client jar of this version (the
+      # designs name vanilla's aquifer noises, vein rules and bedrock floor): the directions of
+      # every control and ADR 0119 D13's floors (biome cells gated on 26.3, recorded on 26.4).
+      - name: World designer parity through the preview engine
+        timeout-minutes: 15
+        run: pnpm --filter @msm/terrain exec vitest run test/design-parity.test.ts
       # Live views parity (B607, ADR 0120 D9): LiveViewsDataParityTest rolls each loot table of
       # fixtures/live-views 10,000 times (blocks mined, mobs killed, blocks blown up), tests each
       # predicate in set-up situations, applies each item modifier, resolves each tag, runs each

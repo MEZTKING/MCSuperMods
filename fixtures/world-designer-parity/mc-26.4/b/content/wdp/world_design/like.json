@@ -1,0 +1,22 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "mix",
+      "list": [],
+      "warmer": 0.3
+    },
+    "display_name": "Like Minecraft, warmer",
+    "land": "minecraft",
+    "minecraft": {
+      "family": "normal",
+      "like_minecraft": true
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:like",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design 15: Like Minecraft, warmer (0.3)."
+  }
+}

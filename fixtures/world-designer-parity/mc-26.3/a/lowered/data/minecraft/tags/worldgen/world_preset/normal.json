@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "wdp:aquifers",
+    "wdp:caves",
+    "wdp:continents",
+    "wdp:islands",
+    "wdp:jagged",
+    "wdp:land",
+    "wdp:like",
+    "wdp:lowlands",
+    "wdp:minecraft",
+    "wdp:mix",
+    "wdp:mountains",
+    "wdp:own",
+    "wdp:rivers",
+    "wdp:tall",
+    "wdp:veins",
+    "wdp:world"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "name": "World Designer Parity B",
+  "namespaces": [
+    "wdp"
+  ],
+  "plugins": [
+    "msm.worldgen"
+  ],
+  "settings": {},
+  "targets": [
+    "mc-26.4"
+  ]
+}

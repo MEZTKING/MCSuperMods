@@ -174,6 +174,80 @@ tasks.register<Exec>("worldgenVanilla") {
     environment("MSM_WORLDGEN_MINECRAFT", minecraft)
 }
 
+// The World designer parity fixture (ADR 0139 D13, B928): fixtures/world-designer-parity holds two groups of designs per
+// target, `mc-<mc>/a/lowered` and `mc-<mc>/b/lowered`; the two ends of a control share an element id (and so their
+// noises' random fields), so each group is a mod jar of its own, loaded only by its own task and server run.
+val worldDesignerFixture: Directory = layout.projectDirectory.dir("../../fixtures/world-designer-parity")
+
+val worldDesignerFixtureJars = listOf("a", "b").associateWith { group ->
+    tasks.register<Jar>("worldDesignerFixtureJar${group.uppercase()}") {
+        this.group = "build"
+        description = "Group $group of the World designer parity fixture as a mod jar of its own (only worldDesignerParity${group.uppercase()} loads it)."
+        val version = project.version
+        archiveBaseName = "msm_world_designer_parity_fixture_$group"
+        archiveVersion = version.toString()
+        destinationDirectory = layout.buildDirectory.dir("world-designer-fixture")
+        inputs.property("version", version)
+        inputs.property("group", group)
+        from(layout.projectDirectory.dir("src/world-designer-fixture")) {
+            include("fabric.mod.json")
+            expand("version" to version, "group" to group)
+        }
+        from(worldDesignerFixture.dir("mc-$mc/$group/lowered")) {
+            include("data/**")
+        }
+    }
+}
+
+// WorldDesignerParityTest on a production GameTest server (B928), once per group, one server at a time:
+// tools/run-fabric-server runs this jar's world_designer_parity_test_* tests with the group's fixture jar as the mod
+// under test, and the tests check the group's section of fixtures/world-designer-parity/mc-<mc>/expectations.json (or,
+// with -PupdateWorldDesignerParity, rewrite it). `worldDesignerParity` runs both. Needs node and JDK 25 on PATH.
+val worldDesignerParityTasks = worldDesignerFixtureJars.map { (group, fixtureJar) ->
+    tasks.register<Exec>("worldDesignerParity${group.uppercase()}") {
+        this.group = "verification"
+        description = "Measures group $group of the World designer parity fixture on the real game and checks (or with -PupdateWorldDesignerParity rewrites) its expectations."
+        dependsOn(tasks.jar, fixtureJar)
+        val jarFile = tasks.jar.flatMap { it.archiveFile }
+        val fixtureJarFile = fixtureJar.flatMap { it.archiveFile }
+        val repository = layout.projectDirectory.dir("../..").asFile
+        val work = layout.buildDirectory.dir("world-designer-parity-server-$group").get().asFile
+        val report = layout.buildDirectory.file("world-designer-parity-report-$group.xml").get().asFile
+        val minecraft = fact("minecraft_version")
+        val loader = fact("loader_version")
+        val fabricApi = fact("fabric_api_version")
+        val update = providers.gradleProperty("updateWorldDesignerParity").isPresent
+        val memory = providers.gradleProperty("worldDesignerParityMemory").orElse("2G").get()
+        inputs.file(jarFile)
+        inputs.file(fixtureJarFile)
+        outputs.upToDateWhen { false }
+        workingDir = repository
+        executable = "node"
+        argumentProviders.add(CommandLineArgumentProvider {
+            listOf(
+                "tools/run-fabric-server/index.ts",
+                "--jar", fixtureJarFile.get().asFile.absolutePath, "--no-runtime",
+                "--gametest", jarFile.get().asFile.absolutePath,
+                "--gametest-filter", "msm_parity_tests:world_designer_parity_test_*",
+                "--minecraft", minecraft, "--loader", loader, "--fabric-api", fabricApi,
+                "--memory", memory,
+                "--work", work.absolutePath, "--report", report.absolutePath,
+            )
+        })
+        environment("MSM_WORLD_DESIGNER_FIXTURE", worldDesignerFixture.asFile.absolutePath)
+        environment("MSM_WORLD_DESIGNER_TARGET", "mc-$mc")
+        environment("MSM_WORLD_DESIGNER_GROUP", group)
+        if (update) environment("MSM_WORLD_DESIGNER_UPDATE", "1")
+    }
+}
+worldDesignerParityTasks[1].configure { mustRunAfter(worldDesignerParityTasks[0]) }
+
+tasks.register("worldDesignerParity") {
+    group = "verification"
+    description = "Measures both groups of the World designer parity fixture on the real game, one server after the other (B928)."
+    dependsOn(worldDesignerParityTasks)
+}
+
 // The live views parity fixture (ADR 0120 D9, B607): fixtures/live-views/lowered/data as a mod jar of its own, loaded
 // only by liveViewsParity, so its wool loot tables, merged and replaced vanilla tags and load function are never
 // active in another parity run. One data pack serves every version (the data format is the same on both targets).

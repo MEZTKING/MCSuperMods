@@ -1,0 +1,203 @@
+{
+  "aquifers": {
+    "barrier": {
+      "noise": "minecraft:aquifer_barrier",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.5
+    },
+    "exclusion": -0.2,
+    "fluid_level_floodedness": {
+      "noise": "minecraft:aquifer_fluid_level_floodedness",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.67
+    },
+    "fluid_level_spread": {
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.7
+    },
+    "lava": {
+      "noise": "minecraft:aquifer_lava",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 1
+    },
+    "surface_level": {
+      "cell_height": 8,
+      "density": "wdp:continents/land",
+      "lower_bound": -64,
+      "type": "minecraft:find_top_surface",
+      "upper_bound": 312
+    }
+  },
+  "default_fluid": "minecraft:water",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": {
+    "sequence": [
+      "minecraft:bedrock_floor",
+      "minecraft:overworld/copper_ore_vein",
+      "minecraft:overworld/iron_ore_vein",
+      {
+        "if_true": {
+          "biome_is": [
+            "minecraft:desert",
+            "minecraft:beach"
+          ],
+          "type": "minecraft:biome"
+        },
+        "then_run": {
+          "sequence": [
+            {
+              "if_true": {
+                "add_surface_depth": true,
+                "offset": 0,
+                "secondary_depth_range": 0,
+                "surface_type": "floor",
+                "type": "minecraft:stone_depth"
+              },
+              "then_run": {
+                "result_state": "minecraft:sand",
+                "type": "minecraft:block"
+              },
+              "type": "minecraft:condition"
+            },
+            {
+              "if_true": {
+                "add_surface_depth": true,
+                "offset": 0,
+                "secondary_depth_range": 6,
+                "surface_type": "floor",
+                "type": "minecraft:stone_depth"
+              },
+              "then_run": {
+                "result_state": "minecraft:sandstone",
+                "type": "minecraft:block"
+              },
+              "type": "minecraft:condition"
+            }
+          ],
+          "type": "minecraft:sequence"
+        },
+        "type": "minecraft:condition"
+      },
+      {
+        "if_true": {
+          "add_surface_depth": false,
+          "offset": 0,
+          "secondary_depth_range": 0,
+          "surface_type": "floor",
+          "type": "minecraft:stone_depth"
+        },
+        "then_run": {
+          "sequence": [
+            {
+              "if_true": {
+                "add_stone_depth": false,
+                "offset": -1,
+                "surface_depth_multiplier": 0,
+                "type": "minecraft:water"
+              },
+              "then_run": {
+                "sequence": [
+                  {
+                    "result_state": "minecraft:grass_block",
+                    "type": "minecraft:block"
+                  }
+                ],
+                "type": "minecraft:sequence"
+              },
+              "type": "minecraft:condition"
+            },
+            {
+              "result_state": "minecraft:sand",
+              "type": "minecraft:block"
+            }
+          ],
+          "type": "minecraft:sequence"
+        },
+        "type": "minecraft:condition"
+      },
+      {
+        "if_true": {
+          "add_surface_depth": true,
+          "offset": 0,
+          "secondary_depth_range": 0,
+          "surface_type": "floor",
+          "type": "minecraft:stone_depth"
+        },
+        "then_run": {
+          "sequence": [
+            {
+              "if_true": {
+                "add_stone_depth": false,
+                "offset": -1,
+                "surface_depth_multiplier": 0,
+                "type": "minecraft:water"
+              },
+              "then_run": {
+                "result_state": "minecraft:dirt",
+                "type": "minecraft:block"
+              },
+              "type": "minecraft:condition"
+            },
+            {
+              "result_state": "minecraft:sand",
+              "type": "minecraft:block"
+            }
+          ],
+          "type": "minecraft:sequence"
+        },
+        "type": "minecraft:condition"
+      },
+      {
+        "if_true": {
+          "false_at_and_above": {
+            "absolute": 8
+          },
+          "random_name": "wdp:continents/deepslate",
+          "true_at_and_below": {
+            "absolute": 0
+          },
+          "type": "minecraft:vertical_gradient"
+        },
+        "then_run": {
+          "result_state": "minecraft:deepslate",
+          "type": "minecraft:block"
+        },
+        "type": "minecraft:condition"
+      },
+      {
+        "result_state": "minecraft:stone",
+        "type": "minecraft:block"
+      }
+    ],
+    "type": "minecraft:sequence"
+  },
+  "noise": {
+    "height": 384,
+    "min_y": -64
+  },
+  "noise_router": {
+    "chunk_surface_level": 0,
+    "continents": "wdp:continents/continents",
+    "depth": 0,
+    "erosion": 0,
+    "final_density": "wdp:continents/final_density",
+    "ridges": "wdp:continents/river",
+    "temperature": "wdp:continents/temperature",
+    "vegetation": "wdp:continents/vegetation"
+  },
+  "sea_level": 63,
+  "spawn_target": [
+    {
+      "wdp:continents/continents": [
+        0.1,
+        2
+      ]
+    }
+  ]
+}

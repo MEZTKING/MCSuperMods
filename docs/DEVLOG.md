@@ -15662,3 +15662,20 @@ Next: none.
 **Next**
 - B929: e2e test ids `flow-world` (`data-flow`, `data-world`, `data-via`), `flow-world-open`, `flow-world-problem`. Guide words: "was made by Make a world > <flow>", "Open in the World designer" ("it becomes one world design that writes the same files"; Undo brings the old elements back).
 - Follow-up: the recogniser (`world-recognise.ts`) was already in the first-paint library chunk at HEAD through the library index's re-export (B924). Dropping it from the index (apps import the subpath) would save a few kB of first paint.
+## 2026-12-06 — executor — B928 The World designer's parity fixture and its GameTest
+
+**What**
+- `fixtures/world-designer-parity/`: 30 designs (ADR 0139 D13, B920 S11) in two groups `a` and `b` per target (the two ends of a control share an element id, so their noises match), written by `make_fixture.ts` through B923's lowering (not edited), with the game's measurements in `mc-26.3/expectations.json` and `mc-26.4/expectations.json` and a README with the design table and the measured times.
+- `engine-mod/parity`: `WorldDesignerParityTest` (biomes 16 x 16 at 384 and two transects; terrain clusters with whole columns and the generator's base columns; diamond and plains village starts; the tall world's own type: beds, Nether portals at y -110 and 330, sky), the tasks `worldDesignerParity`, `-PupdateWorldDesignerParity`, `-PworldDesignerParityMemory`; CI's engine-mod job runs it and the Vitest.
+- The leak: `GameTestServer`'s queue of `TickTask`s held every level (a test runs inside one tick); `WorldgenLevels.close` now runs the queue before and after closing. Heap 317 to 569 MB over 12 levels before, 240 to 256 MB flat after.
+- `packages/terrain/test/design-parity.test.ts`: every direction on both targets, D13's floors against the game's base columns, 26.4's biome cells recorded under `reported`.
+
+**Decisions**
+- Cells and heights are scored before the carvers (the engine draws none, B593); the rates still under a floor (shore aquifers, beach borders) are held where measured in `BELOW_FLOOR`, not lowered.
+- Village starts: the first four spots with an accepted biome (a start assembles the whole village).
+- The CI step stays: 249 s (26.3) and 498 s (26.4) here are 23.7 and 47.3 min with the brief's factor 5.7, but 2.6 and 5.1 min with the factor measured on CI (0.62); the orchestrator decides.
+
+**Next**
+- The cell cache changes Blank's land on the game (heights exact 82 %, cave air 0.049 against 0.064): reserve B936.
+- B923: the tall type writes no cloud colour (clear clouds) and a sky colour a hair from the overworld's.
+- B930: a real player sleeping in the tall world, a Nether portal round trip below y -64 and above 320, the sky, fog and clouds, on both targets.

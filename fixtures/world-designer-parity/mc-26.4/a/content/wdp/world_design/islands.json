@@ -1,0 +1,64 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "bands",
+      "list": [
+        {
+          "biome": "minecraft:forest",
+          "share": 1
+        },
+        {
+          "biome": "minecraft:cherry_grove",
+          "share": 1
+        }
+      ],
+      "sea_biomes": true,
+      "size": -9
+    },
+    "display_name": "Sunny Isles",
+    "land": "msm",
+    "land_and_sea": {
+      "continents": {
+        "how_much_land": -0.05,
+        "size": -8
+      },
+      "sea_level": 63
+    },
+    "more": {
+      "base": 63,
+      "continents_rise": 48,
+      "detail": 0.15,
+      "noises": {
+        "detail": {
+          "amplitudes": [
+            1,
+            0.5
+          ],
+          "octave": -5
+        },
+        "land": {
+          "amplitudes": [
+            1,
+            0.6,
+            0.3,
+            0.15
+          ]
+        },
+        "temperature": {
+          "amplitudes": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "scale": 24
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:islands",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design 13: The Islands flow preset at its default answers (no cell cache)."
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "left": 0.3,
+  "right": "minecraft:overworld/temperature",
+  "type": "minecraft:add"
+}

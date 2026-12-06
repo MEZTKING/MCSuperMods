@@ -1,0 +1,62 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "mix",
+      "list": [
+        {
+          "biome": "minecraft:snowy_plains",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:forest",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:plains",
+          "share": 25
+        },
+        {
+          "biome": "minecraft:desert",
+          "share": 25
+        }
+      ],
+      "sea_biomes": true,
+      "size": -9
+    },
+    "display_name": "My World",
+    "hills_and_mountains": {
+      "jagged": 0.6,
+      "lowland_hills": 8,
+      "mountain_top": 200,
+      "rivers": "few"
+    },
+    "land": "msm",
+    "land_and_sea": {
+      "coastline": 0.15,
+      "continents": {
+        "how_much_land": 0,
+        "size": -9
+      },
+      "sea_level": 63
+    },
+    "more": {
+      "detail": 0.1
+    },
+    "surface": {
+      "rock": "minecraft:stone"
+    },
+    "underground": {
+      "aquifers": "normal",
+      "caves": 0.5,
+      "deepslate": 0,
+      "ore_veins": true
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:mountains",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design twin: Blank's values, the partner of design 5."
+  }
+}

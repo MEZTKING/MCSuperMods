@@ -1,0 +1,51 @@
+{
+  "aquifers": {
+    "barrier": {
+      "noise": "minecraft:aquifer_barrier",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.5
+    },
+    "exclusion": -0.2,
+    "fluid_level_floodedness": {
+      "noise": "minecraft:aquifer_fluid_level_floodedness",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.67
+    },
+    "fluid_level_spread": {
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.7
+    },
+    "lava": {
+      "noise": "minecraft:aquifer_lava",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 1
+    },
+    "surface_level": "minecraft:overworld/preliminary_surface_level"
+  },
+  "default_block": "minecraft:stone",
+  "default_fluid": "minecraft:water",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": "minecraft:overworld",
+  "noise": {
+    "height": 384,
+    "min_y": -64
+  },
+  "noise_router": {
+    "chunk_surface_level": "minecraft:overworld/chunk_surface_level",
+    "continents": "minecraft:overworld/continents",
+    "depth": "minecraft:overworld/depth",
+    "erosion": "minecraft:overworld/erosion",
+    "final_density": "minecraft:overworld/final_density",
+    "ridges": "minecraft:overworld/ridges",
+    "temperature": "wdp:like/temperature",
+    "vegetation": "minecraft:overworld/vegetation"
+  },
+  "sea_level": 63,
+  "spawn_target": []
+}

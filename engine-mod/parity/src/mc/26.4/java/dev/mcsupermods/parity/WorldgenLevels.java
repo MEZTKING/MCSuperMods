@@ -1,6 +1,8 @@
 package dev.mcsupermods.parity;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -16,6 +18,9 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 
@@ -64,6 +69,41 @@ final class WorldgenLevels {
         ChunkAccess filled = generator.createBiomes(generator.getBiomeSource().createCachingResolver(random), random, chunk).join();
         chunk.setPersistedStatus(ChunkStatus.BIOMES);
         return filled;
+    }
+
+    /**
+     * Closes a level made by {@link #create} (B928) so that nothing keeps it on the heap. A level that makes chunks
+     * queues work on the server's own task queue (the structure check's note of each chunk's structure starts, a
+     * {@code TickTask} holding the level); a test runs inside one server tick, so the queue is not run until the test
+     * ends and every level the test made stays reachable from it with all its chunk holders (B920's leak, about 26 MB
+     * a level of 108 terrain chunks here). The queue is run first, through the server's own {@code managedBlock},
+     * which runs every queued task while it blocks; then the level's own {@code close()} saves its chunks and closes
+     * its storage. Call on the server thread.
+     */
+    static void close(ServerLevel level) {
+        MinecraftServer server = level.getServer();
+        server.managedBlock(() -> server.getPendingTasksCount() == 0);
+        try {
+            level.close();
+        } catch (IOException e) {
+            throw new IllegalStateException("closing the level " + level.dimension().identifier(), e);
+        }
+        server.managedBlock(() -> server.getPendingTasksCount() == 0);
+    }
+
+    /**
+     * One structure start made as a chunk's structure step makes it (B928, the World designer's village check), for
+     * a world seed and chunk of the caller's choosing, with {@code biomes} as the structure's biome check; {@code null}
+     * when the structure makes none there. Only vanilla's own methods are called.
+     */
+    static StructureStart start(Holder<Structure> structure, ServerLevel level, long seed, ChunkPos chunk,
+            Predicate<Holder<Biome>> biomes) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        RandomState random = level.getChunkSource().randomState();
+        StructureStart start = structure.value().generate(structure, level.dimension(), level.registryAccess(),
+                generator, generator.getBiomeSource(), random.createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                random, level.getStructureTemplateManager(), seed, chunk, level, biomes);
+        return start == null || start.getPieces().isEmpty() ? null : start;
     }
 
     private static final class Seeded extends ServerLevel {

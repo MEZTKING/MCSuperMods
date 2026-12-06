@@ -1,0 +1,17 @@
+{
+  "cell_size_xz": 4,
+  "cell_size_y": 8,
+  "input": {
+    "left": {
+      "axis": "y",
+      "from_coordinate": -64,
+      "from_value": 2,
+      "to_coordinate": -58,
+      "to_value": -2,
+      "type": "minecraft:gradient"
+    },
+    "right": "wdp:caves/land",
+    "type": "minecraft:max"
+  },
+  "type": "minecraft:interpolated"
+}

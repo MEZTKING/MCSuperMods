@@ -1,0 +1,156 @@
+{
+  "left": {
+    "left": {
+      "left": {
+        "left": {
+          "left": {
+            "left": {
+              "axis": "y",
+              "from_coordinate": -64,
+              "from_value": 5.2917,
+              "to_coordinate": 320,
+              "to_value": -10.7083,
+              "type": "minecraft:gradient"
+            },
+            "right": {
+              "left": 2,
+              "right": "wdp:continents/continents",
+              "type": "minecraft:mul"
+            },
+            "type": "minecraft:add"
+          },
+          "right": {
+            "left": 0.3333,
+            "right": {
+              "noise": "wdp:continents/noise/hills",
+              "type": "minecraft:noise",
+              "xz_scale": 1,
+              "y_scale": 0
+            },
+            "type": "minecraft:mul"
+          },
+          "type": "minecraft:add"
+        },
+        "right": {
+          "left": 9.5139,
+          "right": {
+            "left": {
+              "left": "wdp:continents/mountains",
+              "right": 0,
+              "type": "minecraft:max"
+            },
+            "right": {
+              "input": {
+                "left": 4,
+                "right": {
+                  "left": "wdp:continents/continents",
+                  "right": -0.05,
+                  "type": "minecraft:add"
+                },
+                "type": "minecraft:mul"
+              },
+              "max": 1,
+              "min": 0,
+              "type": "minecraft:clamp"
+            },
+            "type": "minecraft:mul"
+          },
+          "type": "minecraft:mul"
+        },
+        "type": "minecraft:add"
+      },
+      "right": {
+        "left": 0.6,
+        "right": {
+          "left": {
+            "input": {
+              "noise": "wdp:continents/noise/ridges",
+              "type": "minecraft:noise",
+              "xz_scale": 1,
+              "y_scale": 0
+            },
+            "type": "minecraft:abs"
+          },
+          "right": {
+            "left": {
+              "left": "wdp:continents/mountains",
+              "right": 0,
+              "type": "minecraft:max"
+            },
+            "right": {
+              "input": {
+                "left": 4,
+                "right": {
+                  "left": "wdp:continents/continents",
+                  "right": -0.05,
+                  "type": "minecraft:add"
+                },
+                "type": "minecraft:mul"
+              },
+              "max": 1,
+              "min": 0,
+              "type": "minecraft:clamp"
+            },
+            "type": "minecraft:mul"
+          },
+          "type": "minecraft:mul"
+        },
+        "type": "minecraft:mul"
+      },
+      "type": "minecraft:add"
+    },
+    "right": {
+      "left": 0.1,
+      "right": {
+        "noise": "wdp:continents/noise/detail",
+        "type": "minecraft:noise",
+        "xz_scale": 1,
+        "y_scale": 1
+      },
+      "type": "minecraft:mul"
+    },
+    "type": "minecraft:add"
+  },
+  "right": {
+    "left": -1.4,
+    "right": {
+      "left": {
+        "left": 25,
+        "right": {
+          "left": {
+            "left": 0.04,
+            "right": {
+              "left": -1,
+              "right": {
+                "input": "wdp:continents/river",
+                "type": "minecraft:abs"
+              },
+              "type": "minecraft:mul"
+            },
+            "type": "minecraft:add"
+          },
+          "right": 0,
+          "type": "minecraft:max"
+        },
+        "type": "minecraft:mul"
+      },
+      "right": {
+        "input": {
+          "left": 4,
+          "right": {
+            "left": "wdp:continents/continents",
+            "right": -0.05,
+            "type": "minecraft:add"
+          },
+          "type": "minecraft:mul"
+        },
+        "max": 1,
+        "min": 0,
+        "type": "minecraft:clamp"
+      },
+      "type": "minecraft:mul"
+    },
+    "type": "minecraft:mul"
+  },
+  "type": "minecraft:add"
+}

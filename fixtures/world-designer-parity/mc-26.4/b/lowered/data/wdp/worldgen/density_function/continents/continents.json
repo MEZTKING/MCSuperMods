@@ -1,0 +1,19 @@
+{
+  "left": {
+    "noise": "wdp:continents/noise/land",
+    "type": "minecraft:noise",
+    "xz_scale": 1,
+    "y_scale": 0
+  },
+  "right": {
+    "left": 0.15,
+    "right": {
+      "noise": "wdp:continents/noise/coast",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0
+    },
+    "type": "minecraft:mul"
+  },
+  "type": "minecraft:add"
+}
