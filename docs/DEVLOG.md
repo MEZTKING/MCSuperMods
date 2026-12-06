@@ -14386,3 +14386,24 @@ Next:
 
 **Next**
 - B902 fills the engine from `TargetFacts.redstone`; B903 replaces `VANILLA_RULE_DEFAULTS` with `gameRules.defaults`; B905 fills `examples/redstone.ts` and `REDSTONE_CONTRAPTION_IDS`; B907 sets the flag; B911 wires the keywords.
+
+## 2026-12-06 — executor — B903 Batch 3's small follow-ups
+
+What:
+- Item 1: the library test reads a game's held ids (`gamesGeneratedIds`) as the main lobby's expander writes them, so the examples drop the hand-written `behind`; the example mirrors follow.
+- Item 2: new warning `games.round.never-back` (21 game problem codes): a game a main lobby lists, played in rounds, whose round ends with "The next round starts at once" and has no series, never sends its players back.
+- Item 3: a round's hand-back empties the display slots the game showed (Selling's money, Ranks' rank) unless "Keep what is shown on the screen" is ticked; only the two Prison jar sums changed.
+- Item 4: **Make this** asks a starter's yes-or-no questions under the name (Prison's MSM's mod question, off by default), and the pill follows the answer; the mod's form makes `msm:command` and `msm:hud`.
+- Item 5: Try it's hand-back words read the game rule defaults from the target (`GameRuleFacts.defaults`, B901); `VANILLA_RULE_DEFAULTS` is gone from `@msm/sim`.
+- Item 6: the Structure Studio's Turn into a function keeps "only if the one before worked" with a stored result per step.
+- Item 7: **An island each** names the game's own island (`<game>/island`), and turning it on writes the Skyblock starter's island and its chest's loot table with the mechanic, as one undo step.
+- Item 8: Try it's main lobby visit moves the test area round the main lobby (spawn, pads and building) and places its building there; a template partly or wholly outside the area is said once, in plain words, with its size and side.
+- Checked: the games, library, sim and exporters suites, the full app suite, `pnpm typecheck`, `pnpm lint`, the app build (first paint 5.4 MB, renderer 18.9 MB).
+
+Decisions:
+- Small wiring edits outside the owner list, each reported: `App.tsx`, `gamehub/GameHub.tsx`, `sim/src/commands/functions.ts`, `studios/games/AddSomething.tsx`, `tryit/play-request.ts`.
+- The name dialog works the questions out from the starter it is given, so `App.tsx` imports nothing new into first paint.
+- The visit's building is placed whole when it fits the area with the spawn and pads, else the area stays round the spawn and pads and the cut is said.
+
+Next:
+- B904 and later: the New mod path (no mod open) does not yet ask Prison's question; comments in the targets files and `targets/all/test/redstone.test.ts` still name `VANILLA_RULE_DEFAULTS`; a plain sentence for `games.round.never-back` in `plain-problems.ts` (B911).
