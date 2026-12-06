@@ -292,3 +292,71 @@ tasks.register<Exec>("structuresParity") {
     environment("MSM_STRUCTURES_TARGET", "mc-$mc")
     if (update) environment("MSM_STRUCTURES_UPDATE", "1")
 }
+
+// The redstone parity fixture (ADR 0138 D2, B909): fixtures/redstone-parity/r18 (the B900 spike's four project blocks
+// in the runtime's own format) as a mod jar of its own, loaded only by redstoneParity with msm_runtime beside it, so
+// its blocks are never registered in another parity run. The builds and expectations are read from the fixture folder.
+val redstoneFixture: Directory = layout.projectDirectory.dir("../../fixtures/redstone-parity")
+
+val redstoneFixtureJar = tasks.register<Jar>("redstoneFixtureJar") {
+    group = "build"
+    description = "The redstone parity fixture's project blocks as a mod jar of their own (only redstoneParity loads it)."
+    val version = project.version
+    archiveBaseName = "msm_redstone_parity_fixture"
+    archiveVersion = version.toString()
+    destinationDirectory = layout.buildDirectory.dir("redstone-fixture")
+    inputs.property("version", version)
+    from(layout.projectDirectory.dir("src/redstone-fixture")) {
+        include("fabric.mod.json")
+        expand("version" to version)
+    }
+    from(redstoneFixture.dir("r18")) {
+        include("msm/**", "data/**")
+    }
+}
+
+// RedstoneParityTest on a production GameTest server (B909): tools/run-fabric-server runs this jar's
+// redstone_parity_test_* tests with the fixture jar as the mod under test and msm_runtime beside it (`-PruntimeJar=<jar>`,
+// by default ../build/libs/msm_runtime-<mod_version>+mc<mc>.jar, which `./gradlew build` or `jar` in engine-mod writes),
+// and the tests check this version's traces in fixtures/redstone-parity/expectations.json (or, with
+// -PupdateRedstoneParity, play every case twice and rewrite them). Needs node and JDK 25.
+tasks.register<Exec>("redstoneParity") {
+    group = "verification"
+    description = "Plays the redstone parity fixture on the real game and checks (or with -PupdateRedstoneParity rewrites) its traces."
+    dependsOn(tasks.jar, redstoneFixtureJar)
+    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    val fixtureJarFile = redstoneFixtureJar.flatMap { it.archiveFile }
+    val repository = layout.projectDirectory.dir("../..").asFile
+    val fixtureDir = redstoneFixture.asFile
+    val runtimeVersion = loadProperties("../gradle.properties").getProperty("mod_version")?.trim()
+        ?: error("../gradle.properties has no mod_version")
+    val runtimeJar: File = providers.gradleProperty("runtimeJar").orNull?.let { File(it).absoluteFile }
+        ?: layout.projectDirectory.file("../build/libs/msm_runtime-$runtimeVersion+mc$mc.jar").asFile
+    val runtimeHint = "build it with `./gradlew jar -Pmc=$mc` in engine-mod or pass -PruntimeJar=<jar>"
+    val work = layout.buildDirectory.dir("redstone-parity-server").get().asFile
+    val report = layout.buildDirectory.file("redstone-parity-report.xml").get().asFile
+    val minecraft = fact("minecraft_version")
+    val loader = fact("loader_version")
+    val fabricApi = fact("fabric_api_version")
+    val update = providers.gradleProperty("updateRedstoneParity").isPresent
+    inputs.file(jarFile)
+    inputs.file(fixtureJarFile)
+    outputs.upToDateWhen { false }
+    workingDir = repository
+    executable = "node"
+    argumentProviders.add(CommandLineArgumentProvider {
+        require(runtimeJar.isFile) { "No msm_runtime jar at $runtimeJar: $runtimeHint" }
+        listOf(
+            "tools/run-fabric-server/index.ts",
+            "--jar", fixtureJarFile.get().asFile.absolutePath,
+            "--extra", runtimeJar.absolutePath,
+            "--gametest", jarFile.get().asFile.absolutePath,
+            "--gametest-filter", "msm_parity_tests:redstone_parity_test_*",
+            "--minecraft", minecraft, "--loader", loader, "--fabric-api", fabricApi,
+            "--work", work.absolutePath, "--report", report.absolutePath,
+        )
+    })
+    environment("MSM_REDSTONE_FIXTURE", fixtureDir.absolutePath)
+    environment("MSM_REDSTONE_TARGET", "mc-$mc")
+    if (update) environment("MSM_REDSTONE_UPDATE", "1")
+}

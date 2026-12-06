@@ -1,0 +1,2946 @@
+{
+ "about": "The Redstone showroom's 25 contraptions, from their templates. Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).",
+ "format": 1,
+ "cases": [
+  {
+   "name": "redstone_lever_and_lamp",
+   "group": "basics",
+   "example": "redstone_lever_and_lamp",
+   "spikeCase": "lever_and_lamp",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    3,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_wire_strength",
+   "group": "basics",
+   "example": "redstone_wire_strength",
+   "spikeCase": "wire_strength",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      6,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      7,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      8,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      9,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      10,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      11,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      12,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      13,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      14,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      15,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      16,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      2
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      4,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      5,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      6,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      7,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      8,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      9,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      10,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      11,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      12,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      13,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      14,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      15,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      16,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      17,
+      0,
+      2
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      2
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    19,
+    3,
+    4
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_button_iron_door",
+   "group": "basics",
+   "example": "redstone_button_iron_door",
+   "spikeCase": "button_iron_door",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    3,
+    4,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_pressure_plate_door",
+   "group": "basics",
+   "example": "redstone_pressure_plate_door",
+   "spikeCase": "pressure_plate_door",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_pressure_plate[powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:stone_pressure_plate[powered=false]"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "step_on",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "do": "step_off"
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    4,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_torch_inverter",
+   "group": "basics",
+   "example": "redstone_torch_inverter",
+   "spikeCase": "torch_inverter",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=wall,facing=west,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wall_torch[facing=east,lit=true]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    5,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_repeater_delay_line",
+   "group": "timing",
+   "example": "redstone_repeater_delay_line",
+   "spikeCase": "repeater_delay_line",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:repeater[delay=2,facing=west,locked=false,powered=false]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:repeater[delay=3,facing=west,locked=false,powered=false]"
+    ],
+    [
+     [
+      6,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      7,
+      0,
+      0
+     ],
+     "minecraft:repeater[delay=4,facing=west,locked=false,powered=false]"
+    ],
+    [
+     [
+      8,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    10,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_observer_clock",
+   "group": "timing",
+   "example": "redstone_observer_clock",
+   "spikeCase": "observer_clock",
+   "build": [
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:observer[facing=east,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:observer[facing=west,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    2
+   ],
+   "settle": 0,
+   "cap": 60
+  },
+  {
+   "name": "redstone_comparator_clock",
+   "group": "timing",
+   "example": "redstone_comparator_clock",
+   "spikeCase": "comparator_clock",
+   "build": [
+    [
+     [
+      2,
+      -1,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west,mode=subtract,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+    ],
+    [
+     [
+      2,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    3
+   ],
+   "settle": 20,
+   "cap": 120
+  },
+  {
+   "name": "redstone_pulse_lengthener",
+   "group": "timing",
+   "example": "redstone_pulse_lengthener",
+   "spikeCase": "pulse_lengthener",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      4,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:repeater[delay=4,facing=north,locked=false,powered=false]"
+    ],
+    [
+     [
+      4,
+      0,
+      2
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      3
+     ],
+     "minecraft:repeater[delay=4,facing=north,locked=false,powered=false]"
+    ],
+    [
+     [
+      4,
+      0,
+      3
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      1,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+    ],
+    [
+     [
+      2,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      4,
+      0,
+      4
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    6,
+    3,
+    6
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_rising_edge",
+   "group": "timing",
+   "example": "redstone_rising_edge",
+   "spikeCase": "rising_edge",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west,mode=subtract,powered=false]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      2,
+      0,
+      1
+     ],
+     "minecraft:repeater[delay=2,facing=south,locked=false,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]"
+    ],
+    [
+     [
+      2,
+      0,
+      2
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    5,
+    3,
+    4
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_and_gate",
+   "group": "logic",
+   "example": "redstone_and_gate",
+   "spikeCase": "and_gate",
+   "build": [
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:lever[face=wall,facing=west,powered=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      0,
+      1
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:redstone_wall_torch[facing=east,lit=true]"
+    ],
+    [
+     [
+      2,
+      0,
+      1
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      -1,
+      0,
+      2
+     ],
+     "minecraft:lever[face=wall,facing=west,powered=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      2
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:redstone_torch[lit=true]"
+    ],
+    [
+     [
+      0,
+      1,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      0,
+      1,
+      2
+     ],
+     "minecraft:redstone_torch[lit=true]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "do": "use",
+     "pos": [
+      -1,
+      0,
+      2
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      -1,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    4,
+    4
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_or_gate",
+   "group": "logic",
+   "example": "redstone_or_gate",
+   "spikeCase": "or_gate",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      2,
+      0,
+      2
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      2,
+      0,
+      2
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      2,
+      0,
+      2
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    4
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_xor_switch",
+   "group": "logic",
+   "example": "redstone_xor_switch",
+   "spikeCase": "xor_switch",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:observer[facing=west,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:copper_bulb[lit=false,powered=false]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:observer[facing=east,powered=false]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      4,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      4,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    6,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_memory_latch",
+   "group": "logic",
+   "example": "redstone_memory_latch",
+   "spikeCase": "memory_latch",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 10,
+     "do": "use",
+     "pos": [
+      1,
+      0,
+      2
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      1,
+      0,
+      2
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    4
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_toggle",
+   "group": "logic",
+   "example": "redstone_toggle",
+   "spikeCase": "toggle",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:copper_bulb[lit=false,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west,mode=compare,powered=false]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 80,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    5,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_piston_door_2x2",
+   "group": "movement",
+   "example": "redstone_piston_door_2x2",
+   "spikeCase": "piston_door_2x2",
+   "build": [
+    [
+     [
+      2,
+      0,
+      -3
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      -2,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      -1,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      0,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      1,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      4,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      5,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      6,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      7,
+      0,
+      -2
+     ],
+     "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+    ],
+    [
+     [
+      -2,
+      0,
+      -1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      7,
+      0,
+      -1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      -2,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:redstone_wall_torch[facing=east,lit=true]"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=west]"
+    ],
+    [
+     [
+      6,
+      0,
+      0
+     ],
+     "minecraft:redstone_wall_torch[facing=west,lit=true]"
+    ],
+    [
+     [
+      7,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      -1,
+      1,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      1,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      5,
+      1,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=west]"
+    ],
+    [
+     [
+      6,
+      1,
+      0
+     ],
+     "minecraft:stone"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      2,
+      0,
+      -3
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      2,
+      0,
+      -3
+     ]
+    }
+   ],
+   "lo": [
+    -4,
+    -1,
+    -5
+   ],
+   "hi": [
+    9,
+    4,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_sticky_piston",
+   "group": "movement",
+   "example": "redstone_sticky_piston",
+   "spikeCase": "sticky_piston",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:gold_block"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_hopper_meter",
+   "group": "items",
+   "example": "redstone_hopper_meter",
+   "spikeCase": "hopper_meter",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=east]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=east]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:chest[facing=north,type=single,waterlogged=false]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:comparator[facing=west,mode=compare,powered=false]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      6,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      7,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      8,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      9,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      10,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      11,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      12,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      13,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      14,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      15,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      16,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      17,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      18,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:chest[facing=north,type=single,waterlogged=false]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(0,1,0) container.0 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.1 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.2 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.3 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.4 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.5 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.6 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.7 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.8 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.9 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.10 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.11 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.12 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.13 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.14 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.15 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.16 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.17 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.18 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.19 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.20 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.21 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.22 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.23 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.24 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.25 with minecraft:iron_sword 1",
+    "item replace block $(0,1,0) container.26 with minecraft:iron_sword 1"
+   ],
+   "steps": [],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    20,
+    4,
+    2
+   ],
+   "settle": 20,
+   "cap": 320
+  },
+  {
+   "name": "redstone_item_sorter",
+   "group": "items",
+   "example": "redstone_item_sorter",
+   "spikeCase": "item_sorter",
+   "build": [
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:chest[facing=north,type=single,waterlogged=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      1
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      2
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      3
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      5
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      5
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=down]"
+    ],
+    [
+     [
+      2,
+      1,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      1,
+      0
+     ],
+     "minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]"
+    ],
+    [
+     [
+      1,
+      1,
+      1
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      1,
+      1
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      1,
+      1,
+      2
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      1,
+      2
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      1,
+      1,
+      3
+     ],
+     "minecraft:redstone_wire[east=none,north=up,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      3,
+      1,
+      3
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      1,
+      1,
+      4
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      1,
+      4
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      1,
+      1,
+      5
+     ],
+     "minecraft:redstone_wall_torch[facing=south,lit=true]"
+    ],
+    [
+     [
+      2,
+      1,
+      5
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      1,
+      5
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      1,
+      2,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=south]"
+    ],
+    [
+     [
+      1,
+      2,
+      1
+     ],
+     "minecraft:comparator[facing=north,mode=compare,powered=false]"
+    ],
+    [
+     [
+      1,
+      2,
+      2
+     ],
+     "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    [
+     [
+      0,
+      3,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=east]"
+    ],
+    [
+     [
+      1,
+      3,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=east]"
+    ],
+    [
+     [
+      2,
+      3,
+      0
+     ],
+     "minecraft:hopper[enabled=true,facing=east]"
+    ],
+    [
+     [
+      3,
+      3,
+      0
+     ],
+     "minecraft:chest[facing=north,type=single,waterlogged=false]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(1,2,0) container.0 with minecraft:iron_ingot 18",
+    "item replace block $(1,2,0) container.1 with minecraft:stick 1",
+    "item replace block $(1,2,0) container.2 with minecraft:stick 1",
+    "item replace block $(1,2,0) container.3 with minecraft:stick 1",
+    "item replace block $(1,2,0) container.4 with minecraft:stick 1",
+    "item replace block $(0,3,0) container.0 with minecraft:iron_ingot 6",
+    "item replace block $(0,3,0) container.1 with minecraft:cobblestone 6"
+   ],
+   "steps": [],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    5,
+    6,
+    7
+   ],
+   "settle": 20,
+   "cap": 400
+  },
+  {
+   "name": "redstone_dropper_and_dispenser",
+   "group": "items",
+   "example": "redstone_dropper_and_dispenser",
+   "spikeCase": "dropper_and_dispenser",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:dropper[facing=east,triggered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:chest[facing=north,type=single,waterlogged=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      2
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:dispenser[facing=east,triggered=false]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(1,0,0) container.0 with minecraft:stone 8",
+    "item replace block $(1,0,2) container.0 with minecraft:arrow 8"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      2
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    3,
+    4
+   ],
+   "settle": 20,
+   "cap": 80
+  },
+  {
+   "name": "redstone_doorbell",
+   "group": "sound_light",
+   "example": "redstone_doorbell",
+   "spikeCase": "doorbell",
+   "build": [
+    [
+     [
+      1,
+      -1,
+      0
+     ],
+     "minecraft:gold_block"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:note_block[instrument=bell,note=0,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    3,
+    3,
+    2
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_daylight_lamp",
+   "group": "sound_light",
+   "example": "redstone_daylight_lamp",
+   "spikeCase": "daylight_lamp",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:daylight_detector[inverted=true,power=0]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "cmd",
+     "cmd": "time set 18000"
+    },
+    {
+     "at": 60,
+     "do": "cmd",
+     "cmd": "time set 6000"
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    3,
+    3,
+    2
+   ],
+   "settle": 20,
+   "cap": 140
+  },
+  {
+   "name": "redstone_combination_lock",
+   "group": "map_parts",
+   "example": "redstone_combination_lock",
+   "spikeCase": "combination_lock",
+   "build": [
+    [
+     [
+      1,
+      0,
+      -2
+     ],
+     "minecraft:redstone_lamp[lit=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      -1
+     ],
+     "minecraft:redstone_wall_torch[facing=north,lit=true]"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      0,
+      1
+     ],
+     "minecraft:lever[face=wall,facing=south,powered=false]"
+    ],
+    [
+     [
+      2,
+      0,
+      1
+     ],
+     "minecraft:lever[face=wall,facing=south,powered=false]"
+    ],
+    [
+     [
+      4,
+      0,
+      1
+     ],
+     "minecraft:lever[face=wall,facing=south,powered=false]"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:redstone_torch[lit=true]"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      2,
+      1,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      1,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      4,
+      1,
+      0
+     ],
+     "minecraft:redstone_torch[lit=true]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "at": 10,
+     "do": "use",
+     "pos": [
+      2,
+      0,
+      1
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      2,
+      0,
+      1
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -4
+   ],
+   "hi": [
+    6,
+    4,
+    3
+   ],
+   "settle": 20
+  },
+  {
+   "name": "redstone_tripwire_arrow_trap",
+   "group": "map_parts",
+   "example": "redstone_tripwire_arrow_trap",
+   "spikeCase": "tripwire_arrow_trap",
+   "build": [
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:tripwire_hook[attached=false,facing=east,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:tripwire[attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:tripwire[attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:tripwire[attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true]"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:tripwire_hook[attached=false,facing=west,powered=false]"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      -1,
+      0,
+      1
+     ],
+     "minecraft:dispenser[facing=east,triggered=false]"
+    ]
+   ],
+   "setup": [
+    "item replace block $(-1,0,1) container.0 with minecraft:arrow 8"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "step_on",
+     "pos": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "do": "step_off"
+    }
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "hi": [
+    7,
+    3,
+    3
+   ],
+   "settle": 20,
+   "cap": 120,
+   "compareOnly": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0
+    ],
+    [
+     -1,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "redstone_start_button",
+   "group": "map_parts",
+   "example": "redstone_start_button",
+   "spikeCase": "start_button",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:stone_button[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:command_block[conditional=false,facing=east]"
+    ]
+   ],
+   "setup": [
+    "data merge block $(3,0,0) {Command:\"say The round starts\"}"
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    5,
+    3,
+    2
+   ],
+   "settle": 20
+  }
+ ]
+}

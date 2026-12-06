@@ -1,0 +1,824 @@
+package dev.mcsupermods.parity;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
+import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Redstone parity (ADR 0138 D2, plan brief B909): the builds of {@code fixtures/redstone-parity} played on the real
+ * game, their block traces compared with {@code expectations.json}, which the same test writes in its record mode.
+ * {@code @msm/sim}'s {@code test/redstone-parity.test.ts} plays the same builds through the signal engine and compares
+ * its own trace with the file, tick for tick.
+ *
+ * <p>The method is the B900 spike's ({@code docs/reference/spikes/b900}), without its Mixins: each case is cleared
+ * into a box of its own far from the GameTests (a grass floor at y -1 over dirt, air above), its build placed block by
+ * block with updates at the start of a server tick ({@code settle} ticks before its first step, tick 0), its setup
+ * lines run, every placed block told of its neighbours once, then its steps played at the start of their ticks by a
+ * stand-in player, {@code Pat} (the spike's: a real {@link ServerPlayer} on a vanilla {@code Connection} in a Netty
+ * {@code EmbeddedChannel}, in creative mode, holding redstone dust as the spike's did, ticked at the end of every
+ * server tick as a client would tick it). A step uses a block (from two blocks above it), stands on one or steps off,
+ * places or breaks a block, runs a command, drops items, closes a screen, or hangs and turns an item frame (RL9; the
+ * spike's summon line was refused). At the end of every tick the box is read and every block that differs from the end
+ * of the tick before is the trace of that tick: the state a block was left in, written as the spike wrote it (the id
+ * without {@code minecraft:}, the properties sorted, {@code air} for air); the build tick names every block of the build,
+ * even one that dropped at once (a part placed before the block that holds it). Blocks only (RL1); the order of changes
+ * inside a tick is not part of it (RL5). Cases run one after another, each at its own place.
+ *
+ * <p>Every case is built when the world's game time puts its tick 0 at the same phase of 20 ticks
+ * ({@link #PHASE}), so a daylight detector, which looks at the sky when the game time is a multiple of 20, looks in the
+ * same ticks on every run (RL2): during tick 0's level tick the game time is a multiple of 20. The world's time of day
+ * is set to 1000 before each case (no daylight cycle; a case may set it), random ticks and weather are off and the
+ * difficulty is peaceful, as in the spike.
+ *
+ * <p>Two tests: {@code plays_vanilla_cases} (the spike's vanilla cases, the three RL9 cases and the showroom's 25
+ * contraptions) and {@code plays_project_blocks} (R18: the four cases of the spike's project blocks, {@code b900:*},
+ * whose content is the fixture jar's {@code msm/} files, run by the MSM runtime). {@code MSM_REDSTONE_FIXTURE} names the
+ * fixture folder, {@code MSM_REDSTONE_TARGET} the target ({@code mc-26.3}); without {@code MSM_REDSTONE_UPDATE} each
+ * case's trace is compared exactly with the file (only at {@code compareOnly} positions where a case lists them: the
+ * tripwire trap's hooks and dispenser, RL4). With it (the task's {@code -PupdateRedstoneParity}) every case is played
+ * twice, the first run written and any case whose two runs differ reported. Run with
+ * {@code --gametest-filter msm_parity_tests:redstone_parity_test_*}.
+ */
+public class RedstoneParityTest {
+    static final String FIXTURE_ENV = "MSM_REDSTONE_FIXTURE";
+    static final String TARGET_ENV = "MSM_REDSTONE_TARGET";
+    static final String UPDATE_ENV = "MSM_REDSTONE_UPDATE";
+    static final int FORMAT = 1;
+    static final int MAX_TICKS = 80_000;
+    /** The game time at the start of a case's tick 0, modulo 20 (its level tick then runs at a multiple of 20). */
+    static final int PHASE = 19;
+    /**
+     * Where the cases are played: one after another eastwards from x {@value #ORIGIN_X}, each box
+     * {@value #GAP} blocks from the one before, so no case stands where another stood.
+     */
+    static final int ORIGIN_X = 4096;
+    static final int ORIGIN_Y = 100;
+    static final int ORIGIN_Z = 4096;
+    static final int GAP = 48;
+    /** Ticks from forcing a case's chunks to its build, at the least. */
+    static final int LOAD_TICKS = 20;
+    static final String PAT = "Pat";
+    static final String R18 = "R18";
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void playsVanillaCases(GameTestHelper helper) {
+        List<JsonObject> cases = new ArrayList<>();
+        for (JsonObject one : readCases(helper, "cases.json")) {
+            if (!R18.equals(one.get("group").getAsString())) cases.add(one);
+        }
+        cases.addAll(readCases(helper, "contraptions.json"));
+        play(helper, "vanilla", cases);
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void playsProjectBlocks(GameTestHelper helper) {
+        helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(Identifier.fromNamespaceAndPath("b900", "emitter")),
+                "the project block b900:emitter is not registered; run with the redstone fixture jar and msm_runtime");
+        List<JsonObject> cases = new ArrayList<>();
+        for (JsonObject one : readCases(helper, "cases.json")) {
+            if (R18.equals(one.get("group").getAsString())) cases.add(one);
+        }
+        helper.assertTrue(cases.size() == 4, "expected the four R18 cases, found " + cases.size());
+        play(helper, "project blocks", cases);
+    }
+
+    // --- the tests' side ----------------------------------------------------------------------------------------------
+
+    static Path fixture(GameTestHelper helper) {
+        String dir = System.getenv(FIXTURE_ENV);
+        helper.assertTrue(dir != null && !dir.isBlank(), FIXTURE_ENV + " is not set; run the parity build's"
+                + " redstoneParity task");
+        return Path.of(dir);
+    }
+
+    static String target(GameTestHelper helper) {
+        String target = System.getenv(TARGET_ENV);
+        helper.assertTrue(target != null && !target.isBlank(), TARGET_ENV + " is not set; run the parity build's"
+                + " redstoneParity task");
+        return target;
+    }
+
+    static boolean updating() {
+        String update = System.getenv(UPDATE_ENV);
+        return update != null && !update.isBlank();
+    }
+
+    static List<JsonObject> readCases(GameTestHelper helper, String file) {
+        Path path = fixture(helper).resolve("builds").resolve(file);
+        try {
+            JsonObject root = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
+            List<JsonObject> out = new ArrayList<>();
+            for (JsonElement e : root.getAsJsonArray("cases")) out.add(e.getAsJsonObject());
+            return out;
+        } catch (IOException e) {
+            throw new IllegalStateException(path + ": " + e, e);
+        }
+    }
+
+    /** Queues every case (twice when recording), then checks or writes when all have run. */
+    static void play(GameTestHelper helper, String what, List<JsonObject> cases) {
+        String target = target(helper);
+        boolean update = updating();
+        Path expectations = fixture(helper).resolve("expectations.json");
+        JsonObject expected = update ? null : readTarget(expectations, target);
+        Map<String, Trace> first = new LinkedHashMap<>();
+        Map<String, Trace> second = new LinkedHashMap<>();
+        int[] pending = {0};
+        Driver driver = Driver.get(helper.getLevel().getServer());
+        for (int run = 0; run < (update ? 2 : 1); run++) {
+            Map<String, Trace> into = run == 0 ? first : second;
+            for (JsonObject one : cases) {
+                String name = one.get("name").getAsString();
+                Integer end = null;
+                if (!update) {
+                    helper.assertTrue(expected.has(name), "expectations.json has no case " + name + " for " + target
+                            + "; run the parity build's redstoneParity task with -PupdateRedstoneParity");
+                    end = expected.getAsJsonObject(name).get("end").getAsInt();
+                }
+                pending[0]++;
+                driver.submit(new Job(one, end, trace -> {
+                    into.put(name, trace);
+                    pending[0]--;
+                }));
+            }
+        }
+        long started = System.nanoTime();
+        helper.onEachTick(() -> {
+            if (pending[0] != 0) return;
+            pending[0] = -1;
+            log(String.format(Locale.ROOT, "%s: played %d case(s)%s in %.1f s", what, cases.size(),
+                    update ? " twice" : "", (System.nanoTime() - started) / 1e9));
+            if (update) {
+                List<String> varied = new ArrayList<>();
+                for (JsonObject one : cases) {
+                    String name = one.get("name").getAsString();
+                    String difference = first.get(name).firstDifference(second.get(name), compared(one));
+                    if (difference != null) varied.add(name + " (" + difference + ")");
+                }
+                try {
+                    writeCases(expectations, target, first);
+                } catch (IOException e) {
+                    throw new IllegalStateException("expectations.json: " + e, e);
+                }
+                log("wrote " + target + ": " + first.size() + " case(s); two runs differ in " + varied.size()
+                        + (varied.isEmpty() ? "" : ": " + String.join("; ", varied)));
+                helper.assertTrue(varied.isEmpty(), "the game ran these cases differently twice: " + String.join("; ",
+                        varied));
+                helper.succeed();
+                return;
+            }
+            List<String> problems = new ArrayList<>();
+            for (JsonObject one : cases) {
+                String name = one.get("name").getAsString();
+                Trace want = Trace.read(expected.getAsJsonObject(name));
+                String difference = want.firstDifference(first.get(name), compared(one));
+                if (difference != null) problems.add(name + ": " + difference);
+            }
+            log("checked " + target + " " + what + ": " + (cases.size() - problems.size()) + " of " + cases.size()
+                    + " case(s) as recorded");
+            helper.assertTrue(problems.isEmpty(), "the real game differs from expectations.json (" + target + "): "
+                    + String.join("; ", problems.subList(0, Math.min(problems.size(), 8)))
+                    + (problems.size() > 8 ? "; and " + (problems.size() - 8) + " more" : ""));
+            helper.succeed();
+        });
+    }
+
+    static JsonObject readTarget(Path file, String target) {
+        try {
+            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject targets = root.getAsJsonObject("targets");
+            if (targets == null || !targets.has(target)) {
+                throw new IllegalStateException("expectations.json has no target " + target
+                        + "; run the parity build's redstoneParity task with -PupdateRedstoneParity");
+            }
+            return targets.getAsJsonObject(target);
+        } catch (IOException e) {
+            throw new IllegalStateException(file + ": " + e, e);
+        }
+    }
+
+    /** Writes this target's cases into the expectations file (sorted keys, two-space indents). */
+    static synchronized void writeCases(Path file, String target, Map<String, Trace> traces) throws IOException {
+        JsonObject root = Files.isRegularFile(file)
+                ? JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject()
+                : new JsonObject();
+        root.addProperty("format", FORMAT);
+        root.addProperty("about", "Measured by RedstoneParityTest on the real game (ADR 0138 D2, B909): per target and"
+                + " case of builds/, its block trace (for each tick from the build on, the state every block that"
+                + " changed in the tick was left in, as the B900 spike wrote it) and its last tick. Rewritten by the"
+                + " parity build's redstoneParity task with -PupdateRedstoneParity; never edited by hand.");
+        JsonObject targets = root.has("targets") ? root.getAsJsonObject("targets") : new JsonObject();
+        JsonObject section = targets.has(target) ? targets.getAsJsonObject(target) : new JsonObject();
+        for (Map.Entry<String, Trace> e : traces.entrySet()) section.add(e.getKey(), e.getValue().toJson());
+        targets.add(target, section);
+        root.add("targets", targets);
+        StringBuilder out = new StringBuilder();
+        WorldgenParityTest.writeJson(out, root, 0);
+        out.append('\n');
+        Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** The positions a case is compared at ({@code compareOnly}), or {@code null} for all. */
+    static Set<String> compared(JsonObject one) {
+        if (!one.has("compareOnly")) return null;
+        Set<String> only = new HashSet<>();
+        for (JsonElement p : one.getAsJsonArray("compareOnly")) only.add(key(p.getAsJsonArray()));
+        return only;
+    }
+
+    static String key(JsonArray p) {
+        return p.get(0).getAsInt() + "," + p.get(1).getAsInt() + "," + p.get(2).getAsInt();
+    }
+
+    static void log(String line) {
+        System.out.println("[msm redstone parity] " + line);
+    }
+
+    // --- traces -------------------------------------------------------------------------------------------------------
+
+    /** A case's block trace: by tick, the state of every block changed in it; and the last tick read. */
+    static final class Trace {
+        final TreeMap<Integer, TreeMap<String, String>> ticks = new TreeMap<>();
+        int end;
+
+        void note(int tick, String pos, String state) {
+            ticks.computeIfAbsent(tick, t -> new TreeMap<>()).put(pos, state);
+        }
+
+        JsonObject toJson() {
+            JsonObject out = new JsonObject();
+            out.addProperty("end", end);
+            JsonObject trace = new JsonObject();
+            for (Map.Entry<Integer, TreeMap<String, String>> e : ticks.entrySet()) {
+                JsonObject tick = new JsonObject();
+                e.getValue().forEach(tick::addProperty);
+                trace.add(String.valueOf(e.getKey()), tick);
+            }
+            out.add("trace", trace);
+            return out;
+        }
+
+        static Trace read(JsonObject json) {
+            Trace out = new Trace();
+            out.end = json.get("end").getAsInt();
+            for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("trace").entrySet()) {
+                int tick = Integer.parseInt(e.getKey());
+                for (Map.Entry<String, JsonElement> c : e.getValue().getAsJsonObject().entrySet()) {
+                    out.note(tick, c.getKey(), c.getValue().getAsString());
+                }
+            }
+            return out;
+        }
+
+        /**
+         * The first tick at which the two traces leave a compared block in different states, with up to four of its
+         * blocks ({@code this} as expected, {@code other} as measured); {@code null} when they agree to the end.
+         */
+        String firstDifference(Trace other, Set<String> only) {
+            if (other == null) return "not played";
+            if (other.end != end) return "ended at tick " + other.end + ", expected " + end;
+            Map<String, String> a = new HashMap<>();
+            Map<String, String> b = new HashMap<>();
+            Set<Integer> all = new java.util.TreeSet<>(ticks.keySet());
+            all.addAll(other.ticks.keySet());
+            for (int tick : all) {
+                Map<String, String> mine = ticks.getOrDefault(tick, new TreeMap<>());
+                Map<String, String> theirs = other.ticks.getOrDefault(tick, new TreeMap<>());
+                a.putAll(mine);
+                b.putAll(theirs);
+                Set<String> keys = new java.util.TreeSet<>(mine.keySet());
+                keys.addAll(theirs.keySet());
+                List<String> out = new ArrayList<>();
+                for (String k : keys) {
+                    if (only != null && !only.contains(k)) continue;
+                    String x = a.getOrDefault(k, "(unchanged)");
+                    String y = b.getOrDefault(k, "(unchanged)");
+                    if (!x.equals(y)) out.add(k + " expected " + x + ", game " + y);
+                }
+                if (!out.isEmpty()) {
+                    return "tick " + tick + ": " + String.join(", ", out.subList(0, Math.min(out.size(), 4)))
+                            + (out.size() > 4 ? " and " + (out.size() - 4) + " more" : "");
+                }
+            }
+            return null;
+        }
+    }
+
+    /** One case to play: its build, the tick to stop after (when checking) and where its trace goes. */
+    record Job(JsonObject c, Integer end, Consumer<Trace> done) {
+        String name() {
+            return c.get("name").getAsString();
+        }
+
+        int get(String key, int fallback) {
+            return c.has(key) ? c.get(key).getAsInt() : fallback;
+        }
+    }
+
+    // --- the driver ---------------------------------------------------------------------------------------------------
+
+    /**
+     * Plays the queued cases one after another, from the server's own tick events: steps at the start of a server tick
+     * (before the levels tick), the stand-in player's client and the box's trace at its end.
+     */
+    static final class Driver {
+        private static Driver instance;
+        private final MinecraftServer server;
+        private final ServerLevel level;
+        private final Deque<Job> jobs = new ArrayDeque<>();
+        private Pat pat;
+        private Job cur;
+        private int state;
+        private int cursor = ORIGIN_X;
+        private long serverTick;
+        private long t0;
+        private long readyAt;
+        private int lastChange;
+        private int lastAt;
+        private BlockPos origin = BlockPos.ZERO;
+        private int minX, minY, minZ, maxX, maxY, maxZ;
+        private final List<ChunkPos> forced = new ArrayList<>();
+        private final Map<String, String> last = new HashMap<>();
+        /** The build's blocks: the build tick's trace names each of them, even one left as it was (a part that dropped). */
+        private final Set<String> built = new HashSet<>();
+        private int buildTick;
+        private Trace trace;
+        private boolean recording;
+
+        private Driver(MinecraftServer server) {
+            this.server = server;
+            this.level = server.overworld();
+        }
+
+        static synchronized Driver get(MinecraftServer server) {
+            if (instance == null || instance.server != server) {
+                Driver driver = new Driver(server);
+                instance = driver;
+                ServerTickEvents.START_SERVER_TICK.register(s -> {
+                    if (s == driver.server) driver.start();
+                });
+                ServerTickEvents.END_SERVER_TICK.register(s -> {
+                    if (s == driver.server) driver.end();
+                });
+                driver.command("gamerule random_tick_speed 0");
+                driver.command("gamerule advance_time false");
+                driver.command("gamerule advance_weather false");
+                driver.command("gamerule send_command_feedback false");
+                driver.command("gamerule command_block_output false");
+                driver.command("difficulty peaceful");
+                driver.command("weather clear");
+                driver.command("time set 1000");
+            }
+            return instance;
+        }
+
+        void submit(Job job) {
+            jobs.add(job);
+        }
+
+        void command(String line) {
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), line);
+        }
+
+        // ---- positions ----
+
+        BlockPos abs(JsonArray a) {
+            return origin.offset(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt());
+        }
+
+        String rel(BlockPos p) {
+            return (p.getX() - origin.getX()) + "," + (p.getY() - origin.getY()) + "," + (p.getZ() - origin.getZ());
+        }
+
+        /** {@code $(x,y,z)} to the block's world position, {@code $c(x,y,z)} to it with commas, {@code $f(x,y,z)} to a point. */
+        String sub(String line) {
+            Matcher f = Pattern.compile("\\$f\\((-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)\\)").matcher(line);
+            StringBuilder fb = new StringBuilder();
+            while (f.find()) {
+                f.appendReplacement(fb, String.format(Locale.ROOT, "%.4f %.4f %.4f",
+                        origin.getX() + Double.parseDouble(f.group(1)), origin.getY() + Double.parseDouble(f.group(2)),
+                        origin.getZ() + Double.parseDouble(f.group(3))));
+            }
+            f.appendTail(fb);
+            Matcher c = Pattern.compile("\\$c\\((-?\\d+),(-?\\d+),(-?\\d+)\\)").matcher(fb.toString());
+            StringBuilder cb = new StringBuilder();
+            while (c.find()) {
+                BlockPos p = origin.offset(Integer.parseInt(c.group(1)), Integer.parseInt(c.group(2)),
+                        Integer.parseInt(c.group(3)));
+                c.appendReplacement(cb, p.getX() + "," + p.getY() + "," + p.getZ());
+            }
+            c.appendTail(cb);
+            Matcher m = Pattern.compile("\\$\\((-?\\d+),(-?\\d+),(-?\\d+)\\)").matcher(cb.toString());
+            StringBuilder sb = new StringBuilder();
+            while (m.find()) {
+                BlockPos p = origin.offset(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)),
+                        Integer.parseInt(m.group(3)));
+                m.appendReplacement(sb, p.getX() + " " + p.getY() + " " + p.getZ());
+            }
+            m.appendTail(sb);
+            return sb.toString();
+        }
+
+        BlockState parse(String text) {
+            try {
+                return BlockStateParser.parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), text, true)
+                        .blockState();
+            } catch (Exception e) {
+                throw new IllegalArgumentException("block " + text + ": " + e.getMessage(), e);
+            }
+        }
+
+        /** A state as the spike's trace writes it: the id without {@code minecraft:}, properties sorted, air as air. */
+        static String traceState(BlockState state) {
+            if (state.isAir()) return "air";
+            String text = BlockStateParser.serialize(state);
+            if (text.startsWith("minecraft:")) text = text.substring(10);
+            int open = text.indexOf('[');
+            if (open < 0) return text;
+            String[] pairs = text.substring(open + 1, text.lastIndexOf(']')).split(",");
+            java.util.Arrays.sort(pairs);
+            return text.substring(0, open) + "[" + String.join(",", pairs) + "]";
+        }
+
+        // ---- the tick events ----
+
+        void start() {
+            serverTick++;
+            if (pat == null) pat = new Pat(server, level);
+            try {
+                drive();
+            } catch (RuntimeException e) {
+                log("case " + (cur == null ? "?" : cur.name()) + " failed: " + e);
+                e.printStackTrace();
+                if (cur != null) {
+                    Trace failed = new Trace();
+                    failed.end = -1;
+                    finish(failed);
+                }
+            }
+        }
+
+        void end() {
+            if (pat != null) pat.tick();
+            if (recording) {
+                int t = (int) (serverTick - t0);
+                for (int x = minX; x <= maxX; x++) {
+                    for (int y = minY; y <= maxY; y++) {
+                        for (int z = minZ; z <= maxZ; z++) {
+                            BlockPos p = new BlockPos(x, y, z);
+                            String key = rel(p);
+                            String now = traceState(level.getBlockState(p));
+                            if (!now.equals(last.get(key)) || (t == buildTick && built.contains(key))) {
+                                last.put(key, now);
+                                trace.note(t, key, now);
+                                lastChange = t;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        void drive() {
+            if (cur == null) {
+                cur = jobs.poll();
+                if (cur == null) return;
+                prepare();
+                return;
+            }
+            JsonObject c = cur.c();
+            int settle = cur.get("settle", 20);
+            if (state == 1) {
+                if (serverTick < readyAt || !ticking()) return;
+                if (Math.floorMod(level.getGameTime() + settle, 20) != PHASE) return;
+                build(c, settle);
+                state = 2;
+                return;
+            }
+            int t = (int) (serverTick - t0);
+            boolean over;
+            if (cur.end() != null) {
+                over = t > cur.end();
+            } else {
+                int quiet = cur.get("quiet", 100);
+                int cap = cur.get("cap", 400);
+                over = (t > lastAt && t - Math.max(lastChange, 0) > quiet) || t > cap;
+            }
+            if (over) {
+                trace.end = t - 1;
+                finish(trace);
+                return;
+            }
+            for (JsonElement e : c.getAsJsonArray("steps")) {
+                JsonObject st = e.getAsJsonObject();
+                if (st.get("at").getAsInt() == t) step(st);
+            }
+        }
+
+        /** Clears the case's place: air in the box and a block round it, grass under it, dirt under that. */
+        void prepare() {
+            JsonObject c = cur.c();
+            JsonArray lo = c.getAsJsonArray("lo");
+            JsonArray hi = c.getAsJsonArray("hi");
+            origin = new BlockPos(cursor - lo.get(0).getAsInt(), ORIGIN_Y, ORIGIN_Z);
+            cursor += hi.get(0).getAsInt() - lo.get(0).getAsInt() + GAP;
+            BlockPos a = abs(lo);
+            BlockPos b = abs(hi);
+            minX = a.getX();
+            minY = a.getY();
+            minZ = a.getZ();
+            maxX = b.getX();
+            maxY = b.getY();
+            maxZ = b.getZ();
+            for (int cx = (minX - 16) >> 4; cx <= (maxX + 16) >> 4; cx++) {
+                for (int cz = (minZ - 16) >> 4; cz <= (maxZ + 16) >> 4; cz++) {
+                    level.setChunkForced(cx, cz, true);
+                    forced.add(new ChunkPos(cx, cz));
+                }
+            }
+            for (int x = minX - 1; x <= maxX + 1; x++) {
+                for (int z = minZ - 1; z <= maxZ + 1; z++) {
+                    for (int y = minY - 2; y <= maxY + 1; y++) {
+                        BlockState s = y >= origin.getY() ? Blocks.AIR.defaultBlockState()
+                                : y == origin.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState()
+                                        : Blocks.DIRT.defaultBlockState();
+                        level.setBlock(new BlockPos(x, y, z), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                }
+            }
+            killEntities();
+            pat.reset(this);
+            command("time set 1000");
+            command("weather clear");
+            readyAt = serverTick + LOAD_TICKS;
+            state = 1;
+        }
+
+        void killEntities() {
+            for (Entity e : level.getEntities((Entity) null, new AABB(minX - 3, minY - 3, minZ - 3, maxX + 4, maxY + 6,
+                    maxZ + 4), x -> !(x instanceof Player))) {
+                e.discard();
+            }
+        }
+
+        boolean ticking() {
+            for (ChunkPos p : forced) {
+                if (!level.shouldTickBlocksAt(p.pack())) return false;
+            }
+            return level.isPositionEntityTicking(new BlockPos(minX, minY, minZ))
+                    && level.isPositionEntityTicking(new BlockPos(maxX, maxY, maxZ));
+        }
+
+        /** Places the build block by block with updates, fixes shapes, runs the setup, tells each block of its neighbours. */
+        void build(JsonObject c, int settle) {
+            last.clear();
+            for (int x = minX; x <= maxX; x++) {
+                for (int y = minY; y <= maxY; y++) {
+                    for (int z = minZ; z <= maxZ; z++) {
+                        BlockPos p = new BlockPos(x, y, z);
+                        last.put(rel(p), traceState(level.getBlockState(p)));
+                    }
+                }
+            }
+            trace = new Trace();
+            built.clear();
+            buildTick = -settle;
+            t0 = serverTick + settle;
+            lastChange = -settle;
+            lastAt = 0;
+            for (JsonElement e : c.getAsJsonArray("steps")) lastAt = Math.max(lastAt, e.getAsJsonObject().get("at").getAsInt());
+            recording = true;
+            List<BlockPos> placed = new ArrayList<>();
+            for (JsonElement e : c.getAsJsonArray("build")) {
+                JsonArray one = e.getAsJsonArray();
+                BlockPos p = abs(one.get(0).getAsJsonArray());
+                level.setBlock(p, parse(one.get(1).getAsString()), Block.UPDATE_ALL);
+                placed.add(p);
+                built.add(rel(p));
+            }
+            for (BlockPos p : placed) {
+                BlockState s = level.getBlockState(p);
+                BlockState u = Block.updateFromNeighbourShapes(s, level, p);
+                if (u != s) level.setBlock(p, u, Block.UPDATE_ALL);
+            }
+            if (c.has("setup")) {
+                for (JsonElement e : c.getAsJsonArray("setup")) command(sub(e.getAsString()));
+            }
+            for (BlockPos p : placed) level.neighborChanged(p, Blocks.AIR, null);
+        }
+
+        void step(JsonObject st) {
+            String d = st.get("do").getAsString();
+            switch (d) {
+                case "use" -> {
+                    BlockPos p = abs(st.getAsJsonArray("pos"));
+                    Direction face = Direction.byName(st.has("face") ? st.get("face").getAsString() : "up");
+                    // stand two blocks over the used block (a chest counts its openers within reach)
+                    command("tp " + PAT + " " + (p.getX() + 0.5) + " " + (p.getY() + 2) + " " + (p.getZ() + 0.5));
+                    ServerPlayer player = pat.player();
+                    player.setShiftKeyDown(false);
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE, 64));
+                    BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(p)
+                            .add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5)), face, p, false);
+                    player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+                }
+                case "close" -> pat.player().closeContainer();
+                case "place" -> {
+                    BlockPos p = abs(st.getAsJsonArray("pos"));
+                    BlockState s = Block.updateFromNeighbourShapes(parse(st.get("block").getAsString()), level, p);
+                    level.setBlock(p, s, Block.UPDATE_ALL);
+                }
+                case "break" -> level.destroyBlock(abs(st.getAsJsonArray("pos")), false, null, 512);
+                case "cmd" -> command(sub(st.get("cmd").getAsString()));
+                case "step_on", "stand" -> {
+                    BlockPos p = abs(st.getAsJsonArray("pos"));
+                    command("tp " + PAT + " " + (p.getX() + 0.5) + " " + p.getY() + " " + (p.getZ() + 0.5));
+                }
+                case "step_off" -> pat.park(this);
+                case "items" -> {
+                    JsonArray a = st.getAsJsonArray("pos");
+                    int n = st.get("n").getAsInt();
+                    for (int i = 0; i < n; i++) {
+                        command(String.format(Locale.ROOT, "summon item %.4f %.4f %.4f {Item:{id:\"minecraft:stone\","
+                                + "count:1},PickupDelay:32767,Motion:[0.0,0.0,0.0]}", origin.getX() + a.get(0).getAsDouble(),
+                                origin.getY() + a.get(1).getAsDouble(), origin.getZ() + a.get(2).getAsDouble()));
+                    }
+                }
+                case "frame" -> frame(st);
+                case "probe" -> {}
+                default -> throw new IllegalArgumentException("unknown step " + d);
+            }
+        }
+
+        /** Hangs an item frame in the block at {@code pos} (facing away from the block it hangs on), or changes it. */
+        void frame(JsonObject st) {
+            BlockPos p = abs(st.getAsJsonArray("pos"));
+            ItemFrame frame = null;
+            for (ItemFrame one : level.getEntitiesOfClass(ItemFrame.class, new AABB(p).inflate(0.5))) {
+                if (one.getPos().equals(p)) frame = one;
+            }
+            if (frame == null) {
+                frame = new ItemFrame(level, p, Direction.byName(st.get("facing").getAsString()));
+                level.addFreshEntity(frame);
+            }
+            if (st.has("item")) {
+                Identifier id = Identifier.parse(st.get("item").getAsString());
+                frame.setItem(new ItemStack(BuiltInRegistries.ITEM.getValue(id)));
+            }
+            if (st.has("rotation")) frame.setRotation(st.get("rotation").getAsInt());
+        }
+
+        void finish(Trace done) {
+            recording = false;
+            Job job = cur;
+            cur = null;
+            state = 0;
+            killEntities();
+            for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
+            forced.clear();
+            pat.park(this);
+            job.done().accept(done);
+        }
+    }
+
+    // --- the stand-in player ------------------------------------------------------------------------------------------
+
+    /** The spike's stand-in, "Pat": a real player whose client the driver plays (answers keep-alives and teleports). */
+    static final class Pat {
+        private final MinecraftServer server;
+        private final EmbeddedChannel channel;
+
+        Pat(MinecraftServer server, ServerLevel level) {
+            this.server = server;
+            GameProfile profile = new GameProfile(UUIDUtil.createOfflinePlayerUUID(PAT), PAT);
+            CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
+            ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
+            Connection connection = new Connection(PacketFlow.SERVERBOUND);
+            channel = new EmbeddedChannel(connection);
+            server.getPlayerList().placeNewPlayer(connection, player, cookie);
+            player().connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+            player().setGameMode(GameType.CREATIVE);
+            answer();
+        }
+
+        ServerPlayer player() {
+            ServerPlayer player = server.getPlayerList().getPlayerByName(PAT);
+            if (player == null) throw new IllegalStateException("the stand-in " + PAT + " is not online");
+            return player;
+        }
+
+        /** Before a case: no screen open, nothing carried, out of the way over the case's place. */
+        void reset(Driver driver) {
+            ServerPlayer player = player();
+            player.closeContainer();
+            player.getInventory().clearContent();
+            park(driver);
+        }
+
+        void park(Driver driver) {
+            driver.command("tp " + PAT + " " + driver.origin.getX() + " " + (driver.origin.getY() + 40) + " "
+                    + driver.origin.getZ());
+        }
+
+        /** What a client does each tick: its listener's tick, then the answers to what it was sent. */
+        void tick() {
+            ServerPlayer player = player();
+            if (!player.isRemoved()) {
+                if (!player.connection.hasClientLoaded()) {
+                    player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+                }
+                player.connection.tick();
+            }
+            answer();
+        }
+
+        void answer() {
+            channel.flushOutbound();
+            List<Packet<?>> packets = new ArrayList<>();
+            for (Object message = channel.readOutbound(); message != null; message = channel.readOutbound()) {
+                if (message instanceof Packet<?> packet) open(packet, packets);
+            }
+            ServerPlayer player = player();
+            for (Packet<?> packet : packets) {
+                switch (packet) {
+                    case ClientboundKeepAlivePacket k -> player.connection.handleKeepAlive(
+                            new ServerboundKeepAlivePacket(k.getId()));
+                    case ClientboundPlayerPositionPacket p -> player.connection.handleAcceptTeleportPacket(
+                            new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(),
+                                    player.getYRot(), player.getXRot()));
+                    case ClientboundChunkBatchFinishedPacket b -> player.connection.handleChunkBatchReceived(
+                            new ServerboundChunkBatchReceivedPacket(25.0f));
+                    default -> {}
+                }
+            }
+        }
+
+        private static void open(Packet<?> packet, List<Packet<?>> out) {
+            if (packet instanceof ClientboundBundlePacket bundle) {
+                bundle.subPackets().forEach(p -> open(p, out));
+            } else {
+                out.add(packet);
+            }
+        }
+    }
+}

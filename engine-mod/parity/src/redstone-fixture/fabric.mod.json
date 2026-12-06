@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_redstone_parity_fixture",
+  "version": "${version}",
+  "name": "MSM redstone parity fixture",
+  "description": "The project blocks of fixtures/redstone-parity/r18 (the B900 spike's four b900 blocks in the runtime's own format: an emitter, a listener, a crate and a press, ADR 0138 D6) as mod content for msm_runtime, for the parity build's redstoneParity task only (B909); never loaded with the other parity GameTests.",
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "msm_runtime": "*"
+  }
+}

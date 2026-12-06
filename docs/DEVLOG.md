@@ -14525,3 +14525,29 @@ Next:
 **Next**
 - B910 walks: Command blocks tab, `command-blocks-make-chain`, `command-blocks-make-form-start-plate`, `-done`; the row's `command-blocks-row-<c>-start` ("Starts from a pressure plate"), `-try-start`, `-run-step`, `-run-use-0-1-0` ("Stand on the stone pressure plate"), `-run-block-0` `data-lit="true"`, `-run-status`. Lobby tab: `lobby-start-button-place`, `-add`, `-try`, `lobby-start-button-run-*`. Map tab: `game-hub-map-redstone`, `-count`, `-row-<n>-open`, `game-hub-map-add-contraption`.
 - B911: wire `onOpenShowroom` in `App.tsx` (the Map tab's **Add a contraption**); queries "start button", "pressure plate start", "clock that runs a command", "button that starts the round", "redstone in my map"; guide labels: How it starts, Always on, A button, A lever, A pressure plate, A clock, Which clock, Try how it starts, A button that starts the round, Put the button here, Make a lobby building with the button, Try the button, Redstone in your map, Add a contraption.
+## 2026-12-06 — executor — B909 Redstone parity and CI
+
+**What:** `fixtures/redstone-parity/` holds the B900 spike's 86 cases (four R18 cases of project
+blocks among them), three RL9 cases (item frame and shelf readings, the fluid tick phase) and the
+showroom's 25 contraptions (`builds/`, written by `make_builds.ts`), the R18 project blocks
+(`r18/`), the game's traces on 26.3 and 26.4 (`expectations.json`), `record.sh` and a README with
+the in-game checks a GameTest cannot make. `RedstoneParityTest` (parity mod, two GameTests) plays
+every case on the real server and compares it exactly; `-PupdateRedstoneParity` records every
+case twice and fails if the runs differ. The Gradle task `redstoneParity` packs the R18 blocks
+into a fixture jar beside `msm_runtime`. `packages/sim/test/redstone-parity.test.ts` plays the same
+file through the signal engine on both targets' facts. CI's `engine-mod` job runs the GameTest on
+both versions (bounded at 12 minutes). Game: 114 of 114 on each version, no case differing run
+to run. Preview: 96 of 114 on each (all 25 contraptions, the R18 cases, 67 of the spike's 82); the
+18 others named with their cause.
+
+**Decisions:** the R18 blocks stay in the spike's namespace `b900` and runtime format, so the
+harness's spike project plays them; contraptions are placed block by block in template order on a
+grass floor; places sit in one row 48 blocks apart with a wait for ticking chunks; each case
+starts at the daylight phase and at time 1000; `tnt`, `sources` and the tripwire trap compare only
+the blocks the game decides the same every run. RL9 found: a comparator reads a frame only through
+a solid block and facing its way; shelves are read from the back, one bit a filled slot (1, 3,
+7); scheduled block ticks run before fluid ticks in a tick.
+
+**Next:** the engine turns a comparator behind a solid block on with nothing to read
+(`comparator_item_frame`, `item_frame_reading`) — a fix in `packages/sim/src` for its owner; the
+shelf as a comparator source in the engine; the README's in-game checks into HANDOFF.
