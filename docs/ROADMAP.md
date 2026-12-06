@@ -1272,7 +1272,7 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 - [x] B962 Blockloom only: Make with AI's reference, Try it, the Showcase and Home (wave Q3; Opus, medium)
 - [x] B963 Blockloom only: Draw in the app (wave Q3; Opus, medium)
 - [x] B960 Blockloom only: the library's Classic drawer removed, goldens and the examples mirror regenerated (wave Q4; Opus, high)
-- [ ] B947 The Draw dialog: eight variants, picks and Match my picture (wave Q5; Opus, high)
+- [x] B947 The Draw dialog: eight variants, picks and Match my picture (wave Q5; Opus, high)
 - [x] B964 Blockloom only: Settings' block picture style removed (wave Q5; Opus, medium)
 - [ ] B948 e2e, guide (with the Blockloom-only pages), search queries and changelog (wave Q6; Opus and Sonnet)
 - [ ] B949 Close, accepting ADRs 0140 and 0141 (wave Q7; main session)
