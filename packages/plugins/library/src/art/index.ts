@@ -39,6 +39,7 @@ export {
 } from './materials';
 export { clusteredField, type FieldOptions, hashSeed, quantise, rng } from './noise';
 export { colourCount, extractPalette, type PaletteEntry } from './palette';
+export * as quality from './quality/index';
 export {
   COOL_HUE,
   DEFAULT_HUE_SHIFT,

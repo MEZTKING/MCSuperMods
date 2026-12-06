@@ -15178,3 +15178,19 @@ Run times (cached Paper): shard 1 363 s for ten suites, shard 2 347 s; a suite 2
 
 **Next**
 - After the Paper close lands and 1.5.21 is released: B920 alone for the World designer, and B940 with B942 for picture quality, at the same time. Fold B920's report into ADR 0139 and its plan before wave W1.
+
+## 2026-12-06 — executor — B940 the picture checks
+
+**What**
+- New `packages/plugins/library/src/art/quality/` (ADR 0140 D10), pure functions over any RGBA picture (`QualityImage`: MSM's `ArtImage`, a Blockloom result or a decoded PNG): `colours.ts` (`colourCheck`: distinct seen colours, their share of the seen pixels; `toLab`, the OKLab view the other checks share, built on `art/colour.ts` with one conversion per distinct colour), `values.ts` (`valueCheck`: lightness levels 0.01 wide, the largest gap between neighbouring levels, the spread, darkest and lightest), `seam.ts` (`seamCheck`: the inside's mean neighbour distance over the wrapped edges', per direction, capped at 1; 1 tiles seamlessly, the score is the worse direction), `speckle.ts` (`speckleCheck`: the share of seen pixels unlike every seen neighbour of their four, wrapping, beyond OKLab 0.08), `coherence.ts` (`coherenceCheck(top, side)`: the distance between the mean colours and the overlap of 20-bin lightness histograms), `tint.ts` (`tintCheck(image, asked)`: the chroma-weighted mean hue against a colour or a hue; a picture under mean chroma 0.02, as the broken `tint` draws, has no hue and fidelity 0), `index.ts` (all of them and `measureFace`, the four single-face checks together).
+- Exported from the art index as `minecraftArt.quality` (one line), for the report tool and the tests only.
+- New `packages/plugins/library/test/art-quality-checks.test.ts`, 22 tests: a flat face has one colour and level, a checkerboard is all speckle and one large value gap, wrapped clustered noise has a seam score over 0.8, the same noise with a ramp across it has a hard edge (under 0.3), and shifted by half its width (an editor's offset filter) is seamless again; a vertical seam; a single stray pixel; clear neighbours ignored; one material's top and side coherent, a light green top on a dark side apart; the hue asked found, the opposite hue and a black picture caught; each check's median of 100 runs on 16 by 16 under 0.2 ms.
+- Medians measured on the cloud machine: colours 0.02 ms, values 0.04, seam 0.03, speckle 0.07, coherence 0.06, tint 0.05. Library tests 2597 passed (30 s), typecheck, lint and check-deps green.
+
+**Decisions**
+- The seam score is a ratio capped at 1 (inside over edge, a small epsilon on both sides), so flat pictures score 1 and the score falls towards 0 as the wrap shows.
+- Speckle and seam treat clear pixels as absent: only seen neighbours count, so cut-out pictures are not punished for their holes.
+- No thresholds here; the speckle distance (0.08) and the grey chroma (0.02) are parameters and constants the report (B941) can tune.
+
+**Next**
+- B941 builds the report tool and the goldens on `minecraftArt.quality`; B942 can measure its variant distance with these checks once this merges.
