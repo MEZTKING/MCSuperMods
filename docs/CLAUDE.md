@@ -35,7 +35,7 @@ Holds the project's design record: the authoritative design, the delivery plan, 
 
 ## Commands
 
-None. Docs are plain Markdown and not linted. Before finishing, check by hand: 19 H2 headings in DESIGN.md, every `DESIGN.md#<anchor>` link resolves, no emojis, root CLAUDE.md at most 70 lines and scoped ones at most 55.
+None. Docs are plain Markdown and not linted. Before finishing, check by hand: 21 H2 headings in DESIGN.md, every `DESIGN.md#<anchor>` link resolves, no emojis, root CLAUDE.md at most 70 lines and scoped ones at most 55.
 
 ## Read next
 
