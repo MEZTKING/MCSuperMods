@@ -165,6 +165,8 @@ B928 holds the Gradle slot in W3. With the picture quality plan (closed at B949;
 - **Out of scope:** `WorldDesigner.tsx` itself, entry points (B927).
 - **Exit criteria:** undo restores the design byte for byte; the expanded elements lower to the same files as the design did (test); the read-only view refuses edits; app and core tests, typecheck, lint.
 
+- **Added at B925 part 1's merge:** `commands.expandWorldDesign(designId, elements)` in core (one undo step, never merged with the designer's edits; the app maps files to elements, core knows no kinds); pure `world-designer/hand-off-files.ts` (`elementOfFile`, `designFiles`, `planMakeOwn`, merging into an existing `#minecraft:normal` tag and `<ns>:en_us`); the banner file is `studios/worldgen/MadeByDesign.tsx` (`MadeByDesignBanner`, `DesignFileView`); outside the owner list: `ProjectSession.expandWorldDesign`, `world-designer/host.ts` (a small context, in first paint) and its provider in `App.tsx`. See the files is a read-only text view per file, not the detailed Studio. The full app suite timed out on the loaded machine (the affected 8 files pass); the next brief that runs the full suite and check-size covers it. Part 2 (the recogniser's **Open in the World designer**, after B924) goes in `MadeByDesign.tsx` and opens with `useStructureStudioHost()?.openElement(id)`. B929 test ids and guide words: in B925's DEVLOG entry.
+
 ### B927 Where people find it (wave W3; Opus, medium)
 
 - **Purpose:** ADR 0139 D10.
