@@ -75,6 +75,7 @@ function instanceAction(action: InstanceAction): InstanceAction {
   switch (action.kind) {
     case 'test':
     case 'game':
+    case 'plain':
       return action.join === undefined
         ? { kind: action.kind }
         : { kind: action.kind, join: { host: action.join.host, port: action.join.port } };
@@ -128,6 +129,11 @@ function serverRequest(request: LocalServerRequest): LocalServerRequest {
     targetId: request.targetId,
     project: projectFacts(request.project),
     jars: jarsOf(request.jars),
+    // B789: a Paper server and the game's Paper plugin.
+    ...(request.software === undefined ? {} : { software: request.software }),
+    ...(request.plugin === undefined
+      ? {}
+      : { plugin: { fileName: request.plugin.fileName, data: request.plugin.data } }),
   };
 }
 

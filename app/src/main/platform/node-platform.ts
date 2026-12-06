@@ -470,6 +470,8 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     settings,
     msmHome: deps.msmHome,
     cacheDir: downloadsDir,
+    // B789: PaperMC's User-Agent names the app's version.
+    appVersion: async () => (await deps.info()).version,
     ...(testOptions.download === undefined ? {} : { download: testOptions.download }),
     ...(serverOptions.probe === undefined ? {} : { probe: serverOptions.probe }),
     ...(serverOptions.spawnServer === undefined ? {} : { spawnServer: serverOptions.spawnServer }),

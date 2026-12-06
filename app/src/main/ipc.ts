@@ -411,7 +411,8 @@ function planRequest(req: InstancePlanIpc): InstancePlanRequest {
   return {
     targetId: req.targetId,
     action:
-      (action.kind === 'test' || action.kind === 'game') && action.join !== undefined
+      (action.kind === 'test' || action.kind === 'game' || action.kind === 'plain') &&
+      action.join !== undefined
         ? { kind: action.kind, join: { host: action.join.host, port: action.join.port } }
         : action.kind === 'modpack'
           ? { kind: 'modpack', name: action.name, modIds: [...action.modIds] }
@@ -444,6 +445,11 @@ function serverRequest(req: LocalServerIpc): LocalServerRequest {
     targetId: req.targetId,
     project: { ...req.project },
     jars: req.jars.map((jar) => ({ modId: jar.modId, data: jar.data })),
+    // B789: a Paper server and the game's Paper plugin.
+    ...(req.software === undefined ? {} : { software: req.software }),
+    ...(req.plugin === undefined
+      ? {}
+      : { plugin: { fileName: req.plugin.fileName, data: req.plugin.data } }),
   };
 }
 

@@ -82,11 +82,45 @@ export const SERVER_WORDS = {
   detailsFolder: 'Folder',
   detailsJava: 'Java',
   noService: 'Playing with friends is not available here.',
+  detailsSoftware: 'Server software',
+  detailsPlugin: 'Plugin file',
+} as const;
+
+/**
+ * The words of a Paper server (ADR 0134 D7, B789): the choice, the card, the two download hosts
+ * said before the first download (the user's answer to question 1), and joining without mods.
+ */
+export const PAPER_SERVER_WORDS = {
+  choiceLabel: 'Which server',
+  fabric: 'Fabric server',
+  fabricHint: 'Players need your mod and Fabric.',
+  paper: 'Paper server',
+  paperHint: 'Players join without any mods.',
+  title: 'Make a Paper server',
+  made: (name: string): string =>
+    `A Paper server on this computer named ${name}, with your game as a plugin and no mods.`,
+  appOpen:
+    'It runs only while MCSuperMods is open, and it does not start until you accept the Minecraft EULA.',
+  downloads:
+    "MCSuperMods will download the Paper server from papermc.io. Paper then downloads Minecraft's server from Mojang.",
+  untouched: 'Your launcher and its instances are not touched.',
+  make: 'Make the Paper server',
+  noMods: (mcVersion: string): string =>
+    `Your friends need no mods: Minecraft ${mcVersion} on its own joins this server.`,
+  joinHint: 'Opens Minecraft without mods and joins your server.',
+  joinNeedsPlain:
+    'Press Play without mods once first: it makes the instance Minecraft joins your server from. Then press Join again.',
+  software: (build: number | null): string => (build === null ? 'Paper' : `Paper, build ${build}`),
 } as const;
 
 /** The panel's state in words: main's label, with the progress line while busy. */
 export function serverStateWords(status: LocalServerStatus): string {
   return status.progress ?? status.label;
+}
+
+/** The name a Paper server of a mod gets (as main names it). */
+export function paperServerName(namespace: string, mcVersion: string): string {
+  return `MCSuperMods Paper Server ${namespace} (${mcVersion})`;
 }
 
 /** Whether the server in `status` is running or on its way (Stop is offered). */

@@ -11,6 +11,7 @@ import {
   closePlayWithFriends,
   MINECRAFT_EULA_URL,
   openPlayWithFriends,
+  PAPER_SERVER_WORDS,
   PLAY_WITH_FRIENDS_SEARCH,
   playWithFriendsAvailable,
   SERVER_WORDS,
@@ -77,9 +78,17 @@ function stubServer(targetId: string, options: StubOptions = {}) {
     addresses: [],
     logSeq: 0,
   };
-  const serverOf = (owner: string, eula: boolean): LocalServerStatus['server'] => ({
-    folder: `${owner}-26.3`,
-    name: `MCSuperMods Server ${owner} (26.3)`,
+  const serverOf = (
+    owner: string,
+    eula: boolean,
+    software: 'fabric' | 'paper' = 'fabric',
+  ): LocalServerStatus['server'] => ({
+    folder: software === 'paper' ? `${owner}-26.3-paper` : `${owner}-26.3`,
+    name:
+      software === 'paper'
+        ? `MCSuperMods Paper Server ${owner} (26.3)`
+        : `MCSuperMods Server ${owner} (26.3)`,
+    ...(software === 'paper' ? { software } : {}),
     targetId,
     mcVersion: '26.3',
     owner,
@@ -126,9 +135,12 @@ function stubServer(targetId: string, options: StubOptions = {}) {
         message: `${status.server?.name} is running. Stop it first, then try again.`,
       };
     }
+    const software = request.software ?? 'fabric';
     const eula =
-      status.server?.owner === request.project.namespace && status.server.eulaAccepted === true;
-    set({ server: serverOf(request.project.namespace, eula), java, state: 'stopped' });
+      status.server?.owner === request.project.namespace &&
+      (status.server.software ?? 'fabric') === software &&
+      status.server.eulaAccepted === true;
+    set({ server: serverOf(request.project.namespace, eula, software), java, state: 'stopped' });
     return ok();
   });
   const acceptEula = vi.fn(
@@ -147,7 +159,11 @@ function stubServer(targetId: string, options: StubOptions = {}) {
     }
     // Main looks for Java again at every start.
     set({
-      server: serverOf(request.project.namespace, status.server?.eulaAccepted === true),
+      server: serverOf(
+        request.project.namespace,
+        status.server?.eulaAccepted === true,
+        request.software ?? 'fabric',
+      ),
       java,
     });
     if (status.server?.eulaAccepted !== true) {
@@ -638,5 +654,187 @@ describe('the Play menu and the search words', () => {
       expect.arrayContaining(['play with friends', 'server', 'multiplayer']),
     );
     expect(PLAY_WITH_FRIENDS_SEARCH.title.replace(/…$/, '')).toBe(SERVER_WORDS.menu);
+  });
+});
+
+describe('a Paper server (B789)', () => {
+  const PLUGIN = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]);
+  const PAPER = {
+    api: '26.3.build.273-stable',
+    apiVersion: '26.3',
+    minBuild: 273,
+    sha256: 'a'.repeat(64),
+  };
+
+  /** The fake session with a target that has (or lacks) Paper facts and a Paper build. */
+  function paperHost(
+    stub: Stub,
+    options: { paper?: boolean; exports?: boolean; ask?: boolean; existing?: boolean } = {},
+  ) {
+    const f = hostFor(stub, {
+      ...(options.ask === undefined ? {} : { ask: options.ask }),
+      ...(options.existing === undefined ? {} : { existing: options.existing }),
+    });
+    const base = f.session;
+    const buildPaperPlugin = vi.fn(async () =>
+      options.exports === false
+        ? { report: { problems: [] }, fileName: 'demo-1.0.0-paper.jar' }
+        : { report: { problems: [] }, fileName: 'demo-1.0.0-paper.jar', data: PLUGIN },
+    );
+    const session = Object.create(base) as typeof base & {
+      buildPaperPlugin: typeof buildPaperPlugin;
+    };
+    Object.defineProperty(session, 'target', {
+      get: () => ({
+        id: base.target.id,
+        mcVersion: '26.3',
+        ...(options.paper === false ? {} : { paper: PAPER }),
+      }),
+    });
+    session.buildPaperPlugin = buildPaperPlugin;
+    const host: PlayWithFriendsHost = { ...f.host, session };
+    return { ...f, host, buildPaperPlugin };
+  }
+
+  it('offers the choice for a game that exports for Paper and says where Paper comes from', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = paperHost(stub);
+    const { body } = renderPanel(f.host);
+    const user = userEvent.setup();
+    await waitFor(() => expect(view()).toBe('offer'));
+    expect(f.buildPaperPlugin).toHaveBeenCalledTimes(1);
+    const choice = screen.getByTestId('server-software');
+    expect(choice.getAttribute('data-software')).toBe('fabric');
+    expectPlain(body);
+
+    await user.click(screen.getByTestId('server-software-paper'));
+    await waitFor(() =>
+      expect(screen.getByTestId('server-software').getAttribute('data-software')).toBe('paper'),
+    );
+    await waitFor(() => expect(view()).toBe('offer'));
+    const offer = screen.getByTestId('server-offer');
+    expect(offer.textContent).toContain(
+      PAPER_SERVER_WORDS.made('MCSuperMods Paper Server demo (26.3)'),
+    );
+    expect(screen.getByTestId('server-paper-downloads').textContent).toBe(
+      "MCSuperMods will download the Paper server from papermc.io. Paper then downloads Minecraft's server from Mojang.",
+    );
+    expect(screen.getByTestId('server-make').textContent).toBe(PAPER_SERVER_WORDS.make);
+    expect(stub.prepare).not.toHaveBeenCalled();
+    expectPlain(body);
+
+    // Made: the Paper request carries the plugin and no mods.
+    await user.click(screen.getByTestId('server-make'));
+    await waitFor(() => expect(view()).toBe('eula'));
+    const made = stub.prepare.mock.calls[0]?.[0];
+    expect(made).toMatchObject({
+      software: 'paper',
+      jars: [],
+      plugin: { fileName: 'demo-1.0.0-paper.jar', data: PLUGIN },
+      project: { namespace: 'demo', playsWithoutMods: true },
+    });
+    // The EULA step says the two hosts again, before the start that downloads.
+    expect(screen.getByTestId('server-paper-downloads')).toBeTruthy();
+    expectPlain(body);
+
+    await user.click(screen.getByTestId('server-eula-tick'));
+    await user.click(screen.getByTestId('server-start'));
+    await waitFor(() => expect(screen.getByTestId('server-state').textContent).toBe('Running'));
+    expect(stub.start.mock.calls[0]?.[0].software).toBe('paper');
+    expect(screen.getByTestId('server-same-mods').textContent).toBe(
+      PAPER_SERVER_WORDS.noMods('26.3'),
+    );
+    // While it runs, the choice is not offered.
+    expect(screen.queryByTestId('server-software')).toBeNull();
+    expectPlain(body);
+
+    // Join opens the Plain instance: no mods at all.
+    await user.click(screen.getByTestId('server-join'));
+    await waitFor(() => expect(f.launch).toHaveBeenCalledTimes(1));
+    expect(f.launch.mock.calls[0]?.[0]).toEqual({
+      targetId: 'mc-26.3',
+      action: { kind: 'plain', join: { host: '127.0.0.1', port: 25565 } },
+      project: { namespace: 'demo', modId: 'demo', playsWithoutMods: true },
+    });
+
+    // Restart builds the plugin again.
+    await user.click(screen.getByTestId('server-restart'));
+    await waitFor(() => expect(stub.restart).toHaveBeenCalledTimes(1));
+    expect(f.buildPaperPlugin).toHaveBeenCalledTimes(2);
+    expect(stub.restart.mock.calls[0]?.[0].software).toBe('paper');
+  });
+
+  it('asks for the Plain instance when it is not there yet', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = paperHost(stub, { ask: false });
+    f.launch.mockResolvedValueOnce({ ok: false, code: 'not-found', message: 'Not there.' });
+    renderPanel(f.host);
+    const user = userEvent.setup();
+    await waitFor(() => expect(view()).toBe('eula'));
+    await user.click(screen.getByTestId('server-software-paper'));
+    await waitFor(() => expect(stub.prepare.mock.calls.at(-1)?.[0].software).toBe('paper'));
+    await waitFor(() => expect(view()).toBe('eula'));
+    await user.click(screen.getByTestId('server-eula-tick'));
+    await user.click(screen.getByTestId('server-start'));
+    await waitFor(() => expect(screen.getByTestId('server-state').textContent).toBe('Running'));
+    await user.click(screen.getByTestId('server-join'));
+    await waitFor(() =>
+      expect(screen.getByTestId('server-error').textContent).toBe(
+        PAPER_SERVER_WORDS.joinNeedsPlain,
+      ),
+    );
+  });
+
+  it('opens on the Paper server main knows for this mod', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = paperHost(stub, { ask: false });
+    renderPanel(f.host);
+    await waitFor(() => expect(view()).toBe('eula'));
+    await userEvent.setup().click(screen.getByTestId('server-software-paper'));
+    await waitFor(() => expect(stub.prepare.mock.calls.at(-1)?.[0].software).toBe('paper'));
+    cleanup();
+    renderPanel(paperHost(stub, { ask: false }).host);
+    await waitFor(() =>
+      expect(screen.getByTestId('server-software').getAttribute('data-software')).toBe('paper'),
+    );
+  });
+
+  it('offers no choice when the game does not export for Paper or the target has no Paper build', async () => {
+    for (const options of [{ exports: false }, { paper: false }]) {
+      const stub = stubServer('mc-26.3');
+      const f = paperHost(stub, options);
+      renderPanel(f.host);
+      await waitFor(() => expect(view()).toBe('offer'));
+      expect(screen.queryByTestId('server-software')).toBeNull();
+      expect(screen.queryByTestId('server-paper-downloads')).toBeNull();
+      if (options.paper === false) expect(f.buildPaperPlugin).not.toHaveBeenCalled();
+      cleanup();
+    }
+  });
+
+  it('tells its own server apart from the Fabric one of the same mod', () => {
+    const status = {
+      state: 'stopped',
+      label: 'Stopped',
+      server: {
+        folder: 'demo-26.3-paper',
+        name: 'MCSuperMods Paper Server demo (26.3)',
+        software: 'paper',
+        targetId: 'mc-26.3',
+        mcVersion: '26.3',
+        owner: 'demo',
+        port: 25565,
+        eulaAccepted: true,
+        path: '/s',
+      },
+      java: null,
+      progress: null,
+      message: null,
+      addresses: [],
+      logSeq: 0,
+    } as LocalServerStatus;
+    expect(isOwnServer(status, 'demo', 'mc-26.3')).toBe(true);
+    expect(isOwnServer(status, 'demo', 'mc-26.3', 'paper')).toBe(true);
+    expect(isOwnServer(status, 'demo', 'mc-26.3', 'fabric')).toBe(false);
   });
 });

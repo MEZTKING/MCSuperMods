@@ -1672,7 +1672,7 @@ const serverAddress = z
 const instanceAction = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('test'), join: serverAddress.optional() }).strict(),
   z.object({ kind: z.literal('game'), join: serverAddress.optional() }).strict(),
-  z.object({ kind: z.literal('plain') }).strict(),
+  z.object({ kind: z.literal('plain'), join: serverAddress.optional() }).strict(),
   z
     .object({
       kind: z.literal('modpack'),
@@ -1725,6 +1725,8 @@ const instanceFailure = z
       'port-taken',
       'download-failed',
       'launcher-changed',
+      'no-paper',
+      'not-for-paper',
       'failed',
     ]),
     message: z.string().max(4096),
@@ -1773,6 +1775,13 @@ const instanceLaunchResult = z.union([
     .strict(),
   instanceFailure,
 ]);
+const localServerSoftware = z.enum(['fabric', 'paper']);
+/** A Paper plugin's file name in `plugins/` (main checks it again). */
+const paperPluginFile = z
+  .string()
+  .min(5)
+  .max(255)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._+-]*\.jar$/);
 const localServerState = z.enum([
   'stopped',
   'preparing',
@@ -1793,6 +1802,7 @@ export const localServerStatusSchema = z
       .object({
         folder: worldDir,
         name: z.string().min(1).max(255),
+        software: localServerSoftware.optional(),
         targetId,
         mcVersion: shortVersion,
         owner: z.string().min(1).max(256),
@@ -1821,7 +1831,13 @@ const localServerResult = z.union([
   instanceFailure,
 ]);
 const localServerRequest = z
-  .object({ targetId, project: instanceProject, jars: instanceJars })
+  .object({
+    targetId,
+    project: instanceProject,
+    jars: instanceJars,
+    software: localServerSoftware.optional(),
+    plugin: z.object({ fileName: paperPluginFile, data: bytes }).strict().optional(),
+  })
   .strict();
 
 // ---- Try it's worlds (ADR 0087), read-only. ----

@@ -1135,8 +1135,11 @@ export type InstanceAction =
   | { kind: 'test'; join?: InstanceServerAddress }
   /** Play my game: the game world in the test instance. */
   | { kind: 'game'; join?: InstanceServerAddress }
-  /** A game that plays without mods, in the Plain instance (its world: {@link InstancePlainRequest}). */
-  | { kind: 'plain' }
+  /**
+   * A game that plays without mods, in the Plain instance (its world:
+   * {@link InstancePlainRequest}), or joining a server without mods (a local Paper server, B789).
+   */
+  | { kind: 'plain'; join?: InstanceServerAddress }
   /** Test a modpack in its own instance (its Modrinth mods: B767). */
   | { kind: 'modpack'; name: string; modIds: string[] }
   /** Open an exported map (its world: {@link InstanceOpenMapRequest}, B767). */
@@ -1229,6 +1232,10 @@ export type InstanceFailureCode =
   | 'download-failed'
   /** The Fabric server launcher in the folder or cache changed since its first download. */
   | 'launcher-changed'
+  /** The target has no Paper build, so it has no Paper server (ADR 0134 D1, B789). */
+  | 'no-paper'
+  /** The game does not export as a Paper plugin, so it has no Paper server (B789). */
+  | 'not-for-paper'
   /** Anything else; `message` says what. */
   | 'failed';
 
@@ -1410,12 +1417,29 @@ export type LocalServerState =
   | 'port-taken'
   | 'crashed';
 
+/** The server software of a local server: Fabric's, or Paper (ADR 0134 D7, B789). */
+export type LocalServerSoftware = 'fabric' | 'paper';
+
+/** The game's Paper plugin the renderer built (the `paper-plugin` exporter's jar). */
+export interface LocalServerPlugin {
+  /** Its file name in `plugins/` (`paperPluginFileName`). */
+  fileName: string;
+  data: Uint8Array;
+}
+
 /** What `localServer.prepare`, `start` and `restart` take. */
 export interface LocalServerRequest {
   targetId: string;
   project: InstanceProjectFacts;
-  /** The content jars (none for a game that plays without mods). */
+  /** The content jars (none for a game that plays without mods, nor for Paper). */
   jars: InstanceJar[];
+  /**
+   * The server software (default `fabric`). A Paper server runs the target's pinned Paper build
+   * with {@link plugin} and no mods; players join it without mods (B789).
+   */
+  software?: LocalServerSoftware;
+  /** The game's Paper plugin; needed when `software` is `paper`. */
+  plugin?: LocalServerPlugin;
 }
 
 /** The user's acceptance of the Minecraft EULA, from their own tick (ADR 0133 D8). */
@@ -1435,6 +1459,8 @@ export interface LocalServerStatus {
     folder: string;
     /** The name shown. */
     name: string;
+    /** The server software (`fabric` when left out). */
+    software?: LocalServerSoftware;
     targetId: string;
     mcVersion: string;
     owner: string;
@@ -1470,12 +1496,16 @@ export interface LocalServerPlatform {
   status(): Promise<LocalServerStatus>;
   /**
    * Makes or updates the server folder (downloads the Fabric server launcher once, with
-   * progress in the status) and looks for Java. Only while no server runs.
+   * progress in the status; a Paper server downloads nothing here) and looks for Java. Only
+   * while no server runs.
    */
   prepare(request: LocalServerRequest): Promise<LocalServerResult>;
   /** Records the user's tick on the EULA for one server folder. Only while it is stopped. */
   acceptEula(folder: string, acceptance: LocalServerEulaAcceptance): Promise<LocalServerResult>;
-  /** Prepares, checks the port and starts the server. A second start while one runs is refused. */
+  /**
+   * Prepares, checks the port and starts the server. A second start while one runs is refused.
+   * A Paper server downloads its pinned build from PaperMC here, once, only after the EULA tick.
+   */
   start(request: LocalServerRequest): Promise<LocalServerResult>;
   /** Writes `stop` to the server and ends it after a time-out. */
   stop(): Promise<LocalServerResult>;

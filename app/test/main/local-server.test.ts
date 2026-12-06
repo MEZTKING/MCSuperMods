@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, normalize, relative, sep } from 'node:path';
 import type { Downloader, InstallFileSystem, RecipeTargetFacts } from '@msm/interop';
 import { createNodeInstallFileSystem } from '@msm/interop/node';
+import type { PaperFacts } from '@msm/plugin-api';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { registerLocalServerEvents } from '../../src/main/ipc';
@@ -81,6 +82,9 @@ function makeService(
     mode?: 'normal' | 'deaf' | 'port-taken' | 'port-taken-slow';
     java?: boolean;
     stopMs?: number;
+    /** The target's Paper facts (none when left out). */
+    paper?: PaperFacts;
+    paperDownload?: Downloader;
   } = {},
 ): LocalServerService {
   const created = createLocalServerService({
@@ -96,6 +100,8 @@ function makeService(
     cacheDir,
     download,
     targetFacts: () => FACTS,
+    paperFacts: () => options.paper,
+    ...(options.paperDownload === undefined ? {} : { paperDownload: options.paperDownload }),
     probe: async () => null,
     spawnServer: async (command) => {
       spawned.push({ program: command.program, args: [...command.args], cwd: command.cwd });
@@ -564,5 +570,154 @@ describe('local server: helpers', () => {
     expect(
       isLocalServerStatusPayload({ state: 'running', label: 'x', logSeq: -1, addresses: [] }),
     ).toBe(false);
+  });
+});
+
+describe('local server: Paper (B789)', () => {
+  const PAPER_JAR = zipSync({ 'META-INF/MANIFEST.MF': strToU8('Main-Class: paperclip\n') });
+  const PAPER_SHA = createHash('sha256').update(PAPER_JAR).digest('hex');
+  const PLUGIN = zipSync({ 'paper-plugin.yml': strToU8('name: "ruby"\n') });
+  const PAPER: PaperFacts = {
+    api: '9.9.build.273-stable',
+    apiVersion: '9.9',
+    minBuild: 273,
+    sha256: PAPER_SHA,
+  };
+  const BUILD_URL = `https://fill.papermc.io/v3/projects/paper/versions/${VERSION}/builds/273`;
+  const JAR_URL = `https://fill-data.papermc.io/v1/objects/${PAPER_SHA}/paper-273.jar`;
+  let paperCalls: string[];
+
+  const record = (sha = PAPER_SHA) =>
+    strToU8(
+      JSON.stringify({
+        id: 273,
+        channel: 'STABLE',
+        downloads: {
+          'server:default': {
+            name: 'paper-273.jar',
+            checksums: { sha256: sha },
+            size: PAPER_JAR.length,
+            url: JAR_URL,
+          },
+        },
+      }),
+    );
+
+  function paperService(options: { recordSha?: string; jar?: Uint8Array; paper?: boolean } = {}) {
+    paperCalls = [];
+    return makeService({
+      ...(options.paper === false ? {} : { paper: PAPER }),
+      paperDownload: async (url) => {
+        paperCalls.push(url);
+        if (url === BUILD_URL) return record(options.recordSha);
+        if (url === JAR_URL) return options.jar ?? PAPER_JAR;
+        throw new Error(`HTTP 404 for ${url}`);
+      },
+    });
+  }
+
+  const paperRequest = (overrides: Partial<LocalServerRequest> = {}): LocalServerRequest => ({
+    targetId: 'mc-test',
+    project: { namespace: 'ruby', modId: 'ruby', playsWithoutMods: true },
+    jars: [],
+    software: 'paper',
+    plugin: { fileName: 'ruby-1.0.0-paper.jar', data: PLUGIN },
+    ...overrides,
+  });
+
+  const PAPER_FOLDER = `ruby-${VERSION}-paper`;
+
+  it('makes the folder with the plugin and no mods, and downloads nothing before the start', async () => {
+    service = paperService();
+    const prepared = await service.prepare(paperRequest());
+    if (!prepared.ok) throw new Error(prepared.message);
+    expect(localServerStatusSchema.safeParse(prepared.status).success).toBe(true);
+    expect(prepared.status.server).toMatchObject({
+      folder: PAPER_FOLDER,
+      name: `MCSuperMods Paper Server ruby (${VERSION})`,
+      software: 'paper',
+    });
+    const dir = prepared.status.server?.path as string;
+    expect(await readdir(join(dir, 'plugins'))).toEqual(
+      expect.arrayContaining(['ruby-1.0.0-paper.jar', 'bStats']),
+    );
+    await expect(stat(join(dir, 'mods'))).rejects.toThrow();
+    expect(paperCalls).toEqual([]);
+    expect(downloads).toEqual([]);
+
+    // A start before the EULA tick downloads nothing either.
+    expect(await service.start(paperRequest())).toMatchObject({ ok: false, code: 'eula-needed' });
+    expect(paperCalls).toEqual([]);
+    expect(spawned).toEqual([]);
+  });
+
+  it('downloads the pinned build after the tick, checks it, runs it from the cache, and asks nothing the second time', async () => {
+    service = paperService();
+    await service.prepare(paperRequest());
+    await service.acceptEula(PAPER_FOLDER, accept);
+    const started = await service.start(paperRequest());
+    if (!started.ok) throw new Error(started.message);
+    expect(paperCalls).toEqual([BUILD_URL, JAR_URL]);
+    const jarPath = join(cacheDir, 'paper-server', PAPER_SHA, 'paper.jar');
+    expect(await readFile(jarPath)).toEqual(Buffer.from(PAPER_JAR));
+    const [command] = spawned;
+    expect(command?.args).toEqual([
+      '-Xmx2048M',
+      `-DbundlerRepoDir=${join(cacheDir, 'paper-server', PAPER_SHA)}`,
+      '-jar',
+      jarPath,
+      '--nogui',
+    ]);
+    expect(command?.cwd).toBe(join(msmHome, 'servers', PAPER_FOLDER));
+    await waitFor((status) => status.state === 'running');
+    expect((await service.stop()).ok).toBe(true);
+    await waitFor((status) => status.state === 'stopped');
+
+    const again = await service.start(paperRequest());
+    expect(again.ok).toBe(true);
+    expect(paperCalls).toEqual([BUILD_URL, JAR_URL]);
+    await waitFor((status) => status.state === 'running');
+  });
+
+  it('refuses a build whose checksum is not the target’s, in words, and starts nothing', async () => {
+    service = paperService({ jar: zipSync({ 'other.txt': strToU8('not paper') }) });
+    await service.prepare(paperRequest());
+    await service.acceptEula(PAPER_FOLDER, accept);
+    const refused = await service.start(paperRequest());
+    expect(refused).toMatchObject({
+      ok: false,
+      code: 'download-failed',
+      message:
+        'The Paper server PaperMC offers as build 273 is not the one MCSuperMods expects, so it was not used. Nothing was changed.',
+    });
+    expect(spawned).toEqual([]);
+    await expect(stat(join(cacheDir, 'paper-server', PAPER_SHA, 'paper.jar'))).rejects.toThrow();
+  });
+
+  it('says plainly that a target without a Paper build has no Paper server, and writes nothing', async () => {
+    service = paperService({ paper: false });
+    const refused = await service.prepare(paperRequest());
+    expect(refused).toMatchObject({ ok: false, code: 'no-paper' });
+    if (!refused.ok) expect(refused.message).toMatch(/^There is no Paper server for Minecraft/);
+    await expect(stat(join(msmHome, 'servers'))).rejects.toThrow();
+    expect(paperCalls).toEqual([]);
+  });
+
+  it('says plainly that a game refused for Paper has no Paper server', async () => {
+    service = paperService();
+    const { plugin: _plugin, ...withoutPlugin } = paperRequest();
+    const refused = await service.prepare(withoutPlugin);
+    expect(refused).toMatchObject({ ok: false, code: 'not-for-paper' });
+    if (!refused.ok) expect(refused.message).toMatch(/does not work on a Paper server/);
+    expect(paperCalls).toEqual([]);
+  });
+
+  it('checks a Paper request over IPC', () => {
+    const schema = ipcContract[InvokeChannels.localServerStart].request;
+    expect(schema.safeParse(paperRequest()).success).toBe(true);
+    expect(
+      schema.safeParse(paperRequest({ plugin: { fileName: '../x.jar', data: PLUGIN } })).success,
+    ).toBe(false);
+    expect(schema.safeParse({ ...paperRequest(), software: 'spigot' }).success).toBe(false);
   });
 });

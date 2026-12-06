@@ -377,12 +377,28 @@ const LOG_STATES: readonly (readonly [RegExp, ServerLogState])[] = [
   [/(?:^|\]: )This crash report has been saved to:/, 'crashed'],
   [/(?:^|\]: )Stopping server\s*$/, 'stopping'],
   [/^(?:Downloading Minecraft server|Installing Fabric Loader)\b/, 'downloading'],
+  // Paper's launcher (paperclip) on its first start: Mojang's server jar, then the patches.
+  [/^(?:Downloading mojang_\S+\.jar|Applying patches)\s*$/, 'downloading'],
 ];
 
-/** The state a server log line announces, or `null` for any other line. */
+/**
+ * A log line without ANSI colour and style codes (Paper colours its console even into a pipe,
+ * B787).
+ */
+export function plainLogLine(line: string): string {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character starts every code
+  return line.includes('\u001b') ? line.replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '') : line;
+}
+
+/**
+ * The state a server log line announces, or `null` for any other line. The same lines serve
+ * Fabric's and Paper's servers (Paper keeps the game's `Done (`, EULA and port lines, B789);
+ * colour codes are ignored.
+ */
 export function serverLogState(line: string): ServerLogState | null {
+  const plain = plainLogLine(line);
   for (const [pattern, state] of LOG_STATES) {
-    if (pattern.test(line)) return state;
+    if (pattern.test(plain)) return state;
   }
   return null;
 }

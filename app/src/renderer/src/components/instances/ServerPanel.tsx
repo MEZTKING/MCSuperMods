@@ -20,6 +20,14 @@
  * The state comes from main's pushes (`localServer.onStatus`); the panel keeps nothing of its own
  * beyond the built jar and the tick. Closing the panel leaves the server running.
  *
+ * **A Paper server** (ADR 0134 D7, B789): for a game that exports as a Paper plugin (the
+ * session's `buildPaperPlugin` gives its jar) on a target with a Paper build, the card, the EULA
+ * step and the stopped panel offer the choice **Fabric server** or **Paper server**. The Paper
+ * server runs the game as a plugin with no mods; its card and EULA step say before the first
+ * download that Paper comes from papermc.io and Minecraft's server from Mojang (the download
+ * itself waits for the start after the tick, in main), and **Join** opens the Plain instance,
+ * with no mods at all.
+ *
  * @packageDocumentation
  */
 
@@ -40,6 +48,7 @@ import type {
   InstancesPlatform,
   LocalServerPlatform,
   LocalServerRequest,
+  LocalServerSoftware,
   LocalServerStatus,
 } from '../../../../shared/platform';
 import { flushPendingEdits } from '../../session/pending-edits';
@@ -50,14 +59,36 @@ import { userFacingExportProblems } from '../../studios/export-state';
 import { Button } from '../ui/Button';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
 import { MoreOptions } from '../ui/MoreOptions';
-import { MINECRAFT_EULA_URL, SERVER_WORDS, serverLive, serverStateWords } from './server-words';
+import {
+  MINECRAFT_EULA_URL,
+  PAPER_SERVER_WORDS,
+  paperServerName,
+  SERVER_WORDS,
+  serverLive,
+  serverStateWords,
+} from './server-words';
 import { loaderWords, makeLabel, plainSentence } from './words';
 
-/** The session calls Play with friends uses; a {@link ProjectSession} has them all. */
+/**
+ * What building the game's Paper plugin answers (B788 part 2's session method, through
+ * `import('@msm/exporters/paper-plugin')`): the report, the jar's file name in `plugins/` and,
+ * when nothing refused it, its bytes.
+ */
+export interface PaperPluginBuild {
+  report: { problems: readonly Problem[] };
+  fileName: string;
+  data?: Uint8Array;
+}
+
+/**
+ * The session calls Play with friends uses; a {@link ProjectSession} has them all, and
+ * `buildPaperPlugin` once Export as a Paper plugin is there (without it, no Paper server is
+ * offered).
+ */
 export type ServerPanelSession = Pick<
   ProjectSession,
   'snapshot' | 'target' | 'save' | 'buildContentJar'
->;
+> & { buildPaperPlugin?(): Promise<PaperPluginBuild> };
 
 /** What the panel needs from the app. */
 export interface PlayWithFriendsHost {
@@ -98,6 +129,8 @@ interface Built {
   namespace: string;
   modId: string;
   jar: Uint8Array;
+  /** The game's Paper plugin, when it exports for Paper and the target has a Paper build. */
+  plugin: { fileName: string; data: Uint8Array } | null;
 }
 
 /** What the panel shows. */
@@ -122,16 +155,21 @@ const THIS_COMPUTER = '127.0.0.1';
 /** How many log lines the panel keeps (main keeps more). */
 const LOG_LINES = 500;
 
-/** Whether `status` is about this mod's server on this target. */
+/**
+ * Whether `status` is about this mod's server on this target (and of `software`, when given:
+ * a mod can have a Fabric and a Paper server).
+ */
 export function isOwnServer(
   status: LocalServerStatus | null,
   namespace: string,
   targetId: string,
+  software?: LocalServerSoftware,
 ): boolean {
   return (
     status?.server != null &&
     status.server.owner === namespace &&
-    status.server.targetId === targetId
+    status.server.targetId === targetId &&
+    (software === undefined || (status.server.software ?? 'fabric') === software)
   );
 }
 
@@ -145,12 +183,22 @@ function viewFor(status: LocalServerStatus): View {
 }
 
 /** The details under More options: names, versions, files, addresses and folders. */
-function ServerDetails(props: { plan: InstancePlan | null; status: LocalServerStatus | null }) {
-  const { plan, status } = props;
+function ServerDetails(props: {
+  plan: InstancePlan | null;
+  status: LocalServerStatus | null;
+  paper: { name: string; mcVersion: string; build: number | null; fileName: string } | null;
+}) {
+  const { status, paper } = props;
+  const plan = paper === null ? props.plan : null;
   const rows: [string, string][] = [];
   const recipe = plan?.recipe ?? null;
-  const name = status?.server?.name ?? recipe?.place.name ?? null;
+  const name = status?.server?.name ?? recipe?.place.name ?? paper?.name ?? null;
   if (name !== null) rows.push([SERVER_WORDS.detailsName, name]);
+  if (paper !== null) {
+    rows.push([SERVER_WORDS.detailsMinecraft, paper.mcVersion]);
+    rows.push([SERVER_WORDS.detailsSoftware, PAPER_SERVER_WORDS.software(paper.build)]);
+    rows.push([SERVER_WORDS.detailsPlugin, paper.fileName]);
+  }
   if (recipe !== null) {
     rows.push([SERVER_WORDS.detailsMinecraft, recipe.mcVersion]);
     rows.push([SERVER_WORDS.detailsLoader, loaderWords(recipe.loader)]);
@@ -226,6 +274,9 @@ export default function ServerPanel(props: ServerPanelProps) {
   const [plan, setPlan] = useState<InstancePlan | null>(null);
   const [status, setStatus] = useState<LocalServerStatus | null>(null);
   const [log, setLog] = useState<string[]>([]);
+  const [software, setSoftware] = useState<LocalServerSoftware>('fabric');
+  const softwareRef = useRef<LocalServerSoftware>('fabric');
+  const [paperOffered, setPaperOffered] = useState(false);
   const built = useRef<Built | null>(null);
   const mounted = useRef(true);
   const logNext = useRef(0);
@@ -234,6 +285,7 @@ export default function ServerPanel(props: ServerPanelProps) {
   const logSeen = useRef(0);
   const content = useRef<HTMLDivElement>(null);
   const tickId = useId();
+  const choiceId = useId();
 
   useEffect(() => {
     mounted.current = true;
@@ -271,17 +323,37 @@ export default function ServerPanel(props: ServerPanelProps) {
       }
       return null;
     }
-    const next = { namespace, modId: result.modId, jar: result.data };
+    // B789: the game's Paper plugin, when the target has a Paper build and the game exports for
+    // Paper (a refusal only means no Paper server is offered).
+    let plugin: Built['plugin'] = null;
+    if (session.target.paper !== undefined && session.buildPaperPlugin !== undefined) {
+      try {
+        const paper = await session.buildPaperPlugin();
+        if (paper.data !== undefined) plugin = { fileName: paper.fileName, data: paper.data };
+      } catch {
+        // Not offered.
+      }
+    }
+    const next = { namespace, modId: result.modId, jar: result.data, plugin };
     built.current = next;
+    if (mounted.current) setPaperOffered(plugin !== null);
     return next;
   }, [host]);
 
   const requestOf = useCallback(
-    (mod: Built): LocalServerRequest => ({
-      targetId: host?.session.target.id ?? '',
-      project: factsOf(mod),
-      jars: [{ modId: mod.modId, data: mod.jar }],
-    }),
+    (mod: Built): LocalServerRequest => {
+      const targetId = host?.session.target.id ?? '';
+      if (softwareRef.current === 'paper' && mod.plugin !== null) {
+        return {
+          targetId,
+          project: { ...factsOf(mod), playsWithoutMods: true },
+          jars: [],
+          software: 'paper',
+          plugin: { fileName: mod.plugin.fileName, data: mod.plugin.data },
+        };
+      }
+      return { targetId, project: factsOf(mod), jars: [{ modId: mod.modId, data: mod.jar }] };
+    },
     [host],
   );
 
@@ -310,6 +382,51 @@ export default function ServerPanel(props: ServerPanelProps) {
     [host, requestOf],
   );
 
+  /**
+   * Reads main's plan and status for the built mod, then shows the step that comes next. With
+   * `chosen` `null` (opening), the server software is the one of this mod's server main knows,
+   * else Fabric; a choice made in the panel passes it.
+   */
+  const settle = useCallback(
+    async (mod: Built, chosen: LocalServerSoftware | null): Promise<void> => {
+      if (host === null) return;
+      const targetId = host.session.target.id;
+      const [planned, now] = await Promise.all([
+        host.instances.plan({ targetId, action: { kind: 'server' }, project: factsOf(mod) }),
+        host.localServer.status(),
+      ]);
+      if (!mounted.current) return;
+      setStatus(now);
+      let next: LocalServerSoftware = chosen ?? 'fabric';
+      if (chosen === null && isOwnServer(now, mod.namespace, targetId, 'paper')) next = 'paper';
+      if (mod.plugin === null) next = 'fabric';
+      softwareRef.current = next;
+      setSoftware(next);
+      if (!planned.ok) {
+        setView({ kind: 'failed', text: planned.message });
+        return;
+      }
+      setPlan(planned);
+      if (isOwnServer(now, mod.namespace, targetId, next)) {
+        setView(viewFor(now));
+        return;
+      }
+      if (now.server !== null && serverLive(now)) {
+        setView({ kind: 'panel' });
+        return;
+      }
+      // A Paper server main has not made yet is offered on its own card when the plan asks.
+      const existing = next === 'fabric' ? planned.existing !== null : false;
+      if (!existing && planned.ask) {
+        setView({ kind: 'offer' });
+        return;
+      }
+      const failed = await prepare(mod);
+      if (failed !== null && mounted.current) setView({ kind: 'failed', text: failed });
+    },
+    [host, prepare],
+  );
+
   /** Opening: save and build, read main's plan and status, then the step that comes next. */
   const open = useCallback(async (): Promise<void> => {
     if (host === null) return;
@@ -323,41 +440,23 @@ export default function ServerPanel(props: ServerPanelProps) {
         return;
       }
       setBusy(SERVER_WORDS.looking);
-      const [planned, now] = await Promise.all([
-        host.instances.plan({
-          targetId: host.session.target.id,
-          action: { kind: 'server' },
-          project: factsOf(mod),
-        }),
-        host.localServer.status(),
-      ]);
-      if (!mounted.current) return;
-      setStatus(now);
-      if (!planned.ok) {
-        setView({ kind: 'failed', text: planned.message });
-        return;
-      }
-      setPlan(planned);
-      if (isOwnServer(now, mod.namespace, host.session.target.id)) {
-        setView(viewFor(now));
-        return;
-      }
-      if (now.server !== null && serverLive(now)) {
-        setView({ kind: 'panel' });
-        return;
-      }
-      if (planned.existing === null && planned.ask) {
-        setView({ kind: 'offer' });
-        return;
-      }
-      const failed = await prepare(mod);
-      if (failed !== null && mounted.current) setView({ kind: 'failed', text: failed });
+      await settle(mod, null);
     } catch (caught) {
       if (mounted.current) setView({ kind: 'failed', text: messageOf(caught) });
     } finally {
       if (mounted.current) setBusy(null);
     }
-  }, [host, build, prepare]);
+  }, [host, build, settle]);
+
+  /** The user's choice of server software: main's plan and status for it. */
+  const onChoose = (next: LocalServerSoftware): void => {
+    const mod = built.current;
+    if (mod === null || next === softwareRef.current || busy !== null) return;
+    softwareRef.current = next;
+    setSoftware(next);
+    setTicked(false);
+    void step(SERVER_WORDS.looking, () => settle(mod, next));
+  };
 
   // Once per opening (`open` is the same for the panel's life: its host never changes).
   useEffect(() => {
@@ -408,7 +507,10 @@ export default function ServerPanel(props: ServerPanelProps) {
 
   const namespace = built.current?.namespace ?? null;
   const targetId = host?.session.target.id ?? '';
-  const own = namespace !== null && isOwnServer(status, namespace, targetId);
+  const own = namespace !== null && isOwnServer(status, namespace, targetId, software);
+  const paper = software === 'paper';
+  const paperFacts = host?.session.target.paper;
+  const mcVersion = host?.session.target.mcVersion ?? '';
 
   // A server that stops for the EULA goes back to the tick.
   useEffect(() => {
@@ -530,14 +632,26 @@ export default function ServerPanel(props: ServerPanelProps) {
     const port = status?.server?.port;
     if (host === null || mod === null || port === undefined) return;
     void step(SERVER_WORDS.joining, async () => {
-      const launched = await host.instances.launch({
-        targetId,
-        action: { kind: 'test', join: { host: THIS_COMPUTER, port } },
-        project: factsOf(mod),
-      });
+      const join = { host: THIS_COMPUTER, port };
+      // A Paper server is joined from the Plain instance: no mods at all (B789).
+      const launched = await host.instances.launch(
+        paper
+          ? {
+              targetId,
+              action: { kind: 'plain', join },
+              project: { ...factsOf(mod), playsWithoutMods: true },
+            }
+          : { targetId, action: { kind: 'test', join }, project: factsOf(mod) },
+      );
       if (!mounted.current) return;
       if (!launched.ok) {
-        setError(launched.code === 'not-found' ? SERVER_WORDS.joinNeedsTest : launched.message);
+        setError(
+          launched.code === 'not-found'
+            ? paper
+              ? PAPER_SERVER_WORDS.joinNeedsPlain
+              : SERVER_WORDS.joinNeedsTest
+            : launched.message,
+        );
         return;
       }
       const text = launched.launched ? SERVER_WORDS.joined : (launched.note ?? SERVER_WORDS.joined);
@@ -588,6 +702,15 @@ export default function ServerPanel(props: ServerPanelProps) {
     !live &&
     status.server?.eulaAccepted === true &&
     status.state !== 'eula-needed';
+  const paperName = paperServerName(namespace ?? '', mcVersion);
+  // The choice is offered only for a game that exports for Paper, while this mod's server is not
+  // running (B789).
+  const showChoice =
+    paperOffered &&
+    paperFacts !== undefined &&
+    (view.kind === 'offer' || view.kind === 'eula' || view.kind === 'panel') &&
+    !(own && live) &&
+    otherName === null;
 
   return (
     <Shell onClose={close} content={content} busy={busy !== null} view={view.kind}>
@@ -606,7 +729,49 @@ export default function ServerPanel(props: ServerPanelProps) {
         </p>
       )}
 
-      {view.kind === 'offer' && plan !== null && (
+      {showChoice && (
+        <fieldset
+          className="m-0 flex flex-col gap-1 border-0 p-0 text-sm"
+          data-testid="server-software"
+          data-software={software}
+        >
+          <legend className="mb-1 p-0 font-medium">{PAPER_SERVER_WORDS.choiceLabel}</legend>
+          {(['fabric', 'paper'] as const).map((value) => (
+            <div key={value} className="flex items-start gap-1.5">
+              <input
+                id={`${choiceId}-${value}`}
+                type="radio"
+                name={choiceId}
+                className="mt-1"
+                data-testid={`server-software-${value}`}
+                checked={software === value}
+                disabled={busy !== null}
+                aria-describedby={`${choiceId}-${value}-hint`}
+                onChange={() => onChoose(value)}
+              />
+              <span className="flex flex-col">
+                <label htmlFor={`${choiceId}-${value}`}>{PAPER_SERVER_WORDS[value]}</label>
+                <span id={`${choiceId}-${value}-hint`} className="text-xs text-muted">
+                  {value === 'paper' ? PAPER_SERVER_WORDS.paperHint : PAPER_SERVER_WORDS.fabricHint}
+                </span>
+              </span>
+            </div>
+          ))}
+        </fieldset>
+      )}
+
+      {view.kind === 'offer' && paper && (
+        <section className="flex flex-col gap-1 text-sm" data-testid="server-offer">
+          <h3 className="m-0 text-sm font-semibold">{PAPER_SERVER_WORDS.title}</h3>
+          <p className="m-0">{PAPER_SERVER_WORDS.made(paperName)}</p>
+          <p className="m-0">{PAPER_SERVER_WORDS.appOpen}</p>
+          <p className="m-0" data-testid="server-paper-downloads">
+            {PAPER_SERVER_WORDS.downloads}
+          </p>
+          <p className="m-0">{PAPER_SERVER_WORDS.untouched}</p>
+        </section>
+      )}
+      {view.kind === 'offer' && !paper && plan !== null && (
         <section className="flex flex-col gap-1 text-sm" data-testid="server-offer">
           <h3 className="m-0 text-sm font-semibold">{plan.title}</h3>
           {plan.sentences.map((sentence) => (
@@ -620,6 +785,11 @@ export default function ServerPanel(props: ServerPanelProps) {
       {view.kind === 'eula' && (
         <section className="flex flex-col gap-2 text-sm" data-testid="server-eula">
           <JavaLine status={status} />
+          {paper && (
+            <p className="m-0" data-testid="server-paper-downloads">
+              {PAPER_SERVER_WORDS.downloads}
+            </p>
+          )}
           <p className="m-0">{SERVER_WORDS.eulaIntro}</p>
           <p className="m-0">
             <a
@@ -688,7 +858,9 @@ export default function ServerPanel(props: ServerPanelProps) {
                   </Button>
                 </div>
               )}
-              <p className="m-0">{SERVER_WORDS.sameMods}</p>
+              <p className="m-0" data-testid="server-same-mods">
+                {paper ? PAPER_SERVER_WORDS.noMods(mcVersion) : SERVER_WORDS.sameMods}
+              </p>
               <p className="m-0" data-testid="server-outside">
                 {SERVER_WORDS.outside}
               </p>
@@ -727,7 +899,20 @@ export default function ServerPanel(props: ServerPanelProps) {
 
       {view.kind !== 'loading' && view.kind !== 'failed' && (
         <MoreOptions storageKey="server-panel">
-          <ServerDetails plan={plan} status={status} />
+          <ServerDetails
+            plan={plan}
+            status={status}
+            paper={
+              paper && built.current?.plugin != null
+                ? {
+                    name: paperName,
+                    mcVersion,
+                    build: paperFacts?.minBuild ?? null,
+                    fileName: built.current.plugin.fileName,
+                  }
+                : null
+            }
+          />
         </MoreOptions>
       )}
       {view.kind === 'panel' && own && (
@@ -752,7 +937,11 @@ export default function ServerPanel(props: ServerPanelProps) {
             disabled={busy !== null}
             onClick={onMake}
           >
-            {error === null ? makeLabel(plan) : SERVER_WORDS.tryAgain}
+            {error !== null
+              ? SERVER_WORDS.tryAgain
+              : paper
+                ? PAPER_SERVER_WORDS.make
+                : makeLabel(plan)}
           </Button>
         )}
         {view.kind === 'eula' && (
@@ -771,7 +960,7 @@ export default function ServerPanel(props: ServerPanelProps) {
             className={PRIMARY}
             data-testid="server-join"
             data-primary
-            title={SERVER_WORDS.joinHint}
+            title={paper ? PAPER_SERVER_WORDS.joinHint : SERVER_WORDS.joinHint}
             disabled={busy !== null}
             onClick={onJoin}
           >

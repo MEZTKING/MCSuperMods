@@ -1,7 +1,8 @@
 /**
  * The local server (ADR 0133 D7 to D10): its folder layout and marker (`layout.ts`,
  * `ensureServer`, `acceptServerEula`, `planServerStart`, `listServers`), the Fabric server
- * launcher's download cache, start command and log states (`fabric-launcher.ts`), the Java
+ * launcher's download cache, start command and log states (`fabric-launcher.ts`), Paper's
+ * pinned build from PaperMC's service and its start command (`paper.ts`, ADR 0134 D7), the Java
  * search (`java.ts`), `server.properties` (`properties.ts`) and the EULA (`eula.ts`). Pure over
  * an injected file system, downloader and hashers; the app's main process starts and stops the
  * server.
@@ -25,6 +26,7 @@ export {
   FABRIC_INSTALLER_VERSIONS_URL,
   FABRIC_META,
   latestStableInstaller,
+  plainLogLine,
   SERVER_LAUNCHER_CACHE,
   SERVER_LAUNCHER_FILE,
   SERVER_LAUNCHER_RECORD,
@@ -56,8 +58,12 @@ export {
   type EnsureServerDeps,
   type EnsureServerOptions,
   ensureServer,
+  isPluginFileName,
   listServers,
   type ManagedServerEntry,
+  PAPER_BSTATS_CONFIG,
+  PAPER_PLUGINS_FOLDER,
+  type PaperServerSetup,
   parseServerMarker,
   placeServer,
   planServerStart,
@@ -69,10 +75,33 @@ export {
   type ServerMarker,
   type ServerPlacement,
   type ServerStartPlan,
+  serverDisplayName,
   serverFolderBase,
   serverMarkerText,
   serversFolder,
 } from './layout';
+export {
+  cachedPaperServer,
+  isPaperUrl,
+  MSM_REPOSITORY,
+  PAPER_FILL,
+  PAPER_HOSTS,
+  PAPER_MAX_BYTES,
+  PAPER_SERVER_CACHE,
+  PAPER_SERVER_FILE,
+  type PaperBuildWanted,
+  type PaperDownload,
+  type PaperFetch,
+  type PaperServerCacheDeps,
+  type PaperServerJar,
+  paperBuildDir,
+  paperBuildUrl,
+  paperDownloader,
+  paperJarPath,
+  paperStartCommand,
+  paperUserAgent,
+  parsePaperBuild,
+} from './paper';
 export {
   type AppliedServerProperties,
   applyServerProperties,

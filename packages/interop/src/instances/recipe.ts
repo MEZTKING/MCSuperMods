@@ -10,7 +10,7 @@
  *   `MCSuperMods Test (<mc>)`, Fabric, with the content jar and Fabric API, on the test world
  *   `msm-test-<ns>` or the game world `msm-game-<ns>`, both made by the game itself;
  * - `plain` (a game played without mods): `MCSuperMods Plain (<mc>)`, no loader, no mods, on a
- *   world copied into it;
+ *   world copied into it, or joining a server without mods (a local Paper server, B789);
  * - `modpack`: `MCSuperMods Pack <name> (<mc>)`, Fabric, the modpack's jars, Fabric API and its
  *   Modrinth mods;
  * - `map`: a map that plays without mods opens in the Plain instance; one that needs the mod
@@ -132,8 +132,16 @@ export type RunAction =
   | { kind: 'test'; join?: ServerAddress }
   /** Play my game: the game world in the test instance. */
   | { kind: 'game'; join?: ServerAddress }
-  /** A game that plays without mods, in the Plain instance on a copied world. */
-  | { kind: 'plain'; world?: RecipeWorldSource; resourcePacks?: RecipePack[] }
+  /**
+   * A game that plays without mods, in the Plain instance on a copied world, or joining a server
+   * (a local Paper server, B789: the game needs no mod at all there).
+   */
+  | {
+      kind: 'plain';
+      world?: RecipeWorldSource;
+      resourcePacks?: RecipePack[];
+      join?: ServerAddress;
+    }
   /** Test a modpack in its own instance. */
   | { kind: 'modpack'; name: string; modIds: string[]; extraMods?: RecipeExtraMod[] }
   /** Open an exported map. */
@@ -330,6 +338,9 @@ export function recipeFor(
     }
     case 'plain': {
       if (!project.playsWithoutMods) throw needsModError('game');
+      if (action.join !== undefined && action.world !== undefined) {
+        throw bad('The Plain instance either opens a world or joins a server, not both.');
+      }
       return {
         ...base,
         purpose: 'plain',
@@ -339,7 +350,7 @@ export function recipeFor(
         mods: [],
         resourcePacks: packs(action.resourcePacks),
         world: action.world === undefined ? null : world(action.world),
-        join: null,
+        join: join(action.join),
       };
     }
     case 'modpack': {

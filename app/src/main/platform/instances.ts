@@ -192,6 +192,9 @@ const INSTANCE_CODES: Readonly<Record<InstanceError['code'], InstanceFailureCode
 const SERVER_CODES: Readonly<Record<ServerError['code'], InstanceFailureCode>> = {
   'server.bad-recipe': 'bad-input',
   'server.loader-not-supported': 'not-yet',
+  'server.no-paper': 'no-paper',
+  'server.no-plugin': 'not-for-paper',
+  'server.checksum-mismatch': 'download-failed',
   'server.no-folder': 'failed',
   'server.no-free-name': 'no-free-name',
   'server.outside-root': 'not-managed',
@@ -237,7 +240,10 @@ function runActionOf(request: InstancePlanRequest): RunAction | InstanceFailure 
         ? { kind: action.kind }
         : { kind: action.kind, join: { host: action.join.host, port: action.join.port } };
     case 'plain':
-      return { kind: 'plain' };
+      // B789: the Plain instance joins a local Paper server.
+      return action.join === undefined
+        ? { kind: 'plain' }
+        : { kind: 'plain', join: { host: action.join.host, port: action.join.port } };
     case 'modpack':
       return { kind: 'modpack', name: action.name, modIds: [...action.modIds] };
     case 'map': {
@@ -551,7 +557,11 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
           name: entry.folder,
           owner: entry.owner,
           mcVersion: entry.mcVersion,
-          loader: { kind: entry.kind, version: entry.loaderVersion },
+          // A Paper server runs no mod loader (B789); its folder name ends in `-paper`.
+          loader:
+            entry.kind === 'paper'
+              ? { kind: 'none', version: null }
+              : { kind: entry.kind, version: entry.loaderVersion },
           launcher: null,
           path: entry.serverDir,
           eulaAccepted: entry.eulaAccepted,

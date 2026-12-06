@@ -7,15 +7,21 @@
 export type ServerErrorCode =
   /** The recipe is not a server recipe, or names something a server cannot use. */
   | 'server.bad-recipe'
-  /** A loader other than Fabric (Paper is Plan C's B789). */
+  /** A Fabric server recipe with a loader other than Fabric (a Paper server takes none). */
   | 'server.loader-not-supported'
+  /** The target has no Paper build, so no Paper server (ADR 0134 D1: a snapshot target). */
+  | 'server.no-paper'
+  /** A Paper server was asked for without the game's Paper plugin (the game is refused for Paper). */
+  | 'server.no-plugin'
+  /** A Paper jar's SHA-256 differs from the target's (Fill's record or the downloaded bytes). */
+  | 'server.checksum-mismatch'
   /** The servers folder is not an absolute path. */
   | 'server.no-folder'
   /** Every name from the base to `-99` is taken by folders that are not this server. */
   | 'server.no-free-name'
   /** A folder or file leads outside the servers folder or the server folder. */
   | 'server.outside-root'
-  /** A file MSM did not write is in the way (a mod, the launcher jar). */
+  /** A file MSM did not write is in the way (a mod, a plugin, the launcher jar). */
   | 'server.foreign-file'
   /** A world folder MSM did not copy is in the way. */
   | 'server.foreign-world'

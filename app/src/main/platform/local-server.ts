@@ -16,6 +16,16 @@
  * - `stop` writes `stop` on standard input and ends the process after a time-out; `shutdown`
  *   does the same, sooner, when the app quits.
  *
+ * A Paper server (`software: 'paper'`, ADR 0134 D7, B789) is the same server with the game's
+ * Paper plugin in `plugins/` and no mods, for a game players join without mods (the Plain
+ * instance). `prepare` makes its folder and downloads nothing; `start` downloads the target's
+ * pinned Paper build from PaperMC (`cachedPaperServer`, the User-Agent of `paperUserAgent`) only
+ * once the user's EULA tick is in the folder, compares its SHA-256 with the target's before the
+ * first start, and keeps it in the download cache, where Paper's own launcher also keeps
+ * Mojang's server jar and the libraries. A target without Paper facts (`server.no-paper`) and a
+ * request without the plugin (`server.no-plugin`, the game does not export for Paper) are said
+ * in words before anything is written.
+ *
  * The log is kept in memory, capped at `LOCAL_SERVER_LOG_MAX` lines. Every answer is
  * `{ ok: false, code, message }` on failure, never a throw, as Play's.
  *
@@ -29,6 +39,7 @@ import { normalize } from 'node:path';
 import {
   acceptServerEula,
   cachedFabricApi,
+  cachedPaperServer,
   cachedServerLauncher,
   DEFAULT_SERVER_PORT,
   type Downloader,
@@ -44,6 +55,9 @@ import {
   type JavaSearchEnv,
   joinInstallPath,
   type MsmServerKey,
+  type PaperServerSetup,
+  paperDownloader,
+  plainLogLine,
   planServerStart,
   type RecipeMod,
   type RecipeTargetFacts,
@@ -60,6 +74,8 @@ import {
   webCryptoSha256,
   webCryptoSha512,
 } from '@msm/interop';
+import type { PaperFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { LOCAL_SERVER_LINE_MAX, LOCAL_SERVER_LOG_MAX } from '../../shared/ipc-contract';
 import type {
   InstanceJar,
@@ -68,6 +84,7 @@ import type {
   LocalServerPlatform,
   LocalServerRequest,
   LocalServerResult,
+  LocalServerSoftware,
   LocalServerState,
   LocalServerStatus,
 } from '../../shared/platform';
@@ -131,10 +148,19 @@ export interface LocalServerDeps {
   /** The download cache folder (absolute), shared with Play. */
   cacheDir: string;
   download?: Downloader;
+  /**
+   * Downloads from PaperMC (B789). Default: `download` when one is given (tests), else
+   * `paperDownloader` with the app's version in the User-Agent.
+   */
+  paperDownload?: Downloader;
+  /** The app's version, for PaperMC's User-Agent (ADR 0134 question 2). */
+  appVersion?(): Promise<string>;
   sha512?: Sha512;
   sha256?: Sha256;
   /** The recipe facts of a target. Defaults to the built-in targets'. */
   targetFacts?(targetId: string): RecipeTargetFacts;
+  /** A target's Paper facts, or `undefined` when it has none. Defaults to the built-in targets'. */
+  paperFacts?(targetId: string): PaperFacts | undefined;
   /** Asks a Java program for its version (`java -version`'s text), or `null`. */
   probe?(program: string): Promise<string | null>;
   /** Starts the server process without a shell; rejects when it cannot be started. */
@@ -266,10 +292,16 @@ export function processJavaEnv(
   };
 }
 
+/** The built-in targets' Paper facts (none for an unknown target or one without Paper). */
+export function builtInPaperFacts(targetId: string): PaperFacts | undefined {
+  return targetById(targetId)?.target.paper;
+}
+
 interface Current {
   folder: string;
   serverDir: string;
   name: string;
+  software: LocalServerSoftware;
   targetId: string;
   mcVersion: string;
   owner: string;
@@ -284,6 +316,11 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
   const sha512 = deps.sha512 ?? webCryptoSha512;
   const sha256 = deps.sha256 ?? webCryptoSha256;
   const facts = deps.targetFacts ?? builtInRecipeFacts;
+  const paperFactsOf = deps.paperFacts ?? builtInPaperFacts;
+  const paperDownload: Downloader =
+    deps.paperDownload ??
+    deps.download ??
+    (async (url) => paperDownloader((await deps.appVersion?.()) ?? '0.0.0')(url));
   const spawnServer = deps.spawnServer ?? nodeSpawnServer;
   const isPortFree = deps.isPortFree ?? isPortFreeNode;
   const lanAddresses = deps.lanAddresses ?? nodeLanAddresses;
@@ -317,6 +354,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
         : {
             folder: current.folder,
             name: current.name,
+            software: current.software,
             targetId: current.targetId,
             mcVersion: current.mcVersion,
             owner: current.owner,
@@ -371,7 +409,10 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
   };
 
   const appendLine = (raw: string): void => {
-    const line = raw.length > LOCAL_SERVER_LINE_MAX ? raw.slice(0, LOCAL_SERVER_LINE_MAX) : raw;
+    // Paper colours its console even into a pipe; the log shows the words only.
+    const plain = plainLogLine(raw);
+    const line =
+      plain.length > LOCAL_SERVER_LINE_MAX ? plain.slice(0, LOCAL_SERVER_LINE_MAX) : plain;
     lines.push(line);
     logSeq++;
     while (lines.length > LOCAL_SERVER_LOG_MAX) {
@@ -382,8 +423,42 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
 
   const ok = (): LocalServerResult => ({ ok: true, status: snapshot() });
 
+  const softwareOf = (request: LocalServerRequest): LocalServerSoftware =>
+    request.software ?? 'fabric';
+
   const recipeOf = (request: LocalServerRequest): RunRecipe => {
+    if (softwareOf(request) === 'paper') {
+      // A Paper server runs no mod: the game is its plugin, and players join without mods.
+      return recipeFor(
+        { kind: 'server' },
+        { ...request.project, playsWithoutMods: true },
+        facts(request.targetId),
+      );
+    }
     return recipeFor({ kind: 'server' }, request.project, facts(request.targetId));
+  };
+
+  /** A Paper request's setup, or a plain reason before anything is written. */
+  const paperOf = (request: LocalServerRequest, mcVersion: string): PaperServerSetup | null => {
+    if (softwareOf(request) !== 'paper') return null;
+    const paper = paperFactsOf(request.targetId);
+    if (paper === undefined) {
+      throw new ServerError(
+        'server.no-paper',
+        `There is no Paper server for Minecraft ${mcVersion} yet. Paper is made only for released versions of Minecraft. Use the Fabric server instead.`,
+      );
+    }
+    if (request.plugin === undefined) {
+      throw new ServerError(
+        'server.no-plugin',
+        'This game does not work on a Paper server, so MCSuperMods cannot start one for it. Use the Fabric server instead.',
+      );
+    }
+    return {
+      build: paper.minBuild,
+      sha256: paper.sha256,
+      plugin: { fileName: request.plugin.fileName, bytes: request.plugin.data },
+    };
   };
 
   const jarOf = (jars: readonly InstanceJar[], modId: string): Uint8Array => {
@@ -401,6 +476,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
   ): Promise<EnsuredServer> => {
     const loader = recipe.loader.version;
     if (loader === null) throw new Error('unreachable: a server recipe has Fabric.');
+    const paper = paperOf(request, recipe.mcVersion);
     const settings = await deps.settings.localServerSettings();
     const ensured = await ensureServer(
       {
@@ -418,6 +494,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
           throw new Error('A server takes no Modrinth mods yet.');
         },
         launcher: () => {
+          if (paper !== null) throw new Error('unreachable: a Paper server has no launcher.');
           setProgress('Downloading the Fabric server launcher…');
           return cachedServerLauncher(
             { fs, cacheDir: deps.cacheDir, download, sha256 },
@@ -431,12 +508,14 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
         whiteList: settings.whiteList,
         onlineMode: settings.onlineMode,
         ...(port === null ? {} : { port: port.port, force: port.force }),
+        ...(paper === null ? {} : { paper }),
       },
     );
     current = {
       folder: ensured.folder,
       serverDir: ensured.serverDir,
       name: ensured.name,
+      software: ensured.kind,
       targetId: request.targetId,
       mcVersion: recipe.mcVersion,
       owner: recipe.owner,
@@ -559,11 +638,27 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
       }
       ensured = await ensure(request, recipe, { port: free, force: ['server-port'] });
     }
+    const paper = paperOf(request, recipe.mcVersion);
+    if (paper !== null) {
+      // ADR 0134 question 1: Paper is downloaded only for the server the user asked for, after
+      // their EULA tick, never before.
+      if (ensured.eula !== 'accepted') {
+        state = 'stopped';
+        message = 'The server does not start until you accept the Minecraft EULA.';
+        return failure('eula-needed', message);
+      }
+      setProgress('Downloading the Paper server from papermc.io…');
+      await cachedPaperServer(
+        { fs, cacheDir: deps.cacheDir, download: paperDownload, sha256 },
+        { mcVersion: recipe.mcVersion, build: paper.build, sha256: paper.sha256 },
+      );
+    }
     const plan = await planServerStart(
       { fs, sha256 },
       serversDir,
       ensured.serverDir,
       found.java.program,
+      { cacheDir: deps.cacheDir },
     );
     if (!plan.ok) {
       state = 'stopped';
