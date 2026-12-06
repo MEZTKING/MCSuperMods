@@ -1126,7 +1126,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - Batch 4 (in progress (planned): briefs written in full 2026-12-06 in the plan's section 6d; B900 to B912, reserve B913 to B919; the outline's B756 and B757 were used for the test clean-up; draft [ADR 0138](adr/0138-redstone-signal-engine.md) Proposed, ADR 0132 draft amendment D13 and D14): a signal engine in the sim measured against the game, redstone in Try it, the Redstone showroom, redstone in the building views and the Game and map Studio:
   - [x] B900 Spike: a signal engine measured on the real game (wave D0; Opus, medium; Gradle)
   - [x] B901 Facts and shared points; plugin API 1.35.0 (wave D1; Opus, medium)
-  - [ ] B902 The signal engine (wave D2; Opus, medium; Gradle)
+  - [x] B902 The signal engine (wave D2; Opus, medium; Gradle)
   - [x] B903 Batch 3's small follow-ups (wave D2; Opus, medium)
   - [ ] B904 Redstone in Try it (wave D3; Opus, medium)
   - [ ] B905 The showroom's contraptions (wave D3; Opus, medium)
