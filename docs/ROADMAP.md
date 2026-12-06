@@ -1172,7 +1172,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
 - [x] B784 Paper runtime 2: the games extras (wave C3; Opus, high)
 - [x] B788 part 2 Export as a Paper plugin in the app, the settings' controls (wave C3; Opus, medium)
 - [x] B789 Play my game on a local Paper server (wave C3; Opus, medium)
-- [ ] B790 The games' parity on Paper: the 40 community checks (wave C4; Opus, high)
+- [x] B790 The games' parity on Paper: the 40 community checks (wave C4; Opus, high)
 - [x] B791 e2e, guide, AI helper lines and changelog (wave C4)
 - [ ] B792 Close (wave C5; main session)
 - Reserves: B793 Rules on Paper, B794 a lobby across servers, B795 Paper facts for mc-26.4 once 26.4 is released, B796 the community checks B790 could not replay, B797 to B799 free.
