@@ -1543,10 +1543,61 @@ export interface RedstoneComparatorFacts {
   /** A copper golem statue's signal by its `copper_golem_pose`. */
   copperGolemStatue: Readonly<Record<string, number>>;
   /**
-   * What reads as 0 or blocks the reading, in words (an item frame and a shelf with items: verify
-   * at implementation).
+   * How a comparator reads a shelf (B909's RL9 case `shelf_reading`). Since 1.36.0.
+   *
+   * @experimental
    */
+  shelf?: RedstoneShelfReading;
+  /**
+   * How a comparator reads an item frame (B909's RL9 cases `item_frame_reading` and
+   * `comparator_item_frame`). Since 1.36.0.
+   *
+   * @experimental
+   */
+  itemFrame?: RedstoneItemFrameReading;
+  /** What reads as 0 or blocks the reading, in words. */
   notRead: readonly string[];
+}
+
+/**
+ * A comparator's reading of a shelf, as B909 measured it on both built-in targets: read from the
+ * shelf's back only (the side away from its `facing`), one value a filled slot added together,
+ * whatever the stack's size. Since 1.36.0.
+ *
+ * @experimental
+ */
+export interface RedstoneShelfReading {
+  /** The side the comparator reads from: `back` (not the sides or the front). */
+  readFrom: 'back';
+  /** The value of each filled slot, by slot (slot 0 first): `[1, 2, 4]`; the signal is their sum. */
+  slotValues: readonly number[];
+  /** Whether the stack's size changes the reading: no (a stack of 64 reads as one item). */
+  stackSizeCounts: boolean;
+  /** The readings measured: the filled slots and the signal (1, 3 and 7). */
+  measured: readonly { slots: readonly number[]; signal: number }[];
+}
+
+/**
+ * A comparator's reading of an item frame, as B909 measured it on both built-in targets. Since
+ * 1.36.0.
+ *
+ * @experimental
+ */
+export interface RedstoneItemFrameReading {
+  /**
+   * Where the frame must be: `through_solid_block`, hung on the far side of a solid block behind
+   * the comparator (a frame in the block right behind it gives nothing).
+   */
+  where: 'through_solid_block';
+  /**
+   * Which frames are read: `facing_comparator_way`, only a frame facing the comparator's own way
+   * (a frame facing the other way gives nothing).
+   */
+  frameFacing: 'facing_comparator_way';
+  /** The signal by the item's rotation (index 0 to 7): `[1, 2, 3, 4, 5, 6, 7, 8]`. */
+  byRotation: readonly number[];
+  /** The signal of an empty frame: 0. */
+  empty: number;
 }
 
 /**

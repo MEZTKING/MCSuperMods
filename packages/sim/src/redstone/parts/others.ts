@@ -121,9 +121,6 @@ export const stickyPart: Part = { family: 'sticky' };
 
 export const jukeboxPart: Part = { family: 'jukebox' };
 
-/** A shelf's slots. */
-const SHELF_SLOTS = 3;
-
 export const shelfPart: Part = {
   family: 'shelf',
   update(ctx, pos, state) {
@@ -136,19 +133,23 @@ export const shelfPart: Part = {
     );
   },
   /**
-   * Read from its back only (the side away from its `facing`); one bit a filled slot, slot 0 the
-   * lowest, whatever the stack's size (B909's RL9 case `shelf_reading`: 1, 3 and 7 for slots 0,
-   * 0 and 1, and all three; a stack of 64 changes nothing). `TargetFacts.redstone` has no number
-   * for it yet (`comparator.notRead` names the shelf in words).
+   * The target's `comparator.shelf` (B909's RL9 case `shelf_reading`): read from its back only
+   * (the side away from its `facing`), each filled slot's value from `slotValues` added together,
+   * whatever the stack's size. A target without the fact reads nothing from a shelf.
    */
   analog(ctx, pos, state, towards) {
+    const shelf = ctx.facts.facts.comparator.shelf;
+    if (shelf === undefined) return 0;
     const facing = dirOf(state.properties.facing);
-    if (facing === undefined || towards !== opposite(facing)) return 0;
-    let signal = 0;
+    if (facing === undefined) return 0;
+    if (shelf.readFrom === 'back' && towards !== opposite(facing)) return 0;
+    const filled = new Set<number>();
     for (const one of itemsAt(ctx, pos)) {
-      if (one.stack.count > 0 && one.slot >= 0 && one.slot < SHELF_SLOTS) signal |= 1 << one.slot;
+      if (one.stack.count > 0) filled.add(one.slot);
     }
-    return signal;
+    let signal = 0;
+    for (const slot of filled) signal += shelf.slotValues[slot] ?? 0;
+    return Math.min(signal, ctx.facts.facts.dust.max);
   },
 };
 

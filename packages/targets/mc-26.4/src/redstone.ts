@@ -7,7 +7,10 @@
  * but for what it did not measure, which is left out (verify at implementation): the torch
  * burnout window, quasi-connectivity of droppers and dispensers, the full list of conductors,
  * the strong power of comparators, observers, buttons, plates and hooks, and the spike's own
- * placement of each fill reading (its `z`).
+ * placement of each fill reading (its `z`). Corrected by B909's measurements (plugin API 1.36.0,
+ * plan brief B912; `fixtures/redstone-parity/README.md`, RL9): no `stone` line in
+ * `comparator.otherBlocks` (that was the spike's chest read through stone), and `comparator.shelf`
+ * and `comparator.itemFrame` in place of the spike's words in `comparator.notRead`.
  *
  * @packageDocumentation
  */
@@ -294,7 +297,6 @@ export const redstoneFacts: RedstoneFacts = {
       { container: 'trapped_chest', slots: 27, item: 'iron_sword', max: 1, count: 27, signal: 15 },
     ],
     otherBlocks: [
-      { block: 'stone', holding: [], signal: 1 },
       { block: 'cake[bites=0]', holding: [], signal: 14 },
       { block: 'cake[bites=3]', holding: [], signal: 8 },
       { block: 'cake[bites=6]', holding: [], signal: 2 },
@@ -331,13 +333,29 @@ export const redstoneFacts: RedstoneFacts = {
       { block: 'brewing_stand', holding: ['potion 1'], signal: 3 },
     ],
     copperGolemStatue: { standing: 1, sitting: 2, running: 3, star: 4 },
+    // B909's RL9 case `shelf_reading` (fixtures/redstone-parity), in place of the spike's words.
+    shelf: {
+      readFrom: 'back',
+      slotValues: [1, 2, 4],
+      stackSizeCounts: false,
+      measured: [
+        { slots: [0], signal: 1 },
+        { slots: [0, 1], signal: 3 },
+        { slots: [0, 1, 2], signal: 7 },
+      ],
+    },
+    // B909's RL9 cases `item_frame_reading` and `comparator_item_frame`.
+    itemFrame: {
+      where: 'through_solid_block',
+      frameFacing: 'facing_comparator_way',
+      byRotation: [1, 2, 3, 4, 5, 6, 7, 8],
+      empty: 0,
+    },
     notRead: [
       'glass between (blocks the reading)',
       'sculk_sensor (0)',
       'ender_chest',
       'creaking_heart',
-      'oak_shelf (0 with items: verify at implementation)',
-      'item_frame (not measured: the summon was refused; verify at implementation)',
     ],
   },
   plates: {

@@ -2,6 +2,14 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.36.0 — 2026-12-06
+
+Batch 4 of the Game and map Studio, redstone: B909's measured comparator readings (ADR 0138, Proposed; plan brief B912, from the RL9 findings in `fixtures/redstone-parity/README.md`). `API_VERSION` is `1.36.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.
+
+- `RedstoneComparatorFacts.shelf?: RedstoneShelfReading`: a shelf is read from its back only (`readFrom` `back`), one value a filled slot (`slotValues` `[1, 2, 4]`, summed), the stack's size changing nothing (`stackSizeCounts` `false`), with the readings measured (`measured`: 1, 3 and 7). Filled on both built-in targets.
+- `RedstoneComparatorFacts.itemFrame?: RedstoneItemFrameReading`: an item frame is read only through a solid block (`where` `through_solid_block`) and only when it faces the comparator's own way (`frameFacing` `facing_comparator_way`); rotation 0 to 7 gives 1 to 8 (`byRotation`), an empty frame 0 (`empty`). Filled on both built-in targets.
+- Both built-in targets drop the `stone` line of `comparator.otherBlocks` (the B900 spike's chest read through stone, not a reading of stone) and the shelf and item frame lines of `comparator.notRead` (now the two members above).
+
 ## 1.35.0 — 2026-12-06
 
 Batch 4 of the Game and map Studio, redstone (ADR 0138, Proposed; plan brief B901, from the B900 spike). `API_VERSION` is `1.35.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.

@@ -14646,3 +14646,11 @@ the sim would close `item_frame_reading`.
   - Changed: the AI helper knows that redstone runs in Try it and in a building's preview, and finds the showroom's contraptions in the library.
   - Changed: search finds the contraptions and the redstone guide by the words people use ("piston door", "t flip flop", "item sorter"), and "choose a kit" finds Duels.
   - Fixed: a game a main lobby lists whose rounds never end now has a plain sentence in Things to fix.
+
+## 2026-12-06 — executor — Comparator facts from B909
+
+**What:** B912's "Added at the B909 findings' merge" line. Both targets' `redstone.comparator` lose the spike's `stone` line in `otherBlocks` (its chest read through stone) and the shelf and item frame lines of `notRead`; in their place plugin API 1.36.0 adds `comparator.shelf?` (`RedstoneShelfReading`: read from the back only, `slotValues` `[1, 2, 4]` summed, the stack's size changes nothing, measured 1, 3, 7) and `comparator.itemFrame?` (`RedstoneItemFrameReading`: only through a solid block and only a frame facing the comparator's own way, rotation 0 to 7 gives 1 to 8, empty 0), from `fixtures/redstone-parity/README.md` (RL9) and its `expectations.json`. `packages/targets/all/test/redstone.test.ts` names these corrections (`B909`, `withB909`) on top of the spike's `facts.json`, which stays as written. `@msm/sim`'s shelf reads `comparator.shelf` instead of its own slot constant; `RedstoneFactsIndex.otherReading` drops its skip of the stone line. The schema walk lists the new paths (the item frame said, RL1: no item frame entities in the preview). Tests: plugin-api 193, targets 26.3 174, 26.4 73, all 295, sim 1478 (redstone parity still 98 of 114 on each target, 196 of 228 runs), core 237, tools/new-target 33; typecheck and lint.
+
+**Decisions:** the two new members are optional (additive) and `@experimental`; a target without `comparator.shelf` reads nothing from a shelf. `item_frame_reading` stays named in the parity test (RL1).
+
+**Next:** the orchestrator's review; HANDOFF and the root CLAUDE.md's plugin API line to 1.36.0 at the batch close.

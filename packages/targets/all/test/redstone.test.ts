@@ -28,7 +28,7 @@ const SPIKE_VERSION: Readonly<Record<string, string>> = {
 };
 
 /**
- * The spike's facts with what B901 left out (the spike did not measure it): the torch burnout
+ * The spike's facts, corrected by B909 (see {@link withB909}), with what B901 left out (the spike did not measure it): the torch burnout
  * window, quasi-connectivity of droppers and dispensers, the conductors' full list, the strong
  * power it did not measure, and the spike's own placement (`z`) of each fill reading.
  */
@@ -44,6 +44,60 @@ function measuredOnly(spike: JsonObject): JsonObject {
   delete copy.conductors;
   delete copy.strongPower.notMeasured;
   for (const reading of copy.comparator.fillMeasured) delete reading.z;
+  return withB909(copy);
+}
+
+/**
+ * B909's corrections to the spike (plan brief B912), measured by the redstone parity fixture on
+ * both versions (`fixtures/redstone-parity/README.md`, "What the RL9 cases found", and the cases
+ * `comparator_item_frame`, `item_frame_reading` and `shelf_reading` of its `expectations.json`).
+ * The spike's `facts.json` is a record and stays as it was written.
+ */
+const B909 = {
+  /** The spike's `stone` line was its chest read through stone (R6), not a reading of stone. */
+  droppedOtherBlocks: ['stone'],
+  /** The spike's words for these two, replaced by `comparator.shelf` and `comparator.itemFrame`. */
+  droppedNotRead: [/^oak_shelf /, /^item_frame /],
+  shelf: {
+    readFrom: 'back',
+    slotValues: [1, 2, 4],
+    stackSizeCounts: false,
+    measured: [
+      { slots: [0], signal: 1 },
+      { slots: [0, 1], signal: 3 },
+      { slots: [0, 1, 2], signal: 7 },
+    ],
+  },
+  itemFrame: {
+    where: 'through_solid_block',
+    frameFacing: 'facing_comparator_way',
+    byRotation: [1, 2, 3, 4, 5, 6, 7, 8],
+    empty: 0,
+  },
+} as const;
+
+/** The spike's facts with B909's corrections (see {@link B909}). */
+function withB909(copy: JsonObject): JsonObject {
+  const comparator = (copy as { comparator: JsonObject }).comparator as JsonObject & {
+    otherBlocks: { block: string; holding: unknown[] }[];
+    notRead: string[];
+  };
+  const dropped = comparator.otherBlocks.filter(
+    (one) =>
+      (B909.droppedOtherBlocks as readonly string[]).includes(one.block) &&
+      one.holding.length === 0,
+  );
+  expect(dropped).toHaveLength(B909.droppedOtherBlocks.length);
+  comparator.otherBlocks = comparator.otherBlocks.filter((one) => !dropped.includes(one));
+  const words = comparator.notRead.filter((line) =>
+    B909.droppedNotRead.some((re) => re.test(line)),
+  );
+  expect(words).toHaveLength(B909.droppedNotRead.length);
+  // The spike's words were unmeasured; B909 measured them.
+  for (const line of words) expect(line).toContain('verify at implementation');
+  comparator.notRead = comparator.notRead.filter((line) => !words.includes(line));
+  comparator.shelf = structuredClone(B909.shelf) as unknown as JsonObject;
+  comparator.itemFrame = structuredClone(B909.itemFrame) as unknown as JsonObject;
   return copy;
 }
 
@@ -71,7 +125,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   (id, bundle) => {
     const facts = bundle.target.redstone as RedstoneFacts;
 
-    it('are what the B900 spike measured, but for what it did not', async () => {
+    it('are what the B900 spike measured, but for what it did not and B909 corrected', async () => {
       const spike = (await spikeFacts()).targets[SPIKE_VERSION[id] ?? ''] as JsonObject;
       expect(spike).toBeDefined();
       expect(facts).toEqual(measuredOnly(spike));
