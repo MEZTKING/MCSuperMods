@@ -16,6 +16,7 @@ import {
   madeOfWords,
   mechanicsOf,
   missingMechanics,
+  modPartsOf,
   recipeCells,
   recipeFromCells,
   recipeWords,
@@ -251,5 +252,39 @@ describe('the live round', () => {
     const files = await lowerRoundFiles(round, bundle.target);
     const result = playRound({ files, elements: round, gameId: custom.id, target: bundle.target });
     expect(result).toEqual({ reason: 'no-script', type: 'custom' });
+  });
+});
+
+describe('What it is made of counts the mod parts naming the game (B892)', () => {
+  const files = [
+    {
+      path: 'data/jail/function/msm_games/game/yard/sell.mcfunction',
+      layer: 'datapack',
+      text: 'scoreboard objectives add jail.yard.money dummy',
+    },
+  ];
+  const sell = {
+    id: 'jail:sell',
+    kind: 'msm:command',
+    data: { function: 'jail:msm_games/game/yard/sell' },
+  };
+  const hud = {
+    id: 'jail:money',
+    kind: 'msm:hud',
+    data: { value: { objective: 'jail.yard.money' } },
+  };
+  const other = { id: 'jail:home', kind: 'msm:command', data: { function: 'jail:go_home' } };
+  it('a command or HUD line naming its function or score makes it need the mod', () => {
+    expect(modPartsOf(files, new Set(), [sell, hud, other])).toBe(2);
+    expect(madeOfWords(madeOf(files, 0, 2))).toMatch(/^Needs MSM’s mod: /);
+  });
+  it('none naming it, or data pack kinds, leave it playing without mods', () => {
+    const recipe = {
+      id: 'jail:r',
+      kind: 'minecraft:recipe',
+      data: { f: 'jail:msm_games/game/yard/sell' },
+    };
+    expect(modPartsOf(files, new Set(), [other, recipe])).toBe(0);
+    expect(madeOfWords(madeOf(files, 0, 0))).toMatch(/^Plays without mods: /);
   });
 });

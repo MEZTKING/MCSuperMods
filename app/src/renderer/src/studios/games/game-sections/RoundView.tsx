@@ -344,7 +344,13 @@ export function RoundView(props: { project: Project; game: Element; target: Targ
             </div>
           </div>
         )}
-        {live.files !== null && <MadeOf files={live.files} elements={live.elements} />}
+        {live.files !== null && (
+          <MadeOf
+            files={live.files}
+            elements={live.elements}
+            projectElements={props.project.namespaces.flatMap((one) => one.elements)}
+          />
+        )}
       </div>
     </LiveViewFrame>
   );

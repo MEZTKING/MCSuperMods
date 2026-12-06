@@ -12,13 +12,18 @@ import type { Element } from '@msm/core';
 import type { OutputFile } from '@msm/plugin-api';
 import { useMemo } from 'react';
 import { MoreOptions } from '../../../components/ui/MoreOptions';
-import { madeOf, madeOfWords } from './game-model';
+import { madeOf, madeOfWords, modPartsOf } from './game-model';
 import { handBackWords } from './hand-back-words';
 
 const decoder = new TextDecoder();
 
 /** **What it is made of**. */
-export function MadeOf(props: { files: readonly OutputFile[]; elements: readonly Element[] }) {
+export function MadeOf(props: {
+  files: readonly OutputFile[];
+  elements: readonly Element[];
+  /** The mod's whole list of elements: its commands, HUD lines and scripts naming the game. */
+  projectElements?: readonly Element[];
+}) {
   const read = useMemo(
     () =>
       props.files.map((file) => ({
@@ -30,10 +35,11 @@ export function MadeOf(props: { files: readonly OutputFile[]; elements: readonly
       })),
     [props.files],
   );
-  const made = useMemo(
-    () => madeOf(read, props.elements.filter((one) => one.kind === 'msm:timer').length),
-    [read, props.elements],
-  );
+  const made = useMemo(() => {
+    const roundIds = new Set(props.elements.map((one) => one.id));
+    const modParts = modPartsOf(read, roundIds, props.projectElements ?? []);
+    return madeOf(read, props.elements.filter((one) => one.kind === 'msm:timer').length, modParts);
+  }, [read, props.elements, props.projectElements]);
   // B883: what a round puts back, read from the lowered `hand_back` functions.
   const handBack = useMemo(() => {
     const game = props.elements.find((one) => one.kind === 'msm:game');

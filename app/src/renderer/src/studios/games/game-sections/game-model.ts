@@ -852,8 +852,44 @@ const FOLDERS: readonly (readonly [string, string])[] = [
 
 const SCORE_LINE = /(?:^|\n)\s*scoreboard objectives add (\S+)/g;
 
+/** Kinds that only MSM's mod can run (B892's finding: Prison's `/sell`, `/rankup` and money line). */
+const MOD_ONLY_KINDS: ReadonlySet<string> = new Set([
+  'msm:command',
+  'msm:hud',
+  'msm:key_bind',
+  'msm:script',
+  'msm:vehicle',
+]);
+
+/**
+ * The mod's other elements that only MSM's mod can run and that name one of the game's lowered
+ * functions or scores: they come with the game, so it needs the mod (B892).
+ */
+export function modPartsOf(
+  files: readonly MadeOfFile[],
+  roundIds: ReadonlySet<string>,
+  others: readonly { readonly id: string; readonly kind: string; readonly data: unknown }[],
+): number {
+  const named = new Set<string>();
+  for (const file of files) {
+    const fn = /^data\/([^/]+)\/function\/(.+)\.mcfunction$/.exec(file.path);
+    if (fn !== null) named.add(`${fn[1]}:${fn[2]}`);
+    if (file.text !== undefined) {
+      for (const found of file.text.matchAll(SCORE_LINE)) named.add(found[1] as string);
+    }
+  }
+  let count = 0;
+  for (const one of others) {
+    if (roundIds.has(one.id) || !MOD_ONLY_KINDS.has(one.kind)) continue;
+    const text = JSON.stringify(one.data ?? null);
+    const strings = text.match(/"(?:[^"\\]|\\.)*"/g) ?? [];
+    if (strings.some((quoted) => named.has(JSON.parse(quoted) as string))) count += 1;
+  }
+  return count;
+}
+
 /** Counts the files a game lowers to (with its pieces); see {@link MadeOf}. */
-export function madeOf(files: readonly MadeOfFile[], timers: number): MadeOf {
+export function madeOf(files: readonly MadeOfFile[], timers: number, modParts = 0): MadeOf {
   const counts = new Map<string, number>();
   const scores = new Set<string>();
   let other = 0;
@@ -872,7 +908,9 @@ export function madeOf(files: readonly MadeOfFile[], timers: number): MadeOf {
   });
   if (other > 0) ordered.push({ name: 'other file', count: other });
   return {
-    withoutMods: files.every((file) => file.layer === 'datapack' || file.layer === 'resourcepack'),
+    withoutMods:
+      modParts === 0 &&
+      files.every((file) => file.layer === 'datapack' || file.layer === 'resourcepack'),
     counts: ordered,
     scores: scores.size,
     timers,

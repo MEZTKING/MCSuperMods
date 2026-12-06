@@ -14,8 +14,7 @@
  * 3. Prison once more, from More > **New mod from a starter…** with **Use MSM's mod for real /sell
  *    and /rankup commands and money on the screen**: the mod holds `/sell`, `/rankup`, the money
  *    line on the screen and the mod itself, and Test and share offers no **Export as a data pack**;
- *    its **What it is made of** reads "Needs MSM's mod" (a known failure, B892's finding: see that
- *    test).
+ *    its **What it is made of** reads "Needs MSM's mod" (B892's finding, fixed at its merge).
  * 4. **Try it** on King of the hill's card in a Spleef mod plays the example High Ground in Try it
  *    in the mod's place, **Back to my mod** puts the mod back, and no file of the mod is changed
  *    (needs the catalogue's `onTryGameType`, wired by B893 in `App.tsx`).
@@ -373,12 +372,8 @@ test('Prison with the mod’s form: /sell, /rankup and the money on the screen, 
 });
 
 test('Prison with the mod’s form: What it is made of reads “Needs MSM’s mod”', async () => {
-  // B892's finding, kept as a known failure until it is fixed (then this line goes): **What it is
-  // made of** (`MadeOf.tsx`) counts only the files of the game and the games pieces it names
-  // (`round-play.ts` `roundElements`, `GAME_PIECE_KINDS`), so the mod's `/sell` and `/rankup`
-  // (`msm:command`) and its money line (`msm:hud`), which name the game's functions and score
-  // but are not named by the game, are left out, and it says "Plays without mods".
-  test.fail(true, 'B892 finding: What it is made of leaves out the mod form’s commands and HUD');
+  // B892's finding, fixed at its merge: the mod's commands and money line name the game's
+  // functions and score, so What it is made of counts them (`modPartsOf`).
   test.setTimeout(180_000);
   const { window, folders } = await start('msm-prison-mod-pill-');
   const hub = await makePrisonWithMod(window, folders.projectDir);
