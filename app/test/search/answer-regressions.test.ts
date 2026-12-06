@@ -8,6 +8,11 @@
  * - the name answer kept a typed misspelling on a door ("a blue swrod" named "Blue Swrod" on the
  *   Sword door while the Weapon flow said "Blue Sword"): names are made from the words as
  *   corrected (the follow-ups after the close).
+ *
+ * Also the `>` rows of `search-path`: "> what's new" shows commands only. "what's" reads as
+ * learn, which weighs settings and commands alike, so the setting "Check for updates
+ * automatically" came among the rows by word statistics alone once the redstone examples joined
+ * the library (B905, B907); the commands scope now always leans to commands.
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -59,6 +64,15 @@ describe('answers from the words', () => {
         const hit = hits.find((entry) => entry.id === id);
         expect(hit?.answers?.weapon_name, `${search.config.target} ${id}`).toBe('Blue Sword');
       }
+    }
+  });
+
+  it("keeps the commands' rows to commands for > what's new", () => {
+    for (const search of searches) {
+      const hits = ranked(search.ask("> what's new", 'advanced'));
+      expect(hits[0]?.id, search.config.target).toBe('command:whatsNew');
+      const others = hits.filter((hit) => !hit.id.startsWith('command:')).map((hit) => hit.id);
+      expect(others, `${search.config.target} names ${search.config.names}`).toEqual([]);
     }
   });
 });

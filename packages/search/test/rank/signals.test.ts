@@ -38,6 +38,16 @@ describe('signals', () => {
     expect(rankingIntent('none', 'advanced', undefined, {})).toBe('none');
   });
 
+  it('leans to commands in the commands scope whatever the words read as', () => {
+    // `> what's new`: "what's" reads as learn, which weighs settings and commands alike.
+    expect(SOURCE_WEIGHT.learn.setting).toBe(SOURCE_WEIGHT.learn.command);
+    for (const intent of ['learn', 'fix', 'make', 'open', 'none'] as const) {
+      expect(rankingIntent(intent, 'advanced', 'commands', {})).toBe('command');
+      expect(rankingIntent(intent, 'easy', 'commands', { lean: 'make' })).toBe('command');
+    }
+    expect(SOURCE_WEIGHT.command.command).toBeGreaterThan(SOURCE_WEIGHT.command.setting);
+  });
+
   it('greys an unavailable entry', () => {
     expect(availabilitySignal(entry('a', 'flow', 'A', { available: false }))).toEqual({
       factor: CONTEXT.unavailable,

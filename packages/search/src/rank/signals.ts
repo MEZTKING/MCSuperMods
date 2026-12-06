@@ -27,8 +27,12 @@ export interface SearchContext {
 }
 
 /**
- * The intent the source weights follow: the words' own, else the door's lean, else Very easy's
- * lean to make and the commands scope's lean to commands (D4), else balanced.
+ * The intent the source weights follow. The commands scope (`>`, the chip, the palette) always
+ * leans to commands (D4, D10): it keeps only settings and commands, and the words' own intent
+ * there ("what's" reads as learn) would weigh the two alike, leaving a setting's place among the
+ * command rows to the index's word statistics (the setting "Check for updates automatically"
+ * came among `> what's new`'s rows once the redstone examples joined the library). Elsewhere the
+ * words' own intent, else the door's lean, else Very easy's lean to make, else balanced.
  */
 export function rankingIntent(
   intent: SearchIntent,
@@ -36,9 +40,9 @@ export function rankingIntent(
   scope: SearchRequest['scope'],
   context: SearchContext,
 ): SearchIntent {
+  if (scope === 'commands') return 'command';
   if (intent !== 'none') return intent;
   if (context.lean !== undefined && context.lean in SOURCE_WEIGHT) return context.lean;
-  if (scope === 'commands') return 'command';
   if (mode === 'very-easy') return 'make';
   return 'none';
 }
