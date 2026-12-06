@@ -254,6 +254,26 @@ describe('Command blocks in the Structure Studio', () => {
   });
 });
 
+describe('Turn into a function keeps "only if the one before worked" (B903)', () => {
+  it('stores the result of the line before a conditional one, as the hub does since B890', async () => {
+    const { addElement } = await setup();
+    fireEvent.click(screen.getByTestId('command-block-1-conditional'));
+    fireEvent.click(screen.getByTestId('command-blocks-chain-0-function'));
+    expect(addElement).toHaveBeenCalledWith({
+      id: 'demo:chain_2',
+      kind: 'minecraft:function',
+      data: {
+        lines: [
+          'execute store result storage demo:msm_chain ok int 1 run say The chain starts here',
+          'execute unless data storage demo:msm_chain {ok:0} run say Then this runs',
+        ],
+      },
+    });
+    const lines = (addElement.mock.calls[0]?.[0].data as { lines: string[] }).lines;
+    expect(lines.some((line) => line.startsWith('#'))).toBe(false);
+  });
+});
+
 describe('checkCommandBlocks', () => {
   it('points each problem at its block, on each target, with the version when there are two', async () => {
     const subject = element(ID, 'minecraft:structure_template', chainData());

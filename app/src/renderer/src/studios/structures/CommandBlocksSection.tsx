@@ -415,7 +415,13 @@ export function CommandBlocksSection(props: CommandBlocksSectionProps) {
                   disabled={addElement === undefined}
                   title={addElement === undefined ? 'Not available here' : TURN_INTO_FUNCTION_WHY}
                   onClick={() => {
-                    addElement?.(functionFromChain(project, asModChain(element, chain, c)));
+                    addElement?.(
+                      functionFromChain(
+                        project,
+                        asModChain(element, chain, c),
+                        target as TargetFacts,
+                      ),
+                    );
                   }}
                 >
                   Turn into a function
