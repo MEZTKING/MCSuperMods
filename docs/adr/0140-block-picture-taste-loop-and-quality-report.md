@@ -103,6 +103,18 @@ Eight variants of a 16 by 16 block picture draw within 40 ms on the cloud machin
 - Block pictures improve by the user's own choices without the network; quality becomes a measured number with regressions caught in CI.
 - A small file under `<msmHome>/art/`; two `tEXt` notes; a tool and a test in the library.
 
+## Amendment: Blockloom only (2026-12-06)
+
+The same day the user chose "Remove your style, only use Blockloom's" ([ADR 0141](0141-blockloom-is-the-only-drawer.md), Proposed). This ADR is amended as follows; the plan's section 8 holds the removal briefs B960 to B964 and the new wave order (Q1 to Q7).
+
+- **D2:** the variants' knobs are Blockloom's only (finish, grain, contrast, hue, effects, accent, palette); Classic's detail and hue shift are struck. Every recipe the Draw dialog shows is a Blockloom recipe, so every one gets eight variants; "item, worn, mob and particle pictures keep six variations" is struck (they have no Draw, ADR 0141 D5).
+- **D6:** "for Classic the colours become the ramp" is struck.
+- **D7:** no `msm-art` note is written. A reader recognises one read-only if a test build wrote it (ADR 0141 D9).
+- **D9:** the report draws Blockloom only: its recipes and all 89 materials; no Classic column.
+- **D12:** MSM's own fixes are the adapters' choices only, and may add a recipe mapping only where the report proves a matching Blockloom material (ADR 0141 D4); "Classic's recipes" is struck.
+- **L4:** reads "only block faces Blockloom draws are in the loop".
+- **Order:** B947 moves to wave Q5 (after B963 and B960), B948 to Q6 and the close B949 to Q7.
+
 ## Status
 
-Proposed (2026-12-06, the orchestrator, on the user's request and choices). The close B949 accepts it with findings.
+Proposed (2026-12-06, the orchestrator, on the user's request and choices); amended the same day for Blockloom only (above). The close B949 accepts it with findings.

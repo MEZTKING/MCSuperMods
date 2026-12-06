@@ -36,3 +36,5 @@ On 2026-11-24 the recommendation was: make Blockloom's block recipes part of MSM
 ## Status
 
 Accepted (2026-11-24, the user: "go ahead with the recommended, keep classic in settings"; vendoring the core at `core-v1.1.0`, the orchestrator the same day). Amends ADR 0092: block faces default to Blockloom's recipes; MSM's generator stays for everything else and as the Classic block style.
+
+Amended by [ADR 0141](0141-blockloom-is-the-only-drawer.md) (Proposed 2026-12-06; the user: "Remove your style, only use Blockloom's"): Classic is removed, not kept in Settings. D3's "every other recipe stays with MSM's generator" becomes "every other recipe draws its placeholder" (and the recipes Blockloom draws may grow where the quality report proves a match, ADR 0141 D4); D5's style setting and `ArtLook.style` are removed (ADR 0141 D10); D6's More options style choice is removed; D7's `checkArtRules` for Classic is removed with Classic.

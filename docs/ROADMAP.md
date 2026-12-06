@@ -1259,6 +1259,8 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 
 The Draw dialog draws eight variants of a block picture, the user likes the ones they want, and MSM keeps the likes as **My style** (the user's own, shareable as a file) to lean later draws; **Match my picture** takes colours from the user's own picture. A tool measures every recipe of both engines into contact sheets with checks, goldens and thresholds; what only Blockloom can fix goes to `docs/reference/blockloom-upstream.md`.
 
+**Blockloom only** ([ADR 0141](adr/0141-blockloom-is-the-only-drawer.md) proposed, user 2026-12-06: "Remove your style, only use Blockloom's"): MSM's own Classic drawer goes everywhere, folded into this batch (plan section 8, inventory I1 to I26). Blockloom draws the block faces it has materials for; every other slot (items, skins, worn layers, patterns, particles, the effect icon, shaped blocks and plants) gets its placeholder, no Draw and a plain sentence until Blockloom supports it (wishlist U7 to U16). B941 and B943 dropped Classic while running.
+
 - [x] B940 The checks (wave Q1; Opus, medium)
 - [x] B942 The style model and Match my picture (wave Q1; Opus, high)
 - [x] B941 The report tool, goldens and thresholds (wave Q2; Opus, high)
@@ -1266,7 +1268,12 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 - [ ] B946 My style in the app: storage and Settings (wave Q2; Opus, medium)
 - [ ] B944 The upstream list from the report (wave Q3; Sonnet, medium)
 - [ ] B945 What MSM can fix itself (wave Q3; Opus, medium)
-- [ ] B947 The Draw dialog: eight variants, picks and Match my picture (wave Q3; Opus, high)
-- [ ] B948 e2e, guide, search queries and changelog (wave Q4; Opus and Sonnet)
-- [ ] B949 Close (wave Q5; main session)
-- Reserves: B950 a new Blockloom tag after upstream changes, B951 the loop for item pictures, B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B954 to B959 free.
+- [ ] B961 Blockloom only: the AI helper's create_texture and the prompt (wave Q3; Opus, medium)
+- [ ] B962 Blockloom only: Make with AI's reference, Try it, the Showcase and Home (wave Q3; Opus, medium)
+- [ ] B963 Blockloom only: Draw in the app (wave Q3; Opus, medium)
+- [ ] B960 Blockloom only: the library's Classic drawer removed, goldens and the examples mirror regenerated (wave Q4; Opus, high)
+- [ ] B947 The Draw dialog: eight variants, picks and Match my picture (wave Q5; Opus, high)
+- [ ] B964 Blockloom only: Settings' block picture style removed (wave Q5; Opus, medium)
+- [ ] B948 e2e, guide (with the Blockloom-only pages), search queries and changelog (wave Q6; Opus and Sonnet)
+- [ ] B949 Close, accepting ADRs 0140 and 0141 (wave Q7; main session)
+- Reserves: B950 a new Blockloom tag after upstream changes (and Draw back for what it draws), B951 the loop for item pictures (on hold: no item drawing), B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B954 to B959 free; B965 a clearer placeholder look (only on the user's word), B966 a Blockloom tag that draws items; B967 to B969 free.
