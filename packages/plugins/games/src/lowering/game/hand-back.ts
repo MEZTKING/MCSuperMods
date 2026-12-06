@@ -4,7 +4,8 @@
  * unless the game keeps it on purpose (`Game.keeps`: the border, display slots, spawn points,
  * things summoned). Each mechanic that changes the world puts back its own change in a function
  * named `hand_back` (`border/hand_back`, `healing/hand_back`, `grace/hand_back`,
- * `secret_roles/hand_back`, `loot_refill/hand_back`) on the hooks `ended` and `stopped`; the
+ * `secret_roles/hand_back`, `loot_refill/hand_back`, and since B890 `floor/hand_back` and
+ * `checkpoints/hand_back`) on the hooks `ended` and `stopped`; the
  * round's own `hand_back` puts back what the mechanics of other folders leave (spawn points a
  * team base or checkpoints set, a shop's traders and menus), run by `ending` and `stop/round`.
  *
@@ -48,18 +49,36 @@ export function recordRule(build: GameBuild, rule: string): string {
 
 /**
  * The lines that set a boolean game rule back to what {@link recordRule} found: off when it was
- * off, else on (a rule never recorded goes back on).
+ * off, else on (a rule never recorded goes back on). With `unrecorded: 'leave'` (a rule whose
+ * vanilla value is off, such as `immediate_respawn`, B890), a rule never recorded is left as it
+ * is: on only when it was found on.
  */
-export function putBackRule(build: GameBuild, rule: string): string[] {
+export function putBackRule(
+  build: GameBuild,
+  rule: string,
+  options: { readonly unrecorded?: 'on' | 'leave' } = {},
+): string[] {
   const { names } = build;
   const holder = names.holder(foundRuleHolder(rule));
+  const off = build.form('if_score_run', {
+    holder,
+    objective: names.objective,
+    range: '0',
+    command: build.form('game_rule', { rule, rule_value: 'false' }),
+  });
+  if (options.unrecorded === 'leave') {
+    return [
+      off,
+      build.form('if_score_run', {
+        holder,
+        objective: names.objective,
+        range: '1',
+        command: build.form('game_rule', { rule, rule_value: 'true' }),
+      }),
+    ];
+  }
   return [
-    build.form('if_score_run', {
-      holder,
-      objective: names.objective,
-      range: '0',
-      command: build.form('game_rule', { rule, rule_value: 'false' }),
-    }),
+    off,
     build.form('unless_score_run', {
       holder,
       objective: names.objective,

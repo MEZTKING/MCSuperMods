@@ -19,7 +19,7 @@
 import { type Element, type Json, type Project, stableStringify } from '@msm/core';
 import type { ElementKind, OutputFile, Target } from '@msm/plugin-api';
 import { gamesKinds } from '@msm/plugin-games';
-import { LocalWorldSource } from '@msm/sim';
+import { LocalWorldSource, VANILLA_RULE_DEFAULTS } from '@msm/sim';
 import {
   cornerFor,
   focusOf,
@@ -360,14 +360,17 @@ function worldOf(source: LocalWorldSource): WorldNow {
 }
 
 /**
- * What is not as it was, in plain words. Only the game rules the world had set before the round
- * are compared: Try it knows a rule's value once it is set (a rule at its default cannot be read
- * back in the preview, so a round puts it back as it found it there, which Minecraft does not).
+ * What is not as it was, in plain words. A game rule no command has set counts at vanilla's value
+ * where Try it knows it (`@msm/sim`'s `VANILLA_RULE_DEFAULTS`, B890), so a rule a round turns and
+ * puts back reads as unchanged whether or not the world set it first.
  */
 function changedSince(before: WorldNow, after: WorldNow): string[] {
   const out: string[] = [];
   if (before.border !== after.border) out.push('the border');
-  if ([...before.rules].some(([rule, value]) => after.rules.get(rule) !== value)) {
+  const ruleIn = (rules: WorldNow['rules'], rule: string) =>
+    rules.get(rule) ?? VANILLA_RULE_DEFAULTS.get(rule);
+  const names = new Set([...before.rules.keys(), ...after.rules.keys()]);
+  if ([...names].some((rule) => ruleIn(before.rules, rule) !== ruleIn(after.rules, rule))) {
     out.push('game rules');
   }
   return out;

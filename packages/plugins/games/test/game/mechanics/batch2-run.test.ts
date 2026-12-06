@@ -407,7 +407,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const begin = files.get('checkpoints/begin') ?? [];
       expect(begin).toContain('item replace entity @s hotbar.8 with minecraft:carrot_on_a_stick 1');
       expect(begin).toContain('scoreboard players enable @s demo.msm_back');
-      expect(files.get('checkpoints/start')).toEqual(['gamerule immediate_respawn true']);
+      // B890: the rule is recorded as found, and put back so (left alone when never recorded).
+      expect(files.get('checkpoints/start')).toEqual([
+        'execute store result score #parkour.found_immediate_respawn demo.msm_game run gamerule immediate_respawn',
+        'gamerule immediate_respawn true',
+      ]);
+      expect(files.get('checkpoints/hand_back')).toEqual([
+        'execute if score #parkour.found_immediate_respawn demo.msm_game matches 0 run gamerule immediate_respawn false',
+        'execute if score #parkour.found_immediate_respawn demo.msm_game matches 1 run gamerule immediate_respawn true',
+      ]);
+      expect(files.get('checkpoints/end')).toContain(
+        'function demo:msm_games/game/parkour/checkpoints/hand_back',
+      );
       expect(files.get('checkpoints/said')).toEqual([
         '$tellraw @a [{"selector":"@s"},{"text":" finished in $(m):$(s1)$(s2).$(c1)$(c2)."}]',
       ]);

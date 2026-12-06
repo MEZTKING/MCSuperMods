@@ -72,13 +72,6 @@ const WORLD_RULES: Readonly<Record<string, boolean>> = Object.freeze({
   show_death_messages: true,
 });
 
-/**
- * The rules a round sets back to vanilla's value rather than to what it found: the floor's
- * `block_drops` and the checkpoints' `immediate_respawn` (`floor.ts` and `checkpoints.ts`, which
- * B883 does not own; B890 may record them as the other mechanics do).
- */
-const VANILLA_BACK: readonly string[] = Object.freeze(['block_drops', 'immediate_respawn']);
-
 /** The lowered files of a game's elements on a target. */
 async function loweredOf(elements: readonly Element[], index = 0): Promise<OutputFile[]> {
   const bundle = builtInTargets[index];
@@ -180,7 +173,8 @@ async function ready(built: BuiltGame, game: Element = built.game, turned = fals
     const value = WORLD_RULES[rule];
     if (value === undefined) throw new Error(`no world value for the rule ${rule}`);
     world.source.chat(
-      `/gamerule ${rule} ${turned && !VANILLA_BACK.includes(rule) ? !value : value}`,
+      // Since B890 every rule, the floor's and the checkpoints' too, goes back as found.
+      `/gamerule ${rule} ${turned ? !value : value}`,
     );
   }
   const lobby = (dataOf(game).lobby as JsonObject | undefined)?.spawn as number[] | undefined;

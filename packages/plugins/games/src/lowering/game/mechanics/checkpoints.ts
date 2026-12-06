@@ -31,6 +31,7 @@
  */
 import type { Json, JsonObject, OutputFile } from '@msm/plugin-api';
 import { blockPos, bool, isRecord, objectiveName, textComponent } from '../../shared-functions';
+import { putBackRule, recordRule } from '../hand-back';
 import type { GameModel } from '../names';
 import { boxOf, type FloorBox } from './floor';
 import type { MechanicLowering } from './index';
@@ -57,6 +58,9 @@ export const CHECKPOINT_BACKS: readonly CheckpointBack[] = Object.freeze([
   'item',
   'trigger',
 ]);
+
+/** The game rule a runner who dies comes back at once with. */
+const RESPAWN_RULE = 'immediate_respawn';
 
 /** The item used to go back when none is named. */
 export const DEFAULT_BACK_ITEM = 'minecraft:carrot_on_a_stick';
@@ -260,7 +264,7 @@ export const lowerCheckpoints: MechanicLowering = (mechanic, context): OutputFil
   const byItem = ways.has('item');
   const byTrigger = ways.has('trigger');
   const byDeath = ways.has('death');
-  const hasRespawnRule = build.target.gameRules?.forGames?.includes('immediate_respawn') === true;
+  const hasRespawnRule = build.target.gameRules?.forGames?.includes(RESPAWN_RULE) === true;
   const inGame = (command: string): string =>
     build.form('in_run', { dimension: game.dimension, command });
   const running = `tag=${names.tag('in')},tag=!${finished}`;
@@ -455,15 +459,18 @@ export const lowerCheckpoints: MechanicLowering = (mechanic, context): OutputFil
     })}`,
   ];
 
+  // B890: the rule is recorded as the round found it and put back so (B883's hand-back); off in
+  // vanilla, so a rule never recorded is left as it is.
   const startRules =
     byDeath && hasRespawnRule
-      ? [build.form('game_rule', { rule: 'immediate_respawn', rule_value: 'true' })]
+      ? [
+          recordRule(build, RESPAWN_RULE),
+          build.form('game_rule', { rule: RESPAWN_RULE, rule_value: 'true' }),
+        ]
       : [];
   const end = [
     build.form('tag_remove', { entities: '@a', tag: finished }),
-    ...(startRules.length > 0
-      ? [build.form('game_rule', { rule: 'immediate_respawn', rule_value: 'false' })]
-      : []),
+    ...(startRules.length > 0 ? [build.run('checkpoints/hand_back')] : []),
   ];
 
   files.push(
@@ -485,6 +492,10 @@ export const lowerCheckpoints: MechanicLowering = (mechanic, context): OutputFil
   if (startRules.length > 0) {
     files.push(
       build.file('checkpoints/start', startRules),
+      build.file(
+        'checkpoints/hand_back',
+        putBackRule(build, RESPAWN_RULE, { unrecorded: 'leave' }),
+      ),
       build.onHook('started', 'checkpoints/start'),
     );
   }
@@ -520,7 +531,7 @@ export const checkpointsGeneratedIds: MechanicIds = (mechanic, element) => {
   for (let k = 2; k <= settings.checkpoints.length; k += 1) functions.push(`reach/${k}`);
   if (settings.finish !== undefined) functions.push('finish');
   if (ways.has('death')) {
-    functions.push('start');
+    functions.push('start', 'hand_back');
     hooks.push('started');
   }
   if (ways.has('item')) functions.push('back/item');

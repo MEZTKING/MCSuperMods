@@ -38,7 +38,7 @@
     "language": "mcfunction",
     "layer": "datapack",
     "lines": [
-      "gamerule block_drops true",
+      "function demo:msm_games/game/pattern/floor/hand_back",
       "tag @a remove demo.game.pattern.floor.ready",
       ""
     ],
@@ -116,11 +116,24 @@
     "language": "mcfunction",
     "layer": "datapack",
     "lines": [
+      "execute store result score #pattern.found_block_drops demo.msm_game run gamerule block_drops",
       "gamerule block_drops false",
       ""
     ],
     "merge": null,
     "path": "data/demo/function/msm_games/game/pattern/floor/start.mcfunction",
+    "schema": null
+  },
+  {
+    "language": "mcfunction",
+    "layer": "datapack",
+    "lines": [
+      "execute if score #pattern.found_block_drops demo.msm_game matches 0 run gamerule block_drops false",
+      "execute unless score #pattern.found_block_drops demo.msm_game matches 0 run gamerule block_drops true",
+      ""
+    ],
+    "merge": null,
+    "path": "data/demo/function/msm_games/game/pattern/floor/hand_back.mcfunction",
     "schema": null
   },
   {

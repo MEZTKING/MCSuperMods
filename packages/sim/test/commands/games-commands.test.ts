@@ -162,6 +162,37 @@ describe('death and respawn', () => {
     expect(run(source, '/gamerule doTileDrops false').result).toBe('error');
   });
 
+  it("answers vanilla's value for a recorded rule never set (B890), and stores it", () => {
+    const { source, score, only } = area();
+    run(source, '/scoreboard objectives add found dummy');
+    expect(run(source, '/gamerule block_drops').answer[0]).toContain('true');
+    expect(run(source, '/gamerule immediate_respawn').answer[0]).toContain('false');
+    run(source, '/execute store result score #drops found run gamerule block_drops');
+    expect(score('#drops', 'found')).toBe(1);
+    run(source, '/execute store result score #respawn found run gamerule immediate_respawn');
+    expect(score('#respawn', 'found')).toBe(0);
+    // Once set, the set value is answered.
+    run(source, '/gamerule block_drops false');
+    expect(run(source, '/gamerule block_drops').answer[0]).toContain('false');
+    expect(only().some((line) => line.includes('the default of the game rule'))).toBe(false);
+    // A rule the games never record still fails, said as only known in Minecraft.
+    const other = new LocalWorldSource({
+      files: new Map([...testFiles(), ...mobFiles()]),
+      target: {
+        ...TARGET,
+        gameRules: { vanillaNames: ['random_tick_speed'] },
+      } as unknown as CatalogueTarget,
+      seed: 3,
+      logLimit: 1000,
+    });
+    expect(run(other, '/gamerule random_tick_speed').result).toBe('error');
+    expect(
+      other.lines.some((line) =>
+        line.text.includes('the default of the game rule random_tick_speed'),
+      ),
+    ).toBe(true);
+  });
+
   it('counts kills when the player hits a mob', () => {
     const { source, score } = area();
     run(source, '/scoreboard objectives add kills totalKillCount');

@@ -21,7 +21,8 @@
  *   both hands (`readSlots`, `stackIn`, `putStack`).
  * - `trigger` and `scoreboard players enable` (`triggers`: what each holder may trigger).
  * - `gamerule` (kept as state; the one the preview obeys is the target's keep-inventory rule,
- *   read from `TargetFacts.dev.gameRules`), `weather` (the predicates' weather follows it) and
+ *   read from `TargetFacts.dev.gameRules`; a rule never set answers vanilla's value for the rules
+ *   the games record, {@link VANILLA_RULE_DEFAULTS}, B890), `weather` (the predicates' weather follows it) and
  *   `difficulty`.
  * - The player dies (`kill`, `playerDies`): death scores (`deathCount`, the deaths statistic),
  *   effects gone, the inventory emptied unless the keep-inventory rule is on, and a respawn a
@@ -153,6 +154,24 @@ export interface SimThing {
 export const OBEYED_RULES: readonly string[] = Object.freeze([
   COMMAND_BLOCKS_WORK_RULE,
   MAX_SEQUENCE_RULE,
+]);
+
+/**
+ * Vanilla's value of the game rules the games plugin records and puts back (B883's hand-back;
+ * B890): what `gamerule <rule>` answers for one no command has set. Read on a new world of both
+ * targets by the B880 spike (K46, `docs/reference/spikes/b880/results/k46-*.json`, the rules
+ * before each of the twelve rounds): the same on both built-in targets. Any other rule never set
+ * is still said to be only known in Minecraft. (A target fact for these values would be better;
+ * the plugin API has none yet.)
+ */
+export const VANILLA_RULE_DEFAULTS: ReadonlyMap<string, boolean> = new Map([
+  ['block_drops', true],
+  ['immediate_respawn', false],
+  ['keep_inventory', false],
+  ['natural_health_regeneration', true],
+  ['pvp', true],
+  ['show_advancement_messages', true],
+  ['show_death_messages', true],
 ]);
 
 /** Things are numbered from here, past any mob the preview spawns, so their UUIDs stay apart. */
@@ -1498,7 +1517,7 @@ export function gamesCommands(
         throw kit.badLine(`Incorrect argument for command '${raw}'`);
       }
       if (value === undefined) {
-        const now = games.rule(name);
+        const now = games.rule(name) ?? VANILLA_RULE_DEFAULTS.get(name);
         if (now === undefined) {
           rc.only(
             `the default of the game rule ${name} (the preview knows rules once set)`,

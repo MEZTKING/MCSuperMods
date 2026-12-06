@@ -94,4 +94,19 @@ describe('what a round puts back (B883)', () => {
       expect(play.leftChanged, id).toEqual([]);
     }
   }, 60_000);
+
+  it('B890: the floor’s and the checkpoints’ rules go back as found, with no rule set first', async () => {
+    const target = builtInTargets[0]?.target;
+    if (target === undefined) throw new Error('no target');
+    for (const id of ['spleef', 'tnt-run', 'parkour']) {
+      const project = starterProject(id, target);
+      const game = gameOf(project);
+      const elements = roundElements(project, game);
+      const files = await lowerRoundFiles(elements, target);
+      const play = playRound({ files, elements, gameId: game.id, target });
+      if (!isRoundPlay(play)) throw new Error(JSON.stringify(play));
+      expect(play.won, id).toBe(true);
+      expect(play.leftChanged, id).toEqual([]);
+    }
+  }, 60_000);
 });

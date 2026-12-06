@@ -3,7 +3,7 @@
  * players break under each other, rebuilt for every round. Players in the round play in adventure
  * mode with a tool whose `can_break` names only the floor's block (a diamond or netherite shovel
  * breaks snow at once, K10), and broken floor blocks drop nothing unless `drops` (the game rule
- * `block_drops`, K10, set while a round is played and back to `true` after).
+ * `block_drops`, K10, set while a round is played and put back as found after).
  *
  * The floor's box is its `area`'s. A kind lowers one element at a time and cannot read the area,
  * so the box reaches the lowering as the mechanic's `from` and `to`, written onto the game's copy
@@ -21,7 +21,8 @@
  *   player to get the tool; `tick` (hook `tick`) gives each marked player still in the round the
  *   tool and adventure mode a tick later, so a kit given on the same hook (which may clear the
  *   inventory first) never takes it away;
- * - `end` (hooks `ended`, `stopped`): `block_drops` back on, marks taken off.
+ * - `end` (hooks `ended`, `stopped`): `block_drops` put back as the round found it (`hand_back`,
+ *   recorded by `start`; B890), marks taken off.
  *
  * In a game with vanishing floors (`vanishing_floor`, B747: TNT run) the floor is their rebuild:
  * its box takes in every vanishing floor and its `structure` holds them (or, for one floor, the
@@ -39,6 +40,7 @@ import type {
 import { itemArgument } from '../../kit';
 import { blockPos, bool, dataOf, isRecord } from '../../shared-functions';
 import { type GameBuild, gameBuild } from '../build';
+import { putBackRule, recordRule } from '../hand-back';
 import type { MechanicLowering } from './index';
 import { addGameIds, IdList, type MechanicIds, namesOf } from './kill-pair';
 
@@ -198,7 +200,7 @@ export const lowerFloor: MechanicLowering = (mechanic, context): OutputFile[] =>
       ...(toolless ? [] : [build.form('give', { players: '@s', item: tool, count: 1 })]),
     ]),
     build.file('floor/end', [
-      ...(offDrops ? [build.form('game_rule', { rule: DROPS_RULE, rule_value: 'true' })] : []),
+      ...(offDrops ? [build.run('floor/hand_back')] : []),
       build.form('tag_remove', { entities: '@a', tag: ready }),
     ]),
     build.hookFile('player_in', [names.fn('floor/ready')]),
@@ -211,8 +213,11 @@ export const lowerFloor: MechanicLowering = (mechanic, context): OutputFile[] =>
   if (offDrops) {
     files.push(
       build.file('floor/start', [
+        recordRule(build, DROPS_RULE),
         build.form('game_rule', { rule: DROPS_RULE, rule_value: 'false' }),
       ]),
+      // B890: the rule as the round found it (B883's hand-back), not always back on.
+      build.file('floor/hand_back', putBackRule(build, DROPS_RULE)),
       build.hookFile('started', [names.fn('floor/start')]),
     );
   }
@@ -231,7 +236,7 @@ export const floorGeneratedIds: MechanicIds = (mechanic, element) => {
   const functions = ['ready', 'tick', 'tool', 'end'];
   const hooks = ['player_in', 'player_respawned', 'player_back', 'tick', 'ended', 'stopped'];
   if (!settings.drops) {
-    functions.push('start');
+    functions.push('start', 'hand_back');
     hooks.push('started');
   }
   if (settings.box !== undefined) {

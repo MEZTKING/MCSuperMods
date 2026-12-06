@@ -278,8 +278,16 @@ describe('what the spike measured, in the lowered lines', () => {
       'gamemode adventure @s',
       'give @s minecraft:diamond_shovel[minecraft:can_break={blocks:"minecraft:snow_block"}] 1',
     ]);
-    expect(lines.get('floor/start')).toEqual(['gamerule block_drops false']);
-    expect(lines.get('floor/end')?.[0]).toBe('gamerule block_drops true');
+    // B890: the rule is recorded as the round found it and put back so.
+    expect(lines.get('floor/start')).toEqual([
+      'execute store result score #spleef.found_block_drops demo.msm_game run gamerule block_drops',
+      'gamerule block_drops false',
+    ]);
+    expect(lines.get('floor/end')?.[0]).toBe('function demo:msm_games/game/spleef/floor/hand_back');
+    expect(lines.get('floor/hand_back')).toEqual([
+      'execute if score #spleef.found_block_drops demo.msm_game matches 0 run gamerule block_drops false',
+      'execute unless score #spleef.found_block_drops demo.msm_game matches 0 run gamerule block_drops true',
+    ]);
     expect(lines.get('floor/rebuild')).toEqual([
       'execute in minecraft:overworld run fill 0 64 0 31 64 31 minecraft:snow_block',
     ]);
