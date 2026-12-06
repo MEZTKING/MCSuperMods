@@ -123,6 +123,9 @@ export interface TryItState {
   smaller: boolean | null;
   /** Whether the first-run card was closed once. */
   cardSeen: boolean;
+  /** B904: whether **Signal strength** draws the numbers over dust (on by default, F7). */
+  signalStrength: boolean;
+  setSignalStrength(on: boolean): void;
   /**
    * A ground the view should open its picker on once the area is ready (B587: a Studio's
    * **Walk in it** asks for My world generation on one of the project's worlds), or `null`.
@@ -165,6 +168,10 @@ export const useTryItStore = create<TryItState>((set, get) => ({
   selected: 0,
   smaller: typeof stored.smaller === 'boolean' ? stored.smaller : null,
   cardSeen: stored.cardSeen === true,
+  signalStrength: true,
+  setSignalStrength(signalStrength) {
+    set({ signalStrength });
+  },
   groundRequest: null,
   openView() {
     set({ open: true });

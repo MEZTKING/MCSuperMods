@@ -61,6 +61,7 @@ import {
   Puzzle,
   StepForward,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   type KeyboardEvent,
@@ -135,6 +136,15 @@ import {
   TryItToolUser,
   useTryItPluginTools,
 } from './plugin-tools';
+import { RedstoneBar, TrappedChestScreen } from './redstone/RedstoneBar';
+import {
+  isRedstoneThing,
+  REDSTONE_GROUP_NOTE,
+  REDSTONE_GROUP_TITLE,
+  redstoneThing,
+  redstoneThings,
+  STEP_ONE_TICK_LABEL,
+} from './redstone/redstone-things';
 import { projectSkies } from './render/sky';
 import { TryItScene } from './render/TryItScene';
 import {
@@ -173,7 +183,8 @@ export const CARD_LINES = [
   'Real here: how your blocks and mobs look, their states, and which rule runs.',
   'Rough here: walking and flying, and mobs, which only wander.',
   'Commands run here: your functions (with your load and tick functions and Run a function) and most of the game’s own commands, typed in the chat box. /spreadplayers and the forms Try it does not know run only in the game; What happened says which.',
-  'Not here: redstone, survival (health, hunger, drops). Play in Minecraft for those.',
+  'Redstone runs here as in Minecraft, tick for tick: Choose… > Redstone for levers, dust, torches, repeaters, comparators, observers, pistons, lamps and doors.',
+  'Not here: survival (health, hunger, drops). Play in Minecraft for those.',
 ] as const;
 /** The clock speeds offered. */
 export const CLOCK_SPEEDS = [0.25, 0.5, 1, 2, 4, 8] as const;
@@ -363,6 +374,7 @@ function ThingIcon(props: {
   }
   if (props.thing.kind === 'vehicle') return <Car size={20} aria-hidden />;
   if (props.thing.kind === 'item') return <FlaskConical size={20} aria-hidden />;
+  if (props.thing.kind === 'redstone') return <Zap size={20} aria-hidden className="text-error" />;
   return props.thing.kind === 'egg' ? (
     <Egg size={20} aria-hidden data-testid="tryit-egg-icon" />
   ) : (
@@ -394,6 +406,7 @@ export default function TryItView(props: TryItViewProps) {
   const slotsChosen = useTryItStore((state) => state.slots);
   const selected = useTryItStore((state) => state.selected);
   const cardSeen = useTryItStore((state) => state.cardSeen);
+  const signalStrength = useTryItStore((state) => state.signalStrength);
   const smallerChoice = useTryItStore((state) => state.smaller);
   const [error, setError] = useState<string | null>(null);
   const [, rerender] = useReducer((count: number) => count + 1, 0);
@@ -606,12 +619,15 @@ export default function TryItView(props: TryItViewProps) {
     // The catalogues change with the files.
     [area, folders, area?.files],
   );
+  // B904: the vanilla redstone parts the engine runs, with or without the jar (F7).
+  const redstoneFacts = area?.target.redstone;
+  const redstoneList = useMemo(() => redstoneThings(redstoneFacts), [redstoneFacts]);
   const chosenProps = useMemo(
     () =>
       Object.values(slotsChosen)
         .filter((id) => id.startsWith('minecraft:'))
-        .map((id) => propThing(id)),
-    [slotsChosen],
+        .map((id) => (isRedstoneThing(redstoneFacts, id) ? redstoneThing(id) : propThing(id))),
+    [slotsChosen, redstoneFacts],
   );
   const slots = useMemo(
     () => hotbarSlots(things, slotsChosen, chosenProps),
@@ -639,7 +655,11 @@ export default function TryItView(props: TryItViewProps) {
   const blockIds = useMemo(
     () =>
       slots
-        .filter((thing) => thing !== null && (thing.kind === 'block' || thing.kind === 'prop'))
+        .filter(
+          (thing) =>
+            thing !== null &&
+            (thing.kind === 'block' || thing.kind === 'prop' || thing.kind === 'redstone'),
+        )
         .map((t) => t?.id ?? ''),
     [slots],
   );
@@ -1013,12 +1033,21 @@ export default function TryItView(props: TryItViewProps) {
   applyRef.current = (choice) => applyGround(choice);
 
   const choose = async (thing: TryItThing): Promise<void> => {
-    if (thing.kind === 'prop') await loadVanillaStates([thing.id]);
+    if (thing.kind === 'prop' || thing.kind === 'redstone') await loadVanillaStates([thing.id]);
     useTryItStore.getState().setSlot(selected, thing.id);
     setPickerOpen(false);
     wrapperRef.current?.focus({ preventScroll: true });
   };
 
+  // B904: the redstone part pointed at, in words (the readout and the Redstone box).
+  const pointedPart = (() => {
+    if (area === null) return undefined;
+    const at = pointed();
+    return at?.kind === 'block' && at.block.pos.y >= 0
+      ? area.redstone.wordsAt(at.block.pos)
+      : undefined;
+  })();
+  const heldRedstone = held1?.kind === 'redstone';
   // The readout, read at render time (the area re-renders the view every few ticks).
   const readout: TryItReadout | null =
     area === null
@@ -1046,6 +1075,7 @@ export default function TryItView(props: TryItViewProps) {
                 ? {}
                 : { pointed: pointedState }),
             ...(last === undefined ? {} : { lastLine: last }),
+            ...(pointedPart === undefined ? {} : { part: pointedPart }),
           };
         })();
 
@@ -1100,7 +1130,9 @@ export default function TryItView(props: TryItViewProps) {
     filterText === '' ||
     thing.name.toLowerCase().includes(filterText) ||
     thing.id.toLowerCase().includes(filterText);
+  const redstoneMatches = redstoneList.filter(matches);
   const propMatches = propList
+    .filter((id) => !isRedstoneThing(redstoneFacts, id))
     .map((id) => propThing(id))
     .filter(matches)
     .slice(0, PROP_LIST_LIMIT);
@@ -1234,6 +1266,23 @@ export default function TryItView(props: TryItViewProps) {
                   kind: (type) => area.source.vehicles.types.get(type),
                   log: area.source.log,
                 }}
+                pistons={
+                  area.target.redstone === undefined
+                    ? null
+                    : {
+                        pistons: () => area.source.redstone.movingPistons?.() ?? [],
+                        get: (pos) => area.source.world.get(pos),
+                        ticks: area.target.redstone.timing.pistonMove,
+                      }
+                }
+                signals={
+                  signalStrength
+                    ? () =>
+                        area.redstone.count === 0
+                          ? []
+                          : area.redstone.labels(area.source.player.eyePosition(area.clock.alpha))
+                    : null
+                }
                 partialTick={() => area.clock.alpha}
                 smaller={smaller}
                 onFrame={(elapsed) => {
@@ -1353,6 +1402,15 @@ export default function TryItView(props: TryItViewProps) {
               </Suspense>
             )}
             {screenOpen !== null && <MockScreen screen={screenOpen} onClose={closeScreen} />}
+            {area?.redstone.openChest != null && (
+              <TrappedChestScreen
+                signal={area.redstone.engine.strengthOf(area.redstone.openChest)}
+                onClose={() => {
+                  area.closeTrappedChest();
+                  wrapperRef.current?.focus({ preventScroll: true });
+                }}
+              />
+            )}
             {area?.source.traders.open != null && (
               <MerchantScreen
                 key={area.source.traders.open.mobId}
@@ -1442,6 +1500,35 @@ export default function TryItView(props: TryItViewProps) {
                       </li>
                     ))}
                   </ul>
+                  {redstoneList.length > 0 && (
+                    <section
+                      aria-label={REDSTONE_GROUP_TITLE}
+                      data-testid="tryit-picker-redstone"
+                      className="mt-2"
+                    >
+                      <h3 className="font-medium">{REDSTONE_GROUP_TITLE}</h3>
+                      <p className="text-muted">{REDSTONE_GROUP_NOTE}</p>
+                      {redstoneMatches.length === 0 ? (
+                        <p className="text-muted">Nothing found.</p>
+                      ) : (
+                        <ul className="grid grid-cols-2 gap-1">
+                          {redstoneMatches.map((thing) => (
+                            <li key={thing.id}>
+                              <button
+                                type="button"
+                                data-testid={`tryit-picker-item-${thing.id}`}
+                                className="flex w-full cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-bg"
+                                onClick={() => void choose(thing)}
+                              >
+                                <ThingIcon thing={thing} {...pictureProps} />
+                                <span className="truncate">{thing.name}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  )}
                   <h3 className="mt-2 font-medium">Minecraft blocks, for looks only</h3>
                   {vanilla === null ? (
                     <p className="text-muted" data-testid="tryit-picker-no-vanilla">
@@ -1506,7 +1593,8 @@ export default function TryItView(props: TryItViewProps) {
           </div>
           <p className="truncate border-t border-border px-2 py-1 text-xs text-muted" aria-hidden>
             Holding {held1?.name ?? 'nothing'}
-            {held1?.kind === 'prop' ? ' (for looks only)' : ''}. Click the picture to look with the
+            {held1?.kind === 'prop' ? ' (for looks only)' : ''}
+            {heldRedstone ? ' (works as in Minecraft)' : ''}. Click the picture to look with the
             mouse; Esc frees it.
           </p>
         </div>
@@ -1604,6 +1692,14 @@ export default function TryItView(props: TryItViewProps) {
               </p>
             )}
           </fieldset>
+          {area !== null && (area.redstone.count > 0 || heldRedstone) && (
+            <RedstoneBar
+              parts={area.redstone.count}
+              signalStrength={signalStrength}
+              onSignalStrength={(on) => useTryItStore.getState().setSignalStrength(on)}
+              pointed={pointedPart}
+            />
+          )}
           <fieldset className="flex flex-wrap items-center gap-1 rounded border border-border p-1">
             <legend className="px-1 text-xs text-muted">Clock</legend>
             <Button
@@ -1623,11 +1719,11 @@ export default function TryItView(props: TryItViewProps) {
               type="button"
               data-testid="tryit-clock-step"
               disabled={area?.clock.paused !== true}
-              title="Move the paused clock on by one twentieth of a second"
+              title="Move the paused clock on by one game tick (a twentieth of a second)"
               onClick={() => run({ type: 'step' })}
             >
               <StepForward size={14} aria-hidden />
-              Step
+              {STEP_ONE_TICK_LABEL}
             </Button>
             <label className="flex items-center gap-1">
               Speed

@@ -14461,3 +14461,22 @@ Next:
 **Next**
 - B910: walk the Structure Studio's **Run its redstone** (`structure-run-redstone`, `structure-run-use-<x>-<y>-<z>`, `structure-run-state`). B911: the audit line for `minecraft:structure_template` ("its redstone runs in the preview (**Run its redstone**)"), the guide's labels, queries ("run redstone in a building", "test my redstone", "repeater delay", "what powers what").
 - Follow-ups: `@msm/sim` could export `partProperties` (B904's package); without the client jar the run draws the missing-texture cube like the still preview.
+## 2026-12-06 — executor — B904 Redstone in Try it
+
+**What**
+- Try it's picker has a **Redstone** group (`tryit/redstone/redstone-things.ts`: 36 parts in the order levers, buttons, plates, dust, torches, repeaters, comparators, observers, pistons, lamps, doors, hoppers, droppers, chests, detectors, hooks, rails, TNT and bell, by the game's names), with or without the client jar (F7). The card's "Not here: redstone" line now says redstone runs here.
+- Parts are placed as the game places them (`@msm/sim` `redstone/placement.ts`, read by `blocks/placement.ts`): repeaters and comparators face away from the player, pistons, observers and droppers point as the player looks, hoppers face into the block clicked, levers and buttons sit on the face clicked, a torch on a side becomes a wall torch, a door takes both halves (and breaking one half breaks both), dust joins by itself, and dust, plates, rails, torches, repeaters and comparators need a block under them.
+- The side panel's **Redstone** box (`RedstoneBar.tsx`): **Signal strength** (on by default) draws each piece of dust's number (15 to 1) and a red mark on each block that gets a signal (`SignalOverlay.tsx`, labels placed over the picture each frame); the part pointed at in words ("Redstone Repeater, set to 2, waits 4 game ticks, locked, on"), also in the readout's `data-part`. The Step button reads **Step one tick**.
+- Drawing: MSM's own looks for every part without the jar (`render/redstone-looks.ts`): dust is a white face with a tint index, so deepslate's client tint colours it by strength with or without the jar; a lamp lit or off; `moving_piston` is always empty, and a moving piston's blocks, head and arm are drawn sliding over its two ticks (`redstone/piston-pass.ts`).
+- A vanilla trapped chest used by hand opens Try it's own **Trapped Chest** screen and gives its signal while it is open; closing it (button, Esc or E) calls `RedstoneEngine.closed`. The "Only in Minecraft" lines of the spike's "say it" parts (plates, buttons, target, lightning rod, rails, crafter, bell, TNT, sculk sensors, torch burnout) are said once, when the player first puts a part of that kind down.
+- Tests: `app/test/components/tryit/redstone/` (33): a lever, 15 dust and a lamp (15 to 1, lit at once, off after the off delay), a stone button opening an iron door that shuts after 20 ticks, a sticky piston door (moving, out, back), a command block run from a plate through dust, `settle` for a build placed at once, one test for each part used by hand, the trapped chest's screen, the Redstone group, box and readout with `expectPlain`, the looks, the piston boxes and the labels. `packages/sim/test/redstone/placement.test.ts` (6) on both targets.
+- Checked: the sim suite (1,470), the full app suite, `pnpm typecheck`, `pnpm lint`, the app build; first paint 5,615,720 to 5,615,866 bytes (5.4 MB); TryItView 98,418 to 102,705 B, TryItCanvas 37,202 to 48,095 B, TryItScene 8,526 to 8,563 B. Pictures at device scale 2 with and without a stand-in jar in the scratchpad (not committed).
+
+**Decisions**
+- Placement lives in `@msm/sim` (two files outside the brief's owner list), since the area places blocks there; the app only offers the parts.
+- `RedstoneEngine.closed` now tells the chest's neighbours too (it only woke the chest itself, so a lamp beside it stayed lit).
+- A clip, a ground or a command fills the area without the "Only in Minecraft" lines (the trader Showcase clip's bell would otherwise say one).
+- With the jar, the jar's own models draw the parts; the stand-in jar used for the pictures has none, so both pictures show MSM's looks.
+
+**Next**
+- B910's e2e: `tryit-picker-redstone`, `tryit-picker-item-minecraft:<id>`, `tryit-redstone`, `tryit-signal-strength`, `tryit-signal-legend`, `tryit-redstone-pointed`, `tryit-signal-layer`, `tryit-signal-label`, `tryit-trapped-chest`, `tryit-trapped-chest-close`, `tryit-clock-step`. B911's guide: the labels Redstone, Signal strength, Step one tick, Trapped Chest.

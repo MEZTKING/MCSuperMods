@@ -110,6 +110,7 @@ import { type MarkerStart, markerStarts, structureMarkers } from '../terrain/mar
 import { AmbientParticles } from './ambient';
 import { PortalHums, type ReadProjectAsset, type SoundOut, TryItEffects } from './effects';
 import { assembledNotes, generatedNotes } from './grounds';
+import { TryItRedstone } from './redstone/redstone-area';
 import { MobField } from './render/mobs';
 import { ParticleField } from './render/particles';
 import { createWorkerRunner } from './script-worker';
@@ -366,6 +367,8 @@ export class TryItArea {
   readonly effects: TryItEffects;
   /** Portal blocks' ambient sounds (B398). */
   readonly hums: PortalHums;
+  /** Redstone (B904): the parts in the area, their labels and a trapped chest held open. */
+  readonly redstone: TryItRedstone;
   private entries: WhatHappenedEntry[] = [];
   private entrySerial = 0;
   private filesNow: SimFiles;
@@ -450,6 +453,7 @@ export class TryItArea {
       seed,
       ...(hum === undefined ? {} : { defaultSound: hum }),
     });
+    this.redstone = new TryItRedstone(this.source, options.target.redstone);
     this.stop = this.source.subscribe((event) => this.onEvent(event));
     void this.loadScripts(options.files);
     const given = options.vanillaData;
@@ -590,6 +594,12 @@ export class TryItArea {
     this.changed();
   }
 
+  /** Closes the trapped chest's screen (B904): the chest stops giving its signal. */
+  closeTrappedChest(): void {
+    this.redstone.closeTrappedChest();
+    this.changed();
+  }
+
   /** Listens for changes the view shows; returns a function that stops it. */
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -604,7 +614,19 @@ export class TryItArea {
       this.clear();
       return;
     }
-    this.source.act(action);
+    // A vanilla trapped chest opens a screen of Try it's own while it gives its signal (B904).
+    if (
+      action.type === 'use' &&
+      !(this.source.player.sneaking && action.item !== undefined) &&
+      this.redstone.openTrappedChest(action.pos)
+    ) {
+      this.changed();
+      return;
+    }
+    if (action.type === 'place' || action.type === 'use') {
+      this.redstone.byHand(() => this.source.act(action));
+    } else this.source.act(action);
+    if (action.type !== 'move') this.redstone.sayWaiting();
     // A spawn or a hit shows at once, also while the clock is paused.
     if (action.type !== 'move') {
       this.mobField.update(this.source.entities.snapshots());
@@ -622,6 +644,7 @@ export class TryItArea {
     this.filesNow = files;
     this.targetNow = target;
     this.source.setFiles(files, target, vanillaBlockstates);
+    this.redstone.setFacts(target.redstone);
     void this.loadVanillaData(target);
     this.particles.setFiles(files);
     this.ambient.setFiles(files);
@@ -850,6 +873,7 @@ export class TryItArea {
     this.disposed = true;
     this.stopGenerated();
     this.stop();
+    this.redstone.dispose();
     this.ambient.dispose();
     this.hums.dispose();
     this.source.dispose();
@@ -858,6 +882,7 @@ export class TryItArea {
 
   private tick(tick: number): void {
     this.source.tick();
+    this.redstone.sayWaiting();
     if (this.pendingRuns.length > 0) this.runPendingFunctions();
     this.ambient.tick({
       world: this.source.world,

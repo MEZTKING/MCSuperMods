@@ -280,7 +280,10 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     if (data === undefined || typeof data.msmOpenedBy !== 'number') return;
     const left = Math.max(0, data.msmOpenedBy - 1);
     this.setBlockEntity(pos, { ...data, msmOpenedBy: left });
-    this.woken.add(this.key(pos));
+    // The chest's signal changed: its neighbours hear of it, as when it opened (B904).
+    const key = this.key(pos);
+    this.woken.add(key);
+    this.changes.push({ key, dustOnly: false });
     this.flush();
   }
 

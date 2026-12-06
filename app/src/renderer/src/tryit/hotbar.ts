@@ -28,9 +28,10 @@ export interface TryItThing {
   /**
    * A project block, a spawn egg, a vehicle's item (B428), a bag or bundle (B463), a fluid's
    * bucket (B483), an item used on things (B540: fish buckets, bottles, gifts, vanilla's
-   * buckets and glass bottle), or a vanilla block for looks only.
+   * buckets and glass bottle), a vanilla redstone part the signal engine runs (B904), or a
+   * vanilla block for looks only.
    */
-  readonly kind: 'block' | 'egg' | 'vehicle' | 'bag' | 'bucket' | 'item' | 'prop';
+  readonly kind: 'block' | 'egg' | 'vehicle' | 'bag' | 'bucket' | 'item' | 'redstone' | 'prop';
   /** The texture id the slot shows (`<ns>:block/ruby`), when one was found. */
   readonly texture?: string;
 }

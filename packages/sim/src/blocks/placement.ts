@@ -5,6 +5,8 @@
  * door halves and hinge, trapdoor half, button faces, connections). Written from the game's
  * observable behaviour; the parity fixture checks it against the runtime (ADR 0085 D10).
  */
+
+import { type PartPlacement, partPlacement, WALL_TORCH } from '../redstone/placement.js';
 import type { BlockPos, BlockState, Face, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import type { BlockCatalogue, CatalogueBlock } from './catalogue.js';
@@ -140,7 +142,7 @@ export function placementState(
   const hit = localHit(input);
   const set = (changes: Record<string, string>): BlockState =>
     catalogue.withProperties(base, changes);
-  switch (block.type) {
+  switch (placingOf(catalogue, block)) {
     case 'pillar':
       return set({ axis: axisOf(input.face) });
     case 'horizontal':
@@ -169,9 +171,36 @@ export function placementState(
       return set({ face: 'wall', facing: input.face });
     case 'portal':
       return set({ axis: look === 'north' || look === 'south' ? 'x' : 'z' });
+    // Vanilla redstone parts (B904): an observer looks where the player looks.
+    case 'observer':
+      return set({ facing: lookNearest(input.yaw, input.pitch) });
+    case 'hopper':
+      return set({ facing: isHorizontal(input.face) ? opposite(input.face) : 'down' });
+    case 'torch': {
+      if (!isHorizontal(input.face)) return base;
+      const wall = WALL_TORCH[block.id];
+      const wallBlock = wall === undefined ? undefined : catalogue.blockFor(wall);
+      return wallBlock === undefined
+        ? base
+        : catalogue.withProperties(wallBlock.defaultState, { facing: input.face });
+    }
+    case 'on_face':
+      return set({ facing: input.face });
     default:
       return base;
   }
+}
+
+/**
+ * How a block is placed: its own type, or for a vanilla redstone part placed from the picker (a
+ * prop) the part's rule (B904, `redstone/placement.ts`).
+ */
+export function placingOf(
+  catalogue: BlockCatalogue,
+  block: CatalogueBlock,
+): CatalogueBlock['type'] | PartPlacement {
+  if (!block.prop) return block.type;
+  return partPlacement(catalogue.target.redstone, block.id) ?? block.type;
 }
 
 /** Says out loud, once per block, what a placed block does only in the game. */
@@ -251,8 +280,11 @@ export function placeBlock(
 
   const state = placementState(world, catalogue, input, at);
   if (state === undefined) return { placed: false, reason: `${input.block} is not known` };
+  const placing = placingOf(catalogue, block);
+  const refused = partRefusal(world, block, placing, input, at);
+  if (refused !== undefined) return { placed: false, reason: refused };
 
-  if (block.type === 'door') {
+  if (placing === 'door') {
     const above = offset(at, 'up');
     const aboveState = world.get(above);
     if (!world.inBounds(above) || (aboveState !== null && !catalogue.isLiquid(aboveState))) {
@@ -282,6 +314,38 @@ export function placeBlock(
     return finish(world, catalogue, block, pairChest(world, at, connected, input.sneak === true));
   }
   return finish(world, catalogue, block, [{ pos: at, state: connected }]);
+}
+
+/**
+ * Why a vanilla redstone part cannot stand where it would go (B904), or `undefined`: dust,
+ * plates, rails, repeaters, comparators and standing torches need a block or the floor under
+ * them; a torch does not hang under a block; a tripwire hook hangs only on a side.
+ */
+function partRefusal(
+  world: SimWorld,
+  block: CatalogueBlock,
+  placing: CatalogueBlock['type'] | PartPlacement,
+  input: PlaceInput,
+  at: BlockPos,
+): string | undefined {
+  if (!block.prop) return undefined;
+  const below = offset(at, 'down');
+  const ground = world.isFloor(below) || world.get(below) !== null;
+  if (placing === 'torch') {
+    if (input.face === 'down') return `${block.displayName} does not hang under a block`;
+    if (input.face === 'up' && !ground) return `${block.displayName} needs a block under it`;
+    return undefined;
+  }
+  if (placing === 'on_face' && block.id === 'minecraft:tripwire_hook') {
+    return isHorizontal(input.face)
+      ? undefined
+      : `${block.displayName} hangs only on the side of a block`;
+  }
+  const needsGround =
+    placing === 'on_ground' ||
+    block.id === 'minecraft:repeater' ||
+    block.id === 'minecraft:comparator';
+  return needsGround && !ground ? `${block.displayName} needs a block under it` : undefined;
 }
 
 function finish(
@@ -330,7 +394,8 @@ export function breakBlock(
     const other = otherHalf3(world, pos, state);
     if (other !== undefined) removed.push(other);
   }
-  if (type === 'door') {
+  const block = catalogue.blockFor(state.name);
+  if (type === 'door' || (block !== undefined && placingOf(catalogue, block) === 'door')) {
     const other = offset(pos, state.properties.half === 'upper' ? 'down' : 'up');
     const otherState = world.get(other);
     if (otherState?.name === state.name && otherState.properties.half !== state.properties.half) {

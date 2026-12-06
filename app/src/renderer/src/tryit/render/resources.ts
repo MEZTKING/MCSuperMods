@@ -60,6 +60,7 @@ import {
   fallbackPicture,
   fallbackTexturePng,
 } from './fallback-colours';
+import { alwaysRedstoneLook, redstoneLook } from './redstone-looks';
 
 /** The namespace and folder of the vanilla ids the general stand-ins cover. */
 const VANILLA_BLOCK_PREFIX = 'minecraft:block/';
@@ -314,14 +315,23 @@ export async function prepareTryItResources(
 
   // 1. Block state definitions: lowered files, then the vanilla cache.
   const fallbackBlocks = new Set<string>();
+  // Redstone parts' own shapes and states (B904), by model id.
+  const redstoneModels = new Map<string, JsonObject>();
   const fallback = (id: string): { json: JsonObject; source: 'project' } => {
+    const own = redstoneLook(id);
+    if (own !== null) {
+      for (const [model, json] of Object.entries(own.models)) redstoneModels.set(model, json);
+      // A moving piston draws as nothing with the jar too: it is no plain-coloured block.
+      if (own.always !== true) fallbackBlocks.add(id);
+      return { json: own.definition, source: 'project' };
+    }
     fallbackBlocks.add(id);
     return { json: fallbackDefinition(id), source: 'project' };
   };
   const definitionLookup = async (
     id: string,
   ): Promise<{ json: JsonObject; source: 'project' | 'vanilla' } | null> => {
-    if (alwaysFallback(id)) return fallback(id);
+    if (alwaysFallback(id) || alwaysRedstoneLook(id)) return fallback(id);
     // Lowered files use the jar's own paths: `assets/<ns>/<folder>/<path>.json`.
     const json = fileJson(files, vanillaJsonPath(id, folders.block_definition));
     if (json !== null) return { json, source: 'project' };
@@ -335,8 +345,9 @@ export async function prepareTryItResources(
   const blocks = await prepareBlockResources(ids, definitionLookup);
 
   // 2. Models: lowered files, then the vanilla cache, then MSM's fallback parents.
-  const fallbackModels = new Map<string, JsonObject>();
+  const fallbackModels = new Map<string, JsonObject>(redstoneModels);
   for (const block of fallbackBlocks) {
+    if (redstoneLook(block) !== null) continue;
     const definition = fallbackDefinition(block);
     const variant = (definition.variants as Record<string, { model: string }>)[''];
     if (variant !== undefined) fallbackModels.set(variant.model, fallbackModel(block));

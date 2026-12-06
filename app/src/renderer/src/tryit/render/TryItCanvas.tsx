@@ -23,6 +23,9 @@
  * - Mobs (B395) are drawn before those two passes, after the blocks and the outline, with the
  *   depth buffer kept: the `mobs` prop's snapshots through the geo preview's renderer, one baked
  *   look per model and texture, a box for a mob without a model, and a name plate (`mobs.ts`).
+ * - Redstone (B904): moving pistons' blocks and heads are drawn as boxes after the vehicles
+ *   (`redstone/piston-pass.ts`; `moving_piston` has no model), and **Signal strength**'s labels
+ *   are placed over the picture each frame (`redstone/SignalOverlay.tsx`).
  * - Project fluids (B483) are drawn by their own pass before the portals (`fluids/fluid-pass.ts`;
  *   hidden from deepslate as portals are), and the sky is MSM's own colour or, when the view
  *   chooses one, a project dimension type's sky colour (`sky.ts`).
@@ -40,6 +43,8 @@ import type { ResourceFolders, VanillaAssetReader } from '../../preview/model-ch
 import { normaliseId } from '../../preview/model-chain';
 import { TRYIT_FALLBACK_MODELS } from '../blocks2/fallback-parents';
 import { type FluidLook, FluidPass } from '../fluids/fluid-pass';
+import { type PistonDrawSource, PistonPass } from '../redstone/piston-pass';
+import { type SignalLabel, SignalLayer } from '../redstone/SignalOverlay';
 import { type VehicleDrawSource, VehiclePass } from '../vehicles/vehicle-pass';
 import {
   boxInFrustum,
@@ -82,6 +87,10 @@ export interface TryItFrameStats {
   mobPlates: number;
   /** Vehicles drawn (B428). */
   vehicles: number;
+  /** Boxes of moving pistons drawn (B904). */
+  pistons?: number;
+  /** Signal labels placed (B904). */
+  signals?: number;
   /** Project fluid blocks drawn (B483). */
   fluids: number;
 }
@@ -136,6 +145,13 @@ export interface TryItCanvasProps {
    * with their geo models after the mobs (`vehicles/vehicle-pass.ts`). `null` or absent: none.
    */
   vehicles?: VehicleDrawSource | null;
+  /** Moving pistons to draw (B904, the redstone engine's `movingPistons`); absent: none. */
+  pistons?: PistonDrawSource | null;
+  /**
+   * **Signal strength**'s labels (B904), read every frame and placed over the picture; absent
+   * or `null`: none.
+   */
+  signals?: (() => readonly SignalLabel[]) | null;
   /**
    * How far the simulation is between its last tick and the next, 0..1 (`SimClock.alpha`), for
    * drawing mobs and particles between ticks. Default 0.
@@ -350,6 +366,7 @@ interface Scene {
   particlePass: ParticlePass | null;
   mobPass: MobPass | null;
   vehiclePass: VehiclePass | null;
+  pistonPass: PistonPass | null;
   portalIndex: PortalIndex;
   /** The fluid blocks of the grid (B483). */
   fluidIndex: PortalIndex;
@@ -381,6 +398,7 @@ function createScene(): Scene | null {
     particlePass: null,
     mobPass: null,
     vehiclePass: null,
+    pistonPass: null,
     portalIndex: new PortalIndex(),
     fluidIndex: new PortalIndex(),
     animationMs: 0,
@@ -437,6 +455,7 @@ interface FrameExtras {
   particles: ParticleField | null;
   mobs: MobField | null;
   vehicles: VehicleDrawSource | null;
+  pistons: PistonDrawSource | null;
   partialTick: number;
   /** Milliseconds since the last frame. */
   elapsedMs: number;
@@ -511,6 +530,17 @@ function drawVehicles(scene: Scene, projection: mat4, view: mat4, extras: FrameE
   );
   resetGlForDeepslate(scene.gl);
   return drawn.models + drawn.boxes;
+}
+
+/** Draws the moving pistons after the vehicles (B904); returns how many boxes. */
+function drawPistons(scene: Scene, extras: FrameExtras): number {
+  const pistons = extras.pistons;
+  if (pistons === null) return 0;
+  if (scene.batch === null) scene.batch = new QuadBatch(scene.gl);
+  if (scene.pistonPass === null) scene.pistonPass = new PistonPass(scene.batch);
+  const drawn = scene.pistonPass.draw(pistons, scene.clip, extras.partialTick);
+  if (drawn > 0) resetGlForDeepslate(scene.gl);
+  return drawn;
 }
 
 /** Draws the fluid, portal and particle passes after the blocks; returns what they drew. */
@@ -680,6 +710,7 @@ function drawFrame(
   // face culling off, so deepslate's state is put back whatever drew.
   const mobs = drawMobs(scene, internals.projMatrix, view, pose, extras);
   const vehicles = drawVehicles(scene, internals.projMatrix, view, extras);
+  const pistons = drawPistons(scene, extras);
   const drawn = drawExtras(scene, view, pose, extras);
   if (extras.mobs !== null && extras.mobs.size > 0) resetGlForDeepslate(gl);
   return {
@@ -688,6 +719,7 @@ function drawFrame(
     mobs: mobs.models + mobs.boxes,
     mobPlates: mobs.plates,
     vehicles,
+    pistons,
   };
 }
 
@@ -707,6 +739,8 @@ export default function TryItCanvas(props: TryItCanvasProps) {
   } = props;
   const active = props.active ?? true;
   const hostRef = useRef<HTMLDivElement>(null);
+  const signalsRef = useRef<HTMLDivElement>(null);
+  const signalLayerRef = useRef<SignalLayer | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const structureRef = useRef<WorldStructure | null>(null);
   const preparedRef = useRef<TryItResources | null>(null);
@@ -921,12 +955,22 @@ export default function TryItCanvas(props: TryItCanvasProps) {
             particles: current.particles ?? null,
             mobs: current.mobs ?? null,
             vehicles: current.vehicles ?? null,
+            pistons: current.pistons ?? null,
             partialTick: read(current.partialTick ?? 0),
             elapsedMs: elapsed,
             props: current,
           },
         );
-        current.onFrameDrawn?.({ ...drawn, rebuildMs });
+        // Signal strength's labels over the picture (B904).
+        let signals = 0;
+        const host = signalsRef.current;
+        if (host !== null) {
+          signalLayerRef.current ??= new SignalLayer(host);
+          const labels = current.signals?.() ?? [];
+          if (labels.length === 0) signalLayerRef.current.clear();
+          else signals = signalLayerRef.current.update(labels, scene.clip, width, height);
+        }
+        current.onFrameDrawn?.({ ...drawn, rebuildMs, signals });
       } catch (error) {
         if (frame !== null) cancelAnimationFrame(frame);
         frame = null;
@@ -969,6 +1013,12 @@ export default function TryItCanvas(props: TryItCanvasProps) {
         aria-label={props.label ?? 'The Try it test area'}
         className="size-full"
         style={smaller ? { imageRendering: 'pixelated' } : undefined}
+      />
+      <div
+        ref={signalsRef}
+        aria-hidden
+        data-testid="tryit-signal-layer"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       />
       {status.state === 'loading' ? (
         <p className="absolute inset-0 grid place-items-center text-sm text-muted">

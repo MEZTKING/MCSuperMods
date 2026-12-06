@@ -27,6 +27,8 @@ export interface TryItReadout {
     | { readonly kind: 'floor' }
     | { readonly kind: 'entity'; readonly type: string };
   readonly lastLine?: SimLogLine;
+  /** B904: the redstone part pointed at, in plain words ("Redstone Repeater, set to 2, ..."). */
+  readonly part?: string;
 }
 
 /** A block state as `name[key=value,...]`, keys sorted. */
@@ -70,12 +72,13 @@ export function StateReadout({ readout }: { readout: TryItReadout }) {
       data-selected={readout.selected?.id ?? ''}
       data-pointed={pointedText(readout.pointed)}
       data-last-log={lineText}
+      data-part={readout.part ?? ''}
     >
       {`At ${where}${readout.flying ? ', flying' : ''}. ` +
         `${readout.blocks} block${readout.blocks === 1 ? '' : 's'} in the area, ` +
         `${readout.entities} mob${readout.entities === 1 ? '' : 's'}. ` +
         `Holding ${readout.selected?.name ?? 'nothing'}. ` +
-        `Pointing at ${pointedText(readout.pointed)}. ` +
+        `Pointing at ${readout.part ?? pointedText(readout.pointed)}. ` +
         (lineText === '' ? '' : `Last: ${lineText}`)}
     </output>
   );

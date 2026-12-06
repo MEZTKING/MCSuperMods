@@ -13,6 +13,7 @@ export { RedstoneEngineImpl } from './engine.js';
 export { RedstoneFactsIndex } from './facts.js';
 export { PART_COVERAGE, PARTS } from './parts/index.js';
 export { daylightSignal } from './parts/sources.js';
+export { type PartPlacement, partFamilyOf, partPlacement } from './placement.js';
 export { asSpikeTrace, netChanges, parseTraceState, type SpikeTrace, traceState } from './trace.js';
 export * from './types.js';
 
