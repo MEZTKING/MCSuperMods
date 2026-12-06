@@ -12,12 +12,6 @@ import {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import { PARTICLE_FRAMES, PARTICLE_PATTERNS } from '../src/assets/png';
-import { COLOURS } from '../src/content/bundle';
-import { presetSkinBoxes } from '../src/content/mob-presets';
-import { SKIN_ANIMALS, SKIN_SHADES, shade } from '../src/content/mob-skins';
-import { DEFAULT_PARTICLE_COLOUR } from '../src/content/particle';
-import { vehicleModelTextureSize } from '../src/content/vehicle-models';
 import {
   communityGamesDuelExamples,
   communityGamesHiddenExamples,
@@ -30,7 +24,6 @@ import {
 } from '../src/examples/index';
 import plugin, {
   behaviourExamples,
-  boxSkinPng,
   categoryTag,
   entityBehaviourExamples,
   GAMES_CATEGORY,
@@ -38,13 +31,7 @@ import plugin, {
   kindExamples,
   libraryExamples,
   libraryStarters,
-  MOB_PRESET_NAMES,
-  MOB_PRESETS,
-  mobSkinPng,
-  PLACEHOLDER_PATTERNS,
   POPULAR_CATEGORY,
-  placeholderPng,
-  placeholderSkinPng,
   popularExamples,
   rulesBehaviourExamples,
   STARTERS_CATEGORY,
@@ -60,7 +47,6 @@ import {
   REDSTONE_SHOWROOM_LISTED,
 } from '../src/redstone/index';
 import { REDSTONE_SHOWROOM_KEYWORDS } from '../src/search/keywords';
-import { TINTABLE_GREY } from '../src/starters/wood-set';
 
 /**
  * The kinds of the built-in resource pack, data pack, structures, worldgen, blocks and
@@ -233,56 +219,6 @@ const build = (
   if (cacheable) defaultBuilds.set(entry, bundle);
   return bundle;
 };
-
-/**
- * Every placeholder the library could produce before the switch to drawn art (ADR 0092 D10 (a),
- * B497): each pattern, the entity skin, the preset mob skins, the mob variant skins and the
- * vehicle skins in each library colour. No library asset may be one of these; paintings keep
- * their placeholder landscape (plan limit A2) and are not in the set.
- */
-const PLACEHOLDERS = new Set([
-  ...PLACEHOLDER_PATTERNS.flatMap((pattern) =>
-    [...Object.values(COLOURS), TINTABLE_GREY].map((colour) =>
-      Buffer.from(placeholderPng(pattern, { colour })).toString('hex'),
-    ),
-  ),
-  ...Object.values(COLOURS).map((colour) =>
-    Buffer.from(placeholderSkinPng({ colour })).toString('hex'),
-  ),
-  ...MOB_PRESET_NAMES.flatMap((preset) =>
-    Object.values(COLOURS).map((colour) => {
-      const { width, height } = MOB_PRESETS[preset].texture;
-      return Buffer.from(boxSkinPng(presetSkinBoxes(preset), width, height, { colour })).toString(
-        'hex',
-      );
-    }),
-  ),
-  ...[
-    ...Object.values(SKIN_ANIMALS).flatMap((facts) => [facts.adult, facts.baby]),
-    { width: 128, height: 128 },
-    ...(['tank', 'motorboat', 'raft'] as const).map((model) => ({
-      width: vehicleModelTextureSize(model),
-      height: vehicleModelTextureSize(model),
-    })),
-  ].flatMap((size) =>
-    size === undefined
-      ? []
-      : Object.values(COLOURS).flatMap((colour) =>
-          SKIN_SHADES.map((amount) =>
-            Buffer.from(
-              mobSkinPng(size.width, size.height, { colour: shade(colour, amount) }),
-            ).toString('hex'),
-          ),
-        ),
-  ),
-  ...PARTICLE_PATTERNS.flatMap((pattern) =>
-    [...Object.values(COLOURS), DEFAULT_PARTICLE_COLOUR].flatMap((colour) =>
-      [...Array(PARTICLE_FRAMES).keys()].map((frame) =>
-        Buffer.from(placeholderPng(pattern, { colour, frame })).toString('hex'),
-      ),
-    ),
-  ),
-]);
 
 /**
  * The one record of the starters' catalogue order (B757): a row per starter with its id,
@@ -1125,7 +1061,9 @@ describe('every starter and example', () => {
     }
   });
 
-  it('uses drawn textures, never a placeholder, with lower-case names inside a folder', () => {
+  // Since ADR 0141 every picture Blockloom does not draw is its slot's placeholder; the slots'
+  // sizes and key colours are pinned by `art-placeholders.test.ts`.
+  it('uses textures with lower-case names inside a folder', () => {
     for (const entry of entries) {
       for (const asset of build(entry).assets) {
         // A trim layer's palette sidecar (B508) is JSON beside its picture.
@@ -1136,8 +1074,6 @@ describe('every starter and example', () => {
           continue;
         }
         expect(asset.path, entry.id).toMatch(/^textures\/[a-z0-9_/]+\/[a-z0-9_.-]+\.png$/);
-        if (asset.path.startsWith('textures/painting/')) continue;
-        expect(PLACEHOLDERS.has(Buffer.from(asset.bytes).toString('hex')), asset.path).toBe(false);
       }
     }
   });

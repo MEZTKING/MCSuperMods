@@ -1,21 +1,24 @@
 /**
- * A small painter for the vanilla parity pictures (B459): shade maps drawn on hue-shifted ramps
- * ({@link generateRamp}), light from the top left and clustered noise ({@link clusteredField}),
- * as ADR 0092's art rules say. Everything here is MSM's own: no pixel is copied or traced from a
- * Minecraft texture. Output depends only on the arguments.
+ * A small painter for the vanilla parity pictures (B459, ADR 0141 D6): the shapes and layouts
+ * the game reads, filled with the placeholder palette's flat shades (`placeholderShade`: dark,
+ * deep, the colour, light and shine). No hue-shifted ramps, no noise, no outline rules: these
+ * are stand-ins until Blockloom draws such pictures. Everything here is MSM's own; output
+ * depends only on the arguments.
  *
  * @packageDocumentation
  */
 
-import { renderSprite } from '../../art/canvas';
-import { oklchToRgb, rgbToOklch } from '../../art/colour';
-import { clusteredField, hashSeed } from '../../art/noise';
-import { generateRamp } from '../../art/ramp';
-import type { Silhouette } from '../../art/sprites';
-import { encodePng, type Rgb } from '../png';
+import { encodePng, placeholderShade, type Rgb } from '../png';
 
 /** A ramp of shades, darkest first. */
 export type Ramp = readonly Rgb[];
+
+/**
+ * A 16 by 16 silhouette, 16 rows of 16 characters: `.` clear, `M` the material, `0` to `5` the
+ * material at a fixed shade of its six-shade ramp (0 darkest), `*` its shine, and any other
+ * letter a part in its own colour.
+ */
+export type Silhouette = readonly string[];
 
 /** An RGBA picture being painted. */
 export class Canvas {
@@ -39,21 +42,18 @@ export class Canvas {
     this.data[i + 3] = alpha;
   }
 
-  /** Whether the pixel is painted. */
-  painted(x: number, y: number): boolean {
-    if (x < 0 || y < 0 || x >= this.width || y >= this.height) return false;
-    return (this.data[(y * this.width + x) * 4 + 3] ?? 0) > 0;
-  }
-
   /** The picture as a byte-stable PNG. */
   png(): Uint8Array {
     return encodePng(this.data, this.width, this.height);
   }
 }
 
-/** A ramp of `count` shades around `colour` (the anchor is `colour` itself). */
+/**
+ * `count` flat shades of `colour`, darkest first, with `colour` itself at `anchor`: the
+ * placeholder palette's shades one step apart (the ends repeat when `count` is more than five).
+ */
 export function rampOf(colour: Rgb, count = 5, anchor = Math.floor((count - 1) / 2)): Ramp {
-  return generateRamp(colour, { count, anchor });
+  return Array.from({ length: count }, (_, index) => placeholderShade(colour, index - anchor));
 }
 
 /** The shade at `index` of `ramp`, clamped. */
@@ -68,39 +68,33 @@ export function mix(from: Rgb, to: Rgb, amount: number): Rgb {
   ) as unknown as Rgb;
 }
 
-/** `colour` lighter (positive) or darker (negative) by `amount` in OKLCh lightness. */
+/** `colour` lighter (towards white, `amount` > 0) or darker (towards black, `amount` < 0). */
 export function lighten(colour: Rgb, amount: number): Rgb {
-  const [l, c, h] = rgbToOklch(colour);
-  return oklchToRgb([Math.max(0.05, Math.min(0.98, l + amount)), c, h]);
-}
-
-/** A field of ranks in [0, 1] with blobs of about two pixels; `wrap` for tiling blocks. */
-export function noise(
-  width: number,
-  height: number,
-  ...seed: readonly (string | number)[]
-): Float64Array {
-  return clusteredField(width, height, hashSeed(...seed), { blurX: 1 });
+  return amount >= 0
+    ? mix(colour, [255, 255, 255], Math.min(1, amount * 2))
+    : mix(colour, [0, 0, 0], Math.min(1, -amount * 2));
 }
 
 /**
- * An item picture from a 16 by 16 silhouette, drawn by the art generator's sprite renderer:
- * `M` (and `0` to `5`, `*`) on the ramp of `material`, every other letter on the ramp of its
- * colour in `parts`; outlines and light from the top left are added.
+ * A 16 by 16 item picture from a silhouette in flat shades: `M` in `material`, `0` to `5` at
+ * that shade of its six-shade ramp, `*` its shine, every other letter in its colour in `parts`
+ * (the material when it has none).
  */
 export function spritePng(
   rows: Silhouette,
   material: Rgb,
   parts: Readonly<Record<string, Rgb>>,
-  ...seed: readonly (string | number)[]
 ): Uint8Array {
-  const ramp = generateRamp(material, { count: 6, anchor: 3 });
-  const [l, c, h] = rgbToOklch(ramp[5] as Rgb);
-  const shine = oklchToRgb([Math.min(0.97, l + 0.16), c * 0.35, h]);
-  const partRamps: Record<string, Ramp> = {};
-  for (const [part, colour] of Object.entries(parts)) {
-    partRamps[part] = generateRamp(colour, { count: 4, anchor: 2 });
+  const ramp = rampOf(material, 6, 3);
+  const canvas = new Canvas(16, 16);
+  for (let y = 0; y < 16; y += 1) {
+    for (let x = 0; x < 16; x += 1) {
+      const ch = rows[y]?.[x] ?? '.';
+      if (ch === '.') continue;
+      if (ch === '*') canvas.set(x, y, shade(ramp, 5));
+      else if (/[0-5]/.test(ch)) canvas.set(x, y, shade(ramp, Number(ch)));
+      else canvas.set(x, y, ch === 'M' ? material : (parts[ch] ?? material));
+    }
   }
-  const image = renderSprite(rows, { material: ramp, shine, parts: partRamps }, hashSeed(...seed));
-  return encodePng(image.data, image.width, image.height);
+  return canvas.png();
 }

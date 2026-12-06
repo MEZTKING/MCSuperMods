@@ -60,24 +60,6 @@ export {
   DETAIL_NOISE,
 } from './art/info';
 export { hashSeed } from './art/noise';
-export {
-  COMMUNITY_GAME_ART,
-  COMMUNITY_GAME_ART_IDS,
-  type CommunityGameArtId,
-  type CommunityGameArtInfo,
-  type CommunityGameArtLook,
-  communityGameArtPixels,
-  communityGameArtPng,
-} from './art/recipes/community-games';
-export {
-  ALPHA_LEVELS,
-  type ArtRulesImage,
-  COLOUR_CAPS,
-  checkArtRules,
-  LIGHTNESS_LIMITS,
-  softAlpha,
-} from './art/rules';
-export * from './art/skins';
 export { ART_RECIPE_INFO, artRecipeInfo } from './art/table';
 export {
   ARMOR_LAYER_SIZE,
@@ -106,6 +88,15 @@ export {
   type SkinBox,
   WOLF_ARMOR_LAYER_SIZE,
 } from './assets/png';
+export {
+  type BoxFace,
+  type BoxSide,
+  boxesOfGeoModel,
+  boxFaces,
+  faceLean,
+  HUMANOID_SKIN_BOXES,
+  SIDE_SHADE,
+} from './assets/skin-boxes';
 export { COLOURS, KINDS, modIdFromNamespace } from './content/bundle';
 export {
   MOB_PRESET_NAMES,

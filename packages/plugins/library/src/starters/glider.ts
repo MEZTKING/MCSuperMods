@@ -2,7 +2,7 @@
  * The Glider Creator flow (ADR 0106 D4, B508): something to wear on the chest and glide with, as
  * an elytra does, from vanilla components only. A vanilla pack cannot add an item, so the glider
  * is a phantom membrane carrying `minecraft:glider`, `minecraft:equippable` (the chest slot and
- * the flow's own `minecraft:equipment` asset, whose wings layer is drawn by the art generator in
+ * the flow's own `minecraft:equipment` asset, whose wings layer is a placeholder box skin (ADR 0141 D6) in
  * the elytra layout), `minecraft:max_damage`, `minecraft:repairable` (the repair item the user
  * picks), `minecraft:item_model` and `minecraft:item_name`, made by a shaped recipe. Data only:
  * it works in a vanilla resource pack and data pack. Ids derive from `glider_name`.

@@ -3,11 +3,11 @@
  * that is not a style, is from a newer major version or holds bad values is refused with plain
  * sentences; a file of a newer minor version is read and the fields this code does not know are
  * kept, so writing it back loses nothing. The palette lean is worked out again from the picks.
+ * Picks and pinned looks of the Classic drawer (before ADR 0141) are dropped without a word.
  *
  * @packageDocumentation
  */
 
-import type { ArtDetail } from '../info';
 import { BLOCKLOOM_MODIFIER_IDS, withLean } from './learn';
 import { isPaletteColour } from './palette';
 import {
@@ -24,7 +24,6 @@ import {
   type ArtStyle,
   BLOCKLOOM_FINISHES,
   type BlockloomFinish,
-  CLASSIC_DETAILS,
   MAX_KEPT_PALETTES,
   MAX_PALETTE_COLOURS,
   MAX_PICKS_PER_FAMILY,
@@ -61,7 +60,6 @@ const BLOCKLOOM_KNOB_FIELDS = [
   'modifiers',
   'accent',
 ];
-const CLASSIC_KNOB_FIELDS = ['engine', 'seed', 'detail', 'hueShift'];
 const PICK_FIELDS = ['recipe', 'knobs', 'palette'];
 const PIN_FIELDS = ['knobs', 'palette'];
 const STYLE_FIELDS = ['schema', 'version', 'minor', 'picks', 'pinned', 'lean', 'palettes'];
@@ -102,32 +100,19 @@ class Reader {
     return Object.freeze(colours as string[]);
   }
 
-  knobs(raw: unknown, where: string): ArtKnobs | null {
+  /**
+   * The knobs of `raw`, `null` when they are bad, or `undefined` for knobs of the Classic drawer
+   * (dropped without a problem: Blockloom is the only drawer since ADR 0141).
+   */
+  knobs(raw: unknown, where: string): ArtKnobs | null | undefined {
     if (!isObject(raw)) {
       this.problem(`${where} has no knobs.`);
       return null;
     }
+    if (raw.engine === 'classic') return undefined;
     const before = this.problems.length;
     const seed = raw.seed;
     if (!isWhole(seed) || seed < 0) this.problem(`${where} has a seed that is not a whole number.`);
-    if (raw.engine === 'classic') {
-      const detail = raw.detail;
-      const hueShift = raw.hueShift;
-      if (!CLASSIC_DETAILS.includes(detail as ArtDetail)) {
-        this.problem(`${where} has a detail ${quote(detail)} MSM does not know.`);
-      }
-      if (!isWhole(hueShift) || hueShift < 8 || hueShift > 16) {
-        this.problem(`${where} has a hue shift that is not a whole number from 8 to 16.`);
-      }
-      if (this.problems.length > before) return null;
-      return Object.freeze({
-        ...this.extra(raw, CLASSIC_KNOB_FIELDS),
-        engine: 'classic',
-        seed: seed as number,
-        detail: detail as ArtDetail,
-        hueShift: hueShift as number,
-      });
-    }
     if (raw.engine !== 'blockloom') {
       this.problem(`${where} is for a picture style ${quote(raw.engine)} MSM does not know.`);
       return null;
@@ -188,6 +173,7 @@ class Reader {
     const recipe = raw.recipe;
     if (typeof recipe !== 'string' || recipe === '') this.problem(`${where} names no recipe.`);
     const knobs = this.knobs(raw.knobs, where);
+    if (knobs === undefined) return null;
     const palette = this.palette(raw.palette, where);
     if (typeof recipe !== 'string' || recipe === '' || knobs === null || palette === null)
       return null;
@@ -238,6 +224,7 @@ class Reader {
         continue;
       }
       const knobs = this.knobs(item.knobs, where);
+      if (knobs === undefined) continue;
       const palette = this.palette(item.palette, where);
       if (knobs === null || palette === null) continue;
       out[recipe] = Object.freeze({
@@ -280,7 +267,7 @@ const refuse = (problems: readonly string[]): ArtStyleRead => {
 /**
  * A style read from the text of a style file (ADR 0140 D4), or the problems that refuse it,
  * each a plain sentence: not JSON, not a style file, from a newer MSM, or a bad pick, pinned
- * look or palette (at most six listed). A file of a newer minor version keeps every field this
+ * look or palette (at most six listed); Classic picks and pinned looks are dropped. A file of a newer minor version keeps every field this
  * code does not know; one of this minor version drops them. More than 200 picks in a family
  * keep the newest 200.
  */

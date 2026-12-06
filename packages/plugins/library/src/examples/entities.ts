@@ -15,8 +15,8 @@ import type {
   ExampleProject,
   JsonObject,
 } from '@msm/plugin-api';
-import { boxesOfGeoModel } from '../art/skins';
 import type { Rgb } from '../assets/png';
+import { boxesOfGeoModel } from '../assets/skin-boxes';
 import { COLOURS, element, KINDS, rl, skinTexture, texture } from '../content/bundle';
 import {
   bipedAnimations,
@@ -95,7 +95,6 @@ function mob(input: MobInput): ContentBundle {
   const assets = [
     skinTexture(namespace, `entity/${name}`, input.colour, {
       boxes: boxesOfGeoModel(geometry) ?? [],
-      coat: input.shape === 'biped' ? 'smooth' : 'stone',
     }),
   ];
   if (input.egg) assets.push(texture(namespace, `item/${name}_spawn_egg`, 'egg', input.colour));

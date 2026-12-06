@@ -1,8 +1,8 @@
 /**
  * The Goals Creator flow (ADR 0117 D2, D3; B557): a tab of the game's own in the advancements
  * screen, its goals picked from a list (get an item, craft an item, defeat a mob, visit a
- * dimension or biome, reach a height), with a picture on the tab: a flag or a timer drawn by
- * MSM's art generator (ADR 0092) or a vanilla item, over one of vanilla's tab backgrounds.
+ * dimension or biome, reach a height), with a picture on the tab: a flag or a timer (its
+ * recipe's placeholder, ADR 0141 D3) or a vanilla item, over one of vanilla's tab backgrounds.
  *
  * Every goal is a plain advancement, so the tab works in a vanilla data pack. The root is granted
  * on the player's first tick (the criterion of `target.worlds.firstJoinCriterion`, vanilla's
@@ -230,7 +230,7 @@ export const GOAL_CHOICES: readonly GoalChoice[] = Object.freeze([
   },
 ]);
 
-/** The pictures the tab can show: drawn ones (a recipe of the art generator) or vanilla items. */
+/** The pictures the tab can show: a picture slot's placeholder (its recipe) or vanilla items. */
 export const GOAL_ICONS: readonly { value: string; label: string; recipe?: 'flag' | 'timer' }[] =
   Object.freeze([
     { value: 'flag', label: 'A flag', recipe: 'flag' },
@@ -365,7 +365,7 @@ export function goalsTabBundle(
         },
         criteria: { started: { trigger: firstTickTrigger(target) } },
       },
-      `The root of the tab "${tab.title}": an advancement without a parent opens a tab of its own in the advancements screen (L). It is granted on the player's first tick, so the tab shows at once.${recipe === undefined ? '' : ` Its icon is paper showing MSM's drawn ${recipe} through the minecraft:item_model component, which names ${pictureId}; no item is added, so it works in a vanilla data pack.`} The goals below hang from it, each from the one before.`,
+      `The root of the tab "${tab.title}": an advancement without a parent opens a tab of its own in the advancements screen (L). It is granted on the player's first tick, so the tab shows at once.${recipe === undefined ? '' : ` Its icon is paper showing the ${recipe} slot's placeholder (paint over it) through the minecraft:item_model component, which names ${pictureId}; no item is added, so it works in a vanilla data pack.`} The goals below hang from it, each from the one before.`,
     ),
   ];
   let parent = root;
@@ -405,7 +405,7 @@ export function goalsTabBundle(
         namespace,
         path,
         'minecraft:item/generated',
-        `The tab icon's flat model, drawn from textures/item/${path}.png (MSM's drawn ${recipe}).`,
+        `The tab icon's flat model, drawn from textures/item/${path}.png (the ${recipe} slot's placeholder).`,
       ),
     );
     assets.push(drawnTexture(namespace, `item/${path}`, recipe, tab.colour));

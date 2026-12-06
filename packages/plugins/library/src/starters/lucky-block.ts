@@ -2,8 +2,8 @@
  * The Lucky block Creator flow (ADR 0117 D2, ADR 0115; B557): a block of the mod's own that does
  * something random when broken. What can happen, each as often as chosen (never, rarely,
  * sometimes or often): items rolled from a loot table, a mob, an explosion that breaks nothing,
- * a small building, an effect. Its look is drawn by MSM's art generator (ADR 0092 recipe
- * `lucky_block`: the colour and a question mark or a star on it).
+ * a small building, an effect. Its picture is the `lucky_block` recipe's placeholder in the
+ * colour (ADR 0141 D3: Blockloom does not draw it), ready to paint over.
  *
  * It makes the block (`msm:block` with no loot of its own), its model and picture, a recipe (eight
  * gold ingots round a chest), the loot table of its prizes, the building (a
@@ -208,7 +208,7 @@ export function luckyBlockBundle(context: BundleContext): ContentBundle {
       model,
       KINDS.model,
       { parent: 'minecraft:block/cube_all', textures: { all: model } },
-      `A full cube with the same picture on every side: MSM's drawn lucky block, with ${mark === 'star' ? 'a star' : 'a question mark'} on it.`,
+      `A full cube with the same picture on every side: a placeholder in the block's colour, ready for ${mark === 'star' ? 'a star' : 'a question mark'} painted on it.`,
     ),
     element(
       rl(namespace, `${id}_from_gold`),

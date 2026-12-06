@@ -27,7 +27,7 @@
   "kind": "msm:block",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "Spine Cactus grows tall a block at a time (type column_plant, style cactus), as cactus: it stands on sand, breaks when a block is placed beside it and hurts whatever touches it. It grows by itself to 6 blocks (max_height), taller than the vanilla plant. The pictures are drawn by MSM.",
+    "notes": "Spine Cactus grows tall a block at a time (type column_plant, style cactus), as cactus: it stands on sand, breaks when a block is placed beside it and hurts whatever touches it. It grows by itself to 6 blocks (max_height), taller than the vanilla plant. The pictures are placeholders to paint over.",
     "tags": [
       "example",
       "blocks"

@@ -5,16 +5,12 @@
  * places agree with the game's: each mine's box is a pit whose inside the yard leaves empty, its
  * exit on the strip in front of it, the sell area over the emerald pad, the free spot on the gold
  * pad outside the wall; three mines of rising worth for rising ranks; four ranks with prices that
- * rise; the mod form adds two commands and a HUD line and nothing else; an example with the
- * starter's id; and the card follows the pixel rules (`checkArtRules`) and equals its golden PNG
- * in `fixtures/art/community-games-prison/` (`UPDATE_GOLDENS=1`). Validation and export with the
+ * rise; the mod form adds two commands and a HUD line and nothing else; and an example with the
+ * starter's id (its card went with MSM's earlier drawer, ADR 0141). Validation and export with the
  * real plugins on both targets (zero problems above info) live in
  * `packages/exporters/test/library.test.ts`, which also pins the `examples/games/` mirror; the
  * round played to a win is the app's round script.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type {
   BundleContext,
   ContentBundle,
@@ -24,15 +20,9 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_PRISON_ART,
-  COMMUNITY_GAMES_PRISON_ART_IDS,
-  communityGamePrisonArtPixels,
-  communityGamePrisonArtPng,
-} from '../src/art/recipes/community-games-prison';
 import { PRISON_FLOOR_Y, PRISON_MINE_DEPTH, PRISON_MINE_SIDE } from '../src/content/arenas-prison';
 import { communityGamesPrisonExamples } from '../src/examples/community-games-prison';
-import { checkArtRules, DEFAULT_COLOUR, libraryStarters } from '../src/index';
+import { libraryStarters } from '../src/index';
 import {
   PRISON_MINES,
   PRISON_PRICES,
@@ -40,10 +30,6 @@ import {
   prisonBundle,
   prisonStarter,
 } from '../src/starters/games/prison';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games-prison');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Pos = [number, number, number];
 
@@ -271,45 +257,5 @@ describe('the Prison example', () => {
     expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
     expect(only(bundle, 'msm:game').name).toBe('Stone Yard');
     expect(ofKind(bundle, 'msm:command')).toEqual([]);
-  });
-});
-
-describe('the Prison card', () => {
-  it('follows the pixel rules as an item at its own and other colours, seeds and details', () => {
-    expect(COMMUNITY_GAMES_PRISON_ART.map((one) => one.id)).toEqual([
-      ...COMMUNITY_GAMES_PRISON_ART_IDS,
-    ]);
-    for (const info of COMMUNITY_GAMES_PRISON_ART) {
-      const rules = { ...info, id: 'gem' as const };
-      for (const colour of [
-        undefined,
-        DEFAULT_COLOUR,
-        [228, 184, 56] as const,
-        [60, 120, 200] as const,
-      ]) {
-        for (const seed of [0, 1, 7]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            const pixels = communityGamePrisonArtPixels(info.id, {
-              ...(colour === undefined ? {} : { colour: [...colour] as never }),
-              seed,
-              detail,
-            });
-            expect(checkArtRules(pixels, rules), `${info.id} ${colour} ${seed} ${detail}`).toEqual(
-              [],
-            );
-          }
-        }
-      }
-    }
-  });
-
-  it.each(COMMUNITY_GAMES_PRISON_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGamePrisonArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 /**
- * The pictures of the vanilla parity Creator flows (B459, ADR 0101 D2): MSM's own drawings in
- * the Minecraft-style rules of ADR 0092, never Mojang pictures.
+ * The pictures of the vanilla parity Creator flows (B459, ADR 0101 D2): MSM's own shapes and
+ * layouts in the placeholder palette's flat shades (ADR 0141 D6), never Mojang pictures.
  *
  * @packageDocumentation
  */

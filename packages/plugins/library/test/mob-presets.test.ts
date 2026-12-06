@@ -21,7 +21,6 @@ import {
 } from '@msm/schemas';
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import { oklchToRgb } from '../src/art/colour';
 import { SADDLE_COLOUR } from '../src/assets/png';
 import {
   MOB_PRESET_NAMES,
@@ -350,8 +349,8 @@ describe('preset skins', () => {
       ...image.rgba.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4),
     ];
     // Front face from (6, 27); eyes on row 29, columns 7 and 10.
-    // The drawn skins' eye colour (ADR 0092 D7, `art/skins.ts`).
-    const eye = [...oklchToRgb([0.2, 0.02, 280]), 255];
+    // The placeholder box skin's eye colour (`assets/png.ts`, ADR 0141 D6).
+    const eye = [24, 22, 28, 255];
     expect(pixel(7, 29)).toEqual(eye);
     expect(pixel(10, 29)).toEqual(eye);
     const fish = presetSkinBoxes('fish').find((box) => box.role === 'side_face');

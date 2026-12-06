@@ -23,7 +23,6 @@ import {
   type ArtPin,
   type ArtStyle,
   BLOCKLOOM_FINISHES,
-  CLASSIC_DETAILS,
   MAX_KEPT_PALETTES,
   MAX_PICKS_PER_FAMILY,
 } from './types';
@@ -104,19 +103,11 @@ const wrapHue = (value: number): number => {
 };
 
 /**
- * `knobs` with only the fields of its engine, each in range: whole numbers clamped, the hue
+ * `knobs` with only Blockloom's fields, each in range: whole numbers clamped, the hue
  * turned into -180 to 180, the effects known, sorted and each once, the accent lower case.
  */
 export function cleanKnobs(knobs: ArtKnobs): ArtKnobs {
   const seed = Math.max(0, Math.trunc(Number.isFinite(knobs.seed) ? knobs.seed : 0));
-  if (knobs.engine === 'classic') {
-    return Object.freeze({
-      engine: 'classic',
-      seed,
-      detail: CLASSIC_DETAILS.includes(knobs.detail) ? knobs.detail : 'normal',
-      hueShift: clampInt(knobs.hueShift, 8, 16),
-    });
-  }
   const accent = knobs.accent === undefined ? undefined : rgbOfHex(knobs.accent);
   return Object.freeze({
     engine: 'blockloom',

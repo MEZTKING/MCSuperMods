@@ -4,15 +4,11 @@
  * and player counts, asking for a name (and Sky battles and Survival games for a size), each
  * building one `msm:game` with its kit, loot tables and (but UHC) arena of vanilla blocks and world
  * setup, whose places agree with the arena: every start spot on its island or pedestal, every
- * chest a chest of the arena; an example each with its starter's id; and the three cards follow
- * the pixel rules (`checkArtRules`) and equal their golden PNGs in
- * `fixtures/art/community-games-sky/` (`UPDATE_GOLDENS=1`). Validation and export with the real
+ * chest a chest of the arena; and an example each with its starter's id (the three cards went
+ * with MSM's earlier drawer, ADR 0141). Validation and export with the real
  * plugins on both targets (zero problems) live in `packages/exporters/test/library.test.ts`, which
  * also pins the `examples/games/` mirror; the rounds played to a win are the app's round scripts.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type {
   BundleContext,
   ContentBundle,
@@ -22,10 +18,6 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_SKY_ART_IDS,
-  communityGameSkyArtPng,
-} from '../src/art/recipes/community-games-sky';
 import {
   FIELD_Y,
   SKY_BATTLES_SIZES,
@@ -37,10 +29,6 @@ import {
 import { skyBattlesBundle } from '../src/starters/games/sky-battles';
 import { survivalGamesBundle } from '../src/starters/games/survival-games';
 import { uhcBundle } from '../src/starters/games/uhc';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games-sky');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Build = (context: BundleContext) => ContentBundle;
 type Pos = [number, number, number];
@@ -295,17 +283,5 @@ describe('UHC', () => {
     expect(game.lobby).toBeUndefined();
     expect(ofKind(bundle, 'minecraft:structure_template')).toEqual([]);
     expect(only(bundle, 'msm:world_setup').game_mode).toBe('survival');
-  });
-});
-
-describe('the cards of B746', () => {
-  it.each(COMMUNITY_GAMES_SKY_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGameSkyArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
   });
 });

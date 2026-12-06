@@ -53,8 +53,6 @@ export {
   BLOCKLOOM_FINISHES,
   type BlockloomFinish,
   type BlockloomKnobs,
-  CLASSIC_DETAILS,
-  type ClassicKnobs,
   MAX_KEPT_PALETTES,
   MAX_PALETTE_COLOURS,
   MAX_PICKS_PER_FAMILY,
@@ -62,7 +60,6 @@ export {
 export {
   DIFFERENT_VARIANTS,
   drawVariants,
-  engineOf,
   knobDistance,
   lookKnobs,
   MIN_VARIANT_DISTANCE,

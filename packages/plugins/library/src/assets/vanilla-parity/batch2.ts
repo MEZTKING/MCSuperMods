@@ -1,15 +1,14 @@
 /**
  * The pictures of the batch 2 Creator flows and examples (B481, ADR 0101 D2, D3): a bucket of a
  * fluid, a still and a flowing liquid, a job site block's top and sides, and a villager's
- * working apron for a new job. MSM's own drawings in the Minecraft-style rules of ADR 0092 (ramps
- * lit from the top left), never Mojang pictures. Output depends only on the arguments.
+ * working apron for a new job. MSM's own shapes in the placeholder palette's flat shades (ADR
+ * 0141 D6), never Mojang pictures. Output depends only on the arguments.
  *
  * @packageDocumentation
  */
 
-import type { Silhouette } from '../../art/sprites';
 import type { Rgb } from '../png';
-import { Canvas, lighten, mix, rampOf, shade, spritePng } from './painter';
+import { Canvas, lighten, mix, rampOf, type Silhouette, shade, spritePng } from './painter';
 
 /** A bucket: the pail (`M`), its handle (`H`) and the liquid at the brim (`L`). */
 export const BUCKET_ITEM: Silhouette = [
@@ -35,12 +34,7 @@ const IRON: Rgb = [168, 172, 180];
 
 /** A bucket of a liquid of `liquid`, its pail of `metal` (iron by default). */
 export function bucketItemPng(liquid: Rgb, metal: Rgb = IRON): Uint8Array {
-  return spritePng(
-    BUCKET_ITEM,
-    metal,
-    { L: lighten(liquid, 0.04), H: lighten(metal, -0.12) },
-    'bucket',
-  );
+  return spritePng(BUCKET_ITEM, metal, { L: lighten(liquid, 0.04), H: lighten(metal, -0.12) });
 }
 
 /**

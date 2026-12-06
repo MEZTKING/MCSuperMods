@@ -37,7 +37,7 @@
  * shapes (six planks over a stick make three; six stripped logs under two iron chains make six).
  * Their writing screens read `textures/gui/signs/<path>.png` and
  * `textures/gui/hanging_signs/<path>.png` (B440); lowering cannot copy pictures (B448), so the
- * flow writes both pictures, drawn by MSM, as project assets at the texture ids `textures.sign`
+ * flow writes both pictures (placeholders, ADR 0141) as project assets at the texture ids `textures.sign`
  * and `textures.hanging_gui` name, and the app's `blocks-items.sign-gui-picture-missing` warning
  * stays clear.
  *
@@ -49,7 +49,7 @@
  *
  * Boats (ADR 0110, B539): "Has boats" adds `<w>_boat`, an `msm:item` with `msm:boat` and a chest
  * boat (`<w>_chest_boat`, made by lowering with both recipes from the planks and the vanilla boat
- * tags), its item models and the four pictures the art generator draws in the wood's colour: the
+ * tags), its item models and the four pictures in the wood's colour (placeholders, ADR 0141 D6): the
  * boat and chest boat items and the 128 by 64 and 128 by 128 pictures the game draws the boats
  * with, saved where it reads them (`textures/entity/boat/<w>.png` and
  * `textures/entity/chest_boat/<w>.png`). Boats need the planks.

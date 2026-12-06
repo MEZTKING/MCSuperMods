@@ -9,14 +9,13 @@
  * through Blockloom within ADR 0140 D13's 40 ms. Every picture here is made in code.
  */
 import { generate } from '@blockloom/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   BLOCKLOOM_RECIPE_IDS,
   blockloomDrawing,
   blockloomOptions,
   minecraftArt,
   type Rgb,
-  setBlockPictureStyle,
 } from '../src/index';
 
 const {
@@ -44,10 +43,7 @@ const {
 type ArtStyle = minecraftArt.ArtStyle;
 type ArtKnobs = minecraftArt.ArtKnobs;
 type BlockloomKnobs = minecraftArt.BlockloomKnobs;
-type ClassicKnobs = minecraftArt.ClassicKnobs;
 type TasteLook = minecraftArt.TasteLook;
-
-afterEach(() => setBlockPictureStyle('blockloom'));
 
 const GREY: Rgb = [128, 128, 128];
 const RUBY: Rgb = [190, 40, 60];
@@ -58,11 +54,6 @@ const stoneLook: TasteLook = { recipe: 'stone', colour: GREY };
 const blockloom = (knobs: ArtKnobs): BlockloomKnobs => {
   expect(knobs.engine).toBe('blockloom');
   return knobs as BlockloomKnobs;
-};
-
-const classic = (knobs: ArtKnobs): ClassicKnobs => {
-  expect(knobs.engine).toBe('classic');
-  return knobs as ClassicKnobs;
 };
 
 /** `count` picks of `recipe` with Blockloom knobs varied around one finish. */
@@ -167,15 +158,11 @@ describe('the eight variants (ADR 0140 D2, D5)', () => {
         expect(Math.abs(BLOCKLOOM_FINISHES.indexOf(knobs.finish) - at)).toBeLessThanOrEqual(1);
       }
     }
-    // Classic: the ramp's hue shift both sides of 12, within 8 to 16.
-    setBlockPictureStyle('classic');
-    const near = drawVariants(stoneLook, emptyArtStyle(), 0)
-      .filter((variant) => variant.role === 'near')
-      .map((variant) => classic(variant.knobs).hueShift);
-    expect(Math.min(...near)).toBeLessThan(12);
-    expect(Math.max(...near)).toBeGreaterThan(12);
-    for (const shift of near) expect(shift).toBeGreaterThanOrEqual(8);
-    for (const shift of near) expect(shift).toBeLessThanOrEqual(16);
+    // A recipe Blockloom does not draw takes Blockloom's knobs too (its picture is the
+    // placeholder whatever they are, ADR 0141 D3).
+    for (const variant of drawVariants({ recipe: 'sword', colour: GREY }, emptyArtStyle(), 0)) {
+      blockloom(variant.knobs);
+    }
   });
 
   it('lean towards ten picks of one finish; the different ones do not all take it', () => {
@@ -197,24 +184,6 @@ describe('the eight variants (ADR 0140 D2, D5)', () => {
         }
       }
     }
-    // The same for Classic's detail.
-    setBlockPictureStyle('classic');
-    let style = emptyArtStyle();
-    for (let i = 0; i < 10; i += 1) {
-      style = addPick(style, {
-        recipe: 'stone',
-        knobs: { engine: 'classic', seed: i, detail: 'rough', hueShift: 14 + (i % 2) },
-      });
-    }
-    for (const page of [0, 1, 2]) {
-      const variants = drawVariants(stoneLook, style, page);
-      const near = variants.filter((v) => v.role === 'near');
-      const different = variants.filter((v) => v.role === 'different');
-      expect(near.filter((v) => classic(v.knobs).detail === 'rough').length).toBeGreaterThanOrEqual(
-        3,
-      );
-      expect(different.every((v) => classic(v.knobs).detail === 'rough')).toBe(false);
-    }
   });
 
   it('never puts two variants of a page closer than the set knob distance', () => {
@@ -226,18 +195,15 @@ describe('the eight variants (ADR 0140 D2, D5)', () => {
       blockloomPicks(blockloomPicks(emptyArtStyle(), 'dirt', 'smooth', 40), 'gravel', 'rugged', 40),
     ];
     let least = Number.POSITIVE_INFINITY;
-    for (const engine of ['blockloom', 'classic'] as const) {
-      setBlockPictureStyle(engine);
-      for (const recipe of [...BLOCKLOOM_RECIPE_IDS, 'polished_stone', 'pillar_top']) {
-        for (const colour of [GREY, RUBY, MOSS]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            for (const style of styles) {
-              for (const page of [0, 1, 2]) {
-                const knobs = drawVariants({ recipe, colour, detail }, style, page).map(
-                  (v) => v.knobs,
-                );
-                least = Math.min(least, minPairDistance(knobs));
-              }
+    for (const recipe of [...BLOCKLOOM_RECIPE_IDS, 'polished_stone', 'pillar_top']) {
+      for (const colour of [GREY, RUBY, MOSS]) {
+        for (const detail of ['smooth', 'normal', 'rough'] as const) {
+          for (const style of styles) {
+            for (const page of [0, 1, 2]) {
+              const knobs = drawVariants({ recipe, colour, detail }, style, page).map(
+                (v) => v.knobs,
+              );
+              least = Math.min(least, minPairDistance(knobs));
             }
           }
         }
@@ -395,7 +361,15 @@ describe('learning picks (ADR 0140 D3 to D5)', () => {
   it('works out the palette lean from the picks with a palette', () => {
     const style = addPick(emptyArtStyle(), {
       recipe: 'planks',
-      knobs: { engine: 'classic', seed: 1, detail: 'normal', hueShift: 12 },
+      knobs: {
+        engine: 'blockloom',
+        seed: 1,
+        finish: 'balanced',
+        grain: 58,
+        contrast: 55,
+        hue: 0,
+        modifiers: [],
+      },
       palette: ['#3a1f0b', '#8a5a2b', '#d9a066'],
     });
     const lean = style.lean.wood;
@@ -410,10 +384,13 @@ describe('learning picks (ADR 0140 D3 to D5)', () => {
 describe('the style file (ADR 0140 D4)', () => {
   const style = keepPalette(
     pinLook(blockloomPicks(emptyArtStyle(), 'stone', 'rugged', 4), 'planks', {
-      engine: 'classic',
+      engine: 'blockloom',
       seed: 9,
-      detail: 'smooth',
-      hueShift: 10,
+      finish: 'smooth',
+      grain: 40,
+      contrast: 70,
+      hue: 10,
+      modifiers: ['mossy'],
     }),
     ['#ff0000', '#00ff00', '#0000ff'],
   );
@@ -458,6 +435,17 @@ describe('the style file (ADR 0140 D4)', () => {
     );
     expect(found).toContain('Kept colours 1 has a palette colour "red" that is not like #a1b2c3.');
     for (const problem of found) expect(problem).toMatch(sentence);
+  });
+
+  it('drops the Classic picks and pinned looks of an older file without a word (ADR 0141)', () => {
+    const file = JSON.parse(serialiseArtStyle(style));
+    const classicKnobs = { engine: 'classic', seed: 3, detail: 'rough', hueShift: 14 };
+    file.picks.stone.splice(1, 0, { recipe: 'stone', knobs: classicKnobs });
+    file.picks.wood = [{ recipe: 'planks', knobs: { ...classicKnobs, detail: 'odd' } }];
+    file.pinned.dirt = { knobs: classicKnobs };
+    const read = parseOk(JSON.stringify(file));
+    expect(read).toEqual(style);
+    expect(serialiseArtStyle(read)).toBe(serialiseArtStyle(style));
   });
 
   it('keeps the unknown fields of a newer minor version and drops them otherwise', () => {

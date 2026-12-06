@@ -12,9 +12,9 @@
  *
  * "How tall" keeps vanilla's heights or makes it taller or shorter. "Crafts as the vanilla plant
  * does" adds the vanilla uses: a cane makes sugar, a cactus smelts into green dye, two stalks of
- * bamboo make a stick. The pictures are drawn by MSM's art generator (ADR 0092): the `stalk`
- * recipe (cane, cactus, cactus top, bamboo and its leaves), `sapling` for the bamboo shoot and
- * `dripleaf` (leaf, edge, stem). New blocks need the Fabric mod jar export.
+ * bamboo make a stick. The pictures are placeholders of the picture slots (ADR 0141 D3): the
+ * `stalk` recipe (cane, cactus, cactus top, bamboo and its leaves), `sapling` for the bamboo
+ * shoot and `dripleaf` (leaf, edge, stem). New blocks need the Fabric mod jar export.
  */
 import type {
   BundleContext,
@@ -118,7 +118,7 @@ export const DESERT_PLANTS_PARAMETERS: readonly StarterParameter[] = Object.free
   },
 ]);
 
-/** A texture at `textures/<path>.png` drawn by `recipe` with its default seed. */
+/** A texture at `textures/<path>.png`: the picture of `recipe` with its default seed. */
 function drawn(
   namespace: string,
   path: string,
@@ -269,7 +269,12 @@ export function desertPlantsBundle(context: BundleContext): ContentBundle {
   const max = kind === 'bamboo' ? height.bamboo : height.column;
   if (max !== undefined) data.max_height = max;
   elements.push(
-    element(block, KINDS.block, data, `${words}${heightWords} The pictures are drawn by MSM.`),
+    element(
+      block,
+      KINDS.block,
+      data,
+      `${words}${heightWords} The pictures are placeholders to paint over.`,
+    ),
   );
 
   if (uses) {

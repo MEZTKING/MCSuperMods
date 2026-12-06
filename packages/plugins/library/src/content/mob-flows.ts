@@ -21,7 +21,6 @@ import type {
 } from '@msm/plugin-api';
 import type { Rgb } from '../assets/png';
 import {
-  artSeed,
   COLOURS,
   element,
   KINDS,
@@ -404,7 +403,7 @@ export function presetSize(
 
 /**
  * A skin texture at `textures/<path>.png`: the picked PNG when it has the preset's texture
- * size, else the preset's drawn skin in `colour` (seed {@link artSeed} of the path).
+ * size, else the preset's placeholder skin in `colour` (ADR 0141 D6).
  */
 export function presetSkinAsset(
   namespace: string,
@@ -421,7 +420,7 @@ export function presetSkinAsset(
   return {
     namespace,
     path: `textures/${path}.png`,
-    bytes: presetSkinPng(preset, { colour, seed: artSeed(namespace, path, 'box_skin') }),
+    bytes: presetSkinPng(preset, { colour }),
   };
 }
 

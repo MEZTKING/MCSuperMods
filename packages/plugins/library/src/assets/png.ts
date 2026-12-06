@@ -339,6 +339,23 @@ function paletteOf(colour: Rgb, accent?: Rgb): Palette {
   };
 }
 
+/** The placeholder palette's shades by step, darkest first: dark, deep, mid (the colour), light, shine. */
+const SHADE_FACTORS: readonly number[] = [0.47, 0.71, 1, 1.3, 1.75];
+
+/**
+ * One flat shade of the placeholder palette (ADR 0020 D3, ADR 0141 D6): `step` 0 is `colour`
+ * itself, -1 and -2 its deep and dark shades, 1 and 2 its light and shine; steps further out
+ * are the end shades. The vanilla parity pictures are filled with these.
+ *
+ * @param colour - The colour.
+ * @param step - The shade, -2 to 2 (rounded and clamped).
+ */
+export function placeholderShade(colour: Rgb, step: number): Rgb {
+  const index = Math.max(0, Math.min(4, Math.round(step) + 2));
+  const [r, g, b] = shade(colour, SHADE_FACTORS[index] ?? 1);
+  return [r, g, b];
+}
+
 /** A small integer hash of a pixel position, stable across platforms. */
 function hash(x: number, y: number, salt: number): number {
   let h = (x * 374761393 + y * 668265263 + salt * 2147483647) | 0;

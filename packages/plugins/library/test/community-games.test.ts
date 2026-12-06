@@ -3,16 +3,12 @@
  * B733): Lifesteal, Manhunt, Bed Wars-style and Spleef are listed as data pack starters with the
  * catalogue's kind of game and player counts, ask for a name (and Spleef and Bed Wars-style for a
  * size), and build one `msm:game` with its teams, areas, kits, arena of vanilla blocks and world
- * setup, whose places agree with the arena; each has an example with its starter's id; and the
- * pictures of the four types follow the pixel rules (`checkArtRules`) and equal their golden PNGs
- * in `fixtures/art/community-games/` (`UPDATE_GOLDENS=1`). Validation and export with the real
+ * setup, whose places agree with the arena; and each has an example with its starter's id (the
+ * types' pictures were drawn by MSM's earlier drawer and went with it, ADR 0141). Validation and export with the real
  * plugins on both targets (zero problems) live in `packages/exporters/test/library.test.ts`, which
  * also pins the `examples/games/` mirror; the rounds played to a win are the app's round scripts.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type {
   BundleContext,
   ContentBundle,
@@ -23,15 +19,10 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { ISLANDS_TOP_Y, SPLEEF_FLOOR_Y } from '../src/content/arenas';
-import { COMMUNITY_GAME_ART_IDS, communityGameArtPng } from '../src/index';
 import { bedWarsBundle } from '../src/starters/games/bed-wars';
 import { lifestealBundle } from '../src/starters/games/lifesteal';
 import { manhuntBundle } from '../src/starters/games/manhunt';
 import { spleefBundle } from '../src/starters/games/spleef';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Build = (context: BundleContext) => ContentBundle;
 
@@ -306,16 +297,4 @@ describe('Spleef', () => {
       });
     },
   );
-});
-
-describe('the game type pictures (B733)', () => {
-  it.each(COMMUNITY_GAME_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGameArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
-  });
 });

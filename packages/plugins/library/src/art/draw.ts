@@ -1,86 +1,73 @@
 /**
- * Drawing a look (ADR 0092 D9, D11): a recipe, its colours, finish, detail and seed become
- * pixels and byte-stable PNGs. A stub recipe draws its placeholder pattern (ADR 0092 D14). In
- * the Blockloom style (ADR 0135, the default) Blockloom's recipes draw the block faces they
- * have a material for; the Classic style draws every recipe with MSM's own.
- * Output is a pure function of the look: no `Math.random`, no clock, no locale.
+ * Drawing a look (ADR 0141 D3): Blockloom draws the block faces it has a material for (ADR
+ * 0135), and every other slot gets its placeholder in the look's colours: the slot's own
+ * layout where it has one, else its placeholder pattern, repeated over the slot when the slot
+ * is larger (the boat bodies). Output is a pure function of the look: no `Math.random`, no
+ * clock, no locale.
  *
  * @packageDocumentation
  */
 
-import { DEFAULT_COLOUR, encodePng, placeholderPixels } from '../assets/png';
-import { blockloomDrawing, blockloomDrawingNote, blockPictureStyle } from './blockloom/style';
-import {
-  type ArtLook,
-  type ArtPixels,
-  type ArtRecipeInfo,
-  DETAIL_NOISE,
-  type DrawContext,
-} from './info';
-import { ART_HUE_SHIFT } from './materials';
+import { DEFAULT_COLOUR, encodePng, placeholderPixels, placeholderSize } from '../assets/png';
+import { blockloomDrawing, blockloomDrawingNote } from './blockloom/style';
+import type { ArtLook, ArtPixels, ArtRecipeEntry } from './info';
 import { artRecipe } from './table';
 
-/** The drawing context of a look: unknown finishes fall back to the recipe's first one. */
-export function drawContext(look: ArtLook, info: ArtRecipeInfo): DrawContext {
-  const finish =
-    look.finish !== undefined && info.finishes.includes(look.finish)
-      ? look.finish
-      : info.finishes[0];
-  return {
-    colour: look.colour ?? DEFAULT_COLOUR,
-    accent: look.accent,
-    finish,
-    noise: DETAIL_NOISE[look.detail ?? 'normal'] ?? 1,
-    seed: Math.trunc(look.seed ?? 0) >>> 0,
-    hueShift: ART_HUE_SHIFT,
-  };
+/**
+ * The placeholder of a slot: every frame, one after the other (a vertical strip), each of the
+ * slot's width and height, in `colour` and `accent`.
+ */
+export function placeholderStrip(
+  entry: ArtRecipeEntry,
+  colour: ArtLook['colour'],
+  accent: ArtLook['accent'],
+): Uint8Array {
+  const { width, height, frames } = entry.info;
+  const frameSize = width * height * 4;
+  const data = new Uint8Array(frameSize * frames);
+  for (let frame = 0; frame < frames; frame += 1) {
+    if (entry.layout !== undefined) {
+      data.set(entry.layout(colour, accent, width, height), frame * frameSize);
+      continue;
+    }
+    const tile = placeholderPixels(entry.fallback, {
+      colour,
+      ...(accent === undefined ? {} : { accent }),
+      frame,
+    });
+    const size = placeholderSize(entry.fallback);
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const from = ((y % size.height) * size.width + (x % size.width)) * 4;
+        data.set(tile.subarray(from, from + 4), frame * frameSize + (y * width + x) * 4);
+      }
+    }
+  }
+  return data;
 }
 
 /**
- * The pixels of a look: every frame of the recipe, one after the other (a vertical strip),
- * each of the recipe's width and height. A stub draws its placeholder pattern with the same
- * colour and second colour.
+ * The pixels of a look: every frame of the slot, one after the other (a vertical strip), each
+ * of the slot's width and height. Blockloom's drawing where it draws the recipe (with its
+ * note), else the slot's placeholder in the look's colour and second colour.
  */
 export function artPixels(look: ArtLook): ArtPixels {
-  const { info, draw, fallback } = artRecipe(look.recipe);
-  const { width, height, frames } = info;
-  if ((look.style ?? blockPictureStyle()) === 'blockloom') {
-    // ADR 0135 D3: Blockloom draws the whole tiling block faces it has a material for.
-    const drawn = blockloomDrawing({
-      recipe: look.recipe,
-      colour: look.colour ?? DEFAULT_COLOUR,
-      detail: look.detail,
-      finish: look.finish,
-      seed: look.seed,
-      description: look.description,
-    });
-    if (drawn !== undefined) {
-      return { width, height, frames, data: drawn.data, note: blockloomDrawingNote(drawn) };
-    }
+  const entry = artRecipe(look.recipe);
+  const { width, height, frames } = entry.info;
+  const colour = look.colour ?? DEFAULT_COLOUR;
+  // ADR 0135 D3, ADR 0141 D3: Blockloom draws the whole tiling block faces it has a material for.
+  const drawn = blockloomDrawing({
+    recipe: look.recipe,
+    colour,
+    detail: look.detail,
+    finish: look.finish,
+    seed: look.seed,
+    description: look.description,
+  });
+  if (drawn !== undefined) {
+    return { width, height, frames, data: drawn.data, note: blockloomDrawingNote(drawn) };
   }
-  if (draw === undefined) {
-    const data = new Uint8Array(width * height * 4 * frames);
-    for (let frame = 0; frame < frames; frame += 1) {
-      const pixels = placeholderPixels(fallback, {
-        colour: look.colour ?? DEFAULT_COLOUR,
-        ...(look.accent === undefined ? {} : { accent: look.accent }),
-        frame,
-      });
-      data.set(pixels, frame * width * height * 4);
-    }
-    return { width, height, frames, data };
-  }
-  const drawn = draw(drawContext(look, info));
-  const drawnFrames = 'frames' in drawn ? drawn.frames : 1;
-  if (
-    drawn.width !== width ||
-    drawn.height !== height ||
-    drawnFrames !== frames ||
-    drawn.data.length !== width * height * 4 * frames
-  ) {
-    throw new Error(`Art recipe ${info.id} drew a picture of the wrong size.`);
-  }
-  return { width, height, frames, data: drawn.data };
+  return { width, height, frames, data: placeholderStrip(entry, colour, look.accent) };
 }
 
 /** The PNG text of a drawing: Blockloom's note (ADR 0135 D8), or none. */

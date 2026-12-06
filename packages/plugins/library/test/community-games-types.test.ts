@@ -3,10 +3,10 @@
  * B747, B748, B885) share, as one table with a row per batch (B757): each type is a data pack starter
  * with the catalogue's kind of game and player counts that asks for a name first; it takes the
  * game name for every id; its arenas are vanilla blocks named by id (with each batch's own size
- * and place checks); each batch's examples are one per type with the starters' ids; and each
- * batch's cards follow the pixel rules (`checkArtRules`) and are byte-stable. The types' place in
+ * and place checks); and each batch's examples are one per type with the starters' ids (the
+ * batches' cards were drawn by MSM's earlier drawer and went with it, ADR 0141). The types' place in
  * the catalogue is pinned by the starter snapshot of `content.test.ts`; the per-type mechanics,
- * the builds on both targets and the golden PNGs stay in `community-games*.test.ts`.
+ * and the builds on both targets stay in `community-games*.test.ts`.
  */
 import type {
   BundleContext,
@@ -18,34 +18,6 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_DUEL_ART,
-  COMMUNITY_GAMES_DUEL_ART_IDS,
-  type CommunityGameDuelArtId,
-  communityGameDuelArtPixels,
-  communityGameDuelArtPng,
-} from '../src/art/recipes/community-games-duel';
-import {
-  COMMUNITY_GAMES_HIDDEN_ART,
-  COMMUNITY_GAMES_HIDDEN_ART_IDS,
-  type CommunityGameHiddenArtId,
-  communityGameHiddenArtPixels,
-  communityGameHiddenArtPng,
-} from '../src/art/recipes/community-games-hidden';
-import {
-  COMMUNITY_GAMES_RUN_ART,
-  COMMUNITY_GAMES_RUN_ART_IDS,
-  type CommunityGameRunArtId,
-  communityGameRunArtPixels,
-  communityGameRunArtPng,
-} from '../src/art/recipes/community-games-run';
-import {
-  COMMUNITY_GAMES_SKY_ART,
-  COMMUNITY_GAMES_SKY_ART_IDS,
-  type CommunityGameSkyArtId,
-  communityGameSkyArtPixels,
-  communityGameSkyArtPng,
-} from '../src/art/recipes/community-games-sky';
 import { TNT_RUN_FLOORS } from '../src/content/arenas-run';
 import { SKY_BATTLES_SIZES, SURVIVAL_GAMES_SIZES } from '../src/content/arenas-sky';
 import { communityGamesDuelExamples } from '../src/examples/community-games-duel';
@@ -53,19 +25,10 @@ import { communityGamesHiddenExamples } from '../src/examples/community-games-hi
 import { communityGamesRunExamples } from '../src/examples/community-games-run';
 import { communityGamesSkyExamples } from '../src/examples/community-games-sky';
 import {
-  COMMUNITY_GAME_ART,
-  COMMUNITY_GAME_ART_IDS,
-  type CommunityGameArtId,
-  type CommunityGameArtLook,
-  checkArtRules,
-  communityGameArtPixels,
-  communityGameArtPng,
   communityGameExamples,
-  DEFAULT_COLOUR,
   FLOW_EXAMPLE_IDS,
   libraryExamples,
   libraryStarters,
-  type Rgb,
 } from '../src/index';
 import { bedWarsBundle } from '../src/starters/games/bed-wars';
 import { buildBattleBundle } from '../src/starters/games/build-battle';
@@ -125,20 +88,13 @@ interface GameType {
   arena?: (bundle: ContentBundle, values: Record<string, Json>) => void;
 }
 
-/** One batch of game types with its examples and cards. */
+/** One batch of game types with its examples. */
 interface Batch {
   name: string;
   types: GameType[];
   /** What every id but the pack's must look like with the game name `Big Night`. */
   ids: RegExp;
   examples: readonly ExampleProject[];
-  cards: {
-    ids: readonly string[];
-    expected: string[];
-    infos: readonly (Omit<Parameters<typeof checkArtRules>[1], 'id'> & { id: string })[];
-    pixels(id: string, look?: CommunityGameArtLook): ReturnType<typeof communityGameArtPixels>;
-    png(id: string, look?: CommunityGameArtLook): Uint8Array;
-  };
 }
 
 const NAME_IDS = /^demo:(big_night(\/|$)|msm_games\/game\/big_night\/)/;
@@ -226,21 +182,6 @@ const BATCHES: Batch[] = [
       },
     ],
     examples: communityGameExamples,
-    cards: {
-      ids: COMMUNITY_GAME_ART_IDS,
-      expected: [
-        'heart',
-        'revive_beacon',
-        'generator_mark',
-        'card_lifesteal',
-        'card_manhunt',
-        'card_bed_wars',
-        'card_spleef',
-      ],
-      infos: COMMUNITY_GAME_ART,
-      pixels: (id, look) => communityGameArtPixels(id as CommunityGameArtId, look),
-      png: (id, look) => communityGameArtPng(id as CommunityGameArtId, look),
-    },
   },
   {
     name: 'B746',
@@ -276,13 +217,6 @@ const BATCHES: Batch[] = [
       },
     ],
     examples: communityGamesSkyExamples,
-    cards: {
-      ids: COMMUNITY_GAMES_SKY_ART_IDS,
-      expected: ['card_sky_battles', 'card_survival_games', 'card_uhc'],
-      infos: COMMUNITY_GAMES_SKY_ART,
-      pixels: (id, look) => communityGameSkyArtPixels(id as CommunityGameSkyArtId, look),
-      png: (id, look) => communityGameSkyArtPng(id as CommunityGameSkyArtId, look),
-    },
   },
   {
     name: 'B747',
@@ -317,13 +251,6 @@ const BATCHES: Batch[] = [
       },
     ],
     examples: communityGamesRunExamples,
-    cards: {
-      ids: COMMUNITY_GAMES_RUN_ART_IDS,
-      expected: ['card_tnt_run', 'card_parkour', 'card_murder_mystery'],
-      infos: COMMUNITY_GAMES_RUN_ART,
-      pixels: (id, look) => communityGameRunArtPixels(id as CommunityGameRunArtId, look),
-      png: (id, look) => communityGameRunArtPng(id as CommunityGameRunArtId, look),
-    },
   },
   {
     name: 'B748',
@@ -350,13 +277,6 @@ const BATCHES: Batch[] = [
       },
     ],
     examples: communityGamesHiddenExamples,
-    cards: {
-      ids: COMMUNITY_GAMES_HIDDEN_ART_IDS,
-      expected: ['card_hide_and_seek', 'card_build_battle'],
-      infos: COMMUNITY_GAMES_HIDDEN_ART,
-      pixels: (id, look) => communityGameHiddenArtPixels(id as CommunityGameHiddenArtId, look),
-      png: (id, look) => communityGameHiddenArtPng(id as CommunityGameHiddenArtId, look),
-    },
   },
   {
     name: 'B885',
@@ -373,20 +293,8 @@ const BATCHES: Batch[] = [
       },
     ],
     examples: communityGamesDuelExamples,
-    cards: {
-      ids: COMMUNITY_GAMES_DUEL_ART_IDS,
-      expected: ['card_duels'],
-      infos: COMMUNITY_GAMES_DUEL_ART,
-      pixels: (id, look) => communityGameDuelArtPixels(id as CommunityGameDuelArtId, look),
-      png: (id, look) => communityGameDuelArtPng(id as CommunityGameDuelArtId, look),
-    },
   },
 ];
-
-const GOLD: Rgb = [232, 176, 40];
-const SKY: Rgb = [90, 150, 220];
-const RED: Rgb = [196, 40, 40];
-const NIGHT: Rgb = [40, 40, 90];
 
 describe.each(BATCHES.map((batch) => [batch.name, batch] as const))(
   'the game types of %s',
@@ -451,41 +359,6 @@ describe.each(BATCHES.map((batch) => [batch.name, batch] as const))(
         }) as ContentBundle;
         expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
         expect(ofKind(bundle, 'msm:game')).toHaveLength(1);
-      }
-    });
-
-    it('have their cards', () => {
-      expect(batch.cards.infos.map((info) => info.id)).toEqual([...batch.cards.ids]);
-      expect(batch.cards.ids).toEqual(batch.cards.expected);
-    });
-
-    it('have cards that follow the pixel rules as items at their own and other colours, seeds and details', () => {
-      for (const info of batch.cards.infos) {
-        // `checkArtRules` reads the id only for the portal's see-through levels.
-        const rules = { ...info, id: 'gem' as const };
-        for (const colour of [undefined, DEFAULT_COLOUR, GOLD, SKY, RED, NIGHT]) {
-          for (const seed of [0, 1, 7]) {
-            for (const detail of ['smooth', 'normal', 'rough'] as const) {
-              const pixels = batch.cards.pixels(info.id, { colour, seed, detail });
-              expect(
-                checkArtRules(pixels, rules),
-                `${info.id} ${colour} ${seed} ${detail}`,
-              ).toEqual([]);
-            }
-          }
-        }
-      }
-    });
-
-    it('have cards that are the same bytes for the same look and change with the seed and the colour', () => {
-      for (const info of batch.cards.infos) {
-        const once = batch.cards.png(info.id, { seed: 2 });
-        expect(Buffer.from(batch.cards.png(info.id, { seed: 2 })).equals(Buffer.from(once))).toBe(
-          true,
-        );
-        expect(batch.cards.pixels(info.id, { colour: SKY }).data).not.toEqual(
-          batch.cards.pixels(info.id, { colour: GOLD }).data,
-        );
       }
     });
   },

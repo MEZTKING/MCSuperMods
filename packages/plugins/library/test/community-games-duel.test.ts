@@ -4,33 +4,18 @@
  * arena of vanilla blocks, three kits and its world setup, whose places agree with the arena (the
  * two start spots on the pit's floor, the balcony behind its glass), the kit menu's kits are the
  * bundle's, the match is best of three, and the arena is put back on the starting hook; an example
- * with its starter's id; and the card follows the pixel rules (`checkArtRules`) and equals its
- * golden PNG in `fixtures/art/community-games-duel/` (`UPDATE_GOLDENS=1`). Validation and export
+ * with its starter's id (its card went with MSM's earlier drawer, ADR 0141). Validation and export
  * with the real plugins on both targets (nothing above info) live in
  * `packages/exporters/test/library.test.ts`, which also pins the `examples/games/` mirror; the
  * match played to its winner is the app's round script.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { ContentBundle, ContentBundleElement, Json, JsonObject } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_DUEL_ART,
-  COMMUNITY_GAMES_DUEL_ART_IDS,
-  communityGameDuelArtPixels,
-  communityGameDuelArtPng,
-} from '../src/art/recipes/community-games-duel';
-import { checkArtRules } from '../src/art/rules';
 import { DUEL_FLOOR_Y, DUEL_SIZE, duelArena } from '../src/content/arenas-duel';
 import { communityGamesDuelExamples } from '../src/examples/index';
 import plugin from '../src/index';
 import { duelsBundle, duelsStarter } from '../src/starters/games/duels';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games-duel');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Pos = [number, number, number];
 
@@ -177,25 +162,5 @@ describe('the Duels starter (B885)', () => {
     expect(communityGamesDuelExamples.map((one) => one.id)).toEqual(['duels']);
     const [example] = communityGamesDuelExamples;
     expect(example?.title).toBe('Iron Pit');
-  });
-});
-
-describe('the card of B885', () => {
-  it('follows the pixel rules as an item', () => {
-    for (const info of COMMUNITY_GAMES_DUEL_ART) {
-      const pixels = communityGameDuelArtPixels(info.id);
-      // `checkArtRules` reads the id only for the portal's see-through levels.
-      expect(checkArtRules(pixels, { ...info, id: 'gem' as const }), info.id).toEqual([]);
-    }
-  });
-
-  it.each(COMMUNITY_GAMES_DUEL_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGameDuelArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
   });
 });

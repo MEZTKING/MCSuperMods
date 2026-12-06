@@ -1,7 +1,7 @@
 /**
  * The Banner pattern Creator flow (ADR 0106 D4, B508): a `minecraft:banner_pattern` with its
- * banner and shield pictures (pale masks the game dyes, drawn by the art generator in the shape
- * the user picks), its banner pattern tag, and the item that applies it in the loom. A vanilla
+ * banner and shield pictures (pale masks the game dyes: the faces filled flat in the mask grey,
+ * ADR 0141 D6, for the user to paint the shape on), its banner pattern tag, and the item that applies it in the loom. A vanilla
  * pack cannot add an item, so the item is paper carrying the vanilla components
  * `minecraft:provides_banner_patterns` (the tag), `minecraft:item_model` and
  * `minecraft:item_name`, made by a shapeless recipe from paper and an ingredient. The dye colour
@@ -14,7 +14,7 @@ import type {
   ContentBundleElement,
   StarterParameter,
 } from '@msm/plugin-api';
-import { type BANNER_SHAPES, PATTERN_MASK_GREY } from '../art/recipes/patterns';
+import { type BANNER_SHAPES, PATTERN_MASK_GREY } from '../art/recipes';
 import { COLOURS, element, itemModel, KINDS, PACK_NOTES, packElement, rl } from '../content/bundle';
 import {
   articleFor,
@@ -129,7 +129,7 @@ export function bannerPatternBundle(context: BundleContext): ContentBundle {
       pattern,
       KINDS.bannerPattern,
       { asset_id: pattern, translation_key: translationKey },
-      `The banner pattern. asset_id names its two pictures in this namespace: textures/entity/banner/${name.id}.png for banners and textures/entity/shield/${name.id}.png for shields, pale masks the game dyes in the colour chosen in the loom (a ${shape.label.toLowerCase()} drawn by MSM; paint over them to change the shape). translation_key is the start of its name: the game adds the dye colour, so ${translationKey}.red reads "${colourName('red', name.display)}".`,
+      `The banner pattern. asset_id names its two pictures in this namespace: textures/entity/banner/${name.id}.png for banners and textures/entity/shield/${name.id}.png for shields, pale masks the game dyes in the colour chosen in the loom (flat masks for now; paint the ${shape.label.toLowerCase()} over them). translation_key is the start of its name: the game adds the dye colour, so ${translationKey}.red reads "${colourName('red', name.display)}".`,
     ),
     element(
       tag,

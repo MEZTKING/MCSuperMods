@@ -1,16 +1,14 @@
 /**
- * Item pictures of the vanilla parity flows (B459): original 16 by 16 silhouettes drawn with
- * the art generator's sprite renderer (outline, light from the top left, hue-shifted ramps; ADR
- * 0092). They are MSM's own drawings, not traced from any Minecraft texture. In a silhouette `.`
- * is clear, `M` the main material and each other letter a part with its own colour.
+ * Item pictures of the vanilla parity flows (B459): original 16 by 16 silhouettes in the
+ * placeholder palette's flat shades (ADR 0141 D6; `spritePng`). They are MSM's own shapes, not
+ * traced from any Minecraft texture. In a silhouette `.` is clear, `M` the main material and
+ * each other letter a part with its own colour.
  *
  * @packageDocumentation
  */
 
-import { generateArtPng } from '../../art/generator';
-import type { Silhouette } from '../../art/sprites';
-import type { Rgb } from '../png';
-import { lighten, mix, spritePng } from './painter';
+import { placeholderPng, type Rgb } from '../png';
+import { lighten, mix, type Silhouette, spritePng } from './painter';
 
 /** A lantern: handle loop, cap, glass with the light inside, base. */
 export const LANTERN_ITEM: Silhouette = [
@@ -197,57 +195,50 @@ const WICK: Rgb = [60, 50, 44];
 
 /** The lantern item in `metal` with a light of `flame`. */
 export function lanternItemPng(metal: Rgb, flame: Rgb): Uint8Array {
-  return spritePng(
-    LANTERN_ITEM,
-    metal,
-    { G: mix(flame, [255, 255, 255], 0.35), F: lighten(flame, 0.12) },
-    'lantern',
-  );
+  return spritePng(LANTERN_ITEM, metal, {
+    G: mix(flame, [255, 255, 255], 0.35),
+    F: lighten(flame, 0.12),
+  });
 }
 
 /** The chain item in `metal`. */
 export function chainItemPng(metal: Rgb): Uint8Array {
-  return spritePng(CHAIN_ITEM, metal, {}, 'chain');
+  return spritePng(CHAIN_ITEM, metal, {});
 }
 
 /** The candle item in `wax`, unlit, its wick ready for `flame`. */
 export function candleItemPng(wax: Rgb, flame: Rgb): Uint8Array {
-  return spritePng(CANDLE_ITEM, wax, { W: WICK, F: flame }, 'candle');
+  return spritePng(CANDLE_ITEM, wax, { W: WICK, F: flame });
 }
 
 /** The berry item: berries of `berry` on a stem of `leaf`. */
 export function berriesItemPng(berry: Rgb, leaf: Rgb): Uint8Array {
-  return spritePng(BERRIES_ITEM, berry, { L: leaf }, 'berries');
+  return spritePng(BERRIES_ITEM, berry, { L: leaf });
 }
 
 /** The cake item (`pie` false) or the pie item (`pie` true). */
 export function cakeItemPng(topping: Rgb, filling: Rgb, pie: boolean): Uint8Array {
   return pie
-    ? spritePng(PIE_ITEM, filling, { C: [206, 150, 84] }, 'pie')
-    : spritePng(CAKE_ITEM, topping, { C: [226, 186, 120], B: filling }, 'cake');
+    ? spritePng(PIE_ITEM, filling, { C: [206, 150, 84] })
+    : spritePng(CAKE_ITEM, topping, { C: [226, 186, 120], B: filling });
 }
 
 /** The sign item in `wood`. */
 export function signItemPng(wood: Rgb): Uint8Array {
-  return spritePng(SIGN_ITEM, wood, { P: lighten(wood, -0.08) }, 'sign');
+  return spritePng(SIGN_ITEM, wood, { P: lighten(wood, -0.08) });
 }
 
 /** The hanging sign item in `wood`. */
 export function hangingSignItemPng(wood: Rgb): Uint8Array {
-  return spritePng(HANGING_SIGN_ITEM, wood, { K: IRON }, 'hanging-sign');
+  return spritePng(HANGING_SIGN_ITEM, wood, { K: IRON });
 }
 
 /** The backpack item in `cloth`, its flap a shade lighter and a strap of `strap`. */
 export function backpackItemPng(cloth: Rgb, strap: Rgb = [112, 76, 44]): Uint8Array {
-  return spritePng(
-    BACKPACK_ITEM,
-    cloth,
-    { F: lighten(cloth, 0.05), K: [214, 178, 72], S: strap },
-    'backpack',
-  );
+  return spritePng(BACKPACK_ITEM, cloth, { F: lighten(cloth, 0.05), K: [214, 178, 72], S: strap });
 }
 
-/** An ingot of `colour`, the art generator's own ingot. */
+/** An ingot of `colour`: the `ingot` placeholder. */
 export function ingotItemPng(colour: Rgb): Uint8Array {
-  return generateArtPng('ingot', { colour, seed: 3 });
+  return placeholderPng('ingot', { colour });
 }

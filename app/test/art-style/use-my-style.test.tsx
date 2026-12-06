@@ -29,7 +29,15 @@ type ArtPick = minecraftArt.ArtPick;
 
 const pick = (seed: number): ArtPick => ({
   recipe: 'oak_planks',
-  knobs: { engine: 'classic', seed, detail: 'normal', hueShift: 12 },
+  knobs: {
+    engine: 'blockloom',
+    seed,
+    finish: 'balanced',
+    grain: 58,
+    contrast: 55,
+    hue: 0,
+    modifiers: [],
+  },
   palette: ['#3a2a1a', '#7a5a3a', '#b08a5a'],
 });
 

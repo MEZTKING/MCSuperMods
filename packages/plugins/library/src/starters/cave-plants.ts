@@ -14,7 +14,7 @@
  *   around it, glows and spreads with bone meal.
  *
  * Every strand grows from its tip, the element, into the generated `<name>_plant` behind it.
- * The pictures are drawn by MSM's art generator (ADR 0092): the `strand` recipe for the tip, the
+ * The pictures are placeholders of the picture slots (ADR 0141 D3): the `strand` recipe for the tip, the
  * strand and their berried looks, `lichen` for the lichen, the berries item from the berries
  * sprite. New blocks need the Fabric mod jar export.
  */
@@ -119,7 +119,7 @@ export const CAVE_PLANTS_PARAMETERS: readonly StarterParameter[] = Object.freeze
   },
 ]);
 
-/** A texture at `textures/<path>.png` drawn by `recipe` with its default seed. */
+/** A texture at `textures/<path>.png`: the picture of `recipe` with its default seed. */
 function drawn(
   namespace: string,
   path: string,
@@ -180,7 +180,7 @@ export function cavePlantsBundle(context: BundleContext): ContentBundle {
           textures: { texture: tex(id) },
           components: { 'msm:breakable': { ...LICHEN_BREAKABLE } },
         },
-        `${name.display} spreads over any face of the blocks around it, as glow lichen (type multiface): place it on a wall, floor or ceiling and place more on the same block to cover more faces. It glows at light ${light}, bone meal spreads it to faces nearby, and it holds water. Only shears pick it up (the loot preset gives one item per face it covers). The pictures are drawn by MSM.`,
+        `${name.display} spreads over any face of the blocks around it, as glow lichen (type multiface): place it on a wall, floor or ceiling and place more on the same block to cover more faces. It glows at light ${light}, bone meal spreads it to faces nearby, and it holds water. Only shears pick it up (the loot preset gives one item per face it covers). The pictures are placeholders to paint over.`,
       ),
     );
     return { elements, assets };
@@ -251,7 +251,7 @@ export function cavePlantsBundle(context: BundleContext): ContentBundle {
       block,
       KINDS.block,
       growing,
-      `${words} The strand behind the tip is the generated block ${block}_plant. The pictures are drawn by MSM.`,
+      `${words} The strand behind the tip is the generated block ${block}_plant. The pictures are placeholders to paint over.`,
     ),
   );
   return { elements, assets };

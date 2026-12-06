@@ -1,15 +1,13 @@
 /**
- * The recipe table's types (ADR 0092 D7, D9): what a recipe is, what a look asks for and what a
- * drawing gives back. The rows themselves live in the family files under `recipes/`, each
- * with its drawing function or none (a stub, drawn by the placeholder until its brief draws
- * it); `table.ts` joins them. Pure, no Node APIs.
+ * The recipe table's types (ADR 0092 D7, D9 as amended by ADR 0141 D2): what a picture slot
+ * is, what a look asks for and what a drawing gives back. The rows live in `recipes.ts`;
+ * `table.ts` joins them with whether Blockloom draws them. Pure, no Node APIs.
  *
  * @packageDocumentation
  */
 
 import type { PlaceholderPattern, Rgb } from '../assets/png';
 import type { BlockPictureStyle } from './blockloom/style';
-import type { ArtImage } from './colour';
 
 /**
  * Every recipe of ADR 0092 D7, by family: blocks, items, worn pictures, icons and particles.
@@ -129,7 +127,7 @@ export const ART_RECIPE_IDS = Object.freeze([
   'timer',
 ] as const);
 
-/** The id of a recipe: one kind of picture the generator draws (ADR 0092 D7). */
+/** The id of a recipe: one kind of picture slot (ADR 0092 D7, ADR 0141 D2). */
 export type ArtRecipeId = (typeof ART_RECIPE_IDS)[number];
 
 /**
@@ -138,10 +136,10 @@ export type ArtRecipeId = (typeof ART_RECIPE_IDS)[number];
  */
 export type ArtPictureKind = 'block' | 'item' | 'entity' | 'icon' | 'particle';
 
-/** How much shade noise a drawing has: half (`smooth`), as tuned (`normal`) or 1.5 times. */
+/** How rough a drawing is: Blockloom's smooth, balanced or rugged finish (ADR 0135 D4). */
 export type ArtDetail = 'smooth' | 'normal' | 'rough';
 
-/** The noise factor of each {@link ArtDetail} (ADR 0092 D9). */
+/** A factor for each {@link ArtDetail}: half, as tuned, or one and a half times. */
 export const DETAIL_NOISE: Readonly<Record<ArtDetail, number>> = Object.freeze({
   smooth: 0.5,
   normal: 1,
@@ -170,7 +168,10 @@ export interface ArtRecipeInfo {
   readonly tiles: boolean;
   /** Whether the picture has a dark one-pixel outline (items) or none (blocks). */
   readonly outline: boolean;
-  /** Whether the recipe draws its own picture; a stub (`false`) falls back to the placeholder. */
+  /**
+   * Whether Blockloom draws the slot (ADR 0141 D2, `blockloomDraws`); otherwise it gets its
+   * placeholder.
+   */
   readonly drawn: boolean;
 }
 
@@ -184,20 +185,18 @@ export interface ArtLook {
   readonly accent?: Rgb | undefined;
   /** One of the recipe's finishes; defaults to its first. */
   readonly finish?: string | undefined;
-  /** How much shade noise; defaults to `normal`. */
+  /** How rough; defaults to `normal`. */
   readonly detail?: ArtDetail | undefined;
   /** The variation; the same look always gives the same bytes. Defaults to 0. */
   readonly seed?: number | undefined;
   /**
-   * Which generator draws a block face (ADR 0135 D5): Blockloom's recipes or MSM's own
-   * (`classic`); defaults to the library's `blockPictureStyle()`. Only the recipes Blockloom
-   * draws (`blockloomDraws`) differ between the styles.
+   * @deprecated Ignored since ADR 0141: Blockloom is the only drawer, and `classic` draws as
+   * Blockloom. Removed with the Block picture style setting (B964).
    */
   readonly style?: BlockPictureStyle | undefined;
   /**
-   * A description in words for the Blockloom style ("mossy cobblestone with cyan crystals",
-   * ADR 0135 D4): a named material, effects and colour words. Ignored by the Classic style and
-   * by recipes Blockloom does not draw.
+   * A description in words ("mossy cobblestone with cyan crystals", ADR 0135 D4): a named
+   * material, effects and colour words. Ignored by recipes Blockloom does not draw.
    */
   readonly description?: string | undefined;
 }
@@ -214,48 +213,28 @@ export interface ArtPixels {
   /**
    * What is stored with the picture: for a Blockloom drawing, the engine version, words,
    * material, seed, face and finish as JSON (ADR 0135 D8), written into its PNG as the `tEXt`
-   * entry `blockloom`. Undefined for MSM's own drawings.
+   * entry `blockloom`. Undefined for a placeholder.
    */
   readonly note?: string;
 }
 
-/** What a recipe's drawing function gets: the look resolved to numbers. */
-export interface DrawContext {
-  /** The main colour. */
-  readonly colour: Rgb;
-  /** The second colour as asked, or undefined (the recipe picks its default). */
-  readonly accent: Rgb | undefined;
-  /** The finish as asked, or the recipe's first finish, or undefined when it has none. */
-  readonly finish: string | undefined;
-  /** The noise factor ({@link DETAIL_NOISE}). */
-  readonly noise: number;
-  /** The variation seed. */
-  readonly seed: number;
-  /** The hue shift in degrees at the ends of a ramp. */
-  readonly hueShift: number;
-}
-
 /**
- * A recipe's drawing function. It returns one picture (an {@link ArtImage}) for one-frame
- * recipes, or an {@link ArtPixels} strip of every frame.
+ * A slot's own placeholder where its pattern does not fit its layout (ADR 0141 D6): the RGBA
+ * pixels of one `width` by `height` picture in `colour` (and `accent`), flat shades only.
  */
-export type ArtDrawer = (context: DrawContext) => ArtImage | ArtPixels;
+export type RecipeLayout = (
+  colour: Rgb,
+  accent: Rgb | undefined,
+  width: number,
+  height: number,
+) => Uint8Array;
 
-/** A row of the table with its drawing function (none for a stub) and its placeholder. */
-export interface ArtRecipeEntry {
-  readonly info: ArtRecipeInfo;
-  /** The placeholder pattern a stub draws, and that a drawing replaces. */
-  readonly fallback: PlaceholderPattern;
-  /** The drawing; undefined for a stub. */
-  readonly draw: ArtDrawer | undefined;
-}
-
-/** The parts of a row a family file writes; the rest follow from the kind. */
+/** One row of `recipes.ts`; the rest of {@link ArtRecipeInfo} follows from the kind. */
 export interface RecipeRow {
   readonly id: ArtRecipeId;
   readonly label: string;
   readonly kind: ArtPictureKind;
-  /** The placeholder pattern this recipe stands in for (stubs draw it). */
+  /** The placeholder pattern the slot stands for: drawn, or repeated over it, when Blockloom does not draw it. */
   readonly fallback: PlaceholderPattern;
   readonly width?: number;
   readonly height?: number;
@@ -266,28 +245,13 @@ export interface RecipeRow {
   readonly tiles?: boolean;
   /** Defaults to true for items and false otherwise. */
   readonly outline?: boolean;
+  /** The slot's own placeholder, when its pattern does not fit its layout. */
+  readonly layout?: RecipeLayout;
 }
 
-/**
- * A table entry from a family file's row: 16 by 16, one frame, one colour, no finish unless
- * the row says otherwise; `drawn` is true exactly when `draw` is given.
- */
-export function recipeEntry(row: RecipeRow, draw?: ArtDrawer): ArtRecipeEntry {
-  return Object.freeze({
-    info: Object.freeze({
-      id: row.id,
-      label: row.label,
-      kind: row.kind,
-      width: row.width ?? 16,
-      height: row.height ?? 16,
-      frames: row.frames ?? 1,
-      colours: row.colours ?? 1,
-      finishes: Object.freeze([...(row.finishes ?? [])]),
-      tiles: row.tiles ?? false,
-      outline: row.outline ?? row.kind === 'item',
-      drawn: draw !== undefined,
-    }),
-    fallback: row.fallback,
-    draw,
-  });
+/** A row of the table: the slot's row, its placeholder pattern and its own layout, if any. */
+export interface ArtRecipeEntry {
+  readonly info: ArtRecipeInfo;
+  readonly fallback: PlaceholderPattern;
+  readonly layout: RecipeLayout | undefined;
 }

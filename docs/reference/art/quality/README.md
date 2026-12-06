@@ -1,6 +1,6 @@
 # Picture quality sheets
 
-The measured contact sheets of [ADR 0140](../../../adr/0140-block-picture-taste-loop-and-quality-report.md) D9: the 15 block recipes MSM draws with Blockloom, and the 89 materials of `@blockloom/core`, with numbers. Everything here is drawn by the vendored core through MSM's adapter; no Minecraft texture is read (ADR 0092 D12). Blockloom only: MSM's Classic drawer is being removed (the user, 2026-12-06), so it is not measured here; its own sheet `../sheet.png` is left to the brief that removes it.
+The measured contact sheets of [ADR 0140](../../../adr/0140-block-picture-taste-loop-and-quality-report.md) D9: the 15 block recipes MSM draws with Blockloom, and the 89 materials of `@blockloom/core`, with numbers. Everything here is drawn by the vendored core through MSM's adapter; no Minecraft texture is read (ADR 0092 D12). Blockloom only: MSM's Classic drawer is being removed (the user, 2026-12-06), so it is not measured here; its sheet `../sheet.png` went with it (B960).
 
 - `recipes.png`: a row per Blockloom recipe in Ruby, Frost, Moss and Amber, then a 2 by 2 repeat in Moss to judge the seams.
 - `materials.png`: each material in its own colours on the side (S) and top (T) in the rugged, balanced and smooth finishes, the balanced side in the four theme colours, and its 2 by 2 repeat.

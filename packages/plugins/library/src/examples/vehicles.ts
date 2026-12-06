@@ -10,7 +10,7 @@
  */
 import type { ExampleProject } from '@msm/plugin-api';
 import { vehicleTexturePng } from '../assets/vehicles/pictures';
-import { artSeed, COLOURS, element, KINDS, rl, texture } from '../content/bundle';
+import { COLOURS, element, KINDS, rl, texture } from '../content/bundle';
 import { hasFabric } from '../content/supports';
 import { type VehicleModel, vehicleModelGeometry } from '../content/vehicle-models';
 import { defineExample } from './define';
@@ -54,11 +54,7 @@ function vehicleLooks(
       {
         namespace,
         path: `textures/entity/${name}.png`,
-        bytes: vehicleTexturePng(
-          geometry,
-          colour,
-          artSeed(namespace, `entity/${name}`, 'box_skin'),
-        ),
+        bytes: vehicleTexturePng(geometry, colour),
       },
       texture(namespace, `item/${name}`, 'plain', colour),
     ],

@@ -7,8 +7,6 @@
  * @packageDocumentation
  */
 
-import type { ArtDetail } from '../info';
-
 /** The schema name a style file carries. */
 export const ART_STYLE_SCHEMA = 'msm.art-style';
 
@@ -59,8 +57,8 @@ export const ART_FAMILY_LABELS: Readonly<Record<ArtFamily, string>> = Object.fre
   other: 'Other',
 });
 
-/** Which generator a set of knobs is for. */
-export type ArtEngine = 'blockloom' | 'classic';
+/** Which generator a set of knobs is for: Blockloom, the only drawer since ADR 0141. */
+export type ArtEngine = 'blockloom';
 
 /** Blockloom's finishes (`@blockloom/core` `Finish`), smoothest first. */
 export type BlockloomFinish = 'smooth' | 'balanced' | 'rugged';
@@ -71,9 +69,6 @@ export const BLOCKLOOM_FINISHES: readonly BlockloomFinish[] = Object.freeze([
   'balanced',
   'rugged',
 ]);
-
-/** The details of the Classic generator, smoothest first. */
-export const CLASSIC_DETAILS: readonly ArtDetail[] = Object.freeze(['smooth', 'normal', 'rough']);
 
 /** The knobs of a Blockloom picture (ADR 0140 D2): `@blockloom/core`'s own options. */
 export interface BlockloomKnobs {
@@ -93,18 +88,11 @@ export interface BlockloomKnobs {
   readonly accent?: string | undefined;
 }
 
-/** The knobs of a Classic picture (ADR 0140 D2): the detail, the seed and the ramp's hue shift. */
-export interface ClassicKnobs {
-  readonly engine: 'classic';
-  /** The variation seed (0 or more). */
-  readonly seed: number;
-  readonly detail: ArtDetail;
-  /** The ramp's hue shift in whole degrees, 8 to 16 (the generator's own is 12). */
-  readonly hueShift: number;
-}
-
-/** The knobs a block picture is drawn with, in either style. */
-export type ArtKnobs = BlockloomKnobs | ClassicKnobs;
+/**
+ * The knobs a block picture is drawn with: Blockloom's. A style file's Classic knobs (ADR 0140
+ * D2, before ADR 0141) are dropped when it is read.
+ */
+export type ArtKnobs = BlockloomKnobs;
 
 /** Up to eight colours (`#rrggbb`, lower case), darkest first (ADR 0140 D6). */
 export type ArtPalette = readonly string[];

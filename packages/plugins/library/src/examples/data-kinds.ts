@@ -6,8 +6,8 @@
  * D1, D2; B508): the pot pattern, the block transformer, the test environment and instance,
  * the sulfur cube archetype, the two context providers, and the resource pack's post effect,
  * waypoint style and shader program (the wolf sound variant waits: the game requires a
- * `step_sound` the vendored schema does not know, so no example can be valid in both). Mob textures are drawn even
- * coats of the vanilla sizes and the pot face is drawn by the art generator (ADR 0092); sound
+ * `step_sound` the vendored schema does not know, so no example can be valid in both). Mob textures are plain
+ * placeholder skins of the vanilla sizes and the pot face its slot's placeholder (ADR 0141); sound
  * fields name vanilla sound events. All of them work in vanilla packs.
  */
 import type { ExampleProject } from '@msm/plugin-api';
@@ -278,14 +278,7 @@ const otherExamples: readonly ExampleProject[] = [
           ),
         ],
         assets: [
-          mobSkinTexture(
-            namespace,
-            'entity/nautilus/slate_nautilus',
-            128,
-            128,
-            COLOURS.slate,
-            'smooth',
-          ),
+          mobSkinTexture(namespace, 'entity/nautilus/slate_nautilus', 128, 128, COLOURS.slate),
         ],
       };
     },
@@ -487,7 +480,7 @@ const sweep2Examples: readonly ExampleProject[] = [
             id,
             'minecraft:decorated_pot_pattern',
             { asset_id: rl(namespace, face) },
-            `A decorated pot pattern: asset_id names its picture, textures/entity/decorated_pot/${face}.png (16 by 16), here a fish drawn by MSM on fired clay. A pot shows it on each side whose sherd carries the component minecraft:provides_pottery_pattern naming ${id}. Try /give @s minecraft:brick[minecraft:provides_pottery_pattern="${id}"] and craft a decorated pot from four of it; the Pot pattern flow adds a recipe, a name and a picture for the sherd too.`,
+            `A decorated pot pattern: asset_id names its picture, textures/entity/decorated_pot/${face}.png (16 by 16), here a placeholder on fired clay to paint a fish on. A pot shows it on each side whose sherd carries the component minecraft:provides_pottery_pattern naming ${id}. Try /give @s minecraft:brick[minecraft:provides_pottery_pattern="${id}"] and craft a decorated pot from four of it; the Pot pattern flow adds a recipe, a name and a picture for the sherd too.`,
           ),
         ],
         assets: [

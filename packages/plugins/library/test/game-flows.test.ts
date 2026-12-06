@@ -3,7 +3,7 @@
  * map, Arena game, Race and Goals, in the Creator group `games`; the islands drawn from vanilla
  * blocks with the chest's block entity `id`; readable world setup ids; the lucky block's random
  * pick and its drawn picture; the functions and advancements that call the games kinds by their
- * generated names; and the pictures they draw following the pixel rules (`checkArtRules`).
+ * generated names; and the pictures they draw at their slots' sizes (placeholders, ADR 0141).
  * Validation and export with the real plugins on both targets (zero problems) live in
  * `packages/exporters/test/library.test.ts`, which also pins the `examples/` mirror.
  */
@@ -17,7 +17,6 @@ import {
   artLookPng,
   artPixels,
   artRecipeInfo,
-  checkArtRules,
   GAME_FLOW_IDS,
   GAME_KINDS,
   libraryStarters,
@@ -286,16 +285,19 @@ describe('Lucky block', () => {
     expect(only.weights).toEqual([1]);
   });
 
-  it('draws its picture with the lucky block recipe in its colour and mark', () => {
+  it('draws its picture as the lucky block slot’s placeholder in its colour (ADR 0141 D3)', () => {
     const star = run(luckyBlockBundle, { colour: '#3c78d8', mark: 'star' });
     const question = run(luckyBlockBundle, { colour: '#3c78d8' });
+    const red = run(luckyBlockBundle, { colour: '#d83c3c' });
     const bytes = (bundle: ContentBundle) =>
       Buffer.from(
         bundle.assets.find((entry) => entry.path === 'textures/block/lucky_block.png')?.bytes ??
           new Uint8Array(),
       );
     expect(bytes(star).length).toBeGreaterThan(0);
-    expect(bytes(star).equals(bytes(question))).toBe(false);
+    // The mark is for the user to paint: the placeholder does not draw it.
+    expect(bytes(star).equals(bytes(question))).toBe(true);
+    expect(bytes(red).equals(bytes(question))).toBe(false);
   });
 });
 
@@ -436,7 +438,7 @@ function decode(png: Uint8Array): { width: number; height: number; data: Uint8Ar
   return { width, height, data };
 }
 
-describe('the pictures the game flows draw follow the pixel rules (ADR 0092 D8)', () => {
+describe('the pictures the game flows draw are their slots’ placeholders (ADR 0141 D3)', () => {
   const looks: [ArtRecipeId, Build, string, Record<string, Json>][] = [
     ['lucky_block', luckyBlockBundle, 'textures/block/lucky_block.png', {}],
     [
@@ -466,10 +468,11 @@ describe('the pictures the game flows draw follow the pixel rules (ADR 0092 D8)'
     const pixels = decode(asset?.bytes as Uint8Array);
     const info = artRecipeInfo(recipe);
     expect([pixels.width, pixels.height]).toEqual([info.width, info.height]);
-    expect(checkArtRules(pixels, info)).toEqual([]);
+    expect(info.drawn).toBe(false);
+    expect(pixels.data.some((value, index) => index % 4 === 3 && value === 255)).toBe(true);
   });
 
-  it('draws every new recipe within the rules for each finish and a few colours and seeds', () => {
+  it('draws every new recipe at its size for each finish and a few colours and seeds', () => {
     for (const recipe of ['lucky_block', 'flag', 'timer'] as const) {
       const info = artRecipeInfo(recipe);
       for (const finish of info.finishes.length > 0 ? info.finishes : [undefined]) {
@@ -481,9 +484,9 @@ describe('the pictures the game flows draw follow the pixel rules (ADR 0092 D8)'
         ] as Rgb[]) {
           for (const seed of [0, 5]) {
             expect(
-              checkArtRules(artPixels({ recipe, colour, seed, finish }), info),
+              artPixels({ recipe, colour, seed, finish }).data.length,
               `${recipe} ${finish ?? ''} ${colour.join(',')} ${seed}`,
-            ).toEqual([]);
+            ).toBe(info.width * info.height * info.frames * 4);
           }
         }
       }

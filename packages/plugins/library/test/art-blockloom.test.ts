@@ -1,7 +1,7 @@
 /**
  * Tests for Blockloom's block pictures (ADR 0135): the vendored `@blockloom/core` draws its own
- * golden cases byte for byte (`golden.json`, pinned SHA-256 per engine version), the style picks
- * the generator for the recipes Blockloom draws and leaves every other recipe alone, the looks'
+ * golden cases byte for byte (`golden.json`, pinned SHA-256 per engine version), Blockloom draws
+ * its recipes whatever the deprecated style says (ADR 0141), the looks'
  * colours, details, seeds and words reach Blockloom, the pictures are whole 16 by 16 faces with
  * hard alpha (leaves with see-through gaps) and carry their note. Every picture here is made in
  * code; no Minecraft texture is read.
@@ -222,15 +222,16 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
   });
 });
 
-describe('the block picture style (ADR 0135 D3, D5, D8)', () => {
+describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
   const colour: Rgb = [120, 150, 90];
 
-  it('is Blockloom by default and can be set; the cache key names it', () => {
+  it('keeps the deprecated style as a no-op; the cache key names Blockloom', () => {
     expect(blockPictureStyle()).toBe('blockloom');
     expect(blockPictureCacheKey()).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
     setBlockPictureStyle('classic');
     expect(blockPictureStyle()).toBe('classic');
-    expect(blockPictureCacheKey()).toBe('classic');
+    expect(blockPictureCacheKey()).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
+    expect(blockPictureCacheKey('classic')).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
     setBlockPictureStyle('anything else');
     expect(blockPictureStyle()).toBe('blockloom');
   });
@@ -243,35 +244,26 @@ describe('the block picture style (ADR 0135 D3, D5, D8)', () => {
     }
   });
 
-  it('changes the Blockloom recipes and nothing else', () => {
+  it('draws every recipe the same whatever style a look or the library names', () => {
     for (const info of ART_RECIPE_INFO) {
       const look = { recipe: info.id, colour, seed: 3 };
-      const blockloom = sha256(artLookPng({ ...look, style: 'blockloom' }));
-      const classic = sha256(artLookPng({ ...look, style: 'classic' }));
-      if (blockloomDraws(info.id)) expect(blockloom, info.id).not.toBe(classic);
-      else expect(blockloom, info.id).toBe(classic);
+      const plain = sha256(artLookPng(look));
+      expect(sha256(artLookPng({ ...look, style: 'blockloom' })), info.id).toBe(plain);
+      expect(sha256(artLookPng({ ...look, style: 'classic' })), info.id).toBe(plain);
+      setBlockPictureStyle('classic');
+      expect(sha256(artLookPng(look)), info.id).toBe(plain);
+      setBlockPictureStyle('blockloom');
     }
-  });
-
-  it('follows the library style when a look names none', () => {
-    const look = { recipe: 'cobblestone' as ArtRecipeId, colour, seed: 2 };
-    const blockloom = sha256(artLookPng({ ...look, style: 'blockloom' }));
-    const classic = sha256(artLookPng({ ...look, style: 'classic' }));
-    expect(sha256(artLookPng(look))).toBe(blockloom);
-    setBlockPictureStyle('classic');
-    expect(sha256(artLookPng(look))).toBe(classic);
-    expect(sha256(artPng('planks', { colour, seed: 2 }))).toBe(
-      sha256(artPng('planks', { colour, seed: 2, style: 'classic' })),
+    expect(sha256(artPng('planks', { colour, seed: 2, style: 'classic' }))).toBe(
+      sha256(artPng('planks', { colour, seed: 2 })),
     );
+    expect(blockloomDraws('planks')).toBe(true);
   });
 
   it('follows the description and draws opaque faces', () => {
     const look = { recipe: 'stone' as ArtRecipeId, colour, seed: 1 };
     const plain = sha256(artLookPng(look));
     expect(sha256(artLookPng({ ...look, description: 'mossy and cracked' }))).not.toBe(plain);
-    expect(
-      sha256(artLookPng({ ...look, description: 'mossy and cracked', style: 'classic' })),
-    ).toBe(sha256(artLookPng({ ...look, style: 'classic' })));
     for (const id of BLOCKLOOM_RECIPE_IDS) {
       const data = artPixels({ recipe: id, colour, seed: 1 }).data;
       // Leaves too since B945: `leaves_cutout` cut one stray shape out of the face.
@@ -297,6 +289,6 @@ describe('the block picture style (ADR 0135 D3, D5, D8)', () => {
       face: 'side',
     });
     const classic = Buffer.from(artLookPng({ recipe: 'stone', colour, style: 'classic' }));
-    expect(classic.includes('tEXt')).toBe(false);
+    expect(classic.includes('tEXtblockloom\u0000')).toBe(true);
   });
 });

@@ -5,8 +5,7 @@
  * `<pot>_<plant path>` block; breaking a potted plant drops the pot and the plant, as vanilla's.
  * Vanilla's own flower pot is not changed, and a project pot takes only the plants it lists.
  *
- * The pot's clay is drawn by MSM's art generator (ADR 0092, the `pot` recipe) in the colour you
- * pick; the earth is vanilla's dirt and the item picture vanilla's pot, both from the player's
+ * The pot's clay is the `pot` recipe's placeholder (ADR 0141 D3) in the colour you pick; the earth is vanilla's dirt and the item picture vanilla's pot, both from the player's
  * own game (nothing is bundled). The recipe is three of the material in a V, as vanilla's pot is
  * made of three bricks. New blocks need the Fabric mod jar export.
  */
@@ -151,7 +150,7 @@ export function flowerPotBundle(context: BundleContext): ContentBundle {
         textures: { pot: clay, item: 'minecraft:item/flower_pot' },
         components: { 'msm:breakable': { hardness: 0, resistance: 0 } },
       },
-      `An empty flower pot (type flower_pot) that takes ${labels.join(', ')}: use it with one of them to put the plant in, and it becomes the generated potted block ${pot}_<plant> (for example ${pot}_${(listed[0] ?? '').split(':')[1] ?? ''}). Use a potted pot with an empty hand to take the plant out; breaking it drops the pot and the plant. Other plants do not go in, and vanilla's own flower pot is not changed. Its clay is drawn by MSM; the earth is vanilla's dirt and the item picture vanilla's pot.`,
+      `An empty flower pot (type flower_pot) that takes ${labels.join(', ')}: use it with one of them to put the plant in, and it becomes the generated potted block ${pot}_<plant> (for example ${pot}_${(listed[0] ?? '').split(':')[1] ?? ''}). Use a potted pot with an empty hand to take the plant out; breaking it drops the pot and the plant. Other plants do not go in, and vanilla's own flower pot is not changed. Its clay is a placeholder to paint over; the earth is vanilla's dirt and the item picture vanilla's pot.`,
     ),
   ];
   if (ingredient !== undefined && ingredient.value !== 'none') {

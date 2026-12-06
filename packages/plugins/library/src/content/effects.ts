@@ -370,7 +370,7 @@ export function colourInt(rgb: Rgb): number {
 }
 
 /**
- * The 18 by 18 drawn icon (ADR 0092, recipe `effect_icon`, seed {@link artSeed}) of the effect `<namespace>:<path>`, at the fixed path
+ * The 18 by 18 icon (recipe `effect_icon`'s placeholder, ADR 0141 D3, seed {@link artSeed}) of the effect `<namespace>:<path>`, at the fixed path
  * `textures/mob_effect/<path>.png` the game looks it up by (ADR 0055 D2, D6).
  */
 export function effectIconAsset(namespace: string, path: string, colour: Rgb): ContentBundleAsset {

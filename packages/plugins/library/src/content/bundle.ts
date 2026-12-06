@@ -15,8 +15,14 @@ import type {
 import { artPng, PATTERN_RECIPES } from '../art/artpng';
 import type { ArtRecipeId } from '../art/info';
 import { hashSeed } from '../art/noise';
-import { type ArtCoat, boxSkinArtPng, evenCoatArtPng, HUMANOID_SKIN_BOXES } from '../art/skins';
-import type { PlaceholderPattern, Rgb, SkinBox } from '../assets/png';
+import {
+  boxSkinPng,
+  mobSkinPng,
+  type PlaceholderPattern,
+  type Rgb,
+  type SkinBox,
+} from '../assets/png';
+import { HUMANOID_SKIN_BOXES } from '../assets/skin-boxes';
 import { decodePngDataUrl } from './parameters';
 
 /** Element kind ids used by the library's bundles. */
@@ -148,8 +154,8 @@ export function element(
 }
 
 /**
- * The default seed of a drawn picture (ADR 0092 D11): `hashSeed(namespace, path, recipe)`, so
- * two flows' swords differ and the same project always gets the same bytes. `path` is the
+ * The default seed of a picture (ADR 0092 D11): `hashSeed(namespace, path, recipe)`, so two
+ * flows' Blockloom pictures differ and the same project always gets the same bytes. `path` is the
  * texture's path without `textures/` and `.png` (`item/ruby_sword`); `recipe` is the recipe id,
  * or `box_skin` for a skin.
  */
@@ -166,9 +172,10 @@ export interface TextureLook {
 }
 
 /**
- * A texture at `textures/<path>.png` of `namespace`, drawn by the recipe of `pattern` in a
- * Minecraft-like style (ADR 0092 D10 (a), `artPng`), with the default seed {@link artSeed}
- * unless `look` gives one. Its texture id is `<namespace>:<path>`.
+ * A texture at `textures/<path>.png` of `namespace` for `pattern` (`artPng`, ADR 0141 D3):
+ * Blockloom's drawing where Blockloom draws the pattern's recipe, with the default seed
+ * {@link artSeed} unless `look` gives one, otherwise the placeholder pattern. Its texture id is
+ * `<namespace>:<path>`.
  */
 export function texture(
   namespace: string,
@@ -210,7 +217,7 @@ export function pictureTexture(
   return texture(namespace, path, pattern, colour);
 }
 
-/** Options of {@link skinTexture}: the model's boxes, its texture size and the coat. */
+/** Options of {@link skinTexture}: the model's boxes and its texture size. */
 export interface SkinTextureOptions {
   /** The model's box-UV cubes; defaults to {@link HUMANOID_SKIN_BOXES}. */
   boxes?: readonly SkinBox[];
@@ -218,17 +225,13 @@ export interface SkinTextureOptions {
   width?: number;
   /** Texture height; defaults to 64. */
   height?: number;
-  /** The coat; defaults to `smooth`. */
-  coat?: ArtCoat;
-  /** The second colour (belly and spots). */
-  accent?: Rgb;
 }
 
 /**
  * An entity skin at `textures/<path>.png` of `namespace` (texture id `<namespace>:<path>`):
- * the model's boxes drawn as a box skin (ADR 0092 D7, `boxSkinArtPng`), the humanoid boxes of
- * the 64 by 64 player-skin layout unless `options.boxes` says otherwise, with the default seed
- * {@link artSeed}. Pixels outside the faces are transparent, as on Minecraft's own skins.
+ * the placeholder box skin of the model's boxes (ADR 0073 D1, ADR 0141 D6, `boxSkinPng`), the
+ * humanoid boxes of the 64 by 64 player-skin layout unless `options.boxes` says otherwise.
+ * Pixels outside the faces are transparent, as on Minecraft's own skins.
  */
 export function skinTexture(
   namespace: string,
@@ -241,21 +244,14 @@ export function skinTexture(
   return {
     namespace,
     path: `textures/${path}.png`,
-    bytes: boxSkinArtPng(options.boxes ?? HUMANOID_SKIN_BOXES, width, height, {
-      colour,
-      coat: options.coat ?? 'smooth',
-      seed: artSeed(namespace, path, 'box_skin'),
-      ...(options.accent === undefined ? {} : { accent: options.accent }),
-    }),
+    bytes: boxSkinPng([...(options.boxes ?? HUMANOID_SKIN_BOXES)], width, height, { colour }),
   };
 }
 
 /**
  * A mob texture of `width` by `height` at `textures/<path>.png` of `namespace` (texture id
- * `<namespace>:<path>`), for vanilla mob variants (ADR 0064 D6): an even coat (ADR 0092 D7,
- * `evenCoatArtPng`, plan limit A3), since their layout belongs to vanilla's models. The seed
- * defaults to {@link artSeed} of the path; a variant's textures (wild, tame, angry, baby) pass
- * one seed so they share a coat.
+ * `<namespace>:<path>`), for vanilla mob variants (ADR 0064 D6): the placeholder mob skin
+ * (ADR 0141 D6, `mobSkinPng`), since their layout belongs to vanilla's models.
  */
 export function mobSkinTexture(
   namespace: string,
@@ -263,13 +259,11 @@ export function mobSkinTexture(
   width: number,
   height: number,
   colour: Rgb,
-  coat: ArtCoat = 'fur',
-  seed: number = artSeed(namespace, path, 'box_skin'),
 ): ContentBundleAsset {
   return {
     namespace,
     path: `textures/${path}.png`,
-    bytes: evenCoatArtPng(width, height, { colour, coat, seed }),
+    bytes: mobSkinPng(width, height, { colour }),
   };
 }
 

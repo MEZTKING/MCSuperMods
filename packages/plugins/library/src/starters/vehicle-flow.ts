@@ -24,15 +24,7 @@ import {
   vehicleItemPng,
   vehicleTexturePng,
 } from '../assets/vehicles/index';
-import {
-  artSeed,
-  element,
-  KINDS,
-  modElement,
-  PACK_NOTES,
-  packElement,
-  rl,
-} from '../content/bundle';
+import { element, KINDS, modElement, PACK_NOTES, packElement, rl } from '../content/bundle';
 import {
   booleanValue,
   hexFromRgb,
@@ -351,17 +343,16 @@ export function vehicleFlowBundle(input: VehicleFlowInput): ContentBundle {
     );
   }
   // One seed for the body and every paint, so a paint is the same drawing in another colour.
-  const skinSeed = artSeed(namespace, `entity/${name.id}`, 'box_skin');
   const assets: ContentBundleAsset[] = [
     {
       namespace,
       path: `textures/entity/${name.id}.png`,
-      bytes: vehicleTexturePng(geometry, colour, skinSeed),
+      bytes: vehicleTexturePng(geometry, colour),
     },
     ...paints.map((paint) => ({
       namespace,
       path: `textures/entity/${name.id}_${paint.id}.png`,
-      bytes: vehicleTexturePng(geometry, paint.colour, skinSeed),
+      bytes: vehicleTexturePng(geometry, paint.colour),
     })),
     { namespace, path: `textures/item/${name.id}.png`, bytes: vehicleItemPng(shape, colour) },
   ];

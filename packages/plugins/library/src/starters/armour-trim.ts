@@ -1,7 +1,7 @@
 /**
  * The Armour trim Creator flow (ADR 0106 D4, B508): a `minecraft:trim_pattern` with its two trim
- * layer pictures (helmet, chestplate and boots; leggings), drawn by the art generator in eight
- * shades of grey, their palette key and the `.png.mcmeta` beside each layer that names it, so the
+ * layer pictures (helmet, chestplate and boots; leggings), placeholders filled with one of the
+ * key's eight greys over the worn armour (ADR 0141 D6), their palette key and the `.png.mcmeta` beside each layer that names it, so the
  * game recolours the layer in each trim material's colours; the template item; the smithing
  * recipe that applies the trim; and the copy recipe that makes two templates from one. A vanilla
  * pack cannot add an item, so the template is a vanilla item the user picks (an echo shard by
@@ -15,7 +15,7 @@ import type {
   ContentBundleElement,
   StarterParameter,
 } from '@msm/plugin-api';
-import { TRIM_KEY_GREY, type TRIM_STYLES } from '../art/recipes/patterns';
+import { TRIM_KEY_GREY, type TRIM_STYLES } from '../art/recipes';
 import { COLOURS, element, itemModel, KINDS, PACK_NOTES, packElement, rl } from '../content/bundle';
 import {
   articleFor,
@@ -138,7 +138,7 @@ export function armourTrimBundle(context: BundleContext): ContentBundle {
       pattern,
       KINDS.trimPattern,
       { asset_id: pattern, description: { translate: patternKey }, decal: false },
-      `The trim pattern. asset_id names its two layers in this namespace: textures/trims/entity/humanoid/${name.id}.png for the helmet, chestplate and boots and textures/trims/entity/humanoid_leggings/${name.id}.png for the leggings, ${style.label.toLowerCase()} drawn by MSM in eight greys. The .png.mcmeta beside each names its palette key, textures/palettes/${keyPath}.png (the same eight greys, lightest first), so the game swaps each grey for the trim material's colour at the same place. description is the tooltip line; decal false draws the trim over the armour's own colours.`,
+      `The trim pattern. asset_id names its two layers in this namespace: textures/trims/entity/humanoid/${name.id}.png for the helmet, chestplate and boots and textures/trims/entity/humanoid_leggings/${name.id}.png for the leggings, placeholders in one of the eight greys to paint the ${style.label.toLowerCase()} over. The .png.mcmeta beside each names its palette key, textures/palettes/${keyPath}.png (the same eight greys, lightest first), so the game swaps each grey for the trim material's colour at the same place. description is the tooltip line; decal false draws the trim over the armour's own colours.`,
     ),
     element(
       rl(namespace, `${name.id}_armor_trim`),

@@ -19,6 +19,13 @@ export const COOL_HUE = 275;
 /** The default hue shift in degrees at the ends of a ramp. */
 export const DEFAULT_HUE_SHIFT = 16;
 
+/**
+ * The hue shift Make with AI's clean-up quantises a result with (ADR 0093), in degrees at the
+ * ends of a ramp, and the trim layers' palette key ({@link generateRamp} of the key grey). It
+ * was the hue shift of MSM's earlier drawer (ADR 0092 D8, removed by ADR 0141).
+ */
+export const ART_HUE_SHIFT = 12;
+
 /** The lightest and darkest OKLab lightness a generated shade may take. */
 const L_MIN = 0.12;
 const L_MAX = 0.97;

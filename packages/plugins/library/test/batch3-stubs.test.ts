@@ -1,6 +1,7 @@
 /**
  * B881's stubs of batch 3 in the library (plan `docs/PLAN-game-studio.md` B881): the four new game
- * type starters are unlisted and build nothing, their examples, arenas and pictures are empty,
+ * type starters are unlisted and build nothing, their examples and arenas are empty (their
+ * pictures went with MSM's earlier drawer, ADR 0141),
  * Skyblock and One block are not game types yet, and the search words and name hints of the four
  * are joined only once a type is listed, and pass the plugin API's check when all are.
  */
@@ -12,18 +13,6 @@ import {
   validateSearchContributions,
 } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_DUEL_ART,
-  COMMUNITY_GAMES_DUEL_ART_IDS,
-} from '../src/art/recipes/community-games-duel';
-import {
-  COMMUNITY_GAMES_PRISON_ART,
-  COMMUNITY_GAMES_PRISON_ART_IDS,
-} from '../src/art/recipes/community-games-prison';
-import {
-  COMMUNITY_GAMES_TEAM_ART,
-  COMMUNITY_GAMES_TEAM_ART_IDS,
-} from '../src/art/recipes/community-games-team';
 import {
   communityGamesDuelExamples,
   communityGamesNightExamples,
@@ -77,28 +66,17 @@ describe("batch 3's library stubs (B881)", () => {
     expect(starters.get('one-block')?.game).toEqual({ category: 'survival', players: [1, 8] });
   });
 
-  it('has no examples or pictures yet but those of the filled types', () => {
-    // B884 filled the team examples and pictures (`community-games-team.test.ts`).
+  it('has no examples yet but those of the filled types', () => {
+    // B884 filled the team examples (`community-games-team.test.ts`).
     expect(communityGamesTeamExamples.map((example) => example.id)).toEqual([
       'capture-the-flag',
       'king-of-the-hill',
     ]);
     expect(communityGamesDuelExamples.map((example) => example.id)).toEqual(['duels']);
     expect(communityGamesNightExamples).toEqual([]);
-    expect(COMMUNITY_GAMES_TEAM_ART_IDS).toEqual([
-      'card_capture_the_flag',
-      'card_king_of_the_hill',
-    ]);
-    expect(COMMUNITY_GAMES_TEAM_ART).toHaveLength(2);
     // B885 filled Duels' (`community-games-duel.test.ts`).
-    expect(COMMUNITY_GAMES_DUEL_ART_IDS).toEqual(['card_duels']);
-    expect(COMMUNITY_GAMES_DUEL_ART).toHaveLength(1);
     // Prison's are filled by B888 (`community-games-prison.test.ts`).
     expect(prisonStarter.listed || communityGamesPrisonExamples.length === 0).toBe(true);
-    expect(
-      prisonStarter.listed || (COMMUNITY_GAMES_PRISON_ART_IDS as readonly string[]).length === 0,
-    ).toBe(true);
-    expect(prisonStarter.listed || COMMUNITY_GAMES_PRISON_ART.length === 0).toBe(true);
   });
 
   it('joins the search words and name hints only once a type is listed', async () => {

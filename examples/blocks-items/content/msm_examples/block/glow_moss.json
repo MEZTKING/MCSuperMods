@@ -24,7 +24,7 @@
   "kind": "msm:block",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "Glow Moss spreads over any face of the blocks around it, as glow lichen (type multiface): place it on a wall, floor or ceiling and place more on the same block to cover more faces. It glows at light 7, bone meal spreads it to faces nearby, and it holds water. Only shears pick it up (the loot preset gives one item per face it covers). The pictures are drawn by MSM.",
+    "notes": "Glow Moss spreads over any face of the blocks around it, as glow lichen (type multiface): place it on a wall, floor or ceiling and place more on the same block to cover more faces. It glows at light 7, bone meal spreads it to faces nearby, and it holds water. Only shears pick it up (the loot preset gives one item per face it covers). The pictures are placeholders to paint over.",
     "tags": [
       "example",
       "blocks"

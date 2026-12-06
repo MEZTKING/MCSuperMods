@@ -1,6 +1,6 @@
 /**
  * The Pot pattern Creator flow (ADR 0106 D4, B508): a `minecraft:decorated_pot_pattern` with its
- * face picture (fired clay with a raised picture, drawn by the art generator) and the sherd that
+ * face picture (the `pot_pattern` recipe's placeholder, ADR 0141 D3) and the sherd that
  * puts it on a pot. A vanilla pack cannot add an item, so the sherd is a brick carrying the
  * vanilla components `minecraft:provides_pottery_pattern` (the pattern), `minecraft:item_model`
  * and `minecraft:item_name`, made by a shapeless recipe from a brick and an ingredient. A brick is
@@ -14,7 +14,7 @@ import type {
   ContentBundleElement,
   StarterParameter,
 } from '@msm/plugin-api';
-import type { POT_PICTURES } from '../art/recipes/patterns';
+import type { POT_PICTURES } from '../art/recipes';
 import { COLOURS, element, itemModel, KINDS, PACK_NOTES, packElement, rl } from '../content/bundle';
 import {
   articleFor,
@@ -116,7 +116,7 @@ export function potPatternBundle(context: BundleContext): ContentBundle {
       pattern,
       POT_PATTERN_KIND,
       { asset_id: rl(namespace, facePath) },
-      `The decorated pot pattern. asset_id names its picture, textures/entity/decorated_pot/${facePath}.png in this namespace: a ${picture.label.toLowerCase()} raised on fired clay, 16 by 16, drawn by MSM. Paint over it to make it yours.`,
+      `The decorated pot pattern. asset_id names its picture, textures/entity/decorated_pot/${facePath}.png in this namespace: 16 by 16, a placeholder in the pot's clay colour. Paint the ${picture.label.toLowerCase()} over it to make it yours.`,
     ),
     element(
       rl(namespace, `${sherdPath}_from_brick`),

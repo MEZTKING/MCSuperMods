@@ -13,19 +13,15 @@
 import type { Rgb } from '../../assets/png';
 import {
   type BlockPictureStyle,
-  blockloomDraws,
   blockloomOptions,
-  blockPictureStyle,
   parseBlockDescription,
 } from '../blockloom/style';
 import { hueDelta } from '../colour';
 import type { ArtDetail } from '../info';
-import { ART_HUE_SHIFT } from '../materials';
 import { hashSeed, rng } from '../noise';
 import { cleanKnobs, familyOf, pickWeight } from './learn';
 import { hexOfRgb } from './palette';
 import {
-  type ArtEngine,
   type ArtKnobs,
   type ArtPalette,
   type ArtPick,
@@ -35,8 +31,6 @@ import {
   BLOCKLOOM_FINISHES,
   type BlockloomFinish,
   type BlockloomKnobs,
-  CLASSIC_DETAILS,
-  type ClassicKnobs,
 } from './types';
 
 /** Variants a page of block pictures shows (ADR 0140 D2). */
@@ -50,7 +44,7 @@ export const DIFFERENT_VARIANTS = 3;
 
 /**
  * No two variants of a page are closer than this in {@link knobDistance} (about eight points of
- * grain or contrast together, or one degree of a Classic hue shift is 0.125).
+ * grain or contrast together).
  */
 export const MIN_VARIANT_DISTANCE = 0.06;
 
@@ -66,6 +60,7 @@ export interface TasteLook {
   /** One of the recipe's finishes; Blockloom draws a storage block only as gem or metal. */
   readonly finish?: string | undefined;
   readonly seed?: number | undefined;
+  /** @deprecated Ignored: Blockloom is the only drawer (ADR 0141); B964 removes it. */
   readonly style?: BlockPictureStyle | undefined;
   readonly description?: string | undefined;
   /** Knobs the look was drawn with (from a picture's note); they replace the look's own. */
@@ -74,32 +69,15 @@ export interface TasteLook {
   readonly palette?: ArtPalette | undefined;
 }
 
-/** Which generator draws `look`: its style (or the library's) where Blockloom draws its recipe. */
-export function engineOf(look: TasteLook): ArtEngine {
-  const style = look.style ?? blockPictureStyle();
-  return style === 'blockloom' && blockloomDraws(look.recipe, look.finish)
-    ? 'blockloom'
-    : 'classic';
-}
-
 /**
- * The look's own knobs: the knobs it carries for its engine, or the ones it is drawn with
- * today (Blockloom: the finish its detail gives, the recipe's grain and contrast (the core's 58
- * and 55 unless the recipe sets its own), hue 0, the effects of its words; Classic: its detail
- * and the hue shift 12), with its seed.
+ * The look's own knobs: the knobs it carries, or the ones it is drawn with today (the finish its
+ * detail gives, the recipe's grain and contrast (the core's 58 and 55 unless the recipe sets its
+ * own), hue 0, the effects of its words), with its seed. A recipe Blockloom does not draw gets
+ * the core's defaults; its picture is the recipe's placeholder whatever the knobs (ADR 0141).
  */
 export function lookKnobs(look: TasteLook): ArtKnobs {
-  const engine = engineOf(look);
-  if (look.knobs !== undefined && look.knobs.engine === engine) return cleanKnobs(look.knobs);
+  if (look.knobs?.engine === 'blockloom') return cleanKnobs(look.knobs);
   const seed = Math.max(0, Math.trunc(look.seed ?? 0));
-  if (engine === 'classic') {
-    return cleanKnobs({
-      engine: 'classic',
-      seed,
-      detail: look.detail ?? 'normal',
-      hueShift: ART_HUE_SHIFT,
-    });
-  }
   const options = blockloomOptions({ ...look, seed });
   // MSM's adapter passes the recipe as an object of fields (never a material row).
   const recipe =
@@ -127,18 +105,10 @@ const symmetricDifference = (a: readonly string[], b: readonly string[]): number
 
 /**
  * How far apart two sets of knobs are, the seed left out (it is noise, ADR 0140 D5): each knob
- * scaled to 0 to 1 (one finish or detail step is 0.5, a Classic hue-shift degree 0.125, each
- * effect on in one only 0.25, a different effect colour 0.25), then the straight-line length.
- * Knobs of the two engines are 1 apart.
+ * scaled to 0 to 1 (one finish step is 0.5, each effect on in one only 0.25, a different effect
+ * colour 0.25), then the straight-line length.
  */
 export function knobDistance(a: ArtKnobs, b: ArtKnobs): number {
-  if (a.engine === 'classic' || b.engine === 'classic') {
-    if (a.engine !== 'classic' || b.engine !== 'classic') return 1;
-    return Math.hypot(
-      Math.abs(CLASSIC_DETAILS.indexOf(a.detail) - CLASSIC_DETAILS.indexOf(b.detail)) * 0.5,
-      (a.hueShift - b.hueShift) / 8,
-    );
-  }
   return Math.hypot(
     Math.abs(BLOCKLOOM_FINISHES.indexOf(a.finish) - BLOCKLOOM_FINISHES.indexOf(b.finish)) * 0.5,
     (a.grain - b.grain) / 100,
@@ -183,25 +153,21 @@ const HUE: NumberKnob = {
   far: 60,
   wraps: true,
 };
-const HUE_SHIFT: NumberKnob = { lo: 8, hi: 16, prior: 1.5, floor: 1, cap: 3, away: 3, far: 4 };
 
 /** The weight the look's own knobs carry beside the picks (one pick's worth). */
 const PRIOR_WEIGHT = 1;
 
-/** The style's picks for this engine and family with their weights, oldest first. */
-interface Weighted<K extends ArtKnobs> {
-  readonly knobs: K;
+/** The style's picks for this family with their weights, oldest first. */
+interface Weighted {
+  readonly knobs: BlockloomKnobs;
   readonly palette: ArtPalette | undefined;
   readonly weight: number;
 }
 
-function weightedPicks<K extends ArtKnobs>(
-  picks: readonly ArtPick[],
-  engine: ArtEngine,
-): Weighted<K>[] {
-  const mine = picks.filter((pick) => pick.knobs?.engine === engine);
+function weightedPicks(picks: readonly ArtPick[]): Weighted[] {
+  const mine = picks.filter((pick) => pick.knobs?.engine === 'blockloom');
   return mine.map((pick, index) => ({
-    knobs: pick.knobs as K,
+    knobs: pick.knobs,
     palette: pick.palette,
     weight: pickWeight(index, mine.length),
   }));
@@ -228,7 +194,7 @@ function spreadOf(
 }
 
 /**
- * The look's own prior over the finishes (or details): 0.6 on its own, the rest shared by its
+ * The look's own prior over the finishes: 0.6 on its own, the rest shared by its
  * neighbours, none further away.
  */
 function priorShares<T extends string>(order: readonly T[], own: T): Map<T, number> {
@@ -351,7 +317,7 @@ function place(chosen: readonly ArtKnobs[], propose: (attempt: number) => ArtKno
   return best as ArtKnobs;
 }
 
-/** What the style says about one family and engine, for the knobs a slot is sampled from. */
+/** What the style says about one family, for the knobs a slot is sampled from. */
 interface Sampler {
   near(slot: number, seed: number, attempt: number): ArtKnobs;
   different(slot: number, seed: number, attempt: number): ArtKnobs;
@@ -359,7 +325,7 @@ interface Sampler {
 
 function blockloomSampler(
   own: BlockloomKnobs,
-  picks: readonly Weighted<BlockloomKnobs>[],
+  picks: readonly Weighted[],
   random: () => number,
 ): Sampler {
   const grain = spreadOf(
@@ -483,65 +449,19 @@ const BLOCKLOOM_MODIFIER_POOL: readonly string[] = Object.freeze([
   'wet',
 ]);
 
-function classicSampler(
-  own: ClassicKnobs,
-  picks: readonly Weighted<ClassicKnobs>[],
-  random: () => number,
-): Sampler {
-  const hueShift = spreadOf(
-    picks.map((p) => ({ value: p.knobs.hueShift, weight: p.weight })),
-    own.hueShift,
-    HUE_SHIFT,
-  );
-  const details = sharesOf(
-    CLASSIC_DETAILS,
-    own.detail,
-    picks.map((p) => ({ value: p.knobs.detail, weight: p.weight })),
-  );
-  const nearDetail = allot(CLASSIC_DETAILS, details, NEAR_VARIANTS, random);
-  const farDetail = unlike(CLASSIC_DETAILS, details, DIFFERENT_VARIANTS);
-  const z = shuffle([...NEAR_Z], random);
-  const far = shuffle([...FAR_Z], random);
-  return {
-    near(slot, seed, attempt) {
-      const push = attempt === 0 ? 0 : random() * 0.3 * attempt;
-      const flip = attempt >= ATTEMPTS / 2 && random() < 0.5 ? -1 : 1;
-      return cleanKnobs({
-        engine: 'classic',
-        seed,
-        detail: (attempt >= ATTEMPTS / 2
-          ? CLASSIC_DETAILS[Math.floor(random() * 3)]
-          : nearDetail[slot]) as ArtDetail,
-        hueShift: nearValue(hueShift, HUE_SHIFT, flip * (z[slot] as number), push),
-      });
-    },
-    different(slot, seed, attempt) {
-      const push = attempt === 0 ? 0 : random() * 0.5 * attempt;
-      return cleanKnobs({
-        engine: 'classic',
-        seed,
-        detail: (attempt >= ATTEMPTS / 2
-          ? CLASSIC_DETAILS[Math.floor(random() * 3)]
-          : farDetail[slot]) as ArtDetail,
-        hueShift: differentValue(hueShift, HUE_SHIFT, far[slot] as number, push, random),
-      });
-    },
-  };
-}
-
 const sameKnobs = (a: ArtKnobs, b: ArtKnobs): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** A hash of what the style says for this family, engine and recipe (its part of the seed). */
-function styleKey(style: ArtStyle, family: string, engine: ArtEngine, recipe: string): number {
+/** A hash of what the style says for this family and recipe (its part of the seed). */
+function styleKey(style: ArtStyle, family: string, recipe: string): number {
   const picks = (style.picks[family as keyof ArtStyle['picks']] ?? []).filter(
-    (pick) => pick.knobs?.engine === engine,
+    (pick) => pick.knobs?.engine === 'blockloom',
   );
   return hashSeed(JSON.stringify([picks, style.pinned[recipe] ?? null, style.palettes]));
 }
 
 /** The palette each near slot carries: the liked palettes in their share, the newest kept last. */
 function nearPalettes(
-  picks: readonly Weighted<ArtKnobs>[],
+  picks: readonly Weighted[],
   style: ArtStyle,
   random: () => number,
 ): (ArtPalette | undefined)[] {
@@ -581,7 +501,7 @@ export function drawVariants(
   style: ArtStyle,
   page: number,
 ): readonly ArtVariant[] {
-  const engine = engineOf(look);
+  const engine = 'blockloom';
   const own = lookKnobs(look);
   const family = familyOf(look.recipe);
   const pageIndex = Math.max(0, Math.trunc(page));
@@ -596,27 +516,18 @@ export function drawVariants(
       look.description?.trim() ?? '',
       own.seed,
       pageIndex,
-      styleKey(style, family, engine, look.recipe),
+      styleKey(style, family, look.recipe),
     ),
   );
   const picks = style.picks[family] ?? [];
-  const sampler =
-    engine === 'blockloom'
-      ? blockloomSampler(
-          own as BlockloomKnobs,
-          weightedPicks<BlockloomKnobs>(picks, engine),
-          random,
-        )
-      : classicSampler(own as ClassicKnobs, weightedPicks<ClassicKnobs>(picks, engine), random);
-  const palettes = nearPalettes(weightedPicks(picks, engine), style, random);
+  const weighted = weightedPicks(picks);
+  const sampler = blockloomSampler(own, weighted, random);
+  const palettes = nearPalettes(weighted, style, random);
   const described: ArtKnobs = { ...own, seed: base };
   const variants: ArtVariant[] = [{ role: 'described', knobs: described }];
   const chosen: ArtKnobs[] = [described];
   const pin = style.pinned[look.recipe];
-  const usePin =
-    pin !== undefined &&
-    pin.knobs.engine === engine &&
-    !sameKnobs(cleanKnobs(pin.knobs), described);
+  const usePin = pin !== undefined && !sameKnobs(cleanKnobs(pin.knobs), described);
   for (let slot = 0; slot < NEAR_VARIANTS; slot += 1) {
     const seed = base + 1 + slot;
     if (slot === 0 && usePin) {

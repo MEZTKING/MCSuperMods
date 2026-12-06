@@ -5,16 +5,12 @@
  * played), each building one `msm:game` with its arena of vanilla blocks and world setup, whose
  * places agree with the arena: every floor a layer of TNT, every checkpoint and the finish over
  * their pads, the fall box under the course, every room inside the house; the murderer's and the
- * detective's kits give each item into a slot; an example each with its starter's id; and the
- * three cards follow the pixel rules (`checkArtRules`) and equal their golden PNGs in
- * `fixtures/art/community-games-run/` (`UPDATE_GOLDENS=1`). Validation and export with the real
+ * detective's kits give each item into a slot; and an example each with its starter's id (the
+ * three cards went with MSM's earlier drawer, ADR 0141). Validation and export with the real
  * plugins on both targets (zero problems above info) live in
  * `packages/exporters/test/library.test.ts`, which also pins the `examples/games/` mirror; the
  * rounds played to a win are the app's round scripts.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type {
   BundleContext,
   ContentBundle,
@@ -24,10 +20,6 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_RUN_ART_IDS,
-  communityGameRunArtPng,
-} from '../src/art/recipes/community-games-run';
 import {
   MANSION_FLOOR_Y,
   PARKOUR_BASE_Y,
@@ -39,10 +31,6 @@ import {
 import { murderMysteryBundle } from '../src/starters/games/murder-mystery';
 import { parkourBundle } from '../src/starters/games/parkour';
 import { tntRunBundle } from '../src/starters/games/tnt-run';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games-run');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Build = (context: BundleContext) => ContentBundle;
 type Pos = [number, number, number];
@@ -294,17 +282,5 @@ describe('Murder mystery', () => {
     expect(find(bundle, 'demo:msm_games/game/murder_mystery/started')).toEqual({
       values: ['demo:murder_mystery/into_rooms'],
     });
-  });
-});
-
-describe('the cards of B747', () => {
-  it.each(COMMUNITY_GAMES_RUN_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGameRunArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
   });
 });

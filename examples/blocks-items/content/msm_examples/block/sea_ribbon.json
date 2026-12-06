@@ -25,7 +25,7 @@
   "kind": "msm:block",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "Sea Ribbon grows up in water a block at a time from its tip (type growing_plant, needs_water), as kelp: it is always under water, is placed only in water and breaks when the water goes. Bone meal grows it a block. It drops itself when broken. The strand behind the tip is the generated block msm_examples:sea_ribbon_plant. The pictures are drawn by MSM.",
+    "notes": "Sea Ribbon grows up in water a block at a time from its tip (type growing_plant, needs_water), as kelp: it is always under water, is placed only in water and breaks when the water goes. Bone meal grows it a block. It drops itself when broken. The strand behind the tip is the generated block msm_examples:sea_ribbon_plant. The pictures are placeholders to paint over.",
     "tags": [
       "example",
       "blocks"

@@ -18,8 +18,8 @@
  * "Make it a copper-like set that ages" (off by default; ADR 0101 D2) turns the members copper
  * comes in (the stone, polished stone and bricks, stairs, slabs and the pillar) into copper's
  * four stages with a waxed copy of each (`ageFamily` of the Copper set: `exposed_slate`,
- * `weathered_slate_stairs`, `waxed_oxidized_slate`), drawn by MSM growing over in the aged
- * colour; walls, buttons and pressure plates do not age, as copper has none.
+ * `weathered_slate_stairs`, `waxed_oxidized_slate`), each stage a flat placeholder shade of
+ * the aged colour; walls, buttons and pressure plates do not age, as copper has none.
  */
 import type {
   BundleContext,

@@ -210,7 +210,7 @@ export function particleFrames(
 }
 
 /**
- * Frame `frame` of `pattern` drawn in `colour` (ADR 0092), at `textures/particle/<name>.png`.
+ * Frame `frame` of `pattern` in `colour` (Blockloom or the placeholder, ADR 0141), at `textures/particle/<name>.png`.
  * Every frame of one particle takes the seed of `seedPath` (`particle/<id>`), so the frames
  * draw one animation.
  */

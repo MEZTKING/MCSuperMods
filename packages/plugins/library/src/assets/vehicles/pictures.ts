@@ -1,6 +1,6 @@
 /**
- * The pictures of the vehicle Creator flows (ADR 0091 D2), drawn by MSM: the entity texture
- * painted from the model's own boxes in a picked colour (wheels, tracks and propellers dark,
+ * The pictures of the vehicle Creator flows (ADR 0091 D2): the entity texture as placeholder
+ * box skins of the model's own boxes in a picked colour (wheels, tracks and propellers dark,
  * the car's cabin glass, the tank's barrel steel), and a 16 by 16 item picture of each shape
  * seen from the side. Nothing is copied from Minecraft or a mod.
  *
@@ -8,8 +8,7 @@
  */
 
 import type { JsonObject } from '@msm/plugin-api';
-import { boxSkinArtPixels } from '../../art/skins';
-import { encodePng, type Rgb, type SkinBox } from '../png';
+import { boxSkinPixels, encodePng, type Rgb, type SkinBox } from '../png';
 import { geometryCubes, type VehicleFlowShape } from './models';
 
 /** Tyres, tracks and propellers. */
@@ -28,15 +27,14 @@ function toneOf(bone: string, colour: Rgb): Rgb {
 }
 
 /**
- * The entity texture of a flow's geometry in `colour`: each box drawn as a smooth box skin
- * (ADR 0092 D7: the top lighter, the bottom and sides darker, lit from the top left), toned by
+ * The entity texture of a flow's geometry in `colour`: each box as a placeholder box skin
+ * (`boxSkinPixels`, ADR 0141 D6: the top lighter, the bottom darker, a darker rim), toned by
  * its bone; transparent outside the faces.
  *
  * @param geometry - A geometry of `vehicleFlowGeometry` or `vehicleModelGeometry`.
  * @param colour - The body colour.
- * @param seed - The variation; the flows pass `artSeed(namespace, path, 'box_skin')`.
  */
-export function vehicleTexturePng(geometry: JsonObject, colour: Rgb, seed = 0): Uint8Array {
+export function vehicleTexturePng(geometry: JsonObject, colour: Rgb): Uint8Array {
   const { size, cubes } = geometryCubes(geometry);
   const rgba = new Uint8Array(size * size * 4);
   const tones = new Map<string, { tone: Rgb; boxes: SkinBox[] }>();
@@ -48,7 +46,7 @@ export function vehicleTexturePng(geometry: JsonObject, colour: Rgb, seed = 0): 
     tones.set(key, group);
   }
   for (const { tone, boxes } of tones.values()) {
-    const layer = boxSkinArtPixels(boxes, size, size, { colour: tone, coat: 'smooth', seed });
+    const layer = boxSkinPixels(boxes, size, size, { colour: tone });
     for (let index = 0; index < layer.length; index += 4) {
       if ((layer[index + 3] ?? 0) > 0) rgba.set(layer.subarray(index, index + 4), index);
     }

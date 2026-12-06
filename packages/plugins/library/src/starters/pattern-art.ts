@@ -1,18 +1,18 @@
 /**
  * Picture helpers of the data-only flows Banner pattern, Armour trim, Glider and Pot pattern
- * (ADR 0106 D4, B508): a texture drawn by an art recipe that has no placeholder pattern, the
- * eight-shade palette key of a trim layer and the `.png.mcmeta` that points a trim layer at it.
- * Everything is drawn by MSM's generator (ADR 0092); nothing comes from Minecraft's files.
+ * (ADR 0106 D4, B508): a texture of a picture slot that has no placeholder pattern of its own
+ * (its layout's flat fill, ADR 0141 D6), the eight-shade palette key of a trim layer and the
+ * `.png.mcmeta` that points a trim layer at it. Nothing comes from Minecraft's files.
  */
 import type { ContentBundleAsset } from '@msm/plugin-api';
 import { artLookPng } from '../art/draw';
 import type { ArtRecipeId } from '../art/info';
-import { TRIM_KEY_GREY, trimKeyColours } from '../art/recipes/patterns';
+import { TRIM_KEY_GREY, trimKeyColours } from '../art/recipes';
 import { encodePng, type Rgb } from '../assets/png';
 import { artSeed } from '../content/bundle';
 
 /**
- * A texture at `textures/<path>.png` of `namespace`, drawn by `recipe` in `colour` (and
+ * A texture at `textures/<path>.png` of `namespace`: the picture of `recipe` in `colour` (and
  * `finish`), with the default seed of its path (ADR 0092 D11).
  */
 export function drawnTexture(

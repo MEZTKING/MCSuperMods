@@ -5,15 +5,11 @@
  * building one `msm:game` with its teams, areas, objective, kit, field of vanilla blocks and world
  * setup, whose places agree with the field: every flag a banner of its team's colour in its base,
  * every spawn on its base's concrete with room above, every bed in a vault of bedrock, the hill on its
- * andesite; an example each with its starter's id; and the two cards follow the pixel rules
- * (`checkArtRules`) and equal their golden PNGs in `fixtures/art/community-games-team/`
- * (`UPDATE_GOLDENS=1`). The lowered lines and the play-throughs are the games plugin's
+ * andesite; and an example each with its starter's id (the two cards went with MSM's earlier
+ * drawer, ADR 0141). The lowered lines and the play-throughs are the games plugin's
  * `batch3-team.test.ts` and the app's round scripts; validation and export with the real plugins
  * on both targets live in `packages/exporters/test/library.test.ts`.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type {
   BundleContext,
   ContentBundle,
@@ -23,28 +19,11 @@ import type {
 } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import {
-  COMMUNITY_GAMES_TEAM_ART,
-  COMMUNITY_GAMES_TEAM_ART_IDS,
-  communityGameTeamArtPixels,
-  communityGameTeamArtPng,
-} from '../src/art/recipes/community-games-team';
 import { flagArena, hillArena, TEAM_ARENA_TEAMS } from '../src/content/arenas-team';
 import { communityGamesTeamExamples } from '../src/examples/community-games-team';
-import {
-  checkArtRules,
-  DEFAULT_COLOUR,
-  FLOW_EXAMPLE_IDS,
-  libraryExamples,
-  libraryStarters,
-  type Rgb,
-} from '../src/index';
+import { FLOW_EXAMPLE_IDS, libraryExamples, libraryStarters } from '../src/index';
 import { captureTheFlagBundle } from '../src/starters/games/capture-the-flag';
 import { kingOfTheHillBundle } from '../src/starters/games/king-of-the-hill';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games-team');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Build = (context: BundleContext) => ContentBundle;
 type Pos = [number, number, number];
@@ -363,61 +342,5 @@ describe('the examples of B884', () => {
       expect(ofKind(bundle, 'minecraft:pack_mcmeta')).toEqual([]);
       expect(ofKind(bundle, 'msm:game')).toHaveLength(1);
     }
-  });
-});
-
-const GOLD: Rgb = [236, 192, 56];
-const SKY: Rgb = [96, 160, 230];
-const RED: Rgb = [200, 40, 40];
-const NIGHT: Rgb = [30, 30, 60];
-
-describe('the cards of B884', () => {
-  it('are the two cards', () => {
-    expect([...COMMUNITY_GAMES_TEAM_ART_IDS]).toEqual([
-      'card_capture_the_flag',
-      'card_king_of_the_hill',
-    ]);
-    expect(COMMUNITY_GAMES_TEAM_ART.map((info) => info.id)).toEqual([
-      ...COMMUNITY_GAMES_TEAM_ART_IDS,
-    ]);
-  });
-
-  it('follow the pixel rules as items at their own and other colours, seeds and details', () => {
-    for (const info of COMMUNITY_GAMES_TEAM_ART) {
-      // `checkArtRules` reads the id only for the portal's see-through levels.
-      const rules = { ...info, id: 'gem' as const };
-      for (const colour of [undefined, DEFAULT_COLOUR, GOLD, SKY, RED, NIGHT]) {
-        for (const seed of [0, 1, 7]) {
-          for (const detail of ['smooth', 'normal', 'rough'] as const) {
-            const pixels = communityGameTeamArtPixels(info.id, { colour, seed, detail });
-            expect(checkArtRules(pixels, rules), `${info.id} ${colour} ${seed} ${detail}`).toEqual(
-              [],
-            );
-          }
-        }
-      }
-    }
-  });
-
-  it('are the same bytes for the same look and change with the colour', () => {
-    for (const info of COMMUNITY_GAMES_TEAM_ART) {
-      const once = communityGameTeamArtPng(info.id, { seed: 2 });
-      expect(
-        Buffer.from(communityGameTeamArtPng(info.id, { seed: 2 })).equals(Buffer.from(once)),
-      ).toBe(true);
-      expect(communityGameTeamArtPixels(info.id, { colour: SKY }).data).not.toEqual(
-        communityGameTeamArtPixels(info.id, { colour: GOLD }).data,
-      );
-    }
-  });
-
-  it.each(COMMUNITY_GAMES_TEAM_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGameTeamArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
   });
 });

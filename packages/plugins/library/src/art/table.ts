@@ -1,33 +1,42 @@
 /**
- * The recipe table (ADR 0092 D7): every recipe's row, in family order (blocks, items and the
- * pattern items and the boat, worn pictures, the pattern pictures, the boat bodies and the villager clothes, icons and particles, and the game pictures), joined from the family files under `recipes/`.
+ * The recipe table (ADR 0092 D7 as amended by ADR 0141 D2): every picture slot's row, in table
+ * order, with whether Blockloom draws it (`drawn`), built from `recipes.ts`.
  *
  * @packageDocumentation
  */
 
-import type { ArtRecipeEntry, ArtRecipeId, ArtRecipeInfo } from './info';
-import { BLOCK_RECIPES } from './recipes/blocks';
-import { BOAT_ITEM_RECIPES, LOOK_ENTITY_RECIPES } from './recipes/boats-villagers';
-import { GAME_RECIPES } from './recipes/games';
-import { ICON_RECIPES } from './recipes/icons';
-import { ITEM_RECIPES } from './recipes/items';
-import { PATTERN_ENTITY_RECIPES, PATTERN_ITEM_RECIPES } from './recipes/patterns';
-import { WORN_RECIPES } from './recipes/worn';
+import { blockloomDraws } from './blockloom/style';
+import type { ArtRecipeEntry, ArtRecipeId, ArtRecipeInfo, RecipeRow } from './info';
+import { RECIPE_ROWS } from './recipes';
 
-/** Every recipe with its drawing (none for a stub), in table order. */
-export const ART_TABLE: readonly ArtRecipeEntry[] = Object.freeze([
-  ...BLOCK_RECIPES,
-  ...ITEM_RECIPES,
-  ...PATTERN_ITEM_RECIPES,
-  ...BOAT_ITEM_RECIPES,
-  ...WORN_RECIPES,
-  ...PATTERN_ENTITY_RECIPES,
-  ...LOOK_ENTITY_RECIPES,
-  ...ICON_RECIPES,
-  ...GAME_RECIPES,
-]);
+/**
+ * A table entry from a row: 16 by 16, one frame, one colour, no finish unless the row says
+ * otherwise; `drawn` is true exactly when Blockloom draws the recipe (with any finish).
+ */
+function entryOf(row: RecipeRow): ArtRecipeEntry {
+  return Object.freeze({
+    info: Object.freeze({
+      id: row.id,
+      label: row.label,
+      kind: row.kind,
+      width: row.width ?? 16,
+      height: row.height ?? 16,
+      frames: row.frames ?? 1,
+      colours: row.colours ?? 1,
+      finishes: Object.freeze([...(row.finishes ?? [])]),
+      tiles: row.tiles ?? false,
+      outline: row.outline ?? row.kind === 'item',
+      drawn: blockloomDraws(row.id),
+    }),
+    fallback: row.fallback,
+    layout: row.layout,
+  });
+}
 
-/** Every recipe's row, in table order: what the Draw dialog offers and the sheet shows. */
+/** Every slot, in table order. */
+export const ART_TABLE: readonly ArtRecipeEntry[] = Object.freeze(RECIPE_ROWS.map(entryOf));
+
+/** Every slot's row, in table order: what the Draw dialog and the AI helper name. */
 export const ART_RECIPE_INFO: readonly ArtRecipeInfo[] = Object.freeze(
   ART_TABLE.map((entry) => entry.info),
 );

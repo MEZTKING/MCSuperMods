@@ -2,7 +2,7 @@
  * The Villager look Creator flow (ADR 0112 D2, ADR 0107 D5; B539): a new look for vanilla's
  * villagers and zombie villagers born or spawned in the biomes picked, as one
  * `msm:villager_type`. Its pictures, clothes in the colours picked over the villager's body and
- * long coat, are drawn by MSM's art generator (the `villager_robe` recipe, ADR 0092) and saved
+ * long coat, are placeholder box skins (the `villager_robe` recipe, ADR 0141 D6) and saved
  * where the game reads them (`textures/entity/villager/type/<id>.png` and
  * `textures/entity/zombie_villager/type/<id>.png`), so the game draws them with no code of the
  * mod's own. A look brings no trades of its own (limit N11, as vanilla's).
@@ -143,7 +143,7 @@ export function villagerLookBundle(context: BundleContext): ContentBundle {
           biomes: [...place.biomes],
           textures: { villager: ids.villager, zombie_villager: ids.zombie },
         },
-        `A villager look (villager type): villagers born or spawned in ${place.label.toLowerCase()} (biomes) wear it, drawn over the villager's own skin and under its job's apron. The pictures in textures already sit where the game reads them (textures/entity/villager/type/${name.id}.png and the zombie villager's textures/entity/zombie_villager/type/${name.id}.png), drawn by MSM in your colours; zombie villagers of those biomes wear it too. A look brings no trades of its own. Villager looks need the Fabric mod jar export.`,
+        `A villager look (villager type): villagers born or spawned in ${place.label.toLowerCase()} (biomes) wear it, drawn over the villager's own skin and under its job's apron. The pictures in textures already sit where the game reads them (textures/entity/villager/type/${name.id}.png and the zombie villager's textures/entity/zombie_villager/type/${name.id}.png), placeholders in your colours to paint over; zombie villagers of those biomes wear it too. A look brings no trades of its own. Villager looks need the Fabric mod jar export.`,
       ),
     ],
     assets: [

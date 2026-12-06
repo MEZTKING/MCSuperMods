@@ -13,8 +13,8 @@
  * `weathered_cut_tin_slab`, `oxidized_tin_door`, `waxed_exposed_tin_bars`, the ingot
  * `tin_ingot` and the recipes `tin_block_from_tin_ingot`, `waxed_tin_block_from_honeycomb`.
  * Display names say "Oxidised" (British English). Stage copies share nothing but the shape:
- * each stage has its own pictures, drawn by MSM (`assets/vanilla-parity`), and the waxed copy
- * of a stage reuses that stage's pictures.
+ * each stage has its own pictures, flat placeholder shades of the stage's colour
+ * (`assets/vanilla-parity`, ADR 0141 D6), and the waxed copy of a stage reuses them.
  *
  * {@link ageFamily} turns the unaffected blocks of any family into the four stages and the
  * waxed copies; the Stone set's "Make it a copper-like set that ages" answer uses it too.

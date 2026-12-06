@@ -3,15 +3,11 @@
  * B748): listed as data pack starters with the catalogue's kind of game and player counts, asking
  * for a name, each building one `msm:game` with its arena of vanilla blocks and world setup, whose
  * places agree with the arena: the lobby on the arena's floor, the disguise the hedges' block, the
- * plots clear of the lobby and of each other; an example each with its starter's id; and the two
- * cards follow the pixel rules (`checkArtRules`) and equal their golden PNGs in
- * `fixtures/art/community-games-hidden/` (`UPDATE_GOLDENS=1`). Validation and export with the real
+ * plots clear of the lobby and of each other; and an example each with its starter's id (the two
+ * cards went with MSM's earlier drawer, ADR 0141). Validation and export with the real
  * plugins on both targets (zero problems) live in `packages/exporters/test/library.test.ts`, which
  * also pins the `examples/games/` mirror; the rounds played to a win are the app's round scripts.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type {
   BundleContext,
   ContentBundle,
@@ -22,10 +18,6 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
-  COMMUNITY_GAMES_HIDDEN_ART_IDS,
-  communityGameHiddenArtPng,
-} from '../src/art/recipes/community-games-hidden';
-import {
   BUILD_FLOOR_Y,
   buildBattleArena,
   HEDGE,
@@ -34,10 +26,6 @@ import {
 } from '../src/content/arenas-hidden';
 import { BUILD_BATTLE_THEMES, buildBattleBundle } from '../src/starters/games/build-battle';
 import { hideAndSeekBundle } from '../src/starters/games/hide-and-seek';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const goldens = join(here, 'fixtures', 'art', 'community-games-hidden');
-const update = process.env.UPDATE_GOLDENS === '1';
 
 type Build = (context: BundleContext) => ContentBundle;
 type Pos = [number, number, number];
@@ -220,17 +208,5 @@ describe('Build battle', () => {
       seconds_per_plot: 20,
       skip_own: true,
     });
-  });
-});
-
-describe('the cards of B748', () => {
-  it.each(COMMUNITY_GAMES_HIDDEN_ART_IDS.map((id) => [id]))('%s equals its golden PNG', (id) => {
-    const png = communityGameHiddenArtPng(id);
-    const file = join(goldens, `${id}.png`);
-    if (update) {
-      mkdirSync(goldens, { recursive: true });
-      writeFileSync(file, png);
-    }
-    expect(Buffer.from(readFileSync(file)).equals(Buffer.from(png))).toBe(true);
   });
 });

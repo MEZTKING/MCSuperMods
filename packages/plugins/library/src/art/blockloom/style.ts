@@ -1,7 +1,8 @@
 /**
- * The block picture style (ADR 0135): which recipes Blockloom draws, how an MSM look (recipe,
- * colour, detail, seed, description) becomes a request to `@blockloom/core`, and the style the
- * library uses when a look names none (`blockloom` unless the host sets `classic`).
+ * Blockloom's block pictures (ADR 0135; the only drawer since ADR 0141): which recipes Blockloom
+ * draws and how an MSM look (recipe, colour, detail, seed, description) becomes a request to
+ * `@blockloom/core`. The block picture style functions remain as no-ops until the setting goes
+ * (B964).
  *
  * `@blockloom/core` is the texture engine of Blockloom (https://github.com/MEZTKING/blockloom,
  * MIT Licence, Copyright (c) 2026 Lelouch), vendored unchanged in `vendor/blockloom-core/` at the
@@ -32,41 +33,44 @@ import type { ArtKnobs, ArtPalette, BlockloomKnobs } from '../taste/types';
 /** The engine version of the vendored `@blockloom/core`: the same inputs draw the same pixels. */
 export const BLOCKLOOM_ENGINE_VERSION: string = ENGINE_VERSION;
 
-/** Which generator draws block faces: Blockloom's recipes or MSM's own (Classic). */
+/**
+ * @deprecated The block picture style of ADR 0135 D5. Since ADR 0141 Blockloom is the only
+ * drawer and `classic` draws as Blockloom; removed with the setting (B964).
+ */
 export type BlockPictureStyle = 'blockloom' | 'classic';
 
-/** The styles, the default first. */
+/** @deprecated The styles, the default first; removed with the setting (B964). */
 export const BLOCK_PICTURE_STYLES: readonly BlockPictureStyle[] = Object.freeze([
   'blockloom',
   'classic',
 ]);
 
-/** The styles in words, for the Settings choice. */
+/** @deprecated The styles in words, for the Settings choice; removed with it (B964). */
 export const BLOCK_PICTURE_STYLE_LABELS: Readonly<Record<BlockPictureStyle, string>> =
   Object.freeze({ blockloom: 'Blockloom', classic: 'Classic' });
 
 let current: BlockPictureStyle = 'blockloom';
 
 /**
- * Sets the style used when a look names none (ADR 0135 D5): the app sets it from Settings at
- * start-up and when it changes. Anything but `classic` is `blockloom`.
+ * @deprecated Remembers the Settings choice (ADR 0135 D5) and changes nothing else: every
+ * picture is Blockloom's or a placeholder since ADR 0141. Removed with the setting (B964).
  */
 export function setBlockPictureStyle(style: BlockPictureStyle | string): void {
   current = style === 'classic' ? 'classic' : 'blockloom';
 }
 
-/** The style used when a look names none; `blockloom` unless the host set `classic`. */
+/** @deprecated The Settings choice last set; it changes no picture (ADR 0141). */
 export function blockPictureStyle(): BlockPictureStyle {
   return current;
 }
 
 /**
- * The part of a picture cache key that names who draws block faces: `classic`, or
- * `blockloom@<engine version>`, so a cached picture is redrawn when the style or the engine
- * changes (ADR 0135 D5).
+ * The part of a picture cache key that names who draws block faces (ADR 0141 D8):
+ * `blockloom@<engine version>`, so a cached picture is redrawn when the engine changes. The
+ * argument is ignored (B964 removes it).
  */
-export function blockPictureCacheKey(style: BlockPictureStyle = current): string {
-  return style === 'classic' ? 'classic' : `blockloom@${BLOCKLOOM_ENGINE_VERSION}`;
+export function blockPictureCacheKey(_style?: BlockPictureStyle): string {
+  return `blockloom@${BLOCKLOOM_ENGINE_VERSION}`;
 }
 
 /** How a recipe is drawn in the Blockloom style. */
@@ -135,8 +139,8 @@ export const BLOCKLOOM_RECIPE_IDS: readonly ArtRecipeId[] = Object.freeze(
 );
 
 /**
- * Whether the Blockloom style draws `recipe` (else MSM's generator does, in both styles); with
- * a `finish`, whether it draws the recipe in that finish (a rough storage block it does not).
+ * Whether Blockloom draws `recipe` (else the recipe's placeholder stands in, ADR 0141); with a
+ * `finish`, whether it draws the recipe in that finish (a rough storage block it does not).
  */
 export function blockloomDraws(recipe: string, finish?: string): boolean {
   if (!Object.hasOwn(BLOCKLOOM_RECIPES, recipe)) return false;
@@ -294,14 +298,14 @@ export interface BlockloomLook {
   readonly description?: string | undefined;
   /**
    * The knobs of a Draw dialog variant (ADR 0140 D2): Blockloom knobs replace the seed and are
-   * passed to the core over what the look gives; Classic knobs are ignored here.
+   * passed to the core over what the look gives.
    */
   readonly knobs?: ArtKnobs | undefined;
   /** Match my picture's colours (ADR 0140 D6), mapped onto the drawing after the core. */
   readonly palette?: ArtPalette | undefined;
 }
 
-/** The look's Blockloom knobs, or `undefined` (none, or knobs of the Classic generator). */
+/** The look's Blockloom knobs, or `undefined` when it has none. */
 function blockloomKnobsOf(look: BlockloomLook): BlockloomKnobs | undefined {
   return look.knobs?.engine === 'blockloom' ? look.knobs : undefined;
 }

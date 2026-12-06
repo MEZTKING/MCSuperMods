@@ -1,6 +1,6 @@
 /**
  * The picture of a community example: one of the project's own textures, enlarged without
- * smoothing so its pixels stay sharp, or a drawn placeholder when the project has no texture.
+ * smoothing so its pixels stay sharp, or a stand-in picture when the project has no texture.
  * The PNG reader handles the 8-bit, non-interlaced pictures MSM writes; anything else is used
  * as it is.
  *
@@ -169,8 +169,8 @@ export function pictureRank(path: string): number {
 
 /**
  * The picture of an example: the first of its PNG assets (in {@link pictureRank} order) that
- * decodes and is not empty, enlarged; else that file as it is; else a drawn placeholder (a
- * green leafy block for a world or worldgen project, a blue gem otherwise).
+ * decodes and is not empty, enlarged; else that file as it is; else a stand-in (Blockloom's
+ * green leaves for a world or worldgen project, the blue gem placeholder otherwise, ADR 0141).
  *
  * @param pngs - The project's `.png` files by path.
  * @param world - Whether the project is a world or worldgen project.
