@@ -1,7 +1,7 @@
 /**
  * Tests for Blockloom's block pictures (ADR 0135): the vendored `@blockloom/core` draws its own
  * golden cases byte for byte (`golden.json`, pinned SHA-256 per engine version), Blockloom draws
- * its recipes whatever the deprecated style says (ADR 0141), the looks'
+ * its recipes (the only drawer, ADR 0141), the looks'
  * colours, details, seeds and words reach Blockloom, the pictures are whole 16 by 16 faces with
  * hard alpha (leaves with see-through gaps) and carry their note. Every picture here is made in
  * code; no Minecraft texture is read.
@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { generate } from '@blockloom/core';
 import golden from '@blockloom/core/golden.json' with { type: 'json' };
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   ART_RECIPE_INFO,
   type ArtRecipeId,
@@ -22,18 +22,14 @@ import {
   blockloomMaterials,
   blockloomOptions,
   blockPictureCacheKey,
-  blockPictureStyle,
   colourTint,
   nearestOre,
   nearestStorageBlock,
   parseBlockDescription,
   type Rgb,
-  setBlockPictureStyle,
 } from '../src/index';
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-
-afterEach(() => setBlockPictureStyle('blockloom'));
 
 describe('the vendored @blockloom/core (ADR 0135 D1, D2)', () => {
   it('draws every golden case of its engine version byte for byte', () => {
@@ -225,15 +221,8 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
 describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
   const colour: Rgb = [120, 150, 90];
 
-  it('keeps the deprecated style as a no-op; the cache key names Blockloom', () => {
-    expect(blockPictureStyle()).toBe('blockloom');
+  it('names Blockloom and its engine version in the cache key (ADR 0141 D8)', () => {
     expect(blockPictureCacheKey()).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
-    setBlockPictureStyle('classic');
-    expect(blockPictureStyle()).toBe('classic');
-    expect(blockPictureCacheKey()).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
-    expect(blockPictureCacheKey('classic')).toBe(`blockloom@${BLOCKLOOM_ENGINE_VERSION}`);
-    setBlockPictureStyle('anything else');
-    expect(blockPictureStyle()).toBe('blockloom');
   });
 
   it('draws only whole block faces with Blockloom', () => {
@@ -244,17 +233,12 @@ describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
     }
   });
 
-  it('draws every recipe the same whatever style a look or the library names', () => {
+  it('draws every recipe the same each time', () => {
     for (const info of ART_RECIPE_INFO) {
       const look = { recipe: info.id, colour, seed: 3 };
-      const plain = sha256(artLookPng(look));
-      expect(sha256(artLookPng({ ...look, style: 'blockloom' })), info.id).toBe(plain);
-      expect(sha256(artLookPng({ ...look, style: 'classic' })), info.id).toBe(plain);
-      setBlockPictureStyle('classic');
-      expect(sha256(artLookPng(look)), info.id).toBe(plain);
-      setBlockPictureStyle('blockloom');
+      expect(sha256(artLookPng(look)), info.id).toBe(sha256(artLookPng({ ...look })));
     }
-    expect(sha256(artPng('planks', { colour, seed: 2, style: 'classic' }))).toBe(
+    expect(sha256(artPng('planks', { colour, seed: 2 }))).toBe(
       sha256(artPng('planks', { colour, seed: 2 })),
     );
     expect(blockloomDraws('planks')).toBe(true);
@@ -288,7 +272,7 @@ describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
       seed: 7,
       face: 'side',
     });
-    const classic = Buffer.from(artLookPng({ recipe: 'stone', colour, style: 'classic' }));
-    expect(classic.includes('tEXtblockloom\u0000')).toBe(true);
+    const plain = Buffer.from(artLookPng({ recipe: 'stone', colour }));
+    expect(plain.includes('tEXtblockloom\u0000')).toBe(true);
   });
 });

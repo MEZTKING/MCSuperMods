@@ -1,5 +1,4 @@
 import { type AiModelId, type AiSettings, DEFAULT_AI_SETTINGS } from '@msm/ai';
-import { BLOCK_PICTURE_STYLE_LABELS, BLOCK_PICTURE_STYLES } from '@msm/plugin-library';
 import { Dialog } from 'radix-ui';
 import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { AiPicturesPlatform } from '../../../shared/ai-pictures';
@@ -392,7 +391,6 @@ export function SettingsDialog(props: SettingsDialogProps) {
   const showcaseClips = usePreferences((state) => state.showcaseClips);
   const testVersionsId = useId();
   const testVersions = usePreferences((state) => state.testVersions);
-  const blockStyle = usePreferences((state) => state.blockStyle);
   const jarSource = props.jarSource ?? null;
   const manualRoots = props.manualRoots ?? [];
   const saveSettings = props.save;
@@ -860,39 +858,19 @@ export function SettingsDialog(props: SettingsDialogProps) {
               Moving pictures on Home and in New project. Off shows still pictures.
             </p>
 
-            <h3 className="mt-3 font-semibold">Pictures</h3>
-            <fieldset className="flex flex-wrap items-center gap-3" data-setting="block-style">
-              <legend className="mb-1">Block picture style</legend>
-              {BLOCK_PICTURE_STYLES.map((style) => (
-                <label key={style} className="flex items-center gap-1">
-                  <input
-                    type="radio"
-                    name="block-style"
-                    aria-label={BLOCK_PICTURE_STYLE_LABELS[style]}
-                    data-testid={`settings-block-style-${style}`}
-                    checked={blockStyle === style}
-                    onChange={() => usePreferences.getState().setBlockStyle(style)}
-                  />
-                  {BLOCK_PICTURE_STYLE_LABELS[style]}
-                </label>
-              ))}
-            </fieldset>
-            <p className="text-xs text-muted">
-              How MCSuperMods draws stone, dirt, grass, sand, wood, leaves and ores for you.
-              Blockloom draws richer blocks and reads a description such as "mossy cobblestone with
-              cyan crystals". Classic is the earlier, simpler look. Items, mobs and everything else
-              look the same either way.
-            </p>
             {hasMyStyle && (
-              <Suspense
-                fallback={
-                  <p className="text-sm text-muted" data-testid="settings-my-style-loading">
-                    Loading…
-                  </p>
-                }
-              >
-                <MyStyleSection store={props.myStyle} />
-              </Suspense>
+              <>
+                <h3 className="mt-3 font-semibold">Pictures</h3>
+                <Suspense
+                  fallback={
+                    <p className="text-sm text-muted" data-testid="settings-my-style-loading">
+                      Loading…
+                    </p>
+                  }
+                >
+                  <MyStyleSection store={props.myStyle} />
+                </Suspense>
+              </>
             )}
 
             <h3 className="mt-3 font-semibold">Search</h3>

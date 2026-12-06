@@ -236,6 +236,19 @@ describe('the settings catalogue (B662)', () => {
       window.msmMoreOptionsOpen = true;
     });
   }
+
+  it('has no Block picture style any more (ADR 0141 D10)', () => {
+    for (const line of SETTINGS_CATALOGUE) {
+      const text = [line.title, line.sentence, ...(line.words ?? [])].join(' ').toLowerCase();
+      expect(text, line.id).not.toContain('block picture style');
+      expect(text, line.id).not.toContain('classic');
+    }
+    renderFull();
+    expect(screen.queryByText('Block picture style')).toBeNull();
+    expect(
+      screen.getByTestId('settings-dialog').querySelector('[data-setting="block-style"]'),
+    ).toBeNull();
+  });
 });
 
 describe('Search settings (ADR 0124 D11)', () => {

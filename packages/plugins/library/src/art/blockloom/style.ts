@@ -1,8 +1,7 @@
 /**
  * Blockloom's block pictures (ADR 0135; the only drawer since ADR 0141): which recipes Blockloom
  * draws and how an MSM look (recipe, colour, detail, seed, description) becomes a request to
- * `@blockloom/core`. The block picture style functions remain as no-ops until the setting goes
- * (B964).
+ * `@blockloom/core`.
  *
  * `@blockloom/core` is the texture engine of Blockloom (https://github.com/MEZTKING/blockloom,
  * MIT Licence, Copyright (c) 2026 Lelouch), vendored unchanged in `vendor/blockloom-core/` at the
@@ -34,42 +33,10 @@ import type { ArtKnobs, ArtPalette, BlockloomKnobs } from '../taste/types';
 export const BLOCKLOOM_ENGINE_VERSION: string = ENGINE_VERSION;
 
 /**
- * @deprecated The block picture style of ADR 0135 D5. Since ADR 0141 Blockloom is the only
- * drawer and `classic` draws as Blockloom; removed with the setting (B964).
- */
-export type BlockPictureStyle = 'blockloom' | 'classic';
-
-/** @deprecated The styles, the default first; removed with the setting (B964). */
-export const BLOCK_PICTURE_STYLES: readonly BlockPictureStyle[] = Object.freeze([
-  'blockloom',
-  'classic',
-]);
-
-/** @deprecated The styles in words, for the Settings choice; removed with it (B964). */
-export const BLOCK_PICTURE_STYLE_LABELS: Readonly<Record<BlockPictureStyle, string>> =
-  Object.freeze({ blockloom: 'Blockloom', classic: 'Classic' });
-
-let current: BlockPictureStyle = 'blockloom';
-
-/**
- * @deprecated Remembers the Settings choice (ADR 0135 D5) and changes nothing else: every
- * picture is Blockloom's or a placeholder since ADR 0141. Removed with the setting (B964).
- */
-export function setBlockPictureStyle(style: BlockPictureStyle | string): void {
-  current = style === 'classic' ? 'classic' : 'blockloom';
-}
-
-/** @deprecated The Settings choice last set; it changes no picture (ADR 0141). */
-export function blockPictureStyle(): BlockPictureStyle {
-  return current;
-}
-
-/**
  * The part of a picture cache key that names who draws block faces (ADR 0141 D8):
- * `blockloom@<engine version>`, so a cached picture is redrawn when the engine changes. The
- * argument is ignored (B964 removes it).
+ * `blockloom@<engine version>`, so a cached picture is redrawn when the engine changes.
  */
-export function blockPictureCacheKey(_style?: BlockPictureStyle): string {
+export function blockPictureCacheKey(): string {
   return `blockloom@${BLOCKLOOM_ENGINE_VERSION}`;
 }
 

@@ -23,7 +23,6 @@ import {
 } from '../assets/png';
 import {
   type BlockloomNote,
-  type BlockPictureStyle,
   blockloomDrawing,
   blockloomDrawingNote,
   blockloomDraws,
@@ -118,8 +117,6 @@ export type ArtPngOptions = PlaceholderOptions & {
   finish?: string | undefined;
   /** How rough; defaults to `normal`. */
   detail?: ArtDetail | undefined;
-  /** @deprecated Ignored since ADR 0141 (Blockloom is the only drawer); removed by B964. */
-  style?: BlockPictureStyle | undefined;
 };
 
 /**

@@ -11,11 +11,7 @@
  */
 
 import type { Rgb } from '../../assets/png';
-import {
-  type BlockPictureStyle,
-  blockloomOptions,
-  parseBlockDescription,
-} from '../blockloom/style';
+import { blockloomOptions, parseBlockDescription } from '../blockloom/style';
 import { hueDelta } from '../colour';
 import type { ArtDetail } from '../info';
 import { hashSeed, rng } from '../noise';
@@ -60,8 +56,6 @@ export interface TasteLook {
   /** One of the recipe's finishes; Blockloom draws a storage block only as gem or metal. */
   readonly finish?: string | undefined;
   readonly seed?: number | undefined;
-  /** @deprecated Ignored: Blockloom is the only drawer (ADR 0141); B964 removes it. */
-  readonly style?: BlockPictureStyle | undefined;
   readonly description?: string | undefined;
   /** Knobs the look was drawn with (from a picture's note); they replace the look's own. */
   readonly knobs?: ArtKnobs | undefined;

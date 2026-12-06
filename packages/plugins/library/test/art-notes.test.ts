@@ -3,10 +3,11 @@
  * records them in its `blockloom` note and is drawn again byte for byte from that note alone;
  * a look without either draws the same bytes as before; older notes are still read; a Classic
  * `msm-art` note is read for reporting only (no new Classic note is written: the user,
- * 2026-12-06; ADR 0141 removed the Classic drawer, and a `classic` style draws as Blockloom). Every picture here is made in code; no Minecraft texture is read.
+ * 2026-12-06; ADR 0141 removed the Classic drawer). Every picture here is made in code; no
+ * Minecraft texture is read.
  */
 import { generate } from '@blockloom/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   type ArtRecipeId,
   artLookPng,
@@ -21,7 +22,6 @@ import {
   type Rgb,
   readArtNote,
   redrawArtNote,
-  setBlockPictureStyle,
 } from '../src/index';
 
 type BlockloomKnobs = minecraftArt.BlockloomKnobs;
@@ -42,27 +42,23 @@ const KNOBS: BlockloomKnobs = {
 const same = (a: Uint8Array, b: Uint8Array): boolean =>
   a.length === b.length && a.every((byte, i) => byte === b[i]);
 
-afterEach(() => setBlockPictureStyle('blockloom'));
-
 describe('looks without knobs or palette (ADR 0140 D7)', () => {
   it('draw and note every recipe exactly as before', () => {
     const recipes: ArtRecipeId[] = [...BLOCKLOOM_RECIPE_IDS, 'sword', 'crop_stage2', 'portal'];
     for (const recipe of recipes) {
-      for (const style of ['blockloom', 'classic'] as const) {
-        const look = { recipe, colour: RUBY, seed: 3, style };
-        expect(same(artVariantPng(look), artLookPng(look)), `${recipe} ${style}`).toBe(true);
-        // Classic knobs (an older file's) and an empty palette change nothing.
-        const classicKnobs = {
-          engine: 'classic',
-          seed: 9,
-          detail: 'rough',
-          hueShift: 15,
-        } as unknown as BlockloomKnobs;
-        expect(
-          same(artVariantPng({ ...look, knobs: classicKnobs, palette: [] }), artLookPng(look)),
-          `${recipe} ${style} with Classic knobs`,
-        ).toBe(true);
-      }
+      const look = { recipe, colour: RUBY, seed: 3 };
+      expect(same(artVariantPng(look), artLookPng(look)), recipe).toBe(true);
+      // Classic knobs (an older file's) and an empty palette change nothing.
+      const classicKnobs = {
+        engine: 'classic',
+        seed: 9,
+        detail: 'rough',
+        hueShift: 15,
+      } as unknown as BlockloomKnobs;
+      expect(
+        same(artVariantPng({ ...look, knobs: classicKnobs, palette: [] }), artLookPng(look)),
+        `${recipe} with Classic knobs`,
+      ).toBe(true);
     }
   });
 
@@ -75,10 +71,8 @@ describe('looks without knobs or palette (ADR 0140 D7)', () => {
     expect(note.note).toMatchObject({ materialId: 'stone', seed: 3, face: 'side' });
   });
 
-  it('draw a look of the deprecated classic style as Blockloom, with its note (ADR 0141)', () => {
-    const look = { recipe: 'stone', colour: RUBY, palette: PALETTE } as const;
-    const png = artVariantPng({ ...look, style: 'classic' });
-    expect(same(png, artVariantPng(look))).toBe(true);
+  it('draw a look with a palette as Blockloom, with only its note (ADR 0141)', () => {
+    const png = artVariantPng({ recipe: 'stone', colour: RUBY, palette: PALETTE });
     expect(Object.keys(pngTextEntries(png))).toEqual(['blockloom']);
     expect(readArtNote(png)?.engine).toBe('blockloom');
   });

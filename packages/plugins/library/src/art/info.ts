@@ -7,7 +7,6 @@
  */
 
 import type { PlaceholderPattern, Rgb } from '../assets/png';
-import type { BlockPictureStyle } from './blockloom/style';
 
 /**
  * Every recipe of ADR 0092 D7, by family: blocks, items, worn pictures, icons and particles.
@@ -189,11 +188,6 @@ export interface ArtLook {
   readonly detail?: ArtDetail | undefined;
   /** The variation; the same look always gives the same bytes. Defaults to 0. */
   readonly seed?: number | undefined;
-  /**
-   * @deprecated Ignored since ADR 0141: Blockloom is the only drawer, and `classic` draws as
-   * Blockloom. Removed with the Block picture style setting (B964).
-   */
-  readonly style?: BlockPictureStyle | undefined;
   /**
    * A description in words ("mossy cobblestone with cyan crystals", ADR 0135 D4): a named
    * material, effects and colour words. Ignored by recipes Blockloom does not draw.

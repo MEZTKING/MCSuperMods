@@ -15458,3 +15458,18 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 
 **Next**
 - B923 replaces the stub with the design's lowering; B926 builds the designer; the preview panel's world map needs `msm:world_design` as a host of its lowered world preset (`terrain/hosts.ts`), which no brief owns yet.
+
+## 2026-12-06 — executor — B964 the block picture style removed
+
+**What**
+- ADR 0141 D10: **Settings > Pictures > Block picture style** is gone with its catalogue line `block-style` and search words. The **Pictures** heading now shows only with **My style** above its section (it held nothing else).
+- `store/preferences.ts`: no `blockStyle` or `setBlockStyle`, no `setBlockPictureStyle` call at start-up. A stored `blockStyle` (perhaps `classic`) is read and ignored, and the next write leaves it out; no notice.
+- Library: `BlockPictureStyle`, `BLOCK_PICTURE_STYLES`, `BLOCK_PICTURE_STYLE_LABELS`, `blockPictureStyle` and `setBlockPictureStyle` removed from `art/blockloom/style.ts` and its index; `blockPictureCacheKey()` takes no argument; `ArtLook.style`, `ArtPngOptions.style` and `TasteLook.style` (`art/taste/variants.ts`) removed. `readClassicNote` and `CLASSIC_NOTE_KEYWORD` kept: ADR 0141 D9 still reads an `msm-art` note for reporting.
+- Tests: new `app/test/components/preferences-store.test.ts` (a store holding `blockStyle: 'classic'` loads and the next write has no `blockStyle`); `settings-catalogue.test.tsx` checks that no line or control names the style; `art-blockloom` and `art-notes` lose their style cases.
+- Checked: the library and app tests, `pnpm typecheck`, `pnpm lint`, check-size.
+
+**Decisions**
+- No search words moved to My style ("blockloom", "draw it for me" and the like now find nothing in Settings); the search golden query moves in B948.
+
+**Next**
+- B948: `docs/guide/pictures.md` still has the "Block picture style" section.
