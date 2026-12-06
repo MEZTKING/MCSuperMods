@@ -969,3 +969,189 @@ describe('target mc-26.4', () => {
     expect(dyes).toEqual(measured);
   });
 });
+
+describe('target mc-26.4 World designer facts (ADR 0139 D11; plugin API 1.38.0)', () => {
+  const designer = target.worldgen?.designer;
+
+  /** The vendored mcdoc struct's field keys, every version of the struct. */
+  async function structKeys(symbol: string): Promise<string[]> {
+    const symbols = (await readJson('../vendor/vanilla-mcdoc/symbols.json')) as {
+      mcdoc?: Record<string, { fields?: { key?: unknown }[] }>;
+    };
+    const struct = symbols.mcdoc?.[`::java::data::worldgen::noise_settings::${symbol}`];
+    return (struct?.fields ?? []).flatMap((field) =>
+      typeof field.key === 'string' ? [field.key] : [],
+    );
+  }
+
+  it('carries the fact', () => {
+    expect(designer).toBeDefined();
+  });
+
+  it('names the cell cache and the noise settings fields of this target (B920 S10)', async () => {
+    expect(designer?.cellCache).toEqual({ type: 'minecraft:upscale' });
+    expect(designer?.noiseSettingsFields.includes('default_block')).toBe(false);
+    // The field follows the older fact of the same thing (ADR 0036 D8).
+    expect(designer?.noiseSettingsFields.includes('default_block')).toBe(
+      target.worldgen?.noiseSettingsDefaultBlock !== false,
+    );
+    // The other target's cell cache is not in this one's registry, and this one's is not in the
+    // other's: the two targets differ as stated.
+    const registries = (await readJson('../vendor/mcmeta/registries.json')) as Record<
+      string,
+      string[]
+    >;
+    const otherRegistries = (await readJson(
+      '../../mc-26.3/vendor/mcmeta/registries.json',
+    )) as Record<string, string[]>;
+    expect(registries['worldgen/density_function_type']).not.toContain('interpolated');
+    expect(otherRegistries['worldgen/density_function_type']).not.toContain('upscale');
+    expect([...(designer?.noiseSettingsFields ?? [])]).toEqual(
+      [...(designer?.noiseSettingsFields ?? [])].sort(),
+    );
+    const settingsKeys = await structKeys('NoiseGeneratorSettings');
+    for (const field of designer?.noiseSettingsFields ?? []) {
+      expect(settingsKeys, field).toContain(field);
+    }
+    expect(designer?.noiseSettingsFields).not.toContain('debug_functions');
+  });
+
+  it("lists the noise router's fields of the vendored mcdoc", async () => {
+    expect(designer?.routerFields).toEqual([
+      'chunk_surface_level',
+      'continents',
+      'depth',
+      'erosion',
+      'final_density',
+      'ridges',
+      'temperature',
+      'vegetation',
+    ]);
+    const routerKeys = await structKeys('NoiseRouter');
+    for (const field of designer?.routerFields ?? []) {
+      expect(routerKeys, field).toContain(field);
+    }
+  });
+
+  it('finds every id in the vendored registries', async () => {
+    const registries = (await readJson('../vendor/mcmeta/registries.json')) as Record<
+      string,
+      string[]
+    >;
+    const missing: string[] = [];
+    const check = (registry: string, id: string | undefined) => {
+      const name = (id ?? '').replace(/^#/, '');
+      if (!name.startsWith('minecraft:') || !registries[registry]?.includes(name.slice(10))) {
+        missing.push(`${registry}: ${id}`);
+      }
+    };
+    if (designer === undefined) throw new Error('no designer facts');
+    check('worldgen/density_function_type', designer.cellCache?.type);
+    const land = designer.minecraftLand;
+    check('worldgen/noise_settings', land.noiseSettings);
+    check('worldgen/material_rule', land.materialRule);
+    for (const family of Object.values(land.families)) {
+      for (const id of Object.values(family)) check('worldgen/density_function', id);
+    }
+    check('worldgen/noise', land.climateNoises.temperature);
+    check('worldgen/noise', land.climateNoises.vegetation);
+    check('worldgen/density_function', land.shift.x);
+    check('worldgen/density_function', land.shift.z);
+    check('worldgen/multi_noise_biome_source_parameter_list', land.biomeParameterList);
+    for (const id of Object.values(designer.aquiferNoises)) check('worldgen/noise', id);
+    for (const id of designer.oreVeinRules) check('worldgen/material_rule', id);
+    check('worldgen/material_rule', designer.bedrockFloorRule);
+    for (const id of designer.carvers) check('worldgen/carver', id);
+    for (const biome of designer.biomes) check('worldgen/biome', biome.id);
+    for (const structure of designer.structures) {
+      check('worldgen/structure', structure.id);
+      expect(structure.biomeTag).toMatch(/^#minecraft:has_structure\//);
+      check('tag/worldgen/biome', structure.biomeTag);
+    }
+    for (const placements of Object.values(designer.ores)) {
+      for (const { placed, feature } of placements) {
+        check('worldgen/placed_feature', placed);
+        check('worldgen/feature', feature);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('names the three land families, large biomes with its own climate', () => {
+    const families = designer?.minecraftLand.families;
+    expect(families?.normal.finalDensity).toBe('minecraft:overworld/final_density');
+    expect(families?.large_biomes.continents).toBe('minecraft:overworld_large_biomes/continents');
+    expect(families?.large_biomes.ridges).toBe('minecraft:overworld/ridges');
+    expect(families?.amplified.finalDensity).toBe('minecraft:overworld_amplified/final_density');
+    expect(families?.amplified.temperature).toBe('minecraft:overworld/temperature');
+  });
+
+  it('classes 57 overworld biomes, sorted and once each', () => {
+    const biomes = designer?.biomes ?? [];
+    expect(biomes).toHaveLength(57);
+    const ids = biomes.map((biome) => biome.id);
+    expect(ids).toEqual([...new Set(ids)].sort());
+    const count = (kind: string) => biomes.filter((biome) => biome.kind === kind).length;
+    expect([
+      count('land'),
+      count('mountain'),
+      count('ocean'),
+      count('river'),
+      count('beach'),
+    ]).toEqual([33, 6, 9, 2, 2]);
+    expect(count('cave')).toBe(5);
+    expect(biomes.find((biome) => biome.id === 'minecraft:desert')).toEqual({
+      id: 'minecraft:desert',
+      kind: 'land',
+      climate: 'warm',
+      dry: true,
+    });
+    expect(biomes.some((biome) => biome.id === 'minecraft:ice_caves')).toBe(true);
+  });
+
+  it('lists the 47 overworld structures and no Nether or End one', () => {
+    const ids = designer?.structures.map((structure) => structure.id) ?? [];
+    expect(ids).toHaveLength(47);
+    expect(ids).toEqual([...new Set(ids)].sort());
+    for (const left of [
+      'bastion_remnant',
+      'end_city',
+      'fortress',
+      'nether_fossil',
+      'ruined_portal_nether',
+    ]) {
+      expect(ids).not.toContain(`minecraft:${left}`);
+    }
+    expect(designer?.structures.find((structure) => structure.id === 'minecraft:mansion')).toEqual({
+      id: 'minecraft:mansion',
+      biomeTag: '#minecraft:has_structure/woodland_mansion',
+    });
+  });
+
+  it("orders each ore's placed features as vanilla's feature order does", () => {
+    const order = target.worldgen?.vanillaFeatureOrder?.underground_ores ?? [];
+    const ores = designer?.ores;
+    if (ores === undefined) throw new Error('no ores');
+    expect(
+      Object.fromEntries(Object.entries(ores).map(([ore, list]) => [ore, list.length])),
+    ).toEqual({
+      coal: 2,
+      iron: 3,
+      copper: 2,
+      gold: 3,
+      redstone: 2,
+      lapis: 2,
+      diamond: 4,
+      emerald: 1,
+    });
+    for (const list of Object.values(ores)) {
+      const positions = list.map(({ placed }) => order.indexOf(placed));
+      expect(positions.every((position) => position >= 0)).toBe(true);
+      expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    }
+    expect(ores.diamond[0]).toEqual({
+      placed: 'minecraft:ore_diamond',
+      feature: 'minecraft:ore_diamond_small',
+    });
+  });
+});

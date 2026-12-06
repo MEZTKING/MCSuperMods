@@ -15426,3 +15426,19 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 **Next**
 - `packages/plugins/CLAUDE.md` still describes the art generator (`checkArtRules`, `boxSkinArtPng`, 80 recipes); an executor does not edit CLAUDE.md files.
 - B964 removes the style no-ops; B965 (if the user asks) a clearer placeholder look.
+## 2026-12-06 — executor — B921 plugin API 1.38.0 and the designer facts
+
+**What**
+- `@msm/plugin-api` 1.38.0 (`API_VERSION`, `package.json`, `CHANGELOG.md`, `CLAUDE.md`'s first line): `WorldgenFacts.designer?` with `WorldDesignerFacts`, `MinecraftLandFamily`, `DesignerBiome` and `DesignerOre`, every member `@experimental`, B920's S12 draft as written (TSDoc, "Since 1.38.0 (ADR 0139 D11)"); exported from `index.ts`; a type test in `test/types.test.ts`.
+- New `packages/targets/mc-26.3/src/designer.ts` and `mc-26.4/src/designer.ts`, wired as `worldgen.designer` in each `target.ts`: values from `docs/reference/spikes/b920/results/facts-mc-<t>.json`, each block with its source in a comment. `cellCache` `minecraft:interpolated` on 26.3 and `minecraft:upscale` on 26.4; `noiseSettingsFields` the vendored mcdoc's `NoiseGeneratorSettings` fields for the version less the optional `debug_functions` (no `default_block` on 26.4); 56 biomes on 26.3, 57 on 26.4; 47 overworld structures; the ores in vanilla's `underground_ores` order.
+- Both targets' `test/target.test.ts`: every id found in the vendored registries (the tag through `tag/worldgen/biome`, the cache type through `worldgen/density_function_type`), the router and noise settings fields in the vendored mcdoc, the cell cache and `default_block` as stated per target (and each target's cache absent from the other's registry), counts, sorting, the land families, the ore order against `vanillaFeatureOrder`.
+- The API stability table regenerated (`@msm/plugin-kit`) and copied into the app's `components/plugins/dev/api-stability.ts`; the API_VERSION pins in `packages/core/test/registry.test.ts` and `packages/plugin-api/test/define-plugin.test.ts`; root `CLAUDE.md`'s plugin API line and the kind count (129, for B922).
+
+**Decisions**
+- Structures: 47, not the plan's 52. B920's file lists 52 structures, but five are the Nether's and the End's (`bastion_remnant`, `end_city`, `fortress`, `nether_fossil`, `ruined_portal_nether`), which the brief leaves out; 52 is the count of `has_structure` biome tags.
+- `structures[].biomeTag` keeps B920's form with `#` (`#minecraft:has_structure/<name>`), as the brief writes it; B923 strips the `#` for the tag file's path.
+- `carvers` is B920's `overworldCarvers` (three; `nether_cave` left out). Families: each field names the family's own function where the registry has one, else the overworld's (amplified shares the climate and ridges, large biomes the ridges).
+- The interface's TSDoc names no version: check-deps refuses version literals outside the target packages, so the per-target values are said in `designer.ts`.
+
+**Next**
+- B923 reads `target.worldgen.designer`; B922 runs beside this in W1.

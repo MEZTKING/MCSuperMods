@@ -2,6 +2,16 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.38.0 — 2026-12-06
+
+The World designer's facts (ADR 0139 D11; plan brief B921, from the B920 spike's S12). `API_VERSION` is `1.38.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids, classes and booleans only, no vanilla file; every id is found in each target's vendored registries by its test.
+
+- `WorldgenFacts.designer?: WorldDesignerFacts`: `routerFields` (the noise router's eight fields), `cellCache` (`{ type }` or `null`: `minecraft:interpolated` on 26.3, `minecraft:upscale` on 26.4), `noiseSettingsFields` (the noise settings' top-level fields a design may write: no `default_block` on 26.4), `minecraftLand` (`noiseSettings`, `materialRule`, `families` `normal`, `large_biomes` and `amplified`, `climateNoises`, `shift`, `biomeParameterList`), `aquiferNoises` (`barrier`, `floodedness`, `spread`, `lava`), `oreVeinRules`, `bedrockFloorRule`, `carvers`, `biomes`, `structures` (`{ id, biomeTag }`, the biome tag a `has_structure` reference such as `#minecraft:has_structure/woodland_mansion`) and `ores` (by `DesignerOre`, each placed feature in vanilla's order with the configured feature it places).
+- `MinecraftLandFamily`: the density function ids a family's router names (`finalDensity`, `preliminarySurfaceLevel`, `chunkSurfaceLevel`, `depth`, `continents`, `erosion`, `ridges`, `temperature`, `vegetation`; amplified shares the overworld's climate and ridges, large biomes the overworld's ridges).
+- `DesignerBiome`: `id`, `kind` (`land`, `mountain`, `ocean`, `river`, `beach`, `cave`, from vanilla's biome tags), `climate` (`frozen` at a temperature of 0 or less, `cold` below 0.3, `temperate` below 0.95, `warm` above) and `dry` (no precipitation).
+- `DesignerOre`: `coal`, `iron`, `copper`, `gold`, `redstone`, `lapis`, `diamond`, `emerald`.
+- Filled on both built-in targets: 56 overworld biomes on 26.3 and 57 on 26.4 (`minecraft:ice_caves`, cave, frozen), 47 overworld structures (the Nether's and the End's five left out), the overworld ores (Nether ores left out).
+
 ## 1.37.0 — 2026-12-06
 
 Paper as a second host of a target (ADR 0134 D1; Plan C's brief B782). `API_VERSION` is `1.37.0`. Version 1.28.0 was reserved for this brief while Plan C waited and was never used: the API had reached 1.36.0 by then, and a lower version cannot be published after a higher one, so the brief took the next free minor. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.

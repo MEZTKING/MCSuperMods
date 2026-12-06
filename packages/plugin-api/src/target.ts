@@ -584,7 +584,141 @@ export interface WorldgenFacts {
    * world made only of project files still draws). Since 1.21.0 (ADR 0119 D16).
    */
   terrainPreview?: TerrainPreviewFacts;
+  /**
+   * What the World designer (the kind `msm:world_design`) names from this target: the noise
+   * router's fields, the cell cache, the noise settings' fields, Minecraft's land by id, the
+   * aquifer noises, the vein and bedrock rules, the carvers, the overworld's biomes with a plain
+   * climate class and kind, its structures with their `has_structure` biome tags and the ores'
+   * placed features. Ids, classes and booleans only, no vanilla file. Optional: a target without
+   * it offers no World designer. Since 1.38.0 (ADR 0139 D11).
+   *
+   * @experimental
+   */
+  designer?: WorldDesignerFacts;
 }
+
+/**
+ * What the World designer needs from a target ({@link WorldgenFacts.designer}): the B920 spike's
+ * S12 facts, every id namespaced and found in the target's vendored registries. Since 1.38.0
+ * (ADR 0139 D11).
+ *
+ * @experimental
+ */
+export interface WorldDesignerFacts {
+  /** The noise router's fields, sorted: the keys a design's `noise_router` must have, no more. */
+  readonly routerFields: readonly string[];
+  /**
+   * The density function type that caches a function on the noise cell grid, or null when the
+   * target has none the lowering may use; it differs between targets (B920 S10).
+   */
+  readonly cellCache: { readonly type: string } | null;
+  /**
+   * The noise settings' top-level fields a design may write, sorted; a target whose schema
+   * dropped `default_block` leaves it out (B920 S10).
+   */
+  readonly noiseSettingsFields: readonly string[];
+  /** Minecraft's land, reshaped (B920 S2; ADR 0139 D3): what a design names by id. */
+  readonly minecraftLand: {
+    /** The overworld's noise settings, by id. */
+    readonly noiseSettings: string;
+    /** The overworld's named material (surface) rule, by id. */
+    readonly materialRule: string;
+    /** The density function families a design can start from, each its router inputs by field. */
+    readonly families: Readonly<
+      Record<'normal' | 'large_biomes' | 'amplified', MinecraftLandFamily>
+    >;
+    /** The vanilla climate noise ids a design's own climate reads (the biome size). */
+    readonly climateNoises: { readonly temperature: string; readonly vegetation: string };
+    /** The shift density functions of the climate noises, by axis. */
+    readonly shift: { readonly x: string; readonly z: string };
+    /** The multi-noise parameter list of **Like Minecraft** (ADR 0139 D5). */
+    readonly biomeParameterList: string;
+  };
+  /** The four aquifer noises by role (B920 S5). */
+  readonly aquiferNoises: {
+    readonly barrier: string;
+    readonly floodedness: string;
+    readonly spread: string;
+    readonly lava: string;
+  };
+  /** The named material rules a design's surface rule calls for **Big ore veins** (B920 S5), sorted. */
+  readonly oreVeinRules: readonly string[];
+  /** The overworld's bedrock floor rule, by id. */
+  readonly bedrockFloorRule: string;
+  /** The carvers overworld biomes use, for land kinds of my own (B920 S5), sorted. */
+  readonly carvers: readonly string[];
+  /**
+   * The overworld biomes the mix offers, sorted by id, each with a plain climate class and kind
+   * (B920 S3; ADR 0139 D5).
+   */
+  readonly biomes: readonly DesignerBiome[];
+  /**
+   * The overworld structures, sorted by id, each with the `has_structure` biome tag a land kind of
+   * my own joins, written as a tag reference (`#minecraft:has_structure/<name>`) (B920 S4; ADR
+   * 0139 D6). Nether and End structures are left out.
+   */
+  readonly structures: readonly { readonly id: string; readonly biomeTag: string }[];
+  /**
+   * The overworld ores by name: their placed features in vanilla's feature order and the
+   * configured feature each places (B920 S4; ADR 0139 D6). Nether ores are left out.
+   */
+  readonly ores: Readonly<
+    Record<DesignerOre, readonly { readonly placed: string; readonly feature: string }[]>
+  >;
+}
+
+/**
+ * One density function family of Minecraft's land ({@link WorldDesignerFacts.minecraftLand}):
+ * the density function ids a design's router names for each input. Since 1.38.0 (ADR 0139 D11).
+ *
+ * @experimental
+ */
+export interface MinecraftLandFamily {
+  readonly finalDensity: string;
+  readonly preliminarySurfaceLevel: string;
+  readonly chunkSurfaceLevel: string;
+  readonly depth: string;
+  /**
+   * The climate inputs of the family: large biomes has its own `continents`, `erosion`,
+   * `temperature` and `vegetation`; normal and amplified share the overworld's.
+   */
+  readonly continents: string;
+  readonly erosion: string;
+  readonly ridges: string;
+  readonly temperature: string;
+  readonly vegetation: string;
+}
+
+/**
+ * An overworld biome the World designer's mix offers ({@link WorldDesignerFacts.biomes}). `kind`
+ * comes from vanilla's biome tags (`is_ocean`, `is_river`, `is_beach`, `is_mountain`, the cave
+ * biomes; `land` otherwise); `climate` from the biome's temperature (`frozen` at 0 or below,
+ * `cold` below 0.3, `temperate` below 0.95, `warm` from 0.95); `dry` when the biome has no
+ * precipitation. Since 1.38.0 (ADR 0139 D11).
+ *
+ * @experimental
+ */
+export interface DesignerBiome {
+  readonly id: string;
+  readonly kind: 'land' | 'mountain' | 'ocean' | 'river' | 'beach' | 'cave';
+  readonly climate: 'frozen' | 'cold' | 'temperate' | 'warm';
+  readonly dry: boolean;
+}
+
+/**
+ * The ores of {@link WorldDesignerFacts.ores}, by plain name. Since 1.38.0 (ADR 0139 D11).
+ *
+ * @experimental
+ */
+export type DesignerOre =
+  | 'coal'
+  | 'iron'
+  | 'copper'
+  | 'gold'
+  | 'redstone'
+  | 'lapis'
+  | 'diamond'
+  | 'emerald';
 
 /**
  * A part of the world generation preview that is approximate on a target

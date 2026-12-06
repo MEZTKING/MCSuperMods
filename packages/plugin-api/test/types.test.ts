@@ -9,6 +9,8 @@ import type {
   DataFolderKey,
   DataFormName,
   DefinitionInput,
+  DesignerBiome,
+  DesignerOre,
   DevFacts,
   DimensionHeightFacts,
   Element,
@@ -39,6 +41,7 @@ import type {
   MigrationInGameCheck,
   MigrationReport,
   MigrationReverse,
+  MinecraftLandFamily,
   ModrinthFileFacts,
   OutputFile,
   OutputMergeMode,
@@ -82,6 +85,7 @@ import type {
   VanillaPairFacts,
   VanillaTradeSetFacts,
   VehicleFacts,
+  WorldDesignerFacts,
   WorldFacts,
   WorldgenFacts,
 } from '../src/index';
@@ -1441,5 +1445,38 @@ describe('1.37.0 additions', () => {
       sha256: string;
     }>();
     expectTypeOf<Target['paper']>().toEqualTypeOf<PaperFacts | undefined>();
+  });
+});
+
+describe('1.38.0 additions', () => {
+  it('types the World designer facts and keeps them optional', () => {
+    expectTypeOf<WorldgenFacts['designer']>().toEqualTypeOf<WorldDesignerFacts | undefined>();
+    expectTypeOf<WorldDesignerFacts['cellCache']>().toEqualTypeOf<{
+      readonly type: string;
+    } | null>();
+    expectTypeOf<keyof WorldDesignerFacts['minecraftLand']['families']>().toEqualTypeOf<
+      'normal' | 'large_biomes' | 'amplified'
+    >();
+    expectTypeOf<keyof MinecraftLandFamily>().toEqualTypeOf<
+      | 'finalDensity'
+      | 'preliminarySurfaceLevel'
+      | 'chunkSurfaceLevel'
+      | 'depth'
+      | 'continents'
+      | 'erosion'
+      | 'ridges'
+      | 'temperature'
+      | 'vegetation'
+    >();
+    expectTypeOf<DesignerBiome['kind']>().toEqualTypeOf<
+      'land' | 'mountain' | 'ocean' | 'river' | 'beach' | 'cave'
+    >();
+    expectTypeOf<DesignerBiome['climate']>().toEqualTypeOf<
+      'frozen' | 'cold' | 'temperate' | 'warm'
+    >();
+    expectTypeOf<DesignerOre>().toEqualTypeOf<
+      'coal' | 'iron' | 'copper' | 'gold' | 'redstone' | 'lapis' | 'diamond' | 'emerald'
+    >();
+    expectTypeOf<keyof WorldDesignerFacts['ores']>().toEqualTypeOf<DesignerOre>();
   });
 });

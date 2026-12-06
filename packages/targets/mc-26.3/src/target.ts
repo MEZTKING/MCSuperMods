@@ -5,6 +5,7 @@
 import type { Target } from '@msm/plugin-api';
 import featureOrder from '../vendor/worldgen/feature-order.json' with { type: 'json' };
 import { controls } from './controls';
+import { designer } from './designer';
 import { redstoneFacts } from './redstone';
 import { SOUND_TYPES } from './sound-types';
 
@@ -225,6 +226,10 @@ export const target: Target = {
       dataFolders: TERRAIN_PREVIEW_DATA_FOLDERS,
       approximate: ['end'],
     },
+    // designer (ADR 0139 D11; plugin API 1.38.0): the World designer's facts, B920's S12 values
+    // with their sources in `designer.ts` (tied to the vendored registries and mcdoc by
+    // `test/target.test.ts`).
+    designer,
   },
   // items.armorMaterials: the ArmorMaterials constants in lower case, verified 2026-11-05 with
   // javap over the Loom-cached 26.3 merged jar (ADR 0042 D4).
