@@ -14325,10 +14325,10 @@ Next:
 - `docs/HANDOFF.md`: a State line for 2026-12-06, "Waiting on the user" item 40 (batch 3's in-app and in-game checks from `fixtures/sample-community-games/README.md`), a batch 3 bullet in "Open follow-ups" and a first item in "Next" (fill the two figures, release 1.5.19, batch 4, Paper).
 - Root `CLAUDE.md`: 1.5.19 as the newest version (without "published"), plugin API 1.34.0, 128 kinds, library 313 templates, 98 starters, 283 examples, 71 e2e spec files, sample community games parity 40, the batch 3 sentence, Next. `app/CLAUDE.md`: 71 spec files. `packages/plugins/games/CLAUDE.md`: ten kinds and 30 mechanics.
 - Counted from the code: kinds and templates by loading each built-in plugin's `contributes` (jiti, a throwaway script in the scratchpad): 128 kinds (games 10), 313 templates (games 15); starters 98 and examples 283 from the library plugin's `contributes` (98 rows in `packages/plugins/library/test/__snapshots__/starters.txt`, 71 with a Creator flow, 18 with a game); mechanics 30 from the three mechanic enums of `games.mcdoc`; 71 spec files by `ls app/e2e/*.spec.ts`; 40 `@GameTest`s in `SampleCommunityGamesParityTest.java`; plugin API 1.34.0 from `packages/plugin-api/package.json` and its CHANGELOG; art recipes still 101 (`ART_RECIPE_IDS`).
-- The goal: from a mod with one game to a second game playing behind a main lobby in TODO-MEASURE-CLICKS; `app.asar` TODO-MEASURE-ASAR MB of 32.
+- The goal: from a mod with one game to a second game playing behind a main lobby in 3 clicks, no key presses, 0.9 s (three runs from an open Spleef mod: the catalogue at 0.06 to 0.07 s, the name dialog at 0.49 to 0.52 s, both games and the main lobby made at 0.88 to 0.94 s, King of the hill's round players drawn at 0.91 to 0.96 s; the bar is 4 clicks); `app.asar` 28.3 MB of 32.
 
 **Decisions**
-- The two measured figures are left as `TODO-MEASURE-CLICKS` and `TODO-MEASURE-ASAR` in the ADR, ROADMAP, the plan, HANDOFF and this entry for the main session to fill in.
+- The two measured figures were filled in by the main session at the release.
 - The three search words ("one on one", "choose a kit", "skyblock game") are listed as open: they still carry `needs` in `app/test/search/golden-queries.json` and no DEVLOG entry after B893 fixed them.
 - `packages/plugin-api/CLAUDE.md` still names 1.33.0; it was outside this brief's files, so it is listed as a follow-up rather than changed.
 

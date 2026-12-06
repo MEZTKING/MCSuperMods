@@ -253,8 +253,8 @@ Fixed at the merges: the main lobby gives the menu item back before the picks, s
 
 ### Measured at the close of batch 3
 
-- **The goal: from a mod with one game to a second game playing behind a main lobby in TODO-MEASURE-CLICKS.** B739's method (the built app under `xvfb-run -a`, a throwaway Playwright script outside the repository, three runs); the bar is 4 clicks.
-- **`app.asar` TODO-MEASURE-ASAR MB of 32** (stop line 31), B700's method; renderer 18.7 MB of 21 (stop line 20.8) and first paint 5.2 MB of 6 (stop line 5.5) at B884 and B885.
+- **The goal: from a mod with one game to a second game playing behind a main lobby in 3 clicks, no key presses, 0.9 s (three runs from an open Spleef mod: the catalogue at 0.06 to 0.07 s, the name dialog at 0.49 to 0.52 s, both games and the main lobby made at 0.88 to 0.94 s, King of the hill's round players drawn at 0.91 to 0.96 s; the bar is 4 clicks).** B739's method (the built app under `xvfb-run -a`, a throwaway Playwright script outside the repository, three runs); the bar is 4 clicks.
+- **`app.asar` 28.3 MB of 32** (stop line 31), B700's method; renderer 18.9 MB of 21 (stop line 20.8) and first paint 5.3 MB of 6 (stop line 5.5) at B894.
 - **Tick cost on the server** (B891, `SampleCommunityGamesParityTest`, 16 stand-ins, median, 26.4 / 26.3): Capture the flag 0.25 / 0.28 ms, King of the hill 0.33 / 0.34, Duels 0.09 / 0.06, Prison 0.34 / 0.32, Skyblock 0.10 / 0.11, One block 0.09 / 0.06, the game night with Spleef playing and two games held 0.31 / 0.39; all under K19's 1.0 ms.
 - **In the sim** (seven practice players, commands a tick, mean and most): Capture the flag with four teams 73.7 and 87, King of the hill 31.5 and 60, Duels 16.4 and 25, Prison 29.8 and 220; twelve games held behind one main lobby 91.9 and 147.
 
