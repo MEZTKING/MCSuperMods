@@ -1245,7 +1245,7 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 - [x] B920 Spike: what a world design can move, measured (wave W0; Opus, high; Gradle)
 - [x] B921 Plugin API 1.38.0 and the designer facts (wave W1; Opus, medium)
 - [x] B922 Format: the `msm:world_design` kind (wave W1; Opus, medium)
-- [ ] B923 The design's lowering (wave W2; Opus, high)
+- [x] B923 The design's lowering (wave W2; Opus, high)
 - [ ] B926 The World designer screen (wave W2; Opus, high)
 - [ ] B924 Make a world writes designs; the recogniser (wave W3; Opus, high)
 - [ ] B925 See the files and Make them my own files (wave W3, part 2 after B924; Opus, medium)
