@@ -1,0 +1,2 @@
+# Test fixtures are byte-exact (IndexReaderTest checks the trailing LF): keep LF on Windows checkouts too.
+*.json text eol=lf
