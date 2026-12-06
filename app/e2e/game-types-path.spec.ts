@@ -5,11 +5,13 @@
  * 1. Home's lead card opens the Game and map Studio's catalogue with no mod open: Lifesteal,
  *    Manhunt, Bed Wars-style and Spleef are built (Make this, no "Coming soon") and each card's
  *    pill says "Plays without mods", never "Needs MSM's mod". So does Hide and seek's (B748: its
- *    starter is a plain data pack); batch 2's types are made in `game-types-2-path`.
+ *    starter is a plain data pack); batch 2's types are made in `game-types-2-path`, batch 3's in
+ *    `game-types-3-path`. No card of the catalogue reads "Coming soon" (B892).
  * 2. Each of the four is made with **Make this**: the first with no mod open, the others from
- *    **All game types** while a mod holds a game (one game per mod, ADR 0132 D2), so each asks a
- *    new mod's name. The Studio then shows the new game, and its **What it is made of** says
- *    "Plays without mods" from the game's own lowered files.
+ *    **All game types** while a mod holds a game, each in a mod of its own: the name dialog asks
+ *    where the game goes and **Start a new mod** asks the new mod's name (B889 E5; adding a game to
+ *    the open mod is `main-lobby-path`). The Studio then shows the new game, and its **What it is
+ *    made of** says "Plays without mods" from the game's own lowered files.
  * 3. Spleef, Test and share, **Watch a round**: Try it opens over the Studio with the game's
  *    panel and its practice players, ready to watch a round (B735 opens Try it only; no round
  *    starts by itself). Closing Try it shows the Studio again.
@@ -22,7 +24,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'playwright/test';
-import { type LaunchedApp, launchApp, outputDir } from './fixtures';
+import { type LaunchedApp, launchApp, makeGameTypeInNewMod, outputDir } from './fixtures';
 
 const WEBGL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] as const;
 
@@ -93,6 +95,8 @@ test('game types: the four play without mods, and Watch a round opens Try it for
     await expect(mark).toHaveText('Plays without mods');
     await expect(card).not.toContainText('Needs MSM’s mod');
   }
+  await expect(catalogue.locator('[data-testid^="catalogue-soon-"]')).toHaveCount(0);
+  await expect(catalogue.locator('[data-coming-soon="true"]')).toHaveCount(0);
 
   // 2. Each type made in a mod of its own. -------------------------------------------------------
   const madeMods: string[] = [];
@@ -102,11 +106,8 @@ test('game types: the four play without mods, and Watch a round opens Try it for
       await expect(catalogue).toBeVisible();
       await expect(catalogue.getByTestId('catalogue-has-game')).toBeVisible();
     }
-    await catalogue.getByTestId(`catalogue-make-${id}`).click();
-    // No mod, or a mod with a game already: a new mod named for the game.
-    const newMod = window.getByTestId('new-mod-dialog');
-    await expect(newMod).toBeVisible();
-    await expect(window.getByTestId('game-name-dialog')).toHaveCount(0);
+    // No mod, or a mod with a game already and Start a new mod: a new mod named for the game.
+    const newMod = await makeGameTypeInNewMod(window, catalogue, id, index > 0);
     const name = await newMod.getByTestId('new-mod-name').inputValue();
     expect(name).not.toBe('');
     expect(madeMods).not.toContain(name);

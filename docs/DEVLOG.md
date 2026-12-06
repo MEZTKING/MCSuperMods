@@ -14262,3 +14262,27 @@ Next:
 - A game whose round ends with "The next round starts at once" (and has no series) never sends players back to a main lobby. The Studio says so; the lowering could refuse or warn.
 - The AI helper's prompt still says a mod holds one game.
 - B892's specs and B893's search words, both in the B889 report.
+
+## 2026-12-06 — executor — B892 e2e for batch 3
+
+**What**
+- `app/e2e/game-types-3-path.spec.ts` (new), five tests:
+  - The catalogue with no mod: eighteen cards, eighteen **Make this** buttons, no "Coming soon"; the six batch 3 cards with their kind, players and "Plays without mods".
+  - Skyblock, One block, Prison, Capture the flag, King of the hill and Duels, each made in a mod of its own, with its section, "Plays without mods" and its round view played to its result (the three endless games to "The practice ran out before anyone won.", with "Alex is now Free." for Prison).
+  - Prison made once more from **New mod from a starter…** with **Use MSM's mod…**: `/sell`, `/rankup`, the money HUD and the mod are in the mod, and Test and share offers no **Export as a data pack**.
+  - The same mod's **What it is made of** reading "Needs MSM's mod": a known failure (`test.fail`, see Decisions).
+  - **Try it** on King of the hill's card in a Spleef mod: the example High Ground plays, **Back to my mod**, the mod's files unchanged. It needs the catalogue's `onTryGameType` from B893's `App.tsx` and fails until that is merged.
+  - **Turn this into a game** on an older Skyblock mod (the starter's files without its `msm:game`): one endless Skyblock game added, its round played, every other file as it was.
+- `app/e2e/main-lobby-path.spec.ts` (new): a Spleef mod; King of the hill's **Make this** with **Add it to this mod**; the main lobby made with it; the Main lobby Studio's live view playing a visit to "Everyone is back" for either game; King of the hill's pad moved by a click on the view (drawn, saved and played again); **Watch a round** from the main lobby in Try it (Ann, Sam, Kim and Lee choose Spleef and are back in Main lobby); **Export as a data pack** with both games and the main lobby, and no problem above info.
+- `fixtures.ts`: `makeGameTypeInNewMod` (Make this with **Start a new mod** when the mod has a game). `game-types-path` and `game-types-2-path` use it: since B889 (E5) Make this in a mod with a game asks where the game goes, so both failed at the New mod dialog. `game-hub-path` and `game-types-path` now check that no card reads "Coming soon".
+- Bug fixed (one line, `tryit/grounds.ts`): Try it's games kinds lacked `msm:main_lobby`, so the main lobby's **Watch a round** said "This main lobby cannot be played here yet." and no practice player came. Test: `app/test/components/tryit/main-lobby-tryit.test.ts` (fails without the line).
+- 71 spec files in `app/e2e`.
+
+**Decisions**
+- The Prison mod form's pill is kept as an expected failure rather than left out. **What it is made of** reads only the game and the games pieces it names (`round-play.ts` `roundElements`), so the mod's commands and HUD, which name the game's functions but are not named by it, are not counted and it says "Plays without mods". The fix is not one line; when it lands, Playwright reports the test as passing unexpectedly and the `test.fail` line goes.
+- The catalogue's **Make this** cannot answer Prison's mod question (it asks only the name), so the mod form is made through the New mod from a starter wizard.
+
+**Next**
+- Fix **What it is made of** for the mod's form (count the mod's elements that need the mod beside the game), then remove the `test.fail`.
+- After B893's `App.tsx` merge, run the Try it card test three times.
+- Consider asking Prison's mod question from **Make this**.

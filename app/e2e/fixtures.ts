@@ -376,3 +376,33 @@ export async function openRawText(window: Page): Promise<void> {
 export async function openEverySetting(window: Page): Promise<void> {
   await openMoreOptions(window, 'every-setting');
 }
+
+/**
+ * A game type's **Make this** that makes the game in a new mod (ADR 0132 D2; B889 E5): clicks
+ * `catalogue-make-<id>` in `catalogue`; when the open mod has a game already, the name dialog
+ * first asks where the new game goes (**Add it to this mod** chosen by default), and **Start a new
+ * mod** with **Next** goes on to the New mod dialog. With no mod open the New mod dialog opens at
+ * once. Returns the New mod dialog, shown, with the name dialog gone.
+ */
+export async function makeGameTypeInNewMod(
+  window: Page,
+  catalogue: Locator,
+  id: string,
+  modHasGame: boolean,
+): Promise<Locator> {
+  await catalogue.getByTestId(`catalogue-make-${id}`).click();
+  const nameDialog = window.getByTestId('game-name-dialog');
+  if (modHasGame) {
+    await expect(nameDialog).toBeVisible();
+    await expect(nameDialog.getByTestId('game-name-add')).toBeChecked();
+    await nameDialog.getByTestId('game-name-new-mod').check();
+    // The new mod's name is asked next; the game takes it.
+    await expect(nameDialog.getByTestId('game-name-field')).toHaveCount(0);
+    await expect(nameDialog.getByTestId('game-name-dialog-submit')).toHaveText('Next');
+    await nameDialog.getByTestId('game-name-dialog-submit').click();
+  }
+  const newMod = window.getByTestId('new-mod-dialog');
+  await expect(newMod).toBeVisible();
+  await expect(nameDialog).toHaveCount(0);
+  return newMod;
+}

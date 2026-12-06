@@ -3,7 +3,8 @@
  * install (`MSM_E2E_NEW_INSTALL`) opens Home; "Start a new mod" makes an empty mod by name.
  *
  * 1. Home's gallery: the lead card of Games and maps (`gallery-card-lead-game-hub`), **Make
- *    this**, opens the Studio on its catalogue of game types (the mod has no game yet).
+ *    this**, opens the Studio on its catalogue of game types (the mod has no game yet): all
+ *    eighteen are built, with **Make this** and no card reading "Coming soon" (B892).
  * 2. **Make this** on Lifesteal asks the game's name (`game-name-dialog`, the type's own
  *    question, its default "Lifesteal"); an empty name is refused in plain words; "Heart
  *    Thieves" makes the game in the open mod and the Studio shows it.
@@ -141,6 +142,12 @@ test('the Game and map Studio: Home to the catalogue, Lifesteal, its sections an
   const catalogue = hub.getByTestId('game-hub-catalogue');
   await expect(catalogue).toBeVisible();
   await expect(catalogue.getByTestId('catalogue-has-game')).toHaveCount(0);
+  const types = catalogue.getByTestId('catalogue-types');
+  await expect(types.locator('[data-testid^="catalogue-card-"]')).toHaveCount(18);
+  await expect(types.locator('[data-testid^="catalogue-make-"]')).toHaveCount(18);
+  await expect(catalogue.locator('[data-coming-soon="true"]')).toHaveCount(0);
+  await expect(catalogue.locator('[data-testid^="catalogue-soon-"]')).toHaveCount(0);
+  await expect(catalogue).not.toContainText('Coming soon');
   const card = catalogue.getByTestId('catalogue-card-lifesteal');
   await expect(card).toHaveAttribute('data-coming-soon', 'false');
   await expect(card.getByTestId('catalogue-mark-lifesteal')).toHaveText('Plays without mods');

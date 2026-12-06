@@ -215,6 +215,8 @@ const GAMES_KINDS: ReadonlySet<string> = new Set([
   // A whole game and its kits (ADR 0132, B728): the panel's practice players and Watch a round.
   GAME_KIND,
   KIT_KIND,
+  // The main lobby of a mod with several games (B889): its visit is watched in Try it (B892).
+  'msm:main_lobby',
 ]);
 
 const STRUCTURE_TEMPLATE_KIND = 'minecraft:structure_template';

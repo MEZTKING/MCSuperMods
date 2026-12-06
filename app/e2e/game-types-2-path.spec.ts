@@ -7,7 +7,8 @@
  *    mystery, Hide and seek and Build battle are built (Make this, no "Coming soon"), each pill
  *    "Plays without mods", never "Needs MSM's mod".
  * 2. Each is made with **Make this** in a mod of its own (the first with no mod open, the others
- *    from **All game types**, one game per mod): the saved `msm:game` is of the type picked, its
+ *    from **All game types** with **Start a new mod**, B889 E5): the saved `msm:game` is of the
+ *    type picked, its
  *    own section is in the Game tab, **What it is made of** says "Plays without mods", and its
  *    round view plays a practice round on the game's own lowered files to its end.
  * 3. The lobby's team areas (B745): in a Bed Wars-style game, two areas made on the Areas tab and
@@ -24,7 +25,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, type Locator, type Page, test } from 'playwright/test';
-import { type LaunchedApp, launchApp, outputDir, saveMod } from './fixtures';
+import { type LaunchedApp, launchApp, makeGameTypeInNewMod, outputDir, saveMod } from './fixtures';
 
 /**
  * Batch 2's eight types: the saved `type`, one section of their own and how their practice round
@@ -114,10 +115,7 @@ async function makeInOwnMod(
     await expect(catalogue).toBeVisible();
     await expect(catalogue.getByTestId('catalogue-has-game')).toBeVisible();
   }
-  await catalogue.getByTestId(`catalogue-make-${id}`).click();
-  const newMod = window.getByTestId('new-mod-dialog');
-  await expect(newMod).toBeVisible();
-  await expect(window.getByTestId('game-name-dialog')).toHaveCount(0);
+  const newMod = await makeGameTypeInNewMod(window, catalogue, id, !first);
   const name = await newMod.getByTestId('new-mod-name').inputValue();
   expect(name).not.toBe('');
   await newMod.getByTestId('new-mod-dialog-submit').click();
