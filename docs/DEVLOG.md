@@ -14336,3 +14336,22 @@ Next:
 - The main session: measure and fill in the two figures, commit, cut and publish 1.5.19 (E13).
 - `packages/plugin-api/CLAUDE.md`'s version line to 1.34.0.
 - Batch 4 (redstone) written in full in `docs/PLAN-game-studio.md` (ids from B900), then Paper.
+
+## 2026-12-06 — orchestrator — Batch 4 (redstone) written in full
+
+**What**
+- Wrote Game and map Studio batch 4 in full in `docs/PLAN-game-studio.md` section 6d, the way batch 3 was written in 6c: briefs B900 to B912 with B913 to B919 in reserve (B900 to B930 were free in docs, packages, app, engine-mod and the history), waves D0 to D6, the owner of each shared file wave by wave, vetoable defaults F1 to F15 and the showroom's list of about 24 contraptions in seven groups. Checked against the code at `ae3203a1`: the Power tool still says "No signal travels" (`packages/sim/src/tick/power.ts`), command blocks are powered only by a part right beside them (`command-blocks/engine.ts`), vanilla blocks in Try it are props whose properties come from the jar, and `docs/COVERAGE-AUDIT.md` has no redstone row.
+- The briefs: B900 the spike (R1 to R24 on both targets: tick phases, dust, update order, torches, repeaters, comparators, observers, pistons with quasi-connectivity and sticking, doors, lamps, buttons and plates, other sources, note blocks, hoppers, droppers, clocks, project blocks, command blocks on a travelling signal, the facts, the showroom's builds with their traces, place and turn, cost by a throwaway prototype, drawing); B901 facts and shared points (plugin API 1.35.0: `TargetFacts.redstone`, `ExampleProject.showroom`, `GameRuleFacts.defaults`); B902 the engine in `packages/sim/src/redstone/`; B903 batch 3's small follow-ups (eight items); B904 redstone in Try it; B905 the contraptions as library examples; B906 **Run its redstone** and **Redstone in this building** in the Structure Studio; B907 the showroom view; B908 **How it starts** for chains, **Redstone in your map**, a lobby start button; B909 `fixtures/redstone-parity/` with `RedstoneParityTest` and CI; B910 e2e; B911 search, AI helper (trim first), guide `redstone.md` and wiring; B912 the close.
+- Filed draft [ADR 0138](adr/0138-redstone-signal-engine.md) (Proposed): the signal engine is a subsystem of its own (one engine, measured traces, facts in the targets, one fixed update order, cost bars, project blocks). ADR 0132 gets a draft amendment D13 (the showroom) and D14 (game parts from redstone are buildings), in the plan, to be filed after B900.
+- ROADMAP: batch 4 marked "in progress (planned)" with a checkbox a brief; HANDOFF's Next points to section 6d.
+
+**Decisions** (vetoable defaults; nothing waits for the user)
+- No new kind: contraptions are `minecraft:structure_template` examples with a showroom entry; no game lowers differently.
+- Builds whose outcome in the game depends on place or turn are labelled and kept out of the showroom (F2), unless the spike finds an exact rule within the cost bars.
+- Try it's redstone works without the client jar (facts only); buildings run their redstone only when asked (F8).
+- The AI prompt is trimmed first (30 characters of headroom); a raise is the main session's, at most 111,000 (F12).
+- The goal: from an open mod to a showroom contraption working in one of its buildings in Try it in at most 5 clicks; and every kept parity case tick for tick the same.
+
+**Next**
+- The main session: B900 alone (Gradle); amend section 6d, ADR 0138 and the draft amendment from its report; then B901, then D2 to D6.
+- Put to the user at the close: the showroom's list, F2's refusal of place-dependent builds, F8's off by default.
