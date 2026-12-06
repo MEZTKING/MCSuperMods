@@ -15776,3 +15776,12 @@ Next: none.
 
 **Next**
 - Orchestrator: a CHANGELOG line if wanted ("faster start: pictures' engine loads on first use"). Other first-paint candidates seen: the Java project export and upgrade notes in `@msm/exporters`' index (about 27 kB), the Blockbench importer (about 15 kB), `MakeWithAiDialog` imported statically by `DrawButton` (8 kB).
+
+## 2026-12-06 — main session — 1.5.23 cut
+
+### What
+- B954 merged: first paint 5,658,196 bytes (5.4 MB of 6, 121 files; stop line 5.5 MB), renderer 20,601,233 bytes. From an empty `app/out` after `build` and `dist:dir`: `app.asar` 29.2 MB of 32, `check-size` within budget.
+- 1.5.23 (the World designer, ADR 0139; Blockloom 1.17.0, B950 with B966; B954) is cut from this commit once CI is green, on the user's standing word.
+
+### Next
+- B937 (the designer's map without the Minecraft folder) and the `@anthropic-ai/sdk` 1.12.0 housekeeping are running; they go into the next version.
