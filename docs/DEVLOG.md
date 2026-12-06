@@ -14748,3 +14748,23 @@ the sim would close `item_frame_reading`.
 - Then C2: B783, B786 and B788 part 1 together, and B787 part 2 after B783 and B786.
 - Watch Minecraft 26.4's release: Paper's fixes for 26.3 end a few weeks after its first stable 26.4 build.
 - Not checked here: MockBukkit's line for build 273 (B781), and whether the Fabric runtime ignores `msm/<ns>/paper/` (B785).
+
+## 2026-12-06 — executor — B782 plugin API 1.37.0 and the Paper facts
+
+**What**
+- `@msm/plugin-api` 1.37.0 (`API_VERSION`, package version, CHANGELOG, CLAUDE.md): `PaperFacts { api, apiVersion, minBuild, sha256 }` and `Target.paper?: PaperFacts` beside `FabricFacts` and `Target.fabric`, each `@experimental` and documented as ADR 0134 D1 says; `PaperFacts` exported from the index; a type test for both. The CHANGELOG says 1.28.0 was reserved for this brief and never used; the "1.28.0 still left to B782" phrases in the package's CLAUDE.md are gone.
+- mc-26.3 gets `paper`: `api` `26.3.build.273-stable`, `apiVersion` `26.3`, `minBuild` 273, `sha256` `2279e4e0…1041364`, with source and date in a comment. Read again on 2026-12-06 with a generic client name: Fill's STABLE list for 26.3 starts with build 273 (2026-12-01, `paper-26.3-273.jar`, 55,322,066 bytes), and `paper-api`'s Maven metadata (last updated 2026-12-06) has `26.3.build.273-stable` as its newest stable artefact. The plan's values hold.
+- mc-26.4: no `paper`, one comment line saying why.
+- New `packages/targets/all/test/paper.test.ts`: 26.3 has `paper`, 26.4 and every snapshot none; `api` ends with `build.<minBuild>-stable` and starts with `apiVersion`; `apiVersion` is the target's version; `sha256` is 64 hex characters; `targetFacts` keeps it. The cross-check against `engine-paper/versions/<mc>.properties` (`paper_api`, `paper_api_version`, `paper_build`) is an `it.todo` while the file is absent here, and turns itself on when B781's file is in the tree (tried here with a scratch file: green with 273, red with 272; the file removed).
+- The API_VERSION pins (`packages/core/test/registry.test.ts`, `packages/plugin-api/test/define-plugin.test.ts`), the plugin kit's stability table (`UPDATE_API_STABILITY=1`, one line: `PaperFacts`) and its copy in `app/src/renderer/src/components/plugins/dev/api-stability.ts`.
+
+**Decisions**
+- The cross-check finds the properties file by the target's version and runs when it exists, so the main session need not edit the test after B781 lands; it also asserts that a target without Paper facts has no versions file.
+
+**Next**
+- After B781 lands: `pnpm --filter @msm/targets test` once to see the cross-check run (no edit needed if B781's file says build 273).
+
+**Notes for the plan**
+- Build 273 is still the newest STABLE on 2026-12-06: B781's `engine-paper/versions/26.3.properties` needs no change.
+- `tools/new-target/verify.ts` (`FACT_CLASSES`, `GROUPS`) does not classify `paper`, so a new target's `VERIFY.md` would list it as not classified, and `--from mc-26.3` would copy 26.3's Paper facts to the new version. A one-line follow-up there (`paper` a group; its members `U`, from Fill) belongs with reserve B795 or the next `new-target` brief.
+- Root `CLAUDE.md` still says plugin API 1.34.0 and mentions the 1.28.0 reservation; it is not this brief's file (the close, B792, or the main session updates it).

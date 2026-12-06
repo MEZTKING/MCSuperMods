@@ -2,6 +2,13 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.37.0 — 2026-12-06
+
+Paper as a second host of a target (ADR 0134 D1; Plan C's brief B782). `API_VERSION` is `1.37.0`. Version 1.28.0 was reserved for this brief while Plan C waited and was never used: the API had reached 1.36.0 by then, and a lower version cannot be published after a higher one, so the brief took the next free minor. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.
+
+- `PaperFacts`: `api` (the Maven version of `io.papermc.paper:paper-api` the Paper runtime is compiled against, which names the server build and ends with `build.<minBuild>-stable`), `apiVersion` (the `api-version` of an exported `paper-plugin.yml`), `minBuild` (the pinned build: compiled against, downloaded by the host and by CI, the oldest the runtime accepts) and `sha256` (that build's server jar, compared before it is first run).
+- `Target.paper?: PaperFacts`, beside `Target.fabric`: Paper is the same Minecraft version on another host, not a new target. Set on mc-26.3 (build 273, read from PaperMC's Fill service on 2026-12-06); mc-26.4 has none, because PaperMC builds no snapshots. Paper supports only the newest version, so a pinned build stays downloadable but gets no fixes a few weeks after the next release.
+
 ## 1.36.0 — 2026-12-06
 
 Batch 4 of the Game and map Studio, redstone: B909's measured comparator readings (ADR 0138, accepted with findings at B912; plan brief B912, from the RL9 findings in `fixtures/redstone-parity/README.md`). `API_VERSION` is `1.36.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.

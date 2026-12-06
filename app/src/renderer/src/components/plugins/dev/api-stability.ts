@@ -108,6 +108,7 @@ export const API_STABILITY: Readonly<Record<string, ApiStability>> = Object.free
   POINT_PERMISSIONS: { experimental: true },
   Page: { experimental: true },
   PageRequest: { experimental: true },
+  PaperFacts: { experimental: true },
   PickFileOptions: { experimental: true },
   PictureNode: { experimental: true },
   PluginCallErrorCode: { experimental: true },

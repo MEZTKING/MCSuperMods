@@ -42,6 +42,7 @@ import type {
   ModrinthFileFacts,
   OutputFile,
   OutputMergeMode,
+  PaperFacts,
   ParticleFacts,
   PlantSoilFacts,
   PluginContributions,
@@ -1428,5 +1429,17 @@ describe('1.0.0 additions', () => {
     const older: TargetChangeSet = { ...set };
     delete older.vanillaFiles;
     expect(older.vanillaFiles).toBeUndefined();
+  });
+});
+
+describe('1.37.0 additions', () => {
+  it('types the Paper facts of a target and keeps them optional', () => {
+    expectTypeOf<PaperFacts>().toEqualTypeOf<{
+      api: string;
+      apiVersion: string;
+      minBuild: number;
+      sha256: string;
+    }>();
+    expectTypeOf<Target['paper']>().toEqualTypeOf<PaperFacts | undefined>();
   });
 });

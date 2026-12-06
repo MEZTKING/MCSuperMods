@@ -310,6 +310,7 @@ export type {
   MigrationReverse,
   ModrinthFileFacts,
   PackFormat,
+  PaperFacts,
   ParticleFacts,
   PlantSoilFacts,
   RangedPullFacts,

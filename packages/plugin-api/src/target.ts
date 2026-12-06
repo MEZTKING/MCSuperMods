@@ -2197,6 +2197,48 @@ export interface FabricFacts {
   apiModrinth?: ModrinthFileFacts;
 }
 
+/**
+ * Paper server facts of a target: Paper is a second host of the same Minecraft version, beside
+ * Fabric (ADR 0134 D1). Used by the Paper plugin exporter, the Paper runtime's build and the
+ * host's local Paper server. A target has them only when PaperMC publishes a STABLE build for its
+ * version; PaperMC builds no snapshots. Paper supports only the newest Minecraft version, so a
+ * target's pinned build stays downloadable but gets no fixes a few weeks after the next release.
+ * Since 1.37.0.
+ *
+ * @experimental
+ */
+export interface PaperFacts {
+  /**
+   * The Maven version of `io.papermc.paper:paper-api` the Paper runtime is compiled against. It
+   * names the server build, for example `<game version>.build.<n>-stable`, and ends with
+   * `build.<minBuild>-stable`.
+   *
+   * @experimental
+   */
+  api: string;
+  /**
+   * The `api-version` written into an exported plugin's `paper-plugin.yml`, the game version
+   * without a patch suffix, for example `<major>.<minor>`.
+   *
+   * @experimental
+   */
+  apiVersion: string;
+  /**
+   * The pinned Paper build: the one the runtime is compiled against, and the one the host and CI
+   * download from PaperMC's download service. The Paper runtime refuses an older server build.
+   *
+   * @experimental
+   */
+  minBuild: number;
+  /**
+   * SHA-256 of that build's server jar, as 64 lower-case hex characters, compared before the jar
+   * is first run.
+   *
+   * @experimental
+   */
+  sha256: string;
+}
+
 /** One file of a Modrinth project version. Since 1.3.0 (ADR 0046). */
 export interface ModrinthFileFacts {
   /** The Modrinth version id (8 characters). */
@@ -2461,6 +2503,15 @@ export interface TargetFacts {
    * since a future non-Fabric target may lack it; every MSM target from Phase 4 sets it.
    */
   fabric?: FabricFacts;
+  /**
+   * Paper server facts, used by the Paper plugin exporter and the host's local Paper server.
+   * Optional: a target has them only when PaperMC publishes a STABLE build for its version
+   * (never for a snapshot); the Paper exporter refuses a target without them. Paper is a second
+   * host of the target, not a new target (ADR 0134 D1). Since 1.37.0.
+   *
+   * @experimental
+   */
+  paper?: PaperFacts;
   /**
    * GeckoLib facts, used by the content jar exporter and the host's GeckoLib download when a
    * project has animated entities. Optional, since a target may lack a GeckoLib build; the

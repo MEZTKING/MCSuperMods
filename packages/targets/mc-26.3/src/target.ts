@@ -2132,6 +2132,18 @@ export const target: Target = {
     // together (ADR 0034).
     gradle: '9.8.2',
   },
+  // paper (ADR 0134 D1; plugin API 1.37.0, B782): Paper as a second host of this version.
+  // Verified 2026-12-06 against PaperMC's Fill service
+  // (`fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE`, the first entry:
+  // build 273 of 2026-12-01, `paper-26.3-273.jar`, 55,322,066 bytes, its `sha256` checksum below)
+  // and the `paper-api` Maven metadata on repo.papermc.io (`26.3.build.273-stable` is the newest
+  // stable API artefact, last updated 2026-12-06). Mirrored by engine-paper/versions/26.3.properties.
+  paper: {
+    api: '26.3.build.273-stable',
+    apiVersion: '26.3',
+    minBuild: 273,
+    sha256: '2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364',
+  },
   // Verified 2026-11-05 against the Modrinth API and CDN (project geckolib, Fabric build for
   // 26.3; jar downloaded and hashed). ADR 0030.
   geckolib: {

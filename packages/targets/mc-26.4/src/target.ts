@@ -2296,6 +2296,8 @@ export const target: Target = {
     // gradle: equals engine-mod/gradle/wrapper/gradle-wrapper.properties, as for 26.3.
     gradle: '9.8.2',
   },
+  // No paper: PaperMC builds no snapshots, and its Fill service had no 26.4 version on 2026-12-06
+  // (ADR 0134 D1; reserve B795 adds the facts once 26.4 is released and has a STABLE build).
   // No geckolib: Modrinth lists no GeckoLib build for any 26.4 snapshot (checked 2026-11-05,
   // ADR 0037). Mobs still work here: the runtime draws `renderer: auto` mobs with its built-in
   // renderer (ADR 0072), and only `renderer: geckolib` mobs report export.no-geckolib-target.
