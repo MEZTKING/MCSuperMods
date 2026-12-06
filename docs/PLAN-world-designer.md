@@ -86,7 +86,7 @@ File owners never overlap inside a wave:
 | W3 | B928 | new `fixtures/world-designer-parity/`, new `engine-mod/parity/.../WorldDesignerParityTest.java`, `engine-mod/parity/src/mc/<mc>/java/.../WorldgenLevels.java` (both versions; the leak), the parity build's resource step, `.github/workflows/ci.yml`'s `engine-mod` job, new `packages/terrain/test/design-parity.test.ts` |
 | W4 | B929 | as its brief |
 
-B928 holds the Gradle slot in W3. With the picture quality plan (`docs/PLAN-picture-quality.md`), which runs beside this one:
+B928 holds the Gradle slot in W3. With the picture quality plan (closed at B949; its notes are in [ADR 0140](adr/0140-block-picture-taste-loop-and-quality-report.md) and [ADR 0141](adr/0141-blockloom-is-the-only-drawer.md)), which ran beside this one:
 
 - **B924 never runs beside B960** (B960 is running now): both regenerate `examples/` and edit `packages/plugins/library/src/starters/`. B924 starts only after B960 has merged, from the merged main.
 - **B929 never runs beside B948** (shared `CHANGELOG.md`, `app/test/search/golden-queries.json`, `docs/guide/README.md`) **or beside any brief that edits the AI prompt** (B961, or any other brief under `packages/ai/src/prompt/` and its truth tests, which share one budget).

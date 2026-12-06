@@ -1,6 +1,6 @@
 # ADR 0140: Better block pictures: a pick-the-best loop with My style, Match my picture, and a measured quality report
 
-Filed as Proposed with `docs/PLAN-picture-quality.md` (briefs B940 to B949, reserves B950 to B959) on 2026-12-06.
+Filed as Proposed with the plan `docs/PLAN-picture-quality.md` (briefs B940 to B949, reserves B950 to B959) on 2026-12-06; amended the same day for Blockloom only (ADR 0141, briefs B960 to B964); accepted with findings at the close B949 (2026-12-06), when the plan was deleted and its facts, wave order and implementation notes moved into the findings below.
 
 ## Context
 
@@ -105,7 +105,7 @@ Eight variants of a 16 by 16 block picture draw within 40 ms on the cloud machin
 
 ## Amendment: Blockloom only (2026-12-06)
 
-The same day the user chose "Remove your style, only use Blockloom's" ([ADR 0141](0141-blockloom-is-the-only-drawer.md), Proposed). This ADR is amended as follows; the plan's section 8 holds the removal briefs B960 to B964 and the new wave order (Q1 to Q7).
+The same day the user chose "Remove your style, only use Blockloom's" ([ADR 0141](0141-blockloom-is-the-only-drawer.md), Proposed). This ADR is amended as follows; the removal briefs B960 to B964 and the wave order Q1 to Q7 are in the findings below and in ADR 0141's.
 
 - **D2:** the variants' knobs are Blockloom's only (finish, grain, contrast, hue, effects, accent, palette); Classic's detail and hue shift are struck. Every recipe the Draw dialog shows is a Blockloom recipe, so every one gets eight variants; "item, worn, mob and particle pictures keep six variations" is struck (they have no Draw, ADR 0141 D5).
 - **D6:** "for Classic the colours become the ramp" is struck.
@@ -115,6 +115,98 @@ The same day the user chose "Remove your style, only use Blockloom's" ([ADR 0141
 - **L4:** reads "only block faces Blockloom draws are in the loop".
 - **Order:** B947 moves to wave Q5 (after B963 and B960), B948 to Q6 and the close B949 to Q7.
 
+## Findings at the close (B949, 2026-12-06)
+
+Briefs B940 to B948 with the removal briefs B960 to B964 of ADR 0141 and the words brief B949a, in seven waves: Q1 B940 and B942; Q2 B941, B943 and B946; Q3 B944, B945, B961, B962 and B963; Q4 B960 alone; Q5 B947 and B964; Q6 B948; Q7 the close. The rule that held the order: callers first, then the code (the app and the AI helper stopped asking for Classic pictures before the library deleted them). Reserves B950 to B959 not run.
+
+### F1 What was checked before the batch
+
+At commit `6d15a0c2` (1.5.21): `@blockloom/core` 1.1.0 (engine 1.0.0, tag `core-v1.1.0`, MIT) with 89 materials in 9 families, 11 modifiers, `parsePrompt` and `generate`, one tint only and no palette input, `tint` drawing black pixels; MSM's adapters in `art/blockloom/style.ts` (281 lines, 15 recipes, the `tEXt` note, the style setting); Classic with 101 recipes and its goldens; the Classic-only contact sheet with no numbers; the Draw dialog with six variations and one pick; renderer preferences in localStorage; a tool under `tools/` can import the library and run with `node tools/<name>/index.ts`.
+
+### F2 Each decision's outcome
+
+- **D1** Built: nothing under `vendor/blockloom-core/` changed; everything that needs the core is on the wishlist (F10).
+- **D2** Built, Blockloom only: `drawVariants(look, style, page)` gives one as described, four near and three something different, seeds `s + 8p + i`, knobs finish, grain, contrast, hue, effects and effect colour; with My style off a page is the look as set at seeds `8p` to `8p + 7`, so the first page is the six-a-page dialog's pictures and two more. The spread is held by knob distance (`MIN_VARIANT_DISTANCE` 0.06, the seed left out), measured before B940 merged; re-measuring it with the picture checks was not done (follow-up F12).
+- **D3** Built: **I like this** under each variant (any number), **Use this**, **More like these** (the next page drawn around a style made of this dialog's likes only, labelled "Near what you liked"); a like is taken back when turned off; the page's style is a snapshot, so a like never reshuffles it.
+- **D4** Built: `<msmHome>/art/my-style.json` through `msm:v1:artStyle:read|write|forget`; a refused file is moved aside as `my-style.broken-<stamp>.json` with a notice; Settings > Pictures > **My style** (**Use my style**, the count, **Forget my style**, **Save my style as a file…**, **Use a style file…**) through the existing file dialogs, byte for byte. On or off is per computer (`localStorage` `msm.my-style.v1`, `auto` on from three picks).
+- **D5** Built: per family (stone, earth, wood, ore, leaves and plants, other) up to 200 picks, newest counting a little more; near variants allot the finish by largest remainder of its weighted share and sample the numbers at -1.5 to 1.5 spreads; different variants take the least liked finishes and move at least 22 grain or contrast points or 30 degrees of hue. The palette lean is derived on every read and leans the variants only through the liked palettes. Pins (`pinLook`) exist in the library; the dialog offers none.
+- **D6** Built: `paletteFromPicture` (median cut in OKLab over pixels with alpha 128 or more, up to 8 colours) and `applyPalette` (lightness rank, alpha exact) after the core; **Choose picture…**, drop or paste; swatches darkest first, **Keep these colours in my style**, **Its own colours**. A two-colour picture gives a two-colour drawing (unit test and e2e `picture-style-path`).
+- **D7** Built, Blockloom only: the `blockloom` note gains `knobs` (as the core resolved them) and `palette` only when drawn with them, so no golden moved; a picture is redrawn byte for byte from its note (`blockloomRedraw`, `redrawArtNote`); `readArtNote` also reads an `msm-art` note for reporting (ADR 0141 D9). No MSM build ever wrote `msm-art`. An older note of a deepslate ore redraws without its vein colour (the old note kept no accent).
+- **D8** Built: the style is read only in the Draw dialog and **Draw again with my style** (a picture field whose PNG carries a `blockloom` or `msm-art` note; read from the chunk headers only, so the reader stays in the lazy chunk). Flows, starters, examples, Surprise me, Try it and `create_texture` never read it; the `examples/` mirror did not move for it.
+- **D9** Built, Blockloom only: `node tools/art-quality/index.ts [--out <dir>] [--recipe <id>]` (no `--only`, no Classic column) draws Blockloom's recipes in Ruby, Frost, Moss and Amber and the 89 materials on side and top in three finishes, own colours and tinted, seeds 0 to 3: 550 cases at the close (549 before B945 added the storage block). Writes `recipes.png`, `materials.png` (4x, a 2 by 2 repeat for seams, labels in the tool's 3 by 5 pixel font), `report.md` and `metrics.json`; the shared measuring module is the library's `test/art-quality-measure.ts`. The sheets live in `docs/reference/art/quality/`, regenerated at this close.
+- **D10** Built: `art/quality/` (`colourCheck`, `valueCheck`, `seamCheck`, `speckleCheck`, `coherenceCheck`, `tintCheck`, `measureFace`), exported as `minecraftArt.quality` for the tool and the tests. Clear pixels count as absent (cut-outs are not punished); seam and speckle wrap, so item pictures would be read for colours and values only; the speckle distance (OKLab 0.08) and the grey chroma (0.02) are parameters. A picture under mean chroma 0.02 (the broken `tint`) has no hue and fidelity 0.
+- **D11** Built: `metrics.json` (16 recipes and 534 material faces), `thresholds.json` (F8) and `art-quality.test.ts` (fails past a bound unless waived, fails on a stale waiver, fails worse than the golden by more than the tolerance; `UPDATE_GOLDENS=1`). Proven failing on a scratch change (bricks drawn as `concrete_gray`: past three bounds and three goldens), not committed.
+- **D12** Built: 21 wishlist entries (F10); MSM's own fixes by B945 (F9); no post-processing of Blockloom's pixels beyond Match my picture.
+- **D13** Met (F11).
+
+### F3 Limits as found
+
+L1 to L3 and L5 hold as written. L4 reads "only block faces Blockloom draws are in the loop" (the amendment). Also found: the checks miss an opaque share for tiling faces (`leaves_cutout` shows 93 of 256 pixels) and a recipe-to-recipe distance (plain, stone, dirt, sand, grass top and gravel look alike in the theme colours, U21); deepslate ore's flecks barely show in Frost (by eye, U3); "i like this" finds nothing in search (its words are all common words).
+
+### F4 B940 the checks
+
+Each check's median of 100 runs on 16 by 16: colours 0.02 ms, values 0.04, seam 0.03, speckle 0.07, coherence 0.06, tint 0.05 (bound 0.2 ms). 22 tests on synthetic pictures, each check proven both ways (a flat face, a checkerboard, wrapped noise over 0.8, a ramp's hard edge under 0.3, the half-width shift seamless again, a stray pixel, coherent and apart top and side, the asked and the opposite hue and a black picture).
+
+### F5 B942 the style model
+
+`art/taste/` (`ArtStyle` schema `msm.art-style` 1.0, `parseArtStyle` refusing with at most six plain sentences and keeping a newer minor's unknown fields, `serialiseArtStyle`, `addPick`, `removePick`, `pinLook`, `keepPalette`, `pickCount`, `paletteLean`, `drawVariants`, `paletteFromPicture`, `applyPalette`); 18 tests. Eight variants with knobs through the core: worst recipe 5.5 ms; eight `blockloomDrawing` calls 4.7 ms (budget 40 ms). Since B960 `ArtKnobs` is `BlockloomKnobs` and Classic picks and pins are dropped on read without a word.
+
+### F6 B943 and B947 the notes and the dialog
+
+A look may carry `knobs` and `palette`; `blockloomOptions` puts the knobs into `options.recipe` when the recipe is an object (the core reads those first; a deepslate ore's top-level `modifiers` would be ignored); MSM's seed + 1 is Blockloom's. `artVariantPixels`/`artVariantPng` draw a variant with its note. A like records a palette only when the variant was drawn with one (not the drawing's own colours), so a liked red stone does not paint later blue stones red. **Draw again** starts from the note's colour (hue and saturation exact, lightness guessed); in the same colour the first variant is the picture again. The Draw button preloads the dialog chunk on hover or focus and, once loaded, the dialog renders without a Suspense boundary (React's 300 ms reveal throttle had held it back). Test ids `draw-like-<n>`, `draw-role-<n>`, `draw-more-like-these`, `draw-match*`, `draw-style-note`, `draw-again-note`; `draw-variation-<n>` carries `data-role`; Match my picture's file dialog takes `MSM_E2E_PICK_FILES`.
+
+### F7 B946 and B948 My style and the words
+
+Main imports two functions of `minecraftArt`; the library declares no `sideEffects`, so main's bundle took the whole library (`out/main/index.js` 2.05 to 3.92 MB) until `app/electron.vite.config.ts` gained `MAIN_LIBRARY_SIDE_EFFECTS` (main +31 KB). e2e `picture-style-path` (a Simple block: three likes reach the style file, More like these, Match my picture with a two-colour PNG the test draws, Settings' count, save, forget, a restart, use a style file back byte for byte) green three times under `xvfb-run -a`. The guide page `pictures.md` rewritten around Blockloom (the removed sections kept as `###` headings with the removal line, so old links land); My style's catalogue line took the removed setting's words ("art style", "blockloom", "draw it for me", "drawn blocks", "pixel art"); eight golden queries, all first; the search set 394 of 404 (97.5 %) first on an empty mod and 416 of 427 (97.4 %) with the sample mod on both targets (re-run at the close, `docs/reference/search-golden-report.md`).
+
+### F8 The thresholds as set
+
+Set by B941 from the first run, per group, at the worst value of the cases judged acceptable by eye on the sheets; 15 groups (`blockloom:<family>` for MSM's recipes, `material:<core group>` for the core's materials), each with ten checks where they apply. Two were borrowed because every member was judged bad: `blockloom:plants` from the `leaves` material, `blockloom:earth`'s coherence from the `grass_block` material's top and side. The recipe groups at the close (lower is better for `most`, `gap`, `speckle`, `distance`, `tint`; higher for the rest):
+
+| Group | Colours fewest to most | Levels | Spread | Gap | Seam | Speckle | Coherence distance | Tint error (degrees) |
+|---|---|---|---|---|---|---|---|---|
+| `blockloom:stone` | 4 to 35 | 4 | 0.09 | 0.38 | 0.3721 | 0.0234 | | 5.84 |
+| `blockloom:earth` | 4 to 11 | 4 | 0.11 | 0.08 | 0.5954 | 0.0313 | 0.3199 | 4.79 |
+| `blockloom:ore` | 7 to 27 | 7 | 0.31 | 0.30 | 0.5524 | 0.1523 | | |
+| `blockloom:wood` | 5 to 9 | 5 | 0.11 | 0.17 | 0.2692 | 0.0391 | 0.1103 (overlap 0.3945) | 8.20 |
+| `blockloom:plants` | 5 to 8 | 5 | 0.11 | 0.08 | 0.7598 | 0.082 | | 3.69 |
+| `blockloom:other` (storage block, B945) | 5 to 7 | 4 | 0.15 | 0.21 | | 0.1914 | | 3.11 |
+
+Tolerances against the goldens: colours 1 (fewest) and 2 (most), levels 1, spread, gap and speckle 0.02, seam 0.03, coherence distance 0.02 and overlap 0.05, tint 3 degrees. At the close 116 numbers in 33 cases are past a bound, all waived, each naming its brief: `blockloom/bark` (colours and levels, B944/U18) and 32 material faces (the four coppers in six faces and finishes, U17; `grass_block` side, U19; `oak_log` side, U18; `leaves_cutout`, U20). Flat concrete, glass, snow and terracotta, speckled rugged wool and plank or brick joints on the tile edge are accepted as made that way; the low seam scores of `ore` and `bricks` are U6.
+
+### F9 What B945 improved (worst of seeds 0 to 3 in the four theme colours)
+
+- **`leaves`** draws the opaque `leaves` material (as fast leaves) in place of `leaves_cutout`: colours 6 to 7, levels 6 to 7, spread 0.13 to 0.18, speckle 0.068 to 0.059, tint 3.71 to 3.45 degrees; seam 0.88 to 0.76 (the old number flattered by the clear gaps; 0.76 is the bound). Try it's leaves have no holes now (its test changed at the merge) until Blockloom draws a cutout (U20).
+- **`bark`** at grain 80 with a tint held to HSL lightness 0.55 at most: colours 3 to 4, levels 3 to 4, spread 0.04 to 0.13 (that waiver removed), seam 0.75 to 0.87; `log_top` coherence 0.110 to 0.108, overlap 0.39 to 0.42, tint 3.25 to 5.49 (bound 8.2). Still 4 shades against the bound of 5: the log side renderer draws three or four whatever the knobs (waived for U18).
+- **`grass_side`** turns its fringe by the core's `hue` knob and keeps its dirt byte for byte (a zero-saturation tint turned back by the same amount); `grass_top` held to lightness 0.63 at most with contrast 60. Top against side coherence 0.369 to 0.314 (bound 0.320), the fringe's hue off by 7 degrees at most where it was 108 (Ruby, Frost); top colours 5 to 6, levels 5 to 6, tint 1.00 to 3.81 (bound 4.79); side spread 0.37 to 0.24 (bound 0.11).
+- **The storage block** (`block`, gem and metal) draws the nearest of Blockloom's metal blocks by colour, tinted (`nearestStorageBlock`; a grey picks iron or netherite, never lapis): colours 7, levels 7, spread 0.25, gap 0.20, speckle 0.11, tint 2.05, inside `material:metal`, set as the group `blockloom:other`. Rough stays a placeholder (`blockloomDraws(recipe, finish?)`).
+- **Copper not kept** (ADR 0141 F3): the four stages draw 8 to 79 colours, a spread of 0.03 to 0.12 and seams of 0.40 to 0.75 in their own colours, past `material:metal` in every finish and grain tried.
+- Two numbers the fixes themselves worsened, both inside their bounds and accepted: the leaves' seam and the grass side's spread. 13 `examples/` pictures moved (leaves and logs). Blockloom now draws 16 slots.
+
+### F10 The wishlist
+
+`docs/reference/blockloom-upstream.md` holds **21 entries, U1 to U21**: U1 to U6 known before the report (the black `tint`, a palette as input, a deepslate ore, the finish's parts as options, tinted greys, a tiling guarantee), U7 to U16 for the pictures Blockloom does not draw (ADR 0141 D11: item sprites, animated item states, mob skins on box layouts, worn layers, pattern masks, boat and villager layers, plant and crop sprites, shaped block faces, the effect icon and particles, paintings), and U17 to U21 measured by the report (B944: the coppers' gradients and tint, the flat tinted `oak_log` side, the tinted `grass_block` dirt, `leaves_cutout`, recipes alike in a theme colour), with U3 and U6 filled in and eight crops (about 39 KB) under `docs/reference/art/quality/crops/`. Blockloom's core 1.6.0 to 1.15.0 answer much of it on its branch `claude/core-1.7.0`; MSM picks a tag up only after the user pushes it (reserve B950, ADR 0141 F7).
+
+### F11 Budgets and sizes measured
+
+- Eight variants: 5.5 ms worst in the library (budget 40 ms); in the built app under xvfb 30.8 ms after the click on first open (after a hover), 22 to 25 ms with My style on (exit 100 ms; 318.7 ms before the Suspense change).
+- The report tool: 549 cases in 7.6 to 9.7 s, 550 in 8.7 s at the close (budget 60 s).
+- First paint (bytes, `tools/check-size` from an empty `app/out`): 5,727,624 before B946, 5,729,041 after (+1.4 KB, the catalogue lines); 5,735,794 to 5,735,580 by B963 (`drawable` 1,265 bytes moved into it, the dialog chunk 12,356 to 10,035); 5,730,974 to 5,658,304 by B960 (ADR 0141 F5); 5,658,304 to 5,659,489 by B947. The Draw dialog chunk 10,035 to 18,340 bytes (B947) plus `use-my-style` 3,800 and lucide's heart 298, all lazy; `MyStyleSection` 7.3 KB lazy. At the close (`electron-vite build` from an empty `app/out` at `90d67072`, with the World designer's and Home's briefs merged since B947): renderer 19.3 MB of 21, first paint 5,744,523 bytes in 104 files (5.5 MB of 6); `app.asar` not measured (it needs `dist:dir`).
+- **The quality checks are not dropped from the app** (B940 asked the close to confirm): no app source imports `art/quality/`, but `export * as quality` inside the `minecraftArt` namespace is kept by the bundler, so `speckleCheck` and its siblings (16 KB of source with comments) sit in the library's first-paint chunk (`src-*.js`). A follow-up (F12).
+
+### F12 Open follow-ups
+
+- Re-measure the variants' spread with the picture checks rather than knob distance (B942's note).
+- The Block Studio rows (`StudioAiPictures.tsx`) do not pass `current`, so they never offer **Draw again with my style**; `NewTextureDialog` still uses `LazyDrawPictureDialog` (a Suspense delay on its first open).
+- A `"sideEffects"` field or a `@msm/plugin-library/taste` subpath instead of `MAIN_LIBRARY_SIDE_EFFECTS`.
+- Three timing tests (`App.test.tsx`, `RuleBookStudio.test.tsx`, `view-host.test.tsx`) failed once under full-suite load and pass alone: watch them.
+- An opaque-share check for tiling faces and a recipe-to-recipe distance (F3).
+- Keep `art/quality/` out of the app's first paint (a `@msm/plugin-library/quality` subpath for the tool and the tests, or `sideEffects`; F11).
+- Search words for **I like this**.
+- Reserves: B950 a new Blockloom tag (with **Draw** back for what it draws), B951 the loop for item pictures (on hold: no item drawing), B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B954 to B959 free.
+
 ## Status
 
-Proposed (2026-12-06, the orchestrator, on the user's request and choices); amended the same day for Blockloom only (above). The close B949 accepts it with findings.
+Proposed (2026-12-06, the orchestrator, on the user's request and choices); amended the same day for Blockloom only (above). **Accepted with findings at the close B949 (2026-12-06)**: D1 to D13 are built as the findings say, Blockloom only (ADR 0141); the plan is deleted and its notes are in "Findings at the close". In 1.5.22 (being released from commit `13c55706`); awaiting the user's look.
+
+**Vetoable defaults the user has not yet seen:** the style is the user's, kept by the app across projects and never in a project (D4); flows, starters, examples, Surprise me, Try it and the AI helper do not use it (D8); MSM does not post-process Blockloom's pixels except for Match my picture (D12); My style turns itself on at three picks (`auto`) and its switch is per computer; the thresholds as set from the first run (F8).

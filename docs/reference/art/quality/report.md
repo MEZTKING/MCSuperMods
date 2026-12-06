@@ -2,7 +2,7 @@
 
 Written by `node tools/art-quality/index.ts` (ADR 0140 D9). The block recipes MSM draws with Blockloom and the core's materials on side and top in the three finishes, each drawn in Ruby, Frost, Moss, Amber (and the materials in their own colours) with seeds 0, 1, 2, 3; each number is the worst over those pictures. Blockloom engine 1.0.0.
 
-- Cases: 549 (15 Blockloom recipes, 534 material faces).
+- Cases: 550 (16 Blockloom recipes, 534 material faces).
 - Sheets: `recipes.png`, `materials.png`.
 - Thresholds and goldens: `packages/plugins/library/test/fixtures/art-quality/`.
 
@@ -10,11 +10,8 @@ Written by `node tools/art-quality/index.ts` (ADR 0140 D9). The block recipes MS
 
 | Case | Group | Check | Value | Bound | Waived |
 |---|---|---|---|---|---|
-| blockloom/grass_top | blockloom:earth | coherence.distance | 0.3691 | 0.3199 | B945: the top takes the colour but the side is left untinted (a red top over a green fringe) |
-| blockloom/bark | blockloom:wood | colours.fewest | 3 | 5 | B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side |
-| blockloom/bark | blockloom:wood | values.levels | 3 | 5 | B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side |
-| blockloom/bark | blockloom:wood | values.spread | 0.04 | 0.11 | B945: the tinted oak_log side goes flat (Frost: 3 colours, lightness spread 0.04); B944: the tint flattens the log side |
-| blockloom/leaves | blockloom:plants | tint.error | 3.7123 | 3.6869 | B945: leaves_cutout draws one stray shape, not a leafy face; use the leaves material; B944: leaves_cutout |
+| blockloom/bark | blockloom:wood | colours.fewest | 4 | 5 | B944: the oak_log side renderer draws three or four shades (tinted, at most 4 colours and 4 lightness levels even with B945's grain 80 and lightness cap; the spread is fixed) |
+| blockloom/bark | blockloom:wood | values.levels | 4 | 5 | B944: the oak_log side renderer draws three or four shades (tinted, at most 4 colours and 4 lightness levels even with B945's grain 80 and lightness cap; the spread is fixed) |
 | material/grass_block/side/rugged | material:earth | tint.error | 31.7178 | 10.4983 | B944: the tint colours the dirt of the grass side, not only the grass |
 | material/grass_block/side/balanced | material:earth | tint.error | 30.9717 | 10.4983 | B944: the tint colours the dirt of the grass side, not only the grass |
 | material/grass_block/side/smooth | material:earth | tint.error | 29.5944 | 10.4983 | B944: the tint colours the dirt of the grass side, not only the grass |
@@ -144,16 +141,16 @@ Check: colour count; higher is better.
 
 | # | Blockloom recipes | Core materials |
 |---|---|---|
-| 1 | bark **3** | concrete_black/side/smooth 1 |
+| 1 | bark **4** | concrete_black/side/smooth 1 |
 | 2 | plain 4 | concrete_black/top/smooth 1 |
 | 3 | sand 4 | concrete_blue/side/smooth 1 |
-| 4 | grass_top 5 | concrete_blue/top/smooth 1 |
-| 5 | log_top 5 | concrete_brown/side/smooth 1 |
-| 6 | stone 5 | concrete_brown/top/smooth 1 |
-| 7 | dirt 6 | concrete_cyan/side/smooth 1 |
-| 8 | leaves 6 | concrete_cyan/top/smooth 1 |
+| 4 | log_top 5 | concrete_blue/top/smooth 1 |
+| 5 | stone 5 | concrete_brown/side/smooth 1 |
+| 6 | dirt 6 | concrete_brown/top/smooth 1 |
+| 7 | grass_top 6 | concrete_cyan/side/smooth 1 |
+| 8 | block 7 | concrete_cyan/top/smooth 1 |
 | 9 | gravel 7 | concrete_gray/side/smooth 1 |
-| 10 | ore 7 | concrete_gray/top/smooth 1 |
+| 10 | leaves 7 | concrete_gray/top/smooth 1 |
 
 ### colours.most: most distinct colours
 
@@ -170,7 +167,7 @@ Check: colour count; lower is better.
 | 7 | dirt 8 | copper_block/side/rugged **96** |
 | 8 | gravel 8 | copper_block/top/rugged **96** |
 | 9 | leaves 8 | weathered_copper/side/balanced **94** |
-| 10 | grass_top 6 | weathered_copper/top/balanced **94** |
+| 10 | block 7 | weathered_copper/top/balanced **94** |
 
 ### values.levels: fewest lightness levels
 
@@ -178,16 +175,16 @@ Check: value range and ramp; higher is better.
 
 | # | Blockloom recipes | Core materials |
 |---|---|---|
-| 1 | bark **3** | concrete_black/side/smooth 1 |
+| 1 | bark **4** | concrete_black/side/smooth 1 |
 | 2 | plain 4 | concrete_black/top/smooth 1 |
 | 3 | sand 4 | concrete_blue/side/smooth 1 |
-| 4 | grass_top 5 | concrete_blue/top/smooth 1 |
-| 5 | log_top 5 | concrete_brown/side/smooth 1 |
-| 6 | stone 5 | concrete_brown/top/smooth 1 |
-| 7 | dirt 6 | concrete_cyan/side/smooth 1 |
-| 8 | leaves 6 | concrete_cyan/top/smooth 1 |
+| 4 | log_top 5 | concrete_blue/top/smooth 1 |
+| 5 | stone 5 | concrete_brown/side/smooth 1 |
+| 6 | dirt 6 | concrete_brown/top/smooth 1 |
+| 7 | grass_top 6 | concrete_cyan/side/smooth 1 |
+| 8 | block 7 | concrete_cyan/top/smooth 1 |
 | 9 | gravel 7 | concrete_gray/side/smooth 1 |
-| 10 | ore 7 | concrete_gray/top/smooth 1 |
+| 10 | leaves 7 | concrete_gray/top/smooth 1 |
 
 ### values.gap: largest gap between lightness levels (OKLab L)
 
@@ -197,14 +194,14 @@ Check: value range and ramp; lower is better.
 |---|---|---|
 | 1 | bricks 0.38 | bricks/side/smooth 0.4 |
 | 2 | deepslate_ore 0.3 | bricks/top/smooth 0.4 |
-| 3 | cobblestone 0.19 | mud_bricks/side/smooth 0.4 |
-| 4 | planks 0.17 | mud_bricks/top/smooth 0.4 |
-| 5 | ore 0.14 | nether_bricks/side/smooth 0.4 |
-| 6 | bark 0.08 | nether_bricks/top/smooth 0.4 |
-| 7 | dirt 0.08 | stone_bricks/side/smooth 0.4 |
-| 8 | grass_top 0.08 | stone_bricks/top/smooth 0.4 |
-| 9 | gravel 0.08 | bricks/side/balanced 0.38 |
-| 10 | leaves 0.08 | bricks/side/rugged 0.38 |
+| 3 | block 0.2 | mud_bricks/side/smooth 0.4 |
+| 4 | cobblestone 0.19 | mud_bricks/top/smooth 0.4 |
+| 5 | planks 0.17 | nether_bricks/side/smooth 0.4 |
+| 6 | ore 0.14 | nether_bricks/top/smooth 0.4 |
+| 7 | bark 0.08 | stone_bricks/side/smooth 0.4 |
+| 8 | dirt 0.08 | stone_bricks/top/smooth 0.4 |
+| 9 | grass_side 0.08 | bricks/side/balanced 0.38 |
+| 10 | grass_top 0.08 | bricks/side/rugged 0.38 |
 
 ### values.spread: narrowest darkest-to-lightest spread (OKLab L)
 
@@ -212,16 +209,16 @@ Check: value range and ramp; higher is better.
 
 | # | Blockloom recipes | Core materials |
 |---|---|---|
-| 1 | bark **0.04** | concrete_black/side/smooth 0 |
-| 2 | plain 0.09 | concrete_black/top/smooth 0 |
-| 3 | grass_top 0.11 | concrete_blue/side/smooth 0 |
-| 4 | log_top 0.11 | concrete_blue/top/smooth 0 |
-| 5 | stone 0.11 | concrete_brown/side/smooth 0 |
-| 6 | sand 0.12 | concrete_brown/top/smooth 0 |
+| 1 | plain 0.09 | concrete_black/side/smooth 0 |
+| 2 | grass_top 0.11 | concrete_black/top/smooth 0 |
+| 3 | log_top 0.11 | concrete_blue/side/smooth 0 |
+| 4 | stone 0.11 | concrete_blue/top/smooth 0 |
+| 5 | sand 0.12 | concrete_brown/side/smooth 0 |
+| 6 | bark 0.13 | concrete_brown/top/smooth 0 |
 | 7 | dirt 0.13 | concrete_cyan/side/smooth 0 |
-| 8 | leaves 0.13 | concrete_cyan/top/smooth 0 |
-| 9 | planks 0.16 | concrete_gray/side/smooth 0 |
-| 10 | gravel 0.18 | concrete_gray/top/smooth 0 |
+| 8 | planks 0.16 | concrete_cyan/top/smooth 0 |
+| 9 | gravel 0.18 | concrete_gray/side/smooth 0 |
+| 10 | leaves 0.18 | concrete_gray/top/smooth 0 |
 
 ### seam.score: worst seam score (1 seamless)
 
@@ -237,8 +234,8 @@ Check: seam score; higher is better.
 | 6 | stone 0.6377 | oak_planks/top/rugged 0.3393 |
 | 7 | deepslate_ore 0.643 | cobblestone/side/balanced 0.3721 |
 | 8 | sand 0.6464 | cobblestone/top/balanced 0.3721 |
-| 9 | grass_top 0.6627 | copper_block/side/smooth **0.3736** |
-| 10 | dirt 0.6656 | copper_block/top/smooth **0.3736** |
+| 9 | dirt 0.6656 | copper_block/side/smooth **0.3736** |
+| 10 | grass_side 0.6978 | copper_block/top/smooth **0.3736** |
 
 ### speckle.share: largest share of speckled pixels
 
@@ -247,15 +244,15 @@ Check: speckle; lower is better.
 | # | Blockloom recipes | Core materials |
 |---|---|---|
 | 1 | ore 0.1523 | wool_orange/side/rugged 0.2773 |
-| 2 | deepslate_ore 0.1055 | wool_orange/top/rugged 0.2773 |
-| 3 | leaves 0.0682 | wool_yellow/side/rugged 0.2773 |
-| 4 | log_top 0.0391 | wool_yellow/top/rugged 0.2773 |
-| 5 | grass_side 0.0313 | wool_orange/side/balanced 0.2617 |
-| 6 | cobblestone 0.0234 | wool_orange/top/balanced 0.2617 |
-| 7 | dirt 0.0195 | wool_yellow/side/balanced 0.2617 |
-| 8 | gravel 0.0195 | wool_yellow/top/balanced 0.2617 |
-| 9 | stone 0.0195 | wool_orange/side/smooth 0.2109 |
-| 10 | grass_top 0.0156 | wool_orange/top/smooth 0.2109 |
+| 2 | block 0.1133 | wool_orange/top/rugged 0.2773 |
+| 3 | deepslate_ore 0.1055 | wool_yellow/side/rugged 0.2773 |
+| 4 | leaves 0.0586 | wool_yellow/top/rugged 0.2773 |
+| 5 | log_top 0.0391 | wool_orange/side/balanced 0.2617 |
+| 6 | grass_side 0.0313 | wool_orange/top/balanced 0.2617 |
+| 7 | cobblestone 0.0234 | wool_yellow/side/balanced 0.2617 |
+| 8 | dirt 0.0195 | wool_yellow/top/balanced 0.2617 |
+| 9 | grass_top 0.0195 | wool_orange/side/smooth 0.2109 |
+| 10 | gravel 0.0195 | wool_orange/top/smooth 0.2109 |
 
 ### coherence.distance: largest OKLab distance between top and side means
 
@@ -263,8 +260,8 @@ Check: top and side coherence; lower is better.
 
 | # | Blockloom recipes | Core materials |
 |---|---|---|
-| 1 | grass_top **0.3691** | grass_block/top/rugged 0.3199 |
-| 2 | log_top 0.1103 | grass_block/top/balanced 0.3128 |
+| 1 | grass_top 0.3136 | grass_block/top/rugged 0.3199 |
+| 2 | log_top 0.1076 | grass_block/top/balanced 0.3128 |
 | 3 |  | grass_block/top/smooth 0.3076 |
 | 4 |  | oak_log/top/rugged 0.1152 |
 | 5 |  | oak_log/top/balanced 0.1103 |
@@ -281,7 +278,7 @@ Check: top and side coherence; higher is better.
 | # | Blockloom recipes | Core materials |
 |---|---|---|
 | 1 | grass_top 0 | grass_block/top/balanced 0 |
-| 2 | log_top 0.3945 | grass_block/top/smooth 0 |
+| 2 | log_top 0.418 | grass_block/top/smooth 0 |
 | 3 |  | grass_block/top/rugged 0.0078 |
 | 4 |  | oak_log/top/smooth 0.375 |
 | 5 |  | oak_log/top/balanced 0.3945 |
@@ -297,13 +294,13 @@ Check: tint fidelity; lower is better.
 
 | # | Blockloom recipes | Core materials |
 |---|---|---|
-| 1 | bark 8.2039 | oxidized_copper/side/balanced **73.2515** |
+| 1 | bark 8.0757 | oxidized_copper/side/balanced **73.2515** |
 | 2 | cobblestone 5.843 | oxidized_copper/top/balanced **73.2515** |
-| 3 | sand 4.7923 | oxidized_copper/side/rugged **73.0101** |
-| 4 | stone 4.2218 | oxidized_copper/top/rugged **73.0101** |
-| 5 | plain 3.8354 | oxidized_copper/side/smooth **72.1868** |
-| 6 | leaves **3.7123** | oxidized_copper/top/smooth **72.1868** |
-| 7 | log_top 3.2531 | weathered_copper/side/rugged **41.4733** |
-| 8 | planks 2.5846 | weathered_copper/top/rugged **41.4733** |
-| 9 | bricks 2.377 | weathered_copper/side/balanced **41.2905** |
-| 10 | gravel 1.8287 | weathered_copper/top/balanced **41.2905** |
+| 3 | log_top 5.4855 | oxidized_copper/side/rugged **73.0101** |
+| 4 | sand 4.7923 | oxidized_copper/top/rugged **73.0101** |
+| 5 | stone 4.2218 | oxidized_copper/side/smooth **72.1868** |
+| 6 | plain 3.8354 | oxidized_copper/top/smooth **72.1868** |
+| 7 | grass_top 3.8107 | weathered_copper/side/rugged **41.4733** |
+| 8 | leaves 3.447 | weathered_copper/top/rugged **41.4733** |
+| 9 | planks 2.5846 | weathered_copper/side/balanced **41.2905** |
+| 10 | bricks 2.377 | weathered_copper/top/balanced **41.2905** |
