@@ -1135,7 +1135,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B908 Redstone in the Game and map Studio (wave D4; Opus, medium)
   - [x] B909 Fixture, parity and CI (wave D4; Opus, medium; Gradle)
   - [x] B910 e2e (wave D5; Opus, medium)
-  - [ ] B911 Search, AI helper, guide and wiring (wave D5; Opus, medium; Sonnet for the guide)
+  - [x] B911 Search, AI helper, guide and wiring (wave D5; Opus, medium; Sonnet for the guide)
   - [ ] B912 Close of batch 4 (wave D6; main session; a release)
 
 ### Instances for anything (ADR 0133, accepted with findings at close B772, 2026-12-03; plan deleted)
