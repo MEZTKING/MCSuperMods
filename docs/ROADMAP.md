@@ -1127,7 +1127,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B900 Spike: a signal engine measured on the real game (wave D0; Opus, medium; Gradle)
   - [x] B901 Facts and shared points; plugin API 1.35.0 (wave D1; Opus, medium)
   - [ ] B902 The signal engine (wave D2; Opus, medium; Gradle)
-  - [ ] B903 Batch 3's small follow-ups (wave D2; Opus, medium)
+  - [x] B903 Batch 3's small follow-ups (wave D2; Opus, medium)
   - [ ] B904 Redstone in Try it (wave D3; Opus, medium)
   - [ ] B905 The showroom's contraptions (wave D3; Opus, medium)
   - [ ] B906 Redstone in the building views (wave D3; Opus, medium)

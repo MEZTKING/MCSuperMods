@@ -214,7 +214,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         expect(value as number, name).toBeGreaterThanOrEqual(kind?.valueRange?.min ?? -(2 ** 31));
         expect(value as number, name).toBeLessThanOrEqual(kind?.valueRange?.max ?? 2 ** 31 - 1);
       }
-      // The values the games plugin reads back (B890's `VANILLA_RULE_DEFAULTS` in `@msm/sim`).
+      // The values the games plugin reads back (B890's the sim's former rule defaults in `@msm/sim`).
       expect(defaults).toMatchObject({
         block_drops: true,
         immediate_respawn: false,

@@ -1908,7 +1908,7 @@ export const target: Target = {
     // readings before a round (`docs/reference/spikes/b880/results/k46-26.4.json`) but for the
     // rules its script or games had set first (`max_entity_cramming`, `respawn_radius`, and
     // `spawn_monsters` and `fall_damage` for some games), and with `@msm/sim`'s
-    // `VANILLA_RULE_DEFAULTS`.
+    // the sim's former rule defaults.
     defaults: {
       advance_time: true,
       advance_weather: true,
