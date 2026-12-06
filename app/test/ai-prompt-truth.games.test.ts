@@ -106,7 +106,7 @@ const HEADS = [
   '- Games:',
   `- Prefer the flows (group "${GAMES_PROMPT_LABELS.games}"`,
   '- Playing games:',
-  '- Limits of games,',
+  '- Limits of games:',
 ] as const;
 
 /** The topic's paragraphs, each one line of the prompt. */

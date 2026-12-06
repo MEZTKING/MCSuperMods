@@ -77,6 +77,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'gameHubMap',
   'gameHubStory',
   'gameHubLobby',
+  // Several games in one mod (ADR 0132 D10; B889 built it, B893 put it in the palette).
+  'gameHubMainLobby',
   'gameHubTestShare',
   // Play with friends (ADR 0133; B769, in the palette by B735).
   'playWithFriends',
@@ -497,6 +499,26 @@ export const BUILT_IN_COMMANDS: Readonly<
       'pick a team by walking',
       'team areas',
       'leaderboard',
+    ],
+  },
+  gameHubMainLobby: {
+    title: 'Main lobby: several games in one mod',
+    sentence:
+      'In the Game and map Studio: the main lobby where players choose which of your games to play next.',
+    words: [
+      'main lobby',
+      'several games',
+      'more than one game',
+      'two games',
+      'game night',
+      'choose a game',
+      'pick a game',
+      'vote for a game',
+      'game menu',
+      'game pads',
+      'hub world',
+      'minigame hub',
+      'server hub',
     ],
   },
   gameHubTestShare: {

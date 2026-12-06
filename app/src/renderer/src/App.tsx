@@ -2735,6 +2735,21 @@ export function App({
    * mod), makes a new mod named in the New mod dialog, whose name the game takes. Then the Game
    * and map Studio opens on the game (D7).
    */
+  const tryGameType = (starterId: string, exampleId: string): void => {
+    const example = session.library.examples.find((entry) => entry.id === exampleId);
+    const shownTarget = target;
+    if (example === undefined || shownTarget === null) {
+      setMessage({ kind: 'error', text: 'That example is not available here.' });
+      return;
+    }
+    // Loaded on use, so the round scripts stay out of the first paint.
+    void import('./tryit/play-request').then(({ exampleSourceOf }) =>
+      useTryItStore.getState().play({
+        kind: 'example',
+        source: exampleSourceOf(example, starterId, shownTarget, showcaseDeps),
+      }),
+    );
+  };
   const makeGameType = (starterId: string): void => {
     const starter = session.library.starters.find((entry) => entry.id === starterId);
     if (starter === undefined) {
@@ -3290,6 +3305,8 @@ export function App({
     gameHubMap: () => openGameHub('map'),
     gameHubStory: () => openGameHub('story'),
     gameHubLobby: () => openGameHub('lobby'),
+    // B893: the Lobby tab shows the main lobby first once the mod has two games (B889).
+    gameHubMainLobby: () => openGameHub('lobby'),
     gameHubTestShare: () => openGameHub('test-share'),
     playWithFriends:
       project !== null && playConnected && playWithFriendsAvailable() ? openPlayWithFriends : null,
@@ -4528,6 +4545,9 @@ export function App({
       ? { onChests: () => setDialog({ type: 'element', kind: BUILDING_KIND }) }
       : {}),
     onMakeGameType: makeGameType,
+    // The catalogue's Try it (B890's `example` request, wired by B893): the type's example plays
+    // in Try it in the mod's place, never added to it; Back to my mod puts the mod back.
+    ...(project !== null && target !== null ? { onTryGameType: tryGameType } : {}),
   };
   const hubView = hubOpen ? (
     <Suspense

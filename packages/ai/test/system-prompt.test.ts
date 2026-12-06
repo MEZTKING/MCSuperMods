@@ -954,7 +954,10 @@ describe('the prompt in topic files (B681)', () => {
   // B886's merge moved it for "msm:main_lobby" in the game studio topic.
   // B884 moved it for the Game and map Studio's starters Capture the flag and King of the hill
   // (`src/prompt/game-studio.ts`), with shorter wording in the same topic.
-  const PINNED = 'ab7393f8c53cff6197d569707176f062c6e110c3c9d01f75cb3c1ddd51b6e7ad';
+  // B893 moved it for batch 3 in the game studio topic (the main lobby's labels and Studio, the
+  // eight mechanics with their types, behind and keeps, Add it to this mod, the limits), after a
+  // trim in the game studio and games topics (B893's report).
+  const PINNED = 'cccc575a20bff87f7512fd65059b12eacba64af3969120c7456bc0dad43b55bd';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

@@ -760,6 +760,225 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
     (t) => `A block in ${t} is written in an old form that the game refuses. Pick the block again.`,
   ),
 
+  // Games, batch 3: several games, the last six types (ADR 0132 D10 to D12; B881 to B891) ------
+  'games.not-ready': entry(
+    (t) => `A part of ${t} is not ready yet, so it does nothing in this version.`,
+  ),
+  'games.too-many-games': entry(
+    (t) =>
+      `${t} is a second game, but no main lobby lists it, so players cannot choose it. Add a main lobby, or list the game on yours.`,
+  ),
+  'games.checkpoints.no-winner': entry(
+    (t) => `${t} goes on for ever with no win, so nobody wins: each runner plays for a best time.`,
+  ),
+  // The main lobby.
+  'games.main-lobby.two-lobbies': entry(
+    (t) => `${t} is a second main lobby, but a mod has one. List every game on the first one.`,
+  ),
+  'games.main-lobby.too-few-games': entry(
+    (t) => `${t} lists fewer than two games, so there is nothing to choose. List two or more.`,
+  ),
+  'games.main-lobby.unknown-game': entry(
+    (t) => `${t} lists a game this mod does not have. Pick one of your games.`,
+  ),
+  'games.main-lobby.game-twice': entry(
+    (t) => `${t} lists the same game more than once. List each game once.`,
+  ),
+  'games.main-lobby.pad-not-area': entry(
+    (t) => `A pad of ${t} is not one of your areas. Make an area for it and pick it.`,
+  ),
+  'games.main-lobby.pads-overlap': entry(
+    (t) => `Two pads of ${t} overlap, so a player could stand on both. Move one of them.`,
+  ),
+  'games.main-lobby.pad-missing': entry(
+    (t) =>
+      `Players choose in ${t} by walking onto a pad, but a game has none, so it can never be chosen. Give it a pad.`,
+  ),
+  'games.main-lobby.endless-game': entry(
+    (t) =>
+      `${t} lists a game that never ends, so once it is chosen nobody comes back to choose another.`,
+  ),
+  'games.main-lobby.unknown-area': entry(
+    (t) => `The area of ${t} is not one of your areas. Pick one, or make it first.`,
+  ),
+  'games.main-lobby.reserved-name': entry(
+    (t) => `${t} uses a name kept for the main lobby's board. Rename it.`,
+  ),
+  // Flags (Capture the flag).
+  'games.flag.unknown-team': entry(
+    (t) =>
+      `A flag of ${t} belongs to a team your mod does not have. Pick a team, or make it first.`,
+  ),
+  'games.flag.duplicate-team': entry(
+    (t) => `A team in ${t} has two flags; only the first counts. Give each team one flag.`,
+  ),
+  'games.flag.unknown-area': entry(
+    (t) => `A flag of ${t} has a base that is not one of your areas. Pick the team's base.`,
+  ),
+  'games.flag.unknown-objective': entry(
+    (t) => `${t} counts captures on a score your mod does not have. Pick one, or make it first.`,
+  ),
+  'games.flag.not-played': entry(
+    (t) =>
+      `Nobody is ever put on the team of a flag in ${t}, so nobody plays for it. Give the game its teams.`,
+  ),
+  'games.flag.outside-base': entry(
+    (t) => `A flag of ${t} stands outside its own base. Put it inside the base.`,
+  ),
+  'games.flag.shared-base': entry(
+    (t) =>
+      `Two flags of ${t} share a base, so walking in takes both. Give each team a base of its own.`,
+  ),
+  'games.flag.colour': entry(
+    (t) =>
+      `A flag of ${t} is not the colour of its team. Name the team after its colour so its flag matches.`,
+  ),
+  // Hills (King of the hill).
+  'games.hill.unknown-area': entry(
+    (t) => `A hill of ${t} is not one of your areas. Pick the hill's area, or make it first.`,
+  ),
+  'games.hill.duplicate-area': entry(
+    (t) => `${t} names the same hill twice; it counts as one. Take one out.`,
+  ),
+  'games.hill.unknown-objective': entry(
+    (t) => `${t} counts hill points on a score your mod does not have. Pick one, or make it first.`,
+  ),
+  'games.hill.no-teams': entry(
+    (t) => `Teams hold the hill in ${t}, but nobody is put on a team. Give the game its teams.`,
+  ),
+  'games.hill.moves-nowhere': entry(
+    (t) => `The hill of ${t} moves, but there is only one hill, so it stays where it is.`,
+  ),
+  'games.hill.no-win': entry(
+    (t) => `Nothing in ${t} wins by hill points, so holding the hill wins nothing. Pick a win.`,
+  ),
+  // A match of several rounds (Duels).
+  'games.series.needs-rounds': entry(
+    (t) => `${t} goes on for ever, but a match needs rounds. Make it a game in rounds.`,
+  ),
+  'games.series.needs-next-round': entry(
+    (t) =>
+      `${t} does not start the next round when one ends, so its match never gets past the first. Set it to go on to the next round.`,
+  ),
+  'games.series.even': entry(
+    (t) =>
+      `The match of ${t} has an even number of rounds and can end level. Make it best of 3, 5 or 7.`,
+  ),
+  'games.series.no-teams': entry(
+    (t) => `${t} counts rounds by teams, but nobody is put on a team. Count them by players.`,
+  ),
+  'games.series.stays-teams': entry(
+    (t) =>
+      `In ${t} the winner stays on only when rounds are counted by players; with teams everyone plays every match.`,
+  ),
+  'games.series.no-pause': entry(
+    (t) => `${t} has no countdown, so the next round of a match starts at once with no pause.`,
+  ),
+  // Choosing a kit.
+  'games.kit-choice.unknown-kit': entry(
+    (t) => `${t} offers a kit your mod does not have. Pick one, or make it first.`,
+  ),
+  'games.kit-choice.repeated': entry((t) => `${t} offers the same kit twice. Offer each kit once.`),
+  'games.kit-choice.two-kits': entry(
+    (t) => `${t} also gives a kit when a round starts, so players get both. Keep one of the two.`,
+  ),
+  'games.kit-choice.no-countdown': entry(
+    (t) =>
+      `${t} has no countdown, so a kit chosen as the round starts counts from the next one. Give the round a countdown.`,
+  ),
+  'games.kit-choice.roles-have-kits': entry(
+    (t) => `Every role in ${t} has its own kit, so the kit players choose is given as well.`,
+  ),
+  // Mines (Prison).
+  'games.mines.unknown-area': entry(
+    (t) => `A mine of ${t} is not one of your areas. Pick the mine's area, or make it first.`,
+  ),
+  'games.mines.too-big': entry(
+    (t) =>
+      `A mine of ${t} is bigger than 32 by 32 by 32 blocks, too big to fill up again in one go. Make it smaller.`,
+  ),
+  'games.mines.unknown-rank': entry(
+    (t) => `A mine of ${t} is for a rank the game does not have. Pick a rank, or let anyone mine.`,
+  ),
+  'games.mines.other-dimension': entry(
+    (t) => `A mine of ${t} is in another dimension than the game, so players will not find it.`,
+  ),
+  'games.mines.exit-inside': entry(
+    (t) =>
+      `The exit of a mine of ${t} is inside the mine, so players moved there are buried. Put it just outside.`,
+  ),
+  'games.mines.overlap': entry(
+    (t) => `Two mines of ${t} share blocks, so each fills over the other. Move them apart.`,
+  ),
+  // Selling (Prison).
+  'games.selling.unknown-money': entry(
+    (t) => `${t} keeps money on a score your mod does not have. Pick one, or make it first.`,
+  ),
+  'games.selling.no-area': entry(
+    (t) => `Players sell in ${t} by standing in an area, but it has none. Pick the sell area.`,
+  ),
+  'games.selling.no-person': entry(
+    (t) => `Players sell in ${t} to a trader, but it does not say where the trader stands.`,
+  ),
+  'games.selling.twice': entry(
+    (t) => `An item has two prices in ${t}; only the first counts. Keep one price an item.`,
+  ),
+  'games.selling.area-cost': entry(
+    (t) => `The sell area of ${t} is checked once a second, so a sale can wait up to a second.`,
+  ),
+  // Ranks (Prison).
+  'games.ranks.no-selling': entry(
+    (t) => `Ranks in ${t} are bought with money, but players cannot sell anything. Add Selling.`,
+  ),
+  'games.ranks.none': entry(
+    (t) => `${t} has fewer than two ranks, so there is nothing to rank up to. Add ranks.`,
+  ),
+  'games.ranks.bad-id': entry(
+    (t) =>
+      `A rank of ${t} has an id that is empty, used twice or not small letters and digits. Give it its own id.`,
+  ),
+  'games.ranks.unknown-kit': entry(
+    (t) => `A rank of ${t} gives a kit your mod does not have. Pick one, or make it first.`,
+  ),
+  'games.ranks.no-free-place': entry(
+    (t) => `The last rank of ${t} sets players free but does not say where they go. Pick a place.`,
+  ),
+  'games.ranks.cheaper': entry(
+    (t) => `A rank of ${t} costs less than the one before it. Players usually pay more each time.`,
+  ),
+  'games.ranks.under-names': entry(
+    (t) => `${t} shows money under names, so the rank cannot be shown there as well.`,
+  ),
+  // An island each (Skyblock).
+  'games.own-islands.missing': entry(
+    (t) => `The island of ${t} is not one of your buildings. Make it in the Structure Studio.`,
+  ),
+  'games.own-islands.spawn-in-block': entry(
+    (t) =>
+      `Players of ${t} start inside a block of their island and would come back at the world spawn. Put the spawn one block above the island.`,
+  ),
+  'games.own-islands.spawn-outside': entry(
+    (t) => `Players of ${t} start off their island. Put the spawn on it.`,
+  ),
+  'games.own-islands.too-wide': entry(
+    (t) =>
+      `The island of ${t} is wider than 48 blocks, so only part of it is placed. Make it smaller.`,
+  ),
+  'games.own-islands.overlap': entry(
+    (t) =>
+      `The islands of ${t} are closer than their own size, so they overlap. Put them further apart.`,
+  ),
+  'games.own-islands.shared-start': entry(
+    (t) =>
+      `${t} gives everyone an island, but the world still places a shared start island too. Take the start out of the world setup.`,
+  ),
+  'games.own-islands.no-teams': entry(
+    (t) => `${t} gives each team an island, but nobody is put on a team. Give one to each player.`,
+  ),
+  'games.own-islands.one-block-shared': entry(
+    (t) => `The magic block of ${t} stays one block that everyone shares, not one on each island.`,
+  ),
+
   // Play and Share my mod ------------------------------------------------------------------
   'export.no-fabric-target': entry(
     () => 'This mod is for a Minecraft without Fabric, so it cannot be played or shared as a mod.',

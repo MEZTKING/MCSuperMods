@@ -91,6 +91,19 @@ describe('paletteCommands', () => {
     ]);
   });
 
+  it('offers the main lobby after the Lobby tab (B893)', () => {
+    const commands = paletteCommands(
+      { gameHubLobby: vi.fn(), gameHubMainLobby: vi.fn(), gameHubTestShare: vi.fn() },
+      [],
+      { modKey: 'Ctrl', onError: vi.fn() },
+    );
+    expect(commands.map((command) => [command.id, command.title])).toEqual([
+      ['gameHubLobby', 'Lobby of my game'],
+      ['gameHubMainLobby', 'Main lobby: several games in one mod'],
+      ['gameHubTestShare', 'Test and share my game'],
+    ]);
+  });
+
   it('reports plugin command failures', async () => {
     const onError = vi.fn();
     const [thrown, rejected] = paletteCommands(

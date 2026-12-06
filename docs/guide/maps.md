@@ -6,6 +6,8 @@ Make the game first ([Game modes](game-modes.md)), play it with **Play my game**
 
 The **Map** tab of the [Game and map Studio](game-studio.md#map) walks through the same work as a checklist: **The world**, **Buildings**, **Where players start and what they may break**, **The story**, **Try it and Play my game** and **Export as a map**, each step showing whether it is done and opening the part it needs. Step 4, **The story**, opens the Story tab, where a story of steps (talk to someone, go somewhere, find something) is made in the Story Studio, alongside goals and dialogs ([Stories](game-studio.md#stories)); a story is shown in the game's advancements screen and goes into the map with the rest of your packs. Its **Test and share** tab has **Export as a map** too, and **Export as a data pack** while the game plays without mods.
 
+A mod with several games ([Several games in one mod](game-studio.md#several-games-in-one-mod)) is one map: players arrive in the main lobby, choose a game there and come back to it after each round. Every round hands the world back as it found it ([What a round puts back](game-studio.md#what-a-round-puts-back)), so the map you export is not left with one game's border or game rules.
+
 ## Export as a map
 
 1. Choose **File > Export > Export as a map…**. The project must have no errors.
@@ -69,3 +71,4 @@ To update a build after changing it in the game, save it again with the structur
 | Open in my launcher opens a copy | The world is copied each time; MCSuperMods copies worlds, it does not write them. |
 | The experimental settings screen | Minecraft shows it for every world with a World Type from a data pack. |
 | Builds come from the game | MCSuperMods has no block editor: build in Minecraft, save with a structure block and bring it in. |
+| One game at a time | A map with several games plays one at a time; the others wait in the main lobby until chosen. |

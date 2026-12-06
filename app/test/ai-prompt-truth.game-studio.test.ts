@@ -34,11 +34,14 @@ const FILES = Object.freeze({
   hub: `${RENDERER}/gamehub/GameHub.tsx`,
   hubModel: `${RENDERER}/gamehub/hub-model.ts`,
   catalogue: `${RENDERER}/gamehub/Catalogue.tsx`,
+  nameDialog: `${RENDERER}/gamehub/GameNameDialog.tsx`,
+  gameTab: `${RENDERER}/gamehub/tabs/GameTab.tsx`,
+  lobbyTab: `${RENDERER}/gamehub/tabs/LobbyTab.tsx`,
+  studios: `${RENDERER}/studios/games/studios.tsx`,
   catalogueModel: `${RENDERER}/gamehub/catalogue-model.ts`,
   mapSteps: `${RENDERER}/gamehub/map-steps.ts`,
   toolbar: `${RENDERER}/components/Toolbar.tsx`,
   creator: `${RENDERER}/components/creator/creator-model.ts`,
-  gallery: `${RENDERER}/components/home/gallery/gallery-model.ts`,
   gameStudio: `${RENDERER}/studios/games/GameStudio.tsx`,
   round: `${RENDERER}/studios/games/game-sections/RoundSection.tsx`,
   addSomething: `${RENDERER}/studios/games/game-sections/AddSomething.tsx`,
@@ -59,12 +62,15 @@ function labelRows(): readonly (readonly [label: string, file: FileKey])[] {
     [L.studio, 'hub'],
     [L.moreEntry, 'toolbar'],
     [L.homeRow, 'creator'],
-    [L.leadCard, 'gallery'],
     ...L.tabs.map((tab) => [tab, 'hubModel'] as const),
     [L.catalogue, 'catalogue'],
     [L.makeThis, 'catalogue'],
-    [L.comingSoon, 'catalogue'],
     [L.emptyGame, 'catalogue'],
+    [L.addHere, 'nameDialog'],
+    [L.newMod, 'nameDialog'],
+    [L.intoGame, 'gameTab'],
+    [L.makeMainLobby, 'lobbyTab'],
+    [L.mainLobbyStudio, 'studios'],
     ...L.commandBlocks.map((label) => [label, 'commandBlocksTab'] as const),
     [L.rounds, 'round'],
     [L.addSomething, 'addSomething'],
@@ -120,7 +126,7 @@ function studioSources(): StudioSources {
 /** The paragraph heads of the topic, in order. */
 const HEADS = [
   `- The ${GAME_STUDIO_PROMPT_LABELS.studio} holds`,
-  '- "msm:game" (one per mod):',
+  '- "msm:game":',
   '- Testing and sharing a game',
 ] as const;
 
@@ -192,10 +198,12 @@ function enumValues(mcdoc: string, name: string): string[] {
 function checkSchemaWords(paragraphs: readonly string[], sources: StudioSources): string[] {
   const problems: string[] = [];
   const mcdoc = sources.files.mcdoc;
-  // Batch 2's mechanics are their own enum, after the first eleven (B741; joined by B749).
+  // Batch 2's mechanics are their own enum, after the first eleven (B741; joined by B749), and
+  // batch 3's another after those (B881; joined by B893).
   const mechanics = [
     ...enumValues(mcdoc, 'MechanicType'),
     ...enumValues(mcdoc, 'MoreMechanicType'),
+    ...enumValues(mcdoc, 'Batch3MechanicType'),
   ];
   if (JSON.stringify(mechanics) !== JSON.stringify(GAME_STUDIO_PROMPT_MECHANICS)) {
     problems.push(`the schema's mechanics are ${mechanics.join(', ')}`);
@@ -269,11 +277,13 @@ describe('the Game and map Studio topic against the code (B738)', () => {
     expect(checkLabels(paragraphs, sources)).toEqual([]);
   });
 
-  it('states one game per mod, the data pack export rule and the limits in plain words', () => {
+  it('states one game per mod unless a main lobby lists them, the export rule and the limits', () => {
     const text = paragraphs.join('\n');
     for (const words of [
       'a mod holds one game ("games.too-many-games")',
-      'with a game already it makes a new mod',
+      'unless a main lobby lists them, so with a game already it asks "Add it to this mod"',
+      'one game plays at a time, the others wait',
+      'two games never play at once in one world',
       '(offered only while the game needs no mod)',
       '"Command blocks" shows the mod\'s command block chains',
       'only an operator in creative places one',
@@ -325,7 +335,10 @@ describe('the Game and map Studio checks bite (B738)', () => {
 
   it('a mechanic added to the schema', () => {
     const changed = withFile('mcdoc', (source) =>
-      source.replace('Voting = "voting",', 'Voting = "voting",\n\tLives = "lives",'),
+      source.replace(
+        'OwnIslands = "own_islands",',
+        'OwnIslands = "own_islands",\n\tLives = "lives",',
+      ),
     );
     expect(checkSchemaWords(paragraphs, changed)).toEqual([
       `the schema's mechanics are ${[...GAME_STUDIO_PROMPT_MECHANICS, 'lives'].join(', ')}`,

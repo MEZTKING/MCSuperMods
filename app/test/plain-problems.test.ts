@@ -5,6 +5,8 @@
  * the one-step fixes.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Element, Problem, Project } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
 import {
@@ -115,6 +117,28 @@ describe('plain-language problems', () => {
     expect(BEGINNER_CODES.length).toBeGreaterThan(100);
     const missing = BEGINNER_CODES.filter((code) => PLAIN_PROBLEMS[code] === undefined);
     expect(missing).toEqual([]);
+  });
+
+  it('has plain words for every code of games batch 3 (B881 to B891, worded by B893)', () => {
+    const root = join(import.meta.dirname, '..', '..', 'packages', 'plugins', 'games', 'src');
+    const files = [
+      'validators-main-lobby.ts',
+      ...['flag', 'hill', 'series', 'kit-choice', 'mines', 'selling', 'ranks', 'own-islands'].map(
+        (name) => `validators-mechanics/${name}.ts`,
+      ),
+    ];
+    const codes = new Set<string>([
+      'games.not-ready',
+      'games.too-many-games',
+      'games.checkpoints.no-winner',
+    ]);
+    for (const file of files) {
+      const source = readFileSync(join(root, file), 'utf8');
+      for (const match of source.matchAll(/'(games\.[a-z-]+\.[a-z-]+)'/g))
+        codes.add(match[1] as string);
+    }
+    expect(codes.size).toBeGreaterThan(60);
+    expect([...codes].filter((code) => PLAIN_PROBLEMS[code] === undefined)).toEqual([]);
   });
 
   it('names the thing and shows no ids, pointers or code words', () => {

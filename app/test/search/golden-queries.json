@@ -2561,6 +2561,276 @@
       "expect": "command:modpacks",
       "top3": ["guide:modpacks#open-the-modpack-studio"],
       "reason": "B752: the Modpack Studio (PLAN-game-studio D14) opens from the palette's Modpacks…, whose words name the Studio and Home's Your modpacks."
+    },
+    {
+      "q": "ctf",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "starter:capture-the-flag",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "steal the banner",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:capture-the-flag",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "steal the flag",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:capture-the-flag",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "team flags",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:capture-the-flag",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "koth",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "starter:king-of-the-hill",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "control point",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "starter:king-of-the-hill",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "1v1",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "starter:duels",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "duel",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:duels",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "best of five",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:duels",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "winner stays on",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:duels",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "one on one",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "starter:duels",
+      "top3": ["example:duels"],
+      "needs": "The Duels starter's library words outrank the One block entry (packages/plugins/library search entries): the engine reads \"one\" as One block's title word, so the starter is third today.",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "choose a kit",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:duels",
+      "top3": ["template:msm_games_kit_empty"],
+      "needs": "The Duels starter's \"choose a kit\" outranking the main lobby example's \"choose\" (the library's example words): the example is first today and the starter second.",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "prison",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:prison",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "mines that refill",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "starter:prison",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "sell blocks",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "starter:prison",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "ranks",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:prison",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "money",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "starter:prison",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "skyblock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:skyblock",
+      "same": ["entry:msm.library:skyblock"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "skyblock game",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:skyblock",
+      "same": ["entry:msm.library:skyblock"],
+      "needs": "The Skyblock flow outranking Sky islands and Sky battles on \"game\" (the library's flow words): Skyblock is third today.",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "one block",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "entry:msm.library:oneblock",
+      "same": ["flow:one-block", "entry:msm.games:one-block-game"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "an island each",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "guide:game-modes#an-island-each",
+      "same": ["flow:skyblock"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use. The guide's section says which Skyblock question gives it, so it counts as the Skyblock flow."
+    },
+    {
+      "q": "main lobby",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "template:msm_games_main_lobby",
+      "top3": ["command:gameHubMainLobby", "kind:msm:main_lobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use. The template makes a main lobby at once; the palette's Main lobby opens the Lobby tab."
+    },
+    {
+      "q": "several games",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubMainLobby",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "more than one game",
+      "class": "command",
+      "mode": "very-easy",
+      "expect": "command:gameHubMainLobby",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "two games in one mod",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:gameHubMainLobby",
+      "top3": ["guide:game-studio#several-games-in-one-mod"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "several games in one mod",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:game-studio#several-games-in-one-mod",
+      "same": ["command:gameHubMainLobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "minigame hub",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "command:gameHubMainLobby",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "hub world",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:gameHubMainLobby",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "choose a game",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "example:example_msm_main_lobby",
+      "top3": ["template:msm_games_main_lobby", "command:gameHubMainLobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use. The example Game night: two games to choose from shows the main lobby at work."
+    },
+    {
+      "q": "game night",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "example:example_msm_main_lobby",
+      "top3": ["command:gameHubMainLobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "pick a game",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "template:msm_games_main_lobby",
+      "top3": ["command:gameHubMainLobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "game menu",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_games_main_lobby",
+      "top3": ["command:gameHubMainLobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "game pads",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "example:example_msm_main_lobby",
+      "top3": ["command:gameHubMainLobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "pads",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "template:msm_rules_jump_pad",
+      "top3": ["example:example_msm_main_lobby"],
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use. On its own, pads reads as jump pads, which come first; the main lobby's pads are found as game pads."
+    },
+    {
+      "q": "what a round puts back",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:game-studio#what-a-round-puts-back",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "hand the world back",
+      "class": "behaviour",
+      "mode": "very-easy",
+      "expect": "guide:game-studio#what-a-round-puts-back",
+      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
     }
   ]
 }
