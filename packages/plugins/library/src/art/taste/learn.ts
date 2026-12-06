@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 
-import { listMaterials, listModifiers } from '@blockloom/core';
+import { blockloomCore } from '../blockloom/core';
 import { rgbToOklch } from '../colour';
 import { normalisePalette, rgbOfHex } from './palette';
 import {
@@ -71,12 +71,20 @@ const GROUP_FAMILIES: Readonly<Record<string, ArtFamily>> = Object.freeze({
   Ores: 'ore',
 });
 
-const MATERIAL_FAMILIES: ReadonlyMap<string, ArtFamily> = new Map(
-  listMaterials().map((material) => [
-    material.id,
-    material.type.startsWith('leaves') ? 'plants' : (GROUP_FAMILIES[material.group] ?? 'other'),
-  ]),
-);
+let materialFamilies: ReadonlyMap<string, ArtFamily> | null = null;
+
+/** Each of Blockloom's materials with its family, read from the core once. */
+function familiesOfMaterials(): ReadonlyMap<string, ArtFamily> {
+  materialFamilies ??= new Map(
+    blockloomCore()
+      .listMaterials()
+      .map((material) => [
+        material.id,
+        material.type.startsWith('leaves') ? 'plants' : (GROUP_FAMILIES[material.group] ?? 'other'),
+      ]),
+  );
+  return materialFamilies;
+}
 
 /**
  * The family of a recipe (ADR 0140 D3): MSM's recipe id (`stone`, `planks`, `ore`...), or a
@@ -84,13 +92,26 @@ const MATERIAL_FAMILIES: ReadonlyMap<string, ArtFamily> = new Map(
  */
 export function familyOf(recipe: string): ArtFamily {
   if (Object.hasOwn(RECIPE_FAMILIES, recipe)) return RECIPE_FAMILIES[recipe] as ArtFamily;
-  return MATERIAL_FAMILIES.get(recipe) ?? 'other';
+  return familiesOfMaterials().get(recipe) ?? 'other';
 }
 
-/** Blockloom's effect ids (`@blockloom/core` modifiers). */
-export const BLOCKLOOM_MODIFIER_IDS: readonly string[] = Object.freeze(
-  listModifiers().map((modifier) => modifier.id),
-);
+/**
+ * Blockloom's effect ids (`@blockloom/core` modifiers, core 1.17.0), written out so that reading
+ * My style needs no core (B954); `art-taste.test.ts` pins them to the core's `listModifiers()`.
+ */
+export const BLOCKLOOM_MODIFIER_IDS: readonly string[] = Object.freeze([
+  'mossy',
+  'cracked',
+  'glowing',
+  'frosted',
+  'ancient',
+  'burned',
+  'gilded',
+  'flecked',
+  'crystal',
+  'wet',
+  'flowery',
+]);
 
 const MODIFIERS = new Set(BLOCKLOOM_MODIFIER_IDS);
 

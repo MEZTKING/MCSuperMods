@@ -522,14 +522,16 @@ export function parseDrawnTextureId(
  * The PNG of a fallback texture id: a face drawn by Blockloom (byte-stable for the same id, with
  * its `blockloom` note, the same bytes as the library's `artLookPng` gives) or a plain colour;
  * `null` for any other id. The library is imported on the first drawn face (it is already in the
- * app's main chunk, so this costs no download).
+ * app's main chunk, so this costs no download); Blockloom's core is fetched then (B954).
  */
 export async function fallbackTexturePng(id: string): Promise<Uint8Array | null> {
   const drawn = parseDrawnTextureId(id);
   if (drawn !== null) {
-    const { blockloomDrawing, blockloomDrawingNote, encodePng, hashSeed } = await import(
+    const { blockloomDrawing, blockloomDrawingNote, encodePng, hashSeed, loadArt } = await import(
       '@msm/plugin-library'
     );
+    // Blockloom's core is fetched on the first drawn face (B954).
+    await loadArt();
     const face = blockloomDrawing({
       recipe: drawn.recipe,
       colour: drawn.colour,

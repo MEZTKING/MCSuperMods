@@ -15756,3 +15756,23 @@ Next: none.
 **Next**
 - Main session: merge B954, run CI on the tip, record first paint and `app.asar` from an empty `app/out`, cut and publish 1.5.23 once green; then ask the user HANDOFF items 43 and 44.
 - Code comments in `packages/plugins/worldgen/src/design/index.ts`, `packages/plugins/worldgen/test/design-kind.test.ts` and `app/e2e/world-designer-path.spec.ts` still name the deleted plan; the next brief that touches them points them at ADR 0139.
+## 2026-12-06 — executor — B954 first paint under the stop line
+
+**What**
+- Blockloom's core is fetched on first use in the app (ADR 0135 amended 2026-12-06, B954). `@msm/plugin-library` reaches the core only through `art/blockloom/core.ts`: the package import `#blockloom-core` is `core-eager.ts` (static import) in Node and `core-lazy.ts` (nothing) under the renderer's `browser` condition. New exports `loadArt()`, `artLoaded()`, `BLOCKLOOM_ENGINE_VERSIONS`. `style.ts`, `shapes.ts` and `taste/learn.ts` call `blockloomCore()`; their module-level tables (ores, metal blocks, material families) are read on first use. The engine versions and the effect ids are written out and pinned to the core by `art-blockloom.test.ts` and `art-taste.test.ts`.
+- Starters' and examples' `build` wait for the core when it is not there (`withArt`); working out their kinds draws nothing (`whileProbing`: placeholders and a clear painting stand in), so no picture is drawn at start-up any more. `requiresKinds` of every starter and example compared before and after: identical.
+- The app awaits `loadArt()` with the Draw dialog's chunk (`loadDrawPictureDialog`, still preloaded on hover and focus), in Make with AI's reference, the AI helper's `create_texture`, Home's card pictures (`libraryLookDrawer`) and Try it's drawn faces (`fallbackTexturePng`).
+- The recogniser left the library index: `@msm/plugin-library/world-recognise` only (the app's type imports and two tests moved). The quality checks left `minecraftArt` for the subpath `@msm/plugin-library/quality` (ADR 0140 F11, F12).
+- Three dialogs became lazy chunks in `App.tsx`: Settings, Upgrade project target and Picture to texture.
+- `settings-over-dialog.test.tsx` failed once in the full run (Escape pressed before the now-lazy Settings held the focus); `closeSettings` waits for the focus first, as a person would. Three loaded re-runs green.
+- New test `packages/plugins/library/test/art-lazy.test.ts` (isolated; mocks `#blockloom-core` as in the renderer): the library loads and works out kinds without the core, drawing throws before `loadArt()`, a build returns a Promise and draws after it.
+- Sizes from an empty `app/out` with check-size's `measure()`: first paint 5,839,898 to 5,658,196 bytes (-181,702; target 5,700,000, stop line 5,767,168); renderer 20,605,882 to 20,601,233. The core's lazy chunk is 145 kB; the core alone took first paint to 5,720,355, the three dialogs the rest.
+- Checked: library 35 files, 1162 tests; exporters 2746 passed, 65 skipped (sha pins unchanged); `tools` art-quality and community-repo 41; the app's full suite 613 files, 6658 of 6659 (the one above, fixed and re-run); `pnpm typecheck`; `pnpm lint`; e2e `art-path`.
+
+**Decisions**
+- Node keeps the core from the start through a package `imports` condition rather than an await everywhere, so the library's synchronous APIs, the exporters, the tools and the main process are unchanged.
+- Probe builds use placeholders: only the bundle's elements are read for `requiresKinds`.
+- The app's vitest runs (node and happy-dom) resolve the eager core, so the lazy path is covered by the library's `art-lazy.test.ts` and the e2e runs on the real build.
+
+**Next**
+- Orchestrator: a CHANGELOG line if wanted ("faster start: pictures' engine loads on first use"). Other first-paint candidates seen: the Java project export and upgrade notes in `@msm/exporters`' index (about 27 kB), the Blockbench importer (about 15 kB), `MakeWithAiDialog` imported statically by `DrawButton` (8 kB).

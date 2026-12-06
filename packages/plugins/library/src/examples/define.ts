@@ -4,6 +4,7 @@
  * find.
  */
 import type { BundleContext, ContentBundle, ExampleProject, TargetFacts } from '@msm/plugin-api';
+import { whileProbing, withArt } from '../art/blockloom/core';
 import { kindsOf } from '../content/bundle';
 import { PROBE_CONTEXT } from '../content/probe';
 
@@ -46,8 +47,9 @@ export function defineExample(input: ExampleInput): ExampleProject {
     description: input.description,
     kind: input.kind,
     category: input.category,
-    requiresKinds: kindsOf(build(PROBE_CONTEXT)).sort(),
-    build,
+    requiresKinds: kindsOf(whileProbing(() => build(PROBE_CONTEXT))).sort(),
+    // The core is fetched before the first build in the app (B954); at once elsewhere.
+    build: withArt(build),
   };
   if (input.tags !== undefined) entry.tags = [...input.tags];
   if (input.supports !== undefined) entry.supports = input.supports;

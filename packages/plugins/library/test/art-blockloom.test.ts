@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import {
+  ENGINE_VERSION,
   generate,
   generateItem,
   generateItemMotif,
@@ -49,6 +50,7 @@ import {
   artPixels,
   artPng,
   BLOCKLOOM_ENGINE_VERSION,
+  BLOCKLOOM_ENGINE_VERSIONS,
   BLOCKLOOM_RECIPE_IDS,
   BLOCKLOOM_SHAPE_RECIPE_IDS,
   blockloomDraws,
@@ -414,9 +416,19 @@ describe('looks to Blockloom (ADR 0135 D3, D4)', () => {
 describe('Blockloom, the only drawer (ADR 0135 D3, D8; ADR 0141)', () => {
   const colour: Rgb = [120, 150, 90];
 
+  it("writes out the core's engine versions as the core gives them (B954)", () => {
+    expect(BLOCKLOOM_ENGINE_VERSIONS).toEqual({
+      block: ENGINE_VERSION,
+      itemArt: ITEM_ART_ENGINE_VERSION,
+      skin: SKIN_ENGINE_VERSION,
+      mask: MASK_ENGINE_VERSION,
+      icon: ICON_ENGINE_VERSION,
+    });
+  });
+
   it('names Blockloom and every engine version it draws with in the cache key (ADR 0141 D8)', () => {
     expect(blockPictureCacheKey()).toBe(
-      `blockloom@${BLOCKLOOM_ENGINE_VERSION}+item${ITEM_ART_ENGINE_VERSION}+skin${SKIN_ENGINE_VERSION}+mask${MASK_ENGINE_VERSION}+icon${ICON_ENGINE_VERSION}`,
+      `blockloom@${ENGINE_VERSION}+item${ITEM_ART_ENGINE_VERSION}+skin${SKIN_ENGINE_VERSION}+mask${MASK_ENGINE_VERSION}+icon${ICON_ENGINE_VERSION}`,
     );
   });
 

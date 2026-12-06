@@ -63,6 +63,7 @@ import {
   blockloomDraws,
   DEFAULT_COLOUR,
   hashSeed,
+  loadArt,
   PATTERN_RECIPES,
   PLACEHOLDER_PATTERNS,
   type PlaceholderPattern,
@@ -1117,6 +1118,8 @@ export function createToolExecutor(
       // its slot's placeholder, and the result says so. One picture: the size follows the recipe.
       // The library draws the placeholder itself, of the slot's size (B960).
       const placeholder = !blockloomDraws(drawn, finish);
+      // Blockloom's core is fetched on the first picture (B954).
+      await loadArt();
       const bytes = artFramePngs({
         recipe: drawn,
         colour: main,

@@ -8,7 +8,7 @@
  * keeps alpha exactly and maps the darkest shade to the darkest colour; eight variants draw
  * through Blockloom within ADR 0140 D13's 40 ms. Every picture here is made in code.
  */
-import { generate } from '@blockloom/core';
+import { generate, listModifiers } from '@blockloom/core';
 import { describe, expect, it } from 'vitest';
 import {
   BLOCKLOOM_RECIPE_IDS,
@@ -25,6 +25,7 @@ const {
   applyPalette,
   ART_STYLE_MINOR,
   BLOCKLOOM_FINISHES,
+  BLOCKLOOM_MODIFIER_IDS,
   drawVariants,
   emptyArtStyle,
   familyOf,
@@ -87,6 +88,12 @@ function minPairDistance(knobs: readonly ArtKnobs[]): number {
   }
   return least;
 }
+
+describe('Blockloom effects written out (B954)', () => {
+  it("lists the core's own modifiers, in its order", () => {
+    expect(BLOCKLOOM_MODIFIER_IDS).toEqual(listModifiers().map((modifier) => modifier.id));
+  });
+});
 
 describe('the eight variants (ADR 0140 D2, D5)', () => {
   it('give the same eight knob sets for the same look, page and style', () => {

@@ -9,7 +9,7 @@
  */
 
 import type { TargetFacts } from '@msm/plugin-api';
-import type { WorldRecognition } from '@msm/plugin-library';
+import type { WorldRecognition } from '@msm/plugin-library/world-recognise';
 import type { FlowWorldAnswer, FlowWorldRequest } from './flow-world.worker';
 
 /** Where answers come from: the worker by default. */

@@ -186,17 +186,10 @@ export {
   worldDesignFromPreset,
   worldFlowDesign,
 } from './starters/index';
-/** The recogniser of worlds the Make a world flows wrote before B924 (ADR 0139 D8). */
-export {
-  type DesignLowering,
-  type RecogniseOptions,
-  recogniseWorld,
-  recogniseWorlds,
-  type WorldElement,
-  type WorldFlowTable,
-  type WorldRecognition,
-  worldFlowTable,
-} from './starters/world-recognise';
+
+// The recogniser of worlds the Make a world flows wrote before B924 (ADR 0139 D8) is the subpath
+// `@msm/plugin-library/world-recognise` only (B954): through the index it sat in the app's first
+// paint, where only its worker uses it.
 
 const plugin: Readonly<Plugin> = definePlugin({
   id: 'msm.library',

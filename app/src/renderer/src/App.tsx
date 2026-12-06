@@ -165,7 +165,6 @@ import { modFolder, NewModDialog, NewProjectDialog } from './components/NewProje
 import { PluginExportDialog } from './components/PluginExportDialog';
 import { RenameElementDialog } from './components/RenameElementDialog';
 import { RightDock } from './components/RightDock';
-import { SettingsDialog } from './components/SettingsDialog';
 import { StatusBar } from './components/StatusBar';
 import { StatusToast } from './components/StatusToast';
 import { SETTINGS_CATALOGUE } from './components/settings-catalogue';
@@ -178,10 +177,8 @@ import {
 import { afterMovingGroup, ThingsToFix } from './components/ThingsToFix';
 import { modKey, SearchDoorField, Toolbar, type ToolbarPluginExport } from './components/Toolbar';
 import { NewTextureDialog } from './components/texture-editor/NewTextureDialog';
-import { PictureToTextureDialog } from './components/texture-editor/PictureToTextureDialog';
 import { TextureEditorDialog } from './components/texture-editor/TextureEditorDialog';
 import { UpdateBanner, updateCheckMessage } from './components/UpdateBanner';
-import { UpgradeTargetDialog } from './components/UpgradeTargetDialog';
 import { UsagesDialog } from './components/UsagesDialog';
 import { DialogContent, DialogRoot } from './components/ui/DialogContent';
 import type { UpgradeViewsHost } from './components/upgrade/before-after/host';
@@ -327,6 +324,25 @@ const InstallQuestion = lazy(() => import('./components/plugins/InstallQuestion'
 const NeededPlugins = lazy(() => import('./components/plugins/NeededPlugins'));
 /** The review sheet for a plugin's changes (ADR 0137 D5; B847), loaded when one must be shown. */
 const ChangeSheet = lazy(() => import('./components/plugins/ChangeSheet'));
+
+/** Settings (ADR 0131), loaded when it is opened (B954, first paint). */
+const SettingsDialog = lazy(() =>
+  import('./components/SettingsDialog').then((module) => ({ default: module.SettingsDialog })),
+);
+
+/** Upgrade project target (ADR 0136), loaded when it is opened (B954, first paint). */
+const UpgradeTargetDialog = lazy(() =>
+  import('./components/UpgradeTargetDialog').then((module) => ({
+    default: module.UpgradeTargetDialog,
+  })),
+);
+
+/** Picture to texture (ADR 0048), loaded when it is opened (B954, first paint). */
+const PictureToTextureDialog = lazy(() =>
+  import('./components/texture-editor/PictureToTextureDialog').then((module) => ({
+    default: module.PictureToTextureDialog,
+  })),
+);
 
 /** Try it's view (ADR 0085), a lazy chunk with the simulation and the renderer. */
 const TryItView = lazy(() => import('./tryit/TryItView'));
@@ -5317,142 +5333,144 @@ export function App({
                 />
               )}
               {dialog?.type === 'upgrade-target' && project !== null && target !== null && (
-                <UpgradeTargetDialog
-                  currentTargetId={target.id}
-                  targets={session.availableTargets}
-                  project={project}
-                  problems={snapshot.problems}
-                  report={upgradeReportOf}
-                  loadSaved={loadSavedMoves}
-                  {...(dialog.targetId === undefined ? {} : { initialTargetId: dialog.targetId })}
-                  {...(dialog.savedFolder === undefined
-                    ? {}
-                    : { initialSavedFolder: dialog.savedFolder })}
-                  onCancel={() => {
-                    setPackMoves(null);
-                    setDialog(null);
-                  }}
-                  onShow={(elementId, path) => {
-                    setDialog(null);
-                    navigateTo(elementId as ResourceLocation, path ?? null, null);
-                  }}
-                  onFix={fixProblem}
-                  extras={(targetId, move, { choose }) => ({
-                    ...(move.inverted === undefined
+                <Suspense fallback={null}>
+                  <UpgradeTargetDialog
+                    currentTargetId={target.id}
+                    targets={session.availableTargets}
+                    project={project}
+                    problems={snapshot.problems}
+                    report={upgradeReportOf}
+                    loadSaved={loadSavedMoves}
+                    {...(dialog.targetId === undefined ? {} : { initialTargetId: dialog.targetId })}
+                    {...(dialog.savedFolder === undefined
+                      ? {}
+                      : { initialSavedFolder: dialog.savedFolder })}
+                    onCancel={() => {
+                      setPackMoves(null);
+                      setDialog(null);
+                    }}
+                    onShow={(elementId, path) => {
+                      setDialog(null);
+                      navigateTo(elementId as ResourceLocation, path ?? null, null);
+                    }}
+                    onFix={fixProblem}
+                    extras={(targetId, move, { choose }) => ({
+                      ...(move.inverted === undefined
+                        ? {}
+                        : {
+                            lead: (
+                              <Suspense fallback={null}>
+                                <UpgradeMoveBackLead
+                                  inverted={move.inverted}
+                                  fromVersion={target.mcVersion}
+                                />
+                              </Suspense>
+                            ),
+                          }),
+                      after: (
+                        <Suspense fallback={null}>
+                          <UpgradeVanillaFiles
+                            host={upgradeViewsHost}
+                            project={project}
+                            move={move}
+                          />
+                          <UpgradeJavaProject
+                            host={upgradeViewsHost}
+                            move={move}
+                            scanJavaProject={bridge.exports.scanJavaProject}
+                            saveFile={bridge.dialogs.saveFile}
+                          />
+                          {move.inverted === undefined && (
+                            <UpgradeModpackMods
+                              key={targetId}
+                              modpacks={bridge.modpacks}
+                              projectRoot={snapshot.root}
+                              from={{ targetId: target.id, mcVersion: target.mcVersion }}
+                              to={{
+                                targetId,
+                                mcVersion:
+                                  session.availableTargets.find((entry) => entry.id === targetId)
+                                    ?.mcVersion ?? targetId,
+                              }}
+                              onMovesChange={(moves) => onPackMoves(targetId, moves)}
+                            />
+                          )}
+                          <UpgradeOtherVersions
+                            currentTargetId={target.id}
+                            targets={session.availableTargets}
+                            chosenId={targetId}
+                            project={project}
+                            report={upgradeReportOf}
+                            onOpen={choose}
+                          />
+                        </Suspense>
+                      ),
+                      doneExtra: (item) => (
+                        <Suspense fallback={null}>
+                          <UpgradeBeforeAfter
+                            host={upgradeViewsHost}
+                            project={project}
+                            move={move}
+                            item={item}
+                          />
+                        </Suspense>
+                      ),
+                    })}
+                    {...(aiController === null
                       ? {}
                       : {
-                          lead: (
-                            <Suspense fallback={null}>
-                              <UpgradeMoveBackLead
-                                inverted={move.inverted}
-                                fromVersion={target.mcVersion}
-                              />
-                            </Suspense>
-                          ),
-                        }),
-                    after: (
-                      <Suspense fallback={null}>
-                        <UpgradeVanillaFiles
-                          host={upgradeViewsHost}
-                          project={project}
-                          move={move}
-                        />
-                        <UpgradeJavaProject
-                          host={upgradeViewsHost}
-                          move={move}
-                          scanJavaProject={bridge.exports.scanJavaProject}
-                          saveFile={bridge.dialogs.saveFile}
-                        />
-                        {move.inverted === undefined && (
-                          <UpgradeModpackMods
-                            key={targetId}
-                            modpacks={bridge.modpacks}
-                            projectRoot={snapshot.root}
-                            from={{ targetId: target.id, mcVersion: target.mcVersion }}
-                            to={{
-                              targetId,
-                              mcVersion:
-                                session.availableTargets.find((entry) => entry.id === targetId)
-                                  ?.mcVersion ?? targetId,
-                            }}
-                            onMovesChange={(moves) => onPackMoves(targetId, moves)}
-                          />
-                        )}
-                        <UpgradeOtherVersions
-                          currentTargetId={target.id}
-                          targets={session.availableTargets}
-                          chosenId={targetId}
-                          project={project}
-                          report={upgradeReportOf}
-                          onOpen={choose}
-                        />
-                      </Suspense>
-                    ),
-                    doneExtra: (item) => (
-                      <Suspense fallback={null}>
-                        <UpgradeBeforeAfter
-                          host={upgradeViewsHost}
-                          project={project}
-                          move={move}
-                          item={item}
-                        />
-                      </Suspense>
-                    ),
-                  })}
-                  {...(aiController === null
-                    ? {}
-                    : {
-                        onAsk: (problem: Problem) => {
-                          setDialog(null);
-                          explainWithAi(problem);
-                        },
-                      })}
-                  shownReport={(targetId, move) => {
-                    const packs = packMovesFor(targetId);
-                    return packs === null
-                      ? move.report
-                      : packs.module.withModpackItems(move.report, packs.moves);
-                  }}
-                  onMove={(targetId, move) => {
-                    const packs = packMovesFor(targetId);
-                    setPackMoves(null);
-                    setDialog(null);
-                    const mcVersion =
-                      session.availableTargets.find((entry) => entry.id === targetId)?.mcVersion ??
-                      targetId;
-                    session
-                      .upgradeTarget(
-                        targetId,
-                        move.migration,
-                        packs === null
-                          ? { upgradeReport: move.report }
-                          : {
-                              upgradeReport: packs.module.withModpackItems(
-                                move.report,
-                                packs.moves,
-                              ),
-                              effects: packs.module.modpackRepinEffects(packs.moves),
-                            },
-                      )
-                      .then(
-                        (outcome) => {
-                          setMessage({
-                            kind: outcome.saveError === undefined ? 'info' : 'error',
-                            text:
-                              outcome.saveError === undefined
-                                ? `Your mod now uses Minecraft ${mcVersion}.`
-                                : `Your mod now uses Minecraft ${mcVersion}, but the copy of it as it was could not be kept: ${outcome.saveError}`,
-                          });
-                          void refreshMinecraftStatus();
-                        },
-                        (error: unknown) =>
-                          setMessage({
-                            kind: 'error',
-                            text: `Could not move your mod to Minecraft ${mcVersion}: ${messageOf(error)}`,
-                          }),
-                      );
-                  }}
-                />
+                          onAsk: (problem: Problem) => {
+                            setDialog(null);
+                            explainWithAi(problem);
+                          },
+                        })}
+                    shownReport={(targetId, move) => {
+                      const packs = packMovesFor(targetId);
+                      return packs === null
+                        ? move.report
+                        : packs.module.withModpackItems(move.report, packs.moves);
+                    }}
+                    onMove={(targetId, move) => {
+                      const packs = packMovesFor(targetId);
+                      setPackMoves(null);
+                      setDialog(null);
+                      const mcVersion =
+                        session.availableTargets.find((entry) => entry.id === targetId)
+                          ?.mcVersion ?? targetId;
+                      session
+                        .upgradeTarget(
+                          targetId,
+                          move.migration,
+                          packs === null
+                            ? { upgradeReport: move.report }
+                            : {
+                                upgradeReport: packs.module.withModpackItems(
+                                  move.report,
+                                  packs.moves,
+                                ),
+                                effects: packs.module.modpackRepinEffects(packs.moves),
+                              },
+                        )
+                        .then(
+                          (outcome) => {
+                            setMessage({
+                              kind: outcome.saveError === undefined ? 'info' : 'error',
+                              text:
+                                outcome.saveError === undefined
+                                  ? `Your mod now uses Minecraft ${mcVersion}.`
+                                  : `Your mod now uses Minecraft ${mcVersion}, but the copy of it as it was could not be kept: ${outcome.saveError}`,
+                            });
+                            void refreshMinecraftStatus();
+                          },
+                          (error: unknown) =>
+                            setMessage({
+                              kind: 'error',
+                              text: `Could not move your mod to Minecraft ${mcVersion}: ${messageOf(error)}`,
+                            }),
+                        );
+                    }}
+                  />
+                </Suspense>
               )}
               {dialog?.type === 'examples' && (
                 <ExamplesDialog
@@ -5623,45 +5641,47 @@ export function App({
                 />
               )}
               {dialog?.type === 'picture' && (
-                <PictureToTextureDialog
-                  namespace={dialog.namespace}
-                  existing={
-                    project?.namespaces
-                      .find((entry) => entry.name === dialog.namespace)
-                      ?.assets.map((asset) => asset.path) ?? []
-                  }
-                  pickPictures={async () => {
-                    const files = await bridge.dialogs.pickFiles({
-                      title: 'Choose pictures',
-                      filters: [
-                        {
-                          name: 'Pictures',
-                          extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'],
-                        },
-                      ],
-                    });
-                    return files.map((file) => ({ name: file.name, data: file.data }));
-                  }}
-                  {...(dialog.pictures === undefined ? {} : { initialPictures: dialog.pictures })}
-                  onAdd={async ({ path, bytes }) => {
-                    await addNewTexture(dialog.namespace, path, bytes);
-                    setMessage({
-                      kind: 'info',
-                      text: `Added ${dialog.namespace}:${path}. Undo removes it.`,
-                    });
-                  }}
-                  onPaint={({ path, bytes, kind }) =>
-                    setDialog({
-                      type: 'paint',
-                      namespace: dialog.namespace,
-                      path,
-                      bytes,
-                      size: { width: kind.width, height: kind.height },
-                      isNew: true,
-                    })
-                  }
-                  onClose={() => setDialog(null)}
-                />
+                <Suspense fallback={null}>
+                  <PictureToTextureDialog
+                    namespace={dialog.namespace}
+                    existing={
+                      project?.namespaces
+                        .find((entry) => entry.name === dialog.namespace)
+                        ?.assets.map((asset) => asset.path) ?? []
+                    }
+                    pickPictures={async () => {
+                      const files = await bridge.dialogs.pickFiles({
+                        title: 'Choose pictures',
+                        filters: [
+                          {
+                            name: 'Pictures',
+                            extensions: ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'],
+                          },
+                        ],
+                      });
+                      return files.map((file) => ({ name: file.name, data: file.data }));
+                    }}
+                    {...(dialog.pictures === undefined ? {} : { initialPictures: dialog.pictures })}
+                    onAdd={async ({ path, bytes }) => {
+                      await addNewTexture(dialog.namespace, path, bytes);
+                      setMessage({
+                        kind: 'info',
+                        text: `Added ${dialog.namespace}:${path}. Undo removes it.`,
+                      });
+                    }}
+                    onPaint={({ path, bytes, kind }) =>
+                      setDialog({
+                        type: 'paint',
+                        namespace: dialog.namespace,
+                        path,
+                        bytes,
+                        size: { width: kind.width, height: kind.height },
+                        isNew: true,
+                      })
+                    }
+                    onClose={() => setDialog(null)}
+                  />
+                </Suspense>
               )}
               {dialog?.type === 'new-texture' && (
                 <NewTextureDialog
@@ -6125,50 +6145,52 @@ export function App({
               />
               {/* Last, so it opens over any dialog above, which stays as it was (ADR 0131 D5). */}
               {settings !== null && (
-                <SettingsDialog
-                  focus={settings.focus}
-                  focusSetting={settings.focusSetting}
-                  mcVersion={mcVersion ?? 'unknown'}
-                  status={minecraft.status}
-                  progress={minecraft.progress}
-                  load={loadSettings}
-                  save={saveSettings}
-                  browse={browseMinecraft}
-                  extract={extractAssets}
-                  onClose={() => setSettings(null)}
-                  onCloseAutoFocus={(event) => {
-                    // Back to the control that opened Settings; when that is gone (a picker that
-                    // closed itself), to the dialog under it.
-                    const back = settingsReturn.current;
-                    settingsReturn.current = null;
-                    const under = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')]
-                      .filter((element) => element.dataset.testid !== 'settings-dialog')
-                      .at(-1);
-                    const target = back?.isConnected === true ? back : under;
-                    if (target === undefined) return;
-                    event.preventDefault();
-                    target.focus();
-                  }}
-                  locations={locationList === null ? null : installTargets}
-                  selectedId={selectedTargetId}
-                  onSelectTarget={(id) => void chooseInstallTarget(id)}
-                  targetMissing={minecraft.status?.targetMissing ?? false}
-                  jarSource={jarSource}
-                  manualRoots={manualRoots}
-                  onAddLauncherRoot={addLauncherRoot}
-                  onRemoveLauncherRoot={removeLauncherRoot}
-                  plugins={pluginStatesWithNotes}
-                  onOpenPluginsFolder={bridge.plugins?.openFolder}
-                  pluginsPlatform={bridge.plugins}
-                  pluginRegistry={pluginRegistry}
-                  projectRoot={snapshot.root}
-                  ai={bridge.ai}
-                  onAiChanged={() => void aiController?.refresh()}
-                  aiConversationModel={aiConversationModel}
-                  aiPictures={bridge.aiPictures}
-                  onAiPicturesChanged={() => aiPicturesHost?.refresh()}
-                  worldBackups={bridge.worldBackups}
-                />
+                <Suspense fallback={null}>
+                  <SettingsDialog
+                    focus={settings.focus}
+                    focusSetting={settings.focusSetting}
+                    mcVersion={mcVersion ?? 'unknown'}
+                    status={minecraft.status}
+                    progress={minecraft.progress}
+                    load={loadSettings}
+                    save={saveSettings}
+                    browse={browseMinecraft}
+                    extract={extractAssets}
+                    onClose={() => setSettings(null)}
+                    onCloseAutoFocus={(event) => {
+                      // Back to the control that opened Settings; when that is gone (a picker that
+                      // closed itself), to the dialog under it.
+                      const back = settingsReturn.current;
+                      settingsReturn.current = null;
+                      const under = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')]
+                        .filter((element) => element.dataset.testid !== 'settings-dialog')
+                        .at(-1);
+                      const target = back?.isConnected === true ? back : under;
+                      if (target === undefined) return;
+                      event.preventDefault();
+                      target.focus();
+                    }}
+                    locations={locationList === null ? null : installTargets}
+                    selectedId={selectedTargetId}
+                    onSelectTarget={(id) => void chooseInstallTarget(id)}
+                    targetMissing={minecraft.status?.targetMissing ?? false}
+                    jarSource={jarSource}
+                    manualRoots={manualRoots}
+                    onAddLauncherRoot={addLauncherRoot}
+                    onRemoveLauncherRoot={removeLauncherRoot}
+                    plugins={pluginStatesWithNotes}
+                    onOpenPluginsFolder={bridge.plugins?.openFolder}
+                    pluginsPlatform={bridge.plugins}
+                    pluginRegistry={pluginRegistry}
+                    projectRoot={snapshot.root}
+                    ai={bridge.ai}
+                    onAiChanged={() => void aiController?.refresh()}
+                    aiConversationModel={aiConversationModel}
+                    aiPictures={bridge.aiPictures}
+                    onAiPicturesChanged={() => aiPicturesHost?.refresh()}
+                    worldBackups={bridge.worldBackups}
+                  />
+                </Suspense>
               )}
               {pluginReview !== null && (
                 <Suspense fallback={null}>

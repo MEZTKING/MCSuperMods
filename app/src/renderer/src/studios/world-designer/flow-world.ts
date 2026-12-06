@@ -32,7 +32,8 @@ import {
   stableStringify,
 } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
-import { libraryStarters, type WorldElement, type WorldRecognition } from '@msm/plugin-library';
+import { libraryStarters } from '@msm/plugin-library';
+import type { WorldElement, WorldRecognition } from '@msm/plugin-library/world-recognise';
 import type { FlowWorldRequest } from './flow-world.worker';
 import { recogniseInWorker } from './flow-world-client';
 import { handOffKinds } from './hand-off-files';

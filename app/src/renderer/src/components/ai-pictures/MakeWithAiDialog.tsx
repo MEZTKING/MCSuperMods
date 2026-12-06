@@ -29,6 +29,7 @@
  * @packageDocumentation
  */
 
+import { loadArt } from '@msm/plugin-library';
 import { Sparkles } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -203,8 +204,9 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
       setReference(null);
       return;
     }
-    void import('./reference')
-      .then(({ drawnReference }) => drawnReference(slot, colour))
+    // Blockloom's core is fetched with the drawing code (B954).
+    void Promise.all([import('./reference'), loadArt()])
+      .then(([{ drawnReference }]) => drawnReference(slot, colour))
       .then(
         (drawn) => {
           if (live) setReference(drawn);

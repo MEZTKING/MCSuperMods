@@ -11,6 +11,7 @@ import type {
   StarterParameter,
   TargetFacts,
 } from '@msm/plugin-api';
+import { whileProbing, withArt } from '../art/blockloom/core';
 import { kindsOf } from '../content/bundle';
 import { PROBE_CONTEXT } from '../content/probe';
 import { hasFabric } from '../content/supports';
@@ -316,9 +317,11 @@ function starter(
     probeValues?: readonly Readonly<Record<string, Json>>[];
   } = {},
 ): ProjectStarter {
-  const kinds = new Set(kindsOf(build(PROBE_CONTEXT)));
+  const kinds = new Set(kindsOf(whileProbing(() => build(PROBE_CONTEXT))));
   for (const values of options.probeValues ?? []) {
-    for (const kind of kindsOf(build({ ...PROBE_CONTEXT, values }))) kinds.add(kind);
+    for (const kind of kindsOf(whileProbing(() => build({ ...PROBE_CONTEXT, values })))) {
+      kinds.add(kind);
+    }
   }
   const entry: ProjectStarter = {
     id,
@@ -327,7 +330,8 @@ function starter(
     category,
     layers,
     requiresKinds: [...kinds].sort(),
-    build,
+    // The core is fetched before the first build in the app (B954); at once elsewhere.
+    build: withArt(build),
   };
   if (options.parameters !== undefined) {
     entry.parameters = options.parameters.map((parameter) => structuredClone(parameter));

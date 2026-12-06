@@ -199,9 +199,13 @@ async function finishSetUp(harness: Harness): Promise<void> {
   act(() => useUiStore.getState().setMinecraftStatus(harness.status()));
 }
 
-/** Closes Settings with its close button and waits until it is gone. */
+/**
+ * Closes Settings with Escape and waits until it is gone. Settings is a lazy chunk (B954): it
+ * takes the keyboard once it holds the focus, so the key waits for that, as a person would.
+ */
 async function closeSettings(): Promise<void> {
   const settings = screen.getByTestId('settings-dialog');
+  await waitFor(() => expect(settings.contains(document.activeElement)).toBe(true));
   await userEvent.setup().keyboard('{Escape}');
   await waitFor(() => expect(settings.isConnected).toBe(false));
 }

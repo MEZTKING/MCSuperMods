@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
  * shares its worker's modules (`isolate: false`, about a third of the package's time is import).
  * A new file with `vi.mock`, `vi.stubGlobal` or the like belongs in this list.
  */
-const ISOLATED = ['test/drawn-art.test.ts'];
+const ISOLATED = ['test/drawn-art.test.ts', 'test/art-lazy.test.ts'];
 
 export default defineConfig({
   test: {

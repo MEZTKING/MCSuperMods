@@ -10,6 +10,7 @@
  */
 
 import { DEFAULT_COLOUR, encodePng, placeholderPixels, placeholderSize } from '../assets/png';
+import { isProbing } from './blockloom/core';
 import { blockloomDrawing, blockloomDrawingNote } from './blockloom/style';
 import type { ArtLook, ArtPixels, ArtRecipeEntry } from './info';
 import { artRecipe } from './table';
@@ -56,6 +57,9 @@ export function artPixels(look: ArtLook): ArtPixels {
   const entry = artRecipe(look.recipe);
   const { width, height, frames } = entry.info;
   const colour = look.colour ?? DEFAULT_COLOUR;
+  // Working out a starter's or example's kinds draws nothing (B954): the placeholder stands in.
+  if (isProbing())
+    return { width, height, frames, data: placeholderStrip(entry, colour, look.accent) };
   // ADR 0135 D3, ADR 0141 D3, B950: Blockloom draws the block faces it has a material for and
   // the items, plants, layers, masks, icon and particles of core 1.17.0.
   const drawn = blockloomDrawing({

@@ -31,6 +31,8 @@ export type LookDrawer = (look: ArtLook) => Promise<Uint8Array>;
 /** The library's drawer, loaded on first use. */
 export const libraryLookDrawer: LookDrawer = async (look) => {
   const library = await import('@msm/plugin-library');
+  // Blockloom's core is fetched on the first picture (B954).
+  await library.loadArt();
   return library.artLookPng(look);
 };
 

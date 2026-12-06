@@ -15,7 +15,7 @@
 
 import type { Element, Project } from '@msm/core';
 import type { OutputFile, TargetFacts } from '@msm/plugin-api';
-import type { WorldRecognition } from '@msm/plugin-library';
+import type { WorldRecognition } from '@msm/plugin-library/world-recognise';
 import { type KeyboardEvent, useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { useStructureStudioHost } from '../structures/host';

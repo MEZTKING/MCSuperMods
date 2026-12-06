@@ -13,30 +13,21 @@
  * @packageDocumentation
  */
 
-import {
-  ENGINE_VERSION,
-  FACE_VARIANTS,
-  type FaceVariant,
-  type Finish,
-  type GenerateOptions,
-  generate,
-  getMaterial,
-  ICON_ENGINE_VERSION,
-  ITEM_ART_ENGINE_VERSION,
-  listMaterials,
-  MASK_ENGINE_VERSION,
-  type MaterialRecipe,
-  type ParsedPrompt,
-  type PromptColor,
-  parsePrompt,
-  type ResolvedRecipe,
-  SKIN_ENGINE_VERSION,
+import type {
+  FaceVariant,
+  Finish,
+  GenerateOptions,
+  MaterialRecipe,
+  ParsedPrompt,
+  PromptColor,
+  ResolvedRecipe,
 } from '@blockloom/core';
 import type { Rgb } from '../../assets/png';
 import { colourDistance } from '../colour';
 import { ART_RECIPE_IDS, type ArtDetail, type ArtRecipeId } from '../info';
 import { applyPalette, normalisePalette } from '../taste/palette';
 import type { ArtKnobs, ArtPalette, BlockloomKnobs } from '../taste/types';
+import { blockloomCore } from './core';
 import {
   type BlockloomShapeKind,
   blockloomDrawsShape,
@@ -47,10 +38,30 @@ import {
 } from './shapes';
 
 /**
+ * The engine versions of the vendored `@blockloom/core` 1.17.0 (block, item art, skin, mask
+ * and icon), written out so that a picture cache key needs no core (B954, the core is fetched
+ * on first use in the app); `art-blockloom.test.ts` pins them to the core's own exports, so a
+ * re-vendored core that changes one fails there until it is updated here.
+ */
+export const BLOCKLOOM_ENGINE_VERSIONS: Readonly<{
+  block: string;
+  itemArt: string;
+  skin: string;
+  mask: string;
+  icon: string;
+}> = Object.freeze({
+  block: '2.0.0',
+  itemArt: '1.2.0',
+  skin: '1.0.0',
+  mask: '1.0.0',
+  icon: '1.0.0',
+});
+
+/**
  * The block engine version of the vendored `@blockloom/core`: the same inputs draw the same
  * pixels.
  */
-export const BLOCKLOOM_ENGINE_VERSION: string = ENGINE_VERSION;
+export const BLOCKLOOM_ENGINE_VERSION: string = BLOCKLOOM_ENGINE_VERSIONS.block;
 
 /**
  * The part of a picture cache key that names who draws (ADR 0141 D8): `blockloom@<block engine
@@ -58,7 +69,8 @@ export const BLOCKLOOM_ENGINE_VERSION: string = ENGINE_VERSION;
  * each, so a cached picture is redrawn when any engine that draws a slot changes.
  */
 export function blockPictureCacheKey(): string {
-  return `blockloom@${BLOCKLOOM_ENGINE_VERSION}+item${ITEM_ART_ENGINE_VERSION}+skin${SKIN_ENGINE_VERSION}+mask${MASK_ENGINE_VERSION}+icon${ICON_ENGINE_VERSION}`;
+  const { block, itemArt, skin, mask, icon } = BLOCKLOOM_ENGINE_VERSIONS;
+  return `blockloom@${block}+item${itemArt}+skin${skin}+mask${mask}+icon${icon}`;
 }
 
 /** How a recipe is drawn in the Blockloom style. */
@@ -164,12 +176,12 @@ export function blockloomDraws(recipe: string, finish?: string): boolean {
 
 /** Blockloom's materials (96 in core 1.17.0), as `listMaterials` gives them. */
 export function blockloomMaterials(): MaterialRecipe[] {
-  return listMaterials();
+  return blockloomCore().listMaterials();
 }
 
 /** A description read by Blockloom's parser: the material, effects and colour it names. */
 export function parseBlockDescription(text: string): ParsedPrompt {
-  return parsePrompt(text);
+  return blockloomCore().parsePrompt(text);
 }
 
 const FINISH_OF_DETAIL: Readonly<Record<ArtDetail, Finish>> = Object.freeze({
@@ -217,11 +229,34 @@ const GREY_SATURATION = 0.12;
 export function colourTint(colour: Rgb, material: string): PromptColor | undefined {
   const own = hsl(colour);
   if (own.s < GREY_SATURATION) return undefined;
-  const base = hsl(rgbOfHex(getMaterial(material).base));
+  const base = hsl(rgbOfHex(blockloomCore().getMaterial(material).base));
   return { hue: own.h, sat: own.s, light: own.l - base.l };
 }
 
-const ORES = listMaterials().filter((entry) => entry.type === 'ore');
+let materialsByType: {
+  ores: MaterialRecipe[];
+  metals: MaterialRecipe[];
+  greyMetals: MaterialRecipe[];
+} | null = null;
+
+/** The core's ores, metal blocks and grey metal blocks (iron and netherite), read once. */
+function materialsOfType(): {
+  ores: MaterialRecipe[];
+  metals: MaterialRecipe[];
+  greyMetals: MaterialRecipe[];
+} {
+  if (materialsByType === null) {
+    const all = blockloomCore().listMaterials();
+    const metals = all.filter((entry) => entry.type === 'metal');
+    materialsByType = {
+      ores: all.filter((entry) => entry.type === 'ore'),
+      metals,
+      // The metal blocks without a colour of their own, for a grey.
+      greyMetals: metals.filter((entry) => hsl(rgbOfHex(entry.base)).s < GREY_SATURATION),
+    };
+  }
+  return materialsByType;
+}
 
 /**
  * The ore whose vein colour is nearest `colour`: its veins and shape draw the ore; in stone, or
@@ -230,7 +265,7 @@ const ORES = listMaterials().filter((entry) => entry.type === 'ore');
 export function nearestOre(colour: Rgb, host: 'stone' | 'deepslate' = 'stone'): string {
   let best = host === 'deepslate' ? 'deepslate_gold_ore' : 'gold_ore';
   let distance = Number.POSITIVE_INFINITY;
-  for (const entry of ORES) {
+  for (const entry of materialsOfType().ores) {
     if ((entry.host === 'deepslate') !== (host === 'deepslate')) continue;
     const d = colourDistance(colour, rgbOfHex(entry.accent ?? '#b8e264'));
     if (d < distance) {
@@ -241,13 +276,6 @@ export function nearestOre(colour: Rgb, host: 'stone' | 'deepslate' = 'stone'): 
   return best;
 }
 
-const METAL_BLOCKS = listMaterials().filter((entry) => entry.type === 'metal');
-
-/** The metal blocks without a colour of their own (iron and netherite), for a grey. */
-const GREY_METAL_BLOCKS = METAL_BLOCKS.filter(
-  (entry) => hsl(rgbOfHex(entry.base)).s < GREY_SATURATION,
-);
-
 /**
  * The metal block whose colour is nearest `colour` (ADR 0141 D4): a grey picks the nearer of
  * the grey ones (iron, netherite), so a grey storage block never turns blue.
@@ -256,7 +284,8 @@ export function nearestStorageBlock(colour: Rgb): string {
   const grey = hsl(colour).s < GREY_SATURATION;
   let best = 'iron_block';
   let distance = Number.POSITIVE_INFINITY;
-  for (const entry of grey ? GREY_METAL_BLOCKS : METAL_BLOCKS) {
+  const { metals, greyMetals } = materialsOfType();
+  for (const entry of grey ? greyMetals : metals) {
     const d = colourDistance(colour, rgbOfHex(entry.base));
     if (d < distance) {
       distance = d;
@@ -274,7 +303,7 @@ function tintOf(
 ): PromptColor | undefined {
   const tint = colourTint(colour, material);
   if (tint === undefined || lightest === undefined) return tint;
-  const base = hsl(rgbOfHex(getMaterial(material).base)).l;
+  const base = hsl(rgbOfHex(blockloomCore().getMaterial(material).base)).l;
   return { ...tint, light: Math.min(base + (tint.light ?? 0), lightest) - base };
 }
 
@@ -350,7 +379,7 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
   const recipe = BLOCKLOOM_RECIPES[look.recipe as ArtRecipeId];
   if (recipe === undefined) return undefined;
   const prompt = look.description?.trim() ?? '';
-  const words = prompt === '' ? undefined : parsePrompt(prompt);
+  const words = prompt === '' ? undefined : blockloomCore().parsePrompt(prompt);
   const finish = FINISH_OF_DETAIL[look.detail ?? 'normal'] ?? 'balanced';
   const seed =
     ((Math.trunc(blockloomKnobsOf(look)?.seed ?? look.seed ?? 0) >>> 0) % 999_999_999) + 1;
@@ -498,7 +527,7 @@ function drawnWith(
   palette: ArtPalette | undefined,
   knobbed: boolean,
 ): BlockloomFaceDrawing {
-  const drawn = generate(options);
+  const drawn = blockloomCore().generate(options);
   const data = new Uint8Array(drawn.rgba.buffer, drawn.rgba.byteOffset, drawn.rgba.byteLength);
   return {
     kind: 'face',
@@ -756,7 +785,7 @@ export function readBlockloomNote(text: string): BlockloomNote | BlockloomShapeN
   const palette = readNotePalette(value.palette);
   const variant =
     typeof value.variant === 'string' &&
-    (FACE_VARIANTS as readonly string[]).includes(value.variant)
+    (blockloomCore().FACE_VARIANTS as readonly string[]).includes(value.variant)
       ? (value.variant as FaceVariant)
       : undefined;
   return {

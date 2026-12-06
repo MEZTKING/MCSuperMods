@@ -3,6 +3,8 @@
  * pictures made in code here: a picture with the fault is caught and one without it passes.
  * None comes from a Minecraft texture.
  */
+
+import * as qualitySubpath from '@msm/plugin-library/quality';
 import { describe, expect, it } from 'vitest';
 import { oklchToRgb } from '../src/art/colour';
 import { clusteredField } from '../src/art/noise';
@@ -16,7 +18,6 @@ import {
   tintCheck,
   valueCheck,
 } from '../src/art/quality/index';
-import { minecraftArt } from '../src/index';
 
 type Shade = readonly [number, number, number, number?];
 
@@ -196,7 +197,7 @@ describe('the checks together', () => {
     expect(face.speckle.share).toBe(1);
     expect(face.values.levels).toBe(2);
     expect(face.seam.score).toBe(1);
-    expect(minecraftArt.quality.measureFace).toBe(measureFace);
+    expect(qualitySubpath.measureFace).toBe(measureFace);
   });
 
   it('runs each check in under 0.2 ms on a 16 by 16 picture (median of 100)', () => {

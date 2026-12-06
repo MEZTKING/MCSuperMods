@@ -15,6 +15,7 @@
  * @packageDocumentation
  */
 
+import { loadArt } from '@msm/plugin-library';
 import { Palette } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import type { AiPictureStyle } from '../../../../shared/ai-pictures';
@@ -43,14 +44,14 @@ let dialogModule: Promise<typeof import('./DrawPictureDialog')> | null = null;
 let loadedDialog: typeof import('./DrawPictureDialog') | null = null;
 
 /**
- * Loads the Draw dialog's chunk once. The button starts it when the pointer or the focus
- * reaches it, so the eight variants are drawn at once on the click (ADR 0140 D13); a failed
- * load is tried again on the next use.
+ * Loads the Draw dialog's chunk and Blockloom's core (fetched on first use, B954) once. The
+ * button starts both when the pointer or the focus reaches it, so the eight variants are drawn
+ * at once on the click (ADR 0140 D13); a failed load is tried again on the next use.
  */
 export function loadDrawPictureDialog(): Promise<typeof import('./DrawPictureDialog')> {
   if (dialogModule === null) {
-    dialogModule = import('./DrawPictureDialog').then(
-      (module) => {
+    dialogModule = Promise.all([import('./DrawPictureDialog'), loadArt()]).then(
+      ([module]) => {
         loadedDialog = module;
         return module;
       },

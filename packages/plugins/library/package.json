@@ -12,6 +12,17 @@
     "./world-recognise": {
       "types": "./src/starters/world-recognise.ts",
       "default": "./src/starters/world-recognise.ts"
+    },
+    "./quality": {
+      "types": "./src/art/quality/index.ts",
+      "default": "./src/art/quality/index.ts"
+    }
+  },
+  "imports": {
+    "#blockloom-core": {
+      "types": "./src/art/blockloom/core-eager.ts",
+      "browser": "./src/art/blockloom/core-lazy.ts",
+      "default": "./src/art/blockloom/core-eager.ts"
     }
   },
   "scripts": {

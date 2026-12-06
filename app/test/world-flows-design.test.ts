@@ -34,19 +34,21 @@ import type {
 import datapackPlugin from '@msm/plugin-datapack';
 import {
   libraryStarters,
-  recogniseWorld,
-  recogniseWorlds,
   WORLD_DESIGN_KIND,
   WORLD_DESIGN_PRESETS,
   WORLD_DESIGNER_FLOW_ID,
   WORLD_FLOW_IDS,
-  type WorldElement,
   type WorldFlowId,
   worldDesignFromPreset,
   worldExamples,
   worldFlowDesign,
-  worldFlowTable,
 } from '@msm/plugin-library';
+import {
+  recogniseWorld,
+  recogniseWorlds,
+  type WorldElement,
+  worldFlowTable,
+} from '@msm/plugin-library/world-recognise';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import worldgenPlugin, {
   isFlowPreset,

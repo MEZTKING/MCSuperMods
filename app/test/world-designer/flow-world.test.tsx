@@ -29,12 +29,8 @@ import {
   stableStringify,
 } from '@msm/core';
 import type { ContentBundle, Target, TargetFacts } from '@msm/plugin-api';
-import {
-  libraryStarters,
-  recogniseWorld,
-  WORLD_FLOW_IDS,
-  worldFlowTable,
-} from '@msm/plugin-library';
+import { libraryStarters, WORLD_FLOW_IDS } from '@msm/plugin-library';
+import { recogniseWorld, worldFlowTable } from '@msm/plugin-library/world-recognise';
 import { lowerWorldDesign } from '@msm/plugin-worldgen';
 import { builtInTargets } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';

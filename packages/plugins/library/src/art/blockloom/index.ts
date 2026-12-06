@@ -7,6 +7,8 @@
  * @packageDocumentation
  */
 
+/** The core fetched on first use in the app (B954; `core.ts`). */
+export { artLoaded, loadArt } from './core';
 export {
   BLOCKLOOM_PAINTING_SCENE,
   BLOCKLOOM_SHAPE_RECIPE_IDS,
@@ -22,6 +24,7 @@ export {
 } from './shapes';
 export {
   BLOCKLOOM_ENGINE_VERSION,
+  BLOCKLOOM_ENGINE_VERSIONS,
   BLOCKLOOM_RECIPE_IDS,
   type BlockloomDrawing,
   type BlockloomFaceDrawing,

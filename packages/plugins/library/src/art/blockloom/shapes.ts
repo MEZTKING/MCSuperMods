@@ -15,20 +15,13 @@
  * @packageDocumentation
  */
 
-import {
-  generate,
-  generateMask,
-  generatePainting,
-  generateSkin,
-  type MaskTarget,
-  type PaintingScene,
-  type SkinLayoutName,
-} from '@blockloom/core';
+import type { MaskTarget, PaintingScene, SkinLayoutName } from '@blockloom/core';
 import type { Rgb } from '../../assets/png';
 import type { ArtRecipeId } from '../info';
 import { generateRamp } from '../ramp';
 import { PATTERN_MASK_GREY, TRIM_KEY_GREY, trimKeyColours } from '../recipes';
 import type { BlockloomKnobs } from '../taste/types';
+import { blockloomCore, isProbing } from './core';
 
 /** The core's family a picture slot is drawn by. */
 export type BlockloomShapeKind = 'item' | 'plant' | 'skin' | 'mask' | 'icon' | 'particle';
@@ -355,12 +348,13 @@ export interface ShapeDrawing {
 export function drawShapeCall(call: ShapeCall): ShapeDrawing {
   // The options are the core's own, as `shapeCall` made them (or a note kept them).
   const options = call.options as never;
+  const core = blockloomCore();
   const drawn =
     call.kind === 'skin'
-      ? generateSkin(options)
+      ? core.generateSkin(options)
       : call.kind === 'mask'
-        ? generateMask(options)
-        : generate(options as Parameters<typeof generate>[0]);
+        ? core.generateMask(options)
+        : core.generate(options as Parameters<typeof core.generate>[0]);
   const frames = 'frames' in drawn && typeof drawn.frames === 'number' ? drawn.frames : 1;
   return {
     data: new Uint8Array(drawn.rgba.buffer, drawn.rgba.byteOffset, drawn.rgba.byteLength),
@@ -387,8 +381,10 @@ export function blockloomPaintingPixels(
 ): Uint8Array | undefined {
   const fits = (blocks: number): boolean => Number.isInteger(blocks) && blocks >= 1 && blocks <= 4;
   if (!fits(width) || !fits(height)) return undefined;
+  // Working out kinds draws nothing (B954): a clear picture of the size stands in.
+  if (isProbing()) return new Uint8Array(width * 16 * height * 16 * 4);
   const palette = generateRamp(colour, { count: 6 }).map(hexOf);
-  const drawn = generatePainting({
+  const drawn = blockloomCore().generatePainting({
     width: width * 16,
     height: height * 16,
     scene: BLOCKLOOM_PAINTING_SCENE,
