@@ -240,9 +240,11 @@ export default function RedstoneShowroom(props: RedstoneShowroomProps) {
             {message.text}
           </p>
         )}
+        {/* Keys apart from the detail's: both name the same contraption, and siblings with one
+            key leave the old panel in place beside new ones. */}
         {putting !== null && target !== null && (
           <PutInBuilding
-            key={putting.id}
+            key={`put:${putting.id}`}
             example={putting}
             target={target}
             project={project}
@@ -259,7 +261,7 @@ export default function RedstoneShowroom(props: RedstoneShowroomProps) {
           </p>
         ) : detail !== undefined ? (
           <ContraptionDetail
-            key={detail.id}
+            key={`detail:${detail.id}`}
             example={detail}
             target={target}
             placeSensitive={placeSensitive.has(detail.id)}

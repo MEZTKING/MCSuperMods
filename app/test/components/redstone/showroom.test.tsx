@@ -283,6 +283,32 @@ describe('the Redstone showroom (B907)', () => {
     expect(session.snapshot.project).toEqual(before);
   });
 
+  it('puts a contraption in a building from its detail with one panel, which shows it done', async () => {
+    // The detail and the panel are siblings named by the same contraption: with the same key,
+    // React kept the busy panel and mounted new ones beside it, so Put it here never said done.
+    const { session } = await aiSession();
+    session.addElement({ id: 'demo:castle', kind: 'minecraft:structure_template', data: CASTLE });
+    showroom(session, { onTryBuilding: vi.fn() });
+    act(() => useShowroomStore.getState().openDetail('redstone_lever_and_lamp'));
+    fireEvent.click(await screen.findByTestId('redstone-detail-put'));
+    await screen.findByTestId('redstone-put');
+    for (const axis of ['x', 'y', 'z']) {
+      fireEvent.change(screen.getByTestId(`redstone-put-place-${axis}`), {
+        target: { value: '1' },
+      });
+    }
+    await waitFor(() =>
+      expect((screen.getByTestId('redstone-put-confirm') as HTMLButtonElement).disabled).toBe(
+        false,
+      ),
+    );
+    fireEvent.click(screen.getByTestId('redstone-put-confirm'));
+    await screen.findByTestId('redstone-put-done');
+    expect(screen.getAllByTestId('redstone-put')).toHaveLength(1);
+    expect(screen.getAllByTestId('redstone-detail')).toHaveLength(1);
+    expect(session.snapshot.undoLabel).toBe('Put Lever and lamp in Castle');
+  });
+
   it('brings the start button’s function into the mod with it', async () => {
     const { session } = await aiSession();
     showroom(session);
