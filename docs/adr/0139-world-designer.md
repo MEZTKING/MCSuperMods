@@ -1,6 +1,6 @@
 # ADR 0139: The World designer: one screen of plain controls over the live world map, lowered to a World Type
 
-Filed as Proposed with `docs/PLAN-world-designer.md` (briefs B920 to B930, reserves B931 to B939) on 2026-12-06. Amended the same day from the spike B920 (`docs/reference/spikes/b920/README.md`): D2 to D5, D8, D11, D13, D14, L2, L9 and a new risk, with the section "Amendment after the spike (B920)" below.
+Filed as Proposed with `docs/PLAN-world-designer.md` (briefs B920 to B930, reserves B931 to B939) on 2026-12-06. Amended the same day from the spike B920 (`docs/reference/spikes/b920/README.md`): D2 to D5, D8, D11, D13, D14, L2, L9 and a new risk, with the section "Amendment after the spike (B920)" below. **Accepted with findings at the close B930 (2026-12-06)**: D2 amended for option (a) (no cell cache, B936), D3 amended for the seven Minecraft ids a design of its own names; each decision's outcome, the spike's answers, the limits as found, the measured budgets, the parity rates, the findings and the plan's notes are in "Close (B930)" at the end; `docs/PLAN-world-designer.md` is deleted.
 
 ## Context
 
@@ -36,11 +36,11 @@ Everything is under the design's own folder `<ns>:<id>/`; nothing replaces a van
 
 **Fixed noise ids** (B920 S1): a design's noises keep fixed ids (`<ns>:<id>/noise/<name>`) whatever its controls say. A noise's random field comes from its id, so an id that followed a control's value would draw a new random world at every drag; with fixed ids moving a control reshapes the same world. The game builds each octave from its absolute octave number, so a changed octave count keeps the octaves the two settings share.
 
-**The cell cache** (B920 finding 7, orchestrator's choice (b)): for a design that is not a flow preset, MCSuperMods land wraps its land and cave terms in the target's cell cache type (the fact `cellCache`: `minecraft:interpolated` on 26.3, `minecraft:upscale` on 26.4), which the preview engine already reads (ADR 0119 F4). A flow preset writes exactly the files its flow writes today, with no cache (D8). A noise settings file writes only the fields the target lists (the fact `noiseSettingsFields`: 26.4 has no `default_block`).
+**The cell cache** (B920 finding 7). **Amended at the close: option (a), designs carry no cell cache** (B936). The orchestrator first chose option (b): a design that is not a flow preset wrapped its land and cave terms in the target's cell cache type (the fact `cellCache`: `minecraft:interpolated` on 26.3, `minecraft:upscale` on 26.4). B928 measured on the real game that the cache changes Blank's land against the same design without it (surface heights exact in 82.06 % of columns, within one block in 93.81 %, at most 27 blocks apart; biomes 100 %; no floor broken), so reserve B936 ran and no design writes the cache: what the map shows is what the game makes. The price is generation speed. B928's chunk times at the `terrain` status, mean / median: on 26.3 a design of its own without the cache 73.4 / 67.0 ms against vanilla's overworld 53.1 / 20.8 ms; on 26.4 71.2 / 59.9 ms against 54.9 / 20.1 ms; about 1.4 times vanilla's on average and 3 times at the median. A flow preset never had the cache, so the flows' worlds are as fast as before (Islands 29.8 / 19.5 ms on 26.3, 33.9 / 18.3 ms on 26.4). The fact `designer.cellCache` stays in the targets and the plugin API (`@experimental`), unused by the lowering. A noise settings file writes only the fields the target lists (the fact `noiseSettingsFields`: 26.4 has no `default_block`).
 
 ### D3 Two kinds of land (and two for the flows)
 
-- **MCSuperMods land** (the default): the five flows' recipes made into one parameterised recipe with MSM's own noises and density functions. It previews without the user's Minecraft files.
+- **MCSuperMods land** (the default): the five flows' recipes made into one parameterised recipe with MSM's own noises and density functions. A flow preset previews without the user's Minecraft files. **Amended at the close (B929's finding):** a design of its own (any design with one of B920 S1's terms, Blank included) names seven Minecraft ids: the bedrock floor rule (`designer.bedrockFloorRule`), the two ore vein rules (`oreVeinRules`) and the four aquifer noises (`aquiferNoises`), so its map needs the user's Minecraft folder and shows the set-up banner without it; the designer's words (`words.ts` `LAND_WORDS.msm`) and the guide say so, and the example Four Climes has the same need. Reserve **B937** would give the preview MCSuperMods-made stand-ins for those seven ids.
 - **Minecraft's land, reshaped**: the overworld's own named density functions referenced by id (for example the continents, erosion and ridges inputs) and wrapped with offsets and scales of the design's own; no vanilla file is copied. Its preview needs the jar, as **Like the overworld** does today.
 
 A control a land cannot honour is hidden for it, never left without effect; set by hand in the file, the validator says "Minecraft's land does not honour <control>". Measured in B920 (S1, S2):
@@ -138,9 +138,10 @@ Plain words by default, **More options** at the bottom of every group (ADR 0130)
 - L4 **Make them my own files** is one way (D9).
 - L5 A World Type applies to new worlds only; an existing world keeps its land.
 - L6 The Nether and the End are vanilla's (reserve B931 for designing them).
-- L7 **Like Minecraft** and **Minecraft's land, reshaped** need the user's jar to preview, and the full biome layout one Play first.
+- L7 **Like Minecraft** and **Minecraft's land, reshaped** need the user's jar to preview, and the full biome layout one Play first. As found (B929): a design of its own needs the jar too (D3 as amended); only the flow presets draw without it.
 - L8 A design is not a game's world setup; a game picks a design as **My own world type** (ADR 0132).
 - L9 On **Minecraft's land, reshaped** only some controls apply (D3): the family, the sea level, fewer caves, the biome size, warmer or colder, wetter or drier and the biome mix; the rest are hidden for it and the screen says why.
+- L10 (found by B928) A world of a design of its own generates its land about 1.4 times as slowly as vanilla's on average and 3 times at the median, because it carries no cell cache (D2 as amended); the flows' worlds are as fast as before.
 
 ## Risks
 
@@ -149,7 +150,7 @@ Plain words by default, **More options** at the bottom of every group (ADR 0130)
 - **Byte-identical flows (D8).** If a flow cannot be reproduced exactly, its examples' goldens change once.
 - **Feature order cycles** with land kinds of my own (ADR 0097); the validator reports them through `vanillaFeatureOrder`.
 - **26.4 moves on.** Facts per target; the parity fixture re-run on the next 26.4 pin.
-- **MCSuperMods land is slower for the game to generate** (B920 S1): about 2 times vanilla's land a chunk at the terrain status (94 against 46 ms on 26.3, 66 against 30 ms on 26.4), half of it the noise caves, because the flows' recipe uses no cell cache. Mitigation (orchestrator's choice (b) of the spike's two options): designs that are not flow presets wrap their land and caves in the target's cell cache (D2); flow presets keep their bytes and so today's generation speed, and the guide says so. B928 measures the chunk time with and without the cache; reserve B936 falls back to option (a) (no cache, a guide line) if the cache changes the land or breaks parity.
+- **MCSuperMods land is slower for the game to generate** (B920 S1): about 2 times vanilla's land a chunk at the terrain status (94 against 46 ms on 26.3, 66 against 30 ms on 26.4), half of it the noise caves, because the flows' recipe uses no cell cache. Mitigation (orchestrator's choice (b) of the spike's two options): designs that are not flow presets wrap their land and caves in the target's cell cache (D2); flow presets keep their bytes and so today's generation speed, and the guide says so. B928 measures the chunk time with and without the cache; reserve B936 falls back to option (a) (no cache, a guide line) if the cache changes the land or breaks parity. **As found:** the cache changed the land, so B936 took option (a); a design of its own generates about 1.4 times as slowly as vanilla's land on average and 3 times at the median (D2), the flows' worlds as before, and the guide says so.
 
 ## Alternatives considered
 
@@ -182,6 +183,98 @@ Choices the orchestrator took (the user's standing word: take the recommended op
 4. **The `WorldgenLevels` heap leak** (about 480 MB a closed level): B928 fixes it in the seam or batches around it (D13).
 5. **The caves dimension type presets** are copied into `@msm/plugin-worldgen` (D8).
 
+## Close (B930)
+
+2026-12-06, the orchestrator. Briefs B920 to B929 and the reserve B936 merged; the plan `docs/PLAN-world-designer.md` is deleted and its notes are below. Sources: the briefs' DEVLOG entries, `docs/reference/spikes/b920/README.md` and `fixtures/world-designer-parity/README.md`.
+
+### Each decision's outcome
+
+| Decision | Outcome |
+|---|---|
+| D1 the kind | Done (B922): `msm:world_design` in `@msm/plugin-worldgen` (`worldDesignKind`, folder `world_design`, `previewKind: 'worldgen_map'`, default data the Blank preset), schema `packages/schemas/mcdoc/msm/world_design.mcdoc`; 129 kinds. |
+| D2 what a design lowers to | Done (B923), amended at the close: option (a), no cell cache (B936). Fixed noise ids hold (64 controls moved end to end, every noise id the same at both ends). Noise settings write only `designer.noiseSettingsFields` (no `default_block` on 26.4). The tall or low world's own type carries the overworld's sky (`#78a7ff`), fog and cloud colour (`#ccffffff`) since B936. Lowering Blank: median 0.15 ms (26.3) and 0.12 ms (26.4). |
+| D3 kinds of land | Done (B923), amended at the close: a design of its own names seven Minecraft ids and so needs the Minecraft folder to preview (reserve B937). Minecraft's land always lays its oceans at B920 S2's continentalness (-0.455, -0.19, -0.11), constants of the recipe. |
+| D4 the controls | Done (B922, B926): every control moves the game's world in its stated direction on both targets (B928); two are weak (findings F3). How flat are the lowlands, re-specified in blocks, moves land relief by +123 % and is kept. |
+| D5 biomes | Done (B923): the allocator over MSM's own climate table, layouts `mix`, `bands`, `fixed`; the five-biome mix (40, 25, 15, 10, 10 %) measured on the game at 42.2, 24.0, 13.2, 11.1, 9.4 (26.3) and 40.6, 23.0, 16.3, 10.6, 9.5 (26.4). |
+| D6 ores and structures | Done (B923): land kinds of my own with ten look presets of MSM's own, features in the target's vanilla order, own ore placed features, carvers switch, `has_structure` entries. On the game: diamond ore in 16 chunks 373 to 452 (26.3) and 373 to 453 (26.4) with "more"; a plains village tag gives 57 to 58 (26.3) and 55 to 60 (26.4) of 64 spots a village biome and 4 of 4 starts. |
+| D7 the screen | Done (B926): `app/src/renderer/src/studios/world-designer/`, its own lazy chunk (64 kB) and its own terrain worker (the session's files wait 150 ms, which a 100 ms drag cannot). |
+| D8 Make a world writes designs | Done (B924, B925 part 2): all 4,689 answers of the five flows lower to the flows' old bytes on both targets (`app/test/world-flows-design.test.ts`, hashes frozen from eb797c76); the five examples' lowered bytes unchanged, their element mirror one design each; a sixth example, Four Climes, is Blank. The recogniser parses first and builds its table (4,680 entries) lazily, all in a Web Worker (163 kB through the library's subpath `@msm/plugin-library/world-recognise`). |
+| D9 hand-off | Done (B925): **See the files** (a read-only text view per file under "Made by the world design <name>", not the detailed Studio), **Make them my own files** (core `commands.expandWorldDesign`, one undo step, "This is one way."), and its reverse for old flow worlds, **Open in the World designer** (core `commands.collapseIntoWorldDesign`). |
+| D10 entry points | Done (B924, B927): Home's **Make a world** > **Design my own world** (2 clicks), the Creator flow **World designer** (`world_designer`), the palette's **Open the World designer** (2 clicks), 23 search doors and eight golden queries, Try it's My world generation listing designs by name. The Showcase card is reserve B933, not run. |
+| D11 facts | Done (B921): plugin API 1.38.0, `WorldgenFacts.designer?`, every member `@experimental`; 56 biomes on 26.3, 57 on 26.4; **47** overworld structures, not 52 (52 counts the `has_structure` tags; five are the Nether's and the End's); `biomeTag` keeps its `#`; four structures are tagged under other names (`jungle_temple`, `woodland_mansion`, `ocean_monument`, `ruined_portal_standard`); a biome's climate class follows the spike's rule, so most oceans read `temperate` (never the water's temperature). |
+| D12 live view | Done (B922, B926): the designer is the live view; the preview panel's world map draws a design through `terrain/hosts.ts` (`designHostKey`). Audit: 129 kinds, 120 with a live view. |
+| D13 keeping it honest | Done (B928, re-measured after B936): `fixtures/world-designer-parity/` with 30 designs in two groups a target, `WorldDesignerParityTest` on both versions in CI, `packages/terrain/test/design-parity.test.ts`. Rates below. Beds and portals checked by the GameTest; the sky only in its colours (findings F4, the in-game checks). |
+| D14 budgets | Met but for the designer's first open (below). |
+| D15 one mode | Done: More options at the bottom of each group, every control, button and preset with search words (`words.ts`, copied into the worldgen plugin's search and held in step by `entry-search.test.ts`). |
+
+### The spike's answers (B920, folded on 2026-12-06)
+
+| # | Answer |
+|---|---|
+| S1 | Every D4 control moves its measure on MCSuperMods land on both targets but four: How flat are the lowlands (none: re-specified in blocks), How big are the caves (shape, not amount: cave scale in More options), "more lava" (none: dropped), How jagged (weak, 14 %: wider range). |
+| S2 | Minecraft's land honours the family, the sea level, fewer caves, the biome size, warmer or colder and wetter or drier; an offset on `final_density` or the router's `continents`, `erosion`, `ridges` or `depth` is unsound. |
+| S3 | The allocator is within 0.7 points for five or twenty biomes and 4.3 at most for five big ones; one biome exact. |
+| S4 | Ores none, normal and more, the feature order check and a village through a `has_structure` entry (64 of 64 spots) work on both targets. |
+| S5 | 26.x has no vein flag: veins are two named material rules; aquifers are the noise settings' `aquifers` object; carvers belong to biomes. |
+| S6 | An own dimension type within `dimensionHeight` names the overworld's clock and timelines; format and generation only (the play checks went to B928). |
+| S7 | All 4,689 flow answers through one recipe, with two more layouts and two more land kinds. |
+| S8 | The recogniser by a structural parse and one lowering, well under 1 ms; the table lazily in about 1.6 s. |
+| S9 | Coarse map 199 ms (26.3) and 254 ms (26.4) at the median on MCSuperMods land, about 0.8 s on Minecraft's land; full biome map 150 to 190 ms. |
+| S10 | The same land on both targets; 26.4 drops `default_block`, uses `upscale` and gives 7 to 22 % different biomes on MCSuperMods land. |
+| S11 | 16 designs, clustered sampling; the CI estimate was 14 minutes a target with a factor of 5.7 (measured later at 0.62). |
+| S12 | The drafted `WorldDesignerFacts`, every id from the targets' vendored registries. |
+
+### Limits as found
+
+- L1 to L6 and L8 hold as written.
+- L2 as found: on 26.4-snapshot-7 the engine's biome cells match the game's for 86.4 to 98.6 % of a design's cells (reported, not gated).
+- L7 widened: not only **Like Minecraft** and **Minecraft's land, reshaped** need the Minecraft folder to preview, but every design of its own (D3 as amended); the flow presets draw without it.
+- L9 holds: Minecraft's land shows exactly the family, the sea level, fewer caves, the biome size, warmer or colder, wetter or drier and the mix (`design-model.ts` tests).
+- L10 (new): a world of a design of its own generates about 1.4 times as slowly as vanilla's land on average and 3 times at the median (D2); the guide says so with the numbers.
+
+### Measured budgets
+
+- **The drag:** the coarse map while **How much land** is dragged, median 39 to 81 ms over four e2e runs (budget 250 ms; `world-designer-path`, 13 coarse pictures a drag); a control change on a new seed to the coarse map, median 108 ms (26.3) and 133 ms (26.4) in the built app (B926).
+- **The Home path:** 2 clicks (Make a world, Design my own world); the designer shown 1.5 to 3.3 s after the first click under `xvfb-run` (the first open loads its chunk), the map's first answer 0.1 to 1.0 s later. The palette path is 2 clicks too.
+- **Sizes:** the designer's chunk 64 kB, the recogniser's worker 163 kB; first paint grew 1,177 (B926), 1,388 (B927) and 2,009 bytes (B925 part 2) through the batch, with no designer or recogniser module in it. The final first paint and `app.asar` are **remeasured after B954**, which is bringing first paint back under its 5.5 MB stop line after Blockloom 1.17.0 (B950 measured 5,820,616 bytes) and takes `world-recognise` out of the library index's re-exports (B925 part 2's note).
+- **The AI prompt:** 106,654 to 106,643 characters (the worlds topic's World designer line paid for by trims; sibling truth test `app/test/ai-prompt-truth.worlds.test.ts`).
+- **Search:** eight golden queries, all first; first rate 97.6 % on an empty mod and 97.5 % with the sample mod.
+
+### Parity rates (B928, re-measured after B936)
+
+- **Biome cells:** at least 99.84 % on 26.3 for every design but Like Minecraft (its biomes come from the `minecraft:overworld` preset, drawn only with the runtime's lists, WS9); 86.4 to 98.6 % on 26.4, recorded under `reported`. Cells of the same class at least 99.59 %.
+- **Heights and the top four** are scored against the game's base column (the engine draws no carvers, reserve B593). Below D13's floors, the same on both targets and held at their readings in the test's `BELOW_FLOOR`: Blank's heights exact 93.75 %, within one 95.83 %; the mountains 94.27 % and 95.83 %; Blank's aquifers 94.27 %, 95.31 %, top four 91.86 %; the lowlands at hills 0 94.79 %, 97.40 %, top four 92.94 % (its reading after the re-measure); How much land 0.35 top four 92.73 %; caves top four 94.24 % and 94.17 %. The causes: shore aquifers (the engine fills water where the game keeps solid or dry, or the reverse; Underground water None meets every floor) and beach sand at biome borders (ADR 0119's WL18).
+- **The re-measure after B936** (both targets, both groups, `-PupdateWorldDesignerParity`): Blank and its twin read the same, `READ_WITH_CACHE` is empty, and every floor and direction above holds without the cache.
+- **Run time:** 249 s (26.3) and 498 s (26.4) on the cloud machine; CI's factor measured at 0.62, not the spike's 5.7, so the CI step `World designer parity GameTest` has `timeout-minutes: 25`.
+
+### Findings
+
+- F1 **The cell cache changed the land** (B928): heights exact 82.06 %, within one 93.81 %, at most 27 blocks; D2 amended to option (a) by B936. Cave air was 0.0485 with the cache against 0.0643 without.
+- F2 **A design of its own needs the Minecraft folder** to preview (B929): seven Minecraft ids; D3 amended, the words changed, reserve B937 for stand-ins.
+- F3 **Two weak controls:** Tallest mountains moves the 95th percentile of surface height only +1.3 % (76 to 77) and How jagged the land roughness only +5.4 % (3.32 to 3.50) on both targets. Their direction holds, so they stay; a wider range for both is a follow-up.
+- F4 **The tall type's sky and clouds:** B923's own type wrote `#78a8ff` for the overworld's `#78a7ff` and no cloud colour (clear clouds); fixed in B936 from the plugin's one copy of the overworld's attributes. Beds (sleep at night and midnight, not by day) and Nether portals (frames at y -110 and 330 light and link) were checked by the GameTest on both targets; a real player sleeping, a portal round trip and the sky, fog and clouds as drawn are the user's in-game checks.
+- F5 **The levels leak fixed** (B928): `GameTestServer`'s queue of `TickTask`s held every closed level; `WorldgenLevels.close` now runs the queue before and after closing (heap 317 to 569 MB over 12 levels before, 240 to 256 MB flat after); `WorldgenParityTest` stays green.
+- F6 **CI factor 0.62**, not 5.7 (B928), so the parity step costs about 2.6 (26.3) and 5.1 (26.4) minutes on CI.
+- F7 **The flows map onto designs exactly** (B923, B924): a design is a flow preset when it uses none of S1's terms (`ownDesignTerms`); One biome everywhere's hills are `lowland_hills: 19.2`, scale 32; Tall mountains sets `valley_depth: 40`; the flows' surface rule ends in stone; nine pairs of Islands answers give the same files.
+- F8 **Two map workers** while a design is open (the preview panel's and the designer's own; B926). A follow-up.
+- F9 **The designer's first open** takes up to 3.3 s under `xvfb-run` on the cloud machine (its chunk loads); later opens are quicker.
+- F10 The validator `msm.worldgen.world-design` has twelve codes (`WORLD_DESIGN_PROBLEM_CODES`, not yet exported from the package index). The inland mask ramp (4 a unit from shore plus 0.05) and the ore "more" and "fewer" numbers are MSM's own (diamond "more" measured above).
+
+### Notes from implementation (from the plan)
+
+- B921: the API stability table rewrites cleanly when `UPDATE_API_STABILITY=1` runs inside `packages/plugin-kit` (at the root it prints a pnpm error).
+- B922 to B926: the designer is discovered through `studios/world-designer/studios.tsx`, not `studio-registry.ts`; `terrain/files.ts` lowers `world_design` elements and `terrain/client.ts` has `SampleQuery.once`; the kind folder constant is `WORLD_DESIGN_KIND_FOLDER`; HandOff saves with `{coalesce: 'world-designer'}`; drop the controls a land kind leaves alone when the kind changes, or the validator warns for each.
+- B925: the app maps files to elements (`world-designer/hand-off-files.ts`: `elementOfFile`, `designFiles`, `planMakeOwn`), core knows no kinds; the banner file is `studios/worldgen/MadeByDesign.tsx` (`MadeByDesignBanner`, `DesignFileView`, `FlowWorldBanner`), loaded lazily by `ElementForm.tsx`; `world-designer/host.ts` is a small context in first paint; `planFlowWorld` checks the whole project's lowering, because the World Type list's order can change when an entry is taken out.
+- B927: the worldgen plugin's search words are a copy of the app's `words.ts` (the plugin cannot import the app), held in step by a test; e2e ids `home-tile-world` > `make-choice-blank` and `command-openWorldDesigner`.
+- B929: the e2e draws Islands, not Blank (Blank needs the Minecraft folder, F2); the e2e ids are in B925's, B927's and B929's DEVLOG entries.
+
+### Reserves and open follow-ups
+
+- Not run: B931 the Nether and the End in a design; B932 global structure spacing and vanilla ore changes (with a warning, only on the user's word); B933 a Showcase card for a design; B934 carvers drawn on the map; B935 world types not made by the flows opened as designs (nearest preset); B937 MCSuperMods-made stand-ins for the seven Minecraft ids (F2); B938 and B939 free.
+- Follow-ups: wider ranges for Tallest mountains and How jagged (F3); one map worker while a design is open (F8); `WORLD_DESIGN_PROBLEM_CODES` exported; Minecraft's land's sea thresholds as target facts; the shore aquifer and beach border shortfalls (`BELOW_FLOOR`) with ADR 0119's WL18; the in-game checks of F4 on both targets.
+
 ## Status
 
-Proposed (2026-12-06, the orchestrator, on the user's request and choice "sliders and a live map"). Amended from the spike B920 the same day; the close B930 accepts it with findings.
+**Accepted with findings** (B930, 2026-12-06, the orchestrator). Proposed the same day on the user's request and choice "sliders and a live map"; amended from the spike B920; amended at the close in D2 (no cell cache) and D3 (the seven Minecraft ids). Briefs B920 to B929 and the reserve B936 ran; reserves B931 to B935 and B937 to B939 did not.
+
+**Vetoable defaults** to put to the user (work went ahead on the standing word "take the recommended options"): **Make them my own files** is one way (D9); vanilla biomes keep their own ores and structures, and nothing global changes (D6, reserve B932 only on the user's word); the five Make a world flows are presets of the designer and write designs (D8); designs of their own carry no cell cache, so what the map shows is what the game makes, at about 1.4 times vanilla's generation time on average (D2 as amended).

@@ -88,7 +88,7 @@ On the cloud machine (shared with other workers; load about 5 to 8), `-PupdateWo
 
 Blank with the target's cell cache against the same design without it, on the game (both targets the same): surface heights exact 82.06 %, within one 93.81 %, top blocks 100 % where the heights match, biomes 100 %; land columns 0.4253 against 0.4288, cave air 0.0485 against 0.0643. The engine's rates are the same for both (it gives the same land either way). Reported to the orchestrator (reserve B936).
 
-Since B936 no design carries the cell cache (ADR 0139 D2, option (a)) and the tall type writes the overworld's sky, fog and cloud colours: the lowered files of every MCSuperMods land design changed, so the terrain readings in both `expectations.json` files are B928's, taken with the cache, until the GameTest re-measures them (`-PupdateWorldDesignerParity` on both targets). Until then the Vitest scores those designs' biome cells only (`READ_WITH_CACHE` in `design-parity.test.ts`), and fails once Blank reads the same in both groups, so the list is emptied with the re-measure. The chunk times above are B928's: a design's own land now generates at the "without it" times.
+Since B936 no design carries the cell cache (ADR 0139 D2, option (a)) and the tall type writes the overworld's sky, fog and cloud colours: the lowered files of every MCSuperMods land design changed, so the terrain readings in both `expectations.json` files are B928's, taken with the cache, until the GameTest re-measures them (`-PupdateWorldDesignerParity` on both targets). Until then the Vitest scores those designs' biome cells only (`READ_WITH_CACHE` in `design-parity.test.ts`), and fails once Blank reads the same in both groups, so the list is emptied with the re-measure. The chunk times above are B928's: a design's own land now generates at the "without it" times. **Re-measured after B936** (2026-12-06, both targets, both groups): Blank and its twin read the same, `READ_WITH_CACHE` is empty, and the floors below hold at their readings (the lowlands' top four now 92.94 %).
 
 ### The heap
 
@@ -123,7 +123,7 @@ Biome cells meet 99.5 % on 26.3 for every design but Like Minecraft (99.84 % the
 | `a world`, `b world` (Blank) | 93.75 % | 95.83 % | |
 | `a mountains`, `b mountains` | 94.27 % | 95.83 % | |
 | `a aquifers` (Blank) | 94.27 % | 95.31 % | 91.86 % |
-| `a lowlands` (hills 0) | 94.79 % | 97.40 % | 94.08 % |
+| `a lowlands` (hills 0) | 94.79 % | 97.40 % | 92.94 % (94.08 % with the cache) |
 | `b land` (0.35) | | | 92.74 % |
 | `a caves`, `b caves` | | | 94.24 %, 94.18 % |
 

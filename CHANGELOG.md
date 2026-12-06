@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.23.
+
+## [1.5.23] - 2026-12-06
+
 ### Added
 
 - **The World designer.** Make a World Type of your own on one screen: plain controls on the left and the live world map on the right, which draws the world again as you drag. Players choose it under **More > World Type** when they create a world; it works in the Fabric mod jar and in a plain data pack.
@@ -19,6 +23,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 
 - **Make a world's flows now write a world design.** Islands, Tall mountains, One biome everywhere, Caves only and Empty sky with a start island keep their questions and write exactly the same files as before, so a world made from them in Minecraft stays the same; open the design to change it in the World designer.
+- **A world of your own design generates the land the map shows.** The game builds a designed world's land from the same recipe the World designer's map draws, with no shortcut that would change it. Such a world takes a little longer to generate than Minecraft's own land (about 1.4 times as long a chunk on average); worlds from the Make a world flows are as fast as before. The map of a design of your own needs your Minecraft folder set up, because it uses a few of Minecraft's own underground settings by name (the bedrock floor, big ore veins and underground water); the flows' presets draw without it.
+- **Draw is back for far more pictures.** MCSuperMods now uses Blockloom 1.17.0, which draws 100 of the 101 kinds of picture: as well as block faces, **Draw…** works on items, tools and weapons, plants and crop stages, armour layers, banner, shield, trim and pot patterns, boats, the villager robe, the effect icon, particles (all four frames) and paintings, with the eight drawings to pick from, **I like this**, **Match my picture** and My style. The flows and examples draw these pictures too. Only the lucky block and a few finishes (such as the chest boat and the robe's sash) still get a plain placeholder, and mob skins still say "Blockloom can't draw this yet.".
+
+### Fixed
+
+- **A tall or deep designed world has the overworld's sky, fog and clouds.** A design with another lowest or highest block gets a dimension type of its own; its clouds were clear and its sky a shade off, and both now match the overworld's.
 
 ## [1.5.22] - 2026-12-06
 

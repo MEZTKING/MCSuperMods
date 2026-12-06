@@ -88,9 +88,9 @@ A world a flow made before this version is a set of loose files. When you open i
 
 - Choose the World Type under **More > World Type** when you create a world. It applies to new worlds only: a world made before keeps its land.
 - The Nether and the End of a designed World Type are Minecraft's own.
-- A world type of your own generates somewhat more slowly in the game than Minecraft's own land, because its land is worked out from MCSuperMods' own recipe; the worlds the Make a world flows write keep the files they always had. (measured in B928; filled in at the close)
+- A world type of your own generates somewhat more slowly in the game than Minecraft's own land, because its land is worked out from MCSuperMods' own recipe exactly as the map draws it. Measured on the game, a chunk of it took about 1.4 times as long as Minecraft's on average and about 3 times as long at the median: on 26.3, 73.4 ms against 53.1 ms on average and 67.0 ms against 20.8 ms at the median; on 26.4-snapshot-7, 71.2 ms against 54.9 ms and 59.9 ms against 20.1 ms. The worlds the Make a world flows write keep the files they always had and generate as fast as before.
 - On Minecraft 26.4-snapshot-7 the same design gives slightly different biomes than on 26.3, over the same land: the game itself places them a little differently there.
-- A world with its own height (another **Lowest block** or **Highest block**) gets a dimension type of its own, which follows the overworld's day and night, sky and beds; Nether portals lead to the Nether and back. (measured in B928; filled in at the close)
+- A world with its own height (another **Lowest block** or **Highest block**) gets a dimension type of its own, which follows the overworld's day and night, sky and beds, and has the overworld's sky, fog and clouds. Checked on the game on 26.3 and 26.4-snapshot-7 in a world 512 blocks high from y -128: beds let you sleep at night, not by day, and Nether portals built at y -110 and at y 330 light and lead to the Nether and back.
 
 ## Limits
 

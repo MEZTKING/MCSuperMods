@@ -15736,3 +15736,23 @@ Next: none.
 
 **Next**
 - Orchestrator: the "16 drawn" lines in `CLAUDE.md`, `packages/plugins/CLAUDE.md`, `docs/HANDOFF.md`, ROADMAP; a CHANGELOG line; the first-paint decision; mob skins with `generateSkin`.
+
+## 2026-12-06 — orchestrator — B930 the World designer close; 1.5.23 prepared
+
+**What**
+- ADR 0139 accepted with findings: a "Close (B930)" section with each decision's outcome (D1 to D15), the spike's answers S1 to S12, limits as found (L2 and L7 as found, a new L10 for generation speed), the measured budgets (the coarse map while dragging at a median of 39 to 81 ms, the Home path 2 clicks, the designer open in 1.5 to 3.3 s; first paint and `app.asar` remeasured after B954), the parity rates of B928 and its re-measure after B936 (biome cells at least 99.84 % on 26.3 but Like Minecraft, 86.4 to 98.6 % on 26.4; the `BELOW_FLOOR` shortfalls at shore aquifers and beach sand at borders, the lowlands' top four 92.94 %), findings F1 to F10, the plan's notes and the reserves. D2 amended to option (a), designs carry no cell cache (B936), with B928's chunk times; D3 amended for the seven Minecraft ids a design of its own names (reserve B937); the risk line, L7 and the Status (with the vetoable defaults) follow.
+- `docs/PLAN-world-designer.md` deleted; `docs/reference/spikes/README.md` and the fixture README say so and record the re-measure.
+- `docs/DESIGN.md`: section 22 "The World designer" and a link from section 8's world map mode (22 H2 headings; `docs/CLAUDE.md`'s check says 22). `docs/LIVE-VIEW-AUDIT.md` (a close paragraph, the row as found) and `docs/COVERAGE-AUDIT.md` (the worldgen row).
+- `docs/guide/world-designer.md`: the two lines left for the close filled from B928 (chunk times; beds, portals at y -110 and 330, the overworld's sky, fog and clouds).
+- ROADMAP: B930 ticked, the World designer heading and a Closed line with its follow-ups, a Milestone Log row. HANDOFF: a State bullet for B930, "Waiting on the user" item 43 (the tag is pushed, B950 with B966 done, a look at Draw on the new slots, wishlist U23) and a new item 44 (the vetoable defaults, a look at the designer, the in-game checks B928 could not reach on both targets), "Next" item 0 for the close and 1.5.23. Root `CLAUDE.md` (70 lines): 1.5.23 in the status, ADR 0139 accepted, the World designer paragraph, Blockloom core 1.17.0 and 100 of 101 slots drawn, 76 e2e spec files. `packages/plugins/CLAUDE.md` and `docs/CLAUDE.md`: 100 drawn by Blockloom; the open plans list.
+- Release 1.5.23 prepared: `app/package.json`, `engine-mod/gradle.properties` and `engine-paper/gradle.properties` at 1.5.23, `engine-mod/CLAUDE.md`'s status; CHANGELOG `[1.5.23] - 2026-12-06` with B929's World designer lines, designs generating the land the map shows (no cell cache), Draw back for 100 of 101 pictures with Blockloom 1.17.0 and the tall world's sky, fog and clouds, then a fresh `[Unreleased]`.
+- Checked: `runtime-version`, `WhatsNew`, `Markdown` and the guide's main test (4 files, 31 tests); every `DESIGN.md#` anchor resolves; root `CLAUDE.md` 70 lines, scoped ones at most 55.
+
+**Decisions**
+- The 26.4 biome rates are reported, not gated, as D13 says; the two weak controls (Tallest mountains +1.3 % h95, How jagged +5.4 % roughness) stay because their direction holds, with a wider range as a follow-up.
+- Sizes were not measured at this close (docs only): B954 is changing first paint now, so the final first paint and `app.asar` are recorded after it, before 1.5.23 is cut.
+- Historical lines that say "16 drawn" (ROADMAP's B949 row and Closed line, HANDOFF's B949 State bullet) keep their number with "100 since B950" added where the line is current.
+
+**Next**
+- Main session: merge B954, run CI on the tip, record first paint and `app.asar` from an empty `app/out`, cut and publish 1.5.23 once green; then ask the user HANDOFF items 43 and 44.
+- Code comments in `packages/plugins/worldgen/src/design/index.ts`, `packages/plugins/worldgen/test/design-kind.test.ts` and `app/e2e/world-designer-path.spec.ts` still name the deleted plan; the next brief that touches them points them at ADR 0139.
