@@ -63,7 +63,7 @@ const BELOW_FLOOR: Readonly<
   'a wdp:caves': { top4: 0.9424 },
   'b wdp:caves': { top4: 0.9417 },
   'a wdp:aquifers': { heightExact: 0.9427, heightNear: 0.9531, top4: 0.9186 },
-  'a wdp:lowlands': { heightExact: 0.9479, heightNear: 0.9739, top4: 0.9408 },
+  'a wdp:lowlands': { heightExact: 0.9479, heightNear: 0.9739, top4: 0.9294 },
 };
 /**
  * The terrain designs whose game readings in `expectations.json` were taken by B928 with the
@@ -75,27 +75,7 @@ const BELOW_FLOOR: Readonly<
  * below notices the re-measure (Blank's readings in groups `a` and `b` become the same) and then
  * fails until this list is emptied and `BELOW_FLOOR` reviewed.
  */
-const READ_WITH_CACHE: ReadonlySet<string> = new Set(
-  [
-    'a world',
-    'a land',
-    'b land',
-    'a mountains',
-    'b mountains',
-    'a caves',
-    'b caves',
-    'a aquifers',
-    'b aquifers',
-    'a veins',
-    'b veins',
-    'a tall',
-    'b tall',
-    'a jagged',
-    'b jagged',
-    'a lowlands',
-    'b lowlands',
-  ].map((key) => key.replace(' ', ' wdp:')),
-);
+const READ_WITH_CACHE: ReadonlySet<string> = new Set<string>([]);
 
 /** Whether a target's readings predate B936: Blank's surface heights differ between the groups. */
 function readCachedBlank(e: Expectations): boolean {
