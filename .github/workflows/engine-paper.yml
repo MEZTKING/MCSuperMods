@@ -1,0 +1,53 @@
+name: engine-paper
+
+# The Paper runtime (ADR 0134 D6, B781). Its own workflow, because a job in ci.yml cannot have a
+# path filter and ci.yml stays untouched: it runs only when the Paper runtime, the Paper exporter,
+# the games plugin, the Paper server tool or this file change. Like ci.yml it runs sparingly (user,
+# 2026-11-22): a newer push cancels an older run of the same branch, and a commit whose message
+# has [skip ci] is not built (GitHub skips push and pull_request runs for it). Run it by hand
+# (workflow_dispatch) before a release that carries Paper changes.
+on:
+  push:
+    paths:
+      - "engine-paper/**"
+      - "packages/exporters/src/paper-plugin/**"
+      - "packages/plugins/games/**"
+      - "tools/run-paper-server/**"
+      - ".github/workflows/engine-paper.yml"
+  pull_request:
+    paths:
+      - "engine-paper/**"
+      - "packages/exporters/src/paper-plugin/**"
+      - "packages/plugins/games/**"
+      - "tools/run-paper-server/**"
+      - ".github/workflows/engine-paper.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: engine-paper-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine-paper:
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-paper-${{ hashFiles('engine-paper/*.gradle.kts', 'engine-paper/gradle.properties', 'engine-paper/versions/*.properties', 'engine-paper/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-paper-
+      # Unit tests (MockBukkit) and the API-only check (checkPaperApiOnly); no server run here yet
+      # (B787 part 2 adds the server steps).
+      - name: Build msm_paper (unit tests and the API-only check)
+        working-directory: engine-paper
+        run: ./gradlew build --no-daemon

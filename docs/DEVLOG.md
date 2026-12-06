@@ -14768,3 +14768,30 @@ the sim would close `item_frame_reading`.
 - Build 273 is still the newest STABLE on 2026-12-06: B781's `engine-paper/versions/26.3.properties` needs no change.
 - `tools/new-target/verify.ts` (`FACT_CLASSES`, `GROUPS`) does not classify `paper`, so a new target's `VERIFY.md` would list it as not classified, and `--from mc-26.3` would copy 26.3's Paper facts to the new version. A one-line follow-up there (`paper` a group; its members `U`, from Fill) belongs with reserve B795 or the next `new-target` brief.
 - Root `CLAUDE.md` still says plugin API 1.34.0 and mentions the 1.28.0 reservation; it is not this brief's file (the close, B792, or the main session updates it).
+## 2026-12-06 — executor — B781 Paper runtime scaffold
+
+**What**
+- New Gradle project `engine-paper/` (`msm_paper`, ADR 0134): Gradle 9.8.2 wrapper copied from `engine-mod/`, plain `java` plugin, toolchain 25, PaperMC's repository then Maven Central, `compileOnly` on `paper-api` from `versions/<mc>.properties`, `-Pmc` with `default_mc=26.3`, `includeEmptyDirs = false` on resources and the jar. It builds `build/libs/msm_paper-1.5.20+mc26.3.jar` (2.8 KB).
+- `versions/26.3.properties`: `minecraft_version=26.3`, `paper_api=26.3.build.273-stable`, `paper_api_version=26.3`, `paper_build=273`, and MockBukkit's line (`mockbukkit-v26.3` 4.131.0), each with its source and date. The build refuses a `paper_api` that does not name `paper_build`.
+- `MsmPaperBootstrap` and `MsmPaperPlugin` (package `dev.mcsupermods.paper`), each logging one `[msm_paper]` line; the scaffold's own `paper-plugin.yml` (`msm_paper_scaffold`); `ScaffoldTest` (2 tests, MockBukkit 4.131.0 on API build 273: the plugin enables and names itself; its plugin file is expanded).
+- The task `checkPaperApiOnly` runs before `compileJava` and in `check`: a line naming `net.minecraft.`, `org.bukkit.craftbukkit.`, `ca.spottedleaf.` or a `com.mojang.` package other than Brigadier fails the build with a plain message (checked with a scratch file importing `net.minecraft.server.MinecraftServer` and `org.bukkit.craftbukkit.CraftServer`; not committed).
+- `.github/workflows/engine-paper.yml`: push and pull request path filters (`engine-paper/**`, `packages/exporters/src/paper-plugin/**`, `packages/plugins/games/**`, `tools/run-paper-server/**`, the workflow), `workflow_dispatch`, concurrency `engine-paper-<ref>`, one job on JDK 25 (temurin) with a Gradle cache keyed on the build files, versions and wrapper properties, and `./gradlew build --no-daemon`.
+- `app/scripts/stage-runtime.mjs` also stages the newest `msm_paper-<version>+mc<mc>.jar` of each version as `app/build/runtime/msm_paper-mc-<mc>.jar` (removing staged `msm_paper*.jar` first, leaving the Fabric runtime alone), warns on an app version mismatch, and fails under `--require` only for a version `engine-paper/versions/` lists. Five new tests in `app/test/stage-runtime.test.ts`; `app/test/runtime-version.test.ts` checks `engine-paper`'s `mod_version`.
+- `tools/check-deps`: `GRADLE_PROJECT_DIRS` (`engine-mod/`, `engine-paper/`) are never version-checked, stated in the header; one test. No `layers.json` entry: `engine-paper` is no workspace package.
+- Root `CLAUDE.md`: a directory-map line for `engine-paper/` and its guide beside `engine-mod`'s in "Scoped guides" (still 70 lines: the `.claude/agents/` line joined the line above it). `engine-paper/CLAUDE.md` (45 lines).
+- Checked by hand on Paper 26.3 build 273 (fetched through Fill, SHA-256 `2279e4e0...1364` matched, JDK 25.0.5.1, EULA only in the scratch folder): both lines and no error or exception in the log; server started in 15 to 19 s.
+
+**Decisions**
+- MockBukkit 4.131.0 (the newest `mockbukkit-v26.3`, read 2026-12-06) supports API build 273, so the tests use the pinned API; `test_paper_api` exists for the day MockBukkit lags again (B780 P7 saw 4.124.0 fail on 259). MockBukkit's line lives in the versions file, because its artefact names the Minecraft version.
+- JUnit 6.1.3 in `engine-paper` (MockBukkit 4.131.0's Gradle module requires `junit-jupiter-api` 6.1.3 at run time), not `engine-mod`'s 5.14.2.
+- `-Xmx1G` for the Gradle daemon (two Gradle slots on a shared machine); the configuration cache is on, as in `engine-mod`.
+
+**Next**
+- `.github/workflows/release.yml` runs `stage-runtime.mjs --require` and does not build `engine-paper`: with `engine-paper/versions/26.3.properties` present the next release fails at "Stage the runtime jars" until a step builds `engine-paper` for each of its versions (main session; release.yml is outside B781's files). HANDOFF's "bump both together" and README "Releasing" should name `engine-paper/gradle.properties` too.
+- After B782 lands: turn on its cross-check and align `versions/26.3.properties` if it took a newer build.
+
+**Notes for the plan**
+- MockBukkit's line for build 273: `org.mockbukkit.mockbukkit:mockbukkit-v26.3:4.131.0` works (2 of 2 tests; plugin load under MockBukkit works for a plugin without lifecycle handlers in `onEnable`). It needs JUnit 6.1.3.
+- `level-type=minecraft:flat` in `server.properties` with no `generator-settings` makes Paper 273 log `ERROR No key layers in MapLike[{}]` while creating the world (the server's own line, not the plugin's); B787 should write `generator-settings` with a flat level type, or not count that line.
+- `actionlint` is not installed in this container; the workflow was read against `ci.yml` and parsed as YAML.
+- The scaffold jar is 2.8 KB; a build with a warm cache takes 3 s, cold about 65 s.

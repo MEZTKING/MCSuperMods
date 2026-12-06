@@ -5,6 +5,8 @@ import {
   compareGradleFacts,
   findEngineImports,
   findVersionFacts,
+  GRADLE_PROJECT_DIRS,
+  isVersionCheckedPath,
   type LayerMap,
   matchesPattern,
   parseProperties,
@@ -154,6 +156,17 @@ describe('findVersionFacts', () => {
       { path: 'docs/notes.ts', content: `const v = '${literal}';` },
     ]);
     expect(violations.map((v) => v.message.split(':')[0])).toEqual(['app/src/main/index.ts']);
+  });
+
+  it('leaves the Gradle projects engine-mod and engine-paper free (their versions/ files)', () => {
+    expect(GRADLE_PROJECT_DIRS).toEqual(['engine-mod/', 'engine-paper/']);
+    expect(isVersionCheckedPath('engine-paper/src/test/fixture.ts')).toBe(false);
+    expect(isVersionCheckedPath('engine-mod/parity/tool.ts')).toBe(false);
+    const violations = findVersionFacts([
+      { path: 'engine-paper/versions/x.ts', content: `const v = '${literal}';` },
+      { path: 'engine-mod/versions/x.ts', content: `const v = '${literal}';` },
+    ]);
+    expect(violations).toEqual([]);
   });
 
   it('does not flag other numbers', () => {

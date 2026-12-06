@@ -16,16 +16,21 @@ function appVersion(): string {
   return pkg.version;
 }
 
-function runtimeModVersion(): string {
-  const text = readFileSync(join(appDir, '..', 'engine-mod', 'gradle.properties'), 'utf8');
+function runtimeModVersion(project = 'engine-mod'): string {
+  const text = readFileSync(join(appDir, '..', project, 'gradle.properties'), 'utf8');
   const line = text.split(/\r?\n/).find((entry) => /^\s*mod_version\s*=/.test(entry));
-  if (line === undefined) throw new Error('engine-mod/gradle.properties has no mod_version.');
+  if (line === undefined) throw new Error(`${project}/gradle.properties has no mod_version.`);
   return line.slice(line.indexOf('=') + 1).trim();
 }
 
 describe('runtime version', () => {
   it('engine-mod mod_version equals the app version', () => {
     expect(runtimeModVersion()).toBe(appVersion());
+  });
+
+  // ADR 0134 (B781): the Paper runtime carries the app's version too.
+  it('engine-paper mod_version equals the app version', () => {
+    expect(runtimeModVersion('engine-paper')).toBe(appVersion());
   });
 
   it('is at least the first runtime that runs scripts (ADR 0032 D4)', () => {

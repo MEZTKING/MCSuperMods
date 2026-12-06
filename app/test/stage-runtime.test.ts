@@ -3,8 +3,14 @@ import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-// @ts-expect-error The staging script is plain JavaScript without declarations.
-import { listedVersions, stageRuntimeJars } from '../scripts/stage-runtime.mjs';
+import {
+  listedVersions,
+  paperJarVersionKey,
+  stagedPaperJarName,
+  stagePaperJars,
+  stageRuntimeJars,
+  // @ts-expect-error The staging script is plain JavaScript without declarations.
+} from '../scripts/stage-runtime.mjs';
 
 let temp: string;
 let libs: string;
@@ -102,5 +108,123 @@ describe('stage-runtime', () => {
     expect((await readdir(out)).sort()).toEqual(['gradle-wrapper', 'msm_runtime-mc-26.3.jar']);
     await jar('msm_runtime-0.6.1+mc26.4.jar', 1000);
     expect(run('--require').status).toBe(0);
+  });
+});
+
+// The Paper runtime (ADR 0134, B781): engine-paper/build/libs/msm_paper-<version>+mc<mc>.jar is
+// staged as msm_paper-mc-<mc>.jar beside the Fabric runtime, never under an msm_runtime name.
+describe('stage-runtime: the Paper runtime', () => {
+  let paperLibs: string;
+  let paperVersions: string;
+
+  beforeEach(async () => {
+    paperLibs = join(temp, 'engine-paper', 'build', 'libs');
+    paperVersions = join(temp, 'engine-paper', 'versions');
+    await mkdir(paperLibs, { recursive: true });
+    await mkdir(paperVersions, { recursive: true });
+    // PaperMC builds released versions only: engine-paper/versions/ may list fewer than engine-mod's.
+    await writeFile(join(paperVersions, '26.3.properties'), 'minecraft_version=26.3\n');
+  });
+
+  async function paperJar(name: string, seconds: number, contents = name): Promise<void> {
+    const path = join(paperLibs, name);
+    await writeFile(path, contents);
+    await utimes(path, seconds, seconds);
+  }
+
+  it('names the staged jar msm_paper-mc-<mc>.jar and reads the version key of a Gradle jar', () => {
+    expect(stagedPaperJarName('26.3')).toBe('msm_paper-mc-26.3.jar');
+    expect(paperJarVersionKey('msm_paper-1.5.20+mc26.3.jar')).toBe('26.3');
+    expect(paperJarVersionKey('msm_paper-1.5.20+mc26.3-sources.jar')).toBeNull();
+    expect(paperJarVersionKey('msm_paper-1.5.20+mc26.3-dev.jar')).toBeNull();
+    expect(paperJarVersionKey('msm_runtime-1.5.20+mc26.3.jar')).toBeNull();
+    expect(paperJarVersionKey('msm_paper-1.5.20.jar')).toBeNull();
+  });
+
+  it('stages the newest jar of each version and leaves the Fabric runtime alone', async () => {
+    await paperJar('msm_paper-0.6.0+mc26.3.jar', 1000, 'old paper');
+    await paperJar('msm_paper-0.6.1+mc26.3.jar', 2000, 'new paper');
+    await paperJar('msm_paper-0.6.1+mc26.3-sources.jar', 3000);
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, 'msm_paper-mc-26.2.jar'), 'stale paper');
+    await writeFile(join(out, 'msm_runtime-mc-26.3.jar'), 'fabric runtime');
+    const result = stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out });
+    expect(result.missing).toEqual([]);
+    expect(result.staged.map((entry: { version: string }) => entry.version)).toEqual(['26.3']);
+    expect((await readdir(out)).sort()).toEqual([
+      'msm_paper-mc-26.3.jar',
+      'msm_runtime-mc-26.3.jar',
+    ]);
+    expect(await readFile(join(out, 'msm_paper-mc-26.3.jar'), 'utf8')).toBe('new paper');
+    expect(await readFile(join(out, 'msm_runtime-mc-26.3.jar'), 'utf8')).toBe('fabric runtime');
+  });
+
+  it('is not removed by the Fabric runtime staging', async () => {
+    await paperJar('msm_paper-0.6.1+mc26.3.jar', 1000, 'paper');
+    await jar('msm_runtime-0.6.1+mc26.3.jar', 1000);
+    stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out });
+    await stageRuntimeJars({ libsDir: libs, versionsDir: versions, outDir: out });
+    expect((await readdir(out)).sort()).toEqual([
+      'msm_paper-mc-26.3.jar',
+      'msm_runtime-mc-26.3.jar',
+    ]);
+  });
+
+  it('reports the listed versions without a jar, and none without a versions folder', async () => {
+    expect(
+      stagePaperJars({ libsDir: paperLibs, versionsDir: paperVersions, outDir: out }).missing,
+    ).toEqual(['26.3']);
+    expect(
+      stagePaperJars({
+        libsDir: join(temp, 'missing', 'libs'),
+        versionsDir: join(temp, 'missing', 'versions'),
+        outDir: out,
+      }),
+    ).toEqual({ staged: [], missing: [] });
+  });
+
+  it('fails with --require only when a version of engine-paper/versions has no jar', async () => {
+    const appDir = join(temp, 'app');
+    const here = resolve(__dirname, '..');
+    await mkdir(join(appDir, 'scripts'), { recursive: true });
+    await mkdir(join(appDir, 'src', 'main', 'platform'), { recursive: true });
+    await writeFile(
+      join(appDir, 'scripts', 'stage-runtime.mjs'),
+      await readFile(join(here, 'scripts', 'stage-runtime.mjs')),
+    );
+    await writeFile(
+      join(appDir, 'src', 'main', 'platform', 'runtime-jar.ts'),
+      await readFile(join(here, 'src', 'main', 'platform', 'runtime-jar.ts')),
+    );
+    await writeFile(join(appDir, 'package.json'), JSON.stringify({ version: '0.6.1' }));
+    const engineMod = join(temp, 'engine-mod');
+    await mkdir(join(engineMod, 'gradle', 'wrapper'), { recursive: true });
+    await writeFile(join(engineMod, 'gradle', 'wrapper', 'gradle-wrapper.jar'), 'jar');
+    await writeFile(join(engineMod, 'gradlew'), '#!/bin/sh');
+    await writeFile(join(engineMod, 'gradlew.bat'), '@rem');
+    // Every Fabric runtime jar is there, so only the Paper runtime decides.
+    await jar('msm_runtime-0.6.1+mc26.3.jar', 1000);
+    await jar('msm_runtime-0.6.1+mc26.4.jar', 1000);
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [join(appDir, 'scripts', 'stage-runtime.mjs'), ...args], {
+        encoding: 'utf8',
+      });
+    const required = run('--require');
+    expect(required.status).toBe(1);
+    expect(required.stderr).toContain('no msm_paper jar for Minecraft 26.3');
+    const lenient = run();
+    expect(lenient.status).toBe(0);
+    expect(lenient.stderr).toContain('no msm_paper jar for Minecraft 26.3');
+    // A jar of another version than the app's is staged with a warning, as the Fabric runtime's.
+    await paperJar('msm_paper-0.6.0+mc26.3.jar', 1000);
+    const staged = run('--require');
+    expect(staged.status).toBe(0);
+    expect(staged.stderr).toContain('does not match the app version (msm_paper-0.6.1+mc26.3.jar)');
+    expect((await readdir(out)).sort()).toEqual([
+      'gradle-wrapper',
+      'msm_paper-mc-26.3.jar',
+      'msm_runtime-mc-26.3.jar',
+      'msm_runtime-mc-26.4.jar',
+    ]);
   });
 });

@@ -12,9 +12,25 @@
 // `engine-mod/gradlew.bat` to `app/build/runtime/gradle-wrapper/`, shipped as
 // `runtime/gradle-wrapper/`. Without them the export writes projects without the wrapper.
 //
+// It also stages the Paper runtime (ADR 0134, B781): the newest
+// `engine-paper/build/libs/msm_paper-<version>+mc<mc>.jar` of every Minecraft version to
+// `app/build/runtime/msm_paper-mc-<mc>.jar` (never a name beginning `msm_runtime`, which the
+// Fabric runtime's staging removes and `runtime-jar.ts` takes for its own). Build it first with
+// `./gradlew build` (and `-Pmc=<mc>`) in `engine-paper/`. Without a jar it only warns.
+//
 // `--require` (for release builds) fails instead of warning when any version listed in
-// `engine-mod/versions/<mc>.properties` has no jar (or a wrapper file is missing).
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+// `engine-mod/versions/<mc>.properties` has no msm_runtime jar, any version listed in
+// `engine-paper/versions/<mc>.properties` has no msm_paper jar (PaperMC builds released versions
+// only, so that folder may list fewer), or a wrapper file is missing.
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newestRuntimeJars, stagedRuntimeJarName } from '../src/main/platform/runtime-jar.ts';
@@ -49,6 +65,80 @@ export async function stageRuntimeJars({ libsDir, versionsDir, outDir }) {
   const staged = [];
   for (const [version, from] of [...jars].sort(([a], [b]) => a.localeCompare(b))) {
     const to = join(outDir, stagedRuntimeJarName(version));
+    copyFileSync(from, to);
+    staged.push({ version, from, to });
+  }
+  const missing = listedVersions(versionsDir).filter((version) => !jars.has(version));
+  return { staged, missing };
+}
+
+/** A Gradle Paper runtime jar name: `msm_paper-<version>+mc<mc>.jar`, not `-sources` or `-dev`. */
+const PAPER_JAR_NAME = /^msm_paper-.+\+mc([0-9][0-9A-Za-z.]*)\.jar$/;
+const EXCLUDED_SUFFIX = /-(?:sources|dev)\.jar$/;
+
+/** The staged and packaged file name of the Paper runtime for a version key: `msm_paper-mc-<mc>.jar`. */
+export function stagedPaperJarName(versionKey) {
+  return `msm_paper-mc-${versionKey}.jar`;
+}
+
+/** The version key of a Gradle Paper runtime jar name, or `null` for anything else. */
+export function paperJarVersionKey(name) {
+  if (EXCLUDED_SUFFIX.test(name)) return null;
+  return PAPER_JAR_NAME.exec(name)?.[1] ?? null;
+}
+
+/**
+ * The newest Paper runtime jar of every version key in `dir` (by modification time, then name, as
+ * the Fabric runtime's `newestRuntimeJars`); an empty map when there is none or `dir` is missing.
+ */
+export function newestPaperJars(dir) {
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return new Map();
+  }
+  const best = new Map();
+  for (const name of names) {
+    const key = paperJarVersionKey(name);
+    if (key === null) continue;
+    const path = join(dir, name);
+    let info;
+    try {
+      info = statSync(path);
+    } catch {
+      continue;
+    }
+    if (!info.isFile()) continue;
+    const current = best.get(key);
+    if (
+      current === undefined ||
+      info.mtimeMs > current.mtime ||
+      (info.mtimeMs === current.mtime && name > current.name)
+    ) {
+      best.set(key, { path, name, mtime: info.mtimeMs });
+    }
+  }
+  return new Map([...best].map(([key, entry]) => [key, entry.path]));
+}
+
+/**
+ * Stages every Paper runtime jar of `libsDir` into `outDir` as `msm_paper-mc-<mc>.jar`, after
+ * removing any Paper runtime jar an earlier run staged there. The Fabric runtime's jars are left
+ * alone.
+ *
+ * @returns `{ staged: { version, from, to }[], missing: string[] }`: `missing` lists the
+ *   versions of `versionsDir` (`engine-paper/versions/`) without a jar.
+ */
+export function stagePaperJars({ libsDir, versionsDir, outDir }) {
+  mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(outDir)) {
+    if (/^msm_paper.*\.jar$/.test(name)) rmSync(join(outDir, name), { force: true });
+  }
+  const jars = newestPaperJars(libsDir);
+  const staged = [];
+  for (const [version, from] of [...jars].sort(([a], [b]) => a.localeCompare(b))) {
+    const to = join(outDir, stagedPaperJarName(version));
     copyFileSync(from, to);
     staged.push({ version, from, to });
   }
@@ -114,6 +204,29 @@ async function main() {
   if (missing.length > 0) {
     fail(
       `MSM stage-runtime: no msm_runtime jar for Minecraft ${missing.join(', ')} in ${libsDir}; the app is packaged without it. Build it with ./gradlew build -Pmc=<version> in engine-mod/.`,
+    );
+  }
+
+  // The Paper runtime (ADR 0134): staged beside the Fabric runtime, checked the same way.
+  const enginePaperDir = join(appDir, '..', 'engine-paper');
+  const paperLibsDir = join(enginePaperDir, 'build', 'libs');
+  const paper = stagePaperJars({
+    libsDir: paperLibsDir,
+    versionsDir: join(enginePaperDir, 'versions'),
+    outDir,
+  });
+  for (const entry of paper.staged) {
+    const expected = `msm_paper-${version}+mc${entry.version}.jar`;
+    if (basename(entry.from) !== expected) {
+      console.warn(
+        `MSM stage-runtime: ${basename(entry.from)} does not match the app version (${expected}).`,
+      );
+    }
+    console.log(`MSM stage-runtime: staged ${entry.from} as ${entry.to}.`);
+  }
+  if (paper.missing.length > 0) {
+    fail(
+      `MSM stage-runtime: no msm_paper jar for Minecraft ${paper.missing.join(', ')} in ${paperLibsDir}; the app is packaged without it. Build it with ./gradlew build -Pmc=<version> in engine-paper/.`,
     );
   }
 }

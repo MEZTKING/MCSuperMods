@@ -1,0 +1,6 @@
+# Gradle output and anything a local Paper run leaves behind (the root .gitignore also covers
+# build/ and .gradle/). Paper's server jar, its cache/ and libraries/ are never committed.
+.gradle/
+build/
+run/
+logs/

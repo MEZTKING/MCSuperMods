@@ -9,7 +9,10 @@
  * 2. No `.ts`/`.tsx` file under `packages/<pkg>/src`, `packages/<pkg>/test`
  *    or `app/src` (excluding `packages/targets/**` but for the shared migration
  *    engine `packages/targets/migrate/`) may contain a Minecraft version literal
- *    such as `26.3` or `'27.1'`, unless the line contains `msm-allow-version`.
+ *    such as `26.3` or `'27.1'`, unless the line contains `msm-allow-version`. The Gradle
+ *    projects `engine-mod/` and `engine-paper/` are never scanned: their `versions/<mc>.properties`
+ *    files are the one copy of the version facts Gradle reads (ADR 0038 D1, ADR 0134 D1), and they
+ *    are no workspace packages, so `layers.json` needs no entry for them.
  * 3. The shared migration engine (`packages/targets/migrate/`) imports no target package
  *    and no file outside its own folder, so it reaches no target fact.
  * 4. The Fabric version facts of `engine-mod/parity/gradle.properties` (a separate Gradle build
@@ -106,9 +109,16 @@ export const VERSION_FACT =
   /(?<![0-9.])\b26\.[0-9]+(\.[0-9]+)?\b|(?:['"`]|\bmc-)(?:2[7-9]|[3-8][0-9])\.[1-9][0-9]*(?:\.[1-9][0-9]*)?(?:-[a-z]+(?:-[0-9]+)?)?(?=['"`]|[^0-9.a-z-]|$)/;
 export const ALLOW_MARKER = 'msm-allow-version';
 
+/**
+ * The Gradle projects, free to hold the version literals their `versions/` files need (the Fabric
+ * runtime, ADR 0038 D1; the Paper runtime, ADR 0134 D1).
+ */
+export const GRADLE_PROJECT_DIRS: readonly string[] = ['engine-mod/', 'engine-paper/'];
+
 /** Whether a file path is subject to the version-fact grep. */
 export function isVersionCheckedPath(path: string): boolean {
   if (!/\.tsx?$/.test(path)) return false;
+  if (GRADLE_PROJECT_DIRS.some((dir) => path.startsWith(dir))) return false;
   // Version facts live in the target packages; the shared engine beside them holds none.
   if (path.startsWith('packages/targets/') && !path.startsWith('packages/targets/migrate/')) {
     return false;
