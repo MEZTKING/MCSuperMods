@@ -22,6 +22,8 @@ Nothing yet since 1.5.21.
 
 - **Better block pictures.** Drawn leaves are a full leafy face (as with fast leaves) instead of a stray shape, bark keeps its shading when tinted, and a tinted grass side now matches its top while the dirt stays dirt. A storage block in gem or metal is drawn too.
 - **The AI helper draws only block faces.** For items, armour layers, icons and particles it puts a plain placeholder of the right size and says so, and points to Make with AI, your own picture or Picture to texture. Older chats that asked for such a picture still work.
+- **Draw uses Blockloom only.** **Draw…** is offered on block pictures Blockloom can draw (stone, bricks, ores, dirt, grass, sand, gravel, planks, logs, leaves and storage blocks of gem or metal). Item, armour, pattern, icon, particle, skin and villager pictures say "Blockloom can't draw this yet." beside the other ways to get one: Make it with AI, Choose picture… or Start from a Minecraft texture. **Draw a skin** and **Draw frames…** are gone.
+- **Make it with AI starts from Blockloom's drawing** where Blockloom draws the picture, and from the plain placeholder elsewhere. Try it draws its ground with Blockloom; stripped logs and wood are plain-coloured there.
 - **My style in Settings > Pictures.** Settings has a place for the picture style MSM will learn from your picks: on or off, how many picks, Forget my style, and saving or using a style file. Picking from eight drawings comes in a later version.
 
 ### Fixed
