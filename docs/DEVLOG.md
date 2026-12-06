@@ -15158,3 +15158,23 @@ Run times (cached Paper): shard 1 363 s for ten suites, shard 2 347 s; a suite 2
 
 **Next**
 - The main session: bump the versions to 1.5.21, run CI on the tip, release, and check `engine-paper.yml`'s first run (both jobs, minutes, cache). Ask the user HANDOFF item 42.
+
+## 2026-12-06 — orchestrator — World designer and picture quality planned
+
+**What**
+- The user (2026-12-06): "add a world designer option and how can we improve the texture models, so far its not great". Their choices: a World designer of sliders over the live world map that makes a real World Type, and for block pictures a pick-the-best loop plus a measured quality report.
+- [ADR 0139](adr/0139-world-designer.md) (Proposed) and `docs/PLAN-world-designer.md`: a new kind `msm:world_design` in `@msm/plugin-worldgen` lowered by its own `lower()` to a world preset, its land, a biome mix, land kinds of its own, an own dimension type when needed and tag entries (vanilla data only, both targets); two kinds of land (MCSuperMods land, previewing without the jar, and Minecraft's land reshaped by reference); the five Make a world flows rewritten to write designs with the same bytes; **See the files** and the one-way **Make them my own files**; entry points on Home, the Creator, the palette, search and Try it; facts in plugin API 1.38.0; the parity fixture `fixtures/world-designer-parity/` on the real game and a "no dead control" test. Briefs B920 (spike) to B930 (close), reserves B931 to B939, waves W0 to W5.
+- [ADR 0140](adr/0140-block-picture-taste-loop-and-quality-report.md) (Proposed) and `docs/PLAN-picture-quality.md`: eight variants in the Draw dialog for block pictures, **I like this** and **More like these**, **My style** kept by main in `<msmHome>/art/my-style.json` and shareable as `.msmstyle.json`, **Match my picture** by a lightness-ranked palette in MSM's own code, richer PNG notes; the tool `tools/art-quality/` with six checks, goldens and thresholds in the library's tests; MSM's own fixes measured before and after. Briefs B940 to B949, reserves B950 to B959, waves Q1 to Q5; no spike.
+- New `docs/reference/blockloom-upstream.md`: the wishlist for Blockloom (U1 the broken `tint`, U2 a palette input, U3 a deepslate ore, U4 the finish's parts as options, U5 tinted greys, U6 tiling, waiting for the report).
+- `docs/ROADMAP.md`: both batches with unticked brief lines and a Post-1.0 Ideas line (there is no `docs/IDEAS.md` in this repository; the ideas are recorded there). `docs/HANDOFF.md` "Next": a new item 0 for both batches, after the Paper close and the 1.5.21 release. `AGENTS.md` and `docs/CLAUDE.md`: the two open plans.
+
+**Decisions**
+- A kind, not a Studio over loose elements and not an expander: expanders patch existing elements only (`ElementPatch`), and slider positions need a home that survives a save.
+- Ores and structures change only in land kinds of the design's own: a vanilla biome's features and the structure sets are global, and Fabric loads a mod's data in every world. Global changes are reserve B932.
+- **Make them my own files** is one way; density functions cannot be read back as slider positions.
+- My style belongs to the user, not the project; each picture's note makes a shared project redraw the same. Flows, examples and the AI helper do not use the style (goldens stay).
+- Blockloom stays unchanged in `vendor/`; MSM does not post-process its pixels except for Match my picture.
+- B929 and B948 share `CHANGELOG.md`, the search golden queries and the guide index, so they never run together; otherwise the batches can run side by side.
+
+**Next**
+- After the Paper close lands and 1.5.21 is released: B920 alone for the World designer, and B940 with B942 for picture quality, at the same time. Fold B920's report into ADR 0139 and its plan before wave W1.

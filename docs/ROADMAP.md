@@ -988,6 +988,7 @@ Not committed; each needs an ADR before work starts.
 - **Live views for everything else (from the user's rule of 2026-11-22, "Everything should be visible live")**: done as the add-on "Live views 2 to 4" (ADRs 0120–0122, all accepted with findings; the plan deleted at B645). Ideas it leaves open, each needing its own ADR: live views for third-party plugin kinds (the registry opened through the plugin API); an Advancement Studio that edits in the tree; other languages' text in previews; exact vanilla mob bodies for everyone (today only by reserve B646, from the user's own game); a full shader translation.
 - **Search everything (user, 2026-11-22: "Make an elite search bar so that whatever a user types it brings up the closest context or accurate search for what the user wants and can make it")**: built as the add-on "Search everything" above ([ADR 0124](adr/0124-search-everything.md), accepted with findings at B673). Ideas it leaves open, each needing its own ADR or a later plan's word: find in files (the text inside functions, scripts and every value of the mod's files); other languages than English; search by voice; results from a plugin marketplace; a search that learns from what the user picks beyond the small local history; behaviours that make more than one rule or thing from one sentence without the AI helper.
 - **AI assistant (user request, 2026-11-04)**: moved ahead of 1.0 on 2026-11-05 as the "AI helper" add-on of Phase 7 ([ADR 0041](adr/0041-ai-helper.md)). Later ideas for it: persisted conversations with their own retention rules, a base URL setting for proxies, server-side compaction for very long build runs, a stored generator version in Creator metadata.
+- **World designer and better block pictures (user, 2026-12-06: "add a world designer option and how can we improve the texture models, so far its not great")**: planned as the add-ons "World designer" ([ADR 0139](adr/0139-world-designer.md), `docs/PLAN-world-designer.md`) and "Block picture quality" ([ADR 0140](adr/0140-block-picture-taste-loop-and-quality-report.md), `docs/PLAN-picture-quality.md`) below. Ideas they leave open: designing the Nether and the End, a two-way designer that keeps detail edits, My style for item pictures and for the flows, and the Blockloom wishlist (`docs/reference/blockloom-upstream.md`).
 
 ## Milestone Log
 
@@ -1236,3 +1237,36 @@ Plugins may change the app itself, not only add content: fifteen extension point
 - [x] B862 e2e and the safety run (wave P7; Opus, high)
 - [x] B863 Close (wave P8; main session)
 - Also run: B870 (hardening of today's workers, ahead of the plan) and B867 (the plan's dropped frame brief's number reused for the Monaco size trims). Reserves not run: B864 plugin workers in a process of their own, B865 the app's own words as a string list and language packs, B866 author signatures, B868 a size brief, B869 Get the plugin rows in search; B872 to B879 free. Open follow-ups (the same list is in ADR 0137 "Open follow-ups"): the user's catalogue key (HANDOFF item 36), the Windows shortcut "MCSuperMods (plugins off)", changesets with `where: 'meta'` and `remove-asset`, a reader of a plugin's package files for pictures, `renderLiveView` in coded views and a pause for the kit's `Canvas` node, a refusal code for dialogs, `checkAppEntries` for steps and hooks, kit mirrors of `FROM_FILES_RULE` and the AI tool checks, `CommandContext.elementId` as a `ResourceLocation`, translated command titles, the element list's menu, a rebinding screen, forget reaching per-project storage, the update count, dev-mode e2e, subfolder guide pages in the app, the stability page's wording, the catalogue's re-check per app release, `EditorContribution` deprecated. Awaits the user's checks (HANDOFF item 37).
+
+### World designer (ADR 0139 proposed, `docs/PLAN-world-designer.md`, user 2026-12-06: "add a world designer option"; chosen: sliders and a live map)
+
+One screen of plain controls (land and sea, continents, mountains, biome mix, caves, ores, structures, height) over the live world map, redrawing as they are dragged; a new kind `msm:world_design` lowered to a real World Type in vanilla data only, on both targets. The five Make a world flows become its presets; **See the files** and **Make them my own files** hand over to the detailed Studios; a parity fixture checks designed worlds on the real game.
+
+- [ ] B920 Spike: what a world design can move, measured (wave W0; Opus, high; Gradle)
+- [ ] B921 Plugin API 1.38.0 and the designer facts (wave W1; Opus, medium)
+- [ ] B922 Format: the `msm:world_design` kind (wave W1; Opus, medium)
+- [ ] B923 The design's lowering (wave W2; Opus, high)
+- [ ] B926 The World designer screen (wave W2; Opus, high)
+- [ ] B924 Make a world writes designs; the recogniser (wave W3; Opus, high)
+- [ ] B925 See the files and Make them my own files (wave W3, part 2 after B924; Opus, medium)
+- [ ] B927 Where people find it: Home, palette, search, Try it (wave W3; Opus, medium)
+- [ ] B928 The parity fixture and its GameTest (wave W3; Opus, high; Gradle)
+- [ ] B929 e2e, guide, AI helper lines, search queries and changelog (wave W4; Opus and Sonnet)
+- [ ] B930 Close (wave W5; main session)
+- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B936 to B939 free.
+
+### Block picture quality (ADR 0140 proposed, `docs/PLAN-picture-quality.md`, user 2026-12-06: "how can we improve the texture models, so far its not great"; chosen: a pick-the-best loop and a quality report sheet)
+
+The Draw dialog draws eight variants of a block picture, the user likes the ones they want, and MSM keeps the likes as **My style** (the user's own, shareable as a file) to lean later draws; **Match my picture** takes colours from the user's own picture. A tool measures every recipe of both engines into contact sheets with checks, goldens and thresholds; what only Blockloom can fix goes to `docs/reference/blockloom-upstream.md`.
+
+- [ ] B940 The checks (wave Q1; Opus, medium)
+- [ ] B942 The style model and Match my picture (wave Q1; Opus, high)
+- [ ] B941 The report tool, goldens and thresholds (wave Q2; Opus, high)
+- [ ] B943 The PNG notes (wave Q2; Opus, medium)
+- [ ] B946 My style in the app: storage and Settings (wave Q2; Opus, medium)
+- [ ] B944 The upstream list from the report (wave Q3; Sonnet, medium)
+- [ ] B945 What MSM can fix itself (wave Q3; Opus, medium)
+- [ ] B947 The Draw dialog: eight variants, picks and Match my picture (wave Q3; Opus, high)
+- [ ] B948 e2e, guide, search queries and changelog (wave Q4; Opus and Sonnet)
+- [ ] B949 Close (wave Q5; main session)
+- Reserves: B950 a new Blockloom tag after upstream changes, B951 the loop for item pictures, B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B954 to B959 free.
