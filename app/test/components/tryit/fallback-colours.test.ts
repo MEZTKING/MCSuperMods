@@ -216,11 +216,11 @@ describe('fallback colours', () => {
         expect(view(bytes).getUint32(20)).toBe(16);
       }
     }
-    // Leaves keep holes: some pixels of the drawn picture are clear.
+    // Leaves are drawn opaque, as with fast leaves (B945: Blockloom's cutout leaves are not a leafy
+    // face yet, wishlist U20); every pixel is seen until Blockloom draws a proper cutout.
     const leaves = await fallbackTexturePng(modelTextures('minecraft:oak_leaves').top as string);
     const leafPixels = pixels(leaves as Uint8Array).rgba;
     const clear = leafPixels.filter((_, i) => i % 4 === 3 && leafPixels[i] === 0).length;
-    expect(clear).toBeGreaterThan(0);
-    expect(clear).toBeLessThan(256);
+    expect(clear).toBe(0);
   });
 });
