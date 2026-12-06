@@ -1,0 +1,109 @@
+{
+ "name": "tripwire_arrow_trap",
+ "group": "map_parts",
+ "sentence": "Walk through the string and the dispenser beside the hook shoots.",
+ "blocks": [
+  [
+   [
+    -1,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "tripwire_hook[facing=east]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "tripwire"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "tripwire"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "tripwire"
+  ],
+  [
+   [
+    4,
+    0,
+    0
+   ],
+   "tripwire_hook[facing=west]"
+  ],
+  [
+   [
+    5,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    -1,
+    0,
+    1
+   ],
+   "dispenser[facing=east]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "step_on",
+   "pos": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "step_off"
+  },
+  {
+   "at": 60,
+   "do": "cmd",
+   "cmd": "kill @e[type=arrow]"
+  }
+ ],
+ "setup": [
+  "item replace block $(-1,0,1) container.0 with minecraft:arrow 8"
+ ],
+ "expect": [],
+ "measured": {
+  "26.3": {
+   "works": null,
+   "trace_ticks": 60,
+   "same_in_all_places_and_turns": false,
+   "same_blocks_in_all_places_and_turns": false
+  },
+  "26.4": {
+   "works": null,
+   "trace_ticks": 60,
+   "same_in_all_places_and_turns": false,
+   "same_blocks_in_all_places_and_turns": false
+  }
+ }
+}

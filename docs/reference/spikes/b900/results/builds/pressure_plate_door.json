@@ -1,0 +1,98 @@
+{
+ "name": "pressure_plate_door",
+ "group": "basics",
+ "sentence": "Step on the plate and the door opens; step off and it shuts again.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_pressure_plate"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "oak_door[half=lower,facing=east,hinge=left]"
+  ],
+  [
+   [
+    1,
+    1,
+    0
+   ],
+   "oak_door[half=upper,facing=east,hinge=left]"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "stone_pressure_plate"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "step_on",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 10,
+   "do": "step_off"
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   0,
+   [
+    1,
+    0,
+    0
+   ],
+   "open=true"
+  ],
+  [
+   19,
+   [
+    1,
+    0,
+    0
+   ],
+   "open=true"
+  ],
+  [
+   20,
+   [
+    1,
+    0,
+    0
+   ],
+   "open=false"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 20,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 20,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

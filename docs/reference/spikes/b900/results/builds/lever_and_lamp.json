@@ -1,0 +1,87 @@
+{
+ "name": "lever_and_lamp",
+ "group": "basics",
+ "sentence": "A lever is on or off; the lamp beside it lights at once and goes out a moment later.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 20,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   0,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   22,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   23,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=false"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 23,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 23,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

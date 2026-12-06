@@ -1,0 +1,126 @@
+{
+ "name": "rising_edge",
+ "group": "timing",
+ "sentence": "Turning the lever on gives one short pulse; turning it off gives none.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "comparator[facing=west,mode=subtract]"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    1,
+    0,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    1,
+    0,
+    2
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    2
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    1
+   ],
+   "repeater[facing=south,delay=2]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   1,
+   [
+    3,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   20,
+   [
+    3,
+    0,
+    0
+   ],
+   "lit=false"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 33,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 33,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "name": "and_gate",
+ "group": "logic",
+ "sentence": "AND: the lamp lights only when both levers are on.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    0,
+    0,
+    1
+   ],
+   "stone"
+  ],
+  [
+   [
+    0,
+    0,
+    2
+   ],
+   "stone"
+  ],
+  [
+   [
+    0,
+    1,
+    0
+   ],
+   "redstone_torch"
+  ],
+  [
+   [
+    0,
+    1,
+    2
+   ],
+   "redstone_torch"
+  ],
+  [
+   [
+    0,
+    1,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    -1,
+    0,
+    0
+   ],
+   "lever[face=wall,facing=west]"
+  ],
+  [
+   [
+    -1,
+    0,
+    2
+   ],
+   "lever[face=wall,facing=west]"
+  ],
+  [
+   [
+    1,
+    0,
+    1
+   ],
+   "redstone_wall_torch[facing=east]"
+  ],
+  [
+   [
+    2,
+    0,
+    1
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 10,
+   "do": "use",
+   "pos": [
+    -1,
+    0,
+    2
+   ]
+  },
+  {
+   "at": 30,
+   "do": "use",
+   "pos": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   5,
+   [
+    2,
+    0,
+    1
+   ],
+   "lit=false"
+  ],
+  [
+   12,
+   [
+    2,
+    0,
+    1
+   ],
+   "lit=false"
+  ],
+  [
+   13,
+   [
+    2,
+    0,
+    1
+   ],
+   "lit=true"
+  ],
+  [
+   40,
+   [
+    2,
+    0,
+    1
+   ],
+   "lit=false"
+  ]
+ ],
+ "measured": {
+  "26.4": {
+   "works": true,
+   "trace_ticks": 37,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": true,
+   "trace_ticks": 37,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "name": "or_gate",
+ "group": "logic",
+ "sentence": "OR: either lever lights the lamp.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    2,
+    0,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    2
+   ],
+   "lever[face=floor,facing=north]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 10,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 20,
+   "do": "use",
+   "pos": [
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "at": 30,
+   "do": "use",
+   "pos": [
+    2,
+    0,
+    2
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   0,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   20,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   34,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=false"
+  ]
+ ],
+ "measured": {
+  "26.4": {
+   "works": true,
+   "trace_ticks": 33,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": true,
+   "trace_ticks": 33,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

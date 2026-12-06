@@ -1,0 +1,91 @@
+{
+ "name": "comparator_clock",
+ "group": "timing",
+ "sentence": "A comparator that subtracts its own output: the signal switches itself off and on again, fast.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "comparator[facing=west,mode=subtract]"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    1,
+    0,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    -1,
+    0
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 60,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [],
+ "measured": {
+  "26.3": {
+   "works": null,
+   "trace_ticks": 65,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": null,
+   "trace_ticks": 65,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

@@ -1,0 +1,179 @@
+{
+ "name": "repeater_delay_line",
+ "group": "timing",
+ "sentence": "Each repeater waits 1 to 4 ticks before passing the signal on; the lamps light one after another.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "repeater[facing=west,delay=1]"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "repeater[facing=west,delay=2]"
+  ],
+  [
+   [
+    4,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    5,
+    0,
+    0
+   ],
+   "repeater[facing=west,delay=3]"
+  ],
+  [
+   [
+    6,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    7,
+    0,
+    0
+   ],
+   "repeater[facing=west,delay=4]"
+  ],
+  [
+   [
+    8,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 40,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   1,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   4,
+   [
+    4,
+    0,
+    0
+   ],
+   "lit=false"
+  ],
+  [
+   5,
+   [
+    4,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   10,
+   [
+    6,
+    0,
+    0
+   ],
+   "lit=false"
+  ],
+  [
+   11,
+   [
+    6,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   18,
+   [
+    8,
+    0,
+    0
+   ],
+   "lit=false"
+  ],
+  [
+   19,
+   [
+    8,
+    0,
+    0
+   ],
+   "lit=true"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 63,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 63,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

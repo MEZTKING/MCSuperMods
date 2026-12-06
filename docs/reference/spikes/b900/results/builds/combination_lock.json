@@ -1,0 +1,209 @@
+{
+ "name": "combination_lock",
+ "group": "map_parts",
+ "sentence": "Three levers: the lamp lights only for on, off, on.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    4,
+    0,
+    0
+   ],
+   "stone"
+  ],
+  [
+   [
+    0,
+    1,
+    0
+   ],
+   "redstone_torch"
+  ],
+  [
+   [
+    1,
+    1,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    1,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    3,
+    1,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    4,
+    1,
+    0
+   ],
+   "redstone_torch"
+  ],
+  [
+   [
+    0,
+    0,
+    1
+   ],
+   "lever[face=wall,facing=south]"
+  ],
+  [
+   [
+    2,
+    0,
+    1
+   ],
+   "lever[face=wall,facing=south]"
+  ],
+  [
+   [
+    4,
+    0,
+    1
+   ],
+   "lever[face=wall,facing=south]"
+  ],
+  [
+   [
+    1,
+    0,
+    -1
+   ],
+   "redstone_wall_torch[facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    -2
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "at": 10,
+   "do": "use",
+   "pos": [
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "at": 20,
+   "do": "use",
+   "pos": [
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "at": 30,
+   "do": "use",
+   "pos": [
+    4,
+    0,
+    1
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   15,
+   [
+    1,
+    0,
+    -2
+   ],
+   "lit=false"
+  ],
+  [
+   25,
+   [
+    1,
+    0,
+    -2
+   ],
+   "lit=false"
+  ],
+  [
+   35,
+   [
+    1,
+    0,
+    -2
+   ],
+   "lit=true"
+  ]
+ ],
+ "measured": {
+  "26.4": {
+   "works": true,
+   "trace_ticks": 33,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": true,
+   "trace_ticks": 33,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

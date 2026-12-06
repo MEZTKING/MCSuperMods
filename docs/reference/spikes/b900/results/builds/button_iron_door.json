@@ -1,0 +1,86 @@
+{
+ "name": "button_iron_door",
+ "group": "basics",
+ "sentence": "A button gives a short signal: the iron door opens, then shuts by itself.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "iron_door[half=lower,facing=east,hinge=left]"
+  ],
+  [
+   [
+    1,
+    1,
+    0
+   ],
+   "iron_door[half=upper,facing=east,hinge=left]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   0,
+   [
+    1,
+    0,
+    0
+   ],
+   "open=true"
+  ],
+  [
+   18,
+   [
+    1,
+    0,
+    0
+   ],
+   "open=true"
+  ],
+  [
+   19,
+   [
+    1,
+    0,
+    0
+   ],
+   "open=false"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 19,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 19,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

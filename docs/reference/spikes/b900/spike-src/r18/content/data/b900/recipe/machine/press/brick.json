@@ -1,0 +1,8 @@
+{
+  "ingredient": "minecraft:clay_ball",
+  "result": {
+    "count": 1,
+    "id": "minecraft:brick"
+  },
+  "type": "b900:press"
+}

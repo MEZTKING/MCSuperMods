@@ -1,0 +1,91 @@
+{
+ "name": "dropper_and_dispenser",
+ "group": "items",
+ "sentence": "On a button the dropper puts one item into the chest and the dispenser shoots an arrow.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "dropper[facing=east]"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "chest"
+  ],
+  [
+   [
+    0,
+    0,
+    2
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    2
+   ],
+   "dispenser[facing=east]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    2
+   ]
+  },
+  {
+   "at": 40,
+   "do": "cmd",
+   "cmd": "kill @e[type=arrow]"
+  }
+ ],
+ "setup": [
+  "item replace block $(1,0,0) container.0 with minecraft:stone 8",
+  "item replace block $(1,0,2) container.0 with minecraft:arrow 8"
+ ],
+ "expect": [],
+ "measured": {
+  "26.4": {
+   "works": null,
+   "trace_ticks": 40,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": null,
+   "trace_ticks": 40,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

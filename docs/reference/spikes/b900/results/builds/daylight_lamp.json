@@ -1,0 +1,70 @@
+{
+ "name": "daylight_lamp",
+ "group": "sound_light",
+ "sentence": "An inverted daylight detector turns the lamp on at night.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "daylight_detector[inverted=true]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "cmd",
+   "cmd": "time set 18000"
+  },
+  {
+   "at": 60,
+   "do": "cmd",
+   "cmd": "time set 6000"
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   50,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   100,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=false"
+  ]
+ ],
+ "measured": {
+  "26.4": {
+   "works": true,
+   "trace_ticks": 71,
+   "same_in_all_places_and_turns": false,
+   "same_blocks_in_all_places_and_turns": false
+  },
+  "26.3": {
+   "works": true,
+   "trace_ticks": 74,
+   "same_in_all_places_and_turns": false,
+   "same_blocks_in_all_places_and_turns": false
+  }
+ }
+}

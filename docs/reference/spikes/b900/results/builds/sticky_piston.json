@@ -1,0 +1,86 @@
+{
+ "name": "sticky_piston",
+ "group": "movement",
+ "sentence": "A sticky piston pushes its block out and pulls it back.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "sticky_piston[facing=east]"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "gold_block"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 20,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   2,
+   [
+    3,
+    0,
+    0
+   ],
+   "gold_block"
+  ],
+  [
+   22,
+   [
+    2,
+    0,
+    0
+   ],
+   "gold_block"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 22,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 22,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

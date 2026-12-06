@@ -1,0 +1,56 @@
+{
+ "name": "observer_clock",
+ "group": "timing",
+ "sentence": "Two observers watch each other: each flash makes the other flash, so the lamps blink for ever.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "observer[facing=east]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "observer[facing=west]"
+  ],
+  [
+   [
+    -1,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [],
+ "setup": [],
+ "expect": [],
+ "measured": {
+  "26.4": {
+   "works": null,
+   "trace_ticks": 59,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": null,
+   "trace_ticks": 59,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

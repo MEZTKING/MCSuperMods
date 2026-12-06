@@ -1,0 +1,121 @@
+{
+ "name": "toggle",
+ "group": "logic",
+ "sentence": "Toggle: each press of the button switches the copper bulb, which stays as it is between presses.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "copper_bulb"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "comparator[facing=west]"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 40,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 80,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   10,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   30,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   50,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=false"
+  ],
+  [
+   90,
+   [
+    1,
+    0,
+    0
+   ],
+   "lit=true"
+  ]
+ ],
+ "measured": {
+  "26.4": {
+   "works": true,
+   "trace_ticks": 99,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": true,
+   "trace_ticks": 99,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

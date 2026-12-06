@@ -1,0 +1,3 @@
+{"required": true, "minVersion": "0.8", "package": "b900.mixin", "compatibilityLevel": "JAVA_25",
+ "mixins": ["LevelMixin", "ServerLevelMixin", "ServerMixin", "FunctionsMixin", "LevelTicksMixin", "ComparatorMixin", "CommandBlockMixin"],
+ "injectors": {"defaultRequire": 1}}

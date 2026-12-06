@@ -1,0 +1,173 @@
+{
+ "name": "pulse_lengthener",
+ "group": "timing",
+ "sentence": "A button signal also goes the long way round through slow repeaters, so the lamp stays on longer.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    4,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    4,
+    0,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    4,
+    0,
+    2
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    1,
+    0,
+    1
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    1,
+    0,
+    2
+   ],
+   "repeater[facing=north,delay=4]"
+  ],
+  [
+   [
+    1,
+    0,
+    3
+   ],
+   "repeater[facing=north,delay=4]"
+  ],
+  [
+   [
+    1,
+    0,
+    4
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    4
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    3,
+    0,
+    4
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    4,
+    0,
+    4
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    4,
+    0,
+    3
+   ],
+   "redstone_wire"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   0,
+   [
+    4,
+    0,
+    2
+   ],
+   "lit=true"
+  ],
+  [
+   30,
+   [
+    4,
+    0,
+    2
+   ],
+   "lit=true"
+  ]
+ ],
+ "measured": {
+  "26.3": {
+   "works": true,
+   "trace_ticks": 39,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": true,
+   "trace_ticks": 39,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

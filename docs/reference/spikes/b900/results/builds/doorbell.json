@@ -1,0 +1,67 @@
+{
+ "name": "doorbell",
+ "group": "sound_light",
+ "sentence": "A button on a note block: one note each press; the gold block under it makes it a bell.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "note_block"
+  ],
+  [
+   [
+    1,
+    -1,
+    0
+   ],
+   "gold_block"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 30,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [],
+ "measured": {
+  "26.3": {
+   "works": null,
+   "trace_ticks": 49,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": null,
+   "trace_ticks": 49,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

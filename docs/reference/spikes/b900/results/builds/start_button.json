@@ -1,0 +1,77 @@
+{
+ "name": "start_button",
+ "group": "map_parts",
+ "sentence": "A button sends a signal down the wire to a command block that starts the round.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "stone_button[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_wire"
+  ],
+  [
+   [
+    3,
+    0,
+    0
+   ],
+   "command_block[facing=east]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 40,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "setup": [
+  "data merge block $(3,0,0) {Command:\"say The round starts\"}"
+ ],
+ "expect": [],
+ "measured": {
+  "26.3": {
+   "works": null,
+   "trace_ticks": 59,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.4": {
+   "works": null,
+   "trace_ticks": 59,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

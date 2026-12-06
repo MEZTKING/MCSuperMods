@@ -1,0 +1,147 @@
+{
+ "name": "memory_latch",
+ "group": "logic",
+ "sentence": "Memory: while the side repeater is on, the front repeater is locked and keeps what it had.",
+ "blocks": [
+  [
+   [
+    0,
+    0,
+    0
+   ],
+   "lever[face=floor,facing=north]"
+  ],
+  [
+   [
+    1,
+    0,
+    0
+   ],
+   "repeater[facing=west]"
+  ],
+  [
+   [
+    2,
+    0,
+    0
+   ],
+   "redstone_lamp"
+  ],
+  [
+   [
+    1,
+    0,
+    1
+   ],
+   "repeater[facing=south]"
+  ],
+  [
+   [
+    1,
+    0,
+    2
+   ],
+   "lever[face=floor,facing=north]"
+  ]
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 10,
+   "do": "use",
+   "pos": [
+    1,
+    0,
+    2
+   ]
+  },
+  {
+   "at": 20,
+   "do": "use",
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "at": 40,
+   "do": "use",
+   "pos": [
+    1,
+    0,
+    2
+   ]
+  }
+ ],
+ "setup": [],
+ "expect": [
+  [
+   1,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   30,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=true"
+  ],
+  [
+   42,
+   [
+    1,
+    0,
+    0
+   ],
+   "powered=true"
+  ],
+  [
+   43,
+   [
+    1,
+    0,
+    0
+   ],
+   "powered=false"
+  ],
+  [
+   47,
+   [
+    2,
+    0,
+    0
+   ],
+   "lit=false"
+  ]
+ ],
+ "measured": {
+  "26.4": {
+   "works": true,
+   "trace_ticks": 47,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  },
+  "26.3": {
+   "works": true,
+   "trace_ticks": 47,
+   "same_in_all_places_and_turns": true,
+   "same_blocks_in_all_places_and_turns": true
+  }
+ }
+}

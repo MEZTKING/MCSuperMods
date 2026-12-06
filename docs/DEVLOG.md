@@ -14355,3 +14355,19 @@ Next:
 **Next**
 - The main session: B900 alone (Gradle); amend section 6d, ADR 0138 and the draft amendment from its report; then B901, then D2 to D6.
 - Put to the user at the close: the showroom's list, F2's refusal of place-dependent builds, F8's off by default.
+
+## 2026-12-06 — executor — B900 Redstone spike
+
+**What**
+- The redstone spike of Game and map Studio batch 4 (`docs/reference/spikes/b900/`): a throwaway tracer mod on Fabric dedicated servers of 26.3 and 26.4-snapshot-7 recorded every block change, scheduled tick, block event, comparator output and command block run of 86 cases, each at two places and in four turns (645 runs a target); R1 to R24 answered in its README with traces in `results/traces/`, 25 showroom builds in `results/builds/`, and `facts.json` for B901 (the parts by family from the game's data reports, every delay, priority and rule measured).
+- R18 measured project blocks through a hand-made content jar around the released runtime 1.5.18 (weak `emit` on six sides, `on_powered` in the same tick, machines lit at once, containers by the fill rule); R23 a TypeScript prototype of dust, torches and repeaters (F11 stress: 0.0002 ms median, switching ticks 0.085 ms median); R24 from the client jars' block states.
+
+**Decisions**
+- Imitating the update order: no-go (the tick-level trace was the same in all eight runs of every redstone case although the order inside a tick was not). Quasi-connectivity and sticking: later (B913), both measured. The item sorter: go (works on both targets, insensitive). The flying machine dropped.
+- Bars for B902: F11's kept, plus the stress build's switching ticks at most 1 ms median.
+- Only two target differences: the jukebox's `playlist_mode` on 26.4, and honey blocks holding redstone parts on 26.4 only.
+- Not a GameTest (as B880): `engine-mod/` untouched, no Gradle run.
+
+**Next**
+- The main session amends section 6d and ADR 0138 from the README (R1 to R24, RL1 to RL13, "What this changes"), then B901.
+- Not measured (README RL9): an item frame or a shelf read by a comparator, the fluid tick phase, the target block's rule between points, repeater priorities by case.
