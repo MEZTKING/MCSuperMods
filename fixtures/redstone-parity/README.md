@@ -69,15 +69,14 @@ starts to match.
 
 - **Game:** 114 cases on each version (110 vanilla, 4 project blocks), green on both; recorded
   twice on each with no case differing between runs.
-- **Preview:** 96 of 114 on each version match tick for tick (192 of 228 runs): all 25
-  contraptions (the daylight lamp at the fixed phase, the tripwire trap at its hooks and dispenser),
-  the four R18 cases, and 67 of the spike's 82 vanilla cases. The 18 named: quasi-connectivity
-  and sticky blocks (B913: `order_bud`, `piston_qc`, `piston_sticking`, `piston_sticking_air`),
-  a lever dropping off a moved piston (`conductors_lever`), things and weather (RL1, RL2:
-  `comparator_reads`, `piston_movers`, `buttons`, `plates_pig`, `plates_item`, `plates_arrow`,
-  `sources`, `tnt`, `others`, `item_frame_reading`), a comparator behind a solid block that the
-  engine turns on with nothing to read (`comparator_item_frame`), the shelf (`shelf_reading`) and
-  flowing water (`fluid_tick_phase`).
+- **Preview:** 98 of 114 on each version match tick for tick (196 of 228 runs) since B909's
+  findings were fixed: all 25 contraptions (the daylight lamp at the fixed phase, the tripwire trap
+  at its hooks and dispenser), the four R18 cases, `comparator_item_frame`, `shelf_reading` and
+  67 of the spike's other vanilla cases. The 16 named: quasi-connectivity and sticky blocks (B913:
+  `order_bud`, `piston_qc`, `piston_sticking`, `piston_sticking_air`), a lever dropping off a moved
+  piston (`conductors_lever`), things and weather (RL1, RL2: `comparator_reads`, `piston_movers`,
+  `buttons`, `plates_pig`, `plates_item`, `plates_arrow`, `sources`, `tnt`, `others`,
+  `item_frame_reading`) and flowing water (`fluid_tick_phase`).
 - **The two versions differ** in four traces: 26.4's jukebox has `playlist_mode`
   (`comparator_reads`, `piston_movers`), and parts that drop on 26.3 stay on 26.4
   (`conductors_lever`, `honey_support`). The engine plays each through its target's facts.
