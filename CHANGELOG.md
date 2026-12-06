@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.22.
+### Added
+
+- **The World designer.** Make a World Type of your own on one screen: plain controls on the left and the live world map on the right, which draws the world again as you drag. Players choose it under **More > World Type** when they create a world; it works in the Fabric mod jar and in a plain data pack.
+- **Design my own world.** Home's **Make a world** now starts with **Design my own world**: two clicks to a new design. The Creator has a new flow **World designer** under **Worlds** (a name and where to start from), the palette has **Open the World designer**, and search finds it by "design a world", "bigger continents", "more caves" or "no structures".
+- **The controls.** Start from Blank, Islands, Tall mountains, One biome everywhere, Caves only, Empty sky or Like Minecraft, then change how much land, how big the continents, the coastline, the sea level, how tall and jagged the mountains, how flat the lowlands, rivers, which biomes and how much of each, how big the biomes, warmer or colder, wetter or drier, how many caves, underground water (None, Normal or Wet), big ore veins, where the deepslate starts and the world's height. Each control says where it goes; the exact numbers are under **More options**. **Minecraft's land, reshaped** keeps the game's own land and shows only the controls it can honour, saying why the rest are hidden. **Land kinds of my own** change ores, structures and carved caves in this world type only.
+- **The map follows your hands.** While you drag, the map draws a coarse picture about ten times a second, and the full map when you let go. **Walk in it** opens Try it on your world at the map's place, and Try it's **My world generation** lists your designs by name.
+- **See the files and Make them my own files.** See every file a design writes, read only. **Make them my own files** turns the design into ordinary world generation files for the detailed Studios; it says first that this is one way, and **Undo** brings the design back.
+- **Open in the World designer.** A world made by **Make a world** before this version shows a banner with **Open in the World designer**, which makes it one design that writes the same files (one step that **Undo** takes back).
+- **A guide page, The World designer,** with the controls, Minecraft's land, the map, handing off to the detailed Studios, worlds made before, the game and the limits.
+
+### Changed
+
+- **Make a world's flows now write a world design.** Islands, Tall mountains, One biome everywhere, Caves only and Empty sky with a start island keep their questions and write exactly the same files as before, so a world made from them in Minecraft stays the same; open the design to change it in the World designer.
 
 ## [1.5.22] - 2026-12-06
 

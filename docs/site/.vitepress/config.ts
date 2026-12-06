@@ -54,6 +54,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/getting-started' },
           { text: 'Structures', link: '/structures' },
           { text: 'Worldgen', link: '/worldgen' },
+          { text: 'The World designer', link: '/world-designer' },
           { text: 'The live world map', link: '/live-world' },
           { text: 'Live views of your data', link: '/live-views' },
           { text: 'Blocks and items', link: '/blocks-and-items' },

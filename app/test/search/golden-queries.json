@@ -3107,6 +3107,65 @@
       "mode": "easy",
       "expect": "guide:pictures#block-picture-style",
       "reason": "B948 (ADR 0141, Blockloom only): what was removed on 2026-12-06 is found, and says it was removed. The setting itself is gone (B964); the guide's line says so."
+    },
+    {
+      "q": "design a world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "kind:msm:world_design",
+      "same": ["flow:world_designer", "command:openWorldDesigner"],
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "world designer",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:world_designer",
+      "same": ["command:openWorldDesigner", "kind:msm:world_design"],
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "design my own world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:world_designer",
+      "same": ["command:openWorldDesigner", "kind:msm:world_design"],
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "bigger continents",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-bigger-continents",
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "more caves",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-more-caves",
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "no structures",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-no-structures",
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "taller world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-world-height",
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "make them my own files",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:world-designer#see-the-files-and-making-them-your-own",
+      "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
     }
   ]
 }

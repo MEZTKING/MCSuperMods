@@ -988,7 +988,10 @@ describe('the prompt in topic files (B681)', () => {
   // B791 moved it for the Paper export (the game studio topic's testing paragraph: Export as a
   // Paper plugin, what it refuses, test versions and Rules, by the exporter's problem codes), after
   // trims of the same length in the game studio and games topics (B791's report).
-  const PINNED = '3b6e1562e9a88b3fe346d2be5478e160f2ac247dc3d50e7590fa9268a72a59af';
+  // B929 moved it for the World designer (the worlds topic's line: the kind msm:world_design, the
+  // flow world_designer with its presets, Design my own world, Open the World designer, Open in
+  // the World designer, Make them my own files), after trims in the same topic.
+  const PINNED = '6f54cf50ce8dbc501c19531182cfaa25e87ac180c960b71a9f9139722645349e';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

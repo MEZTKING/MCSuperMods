@@ -1,14 +1,18 @@
 # Worldgen
 
-This guide shows how to make a world of your own in a few questions, make a custom biome with its own features, reach it through a World Type, and see it all live on a map. It assumes you know the basics from [Getting started](getting-started.md). Structures (jigsaw pieces, pools and structure sets) have their own guide: [Structures](structures.md).
+This guide shows how to make a world of your own in a few questions or with the World designer, make a custom biome with its own features, reach it through a World Type, and see it all live on a map. It assumes you know the basics from [Getting started](getting-started.md). Structures (jigsaw pieces, pools and structure sets) have their own guide: [Structures](structures.md).
 
 Worldgen elements are listed in the sidebar's **Worldgen** group, with their registry in front of the name (`biome`, `placed_feature`, `world_preset`, `dimension` and so on). Biome and world preset tags are in the **Tags** group.
 
 Every worldgen element shows live in the **Preview** tab: dimensions and World Types as a map of the world from above and a side cut, density functions and noises as a value map, features as a scatter on a patch of land, redrawn as you edit. [The live world map](live-world.md) explains it, and [Try it](try-it.md#my-world-generation) lets you walk in your world.
 
+## Design a world of your own
+
+[The World designer](world-designer.md) makes a World Type on one screen of plain controls (how much land, how big the continents, how tall the mountains, which biomes and how much of each, caves, ore veins, the world's height) over the live map, which draws the world again as you drag. Open it with **Make a world** > **Design my own world** on Home, the Creator's **World designer** flow, or **Open the World designer** in the palette. The result is one element, a world design, listed under **World designs** in the sidebar; it writes the World Type's files itself. **Make them my own files** turns it into the ordinary worldgen elements below, for the detailed Studios.
+
 ## Make a world in a few questions
 
-**Make a world** on Home and the Creator's **Worlds** group offer five flows. Each makes a **World Type**: you choose it under **More > World Type** when you create a world in Minecraft.
+**Make a world** on Home and the Creator's **Worlds** group offer five flows. Each makes a **World Type**: you choose it under **More > World Type** when you create a world in Minecraft. Each writes a world design with your answers set on its controls, so you can change it later in the World designer; its files are the same, byte for byte, as these flows wrote before the World designer.
 
 | Flow | Questions | What you get |
 |---|---|---|
@@ -18,13 +22,13 @@ Every worldgen element shows live in the **Preview** tab: dimensions and World T
 | **Caves only** | **Roof or open top?** (A roof of rock over everything, Open to the sky, with land on top), **What is the rock?** (Stone, Deepslate: darker and harder, Tuff, Andesite, Blackstone), **Lakes at the bottom** (Water, Lava, No lakes), **What glows?** (Glowstone on the cave roofs, Shroomlight on the cave roofs, Nothing glows: bring torches) | Caverns and tunnels, with a dimension type of its own that has no daylight under a roof |
 | **Empty sky with a start island** | **Which biome?** (Plains, Forest, Cherry grove, Snowy plains, Desert, Mushroom fields (no monsters)) | An empty world of sky |
 
-Every flow also asks for a **Name** (the World Type's name on Create New World). The land of each world is MCSuperMods' own recipe (its own noises, density functions and noise settings, not a copy of Minecraft's), so the Creator's **Map** tab draws it while you answer, without your Minecraft folder; only **Like the overworld** uses the overworld's own land and needs your Minecraft folder to preview. The Nether and the End of these World Types are vanilla's.
+Every flow also asks for a **Name** (the World Type's name on Create New World). The land of each world is MCSuperMods' own recipe (its own noises, density functions and noise settings, not a copy of Minecraft's, written by the design), so the Creator's **Map** tab draws it while you answer, without your Minecraft folder; only **Like the overworld** uses the overworld's own land and needs your Minecraft folder to preview. The Nether and the End of these World Types are vanilla's.
 
 Good to know:
 
 - **Empty sky with a start island**: this makes the empty world only. The start island, its chest and the things you start with come from the **Skyblock** flow under **Games** ([Game modes](game-modes.md)), which **Make a world** offers in its place on Home. On its own, players start in the air and fall: play it in Creative, or add a start island in the World Setup Studio.
 - **Caves only** with a roof: players start on top of the rock roof and dig down.
-- Each flow has an example under **Help > Examples…**, category **Worlds**: Coral Isles, Frost Peaks, Endless Blossom, Ember Caverns and Cloud Realm. Three of them are cards in [See what you can make](showcase.md).
+- Each flow has an example under **Help > Examples…**, category **Worlds**: Coral Isles, Frost Peaks, Endless Blossom, Ember Caverns and Cloud Realm. Three of them are cards in [See what you can make](showcase.md). A sixth, Four Climes, is the World designer's Blank.
 - The templates **Noise settings: islands**, **Noise settings: tall mountains**, **Noise settings: caves only** and **Noise settings: empty sky** (category **Worldgen (advanced)**) are the same land on their own, to build on.
 
 ## Games and their worlds
@@ -131,6 +135,7 @@ The full in-game check of the sample biome, World Type and hamlet is in the [sam
 
 ## Where next
 
+- [The World designer](world-designer.md): a World Type of your own on one screen of controls over the live map.
 - [The live world map](live-world.md): the map, the side cut, value maps, Scatter, Compare with vanilla and the limits.
 - [Structures](structures.md): jigsaw structures and how they generate.
 - [Game modes](game-modes.md): Skyblock, one block, sky islands and other games, with their worlds.

@@ -296,3 +296,143 @@ Misses:
 - `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
 - `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
 - `and gate` (plain): expected `example:redstone_and_gate`, got `project:element:msm_sample_mod:maple_fence_gate`, `project:element:msm_sample_mod:maple_fence_gate_from_planks`, `example:redstone_and_gate`
+
+## At the World designer (B929, 2026-12-06)
+
+Re-run at B929 with `GOLDEN_REPORT=<file> pnpm --filter @msm/app exec vitest run test/search/golden.test.ts` after eight queries for the World designer (ADR 0139 D10: `design a world`, `world designer`, `design my own world`, `bigger continents`, `more caves`, `no structures`, `taller world`, `make them my own files`) and the guide page `world-designer.md`. Before (this report's set as B949 left it, with the new guide page): 394 of 404 (97.5 %) first on an empty mod and 416 of 427 (97.4 %) with the sample mod, both targets. After: 402 of 412 (97.6 %) and 424 of 435 (97.5 %); all eight new queries first in every configuration, and the misses are the same ten (eleven with the sample mod). The tables below are the runner's output as written.
+
+#### mc-26.4, no names, empty mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 112 | 110 (98.2 %) | 112 (100.0 %) | 0.990 |
+| misspelt | 24 | 24 (100.0 %) | 24 (100.0 %) | 1.000 |
+| american | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| slang | 38 | 37 (97.4 %) | 37 (97.4 %) | 0.977 |
+| how-to | 48 | 45 (93.8 %) | 47 (97.9 %) | 0.960 |
+| id | 19 | 19 (100.0 %) | 19 (100.0 %) | 1.000 |
+| setting | 34 | 31 (91.2 %) | 34 (100.0 %) | 0.951 |
+| command | 47 | 47 (100.0 %) | 47 (100.0 %) | 1.000 |
+| behaviour | 54 | 53 (98.1 %) | 54 (100.0 %) | 0.991 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 412 | 402 (97.6 %) | 410 (99.5 %) | 0.985 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `how do rules work` (how-to): expected `guide:rules#where-rules-live`, got `guide:blocks-and-items#triggers`, `guide:templates-and-examples#rules`, `guide:scripting#scripts-on-the-triggers`
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `tp to spawn` (slang): expected `rule:step:teleport`, got `example:example_trial_spawner`, `example:example_msm_natural_spawn`, `example:example_msm_firefly_jar`
+- `how do I make a game` (how-to): expected `guide:creator#make-a-game`, got `guide:rules#games-teams-scores-timers-and-areas`, `guide:creator#make-a-game`, `guide:game-modes#make-a-game-in-a-few-questions`
+- `how do I make a machine` (how-to): expected `guide:containers-and-machines#make-a-machine-in-the-creator`, got `guide:containers-and-machines#machine`, `guide:game-modes#generators`, `guide:containers-and-machines#make-a-machine-in-the-creator`
+- `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
+- `change how dirt looks` (plain): expected `command:changeMinecraftTexture`, got `guide:pictures#change-a-minecraft-texture`, `command:changeMinecraftTexture`, `tile:looks`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+
+#### mc-26.4, names file, sample mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 112 | 109 (97.3 %) | 112 (100.0 %) | 0.984 |
+| misspelt | 24 | 24 (100.0 %) | 24 (100.0 %) | 1.000 |
+| american | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| slang | 38 | 37 (97.4 %) | 37 (97.4 %) | 0.977 |
+| how-to | 48 | 45 (93.8 %) | 47 (97.9 %) | 0.960 |
+| id | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| mine | 22 | 22 (100.0 %) | 22 (100.0 %) | 1.000 |
+| setting | 34 | 31 (91.2 %) | 34 (100.0 %) | 0.951 |
+| command | 47 | 47 (100.0 %) | 47 (100.0 %) | 1.000 |
+| behaviour | 54 | 53 (98.1 %) | 54 (100.0 %) | 0.991 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 435 | 424 (97.5 %) | 433 (99.5 %) | 0.984 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `how do rules work` (how-to): expected `guide:rules#where-rules-live`, got `guide:blocks-and-items#triggers`, `guide:templates-and-examples#rules`, `guide:scripting#scripts-on-the-triggers`
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `tp to spawn` (slang): expected `rule:step:teleport`, got `example:example_trial_spawner`, `example:example_msm_natural_spawn`, `example:example_msm_firefly_jar`
+- `how do I make a game` (how-to): expected `guide:creator#make-a-game`, got `guide:rules#games-teams-scores-timers-and-areas`, `guide:creator#make-a-game`, `guide:game-modes#make-a-game-in-a-few-questions`
+- `how do I make a machine` (how-to): expected `guide:containers-and-machines#make-a-machine-in-the-creator`, got `guide:containers-and-machines#machine`, `guide:game-modes#generators`, `guide:containers-and-machines#make-a-machine-in-the-creator`
+- `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
+- `change how dirt looks` (plain): expected `command:changeMinecraftTexture`, got `guide:pictures#change-a-minecraft-texture`, `command:changeMinecraftTexture`, `tile:looks`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+- `and gate` (plain): expected `example:redstone_and_gate`, got `project:element:msm_sample_mod:maple_fence_gate`, `project:element:msm_sample_mod:maple_fence_gate_from_planks`, `example:redstone_and_gate`
+
+#### mc-26.3, no names, empty mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 112 | 110 (98.2 %) | 112 (100.0 %) | 0.990 |
+| misspelt | 24 | 24 (100.0 %) | 24 (100.0 %) | 1.000 |
+| american | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| slang | 38 | 37 (97.4 %) | 37 (97.4 %) | 0.977 |
+| how-to | 48 | 45 (93.8 %) | 47 (97.9 %) | 0.960 |
+| id | 19 | 19 (100.0 %) | 19 (100.0 %) | 1.000 |
+| setting | 34 | 31 (91.2 %) | 34 (100.0 %) | 0.951 |
+| command | 47 | 47 (100.0 %) | 47 (100.0 %) | 1.000 |
+| behaviour | 54 | 53 (98.1 %) | 54 (100.0 %) | 0.991 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 412 | 402 (97.6 %) | 410 (99.5 %) | 0.985 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `how do rules work` (how-to): expected `guide:rules#where-rules-live`, got `guide:blocks-and-items#triggers`, `guide:templates-and-examples#rules`, `guide:scripting#scripts-on-the-triggers`
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `tp to spawn` (slang): expected `rule:step:teleport`, got `example:example_trial_spawner`, `example:example_msm_natural_spawn`, `example:example_msm_firefly_jar`
+- `how do I make a game` (how-to): expected `guide:creator#make-a-game`, got `guide:rules#games-teams-scores-timers-and-areas`, `guide:creator#make-a-game`, `guide:game-modes#make-a-game-in-a-few-questions`
+- `how do I make a machine` (how-to): expected `guide:containers-and-machines#make-a-machine-in-the-creator`, got `guide:containers-and-machines#machine`, `guide:game-modes#generators`, `guide:containers-and-machines#make-a-machine-in-the-creator`
+- `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
+- `change how dirt looks` (plain): expected `command:changeMinecraftTexture`, got `guide:pictures#change-a-minecraft-texture`, `command:changeMinecraftTexture`, `tile:looks`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+
+#### mc-26.3, names file, sample mod
+
+| Class | Queries | First | Top three | MRR |
+|---|---|---|---|---|
+| plain | 112 | 109 (97.3 %) | 112 (100.0 %) | 0.984 |
+| misspelt | 24 | 24 (100.0 %) | 24 (100.0 %) | 1.000 |
+| american | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| slang | 38 | 37 (97.4 %) | 37 (97.4 %) | 0.977 |
+| how-to | 48 | 45 (93.8 %) | 47 (97.9 %) | 0.960 |
+| id | 20 | 20 (100.0 %) | 20 (100.0 %) | 1.000 |
+| mine | 22 | 22 (100.0 %) | 22 (100.0 %) | 1.000 |
+| setting | 34 | 31 (91.2 %) | 34 (100.0 %) | 0.951 |
+| command | 47 | 47 (100.0 %) | 47 (100.0 %) | 1.000 |
+| behaviour | 54 | 53 (98.1 %) | 54 (100.0 %) | 0.991 |
+| nonsense | 18 | 18 (100.0 %) | 18 (100.0 %) | 1.000 |
+| **overall** | 435 | 424 (97.5 %) | 433 (99.5 %) | 0.984 |
+
+Answers and behaviours read right: 30 of 30.
+
+Waiting on later work (not counted): `make an instance` top three, `one on one` top three, `skyblock game` top three.
+
+Misses:
+
+- `how do rules work` (how-to): expected `guide:rules#where-rules-live`, got `guide:blocks-and-items#triggers`, `guide:templates-and-examples#rules`, `guide:scripting#scripts-on-the-triggers`
+- `automatic updates` (setting): expected `setting:auto-update`, got `setting:plugins-look-for-updates`, `setting:auto-update`, `command:checkForUpdates`
+- `tp to spawn` (slang): expected `rule:step:teleport`, got `example:example_trial_spawner`, `example:example_msm_natural_spawn`, `example:example_msm_firefly_jar`
+- `how do I make a game` (how-to): expected `guide:creator#make-a-game`, got `guide:rules#games-teams-scores-timers-and-areas`, `guide:creator#make-a-game`, `guide:game-modes#make-a-game-in-a-few-questions`
+- `how do I make a machine` (how-to): expected `guide:containers-and-machines#make-a-machine-in-the-creator`, got `guide:containers-and-machines#machine`, `guide:game-modes#generators`, `guide:containers-and-machines#make-a-machine-in-the-creator`
+- `minecraft texture` (plain): expected `command:changeMinecraftTexture`, got `example:starter_resource_pack`, `example:starter_combined`, `command:changeMinecraftTexture`
+- `change how dirt looks` (plain): expected `command:changeMinecraftTexture`, got `guide:pictures#change-a-minecraft-texture`, `command:changeMinecraftTexture`, `tile:looks`
+- `add plugin` (setting): expected `guide:plugins#plugins`, got `command:exportPaperPlugin`, `guide:plugins#plugins`, `guide:search#plugins`
+- `theme` (setting): expected `setting:looks`, got `example:build-battle`, `starter:build-battle`, `guide:looks#themes-from-plugins`
+- `talk to someone then` (behaviour): expected `command:gameHubStory`, got `example:example_msm_story`, `command:gameHubStory`, `flow:adventure-map`
+- `and gate` (plain): expected `example:redstone_and_gate`, got `project:element:msm_sample_mod:maple_fence_gate`, `project:element:msm_sample_mod:maple_fence_gate_from_planks`, `example:redstone_and_gate`

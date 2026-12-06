@@ -4,7 +4,7 @@ When you make a world of your own, you see it while you make it. Every world gen
 
 MCSuperMods does not run Minecraft for this. It works the world out from the same files the game reads: your project's files and, for anything vanilla, the world generation files inside your own Minecraft, read on your computer as your textures are. Nothing of Minecraft's is shipped with MCSuperMods, written into your project, exported or sent to the AI helper. The land's shape, its water, its noise caves and the surface blocks are worked out as the game does it and checked against real worlds; trees, plants and ores are about right; carved caves and buildings are not drawn. Every picture carries a **Preview** tag ("Worked out by MSM from your files, not made by the game. Play is the real check.") and lists what it left out under the picture. The full list is under [Limits](#limits).
 
-To make a world in a few questions, use **Make a world** on Home or the Creator's world flows ([Worldgen](worldgen.md#make-a-world-in-a-few-questions)).
+To make a world in a few questions, use **Make a world** on Home or the Creator's world flows ([Worldgen](worldgen.md#make-a-world-in-a-few-questions)). To shape one with sliders while the map follows, use [the World designer](world-designer.md) (**Make a world** > **Design my own world**).
 
 ## Open the map
 
@@ -12,6 +12,7 @@ Select a world generation element in the sidebar and open the **Preview** tab. W
 
 | Kind | What the Preview shows |
 |---|---|
+| World design | The same **Map** (**Biomes**, **Height**, **Side cut**) of the World Type it writes; its Studio, the [World designer](world-designer.md), shows it large beside the controls. |
 | Dimension, World Type (world preset) | The **Map**, with the tabs **Biomes**, **Height**, **Side cut** and **Climate**. A World Type has a **Dimension** list for each dimension it names. |
 | Noise settings, biome, biome parameter list, flat level preset, surface rule and condition | The same map, **Seen in** a world (see [Seen in](#seen-in)). A biome is lit on the map; a surface condition puts glowstone where it is true. |
 | Density function, noise | A **Value map** ([Value maps](#value-maps)). |
@@ -80,16 +81,17 @@ Vanilla's overworld and Nether choose their biomes from a list that is not in Mi
 
 ## In the Creator and the Studios
 
+- **The World designer**: the map sits beside the controls. While you drag a control it draws a coarse picture about ten times a second, and the full map when you let go; on **Minecraft's land, reshaped** it draws the biomes while you drag and the height when you let go ([The World designer](world-designer.md#the-map)).
 - **The Creator**: a flow that makes a world (the five world flows and the Dimension flow) opens its live preview on a **Map** tab, first. The map draws the world your answers make and follows each answer; nothing is added until **Create** ([The Creator](creator.md#make-a-world)).
 - **The Studios**: the Biome, Placed Feature, Tree and Dimension Type Studios have a line with **See it on the map** (**Hide the map** closes it) and **Walk in it**. The map shows a world of yours that uses the element, with **Seen in** when there are several; when none does, it says "No world of yours uses this yet. Use it in a world of your own (a biome of a dimension or a world type) to see it on the map; the Preview shows it on its own."
 
 ## Walk in it
 
-**Walk in it**, on the map or in the Studios, opens [Try it](try-it.md) on the ground **My world generation** at the map's seed and place. In Try it, **Show on the map** goes back the other way: it opens the world in the editor with the map on the place where you stand.
+**Walk in it**, on the map, in the World designer or in the Studios, opens [Try it](try-it.md) on the ground **My world generation** at the map's seed and place. In Try it, **Show on the map** goes back the other way: it opens the world in the editor with the map on the place where you stand.
 
 ## Without your Minecraft folder
 
-A world made only of your project's files draws in full. The Make a world flows write their own land files, so their maps draw without Minecraft at all (except **Like the overworld**, which uses the overworld's own land). When a picture needs one of Minecraft's own world files, the map shows instead: "This world uses Minecraft's own land files. Set up your Minecraft folder to see it here." with **Set up Minecraft folder** ([Getting started](getting-started.md)).
+A world made only of your project's files draws in full. The Make a world flows write their own land files, so their maps draw without Minecraft at all (except **Like the overworld**, which uses the overworld's own land). A World designer design of your own names a few of Minecraft's own land files by id (the bedrock floor, the ore veins, the underground water), so it needs your Minecraft folder ([The World designer](world-designer.md#the-map)). When a picture needs one of Minecraft's own world files, the map shows instead: "This world uses Minecraft's own land files. Set up your Minecraft folder to see it here." with **Set up Minecraft folder** ([Getting started](getting-started.md)).
 
 ## What the notes say
 
@@ -123,6 +125,7 @@ Under each picture, **What this view leaves out** lists in plain words what the 
 
 ## Where next
 
+- [The World designer](world-designer.md): a World Type on one screen of controls over this map.
 - [Worldgen](worldgen.md): biomes, features, World Types and dimension types, and the Make a world flows.
 - [Try it](try-it.md#my-world-generation): the ground **My world generation**.
 - [The Creator](creator.md#make-a-world): the five world flows and their questions.
