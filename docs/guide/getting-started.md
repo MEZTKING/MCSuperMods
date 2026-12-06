@@ -57,7 +57,7 @@ The element list shows everything in the namespace `ruby_ore`:
 - the models `block/ruby_ore`, `block/ruby_block` and `item/ruby`;
 - the loot table `blocks/ruby_ore` (what the ore drops), the recipes `ruby_block_from_rubies`, `ruby_from_block` and `ruby_from_smelting`, the item tag `gems`, the advancements `root` and `get_ruby`, and the `pack` description.
 
-The three textures, `ruby_ore.png`, `ruby_block.png` and `ruby.png`, are drawn by MCSuperMods in a Minecraft-like style ([Drawing pictures](pictures.md)); they are its own drawings, not copied from the game.
+The three textures, `ruby_ore.png`, `ruby_block.png` and `ruby.png`, are made by MCSuperMods: Blockloom draws the two block faces and the gem is a plain placeholder in your colour ([Drawing pictures](pictures.md)); none is copied from the game. Paint over them or make them with AI when you want better.
 
 ## 4. Look around and edit with forms
 

@@ -104,6 +104,8 @@ export const LUCKY_BLOCK_PARAMETERS: readonly StarterParameter[] = Object.freeze
   {
     id: 'mark',
     label: 'The mark on it',
+    description:
+      'The mark on the block. Blockloom cannot draw it yet, so the block starts as a plain placeholder in its colour for you to paint over.',
     group: 'Look',
     type: 'choice',
     default: 'question',

@@ -61,7 +61,7 @@ export interface AiRound {
    * request size, clean-up size and layout (`shapes.ts`). Its style wins over `style`.
    */
   shape?: AiPictureShape;
-  /** MSM's drawing as the reference, how much it may change, the palette and the seed. */
+  /** The reference picture (Blockloom's drawing or the placeholder), how much it may change, the palette and the seed. */
   reference?: AiPictureRaster;
   strength?: number;
   palette?: AiPictureRaster;
@@ -234,10 +234,10 @@ export function isAiTextureItem(item: AssetItem): boolean {
  * Replaces the bytes of each block and item texture in `items` with a checked AI picture of the
  * same size, one checked round per texture (ADR 0093, 2026-11-22). The batch is one set: every
  * piece gets one seed and one palette (the colours of all the built-in pictures, which MSM drew
- * in the flow's colour), so the pieces match. Each texture's built-in picture, MSM's drawing of
+ * in the flow's colour), so the pieces match. Each texture's built-in picture, Blockloom's drawing or the placeholder of
  * that slot, is its reference and the shape its result is checked against; the prompt names
  * the slot, its material and colour. A texture whose pictures fail twice, or whose request
- * fails, keeps MSM's drawing, and the note says why.
+ * fails, keeps that picture, and the note says why.
  */
 export async function aiTextures<T extends AssetItem>(
   items: readonly T[],
@@ -390,8 +390,10 @@ export function paletteRaster(
 export interface AiGuard {
   /** What the thing is called in the plain line ("chestplate"). */
   noun: string;
-  /** MSM's drawing of the thing (the reference and the shape). */
+  /** Blockloom's drawing or the placeholder of the thing (the reference and the shape). */
   reference?: RgbaImage;
+  /** Who made the reference: it names Blockloom's drawing or the placeholder in the plain line. */
+  referenceBy?: 'blockloom' | 'placeholder';
   /** Its PNG, shown and used when every picture fails. */
   referencePng?: Uint8Array;
   /** The asked colour and its words. */
@@ -421,7 +423,7 @@ export interface AiCheckedRound {
   /** Pictures that passed their checks. */
   candidates: AiCandidate[];
   rejected: AiRejected[];
-  /** MSM's drawing, when every picture failed twice. */
+  /** The reference picture, when every picture failed twice. */
   fallback?: AiCandidate;
   /** A plain line for the user, or `null`. */
   note: string | null;
@@ -430,16 +432,21 @@ export interface AiCheckedRound {
 }
 
 /** The plain line shown in place of failed pictures (`words`: why they failed). */
-export function fallbackLine(noun: string, words?: string): string {
+export function fallbackLine(
+  noun: string,
+  words?: string,
+  by: 'blockloom' | 'placeholder' = 'placeholder',
+): string {
   const why = words ?? `did not look like ${withArticle(noun)}`;
-  return `The AI picture ${why}, so here is MSM's drawing; try again or edit it.`;
+  const picture = by === 'blockloom' ? "Blockloom's drawing" : 'the placeholder';
+  return `The AI picture ${why}, so here is ${picture}; try again or edit it.`;
 }
 
 /**
  * A round whose pictures are checked before they are shown (ADR 0093, 2026-11-22): sent with
- * MSM's drawing as the reference (and the set's palette and seed), each cleaned picture checked
+ * the reference picture (and the set's palette and seed), each cleaned picture checked
  * for its shape, colour and seams; when none passes, one more request with the stronger prompt
- * and a subtler change; when none passes again, MSM's drawing with a plain line. Never a wrong
+ * and a subtler change; when none passes again, the reference with a plain line. Never a wrong
  * picture without saying so. Throws {@link AiRoundError} as {@link runRound} does.
  */
 export async function runCheckedRound(
@@ -512,7 +519,7 @@ export async function runCheckedRound(
       candidates: [],
       rejected,
       fallback: { raw: guard.referencePng, cleaned: guard.referencePng, image: guard.reference },
-      note: fallbackLine(guard.noun, rejected[0]?.words),
+      note: fallbackLine(guard.noun, rejected[0]?.words, guard.referenceBy),
       requests,
     };
   }

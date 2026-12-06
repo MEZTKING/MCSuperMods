@@ -61,7 +61,8 @@ export const BANNER_PATTERN_PARAMETERS: readonly StarterParameter[] = Object.fre
   {
     id: 'shape',
     label: 'Shape',
-    description: 'What the pattern draws on the banner and the shield, in the colour you dye it.',
+    description:
+      'The shape the pattern shows on the banner and the shield, in the colour you dye it. Its pictures start as plain placeholders (Blockloom cannot draw them yet) for you to paint over.',
     group: 'Pattern',
     type: 'choice',
     default: 'star',

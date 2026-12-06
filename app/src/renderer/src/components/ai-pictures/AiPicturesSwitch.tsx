@@ -4,8 +4,8 @@
  * then each block and item texture is made with one request, with progress and a Stop button.
  * A texture that fails keeps its built-in picture, and the note says so.
  *
- * Since 2026-11-22 the batch is one set (one seed, one palette, each piece sent with MSM's
- * drawing of it and checked against it; `aiTextures`), and the price of one picture is shown
+ * Since 2026-11-22 the batch is one set (one seed, one palette, each piece sent with its
+ * reference picture and checked against it; `aiTextures`), and the price of one picture is shown
  * as soon as the switch is on, before anything is made (`<testId>-cost`).
  *
  * Test ids: `<testId>` (the switch), `<testId>-progress`, `<testId>-stop`.
@@ -127,8 +127,8 @@ export function AiPicturesSwitch(props: { batch: AiBatch; testId: string; disabl
         <p className="text-xs text-muted">
           Each block and item picture is made by your image service when you make it: one request a
           picture, charged to your account, a second only when a picture fails its check. Every
-          piece starts from MSM's drawing of it and is checked against it; pictures that fail keep
-          MSM's drawing.{' '}
+          piece starts from Blockloom's drawing of it, or the placeholder where Blockloom cannot
+          draw it, and is checked against it; pictures that fail keep that picture.{' '}
           <span data-testid={`${props.testId}-cost`}>
             {batch.price === undefined
               ? 'Checking the price…'

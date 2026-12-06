@@ -15565,3 +15565,9 @@ Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-qua
 - Other guide pages still describe the earlier drawer: `entities-and-models.md` (Draw its skin), `particles.md` (Draw frames…), `block-types-and-plants.md`, `templates-and-examples.md` and `getting-started.md` ("Minecraft-like style"). A small Sonnet brief.
 - "i like this" finds nothing in search (its words are all common words); the Creator's Style, Shape, Picture and mark questions' help (B960's note) and the app's words "MSM's drawing" (B962's note) are still to do.
 - `docs/reference/search-golden-report.md` was not regenerated.
+
+## 2026-12-06 — executor — B949a the old drawer's last words
+
+What: Words only. The guide pages entities-and-models, particles, block-types-and-plants, templates-and-examples and getting-started no longer describe MSM's own drawer: they say Blockloom draws block faces and a plain placeholder stands in for the rest, linking `pictures.md#blockloom-cant-draw-this-yet`. In the app, the Make with AI dialog, the AI pictures switch and `generate.ts` say "Blockloom's drawing" or "the placeholder" in place of "MSM's drawing"; the dialog's button reads **Use Blockloom's drawing** or **Use the placeholder**. The Creator's help for Style (armour trim), Shape (banner pattern), Picture (pot pattern) and the lucky block's mark now says the picture starts as a placeholder to paint over.
+Decisions: `fallbackLine` takes an optional third argument (`by`) and `AiGuard` an optional `referenceBy`, so the plain line names the right picture; the default is "the placeholder". No `examples/` golden changed.
+Next: none.

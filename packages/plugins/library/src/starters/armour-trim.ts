@@ -67,7 +67,8 @@ export const ARMOUR_TRIM_PARAMETERS: readonly StarterParameter[] = Object.freeze
   {
     id: 'style',
     label: 'Style',
-    description: 'What the trim draws on worn armour, in the colours of the trim material.',
+    description:
+      'The pattern the trim shows on worn armour, in the colours of the trim material. Its pictures start as plain grey placeholders (Blockloom cannot draw them yet) for you to paint over.',
     group: 'Trim',
     type: 'choice',
     default: 'bands',

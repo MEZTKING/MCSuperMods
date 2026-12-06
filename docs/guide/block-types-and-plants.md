@@ -11,7 +11,7 @@ The twenty furniture, light, food and plant types are described in [More plants,
 
 ## The four flows
 
-Open **Make something…** in the toolbar's **More** menu (or a tile on Home) and pick a flow under **Blocks** (see [The Creator](creator.md)). Every flow draws its textures in the colours you choose, in a Minecraft-like style ([Drawing pictures](pictures.md)), or takes a square PNG of your own for each texture under **Pictures** (16 by 16 as vanilla, up to 256 by 256). A set is one undoable step, and **Edit in Creator** on any of its members changes the answers later: members you switch off are removed only if you have not edited them.
+Open **Make something…** in the toolbar's **More** menu (or a tile on Home) and pick a flow under **Blocks** (see [The Creator](creator.md)). Every flow gives its textures the colours you choose, with Blockloom's drawing where it can draw the block and a plain placeholder where it cannot ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)), or takes a square PNG of your own for each texture under **Pictures** (16 by 16 as vanilla, up to 256 by 256). A set is one undoable step, and **Edit in Creator** on any of its members changes the answers later: members you switch off are removed only if you have not edited them.
 
 ### Wood set
 

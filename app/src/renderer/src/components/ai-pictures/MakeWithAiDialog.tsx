@@ -10,11 +10,11 @@
  *   chestplate, sword, ore, planks…; `prompt.ts`) and adds the Minecraft view, the silhouette
  *   and what the picture must only be, and the main colour's words. The exact words sent are
  *   shown under the description.
- * - MSM's own drawing of the slot in the main colour (the art generator, ADR 0092) is the
+ * - Blockloom's drawing of the slot in the main colour, or its placeholder where Blockloom cannot draw it (ADR 0141) is the
  *   reference the service starts from and the shape every picture is checked against, with the
  *   colour and, for block faces, the seams (`checks.ts`). Pictures that fail are left out; when
- *   all fail, one more round with stronger words; when those fail too, MSM's drawing is shown
- *   with a plain line. **Use MSM's drawing** is always beside **Try again**.
+ *   all fail, one more round with stronger words; when those fail too, that picture is shown
+ *   with a plain line. **Use Blockloom's drawing** (or **Use the placeholder**) is always beside **Try again**.
  * - The price of the round is asked before every request (Retro Diffusion's free `check_cost`).
  * - A field made for something other than a square texture (a mob skin, a painting, a pattern,
  *   a particle) passes its `shape`, which fixes the style and size and lays the picture out.
@@ -196,7 +196,7 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
     };
   }, [host.platform, costKey]);
 
-  // MSM's drawing of the slot in the main colour, from the lazily loaded drawing code.
+  // Blockloom's drawing or the placeholder of the slot in the main colour, from the lazily loaded drawing code.
   useEffect(() => {
     let live = true;
     if (slot === undefined) {
@@ -249,6 +249,7 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
             : {
                 reference: reference.image,
                 referencePng: reference.png,
+                referenceBy: reference.by,
                 // The drawing's colours only when the colour was asked: a grey default would
                 // hold the picture to greys.
                 ...(askedColour === undefined
@@ -327,7 +328,10 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
         >
           <Dialog.Title className="text-base font-semibold">Make it with AI</Dialog.Title>
           <p className="text-xs text-muted">
-            Only the words below{slot !== undefined ? " and MSM's own drawing of the shape" : ''}{' '}
+            Only the words below
+            {slot !== undefined
+              ? " and a picture of the shape (Blockloom's drawing or the placeholder)"
+              : ''}{' '}
             are sent to {service?.label ?? 'the image service'}, never your project files. Each
             picture costs a little on your own account.
           </p>
@@ -400,12 +404,13 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
               {reference !== null && (
                 <span className="flex items-center gap-1 text-xs text-muted">
                   <img
-                    alt="MSM's drawing"
+                    alt={reference.by === 'blockloom' ? "Blockloom's drawing" : 'The placeholder'}
                     src={imageDataUrl(reference.png)}
                     className="size-8 [image-rendering:pixelated]"
                     data-testid="ai-pictures-reference"
                   />
-                  MSM's drawing: the shape every picture is checked against.
+                  {reference.by === 'blockloom' ? "Blockloom's drawing" : 'The placeholder'}: the
+                  shape every picture is checked against.
                 </span>
               )}
             </div>
@@ -496,7 +501,7 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
                 disabled={running || saving}
                 onClick={() => void pick(reference.png)}
               >
-                Use MSM's drawing
+                {reference.by === 'blockloom' ? "Use Blockloom's drawing" : 'Use the placeholder'}
               </Button>
             )}
             <Button

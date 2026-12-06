@@ -61,7 +61,8 @@ export const POT_PATTERN_PARAMETERS: readonly StarterParameter[] = Object.freeze
   {
     id: 'picture',
     label: 'Picture',
-    description: 'What the pattern shows on a side of a decorated pot.',
+    description:
+      'What the pattern shows on a side of a decorated pot. Its pictures start as plain placeholders (Blockloom cannot draw them yet) for you to paint over.',
     group: 'Pattern',
     type: 'choice',
     default: 'sun',

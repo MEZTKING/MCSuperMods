@@ -2,7 +2,7 @@
  * Exact AI pictures (ADR 0093 findings, 2026-11-22, after the user's Sun Mod armour came out as
  * onion- and squid-like blobs): the prompt builder per slot, the shape and colour checks against
  * MSM's own drawing (a blob fails the chestplate check, a chestplate passes), the retry and the
- * fall-back to MSM's drawing with a plain line, and a set made with one seed and one palette.
+ * fall-back to the reference picture with a plain line, and a set made with one seed and one palette.
  */
 import { placeholderPixels, pngTextEntries } from '@msm/plugin-library';
 import { describe, expect, it } from 'vitest';
@@ -40,7 +40,7 @@ const GOLD = [230, 180, 40] as const;
 const BROWN_RED = [150, 60, 40] as const;
 const BLUE = [60, 90, 200] as const;
 
-/** MSM's drawing of `recipe` in `colour`, 16 by 16. */
+/** The reference picture of `recipe` in `colour`, 16 by 16. */
 function drawing(recipe: string, colour: readonly [number, number, number]): RgbaImage {
   const drawn = drawnReference({ recipe } as AiSlot, colour);
   if (drawn === null) throw new Error(`No reference for ${recipe}.`);
@@ -218,10 +218,10 @@ describe('checked rounds', () => {
     expect(made.candidates).toEqual([]);
     expect(made.fallback?.image).toBe(chestplate);
     expect(made.note).toBe(
-      "The AI picture did not look like a chestplate and was not golden, so here is MSM's drawing; try again or edit it.",
+      'The AI picture did not look like a chestplate and was not golden, so here is the placeholder; try again or edit it.',
     );
     expect(fallbackLine('chestplate')).toBe(
-      "The AI picture did not look like a chestplate, so here is MSM's drawing; try again or edit it.",
+      'The AI picture did not look like a chestplate, so here is the placeholder; try again or edit it.',
     );
     expect(made.rejected[0]?.words).toBe('did not look like a chestplate and was not golden');
   });
