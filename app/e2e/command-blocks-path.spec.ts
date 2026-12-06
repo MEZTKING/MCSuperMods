@@ -6,7 +6,7 @@
  *    chains yet. **Make a chain** opens the tab's form; a name and three commands make the chain
  *    building (three command blocks in a row);
  *    the tab then lists the chain, its three blocks in running order, each with its command's
- *    sentence, "Needs redstone" on the first and "Always on" on the others; the building's
+ *    sentence, "Always on" on all three (How it starts, B908); the building's
  *    Studio is beside the list with the drawing of the chain.
  * 2. A command built in plain words in the second block's command builder: Give items, to every
  *    player, a diamond, then a count of 3. The line, its sentence, Try it's mark and no problem
@@ -18,7 +18,7 @@
  *    with its command, Copy, and "Only an operator in creative can place it."
  * 5. **Turn into a function**: a function with the chain's commands is made and listed under
  *    Functions; saved, its lines are the chain's commands in running order, the conditional
- *    block's with a note that it ran only if the line before worked.
+ *    block's run only if the line before worked (that line's result kept in a storage).
  *
  * Test ids from B743 (`command-blocks-*`, `command-block-<n>-*`, the builder's `<id>-*`).
  */
@@ -115,7 +115,8 @@ test('command blocks: a chain made, a command built in plain words, behind, Give
   const block = (n: number) => row.getByTestId(`command-blocks-row-0-block-${n}`);
   for (const n of [0, 1, 2]) await expect(block(n)).toBeVisible();
   await expect(row.getByTestId('command-blocks-row-0-block-3')).toHaveCount(0);
-  await expect(block(0)).toContainText('Needs redstone');
+  // How it starts is Always on by default (B908), so the first block needs no redstone either.
+  await expect(block(0)).toContainText('Always on');
   await expect(block(1)).toContainText('Always on');
   await expect(block(0).getByTestId('command-blocks-row-0-block-0-sentence')).toHaveText(
     'Says “The chain starts here” in the chat.',
@@ -214,11 +215,11 @@ test('command blocks: a chain made, a command built in plain words, behind, Give
   const fn = JSON.parse(readFileSync(join(functionDir, String(made[0])), 'utf8')) as {
     data: { lines: string[] };
   };
-  // The chain's commands in running order; the conditional block keeps a note of what it did.
+  // The chain's commands in running order; the conditional block still runs only if the line
+  // before worked, by that line's result kept in the storage `<ns>:msm_chain` (B890, B903).
   expect(fn.data.lines).toEqual([
     'say The chain starts here',
-    'give @a diamond 3',
-    '# In the chain, this ran only if the line before worked.',
-    'say Then this runs',
+    `execute store result storage ${ns}:msm_chain ok int 1 run give @a diamond 3`,
+    `execute unless data storage ${ns}:msm_chain {ok:0} run say Then this runs`,
   ]);
 });

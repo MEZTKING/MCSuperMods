@@ -88,7 +88,11 @@ async function checkLayout(launched: LaunchedApp, home: Locator, width: number):
     );
   for (const one of heights) expect(one.length).toBe(1);
   // A More ideas card is a gallery card: the same width and height (B713, D7).
-  const ideaCard = home.getByTestId('gallery-group-ideas').getByTestId('idea-card-0');
+  // The row's cards load only once the row is in view (`MoreIdeas.tsx`), and since the Learn row
+  // (B911) the row sits below the view after Back, so the row comes into view first.
+  const ideasRow = home.getByTestId('gallery-group-ideas');
+  await ideasRow.scrollIntoViewIfNeeded();
+  const ideaCard = ideasRow.getByTestId('idea-card-0');
   await ideaCard.scrollIntoViewIfNeeded();
   await expect(ideaCard).toBeVisible({ timeout: 30_000 });
   const sizes = await home.evaluate((element) => {

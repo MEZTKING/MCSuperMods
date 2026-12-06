@@ -14711,3 +14711,16 @@ the sim would close `item_frame_reading`.
 **Next**
 - B912 can count `redstone-path`, `redstone-showroom-path` and `search-path` as green.
 - Other sibling pairs keyed by the same id may exist elsewhere in the app; nothing was found here beyond the showroom.
+
+## 2026-12-06 — executor — 1.5.20's two red e2e specs
+
+**What**
+- `command-blocks-path`: the app's new behaviour is intended, so the spec follows it. B908 made **How it starts** default to **Always on**, so a new chain's first block reads "Always on", not "Needs redstone" (the DEVLOG's B908 decision; the unit test changed then). The same run showed a second stale check: **Turn into a function** keeps "only if the one before worked" by a stored result in `<ns>:msm_chain` (B890 for the Structure Studio, B903 item 6 / plan 6d item 5 for the hub), not a comment line; the spec now expects the two `execute` lines.
+- `home-gallery-path`: the More ideas row loads its cards only once it is in view (`MoreIdeas.tsx`'s intersection observer). Since B911's Learn row the row sits below the view after Show all and Back (its top at 1152 px in an 873 px window at width 900), so it held only its skeleton and `idea-card-0` never existed. The spec now scrolls the row into view before the card; the size assertions are unchanged.
+- Checked: each spec three runs in a row (command blocks 7 to 9 s a run; home gallery 23 to 25 s), the home, command block tab, section and Try it unit tests (18 files, 146 tests), `pnpm typecheck`, `pnpm lint`.
+
+**Decisions**
+- Spec fixes only; no assertion loosened. The app did not regress in either case.
+
+**Next**
+- Follow-up: `MoreIdeas.tsx`'s 800 px "near" margin has no effect on Home, since the implicit-root observer clips the target by the scrolling parent first; passing that scroll parent as the observer's `root` would load the row before it comes into view, as its comment intends.
