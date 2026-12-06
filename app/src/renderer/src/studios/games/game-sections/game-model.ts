@@ -230,17 +230,113 @@ export interface MechanicContext {
   readonly teams: readonly string[];
   readonly areas: readonly string[];
   readonly kits: readonly string[];
+  /**
+   * The island template **An island each** copies (B903): {@link ownIslandId} of the game, which
+   * {@link ownIslandChanges} writes into the mod when the option is first turned on; without the
+   * game's id, the mod's first building, else `<namespace>:island` in the mod's first namespace.
+   */
+  readonly island: string;
 }
 
-/** The context of {@link mechanicDefault} for a game in `project`. */
-export function mechanicContext(project: Project, game: Json | undefined): MechanicContext {
+/** The context of {@link mechanicDefault} for a game in `project` (`gameId`: the game's id). */
+export function mechanicContext(
+  project: Project,
+  game: Json | undefined,
+  gameId?: string,
+): MechanicContext {
   const ids = (kind: string) => elementsOf(project, kind).map((one) => one.id as string);
   return {
     roles: rolesOf(game).map((role) => role.id),
     teams: ids('msm:team'),
     areas: ids('msm:area'),
     kits: ids(KIT_KIND),
+    island:
+      gameId !== undefined
+        ? ownIslandId(gameId)
+        : (ids(TEMPLATE_KIND)[0] ?? `${project.namespaces[0]?.name ?? 'minecraft'}:island`),
   };
+}
+
+/** The structure template kind an island is. */
+const TEMPLATE_KIND = 'minecraft:structure_template';
+const LOOT_KIND = 'minecraft:loot_table';
+
+/** The id of the island template **An island each** gives a game: `<game id>/island` (B903). */
+export const ownIslandId = (gameId: string): string => `${gameId}/island`;
+
+/** The id of that island's chest loot table: `<game id>/island_chest` (B903). */
+export const ownIslandChestId = (gameId: string): string => `${gameId}/island_chest`;
+
+/** A thing to write into the mod. */
+export interface NewIslandThing {
+  readonly id: string;
+  readonly kind: string;
+  readonly data: Json;
+}
+
+/**
+ * What **An island each** writes into the mod when it is first turned on (B903, in place of the
+ * id `minecraft:island`, which is no template): the Skyblock starter's island (its
+ * `minecraft:structure_template` whose id ends in `/island`, the classic corner island with a tree
+ * and a chest, drawn by the library from vanilla blocks) as {@link ownIslandId}, and the loot
+ * table its chest names as {@link ownIslandChestId}, the chest pointed at it. `skyblock` is the
+ * starter's bundle built in the mod's namespace with its defaults. Nothing is written when the
+ * mod has the island already (the option turned on before), and the chest's loot table only when
+ * the mod lacks it; nothing when the bundle has no island. With them, where players stand on it
+ * (the Skyblock game's `spawn`), for the mechanic's `spawn`.
+ */
+export function ownIslandChanges(
+  project: Project,
+  gameId: string,
+  skyblock: { readonly elements: readonly { id: string; kind: string; data: Json }[] },
+): { readonly things: NewIslandThing[]; readonly spawn: readonly number[] | undefined } {
+  // Where players stand on the island: the Skyblock game's own when it gives each an island, else
+  // its world setup's start on the shared island (the grass by the tree).
+  const game = skyblock.elements.find((one) => one.kind === 'msm:game');
+  const setup = skyblock.elements.find((one) => one.kind === 'msm:world_setup');
+  const own = listOf(isObject(game?.data) ? game.data.mechanics : undefined).find(
+    (one) => isObject(one) && one.type === 'own_islands',
+  );
+  const start = isObject(setup?.data) ? setup.data.start : undefined;
+  const pos = (value: Json | undefined): number[] | undefined =>
+    Array.isArray(value) && value.length === 3 && value.every(Number.isInteger)
+      ? (value as number[])
+      : undefined;
+  const spawn =
+    pos(isObject(own) ? own.spawn : undefined) ?? pos(isObject(start) ? start.spawn : undefined);
+  return { things: islandThings(project, gameId, skyblock), spawn };
+}
+
+/** The island and its chest's loot table of {@link ownIslandChanges}. */
+function islandThings(
+  project: Project,
+  gameId: string,
+  skyblock: { readonly elements: readonly { id: string; kind: string; data: Json }[] },
+): NewIslandThing[] {
+  const island = ownIslandId(gameId);
+  const chest = ownIslandChestId(gameId);
+  const have = new Set(
+    project.namespaces.flatMap((namespace) => namespace.elements.map((one) => one.id as string)),
+  );
+  if (have.has(island)) return [];
+  const template = skyblock.elements.find(
+    (one) => one.kind === TEMPLATE_KIND && one.id.endsWith('/island'),
+  );
+  if (template === undefined || !isObject(template.data)) return [];
+  const data = structuredClone(template.data) as JsonObject;
+  const out: NewIslandThing[] = [];
+  const entities = Array.isArray(data.block_entities) ? data.block_entities : [];
+  for (const entity of entities) {
+    if (!isObject(entity) || typeof entity.nbt !== 'string') continue;
+    const named = /LootTable:"([^"]+)"/.exec(entity.nbt)?.[1];
+    const table = skyblock.elements.find((one) => one.kind === LOOT_KIND && one.id === named);
+    if (named === undefined || table === undefined) continue;
+    entity.nbt = entity.nbt.replace(`LootTable:"${named}"`, `LootTable:"${chest}"`);
+    if (!have.has(chest) && !out.some((one) => one.id === chest)) {
+      out.push({ id: chest, kind: LOOT_KIND, data: structuredClone(table.data) });
+    }
+  }
+  return [{ id: island, kind: TEMPLATE_KIND, data }, ...out];
 }
 
 /** A new mechanic of `type` with the defaults most games start from. */
@@ -470,7 +566,7 @@ export function mechanicDefault(type: MechanicType, context: MechanicContext): J
     case 'own_islands':
       return {
         type,
-        island: 'minecraft:island',
+        island: context.island,
         per: 'player',
         origin: [0, 100, 0],
         step: 1000,
