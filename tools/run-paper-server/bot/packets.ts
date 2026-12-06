@@ -507,7 +507,7 @@ const FIRST: PacketFormat = {
  * builds for.
  */
 export const PACKET_FORMATS: Readonly<Record<string, PacketFormat>> = {
-  '26.3': FIRST, // msm-allow-version: the per-target table section 3 of docs/PLAN-paper.md asks for
+  '26.3': FIRST, // msm-allow-version: the per-target table ADR 0134's rules ask for
 };
 
 export function packetFormat(minecraft: string): PacketFormat {

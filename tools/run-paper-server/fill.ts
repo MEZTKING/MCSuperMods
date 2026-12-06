@@ -7,7 +7,7 @@
  * Hosts: `fill.papermc.io` (the build) and `fill-data.papermc.io` (the jar); Paper's own launcher
  * later fetches Mojang's server jar from `piston-data.mojang.com` (`server.ts`). Every request
  * sends {@link userAgent}: the tool's name, the app's version and the public repository, nothing
- * else (docs/PLAN-paper.md section 3, question 2).
+ * else (ADR 0134's rules, the user's answer 2).
  */
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';

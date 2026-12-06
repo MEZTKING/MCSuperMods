@@ -1,5 +1,5 @@
 /**
- * Export as a Paper plugin in the app (ADR 0134; plan `docs/PLAN-paper.md` section 5, B791 after
+ * Export as a Paper plugin in the app (ADR 0134, accepted at B792; brief B791 after
  * B788 part 2). A brand-new install (`MSM_E2E_NEW_INSTALL`) opens Home with no mod.
  *
  * 1. Home's Game and map Studio makes Spleef in a new mod; **Keep blocks safe** is turned on

@@ -29,7 +29,7 @@ require(paperApi.endsWith(".build.${fact("paper_build")}-stable")) {
 // MockBukkit lags Paper's newest build (B780 P7); a version may pin the tests' API to a build it supports.
 val testPaperApi: String = versionFacts.getProperty("test_paper_api")?.trim()?.ifBlank { null } ?: paperApi
 
-// msm_paper-<mod_version>+mc<mc>.jar (docs/PLAN-paper.md section 3; never a name beginning msm_runtime).
+// msm_paper-<mod_version>+mc<mc>.jar (ADR 0134, "Rules the briefs kept"; never a name beginning msm_runtime).
 version = providers.gradleProperty("mod_version").get() + "+mc$mc"
 group = providers.gradleProperty("maven_group").get()
 
@@ -85,7 +85,7 @@ tasks.test {
 }
 
 /**
- * The API-only rule (ADR 0134 D3; docs/PLAN-paper.md section 3): no source file may name a server-internal
+ * The API-only rule (ADR 0134 D3 and its rules): no source file may name a server-internal
  * package. The compiler would also fail (those classes are not on the classpath), but with a message about a
  * missing package; this check says why, before compiling.
  */

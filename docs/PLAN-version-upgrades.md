@@ -1,6 +1,6 @@
 # Version upgrades: plan and briefs (Plan D)
 
-Orchestrator (Fable), 2026-11-25. Checked at commit `e61050d` on `ccr-d077e76e-4gnbx2`. Nothing in the repository was changed by this plan but for this file, [ADR 0136](adr/0136-version-upgrades-noticed-moved-and-explained.md) (Proposed), a ROADMAP section, one pointer line in DESIGN §9 and a DEVLOG entry. Brief ids **B810 to B839** (B801 to B809 are left free for the plans already running). The running plans (`PLAN-one-mode-rest.md`, `PLAN-game-studio.md`, `PLAN-instances.md` (deleted at B772), `PLAN-paper.md`, `PLAN-live-views.md` (deleted at B645; its batches in ADRs 0120 to 0122)) are not changed.
+Orchestrator (Fable), 2026-11-25. Checked at commit `e61050d` on `ccr-d077e76e-4gnbx2`. Nothing in the repository was changed by this plan but for this file, [ADR 0136](adr/0136-version-upgrades-noticed-moved-and-explained.md) (Proposed), a ROADMAP section, one pointer line in DESIGN §9 and a DEVLOG entry. Brief ids **B810 to B839** (B801 to B809 are left free for the plans already running). The running plans (`PLAN-one-mode-rest.md`, `PLAN-game-studio.md`, `PLAN-instances.md` (deleted at B772), `PLAN-paper.md` (deleted at B792), `PLAN-live-views.md` (deleted at B645; its batches in ADRs 0120 to 0122)) are not changed.
 
 The user's words (2026-11-25): "also make a system to automatically upgrade a mods version for the next minecraft, it should tell you what has changed and what needs to change. etc"
 

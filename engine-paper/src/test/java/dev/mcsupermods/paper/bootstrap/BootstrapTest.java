@@ -11,7 +11,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** The refusal lines and the load report (docs/PLAN-paper.md B783). */
+/** The refusal lines and the load report (brief B783, ADR 0134 F5). */
 class BootstrapTest {
     @AfterEach
     void tearDown() {

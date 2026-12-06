@@ -988,7 +988,7 @@ export function isCommandError(line: string): boolean {
   );
 }
 
-/** The milestones every project's test reports first (section 5 of `docs/PLAN-paper.md`). */
+/** The milestones every project's test reports first (brief B790, ADR 0134 F16). */
 export const MILESTONES = [
   'the game loads',
   'a round starts with its players',

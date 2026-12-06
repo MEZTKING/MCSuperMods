@@ -18,7 +18,7 @@ import {
 } from './server.ts';
 
 describe('server settings', () => {
-  it('writes the test server settings of docs/PLAN-paper.md section 3', () => {
+  it('writes the test server settings of the rules in ADR 0134', () => {
     const text = serverProperties({ port: 25601, levelType: 'msm_sample:sky' });
     const lines = text.trim().split('\n');
     for (const line of [

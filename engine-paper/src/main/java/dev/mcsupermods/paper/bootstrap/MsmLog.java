@@ -9,7 +9,7 @@ import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
  * alone. Errors and warnings are logged once per server run, so a {@code /minecraft:reload} does not repeat them.
  */
 public final class MsmLog {
-    /** The prefix of every log line the runtime writes (docs/PLAN-paper.md section 3). */
+    /** The prefix of every log line the runtime writes (ADR 0134's rules). */
     public static final String PREFIX = "[msm_paper]";
 
     private final ComponentLogger logger;

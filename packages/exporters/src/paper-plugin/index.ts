@@ -5,8 +5,8 @@
  * a written `paper-plugin.yml`. Nothing is compiled on the user's machine.
  *
  * This is the package entry `@msm/exporters/paper-plugin`, loaded by `import()` only: it is never
- * re-exported from `src/index.ts`, which the app's first paint reaches (`docs/PLAN-paper.md`
- * section 3).
+ * re-exported from `src/index.ts`, which the app's first paint reaches (ADR 0134,
+ * "Rules the briefs kept").
  *
  * The exporter writes jar entries to its sink; the host passes a zip sink (`createZipSink`), whose
  * archive is deterministic (sorted entries, fixed timestamps, no directory entries, ADR 0013). It

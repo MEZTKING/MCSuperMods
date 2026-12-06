@@ -24,7 +24,7 @@ export const UNPACKED_MARKER = '.unpacked';
 /** Written in a run folder the tool made, so only such a folder is ever emptied. */
 export const RUN_MARKER = '.run-paper-server';
 
-/** The server's settings (docs/PLAN-paper.md section 3, "Test server settings"). */
+/** The server's settings (ADR 0134, "Rules the briefs kept": test server settings). */
 export function serverProperties(options: {
   port: number;
   levelType: string | undefined;

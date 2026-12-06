@@ -77,3 +77,5 @@ Accepted with findings (2026-11-23, close B562; briefs B548–B552 and B551b). D
 - team options and display slots written with the game's own values; the timer's optional `name`.
 
 **Amendment (2026-11-23).** The plain-text command lines of the games plugin and the Rules fallback forms are now named forms in each target's `commands.forms` (plugin API 1.26.0, 31 forms; the lowered files are byte-identical, the goldens unchanged). The game-kit forms other than B547's four Rules forms are checked offline against the vendored command tree and the function checker, not yet run on a server.
+
+**Amendment (2026-12-06, B792; [ADR 0134](0134-paper-server-plugins.md) D10).** "Lowered only to data pack files" is narrowed to "plays from data pack files alone": a game's optional Paper settings (`on_paper`) are lowered to `msm/<namespace>/paper/<game path>.json` on the `msm` layer, only when one is set, and only a Paper server with the game's plugin reads them; the data pack's files are byte for byte the same with them on or off, the vanilla pack exporters never carry that layer, and such a game still reads "Plays without mods".

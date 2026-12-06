@@ -18,7 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * subclasses plugin classes in the unit tests (B780 P7).
  */
 public class MsmPaperPlugin extends JavaPlugin {
-    /** The prefix of every log line the runtime writes (docs/PLAN-paper.md section 3). */
+    /** The prefix of every log line the runtime writes (ADR 0134's rules). */
     public static final String PREFIX = MsmLog.PREFIX;
 
     private Games games;

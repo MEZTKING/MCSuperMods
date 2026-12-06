@@ -84,6 +84,20 @@ Legend for "How": **data** = files only (vanilla pack or content jar); **runtime
 | Scripts (tier 1) | Server only: 9 events, `World` 10 members, `Entity` 20, `Player` 6, `schedule`, `actions.define`, `require` | See L2, L8–L12 for what is absent |
 | Java eject (tier 2) | 26.3 only; blocks, items, entities with every component and action; **no scripts** (`export.scripts-not-ejected`) | The universal escape hatch, one-way. Since 2026-11-22 (ADR 0112 D3): everything of vanilla parity 2 batch 2 and vanilla parity 3 is ejected (professions, traders, storage, shoulder pets, fluids, plants, pots, sounds, vanilla block rules, villager types, boats, game rules, statistics, the habits); only key binds, HUD elements, vehicles and scripts stay out |
 
+### 1.4 On a Paper server (added at B792, 2026-12-06)
+
+The Paper column of [ADR 0134](adr/0134-paper-server-plugins.md), given as a note per row group rather than a fourth column on every row above: what reaches a Paper server is decided by whole layers and by one exporter check (`checkPaperPlugin`), not row by row. On Paper means **Export as a Paper plugin**: one plugin jar, players with no mods (Paper 26.3 build 273; nothing on 26.4-snapshot-7, which Paper does not build).
+
+| Row group | On Paper | How |
+|---|---|---|
+| 1.1 Data pack registries (recipes, loot, advancements, functions, tags, worldgen, dialogs and the rest) | Yes, whole | The data pack goes inside the plugin as a pack registered at bootstrap; a World Type from it must never be started without the plugin (limit L3). A data pack file that names a mod-only id is refused |
+| 1.2 Resource pack assets | No, said | A plugin cannot carry a resource pack: the export warns (`export.paper.resource-pack-apart`); export the resource pack too and set it as the server's |
+| 1.3 Blocks, items, entities, projectiles, effects, potions as registry entries, particles, sound events, block entities, menus, fluids, creative tabs, professions, key binds, HUD, vehicles, boats, scripts, the eject | No, refused by name | They need `msm_runtime` on Fabric; `export.paper.fabric-only` lists each one and nothing is written (D4) |
+| 1.3 Commands (`msm:command`) | Yes | Real server commands registered at bootstrap; 33 of the 44 argument types native, 11 shown as plain arguments in the player's client (L6); a command that fires an event or runs a script is refused |
+| 1.3 Whole game modes and maps, command blocks, stories, redstone built from vanilla blocks | Yes, plus five extras | The ten games kinds export whole; the Paper runtime adds `real_time_ban`, `protect_blocks`, `no_death_screen`, `chest_menu` and `fresh_world` (put back in place) when a game turns them on. The 40 community game checks pass on Paper (B790) |
+| Rules (`msm:rules`) | Not yet, said | Exported with `export.paper.rules-not-run`: the signal command is registered and nothing acts on the signals until reserve B793 |
+| Game rules, stats, scoreboard, boss bars, titles | As the data pack does them | Through commands in functions; project game rules and statistics are runtime registrations and stay Fabric only |
+
 ## 2. Behavioural limits
 
 ### 2.1 Known limits (documented)

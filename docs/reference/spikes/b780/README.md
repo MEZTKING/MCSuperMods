@@ -1,6 +1,6 @@
 # B780 spike: Paper for game modes
 
-Answers P1 to P18 of `docs/PLAN-paper.md` (Plan C) for [ADR 0134](../../../adr/0134-paper-server-plugins.md), measured on 2026-11-23 in a cloud container (4 cores, 15 GB) from main c29aea8. Another worker ran Gradle and a Fabric server for the games spike at the same time, so the times below are from a shared machine. Nothing here is built, linted or shipped.
+Answers P1 to P18 of `docs/PLAN-paper.md` (Plan C; deleted at B792, its content moved into ADR 0134) for [ADR 0134](../../../adr/0134-paper-server-plugins.md), measured on 2026-11-23 in a cloud container (4 cores, 15 GB) from main c29aea8. Another worker ran Gradle and a Fabric server for the games spike at the same time, so the times below are from a shared machine. Nothing here is built, linted or shipped.
 
 **Only 26.3 was measured.** PaperMC has no build for the 26.4 snapshot (P2); the nearest version with a build is 26.3 itself (26.2 is marked unsupported).
 

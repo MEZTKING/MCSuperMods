@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.21.
+
+## [1.5.21] - 2026-12-06
+
 ### Added
 
 - **Export as a Paper plugin.** A game made in the Game and map Studio can become one plugin file for a Paper server, so players join and play it with no mods. Find it under **More > Export > Paper server plugin (.jar)…**, in the command palette and in search ("paper plugin", "server plugin", "spigot"), and on the Test and share tab, whose row says "Works on Paper servers." or why not. The card **What your server gets** shows the commands players can type, what the plugin adds, what stays as the data pack does it and anything good to know before anything is saved. Put the file in your server's `plugins` folder.

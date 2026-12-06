@@ -45,5 +45,5 @@ Status: runtime 2 (B784, 2026-12-06; runtime 1 B783, scaffold B781): `mod_versio
 
 ## Read next
 
-- [ADR 0134](../docs/adr/0134-paper-server-plugins.md), `docs/PLAN-paper.md` (sections 3 and 10), `docs/reference/spikes/b780/README.md` ("Facts for later briefs")
+- [ADR 0134](../docs/adr/0134-paper-server-plugins.md), its "Rules the briefs kept" and findings (the plan `PLAN-paper.md` was deleted at B792), `docs/reference/spikes/b780/README.md` ("Facts for later briefs")
 - [10. Engine Mod (Runtime)](../docs/DESIGN.md#10-engine-mod-runtime) for the Fabric runtime this one follows
