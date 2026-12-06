@@ -4,6 +4,7 @@ import dev.mcsupermods.paper.bootstrap.LoadState;
 import dev.mcsupermods.paper.bootstrap.MsmLog;
 import dev.mcsupermods.paper.commands.Permissions;
 import dev.mcsupermods.paper.content.PaperIndex;
+import dev.mcsupermods.paper.games.Games;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.plugin.PluginManager;
@@ -12,12 +13,15 @@ import org.bukkit.plugin.java.JavaPlugin;
 /**
  * The Paper runtime's plugin class (ADR 0134). Every exported plugin jar names it as {@code main}. The pack and the
  * commands are registered by {@link MsmPaperBootstrap}, never here (B780 P9); when Paper enables the plugin it declares
- * the commands' permission nodes (operators have them) and writes the load report. Not {@code final}: MockBukkit
+ * the commands' permission nodes (operators have them), writes the load report and starts the games extras
+ * ({@link Games}). Not {@code final}: MockBukkit
  * subclasses plugin classes in the unit tests (B780 P7).
  */
 public class MsmPaperPlugin extends JavaPlugin {
     /** The prefix of every log line the runtime writes (docs/PLAN-paper.md section 3). */
     public static final String PREFIX = MsmLog.PREFIX;
+
+    private Games games;
 
     @Override
     public void onEnable() {
@@ -33,6 +37,16 @@ public class MsmPaperPlugin extends JavaPlugin {
         PaperIndex index = state.index().get();
         declarePermissions(getServer().getPluginManager(), index);
         state.log().infoRaw(state.report());
+        // The games extras (B784): each game file the index names, acted on through the API.
+        games = Games.start(this, getFile(), index, state.log());
+    }
+
+    @Override
+    public void onDisable() {
+        if (games != null) {
+            games.stop();
+            games = null;
+        }
     }
 
     /** Declares {@code <mod id>.command.<label>} for each command above level 0, operators' by default. */

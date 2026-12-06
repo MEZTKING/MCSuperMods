@@ -66,13 +66,9 @@ tasks.withType<JavaCompile>().configureEach {
     options.release = 25
 }
 
+// The runtime jar has no paper-plugin.yml: the exporter writes it (B786), with api-version from the target's facts.
 tasks.processResources {
     includeEmptyDirs = false
-    val expansions = mapOf("version" to project.version.toString(), "apiVersion" to paperApiVersion)
-    inputs.properties(expansions)
-    filesMatching("paper-plugin.yml") {
-        expand(expansions)
-    }
 }
 
 tasks.jar {
