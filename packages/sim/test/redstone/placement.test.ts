@@ -147,4 +147,24 @@ describe('placing vanilla redstone parts by hand', () => {
       expect(world.lines.at(-1)?.text).toContain('needs a block under it');
     }
   });
+
+  it('places a lone dust as a cross, as the game does, and keeps it one by itself', () => {
+    for (const target of targets) {
+      const world = area(target.redstone);
+      place(world, 'minecraft:redstone_wire', at(4, -1, 4), 'up');
+      const cross = { north: 'side', east: 'side', south: 'side', west: 'side' };
+      expect(world.world.get(at(4, 0, 4))?.properties, target.id).toMatchObject(cross);
+      world.tick();
+      expect(world.world.get(at(4, 0, 4))?.properties, target.id).toMatchObject(cross);
+      // Joined on one side, it runs straight through.
+      place(world, 'minecraft:redstone_wire', at(5, -1, 4), 'up');
+      world.tick();
+      expect(world.world.get(at(4, 0, 4))?.properties, target.id).toMatchObject({
+        east: 'side',
+        west: 'side',
+        north: 'none',
+        south: 'none',
+      });
+    }
+  });
 });

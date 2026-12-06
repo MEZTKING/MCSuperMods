@@ -6,7 +6,12 @@
  * observable behaviour; the parity fixture checks it against the runtime (ADR 0085 D10).
  */
 
-import { type PartPlacement, partPlacement, WALL_TORCH } from '../redstone/placement.js';
+import {
+  type PartPlacement,
+  partFamilyOf,
+  partPlacement,
+  WALL_TORCH,
+} from '../redstone/placement.js';
 import type { BlockPos, BlockState, Face, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import type { BlockCatalogue, CatalogueBlock } from './catalogue.js';
@@ -186,6 +191,12 @@ export function placementState(
     }
     case 'on_face':
       return set({ facing: input.face });
+    case 'on_ground':
+      // Dust is placed as a cross, as the game places it; the engine then shapes it by its
+      // neighbours (a lone cross stays a cross, one joined side runs straight through).
+      return partFamilyOf(catalogue.target.redstone, block.id) === 'dust'
+        ? set({ north: 'side', east: 'side', south: 'side', west: 'side' })
+        : base;
     default:
       return base;
   }

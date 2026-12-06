@@ -8,7 +8,8 @@
  * the face clicked; a redstone torch stands on a top or hangs on a side as a wall torch; a door
  * takes both halves; a trapdoor and fence gate as the game's own; a tripwire hook and lightning
  * rod on the face clicked. Dust, plates, repeaters, comparators and rails need a block (or the
- * floor) under them. Dust joins its neighbours by itself (the engine shapes it, R2).
+ * floor) under them. Dust is placed as a cross, as the game places it, and joins its neighbours
+ * by itself (the engine shapes it, R2).
  *
  * @packageDocumentation
  */
