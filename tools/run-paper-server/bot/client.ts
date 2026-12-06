@@ -1,0 +1,404 @@
+/**
+ * A headless stand-in player for a local offline-mode server (B780 P7): it logs in, finishes the
+ * configuration phase, answers keep-alives, pings and teleports, and can break a block (in
+ * creative), respawn, run a command and click a menu slot; it keeps the chat, titles, teams,
+ * menus, dialogs and death screens it is sent. Ported from the B780 spike's `bot.mjs`.
+ *
+ * The socket is wired in {@link Bot.connect}; {@link Bot.start} and {@link Bot.receive} take
+ * any writer and any bytes, so tests drive a bot with a recorded packet stream and no network.
+ */
+import { connect as netConnect, type Socket } from 'node:net';
+import {
+  f32,
+  frame,
+  offlineUuid,
+  type PacketFormat,
+  plain,
+  position,
+  type Reader,
+  splitFrames,
+  str,
+  type TeamInfo,
+  takeFrame,
+  u16,
+  varint,
+} from './packets.ts';
+import type { PacketIds } from './report.ts';
+
+type Phase = 'login' | 'configuration' | 'play';
+
+export interface BotOptions {
+  name: string;
+  port: number;
+  host?: string;
+  ids: PacketIds;
+  /** The protocol number the server speaks (from {@link statusProtocol}). */
+  protocol: number;
+  format: PacketFormat;
+  log?: (line: string) => void;
+}
+
+export class Bot {
+  readonly name: string;
+  readonly port: number;
+  readonly host: string;
+  readonly ids: PacketIds;
+  readonly protocol: number;
+  readonly format: PacketFormat;
+  readonly log: (line: string) => void;
+
+  phase: Phase = 'login';
+  threshold = -1;
+  private buffer: Buffer = Buffer.alloc(0);
+  private write: (bytes: Buffer) => void = () => {};
+  private socket: Socket | undefined;
+  private onReady: (() => void) | undefined;
+  private onRefused: ((error: Error) => void) | undefined;
+
+  chat: string[] = [];
+  titles: string[] = [];
+  events: string[] = [];
+  teams = new Map<string, TeamInfo>();
+  loaded = false;
+  closed = false;
+  deathScreens = 0;
+  health = 20;
+  dialogs = 0;
+  teleports = 0;
+  /** The highest block action sequence the server has acknowledged (`block_changed_ack`). */
+  acked = 0;
+  pos: number[] = [0, 0, 0];
+  rot: number[] = [0, 0];
+  screen: { container: number; type: number; title: string } | undefined;
+  stateId = 0;
+  disconnect: string | undefined;
+  /** How long the join took, in milliseconds (set by {@link Bot.connect}). */
+  joinMs = 0;
+  /** Packets the bot could not read: `<phase> <name>: <message>`. */
+  errors: string[] = [];
+
+  constructor(options: BotOptions) {
+    this.name = options.name;
+    this.port = options.port;
+    this.host = options.host ?? '127.0.0.1';
+    this.ids = options.ids;
+    this.protocol = options.protocol;
+    this.format = options.format;
+    this.log = options.log ?? (() => {});
+  }
+
+  /** Resolves once in play with the first teleport confirmed; rejects if refused or closed. */
+  connect(timeoutMs = 30_000): Promise<void> {
+    const started = Date.now();
+    return new Promise<void>((resolveReady, reject) => {
+      const timer = setTimeout(() => {
+        this.close();
+        reject(new Error(`${this.name} did not get into play within ${timeoutMs} ms`));
+      }, timeoutMs);
+      this.onReady = () => {
+        clearTimeout(timer);
+        this.joinMs = Date.now() - started;
+        resolveReady();
+      };
+      this.onRefused = (error) => {
+        clearTimeout(timer);
+        reject(error);
+      };
+      const socket = netConnect(this.port, this.host, () => this.start((b) => socket.write(b)));
+      this.socket = socket;
+      socket.on('data', (d) => this.receive(d));
+      socket.on('close', () => {
+        this.closed = true;
+        this.onRefused?.(new Error(`${this.name} closed: ${this.disconnect ?? 'no reason'}`));
+      });
+      socket.on('error', (e) => this.onRefused?.(e));
+    });
+  }
+
+  /** Sends the handshake (intent login) and the login hello through `write`. */
+  start(write: (bytes: Buffer) => void): void {
+    this.write = write;
+    this.sendRaw(
+      0,
+      Buffer.concat([varint(this.protocol), str(this.host), u16(this.port), varint(2)]),
+    );
+    this.send('login', 'hello', Buffer.concat([str(this.name), offlineUuid(this.name)]));
+  }
+
+  close(): void {
+    this.socket?.destroy();
+    this.closed = true;
+  }
+
+  private sendRaw(id: number, body: Buffer): void {
+    this.write(frame(id, body, this.threshold));
+  }
+
+  send(phase: Phase, name: string, body: Buffer = Buffer.alloc(0)): void {
+    const id = this.ids[phase]?.serverbound?.[name];
+    if (id === undefined) throw new Error(`no serverbound ${phase} packet ${name} in the report`);
+    this.sendRaw(id, body);
+  }
+
+  /** Feeds bytes from the server. */
+  receive(data: Buffer): void {
+    this.buffer = Buffer.concat([this.buffer, data]);
+    for (;;) {
+      const taken = takeFrame(this.buffer, this.threshold);
+      if (taken === undefined) return;
+      this.buffer = taken.rest;
+      const name = this.packetName(taken.id);
+      try {
+        this.handle(name, taken.body);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        const message = `${reason} (body ${taken.body.b.subarray(0, 96).toString('hex')})`;
+        this.errors.push(`${this.phase} ${name}: ${message}`);
+        this.log(`${this.name}: reading ${this.phase} ${name} failed: ${message}`);
+      }
+    }
+  }
+
+  private packetName(id: number): string {
+    const table = this.ids[this.phase]?.clientbound ?? {};
+    for (const [name, value] of Object.entries(table)) if (value === id) return name;
+    return `?${id}`;
+  }
+
+  private ready(): void {
+    const ready = this.onReady;
+    this.onReady = undefined;
+    this.onRefused = undefined;
+    ready?.();
+  }
+
+  private handle(name: string, r: Reader): void {
+    if (this.phase === 'login') {
+      if (name === 'login_compression') this.threshold = r.varint();
+      else if (name === 'login_disconnect') {
+        this.disconnect = r.str();
+        this.log(`${this.name}: login refused: ${this.disconnect}`);
+      } else if (name === 'login_finished') {
+        this.send('login', 'login_acknowledged');
+        this.phase = 'configuration';
+        this.send('configuration', 'client_information', this.format.clientInformation());
+      }
+      return;
+    }
+    if (this.phase === 'configuration') {
+      switch (name) {
+        case 'select_known_packs':
+          this.send('configuration', 'select_known_packs', r.rest());
+          break;
+        case 'keep_alive':
+          this.send('configuration', 'keep_alive', r.rest());
+          break;
+        case 'ping':
+          this.send('configuration', 'pong', r.rest());
+          break;
+        case 'code_of_conduct':
+          this.send('configuration', 'accept_code_of_conduct');
+          break;
+        case 'show_dialog':
+          this.dialogs++;
+          break;
+        case 'disconnect':
+          this.disconnect = plain(r.nbt());
+          this.log(`${this.name}: disconnected in configuration: ${this.disconnect}`);
+          break;
+        case 'finish_configuration':
+          this.send('configuration', 'finish_configuration');
+          this.phase = 'play';
+          break;
+        default:
+      }
+      return;
+    }
+    switch (name) {
+      case 'keep_alive':
+        this.send('play', 'keep_alive', r.rest());
+        break;
+      case 'ping':
+        this.send('play', 'pong', r.rest());
+        break;
+      case 'player_position': {
+        const { id, pos, rot } = this.format.readPlayerPosition(r);
+        this.pos = pos;
+        this.rot = rot;
+        this.teleports++;
+        this.send('play', 'accept_teleportation', this.format.acceptTeleportation(id, pos, rot));
+        if (!this.loaded) {
+          this.loaded = true;
+          this.send('play', 'player_loaded');
+          this.ready();
+        }
+        break;
+      }
+      case 'chunk_batch_finished':
+        this.send('play', 'chunk_batch_received', f32(20));
+        break;
+      case 'system_chat': {
+        const text = plain(r.nbt());
+        if (!r.bool()) this.chat.push(text);
+        break;
+      }
+      case 'set_title_text':
+        this.titles.push(plain(r.nbt()));
+        break;
+      case 'set_player_team': {
+        const packet = this.format.readTeam(r);
+        const known = this.teams.get(packet.name);
+        if (packet.method === 1) this.teams.delete(packet.name);
+        else if (packet.team !== undefined) {
+          this.teams.set(packet.name, {
+            name: packet.name,
+            ...packet.team,
+            players: packet.method === 0 ? packet.players : (known?.players ?? []),
+          });
+        } else if (known !== undefined) {
+          if (packet.method === 3) known.players.push(...packet.players);
+          if (packet.method === 4) {
+            known.players = known.players.filter((p) => !packet.players.includes(p));
+          }
+        }
+        break;
+      }
+      case 'player_combat_kill':
+        this.deathScreens++;
+        this.events.push('death_screen');
+        break;
+      case 'block_changed_ack':
+        this.acked = Math.max(this.acked, r.varint());
+        break;
+      case 'set_health':
+        this.health = r.f32();
+        break;
+      case 'open_screen': {
+        const container = r.varint();
+        const type = r.varint();
+        this.screen = { container, type, title: plain(r.nbt()) };
+        this.events.push(`open_screen ${this.screen.title}`);
+        break;
+      }
+      case 'container_set_content': {
+        const container = r.varint();
+        const stateId = r.varint();
+        if (this.screen !== undefined && container === this.screen.container) {
+          this.stateId = stateId;
+        }
+        break;
+      }
+      case 'container_close':
+        this.events.push('container_close');
+        this.screen = undefined;
+        break;
+      case 'show_dialog':
+        this.dialogs++;
+        this.events.push('show_dialog');
+        break;
+      case 'respawn':
+        this.events.push('respawn');
+        break;
+      case 'start_configuration':
+        this.send('play', 'configuration_acknowledged');
+        this.phase = 'configuration';
+        break;
+      case 'disconnect':
+        this.disconnect = plain(r.nbt());
+        this.log(`${this.name}: kicked: ${this.disconnect}`);
+        break;
+      default:
+    }
+  }
+
+  /** A creative break: one START_DESTROY_BLOCK action. */
+  breakBlock(x: number, y: number, z: number, sequence: number): void {
+    this.send(
+      'play',
+      'player_action',
+      Buffer.concat([varint(0), position(x, y, z), Buffer.from([1]), varint(sequence)]),
+    );
+  }
+
+  /** Waits until the server has handled block action `sequence`; false after `ms`. */
+  async waitForAck(sequence: number, ms = 5000): Promise<boolean> {
+    const end = Date.now() + ms;
+    while (this.acked < sequence) {
+      if (this.closed || Date.now() >= end) return false;
+      await new Promise<void>((wake) => setTimeout(wake, 10));
+    }
+    return true;
+  }
+
+  respawn(): void {
+    this.send('play', 'client_command', varint(0));
+  }
+
+  command(text: string): void {
+    this.send('play', 'chat_command', str(text));
+  }
+
+  /** A left click on a menu slot with nothing carried. */
+  click(slot: number): void {
+    if (this.screen === undefined) throw new Error(`${this.name} has no menu open`);
+    this.send(
+      'play',
+      'container_click',
+      this.format.containerClick(this.screen.container, this.stateId, slot),
+    );
+  }
+
+  takeChat(): string[] {
+    const lines = this.chat;
+    this.chat = [];
+    return lines;
+  }
+}
+
+/** Reads the protocol number out of a status answer's JSON. */
+export function protocolOfStatus(json: string): number {
+  const status = JSON.parse(json) as { version?: { protocol?: unknown; name?: unknown } };
+  const protocol = status.version?.protocol;
+  if (typeof protocol !== 'number') throw new Error('the status answer has no version.protocol');
+  return protocol;
+}
+
+/**
+ * Asks the server for its status (handshake with intent 1, then the status request, id 0 in
+ * both directions before any report is read) and returns the protocol number it speaks, so no
+ * protocol number is written in the tool.
+ */
+export function statusProtocol(
+  port: number,
+  host = '127.0.0.1',
+  timeoutMs = 10_000,
+): Promise<number> {
+  return new Promise<number>((resolveProtocol, reject) => {
+    let buffer: Buffer = Buffer.alloc(0);
+    const socket = netConnect(port, host, () => {
+      socket.write(frame(0, Buffer.concat([varint(0), str(host), u16(port), varint(1)]), -1));
+      socket.write(frame(0, Buffer.alloc(0), -1));
+    });
+    const timer = setTimeout(() => {
+      socket.destroy();
+      reject(new Error('no status answer'));
+    }, timeoutMs);
+    socket.on('data', (d) => {
+      buffer = Buffer.concat([buffer, d]);
+      const { packets } = splitFrames(buffer, -1);
+      const first = packets[0];
+      if (first === undefined) return;
+      clearTimeout(timer);
+      socket.destroy();
+      try {
+        resolveProtocol(protocolOfStatus(first.body.str()));
+      } catch (error) {
+        reject(error);
+      }
+    });
+    socket.on('error', (e) => {
+      clearTimeout(timer);
+      reject(e);
+    });
+  });
+}
