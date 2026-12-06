@@ -15271,3 +15271,17 @@ Next: B947 draws the variants with `artVariantPng({ ...look, knobs, palette })` 
 
 **Next**
 - B947 uses `useMyStyle()` in the Draw dialog: `state.active` decides whether the variants lean, `store.update((s) => addPick(s, pick))` records a pick, `keepPalette` for **Keep these colours in my style**. B948's e2e can drive Settings > My style by the `settings-my-style-*` test ids.
+
+## 2026-12-06 — executor — B944 the Blockloom wishlist from the report
+
+**What**
+- `docs/reference/blockloom-upstream.md`: the section "From the quality report" is filled in. New entries U17 (the four coppers: 82 to 100 colours, seams 0.37 to 0.70, tint ignored by the patina, 8 to 73 degrees off), U18 (`oak_log` side flat when tinted), U19 (`grass_block` side: the tint colours the dirt, 29.6 to 31.7 degrees), U20 (`leaves_cutout` is not a leafy face), U21 (recipes alike in a theme colour); U6 filled in (the seam findings and a `tiles` flag asked for); a measured line under U3, U13 and U14; and a list of what MSM fixes itself (B945: bark, leaves, `grass_top` against `grass_side`). Each entry names material, face, finish, seed, numbers, a crop and the change asked for.
+- Eight crops under `docs/reference/art/quality/crops/` (about 39 KB in all), drawn with the tool's own drawings (`QualityDrawings`) from a scratch script outside the repository.
+
+**Decisions**
+- Only what the report measured is stated as a number; the leaves_cutout opaque share (93 of 256) is B941's note and is labelled so, and the deepslate ore and recipe-alike entries say they are by eye.
+- The planks, cobblestone and bricks seam scores are treated as a missing `tiles` flag in the core (U6), not as bugs.
+- Nothing outside docs changed; no tool or test touched.
+
+**Next**
+- B945 fixes the three MSM-side findings and removes their waivers; the main session takes the wishlist to the Blockloom repo.

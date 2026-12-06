@@ -41,8 +41,8 @@ Core at the time of writing: `core-v1.1.0` (commit 31abd25), engine 1.0.0.
 ### U6 Tiling guarantee
 
 - **What:** not yet measured. ADR 0140's seam score (B941) will say which materials, faces and finishes do not tile.
-- **Asked:** to be filled in from the report (B944): every material seamless on every face, and a golden case that checks it.
-- **Status:** waiting for B941.
+- **Asked:** every material flagged to tile seamless on every face and finish, with a golden case; the measured findings and the ask are under "U6 (filled in)" below.
+- **Status:** open (measured by B941, filled in by B944).
 
 ## Pictures MSM no longer draws itself (2026-12-06, ADR 0141)
 
@@ -108,6 +108,80 @@ The user chose on 2026-12-06: "Remove your style, only use Blockloom's". MSM's o
 - **Asked:** a scene mode for paintings; the game pictures as items under U7.
 - **Status:** open.
 
-## From the quality report
+## From the quality report (B944, 2026-12-06)
 
-(Filled in by B944 from `docs/reference/art/quality/report.md`.)
+Measured by `node tools/art-quality/index.ts` ([`report.md`](art/quality/report.md): 549 cases, core 1.1.0, engine 1.0.0). In every entry a "colour" is one of MSM's four theme colours (Ruby `#c41c34`, Frost `#8fd3ff`, Moss `#4c8a2c`, Amber `#de9420`), turned into the core's `promptColor` by MSM's `colourTint` (materials) or `blockloomOptions` (recipes); a "seed" is MSM's seed, the core's is one more; "own colours" means no tint. Numbers are the worst over the four colours and seeds 0 to 3 unless a colour or seed is named. The crops are 3x, seed 0, in `docs/reference/art/quality/crops/`; each row or column is named in its entry. The checks and what they mean: `tools/art-quality/README.md`. Reproduce a material with `generate({ seed, size: 16, face, finish, recipe: { materialId, promptColor } })`.
+
+### U17 The four coppers draw gradients, not a pixel ramp, and ignore the tint
+
+- **Material, face, finish:** `copper_block`, `exposed_copper`, `weathered_copper`, `oxidized_copper`; side and top (the same pictures); rugged, balanced and smooth; seeds 0 to 3. 24 of the 534 material cases, every one of them past a threshold on four checks.
+- **What is wrong (numbers):**
+  - `colours.most`: 82 to 100 distinct colours in a 16 by 16 face for `copper_block`, `exposed_copper` and `weathered_copper` (94 to 100 for the last two when rugged or balanced), 47 to 57 for `oxidized_copper`; the group's bound is 7 (every other metal draws a ramp of a few shades). The renderer blends instead of stepping, so the face looks smooth and airbrushed next to the rest of the set.
+  - `values.spread`: 0.03 to 0.08 in OKLab L (bound 0.15): little light to dark inside the face; smooth finish is 0.03 to 0.04, with `values.levels` down to 3 on `exposed_copper`, `weathered_copper` and `oxidized_copper` (bound 4).
+  - `seam.score`: 0.37 to 0.70 (1 is seamless; bound 1). Worst when smooth: `copper_block` 0.3736, `exposed_copper` 0.3929, `weathered_copper` 0.4017, `oxidized_copper` 0.4091; rugged is 0.60 to 0.70. The gradient does not wrap, so a 2 by 2 repeat shows a cross (`copper-seam.png`: `copper_block` smooth, `copper_block` rugged and `oxidized_copper` smooth, each repeated 2 by 2, own colours, seed 0).
+  - `tint.error`: the tint is ignored by the patina. Hue error from the colour asked: `copper_block` 8.5 to 8.7 degrees, `exposed_copper` 22.6 to 22.8, `weathered_copper` 41.3 to 41.5, `oxidized_copper` 72.2 to 73.3 (bound 3.1, the worst of every other metal). `copper-ramp-tint.png`: rows `copper_block`, `exposed_copper`, `weathered_copper`, `oxidized_copper` (balanced side, seed 0), columns own colours, Ruby, Frost, Moss, Amber; from the second row down the tint barely moves the face, and the oxidised row is the same green teal in all five columns.
+- **Asked:**
+  1. Draw the coppers as the other metals are drawn: a ramp of at most 6 or 7 shades chosen by the material's palette, with the pixel noise stepped on to it (U2's `palette` would fix this too).
+  2. Make the face wrap on both axes (a toroidal gradient or a blend that matches at the edges), with a golden case that repeats it 2 by 2 and checks the seam (U6).
+  3. Apply `promptColor` to the patina layer as well; if the patina is meant to be fixed, say so in the material's description and expose `tintable: false` in `listMaterials()` so MSM can hide the colour picker for it instead of showing a wrong picture.
+- **MSM side:** none in this brief; what MSM offers for coppers until then is for the main session to decide.
+- **Status:** open.
+
+### U18 `oak_log` side goes flat when tinted
+
+- **Material, face, finish:** `oak_log`, side, rugged and balanced (every colour) and, less, smooth. The same picture is MSM's `bark` recipe (`blockloom/bark`), which the report also flags.
+- **Numbers:** in Frost, seed 0: 3 distinct colours (the material's bound is 4), 3 lightness levels (bound 4), lightness spread 0.04 in OKLab L (bound 0.07). `blockloom/bark` over the four colours: 3 colours (bound 5), 3 levels (bound 5), spread 0.04 (bound 0.11), and the worst tint error of the recipes, 8.2 degrees. Smooth: spread 0.06. In its own colours the log is fine (`oak-log-side.png`: rows rugged, balanced, smooth; columns own colours, Ruby, Frost, Moss, Amber; the Ruby, Frost, Moss and Amber columns lose the grain lines).
+- **What is wrong:** `promptColor` takes the lightness of the log's ramp toward one mid value, so the grain (dark furrows against light ridges) disappears; a tinted bark looks like a flat block with a few dots.
+- **Asked:** keep the material's own lightness ramp when a tint is given (apply the tint's hue and saturation, scale the lightness around the material's own mean), so that a tinted `oak_log` side keeps the 5 or more shades of the untinted one; a golden case: `oak_log` side with a Frost tint, at least 5 colours and a spread of at least 0.09.
+- **MSM side:** B945 also looks at the adapter's choice (the tint MSM passes for bark).
+- **Status:** open.
+
+### U19 `grass_block` side: the tint colours the dirt
+
+- **Material, face, finish:** `grass_block`, side, rugged, balanced and smooth, in Ruby, Frost, Moss and Amber; top is fine.
+- **Numbers:** `tint.error` 31.7 (rugged), 31.0 (balanced), 29.6 (smooth) degrees against a bound of 10.5. `grass-block-side.png`: top row the balanced side, bottom row the balanced top, columns own colours, Ruby, Frost, Moss, Amber (seed 0): in Ruby the dirt below the fringe goes pink-brown, in Frost grey-blue, and the top and side no longer belong to one block.
+- **What is wrong:** the tint is applied to the whole face; only the green fringe should take it. MSM's own `grass_side` recipe works around this by not tinting the side at all, which then does not match a tinted `grass_top` (`coherence.distance` 0.3691 against 0.3199, bound exceeded; fixed in B945 on MSM's side, listed below).
+- **Asked:** for `grass_block` side (and any material that has a "dirt" part, such as a mycelium or podzol side) tint only the pixels of the grass part, selected by the material's own mask, and keep the dirt in its own ramp; a golden case with a Frost tint on the side checking the lower six rows keep their own hue within 5 degrees.
+- **Status:** open.
+
+### U20 `leaves_cutout` is not a leafy face
+
+- **Material, face, finish:** `leaves_cutout`, side and top, rugged (balanced and smooth are within bounds); MSM's `leaves` recipe (`blockloom/leaves`) draws it and shows the same picture in four colours.
+- **Numbers:** `speckle.share` 0.0909 against 0.082 in the `material:wood` group; `blockloom/leaves` `tint.error` 3.7123 against a bound of 3.6869. The face is mostly clear: 93 of 256 pixels are opaque (the count is B941's note; the report has no check for an opaque share), as one stray shape at the left (`leaves-cutout.png`: row one `leaves_cutout` rugged side in own colours, Ruby, Frost, Moss, Amber; row two the `leaves` material rugged side, which is a proper leafy face; row three `blockloom/leaves` in Ruby, Frost, Moss, Amber, the same stray shape).
+- **What is wrong:** a "cutout" leaf block should be a full face of leaf-shaped clusters with see-through gaps scattered over it, tiling on both axes; this one is a single blob, so a block of it shows a hole and a stub.
+- **Asked:** draw `leaves_cutout` as a tiling cut-out of leaf clusters (at least 60 percent opaque and no cluster cut by the edge), or, if the shape is intended as a sprite, rename it and say so in its description. A golden case with the opaque share and the seam.
+- **MSM side:** MSM maps its `leaves` recipe to the opaque `leaves` material (B945). Listed here because the core's material is also at fault.
+- **Status:** open.
+
+### U6 (filled in) Tiling guarantee
+
+- **Measured:** 534 material faces and 15 recipes against `seam.score` (1 seamless, bound 1 for most groups). Past the bound: the four coppers (U17). Low but waived, because a face with an edge joint reads as a seam by design: `oak_planks` side and top 0.2319 smooth, 0.2692 balanced, 0.3393 rugged; `cobblestone` 0.3721 balanced; MSM's `planks` 0.2692, `cobblestone` 0.3721, `bricks` 0.4887, `ore` 0.5524 (the worst ten per check is in the report). `joints-seam.png`: `oak_planks` smooth, `cobblestone` balanced (both own colours, seed 0) and MSM's `bricks` in Frost (seed 0), each repeated 2 by 2: the dark joint on the edge makes a cross when repeated.
+- **Asked:** a flag per material in `listMaterials()` saying whether the face is meant to tile seamlessly and which axes (`tiles: 'both' | 'horizontal' | 'none'`), so that tools do not have to guess; planks and brick faces should carry their joints inside the face, not on the first row and column, or say `tiles: 'none'`. Then every material flagged `'both'` is seamless on every face and finish (seam score of at least 0.85), and a golden case checks all of them (cheap: the report already does it in under 10 s).
+- **Status:** open; the coppers are U17.
+
+### U21 Recipes that look alike in a theme colour
+
+- **What:** the report has no check for it yet (listed as a miss in B941); by eye in Frost, seed 0, MSM's `plain`, `stone`, `dirt`, `sand`, `grass_top` and `gravel` are one blue-grey speckle with different noise (`alike-frost.png`, left to right in that order). `plain` is 4 colours, `sand` 4, `stone` 5, `grass_top` 5 (the fewest of the recipes after `bark`).
+- **Asked:** that a tint changes the ramp's hue but keeps what makes each material itself: sand's pale-to-ochre warm shift and stone's cool shift (a hue offset per material around the tint, as the core does for its untinted materials), or a `tintStrength` option (0 to 1) so that MSM can ask for a milder tint on materials that otherwise lose their identity. Related to U5.
+- **MSM side:** the distance check between recipes (a follow-up for the report tool) and what the dialog offers belong to MSM.
+- **Status:** open, low priority.
+
+### U3 (measured) Deepslate ore
+
+- **Numbers:** `blockloom/deepslate_ore` has 27 colours in the worst case (the second most of the recipes after `bricks` 35; bound is not exceeded), yet in Frost the flecks barely show against the body: `deepslate-ore.png`, row one `deepslate_ore` and row two `ore`, columns Ruby, Frost, Moss, Amber (seed 0). No check failed; this is by eye.
+- **Asked (adds to U3):** if a `deepslate_ore` recipe or option is added, give the flecks at least 0.15 OKLab L of difference from the deepslate body in every theme colour.
+
+### Mentions: findings MSM fixes itself (B945)
+
+Listed so that nothing from the report is missing here; none needs the core changed.
+
+- **`bark`** (MSM recipe, tinted `oak_log` side flat): the cause is in the material (U18); B945 chooses what MSM passes.
+- **`leaves`** (MSM recipe, `leaves_cutout`): B945 changes the recipe to the `leaves` material; the core's side is U20.
+- **`grass_top` against `grass_side`** (`coherence.distance` 0.3691, bound 0.3199): the top takes the colour, the side stays green. This is MSM's adapter choice (it leaves the side untinted because of U19); B945 fixes the pairing, U19 would make it clean.
+- **Past no bound:** the other nine Blockloom recipes (`stone`, `cobblestone`, `bricks`, `planks`, `dirt`, `sand`, `gravel`, `plain`, `log_top`, and the ores) are within their groups' bounds and need no entry; `ore` and `bricks` have the low seam scores waived above (U6).
+
+### Measured lines for U7 to U16 (the report says only this)
+
+- **U13 plant sprites:** the report shows nothing that would serve a slot: `leaves_cutout` (U20) is not a plant sprite.
+- **U14 shaped faces:** `oak_log` side and top exist as materials with a bark and a cut end, so a stripped log could be derived from `oak_log` top on the side, but only once the tint keeps the grain (U18); the stone brick and plank materials have joints on the face edge (U6), which a `polished` or `pillar` variant would have to avoid.
+- **U7, U8, U9, U10, U11, U12, U15, U16:** nothing in the report; no measurement.
