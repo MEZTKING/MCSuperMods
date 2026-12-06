@@ -3,7 +3,7 @@
  * 6d, B910, after B907 and B911). Try it runs under SwiftShader WebGL.
  *
  * 1. A mod with a small building (a stone floor with a lamp on it) is open. Help > **Redstone
- *    showroom** shows the showroom over the editor: its seven groups and 25 cards, one clip
+ *    showroom…** shows the showroom over the editor: its seven groups and 25 cards, one clip
  *    playing at a time; a card's picture pressed plays that card's clip (the picture changes as
  *    it runs).
  * 2. **See how it works** on Lever and lamp: the detail runs the contraption; **Switch the lever**
@@ -11,20 +11,19 @@
  * 3. **Put it in a building** from the detail: the mod's building picked, its corner put at 1, 1,
  *    1; **Put it here** puts it in as one undo step and the saved building holds the lever and
  *    the lamp on the contraption's floor. **See it in Try it** opens Try it on that building.
- * 4. Back in the showroom, **Open in Try it** on Doorbell: Try it plays the contraption, and the
- *    mod is unchanged (no new element, its files as they were).
- * 5. A brand-new install's Home: the row **Learn** with the showroom's card first; it opens the
- *    showroom, where **Put it in a building** with no mod open offers **Start a new mod with it**.
- *
- * Waiting for B911: every test here needs the showroom's entry points (Help > **Redstone
- * showroom**, Home's **Learn** row) and Try it's ground for a plain building (**See it in Try
- * it**, **Open in Try it**), which B911 wires into `App.tsx`. Until it merges they are marked
- * `test.fixme` by {@link WAITS_FOR_B911}; set it to `false` once B911 is in, run the file three
- * times, and fix the selectors marked "B911" if its test ids differ from the labels used here.
+ * 4. The palette's **Redstone showroom…** opens it again; **Open in Try it** on Doorbell: Try it
+ *    plays the contraption under the banner that says it is not part of the mod, and the mod is
+ *    unchanged (no new element, its files as they were); **Back to my mod** takes the banner away.
+ * 5. A brand-new install's Home: the row **Learn** with the showroom's card first; **Open the
+ *    showroom** opens it, where **Put it in a building** with no mod open offers **Start a new
+ *    mod with it**.
  *
  * Test ids from B907 (`redstone-showroom`, `redstone-groups`, `redstone-group-<group>`,
  * `redstone-card-<id>`, `redstone-picture-<id>`, `redstone-clip-<id>`, `redstone-see-<id>`,
- * `redstone-use-<x>-<y>-<z>`, `redstone-detail-*`, `redstone-put-*`) and B904 (`tryit-*`).
+ * `redstone-use-<x>-<y>-<z>`, `redstone-detail-*`, `redstone-put-*`), B911
+ * (`toolbar-help-redstone-showroom`, `home-learn`, `home-learn-showroom`,
+ * `home-learn-showroom-open`, `command-redstoneShowroom`, `tryit-example`,
+ * `tryit-example-words`, `tryit-example-leave`) and B904 (`tryit-*`).
  */
 
 import {
@@ -40,11 +39,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, type Locator, type Page, test } from 'playwright/test';
 import { appDir, type LaunchedApp, launchApp, outputDir, saveMod, toolbarMenu } from './fixtures';
-
-/** Whether B911 (the showroom's entry points and Try it's building ground) is still to merge. */
-const WAITS_FOR_B911 = true;
-const B911_REASON =
-  'needs B911: Help > Redstone showroom, Home’s Learn row and Try it’s ground for a plain building';
 
 const WEBGL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] as const;
 const NAMESPACE = 'msm_examples';
@@ -110,10 +104,25 @@ function blockAt(
   return tuple === undefined ? undefined : data.palette[tuple[3] as number];
 }
 
-/** Help > **Redstone showroom** (B911). */
+/** Help > **Redstone showroom…** (B911). */
 async function openShowroomFromHelp(window: Page): Promise<Locator> {
   await window.getByTestId('toolbar-help').click();
-  await window.getByRole('menuitem', { name: /^Redstone showroom/ }).click();
+  const entry = window.getByTestId('toolbar-help-redstone-showroom');
+  await expect(entry).toHaveText('Redstone showroom…');
+  await entry.click();
+  const showroom = window.getByTestId('redstone-showroom');
+  await expect(showroom).toBeVisible({ timeout: 30_000 });
+  return showroom;
+}
+
+/** The palette's **Redstone showroom…** (B911). */
+async function openShowroomFromPalette(window: Page): Promise<Locator> {
+  await window.keyboard.press('Control+Shift+P');
+  const palette = window.getByTestId('command-palette');
+  await expect(palette).toBeVisible();
+  await palette.getByTestId('command-palette-input').fill('redstone showroom');
+  await palette.getByTestId('command-redstoneShowroom').click();
+  await expect(palette).toBeHidden();
   const showroom = window.getByTestId('redstone-showroom');
   await expect(showroom).toBeVisible({ timeout: 30_000 });
   return showroom;
@@ -127,7 +136,6 @@ async function detailReadout(
 }
 
 test('Help > Redstone showroom: a clip, the detail, Put it in a building, See it and Open in Try it', async () => {
-  test.fixme(WAITS_FOR_B911, B911_REASON);
   test.setTimeout(180_000);
   base = mkdtempSync(join(tmpdir(), 'msm-showroom-'));
   const folders = {
@@ -166,7 +174,7 @@ test('Help > Redstone showroom: a clip, the detail, Put it in a building, See it
   const rows = window.locator('[data-testid^="element-row-"]');
   const rowsBefore = await rows.count();
 
-  // 1. Help > Redstone showroom: the groups, the cards, one clip at a time. --------------------
+  // 1. Help > Redstone showroom…: the groups, the cards, one clip at a time. --------------------
   const showroom = await openShowroomFromHelp(window);
   await expect(showroom.getByTestId('redstone-showroom-intro')).toContainText(
     'See how redstone works.',
@@ -191,15 +199,30 @@ test('Help > Redstone showroom: a clip, the detail, Put it in a building, See it
   await showroom.getByTestId(`redstone-see-${LEVER_AND_LAMP}`).click();
   const detail = showroom.getByTestId('redstone-detail');
   await expect(detail.getByTestId('redstone-detail-view')).toBeVisible({ timeout: 30_000 });
-  // Held, so the press is what lights the lamp.
+  // Held by Step one tick, so the press is what lights the lamp. The run's own first step
+  // switches the lever on at tick 0 (Run it again plays it at once), so the lever is first taken
+  // by hand and left off: the first press hands the run to the user and drops its steps.
   await detail.getByTestId('redstone-detail-again').click();
-  await detail.getByTestId('redstone-detail-play').click();
+  const step = detail.getByTestId('redstone-detail-step');
+  await step.click();
   await expect(detail.getByTestId('redstone-detail-play')).toHaveText('Play');
   const lever = detail.getByTestId('redstone-use-0-1-0');
+  if ((await lever.textContent()) === 'Switch the lever (off)') {
+    await lever.click();
+    await expect(lever).toHaveText('Switch the lever (on)');
+  }
+  await lever.click();
+  await expect(lever).toHaveText('Switch the lever (off)');
+  // The lamp goes out two redstone ticks (four game ticks) after its signal; then it stays out.
+  for (let i = 0; i < 8; i++) {
+    if ((await detailReadout(showroom)).blocks['1,1,0']?.includes('lit=false')) break;
+    await step.click();
+  }
+  for (let i = 0; i < 3; i++) await step.click();
   await expect(lever).toHaveText('Switch the lever (off)');
   expect((await detailReadout(showroom)).blocks['1,1,0']).toContain('lit=false');
   await lever.click();
-  await detail.getByTestId('redstone-detail-step').click();
+  await step.click();
   await expect(lever).toHaveText('Switch the lever (on)');
   await expect
     .poll(async () => (await detailReadout(showroom)).blocks['1,1,0'])
@@ -216,6 +239,7 @@ test('Help > Redstone showroom: a clip, the detail, Put it in a building, See it
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(put.getByTestId('redstone-put-done')).toBeVisible();
+  await expect(put.getByTestId('redstone-put-try')).toBeVisible();
   await saveMod(window);
   const castle = JSON.parse(readFileSync(castleFile, 'utf8')) as {
     data: { palette: string[]; blocks: number[][]; size: number[] };
@@ -239,15 +263,22 @@ test('Help > Redstone showroom: a clip, the detail, Put it in a building, See it
     path: join(outputDir, 'redstone-showroom-path-castle.png'),
   });
 
-  // 4. Open in Try it on Doorbell: played without changing the mod. ------------------------------
+  // 4. The palette, then Open in Try it on Doorbell: played without changing the mod. ------------
   const savedFiles = contentFiles(folders.projectDir);
-  await openShowroomFromHelp(window);
+  await openShowroomFromPalette(window);
   const back = showroom.getByTestId('redstone-back');
   if (await back.isVisible()) await back.click();
   await showroom.getByTestId(`redstone-see-${DOORBELL}`).click();
   await expect(showroom.getByTestId('redstone-detail-view')).toBeVisible({ timeout: 30_000 });
+  await expect(showroom.getByTestId('redstone-detail-map')).toBeVisible();
   await showroom.getByTestId('redstone-detail-tryit').click();
   await expect(window.getByTestId('tryit-view')).toBeVisible({ timeout: 30_000 });
+  // The banner: the showroom's contraption, not part of the mod.
+  const banner = window.getByTestId('tryit-example');
+  await expect(banner).toBeVisible({ timeout: 30_000 });
+  await expect(banner.getByTestId('tryit-example-words')).toHaveText(
+    'This is the showroom’s contraption, not part of your mod. Put it in a building to keep it.',
+  );
   await expect
     .poll(async () => Number(await state.getAttribute('data-blocks')), { timeout: 30_000 })
     .toBeGreaterThan(0);
@@ -259,10 +290,15 @@ test('Help > Redstone showroom: a clip, the detail, Put it in a building, See it
   // The mod is unchanged: no new element, the files as saved.
   await expect(rows).toHaveCount(rowsBefore);
   expect(contentFiles(folders.projectDir)).toEqual(savedFiles);
+  // Back to my mod: the banner goes.
+  const leave = banner.getByTestId('tryit-example-leave');
+  await expect(leave).toHaveText('Back to my mod');
+  await leave.click();
+  await expect(banner).toHaveCount(0);
+  await expect(rows).toHaveCount(rowsBefore);
 });
 
 test('Home’s Learn row opens the showroom; with no mod, Put it in a building offers a new mod', async () => {
-  test.fixme(WAITS_FOR_B911, B911_REASON);
   base = mkdtempSync(join(tmpdir(), 'msm-showroom-learn-'));
   const folders = {
     projectDir: join(base, 'picked'),
@@ -282,15 +318,16 @@ test('Home’s Learn row opens the showroom; with no mod, Put it in a building o
   const home = window.getByTestId('home');
   await expect(home).toBeVisible();
 
-  // B911: the row Learn, the showroom's card first.
-  const learn = home.getByRole('region', { name: 'Learn' });
+  // The row Learn, the showroom's card first.
+  const learn = home.getByTestId('home-learn');
   await expect(learn).toBeVisible({ timeout: 30_000 });
+  await expect(learn.getByRole('heading', { name: 'Learn' })).toBeVisible();
   const firstCard = learn.getByRole('listitem').first();
+  await expect(firstCard).toHaveAttribute('data-testid', 'home-learn-showroom');
   await expect(firstCard).toContainText('Redstone showroom');
-  await firstCard
-    .getByRole('button', { name: /Redstone showroom|Open/ })
-    .first()
-    .click();
+  const open = firstCard.getByTestId('home-learn-showroom-open');
+  await expect(open).toHaveText('Open the showroom');
+  await open.click();
   const showroom = window.getByTestId('redstone-showroom');
   await expect(showroom).toBeVisible({ timeout: 30_000 });
   await expect(showroom.locator('[data-testid^="redstone-card-"]')).toHaveCount(CARD_COUNT);
