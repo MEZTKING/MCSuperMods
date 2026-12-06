@@ -1129,7 +1129,7 @@ To be planned by the orchestrator with an ADR before any code; one target at a t
   - [x] B902 The signal engine (wave D2; Opus, medium; Gradle)
   - [x] B903 Batch 3's small follow-ups (wave D2; Opus, medium)
   - [ ] B904 Redstone in Try it (wave D3; Opus, medium)
-  - [ ] B905 The showroom's contraptions (wave D3; Opus, medium)
+  - [x] B905 The showroom's contraptions (wave D3; Opus, medium)
   - [ ] B906 Redstone in the building views (wave D3; Opus, medium)
   - [ ] B907 The Redstone showroom view (wave D4; Opus, medium)
   - [ ] B908 Redstone in the Game and map Studio (wave D4; Opus, medium)
