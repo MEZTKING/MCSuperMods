@@ -1268,7 +1268,7 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 - [x] B946 My style in the app: storage and Settings (wave Q2; Opus, medium)
 - [x] B944 The upstream list from the report (wave Q3; Sonnet, medium)
 - [x] B945 What MSM can fix itself (wave Q3; Opus, medium)
-- [ ] B961 Blockloom only: the AI helper's create_texture and the prompt (wave Q3; Opus, medium)
+- [x] B961 Blockloom only: the AI helper's create_texture and the prompt (wave Q3; Opus, medium)
 - [ ] B962 Blockloom only: Make with AI's reference, Try it, the Showcase and Home (wave Q3; Opus, medium)
 - [ ] B963 Blockloom only: Draw in the app (wave Q3; Opus, medium)
 - [ ] B960 Blockloom only: the library's Classic drawer removed, goldens and the examples mirror regenerated (wave Q4; Opus, high)
