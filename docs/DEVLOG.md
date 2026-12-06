@@ -14312,3 +14312,27 @@ Next:
 - The catalogue's `needsMod` (B892's suggestion) is not passed by `App.tsx`: working it out means building every game starter's default bundle when the hub opens. Every game starter declares `layers: ['datapack']` and every default plays without mods, so the fallback pill is right today; a starter whose default needs the mod would need it (a cached, lazy computation in the hub's library).
 - The settings catalogue test counts the built-in commands (64 now); it was changed with the new command.
 - The prompt has 30 characters of headroom; the next addition to the games topics will need a trim or ADR 0125 D7's raise.
+
+## 2026-12-06 — executor — B894 Close of batch 3 (docs)
+
+**What**
+- ADR 0132: the batch 3 amendment (D10 to D12) filed as accepted with findings at close B894, with its as-built lines; a new section "Findings at the close of batch 3" with one line a brief (B880 to B893), what was fixed at the merges (the menu item taken back, B891; Try it's games kinds with `msm:main_lobby`, B892; **What it is made of** counting the mod's commands, HUD lines and scripts that name the game, `modPartsOf`, B892's finding; no start warning beside an island each), the figures measured, the spike's answers K35 to K50, the limits GL27 to GL44 as found, and the open follow-ups; GL9 struck; a consequences line for batch 3; the header and Status updated.
+- `docs/DESIGN.md`: a paragraph after the games kinds naming `msm:game`, `msm:kit`, `msm:story` and `msm:main_lobby`, several games behind a main lobby, one game at a time and the hand-back (128 kinds).
+- `docs/LIVE-VIEW-AUDIT.md`: the row `msm:main_lobby` (the Main lobby Studio's **The lobby, played as you edit**, Has one), the eight mechanic sections in `msm:game`'s note, the Games heading at 10 kinds and the count at 128 kinds, has one 119, needs one 0, exempt 9.
+- `docs/ONE-MODE-AUDIT.md`: the Main lobby Studio as split, batch 3's Game Studio sections with their More options and tests, the hub's batch 3 parts.
+- `docs/COVERAGE-AUDIT.md`: the whole game modes row no longer says "Missing until batch 3"; no new vanilla feature is covered (two games at once stays Paper's).
+- `docs/ROADMAP.md`: B894 ticked with a summary line, the section heading, the Next line, and a Milestone Log row for batch 3. `docs/PLAN-game-studio.md`: batch 3 closed in the header, the draft amendment's status, the outline's note; the plan stays open for batch 4.
+- `docs/HANDOFF.md`: a State line for 2026-12-06, "Waiting on the user" item 40 (batch 3's in-app and in-game checks from `fixtures/sample-community-games/README.md`), a batch 3 bullet in "Open follow-ups" and a first item in "Next" (fill the two figures, release 1.5.19, batch 4, Paper).
+- Root `CLAUDE.md`: 1.5.19 as the newest version (without "published"), plugin API 1.34.0, 128 kinds, library 313 templates, 98 starters, 283 examples, 71 e2e spec files, sample community games parity 40, the batch 3 sentence, Next. `app/CLAUDE.md`: 71 spec files. `packages/plugins/games/CLAUDE.md`: ten kinds and 30 mechanics.
+- Counted from the code: kinds and templates by loading each built-in plugin's `contributes` (jiti, a throwaway script in the scratchpad): 128 kinds (games 10), 313 templates (games 15); starters 98 and examples 283 from the library plugin's `contributes` (98 rows in `packages/plugins/library/test/__snapshots__/starters.txt`, 71 with a Creator flow, 18 with a game); mechanics 30 from the three mechanic enums of `games.mcdoc`; 71 spec files by `ls app/e2e/*.spec.ts`; 40 `@GameTest`s in `SampleCommunityGamesParityTest.java`; plugin API 1.34.0 from `packages/plugin-api/package.json` and its CHANGELOG; art recipes still 101 (`ART_RECIPE_IDS`).
+- The goal: from a mod with one game to a second game playing behind a main lobby in TODO-MEASURE-CLICKS; `app.asar` TODO-MEASURE-ASAR MB of 32.
+
+**Decisions**
+- The two measured figures are left as `TODO-MEASURE-CLICKS` and `TODO-MEASURE-ASAR` in the ADR, ROADMAP, the plan, HANDOFF and this entry for the main session to fill in.
+- The three search words ("one on one", "choose a kit", "skyblock game") are listed as open: they still carry `needs` in `app/test/search/golden-queries.json` and no DEVLOG entry after B893 fixed them.
+- `packages/plugin-api/CLAUDE.md` still names 1.33.0; it was outside this brief's files, so it is listed as a follow-up rather than changed.
+
+**Next**
+- The main session: measure and fill in the two figures, commit, cut and publish 1.5.19 (E13).
+- `packages/plugin-api/CLAUDE.md`'s version line to 1.34.0.
+- Batch 4 (redstone) written in full in `docs/PLAN-game-studio.md` (ids from B900), then Paper.

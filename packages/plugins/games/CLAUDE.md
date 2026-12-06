@@ -2,14 +2,14 @@
 
 Plugin id `msm.games`. Game modes: custom skyblock and more (ADRs 0113 to 0117,
 accepted with findings at close B562, 2026-11-23; the plan is deleted, its facts G1–G22, the spike's answers Y1–Y16
-and limits M1–M16 are in ADR 0117). Eight kinds (the six of ADR 0113 plus `msm:game` and `msm:kit`, ADR 0132, B724) lowered only to data pack files and one language line; the round engine is `lowering/game/` (`names.ts` the generated names and 15 hook tags, `build.ts` form helpers, `round.ts`, `lobby.ts`, `roles.ts`, `win/`, `mechanics/` behind the frozen `index.ts`), kits `lowering/kit.ts`.
+and limits M1–M16 are in ADR 0117). Ten kinds (the six of ADR 0113 plus `msm:game` and `msm:kit`, ADR 0132, B724, `msm:story`, B742, and `msm:main_lobby`, B886: several games behind one main lobby, its lowering in `lowering/main-lobby/` and `mainLobbyExpander` writing each listed game's `behind`) and 30 mechanics lowered only to data pack files and one language line; the round engine is `lowering/game/` (`names.ts` the generated names and 15 hook tags, `build.ts` form helpers, `round.ts`, `lobby.ts`, `roles.ts`, `win/`, `mechanics/` behind the frozen `index.ts`), kits `lowering/kit.ts`.
 
 ## Layout
 
 - `src/index.ts`: the plugin; `elementKinds`, `elementTemplates`, `validators`, `searchData`, and the exports the app
   and tests read (`gamesGeneratedIds`, `GAMES_CHECKER_CATEGORIES`, `lowerWorldSetup`, `MAX_ONE_BLOCKS`, `MAX_TIMER_SECONDS`).
 - `src/kinds/index.ts`: `GAMES_KIND_IDS` and `gamesKinds`: `msm:world_setup`, `msm:one_block`, `msm:team`,
-  `msm:objective`, `msm:timer`, `msm:area` (schemas in `@msm/schemas` `games.mcdoc`, folders as the id's path).
+  `msm:objective`, `msm:timer`, `msm:area`, `msm:game`, `msm:kit`, `msm:story`, `msm:main_lobby` (schemas in `@msm/schemas` `games.mcdoc`, folders as the id's path).
 - `src/lowering/shared-functions.ts`: the plugin's `load` and `tick` function tags (`#<ns>:msm_games/load|tick`),
   `sharedFunctionFiles`, `fillForm` over `target.commands.forms`, the generated names and the hook tags Rules attach to.
 - `src/lowering/world-setup.ts`, `world-setup-files.ts`, `world-type.ts`, `start.ts`, `first-join.ts`: the world
