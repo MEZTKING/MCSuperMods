@@ -337,7 +337,17 @@ describe('preset skins', () => {
         face.push(at(red, x, y).join(','));
       }
     }
-    expect(face).toContain([...SADDLE_COLOUR, 255].join(','));
+    // Blockloom paints the saddle in a smooth coat of MSM's leather (B955): its shades keep the
+    // leather's hue, whatever the mob's colour.
+    const leather = face
+      .map((entry) => entry.split(',').map(Number))
+      .filter((rgba) => rgba[3] === 255);
+    expect(leather.length).toBeGreaterThan(0);
+    for (const [r = 0, g = 0, b = 0] of leather) {
+      expect(r).toBeGreaterThan(g);
+      expect(g).toBeGreaterThan(b);
+    }
+    expect(SADDLE_COLOUR[0]).toBeGreaterThan(SADDLE_COLOUR[1]);
     expect(at(red, 20, 16)).not.toEqual(at(blue, 20, 16));
   });
 
@@ -348,11 +358,15 @@ describe('preset skins', () => {
     const pixel = (x: number, y: number) => [
       ...image.rgba.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4),
     ];
-    // Front face from (6, 27); eyes on row 29, columns 7 and 10.
-    // The placeholder box skin's eye colour (`assets/png.ts`, ADR 0141 D6).
-    const eye = [24, 22, 28, 255];
-    expect(pixel(7, 29)).toEqual(eye);
-    expect(pixel(10, 29)).toEqual(eye);
+    // Front face from (6, 27). Blockloom's face (B955): on a 6-wide head the eyes sit on row
+    // 27 + round(6 * 0.3) = 29 (a snout: the quadruped lies along its body), a white then a
+    // pupil looking inwards at columns 7 and 8, and a pupil then a white at 9 and 10.
+    const white = [236, 236, 228, 255];
+    const pupil = [42, 42, 52, 255];
+    expect(pixel(7, 29)).toEqual(white);
+    expect(pixel(8, 29)).toEqual(pupil);
+    expect(pixel(9, 29)).toEqual(pupil);
+    expect(pixel(10, 29)).toEqual(white);
     const fish = presetSkinBoxes('fish').find((box) => box.role === 'side_face');
     expect(fish).toMatchObject({ u: 0, v: 0, w: 3, h: 6, d: 10 });
   });

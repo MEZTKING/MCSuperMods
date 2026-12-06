@@ -34,8 +34,10 @@ import {
   type QualityImage,
   tintCheck,
 } from '../src/art/quality/index';
+import { artSkinPixels } from '../src/art/skin';
 import { ART_RECIPE_INFO } from '../src/art/table';
 import type { Rgb } from '../src/assets/png';
+import { MOB_PRESET_NAMES, presetSkinLayout } from '../src/content/mob-presets';
 
 /** A theme colour of the report: the existing contact sheet's four (Ruby, Frost, Moss, Amber). */
 export interface QualityColour {
@@ -63,8 +65,9 @@ export type QualityEngine = 'blockloom' | 'material';
 /**
  * The families of MSM's block recipes (ADR 0140 D3's: stone, earth, wood, ore, leaves and
  * plants, other) and, since core 1.17.0 (B950), one family for each kind of shape Blockloom
- * draws: items, plant sprites, worn layers (`worn`), masks, the effect icon and particles. The
- * core's materials keep the core's own groups.
+ * draws: items, plant sprites, worn layers (`worn`), masks, the effect icon and particles; since
+ * B955 mob skins (`skin`), painted on each preset model. The core's materials keep the core's own
+ * groups.
  */
 export type RecipeFamily =
   | 'stone'
@@ -78,7 +81,8 @@ export type RecipeFamily =
   | 'worn'
   | 'mask'
   | 'icon'
-  | 'particle';
+  | 'particle'
+  | 'skin';
 
 const FAMILY_OF_RECIPE: Readonly<Partial<Record<ArtRecipeId, RecipeFamily>>> = Object.freeze({
   plain: 'stone',
@@ -352,6 +356,35 @@ function blockloomCases(): QualityCase[] {
   });
 }
 
+/**
+ * The mob skins (B955): Blockloom's coat on each preset model of the mob flows (the biped is the
+ * core's `humanoid` layout), in the four theme colours, its texture size and boxes. Case id
+ * `skin/<preset>`, subject `mob_skin`, group `blockloom:skin`.
+ */
+function skinCases(): QualityCase[] {
+  return MOB_PRESET_NAMES.map((preset) => {
+    const layout = presetSkinLayout(preset);
+    return {
+      id: `skin/${preset}`,
+      engine: 'blockloom',
+      group: 'blockloom:skin',
+      subject: 'mob_skin',
+      label: `skin ${preset}`,
+      seam: 'none',
+      colours: QUALITY_COLOURS,
+      tinted: () => true,
+      draw: (colour, seed) => {
+        const drawn = artSkinPixels({
+          colour: (colour ?? QUALITY_COLOURS[0])?.rgb ?? [0, 0, 0],
+          seed,
+          layout,
+        });
+        return rgbaImage(drawn.width, drawn.height, drawn.data);
+      },
+    };
+  });
+}
+
 /** The options a core material is drawn with: MSM's seed `s` is the core's `s + 1`. */
 export function materialOptions(
   material: string,
@@ -404,9 +437,9 @@ export interface QualitySelection {
   readonly recipe?: string | undefined;
 }
 
-/** Every case of the report: Blockloom's recipes, then the materials. */
+/** Every case of the report: Blockloom's recipes, the mob skins (B955), then the materials. */
 export function qualityCases(selection: QualitySelection = {}): QualityCase[] {
-  const all = [...blockloomCases(), ...materialCases()];
+  const all = [...blockloomCases(), ...skinCases(), ...materialCases()];
   return selection.recipe === undefined
     ? all
     : all.filter((entry) => entry.subject === selection.recipe);

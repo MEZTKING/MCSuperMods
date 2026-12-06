@@ -22,14 +22,7 @@ import type { RgbaImage } from '../texture-editor/pixels';
 import { decodePicture, encodePicture, MAX_DECODED_EDGE } from '../texture-editor/png-canvas';
 import type { PictureCodec } from './ai-pictures-host';
 import { newRequestId } from './ai-pictures-host';
-import {
-  type AiCheck,
-  checkPicture,
-  checkWords,
-  dominantColour,
-  mainHue,
-  withArticle,
-} from './checks';
+import { type AiCheck, checkPicture, checkWords, dominantColour, withArticle } from './checks';
 import { cleanUpPicture, type SeamCheck, seamCheck } from './cleanup';
 import { buildPrompt, colourWords, slotOf, styleForTexturePath, wordsOf } from './prompt';
 import { type AiPictureShape, applyLayout } from './shapes';
@@ -399,6 +392,11 @@ export interface AiGuard {
   noun: string;
   /** Blockloom's drawing or the placeholder of the thing (the reference and the shape). */
   reference?: RgbaImage;
+  /**
+   * The part of the reference in the asked colour (B955, `DrawnReference.head`): a tool's head,
+   * whose colour alone the pictures' heads are held to.
+   */
+  head?: RgbaImage;
   /** Who made the reference: it names Blockloom's drawing or the placeholder in the plain line. */
   referenceBy?: 'blockloom' | 'placeholder';
   /** Its PNG, shown and used when every picture fails. */
@@ -470,18 +468,16 @@ export async function runCheckedRound(
     guard.reference === undefined || guard.face === true
       ? guard.reference
       : cleanUpPicture(guard.reference, { size: round.size, style });
-  // A drawing that does not itself pass the colour check (Blockloom's tools: a coloured head on a
-  // brown handle, B950) holds the pictures to its own hue instead of the asked colour's.
-  const ownHue =
-    compared === undefined || guard.colour === undefined || guard.face === true
-      ? null
-      : checkPicture(compared, { colour: guard.colour }).failures.includes('colour')
-        ? mainHue(compared)
-        : null;
+  // A tool's colour is read from its head only (B955: Blockloom's tools have a brown handle):
+  // the head is laid on the reference before the clean-up, so it is fitted from that.
+  const head =
+    guard.head === undefined || guard.reference === undefined || guard.face === true
+      ? undefined
+      : { of: guard.reference, part: guard.head };
   const target = {
     ...(compared === undefined ? {} : { reference: compared }),
     ...(guard.colour === undefined ? {} : { colour: guard.colour }),
-    ...(ownHue === null ? {} : { hue: ownHue }),
+    ...(head === undefined ? {} : { head }),
     // A face whose own drawing does not tile (a framed block) is not held to the seam check.
     ...(guard.face === undefined
       ? {}

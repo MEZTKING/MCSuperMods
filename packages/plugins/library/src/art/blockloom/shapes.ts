@@ -15,12 +15,14 @@
  * @packageDocumentation
  */
 
-import type { MaskTarget, PaintingScene, SkinLayoutName } from '@blockloom/core';
-import type { Rgb } from '../../assets/png';
+import type { MaskTarget, PaintingScene, SkinCoat, SkinLayoutName } from '@blockloom/core';
+import { type Rgb, SADDLE_COLOUR, type SkinBox } from '../../assets/png';
+import { oklchToRgb, rgbToOklch } from '../colour';
 import type { ArtRecipeId } from '../info';
 import { generateRamp } from '../ramp';
 import { PATTERN_MASK_GREY, TRIM_KEY_GREY, trimKeyColours } from '../recipes';
-import type { BlockloomKnobs } from '../taste/types';
+import { applyPalette, normalisePalette } from '../taste/palette';
+import type { ArtPalette, BlockloomKnobs } from '../taste/types';
 import { blockloomCore, isProbing } from './core';
 
 /** The core's family a picture slot is drawn by. */
@@ -189,6 +191,22 @@ export interface ShapeLook {
   readonly seed?: number | undefined;
   /** A Draw dialog variant's knobs: the seed, hue and contrast are used. */
   readonly knobs?: BlockloomKnobs | undefined;
+  /**
+   * How far the colour asked moves the shape's own (B955, as `tintStrength` does for a face):
+   * 1 (or none) all the way, 0 the shape's own colour (an item's or a plant's own, else a grey
+   * of the same lightness).
+   */
+  readonly tintStrength?: number | undefined;
+  /**
+   * How deep the shading is (B955, as a face's `depth`, 0 to 3, 1 the core's own): the colour's
+   * six-shade ramp spread that much around its middle, drawn as the shape's palette.
+   */
+  readonly depth?: number | undefined;
+  /**
+   * Match my picture's colours (ADR 0140 D6): items and plants are drawn in them by the core
+   * (their main part; a tool's handle keeps its own), other shapes have them mapped after.
+   */
+  readonly palette?: ArtPalette | undefined;
 }
 
 /** What is called: the core's function and its options, JSON only (a note keeps it). */
@@ -260,6 +278,78 @@ function coreSeed(look: ShapeLook): number {
   return ((Math.trunc(look.knobs?.seed ?? look.seed ?? 0) >>> 0) % 999_999_999) + 1;
 }
 
+/** The shape's own colour (the core's colour of an item or plant kind), or `undefined`. */
+function ownColour(kind: BlockloomShapeKind, shape: string | undefined): Rgb | undefined {
+  if (shape === undefined || (kind !== 'item' && kind !== 'plant')) return undefined;
+  const core = blockloomCore();
+  // A drawn state (`bow_pulling_1`) or a stage (`crop_stage2`) is its shape's kind.
+  const base = shape.replace(/_(?:pulling_\d|arrow|firework|stage\d|age_\d)$/, '');
+  const hex =
+    kind === 'item'
+      ? core.ITEM_ART_KINDS.find((entry) => entry.id === base)?.colour
+      : core.PLANT_KINDS.find((entry) => entry.id === base)?.colour;
+  return hex === undefined ? undefined : rgbOfHexColour(hex);
+}
+
+function rgbOfHexColour(hex: string): Rgb | undefined {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (match === null) return undefined;
+  const value = Number.parseInt(match[1] as string, 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+/**
+ * `colour` moved `strength` of the way from the shape's own colour (`own`, or a grey of the
+ * colour's lightness) to it, in OKLab; `strength` 1 or none gives the colour itself.
+ */
+export function tintedColour(colour: Rgb, strength: number | undefined, own?: Rgb): Rgb {
+  if (strength === undefined || !Number.isFinite(strength) || strength >= 1) return colour;
+  const t = clamp01(strength);
+  const [l, c, h] = rgbToOklch(colour);
+  if (own === undefined) return oklchToRgb([l, c * t, h]);
+  const [ol, oc, oh] = rgbToOklch(own);
+  const turn = ((((h - oh) % 360) + 540) % 360) - 180;
+  return oklchToRgb([ol + (l - ol) * t, oc + (c - oc) * t, oh + turn * t]);
+}
+
+/**
+ * A ramp (darkest first) with its lightness spread `depth` times around its middle (1 or none:
+ * as it is), each colour's chroma and hue kept.
+ */
+export function deepenedRamp(ramp: readonly Rgb[], depth: number | undefined): Rgb[] {
+  if (depth === undefined || !Number.isFinite(depth) || depth === 1) return [...ramp];
+  const d = Math.min(3, Math.max(0, depth));
+  const lchs = ramp.map((colour) => rgbToOklch(colour));
+  const mid = lchs.reduce((sum, [l]) => sum + l, 0) / Math.max(1, lchs.length);
+  return lchs.map(([l, c, h]) =>
+    oklchToRgb([Math.min(0.98, Math.max(0.04, mid + (l - mid) * d)), c, h]),
+  );
+}
+
+/** The six-shade ramp the core shades a colour with (`itemRamp`), as colours. */
+function coreRamp(colour: Rgb): Rgb[] {
+  return blockloomCore()
+    .itemRamp(hexOf(colour), 6)
+    .map((step) => [step[0] ?? 0, step[1] ?? 0, step[2] ?? 0] as Rgb);
+}
+
+/**
+ * The palette a shape is drawn in (B955): Match my picture's (cleaned), else none; with a
+ * `depth`, that palette (or the colour's own ramp) spread by it. `undefined` when neither is
+ * asked, so a plain look draws exactly as before.
+ */
+function shapePalette(look: ShapeLook, colour: Rgb): string[] | undefined {
+  const given =
+    look.palette === undefined ? undefined : normalisePalette(look.palette).filter(Boolean);
+  const hasGiven = given !== undefined && given.length > 0;
+  if (look.depth === undefined && !hasGiven) return undefined;
+  if (look.depth === undefined) return given;
+  const ramp = hasGiven
+    ? (given as string[]).map((hex) => rgbOfHexColour(hex) as Rgb)
+    : coreRamp(colour);
+  return deepenedRamp(ramp, look.depth).map(hexOf);
+}
+
 /** The trim key greys, dark to light, as the core takes them: MSM's own key (`recipes.ts`). */
 export function trimKeyGreys(): string[] {
   return trimKeyColours(TRIM_KEY_GREY).map(hexOf).reverse();
@@ -273,19 +363,46 @@ export function shapeCall(look: ShapeLook): ShapeCall | undefined {
   const entry = shapeRecipe(look.recipe);
   if (entry === undefined || !blockloomDrawsShape(look.recipe, look.finish)) return undefined;
   const seed = coreSeed(look);
-  const colour = hexOf(knobColour(look.colour, look.knobs));
+  const tinted = tintedColour(
+    knobColour(look.colour, look.knobs),
+    look.tintStrength,
+    look.tintStrength === undefined ? undefined : ownColour(entry.kind, entry.shape),
+  );
+  const colour = hexOf(tinted);
   const accent = look.accent === undefined ? undefined : hexOf(knobColour(look.accent, look.knobs));
   const second = accent === undefined ? {} : { secondColor: accent };
+  // Items and plants take a palette of two to eight colours from the core itself (B955).
+  const palette = shapePalette(look, tinted);
+  const own = palette !== undefined && palette.length >= 2 ? { palette } : {};
+  const after = palette !== undefined && own.palette === undefined ? { msmPalette: palette } : {};
   switch (entry.kind) {
     case 'item':
       return {
         kind: 'item',
-        options: { kind: 'item', shape: entry.shape, colour, ...second, seed, size: 16 },
+        options: {
+          kind: 'item',
+          shape: entry.shape,
+          colour,
+          ...second,
+          ...own,
+          ...after,
+          seed,
+          size: 16,
+        },
       };
     case 'plant':
       return {
         kind: 'plant',
-        options: { kind: 'plant', shape: entry.shape, colour, ...second, seed, size: 16 },
+        options: {
+          kind: 'plant',
+          shape: entry.shape,
+          colour,
+          ...second,
+          ...own,
+          ...after,
+          seed,
+          size: 16,
+        },
       };
     case 'skin':
       return {
@@ -294,6 +411,7 @@ export function shapeCall(look: ShapeLook): ShapeCall | undefined {
           layout: entry.shape,
           colour,
           ...(accent === undefined ? {} : { accent }),
+          ...(palette === undefined ? {} : { msmPalette: palette }),
           seed,
         },
       };
@@ -313,6 +431,7 @@ export function shapeCall(look: ShapeLook): ShapeCall | undefined {
       } else {
         options.colour = colour;
         if (accent !== undefined) options.accent = accent;
+        if (palette !== undefined) options.msmPalette = palette;
       }
       return { kind: 'mask', options: { ...options, seed } };
     }
@@ -323,14 +442,145 @@ export function shapeCall(look: ShapeLook): ShapeCall | undefined {
           kind: 'icon',
           ...(look.finish === undefined ? {} : { shape: look.finish }),
           colour,
+          ...(palette === undefined ? {} : { msmPalette: palette }),
         },
       };
     case 'particle':
       return {
         kind: 'particle',
-        options: { kind: 'particle', shape: entry.shape, colour, frames: 4, seed },
+        options: {
+          kind: 'particle',
+          shape: entry.shape,
+          colour,
+          frames: 4,
+          ...(palette === undefined ? {} : { msmPalette: palette }),
+          seed,
+        },
       };
   }
+}
+
+/** The id the Draw dialog and the notes give a mob skin (B955); it is not a picture slot. */
+export const MOB_SKIN_RECIPE = 'mob_skin';
+
+/**
+ * The core's coats (`SKIN_COATS` of `@blockloom/core` 1.17.0), fur first: a mob skin's finishes.
+ * Written out so the Draw dialog can list them before the core is loaded (B954);
+ * `art-blockloom.test.ts` pins them to the core.
+ */
+export const MOB_SKIN_COATS: readonly SkinCoat[] = Object.freeze([
+  'fur',
+  'scales',
+  'smooth',
+  'stone',
+  'slime',
+  'metal',
+  'cloth',
+  'planks',
+]);
+
+/** Where a mob skin is painted: the model's box-UV cubes on a sheet of its texture size. */
+export interface MobSkinLayout {
+  readonly width: number;
+  readonly height: number;
+  /** MSM's boxes (`boxesOfGeoModel`): the `face` box is the head, `saddle` boxes leather. */
+  readonly boxes: readonly SkinBox[];
+}
+
+/** A mob skin's look: a {@link ShapeLook} without a recipe, on a layout. */
+export interface MobSkinLook extends Omit<ShapeLook, 'recipe'> {
+  readonly layout: MobSkinLayout;
+}
+
+const sameBox = (a: SkinBox, b: { u: number; v: number; w: number; h: number; d: number }) =>
+  a.u === b.u && a.v === b.v && a.w === b.w && a.h === b.h && a.d === b.d;
+
+/**
+ * The core's named layout a mob's layout is (B955): `humanoid` for the player-skin boxes of the
+ * Custom mob starter on 64 by 64 (in any order of boxes but the head first), `quadruped` for
+ * the core's own four-legged boxes on 64 by 32; `undefined` for any other model, which is
+ * painted on its own boxes.
+ */
+export function namedSkinLayout(layout: MobSkinLayout): SkinLayoutName | undefined {
+  const layouts = blockloomCore().SKIN_LAYOUTS;
+  for (const name of ['humanoid', 'quadruped'] as const) {
+    const named = layouts[name];
+    if (layout.width !== named.width || layout.height !== named.height) continue;
+    if (layout.boxes.length !== named.boxes.length) continue;
+    if (layout.boxes.some((box) => box.role === 'saddle')) continue;
+    const head = layout.boxes.find((box) => box.role === 'face');
+    const namedHead = named.boxes.find((box) => box.name === 'head');
+    if (head === undefined || namedHead === undefined || !sameBox(head, namedHead)) continue;
+    if (layout.boxes.every((box) => named.boxes.some((other) => sameBox(box, other)))) return name;
+  }
+  return undefined;
+}
+
+/**
+ * The face a model's head gets (the core's `face`): a snout when the model's largest box is
+ * longer than it is tall (an animal lying along its length), else a mouth; none without a head.
+ */
+function faceOf(boxes: readonly SkinBox[]): 'mouth' | 'snout' | undefined {
+  if (!boxes.some((box) => box.role === 'face')) return undefined;
+  let body: SkinBox | undefined;
+  for (const box of boxes) {
+    if (box.role === 'face' || box.role === 'saddle') continue;
+    if (body === undefined || box.w * box.h * box.d > body.w * body.h * body.d) body = box;
+  }
+  return body !== undefined && body.d > body.h ? 'snout' : 'mouth';
+}
+
+/** A box as the core takes it: the head named `head`, a saddle `saddle`. */
+const coreBox = (box: SkinBox) => ({
+  name: box.role === 'face' ? 'head' : box.role === 'saddle' ? 'saddle' : null,
+  u: box.u,
+  v: box.v,
+  w: box.w,
+  h: box.h,
+  d: box.d,
+});
+
+/**
+ * The core call of a mob skin (B955): `generateSkin` on the core's named layout where the model
+ * is one ({@link namedSkinLayout}), else on the model's own boxes at its texture size, with
+ * the look's coat (its finish, fur by default), colour, second colour (the belly or spots),
+ * seed and a face on the head. Saddle boxes are painted after in leather (MSM's saddle colour,
+ * smooth), as the placeholder skins always had them. With no boxes the sheet gets an even coat
+ * (vanilla mob variants, whose layout belongs to vanilla's models). Pure.
+ */
+export function mobSkinCall(look: MobSkinLook): ShapeCall {
+  const { layout } = look;
+  const seed = coreSeed({ ...look, recipe: MOB_SKIN_RECIPE });
+  const colour = hexOf(tintedColour(knobColour(look.colour, look.knobs), look.tintStrength));
+  const accent = look.accent === undefined ? undefined : hexOf(knobColour(look.accent, look.knobs));
+  const coat =
+    look.finish !== undefined && (MOB_SKIN_COATS as readonly string[]).includes(look.finish)
+      ? look.finish
+      : 'fur';
+  const palette = shapePalette({ ...look, recipe: MOB_SKIN_RECIPE }, rgbOfHexColour(colour) as Rgb);
+  const named = namedSkinLayout(layout);
+  const body = layout.boxes.filter((box) => box.role !== 'saddle');
+  const saddle = layout.boxes.filter((box) => box.role === 'saddle');
+  const face = faceOf(layout.boxes);
+  const where =
+    named !== undefined
+      ? { layout: named }
+      : { boxes: body.map(coreBox), width: layout.width, height: layout.height };
+  return {
+    kind: 'skin',
+    options: {
+      ...where,
+      coat,
+      colour,
+      ...(accent === undefined ? {} : { accent }),
+      ...(face === undefined ? {} : { face: named === undefined ? face : true }),
+      ...(saddle.length === 0
+        ? {}
+        : { msmSaddle: { boxes: saddle.map(coreBox), colour: hexOf(SADDLE_COLOUR) } }),
+      ...(palette === undefined ? {} : { msmPalette: palette }),
+      seed,
+    },
+  };
 }
 
 /** A shape drawn by the core: its pixels (frames one under the other) and sizes. */
@@ -346,8 +596,10 @@ export interface ShapeDrawing {
 
 /** The core call drawn: `generate`, `generateSkin` or `generateMask` with its options. */
 export function drawShapeCall(call: ShapeCall): ShapeDrawing {
-  // The options are the core's own, as `shapeCall` made them (or a note kept them).
-  const options = call.options as never;
+  // The options are the core's own, as `shapeCall` made them (or a note kept them), but for
+  // MSM's own `msmSaddle` and `msmPalette` (B955), which are drawn here after the core.
+  const { msmSaddle, msmPalette, ...rest } = call.options as Record<string, unknown>;
+  const options = rest as never;
   const core = blockloomCore();
   const drawn =
     call.kind === 'skin'
@@ -356,14 +608,40 @@ export function drawShapeCall(call: ShapeCall): ShapeDrawing {
         ? core.generateMask(options)
         : core.generate(options as Parameters<typeof core.generate>[0]);
   const frames = 'frames' in drawn && typeof drawn.frames === 'number' ? drawn.frames : 1;
+  let data = new Uint8Array(drawn.rgba.buffer, drawn.rgba.byteOffset, drawn.rgba.byteLength);
+  if (isPaletteList(msmPalette)) data = applyPalette(data, msmPalette);
+  if (call.kind === 'skin' && isRecordOf(msmSaddle) && Array.isArray(msmSaddle.boxes)) {
+    // The saddle in leather over the coat, on the same sheet with the same seed.
+    const leather = core.generateSkin({
+      boxes: msmSaddle.boxes as never,
+      width: drawn.width,
+      height: drawn.height,
+      coat: 'smooth',
+      colour: typeof msmSaddle.colour === 'string' ? msmSaddle.colour : hexOf(SADDLE_COLOUR),
+      seed: typeof rest.seed === 'number' ? rest.seed : 1,
+    });
+    data = Uint8Array.from(data);
+    for (let at = 0; at < data.length; at += 4) {
+      if ((leather.rgba[at + 3] ?? 0) === 0) continue;
+      data.set(leather.rgba.subarray(at, at + 4), at);
+    }
+  }
   return {
-    data: new Uint8Array(drawn.rgba.buffer, drawn.rgba.byteOffset, drawn.rgba.byteLength),
+    data,
     width: drawn.width,
     height: drawn.height / frames,
     frames,
     version: drawn.version,
   };
 }
+
+const isRecordOf = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isPaletteList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((entry) => typeof entry === 'string' && /^#[0-9a-f]{6}$/.test(entry));
 
 /** The painting scene MSM asks for (the Painting flow's landscape, ADR 0044 D6). */
 export const BLOCKLOOM_PAINTING_SCENE: PaintingScene = 'landscape';

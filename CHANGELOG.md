@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- Mob skins are drawn by Blockloom: **Draw…** beside the skin in the Mob Studio and **Draw it for me** on the Creator's skin fields paint a coat on the mob's own model, with a face on its head and the saddle in leather, and new mobs from flows, starters and examples get one. **Match my picture** now colours items, plants, worn pictures, the effect icon and particles too, and Make with AI checks a tool's colour on its head only, so a wooden handle no longer counts against it.
+
 ### Changed
 
 - **Your own world designs draw without the Minecraft folder.** The World designer's map, **Walk in it** (Try it's **My world generation**) and the preview panel's world map now draw a design of your own without your Minecraft folder set up, approximately: the bedrock floor, the ore veins and the water underground use MCSuperMods' own stand-ins until the folder is set up, and a note says so.

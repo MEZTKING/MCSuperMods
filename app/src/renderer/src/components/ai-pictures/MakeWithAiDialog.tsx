@@ -252,6 +252,7 @@ export function MakeWithAiDialog(props: MakeWithAiDialogProps) {
                 reference: reference.image,
                 referencePng: reference.png,
                 referenceBy: reference.by,
+                ...(reference.head === undefined ? {} : { head: reference.head }),
                 // The drawing's colours only when the colour was asked: a grey default would
                 // hold the picture to greys.
                 ...(askedColour === undefined

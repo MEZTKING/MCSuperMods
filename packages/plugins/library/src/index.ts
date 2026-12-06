@@ -61,6 +61,7 @@ export {
   DETAIL_NOISE,
 } from './art/info';
 export { hashSeed } from './art/noise';
+export { type ArtSkinLook, artSkinPixels, artSkinPng } from './art/skin';
 export { ART_RECIPE_INFO, artRecipeInfo } from './art/table';
 export {
   ARMOR_LAYER_SIZE,
@@ -103,6 +104,7 @@ export {
   MOB_PRESET_NAMES,
   MOB_PRESETS,
   presetAnimationFields,
+  presetSkinLayout,
   presetSkinPng,
 } from './content/mob-presets';
 export { type DecodedPng, decodePngDataUrl, PNG_DATA_URL_PREFIX } from './content/parameters';

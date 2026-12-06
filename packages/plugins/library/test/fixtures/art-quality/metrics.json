@@ -9281,6 +9281,78 @@
         "values.levels": 3,
         "values.spread": 0.06
       }
+    },
+    "skin/biped": {
+      "group": "blockloom:skin",
+      "metrics": {
+        "colours.fewest": 11,
+        "colours.most": 12,
+        "speckle.share": 0.0527,
+        "tint.error": 0.8287,
+        "values.gap": 0.25,
+        "values.levels": 10,
+        "values.spread": 0.65
+      }
+    },
+    "skin/bird": {
+      "group": "blockloom:skin",
+      "metrics": {
+        "colours.fewest": 10,
+        "colours.most": 11,
+        "speckle.share": 0.1164,
+        "tint.error": 0.8348,
+        "values.gap": 0.25,
+        "values.levels": 9,
+        "values.spread": 0.65
+      }
+    },
+    "skin/cube_creature": {
+      "group": "blockloom:skin",
+      "metrics": {
+        "colours.fewest": 10,
+        "colours.most": 11,
+        "speckle.share": 0.0836,
+        "tint.error": 0.8523,
+        "values.gap": 0.25,
+        "values.levels": 9,
+        "values.spread": 0.65
+      }
+    },
+    "skin/fish": {
+      "group": "blockloom:skin",
+      "metrics": {
+        "colours.fewest": 7,
+        "colours.most": 7,
+        "speckle.share": 0.1236,
+        "tint.error": 0.8392,
+        "values.gap": 0.09,
+        "values.levels": 7,
+        "values.spread": 0.43
+      }
+    },
+    "skin/flyer": {
+      "group": "blockloom:skin",
+      "metrics": {
+        "colours.fewest": 14,
+        "colours.most": 15,
+        "speckle.share": 0.1063,
+        "tint.error": 4.3983,
+        "values.gap": 0.25,
+        "values.levels": 13,
+        "values.spread": 0.72
+      }
+    },
+    "skin/quadruped": {
+      "group": "blockloom:skin",
+      "metrics": {
+        "colours.fewest": 15,
+        "colours.most": 16,
+        "speckle.share": 0.0646,
+        "tint.error": 3.2415,
+        "values.gap": 0.25,
+        "values.levels": 14,
+        "values.spread": 0.72
+      }
     }
   },
   "colours": [

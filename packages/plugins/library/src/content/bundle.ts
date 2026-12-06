@@ -15,13 +15,8 @@ import type {
 import { artPng, PATTERN_RECIPES } from '../art/artpng';
 import type { ArtRecipeId } from '../art/info';
 import { hashSeed } from '../art/noise';
-import {
-  boxSkinPng,
-  mobSkinPng,
-  type PlaceholderPattern,
-  type Rgb,
-  type SkinBox,
-} from '../assets/png';
+import { artSkinPng } from '../art/skin';
+import type { PlaceholderPattern, Rgb, SkinBox } from '../assets/png';
 import { HUMANOID_SKIN_BOXES } from '../assets/skin-boxes';
 import { decodePngDataUrl } from './parameters';
 
@@ -229,9 +224,10 @@ export interface SkinTextureOptions {
 
 /**
  * An entity skin at `textures/<path>.png` of `namespace` (texture id `<namespace>:<path>`):
- * the placeholder box skin of the model's boxes (ADR 0073 D1, ADR 0141 D6, `boxSkinPng`), the
- * humanoid boxes of the 64 by 64 player-skin layout unless `options.boxes` says otherwise.
- * Pixels outside the faces are transparent, as on Minecraft's own skins.
+ * Blockloom's coat on the model's boxes (B955, `artSkinPng`; the placeholder box skin of ADR
+ * 0073 D1 while kinds are worked out), the humanoid boxes of the 64 by 64 player-skin layout
+ * unless `options.boxes` says otherwise. Pixels outside the faces are transparent, as on
+ * Minecraft's own skins.
  */
 export function skinTexture(
   namespace: string,
@@ -244,14 +240,18 @@ export function skinTexture(
   return {
     namespace,
     path: `textures/${path}.png`,
-    bytes: boxSkinPng([...(options.boxes ?? HUMANOID_SKIN_BOXES)], width, height, { colour }),
+    bytes: artSkinPng({
+      colour,
+      layout: { width, height, boxes: [...(options.boxes ?? HUMANOID_SKIN_BOXES)] },
+    }),
   };
 }
 
 /**
  * A mob texture of `width` by `height` at `textures/<path>.png` of `namespace` (texture id
- * `<namespace>:<path>`), for vanilla mob variants (ADR 0064 D6): the placeholder mob skin
- * (ADR 0141 D6, `mobSkinPng`), since their layout belongs to vanilla's models.
+ * `<namespace>:<path>`), for vanilla mob variants (ADR 0064 D6): their layout belongs to
+ * vanilla's models, so Blockloom paints an even coat over the whole sheet (B955; the
+ * placeholder checker of `mobSkinPng` while kinds are worked out).
  */
 export function mobSkinTexture(
   namespace: string,
@@ -263,7 +263,7 @@ export function mobSkinTexture(
   return {
     namespace,
     path: `textures/${path}.png`,
-    bytes: mobSkinPng(width, height, { colour }),
+    bytes: artSkinPng({ colour, layout: { width, height, boxes: [] } }),
   };
 }
 

@@ -24,6 +24,7 @@
 
 import type { Json, Project, ResourceLocation } from '@msm/core';
 import type { ContentBundle, ProjectStarter, TargetFacts } from '@msm/plugin-api';
+import type { MobSkinLayout } from '@msm/plugin-library';
 import { ArrowLeft, Dices, TriangleAlert } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -55,7 +56,13 @@ import {
   toValues,
 } from '../wizard/wizard-model';
 import { CreatorAudioField, type PickAudio } from './CreatorAudioField';
-import { blocksHintOf, CreatorImageField, colourHintOf, type PickImage } from './CreatorImageField';
+import {
+  blocksHintOf,
+  CreatorImageField,
+  colourHintOf,
+  type PickImage,
+  skinHintOf,
+} from './CreatorImageField';
 import { CreatorPreview } from './CreatorPreview';
 import {
   CREATOR_DEBOUNCE_MS,
@@ -77,6 +84,10 @@ function blocksHintProps(blocksHint: { wide: number; tall: number } | undefined)
   blocksHint?: { wide: number; tall: number };
 } {
   return blocksHint === undefined ? {} : { blocksHint };
+}
+
+function skinHintProps(skinHint: MobSkinLayout | undefined): { skinHint?: MobSkinLayout } {
+  return skinHint === undefined ? {} : { skinHint };
 }
 
 function colourHintProps(colourHint: string | undefined): { colourHint?: string } {
@@ -583,6 +594,7 @@ export function CreatorDialog(props: CreatorDialogProps) {
                           {...(nameHint === undefined ? {} : { nameHint })}
                           {...colourHintProps(colourHintOf(parameters ?? [], raw, parameter))}
                           {...blocksHintProps(blocksHintOf(parameters ?? [], raw))}
+                          {...skinHintProps(skinHintOf(parameters ?? [], raw))}
                         />
                       ) : (
                         <Fragment key={parameter.id}>

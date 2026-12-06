@@ -3,7 +3,8 @@
  * the Blockloom recipes that fit a field (a 16 by 16 block face, `drawable.ts`), the best guess
  * from the field's name, **eight** variants a page, the look the user is choosing, the drawing
  * itself, **I like this** (picks), **More like these** and **Match my picture**. Blockloom is the
- * only drawer: no skins, coats or style choice. Pure: no DOM, no Node APIs. Only the Draw dialog
+ * only drawer; since B955 it also paints a mob's skin on its model's layout, its coats as the
+ * finishes. Pure: no DOM, no Node APIs. Only the Draw dialog
  * imports this module, so the drawing code and My style's functions stay in the dialog's lazy
  * chunk.
  *
@@ -26,11 +27,16 @@ import {
   type ArtNote,
   type ArtRecipeId,
   type ArtRecipeInfo,
+  artSkinPixels,
   artVariantFramePngs,
   artVariantPixels,
   blockloomDraws,
   blockloomDrawsFace,
+  encodePng,
   isShapeNote,
+  MOB_SKIN_COATS,
+  MOB_SKIN_RECIPE,
+  type MobSkinLayout,
   minecraftArt,
   type Rgb,
 } from '@msm/plugin-library';
@@ -74,6 +80,25 @@ export interface DrawOption {
   readonly colours: 1 | 2;
   /** The finishes Blockloom draws it in; the first is the default. */
   readonly finishes: readonly string[];
+  /** A mob skin's layout (B955): the model's boxes and texture size. */
+  readonly skin?: MobSkinLayout;
+}
+
+/** The words of a mob skin's tile. */
+export const MOB_SKIN_LABEL = 'Mob skin';
+
+/** The one option of a mob's skin field: the coat on the model's layout, coats as finishes. */
+function skinOption(skin: MobSkinLayout): DrawOption {
+  return {
+    id: MOB_SKIN_RECIPE,
+    label: MOB_SKIN_LABEL,
+    width: skin.width,
+    height: skin.height,
+    frames: 1,
+    colours: 2,
+    finishes: MOB_SKIN_COATS,
+    skin,
+  };
 }
 
 function optionOf(info: ArtRecipeInfo, finish: string | undefined): DrawOption {
@@ -101,6 +126,7 @@ export function drawOptions(
   field: DrawField,
   recipes: readonly ArtRecipeInfo[] = ART_RECIPE_INFO,
 ): DrawOption[] {
+  if (field.skin !== undefined) return [skinOption(field.skin)];
   const byId = new Map(recipes.map((info) => [info.id, info] as const));
   return blockloomRecipesFor(
     field,
@@ -441,6 +467,7 @@ function drawLook(
 ): DrawnPicture {
   const description = state.description.trim();
   const finish = state.finish ?? option.finishes[0];
+  if (option.skin !== undefined) return drawSkin(option.skin, state, seed, finish, knobs, palette);
   const look = {
     recipe: option.id as ArtRecipeId,
     colour: state.colour,
@@ -462,6 +489,36 @@ function drawLook(
     rgba: Array.from({ length: pixels.frames }, (_, frame) =>
       pixels.data.slice(frame * size, (frame + 1) * size),
     ),
+  };
+}
+
+/** A mob skin drawn on its layout (B955): one picture, its PNG with the `blockloom` note. */
+function drawSkin(
+  skin: MobSkinLayout,
+  state: DrawState,
+  seed: number,
+  finish: string | undefined,
+  knobs: ArtKnobs | undefined,
+  palette: ArtPalette | undefined,
+): DrawnPicture {
+  const pixels = artSkinPixels({
+    layout: skin,
+    colour: state.colour,
+    ...(state.accent === undefined ? {} : { accent: state.accent }),
+    seed,
+    ...(finish === undefined ? {} : { finish }),
+    ...(knobs === undefined ? {} : { knobs }),
+    ...(palette === undefined || palette.length === 0 ? {} : { palette }),
+  });
+  return {
+    width: pixels.width,
+    height: pixels.height,
+    pngs: [
+      encodePng(pixels.data, pixels.width, pixels.height, {
+        blockloom: pixels.note ?? '',
+      }),
+    ],
+    rgba: [pixels.data],
   };
 }
 

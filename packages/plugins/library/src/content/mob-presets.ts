@@ -17,7 +17,8 @@
  * @packageDocumentation
  */
 import type { JsonObject } from '@msm/plugin-api';
-import { boxSkinPng, DEFAULT_COLOUR, type Rgb, type SkinBox } from '../assets/png';
+import { artSkinPng } from '../art/skin';
+import { DEFAULT_COLOUR, type Rgb, type SkinBox } from '../assets/png';
 import {
   ANIMATION_FORMAT_VERSION,
   bipedAnimations,
@@ -664,6 +665,16 @@ export function presetSkinBoxes(name: MobPresetName): SkinBox[] {
   return boxes;
 }
 
+/** Where a preset's skin is painted (B955): its texture size and its cubes. */
+export function presetSkinLayout(name: MobPresetName): {
+  width: number;
+  height: number;
+  boxes: SkinBox[];
+} {
+  const { width, height } = MOB_PRESETS[name].texture;
+  return { width, height, boxes: presetSkinBoxes(name) };
+}
+
 /** Options of {@link presetSkinPng}. */
 export interface PresetSkinOptions {
   /** The main colour. */
@@ -671,16 +682,17 @@ export interface PresetSkinOptions {
 }
 
 /**
- * A byte-stable skin PNG for a preset (ADR 0073 D1, ADR 0141 D6), at the preset's texture
- * size: the placeholder box skin of its cubes (`boxSkinPng`): every face in the colour with a
- * darker rim, eyes on the face, the saddle in leather, transparent elsewhere.
+ * A byte-stable skin PNG for a preset at the preset's texture size: Blockloom's coat on its
+ * cubes (B955, `artSkinPng`: a face on the head, the saddle in leather, transparent elsewhere),
+ * or the placeholder box skin of ADR 0073 D1 while kinds are worked out.
  *
  * @param name - The preset.
  * @param options - The colour.
  */
 export function presetSkinPng(name: MobPresetName, options: PresetSkinOptions = {}): Uint8Array {
   const { width, height } = MOB_PRESETS[name].texture;
-  return boxSkinPng(presetSkinBoxes(name), width, height, {
+  return artSkinPng({
     colour: options.colour ?? DEFAULT_COLOUR,
+    layout: { width, height, boxes: presetSkinBoxes(name) },
   });
 }

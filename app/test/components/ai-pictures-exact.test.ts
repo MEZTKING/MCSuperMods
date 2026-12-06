@@ -309,16 +309,16 @@ describe('the reference under ADR 0141 (Blockloom is the only drawer)', () => {
       reference: sword.image,
       referencePng: sword.png,
       colour: GOLD,
+      ...(sword.head === undefined ? {} : { head: sword.head }),
       strongPrompt: 'strong words',
       seed: 3,
     });
     expect(platform.requests[0]?.reference).toEqual(rasterOf(sword.image));
     expect(failed.candidates).toEqual([]);
-    // Blockloom's sword has a brown handle, so the pictures are held to the drawing's own hue
-    // (B950): the golden blob fails on both counts.
-    expect(failed.rejected[0]?.words).toBe(
-      'did not look like a sword and was not in the asked colour',
-    );
+    // Blockloom's sword has a brown handle, so only its blade's hue is held to the asked colour
+    // (B955): the golden blob is gold where the blade goes, and fails on its outline alone.
+    expect(sword.head).toBeDefined();
+    expect(failed.rejected[0]?.words).toBe('did not look like a sword');
     expect(failed.fallback?.image).toBe(sword.image);
 
     const answered = fakePictures();
@@ -327,6 +327,7 @@ describe('the reference under ADR 0141 (Blockloom is the only drawer)', () => {
       reference: sword.image,
       referencePng: sword.png,
       colour: GOLD,
+      ...(sword.head === undefined ? {} : { head: sword.head }),
       seed: 3,
     });
     expect(answered.requests[0]?.reference).toEqual(rasterOf(sword.image));

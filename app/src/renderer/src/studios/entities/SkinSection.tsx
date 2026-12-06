@@ -1,8 +1,10 @@
 /**
- * The Mob Studio's skin buttons, beside the texture picker. **Draw a skin** is gone (ADR 0141
- * D5: Blockloom draws block faces only); in its place the sentence "Blockloom can't draw this
- * yet." names the routes that remain. The writes go through the Studio host's `applyChanges`, so
- * without a host nothing is shown.
+ * The Mob Studio's skin buttons, beside the texture picker. **Draw it for me** (B955) opens the
+ * Draw dialog on the mob's skin: Blockloom paints a coat (`generateSkin`) on the boxes of the
+ * mob's model at its texture size (the core's `humanoid` or `quadruped` layout where the model is
+ * one of them), with a face on the head and the saddle in leather, eight variants a page, I like
+ * this, More like these, Match my picture and My style. The writes go through the Studio host's
+ * `applyChanges`, so without a host nothing is shown.
  *
  * **Make it with AI** (ADR 0093 D6 as amended on 2026-11-22): the chosen
  * image service (Retro Diffusion by default) draws a tileable coat from a description
@@ -16,8 +18,9 @@
  * **Start from a Minecraft texture** (ADR 0129 D4) puts a mob picture of the user's own Minecraft
  * in the same place, in one undo step, to paint over (its layout fits Minecraft's own models).
  *
- * Test ids: `entity-skin-cant-draw`, `entity-minecraft-skin`, `entity-draw-skin-note` (the
- * reason), `entity-ai-skin` (and `entity-ai-skin-setup` without a key).
+ * Test ids: `entity-draw-skin` (greyed out with the reason when the model cannot take a skin),
+ * `entity-minecraft-skin`, `entity-draw-skin-note` (the reason), `entity-ai-skin` (and
+ * `entity-ai-skin-setup` without a key).
  *
  * @packageDocumentation
  */
@@ -29,7 +32,8 @@ import { MakeWithAiButton } from '../../components/ai-pictures/MakeWithAiButton'
 import { defaultPrompt } from '../../components/ai-pictures/prompt';
 import { boxesShape } from '../../components/ai-pictures/shapes';
 import { textureAsset, textureChange } from '../../components/ai-pictures/texture-write';
-import { CantDrawNote, usePictureRoutes } from '../../components/art/DrawButton';
+import { DrawButton, usePictureRoutes } from '../../components/art/DrawButton';
+import type { DrawField } from '../../components/art/drawable';
 import { metaChange } from '../../components/mc-textures/picture-change';
 import { StartFromMinecraftButton } from '../../components/mc-textures/StartFromMinecraftButton';
 import { findElement } from '../blocks-items/blocks-items-model';
@@ -169,6 +173,23 @@ export function skinChange(
   return { items, writes: change.writes, label: `Skin ${asset.path}` };
 }
 
+/**
+ * What the Draw dialog draws for a mob's skin (B955): the coat on its model's boxes at the
+ * model's texture size; a model that cannot take a skin gives an empty layout of 64 by 64 (the
+ * button is greyed out with the reason).
+ */
+export function skinDrawField(plan: SkinPlan, name: string): DrawField {
+  const width = plan.ok ? plan.width : 64;
+  const height = plan.ok ? plan.height : 64;
+  return {
+    kinds: ['entity'],
+    width,
+    height,
+    name,
+    skin: { width, height, boxes: plan.ok ? plan.boxes : [] },
+  };
+}
+
 /** The AI shape of a mob's skin: a coat laid on its model's boxes at the model's size. */
 export function skinAiShape(plan: SkinPlan) {
   return plan.ok ? boxesShape(plan.boxes, plan.width, plan.height) : undefined;
@@ -230,7 +251,20 @@ export function SkinSection(props: SkinSectionProps) {
           );
         }}
       />
-      <CantDrawNote testId="entity-skin-cant-draw" routes={routes} />
+      <DrawButton
+        testId="entity-draw-skin"
+        field={skinDrawField(plan, asset.path)}
+        target={`the skin of ${props.element.id}`}
+        routes={routes}
+        disabled={!plan.ok}
+        title={plan.ok ? 'Let Blockloom paint a coat on the model' : plan.reason}
+        onPick={async (picture) => {
+          const bytes = picture.pngs[0];
+          if (bytes === undefined) return;
+          const change = skinChange(props.project, props.element, bytes);
+          await apply(change.items, `Draw ${asset.path}`, change.writes);
+        }}
+      />
       {!plan.ok && (
         <span className="text-muted" data-testid="entity-draw-skin-note">
           {plan.reason}

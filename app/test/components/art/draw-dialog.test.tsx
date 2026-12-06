@@ -604,7 +604,7 @@ describe('the Creator image field', () => {
     expect(url).toBe(`data:image/png;base64,${Buffer.from(bytes).toString('base64')}`);
   });
 
-  it('draws an item field, and has no Draw on a skin field: the sentence instead', () => {
+  it('draws an item field and a skin field (B955)', async () => {
     const sword = render(
       <CreatorImageField
         parameter={imageParameter('sword_picture', 'Sword picture')}
@@ -618,24 +618,26 @@ describe('the Creator image field', () => {
     // Blockloom draws items since core 1.17.0 (B950).
     expect(screen.getByTestId('param-sword_picture-draw').textContent).toBe('Draw it for me');
     sword.unmount();
-    for (const parameter of [imageParameter('skin', 'Skin')]) {
-      const { unmount } = render(
-        <CreatorImageField
-          parameter={parameter}
-          value=""
-          error={null}
-          pickImage={async () => []}
-          onChange={vi.fn()}
-          nameHint="Ruby Sword"
-        />,
-      );
-      expect(screen.queryByTestId(`param-${parameter.id}-draw`)).toBeNull();
-      expect(screen.getByTestId(`param-${parameter.id}-draw-cant`).textContent).toBe(
-        `${BLOCKLOOM_CANT_DRAW} Use Choose picture… instead.`,
-      );
-      expect(screen.getByTestId(`param-${parameter.id}`).textContent).toBe('Choose picture…');
-      unmount();
-    }
+    // A skin is painted by the core's `generateSkin`, on the humanoid unless told the model.
+    const onChange = vi.fn();
+    render(
+      <CreatorImageField
+        parameter={imageParameter('skin', 'Skin')}
+        value=""
+        error={null}
+        pickImage={async () => []}
+        onChange={onChange}
+        nameHint="Ruby Pet"
+      />,
+    );
+    expect(screen.queryByTestId('param-skin-draw-cant')).toBeNull();
+    expect(screen.getByTestId('param-skin-draw').textContent).toBe('Draw it for me');
+    click('param-skin-draw');
+    await screen.findByTestId('draw-dialog');
+    expect(screen.getByTestId('draw-option-mob_skin').getAttribute('aria-selected')).toBe('true');
+    click('draw-use');
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(onChange.mock.calls[0]?.[0] as string).toMatch(/^data:image\/png;base64,/);
   });
 });
 

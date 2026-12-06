@@ -34,6 +34,49 @@ export interface DrawnReference {
   recipe: string;
   /** `blockloom` for Blockloom's drawing, `placeholder` for the recipe's placeholder pattern. */
   by: 'blockloom' | 'placeholder';
+  /**
+   * The part of Blockloom's drawing that takes the asked colour (B955), when only a part does:
+   * a tool's head without its brown handle. The pixels that change when the same drawing is
+   * made in a far-off colour; the rest are clear. Undefined when the whole picture takes it.
+   */
+  head?: RgbaImage;
+}
+
+/** A colour far from `colour`: its hue turned half way round, its lightness kept. */
+function farColour(colour: readonly [number, number, number]): [number, number, number] {
+  const [r, g, b] = colour;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  // A grey or nearly grey colour is compared with a strong blue.
+  if (max - min < 24) return [40, 80, 200];
+  return [max + min - r, max + min - g, max + min - b];
+}
+
+/**
+ * The head of a drawing (B955): its pixels that change when it is drawn again in `other`, the
+ * rest clear; `undefined` when every drawn pixel changes (the whole picture is in the colour)
+ * or none does.
+ */
+export function headOf(
+  image: RgbaImage,
+  other: Uint8Array | Uint8ClampedArray,
+): RgbaImage | undefined {
+  const data = new Uint8ClampedArray(image.data.length);
+  let drawnCount = 0;
+  let changed = 0;
+  for (let at = 0; at < image.data.length; at += 4) {
+    if ((image.data[at + 3] ?? 0) < 128) continue;
+    drawnCount += 1;
+    const same =
+      image.data[at] === other[at] &&
+      image.data[at + 1] === other[at + 1] &&
+      image.data[at + 2] === other[at + 2];
+    if (same) continue;
+    changed += 1;
+    data.set(image.data.subarray(at, at + 4), at);
+  }
+  if (changed === 0 || changed === drawnCount) return undefined;
+  return { width: image.width, height: image.height, data };
 }
 
 /** The placeholder pattern each recipe stands for, from the library's pattern table. */
@@ -73,7 +116,13 @@ export function drawnReference(
       const png = encodePng(frame, drawn.width, drawn.height, {
         blockloom: blockloomDrawingNote(drawn),
       });
-      return { image, png, recipe, by: 'blockloom' };
+      // The part in the asked colour (a tool's head, not its handle): what a far colour changes.
+      const other =
+        drawn.kind === 'item'
+          ? blockloomDrawing({ recipe, colour: farColour(rgb), seed })
+          : undefined;
+      const head = other === undefined ? undefined : headOf(image, other.data);
+      return { image, png, recipe, by: 'blockloom', ...(head === undefined ? {} : { head }) };
     }
     if (!artRecipeInfo(recipe).drawn) {
       // A stub already draws its own placeholder, at the recipe's size.

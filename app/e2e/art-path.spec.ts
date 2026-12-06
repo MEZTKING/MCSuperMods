@@ -220,7 +220,7 @@ test('art: Draw on a Block Studio row with Undo, New texture from a drawn block 
   await window.screenshot({ path: join(outputDir, 'art-path.png') });
 });
 
-test('art: Draw… on a particle, no Draw on a mob skin, the sentence and Make with AI instead', async () => {
+test('art: Draw… on a particle and on a mob skin, Make with AI beside it', async () => {
   test.setTimeout(150_000);
   const { window } = await blankProject('msm-art-mobs-');
 
@@ -235,16 +235,16 @@ test('art: Draw… on a particle, no Draw on a mob skin, the sentence and Make w
   await expect(particleStudio.getByTestId('particle-draw-cant')).toHaveCount(0);
   await expect(particleStudio.getByTestId('particle-new-picture')).toBeVisible();
 
-  // The Pet flow's mob: no Draw a skin, the sentence, and Make with AI beside it. ---------------
+  // The Pet flow's mob: Draw… paints a coat on the model (B955), Make with AI beside it. ---------
   const petFlow = await openFlow(window, 'pet');
   await create(window, petFlow, 'Pet');
   await window.getByTestId(`element-row-${id('ember_fox')}`).click();
   const studio = window.getByTestId('entity-studio');
   await expect(studio).toBeVisible();
-  await expect(studio.getByTestId('entity-draw-skin')).toHaveCount(0);
-  const skinNote = studio.getByTestId('entity-skin-cant-draw');
-  await expect(skinNote).toContainText(CANT_DRAW);
-  await expect(skinNote).toContainText('Make it with AI');
+  await expect(studio.getByTestId('entity-draw-skin')).toBeVisible();
+  await expect(studio.getByTestId('entity-draw-skin')).toBeEnabled();
+  await expect(studio.getByTestId('entity-draw-skin-cant')).toHaveCount(0);
+  await expect(studio.getByTestId('entity-skin-cant-draw')).toHaveCount(0);
   // Without a key the button asks for one; with a key it reads "Make it with AI".
   await expect(
     studio.getByTestId('entity-ai-skin').or(studio.getByTestId('entity-ai-skin-setup')),

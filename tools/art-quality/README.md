@@ -11,7 +11,7 @@ node tools/art-quality/index.ts [--out <dir>] [--recipe <id>]
 
 Blockloom only (the user, 2026-12-06): MSM's own Classic drawer is being removed, so the tool draws and measures none of it; the brief's `--only blockloom|classic` was dropped with it. Classic's own tests and its sheet (`docs/reference/art/sheet.png`) are left to the brief that removes Classic.
 
-It takes 8 to 10 s for everything (676 cases) on the cloud machine and prints what it measured. It never fails on a threshold: `packages/plugins/library/test/art-quality.test.ts` does that.
+It takes 8 to 10 s for everything (682 cases) on the cloud machine and prints what it measured. It never fails on a threshold: `packages/plugins/library/test/art-quality.test.ts` does that.
 
 ## What it draws and measures
 
@@ -28,7 +28,7 @@ Every case is drawn with seeds 0 to 3 (the core's 1 to 4); each number is the wo
 - `coherence.distance`, `coherence.overlap`: on a top against its side (`grass_top` and `grass_side`, `log_top` and `bark`, `pillar_top` and `pillar_side`, `stripped_log_top` and `stripped_log`, a material's top and side of the same finish), in the same colour and seed.
 - `tint.error`: where a hue is asked and MSM passes it on as Blockloom's tint: not for the ores (the colour picks the ore), the grass side (left untinted), the banner, shield and trim masks (fixed greys) or a material's own colours.
 
-The threshold groups are `blockloom:<family>` for MSM's recipes (the families of ADR 0140 D3: `stone`, `earth`, `wood`, `ore`, `plants`, `other`; since B950 one per kind of shape: `item`, `plant`, `worn`, `mask`, `icon`, `particle`, their bounds set at B950 to the worst measured; `recipeFamily` in the measure module) and `material:<core group>` for the materials (`material:glass`, `material:wool` and so on).
+The threshold groups are `blockloom:<family>` for MSM's recipes (the families of ADR 0140 D3: `stone`, `earth`, `wood`, `ore`, `plants`, `other`; since B950 one per kind of shape: `item`, `plant`, `worn`, `mask`, `icon`, `particle`, their bounds set at B950 to the worst measured; since B955 `skin`, six mob skins on the presets' models, bounds set to the worst measured; `recipeFamily` in the measure module) and `material:<core group>` for the materials (`material:glass`, `material:wool` and so on).
 
 ## What it writes
 

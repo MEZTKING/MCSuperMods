@@ -85,6 +85,15 @@
       "values.levels": 5,
       "values.spread": 0.11
     },
+    "blockloom:skin": {
+      "colours.fewest": 7,
+      "colours.most": 16,
+      "speckle.share": 0.1236,
+      "tint.error": 4.3983,
+      "values.gap": 0.25,
+      "values.levels": 7,
+      "values.spread": 0.43
+    },
     "blockloom:stone": {
       "colours.fewest": 4,
       "colours.most": 35,

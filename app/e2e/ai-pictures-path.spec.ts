@@ -139,7 +139,7 @@ test('make a mob skin and a painting with AI', async () => {
   await row.click();
   const studio = window.getByTestId('entity-studio');
   await expect(studio).toBeVisible();
-  await expect(studio.getByTestId('entity-skin-cant-draw')).toBeVisible();
+  await expect(studio.getByTestId('entity-draw-skin')).toBeVisible();
   const aiSkin = studio.getByTestId('entity-ai-skin');
   await expect(aiSkin).toHaveText('Make it with AI');
   await expect(aiSkin).toBeEnabled();

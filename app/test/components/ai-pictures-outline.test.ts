@@ -137,3 +137,52 @@ describe('the outline check per slot', () => {
     expect(match.marks ?? 1).toBeLessThan(MIN_MARKS_KEPT);
   });
 });
+
+/** `image` with every pixel of `part` (opaque there) painted `colour`. */
+function repainted(
+  image: RgbaImage,
+  part: RgbaImage,
+  colour: readonly [number, number, number],
+): RgbaImage {
+  const data = new Uint8ClampedArray(image.data);
+  for (let at = 0; at < data.length; at += 4) {
+    if ((part.data[at + 3] ?? 0) > 0) data.set([...colour, 255], at);
+  }
+  return { width: image.width, height: image.height, data };
+}
+
+describe("a tool's colour is its head's (B955)", () => {
+  const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'] as const;
+  const BLUE = [40, 80, 220] as const;
+
+  for (const id of TOOLS) {
+    it(`${id}: the head is found, and only its hue is held to the asked colour`, () => {
+      const drawn = drawnReference({ recipe: id } as AiSlot, GOLD);
+      const head = drawn?.head;
+      if (drawn === undefined || drawn === null || head === undefined) {
+        throw new Error(`No head for ${id}.`);
+      }
+      // The head is part of the drawing, not all of it: the handle stays out.
+      const opaque = (image: RgbaImage) =>
+        image.data.filter((value, at) => at % 4 === 3 && value > 0).length;
+      expect(opaque(head)).toBeGreaterThan(0);
+      expect(opaque(head)).toBeLessThan(opaque(drawn.image));
+      const target = {
+        reference: drawn.image,
+        colour: GOLD,
+        head: { of: drawn.image, part: head },
+      };
+      // The drawing itself, brown handle and all, is in the asked colour.
+      expect(checkPicture(drawn.image, target).failures).toEqual([]);
+      // The same outline with a blue head is not, even moved.
+      const blueHead = moved(repainted(drawn.image, head, BLUE), 5, 9);
+      expect(checkPicture(blueHead, target).failures).toEqual(['colour']);
+      // A gold head on a blue handle still is.
+      const rest = drawn.image.data.map((value, at) =>
+        at % 4 === 3 && (head.data[at] ?? 0) > 0 ? 0 : value,
+      );
+      const blueHandle = repainted(drawn.image, { ...drawn.image, data: rest }, BLUE);
+      expect(checkPicture(blueHandle, target).failures).toEqual([]);
+    });
+  }
+});

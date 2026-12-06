@@ -33,6 +33,9 @@ import {
   blockloomDrawsShape,
   drawShapeCall,
   keepsFixedGreys,
+  MOB_SKIN_RECIPE,
+  type MobSkinLayout,
+  mobSkinCall,
   type ShapeCall,
   shapeCall,
 } from './shapes';
@@ -324,8 +327,22 @@ export interface BlockloomLook {
    * passed to the core over what the look gives.
    */
   readonly knobs?: ArtKnobs | undefined;
-  /** Match my picture's colours (ADR 0140 D6), mapped onto the drawing after the core. */
+  /**
+   * Match my picture's colours (ADR 0140 D6): mapped onto a face after the core; items and
+   * plants are drawn in them by the core (B955), other shapes have them mapped after.
+   */
   readonly palette?: ArtPalette | undefined;
+  /**
+   * How far the colour moves the drawing's own (`@blockloom/core` `tintStrength`, 0 to 1; B955):
+   * a face passes it to the core, a shape moves its colour that far from its own. None: all the
+   * way, as before.
+   */
+  readonly tintStrength?: number | undefined;
+  /**
+   * How deep the shading is (`@blockloom/core` `depth`, 0 to 3, 1 the finish's own; B955): a
+   * face passes it to the core, a shape spreads its colours that much. None: as before.
+   */
+  readonly depth?: number | undefined;
 }
 
 /** The look's Blockloom knobs, or `undefined` when it has none. */
@@ -351,7 +368,7 @@ function paletteOf(look: BlockloomLook): ArtPalette | undefined {
  * effect colour over all of that.
  */
 export function blockloomOptions(look: BlockloomLook): GenerateOptions | undefined {
-  const options = lookOptions(look);
+  const options = withDepthAndTint(lookOptions(look), look);
   const knobs = blockloomKnobsOf(look);
   if (options === undefined || knobs === undefined) return options;
   // ADR 0140 D2: the knobs go where the core reads them first; inside a recipe object its own
@@ -371,6 +388,31 @@ export function blockloomOptions(look: BlockloomLook): GenerateOptions | undefin
   return typeof recipe === 'object'
     ? { ...options, recipe: { ...recipe, ...fields } }
     : { ...options, ...fields };
+}
+
+/**
+ * `options` with the look's `tintStrength` (0 to 1) and `depth` (0 to 3) for the core (B955),
+ * each only when the look gives it, so a plain look's options are as before.
+ */
+function withDepthAndTint(
+  options: GenerateOptions | undefined,
+  look: BlockloomLook,
+): GenerateOptions | undefined {
+  if (options === undefined) return undefined;
+  const tintStrength = finiteIn(look.tintStrength, 0, 1);
+  const depth = finiteIn(look.depth, 0, 3);
+  if (tintStrength === undefined && depth === undefined) return options;
+  return {
+    ...options,
+    ...(tintStrength === undefined ? {} : { tintStrength }),
+    ...(depth === undefined ? {} : { depth }),
+  };
+}
+
+/** `value` held to `low` to `high`, or `undefined` for none or a number that is not finite. */
+function finiteIn(value: number | undefined, low: number, high: number): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  return Math.min(high, Math.max(low, value));
 }
 
 /** {@link blockloomOptions} without the knobs: the look as ADR 0135 draws it. */
@@ -417,6 +459,7 @@ function lookOptions(look: BlockloomLook): GenerateOptions | undefined {
  * (`shapes.ts`), with its Blockloom knobs, or `undefined` for any other look.
  */
 export function blockloomShapeCall(look: BlockloomLook): ShapeCall | undefined {
+  const palette = paletteOf(look);
   return shapeCall({
     recipe: look.recipe,
     colour: look.colour,
@@ -424,6 +467,9 @@ export function blockloomShapeCall(look: BlockloomLook): ShapeCall | undefined {
     finish: look.finish,
     seed: look.seed,
     knobs: blockloomKnobsOf(look),
+    ...(palette === undefined || keepsFixedGreys(look.recipe) ? {} : { palette }),
+    ...(look.tintStrength === undefined ? {} : { tintStrength: look.tintStrength }),
+    ...(look.depth === undefined ? {} : { depth: look.depth }),
   });
 }
 
@@ -494,19 +540,48 @@ function drawnShape(
   knobbed: boolean,
 ): BlockloomShapeDrawing {
   const drawn = drawShapeCall(call);
-  const mapped = palette !== undefined && !keepsFixedGreys(recipe);
+  const used = palette !== undefined && !keepsFixedGreys(recipe);
+  // Since B955 the call carries the palette (the core's own for items and plants, MSM's mapping
+  // after the core for the rest); a note of B950 has it only beside the call, so it is mapped here.
+  const inCall = 'palette' in call.options || 'msmPalette' in call.options;
   return {
     kind: call.kind,
     msmRecipe: recipe,
     call,
     version: drawn.version,
-    data: mapped ? applyPalette(drawn.data, palette) : drawn.data,
+    data: used && !inCall ? applyPalette(drawn.data, palette) : drawn.data,
     width: drawn.width,
     height: drawn.height,
     frames: drawn.frames,
-    ...(mapped ? { palette } : {}),
+    ...(used ? { palette } : {}),
     ...(knobbed ? { knobbed: true as const } : {}),
   };
+}
+
+/**
+ * A mob skin drawn by Blockloom (B955) on a model's layout ({@link mobSkinCall}), with its call
+ * and, for a look of the taste loop, its knobs and palette; its note is a shape's
+ * ({@link blockloomShapeNote}) with the recipe `mob_skin`.
+ */
+export function blockloomMobSkinDrawing(
+  look: Omit<BlockloomLook, 'recipe' | 'detail' | 'description'> & {
+    readonly layout: MobSkinLayout;
+  },
+): BlockloomShapeDrawing {
+  const knobs = blockloomKnobsOf({ ...look, recipe: MOB_SKIN_RECIPE });
+  const palette = paletteOf({ ...look, recipe: MOB_SKIN_RECIPE });
+  const call = mobSkinCall({
+    layout: look.layout,
+    colour: look.colour,
+    accent: look.accent,
+    finish: look.finish,
+    seed: look.seed,
+    knobs,
+    ...(palette === undefined ? {} : { palette }),
+    ...(look.tintStrength === undefined ? {} : { tintStrength: look.tintStrength }),
+    ...(look.depth === undefined ? {} : { depth: look.depth }),
+  });
+  return drawnShape(MOB_SKIN_RECIPE, call, palette, knobs !== undefined);
 }
 
 /** The core's own grain and contrast, which a note without knobs is redrawn with. */
@@ -598,6 +673,10 @@ export function blockloomPictureNote(
     finish: recipe.finish,
     ...(recipe.promptColor === null ? {} : { promptColor: recipe.promptColor }),
     ...(recipe.variant === null || recipe.variant === undefined ? {} : { variant: recipe.variant }),
+    ...(recipe.tintStrength === null || recipe.tintStrength === undefined
+      ? {}
+      : { tintStrength: recipe.tintStrength }),
+    ...(recipe.depth === null || recipe.depth === undefined ? {} : { depth: recipe.depth }),
     ...(extras.knobs === true || palette !== undefined ? { knobs: resolvedKnobs(recipe) } : {}),
     ...(palette === undefined ? {} : { palette: [...palette] }),
   };
@@ -688,6 +767,9 @@ export interface BlockloomNote {
   /** The resolved knobs (ADR 0140 D7); absent in notes written before it and for plain looks. */
   readonly knobs?: BlockloomKnobs | undefined;
   readonly palette?: ArtPalette | undefined;
+  /** The core's `tintStrength` and `depth` (B955), when the look gave them. */
+  readonly tintStrength?: number | undefined;
+  readonly depth?: number | undefined;
 }
 
 const FACES = ['side', 'top', 'bottom'];
@@ -798,6 +880,8 @@ export function readBlockloomNote(text: string): BlockloomNote | BlockloomShapeN
     finish: finish as Finish,
     ...(colour === undefined ? {} : { promptColor: colour }),
     ...(variant === undefined ? {} : { variant }),
+    ...(isNumber(value.tintStrength) ? { tintStrength: value.tintStrength } : {}),
+    ...(isNumber(value.depth) ? { depth: value.depth } : {}),
     ...(knobs === undefined ? {} : { knobs }),
     ...(palette === undefined ? {} : { palette }),
   };
@@ -827,6 +911,8 @@ export function blockloomRedraw(note: BlockloomNote | BlockloomShapeNote): Block
     face: note.face,
     finish: note.finish,
     ...(note.variant === undefined ? {} : { variant: note.variant }),
+    ...(note.tintStrength === undefined ? {} : { tintStrength: note.tintStrength }),
+    ...(note.depth === undefined ? {} : { depth: note.depth }),
     recipe: {
       materialId: note.materialId,
       modifiers: [...note.modifiers],

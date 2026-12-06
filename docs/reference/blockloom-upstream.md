@@ -18,7 +18,7 @@ Core at the time of writing: `core-v1.1.0` (commit 31abd25), engine 1.0.0. Vendo
 
 - **What:** the core takes one tint (`promptColor`); a person's own colours cannot be given. MSM's **Match my picture** maps colours after the core has drawn (ADR 0140 D6), which loses the core's own ramp shaping.
 - **Asked:** an option `palette: string[]` (two to eight colours, darkest first) that the material renderers use as their ramp.
-- **Status:** done in core 1.6.0 (`palette`, two to eight colours); vendored by B950. MSM still maps Match my picture after the drawing (ADR 0140 D6); passing the palette to the core is a follow-up.
+- **Status:** done in core 1.6.0 (`palette`, two to eight colours); vendored by B950. Since B955 MSM passes the palette to the core for items and plants; block faces, worn layers, masks, the effect icon, particles and skins are still mapped after the drawing (ADR 0140 D6), since the core takes a colour only there.
 
 ### U3 A deepslate ore
 
@@ -64,7 +64,7 @@ The user chose on 2026-12-06: "Remove your style, only use Blockloom's". MSM's o
 
 - **What:** a skin painted onto a model's box-UV layout: each box's six faces (top, bottom, east, front, west, back) at given `u`, `v`, `w`, `h`, `d` on a 64 by 64 (or other) sheet, with a coat (fur, scales, smooth, stone, slime), a main colour and a belly or spot colour; pixels outside the faces see-through. Also an even coat over a whole sheet for vanilla mob variants (any width and height).
 - **Asked:** `generateSkin({ boxes, width, height, coat, colour, accent, seed })` or a face-by-face `generate` call MSM can lay onto the boxes.
-- **Status:** done in core 1.9.0 (`generateSkin`); MSM's mob box skins still have no Draw (a follow-up: the Mob Studio's skin field).
+- **Status:** done in core 1.9.0 (`generateSkin`); used by MSM since B955: Draw on the Mob Studio's skin field and the Creator's mob flows, the named `humanoid` layout for the player-shaped models (the biped preset and the Custom mob) and the model's own boxes for every other (the quadruped, bird, fish, flyer and cube creature presets do not match the core's named layouts), `face` on the head; the saddle is painted by MSM after the core in a smooth leather coat. Asked further: a `palette` and a saddle or strap part on `generateSkin`.
 
 ### U10 Worn layers
 

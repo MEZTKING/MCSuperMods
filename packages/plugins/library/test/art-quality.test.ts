@@ -58,7 +58,10 @@ describe('the picture quality report', () => {
     expect(BLOCKLOOM_RECIPE_IDS).toHaveLength(100);
     // 96 materials, on side and top, in three finishes.
     expect(ids.filter((id) => id.startsWith('material/'))).toHaveLength(96 * 2 * 3);
-    expect(ids).toHaveLength(100 + 96 * 2 * 3);
+    // The mob skins on the six preset models (B955).
+    expect(ids.filter((id) => id.startsWith('skin/'))).toHaveLength(6);
+    expect(qualityCases({ recipe: 'mob_skin' })).toHaveLength(6);
+    expect(ids).toHaveLength(100 + 6 + 96 * 2 * 3);
     expect(qualityCases({ recipe: 'planks' }).map((entry) => entry.id)).toEqual([
       'blockloom/planks',
     ]);

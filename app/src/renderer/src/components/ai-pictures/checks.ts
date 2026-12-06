@@ -2,7 +2,8 @@
  * The checks every AI picture passes before it is shown (ADR 0093, 2026-11-22): its shape
  * against MSM's own drawing of the same thing (the overlap of the two masks, the drawing's gaps
  * kept clear and its marks, the per-slot mask of where it is no round blob), its colour against
- * the asked colour (the hue distance of its main colour), and for a block face whether it tiles
+ * the asked colour (the hue distance of its main colour; for a tool, of its head only, B955),
+ * and for a block face whether it tiles
  * ({@link seamCheck}). A picture that fails is never placed silently: the round tries once more
  * with a stronger prompt, then shows MSM's drawing with a plain line. Pure.
  *
@@ -235,6 +236,97 @@ export function mainHue(image: RgbaImage): number | null {
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
+/** The crop box of the drawn pixels of `image`, or `null` when none is drawn. */
+function drawnBox(image: RgbaImage): { x0: number; y0: number; w: number; h: number } | null {
+  let x0 = image.width;
+  let y0 = image.height;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < image.height; y += 1) {
+    for (let x = 0; x < image.width; x += 1) {
+      if (!drawn(image, x, y)) continue;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+  }
+  return x1 < 0 ? null : { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+/**
+ * Where `part` lies in the square `reference`'s drawn pixels are fitted into ({@link
+ * fittedMask}): the grid cells whose pixel of the reference is drawn in `part` too.
+ */
+export function fittedRegion(reference: RgbaImage, part: RgbaImage, grid = SHAPE_GRID): boolean[] {
+  const region = new Array<boolean>(grid * grid).fill(false);
+  const box = drawnBox(reference);
+  if (box === null) return region;
+  const scale = grid / Math.max(box.w, box.h);
+  const fw = Math.max(1, Math.round(box.w * scale));
+  const fh = Math.max(1, Math.round(box.h * scale));
+  const ox = Math.floor((grid - fw) / 2);
+  const oy = Math.floor((grid - fh) / 2);
+  for (let y = 0; y < fh; y += 1) {
+    const sy = box.y0 + Math.min(box.h - 1, Math.floor((y * box.h) / fh));
+    for (let x = 0; x < fw; x += 1) {
+      const sx = box.x0 + Math.min(box.w - 1, Math.floor((x * box.w) / fw));
+      region[(oy + y) * grid + ox + x] = drawn(part, sx, sy);
+    }
+  }
+  return region;
+}
+
+/**
+ * `image` with only its drawn pixels inside `region` kept (its own drawn pixels fitted into the
+ * same square), the rest clear: the part of a picture where the reference's head lies. A pixel
+ * is in the region when a cell of the region samples it, as {@link fittedMask} and {@link
+ * fittedRegion} do; a pixel no cell samples (a picture larger than the grid) goes by the cell it
+ * falls in.
+ */
+export function regionOf(
+  image: RgbaImage,
+  region: readonly boolean[],
+  grid = SHAPE_GRID,
+): RgbaImage {
+  const data = new Uint8ClampedArray(image.data.length);
+  const box = drawnBox(image);
+  if (box === null) return { width: image.width, height: image.height, data };
+  const scale = grid / Math.max(box.w, box.h);
+  const fw = Math.max(1, Math.round(box.w * scale));
+  const fh = Math.max(1, Math.round(box.h * scale));
+  const ox = Math.floor((grid - fw) / 2);
+  const oy = Math.floor((grid - fh) / 2);
+  // Per pixel of the box: whether any cell samples it, and whether one in the region does.
+  const sampled = new Uint8Array(box.w * box.h);
+  for (let y = 0; y < fh; y += 1) {
+    const sy = Math.min(box.h - 1, Math.floor((y * box.h) / fh));
+    for (let x = 0; x < fw; x += 1) {
+      const sx = Math.min(box.w - 1, Math.floor((x * box.w) / fw));
+      const at = sy * box.w + sx;
+      sampled[at] = (sampled[at] ?? 0) | (region[(oy + y) * grid + ox + x] ? 3 : 1);
+    }
+  }
+  for (let y = 0; y < box.h; y += 1) {
+    for (let x = 0; x < box.w; x += 1) {
+      if (!drawn(image, box.x0 + x, box.y0 + y)) continue;
+      const mark = sampled[y * box.w + x] ?? 0;
+      const inside =
+        mark === 0
+          ? region[
+              (oy + Math.min(fh - 1, Math.floor((y * fh) / box.h))) * grid +
+                ox +
+                Math.min(fw - 1, Math.floor((x * fw) / box.w))
+            ] === true
+          : mark === 3;
+      if (!inside) continue;
+      const at = ((box.y0 + y) * image.width + box.x0 + x) * 4;
+      data.set(image.data.subarray(at, at + 4), at);
+    }
+  }
+  return { width: image.width, height: image.height, data };
+}
+
 /** The hue of an RGB colour, or `null` for a grey. */
 export function hueOf(rgb: readonly [number, number, number]): number | null {
   const [h, s] = toHsl(rgb[0], rgb[1], rgb[2]);
@@ -254,11 +346,12 @@ export interface AiCheckTarget {
   /** The asked colour. */
   colour?: readonly [number, number, number];
   /**
-   * The hue a picture is held to in place of the asked colour's: the drawing's own, when the
-   * drawing itself reads too far from the asked colour (B950: Blockloom's tools have a brown
-   * handle, so a golden sword reads as orange-brown after the clean-up).
+   * The part of the drawing in the asked colour (B955): a tool's head without its brown handle
+   * (`part`, clear elsewhere) and the drawing it was taken from (`of`). Only the picture's
+   * pixels where the head lies (both outlines fitted into the same square) are read for its
+   * colour, so a golden sword is held to gold, not to gold and brown together.
    */
-  hue?: number;
+  head?: { readonly of: RgbaImage; readonly part: RgbaImage };
   /** A block face: it must tile; its shape is the whole square. */
   face?: boolean;
 }
@@ -280,9 +373,13 @@ export function checkPicture(image: RgbaImage, target: AiCheckTarget): AiCheck {
       failures.push('shape');
     }
   }
-  const asked = target.hue ?? (target.colour === undefined ? null : hueOf(target.colour));
+  const asked = target.colour === undefined ? null : hueOf(target.colour);
   if (asked !== null) {
-    const hue = mainHue(image);
+    const region =
+      target.head === undefined || target.face === true
+        ? undefined
+        : fittedRegion(target.head.of, target.head.part);
+    const hue = region === undefined ? mainHue(image) : mainHue(regionOf(image, region));
     if (hue === null) {
       failures.push('colour');
     } else {

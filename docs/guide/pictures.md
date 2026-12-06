@@ -1,6 +1,6 @@
 # Drawing pictures
 
-MCSuperMods draws pictures for you with **Blockloom**, a texture maker made alongside MCSuperMods and built into it, so it works offline, without a key and without Blockloom itself. Blockloom draws block faces (stone, cobblestone, polished stone, bricks, pillars, ores, storage blocks, machine fronts, dirt, grass, sand, gravel, planks, logs and stripped logs, doors, trapdoors, leaves and portals), plants (saplings, crops, vines, cane, lichen, dripleaf, flower pots), items (tools, weapons, gems, ingots, food, armour, bows and crossbows in each state, shields, boats and the rest), worn pictures (armour and horse and wolf armour layers, trims, banner and shield patterns, glider wings, pot faces, boat bodies and the villager's robe), the effect icon and particles. Only the lucky block and a few kinds of plant (cave vine tips and berries, cactus, bamboo, the dripleaf's top and stem), the chest boat, the robe's sash and a rough storage block get a plain placeholder in your colour, which you replace with a picture of your own, your painting, **Picture to texture**, **Start from a Minecraft texture** or **Make with AI** ([When Blockloom can't draw it](#blockloom-cant-draw-this-yet)). Mob skins have no **Draw it for me** yet.
+MCSuperMods draws pictures for you with **Blockloom**, a texture maker made alongside MCSuperMods and built into it, so it works offline, without a key and without Blockloom itself. Blockloom draws block faces (stone, cobblestone, polished stone, bricks, pillars, ores, storage blocks, machine fronts, dirt, grass, sand, gravel, planks, logs and stripped logs, doors, trapdoors, leaves and portals), plants (saplings, crops, vines, cane, lichen, dripleaf, flower pots), items (tools, weapons, gems, ingots, food, armour, bows and crossbows in each state, shields, boats and the rest), worn pictures (armour and horse and wolf armour layers, trims, banner and shield patterns, glider wings, pot faces, boat bodies and the villager's robe), the effect icon, particles and mob skins (a coat on the mob's own model). Only the lucky block and a few kinds of plant (cave vine tips and berries, cactus, bamboo, the dripleaf's top and stem), the chest boat, the robe's sash and a rough storage block get a plain placeholder in your colour, which you replace with a picture of your own, your painting, **Picture to texture**, **Start from a Minecraft texture** or **Make with AI** ([When Blockloom can't draw it](#blockloom-cant-draw-this-yet)).
 
 The pictures are Blockloom's own drawings. They are never copied, traced, recoloured or learned from Minecraft's textures, and no Minecraft picture is read to make them. See [Limits](#limits) for what drawing does not do.
 
@@ -64,20 +64,20 @@ My style is used only in the **Draw it for me** window and by **Draw again with 
 
 ### Match my picture
 
-**Match my picture** draws the block in the colours of a picture of your own. **Choose picture…**, or drop or paste a picture on the window: MCSuperMods takes up to eight colours from it, shows them darkest first as small swatches, and every variation is drawn in those colours, darkest shade to darkest colour. A picture with two colours gives a drawing in those two colours. **Its own colours** goes back to the block's own colours.
+**Match my picture** draws the block in the colours of a picture of your own. **Choose picture…**, or drop or paste a picture on the window: MCSuperMods takes up to eight colours from it, shows them darkest first as small swatches, and every variation is drawn in those colours, darkest shade to darkest colour. A picture with two colours gives a drawing in those two colours. It works on items, plants, worn pictures, the effect icon, particles and mob skins as well as block faces (a tool's handle keeps its own brown). **Its own colours** goes back to the block's own colours.
 
 The picture itself is not kept, only its colours. **Keep these colours in my style** adds them to My style. A picture that is see-through all over has no colours to take, and the window says so.
 
 ## Blockloom can't draw this yet
 
-Blockloom cannot draw the lucky block or a mob skin yet, nor a few kinds of plant (see the list below). Where it cannot draw a picture, the field has no **Draw it for me** and says "Blockloom can't draw this yet." with the ways that remain:
+Blockloom cannot draw the lucky block yet, nor a few kinds of plant (see the list below). Where it cannot draw a picture, the field has no **Draw it for me** and says "Blockloom can't draw this yet." with the ways that remain:
 
 - **Make it with AI** with your own key ([AI pictures](ai-pictures.md)). It starts from the slot's placeholder, which gives the shape but no shading.
 - **Choose picture…**, or paint it yourself in the texture painter.
 - **Picture to texture** turns a picture of your own into a texture ([Picture to texture](creator.md#picture-to-texture)).
 - **Start from a Minecraft texture** begins from one of the textures of your own Minecraft ([Start from a Minecraft texture](#start-from-a-minecraft-texture)).
 
-This is the case for the lucky block, mob skins, the cave vine's tip and berries, cactus, bamboo, the dripleaf's top and stem, the chest boat, the villager robe's sash and a rough storage block. Flows, starters, examples and Surprise me give those slots a plain placeholder in your colours.
+This is the case for the lucky block, the cave vine's tip and berries, cactus, bamboo, the dripleaf's top and stem, the chest boat, the villager robe's sash and a rough storage block. Flows, starters, examples and Surprise me give those slots a plain placeholder in your colours.
 
 ## Where the pictures come from
 
@@ -89,7 +89,7 @@ MCSuperMods used to have its own, simpler drawing style beside Blockloom. It was
 
 ### Draw a skin
 
-**Draw its skin** in the Mob Studio was removed on 2026-12-06: Blockloom cannot draw mob skins yet. The Mob Studio now says "Blockloom can't draw this yet." beside the skin; use **Make a skin with AI**, **Start from a Minecraft texture** or a picture of your own ([Entities and models](entities-and-models.md#the-entity-studio)).
+**Draw its skin** in the Mob Studio was removed on 2026-12-06 and came back the same day, drawn by Blockloom: **Draw…** beside the skin opens the same window as every other picture (eight variations, **I like this**, **More like these**, **Match my picture**, **My style**) and paints a coat (fur, scales, smooth, stone, slime, metal, cloth or planks, picked under **Finish**) on the mob's own model, with a face on its head and the saddle in leather. A mob shaped like a player gets Blockloom's own player-skin layout; every other model is painted box by box. The Creator's mob flows have **Draw it for me** on their skin field too. **Make a skin with AI**, **Start from a Minecraft texture** and a picture of your own still work ([Entities and models](entities-and-models.md#the-entity-studio)).
 
 ### Particle frames
 
@@ -137,7 +137,7 @@ Five ways to get a picture, which you can mix:
 
 ## Limits
 
-- **Not everything yet.** 100 of the 101 kinds of picture are drawn; the lucky block, mob skins and a few finishes (see [Blockloom can't draw this yet](#blockloom-cant-draw-this-yet)) get a plain placeholder until Blockloom supports them.
+- **Not everything yet.** 100 of the 101 kinds of picture are drawn, and mob skins; the lucky block and a few finishes (see [Blockloom can't draw this yet](#blockloom-cant-draw-this-yet)) get a plain placeholder until Blockloom supports them.
 - **Armour covers the face.** Blockloom's armour layer paints the whole helmet front and the whole leg for boots, so a worn helmet hides the player's face; paint the face opening clear if you need it.
 - **Make with AI starts from a placeholder** for the pictures Blockloom cannot draw, so it gets the shape but not the shading to start from.
 - **My style learns by simple counting.** It leans towards the settings and colours you liked; it does not invent new kinds of block.

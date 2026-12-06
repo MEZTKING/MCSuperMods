@@ -17,7 +17,12 @@
  */
 
 import type { StarterParameter } from '@msm/plugin-api';
-import { HUMANOID_SKIN_BOXES } from '@msm/plugin-library';
+import {
+  HUMANOID_SKIN_BOXES,
+  MOB_PRESET_NAMES,
+  type MobSkinLayout,
+  presetSkinLayout,
+} from '@msm/plugin-library';
 import { useId, useState } from 'react';
 import { MakeWithAiButton } from '../ai-pictures/MakeWithAiButton';
 import { defaultPrompt, styleForName, wordsOf } from '../ai-pictures/prompt';
@@ -55,6 +60,30 @@ export interface CreatorImageFieldProps {
   colourHint?: string;
   /** The flow's size answer in blocks (a painting's "2x1"), for Make with AI's painting. */
   blocksHint?: { wide: number; tall: number };
+  /** The model a skin is painted on (B955): the flow's chosen body, else the humanoid. */
+  skinHint?: MobSkinLayout;
+}
+
+/** The humanoid skin layout: the player-skin boxes of the Custom mob starter on 64 by 64. */
+export const HUMANOID_SKIN_LAYOUT: MobSkinLayout = Object.freeze({
+  width: 64,
+  height: 64,
+  boxes: HUMANOID_SKIN_BOXES,
+});
+
+/**
+ * The model a flow's skin is painted on (B955): the body its `preset` answer names (a mob flow's
+ * Model question: its boxes at its texture size), else `undefined` (the humanoid).
+ */
+export function skinHintOf(
+  parameters: readonly StarterParameter[],
+  raw: Readonly<Record<string, unknown>>,
+): MobSkinLayout | undefined {
+  const preset = parameters.find((parameter) => parameter.id === 'preset');
+  if (preset === undefined || preset.type !== 'choice') return undefined;
+  const value = raw.preset ?? preset.default;
+  const name = MOB_PRESET_NAMES.find((entry) => entry === value);
+  return name === undefined ? undefined : presetSkinLayout(name);
 }
 
 /**
@@ -148,17 +177,26 @@ function aiStyleOf(parameter: StarterParameter & { type: 'image' }, name: string
 /**
  * What the Draw dialog draws for an image parameter (ADR 0092 D10 (b)): a 16 by 16 block or item
  * picture (smaller when the field allows less), guessed from the parameter's words and the
- * thing's name. A skin is a 64 by 64 entity picture, which Blockloom does not draw (ADR 0141).
+ * thing's name. A skin (B955) is a coat Blockloom paints on the flow's model (`skin`, the
+ * humanoid unless the flow names another body).
  */
 export function drawFieldOf(
   parameter: StarterParameter & { type: 'image' },
   name: string,
   colour?: string,
+  skin: MobSkinLayout = HUMANOID_SKIN_LAYOUT,
 ): DrawField {
   const rgb = colour === undefined ? null : hexColour(colour);
   const base = rgb === null ? {} : { colour: rgb };
   if (isSkinPicture(parameter)) {
-    return { kinds: ['entity'], width: 64, height: 64, ...base };
+    return {
+      kinds: ['entity'],
+      width: skin.width,
+      height: skin.height,
+      name: `${name} skin`,
+      skin,
+      ...base,
+    };
   }
   const size = parameter.maxSize !== undefined && parameter.maxSize < 16 ? parameter.maxSize : 16;
   return {
@@ -187,6 +225,7 @@ export function CreatorImageField({
   nameHint,
   colourHint,
   blocksHint,
+  skinHint,
 }: CreatorImageFieldProps) {
   const labelId = useId();
   const descriptionId = useId();
@@ -271,7 +310,7 @@ export function CreatorImageField({
             <DrawButton
               testId={`${testId}-draw`}
               target={parameter.label}
-              field={drawFieldOf(parameter, aiName, colourHint)}
+              field={drawFieldOf(parameter, aiName, colourHint, skinHint)}
               routes={routes}
               current={value === '' ? undefined : value}
               onPick={(picture) => {

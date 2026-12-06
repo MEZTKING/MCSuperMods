@@ -15831,3 +15831,22 @@ Next: none.
 
 **Next**
 - Orchestrator: the in-app look at Walk in it and the preview panel on Blank without the Minecraft folder; reserve B939 stays free.
+## 2026-12-06 — executor — B955 Draw on mob skins; palette for shapes; the head's colour
+
+**What**
+- Mob skins are drawn by the vendored core's `generateSkin` (`packages/plugins/library/src/art/skin.ts`, `mobSkinCall` in `art/blockloom/shapes.ts`, `blockloomMobSkinDrawing` in `style.ts`). A skin is not one of the 101 slots: its recipe id `mob_skin` (`MOB_SKIN_RECIPE`) stays out of `ART_RECIPE_IDS`, so `@msm/ai`'s recipe names and tool hash are unchanged. The `blockloom` note redraws it byte for byte.
+- Layouts, measured: the biped preset and the Custom mob's player skin (`HUMANOID_SKIN_BOXES`, 64 by 64) are the core's named `humanoid`; the quadruped, bird, fish, flyer and cube creature presets match none of the core's layouts and are painted on their own boxes (the core's own quadruped, 64 by 32 with an 8-wide head, is recognised as `quadruped` but no preset uses it). The face goes on the box with the `face` role: a snout when the body lies along its length, a mouth otherwise, none on the fish (its eyes are on the side). The saddle is painted after the core in a smooth leather coat. Vanilla mob variants (the Mob skin flow) get an even coat over the whole sheet.
+- Draw on skins: the Mob Studio's skin field (`entity-draw-skin`, greyed out with the plan's reason), the Creator's skin fields (on the preset's layout, the humanoid otherwise), in the one Draw dialog with the eight coats as finishes. Flows, starters, examples and the sample fixtures now carry drawn skins.
+- Shapes take `palette`, `tintStrength` and `depth`: items and plants pass the palette to the core (its native `palette`); worn layers, non-dye masks, the effect icon and particles map it after the core (`msmPalette`); tint strength and depth act on the colour and the ramp MSM-side. Faces pass `tintStrength` and `depth` to the core and keep them in their note. A look without these is drawn exactly as before (the art-quality metrics of every existing case are unchanged).
+- Make with AI's colour check on tools: `drawnReference` draws the tool again in a far colour and keeps the pixels that changed as its head; the check fits that region onto the picture (`fittedRegion`, `regionOf`, one sampling for both) and reads the hue there only. The old fallback to the drawing's whole hue is gone.
+- art-quality: a `blockloom:skin` group of six cases (one per preset) at the measured worst; 682 cases.
+- Goldens moved (`UPDATE_GOLDENS=1`): `examples/` (mob skins in entities, all-kinds, rules, the starters, popular and flows), the sample fixtures' entity skins (creatures, mobs and commands, rules, villagers and fluids) and their twelve sha pins in `packages/exporters/test/fixtures/mc-26.3` and `mc-26.4`, the six `mob-presets` fixtures.
+- Tests: library 36 files, 1173; exporters 64 files, 2746 passed and 65 skipped; app art, draw, picture, AI pictures, showcase, flows, Creator and entity files 69, 799; tools/art-quality 7; e2e `art-path` 3 of 3 and `ai-pictures-path` 2 of 2; typecheck and lint clean. First paint 5,665,898 bytes (was 5,658,196).
+
+**Decisions**
+- My style's knobs do not carry `tintStrength` or `depth` yet: that needs the style file's schema to grow, an orchestrator decision.
+- The texture painter on an entity texture still has no Draw: it does not know the model's layout.
+
+**Next**
+- Ask Blockloom for a `palette` and a saddle or strap part on `generateSkin` (blockloom-upstream U9).
+- The user's look at the drawn skins in game.

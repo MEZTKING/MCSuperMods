@@ -161,8 +161,15 @@ export const CLASSIC_NOTE_KEYWORD = 'msm-art';
 export interface ArtVariantLook extends ArtLook {
   /** The variant's knobs; only Blockloom knobs are used. */
   readonly knobs?: ArtKnobs | undefined;
-  /** Match my picture's colours, mapped onto a Blockloom drawing by lightness (alpha kept). */
+  /**
+   * Match my picture's colours: mapped onto a face by lightness (alpha kept); items and plants
+   * are drawn in them by the core (B955).
+   */
   readonly palette?: ArtPalette | undefined;
+  /** How far the colour moves the drawing's own, 0 to 1 (B955; none: all the way). */
+  readonly tintStrength?: number | undefined;
+  /** How deep the shading is, 0 to 3 (B955; none: the finish's own). */
+  readonly depth?: number | undefined;
 }
 
 /**
@@ -201,10 +208,15 @@ export type ArtNote =
  * is drawn and noted exactly as {@link artPixels} does.
  */
 export function artVariantPixels(look: ArtVariantLook): ArtPixels {
-  const { knobs: givenKnobs, palette, ...plain } = look;
+  const { knobs: givenKnobs, palette, tintStrength, depth, ...plain } = look;
   const knobs = givenKnobs?.engine === 'blockloom' ? givenKnobs : undefined;
   if (!blockloomDraws(look.recipe, look.finish)) return artPixels(plain);
-  if (knobs === undefined && (palette === undefined || palette.length === 0)) {
+  if (
+    knobs === undefined &&
+    (palette === undefined || palette.length === 0) &&
+    tintStrength === undefined &&
+    depth === undefined
+  ) {
     return artPixels(plain);
   }
   const { width, height, frames } = artRecipeInfo(look.recipe);
@@ -218,6 +230,8 @@ export function artVariantPixels(look: ArtVariantLook): ArtPixels {
     description: look.description,
     knobs,
     palette,
+    tintStrength,
+    depth,
   });
   if (drawn === undefined) throw new Error(`Blockloom does not draw ${look.recipe}.`);
   return { width, height, frames, data: drawn.data, note: blockloomDrawingNote(drawn) };

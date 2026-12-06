@@ -2,7 +2,7 @@
 
 **AI pictures** make textures from a description. You say what you want ("a sun chestplate"), an image service draws four pictures starting from MCSuperMods' picture of that thing (Blockloom's drawing for a picture it draws, the slot's plain placeholder for anything else), MCSuperMods checks that each one really looks like the thing and is in your colour, and cleans the good ones up into Minecraft-style textures. You pick the one you like, or keep MCSuperMods' picture.
 
-AI pictures are optional and use your own account with an image service. Without a key, MCSuperMods works exactly as before: **Draw it for me** still draws block faces, items, plants, worn pictures, the effect icon and particles for free, and the rest keeps its placeholder until you replace it ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)). For the pictures Blockloom cannot draw (mob skins, the lucky block and a few plants), Make with AI is the way to a finished picture without painting it yourself.
+AI pictures are optional and use your own account with an image service. Without a key, MCSuperMods works exactly as before: **Draw it for me** still draws block faces, items, plants, worn pictures, the effect icon, particles and mob skins for free, and the rest keeps its placeholder until you replace it ([Drawing pictures](pictures.md#blockloom-cant-draw-this-yet)). For the pictures Blockloom cannot draw (the lucky block and a few plants), Make with AI is the way to a finished picture without painting it yourself.
 
 ## Choose a service and get a key
 
@@ -93,6 +93,7 @@ With a key set, the Creator and **Surprise me** show a **Use AI pictures** switc
 
 - The shape check knows the things MCSuperMods has a shape for (armour, tools, weapons, gems, ingots, food, ores, planks, logs, bricks, leaves, blocks). Where the start is a placeholder, the outline is the placeholder's, so a round blob can pass for an ingot. Other things (a wand, a skin, a painting, a pattern) are checked for colour and seams only, or not at all.
 - The check compares outlines roughly: a chunky shape such as leggings or a gem is easier to pass than a chestplate.
-- A skin is one tile of fur or scales laid on every box, with eyes on the face; for markings, paint over it. (**Draw its skin** was removed on 2026-12-06: [Drawing pictures](pictures.md#draw-a-skin).)
+- A tool's colour is checked on its head only (the blade, the pick's head, the axe's bit), found from Blockloom's drawing, so a wooden handle does not count against the colour you asked for.
+- A skin is one tile of fur or scales laid on every box, with eyes on the face; for markings, paint over it. (**Draw…** beside the skin paints one with Blockloom instead: [Drawing pictures](pictures.md#draw-a-skin).)
 - OpenAI cannot start from MCSuperMods' picture; its pictures are still checked.
 - The AI helper cannot make pictures yet.

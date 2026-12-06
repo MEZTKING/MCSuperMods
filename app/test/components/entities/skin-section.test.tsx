@@ -2,13 +2,13 @@
 /// <reference types="node" />
 /**
  * The Mob Studio's skin buttons (B496, ADR 0092 D10 (c), plan limit A4; Draw a skin removed by
- * ADR 0141 D5, B963): no Draw a skin, the sentence "Blockloom can't draw this yet." with the
- * routes left in its place; Make a skin with AI on the model's own boxes, written as a new
+ * ADR 0141 D5, B963, and back as Blockloom's `generateSkin` in B955): Draw paints a coat on the
+ * model's own boxes in the one Draw dialog; Make a skin with AI on the model's own boxes, written as a new
  * texture the mob then names in one undo step; per-face models and mobs without a model greyed
  * out with the reason. Rendered through the real Entity Studio on a command stack.
  */
 import type { CommandStack, Element, Json, ResourceLocation } from '@msm/core';
-import { boxesOfGeoModel } from '@msm/plugin-library';
+import { boxesOfGeoModel, pngTextEntries, readBlockloomNote } from '@msm/plugin-library';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -22,7 +22,6 @@ import {
   AiPicturesContext,
   type AiPicturesHost,
 } from '../../../src/renderer/src/components/ai-pictures/ai-pictures-host';
-import { BLOCKLOOM_CANT_DRAW } from '../../../src/renderer/src/components/art/DrawButton';
 import {
   type BlocksItemsStudioHost,
   BlocksItemsStudioHostContext,
@@ -157,14 +156,35 @@ const textureOf = (data: Json): Json | undefined =>
 
 const boxes = () => boxesOfGeoModel(BOX_GEOMETRY as Parameters<typeof boxesOfGeoModel>[0]) ?? [];
 
-describe('no Draw a skin', () => {
-  it('says Blockloom cannot draw a skin, with Make it with AI as the route', () => {
+describe('Draw a skin (B955)', () => {
+  it('offers Draw beside Make it with AI, with no sentence in its place', () => {
     renderMob(mob(MODEL), BOX_GEOMETRY, fakeHost(fakePictures()));
-    expect(screen.queryByTestId('entity-draw-skin')).toBeNull();
-    expect(screen.getByTestId('entity-skin-cant-draw').textContent).toBe(
-      `${BLOCKLOOM_CANT_DRAW} Use Make it with AI instead.`,
-    );
+    const draw = screen.getByTestId('entity-draw-skin') as HTMLButtonElement;
+    expect(draw.disabled).toBe(false);
+    expect(screen.queryByTestId('entity-draw-skin-cant')).toBeNull();
+    expect(screen.queryByTestId('entity-skin-cant-draw')).toBeNull();
     expect(screen.getByTestId('entity-ai-skin').textContent).toBe('Make it with AI');
+  });
+
+  it('paints a coat on the model’s own boxes and names the texture in one undo step', async () => {
+    const { stack, data, calls } = renderMob(mob(MODEL), BOX_GEOMETRY);
+    fireEvent.click(screen.getByTestId('entity-draw-skin'));
+    await screen.findByTestId('draw-dialog', undefined, WORK);
+    expect(screen.getByTestId('draw-option-mob_skin').getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByTestId('draw-use'));
+    await waitFor(() => expect(calls).toHaveLength(1), WORK);
+    expect(calls[0]?.label).toBe('Draw textures/entity/golem.png');
+    const asset = calls[0]?.items.find((item) => item.op === 'asset')?.asset;
+    const bytes = asset?.bytes ?? new Uint8Array(33);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    expect([view.getUint32(16), view.getUint32(20)]).toEqual([64, 32]);
+    // Blockloom's skin, with the note that draws it again (its pixels: the library's tests).
+    expect(readBlockloomNote(pngTextEntries(bytes).blockloom ?? '')).toMatchObject({
+      kind: 'skin',
+    });
+    expect(textureOf(data())).toBe('demo:entity/golem');
+    stack.undo();
+    expect(textureOf(data())).toBe('');
   });
 
   it('lays a skin on the model’s own boxes at its texture size', () => {
@@ -175,12 +195,14 @@ describe('no Draw a skin', () => {
 
   it('is greyed out with the limit’s words for a per-face model', () => {
     renderMob(mob(MODEL), PER_FACE_GEOMETRY);
+    expect((screen.getByTestId('entity-draw-skin') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId('entity-draw-skin-note').textContent).toBe(PER_FACE_MODEL);
     expect(PER_FACE_MODEL).toBe("This model's faces are mapped one by one");
   });
 
   it('is greyed out without a model, or with one outside the project', () => {
     renderMob(mob(''), null);
+    expect((screen.getByTestId('entity-draw-skin') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId('entity-draw-skin-note').textContent).toBe('Choose a model first.');
     const project = projectOf(mob('demo:entity/missing'));
     expect(skinPlan(project, mob('demo:entity/missing'))).toEqual({
@@ -191,7 +213,7 @@ describe('no Draw a skin', () => {
 
   it('is not shown without a host that can write', () => {
     renderOnStack(mob(MODEL), schema, { others: [element(MODEL, 'msm:geo_model', BOX_GEOMETRY)] });
-    expect(screen.queryByTestId('entity-skin-cant-draw')).toBeNull();
+    expect(screen.queryByTestId('entity-draw-skin')).toBeNull();
   });
 });
 

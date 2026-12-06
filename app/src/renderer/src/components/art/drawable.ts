@@ -4,7 +4,8 @@
  * block face or item, an 18 by 18 effect icon, an 8 by 8 particle, a worn layer or mask of its
  * own size); everywhere else the field shows {@link BLOCKLOOM_CANT_DRAW} with the routes that
  * remain. A worn layer, mask or robe has its own layout, so an entity field is drawable only
- * when its name points at one (a mob's skin is not a villager's robe). This module draws
+ * when its name points at one (a mob's skin is not a villager's robe). A mob's skin is drawn
+ * on its model's layout (B955): a field that gives `skin` draws only that. This module draws
  * nothing (Blockloom's recipe ids, the recipe sizes and `blockloomDraws` only), so the Draw
  * buttons can ask it from the renderer's main chunk while the Draw dialog stays lazy.
  *
@@ -16,6 +17,8 @@ import {
   type ArtPictureKind,
   BLOCKLOOM_RECIPE_IDS,
   blockloomDraws,
+  MOB_SKIN_RECIPE,
+  type MobSkinLayout,
   type Rgb,
 } from '@msm/plugin-library';
 
@@ -41,6 +44,11 @@ export interface DrawField {
    * field's name points at it the field cannot be drawn at all.
    */
   readonly finish?: string;
+  /**
+   * A mob's skin (B955): the model's boxes and texture size, which Blockloom paints a coat on
+   * (`generateSkin`). Such a field offers the mob skin only.
+   */
+  readonly skin?: MobSkinLayout;
 }
 
 /** The size of a face Blockloom draws. */
@@ -135,6 +143,7 @@ export function blockloomRecipesFor(
   field: DrawField,
   recipes: readonly string[] = BLOCKLOOM_RECIPE_IDS,
 ): string[] {
+  if (field.skin !== undefined) return [MOB_SKIN_RECIPE];
   const [first, ...later] = field.kinds;
   if (first === undefined) return [];
   const all = recipes.filter((id) => blockloomDraws(id));
