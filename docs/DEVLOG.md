@@ -14371,3 +14371,18 @@ Next:
 **Next**
 - The main session amends section 6d and ADR 0138 from the README (R1 to R24, RL1 to RL13, "What this changes"), then B901.
 - Not measured (README RL9): an item frame or a shelf read by a comparator, the fluid tick phase, the target block's rule between points, repeater priorities by case.
+
+## 2026-12-06 — executor — B901 Redstone facts and shared points
+
+**What**
+- Plugin API 1.35.0 (additive, every new member `@experimental`; built-ins keep `^1.0.0`; 1.28.0 still left to B782): `TargetFacts.redstone?` (`RedstoneFacts`: `phases`, `updateOrder` `tick_state`, `timing`, `priorities`, `torchBurnout`, `dust`, `strongPower`, `buttons`, `pistons`, `quasiConnectivity`, `comparator`, `plates`, `target`, `daylightDetector`, `parts` (34 families), `honeySupports`), `GameRuleFacts.defaults?` and `ExampleProject.showroom?` (`ShowroomEntry` with `group`, `sentence`, `parts`, `steps`, `expect?`, `startsAt?`). CHANGELOG, `API_VERSION`, package version and the package's CLAUDE.md line updated.
+- Both targets: `src/redstone.ts` holds B900's `facts.json` for that version as it is, but for what the spike did not measure (the torch burnout window, quasi-connectivity of droppers and dispensers, the conductors' full list, the unmeasured strong power, each fill reading's `z`); `gameRules.defaults` for all 59 vanilla rules, read with `gamerule` on fresh vanilla dedicated servers of 26.3 and 26.4-snapshot-7 (JDK 25 in the scratchpad; `max_minecart_speed` 8 with its experiment on). `packages/targets/all/test/redstone.test.ts` checks every fact against `facts.json`, every block id and family property against the vendored `blocks.json`, the fill readings against the comparator's rule, the only two differences between the targets, and every default against the registry and the mcdoc's kinds and ranges.
+- Stubs: `@msm/sim` `redstone/` (`RedstoneEngine` with `tick(phase)`, `onBlockChanged`, `signalAt`, `strengthOf`, `use`, `trace`; `createRedstoneEngine` does nothing and says nothing); the library's `redstone/index.ts` (`REDSTONE_SHOWROOM_LISTED = false`, the seven groups, no contraption ids), `examples/redstone.ts` (empty, spread only while listed), `REDSTONE_SHOWROOM_KEYWORDS` (not joined to the search data); the app's `redstone/RedstoneShowroom.tsx` (renders nothing; nothing imports it). `tools/new-target` classifies `redstone` and `gameRules.defaults` as hand-verified.
+
+**Decisions**
+- The facts sit in a file of their own beside each `target.ts` (as `controls.ts` does); the two files differ only in the jukebox's `playlist_mode` and `honeySupports`.
+- `ShowroomStep` adds `set_time` beside `use`, `step_on`, `step_off` and `wait`: the daylight lamp (kept by B900) is driven by the time of day.
+- First paint grows by about 44 KB (the target facts are in the first-paint chunk): 5.3 to 5.4 MB as check-size rounds (5,614,373 bytes after), under the 5.5 stop line.
+
+**Next**
+- B902 fills the engine from `TargetFacts.redstone`; B903 replaces `VANILLA_RULE_DEFAULTS` with `gameRules.defaults`; B905 fills `examples/redstone.ts` and `REDSTONE_CONTRAPTION_IDS`; B907 sets the flag; B911 wires the keywords.

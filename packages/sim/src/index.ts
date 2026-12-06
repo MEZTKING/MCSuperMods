@@ -25,6 +25,7 @@ export * from './loot/index.js';
 export * from './player/index.js';
 export * from './players/index.js';
 export * from './predicates/index.js';
+export * from './redstone/index.js';
 export * from './script/index.js';
 export * from './tags/index.js';
 export * from './tick/index.js';

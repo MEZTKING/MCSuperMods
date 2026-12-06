@@ -1177,6 +1177,472 @@ export type CommandFormName =
   | 'storage_remove';
 
 /**
+ * The phases of one game tick, in the order the game runs them (ADR 0138; the B900 spike's R1,
+ * measured with phase markers on both built-in targets): `player_actions` (a player using a
+ * block or stepping on it, at the start of the tick), `server_functions_tick` (`#minecraft:tick`),
+ * then per dimension `world_time`, `scheduled_block_ticks` (every redstone delay, buttons and
+ * plates rechecking, command blocks), `fluid_ticks`, `random_ticks_and_chunks`, `spawners`,
+ * `block_events` (a piston starts moving, a note block plays), `entities` (items, mobs, the TNT
+ * fuse), `block_entities` (a moving piston finishes, hoppers move items), and `network`. Since
+ * 1.35.0.
+ *
+ * @experimental
+ */
+export type RedstonePhaseName =
+  | 'player_actions'
+  | 'server_functions_tick'
+  | 'world_time'
+  | 'scheduled_block_ticks'
+  | 'fluid_ticks'
+  | 'random_ticks_and_chunks'
+  | 'spawners'
+  | 'block_events'
+  | 'entities'
+  | 'block_entities'
+  | 'network';
+
+/**
+ * The update order a signal engine follows inside one tick (ADR 0138 D4): `tick_state`, one
+ * fixed order of its own, compared with the game tick by tick (the state of every block at the
+ * end of each tick), never change by change. The B900 spike (R3, R22) found the game's order of
+ * changes inside a tick differs by place and turn while the tick-level trace of every redstone
+ * build it ran did not. Since 1.35.0.
+ *
+ * @experimental
+ */
+export type RedstoneUpdateOrderName = 'tick_state';
+
+/**
+ * The redstone part families of {@link RedstoneFacts.parts} (34, the B900 spike's R20). Since
+ * 1.35.0.
+ *
+ * @experimental
+ */
+export type RedstonePartFamily =
+  | 'dust'
+  | 'torch'
+  | 'repeater'
+  | 'comparator'
+  | 'observer'
+  | 'piston'
+  | 'lever'
+  | 'button'
+  | 'plate'
+  | 'lamp'
+  | 'copper_bulb'
+  | 'door'
+  | 'trapdoor'
+  | 'fence_gate'
+  | 'note_block'
+  | 'hopper'
+  | 'dropper'
+  | 'dispenser'
+  | 'daylight_detector'
+  | 'target'
+  | 'trapped_chest'
+  | 'tripwire'
+  | 'lightning_rod'
+  | 'redstone_block'
+  | 'tnt'
+  | 'rail'
+  | 'sculk_sensor'
+  | 'crafter'
+  | 'bell'
+  | 'command_block'
+  | 'sticky'
+  | 'jukebox'
+  | 'shelf'
+  | 'copper_golem_statue';
+
+/**
+ * One family of redstone parts: its blocks and the block state properties they have, from the
+ * game's data reports (`blocks.json`), each tied to the target's vendored block list. Since
+ * 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstonePartFacts {
+  /** The family's block ids without `minecraft:`, sorted. */
+  blocks: readonly string[];
+  /**
+   * Every block state property the family's blocks have, by name, with its values in the game's
+   * order (all strings, as block states write them). A property belongs to at least one block of
+   * the family, not necessarily to all (a piston head's `short`).
+   */
+  properties: Readonly<Record<string, readonly string[]>>;
+}
+
+/**
+ * Delays and durations of redstone parts in game ticks (20 a second; 2 is one "redstone tick"),
+ * each measured by the B900 spike (R4 to R19). A player's action happens at the start of tick N,
+ * so a part that schedules itself `d` ticks later changes in tick N + d - 1 as a trace counts it;
+ * a change scheduled from inside the scheduled ticks shows `d` ticks later. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneTimingFacts {
+  /** The timing rule above in words, as the spike wrote it. */
+  note: string;
+  /** Dust changes in the same tick as its source: 0. */
+  dust: number;
+  /** A lamp goes out this many ticks after its signal goes. */
+  lampOff: number;
+  /** A lamp lights this many ticks after its signal comes: 0, at once. */
+  lampOn: number;
+  /** A torch turns off and on this many ticks after the block it stands on changes. */
+  torch: number;
+  /** A repeater's delay in ticks by its `delay` setting, 1 to 4 (on and off alike). */
+  repeater: Readonly<Record<1 | 2 | 3 | 4, number>>;
+  /** A comparator's delay. */
+  comparator: number;
+  /** An observer pulses this many ticks after the change it sees. */
+  observerDelay: number;
+  /** An observer's pulse lasts this many ticks. */
+  observerPulse: number;
+  /** A piston takes this many ticks to finish moving, out or back. */
+  pistonMove: number;
+  /** The tick phase a piston starts moving in. */
+  pistonStartsInPhase: RedstonePhaseName;
+  /** The tick phase a moving piston finishes in. */
+  pistonFinishesInPhase: RedstonePhaseName;
+  /** A dropper or dispenser fires this many ticks after a rising edge. */
+  dropperDispenser: number;
+  /** A crafter crafts this many ticks after a rising edge. */
+  crafter: number;
+  /** A command block runs this many ticks after it is powered (inside the scheduled ticks). */
+  commandBlock: number;
+  /** Doors, trapdoors and fence gates open and shut in the same tick as their signal: 0. */
+  doorsTrapdoorsGates: number;
+  /** A note block plays in the same tick as its rising edge: 0. */
+  noteBlock: number;
+  /** A stone button stays pressed this long. */
+  buttonStone: number;
+  /** A wooden button (oak, bamboo and the rest) stays pressed this long. */
+  buttonWood: number;
+  /** A polished blackstone button stays pressed this long. */
+  buttonPolishedBlackstone: number;
+  /** Stone and wooden plates recheck this often and rise at the first check after the last thing leaves. */
+  plateStoneWood: number;
+  /** Weighted plates recheck this often. */
+  plateWeighted: number;
+  /** Tripwire string rechecks this often. */
+  tripwire: number;
+  /** A target block hit by an arrow gives its signal this long. */
+  targetArrow: number;
+  /** A lightning rod struck gives 15 this long. */
+  lightningRod: number;
+  /** A detector rail with a minecart on it powers this long. */
+  detectorRail: number;
+  /** A trapped chest held open rechecks this often. */
+  trappedChestRecheck: number;
+  /** A sculk sensor stays active this long. */
+  sculkSensorActive: number;
+  /** A sculk sensor cools down this long after being active. */
+  sculkSensorCooldown: number;
+  /** A hopper moves one item every this many ticks. */
+  hopperPerItem: number;
+  /** A daylight detector updates only when the game time is a multiple of this. */
+  daylightDetectorEvery: number;
+}
+
+/**
+ * The priorities the game scheduled redstone ticks with (lower runs first among ticks due in the
+ * same game tick, then the order they were scheduled; the B900 spike's R1). Which repeater or
+ * comparator gets which value was not worked out (verify at implementation). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstonePriorityFacts {
+  /** The values seen for repeaters. */
+  repeater: readonly number[];
+  /** The values seen for comparators. */
+  comparator: readonly number[];
+  /** A torch's. */
+  torch: number;
+  /** An observer's. */
+  observer: number;
+  /** A lamp's. */
+  lamp: number;
+  /** The rule above in words, as the spike wrote it. */
+  note: string;
+}
+
+/**
+ * A torch clocking itself burns out (the B900 spike's R4). The window in which the changes are
+ * counted was not measured (verify at implementation). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneTorchBurnoutFacts {
+  /** The torch turned off this many times before it stayed off. */
+  offsBeforeBurnout: number;
+  /** Those changes happened within this many ticks. */
+  observedWithinTicks: number;
+  /** A burnt-out torch rechecks this many ticks later. */
+  relightCheckAfter: number;
+  /** How it recovers, in words. */
+  recovery: string;
+}
+
+/**
+ * Redstone dust (the B900 spike's R2). The words in the lists name kinds of block: `conductors`
+ * (full, solid, not glass-like blocks), `glass`, `glowstone`, `leaves`, `hopper`, `slab_top`,
+ * `slab_bottom` and `stairs_top`. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneDustFacts {
+  /** Strength lost a block: 1. */
+  loss: number;
+  /** The strongest signal: 15. */
+  max: number;
+  /** What dust powers: `block_under` and `block_pointed_into`. */
+  powers: readonly ('block_under' | 'block_pointed_into')[];
+  /** How strongly it powers them: `weak` (a powered block does not pass it on to more dust). */
+  power: 'weak' | 'strong';
+  /** Whether a dot (dust with no connections) set by a build powers the blocks beside it: no. */
+  dotPowersSides: boolean;
+  /** Whether a cross (a dot used by a player) powers all four sides: yes. */
+  crossPowersAllSides: boolean;
+  /** Whether a whole line changes in the same tick as its source: yes. */
+  sameTick: boolean;
+  /** What cuts dust going up a step, in words. */
+  stepUpCutBy: string;
+  /** Blocks over the lower dust that do not cut a step up. */
+  stepUpNotCutBy: readonly string[];
+  /** What dust can stand on. */
+  standsOn: readonly string[];
+  /** What dust cannot stand on. */
+  notOn: readonly string[];
+  /** Where a signal can go down a step from, in words. */
+  stepDownCarriesOnlyFrom: string;
+}
+
+/**
+ * Which parts strongly power a block, as measured by the B900 spike, in words (a strongly
+ * powered block powers dust beside it; a weakly powered one does not). Comparators, observers,
+ * buttons, plates and tripwire hooks were not measured (verify at implementation). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneStrongPowerFacts {
+  /** One line a part: `torch: the block above it` and so on. */
+  measured: readonly string[];
+}
+
+/**
+ * Buttons hit by arrows (the B900 spike's R11). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneButtonFacts {
+  /** Whether an arrow holds a wooden button down until it is gone: yes. */
+  arrowHoldsWooden: boolean;
+  /** A held button releases this many ticks after the arrow is gone. */
+  releaseAfterArrowGone: number;
+}
+
+/**
+ * Pistons (the B900 spike's R8). The lists name the blocks tried, without `minecraft:`; a block
+ * in none of them was not tried. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstonePistonFacts {
+  /** The most blocks a piston pushes: 12 (13 will not move). */
+  pushLimit: number;
+  /** A sticky piston on a pulse shorter than this many ticks leaves its block behind. */
+  stickyDropsBlockOnPulseShorterThan: number;
+  /** Blocks a piston moves. */
+  moves: readonly string[];
+  /** Blocks that break when pushed. */
+  breaks: readonly string[];
+  /** Blocks a piston will not move. */
+  willNotMove: readonly string[];
+  /**
+   * How slime and honey blocks pull their neighbours, in words, by block (`slime_block`,
+   * `honey_block`) and `immovableNeighbours`. Measured, but left to a later brief (B913).
+   */
+  sticky: Readonly<Record<string, string>>;
+}
+
+/**
+ * Quasi-connectivity (the B900 spike's R8): a piston powered from the block above its top acts
+ * only when a neighbour changes. Measured, but left to a later brief (B913); whether droppers and
+ * dispensers do the same was not measured (verify at implementation). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneQuasiConnectivityFacts {
+  /** Whether it was measured: yes. */
+  measured: boolean;
+  /** Whether pistons are powered from the block above their top: yes. */
+  pistonsPoweredFromAbove: boolean;
+  /** Whether such a piston acts only on a neighbour's change: yes. */
+  actsOnlyOnANeighbourUpdate: boolean;
+}
+
+/**
+ * One container fill a comparator read (the B900 spike's R6). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneFillMeasurement {
+  /** The container block, without `minecraft:`. */
+  container: string;
+  /** Its slots. */
+  slots: number;
+  /** The item put in, without `minecraft:`. */
+  item: string;
+  /** The item's stack size. */
+  max: number;
+  /** How many were put in. */
+  count: number;
+  /** The comparator's signal. */
+  signal: number;
+}
+
+/**
+ * One other block a comparator read (the B900 spike's R6): the block with its state as the game
+ * writes it (such as `cake[bites=3]`), what it held (items as `<id> <count>`, or SNBT for a block
+ * entity's data), and the signal. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneComparatorReading {
+  /** The block and its state, without `minecraft:`. */
+  block: string;
+  /** What it held, empty for nothing. */
+  holding: readonly string[];
+  /** The comparator's signal. */
+  signal: number;
+}
+
+/**
+ * Comparators (the B900 spike's R6). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneComparatorFacts {
+  /**
+   * The container fill rule, in words: `floor(1 + 14 * sum(count / maxStack) / slots)`, 0 when
+   * empty, measured on chests, barrels, hoppers, droppers, dispensers, shulker boxes and trapped
+   * chests with stacks of 64, 16 and 1.
+   */
+  fillRule: string;
+  /** Whether a comparator reads through one conductor (a chest behind stone): yes; not through glass. */
+  readsThroughConductor: boolean;
+  /** Subtract mode, in words. */
+  subtract: string;
+  /** Compare mode, in words. */
+  compare: string;
+  /** Every container fill the spike read. */
+  fillMeasured: readonly RedstoneFillMeasurement[];
+  /** Every other block the spike read. */
+  otherBlocks: readonly RedstoneComparatorReading[];
+  /** A copper golem statue's signal by its `copper_golem_pose`. */
+  copperGolemStatue: Readonly<Record<string, number>>;
+  /**
+   * What reads as 0 or blocks the reading, in words (an item frame and a shelf with items: verify
+   * at implementation).
+   */
+  notRead: readonly string[];
+}
+
+/**
+ * Pressure plates (the B900 spike's R11): who presses each, in words, by plate kind (`stone`,
+ * `wood`, `light_weighted`, `heavy_weighted`). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstonePlateFacts {
+  /** Players and mobs (armour stands too), not items or arrows. */
+  stone: string;
+  /** Every entity. */
+  wood: string;
+  /** `min(entities, 15)`. */
+  light_weighted: string;
+  /** `min(ceil(entities / 10), 15)`. */
+  heavy_weighted: string;
+}
+
+/**
+ * A target block hit by an arrow (the B900 spike's R12): 15 at the face's centre, less further
+ * out. The rule between the measured points was not measured (verify at implementation). Since
+ * 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneTargetFacts {
+  /** The signal at the centre: 15. */
+  centre: number;
+  /** `[distance from the face centre in blocks, signal]`, as measured. */
+  measured: readonly (readonly [distance: number, signal: number])[];
+  /** The rule in words, as the spike wrote it. */
+  note: string;
+}
+
+/**
+ * A daylight detector (the B900 spike's R12): its signal by the time of day, as measured
+ * (`1000`, `6000`, and `18000_inverted` for an inverted detector at that time). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneDaylightDetectorFacts {
+  /** Signal by time of day as measured. */
+  measured: Readonly<Record<string, number>>;
+}
+
+/**
+ * Redstone facts of a target (ADR 0138 D3; plan brief B901): what the B900 spike measured on
+ * this version's dedicated server (`docs/reference/spikes/b900/facts.json`), so a signal engine
+ * holds no number of its own. Block ids are without `minecraft:`. Where the spike measured
+ * nothing the fact is left out and its JSDoc says "(verify at implementation)": the torch
+ * burnout window, quasi-connectivity of droppers and dispensers, the full list of conductors
+ * (blocks whose full face is solid and which are not glass-like; measured cases only), and which
+ * comparators, observers, buttons, plates and hooks strongly power a block. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface RedstoneFacts {
+  /** The tick phases in the game's order (R1). */
+  phases: readonly RedstonePhaseName[];
+  /** The update order the engine follows inside one tick (F2). */
+  updateOrder: RedstoneUpdateOrderName;
+  /** Delays and durations in game ticks. */
+  timing: RedstoneTimingFacts;
+  /** The scheduled ticks' priorities. */
+  priorities: RedstonePriorityFacts;
+  /** A torch burning out. */
+  torchBurnout: RedstoneTorchBurnoutFacts;
+  /** Redstone dust. */
+  dust: RedstoneDustFacts;
+  /** Which parts strongly power a block. */
+  strongPower: RedstoneStrongPowerFacts;
+  /** Buttons and arrows. */
+  buttons: RedstoneButtonFacts;
+  /** Pistons. */
+  pistons: RedstonePistonFacts;
+  /** Quasi-connectivity. */
+  quasiConnectivity: RedstoneQuasiConnectivityFacts;
+  /** Comparators and what they read. */
+  comparator: RedstoneComparatorFacts;
+  /** Who presses each pressure plate. */
+  plates: RedstonePlateFacts;
+  /** A target block hit by an arrow. */
+  target: RedstoneTargetFacts;
+  /** A daylight detector by the time of day. */
+  daylightDetector: RedstoneDaylightDetectorFacts;
+  /** The 34 part families with their blocks and block state properties. */
+  parts: Readonly<Record<RedstonePartFamily, RedstonePartFacts>>;
+  /**
+   * Whether a honey block holds levers, dust, torches, buttons and repeaters placed on it (they
+   * drop off where not). Slime blocks hold them on every built-in target.
+   */
+  honeySupports: boolean;
+}
+
+/**
  * The kind of value a game rule holds: vanilla's two. Since 1.20.0 (ADR 0111 D5).
  */
 export type GameRuleKindName = 'boolean' | 'integer';
@@ -1210,6 +1676,18 @@ export interface GameRuleFacts {
    * blocks one `fill` or `place` may change, read so a mine fits).
    */
   forGames?: readonly string[];
+  /**
+   * Each vanilla game rule's value on a new world, by its id without `minecraft:` (every name of
+   * {@link vanillaNames}): `true` or `false` for a boolean rule, a whole number for an integer
+   * rule, as `gamerule <name>` answers on a fresh dedicated server with the default
+   * `server.properties`. The vendored data holds no defaults, so they are measured (B901). A rule
+   * behind an experiment answers only with its experiment on, and its default is the value it
+   * then has. Optional: absent where not measured; a reader that needs one says the value is
+   * known only in Minecraft. Since 1.35.0.
+   *
+   * @experimental
+   */
+  defaults?: Readonly<Record<string, boolean | number>>;
 }
 
 /**
@@ -2041,6 +2519,15 @@ export interface TargetFacts {
    * no previous target or whose change set is not written yet. Since 1.29.0.
    */
   changes?: TargetChangeSet;
+  /**
+   * Redstone facts (ADR 0138 D3): every number and block state property a signal engine reads,
+   * as the B900 spike measured them on this version's dedicated server. Optional: a target
+   * without them has no redstone in the preview, and an external plugin reading them must
+   * handle their absence. Since 1.35.0.
+   *
+   * @experimental
+   */
+  redstone?: RedstoneFacts;
 }
 
 /**

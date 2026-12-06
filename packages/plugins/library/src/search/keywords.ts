@@ -151,6 +151,75 @@ export const GAME_TYPE_KEYWORDS_3: Readonly<Record<string, string[]>> = {
   ],
 };
 
+/**
+ * The words of the Redstone showroom (ADR 0138; B901): for the showroom itself
+ * (`redstone-showroom`) and each of its seven groups by group id, the words people type for them.
+ * Not joined to {@link KEYWORDS}: the plugin API's keywords name only templates, starters and
+ * kinds, and the showroom is none of them, so the app's search reaches it (B911) once
+ * `REDSTONE_SHOWROOM_LISTED` is `true`.
+ */
+export const REDSTONE_SHOWROOM_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  'redstone-showroom': [
+    'redstone',
+    'redstone showroom',
+    'contraptions',
+    'redstone guide',
+    'learn redstone',
+    'how does redstone work',
+    'circuits',
+    'signal',
+  ],
+  basics: [
+    'lever',
+    'lamp',
+    'redstone dust',
+    'wire',
+    'button',
+    'pressure plate',
+    'torch',
+    'iron door',
+  ],
+  timing: [
+    'repeater',
+    'delay',
+    'observer',
+    'clock',
+    'comparator clock',
+    'pulse',
+    'rising edge',
+    'timer',
+  ],
+  logic: [
+    'logic gate',
+    'and gate',
+    'or gate',
+    'xor',
+    'not gate',
+    'memory',
+    'latch',
+    'toggle',
+    't flip flop',
+  ],
+  movement: ['piston', 'sticky piston', 'piston door', 'hidden door', 'secret door', '2x2 door'],
+  items: ['hopper', 'item sorter', 'sorting', 'dropper', 'dispenser', 'fill meter', 'comparator'],
+  sound_light: [
+    'note block',
+    'doorbell',
+    'daylight sensor',
+    'daylight detector',
+    'night lamp',
+    'music',
+  ],
+  map_parts: [
+    'combination lock',
+    'arrow trap',
+    'tripwire',
+    'trap',
+    'start button',
+    'command block button',
+  ],
+};
+
 /** Extra words by starter id. */
 export const KEYWORDS: Record<string, string[]> = {
   blank: ['empty', 'nothing', 'from scratch', 'clean'],

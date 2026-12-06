@@ -3,7 +3,13 @@
  * namespaces and drawn assets. Validation against the schema, loading and export with
  * the real resource pack and data pack plugins live in `packages/exporters/test/library.test.ts`.
  */
-import type { ContentBundle, ExampleProject, Json, ProjectStarter } from '@msm/plugin-api';
+import {
+  BUILT_IN_SEARCH_LIMITS,
+  type ContentBundle,
+  type ExampleProject,
+  type Json,
+  type ProjectStarter,
+} from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { PARTICLE_FRAMES, PARTICLE_PATTERNS } from '../src/assets/png';
@@ -20,8 +26,9 @@ import {
   communityGamesRunExamples,
   communityGamesSkyExamples,
   communityGamesTeamExamples,
+  redstoneExamples,
 } from '../src/examples/index';
-import {
+import plugin, {
   behaviourExamples,
   boxSkinPng,
   categoryTag,
@@ -47,6 +54,12 @@ import {
   WORLDS_CATEGORY,
   worldExamples,
 } from '../src/index';
+import {
+  REDSTONE_CONTRAPTION_IDS,
+  REDSTONE_SHOWROOM_GROUPS,
+  REDSTONE_SHOWROOM_LISTED,
+} from '../src/redstone/index';
+import { REDSTONE_SHOWROOM_KEYWORDS } from '../src/search/keywords';
 import { TINTABLE_GREY } from '../src/starters/wood-set';
 
 /**
@@ -855,8 +868,50 @@ describe('examples', () => {
         communityGamesTeamExamples.length +
         communityGamesDuelExamples.length +
         communityGamesPrisonExamples.length +
-        communityGamesNightExamples.length,
+        communityGamesNightExamples.length +
+        // The Redstone showroom's contraptions (B905), counted once it is listed (B907).
+        (REDSTONE_SHOWROOM_LISTED ? redstoneExamples.length : 0),
     );
+  });
+
+  it("keeps the Redstone showroom's stub out of sight until it is listed (B901)", async () => {
+    expect(REDSTONE_SHOWROOM_GROUPS.map((group) => group.id)).toEqual([
+      'basics',
+      'timing',
+      'logic',
+      'movement',
+      'items',
+      'sound_light',
+      'map_parts',
+    ]);
+    expect(Object.keys(REDSTONE_SHOWROOM_KEYWORDS)).toEqual([
+      'redstone-showroom',
+      ...REDSTONE_SHOWROOM_GROUPS.map((group) => group.id),
+    ]);
+    for (const words of Object.values(REDSTONE_SHOWROOM_KEYWORDS)) {
+      expect(words.length).toBeLessThanOrEqual(BUILT_IN_SEARCH_LIMITS.listLength);
+      for (const word of words) {
+        expect(word.length, word).toBeLessThanOrEqual(BUILT_IN_SEARCH_LIMITS.wordLength);
+        expect(word, word).toBe(word.toLowerCase());
+      }
+    }
+    // Every contraption is a showroom example of a structure template, named in the showroom's
+    // order, in one of the seven groups.
+    expect(redstoneExamples.map((example) => example.id)).toEqual(REDSTONE_CONTRAPTION_IDS);
+    for (const example of redstoneExamples) {
+      expect(example.kind, example.id).toBe('minecraft:structure_template');
+      expect(
+        REDSTONE_SHOWROOM_GROUPS.some((group) => group.id === example.showroom?.group),
+        example.id,
+      ).toBe(true);
+    }
+    const shown = libraryExamples.filter((example) => example.showroom !== undefined);
+    const search = (await plugin.contributes.searchData?.()) ?? {};
+    const words = new Set(Object.keys(search.keywords ?? {}));
+    if (REDSTONE_SHOWROOM_LISTED) return;
+    // Unlisted: no contraption in the gallery and no showroom words in the plugin's search data.
+    expect(shown).toEqual([]);
+    expect(Object.keys(REDSTONE_SHOWROOM_KEYWORDS).filter((id) => words.has(id))).toEqual([]);
   });
 
   it('reuses the starter builders for the starter projects', () => {

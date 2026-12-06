@@ -8,6 +8,7 @@
  */
 import type { ExampleProject } from '@msm/plugin-api';
 import { KINDS } from '../content/bundle';
+import { REDSTONE_SHOWROOM_LISTED } from '../redstone/index';
 import {
   combinedBundle,
   customBiomeBundle,
@@ -44,6 +45,7 @@ import { gameExamples, gameKindExamples } from './games';
 import { particleExamples, particleKindExamples } from './particles';
 import { popularExamples } from './popular';
 import { portalExamples } from './portals';
+import { redstoneExamples } from './redstone';
 import { registryExamples } from './registries';
 import { resourcePackExamples } from './resource-pack';
 import { rulesBehaviourExamples, rulesKindExamples } from './rules';
@@ -80,6 +82,7 @@ export {
 } from './flows';
 export { GAMES_CATEGORY, gameExamples, gameKindExamples } from './games';
 export { POPULAR_CATEGORY, popularExamples, popularFolder } from './popular';
+export { redstoneExamples } from './redstone';
 export { rulesBehaviourExamples, rulesKindExamples } from './rules';
 export { vehicleBehaviourExamples } from './vehicles';
 export { WORLDS_CATEGORY, worldExamples } from './worlds';
@@ -287,6 +290,9 @@ export const libraryExamples: readonly ExampleProject[] = Object.freeze([
   ...communityGamesDuelExamples,
   ...communityGamesPrisonExamples,
   ...communityGamesNightExamples,
+  // The Redstone showroom's contraptions (ADR 0138; B901's stub, filled by B905), only once the
+  // showroom is listed (B907).
+  ...(REDSTONE_SHOWROOM_LISTED ? redstoneExamples : []),
   ...flowExamples,
   ...popularExamples,
   ...starterExamples,

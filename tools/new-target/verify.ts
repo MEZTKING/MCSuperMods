@@ -106,6 +106,8 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'entities.vanillaTradeSets': 'H',
   'entities.villagerTypes': 'D',
   'gameRules.categories': 'H',
+  // Each rule's value on a new world, read on a fresh server (B901).
+  'gameRules.defaults': 'H',
   'gameRules.forGames': 'H',
   'gameRules.kinds': 'H',
   'gameRules.vanillaNames': 'D',
@@ -117,6 +119,9 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'particles.descriptionFolder': 'M',
   'particles.textureFolder': 'M',
   'particles.withOptions': 'D',
+  // The B900 spike's redstone facts, measured on a server; the parts' blocks and properties are
+  // tied to the vendored block list by `packages/targets/all/test/redstone.test.ts` (B901).
+  redstone: 'H',
   'scoreboard.collisionRules': 'D',
   'scoreboard.criteria': 'H',
   'scoreboard.customStatCriteria': 'H',

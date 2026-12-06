@@ -8,6 +8,7 @@ import featureOrder from '../vendor/worldgen/feature-order.json' with { type: 'j
 import { changeSet } from './changes/index';
 import { controls } from './controls';
 import { createMigrateFrom, migrationTables } from './migrate';
+import { redstoneFacts } from './redstone';
 import { soundSetEvents } from './sound-sets';
 
 const ID = 'mc-26.4';
@@ -1899,6 +1900,76 @@ export const target: Target = {
       'spawn_mobs',
       'spawn_monsters',
     ],
+    // defaults (plugin API 1.35.0, B901): each rule's value on a new world, as `gamerule <name>`
+    // answered on this version's dedicated server (the vanilla server jar, default
+    // `server.properties` but offline, flat land and a free port) on 2026-12-06; the vendored data
+    // holds no defaults. `max_minecart_speed` is refused without its experiment, so it was read
+    // with `initial-enabled-packs=vanilla,minecart_improvements`. They agree with B880's K46
+    // readings before a round (`docs/reference/spikes/b880/results/k46-26.4.json`) but for the
+    // rules its script or games had set first (`max_entity_cramming`, `respawn_radius`, and
+    // `spawn_monsters` and `fall_damage` for some games), and with `@msm/sim`'s
+    // `VANILLA_RULE_DEFAULTS`.
+    defaults: {
+      advance_time: true,
+      advance_weather: true,
+      allow_entering_nether_using_portals: true,
+      block_drops: true,
+      block_explosion_drop_decay: true,
+      command_block_output: true,
+      command_blocks_work: true,
+      drowning_damage: true,
+      elytra_movement_check: true,
+      ender_pearls_vanish_on_death: true,
+      entity_drops: true,
+      fall_damage: true,
+      fire_damage: true,
+      fire_spread_radius_around_player: 128,
+      forgive_dead_players: true,
+      freeze_damage: true,
+      global_sound_events: true,
+      immediate_respawn: false,
+      keep_inventory: false,
+      lava_source_conversion: false,
+      limited_crafting: false,
+      locator_bar: true,
+      log_admin_commands: true,
+      max_block_modifications: 32768,
+      max_command_forks: 65536,
+      max_command_sequence_length: 65536,
+      max_entity_cramming: 24,
+      max_minecart_speed: 8,
+      max_snow_accumulation_height: 1,
+      mob_drops: true,
+      mob_explosion_drop_decay: true,
+      mob_griefing: true,
+      natural_health_regeneration: true,
+      player_movement_check: true,
+      players_nether_portal_creative_delay: 0,
+      players_nether_portal_default_delay: 80,
+      players_sleeping_percentage: 100,
+      projectiles_can_break_blocks: true,
+      pvp: true,
+      raids: true,
+      random_tick_speed: 3,
+      reduced_debug_info: false,
+      respawn_radius: 10,
+      send_command_feedback: true,
+      show_advancement_messages: true,
+      show_death_messages: true,
+      spawn_mobs: true,
+      spawn_monsters: true,
+      spawn_patrols: true,
+      spawn_phantoms: true,
+      spawn_wandering_traders: true,
+      spawn_wardens: true,
+      spawner_blocks_work: true,
+      spectators_generate_chunks: true,
+      spread_vines: true,
+      tnt_explodes: true,
+      tnt_explosion_drop_decay: false,
+      universal_anger: false,
+      water_source_conversion: true,
+    },
   },
   // stats (ADR 0111 D6, D8, as amended after B525; plugin API 1.20.0): the formatters ADR 0111
   // offers (the game's `StatFormatter` also has `DIVIDE_BY_TEN`, left out by limit N22); B525 saw
@@ -2200,6 +2271,9 @@ export const target: Target = {
       action: { type: 'minecraft:dynamic/run_command', template: '<template>' },
     },
   },
+  // redstone (ADR 0138 D3; plugin API 1.35.0, B901): the B900 spike's facts for this version
+  // (`./redstone.ts`).
+  redstone: redstoneFacts,
   fabric: {
     loader: '0.20.1',
     api: '0.165.4+26.4',

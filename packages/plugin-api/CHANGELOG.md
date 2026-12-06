@@ -2,6 +2,14 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.35.0 — 2026-12-06
+
+Batch 4 of the Game and map Studio, redstone (ADR 0138, Proposed; plan brief B901, from the B900 spike). `API_VERSION` is `1.35.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`.
+
+- `TargetFacts.redstone?: RedstoneFacts`: every number and block state property a signal engine reads, as the B900 spike measured them on a dedicated server of each built-in target (`docs/reference/spikes/b900/facts.json`, taken as it is but for what it did not measure): `phases` (`RedstonePhaseName`, the eleven phases of a game tick in order), `updateOrder` (`RedstoneUpdateOrderName`, `tick_state`), `timing` (`RedstoneTimingFacts`: delays and durations in game ticks), `priorities`, `torchBurnout`, `dust`, `strongPower`, `buttons`, `pistons` (push limit 12; `moves`, `breaks`, `willNotMove`, `sticky`), `quasiConnectivity`, `comparator` (`fillRule`, `fillMeasured` as `RedstoneFillMeasurement`s, `otherBlocks` as `RedstoneComparatorReading`s, `copperGolemStatue`, `notRead`), `plates`, `target`, `daylightDetector`, `parts` (34 `RedstonePartFamily`s, each `RedstonePartFacts`: block ids and the properties the engine reads) and `honeySupports` (`true` on 26.4 only). Block ids are without `minecraft:`. Left out, unmeasured (verify at implementation): the torch burnout window, quasi-connectivity of droppers and dispensers, the full list of conductors and the strong power of comparators, observers, buttons, plates and hooks.
+- `GameRuleFacts.defaults?`: each vanilla game rule's value on a new world (`boolean` or a whole number), by its id, for every name of `vanillaNames`; measured on a fresh dedicated server of each built-in target (the vendored data holds no defaults).
+- `ExampleProject.showroom?: ShowroomEntry`: makes an example of `minecraft:structure_template` a contraption of the host's Redstone showroom: `group` (`ShowroomGroupName`, seven), `sentence`, `parts` (`ShowroomPart`: `pos`, `name`, `explanation`), `steps` (`ShowroomStep`: `use`, `step_on`, `step_off`, `wait` with `ticks`, `set_time` with `time`), `expect?` (`ShowroomExpectation`: block state properties at a tick, for tests) and `startsAt?` (`ShowroomCamera`: `eye`, `yaw`, `pitch`); `ShowroomPos` is `[x, y, z]` in the template.
+
 ## 1.34.0 — 2026-12-05
 
 Batch 3 of the Game and map Studio's facts (ADR 0132's amendment for batch 3; plan brief B881, from the B880 spike's K35 to K48). `API_VERSION` is `1.34.0`; 1.28.0 stays reserved for Plan C's brief B782. Additive: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Every name below is filled on both built-in targets and tied to each target's vendored command tree, mcdoc and the offline function checker.

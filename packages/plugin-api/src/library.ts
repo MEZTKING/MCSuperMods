@@ -569,4 +569,134 @@ export interface ExampleProject {
    * @returns The bundle, or a Promise of it.
    */
   build(context: BundleContext): MaybePromise<ContentBundle>;
+  /**
+   * Makes the example a contraption of the host's Redstone showroom (ADR 0138; plan brief B901):
+   * the example's bundle holds one `minecraft:structure_template` element built from vanilla block
+   * names, and this entry says which group it joins, how it works and how it is driven. The host
+   * runs it in its signal engine and shows it only while its showroom is listed. An example
+   * without it is an ordinary gallery entry. Since 1.35.0.
+   *
+   * @experimental
+   */
+  showroom?: ShowroomEntry;
+}
+
+/**
+ * The seven groups of the Redstone showroom, in the showroom's order (ADR 0138; the B900 spike's
+ * builds): `basics` (levers, wire, buttons, plates, the torch), `timing` (repeaters, observers,
+ * comparator clocks, pulses), `logic` (AND, OR, XOR, memory, toggle), `movement` (pistons),
+ * `items` (hoppers, droppers, dispensers, sorting), `sound_light` (note blocks, the daylight
+ * detector) and `map_parts` (locks, traps and start buttons for maps). Since 1.35.0.
+ *
+ * @experimental
+ */
+export type ShowroomGroupName =
+  | 'basics'
+  | 'timing'
+  | 'logic'
+  | 'movement'
+  | 'items'
+  | 'sound_light'
+  | 'map_parts';
+
+/**
+ * A block position inside a contraption's template, `[x, y, z]` from the template's corner (the
+ * template's own `size` bounds it). Since 1.35.0.
+ *
+ * @experimental
+ */
+export type ShowroomPos = readonly [x: number, y: number, z: number];
+
+/**
+ * One labelled part of a contraption: what the host says when the user points at the block.
+ * Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface ShowroomPart {
+  /** Where the part stands in the template. */
+  pos: ShowroomPos;
+  /** The part's name in British English, such as `Repeater`. */
+  name: string;
+  /** One plain line on what it does here, such as `This repeater waits 2 ticks.` */
+  explanation: string;
+}
+
+/**
+ * One step that drives a contraption, played in order from tick 0 (Since 1.35.0):
+ *
+ * - `use`: a player uses the block at `pos` (a lever, a button, a note block, a door);
+ * - `step_on`: a player steps onto the block at `pos` (a pressure plate, a tripwire);
+ * - `step_off`: the player steps off whatever it stands on;
+ * - `wait`: `ticks` game ticks pass (20 a second);
+ * - `set_time`: the time of day becomes `time` (0 to 23999, as `time set`; for a daylight
+ *   detector, which follows the clock).
+ *
+ * Each step but `wait` happens at the start of its tick, before the scheduled ticks, as a player's
+ * action does in the game (the B900 spike's timing rule).
+ *
+ * @experimental
+ */
+export type ShowroomStep =
+  | { do: 'use'; pos: ShowroomPos }
+  | { do: 'step_on'; pos: ShowroomPos }
+  | { do: 'step_off' }
+  | { do: 'wait'; ticks: number }
+  | { do: 'set_time'; time: number };
+
+/**
+ * A block state a contraption should show at a tick, counted from the first step (tick 0), for
+ * tests: the named properties of the block at `pos`, such as `{ lit: 'true' }`. Properties left
+ * out are not checked. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface ShowroomExpectation {
+  /** The tick, counted from the first step. */
+  tick: number;
+  /** The block in the template. */
+  pos: ShowroomPos;
+  /** The block state properties it should have then, by name, as the game writes them. */
+  state: Readonly<Record<string, string>>;
+}
+
+/**
+ * Where the camera starts when a contraption is shown: the eye in template coordinates (block
+ * units, fractions allowed), its yaw (0 faces south, `+z`; 90 faces west) and its pitch in
+ * degrees (negative looks up). Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface ShowroomCamera {
+  /** The eye, `[x, y, z]` from the template's corner. */
+  eye: readonly [x: number, y: number, z: number];
+  /** Degrees; 0 faces south. */
+  yaw: number;
+  /** Degrees; negative looks up. */
+  pitch: number;
+}
+
+/**
+ * What makes an {@link ExampleProject} a contraption of the Redstone showroom (ADR 0138; plan
+ * brief B901). Plain data; the host's signal engine runs the contraption from the example's
+ * template and its target's {@link TargetFacts.redstone}. Since 1.35.0.
+ *
+ * @experimental
+ */
+export interface ShowroomEntry {
+  /** The group the contraption joins. */
+  group: ShowroomGroupName;
+  /** How it works, in one plain sentence (the card's line). */
+  sentence: string;
+  /** Its labelled parts, explained when pointed at. May be empty. */
+  parts: readonly ShowroomPart[];
+  /** The steps that show it working, played in order from tick 0. May be empty (a clock). */
+  steps: readonly ShowroomStep[];
+  /**
+   * Block states at given ticks, for tests: what the game showed when the contraption was
+   * measured. Optional; the host never shows them.
+   */
+  expect?: readonly ShowroomExpectation[];
+  /** Where the camera starts; the host picks a view of the whole template when absent. */
+  startsAt?: ShowroomCamera;
 }

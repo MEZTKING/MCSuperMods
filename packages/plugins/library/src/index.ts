@@ -128,6 +128,7 @@ export {
   worldExamples,
 } from './examples/index';
 export { type LibraryMirrorProject, libraryMirror, MIRRORED_STARTER_IDS } from './mirror';
+export * from './redstone/index';
 export {
   BREWING_INGREDIENTS,
   CONSUMABLE_PARAMETERS,
