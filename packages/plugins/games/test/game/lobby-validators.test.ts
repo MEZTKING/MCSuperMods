@@ -181,6 +181,48 @@ describe('the lobby 2 checks', () => {
     expect(codes(won)).toEqual([]);
   });
 
+  it('knows a game that keeps best times, and finds an objective by its id, not by any text (B890)', () => {
+    const board = { objective: 'demo:g/best', shows: 'time', slot: 'sidebar' };
+    const best = element('msm:objective', 'demo:g/best', {
+      criterion: 'dummy',
+      name: 'Best time',
+      display: 'none',
+    });
+    const course = (keep: boolean): Json => [
+      ...(BASES as Json[]),
+      {
+        type: 'checkpoints',
+        checkpoints: [{ from: [0, 64, 0], to: [2, 66, 2] }],
+        finish: { from: [10, 64, 0], to: [12, 66, 2] },
+        back: ['fall'],
+        fall: { from: [-4, 40, -4], to: [16, 44, 6] },
+        keep_best: keep,
+      },
+    ];
+    const kept = lobbyProblems({ board }, [best], { mechanics: course(true) });
+    expect(codes(kept)).not.toContain('games.lobby.board-never-set');
+    const notKept = lobbyProblems({ board }, [best], { mechanics: course(false) });
+    expect(codes(notKept)).toContain('games.lobby.board-never-set');
+    // A line that names a longer objective does not set this one; a line that names it does.
+    const laps = element('msm:objective', 'demo:laps', {
+      criterion: 'dummy',
+      name: 'Laps',
+      display: 'none',
+    });
+    const lapsBoard = { objective: 'demo:laps', shows: 'number', slot: 'sidebar' };
+    const fn = (line: string) => element('msm:function', 'demo:count', { lines: [line] });
+    const longer = lobbyProblems({ board: lapsBoard }, [
+      laps,
+      fn('scoreboard players add @s demo.laps_total 1'),
+    ]);
+    expect(codes(longer)).toContain('games.lobby.board-never-set');
+    const named = lobbyProblems({ board: lapsBoard }, [
+      laps,
+      fn('scoreboard players add @s demo.laps 1'),
+    ]);
+    expect(codes(named)).not.toContain('games.lobby.board-never-set');
+  });
+
   it('reports the references of team areas and the board through the game’s own code', () => {
     const problems = lobbyProblems({
       team_areas: [{ team: 'demo:red', area: 'demo:nowhere' }],

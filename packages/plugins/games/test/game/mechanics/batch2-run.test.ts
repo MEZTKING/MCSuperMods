@@ -605,6 +605,24 @@ describe('the problems of B747’s mechanics and win', () => {
       'games.checkpoints.no-race',
       () => codesOf(parkourWith({}, { round: round({ win: [], length: 300 }) })),
     ],
+    [
+      'games.checkpoints.no-winner',
+      () =>
+        codesOf(
+          parkourWith(
+            {},
+            {
+              round: {
+                kind: 'endless',
+                start: 'world_start',
+                countdown: 0,
+                win: [],
+                after: 'stay',
+              },
+            },
+          ),
+        ),
+    ],
     ['games.checkpoints.no-respawn-rule', () => codesOf(PARKOUR, noRules)],
     ['games.secret-roles.unknown-role', () => codesOf(murderWith({ roles: ['butler'] }))],
     [
@@ -661,7 +679,7 @@ describe('the problems of B747’s mechanics and win', () => {
 
   it('lists every code it reports', () => {
     expect(VANISHING_FLOOR_PROBLEM_CODES).toHaveLength(5);
-    expect(CHECKPOINTS_PROBLEM_CODES).toHaveLength(7);
+    expect(CHECKPOINTS_PROBLEM_CODES).toHaveLength(8);
     expect(SECRET_ROLES_PROBLEM_CODES).toHaveLength(6);
     // `no-finish` is kept for a finish the schema cannot leave out (a project saved by hand).
     expect(FIRST_TO_FINISH_PROBLEM_CODES).toHaveLength(3);

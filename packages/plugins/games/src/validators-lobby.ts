@@ -13,7 +13,9 @@
  * - `games.lobby.ready-count` (error): a ready rule that needs a count with none given, or more
  *   players than a round may have, so the round never starts.
  * - `games.lobby.board-never-set` (warning): a board on an objective whose scores nothing in the
- *   project sets (a `dummy` or `trigger` objective no other element names), so it stays empty.
+ *   project sets (a `dummy` or `trigger` objective no other element names by its id or its
+ *   scoreboard name as a whole word, and no game keeps its best times on, B890), so it stays
+ *   empty.
  * - `games.lobby.reserved-name` (error): a project objective whose path the lobby's own
  *   objectives use (`msm_ready`).
  *
@@ -22,6 +24,7 @@
  */
 import type { Element, Json, JsonObject, Problem } from '@msm/plugin-api';
 import { LOBBY_OBJECTIVE_PATHS } from './lowering/game/lobby';
+import { bestObjectiveId, readCheckpoints } from './lowering/game/mechanics/checkpoints';
 import { readGame } from './lowering/game/names';
 import { blockPos, dataOf, isRecord } from './lowering/shared-functions';
 
@@ -83,12 +86,41 @@ const inside = (inner: Box, outer: Box): boolean =>
       (inner[1][i] as number) <= (outer[1][i] as number),
   );
 
-/** Whether a JSON value names `id` anywhere (a string equal to it, or holding it as a word). */
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Whether a JSON value names the objective `id` (B890): a string that is the id, or a line that
+ * holds the id or its scoreboard `name` as a whole word (`demo.laps` in a command, not inside
+ * `demo.laps_total`), found by the id rather than as any text that contains it.
+ */
 function mentions(value: Json | undefined, id: string, name: string): boolean {
-  if (typeof value === 'string') return value === id || value.includes(name);
-  if (Array.isArray(value)) return value.some((one) => mentions(one, id, name));
-  if (isRecord(value)) return Object.values(value).some((one) => mentions(one, id, name));
-  return false;
+  const word = new RegExp(
+    `(?<![\\w.+:/-])(?:${escapeRegExp(id)}|${escapeRegExp(name)})(?![\\w.+:/-])`,
+  );
+  const walk = (one: Json | undefined): boolean => {
+    if (typeof one === 'string') return one === id || word.test(one);
+    if (Array.isArray(one)) return one.some(walk);
+    if (isRecord(one)) return Object.values(one).some(walk);
+    return false;
+  };
+  return walk(value);
+}
+
+/**
+ * Whether a game of `elements` keeps its runners' best times on the objective `id` (B890): a
+ * `checkpoints` mechanic with `keep_best` (on by default) writes `<ns>:<game path>/best`.
+ */
+function keepsBestOn(elements: readonly Element[], id: string): boolean {
+  return elements.some((one) => {
+    if (one.kind !== 'msm:game') return false;
+    const mechanics = dataOf(one.data).mechanics;
+    if (!Array.isArray(mechanics)) return false;
+    const keeps = mechanics.some(
+      (mechanic) =>
+        isRecord(mechanic) && mechanic.type === 'checkpoints' && readCheckpoints(mechanic).keepBest,
+    );
+    return keeps && bestObjectiveId(readGame(one)) === id;
+  });
 }
 
 /** The game's data with the lobby's board left out (so the board does not count as setting it). */
@@ -186,11 +218,13 @@ export function checkLobby(game: Element, elements: readonly Element[]): Problem
     if (objective !== undefined && plain) {
       const colon = id.indexOf(':');
       const name = `${id.slice(0, colon)}.${id.slice(colon + 1).replaceAll('/', '.')}`;
-      const set = elements.some((one) => {
-        if (one.id === id) return false;
-        const value = one.id === game.id ? withoutBoard(one) : (one.data as Json);
-        return mentions(value, id, name);
-      });
+      const set =
+        keepsBestOn(elements, id) ||
+        elements.some((one) => {
+          if (one.id === id) return false;
+          const value = one.id === game.id ? withoutBoard(one) : (one.data as Json);
+          return mentions(value, id, name);
+        });
       if (!set) {
         report(
           'warning',

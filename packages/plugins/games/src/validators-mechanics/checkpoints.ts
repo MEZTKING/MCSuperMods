@@ -11,6 +11,8 @@
  *   back by themselves.
  * - `games.checkpoints.no-race` (info): a game in rounds whose finish ends nothing (no
  *   `first_to_finish` win): runners who finish wait for the round's end.
+ * - `games.checkpoints.no-winner` (info): an endless game (Parkour's way "Free") with no win:
+ *   nobody wins, and each runner plays for their best time (B890).
  * - `games.checkpoints.no-respawn-rule` (warning): "dying" is a way back but the target lists no
  *   `immediate_respawn` game rule, so a runner who dies sees the death screen first.
  */
@@ -28,6 +30,7 @@ export const CHECKPOINTS_PROBLEM_CODES = Object.freeze([
   'games.checkpoints.fall-unused',
   'games.checkpoints.no-way-back',
   'games.checkpoints.no-race',
+  'games.checkpoints.no-winner',
   'games.checkpoints.no-respawn-rule',
 ] as const);
 
@@ -107,6 +110,16 @@ export const checkCheckpoints: MechanicCheck = (
       'games.checkpoints.no-race',
       '',
       'Finishing does not end the round: add the win "First to the finish" for a race.',
+    );
+  }
+  if (model.endless && model.wins.length === 0) {
+    report(
+      'info',
+      'games.checkpoints.no-winner',
+      '',
+      settings.keepBest
+        ? 'Nobody wins this course: players run it any time, and each runner’s best time is kept.'
+        : 'Nobody wins this course: players run it any time. Keep each runner’s best time to give them something to beat.',
     );
   }
   if (
