@@ -3,9 +3,26 @@
  * and F4): its seven groups in the showroom's order and the ids of its contraptions, which are
  * examples of `minecraft:structure_template` with `ExampleProject.showroom` (plugin API 1.35.0) in
  * `examples/redstone.ts`. B901 made this file as a stub behind {@link REDSTONE_SHOWROOM_LISTED};
- * B905 fills the contraptions and B907 shows the showroom and sets the flag.
+ * B905 filled the contraptions (one file a group beside this one, from the B900 spike's builds)
+ * and B907 shows the showroom and sets the flag.
  */
 import type { ShowroomGroupName } from '@msm/plugin-api';
+import { BASICS_CONTRAPTIONS } from './basics';
+import type { Contraption, ContraptionSource } from './contraption';
+import { ITEMS_CONTRAPTIONS } from './items';
+import { LOGIC_CONTRAPTIONS } from './logic';
+import { MAP_PARTS_CONTRAPTIONS } from './map-parts';
+import { MOVEMENT_CONTRAPTIONS } from './movement';
+import { SOUND_AND_LIGHT_CONTRAPTIONS } from './sound-and-light';
+import { TIMING_CONTRAPTIONS } from './timing';
+
+export {
+  type Contraption,
+  type ContraptionSource,
+  REDSTONE_CATEGORY,
+  REDSTONE_FLOOR,
+  REDSTONE_SETTLE_TICKS,
+} from './contraption';
 
 /**
  * Whether the Redstone showroom is listed: while `false`, nothing of it is shown anywhere (no
@@ -32,5 +49,66 @@ export const REDSTONE_SHOWROOM_GROUPS: readonly RedstoneShowroomGroup[] = Object
   { id: 'map_parts', title: "Map makers' parts" },
 ]);
 
-/** The contraptions' example ids, in the showroom's order (none until B905). */
-export const REDSTONE_CONTRAPTION_IDS: readonly string[] = Object.freeze([]);
+/**
+ * Every contraption with where it came from in the B900 spike, in the showroom's order: the
+ * groups in {@link REDSTONE_SHOWROOM_GROUPS} order, each group's contraptions in the plan's order
+ * (25 of the spike's builds; the flying machine was dropped, slime and honey sticking being B913's).
+ */
+export const REDSTONE_CONTRAPTIONS: readonly Contraption[] = Object.freeze([
+  ...BASICS_CONTRAPTIONS,
+  ...TIMING_CONTRAPTIONS,
+  ...LOGIC_CONTRAPTIONS,
+  ...MOVEMENT_CONTRAPTIONS,
+  ...ITEMS_CONTRAPTIONS,
+  ...SOUND_AND_LIGHT_CONTRAPTIONS,
+  ...MAP_PARTS_CONTRAPTIONS,
+]);
+
+/** The contraptions' example ids, in the showroom's order. */
+export const REDSTONE_CONTRAPTION_IDS: readonly string[] = Object.freeze([
+  'redstone_lever_and_lamp',
+  'redstone_wire_strength',
+  'redstone_button_iron_door',
+  'redstone_pressure_plate_door',
+  'redstone_torch_inverter',
+  'redstone_repeater_delay_line',
+  'redstone_observer_clock',
+  'redstone_comparator_clock',
+  'redstone_pulse_lengthener',
+  'redstone_rising_edge',
+  'redstone_and_gate',
+  'redstone_or_gate',
+  'redstone_xor_switch',
+  'redstone_memory_latch',
+  'redstone_toggle',
+  'redstone_piston_door_2x2',
+  'redstone_sticky_piston',
+  'redstone_hopper_meter',
+  'redstone_item_sorter',
+  'redstone_dropper_and_dispenser',
+  'redstone_doorbell',
+  'redstone_daylight_lamp',
+  'redstone_combination_lock',
+  'redstone_tripwire_arrow_trap',
+  'redstone_start_button',
+]);
+
+/**
+ * Where each contraption came from in the B900 spike, by example id: its case, the shift from
+ * the spike's positions to the template's and the tick it was built at, for the checks that
+ * replay the spike's traces (B905's `showroom-plays.test.ts`, B909's fixture).
+ */
+export const REDSTONE_CONTRAPTION_SOURCES: Readonly<Record<string, ContraptionSource>> =
+  Object.freeze(
+    Object.fromEntries(REDSTONE_CONTRAPTIONS.map((one) => [one.example.id, one.source])),
+  );
+
+/**
+ * The contraptions whose run in Minecraft depends on where they stand (F2, RL2): the showroom
+ * labels them "Works differently by place in Minecraft" (B907). Only the daylight lamp, which
+ * follows the world's own clock; the tripwire's string pieces differ too (RL4), but the hooks
+ * and the dispenser the contraption is about do not.
+ */
+export const REDSTONE_PLACE_SENSITIVE_IDS: readonly string[] = Object.freeze([
+  'redstone_daylight_lamp',
+]);

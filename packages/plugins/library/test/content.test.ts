@@ -874,7 +874,7 @@ describe('examples', () => {
     );
   });
 
-  it("keeps the Redstone showroom's stub out of sight until it is listed (B901)", async () => {
+  it("keeps the Redstone showroom's contraptions out of sight until it is listed (B901, B905)", async () => {
     expect(REDSTONE_SHOWROOM_GROUPS.map((group) => group.id)).toEqual([
       'basics',
       'timing',
@@ -897,6 +897,8 @@ describe('examples', () => {
     }
     // Every contraption is a showroom example of a structure template, named in the showroom's
     // order, in one of the seven groups.
+    // B905's 25 contraptions from the B900 spike's builds (the flying machine dropped).
+    expect(redstoneExamples).toHaveLength(25);
     expect(redstoneExamples.map((example) => example.id)).toEqual(REDSTONE_CONTRAPTION_IDS);
     for (const example of redstoneExamples) {
       expect(example.kind, example.id).toBe('minecraft:structure_template');

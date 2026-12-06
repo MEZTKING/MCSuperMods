@@ -1,0 +1,52 @@
+{
+  "data": {
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:lever[face=floor,facing=north,powered=false]",
+      "minecraft:redstone_lamp[lit=false]"
+    ],
+    "size": [
+      2,
+      2,
+      1
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/lever_and_lamp",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Lever and lamp, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: A lever is on or off: the lamp beside it lights at once and goes out a moment after the lever is turned off. Place it with /place template msm_examples:redstone/lever_and_lamp ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

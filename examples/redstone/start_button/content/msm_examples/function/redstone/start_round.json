@@ -1,0 +1,19 @@
+{
+  "data": {
+    "lines": [
+      "# Run by the Start button's command block on each press.",
+      "say The round starts!"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/start_round",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "What the Start button runs: put the commands that start your round here.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

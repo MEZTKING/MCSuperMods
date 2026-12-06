@@ -1,0 +1,87 @@
+{
+  "data": {
+    "block_entities": [
+      {
+        "nbt": "{id:\"minecraft:command_block\",Command:\"function msm_examples:redstone/start_round\",auto:0b}",
+        "pos": [
+          3,
+          1,
+          0
+        ]
+      }
+    ],
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        3
+      ],
+      [
+        3,
+        1,
+        0,
+        4
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:stone_button[face=floor,facing=north,powered=false]",
+      "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "minecraft:command_block[conditional=false,facing=east]"
+    ],
+    "size": [
+      4,
+      2,
+      1
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/start_button",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Start button, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: A button sends a signal down the wire to a command block, which runs the function that starts the round. Place it with /place template msm_examples:redstone/start_button ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

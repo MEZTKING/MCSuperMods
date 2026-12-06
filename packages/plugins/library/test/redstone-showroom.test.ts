@@ -1,0 +1,193 @@
+/**
+ * The Redstone showroom's contraptions (plan brief B905): 25 examples of a structure template
+ * built from vanilla blocks, in the seven groups' order, each with its showroom entry. Every
+ * block is a vanilla block whose redstone properties are the target's facts (B901), every part,
+ * step and expectation names a block inside the template, every template fits Try it's area, and
+ * the start button's command block runs the function its example brings.
+ */
+
+import type { ContentBundle, JsonObject, RedstoneFacts, ShowroomPos } from '@msm/plugin-api';
+import { builtInTargets } from '@msm/targets';
+import { describe, expect, it } from 'vitest';
+import { redstoneExamples } from '../src/examples/redstone';
+import {
+  REDSTONE_CATEGORY,
+  REDSTONE_CONTRAPTION_IDS,
+  REDSTONE_CONTRAPTION_SOURCES,
+  REDSTONE_CONTRAPTIONS,
+  REDSTONE_PLACE_SENSITIVE_IDS,
+  REDSTONE_SHOWROOM_GROUPS,
+} from '../src/redstone/index';
+import { REDSTONE_CONTRAPTION_KEYWORDS } from '../src/search/keywords';
+
+/** Try it's area (`AREA_SIZE_X`, `_Y`, `_Z` in `@msm/sim`, which the library may not import). */
+const AREA = [48, 32, 48] as const;
+
+interface Template {
+  size: [number, number, number];
+  palette: string[];
+  blocks: [number, number, number, number][];
+  block_entities?: { pos: [number, number, number]; nbt: string }[];
+}
+
+async function built(id: string, targetIndex = 0): Promise<ContentBundle> {
+  const example = redstoneExamples.find((one) => one.id === id);
+  if (example === undefined) throw new Error(id);
+  const target = builtInTargets[targetIndex]?.target;
+  if (target === undefined) throw new Error('no target');
+  return example.build({ namespace: 'msm_examples', projectName: 'Test', target, values: {} });
+}
+
+function templateOf(bundle: ContentBundle): Template {
+  const templates = bundle.elements.filter((one) => one.kind === 'minecraft:structure_template');
+  expect(templates).toHaveLength(1);
+  return templates[0]?.data as unknown as Template;
+}
+
+function stateAt(template: Template, pos: ShowroomPos): string | undefined {
+  const found = template.blocks.find(([x, y, z]) => x === pos[0] && y === pos[1] && z === pos[2]);
+  return found === undefined ? undefined : template.palette[found[3]];
+}
+
+function parse(state: string): { id: string; properties: Record<string, string> } {
+  const open = state.indexOf('[');
+  const id = open < 0 ? state : state.slice(0, open);
+  const properties: Record<string, string> = {};
+  if (open >= 0) {
+    for (const pair of state.slice(open + 1, -1).split(',')) {
+      const [key, value] = pair.split('=') as [string, string];
+      properties[key] = value;
+    }
+  }
+  return { id, properties };
+}
+
+const inside = (template: Template, pos: ShowroomPos): boolean =>
+  pos.every((value, axis) => value >= 0 && value < (template.size[axis] as number));
+
+describe("the Redstone showroom's contraptions (B905)", () => {
+  it('are 25 structure templates in the groups order, with search words of their own', () => {
+    expect(redstoneExamples.map((one) => one.id)).toEqual(REDSTONE_CONTRAPTION_IDS);
+    expect(REDSTONE_CONTRAPTION_IDS).toHaveLength(25);
+    const groups = REDSTONE_SHOWROOM_GROUPS.map((group) => group.id);
+    const order = redstoneExamples.map((one) => groups.indexOf(one.showroom?.group ?? 'basics'));
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    for (const group of groups) {
+      expect(
+        redstoneExamples.some((one) => one.showroom?.group === group),
+        group,
+      ).toBe(true);
+    }
+    for (const example of redstoneExamples) {
+      expect(example.kind).toBe('minecraft:structure_template');
+      expect(example.category).toBe(REDSTONE_CATEGORY);
+      expect(example.requiresKinds).toContain('minecraft:structure_template');
+      const name = example.id.replace(/^redstone_/, '');
+      expect(REDSTONE_CONTRAPTION_KEYWORDS[name], name).toBeDefined();
+      expect(example.tags).toEqual(expect.arrayContaining(['redstone', 'contraption']));
+      const sentence = example.showroom?.sentence ?? '';
+      expect(sentence.split(/(?<=\.) /).length, example.id).toBeLessThanOrEqual(3);
+      expect(sentence).toMatch(/^[A-Z].*\.$/);
+    }
+    expect(Object.keys(REDSTONE_CONTRAPTION_KEYWORDS)).toEqual(
+      REDSTONE_CONTRAPTION_IDS.map((id) => id.replace(/^redstone_/, '')),
+    );
+    const words = new Set(Object.values(REDSTONE_CONTRAPTION_KEYWORDS).flat());
+    for (const query of [
+      'piston door',
+      't flip flop',
+      'clock',
+      'and gate',
+      'item sorter',
+      'doorbell',
+    ]) {
+      expect(words.has(query), query).toBe(true);
+    }
+    expect(Object.keys(REDSTONE_CONTRAPTION_SOURCES)).toEqual(REDSTONE_CONTRAPTION_IDS);
+    expect(REDSTONE_PLACE_SENSITIVE_IDS).toEqual(['redstone_daylight_lamp']);
+    expect(REDSTONE_CONTRAPTIONS).toHaveLength(25);
+  });
+
+  it('are built from vanilla blocks with the facts’ properties, fit Try it’s area and name blocks in them', async () => {
+    for (const [index, bundle] of builtInTargets.entries()) {
+      const facts = bundle.target.redstone as RedstoneFacts;
+      const families = Object.values(facts.parts);
+      for (const example of redstoneExamples) {
+        const template = templateOf(await built(example.id, index));
+        template.size.forEach((value, axis) => {
+          expect(value, example.id).toBeLessThanOrEqual(AREA[axis] as number);
+        });
+        for (const state of template.palette) {
+          const { id, properties } = parse(state);
+          expect(id, state).toMatch(/^minecraft:[a-z0-9_]+$/);
+          const bare = id.slice('minecraft:'.length);
+          const family = families.find((one) => one.blocks.includes(bare));
+          if (family === undefined) continue;
+          for (const [key, value] of Object.entries(properties)) {
+            // Waterlogging and a chest's halves are not redstone properties.
+            if (key === 'waterlogged' || key === 'type' || key === 'conditional') continue;
+            expect(family.properties[key], `${state} ${key}`).toContain(value);
+          }
+        }
+        const entry = example.showroom;
+        expect(entry, example.id).toBeDefined();
+        if (entry === undefined) continue;
+        for (const part of entry.parts) {
+          expect(inside(template, part.pos), `${example.id} ${part.name}`).toBe(true);
+          expect(stateAt(template, part.pos), `${example.id} ${part.name}`).not.toBe(
+            'minecraft:air',
+          );
+          expect(part.explanation).toMatch(/^[A-Z0-9].*\.$/);
+        }
+        for (const step of entry.steps) {
+          if (!('pos' in step)) continue;
+          expect(inside(template, step.pos), example.id).toBe(true);
+          const usable = /lever|button|pressure_plate|tripwire/;
+          expect(stateAt(template, step.pos), example.id).toMatch(usable);
+        }
+        expect(entry.expect?.length ?? 0, example.id).toBeGreaterThan(0);
+        for (const one of entry.expect ?? []) {
+          expect(inside(template, one.pos), example.id).toBe(true);
+          const state = parse(stateAt(template, one.pos) ?? 'minecraft:air');
+          for (const key of Object.keys(one.state)) {
+            expect(Object.keys(state.properties), `${example.id} ${key}`).toContain(key);
+          }
+        }
+      }
+    }
+  });
+
+  it('starts its containers filled and runs the function its start button brings', async () => {
+    const meter = templateOf(await built('redstone_hopper_meter'));
+    expect(meter.block_entities).toHaveLength(1);
+    expect(meter.block_entities?.[0]?.nbt).toMatch(
+      /^\{Items:\[\{Slot:0b,count:1,id:"minecraft:iron_sword"\}/,
+    );
+    const sorter = templateOf(await built('redstone_item_sorter'));
+    expect(sorter.block_entities?.map((one) => one.pos)).toEqual([
+      [1, 3, 0],
+      [0, 4, 0],
+    ]);
+    for (const [index] of builtInTargets.entries()) {
+      const bundle = await built('redstone_start_button', index);
+      const template = templateOf(bundle);
+      expect(template.block_entities).toHaveLength(1);
+      const entity = template.block_entities?.[0];
+      expect(stateAt(template, entity?.pos as ShowroomPos)).toMatch(/^minecraft:command_block\[/);
+      expect(entity?.nbt).toContain('Command:"function msm_examples:redstone/start_round"');
+      expect(entity?.nbt).toContain('auto:0b');
+      const fn = bundle.elements.find((one) => one.kind === 'minecraft:function');
+      expect(fn?.id).toBe('msm_examples:redstone/start_round');
+      expect((fn?.data as JsonObject | undefined)?.lines).toContain('say The round starts!');
+    }
+  });
+
+  it('labels the daylight lamp, the only contraption that runs differently by place (RL2)', async () => {
+    const lamp = redstoneExamples.find((one) => one.id === 'redstone_daylight_lamp');
+    expect(lamp?.showroom?.sentence).toMatch(/follows the clock/);
+    expect(lamp?.showroom?.steps.filter((step) => step.do === 'set_time')).toHaveLength(2);
+    expect(REDSTONE_CONTRAPTION_SOURCES.redstone_daylight_lamp?.notCompared).toMatch(/RL2/);
+    const xor = redstoneExamples.find((one) => one.id === 'redstone_xor_switch');
+    expect(xor?.showroom?.sentence).toMatch(/starts lit/);
+  });
+});

@@ -220,6 +220,39 @@ export const REDSTONE_SHOWROOM_KEYWORDS: Readonly<Record<string, readonly string
   ],
 };
 
+/**
+ * The words people type for each contraption of the Redstone showroom (B905), by contraption name
+ * (the example id without `redstone_`): they become the example's tags, which the app's search
+ * reads, so "piston door" or "t flip flop" finds the contraption once the showroom is listed.
+ */
+export const REDSTONE_CONTRAPTION_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  lever_and_lamp: ['lever', 'lamp', 'redstone lamp', 'light switch', 'switch'],
+  wire_strength: ['redstone dust', 'wire', 'signal strength', '15 blocks', 'how far'],
+  button_iron_door: ['button', 'iron door', 'door', 'button door'],
+  pressure_plate_door: ['pressure plate', 'plate', 'automatic door', 'door'],
+  torch_inverter: ['redstone torch', 'inverter', 'not gate', 'torch'],
+  repeater_delay_line: ['repeater', 'delay', 'timer', 'redstone tick'],
+  observer_clock: ['observer', 'clock', 'observer clock', 'blinker'],
+  comparator_clock: ['comparator', 'clock', 'comparator clock', 'fast clock'],
+  pulse_lengthener: ['pulse', 'pulse extender', 'longer signal', 'repeater'],
+  rising_edge: ['pulse', 'rising edge', 'monostable', 'one pulse'],
+  and_gate: ['and gate', 'logic gate', 'both levers'],
+  or_gate: ['or gate', 'logic gate', 'either lever'],
+  xor_switch: ['xor', 'xor gate', 'two way switch', 'light switch', 'copper bulb'],
+  memory_latch: ['memory', 'latch', 'locked repeater', 'remember'],
+  toggle: ['toggle', 't flip flop', 'flip flop', 'copper bulb', 'on off button'],
+  piston_door_2x2: ['piston door', '2x2 door', 'hidden door', 'secret door', 'sticky piston'],
+  sticky_piston: ['sticky piston', 'piston', 'push', 'pull'],
+  hopper_meter: ['hopper', 'fill meter', 'comparator', 'chest', 'item counter'],
+  item_sorter: ['item sorter', 'sorter', 'sorting', 'hopper', 'filter'],
+  dropper_and_dispenser: ['dropper', 'dispenser', 'arrow', 'button'],
+  doorbell: ['doorbell', 'note block', 'bell', 'music'],
+  daylight_lamp: ['daylight sensor', 'daylight detector', 'night lamp', 'street light'],
+  combination_lock: ['combination lock', 'code lock', 'password', 'levers'],
+  tripwire_arrow_trap: ['arrow trap', 'tripwire', 'trap', 'string'],
+  start_button: ['start button', 'command block', 'command block button', 'start the round'],
+};
+
 /** Extra words by starter id. */
 export const KEYWORDS: Record<string, string[]> = {
   blank: ['empty', 'nothing', 'from scratch', 'clean'],

@@ -14424,3 +14424,21 @@ Next:
 **Next**
 - B904 draws it: dust strength from `strengthOf`, `movingPistons()`, the Redstone picker group, Pause and Step (the clock has both); a vanilla trapped chest needs a screen before it opens by hand.
 - B909 replays the kept traces and adds R18 as a GameTest; B913 takes quasi-connectivity and sticking.
+## 2026-12-06 — executor — B905 The showroom's contraptions
+
+**What**
+- The Redstone showroom's 25 contraptions as library examples (`packages/plugins/library/src/redstone/`, one file a group, `contraption.ts` the shared builder, `start-function.ts` the start button's function): each a `minecraft:structure_template` example (id `redstone_<name>`, category Redstone) built from the B900 spike's block list on a smooth stone floor, every block a vanilla block with its states as the game placed it, containers filled by `block_entities`, and its `showroom` entry (group, sentence, labelled parts, steps, expectations recorded on the game). Basics 5, Timing 5, Logic 5, Movement 2, Items 3, Sound and light 2, Map makers' parts 3; the flying machine stays dropped (sticking is B913's).
+- `redstone/index.ts`: `REDSTONE_CONTRAPTIONS`, `REDSTONE_CONTRAPTION_IDS`, `REDSTONE_CONTRAPTION_SOURCES` (the spike case, the shift and the build tick of each, for B909), `REDSTONE_PLACE_SENSITIVE_IDS` (the daylight lamp), `REDSTONE_SETTLE_TICKS` (20). `REDSTONE_SHOWROOM_LISTED` stays `false` (B907 flips it): the gallery still has 283 examples, 308 once listed.
+- Search words for each contraption (`REDSTONE_CONTRAPTION_KEYWORDS`, the examples' tags): "piston door", "t flip flop", "clock", "and gate", "item sorter", "doorbell" and more.
+- The mirror: `examples/redstone/<name>/` for all 25 (`mirror.ts`; `UPDATE_GOLDENS=1` once, then clean); `tools/check-project` passes all 25 on both targets with no warning; a row in `examples/README.md`.
+- Tests: `packages/plugins/library/test/redstone-showroom.test.ts` (order, groups, words, facts' properties, sizes within Try it's area, parts and steps on real blocks, the start button's command and function) and `app/test/redstone/showroom-plays.test.ts`: each contraption lowered with the built-in plugins, its `.nbt` read back, placed and settled in the engine, plays its steps to every expectation on both targets, and 24 of 25 match the spike's trace tick for tick (the tripwire on its hooks and dispenser, RL4; the daylight lamp not, RL2); the start button pressed in Try it's own area runs its function.
+
+**Decisions**
+- Templates hold the states blocks are placed in (lamps unlit, pistons drawn in), not the settled ones: settling fires the observers once (RL13), so the XOR bulb ends lit as in the game, and the host runs 20 ticks before the first step.
+- The item sorter's hoppers move in the order they were placed (block entities tick in placement order); a template places bottom up, the spike top down, so its expectations are its rest and end states, and its trace is compared with the blocks placed in the spike's order.
+- `mirror.ts` and `examples/README.md` are outside the owner list: the mirror folders the brief names need the mirror's one mapping.
+
+**Next**
+- B907: show `REDSTONE_CONTRAPTIONS` by group, run `REDSTONE_SETTLE_TICKS` before the first step, label `REDSTONE_PLACE_SENSITIVE_IDS`, flip `REDSTONE_SHOWROOM_LISTED` (the content test's count then adds 25).
+- B909: `REDSTONE_CONTRAPTION_SOURCES` maps each contraption to its spike case; the item sorter's phase depends on placement order.
+- B911: queries "piston door", "t flip flop", "clock", "and gate", "item sorter", "doorbell", "combination lock", "arrow trap", "start button".

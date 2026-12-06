@@ -1,0 +1,65 @@
+{
+  "data": {
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        0,
+        2,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        0,
+        4
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:stone_button[face=floor,facing=north,powered=false]",
+      "minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]",
+      "minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]"
+    ],
+    "size": [
+      2,
+      3,
+      1
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/button_iron_door",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Button and iron door, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: A button gives a short signal: the iron door opens, then shuts by itself a second later. Place it with /place template msm_examples:redstone/button_iron_door ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "data": {
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        4
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1,
+        5
+      ],
+      [
+        0,
+        1,
+        2,
+        1
+      ],
+      [
+        1,
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        1,
+        2,
+        2
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:lever[face=floor,facing=north,powered=false]",
+      "minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]",
+      "minecraft:redstone_lamp[lit=false]",
+      "minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]"
+    ],
+    "size": [
+      3,
+      2,
+      3
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/or_gate",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "OR gate, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: Either lever lights the lamp: two wires meet at it. Place it with /place template msm_examples:redstone/or_gate ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

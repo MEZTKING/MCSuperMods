@@ -1,0 +1,156 @@
+{
+  "data": {
+    "block_entities": [
+      {
+        "nbt": "{Items:[{Slot:0b,count:8,id:\"minecraft:stone\"}],id:\"minecraft:dropper\"}",
+        "pos": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "nbt": "{Items:[{Slot:0b,count:8,id:\"minecraft:arrow\"}],id:\"minecraft:dispenser\"}",
+        "pos": [
+          1,
+          1,
+          2
+        ]
+      }
+    ],
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        4
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        2,
+        5
+      ],
+      [
+        2,
+        1,
+        2,
+        1
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:stone_button[face=floor,facing=north,powered=false]",
+      "minecraft:dropper[facing=east,triggered=false]",
+      "minecraft:chest[facing=north,type=single,waterlogged=false]",
+      "minecraft:dispenser[facing=east,triggered=false]"
+    ],
+    "size": [
+      3,
+      2,
+      3
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/dropper_and_dispenser",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Dropper and dispenser, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: On a button press the dropper puts one stone into the chest and the dispenser shoots an arrow. Place it with /place template msm_examples:redstone/dropper_and_dispenser ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

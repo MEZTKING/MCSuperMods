@@ -18,6 +18,7 @@ import {
   libraryExamples,
   popularExamples,
   popularFolder,
+  redstoneExamples,
   rulesBehaviourExamples,
   rulesKindExamples,
   STARTERS_CATEGORY,
@@ -149,7 +150,9 @@ const single = (folder: string, example: ExampleProject): LibraryMirrorProject =
 /**
  * Every project folder of the `examples/` mirror, in a fixed order: the five group folders,
  * then the popular ideas, worlds, games (the game flows' examples, then the game types'
- * examples, which have their starters' ids), flow examples and mirrored starters.
+ * examples, which have their starters' ids), the Redstone showroom's contraptions (B905,
+ * mirrored while the showroom is still unlisted, so each is checked as a project), flow examples
+ * and mirrored starters.
  *
  * @throws Error When a mirrored starter id names no starter.
  */
@@ -204,6 +207,9 @@ export function libraryMirror(): LibraryMirrorProject[] {
     ...libraryExamples
       .filter((example) => gameTypes.has(example.id))
       .map((example) => single(`games/${example.id}`, example)),
+    ...redstoneExamples.map((example) =>
+      single(`redstone/${example.id.replace(/^redstone_/, '')}`, example),
+    ),
     ...flowExamples.map((example) =>
       single(`flows/${example.id.slice(FLOW_EXAMPLE_PREFIX.length)}`, example),
     ),

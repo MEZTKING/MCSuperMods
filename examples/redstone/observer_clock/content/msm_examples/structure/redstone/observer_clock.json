@@ -1,0 +1,77 @@
+{
+  "data": {
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        4
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:redstone_lamp[lit=false]",
+      "minecraft:observer[facing=east,powered=false]",
+      "minecraft:observer[facing=west,powered=false]"
+    ],
+    "size": [
+      4,
+      2,
+      1
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/observer_clock",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Observer clock, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: Two observers face each other: each one's flash is a change the other sees, so they flash for ever and keep both lamps lit. Place it with /place template msm_examples:redstone/observer_clock ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "data": {
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        4
+      ],
+      [
+        3,
+        1,
+        0,
+        5
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:lever[face=wall,facing=west,powered=false]",
+      "minecraft:stone",
+      "minecraft:redstone_wall_torch[facing=east,lit=true]",
+      "minecraft:redstone_lamp[lit=false]"
+    ],
+    "size": [
+      4,
+      2,
+      1
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/torch_inverter",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The torch that says no, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: A redstone torch is on unless its block is powered: the lever powers the stone, the torch goes out and the lamp with it. Place it with /place template msm_examples:redstone/torch_inverter ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}

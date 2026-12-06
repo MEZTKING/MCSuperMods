@@ -1,0 +1,138 @@
+{
+  "data": {
+    "blocks": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        0,
+        4
+      ],
+      [
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        5
+      ],
+      [
+        2,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        1
+      ],
+      [
+        1,
+        1,
+        2,
+        2
+      ],
+      [
+        2,
+        1,
+        2,
+        1
+      ]
+    ],
+    "palette": [
+      "minecraft:smooth_stone",
+      "minecraft:air",
+      "minecraft:lever[face=floor,facing=north,powered=false]",
+      "minecraft:repeater[delay=1,facing=west,locked=false,powered=false]",
+      "minecraft:redstone_lamp[lit=false]",
+      "minecraft:repeater[delay=1,facing=south,locked=false,powered=false]"
+    ],
+    "size": [
+      3,
+      2,
+      3
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:redstone/memory_latch",
+  "kind": "minecraft:structure_template",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Memory, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: While the side repeater is on, the front repeater is locked and keeps what it had, whatever its lever does. Place it with /place template msm_examples:redstone/memory_latch ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.",
+    "tags": [
+      "example",
+      "redstone"
+    ]
+  }
+}
