@@ -27,7 +27,11 @@ import { usePlain } from '../plain';
 import { IdField, NumberField } from '../structures/pickers';
 import { chanceOfPercent, elementsOf, idWords, type Pos, percentOf, posOf } from './games-model';
 
-/** A block position as three whole numbers, committed together. */
+/**
+ * A block position as three whole numbers, committed together. The legend names the place once;
+ * each box is named by its axis alone, so a screen reader reads "Spawn, X" and not the place's name
+ * again with every box (B890).
+ */
 export function PosField(props: {
   label: string;
   value: Json | undefined;
@@ -38,7 +42,7 @@ export function PosField(props: {
   const pos = posOf(props.value, props.fallback);
   const axis = (at: 0 | 1 | 2, name: string) => (
     <NumberField
-      label={`${props.label}: ${name}`}
+      label={name}
       value={pos[at]}
       integer
       testId={`${props.testId}-${name.toLowerCase()}`}

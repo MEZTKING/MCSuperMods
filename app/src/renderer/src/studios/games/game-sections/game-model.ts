@@ -701,10 +701,16 @@ export function heartsHelp(otherDeaths: string): string {
     : 'Only kills by another player count; falling or lava takes a heart away without giving it to anyone.';
 }
 
-/** Words for an item id ("netherite_scrap" reads "netherite scrap"). */
+/** Words of item ids written in capitals ("tnt" reads "TNT", B890). */
+const CAPITAL_WORDS: Readonly<Record<string, string>> = Object.freeze({ tnt: 'TNT' });
+
+/** Words for an item id ("netherite_scrap" reads "netherite scrap", "tnt" reads "TNT"). */
 export function itemWords(id: string): string {
   const path = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id;
-  return (path.split('/').pop() ?? path).replaceAll('_', ' ');
+  return (path.split('/').pop() ?? path)
+    .split('_')
+    .map((word) => CAPITAL_WORDS[word] ?? word)
+    .join(' ');
 }
 
 const plural = (words: string, count: number): string => {

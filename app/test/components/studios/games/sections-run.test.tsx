@@ -34,6 +34,7 @@ import {
 import { onFloor, topFloor } from '../../../../src/renderer/src/gamehub/rounds/tnt-run';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
 import { runnersOn } from '../../../../src/renderer/src/studios/games/game-sections/CheckpointsSection';
+import { itemWords } from '../../../../src/renderer/src/studios/games/game-sections/game-model';
 import {
   WIN_LABELS,
   winChoices,
@@ -44,6 +45,7 @@ import {
   playRound,
   roundElements,
 } from '../../../../src/renderer/src/studios/games/game-sections/round-play';
+import { sideWords } from '../../../../src/renderer/src/studios/games/game-sections/SecretRolesSection';
 import {
   delayWords,
   redBehind,
@@ -143,7 +145,7 @@ describe('the three types in the Game Studio', () => {
     expect(cells('gone').length).toBe(0);
     expect(within(map()).getByTestId('game-vanishing-floor-runner')).toBeTruthy();
     expect(screen.getByTestId('game-vanishing-floor-words').textContent).toBe(
-      'Every block of tnt a player steps on turns red at once and is gone 6 ticks (0.3 seconds) later, so a player who stops falls through. 3 floors: a player who falls through one lands on the next.',
+      'Every block of TNT a player steps on turns red at once and is gone 6 ticks (0.3 seconds) later, so a player who stops falls through. 3 floors: a player who falls through one lands on the next.',
     );
     change('game-vanishing-floor-delay', '20');
     expect(mechanic(data(), 'vanishing_floor').delay_ticks).toBe(20);
@@ -252,6 +254,41 @@ describe('the three types in the Game Studio', () => {
     expect(screen.getByTestId('game-secret-roles-words').textContent).toContain(
       'a death message can give a role away',
     );
+  });
+
+  it('B890: no tool under a vanishing floor; the open roles win together; TNT in capitals; a place read once', async () => {
+    renderProject(tnt());
+    await find('game-studio');
+    // TNT run's floor is only the vanishing floors' rebuild: players get no tool, none is offered.
+    expect(screen.queryByTestId('game-floor-tool')).toBeNull();
+    expect(screen.getByTestId('game-floor-tool-words').textContent).toBe(
+      'Players get no tool: the floor disappears under their feet by itself, and this floor is what is built again for every round.',
+    );
+    expect(itemWords('minecraft:tnt')).toBe('TNT');
+    expect(itemWords('minecraft:tnt_minecart')).toBe('TNT minecart');
+    expect(itemWords('minecraft:netherite_scrap')).toBe('netherite scrap');
+    // A place: the legend names it once, each box only its axis.
+    const place = screen.getAllByTestId('game-floor-from')[0] as HTMLElement;
+    expect(place.tagName).toBe('FIELDSET');
+    expect(
+      within(place)
+        .getAllByRole('spinbutton')
+        .map((box) => box.getAttribute('aria-label')),
+    ).toEqual(['X', 'Y', 'Z']);
+    cleanup();
+    renderProject(starterProject('spleef', bundle.target));
+    await find('game-studio');
+    // A floor broken by hand still offers its tool.
+    expect(screen.getByTestId('game-floor-tool')).toBeTruthy();
+    cleanup();
+    renderProject(murder());
+    await find('game-studio');
+    expect(screen.getByTestId('game-secret-roles-side').textContent).toBe(
+      'Detective and Innocent play on one side: when one of them wins, they all win, even those already out of the round.',
+    );
+    fireEvent.click(screen.getByTestId('game-secret-roles-secret-detective'));
+    expect(screen.queryByTestId('game-secret-roles-side')).toBeNull();
+    expect(sideWords(['A', 'B', 'C'])).toContain('A, B and C play on one side');
   });
 
   it.each([

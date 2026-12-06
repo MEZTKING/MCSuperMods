@@ -26,6 +26,18 @@ const AT_DEATH_LABELS: Readonly<Record<string, string>> = Object.freeze({
   clear: 'Are cleared',
 });
 
+/**
+ * The sentence for the roles that are not secret, which win together (`winningSide` of the
+ * lowering, B753): "Detective and Innocent play on one side: …".
+ */
+export function sideWords(openNames: readonly string[]): string {
+  const names =
+    openNames.length < 2
+      ? (openNames[0] ?? '')
+      : `${openNames.slice(0, -1).join(', ')} and ${openNames.at(-1)}`;
+  return `${names} play on one side: when one of them wins, they all win, even those already out of the round.`;
+}
+
 /** **Secret roles**. */
 export function SecretRolesSection(props: MechanicProps) {
   const data = props.mechanic.data;
@@ -59,6 +71,8 @@ export function SecretRolesSection(props: MechanicProps) {
       roles.map((one) => one.id).filter((id) => (id === role ? on : secret.includes(id))),
     );
   const secretNames = roles.filter((role) => secret.includes(role.id)).map((role) => role.name);
+  // The lowering's `winningSide` (B753): the open roles are one side and win together.
+  const openNames = roles.filter((role) => !secret.includes(role.id)).map((role) => role.name);
   return (
     <Section
       title="Secret roles"
@@ -184,6 +198,11 @@ export function SecretRolesSection(props: MechanicProps) {
             : 'Death and advancement messages stay on, and a death message can give a role away.'}
           {atDeath === 'keep' ? ' Nobody drops anything when they die.' : ''}
         </p>
+        {secretNames.length > 0 && openNames.length >= 2 && (
+          <p className="text-xs" data-testid="game-secret-roles-side">
+            {sideWords(openNames)}
+          </p>
+        )}
       </div>
     </Section>
   );

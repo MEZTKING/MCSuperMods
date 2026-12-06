@@ -1,7 +1,8 @@
 /**
  * **The floor** (B732; the `floor` mechanic): the area that is the floor, its block and the tool
  * that breaks it; whether broken blocks drop, a building to rebuild it from and the corners MSM
- * copies from the area in More options.
+ * copies from the area in More options. Under a vanishing floor (B747: TNT run) the floor is only
+ * their rebuild and players get no tool, so none is offered (B890).
  *
  * @packageDocumentation
  */
@@ -20,6 +21,7 @@ import {
   PlaceField,
   TakeOut,
 } from './fields';
+import { mechanicsOf } from './game-model';
 
 const F = 'mechanics[floor]';
 
@@ -29,6 +31,8 @@ export function FloorSection(props: MechanicProps) {
   const set = mechanicSetter(props);
   const { studio } = props.parts;
   const at = ['mechanics', props.mechanic.index] as const;
+  // The lowering's `rebuildsVanishingFloor`: with a vanishing floor nothing is broken by hand.
+  const toolless = mechanicsOf(props.parts.game).some((one) => one.type === 'vanishing_floor');
   return (
     <Section
       title="The floor"
@@ -100,20 +104,32 @@ export function FloorSection(props: MechanicProps) {
             onChange={(value) => set(['block'], value ?? 'minecraft:snow_block')}
           />
         </At>
-        <At field={`${F}.tool`} pointer={mechanicPointer(props, ['tool'])}>
-          <ItemField
-            parts={props.parts}
-            label="Broken with"
-            value={data.tool}
-            testId="game-floor-tool"
-            onChange={(value) => set(['tool'], value ?? 'minecraft:diamond_shovel')}
-          />
-        </At>
+        {toolless ? null : (
+          <At field={`${F}.tool`} pointer={mechanicPointer(props, ['tool'])}>
+            <ItemField
+              parts={props.parts}
+              label="Broken with"
+              value={data.tool}
+              testId="game-floor-tool"
+              onChange={(value) => set(['tool'], value ?? 'minecraft:diamond_shovel')}
+            />
+          </At>
+        )}
       </div>
-      <p className="text-muted text-xs">
-        Players get the tool and can break only the floor’s block with it. A fast tool breaks a
-        block at once.
-      </p>
+      {toolless ? (
+        // The tool's place says why there is none (a tool set by hand is not given either).
+        <At field={`${F}.tool`} pointer={mechanicPointer(props, ['tool'])}>
+          <p className="text-muted text-xs" data-testid="game-floor-tool-words">
+            Players get no tool: the floor disappears under their feet by itself, and this floor is
+            what is built again for every round.
+          </p>
+        </At>
+      ) : (
+        <p className="text-muted text-xs" data-testid="game-floor-tool-words">
+          Players get the tool and can break only the floor’s block with it. A fast tool breaks a
+          block at once.
+        </p>
+      )}
     </Section>
   );
 }
