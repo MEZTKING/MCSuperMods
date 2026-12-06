@@ -15054,3 +15054,17 @@ the sim would close `item_frame_reading`.
 - A project command's function shows `[FeedbackForwardingSender]` in `say` (added at B783's merge): no API names the quiet sender; left as it is.
 - Lifesteal on a plain Paper server: the data pack's 5-second keep-out is 100 game ticks, and a lagging server catches ticks up, so it ended in about a second in one run; `real_time_ban` counts real seconds, which is its point.
 - Kept-out with two players: the last player with hearts wins at once and the round's reset clears the tag before the runtime sees it, so the ban needs three or more players (as the game does: the round is over anyway).
+
+## 2026-12-06 — executor — B791 e2e: the Paper path
+
+**What**
+- `app/e2e/paper-path.spec.ts` (the 74th spec file): a brand-new install, Home's Game and map Studio, Spleef in a new mod; **Keep blocks safe** turned on under More options of **Players and rounds** and saved as `on_paper: { protect_blocks: true }`; Test and share's row reads "Works on Paper servers."; its button opens the card **What your server gets** (no refusals, the extra "blocks are broken and placed only where the game allows it.", where the file goes with its name); **Export…** saves `<mod id>-<version>-paper.jar` through `MSM_E2E_OUT_DIR`, and the jar holds `paper-plugin.yml` (`name` the mod id and the file name's start, `api-version` the target's `paper.apiVersion`, `main` the runtime's class), `msm_pack/pack.mcmeta` and the game's data under `msm_pack/data/<ns>/`, `msm/paper/index.json` naming the mod and the game's file, the one `msm/<ns>/paper/*.json` with `protect_blocks`, and the runtime's class. A simple block added from More > Add from the full list turns the row into "<name> needs MSM's Fabric mod, so it cannot go into a Paper plugin.", the card lists it by its display name with no export button, and nothing more is written.
+- `app/CLAUDE.md`: the count (74), the spec's line, and a line on the Paper export (`paperPluginPreview`, `buildPaperPlugin`, `exportPaperPlugin`, `ExportPaperDialog.tsx`, `PaperSettings.tsx`). Root `CLAUDE.md`: 74 e2e spec files.
+- Checked: `engine-paper` `./gradlew build` (JDK 25; `msm_paper-1.5.20+mc26.3.jar`), `pnpm --filter @msm/app build`, `xvfb-run -a pnpm e2e paper-path --retries 0` three times in a row green with the real jar (10.1 s, 11.0 s, 10.1 s), once green with the stand-in (the built jars moved away), `pnpm lint`, `pnpm typecheck`.
+
+**Decisions**
+- The Paper runtime reaches the app through `MSM_E2E_RUNTIME_DIR` (the same folder rule as the Fabric runtime; the two name patterns never match each other's jars): the spec copies `engine-paper/build/libs/msm_paper-*+mc<mc>.jar` there when it has been built, otherwise writes a stand-in named as Gradle names it (the runtime's class path and a `paper-plugin.yml` the exporter must leave out). CI's `ci` job builds no Java and its e2e step runs on the stand-in, as the Fabric runtime's e2e stand-ins do; no CI step was added.
+- Spleef rather than Bed Wars: its one Paper setting gives one game file and one extra line to check.
+
+**Next**
+- Orchestrator: B791's guide, golden queries, AI helper lines and changelog are the docs executor's.
