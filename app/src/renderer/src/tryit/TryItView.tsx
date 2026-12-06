@@ -42,6 +42,7 @@ import {
   type BlockState,
   blockIdOf,
   type GamesGroundMade,
+  type GamesProject,
   type GroundBlocks,
   type GroundKind,
   type PointedAt,
@@ -439,7 +440,9 @@ export default function TryItView(props: TryItViewProps) {
   // B642: the assembly view's Walk in it: the building at once, or the picker on it first when
   // the area has something to lose.
   const [requestedBuilding, setRequestedBuilding] = useState<string | undefined>(undefined);
-  const applyRef = useRef<((choice: GroundChoice) => Promise<void>) | null>(null);
+  const applyRef = useRef<((choice: GroundChoice, games?: GamesProject) => Promise<void>) | null>(
+    null,
+  );
   useEffect(() => {
     if (groundRequest === null || area === null) return;
     useTryItStore.getState().clearGroundRequest();
@@ -448,19 +451,26 @@ export default function TryItView(props: TryItViewProps) {
       setGroundsOpen(groundRequest.kind);
       return;
     }
-    if (area.hasChanges) {
-      setRequestedBuilding(`jigsaw:${groundRequest.structure}`);
+    // B911: a plain building (the showroom's See it in Try it, or a contraption's own building
+    // while its example is shown, which is loaded at once: the example is already on show).
+    const building = groundRequest.kind === 'building';
+    if (area.hasChanges && !(building && groundRequest.games !== undefined)) {
+      setRequestedBuilding(
+        building ? groundRequest.structure : `jigsaw:${groundRequest.structure}`,
+      );
       setGroundsOpen('structure');
       return;
     }
-    const choice: GroundChoice = {
-      kind: 'structure',
-      structure: groundRequest.structure,
-      jigsaw: true,
-      seed: groundRequest.seed,
-    };
+    const choice: GroundChoice = building
+      ? { kind: 'structure', structure: groundRequest.structure }
+      : {
+          kind: 'structure',
+          structure: groundRequest.structure,
+          jigsaw: true,
+          seed: groundRequest.seed,
+        };
     applyRef
-      .current?.(choice)
+      .current?.(choice, building ? groundRequest.games : undefined)
       .catch((failure: unknown) =>
         setError(failure instanceof Error ? failure.message : String(failure)),
       );
@@ -977,6 +987,8 @@ export default function TryItView(props: TryItViewProps) {
   const applyGround = async (
     choice: GroundChoice,
     progress: (text: string) => void = () => {},
+    // B911: an example's games side (a contraption shown in the mod's place); else the mod's.
+    gamesOverride?: GamesProject,
   ): Promise<void> => {
     if (area === null) throw new Error('The test area is not ready yet.');
     if (choice.kind === 'generated') {
@@ -990,7 +1002,7 @@ export default function TryItView(props: TryItViewProps) {
     if (choice.kind === 'void' || choice.kind === 'structure') {
       // The games grounds (B558): the plan sets the area's corner and the mock first join.
       progress('Making the ground…');
-      const games = gamesProjectOf(project);
+      const games = gamesOverride ?? gamesProjectOf(project);
       const made =
         choice.kind === 'structure' && choice.jigsaw === true
           ? await assembledChoice(choice, progress)
@@ -1030,7 +1042,7 @@ export default function TryItView(props: TryItViewProps) {
     wrapperRef.current?.focus({ preventScroll: true });
   };
 
-  applyRef.current = (choice) => applyGround(choice);
+  applyRef.current = (choice, games) => applyGround(choice, undefined, games);
 
   const choose = async (thing: TryItThing): Promise<void> => {
     if (thing.kind === 'prop' || thing.kind === 'redstone') await loadVanillaStates([thing.id]);
@@ -1164,7 +1176,11 @@ export default function TryItView(props: TryItViewProps) {
         >
           <strong data-testid="tryit-example-name">{example.name}</strong>
           <span data-testid="tryit-example-words">
-            This is the example. <b>Make this</b> to change it.
+            {example.words ?? (
+              <>
+                This is the example. <b>Make this</b> to change it.
+              </>
+            )}
           </span>
           <span className="ml-auto" />
           <Button

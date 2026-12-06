@@ -61,6 +61,20 @@ export type GroundRequest =
       readonly seed: string;
       /** No world to cut land from (kept so every request reads `sourceKey`). */
       readonly sourceKey: null;
+    }
+  | {
+      /**
+       * B911: one plain building (a structure template) as the ground, with or without a game:
+       * the showroom's **See it in Try it** on the mod's building, or (with `games`) a
+       * contraption's own building while its example is shown (**Open in Try it**).
+       */
+      readonly kind: 'building';
+      /** The structure template's id. */
+      readonly structure: string;
+      /** The example's games side holding the building; absent: the mod's own. */
+      readonly games?: GamesProject;
+      /** No world to cut land from. */
+      readonly sourceKey: null;
     };
 
 // --- B742: what a Studio asks Try it to play once the area is ready (`play-request.ts`). ---
@@ -86,6 +100,8 @@ export interface ExampleSource {
   readonly exampleId: string;
   /** The example's name, as the banner says it. */
   readonly name: string;
+  /** B911: the banner's sentence in place of "This is the example. Make this to change it." */
+  readonly words?: string;
   /** Builds and lowers the example off the mod: its files, target, game id and games side. */
   load(): Promise<LoadedExample>;
 }
@@ -94,8 +110,10 @@ export interface ExampleSource {
 export interface LoadedExample {
   readonly files: SimFiles;
   readonly target: Target;
-  /** The example's game (its round is the one played). */
-  readonly gameId: string;
+  /** The example's game (its round is the one played); `null` for a building without one (B911). */
+  readonly gameId: string | null;
+  /** B911: the building shown as the ground when the example has no game (a contraption). */
+  readonly buildingId?: string;
   /** The example's games elements and structure templates. */
   readonly games: GamesProject;
 }
@@ -105,6 +123,8 @@ export interface ShownExample {
   readonly starterId: string;
   readonly exampleId: string;
   readonly name: string;
+  /** B911: the banner's own sentence, when the source gives one. */
+  readonly words?: string;
 }
 
 /** The Try it store's shape. */
@@ -136,6 +156,8 @@ export interface TryItState {
   walkIn(sourceKey: string | null): void;
   /** Opens the view and loads a jigsaw structure's assembly as the ground (B642). */
   walkInAssembled(structure: string, seed: string): void;
+  /** B911: opens the view on one plain building as the ground (`games`: an example's). */
+  tryBuilding(structure: string, games?: GamesProject): void;
   /** Forgets the request once the view has opened its picker. */
   clearGroundRequest(): void;
   close(): void;
@@ -181,6 +203,17 @@ export const useTryItStore = create<TryItState>((set, get) => ({
   },
   walkInAssembled(structure, seed) {
     set({ open: true, groundRequest: { kind: 'assembled', structure, seed, sourceKey: null } });
+  },
+  tryBuilding(structure, games) {
+    set({
+      open: true,
+      groundRequest: {
+        kind: 'building',
+        structure,
+        ...(games === undefined ? {} : { games }),
+        sourceKey: null,
+      },
+    });
   },
   clearGroundRequest() {
     set({ groundRequest: null });
@@ -233,6 +266,7 @@ export const useTryItStore = create<TryItState>((set, get) => ({
             starterId: playRequest.source.starterId,
             exampleId: playRequest.source.exampleId,
             name: playRequest.source.name,
+            ...(playRequest.source.words === undefined ? {} : { words: playRequest.source.words }),
           }
         : null;
     set({ open: true, playRequest, example });

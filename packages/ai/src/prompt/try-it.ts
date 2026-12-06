@@ -79,7 +79,27 @@ export const TRY_IT_PROMPT_LABELS = Object.freeze({
   runEveryTime: 'Run every time',
 });
 
+/**
+ * The redstone labels (B911, ADR 0138): Try it's picker group (`REDSTONE_GROUP_TITLE`), the
+ * structure preview's button, the showroom's title (`SHOWROOM_TITLE`, Help's entry) and the
+ * cards' button.
+ */
+export const TRY_IT_PROMPT_REDSTONE = Object.freeze({
+  group: 'Redstone',
+  run: 'Run its redstone',
+  showroom: 'Redstone showroom',
+  put: 'Put it in a building',
+});
+
 const L = TRY_IT_PROMPT_LABELS;
 const A = TRY_IT_PROMPT_AREA;
 
-export const TRY_IT = `- Try it (the "${L.button}" button in the toolbar, or F6) is a small test area inside the app, ${A.x} by ${A.z} blocks and ${A.y} high, run by MSM's own simulation, not Minecraft, on the grounds ${quoted(TRY_IT_PROMPT_GROUNDS)}. It shows roughly how things look and behave. Its ${countWord(TRY_IT_PROMPT_TOOLS.length)} tools are ${quoted(TRY_IT_PROMPT_TOOLS)}: plants grow only with its Grow tool, one bone meal at a time, Power only switches a block's powered or lit look, and its Lightning tool only scrapes blocks that age. "${L.log}" lists what the rules, events, scripts and commands did, and what only the game can do as "${L.onlyInMinecraft}". Its chat box (T, or /) runs the project's commands and of the game's own ${list(TRY_IT_PROMPT_COMMANDS)} (any other command or form is said by name), and it runs the project's functions with macros, the "#minecraft:load" tag at the start and after an edit or "Clear the area", the "#minecraft:tick" tag and schedules, at most ${TRY_IT_PROMPT_TICK_COMMANDS} commands a tick, in one Overworld with a clear sky and the player's health and hunger fixed; an event's run_function action, so also a plain rule's run_function step, runs the project's function as the event's player, else its mob. It cannot prove a behaviour: mobs only wander (no health, attacks or drops), walking is approximate, redstone, survival, loot, light, flowing liquids and other dimensions are not there, world generation only on "My world generation" (above), Minecraft's own sounds are only named, and scripts and logic rules run in a sandbox where whatever needs the game is only said (a call over ${TRY_IT_PROMPT_SCRIPT_SECONDS} seconds is stopped; a rule's chance follows "${L.runEveryTime}" or a seeded roll). Never tell a user that Try it proved, tested or confirmed a behaviour. Say what it showed, and that the real check is "${L.play}".`;
+export const TRY_IT = `- Try it (the "${L.button}" button, or F6) is a small test area in the app, ${A.x} by ${A.z} blocks and ${A.y} high, run by MSM's own simulation, not Minecraft, on the grounds ${quoted(TRY_IT_PROMPT_GROUNDS)}. It shows roughly how things look and behave. Its ${countWord(TRY_IT_PROMPT_TOOLS.length)} tools are ${quoted(TRY_IT_PROMPT_TOOLS)}: plants grow only with its Grow tool, one bone meal at a time, Power only switches a block's powered or lit look, and its Lightning tool only scrapes blocks that age. "${L.log}" lists what the rules, events, scripts and commands did, and what only the game can do as "${L.onlyInMinecraft}". Its chat box (T, or /) runs the project's commands and of the game's own ${list(TRY_IT_PROMPT_COMMANDS)} (any other command or form is said by name), and it runs the project's functions with macros, the "#minecraft:load" tag at the start and after an edit or "Clear the area", the "#minecraft:tick" tag and schedules, at most ${TRY_IT_PROMPT_TICK_COMMANDS} commands a tick, in one Overworld with a clear sky and the player's health and hunger fixed; an event's run_function action (and a rule's run_function step) runs the function as the event's player, else its mob. It cannot prove a behaviour: mobs only wander (no health, attacks or drops), walking is approximate, survival, loot, light, flowing liquids and other dimensions are not there, world generation only on "My world generation" (above), Minecraft's own sounds are only named, and scripts and logic rules run in a sandbox where whatever needs the game is only said (a call over ${TRY_IT_PROMPT_SCRIPT_SECONDS} seconds is stopped; a rule's chance follows "${L.runEveryTime}" or a seeded roll). Never tell a user that Try it proved, tested or confirmed a behaviour. Say what it showed, and that the real check is "${L.play}".`;
+
+const R = TRY_IT_PROMPT_REDSTONE;
+
+/**
+ * Redstone (B911): where it runs in the app and the showroom's contraptions, which are library
+ * examples (`ExampleProject.showroom`) the helper finds with search_library.
+ */
+export const REDSTONE = `- Redstone runs, about right, in Try it (its "${R.group}" group) and in a building's Preview ("${R.run}"). Help's "${R.showroom}" holds working contraptions: library examples search_library finds; "${R.put}" puts one in one of the mod's buildings.`;

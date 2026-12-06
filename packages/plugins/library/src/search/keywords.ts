@@ -460,6 +460,7 @@ export const KEYWORDS: Record<string, string[]> = {
   // The game flows (ADR 0117 D2; B557).
   skyblock: [
     'skyblock',
+    'skyblock game',
     'sky block',
     'void',
     'island',

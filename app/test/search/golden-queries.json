@@ -2638,7 +2638,8 @@
       "mode": "easy",
       "expect": "starter:duels",
       "top3": ["example:duels"],
-      "needs": "The Duels starter's library words outrank the One block entry (packages/plugins/library search entries): the engine reads \"one\" as One block's title word, so the starter is third today.",
+      "same": ["entry:msm.library:duel"],
+      "needs": "The Duels starter's library words outrank the One block entry (packages/plugins/library search entries): the engine reads \"one\" as One block's title word, so One block is first; B911's door Duels (counted as the starter) is second today.",
       "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
     },
     {
@@ -2646,9 +2647,9 @@
       "class": "behaviour",
       "mode": "easy",
       "expect": "starter:duels",
+      "same": ["entry:msm.library:duel"],
       "top3": ["template:msm_games_kit_empty"],
-      "needs": "The Duels starter's \"choose a kit\" outranking the main lobby example's \"choose\" (the library's example words): the example is first today and the starter second.",
-      "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+      "reason": "B911: the library's door Duels (packages/plugins/library search entries, words \"one on one\" and \"choose a kit\") opens the Duels starter, so it counts as the expected result and comes first; `needs` is gone. B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
     },
     {
       "q": "prison",
@@ -2699,7 +2700,7 @@
       "mode": "easy",
       "expect": "flow:skyblock",
       "same": ["entry:msm.library:skyblock"],
-      "needs": "The Skyblock flow outranking Sky islands and Sky battles on \"game\" (the library's flow words): Skyblock is third today.",
+      "needs": "The Skyblock flow outranking Sky islands on \"game\" (the library's flow words): B911 gave Skyblock the words \"skyblock game\" and it moved from third to second, behind Sky islands.",
       "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
     },
     {
@@ -2831,6 +2832,186 @@
       "mode": "very-easy",
       "expect": "guide:game-studio#what-a-round-puts-back",
       "reason": "B893 (ADR 0132 batch 3; the notes of B881 to B891): the last six game types, the main lobby and what a round puts back are found by the words people use."
+    },
+    {
+      "q": "piston door",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "example:redstone_piston_door_2x2",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "t flip flop",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "example:redstone_toggle",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "and gate",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_and_gate",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "item sorter",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_item_sorter",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "doorbell",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "example:redstone_doorbell",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "combination lock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_combination_lock",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "arrow trap",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_tripwire_arrow_trap",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "start button",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_start_button",
+      "top3": ["guide:redstone#a-button-that-starts-the-round"],
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "repeater delay",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "example:redstone_repeater_delay_line",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "hidden door",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "example:redstone_piston_door_2x2",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "secret door",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "example:redstone_piston_door_2x2",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "xor gate",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_xor_switch",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "daylight sensor",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_daylight_lamp",
+      "top3": ["vanilla:thing:daylight_detector"],
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "observer clock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_observer_clock",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "lever and lamp",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "example:redstone_lever_and_lamp",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "signal strength",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "example:redstone_wire_strength",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "redstone showroom",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:redstoneShowroom",
+      "same": ["guide:redstone#the-redstone-showroom"],
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "learn redstone",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "command:redstoneShowroom",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "how does redstone work",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:redstone#redstone",
+      "top3": ["command:redstoneShowroom"],
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "redstone guide",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:redstone#redstone",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "redstone in my map",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:redstone#redstone-in-your-map",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "run redstone in a building",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:redstone#run-its-redstone",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "put it in a building",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:redstone#put-it-in-a-building",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "redstone in try it",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:redstone#redstone-in-try-it",
+      "same": ["guide:try-it#redstone"],
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
+    },
+    {
+      "q": "works differently by place",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "guide:redstone#what-works-differently-in-minecraft",
+      "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
     }
   ]
 }

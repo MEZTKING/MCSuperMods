@@ -78,6 +78,8 @@ export interface ToolbarProps {
   shareDisabledReason?: string | null;
   /** Help > Your first mod. */
   onFirstMod?(): void;
+  /** Help > Redstone showroom… (ADR 0138; B911); hidden without it. */
+  onRedstoneShowroom?(): void;
   /** Help > What's new. */
   onWhatsNew?(): void;
   /** Help > Guide…, the user guide read in the app (ADR 0124 D14); hidden without it. */
@@ -1110,6 +1112,16 @@ export function Toolbar(props: ToolbarProps) {
             onSelect: props.onExamples,
           }}
         />
+        {props.onRedstoneShowroom !== undefined && (
+          <Entry
+            entry={{
+              label: 'Redstone showroom…',
+              testId: 'toolbar-help-redstone-showroom',
+              reason: null,
+              onSelect: props.onRedstoneShowroom,
+            }}
+          />
+        )}
         <Entry
           entry={{
             label: 'What’s new…',

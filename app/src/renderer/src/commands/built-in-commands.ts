@@ -10,6 +10,7 @@
 
 import type { Element, Project, Reference } from '@msm/core';
 import type { Command } from '@msm/plugin-api';
+import { REDSTONE_SHOWROOM_KEYWORDS } from '@msm/plugin-library';
 import type { PaletteCommand } from '../components/CommandPalette';
 import { PLAY_WITH_FRIENDS_SEARCH } from '../components/instances/server-words';
 import { GAME_TYPES } from '../gamehub/catalogue-model';
@@ -82,6 +83,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'gameHubTestShare',
   // Play with friends (ADR 0133; B769, in the palette by B735).
   'playWithFriends',
+  // The Redstone showroom (ADR 0138, ADR 0132 D13; B907 built it, B911 put it in the palette).
+  'redstoneShowroom',
   // ADR 0124 D10: last, so the palette's empty list keeps its order.
   'searchEverything',
 ] as const;
@@ -531,6 +534,12 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: PLAY_WITH_FRIENDS_SEARCH.title,
     sentence: PLAY_WITH_FRIENDS_SEARCH.sentence,
     words: PLAY_WITH_FRIENDS_SEARCH.words,
+  },
+  redstoneShowroom: {
+    title: 'Redstone showroom…',
+    sentence:
+      'See how redstone works: levers, doors, clocks, logic and traps that run, to put in your buildings.',
+    words: REDSTONE_SHOWROOM_KEYWORDS['redstone-showroom'] ?? [],
   },
   searchEverything: {
     title: 'Search everything…',

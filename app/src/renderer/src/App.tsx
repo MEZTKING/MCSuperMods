@@ -201,6 +201,7 @@ import { builtInPlugins } from './plugins/built-in';
 import type { ExternalPluginState } from './plugins/external-plugins';
 import type { PluginRegistry } from './plugins/registry';
 import { PreviewPanel, type VanillaAssetReader } from './preview';
+import { useShowroomStore } from './redstone/showroom-store';
 import type { SearchActionHost, SearchStartMod } from './search/actions';
 import { type AskAiDraft, askAi, NO_KEY_LINE } from './search/ask-ai';
 import type { SearchClient } from './search/client';
@@ -330,6 +331,8 @@ const TryItView = lazy(() => import('./tryit/TryItView'));
 const GameHub = lazy(() => import('./gamehub/GameHub'));
 /** The Modpack Studio (B750, PLAN-game-studio D14), a lazy view as the Game and map Studio is. */
 const ModpackStudio = lazy(() => import('./modpacks/ModpackStudio'));
+/** The Redstone showroom (ADR 0138, ADR 0132 D13; B907 built it, B911 wires it), a lazy view. */
+const RedstoneShowroom = lazy(() => import('./redstone/RedstoneShowroom'));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -1157,6 +1160,12 @@ export function App({
   useEffect(() => {
     if (tryItOpen || hubOpen) useModpackStudioStore.getState().hide();
   }, [tryItOpen, hubOpen]);
+  // The Redstone showroom (B911): the Game and map Studio and the Modpack Studio take its place;
+  // Try it only covers it, so closing Try it shows the showroom again.
+  const showroomOpen = useShowroomStore((state) => state.open);
+  useEffect(() => {
+    if (hubOpen || modpackStudioOpen) useShowroomStore.getState().hide();
+  }, [hubOpen, modpackStudioOpen]);
   // Home's Your modpacks, read while Home shows no mod and again after the Studio changed the list.
   const homeWithoutMod = project === null && !modpackStudioOpen;
   useEffect(() => {
@@ -1244,6 +1253,7 @@ export function App({
     if (selectedId !== null) {
       useTryItStore.getState().close();
       useModpackStudioStore.getState().hide();
+      useShowroomStore.getState().hide();
     }
   }, [selectedId]);
   const canReloadGame = usePlayStore((state) => state.status?.canReload === true);
@@ -2314,7 +2324,19 @@ export function App({
     useTryItStore.getState().close();
     useHubStore.getState().hide();
     useModpackStudioStore.getState().hide();
+    useShowroomStore.getState().hide();
     select(null);
+  };
+  /**
+   * Opens the Redstone showroom (B911: Help, Home's Learn row, the palette, search and the Map
+   * tab's Add a contraption), on a contraption's detail when `detail` names its example.
+   */
+  const openShowroom = (detail?: string): void => {
+    useTryItStore.getState().close();
+    useHubStore.getState().hide();
+    useModpackStudioStore.getState().hide();
+    setDialog(null);
+    useShowroomStore.getState().show(detail);
   };
   const playNow = (): void => {
     if (usePlayStore.getState().host === null) {
@@ -2626,6 +2648,11 @@ export function App({
   const seeExample = (exampleId: string): void => {
     const example = session.library.examples.find((entry) => entry.id === exampleId);
     if (example === undefined) return;
+    // A Redstone showroom contraption is seen running, in the showroom (B911).
+    if (example.showroom !== undefined) {
+      openShowroom(example.id);
+      return;
+    }
     setDialog(null);
     if (project === null) {
       void openWith(`New project from example "${example.title}"`, () =>
@@ -3285,6 +3312,7 @@ export function App({
     whatsNew,
     firstMod: handlers.firstMod,
     modpacks: handlers.modpacks,
+    redstoneShowroom: () => openShowroom(),
     newWithAi: aiController === null ? null : buildWithAi,
     pictureToTexture: canAddElement ? handlers.pictureToTexture : null,
     changeMinecraftTexture:
@@ -4554,6 +4582,8 @@ export function App({
       ? { onChests: () => setDialog({ type: 'element', kind: BUILDING_KIND }) }
       : {}),
     onMakeGameType: makeGameType,
+    // The Map tab's Add a contraption (B908, wired by B911).
+    onOpenShowroom: () => openShowroom(),
     // The catalogue's Try it (B890's `example` request, wired by B893): the type's example plays
     // in Try it in the mod's place, never added to it; Back to my mod puts the mod back.
     ...(project !== null && target !== null ? { onTryGameType: tryGameType } : {}),
@@ -4609,8 +4639,54 @@ export function App({
         />
       </Suspense>
     ) : undefined;
+  // The Redstone showroom (B911): a lazy view with or without a mod; its Try it buttons show only
+  // with a mod open (Try it plays in the mod's test area).
+  const showroomView = showroomOpen ? (
+    <Suspense
+      fallback={
+        <p className="grid size-full place-items-center text-sm text-muted">
+          Loading the Redstone showroom…
+        </p>
+      }
+    >
+      <RedstoneShowroom
+        session={session}
+        playClips={showcaseClips}
+        visible={!tryItOpen && dialog === null && settings === null && !paletteOpen}
+        onClose={() => useShowroomStore.getState().hide()}
+        {...(project === null
+          ? {}
+          : {
+              onTryBuilding: (buildingId: string) =>
+                useTryItStore.getState().tryBuilding(buildingId),
+              onUseInMap: (buildingId: string) => {
+                const current = session.snapshot.project;
+                if (current !== null && hasGame(current)) openGameHub('map');
+                else {
+                  useShowroomStore.getState().hide();
+                  navigateTo(buildingId as ResourceLocation, null);
+                }
+              },
+            })}
+        {...(project === null || target === null
+          ? {}
+          : {
+              onOpenInTryIt: (example: ExampleProject) => {
+                const shownTarget = target;
+                // Loaded on use, as the catalogue's Try it is.
+                void import('./tryit/play-request').then(({ buildingSourceOf }) =>
+                  useTryItStore.getState().play({
+                    kind: 'example',
+                    source: buildingSourceOf(example, shownTarget, showcaseDeps),
+                  }),
+                );
+              },
+            })}
+      />
+    </Suspense>
+  ) : undefined;
   // Try it covers the Game and map Studio while it is open; closing it shows the Studio again.
-  const centreView = tryItView ?? hubView ?? modpackView;
+  const centreView = tryItView ?? hubView ?? modpackView ?? showroomView;
 
   // Whether nothing covers Home, so its one clip may play.
   const homeClipsVisible =
@@ -4619,6 +4695,7 @@ export function App({
     !tryItOpen &&
     !hubOpen &&
     !modpackStudioOpen &&
+    !showroomOpen &&
     !paletteOpen &&
     searchDoor === null;
   const editorArea = (
@@ -4716,6 +4793,8 @@ export function App({
                 })}
             showcaseOpen={showcaseOpen}
             onShowcaseOpenChange={(open) => usePreferences.getState().setShowcaseOpen(open)}
+            onOpenShowroom={() => openShowroom()}
+            onFirstMod={handlers.firstMod}
             onPluginCard={(card) => {
               // A plugin's Home card (B849) runs through the search's actions.
               void import('./components/home/PluginRows').then(({ openPluginCard }) =>
@@ -4805,6 +4884,7 @@ export function App({
                     tryItOpen={tryItOpen}
                     shareDisabledReason={fabricJarReason}
                     onFirstMod={handlers.firstMod}
+                    onRedstoneShowroom={() => openShowroom()}
                     onWhatsNew={whatsNew}
                     onCreator={handlers.creator}
                     onOpen={handlers.open}

@@ -46,6 +46,7 @@ import {
   TRY_IT_PROMPT_COMMANDS,
   TRY_IT_PROMPT_GROUNDS,
   TRY_IT_PROMPT_LABELS,
+  TRY_IT_PROMPT_REDSTONE,
   TRY_IT_PROMPT_SCRIPT_SECONDS,
   TRY_IT_PROMPT_TICK_COMMANDS,
   TRY_IT_PROMPT_TOOLS,
@@ -64,6 +65,7 @@ import {
   exportedLiteral,
   labelInSource,
   playLabelsOf,
+  readRepoFile,
   type ScriptApiJson,
   type ScriptApiNode,
   SOURCE_FILES,
@@ -1127,12 +1129,13 @@ describe('the checks bite: one fact changed in a copy of a source fails its case
   });
 
   it('the Try it sentence that run_function is only said, as before B613', () => {
+    // B911 shortened the sentence (the prompt's trim before the redstone line).
     const now =
-      "an event's run_function action, so also a plain rule's run_function step, runs the project's function as the event's player, else its mob";
+      "an event's run_function action (and a rule's run_function step) runs the function as the event's player, else its mob";
     expect(facts.text).toContain(now);
     const text = facts.text.replace(
       now,
-      "an event's run_function action, so also a rule's run_function step, is only said",
+      "an event's run_function action (and a rule's run_function step) is only said",
     );
     expect(checkTryIt({ ...facts, text }, sources)).toEqual([
       'the prompt says Try it only says the run_function action; it runs it (SIM_ACTIONS)',
@@ -1159,5 +1162,33 @@ describe('the checks bite: one fact changed in a copy of a source fails its case
     expect(checkTryIt(facts, withSources({ tryIt: { ...sources.tryIt, tickCap: 5000 } }))).toEqual([
       'the tick cap (TICK_COMMAND_CAP): the prompt says 10000, the code 5000',
     ]);
+  });
+});
+
+describe('the redstone line (B911, ADR 0138)', () => {
+  it('quotes labels the app shows and names search_library for the showroom', () => {
+    const R = TRY_IT_PROMPT_REDSTONE;
+    const renderer = 'app/src/renderer/src';
+    expect(
+      exportedLiteral(
+        readRepoFile(`${renderer}/tryit/redstone/redstone-things.ts`),
+        'REDSTONE_GROUP_TITLE',
+      ),
+    ).toBe(R.group);
+    expect(labelInSource(readRepoFile(`${renderer}/preview/RedstoneRunView.tsx`), R.run)).toBe(
+      true,
+    );
+    expect(
+      exportedLiteral(readRepoFile(`${renderer}/redstone/RedstoneShowroom.tsx`), 'SHOWROOM_TITLE'),
+    ).toBe(R.showroom);
+    expect(labelInSource(readRepoFile(SOURCE_FILES.toolbar), `${R.showroom}…`)).toBe(true);
+    expect(labelInSource(readRepoFile(`${renderer}/redstone/ContraptionCard.tsx`), R.put)).toBe(
+      true,
+    );
+    const text = systemPrompt();
+    const at = text.indexOf('- Redstone runs');
+    const line = text.slice(at, text.indexOf('\n', at));
+    expect(line).toContain('search_library');
+    expect(line).toContain(`"${R.put}"`);
   });
 });

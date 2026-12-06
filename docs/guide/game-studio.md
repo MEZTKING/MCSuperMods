@@ -155,6 +155,8 @@ The Map tab is the map maker as a checklist. Each step says whether it is done, 
 5. **Try it and Play my game**.
 6. **Export as a map** ([Maps](maps.md)).
 
+Under the steps, **Redstone in your map** counts the buildings that hold a contraption, with **Open it** for each and **Add a contraption**, which opens the Redstone showroom. A chain of command blocks can start from **A button**, **A lever**, **A pressure plate** or **A clock** (**How it starts**), and the lobby can have **A button that starts the round** ([Redstone](redstone.md#how-a-chain-of-command-blocks-starts)).
+
 ## Test and share
 
 - **Try it**: plays your mod in the app at once ([Try it](try-it.md#games)).

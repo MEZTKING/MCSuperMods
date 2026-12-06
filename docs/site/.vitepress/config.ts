@@ -71,6 +71,7 @@ export default defineConfig({
           { text: 'Game modes', link: '/game-modes' },
           { text: 'The Game and map Studio', link: '/game-studio' },
           { text: 'Command blocks', link: '/command-blocks' },
+          { text: 'Redstone', link: '/redstone' },
           { text: 'Maps', link: '/maps' },
           { text: 'The Creator', link: '/creator' },
           { text: 'Rules', link: '/rules' },

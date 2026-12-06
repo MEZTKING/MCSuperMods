@@ -33,7 +33,7 @@ import {
 import { SPEAKING } from './speaking';
 import { STRUCTURES_VIEWS } from './structures';
 import { TEXTURES } from './textures';
-import { TRY_IT } from './try-it';
+import { REDSTONE, TRY_IT } from './try-it';
 import { UPGRADE } from './upgrade';
 import { MORE_DATA_KINDS, POTIONS, VANILLA_ADDITIONS } from './vanilla-additions';
 import { VANILLA_PARITY } from './vanilla-parity';
@@ -72,6 +72,7 @@ export {
   TRY_IT_PROMPT_COMMANDS,
   TRY_IT_PROMPT_GROUNDS,
   TRY_IT_PROMPT_LABELS,
+  TRY_IT_PROMPT_REDSTONE,
   TRY_IT_PROMPT_SCRIPT_SECONDS,
   TRY_IT_PROMPT_TICK_COMMANDS,
   TRY_IT_PROMPT_TOOLS,
@@ -121,6 +122,7 @@ const PARAGRAPHS = [
   GAMES,
   GAME_STUDIO,
   TRY_IT,
+  REDSTONE,
   LIVE_VIEWS,
   LOOKS,
   STRUCTURES_VIEWS,

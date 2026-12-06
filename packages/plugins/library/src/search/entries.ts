@@ -460,6 +460,15 @@ const WORLDS: SearchEntryContribution[] = [
     {},
     ['oneblock', 'one block'],
   ),
+  // B911: batch 3's waiting queries "one on one" and "choose a kit" find Duels through this door.
+  flow(
+    'duel',
+    'Duels',
+    'Two players fight one on one, best of three, each with the kit they choose.',
+    'duels',
+    {},
+    ['one on one', 'choose a kit'],
+  ),
   flow(
     'pvp-arena',
     'PvP arena',

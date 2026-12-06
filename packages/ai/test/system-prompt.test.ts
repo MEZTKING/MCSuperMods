@@ -957,7 +957,12 @@ describe('the prompt in topic files (B681)', () => {
   // B893 moved it for batch 3 in the game studio topic (the main lobby's labels and Studio, the
   // eight mechanics with their types, behind and keeps, Add it to this mod, the limits), after a
   // trim in the game studio and games topics (B893's report).
-  const PINNED = 'cccc575a20bff87f7512fd65059b12eacba64af3969120c7456bc0dad43b55bd';
+  // B911 moved it for redstone (the try-it topic's REDSTONE line: Try it's Redstone group, Run its
+  // redstone, the Redstone showroom's contraptions as library examples search_library finds and Put
+  // it in a building; redstone dropped from Try it's "not there"), after a trim of five "a note"
+  // explanations (plants and storage, villagers and fluids, mobs and commands) and the Try it
+  // paragraph's wording.
+  const PINNED = '6db4056269db8fe2d98e48ffa3d5417edb1e1e57ab5229bfe8dcc85b63a317aa';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

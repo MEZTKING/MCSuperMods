@@ -18,6 +18,9 @@
  * (`gallery/HomeGallery.tsx`, built by the host, Featured first and **More ideas** as its last
  * row, layout A). Test ids add `home-hero`, `home-hero-picture`.
  *
+ * The row **Learn** (B911, ADR 0132 D13; `gallery/LearnRow.tsx`): the Redstone showroom's card,
+ * then **Your first mod**; without a mod under Your modpacks, with one under My things.
+ *
  * The plugins' rows (ADR 0137 D2 `homeRows`, B849) come last, with and without a mod: one row a
  * plugin, read from `plugin-rows-store.ts` and drawn by the lazy `PluginRows.tsx`
  * (`home-plugin-rows`).
@@ -37,6 +40,7 @@ import type {
 import type { ThingPictures } from '../thing-picker/ThingPicker';
 import { Button } from '../ui/Button';
 import { storeTagClass } from './gallery/card-style';
+import { LearnRow } from './gallery/LearnRow';
 import { MakeTiles } from './MakeTiles';
 import { MyThings, type ThingPluginItem } from './MyThings';
 import { type PluginHomeCard, usePluginHomeRows } from './plugin-rows-store';
@@ -94,6 +98,21 @@ export interface HomeProps {
   heroPicture?: ReactNode;
   /** Opens a card of a plugin's row (B849); absent: the plugins' cards cannot be used. */
   onPluginCard?(card: PluginHomeCard): void;
+  /** The row **Learn**'s Redstone showroom (B911); absent shows no Learn row. */
+  onOpenShowroom?(): void;
+  /** The row **Learn**'s **Your first mod** (the Welcome dialog). */
+  onFirstMod?(): void;
+}
+
+/** The row **Learn**, when the host offers the showroom. */
+function Learn(props: HomeProps) {
+  if (props.onOpenShowroom === undefined) return null;
+  return (
+    <LearnRow
+      onOpenShowroom={props.onOpenShowroom}
+      {...(props.onFirstMod === undefined ? {} : { onFirstMod: props.onFirstMod })}
+    />
+  );
 }
 
 /** The plugins' rows (ADR 0137 D2 `homeRows`, B849), a chunk of their own. */
@@ -241,6 +260,7 @@ export function Home(props: HomeProps) {
               onOpen={props.onOpenModpack}
             />
           )}
+          <Learn {...props} />
           {props.showcase !== undefined && props.showcase !== null && (
             <div className="w-full min-w-0" data-testid="home-showcase">
               {props.showcase}
@@ -276,6 +296,7 @@ export function Home(props: HomeProps) {
         onDelete={props.onDeleteThing}
         {...(props.thingPluginItems === undefined ? {} : { pluginItems: props.thingPluginItems })}
       />
+      <Learn {...props} />
       <PluginRowsSlot onOpen={props.onPluginCard} />
     </section>
   );

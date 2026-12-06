@@ -41,6 +41,7 @@ Select a structure template to open the Structure Studio. The **Preview** tab of
 - **Palette** lists every block state with how many times it is used.
 - **Jigsaw blocks** has one card per jigsaw block: **Pool** (with whether the pool is In project, Vanilla or Missing), **Name**, **Target**, **Final state**, **Joint**, **Placement priority** and **Selection priority**.
 - **Export structures (.nbt)…** and **Export structures (.schem)…** export every structure template in the project, as described in [Export structures](#export-structures).
+- **Redstone in this building** (when the template holds a redstone part) lists the parts in plain words and lets you change their settings; the preview's **Run its redstone** runs them ([Redstone](redstone.md#run-its-redstone)). The **Redstone showroom**'s **Put it in a building** copies a working contraption into a building.
 - **Try a processor list on it** opens the processor list view under the button, on this building, with your mod's processor lists to pick from (see [Try a processor list on a building](#try-a-processor-list-on-a-building)).
 - **Every setting** shows the whole element as a form.
 

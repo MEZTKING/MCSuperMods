@@ -852,6 +852,11 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'games.hill.no-win': entry(
     (t) => `Nothing in ${t} wins by hill points, so holding the hill wins nothing. Pick a win.`,
   ),
+  // A game a main lobby lists whose rounds never end (B903).
+  'games.round.never-back': entry(
+    (t) =>
+      `A main lobby lists ${t}, but each round starts the next at once, so its players never come back. Send everyone back to the lobby when a round ends, or make it a match.`,
+  ),
   // A match of several rounds (Duels).
   'games.series.needs-rounds': entry(
     (t) => `${t} goes on for ever, but a match needs rounds. Make it a game in rounds.`,

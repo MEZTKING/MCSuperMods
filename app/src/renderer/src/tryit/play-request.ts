@@ -14,6 +14,10 @@
  * end; a main lobby's visit (`main-lobby`) is played by `MainLobbyRun`: practice players arrive,
  * choose a game the main lobby's way, play its round and come back.
  *
+ * B911: an example without a game, a Redstone showroom contraption (**Open in Try it**,
+ * `buildingSourceOf`), is shown the same way, its one building the ground (the store's `building`
+ * ground request, `TryItView.tsx`), so its redstone runs in Try it without changing the mod.
+ *
  * @packageDocumentation
  */
 
@@ -55,6 +59,37 @@ export function exampleSourceOf(
   };
 }
 
+/** The banner's sentence while a contraption is shown in the mod's place (B911). */
+export const BUILDING_EXAMPLE_WORDS =
+  'This is the showroom’s contraption, not part of your mod. Put it in a building to keep it.';
+
+/**
+ * An example without a game (a Redstone showroom contraption, B911) as a source Try it plays:
+ * built and lowered off the mod as {@link exampleSourceOf} does; its first building becomes the
+ * ground. `starterId` is empty: nothing in Try it makes it.
+ */
+export function buildingSourceOf(
+  example: ExampleProject,
+  target: Target,
+  deps: ExampleFilesDeps,
+): ExampleSource {
+  return {
+    starterId: '',
+    exampleId: example.id,
+    name: example.title,
+    words: BUILDING_EXAMPLE_WORDS,
+    load: async (): Promise<LoadedExample> => {
+      const lowered = await exampleFiles(example, target, deps);
+      const project = bundlePreviewProject(createEmptyProject(SHOWCASE_NAMESPACE), lowered.bundle);
+      const games = gamesProjectOf(project);
+      const buildingId = [...games.templates.keys()].sort()[0];
+      if (buildingId === undefined)
+        throw new Error(`The example ${example.title} has no building.`);
+      return { files: lowered.files, target, gameId: null, buildingId, games };
+    },
+  };
+}
+
 /** Plays the store's request on `area`; `onChanged` redraws the view. */
 export function usePlayRequest(
   area: TryItArea | null,
@@ -89,7 +124,14 @@ export function usePlayRequest(
           if (!stillShown()) return;
           area.setFiles(loaded.files, loaded.target);
           source.games.setProject(loaded.games);
-          round.current = watchRound(area, loaded.games.elements, loaded.gameId);
+          if (loaded.gameId === null) {
+            // B911: a building without a game: it becomes the ground, nothing is watched.
+            if (loaded.buildingId !== undefined) {
+              useTryItStore.getState().tryBuilding(loaded.buildingId, loaded.games);
+            }
+          } else {
+            round.current = watchRound(area, loaded.games.elements, loaded.gameId);
+          }
           exampleRound.current = true;
           onChanged();
         },

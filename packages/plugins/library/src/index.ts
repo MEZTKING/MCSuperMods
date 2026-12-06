@@ -129,6 +129,8 @@ export {
 } from './examples/index';
 export { type LibraryMirrorProject, libraryMirror, MIRRORED_STARTER_IDS } from './mirror';
 export * from './redstone/index';
+/** The Redstone showroom's search words (B901), joined to the app's search by B911. */
+export { REDSTONE_SHOWROOM_KEYWORDS } from './search/keywords';
 export {
   BREWING_INGREDIENTS,
   CONSUMABLE_PARAMETERS,
