@@ -50,6 +50,18 @@ export function parseBlockState(text: string): ParsedBlockState | null {
 }
 
 /**
+ * Writes a block state as a palette entry: `name[key=value,...]` with the properties in their
+ * order, or the bare name when it has none (the reverse of {@link parseBlockState}).
+ */
+export function formatBlockState(state: {
+  readonly name: string;
+  readonly properties: Readonly<Record<string, string>>;
+}): string {
+  const pairs = Object.entries(state.properties).map(([key, value]) => `${key}=${value}`);
+  return pairs.length === 0 ? state.name : `${state.name}[${pairs.join(',')}]`;
+}
+
+/**
  * Block ids that render nothing and are left out of the preview structure. Structure void is
  * not stored at all (absent positions are void).
  */

@@ -7,12 +7,16 @@
  * Structure templates render in the same WebGL canvas. Dimensions and world presets show the
  * climate map instead, a 2D canvas that needs neither WebGL nor vanilla assets (ADR 0023).
  *
+ * A structure template on a target with redstone facts also offers **Run its redstone** (B906,
+ * `RedstoneRunView`, lazy): off by default; once on, its redstone runs in the view.
+ *
  * Geo models, animation sets and entities render in the app's own WebGL renderer (`geo/`,
  * ADR 0029 D5), a separate lazy chunk that needs no vanilla assets. The subject is resolved
  * here (cheap, no gl-matrix), so a missing model reference shows a message without WebGL.
  */
 
-import type { Element, Project } from '@msm/plugin-api';
+import type { Element, Project, RedstoneFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { RecipeGridView } from '../components/recipe-grid/RecipeGridView';
 import { Button } from '../components/ui/Button';
@@ -41,6 +45,8 @@ const ClimateMap = lazy(() => import('./ClimateMap'));
 const GeoCanvas = lazy(() => import('./geo/GeoCanvas'));
 const WorldMap = lazy(() => import('../terrain/WorldMap'));
 const BundleLiveView = lazy(() => import('../liveviews/BundleLiveView'));
+/** **Run its redstone** (B906): loaded for a structure template on a target with redstone facts. */
+const RedstoneRunView = lazy(() => import('./RedstoneRunView'));
 
 const PREVIEW_KINDS: readonly string[] = [
   'model',
@@ -86,6 +92,29 @@ export interface PreviewPanelProps {
   terrainSession?: WorldgenSession;
   /** The project's folder (the world map's view is kept per project), or `null`. */
   projectRoot?: string | null;
+}
+
+/**
+ * Whether a template's palette names a block of the target's redstone parts (B906): a quick,
+ * coarse check made before loading the Redstone section or **Run its redstone**, whose own check
+ * (`redstone-model.ts` `hasRedstone`) is exact. Keeps the signal engine's chunk from loading for a
+ * building without redstone.
+ */
+export function holdsRedstoneBlock(data: unknown, facts: RedstoneFacts | undefined): boolean {
+  if (facts === undefined) return false;
+  const palette =
+    typeof data === 'object' && data !== null && !Array.isArray(data)
+      ? (data as { palette?: unknown }).palette
+      : undefined;
+  if (!Array.isArray(palette)) return false;
+  const blocks = new Set<string>();
+  for (const part of Object.values(facts.parts)) for (const id of part.blocks) blocks.add(id);
+  return palette.some((entry) => {
+    if (typeof entry !== 'string') return false;
+    const name = entry.split('[')[0]?.trim() ?? '';
+    const bare = name.startsWith('minecraft:') ? name.slice('minecraft:'.length) : name;
+    return !bare.includes(':') && blocks.has(bare);
+  });
 }
 
 /** Kinds whose `model` field the panel previews (custom items and blocks, ADR 0047 D4). */
@@ -136,6 +165,11 @@ export function PreviewPanel(props: PreviewPanelProps) {
     () => (vanilla === null ? null : createVanillaJsonCache(vanilla)),
     [vanilla],
   );
+  // The redstone facts of the mod's first target, for **Run its redstone** (B906).
+  const redstoneFacts = useMemo<RedstoneFacts | undefined>(() => {
+    const id = project.targets?.[0] ?? props.terrainSession?.target.id;
+    return id === undefined ? undefined : targetById(id)?.target.redstone;
+  }, [project.targets, props.terrainSession]);
   // A plugin's kind without a preview of its own is shown through its live view (ADR 0137 D12).
   usePluginLiveViews();
   const kind = isPreviewKind(previewKind)
@@ -271,6 +305,25 @@ export function PreviewPanel(props: PreviewPanelProps) {
     );
   }
 
+  const canvas = (shown: PreviewSubject) =>
+    !webgl ? (
+      <p role="status" className="text-sm text-muted">
+        Preview unavailable: WebGL is disabled.
+      </p>
+    ) : (
+      <Suspense fallback={<p className="text-sm text-muted">Loading preview…</p>}>
+        <PreviewCanvas
+          project={project}
+          folders={folders}
+          subject={shown}
+          readProjectAsset={props.readProjectAsset}
+          vanilla={vanilla}
+          vanillaJson={vanillaJson}
+          onWebGLUnavailable={() => setWebglLost(true)}
+        />
+      </Suspense>
+    );
+
   return (
     <section aria-label="Preview" className="flex flex-col gap-3">
       {vanilla === null ? (
@@ -294,22 +347,26 @@ export function PreviewPanel(props: PreviewPanelProps) {
             structure template, dimension, geo model, animation set or entity to preview it.
           </p>
         ) : null
-      ) : !webgl ? (
-        <p role="status" className="text-sm text-muted">
-          Preview unavailable: WebGL is disabled.
-        </p>
-      ) : (
-        <Suspense fallback={<p className="text-sm text-muted">Loading preview…</p>}>
-          <PreviewCanvas
+      ) : element !== null &&
+        subject.previewKind === 'structure' &&
+        redstoneFacts !== undefined &&
+        holdsRedstoneBlock(element.data, redstoneFacts) ? (
+        <Suspense fallback={canvas(subject)}>
+          <RedstoneRunView
+            key={element.id}
             project={project}
+            element={element}
+            facts={redstoneFacts}
+            still={canvas(subject)}
+            webgl={webgl}
             folders={folders}
-            subject={subject}
             readProjectAsset={props.readProjectAsset}
             vanilla={vanilla}
             vanillaJson={vanillaJson}
-            onWebGLUnavailable={() => setWebglLost(true)}
           />
         </Suspense>
+      ) : (
+        canvas(subject)
       )}
       {extras}
     </section>

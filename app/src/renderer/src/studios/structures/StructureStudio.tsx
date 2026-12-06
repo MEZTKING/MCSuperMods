@@ -11,7 +11,8 @@
  * `structure-jigsaw-<n>`, `structure-jigsaw-<n>-pool`, `structure-jigsaw-<n>-pool-status`,
  * `structure-containers`, `structure-container-<n>` (`<n>` its index in `block_entities`),
  * `structure-try-processors` (B641: **Try a processor list on it**, the processor list view on
- * this building under the button).
+ * this building under the button), `structure-redstone` (B906: **Redstone in this building**,
+ * `RedstoneSection.tsx`, lazy, shown when the template holds a redstone part).
  *
  * @packageDocumentation
  */
@@ -22,6 +23,7 @@ import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { type FormProblem, isWithin, ProblemList } from '../../forms';
 import { createVanillaDataReader, NOT_SET_UP_VANILLA_DATA } from '../../liveviews/vanilla-data';
+import { holdsRedstoneBlock } from '../../preview/PreviewPanel';
 import { useUiStore } from '../../store/ui-store';
 import type { StudioProps } from '../types';
 import { ContainersSection } from './ContainersSection';
@@ -86,6 +88,9 @@ const POOL_REGISTRY = 'worldgen/template_pool';
 /** "Command blocks" (B743), loaded on demand: the command builder stays out of first paint. */
 const CommandBlocksSection = lazy(() => import('./CommandBlocksSection'));
 
+/** "Redstone in this building" (B906), loaded on demand: the signal engine stays out of first paint. */
+const RedstoneSection = lazy(() => import('./RedstoneSection'));
+
 const ProcessorsOnTemplate = lazy(() => import('../../liveviews/structures/processors/OnTemplate'));
 
 /**
@@ -140,7 +145,7 @@ function TryProcessors(props: StudioProps) {
 
 /** The structure template Studio. */
 export function StructureStudio(props: StudioProps) {
-  const { element, onChange, problems, project, context } = props;
+  const { element, onChange, problems, project, context, target } = props;
   const host = useStructureStudioHost();
   const [advanced, setAdvanced] = useState(false);
   const template = asObject(element.data);
@@ -277,6 +282,11 @@ export function StructureStudio(props: StudioProps) {
             <CommandBlocksSection studio={props} />
           </Suspense>
           <ProblemList problems={within(problems, '/block_entities')} />
+          {holdsRedstoneBlock(element.data, target.redstone) && (
+            <Suspense fallback={null}>
+              <RedstoneSection studio={props} />
+            </Suspense>
+          )}
           <TryProcessors {...props} />
         </>
       )}
