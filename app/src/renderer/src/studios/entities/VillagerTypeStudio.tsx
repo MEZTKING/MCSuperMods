@@ -8,10 +8,11 @@
  *   layout) and the hat (none, one that shows the job's headwear, one that hides it). The game
  *   draws them only from fixed places (`villagerTypeTexturePaths`), so choosing a picture stored
  *   elsewhere also copies it there in the same undo step (`picture-copies.ts`); "Copy the
- *   pictures" does it for pictures added before. Each picture has **Draw…** (clothes drawn on the
- *   villager's boxes, no key) and **Make with AI** (ADR 0093 D6 as amended on 2026-11-22: a
- *   tileable coat from the image service laid on the same boxes); either writes the picture at
- *   the fixed place and names it, in one undo step ({@link villagerLookChange}). Above them, the
+ *   pictures" does it for pictures added before. Each picture has **Make with AI** (ADR 0093 D6
+ *   as amended on 2026-11-22: a tileable coat from the image service laid on the villager's
+ *   boxes), which writes the picture at the fixed place and names it, in one undo step
+ *   ({@link villagerLookChange}); **Draw…** is gone (ADR 0141 D5), so the section says
+ *   "Blockloom can't draw this yet." with the routes that remain. Above them, the
  *   look itself on a turning villager stand-in, with a job's clothes and badge if one is picked
  *   (ADR 0121 D4, B627; loaded when first shown), following each edit at once.
  *
@@ -28,7 +29,7 @@ import { MakeWithAiButton } from '../../components/ai-pictures/MakeWithAiButton'
 import { wordsOf } from '../../components/ai-pictures/prompt';
 import { boxesShape, VILLAGER_CLOTHES_BOXES } from '../../components/ai-pictures/shapes';
 import { textureChange } from '../../components/ai-pictures/texture-write';
-import { DrawButton } from '../../components/art/DrawButton';
+import { CantDrawNote, usePictureRoutes } from '../../components/art/DrawButton';
 import { thingWords } from '../../components/thing-picker/thing-sources';
 import { Button } from '../../components/ui/Button';
 import { useHostProjectReader } from '../../liveviews/looks/particle/host-reader';
@@ -144,6 +145,7 @@ export default function VillagerTypeStudio(props: StudioProps) {
   const { project, element, problems, suggest, onChange, target } = props;
   const host = useBlocksItemsStudioHost();
   const readProject = useHostProjectReader(host);
+  const drawRoutes = usePictureRoutes({ extra: ['a picture of your own'], ai: true });
   const [error, setError] = useState<string | null>(null);
   const data = asObject(element.data);
   const set = pathSetter(element.data, onChange);
@@ -238,40 +240,15 @@ export default function VillagerTypeStudio(props: StudioProps) {
             }
           />
           {host?.applyChanges !== undefined && (
-            <>
-              <DrawButton
-                testId={`villager-type-picture-${slot}-draw`}
-                target={`${element.id} ${slot}`}
-                field={{
-                  kinds: ['entity'],
-                  width: 64,
-                  height: 64,
-                  name: element.id,
-                  skin: true,
-                  boxes: VILLAGER_CLOTHES_BOXES,
-                }}
-                onPick={(picture) => {
-                  const bytes = picture.pngs[0];
-                  if (bytes !== undefined) return takePicture(slot, bytes);
-                }}
-                ai={{
-                  defaultPrompt: lookPrompt,
-                  defaultStyle: 'skin',
-                  size: 16,
-                  shape: VILLAGER_LOOK_SHAPE,
-                  onPick: (bytes) => takePicture(slot, bytes),
-                }}
-              />
-              <MakeWithAiButton
-                testId={`villager-type-picture-${slot}-ai`}
-                target={`${element.id} ${slot}`}
-                defaultPrompt={lookPrompt}
-                defaultStyle="skin"
-                size={16}
-                shape={VILLAGER_LOOK_SHAPE}
-                onPick={(bytes) => takePicture(slot, bytes)}
-              />
-            </>
+            <MakeWithAiButton
+              testId={`villager-type-picture-${slot}-ai`}
+              target={`${element.id} ${slot}`}
+              defaultPrompt={lookPrompt}
+              defaultStyle="skin"
+              size={16}
+              shape={VILLAGER_LOOK_SHAPE}
+              onPick={(bytes) => takePicture(slot, bytes)}
+            />
           )}
         </div>
       ))}
@@ -297,6 +274,9 @@ export default function VillagerTypeStudio(props: StudioProps) {
         The clothes of the look, 64 by 64, drawn under the job's clothes. Empty zombie picture uses
         the villager's.
       </p>
+      {host?.applyChanges !== undefined && (
+        <CantDrawNote testId="villager-type-cant-draw" routes={drawRoutes} />
+      )}
       {missing.length > 0 && (
         <div className="flex flex-col gap-1" data-testid="villager-type-pictures-missing">
           <p className="text-warning text-xs">

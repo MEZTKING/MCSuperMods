@@ -15336,3 +15336,21 @@ What: the second CI run of the 1.5.21 release commit (8441a5a9) failed on two th
 Decisions: B962 and B963 are merged after this commit, so 1.5.21 carries Draw as it was (the Classic drawer still in the Draw dialog); the next version carries Blockloom-only Draw.
 
 Next: merge B962 and B963; then B964, B960, B947 and B948 (docs/PLAN-picture-quality.md), and the World designer after B920.
+
+## 2026-12-06 — executor — B963 Draw is Blockloom only
+
+**What**
+- ADR 0141 D5 in the app. New `components/art/drawable.ts` (light, in the main chunk): `DrawField` (with an optional `finish`), `BLOCKLOOM_CANT_DRAW` ("Blockloom can't draw this yet."), `guessRecipe`, `blockloomRecipesFor`, `drawable` (a 16 by 16 field whose first kind is `block`, with a Blockloom recipe; a field whose name points at a recipe Blockloom does not draw in the field's finish, a rough storage block, is not drawable) and `cantDrawWords(routes)`.
+- `draw-model.ts`: options only from `blockloomRecipesFor`, finishes only those `blockloomDraws(id, finish)` accepts (the storage block offers Gem and Metal, not Rough); no `SKIN_OPTION`, `SKIN_DRAW_OPTION`, `HUMANOID_SKIN_*`, coats or `boxSkinArt*`; `describes(option, finish?)` and `drawPicture(option, state, seed)` take no style. `DrawPictureDialog.tsx`: no Block picture style under More options, no preferences import, Describe it on every recipe it shows, the empty case says the sentence.
+- `DrawButton.tsx`: on a field `drawable` refuses, the button is `CantDrawNote` (test id `<testId>-cant`) naming the routes the caller passes; `usePictureRoutes` gives "Choose picture…", "Start from a Minecraft texture…" and "Make it with AI" only where those buttons show; `drawFieldForTexture` no longer marks skins; `BLOCKLOOM_CANT_DRAW`, `drawable` and `cantDrawWords` re-exported beside `MAKE_IT_WITH_AI_INSTEAD`.
+- Callers: the Creator's image field (an item or skin field says the sentence with Choose picture…/Make it with AI), the Block and Item Studios' rows (an item row says it with Start from and Make with AI) and slots, the painter, New texture (**Drawn picture** only for a block; other kinds `new-texture-cant-draw`), the Particle Studio (**Draw frames…** and its write removed; `particle-cant-draw`), the Mob Studio (**Draw a skin** and its dialog removed; `entity-skin-cant-draw`; `SkinPlan` is now boxes, width and height for Make with AI), the Villager look Studio (Draw removed; `villager-type-cant-draw`).
+- Tests rewritten: `app/test/components/art/*`, `entities/skin-section.test.tsx`; `plain-split.test.tsx` lists `particle-cant-draw` as added; `ai-pictures-places.test.tsx`'s Draw it for me cases use a block field; `e2e/art-path.spec.ts` as plan I19 (a block row with Undo and New texture from Blockloom planks; no Draw on a particle or a skin, the sentence and Make with AI; Draw it for me on the stone field); `e2e/ai-pictures-path.spec.ts` line 137 checks the sentence in place of Draw a skin. `art-path` green six times out of seven under `xvfb-run -a` (one failure of test 1 whose output was overwritten before it was read).
+- Sizes (empty `app/out`, `pnpm build`): Draw dialog chunk 12,356 to 10,035 bytes plus `drawable` 1,265 bytes (first paint); first paint 5,735,794 to 5,735,580 bytes; renderer 20,195,736 to 20,192,983 bytes.
+
+**Decisions**
+- Only the first kind of a field decides (an item field lists `block` second and is not drawn on).
+- The dialog passes no style: until B960 makes Classic a no-op, a user who chose Classic in Settings still sees Classic's 15 block pictures in Draw (B964 removes the setting).
+- No search words declared for Draw a skin or Draw frames in app code; the guide pages (B948) still name them.
+
+**Next**
+- B964 removes `BLOCK_PICTURE_STYLES` and `BLOCK_PICTURE_STYLE_LABELS` from `SettingsDialog.tsx` (the only app source left naming them); B961's `ai-art-scenario.test.ts` still imports `checkArtRules`. B962 owns `ai-pictures-path.spec.ts` (one line changed here). B947 adds My style's variants to the Draw dialog.

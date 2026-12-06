@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 /// <reference types="node" />
 /**
- * Draw… in the blocks and items Studios (B495, ADR 0092 D10 (b)): a texture slot of a typed
- * block drawn as a new texture that the slot then names, one undo step that Undo takes back;
- * a model's picture row drawn over an existing texture as one undoable write. Neither needs
- * an AI host.
+ * Draw… in the blocks and items Studios (B495, ADR 0092 D10 (b); Blockloom only since ADR 0141
+ * D5, B963): a texture slot of a typed block drawn as a new texture that the slot then names,
+ * one undo step that Undo takes back; a block model's picture row drawn over an existing texture
+ * as one undoable write; an item's row says "Blockloom can't draw this yet." with the routes
+ * left. None needs an AI host.
  */
 import {
   type CommandStack,
@@ -23,6 +24,7 @@ import {
   type ChangeItem,
   planChangeItems,
 } from '../../../src/renderer/src/changeset/changeset';
+import { BLOCKLOOM_CANT_DRAW } from '../../../src/renderer/src/components/art/DrawButton';
 import {
   type BlocksItemsStudioHost,
   BlocksItemsStudioHostContext,
@@ -123,8 +125,37 @@ describe('Draw… on a Block Studio texture slot', () => {
 });
 
 describe('Draw… on a model picture row', () => {
-  it('writes over the existing texture as one undoable write', async () => {
+  it('writes over the existing block texture as one undoable write', async () => {
     const { stack, calls } = renderWithHost(
+      element(ID, 'msm:block', {
+        format: 1,
+        display_name: 'Ruby Bricks',
+        model: 'demo:block/ruby_bricks',
+      }),
+      ['demo:block/ruby_bricks'],
+    );
+    stack.execute(
+      commands.addAsset('demo', { path: 'textures/block/ruby_bricks.png', mediaType: 'image/png' }),
+    );
+    const button = await screen.findByTestId('block-model-ai-demo-block-ruby-bricks-draw');
+    fireEvent.click(button);
+    await screen.findByTestId('draw-dialog', undefined, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+    expect(screen.getByTestId('draw-option-bricks').getAttribute('aria-selected')).toBe('true');
+    click('draw-use');
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.items).toEqual([]);
+    expect(calls[0]?.label).toBe('Draw textures/block/ruby_bricks.png');
+    expect(calls[0]?.writes).toEqual([
+      {
+        namespace: 'demo',
+        path: 'textures/block/ruby_bricks.png',
+        bytes: artLookPng({ recipe: 'bricks', colour: RUBY, detail: 'normal', seed: 0 }),
+      },
+    ]);
+  });
+
+  it('has no Draw on an item picture: the sentence instead', async () => {
+    renderWithHost(
       element(ID, 'msm:item', {
         format: 1,
         display_name: 'Ruby Sword',
@@ -132,23 +163,8 @@ describe('Draw… on a model picture row', () => {
       }),
       ['demo:item/ruby_sword'],
     );
-    stack.execute(
-      commands.addAsset('demo', { path: 'textures/item/ruby_sword.png', mediaType: 'image/png' }),
-    );
-    const button = await screen.findByTestId('item-model-ai-demo-item-ruby-sword-draw');
-    fireEvent.click(button);
-    await screen.findByTestId('draw-dialog', undefined, { timeout: LAZY_CHUNK_TIMEOUT_MS });
-    expect(screen.getByTestId('draw-option-sword').getAttribute('aria-selected')).toBe('true');
-    click('draw-use');
-    await waitFor(() => expect(calls).toHaveLength(1));
-    expect(calls[0]?.items).toEqual([]);
-    expect(calls[0]?.label).toBe('Draw textures/item/ruby_sword.png');
-    expect(calls[0]?.writes).toEqual([
-      {
-        namespace: 'demo',
-        path: 'textures/item/ruby_sword.png',
-        bytes: artLookPng({ recipe: 'sword', colour: RUBY, detail: 'normal', seed: 0 }),
-      },
-    ]);
+    const note = await screen.findByTestId('item-model-ai-demo-item-ruby-sword-draw-cant');
+    expect(note.textContent).toContain(BLOCKLOOM_CANT_DRAW);
+    expect(screen.queryByTestId('item-model-ai-demo-item-ruby-sword-draw')).toBeNull();
   });
 });

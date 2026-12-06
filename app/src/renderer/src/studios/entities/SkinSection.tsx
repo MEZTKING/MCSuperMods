@@ -1,58 +1,47 @@
 /**
- * **Draw a skin** in the Mob Studio (ADR 0092 D10 (c), plan limit A4), beside the texture
- * picker: the mob's model's own box-UV cubes (`boxesOfGeoModel`) drawn in a coat (Fur, Scales,
- * Smooth, Stone, Slime), a colour and a second colour (belly and spots), with six variations,
- * through the shared Draw dialog. **Use this skin** writes over the project texture the mob
- * names, or makes `textures/entity/<path>.png` and names it, in one undo step (ADR 0045). The
- * button is greyed out, with the reason beside it, when the mob has no model, the model is not
- * in the project, it maps its faces one by one (per-face UV) or it has no boxes. It reads
- * "Draw its skin" (ADR 0130 D5). Drawing needs no key and no internet; the writes go through the
- * Studio host's `applyChanges`, so without a host nothing is shown.
+ * The Mob Studio's skin buttons, beside the texture picker. **Draw a skin** is gone (ADR 0141
+ * D5: Blockloom draws block faces only); in its place the sentence "Blockloom can't draw this
+ * yet." names the routes that remain. The writes go through the Studio host's `applyChanges`, so
+ * without a host nothing is shown.
  *
- * **Make it with AI** sits beside it (ADR 0093 D6 as amended on 2026-11-22): the chosen
+ * **Make it with AI** (ADR 0093 D6 as amended on 2026-11-22): the chosen
  * image service (Retro Diffusion by default) draws a tileable coat from a description
  * (`rd_plus__mc_texture`, a 16 by 16 tile), which is cleaned up and laid on the same boxes at the
- * model's texture size, each side shaded, and written the same way in one undo step. It is
- * greyed out for the same reasons and reads "Set up AI pictures in Settings" without a key; the
- * **Draw its skin** dialog also offers **Make it with AI instead** when a key is set.
+ * model's texture size (`boxesOfGeoModel`), each side shaded, and written over the project
+ * texture the mob names, or as `textures/entity/<path>.png` named by the mob, in one undo step
+ * (ADR 0045). It is greyed out, with the reason beside it, when the mob has no model, the model
+ * is not in the project, it maps its faces one by one (per-face UV) or it has no boxes, and reads
+ * "Set up AI pictures in Settings" without a key.
  *
  * **Start from a Minecraft texture** (ADR 0129 D4) puts a mob picture of the user's own Minecraft
  * in the same place, in one undo step, to paint over (its layout fits Minecraft's own models).
  *
- * Test ids: `entity-draw-skin`, `entity-minecraft-skin`, `entity-draw-skin-note`, `entity-ai-skin` (and
- * `entity-ai-skin-setup` without a key), `entity-draw-skin-ai-instead`.
+ * Test ids: `entity-skin-cant-draw`, `entity-minecraft-skin`, `entity-draw-skin-note` (the
+ * reason), `entity-ai-skin` (and `entity-ai-skin-setup` without a key).
  *
  * @packageDocumentation
  */
 
 import type { Element, Json, Project } from '@msm/core';
 import { boxesOfGeoModel, type SkinBox } from '@msm/plugin-library';
-import { Palette } from 'lucide-react';
-import { Suspense, useState } from 'react';
 import type { ChangeAsset, ChangeItem } from '../../changeset/changeset';
-import { aiPicturesReady, useAiPictures } from '../../components/ai-pictures/ai-pictures-host';
 import { MakeWithAiButton } from '../../components/ai-pictures/MakeWithAiButton';
-import { MakeWithAiDialog } from '../../components/ai-pictures/MakeWithAiDialog';
 import { defaultPrompt } from '../../components/ai-pictures/prompt';
 import { boxesShape } from '../../components/ai-pictures/shapes';
 import { textureAsset, textureChange } from '../../components/ai-pictures/texture-write';
-import { LazyDrawPictureDialog, MAKE_IT_WITH_AI_INSTEAD } from '../../components/art/DrawButton';
-import type { DrawField } from '../../components/art/draw-model';
+import { CantDrawNote, usePictureRoutes } from '../../components/art/DrawButton';
 import { metaChange } from '../../components/mc-textures/picture-change';
 import { StartFromMinecraftButton } from '../../components/mc-textures/StartFromMinecraftButton';
-import { Button } from '../../components/ui/Button';
 import { findElement } from '../blocks-items/blocks-items-model';
 import { useBlocksItemsStudioHost } from '../blocks-items/host';
 import { GEO_MODEL_KIND } from './entities-model';
 
-/** The words of the button, the dialog and the reasons it is greyed out. */
-export const DRAW_ITS_SKIN = 'Draw its skin';
-export const USE_THIS_SKIN = 'Use this skin';
+/** The reasons the skin buttons are greyed out. */
 export const NO_MODEL = 'Choose a model first.';
 export const MODEL_NOT_IN_PROJECT = 'The model is not part of this project.';
 /** Plan limit A4's words. */
 export const PER_FACE_MODEL = "This model's faces are mapped one by one";
-export const NO_BOXES = 'This model has no boxes to draw on.';
+export const NO_BOXES = 'This model has no boxes to lay a skin on.';
 
 type JsonObject = { [key: string]: Json };
 
@@ -91,12 +80,17 @@ export function geometryTextureSize(geometry: Json): { width: number; height: nu
   return { width: size(entry.texturewidth, 64), height: size(entry.textureheight, 64) };
 }
 
-/** What Draw a skin would draw for a mob: the field, or why it is greyed out. */
+/** Where a mob's skin is laid: its model's boxes and texture size, or why it cannot be. */
 export type SkinPlan =
-  | { readonly ok: true; readonly field: DrawField; readonly boxes: readonly SkinBox[] }
+  | {
+      readonly ok: true;
+      readonly width: number;
+      readonly height: number;
+      readonly boxes: readonly SkinBox[];
+    }
   | { readonly ok: false; readonly reason: string };
 
-/** The Draw field of a mob's skin: its model's boxes at the model's texture size. */
+/** The skin of a mob: its model's boxes at the model's texture size. */
 export function skinPlan(project: Project, mob: Element): SkinPlan {
   const model = asObject(asObject(asObject(mob.data).components)['msm:animated_model']);
   const modelId = typeof model.model === 'string' ? model.model.trim() : '';
@@ -108,12 +102,7 @@ export function skinPlan(project: Project, mob: Element): SkinPlan {
   if (boxes === null) return { ok: false, reason: PER_FACE_MODEL };
   if (boxes.length === 0) return { ok: false, reason: NO_BOXES };
   const { width, height } = geometryTextureSize(geometry);
-  const { asset } = skinTexture(mob);
-  return {
-    ok: true,
-    boxes,
-    field: { kinds: ['entity'], width, height, name: asset.path, skin: true, boxes },
-  };
+  return { ok: true, boxes, width, height };
 }
 
 /**
@@ -167,7 +156,7 @@ export function skinChange(
       },
     };
     items.push({
-      itemId: 'draw-skin:texture',
+      itemId: 'skin:texture',
       op: 'update',
       elementId: mob.id,
       kind: mob.kind,
@@ -177,12 +166,12 @@ export function skinChange(
       problems: [],
     });
   }
-  return { items, writes: change.writes, label: `Draw a skin ${asset.path}` };
+  return { items, writes: change.writes, label: `Skin ${asset.path}` };
 }
 
 /** The AI shape of a mob's skin: a coat laid on its model's boxes at the model's size. */
 export function skinAiShape(plan: SkinPlan) {
-  return plan.ok ? boxesShape(plan.boxes, plan.field.width, plan.field.height) : undefined;
+  return plan.ok ? boxesShape(plan.boxes, plan.width, plan.height) : undefined;
 }
 
 /** Props of {@link SkinSection}. */
@@ -192,16 +181,13 @@ export interface SkinSectionProps {
   element: Element;
 }
 
-/** The Mob Studio's **Draw a skin** button and its reason when greyed out. */
+/** The Mob Studio's skin buttons, the sentence in place of Draw, and the reason when greyed out. */
 export function SkinSection(props: SkinSectionProps) {
   const host = useBlocksItemsStudioHost();
-  const [open, setOpen] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
-  const ai = useAiPictures();
+  const routes = usePictureRoutes({ ai: true, minecraft: true });
   if (host?.applyChanges === undefined) return null;
   const apply = host.applyChanges;
   const plan = skinPlan(props.project, props.element);
-  const label = DRAW_ITS_SKIN;
   const { asset } = skinTexture(props.element);
   const shape = skinAiShape(plan);
   const prompt = defaultPrompt(props.element.id, 'skin');
@@ -209,18 +195,8 @@ export function SkinSection(props: SkinSectionProps) {
     const change = skinChange(props.project, props.element, bytes);
     await apply(change.items, `Make with AI ${asset.path}`, change.writes);
   };
-  const offerAi = ai !== null && aiPicturesReady(ai.status) && shape !== undefined;
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      <Button
-        data-testid="entity-draw-skin"
-        disabled={!plan.ok}
-        title={plan.ok ? 'Draw a skin on the model’s boxes in a Minecraft-like style' : plan.reason}
-        onClick={() => setOpen(true)}
-      >
-        <Palette size={12} aria-hidden />
-        {label}
-      </Button>
       <MakeWithAiButton
         testId="entity-ai-skin"
         target={`${asset.namespace}:${asset.path}`}
@@ -254,51 +230,11 @@ export function SkinSection(props: SkinSectionProps) {
           );
         }}
       />
+      <CantDrawNote testId="entity-skin-cant-draw" routes={routes} />
       {!plan.ok && (
         <span className="text-muted" data-testid="entity-draw-skin-note">
           {plan.reason}
         </span>
-      )}
-      {open && plan.ok && (
-        <Suspense fallback={null}>
-          <LazyDrawPictureDialog
-            field={plan.field}
-            target={`${asset.namespace}:${asset.path}`}
-            title={label}
-            useLabel={USE_THIS_SKIN}
-            onPick={async (picture) => {
-              const bytes = picture.pngs[0];
-              if (bytes === undefined) return;
-              const change = skinChange(props.project, props.element, bytes);
-              await apply(change.items, change.label, change.writes);
-            }}
-            onClose={() => setOpen(false)}
-            {...(offerAi
-              ? {
-                  alternative: {
-                    label: MAKE_IT_WITH_AI_INSTEAD,
-                    testId: 'entity-draw-skin-ai-instead',
-                    onChoose: () => {
-                      setOpen(false);
-                      setAiOpen(true);
-                    },
-                  },
-                }
-              : {})}
-          />
-        </Suspense>
-      )}
-      {aiOpen && ai !== null && shape !== undefined && (
-        <MakeWithAiDialog
-          host={ai}
-          target={`${asset.namespace}:${asset.path}`}
-          defaultPrompt={prompt}
-          defaultStyle="skin"
-          size={16}
-          shape={shape}
-          onPick={writeAi}
-          onClose={() => setAiOpen(false)}
-        />
       )}
     </div>
   );

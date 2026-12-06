@@ -1,54 +1,28 @@
 /**
- * The model of the Draw dialog (ADR 0092 D9, D10 (b)): which pictures fit a field (the drawn
- * recipes of `ART_RECIPE_INFO` of the field's picture kind and size, and a humanoid box skin
- * for skin fields), the best guess from the field's name, six variations per page, the look
- * the user is choosing and the drawing itself. Pure: no DOM, no Node APIs. Only the library's
- * public art exports are used, and only the Draw dialog imports this module, so the drawing
- * code stays in the dialog's lazy chunk.
+ * The model of the Draw dialog (ADR 0092 D9 as amended by ADR 0141 D5): the Blockloom recipes
+ * that fit a field (a 16 by 16 block face, `drawable.ts`), the best guess from the field's name,
+ * six variations per page, the look the user is choosing and the drawing itself. Blockloom is the
+ * only drawer: no skins, coats or style choice. Pure: no DOM, no Node APIs. Only the Draw dialog
+ * imports this module, so the drawing code stays in the dialog's lazy chunk.
  *
  * @packageDocumentation
  */
 
 import {
-  ART_COATS,
   ART_RECIPE_INFO,
-  type ArtCoat,
   type ArtDetail,
-  type ArtPictureKind,
   type ArtRecipeId,
   type ArtRecipeInfo,
   artFramePngs,
   artPixels,
-  type BlockPictureStyle,
   blockloomDraws,
-  boxSkinArtPixels,
-  boxSkinArtPng,
   type Rgb,
-  type SkinBox,
 } from '@msm/plugin-library';
 import { SURPRISE_THEMES } from '../../surprise/themes';
+import { blockloomRecipesFor, type DrawField } from './drawable';
 
-/** What a picture field tells the dialog about the picture it wants. */
-export interface DrawField {
-  /** The picture kinds that suit the field, best first (`block` for a block's texture). */
-  readonly kinds: readonly ArtPictureKind[];
-  /** The picture's width in pixels (one frame). */
-  readonly width: number;
-  /** The picture's height in pixels (one frame). */
-  readonly height: number;
-  /** The field's name, slot or texture path, for the guess (`ruby_ore`, `planks`). */
-  readonly name?: string;
-  /** The thing's colour, when the field knows it ("The thing's colour"). */
-  readonly colour?: Rgb;
-  /** A skin field: draws a humanoid box skin instead of a recipe. */
-  readonly skin?: boolean;
-  /**
-   * A skin field's own boxes (a model's box-UV cubes, from `boxesOfGeoModel`): the skin is
-   * drawn on them at the field's size and takes a second colour (belly and spots). Without
-   * them a skin field draws the humanoid skin.
-   */
-  readonly boxes?: readonly SkinBox[];
-}
+export type { DrawField } from './drawable';
+export { guessRecipe } from './drawable';
 
 /** A drawn picture: every frame as a PNG and as RGBA pixels, each `width` by `height`. */
 export interface DrawnPicture {
@@ -61,28 +35,9 @@ export interface DrawnPicture {
 /** How many variations a page shows; **New looks** moves on by this many seeds (D11). */
 export const VARIATIONS_PER_PAGE = 6;
 
-/** The id of the humanoid box skin, offered on skin fields instead of recipes. */
-export const SKIN_OPTION = 'humanoid_skin';
-
-/** The size of a humanoid skin (the player skin layout). */
-export const HUMANOID_SKIN_SIZE = Object.freeze({ width: 64, height: 64 });
-
-/**
- * The box-UV cubes of the player skin layout (64 by 64): head, body, both arms and both legs,
- * the head carrying the face. The outer layers stay transparent.
- */
-export const HUMANOID_SKIN_BOXES: readonly SkinBox[] = Object.freeze([
-  { u: 0, v: 0, w: 8, h: 8, d: 8, role: 'face' },
-  { u: 16, v: 16, w: 8, h: 12, d: 4 },
-  { u: 40, v: 16, w: 4, h: 12, d: 4 },
-  { u: 32, v: 48, w: 4, h: 12, d: 4 },
-  { u: 0, v: 16, w: 4, h: 12, d: 4 },
-  { u: 16, v: 48, w: 4, h: 12, d: 4 },
-]);
-
-/** One thing the dialog can draw: a recipe, or the humanoid box skin. */
+/** One thing the dialog can draw: a Blockloom recipe. */
 export interface DrawOption {
-  /** A recipe id, or {@link SKIN_OPTION}. */
+  /** The recipe id. */
   readonly id: string;
   /** In words, for the tile. */
   readonly label: string;
@@ -91,24 +46,12 @@ export interface DrawOption {
   readonly frames: number;
   /** 2 when it takes a second colour. */
   readonly colours: 1 | 2;
-  /** Its finishes (a skin's coats); the first is the default. */
+  /** The finishes Blockloom draws it in; the first is the default. */
   readonly finishes: readonly string[];
-  /** A skin's boxes, when not the humanoid's ({@link DrawField.boxes}). */
-  readonly boxes?: readonly SkinBox[];
 }
 
-/** The humanoid box skin as an option: one colour, the five coats as finishes. */
-export const SKIN_DRAW_OPTION: DrawOption = Object.freeze({
-  id: SKIN_OPTION,
-  label: 'Skin',
-  width: HUMANOID_SKIN_SIZE.width,
-  height: HUMANOID_SKIN_SIZE.height,
-  frames: 1,
-  colours: 1,
-  finishes: Object.freeze([...ART_COATS]),
-});
-
-function optionOf(info: ArtRecipeInfo): DrawOption {
+function optionOf(info: ArtRecipeInfo, finish: string | undefined): DrawOption {
+  const finishes = info.finishes.filter((entry) => blockloomDraws(info.id, entry));
   return {
     id: info.id,
     label: info.label,
@@ -116,113 +59,30 @@ function optionOf(info: ArtRecipeInfo): DrawOption {
     height: info.height,
     frames: info.frames,
     colours: info.colours,
-    finishes: info.finishes,
+    // The field's own finish first, when Blockloom draws the recipe in it.
+    finishes:
+      finish !== undefined && finishes.includes(finish)
+        ? [finish, ...finishes.filter((entry) => entry !== finish)]
+        : finishes,
   };
 }
 
 /**
- * What a field may draw, best first: the drawn recipes (never a stub) of the field's picture
- * kinds at its size, by kind in the field's order and then in table order, with the guess
- * from its name first; when no recipe of those kinds has that size, every drawn recipe of that
- * size. A skin field draws only the humanoid skin.
+ * What a field may draw, best first: the Blockloom recipes of a 16 by 16 block face, the guess
+ * from its name first (`blockloomRecipesFor`); nothing for any other field.
  */
 export function drawOptions(
   field: DrawField,
   recipes: readonly ArtRecipeInfo[] = ART_RECIPE_INFO,
 ): DrawOption[] {
-  if (field.skin === true) {
-    if (field.boxes === undefined) return [SKIN_DRAW_OPTION];
-    return [
-      {
-        ...SKIN_DRAW_OPTION,
-        width: field.width,
-        height: field.height,
-        colours: 2,
-        boxes: field.boxes,
-      },
-    ];
-  }
-  const sized = recipes.filter(
-    (info) => info.drawn && info.width === field.width && info.height === field.height,
-  );
-  const kinds: readonly ArtPictureKind[] = field.kinds;
-  const ofKind = kinds.flatMap((kind) => sized.filter((info) => info.kind === kind));
-  const fitting = (ofKind.length > 0 ? ofKind : sized).map(optionOf);
-  const guess = guessRecipe(field.name ?? '', fitting);
-  if (guess === undefined) return fitting;
-  return [
-    ...fitting.filter((option) => option.id === guess),
-    ...fitting.filter((option) => option.id !== guess),
-  ];
-}
-
-/** Words in a field's name that name a recipe without its id (`log` is the bark). */
-const ALIASES: Readonly<Record<string, ArtRecipeId>> = Object.freeze({
-  log: 'bark',
-  wood: 'bark',
-  stem: 'bark',
-  plank: 'planks',
-  brick: 'bricks',
-  leaf: 'leaves',
-  seed: 'seeds',
-  door: 'door_bottom',
-  apple: 'fruit',
-  berry: 'fruit',
-  berries: 'fruit',
-  ruby: 'gem',
-  diamond: 'gem',
-  emerald: 'gem',
-  sapphire: 'gem',
-  crystal: 'gem',
-  shard: 'gem',
-  chest: 'chestplate',
-  pants: 'leggings',
-  hat: 'helmet',
-  cap: 'helmet',
-  egg: 'spawn_egg',
-  record: 'disc',
-  potion: 'bottle',
-  icon: 'effect_icon',
-  front: 'block_front',
-});
-
-/** A name as `_`-separated lower-case words: `Ruby Sword`, `ruby-sword` and `rubySword` agree. */
-function wordsOfName(name: string): string {
-  // A texture id or path names its picture by its last part: `demo:textures/block/ruby_ore.png`.
-  const last = name.split(/[/:]/).pop() ?? name;
-  return last
-    .replace(/\.png$/i, '')
-    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-}
-
-/**
- * The recipe a field's name or slot points at, among `options`: the longest recipe id found
- * as whole words in the name (`ruby_pickaxe` is a pickaxe, not an axe; `oak_log_top` a log
- * end), else the last word with an alias (`oak_log` is bark), else `undefined`.
- */
-export function guessRecipe(name: string, options: readonly DrawOption[]): string | undefined {
-  const words = wordsOfName(name);
-  if (words === '') return undefined;
-  const padded = `_${words}_`;
-  const ids = new Set(options.map((option) => option.id));
-  let best: string | undefined;
-  for (const id of ids) {
-    if (padded.includes(`_${id}_`) && (best === undefined || id.length > best.length)) best = id;
-  }
-  if (best === 'ore' && padded.includes('_deepslate_') && ids.has('deepslate_ore')) {
-    return 'deepslate_ore';
-  }
-  if (best !== undefined) return best;
-  // No id as whole words: an alias, the last word first (`oak_log` is bark, `ruby` a gem).
-  const parts = words.split('_').reverse();
-  for (const part of parts) {
-    const alias = ALIASES[part];
-    if (alias !== undefined && ids.has(alias)) return alias;
-  }
-  return undefined;
+  const byId = new Map(recipes.map((info) => [info.id, info] as const));
+  return blockloomRecipesFor(
+    field,
+    recipes.map((info) => info.id),
+  ).flatMap((id) => {
+    const info = byId.get(id as ArtRecipeId);
+    return info === undefined ? [] : [optionOf(info, field.finish)];
+  });
 }
 
 /** The look the dialog is choosing (ADR 0092 D9); nothing of it is stored in the project. */
@@ -311,51 +171,32 @@ export function selectedSeed(state: DrawState): number {
 }
 
 /**
- * Whether the dialog offers **Describe it** for `option` (ADR 0135 D6): a block picture that
- * Blockloom draws, in the Blockloom style.
+ * Whether the dialog offers **Describe it** for `option` in `finish` (ADR 0135 D6): every
+ * recipe it shows, since Blockloom draws them all (a finish it does not draw, such as a rough
+ * storage block, never reaches the dialog).
  */
-export function describes(option: DrawOption | undefined, style: BlockPictureStyle): boolean {
-  return option !== undefined && style === 'blockloom' && blockloomDraws(option.id);
+export function describes(option: DrawOption | undefined, finish?: string): boolean {
+  return option !== undefined && blockloomDraws(option.id, finish ?? option.finishes[0]);
 }
 
 /**
- * Draws `option` in the look with `seed`: every frame's PNG and RGBA pixels. A recipe draws
- * through `artFramePngs` and `artPixels` in `style` (the library's style when left out, ADR
- * 0135 D5) with the look's description, the skin through `boxSkinArtPng` over the option's
- * boxes or {@link HUMANOID_SKIN_BOXES}; the same look and seed always give the same bytes.
+ * Draws `option` in the look with `seed`: every frame's PNG and RGBA pixels, through
+ * `artFramePngs` and `artPixels` with the look's description (Blockloom, ADR 0141 D3); the same
+ * look and seed always give the same bytes.
  */
-export function drawPicture(
-  option: DrawOption,
-  state: DrawState,
-  seed: number,
-  style?: BlockPictureStyle,
-): DrawnPicture {
+export function drawPicture(option: DrawOption, state: DrawState, seed: number): DrawnPicture {
   const base = {
     colour: state.colour,
     ...(state.accent === undefined ? {} : { accent: state.accent }),
     detail: state.detail,
     seed,
   };
-  if (option.id === SKIN_OPTION) {
-    const coat = (
-      ART_COATS.includes(state.finish as ArtCoat) ? state.finish : ART_COATS[0]
-    ) as ArtCoat;
-    const look = { ...base, coat };
-    const boxes = option.boxes ?? HUMANOID_SKIN_BOXES;
-    const { width, height } = option.boxes === undefined ? HUMANOID_SKIN_SIZE : option;
-    return {
-      width,
-      height,
-      pngs: [boxSkinArtPng(boxes, width, height, look)],
-      rgba: [boxSkinArtPixels(boxes, width, height, look)],
-    };
-  }
   const description = state.description.trim();
+  const finish = state.finish ?? option.finishes[0];
   const look = {
     ...base,
     recipe: option.id as ArtRecipeId,
-    ...(state.finish === undefined ? {} : { finish: state.finish }),
-    ...(style === undefined ? {} : { style }),
+    ...(finish === undefined ? {} : { finish }),
     ...(description === '' ? {} : { description }),
   };
   const pixels = artPixels(look);

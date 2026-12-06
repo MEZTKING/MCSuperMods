@@ -2,7 +2,8 @@
  * The texture editor (ADR 0047 D5): paints a project PNG pixel by pixel. Pencil, eraser, fill
  * and eyedropper, a colour picker and the texture's own palette, zoom, undo and redo inside the
  * dialog. Save hands the PNG bytes to the host, which writes them as one undoable step.
- * "Draw…" (ADR 0092 D10 (b)) and "Make with AI" (ADR 0093) replace the canvas with the picked
+ * "Draw…" (ADR 0092 D10 (b); a block face only, Blockloom's, ADR 0141 D5, else "Blockloom can't
+ * draw this yet.") and "Make with AI" (ADR 0093) replace the canvas with the picked
  * picture as one painter undo step, and so does "Start from a Minecraft texture" (ADR 0129 D4),
  * which keeps the picked picture's size; an animation strip keeps MSM's own `.png.mcmeta`, handed
  * to the host on Save while the picture is still a strip.
@@ -17,7 +18,7 @@ import { isSquareStyle } from '../../../../shared/ai-pictures';
 import { MakeWithAiButton } from '../ai-pictures/MakeWithAiButton';
 import { defaultPrompt, styleForTexturePath } from '../ai-pictures/prompt';
 import { shapeForTexture } from '../ai-pictures/shapes';
-import { DrawButton, drawFieldForTexture } from '../art/DrawButton';
+import { DrawButton, drawFieldForTexture, usePictureRoutes } from '../art/DrawButton';
 import type { DrawnPicture } from '../art/draw-model';
 import { folderOfPath, isStrip } from '../mc-textures/catalogue';
 import type { McTexturePick } from '../mc-textures/host';
@@ -86,6 +87,7 @@ export function TextureEditorDialog(props: TextureEditorDialogProps) {
   const [saving, setSaving] = useState(false);
   const [meta, setMeta] = useState<Uint8Array | null>(props.mcmeta ?? null);
   const [, setTick] = useState(0);
+  const routes = usePictureRoutes({ minecraft: true, ai: true });
   const history = useRef(new PixelHistory());
   const drawing = useRef(false);
   const canvas = useRef<HTMLCanvasElement | null>(null);
@@ -348,6 +350,7 @@ export function TextureEditorDialog(props: TextureEditorDialogProps) {
                   className="ml-auto"
                   target={props.name}
                   field={drawFieldForTexture(props.name, image.width, image.height)}
+                  routes={routes}
                   onPick={takeDrawnPicture}
                   ai={{
                     defaultPrompt: defaultPrompt(props.name, aiStyle),

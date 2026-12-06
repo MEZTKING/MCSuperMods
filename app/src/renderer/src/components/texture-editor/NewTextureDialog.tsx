@@ -1,9 +1,10 @@
 /**
  * "New texture…" (ADR 0047 D5): a name and a kind that fixes the folder and size, and **Start
- * from** (ADR 0092 D10 (b)): **Blank**, or **Drawn picture**, which opens the Draw dialog
- * first. The host then opens the texture editor on the blank or drawn picture and adds the PNG
- * to the namespace on Save. Paintings have no drawing, so they start blank or, with a key for an
- * image service, **Made with AI** (ADR 0093 D6 as amended on 2026-11-22), which opens Make with AI
+ * from** (ADR 0092 D10 (b)): **Blank**, or, for a block face only (Blockloom's, ADR 0141 D5),
+ * **Drawn picture**, which opens the Draw dialog first. The host then opens the texture editor on
+ * the blank or drawn picture and adds the PNG to the namespace on Save. Every other kind says
+ * "Blockloom can't draw this yet." and starts blank or, with a key for an image service, **Made
+ * with AI** (ADR 0093 D6 as amended on 2026-11-22), which opens Make with AI
  * for the kind's shape (a block or item square, a coat laid on the armour or skin boxes, a
  * painting of its size) and then the painter on the cleaned-up picture. **A Minecraft texture**
  * (ADR 0129 D4) opens the picker of the user's own Minecraft textures, and the painter opens on
@@ -18,7 +19,12 @@ import { aiPicturesReady, useAiPictures } from '../ai-pictures/ai-pictures-host'
 import { MakeWithAiDialog } from '../ai-pictures/MakeWithAiDialog';
 import { defaultPrompt } from '../ai-pictures/prompt';
 import { shapeForTexture } from '../ai-pictures/shapes';
-import { drawFieldForTexture, LazyDrawPictureDialog } from '../art/DrawButton';
+import {
+  BLOCKLOOM_CANT_DRAW,
+  drawable,
+  drawFieldForTexture,
+  LazyDrawPictureDialog,
+} from '../art/DrawButton';
 import { folderOfPath } from '../mc-textures/catalogue';
 import { useMinecraftTextures } from '../mc-textures/host';
 import { LazyMinecraftTexturePicker } from '../mc-textures/StartFromMinecraftButton';
@@ -104,9 +110,9 @@ export type NewTextureKind = (typeof NEW_TEXTURE_KINDS)[number];
  */
 export type NewTextureStart = 'blank' | 'drawn' | 'ai' | 'minecraft';
 
-/** Whether a kind of texture can start from a drawn picture (paintings cannot). */
+/** Whether a kind of texture can start from a drawn picture: a block face Blockloom draws. */
 export function drawableKind(kind: NewTextureKind): boolean {
-  return !kind.id.startsWith('painting');
+  return drawable(drawFieldForTexture(`${kind.folder}/${kind.id}.png`, kind.width, kind.height));
 }
 
 /** A texture name: lower case letters, digits, `_`, `-` and `.`, starting with a letter or digit. */
@@ -235,17 +241,18 @@ export function NewTextureDialog(props: NewTextureDialogProps) {
             />
             Blank
           </label>
-          <label className="flex items-center gap-1 text-sm">
-            <input
-              type="radio"
-              name="new-texture-start"
-              data-testid="new-texture-start-drawn"
-              checked={start === 'drawn'}
-              disabled={!drawableKind(kind)}
-              onChange={() => setStart('drawn')}
-            />
-            Drawn picture
-          </label>
+          {drawableKind(kind) && (
+            <label className="flex items-center gap-1 text-sm">
+              <input
+                type="radio"
+                name="new-texture-start"
+                data-testid="new-texture-start-drawn"
+                checked={start === 'drawn'}
+                onChange={() => setStart('drawn')}
+              />
+              Drawn picture
+            </label>
+          )}
           {aiReady && (
             <label className="flex items-center gap-1 text-sm">
               <input
@@ -271,12 +278,13 @@ export function NewTextureDialog(props: NewTextureDialogProps) {
             </label>
           )}
           {!drawableKind(kind) && (
-            <span className="text-xs text-muted">
+            <span className="text-xs text-muted" data-testid="new-texture-cant-draw">
+              {BLOCKLOOM_CANT_DRAW}{' '}
               {aiReady
-                ? 'Paintings are not drawn: start blank or make one with AI.'
+                ? 'Start blank or make one with AI.'
                 : minecraft !== null
-                  ? 'Paintings are not drawn: start blank or from a Minecraft painting.'
-                  : 'Paintings start blank.'}
+                  ? 'Start blank or from a Minecraft texture.'
+                  : 'Start blank and paint it.'}
             </span>
           )}
         </fieldset>

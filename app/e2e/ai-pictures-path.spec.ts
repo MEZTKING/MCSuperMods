@@ -120,7 +120,7 @@ test('make a mob skin and a painting with AI', async () => {
   const row = window.getByTestId(`element-row-${MOB_MOD}:glow_golem`);
   await expect(row).toBeVisible();
 
-  // The mob's skin: Make a skin with AI beside Draw a skin. ------------------------------------
+  // The mob's skin: Make a skin with AI; Draw a skin is gone (ADR 0141 D5, B963). --------------
   const skinFile = join(
     folders.projectDir,
     'assets',
@@ -134,7 +134,7 @@ test('make a mob skin and a painting with AI', async () => {
   await row.click();
   const studio = window.getByTestId('entity-studio');
   await expect(studio).toBeVisible();
-  await expect(studio.getByTestId('entity-draw-skin')).toBeVisible();
+  await expect(studio.getByTestId('entity-skin-cant-draw')).toBeVisible();
   const aiSkin = studio.getByTestId('entity-ai-skin');
   await expect(aiSkin).toHaveText('Make it with AI');
   await expect(aiSkin).toBeEnabled();

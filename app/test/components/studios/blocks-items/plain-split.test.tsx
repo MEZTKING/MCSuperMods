@@ -257,6 +257,8 @@ const STRUCTURE = /^id:(more-options-.*|.*-why)$/;
 
 /** The parts each Studio gained on purpose (beyond {@link STRUCTURE}). */
 const ADDED: Readonly<Record<string, readonly string[]>> = {
+  // Draw frames gave way to the sentence "Blockloom can't draw this yet." (ADR 0141 D5, B963).
+  Particle: ['id:particle-cant-draw'],
   // On the map: the live map of the addition (ADR 0119 D7), through the worldgen map line.
   'World addition': [
     'id:studio-map-line',
@@ -307,7 +309,6 @@ const BEFORE: Readonly<Record<string, readonly string[]>> = {
     'id:particle-colour-why',
     'id:particle-command',
     'id:particle-drag',
-    'id:particle-draw-frames',
     'id:particle-emissive',
     'id:particle-fade',
     'id:particle-frame-0',

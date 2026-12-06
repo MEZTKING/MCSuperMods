@@ -5,7 +5,9 @@
  * through the Studio host's `applyChanges` as one undo step: over the texture's bytes, or as a
  * new texture that the slot then names. Draw needs no AI host, so the rows and Draw are shown
  * whenever the host can write; "Make with AI" only with an AI host. **Start from a Minecraft
- * texture** (ADR 0129 D4) sits beside Draw… and writes the picked picture the same way.
+ * texture** (ADR 0129 D4) sits beside Draw… and writes the picked picture the same way. Draw is
+ * Blockloom's (ADR 0141 D5): a block's picture gets it, an item's says "Blockloom can't draw
+ * this yet." with the other buttons of its row.
  *
  * @packageDocumentation
  */
@@ -16,7 +18,7 @@ import type { AiPictureStyle } from '../../../../shared/ai-pictures';
 import type { ChangeAsset, ChangeItem } from '../../changeset/changeset';
 import { useBlocksItemsStudioHost } from '../../studios/blocks-items/host';
 import { plainWordsIn } from '../../studios/plain-things';
-import { DrawButton } from '../art/DrawButton';
+import { DrawButton, usePictureRoutes } from '../art/DrawButton';
 import { metaChange, pictureChange } from '../mc-textures/picture-change';
 import { StartFromMinecraftButton } from '../mc-textures/StartFromMinecraftButton';
 import { InMore, usePlain } from '../ui/MoreOptions';
@@ -77,6 +79,7 @@ export function ModelPicturesAi(props: ModelPicturesAiProps) {
   const host = useBlocksItemsStudioHost();
   const plain = usePlain();
   const textures = useModelTextures(props.model);
+  const routes = usePictureRoutes({ minecraft: true, ai: true });
   if (host?.applyChanges === undefined) return null;
   if (textures.length === 0) {
     // Vanilla models have no project pictures, so there is nothing to make: say why (no button).
@@ -124,6 +127,7 @@ export function ModelPicturesAi(props: ModelPicturesAiProps) {
                 height: 16,
                 name: texture,
               }}
+              routes={routes}
               onPick={async (picture) => {
                 const bytes = picture.pngs[0];
                 if (bytes !== undefined) await write(bytes, 'Draw');
@@ -253,6 +257,7 @@ export function SlotPictureAi(props: SlotPictureAiProps) {
 /** "Draw…" for one texture slot of a typed block (ADR 0092 D10 (b)); no AI host needed. */
 export function SlotPictureDraw(props: SlotPictureAiProps) {
   const host = useBlocksItemsStudioHost();
+  const routes = usePictureRoutes({ minecraft: true, ai: true });
   if (host?.applyChanges === undefined) return null;
   const apply = host.applyChanges;
   const { asset, textureId } = slotTexture(props.element, props.slot, props.value);
@@ -262,6 +267,7 @@ export function SlotPictureDraw(props: SlotPictureAiProps) {
         testId={`block-texture-${props.slot}-draw`}
         target={`${asset.namespace}:${asset.path}`}
         field={{ kinds: ['block'], width: 16, height: 16, name: textureId }}
+        routes={routes}
         onPick={async (picture) => {
           const bytes = picture.pngs[0];
           if (bytes === undefined) return;

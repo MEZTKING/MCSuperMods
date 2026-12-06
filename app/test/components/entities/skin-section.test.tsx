@@ -1,20 +1,14 @@
 // @vitest-environment happy-dom
 /// <reference types="node" />
 /**
- * Draw a skin in the Mob Studio (B496, ADR 0092 D10 (c), plan limit A4): a box-UV model drawn
- * on its own boxes and written as a new texture that the mob then names, in one undo step that
- * Undo takes back; a texture the mob names written over; the coat and second colour reaching
- * the drawing; per-face models and mobs without a model greyed out with the reason; Very
- * easy's words. Rendered through the real Entity Studio on a command stack.
+ * The Mob Studio's skin buttons (B496, ADR 0092 D10 (c), plan limit A4; Draw a skin removed by
+ * ADR 0141 D5, B963): no Draw a skin, the sentence "Blockloom can't draw this yet." with the
+ * routes left in its place; Make a skin with AI on the model's own boxes, written as a new
+ * texture the mob then names in one undo step; per-face models and mobs without a model greyed
+ * out with the reason. Rendered through the real Entity Studio on a command stack.
  */
-import {
-  type CommandStack,
-  commands,
-  type Element,
-  type Json,
-  type ResourceLocation,
-} from '@msm/core';
-import { boxesOfGeoModel, boxSkinArtPng } from '@msm/plugin-library';
+import type { CommandStack, Element, Json, ResourceLocation } from '@msm/core';
+import { boxesOfGeoModel } from '@msm/plugin-library';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -28,6 +22,7 @@ import {
   AiPicturesContext,
   type AiPicturesHost,
 } from '../../../src/renderer/src/components/ai-pictures/ai-pictures-host';
+import { BLOCKLOOM_CANT_DRAW } from '../../../src/renderer/src/components/art/DrawButton';
 import {
   type BlocksItemsStudioHost,
   BlocksItemsStudioHostContext,
@@ -48,13 +43,10 @@ const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
 let schema: SchemaContextState;
 beforeAll(async () => {
   schema = schemaState(bundle, await schemaIndex());
-  // The Draw dialog and MSM's drawing for the AI window are lazy chunks (ADR 0092 D17): loaded
-  // once here, so no wait below races Vitest transforming them, which took over findBy's
-  // one-second default when the whole suite ran at once.
-  await preloadChunks(
-    () => import('../../../src/renderer/src/components/art/DrawPictureDialog'),
-    () => import('../../../src/renderer/src/components/ai-pictures/reference'),
-  );
+  // MSM's reference for the AI window is a lazy chunk: loaded once here, so no wait below races
+  // Vitest transforming it, which took over findBy's one-second default when the whole suite ran
+  // at once.
+  await preloadChunks(() => import('../../../src/renderer/src/components/ai-pictures/reference'));
 }, PRELOAD_TIMEOUT_MS);
 
 /** Waits for what follows a click that draws or makes pictures (real work, slow under load). */
@@ -63,10 +55,8 @@ afterEach(() => {
   cleanup();
 });
 
-const RUBY = [196, 28, 52] as const;
 const MOB = 'demo:golem' as ResourceLocation;
 const MODEL = 'demo:entity/golem' as ResourceLocation;
-const click = (testId: string) => fireEvent.click(screen.getByTestId(testId));
 
 /** A two-bone box-UV creature on a 64 by 32 texture. */
 const BOX_GEOMETRY: Json = {
@@ -165,91 +155,32 @@ const textureOf = (data: Json): Json | undefined =>
     'msm:animated_model'
   ]?.texture;
 
-const assetsOf = (stack: CommandStack) =>
-  stack.state.namespaces
-    .find((entry) => entry.name === 'demo')
-    ?.assets.map((asset) => asset.path) ?? [];
-
 const boxes = () => boxesOfGeoModel(BOX_GEOMETRY as Parameters<typeof boxesOfGeoModel>[0]) ?? [];
 
-describe('Draw a skin', () => {
-  it('draws the model’s own boxes and names the new texture in one undo step', async () => {
-    const { stack, data, calls } = renderMob(mob(MODEL), BOX_GEOMETRY);
-    const button = screen.getByTestId('entity-draw-skin') as HTMLButtonElement;
-    expect(button.textContent).toBe('Draw its skin');
-    expect(button.disabled).toBe(false);
-    fireEvent.click(button);
-    const dialog = await screen.findByTestId('draw-dialog', undefined, WORK);
-    expect(dialog.textContent).toContain('Draw its skin');
-    expect(dialog.textContent).toContain('Saved as demo:textures/entity/golem.png');
-    const coats = Array.from(
-      (screen.getByTestId('draw-finish') as HTMLSelectElement).options,
-      (option) => option.textContent,
+describe('no Draw a skin', () => {
+  it('says Blockloom cannot draw a skin, with Make it with AI as the route', () => {
+    renderMob(mob(MODEL), BOX_GEOMETRY, fakeHost(fakePictures()));
+    expect(screen.queryByTestId('entity-draw-skin')).toBeNull();
+    expect(screen.getByTestId('entity-skin-cant-draw').textContent).toBe(
+      `${BLOCKLOOM_CANT_DRAW} Use Make it with AI instead.`,
     );
-    expect(coats).toEqual(['Fur', 'Scales', 'Smooth', 'Stone', 'Slime']);
-    expect(screen.getByTestId('draw-accent')).toBeTruthy();
-    expect(screen.getAllByTestId(/^draw-variation-\d$/)).toHaveLength(6);
-    click('draw-variation-2');
-    expect(screen.getByTestId('draw-use').textContent).toBe('Use this skin');
-    click('draw-use');
-    await waitFor(() => expect(calls).toHaveLength(1), WORK);
-    const [call] = calls;
-    expect(call?.label).toBe('Draw a skin textures/entity/golem.png');
-    expect(call?.writes).toEqual([]);
-    const asset = call?.items.find((item) => item.op === 'asset')?.asset;
-    expect(asset?.path).toBe('textures/entity/golem.png');
-    expect(asset?.bytes).toEqual(
-      boxSkinArtPng(boxes(), 64, 32, { colour: RUBY, coat: 'fur', detail: 'normal', seed: 2 }),
-    );
-    expect(textureOf(data())).toBe('demo:entity/golem');
-    expect(assetsOf(stack)).toContain('textures/entity/golem.png');
-    expect(stack.undoLabel()).toBe('Draw a skin textures/entity/golem.png');
-    stack.undo();
-    expect(textureOf(data())).toBe('');
-    expect(assetsOf(stack)).not.toContain('textures/entity/golem.png');
+    expect(screen.getByTestId('entity-ai-skin').textContent).toBe('Make it with AI');
   });
 
-  it('writes over the texture the mob names, with the coat and second colour chosen', async () => {
-    const { stack, data, calls } = renderMob(mob(MODEL, 'demo:entity/golem_skin'), BOX_GEOMETRY);
-    stack.execute(
-      commands.addAsset('demo', {
-        path: 'textures/entity/golem_skin.png',
-        mediaType: 'image/png',
-      }),
-    );
-    click('entity-draw-skin');
-    await screen.findByTestId('draw-dialog', undefined, WORK);
-    fireEvent.change(screen.getByTestId('draw-finish'), { target: { value: 'scales' } });
-    fireEvent.change(screen.getByTestId('draw-accent'), { target: { value: '#f0e0a0' } });
-    click('draw-use');
-    await waitFor(() => expect(calls).toHaveLength(1), WORK);
-    expect(calls[0]?.items).toEqual([]);
-    expect(calls[0]?.writes).toEqual([
-      {
-        namespace: 'demo',
-        path: 'textures/entity/golem_skin.png',
-        bytes: boxSkinArtPng(boxes(), 64, 32, {
-          colour: RUBY,
-          accent: [240, 224, 160],
-          coat: 'scales',
-          detail: 'normal',
-          seed: 0,
-        }),
-      },
-    ]);
-    expect(textureOf(data())).toBe('demo:entity/golem_skin');
+  it('lays a skin on the model’s own boxes at its texture size', () => {
+    const subject = mob(MODEL);
+    const project = projectOf(subject, element(MODEL, 'msm:geo_model', BOX_GEOMETRY));
+    expect(skinPlan(project, subject)).toEqual({ ok: true, boxes: boxes(), width: 64, height: 32 });
   });
 
   it('is greyed out with the limit’s words for a per-face model', () => {
     renderMob(mob(MODEL), PER_FACE_GEOMETRY);
-    expect((screen.getByTestId('entity-draw-skin') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId('entity-draw-skin-note').textContent).toBe(PER_FACE_MODEL);
     expect(PER_FACE_MODEL).toBe("This model's faces are mapped one by one");
   });
 
   it('is greyed out without a model, or with one outside the project', () => {
     renderMob(mob(''), null);
-    expect((screen.getByTestId('entity-draw-skin') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId('entity-draw-skin-note').textContent).toBe('Choose a model first.');
     const project = projectOf(mob('demo:entity/missing'));
     expect(skinPlan(project, mob('demo:entity/missing'))).toEqual({
@@ -258,22 +189,9 @@ describe('Draw a skin', () => {
     });
   });
 
-  it('reads "Draw its skin", the finish under More options', async () => {
-    window.msmMoreOptionsOpen = false;
-    renderMob(mob(MODEL), BOX_GEOMETRY);
-    const button = screen.getByTestId('entity-draw-skin');
-    expect(button.textContent).toBe('Draw its skin');
-    fireEvent.click(button);
-    const dialog = await screen.findByTestId('draw-dialog', undefined, WORK);
-    expect(dialog.textContent).toContain('Draw its skin');
-    expect(screen.queryByTestId('draw-finish')).toBeNull();
-    expect(screen.getAllByTestId(/^draw-variation-\d$/)).toHaveLength(6);
-    window.msmMoreOptionsOpen = true;
-  });
-
   it('is not shown without a host that can write', () => {
     renderOnStack(mob(MODEL), schema, { others: [element(MODEL, 'msm:geo_model', BOX_GEOMETRY)] });
-    expect(screen.queryByTestId('entity-draw-skin')).toBeNull();
+    expect(screen.queryByTestId('entity-skin-cant-draw')).toBeNull();
   });
 });
 

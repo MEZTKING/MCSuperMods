@@ -7,8 +7,9 @@
  *
  * Test ids as the wizard's image field: `param-<id>` (the choose button), `param-<id>-field`,
  * `param-<id>-thumbnail`, `param-<id>-empty`, `param-<id>-summary`, `param-<id>-clear`,
- * `param-<id>-error`; `param-<id>-draw` (**Draw…**, ADR 0092 D10: a humanoid box skin on skin
- * fields) and `param-<id>-ai` (**Make with AI**, ADR 0093; since 2026-11-22 on every image field:
+ * `param-<id>-error`; `param-<id>-draw` (**Draw…**, ADR 0092 D10, only on a block face Blockloom
+ * draws, ADR 0141 D5; elsewhere `param-<id>-draw-cant`, "Blockloom can't draw this yet." with the
+ * field's other routes) and `param-<id>-ai` (**Make with AI**, ADR 0093; since 2026-11-22 on every image field:
  * a skin is a coat laid on the humanoid boxes, a painting takes the flow's size answer, a
  * particle is a cut-out 8 by 8 sprite; {@link aiShapeOf}).
  *
@@ -26,8 +27,8 @@ import {
   paintingShape,
   particleShape,
 } from '../ai-pictures/shapes';
-import { DrawButton } from '../art/DrawButton';
-import type { DrawField } from '../art/draw-model';
+import { DrawButton, usePictureRoutes } from '../art/DrawButton';
+import type { DrawField } from '../art/drawable';
 import { Button } from '../ui/Button';
 import { checkPngBytes, imageSummary, pngDataUrl } from '../wizard/wizard-model';
 
@@ -145,9 +146,9 @@ function aiStyleOf(parameter: StarterParameter & { type: 'image' }, name: string
 }
 
 /**
- * What the Draw dialog draws for an image parameter (ADR 0092 D10 (b)): a humanoid box skin
- * for a skin, else a 16 by 16 block or item picture (smaller when the field allows less),
- * guessed from the parameter's words and the thing's name.
+ * What the Draw dialog draws for an image parameter (ADR 0092 D10 (b)): a 16 by 16 block or item
+ * picture (smaller when the field allows less), guessed from the parameter's words and the
+ * thing's name. A skin is a 64 by 64 entity picture, which Blockloom does not draw (ADR 0141).
  */
 export function drawFieldOf(
   parameter: StarterParameter & { type: 'image' },
@@ -157,7 +158,7 @@ export function drawFieldOf(
   const rgb = colour === undefined ? null : hexColour(colour);
   const base = rgb === null ? {} : { colour: rgb };
   if (isSkinPicture(parameter)) {
-    return { kinds: ['entity'], width: 64, height: 64, skin: true, ...base };
+    return { kinds: ['entity'], width: 64, height: 64, ...base };
   }
   const size = parameter.maxSize !== undefined && parameter.maxSize < 16 ? parameter.maxSize : 16;
   return {
@@ -193,6 +194,7 @@ export function CreatorImageField({
   const chooseId = useId();
   const [pickError, setPickError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const routes = usePictureRoutes({ choose: true, ai: takesAiPicture(parameter) });
   const shownError = pickError ?? error;
   const testId = `param-${parameter.id}`;
   const aiName = nameHint === undefined || wordsOf(nameHint) === '' ? parameter.label : nameHint;
@@ -270,6 +272,7 @@ export function CreatorImageField({
               testId={`${testId}-draw`}
               target={parameter.label}
               field={drawFieldOf(parameter, aiName, colourHint)}
+              routes={routes}
               onPick={(picture) => {
                 const bytes = picture.pngs[0];
                 if (bytes === undefined) return;

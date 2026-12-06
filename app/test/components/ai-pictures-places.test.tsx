@@ -322,7 +322,7 @@ describe('Very easy, Draw it for me', () => {
       <DrawButton
         testId="d"
         target="sun_mod:textures/item/sun_helmet.png"
-        field={{ kinds: ['item'], width: 16, height: 16, name: 'sun_helmet' }}
+        field={{ kinds: ['block'], width: 16, height: 16, name: 'sun_helmet' }}
         onPick={vi.fn()}
         ai={{
           defaultPrompt: 'a sun helmet',
@@ -349,7 +349,7 @@ describe('Very easy, Draw it for me', () => {
       <DrawButton
         testId="d"
         target="x"
-        field={{ kinds: ['item'], width: 16, height: 16 }}
+        field={{ kinds: ['block'], width: 16, height: 16 }}
         onPick={vi.fn()}
         ai={{ defaultPrompt: 'x', defaultStyle: 'item', size: 16, onPick: vi.fn() }}
       />,

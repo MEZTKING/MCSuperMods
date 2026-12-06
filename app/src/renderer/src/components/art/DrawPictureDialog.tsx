@@ -5,33 +5,26 @@
  * **Finish**, **Detail** (Smooth, Normal, Rough) and six variations, with **New looks** for six
  * more and **Use this picture**. Plain by default (ADR 0130; title "Draw it for me"): Colour and
  * the variations, drawing what the field's name points at; What is it?, Second colour, Finish,
- * Detail and where the picture is saved are under **More options**. Block pictures that
- * Blockloom draws (ADR 0135) add **Describe it** in the Blockloom style and the block picture
- * style under More options; the variations follow both live. Everything is drawn on this
- * machine by MSM's own generator: no key, no internet. The picked picture goes to the field's
- * `onPick`, which writes it as one undo step; nothing but the PNG is kept.
+ * Detail and where the picture is saved are under **More options**. Since ADR 0141 (D5) the
+ * dialog offers only the block pictures Blockloom draws (ADR 0135), each with **Describe it**;
+ * the variations follow the words live. Everything is drawn on this machine by Blockloom: no
+ * key, no internet. The picked picture goes to the field's `onPick`, which writes it as one undo
+ * step; nothing but the PNG is kept.
  *
  * This module is a lazy chunk: `DrawButton` imports it with `lazy()`.
  *
  * Test ids: `draw-dialog`, `draw-option-<id>`, `draw-colour`, `draw-swatch-<word>`,
  * `draw-swatch-thing`, `draw-accent`, `draw-accent-reset`, `draw-finish`,
  * `draw-detail-<level>`, `draw-variation-<n>`, `draw-new-looks`, `draw-use`, `draw-cancel`,
- * `draw-description`, `draw-style-<style>`,
+ * `draw-description`,
  * `draw-empty`, `draw-error`.
  *
  * @packageDocumentation
  */
 
-import {
-  type ArtDetail,
-  BLOCK_PICTURE_STYLE_LABELS,
-  BLOCK_PICTURE_STYLES,
-  type BlockPictureStyle,
-  blockloomDraws,
-} from '@msm/plugin-library';
+import type { ArtDetail } from '@msm/plugin-library';
 import { Dialog } from 'radix-ui';
 import { useId, useMemo, useReducer, useState } from 'react';
-import { usePreferences } from '../../store/preferences';
 import { fieldClass } from '../NewElementDialog';
 import { Button } from '../ui/Button';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
@@ -55,6 +48,7 @@ import {
   selectedSeed,
   THEME_SWATCHES,
 } from './draw-model';
+import { BLOCKLOOM_CANT_DRAW } from './drawable';
 
 /** The dialog's title. */
 export const DRAW_IT_FOR_ME = 'Draw it for me';
@@ -96,21 +90,20 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
   const accentId = useId();
   const finishId = useId();
   const describeId = useId();
-  const blockStyle = usePreferences((preferences) => preferences.blockStyle);
   const option = options.find((entry) => entry.id === state.option) ?? options[0];
   const { colour, detail } = state;
-  const describing = describes(option, blockStyle);
+  const describing = describes(option, state.finish);
 
-  // The variations follow the colour, the words and the block style as they change (ADR 0135 D6).
+  // The variations follow the colour and the words as they change (ADR 0135 D6).
   const variations = useMemo(
     () =>
       option === undefined
         ? []
         : pageSeeds(state.page).map((seed) => {
-            const picture = drawPicture(option, state, seed, blockStyle);
+            const picture = drawPicture(option, state, seed);
             return { seed, picture, url: pngUrl(picture.pngs[0] as Uint8Array) };
           }),
-    [option, state, blockStyle],
+    [option, state],
   );
 
   const use = async (): Promise<void> => {
@@ -118,7 +111,7 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
     setSaving(true);
     setError(null);
     try {
-      await props.onPick(drawPicture(option, state, selectedSeed(state), blockStyle));
+      await props.onPick(drawPicture(option, state, selectedSeed(state)));
       props.onClose();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
@@ -145,13 +138,12 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
         >
           <Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
           <p className="text-xs text-muted">
-            MCSuperMods draws it here in a Minecraft-like style, without a key or the internet. You
-            can paint over it afterwards.
+            Blockloom draws it here, without a key or the internet. You can paint over it
+            afterwards.
           </p>
           {option === undefined ? (
             <p className="text-sm" data-testid="draw-empty">
-              Nothing can be drawn at {field.width} by {field.height} pixels yet. Paint it or choose
-              a picture instead.
+              {BLOCKLOOM_CANT_DRAW} Paint it or choose a picture instead.
             </p>
           ) : (
             <>
@@ -262,28 +254,8 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
                 option={option}
                 colour={colour}
                 detail={detail}
-                style={blockStyle}
                 onPick={(id) => dispatch({ type: 'option', option: id })}
               />
-              {blockloomDraws(option.id) && (
-                <fieldset className="flex flex-wrap items-center gap-3">
-                  <legend className="text-sm font-medium">Block picture style</legend>
-                  {BLOCK_PICTURE_STYLES.map((style) => (
-                    <label key={style} className="flex items-center gap-1 text-sm">
-                      <input
-                        type="radio"
-                        name="draw-block-style"
-                        aria-label={BLOCK_PICTURE_STYLE_LABELS[style]}
-                        data-testid={`draw-style-${style}`}
-                        checked={blockStyle === style}
-                        onChange={() => usePreferences.getState().setBlockStyle(style)}
-                      />
-                      {BLOCK_PICTURE_STYLE_LABELS[style]}
-                    </label>
-                  ))}
-                  <span className="text-xs text-muted">The same choice as in Settings.</span>
-                </fieldset>
-              )}
               {option.colours === 2 && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   <label htmlFor={accentId} className="text-sm font-medium">
@@ -403,22 +375,21 @@ function WhatIsIt(props: {
   option: DrawOption;
   colour: DrawState['colour'];
   detail: DrawState['detail'];
-  style: BlockPictureStyle;
   onPick(id: string): void;
 }) {
-  const { options, colour, detail, style } = props;
-  // Tiles follow the colour, detail and block style only (seed 0, each recipe's own finish and
-  // second colour, no words).
+  const { options, colour, detail } = props;
+  // Tiles follow the colour and detail only (seed 0, each recipe's own finish and second
+  // colour, no words).
   const tiles = useMemo(
     () =>
       options.map((entry) => {
         const look = { ...initialDrawState([entry]), colour, detail };
         return {
           option: entry,
-          url: pngUrl(drawPicture(entry, look, 0, style).pngs[0] as Uint8Array),
+          url: pngUrl(drawPicture(entry, look, 0).pngs[0] as Uint8Array),
         };
       }),
-    [options, colour, detail, style],
+    [options, colour, detail],
   );
   const option = props.option;
   return (
