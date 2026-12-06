@@ -119,6 +119,8 @@ B928 holds the Gradle slot in W3. With the picture quality plan (`docs/PLAN-pict
 - **Out of scope:** the real lowering (B923), the screen (B926), flows (B924).
 - **Exit criteria:** a project with a design validates, lowers (stub) and exports as a data pack and as a content jar on both targets; schema round-trip test (sorted keys, 2-space); `pnpm --filter @msm/schemas test`, `pnpm --filter @msm/plugin-worldgen test`, typecheck, lint; the count tests that count kinds updated, not skipped.
 
+- **Added at B922's merge:** the world map host for `msm:world_design` (`app/src/renderer/src/terrain/hosts.ts`, `WorldMap.tsx`) is not yet wired; B926 takes it.
+
 ### B923 The design's lowering (wave W2; Opus, high)
 
 - **Purpose:** ADR 0139 D2, D3, D5 and D6: every control lowered to real files on both targets.
