@@ -378,15 +378,9 @@ export function lowerMainLobby(element: Element, target: TargetFacts): OutputFil
   const n = games.length;
   if (lobby.choose === 'menu') {
     const slot = `hotbar.${lobby.menuItem.slot}`;
+    // The item is given back before the picks are read, so a pick's `clear` in `choose` is the
+    // last word in that tick and players do not take the item into the round (B891's parity).
     waiting.push(
-      build.form('as_run', {
-        entities: `@a[scores={${names.menu}=1..}]`,
-        command: build.run('menu/open'),
-      }),
-      build.form('as_run', {
-        entities: `@a[scores={${names.pick}=1..${n}}]`,
-        command: build.run('menu/picked'),
-      }),
       build.form('as_unless_items_run', {
         entities: '@a[gamemode=!spectator]',
         item_slot: slot,
@@ -397,6 +391,14 @@ export function lowerMainLobby(element: Element, target: TargetFacts): OutputFil
           item: menuItem(build),
           count: 1,
         }),
+      }),
+      build.form('as_run', {
+        entities: `@a[scores={${names.menu}=1..}]`,
+        command: build.run('menu/open'),
+      }),
+      build.form('as_run', {
+        entities: `@a[scores={${names.pick}=1..${n}}]`,
+        command: build.run('menu/picked'),
       }),
     );
   }

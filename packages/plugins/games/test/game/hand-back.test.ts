@@ -41,8 +41,11 @@ interface BuiltGame {
 }
 
 const KINDS = new Set<string>(GAMES_KIND_IDS);
+/** Projects of several games behind a main lobby, played by `test/main-lobby/` instead (B891). */
+const SEVERAL_GAMES = new Set(['game-night']);
+
 const BUILT: readonly BuiltGame[] = readdirSync(FIXTURES)
-  .filter((name) => statSync(join(FIXTURES, name)).isDirectory())
+  .filter((name) => statSync(join(FIXTURES, name)).isDirectory() && !SEVERAL_GAMES.has(name))
   .sort()
   .map((folder) => {
     const elements = jsonFiles(join(FIXTURES, folder, 'content'))
@@ -225,8 +228,8 @@ beforeAll(async () => {
 }, 120_000);
 
 describe('the twelve built games hand the world back (B883)', () => {
-  it('has the twelve', () => {
-    expect(BUILT.map((one) => one.folder)).toHaveLength(12);
+  it("has the twelve and batch 3's six (B891)", () => {
+    expect(BUILT.map((one) => one.folder)).toHaveLength(18);
   });
 
   it.each(BUILT.map((one) => [one.folder, one] as const))(
@@ -311,8 +314,18 @@ describe('the twelve built games hand the world back (B883)', () => {
     let forced = 0;
     for (const built of BUILT) {
       const files = await loweredOf([built.game]);
-      const text = functionText(files);
-      const added = [...text.matchAll(/forceload add (\S+ \S+ \S+ \S+)/g)].map((m) => m[1]);
+      // A chunk let go of in the function that loaded it (an island placed in one tick, K43)
+      // is not kept, so only the others must be let go of by hand_back.
+      const added = files
+        .filter((file) => file.path.endsWith('.mcfunction'))
+        .flatMap((file) => {
+          const text = textOf(file);
+          const adds = [...text.matchAll(/forceload add (\S+ \S+ \S+ \S+)/g)].map((m) => m[1]);
+          const gone = new Set(
+            [...text.matchAll(/forceload remove (\S+ \S+ \S+ \S+)/g)].map((m) => m[1]),
+          );
+          return file.path.includes('/hand_back') ? [] : adds.filter((box) => !gone.has(box));
+        });
       const removed = files
         .filter((file) => file.path.includes('/hand_back'))
         .flatMap((file) => [...textOf(file).matchAll(/forceload remove (\S+ \S+ \S+ \S+)/g)])

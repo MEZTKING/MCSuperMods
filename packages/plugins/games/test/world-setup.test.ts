@@ -419,6 +419,16 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           }),
         ]),
       ).toEqual([['warning', 'games.world-setup.no-start', '/world/type']]);
+      // A game giving each player an island needs no start (B887's own_islands; B891's fixture).
+      expect(
+        codes([
+          setup('e', {
+            ...(CASES.vanilla as Record<string, Json>),
+            world: { type: 'void', nether: 'vanilla', end: 'vanilla' },
+          }),
+          element('sky:islands', 'msm:game', { mechanics: [{ type: 'own_islands' }] }),
+        ]),
+      ).toEqual([]);
       const noOrigin = worldSetupValidators[0]?.validate({
         elements: [ISLAND, setup('islands_worldgen')],
         target: {

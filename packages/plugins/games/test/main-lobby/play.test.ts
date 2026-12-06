@@ -81,6 +81,13 @@ async function playWay(
         expect(gameChosen(played, other), other).toBe(0);
         expect(gameState(played, other), other).toBe(GAME_STATES.waiting);
       }
+      // The menu item is not taken into the round: `choose` clears it after it is given back
+      // that tick (B891's parity found it handed straight back).
+      if (way === 'menu') {
+        for (const one of played.source.practice.all()) {
+          expect(one.inventory.slots[8]?.id, one.name).not.toBe('minecraft:carrot_on_a_stick');
+        }
+      }
       const before = othersOf(played, games, id);
       expect(before.length).toBeGreaterThan(0);
       return () => expect(othersOf(played, games, id)).toEqual(before);

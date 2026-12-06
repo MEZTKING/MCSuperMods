@@ -409,12 +409,10 @@ function manorExtras(namespace: string): ContentBundle['elements'] {
 }
 
 /**
- * Warnings the fixture keeps on purpose, as `<folder> <code>`. Skyblock's "an island each" leaves
- * the shared start out of the void world's setup, and the world setup's check does not yet know
- * that the game gives every player an island (B887's Next): a player stands in the air for the
- * first tick only, until `own_islands` places their island.
+ * Warnings the fixture keeps on purpose, as `<folder> <code>`: none since the world setup's check
+ * knows a game that gives every player an island (Skyblock's `own_islands`) needs no start.
  */
-const KNOWN_WARNINGS = new Set(['skyblock games.world-setup.no-start']);
+const KNOWN_WARNINGS = new Set<string>();
 
 /** How long the fixture's Lifesteal keeps a player with no hearts out, in seconds. */
 const KEPT_OUT_SECONDS = 5;

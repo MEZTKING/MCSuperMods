@@ -131,7 +131,16 @@ function checkWorldSetup(
 
   // The start structure.
   const start = isObject(data.start) ? data.start : undefined;
-  if (start === undefined && (type === 'void' || type === 'sky_islands')) {
+  // A game that gives each player an island of their own puts them on it (B887), so no start is
+  // needed then (B891's fixture).
+  const islandEach = elements.some(
+    (element) =>
+      element.kind === 'msm:game' &&
+      isObject(element.data) &&
+      Array.isArray(element.data.mechanics) &&
+      element.data.mechanics.some((one) => isObject(one) && one.type === 'own_islands'),
+  );
+  if (start === undefined && !islandEach && (type === 'void' || type === 'sky_islands')) {
     report(
       'warning',
       'games.world-setup.no-start',
