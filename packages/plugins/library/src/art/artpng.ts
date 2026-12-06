@@ -4,6 +4,13 @@
  * draws a pattern with its recipe, falling back to {@link placeholderPng}, byte for byte, while
  * the recipe is a stub. `placeholderPng` and its patterns stay as they are.
  *
+ * The picture notes (ADR 0140 D7): a Draw dialog variant drawn by Blockloom with knobs or a
+ * palette ({@link artVariantPng}) carries them in its `blockloom` note, and
+ * {@link redrawArtNote} draws the same bytes again from that note alone. {@link readArtNote}
+ * reads the `blockloom` note (older ones too) and, for reporting only, an `msm-art` note of the
+ * Classic generator; no new Classic note is written (the user, 2026-12-06: only Blockloom will
+ * draw pictures). A look without knobs or palette is drawn and noted as before.
+ *
  * @packageDocumentation
  */
 
@@ -14,10 +21,21 @@ import {
   type PlaceholderPattern,
   placeholderPng,
 } from '../assets/png';
-import type { BlockPictureStyle } from './blockloom/style';
+import {
+  type BlockloomNote,
+  type BlockPictureStyle,
+  blockloomDrawing,
+  blockloomDrawingNote,
+  blockloomDraws,
+  blockloomRedraw,
+  blockPictureStyle,
+  readBlockloomNote,
+  readNotePalette,
+} from './blockloom/style';
 import { artPixels, textOf } from './draw';
-import type { ArtDetail, ArtRecipeId } from './info';
+import type { ArtDetail, ArtLook, ArtPixels, ArtRecipeId } from './info';
 import { artRecipeInfo } from './table';
+import type { ArtKnobs, ArtPalette, BlockloomKnobs } from './taste/types';
 
 /** The recipe of every placeholder pattern; only `egg` is named differently (`spawn_egg`). */
 export const PATTERN_RECIPES: Readonly<Record<PlaceholderPattern, ArtRecipeId>> = Object.freeze({
@@ -134,4 +152,190 @@ export function artPng(pattern: PlaceholderPattern, options: ArtPngOptions = {})
     pixels.height,
     textOf(pixels),
   );
+}
+
+/** The `tEXt` keyword of a Blockloom picture's note (ADR 0135 D8). */
+export const BLOCKLOOM_NOTE_KEYWORD = 'blockloom';
+
+/** The `tEXt` keyword of the Classic generator's note, read for reporting only. */
+export const CLASSIC_NOTE_KEYWORD = 'msm-art';
+
+/** A look of the taste loop (ADR 0140 D2, D6): a look with a variant's knobs and a palette. */
+export interface ArtVariantLook extends ArtLook {
+  /** The variant's knobs; only Blockloom knobs are used. */
+  readonly knobs?: ArtKnobs | undefined;
+  /** Match my picture's colours, mapped onto a Blockloom drawing by lightness (alpha kept). */
+  readonly palette?: ArtPalette | undefined;
+}
+
+/**
+ * A Classic `msm-art` note as read (for reporting only; nothing writes one): the recipe and
+ * whichever of the colour, seed, detail, hue shift and palette it names.
+ */
+export interface ClassicArtNote {
+  readonly recipe: string;
+  readonly colour?: string | undefined;
+  readonly seed?: number | undefined;
+  readonly detail?: ArtDetail | undefined;
+  readonly hueShift?: number | undefined;
+  readonly palette?: ArtPalette | undefined;
+}
+
+/** A picture's note as {@link readArtNote} reads it: which engine drew it and how. */
+export type ArtNote =
+  | {
+      readonly engine: 'blockloom';
+      readonly note: BlockloomNote;
+      /** Absent for a plain look's note and notes written before ADR 0140. */
+      readonly knobs?: BlockloomKnobs | undefined;
+      readonly palette?: ArtPalette | undefined;
+    }
+  | {
+      readonly engine: 'classic';
+      readonly note: ClassicArtNote;
+    };
+
+/**
+ * The pixels of a Draw dialog variant (ADR 0140 D2, D6, D7). Where Blockloom draws the look,
+ * its Blockloom knobs and palette go to {@link blockloomDrawing} and the `blockloom` note
+ * records them. Every other look (no Blockloom knobs and no palette, or a recipe Blockloom
+ * does not draw, or the Classic style) is drawn and noted exactly as {@link artPixels} does.
+ */
+export function artVariantPixels(look: ArtVariantLook): ArtPixels {
+  const { knobs: givenKnobs, palette, ...plain } = look;
+  const knobs = givenKnobs?.engine === 'blockloom' ? givenKnobs : undefined;
+  const style = look.style ?? blockPictureStyle();
+  if (style !== 'blockloom' || !blockloomDraws(look.recipe)) return artPixels(plain);
+  if (knobs === undefined && (palette === undefined || palette.length === 0)) {
+    return artPixels(plain);
+  }
+  const { width, height, frames } = artRecipeInfo(look.recipe);
+  const drawn = blockloomDrawing({
+    recipe: look.recipe,
+    colour: look.colour ?? DEFAULT_COLOUR,
+    detail: look.detail,
+    seed: look.seed,
+    description: look.description,
+    knobs,
+    palette,
+  });
+  if (drawn === undefined) throw new Error(`Blockloom does not draw ${look.recipe}.`);
+  return { width, height, frames, data: drawn.data, note: blockloomDrawingNote(drawn) };
+}
+
+/**
+ * A byte-stable PNG of a Draw dialog variant (ADR 0140 D7): {@link artVariantPixels} with its
+ * note, the whole strip for a recipe of several frames. Without Blockloom knobs or a palette,
+ * the bytes of `artLookPng`.
+ */
+export function artVariantPng(look: ArtVariantLook): Uint8Array {
+  const pixels = artVariantPixels(look);
+  return encodePng(pixels.data, pixels.width, pixels.height * pixels.frames, textOf(pixels));
+}
+
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** The `tEXt` entries of a PNG (keyword to Latin-1 text); empty for anything but a PNG. */
+export function pngTextEntries(png: Uint8Array): Readonly<Record<string, string>> {
+  const entries: Record<string, string> = {};
+  if (png.length < 8 || PNG_SIGNATURE.some((byte, i) => png[i] !== byte)) return entries;
+  let at = 8;
+  while (at + 12 <= png.length) {
+    const length =
+      (((png[at] ?? 0) << 24) |
+        ((png[at + 1] ?? 0) << 16) |
+        ((png[at + 2] ?? 0) << 8) |
+        (png[at + 3] ?? 0)) >>>
+      0;
+    const type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    const start = at + 8;
+    const end = start + length;
+    if (end + 4 > png.length) break;
+    if (type === 'tEXt') {
+      const data = png.subarray(start, end);
+      const nul = data.indexOf(0);
+      if (nul > 0) {
+        const keyword = String.fromCharCode(...data.subarray(0, nul));
+        let text = '';
+        for (const byte of data.subarray(nul + 1)) text += String.fromCharCode(byte);
+        if (!Object.hasOwn(entries, keyword)) entries[keyword] = text;
+      }
+    }
+    if (type === 'IEND') break;
+    at = end + 4;
+  }
+  return entries;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const DETAILS: readonly string[] = ['smooth', 'normal', 'rough'];
+
+/**
+ * A Classic `msm-art` note's text as data, for reporting, or `undefined` when it names no
+ * recipe. Fields of the wrong kind are left out; unknown fields are ignored.
+ */
+export function readClassicNote(text: string): ClassicArtNote | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!isRecord(value) || typeof value.recipe !== 'string' || value.recipe === '') {
+    return undefined;
+  }
+  const { colour, seed, detail, hueShift } = value;
+  const palette = readNotePalette(value.palette);
+  return {
+    recipe: value.recipe,
+    ...(typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour) ? { colour } : {}),
+    ...(typeof seed === 'number' && Number.isInteger(seed) ? { seed } : {}),
+    ...(typeof detail === 'string' && DETAILS.includes(detail)
+      ? { detail: detail as ArtDetail }
+      : {}),
+    ...(typeof hueShift === 'number' && Number.isFinite(hueShift) ? { hueShift } : {}),
+    ...(palette === undefined ? {} : { palette }),
+  };
+}
+
+/**
+ * The note a picture carries (ADR 0135 D8, ADR 0140 D7): the `blockloom` note (with knobs and
+ * palette when it has them; older notes too) or, for reporting, a Classic `msm-art` note; or
+ * `undefined` for a picture with neither (or a file that is not a PNG). The `blockloom` note
+ * wins when a picture has both. Unknown fields are ignored.
+ */
+export function readArtNote(png: Uint8Array): ArtNote | undefined {
+  const entries = pngTextEntries(png);
+  const blockloomText = entries[BLOCKLOOM_NOTE_KEYWORD];
+  if (blockloomText !== undefined) {
+    const note = readBlockloomNote(blockloomText);
+    if (note !== undefined) {
+      return {
+        engine: 'blockloom',
+        note,
+        ...(note.knobs === undefined ? {} : { knobs: note.knobs }),
+        ...(note.palette === undefined ? {} : { palette: note.palette }),
+      };
+    }
+  }
+  const classicText = entries[CLASSIC_NOTE_KEYWORD];
+  if (classicText !== undefined) {
+    const note = readClassicNote(classicText);
+    if (note !== undefined) return { engine: 'classic', note };
+  }
+  return undefined;
+}
+
+/**
+ * A Blockloom picture drawn again from its note alone (ADR 0140 D7), as a PNG with the same
+ * note: a picture drawn with knobs or a palette ({@link artVariantPng}) comes back byte for
+ * byte; an older note redraws as `blockloomRedraw` says. A Classic note is only reported, never
+ * redrawn: `undefined`.
+ */
+export function redrawArtNote(note: ArtNote): Uint8Array | undefined {
+  if (note.engine !== 'blockloom') return undefined;
+  const drawn = blockloomRedraw(note.note);
+  return encodePng(drawn.data, 16, 16, { [BLOCKLOOM_NOTE_KEYWORD]: blockloomDrawingNote(drawn) });
 }

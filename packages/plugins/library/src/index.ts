@@ -30,7 +30,22 @@ import { definePlugin, type Plugin } from '@msm/plugin-api';
 import { libraryExamples } from './examples/index';
 import { libraryStarters } from './starters/index';
 
-export { type ArtPngOptions, artPng, PATTERN_RECIPES } from './art/artpng';
+export {
+  type ArtNote,
+  type ArtPngOptions,
+  type ArtVariantLook,
+  artPng,
+  artVariantPixels,
+  artVariantPng,
+  BLOCKLOOM_NOTE_KEYWORD,
+  CLASSIC_NOTE_KEYWORD,
+  type ClassicArtNote,
+  PATTERN_RECIPES,
+  pngTextEntries,
+  readArtNote,
+  readClassicNote,
+  redrawArtNote,
+} from './art/artpng';
 export * from './art/blockloom/index';
 export { artFramePngs, artLookPng, artPixels } from './art/draw';
 export * as minecraftArt from './art/index';
