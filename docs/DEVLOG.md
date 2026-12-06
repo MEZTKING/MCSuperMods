@@ -15627,3 +15627,20 @@ Next: none.
 
 **Next**
 - B925: the recogniser's banner (pass the kind's `lower()`, `parse: false` and `prebuilt` for a worker table). B927: **Design my own world** in `tiles.ts`, then drop the Home test's skip. B926: the map host for a design element. B929: the guide, the AI prompt's worlds line, search golden queries.
+## 2026-12-06 — executor — B927 Where people find it (the World designer's entry points)
+
+**What**
+- `studios/world-designer/DesignerEntry.ts` filled: `openNewDesign({presetId}, host)` makes `<ns>:my_world` ("My World", then `my_world_2` "My World 2", skipping every id the mod has) from a preset through `applyPreset` and opens it; the presets are read with a dynamic import. The app loads the module itself on use, so it is not in the first paint.
+- Home: `components/home/tiles.ts` gives **Make a world** a `designer` choice, `DESIGN_MY_OWN_WORLD` (**Design my own world**, preset Blank), shown when `TileAvailability.designer` is on (the kind is registered and the target has `worldgen.designer`). `App.tsx` puts it first in the tile's chooser; `MakeChooser.tsx` has the choice type `designer`. Two clicks: the tile, then the choice.
+- Palette: `commands/built-in-commands.ts` **Open the World designer** (`openWorldDesigner`, 67 built-in commands); it starts a new design from Blank. Two clicks: the palette, then the command. The search's `kind:msm:world_design` door (New element from the search) also starts a design.
+- Search: `packages/plugins/worldgen/src/search.ts` adds the kind's question words and 23 doors to the kind: one per group of controls (words of every control), eight questions (Bigger continents, More caves, No structures and others, titled so the question finds the designer first) and one per preset. The words are a **copy** of the app's `words.ts` `CONTROL_WORDS` and `PRESET_WORDS` (the plugin cannot import the app); `app/test/world-designer/entry-search.test.ts` fails when they differ.
+- Try it: `tryit/grounds.ts` `generatedSources` lists designs by their names after the dimensions, under `designHostKey(id)`; a world preset with a design's id gives one choice.
+- Tests: `app/test/world-designer/entry.test.ts`, `entry-search.test.ts`, `app/test/search/world-designer.test.ts` (the real search on both targets answers "design a world", "world designer", "bigger continents", "more caves", "no structures" with the designer first), the worldgen plugin's `test/search.test.ts`; `home-world-tile.test.ts` and `settings-catalogue.test.tsx` updated.
+- Checked: the golden search report identical before and after (97.5 % and 97.4 % first); app tests 608 files (one load timeout in `command-blocks-section.test.tsx`, green alone); worldgen tests; `pnpm typecheck`; `pnpm lint`. Sizes from an empty `app/out`: first paint 5,743,682 to 5,745,070 bytes (+1,388: the tile choice, the chooser, the command and App's wiring), renderer 20.29 MB.
+
+**Decisions**
+- Copied the words into the plugin rather than moving them: a shared list exported by the plugin's index could have landed in the first paint; the sync test keeps the copy honest.
+- The Make a world tile's sentence and Try it's "no world yet" line are unchanged, as the guide quotes them (B929 may change both with the guide).
+
+**Next**
+- B929: the guide (Design my own world, Open the World designer, designs in My world generation), e2e for the two-click paths, golden queries for the designer's questions. B924's Creator flow **World designer** is a further door once it merges.

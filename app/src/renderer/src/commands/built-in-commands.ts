@@ -87,6 +87,8 @@ export const BUILT_IN_COMMAND_IDS = [
   'playWithFriends',
   // The Redstone showroom (ADR 0138, ADR 0132 D13; B907 built it, B911 put it in the palette).
   'redstoneShowroom',
+  // The World designer (ADR 0139 D10; B927): a new world design, opened in the designer.
+  'openWorldDesigner',
   // ADR 0124 D10: last, so the palette's empty list keeps its order.
   'searchEverything',
 ] as const;
@@ -547,6 +549,12 @@ export const BUILT_IN_COMMANDS: Readonly<
     sentence:
       'See how redstone works: levers, doors, clocks, logic and traps that run, to put in your buildings.',
     words: REDSTONE_SHOWROOM_KEYWORDS['redstone-showroom'] ?? [],
+  },
+  openWorldDesigner: {
+    title: 'Open the World designer',
+    sentence: 'Start a new world design and shape its land on a live map.',
+    // The designer's questions are the worldgen plugin's search doors (B927).
+    words: ['world designer', 'design a world', 'design my own world'],
   },
   searchEverything: {
     title: 'Search everything…',

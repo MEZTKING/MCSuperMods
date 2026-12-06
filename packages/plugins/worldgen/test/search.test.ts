@@ -14,7 +14,7 @@ import {
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import plugin from '../src/index';
-import { SEARCH } from '../src/search';
+import { DESIGNER_CONTROL_WORDS, DESIGNER_GROUPS, DESIGNER_PRESETS, SEARCH } from '../src/search';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
@@ -123,5 +123,52 @@ describe(`${plugin.id} search data (B655)`, () => {
       const unknown = vanillaIds(SEARCH).filter((id) => !known.has(id));
       expect(unknown, targetId).toEqual([]);
     }
+  });
+
+  // B927 (ADR 0139 D10): the World designer is found by its questions, every control and preset.
+  describe('the World designer', () => {
+    /** Every word that leads to the world design kind: its keywords and the entries opening it. */
+    const designerWords = (): Set<string> =>
+      new Set([
+        ...(SEARCH.keywords?.['msm:world_design'] ?? []),
+        ...(SEARCH.entries ?? [])
+          .filter((entry) => entry.opens.type === 'kind' && entry.opens.id === 'msm:world_design')
+          .flatMap((entry) => entry.words ?? []),
+      ]);
+
+    it.each([
+      'design a world',
+      'world designer',
+      'bigger continents',
+      'more caves',
+      'no structures',
+    ])('finds the designer for "%s"', (query) => {
+      expect(designerWords().has(query)).toBe(true);
+    });
+
+    it('gives each control a group, once, and each group an entry with its words', () => {
+      const grouped = DESIGNER_GROUPS.flatMap((group) => group.controls);
+      expect(new Set(grouped).size).toBe(grouped.length);
+      expect([...grouped].sort()).toEqual(Object.keys(DESIGNER_CONTROL_WORDS).sort());
+      for (const group of DESIGNER_GROUPS) {
+        const entry = SEARCH.entries?.find((line) => line.id === `world-designer-${group.id}`);
+        expect(entry?.opens, group.id).toEqual({ type: 'kind', id: 'msm:world_design' });
+        for (const control of group.controls) {
+          const words = DESIGNER_CONTROL_WORDS[control] ?? [];
+          expect(words.length, control).toBeGreaterThan(0);
+          for (const word of words) expect(entry?.words, `${control}: ${word}`).toContain(word);
+        }
+      }
+    });
+
+    it('gives each preset an entry with its words', () => {
+      for (const preset of DESIGNER_PRESETS) {
+        const entry = SEARCH.entries?.find(
+          (line) => line.id === `world-designer-preset-${preset.id}`,
+        );
+        expect(entry?.title).toBe(`World designer: ${preset.title}`);
+        expect(entry?.words).toEqual([...preset.words]);
+      }
+    });
   });
 });

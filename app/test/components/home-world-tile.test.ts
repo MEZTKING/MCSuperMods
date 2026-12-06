@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  DESIGN_MY_OWN_WORLD,
   MAKE_TILES,
   MAKE_WORLD_PICKS,
   SKYBLOCK_HAND_OVER,
@@ -29,8 +30,10 @@ describe('Make a world tile (ADR 0119 D11)', () => {
     expect(tile?.group).toBe('worlds');
     const worlds = MAKE_TILES.filter((entry) => entry.group === 'worlds').map((entry) => entry.id);
     expect(worlds[0]).toBe('world');
+    // Design my own world first (ADR 0139 D10; B927), then the five worlds.
     expect(tile?.action).toEqual({
       type: 'flows',
+      designer: DESIGN_MY_OWN_WORLD,
       flowIds: [...FIVE, 'dimension'],
       starterIds: ['custom_biome'],
       picks: MAKE_WORLD_PICKS,

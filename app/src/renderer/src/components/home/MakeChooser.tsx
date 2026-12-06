@@ -1,7 +1,8 @@
 /**
  * The chooser of a Home tile that offers library starters as well as Creator flows (ADR 0086
  * D8): one card per choice. A flow card opens the Creator on that flow; a starter card adds the
- * starter's ready-made things to the mod in one undo step. Presentational.
+ * starter's ready-made things to the mod in one undo step; a designer card makes a new world
+ * design and opens the World designer (ADR 0139 D10). Presentational.
  *
  * Test ids: `make-chooser`, `make-choice-<id>`.
  *
@@ -14,13 +15,23 @@ import { DialogContent, DialogRoot } from '../ui/DialogContent';
 
 /** One choice of the chooser. */
 export interface MakeChoice {
-  /** `flow` opens the Creator; `starter` adds the starter at once. */
-  readonly type: 'flow' | 'starter';
-  /** The flow or starter id. */
+  /**
+   * `flow` opens the Creator; `starter` adds the starter at once; `designer` makes a new world
+   * design and opens the World designer (ADR 0139 D10).
+   */
+  readonly type: 'flow' | 'starter' | 'designer';
+  /** The flow or starter id, or the preset a new world design starts from. */
   readonly id: string;
   readonly title: string;
   readonly sentence: string;
 }
+
+/** The line under each sort of choice. */
+const CHOICE_HINTS: Readonly<Record<MakeChoice['type'], string>> = {
+  flow: 'Choose how it looks and works, then make it.',
+  starter: 'Adds it to your mod straight away. Undo takes it back.',
+  designer: 'Opens the World designer on a new design.',
+};
 
 /** Props of {@link MakeChooser}. */
 export interface MakeChooserProps {
@@ -59,11 +70,7 @@ export function MakeChooser(props: MakeChooserProps) {
                 >
                   <span className="font-medium text-sm">{choice.title}</span>
                   <span className="text-muted text-xs">{choice.sentence}</span>
-                  <span className="text-accent text-xs">
-                    {choice.type === 'flow'
-                      ? 'Choose how it looks and works, then make it.'
-                      : 'Adds it to your mod straight away. Undo takes it back.'}
-                  </span>
+                  <span className="text-accent text-xs">{CHOICE_HINTS[choice.type]}</span>
                 </button>
               </li>
             ))}

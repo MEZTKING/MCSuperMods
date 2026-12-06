@@ -57,7 +57,7 @@ import { thingWords } from '../components/thing-picker/thing-sources';
 import { mineTemplatesOf, withMineCorners } from '../gamehub/rounds/prison';
 import { useUiStore } from '../store/ui-store';
 import type { TerrainFacts, TerrainSource, Unsupported, WorldSummary } from '../terrain/client';
-import { presetDimensions, withNamespace } from '../terrain/hosts';
+import { DESIGN_DIMENSION, designHostKey, presetDimensions, withNamespace } from '../terrain/hosts';
 
 /** What the user chose. */
 export type GroundChoice =
@@ -544,13 +544,28 @@ export const DEFAULT_QUICK_OPTIONS: QuickWorldOptions = (
 
 // ---- My world generation (B584) ----------------------------------------------------------------
 
-/** The kinds whose elements make a world (a project dimension, a world preset). */
+/** The kinds whose elements make a world (a project dimension, a world preset, a world design). */
 export const DIMENSION_KIND = 'minecraft:dimension';
 export const WORLD_PRESET_KIND = 'minecraft:worldgen/world_preset';
+export const WORLD_DESIGN_KIND = 'msm:world_design';
 
-/** The project's worlds a generated ground can be cut from: dimensions, then each preset's. */
+/** A world design's name: its own name, else words from its id. */
+function designName(id: string, data: unknown): string {
+  const name =
+    typeof data === 'object' && data !== null && !Array.isArray(data)
+      ? (data as { display_name?: unknown }).display_name
+      : undefined;
+  return typeof name === 'string' && name.trim() !== '' ? name.trim() : thingWords(id);
+}
+
+/**
+ * The project's worlds a generated ground can be cut from: dimensions, then world designs by
+ * their names (each the overworld of the World Type it lowers to, under the map's key
+ * `designHostKey`; ADR 0139 D10, B927), then each world preset's dimensions.
+ */
 export function generatedSources(project: Project | null): GeneratedSourceChoice[] {
   const dimensions: GeneratedSourceChoice[] = [];
+  const designs: GeneratedSourceChoice[] = [];
   const presets: GeneratedSourceChoice[] = [];
   for (const namespace of project?.namespaces ?? []) {
     for (const element of namespace.elements ?? []) {
@@ -562,6 +577,14 @@ export function generatedSources(project: Project | null): GeneratedSourceChoice
           ids: id,
           elementId: element.id,
           source: { dimension: id },
+        });
+      } else if (element.kind === WORLD_DESIGN_KIND) {
+        designs.push({
+          key: designHostKey(id),
+          label: designName(id, element.data),
+          ids: id,
+          elementId: element.id,
+          source: { preset: id, dimension: DESIGN_DIMENSION },
         });
       } else if (element.kind === WORLD_PRESET_KIND) {
         for (const dimension of presetDimensions(element.data)) {
@@ -576,7 +599,9 @@ export function generatedSources(project: Project | null): GeneratedSourceChoice
       }
     }
   }
-  return [...dimensions, ...presets];
+  // A design's World Type replaces a world preset of the same id (one key, the design's).
+  const keys = new Set(designs.map((design) => design.key));
+  return [...dimensions, ...designs, ...presets.filter((preset) => !keys.has(preset.key))];
 }
 
 /**

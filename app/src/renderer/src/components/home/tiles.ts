@@ -203,6 +203,21 @@ export function veryEasyPickOf(
   return picks.find((pick) => pick.flowId === flowId);
 }
 
+/** A chooser's World designer choice (ADR 0139 D10): a new design from a preset. */
+export interface DesignerChoice {
+  readonly title: string;
+  readonly sentence: string;
+  /** The preset the design starts from (the designer's `presets.ts`). */
+  readonly presetId: string;
+}
+
+/** **Design my own world**, first under **Make a world** (ADR 0139 D10; B927). */
+export const DESIGN_MY_OWN_WORLD: DesignerChoice = {
+  title: 'Design my own world',
+  sentence: 'Shape its land, seas, mountains, biomes and caves on a live map.',
+  presetId: 'blank',
+};
+
 /** What a tile opens. */
 export type MakeTileAction =
   /**
@@ -219,6 +234,12 @@ export type MakeTileAction =
        * pick's label and sentence on its flow's card.
        */
       readonly picks?: readonly VeryEasyPick[];
+      /**
+       * A first choice that makes a new world design from this preset and opens the World
+       * designer (ADR 0139 D10), shown when the designer is available ({@link
+       * TileAvailability.designer}).
+       */
+      readonly designer?: DesignerChoice;
       /**
        * Flows offered in place of others once available (ADR 0119 D11): flow id to the flow
        * that replaces it, in its place in the order. A replacement that is not available
@@ -418,10 +439,12 @@ export const MAKE_TILES: readonly MakeTile[] = [
     sentence:
       'Islands, tall mountains, one biome everywhere, caves only or an empty sky; or a new biome.',
     group: 'worlds',
-    // The five worlds (ADR 0119 D11) with their Very easy words, then the Dimension flow and the
-    // Custom biome starter, which this tile offered before.
+    // Design my own world first (ADR 0139 D10), then the five worlds (ADR 0119 D11) with their
+    // Very easy words, the Dimension flow and the Custom biome starter, which this tile offered
+    // before.
     action: {
       type: 'flows',
+      designer: DESIGN_MY_OWN_WORLD,
       flowIds: [...pickFlowIds(MAKE_WORLD_PICKS), 'dimension'],
       starterIds: ['custom_biome'],
       picks: MAKE_WORLD_PICKS,
@@ -522,6 +545,11 @@ export interface TileAvailability {
   rules: boolean;
   /** Whether the AI helper is available. */
   ai: boolean;
+  /**
+   * Whether the World designer can be used: the world design kind is registered and the target
+   * has its facts (ADR 0139 D10, D11). Default: no.
+   */
+  designer?: boolean;
 }
 
 /** A shown tile, with the flows it offers on this target (for flow tiles). */
@@ -531,6 +559,8 @@ export interface ShownTile {
   readonly flowIds: readonly string[];
   /** The available starters of a flows tile, in the tile's order (usually empty). */
   readonly starterIds: readonly string[];
+  /** The tile's World designer choice when the designer is available (ADR 0139 D10). */
+  readonly designer?: DesignerChoice;
 }
 
 /**
@@ -556,7 +586,13 @@ export function shownTiles(
         const starterIds = (tile.action.starterIds ?? []).filter(
           (id) => availability.starterAvailable?.(id) ?? false,
         );
-        if (flowIds.length + starterIds.length > 0) out.push({ tile, flowIds, starterIds });
+        const designer =
+          tile.action.designer !== undefined && availability.designer === true
+            ? tile.action.designer
+            : undefined;
+        if (flowIds.length + starterIds.length > 0 || designer !== undefined) {
+          out.push({ tile, flowIds, starterIds, ...(designer === undefined ? {} : { designer }) });
+        }
         break;
       }
       case 'surprise':

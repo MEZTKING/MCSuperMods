@@ -1275,6 +1275,12 @@ export function App({
   const canReloadGame = usePlayStore((state) => state.status?.canReload === true);
   // The plain-language words for Rule cards and "Things to fix" (ADR 0083 D5).
   const plainWords = useMemo(() => plainProblemWords(project), [project]);
+  // The World designer (ADR 0139 D10, D11): the kind is registered and the target has its facts.
+  // Its entry module is loaded on use (`startDesign`), so the first paint does not grow.
+  const designerAvailable =
+    target !== null &&
+    target.worldgen.designer !== undefined &&
+    session.registry.get('msm:world_design') !== undefined;
   const tileAvailability = useMemo(() => {
     if (target === null) return null;
     const available = new Set(
@@ -1296,8 +1302,9 @@ export function App({
       starterAvailable: (id: string) => starters.has(id),
       rules: session.registry.get(RULES_KIND) !== undefined,
       ai: aiController !== null,
+      designer: designerAvailable,
     };
-  }, [session, target, aiController, externalPlugins]);
+  }, [session, target, aiController, externalPlugins, designerAvailable]);
   const homeTiles = useMemo(
     () => (tileAvailability === null ? [] : shownTiles(tileAvailability)),
     [tileAvailability],
@@ -2444,9 +2451,48 @@ export function App({
       setMessage({ kind: 'error', text: `Make things happen: ${messageOf(error)}` });
     }
   };
-  /** The choices of a tile with starters (ADR 0086 D8): its flows, then its starters. */
-  const tileChoices = (shown: ShownTile): MakeChoice[] =>
-    makeChoicesOf(shown.flowIds, shown.starterIds);
+  /**
+   * The choices of a tile with starters (ADR 0086 D8): its World designer choice (ADR 0139
+   * D10), its flows, then its starters.
+   */
+  const tileChoices = (shown: ShownTile): MakeChoice[] => [
+    ...(shown.designer === undefined
+      ? []
+      : [
+          {
+            type: 'designer',
+            id: shown.designer.presetId,
+            title: shown.designer.title,
+            sentence: shown.designer.sentence,
+          } as const,
+        ]),
+    ...makeChoicesOf(shown.flowIds, shown.starterIds),
+  ];
+  /**
+   * A new world design from the preset, opened in the World designer (ADR 0139 D10): Home's
+   * Design my own world, the palette and the search.
+   */
+  const startDesign = (presetId = 'blank'): void => {
+    useTryItStore.getState().close();
+    import('./studios/world-designer/DesignerEntry')
+      .then(({ openNewDesign }) =>
+        openNewDesign(
+          { presetId },
+          {
+            project: session.snapshot.project,
+            addElement: (input) => session.addElement(input),
+            open: (id) => navigateTo(id, null),
+          },
+        ),
+      )
+      .then(
+        (id) => {
+          if (id === null) setMessage({ kind: 'error', text: 'Start or open a mod first.' });
+        },
+        (error: unknown) =>
+          setMessage({ kind: 'error', text: `Design my own world: ${messageOf(error)}` }),
+      );
+  };
   /** The chooser's cards of some flows, then some starters. */
   const makeChoicesOf = (
     flowIds: readonly string[],
@@ -2567,7 +2613,7 @@ export function App({
     }
     switch (action.type) {
       case 'flows':
-        if (shown.starterIds.length === 0) {
+        if (shown.starterIds.length === 0 && shown.designer === undefined) {
           setDialog({
             type: 'creator',
             flowIds: shown.flowIds,
@@ -3369,6 +3415,7 @@ export function App({
     firstMod: handlers.firstMod,
     modpacks: handlers.modpacks,
     redstoneShowroom: () => openShowroom(),
+    openWorldDesigner: designerAvailable && canAddElement ? () => startDesign() : null,
     newWithAi: aiController === null ? null : buildWithAi,
     pictureToTexture: canAddElement ? handlers.pictureToTexture : null,
     changeMinecraftTexture:
@@ -3919,6 +3966,11 @@ export function App({
     newElement: ({ kind, template }) => {
       if ((session.snapshot.project?.namespaces.length ?? 0) === 0) {
         setMessage({ kind: 'error', text: 'Open a mod first.' });
+        return;
+      }
+      // The World designer's doors (ADR 0139 D10): a new design, opened in the designer.
+      if (kind === 'msm:world_design' && template === undefined && designerAvailable) {
+        startDesign();
         return;
       }
       setDialog({ type: 'element', kind, ...(template === undefined ? {} : { template }) });
@@ -5496,6 +5548,11 @@ export function App({
                   onPick={(choice) => {
                     if (choice.type === 'flow') {
                       setDialog({ type: 'creator', flowIds: [choice.id] });
+                      return;
+                    }
+                    if (choice.type === 'designer') {
+                      setDialog(null);
+                      startDesign(choice.id);
                       return;
                     }
                     setDialog(null);
