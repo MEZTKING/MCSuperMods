@@ -1266,7 +1266,7 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 
 The Nether and the End in a design (three Nether choices; the End only where the spike proves the dragon fight safe), the map on all three dimensions, carvers drawn by the preview engine on the Side cut, the full Height pass and Try it's ground, a Showcase card for a design (after first paint room is won), and world types the flows did not make opened at the nearest preset. Folded in: wider ranges for the two weak controls, one map worker while a design is open, the problem codes exported, Minecraft's land's sea thresholds as facts. Not in it: B932 (the user's own word). Start with the spike B1030 beside B1031 and B1038.
 
-- [ ] B1030 Spike: the Nether, the End and carvers, measured on the game (wave V0; Opus, high; Gradle)
+- [x] B1030 Spike: the Nether, the End and carvers, measured on the game (wave V0; Opus, high; Gradle)
 - [x] B1031 First paint room: the clips' scripts out of the first paint (wave V0; Opus, medium)
 - [x] B1038 World types not made by the flows, at the nearest preset (wave V0; Opus, high)
 - [ ] B1032 Plugin API 1.40.0 and the facts (wave V1; Opus, medium)
