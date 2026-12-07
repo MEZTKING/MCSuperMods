@@ -18,6 +18,12 @@ export interface SchemaSummaryOptions {
   maxList?: number;
   /** Most dispatcher cases rendered with their own structure (default 16). */
   maxCases?: number;
+  /**
+   * A dispatcher with more cases than this lists its keys only, without case bodies or the
+   * "(other cases not shown)" note (no limit by default). For kinds that go deep for their own
+   * cases but also hold an item stack, whose 122 data components no allowance can show whole.
+   */
+  maxCasesForBodies?: number;
 }
 
 /** The bounds the `kind_schema` tool uses. */
@@ -73,6 +79,12 @@ export const KIND_SCHEMA_SUMMARY_OPTIONS: Readonly<SchemaSummaryOptions> = Objec
  *
  * Rules 4 for games (B729: 69 triggers, 68 steps, 26 conditions, 17 values) takes `msm:rules`
  * to 30,371 characters on both targets, still within its 31,000.
+ *
+ * The client batch (ADR 0142, B1009b): `msm:entity` gains `msm:held_items`, `msm:particles` and
+ * variant models. A held item is an item stack whose components dispatch over the game's 122
+ * data components, which no allowance shows whole with their fields: `maxCasesForBodies` lists
+ * their ids only, and lists up to 128 name every one of them. The text is then about 16,600
+ * characters on both targets, so its allowance is 18,000.
  */
 export const KIND_SCHEMA_SUMMARY_ALLOWANCES: Readonly<
   Record<string, Readonly<SchemaSummaryOptions>>
@@ -83,7 +95,13 @@ export const KIND_SCHEMA_SUMMARY_ALLOWANCES: Readonly<
   'msm:key_bind': Object.freeze({ maxDepth: 5, maxChars: 3_000 }),
   // 44 argument types since B527 (plugin API 1.20.0): the list is shown whole.
   'msm:command': Object.freeze({ maxDepth: 5, maxChars: 4_000, maxList: 48 }),
-  'msm:entity': Object.freeze({ maxDepth: 7, maxChars: 13_000, maxCases: 24 }),
+  'msm:entity': Object.freeze({
+    maxDepth: 7,
+    maxChars: 18_000,
+    maxList: 128,
+    maxCases: 24,
+    maxCasesForBodies: 24,
+  }),
   'msm:fluid': Object.freeze({ maxDepth: 5, maxChars: 3_000 }),
   // Game modes (B561): a phase's blocks and mobs with their weights.
   'msm:one_block': Object.freeze({ maxDepth: 5, maxChars: 3_000 }),
@@ -264,6 +282,9 @@ function render(
           ? ''
           : ` by ${resolved.discriminator.map((step) => (step === '%key' ? 'the map key' : step === '%parent' ? 'the parent' : `"${step}"`)).join('.')}`;
       const head = `depends on ${resolved.registry}${by}; cases: ${listText(keys, maxList)}`;
+      if (options.maxCasesForBodies !== undefined && keys.length > options.maxCasesForBodies) {
+        return head;
+      }
       for (const key of keys.slice(0, maxCases)) {
         if (budget.full) break;
         const member = resolved.dispatch(key);

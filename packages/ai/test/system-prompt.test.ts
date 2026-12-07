@@ -995,7 +995,9 @@ describe('the prompt in topic files (B681)', () => {
   // the World designer, Make them my own files), after trims in the same topic.
   // B950 moved it for Blockloom core 1.17.0 (the textures topic: every recipe but the lucky block
   // drawn, in five families with their sizes; the app map's and read tools' wording).
-  const PINNED = '46af469ea4f8a5f4142e45d8c7a1862bc647ce5ab34d6370d88dee5ca17a15a1';
+  // B1009b moved it for the client format (ADR 0142): msm:screen, machine slots, variant models
+  // and held items said truthfully, with what the runtime and Studios do not use yet.
+  const PINNED = '61585908a54a0b5d94c5b43931e1068d501317881f954672da142a2923a2ffe0';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

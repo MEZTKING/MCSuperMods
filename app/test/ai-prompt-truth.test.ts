@@ -737,12 +737,14 @@ const PROBES: Readonly<Record<string, Probe>> = {
   },
   // shelves
   shelves: (s) => first(valueLike(s, 'BlockType', /shel/), kindOrComponent(s, /shel/)),
-  // container-screens
+  // container-screens. B1009b: custom screens, slot layouts and GUIs, more machine slots and held
+  // items exist (ADR 0142 D2, D3, D6); their probes stay so a restored claim fails at once.
   'custom screens': (s) => kindOrComponent(s, /screen|gui|menu/),
   'custom slot layouts': (s) =>
     first(
       onlyValues(s, 'ContainerLayout', ['chest', 'hopper', 'dispenser', 'none']),
       fieldLike(s, 'Container', /slots|slot_/),
+      kindOrComponent(s, /screen/),
     ),
   'slot filters': (s) => fieldLike(s, 'Container', /filter|accept|allow/),
   // machine-extras
@@ -768,14 +770,11 @@ const PROBES: Readonly<Record<string, Probe>> = {
     (s) => valueLike(s, 'GoalType', /sculk|vibration|tongue|brain|sniff|sense|warden/),
   'a held bow or crossbow and its pose': (s) =>
     first(
-      fieldLike(s, 'AnimatedModel', /hold|held|pose|arm/),
+      fieldLike(s, 'AnimatedModel', /hold|held|pose|arm|hand/),
       fieldLike(s, 'RangedAttack', /hold|held|pose/),
     ),
-  'baby or variant changes to the model rather than the texture': (s) =>
-    first(
-      onlyFields(s, 'EntityVariant', ['id', 'texture', 'weight', 'biomes']),
-      fieldLike(s, 'Breedable', /model|geometry/),
-    ),
+  // B1009b: variants gained geometry, animations and scale (ADR 0142 D7); babies did not.
+  "a baby's own model (babies only shrink)": (s) => fieldLike(s, 'Breedable', /model|geometry/),
   'a "geckolib" renderer on a target without GeckoLib': (s) =>
     s.mobProblemCodes.includes('entities.geckolib-renderer-target')
       ? null

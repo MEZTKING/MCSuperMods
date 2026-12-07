@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   importedApiNames,
   joinPermissions,
@@ -177,6 +177,9 @@ describe('withPluginDev', () => {
     for (let i = 0; i < 4; i += 1) fake.fire(join(folder, 'dist'), 'main.js');
     fake.fire(join(folder, 'src'), 'index.ts');
     fake.fire(join(folder, 'dist'), 'main.js.map');
+    // The notice follows the debounce and a reload of the folder from disk, which a loaded
+    // machine can take past any fixed wait (B1009b: red once in the whole suite): wait for it.
+    await vi.waitFor(() => expect(changes.length).toBeGreaterThan(0), { timeout: 5000 });
     await tick(80);
     expect(changes).toHaveLength(1);
     expect(changes[0]).toMatchObject({
@@ -187,7 +190,7 @@ describe('withPluginDev', () => {
     expect(changes[0]?.plugin.apiNames).toContain('ViewNode');
     // A file event with no name counts too.
     fake.fire(folder, null);
-    await tick(80);
+    await vi.waitFor(() => expect(changes.length).toBeGreaterThan(1), { timeout: 5000 });
     expect(changes).toHaveLength(2);
     plugins.closeDev();
   });

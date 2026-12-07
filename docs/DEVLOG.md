@@ -16075,3 +16075,21 @@ Next: none.
 **Next**
 - B1004: `fixtures/screen-layout/*.json` with `{ "screens": [{ "name", "target"?, "definition", "cases": [{ "window", "scale", "gui", "left", "top", "title", "slots", "inventory", "hotbar" }] }] }`, window coordinates; `screen-layout.test.ts` checks every field present and skips the facts case once the folder exists.
 - B1011 can reuse `ScreenDrawing`, `layoutScreen` and `useScreenPictures` for a block's Inventory part or Try it; B1012's templates open in this Studio; B1016: the guide's labels are the section names and buttons above.
+## 2026-12-07 — executor — B1009b the AI helper's words after the client format
+
+**What**
+- The prompt's absences (`packages/ai/src/prompt/not-available.ts`): "custom screens", "custom slot layouts", "custom GUIs", "more than three machine slots", "a held bow or crossbow and its pose" and "variant changes to the model" are no longer said to be missing. What stays: slot filters (a slot takes anything the block takes, a fuel slot only fuel), brewing stands, crafting grids, fluid tanks, energy, and a baby's own model (babies only shrink), with a new probe on `Breedable`.
+- `containers.ts`: a container or machine may name an `msm:screen` (size, background, title, the player's inventory, slots by role with index and place, bars and labels); a machine has three slots by default and `slots` { inputs, outputs } takes 1 to 4 of each, more than one needing `screen`. One sentence says that own screens, more machine slots, `msm:display`, particle emitters, a fluid's own fog and a portal's own overlay are in the format but the Fabric runtime does not use them yet and their Studios (the Screen Studio among them) are still being built, so the helper says so and keeps the vanilla screen when the user wants it working in game now (B1003 to B1005, B1007, B1010 and B1011 are not merged).
+- `mobs.ts`: variants take their own geometry, animations and scale 0.25 to 4; `msm:held_items` (main_hand, off_hand, drop_chance, default 0.085) drawn at the `hands` bones, and a ranged mob aims in the built-in renderer, not yet with GeckoLib (B1006 merged; B1020 open). `msm:screen` joins `PROMPT_KINDS`.
+- The truth test's probes for the things that now exist stay, so a restored claim fails at once; "custom slot layouts" also looks for a screen kind, "a held bow" also for a hand field.
+- `ai/schema-summary.ts`: a new option `maxCasesForBodies` lists a dispatcher's keys only when it has more cases than that. `msm:entity`'s held items carry item stacks whose components dispatch over 122 data components; its allowance now names every component id without their fields (`maxList` 128, `maxCasesForBodies` 24) and is 18,000 characters (the text is about 16,600 on both targets).
+- The pinned prompt hash moved (`packages/ai/test/system-prompt.test.ts`). The prompt stays within its 110,300 budget.
+- A flake found in the whole app run: `main-plugin-dev.test.ts`'s "folds a burst" waited a fixed 80 ms for a notice that follows the debounce and a reload from disk; it now waits for the notice (`vi.waitFor`, 5 s) and still checks that the burst folds into one.
+
+- Checks: the prompt truth files, `ai-schema-summary` and `ai-tool-executor` green; `@msm/ai` 163 of 163; `pnpm typecheck` and `pnpm lint` pass. The whole app run (4 cores, about 20 minutes) ended 6683 of 6686 and, the time before, 6684 of 6686: each time different tests timed out at 15 s (`hud.test.tsx`, `App.test.tsx`, `form-coverage.test.tsx`, `settings-over-dialog.test.tsx`) and all of them pass together, 128 of 128, in 30 s; none touches the prompt or the summary.
+
+**Decisions**
+- Ids only for an item stack's components in the entity summary, as every item stack shows them at the default depth; no case bodies there, so the goals and actions stay whole.
+
+**Next**
+- B1016 words the new problem codes and adds the guide and AI lines for the Studios once B1010 to B1012 land; the sentence on what the runtime does not use yet comes out as B1003 to B1007 merge.

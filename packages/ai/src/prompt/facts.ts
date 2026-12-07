@@ -153,6 +153,7 @@ export const PROMPT_KINDS = Object.freeze([
   'msm:hud',
   'msm:command',
   'msm:creative_tab',
+  'msm:screen',
   'msm:game_rule',
   'msm:stat',
   'msm:fluid',
