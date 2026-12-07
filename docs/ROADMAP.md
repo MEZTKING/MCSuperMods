@@ -1301,7 +1301,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1013 The `ScriptServices` seam and scripts in the eject (wave C1; Opus, high; Gradle)
 - [ ] B1003 The screen menu and machines with more slots (wave C2; Opus, high; Gradle)
 - [x] B1006 Held items, the aim pose and model variants in the runtime (wave C2; Opus, high; Gradle)
-- [ ] B1009 App scaffold, lowering and validators (wave C2; Opus, medium)
+- [x] B1009 App scaffold, lowering and validators (wave C2; Opus, medium)
 - [ ] B1004 Screens drawn on the client (wave C3; Opus, high; Gradle)
 - [ ] B1005 Block displays (wave C3; Opus, high; Gradle)
 - [ ] B1010 The Screen Studio (wave C3; Opus, high)
