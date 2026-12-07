@@ -13,6 +13,7 @@ The client facts (ADR 0142 D11 as amended after the spike; plan brief B1002, fro
 - `ClientHeldItemFacts`: `aimPose` (`right` and `left` as `ClientArmRotation`, offsets in radians on the head's pitch and yaw: right x -π/2, y -0.1, z 0.1; left x -π/2, y 0.5, z -0.1) and `itemProperties` (`minecraft:using_item`, `minecraft:use_duration`, `minecraft:crossbow/pull`).
 - `ClientEmitterFacts`: `maxPerTick` 250.
 - `ClientPortalOverlayFacts`: `picture`, `sound` and `wobble` replaceable, and `curve` (`ClientPortalCurve`: up 0.0125 a tick, down 0.05 a tick, maximum 0.8).
+- `JavaProjectInput.screens?` (added within 1.39.0, B1014b): the project's `msm:screen` definitions, so the eject's containers and machines open their own screens (ADR 0142 D2, D10).
 
 ## 1.38.0 — 2026-12-06
 

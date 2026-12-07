@@ -21,11 +21,11 @@ public final class MsmTestModClient implements ClientModInitializer {
         // Thrown items: their item model as a camera-facing sprite, as a snowball.
         EntityRenderers.register(ThrownItemEntity.TYPE, ThrownItemRenderer<ThrownItemEntity>::new);
         RgArcherModel rgArcherModel = new RgArcherModel();
-        EntityRenderers.register(ModEntities.RG_ARCHER, ctx -> GeoModelBase.renderer(ctx, rgArcherModel, 1.0f));
+        EntityRenderers.register(ModEntities.RG_ARCHER, ctx -> GeoModelBase.renderer(ctx, rgArcherModel, 1.0f, null, null, false));
         RgDartThrowerModel rgDartThrowerModel = new RgDartThrowerModel();
         EntityRenderers.register(ModEntities.RG_DART_THROWER, ctx -> GeoModelBase.renderer(ctx, rgDartThrowerModel, 1.0f));
         RgLookoutModel rgLookoutModel = new RgLookoutModel();
-        EntityRenderers.register(ModEntities.RG_LOOKOUT, ctx -> GeoModelBase.renderer(ctx, rgLookoutModel, 1.0f));
+        EntityRenderers.register(ModEntities.RG_LOOKOUT, ctx -> GeoModelBase.renderer(ctx, rgLookoutModel, 1.0f, null, null, false));
         RgShortModel rgShortModel = new RgShortModel();
         EntityRenderers.register(ModEntities.RG_SHORT, ctx -> GeoModelBase.renderer(ctx, rgShortModel, 1.0f));
         RgSnowmanModel rgSnowmanModel = new RgSnowmanModel();

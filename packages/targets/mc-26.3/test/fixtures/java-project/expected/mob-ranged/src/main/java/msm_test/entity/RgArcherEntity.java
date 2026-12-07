@@ -55,7 +55,7 @@ public class RgArcherEntity extends PathfinderMob implements GeoEntity, RangedAt
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MobRangedAttackGoal<>(this, 1.0f, 10, 20, 12.0f, false));
+        goalSelector.addGoal(1, new MobLauncherGoal<>(this, 1.0f, 10, 20, 12.0f, false, true));
     }
 
     /** msm:ranged_attack: one shot of an arrow, with a bow as the weapon and damage as the base damage, aimed at a third of the target's height and raised by the projectile's fall; then the sound, the shoot animation and on_shoot (other = the target). */
@@ -96,6 +96,10 @@ public class RgArcherEntity extends PathfinderMob implements GeoEntity, RangedAt
         AnimationController<RgArcherEntity> triggered = new AnimationController<>("msm_triggered", 0, test -> PlayState.STOP);
         triggered.triggerableAnim("shoot", RawAnimation.begin().thenPlay("shoot"));
         controllers.add(triggered);
+        RawAnimation aimLoop = RawAnimation.begin().thenLoop(MobAim.AIM);
+        AnimationController<RgArcherEntity> aim = new AnimationController<>(MobAim.AIM_CONTROLLER, 0,
+                test -> test.getDataOrDefault(MobAim.AIM_CLIP, false) ? test.setAndContinue(aimLoop) : PlayState.STOP);
+        controllers.add(aim);
     }
 
     @Override

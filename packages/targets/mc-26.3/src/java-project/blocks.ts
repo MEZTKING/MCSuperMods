@@ -126,6 +126,7 @@ import {
   writePortalOverlays,
 } from './portals';
 import { blockItemId, checkFormat, type Reader, readDefinition } from './read';
+import { noteScreenBlock } from './screens';
 import {
   type BlockSoundsSpec,
   ownSetTypeExpression,
@@ -346,7 +347,7 @@ function readShape(shape: Reader): ShapeSpec {
   return { boxes: ordered, collision: shape.boolean('collision', true), seeThrough };
 }
 
-function readBlock(input: DefinitionInput): BlockSpec {
+function readBlock(input: DefinitionInput, screenIds: ReadonlySet<string>): BlockSpec {
   const reader = readDefinition(input);
   reader.onlyKeys([...BLOCK_KEYS, ...typeKeys(reader)], 'top-level key');
   checkFormat(reader);
@@ -447,7 +448,9 @@ function readBlock(input: DefinitionInput): BlockSpec {
   // age (the runtime drops msm:weathering and msm:waxable there with a warning).
   const ageless = machineComponent !== undefined;
   const container =
-    containerComponent === undefined ? undefined : readContainer(containerComponent, firedEvent);
+    containerComponent === undefined
+      ? undefined
+      : readContainer(containerComponent, firedEvent, screenIds);
   if (container?.doubleChest === true) {
     // A double chest is vanilla's chest family: four ways, its own shape, its own water (ADR 0104 D4, B515).
     if (type.type !== 'block' && type.type !== 'horizontal') {
@@ -547,7 +550,7 @@ function readBlock(input: DefinitionInput): BlockSpec {
     machine:
       machineComponent === undefined
         ? undefined
-        : readMachine(input.id, machineComponent, firedEvent),
+        : readMachine(input.id, machineComponent, firedEvent, screenIds),
     onTravel:
       type.portal?.onTravel === undefined
         ? undefined
@@ -780,7 +783,8 @@ export function generateBlocks(
 ): GeneratedBlocks | undefined {
   const { blocks } = context.input;
   if (blocks.length === 0) return undefined;
-  const specs = registrationOrder(blocks.map(readBlock));
+  const screenIds = new Set((context.input.screens ?? []).map((screen) => screen.id));
+  const specs = registrationOrder(blocks.map((block) => readBlock(block, screenIds)));
   checkRecipeTypes(specs.flatMap((spec) => (spec.machine === undefined ? [] : [spec.machine])));
   const blockEntities: BlockEntityEntry[] = [];
   const machines: RecipeEntry[] = [];
@@ -847,14 +851,36 @@ export function generateBlocks(
       );
       writeBlockClass(context, spec, name, field, fieldOf);
       type = file.use(`${packageOf(context, 'block')}.${name}`);
+      const entitySpec = `${packageOf(context, 'block')}.${name}Entity`;
       if (spec.container?.doubleChest === true) {
         writeDoubleChestEntityClass(context, spec.input.id, `${name}Entity`, field);
+        if (spec.container.screen !== undefined) {
+          noteScreenBlock(context, {
+            path: spec.input.path,
+            component: 'msm:container',
+            doubleChest: spec.container.screen,
+          });
+        }
       } else if (spec.container !== undefined) {
         writeStorageEntityClass(context, spec.input.id, `${name}Entity`, field, spec.container);
+        if (spec.container.screen !== undefined) {
+          noteScreenBlock(context, {
+            path: spec.input.path,
+            component: 'msm:container',
+            spec: entitySpec,
+          });
+        }
       }
       if (spec.machine !== undefined) {
         writeMachineEntityClass(context, `${name}Entity`, field, spec.machine);
         machines.push({ id: spec.input.id, field });
+        if (spec.machine.screen !== undefined) {
+          noteScreenBlock(context, {
+            path: spec.input.path,
+            component: 'msm:machine',
+            spec: entitySpec,
+          });
+        }
       }
       if (ownDisplay(spec)) writeDisplayEntityClass(context, spec.input.id, `${name}Entity`, field);
       if (hasEntity)

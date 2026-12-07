@@ -62,7 +62,7 @@ public class RgLookoutEntity extends PathfinderMob implements GeoEntity, RangedA
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MobRangedAttackGoal<>(this, 1.0f, 20, 40, 15.0f, true));
+        goalSelector.addGoal(1, new MobLauncherGoal<>(this, 1.0f, 20, 40, 15.0f, true, true));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, true,
                 (target, level) -> RANGED_TARGETS_1.test(target)));
@@ -103,6 +103,10 @@ public class RgLookoutEntity extends PathfinderMob implements GeoEntity, RangedA
         controllers.add(main);
         AnimationController<RgLookoutEntity> triggered = new AnimationController<>("msm_triggered", 0, test -> PlayState.STOP);
         controllers.add(triggered);
+        RawAnimation aimLoop = RawAnimation.begin().thenLoop(MobAim.AIM);
+        AnimationController<RgLookoutEntity> aim = new AnimationController<>(MobAim.AIM_CONTROLLER, 0,
+                test -> test.getDataOrDefault(MobAim.AIM_CLIP, false) ? test.setAndContinue(aimLoop) : PlayState.STOP);
+        controllers.add(aim);
     }
 
     @Override

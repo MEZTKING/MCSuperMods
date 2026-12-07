@@ -9,11 +9,19 @@ import net.minecraft.resources.Identifier;
  * {@code chest} (default 3), {@code size} of a {@code none} holder (default 1), {@code keep_contents} (a 3-row chest
  * only), {@code hoppers} and {@code comparator} (default true), the open and close sounds (absent: a barrel's) and the
  * {@code on_open} and {@code on_close} events, and {@code per_player} (ADR 0104 D5: each player sees their own store,
- * {@link PlayerStores}; no hoppers or comparator, as vanilla's ender chest).
+ * {@link PlayerStores}; no hoppers or comparator, as vanilla's ender chest), and a screen of its own (ADR 0142 D2).
  */
 public record ContainerSpec(Layout layout, int rows, int size, boolean keepContents, boolean hoppers, boolean comparator,
         Optional<Identifier> openSound, Optional<Identifier> closeSound, Optional<Identifier> onOpen,
-        Optional<Identifier> onClose, boolean perPlayer) {
+        Optional<Identifier> onClose, boolean perPlayer, Optional<Identifier> screen) {
+    /** A container without a screen of its own: the layout's vanilla menu. */
+    public ContainerSpec(Layout layout, int rows, int size, boolean keepContents, boolean hoppers, boolean comparator,
+            Optional<Identifier> openSound, Optional<Identifier> closeSound, Optional<Identifier> onOpen,
+            Optional<Identifier> onClose, boolean perPlayer) {
+        this(layout, rows, size, keepContents, hoppers, comparator, openSound, closeSound, onOpen, onClose, perPlayer,
+                Optional.empty());
+    }
+
     /** The vanilla screen: a chest of {@code rows} rows (a shulker box with keep-contents), a hopper, a dispenser, none. */
     public enum Layout {
         CHEST,

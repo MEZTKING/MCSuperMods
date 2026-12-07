@@ -424,6 +424,7 @@ describe('0.8.0 additions', () => {
       villagerTypes?: DefinitionInput[];
       gameRules?: DefinitionInput[];
       stats?: DefinitionInput[];
+      screens?: DefinitionInput[];
       geckolib: boolean;
     }>();
     expectTypeOf<JavaProjectGenerator['generate']>().toEqualTypeOf<

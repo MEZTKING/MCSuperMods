@@ -16,6 +16,7 @@ import { classPath, type GenerationContext, packageOf } from './context';
 import { copyDisplayServer } from './displays';
 import { identifierExpression, indent, JavaFile, javaInt, javaString } from './java';
 import type { Reader } from './read';
+import { screensClass } from './screens';
 import {
   doubleChestBlockEntityJava,
   doubleChestBlockJava,
@@ -45,6 +46,7 @@ const CONTAINER_KEYS = [
   'close_sound',
   'on_open',
   'on_close',
+  'screen',
 ];
 
 /** The layouts (`::msm::definition::ContainerLayout`), each a `ContainerSpec.Layout` constant. */
@@ -101,6 +103,8 @@ export interface ContainerInfo {
   readonly closeSound: string | undefined;
   readonly onOpen: FiredEvent | undefined;
   readonly onClose: FiredEvent | undefined;
+  /** `screen` (ADR 0142 D2): a screen definition of the project, opened instead of the layout's vanilla menu. */
+  readonly screen: string | undefined;
 }
 
 /** A namespaced id: `minecraft:` added when the namespace is left out, as `Identifier.parse`. */
@@ -116,10 +120,12 @@ export function namespacedId(reader: Reader, key: string, value: string): string
  *
  * @param component - The component.
  * @param event - Resolves an event id the component names to its method (fails when undeclared).
+ * @param screenIds - The project's screen definitions (`msm:screen`).
  */
 export function readContainer(
   component: Reader,
   event: (reader: Reader, id: string) => string,
+  screenIds: ReadonlySet<string>,
 ): ContainerInfo {
   component.onlyKeys(CONTAINER_KEYS, 'msm:container field');
   const layout = component.enumConstant('layout', CONTAINER_LAYOUTS, 'chest');
@@ -166,6 +172,13 @@ export function readContainer(
     const id = component.optionalString(key);
     return id === undefined ? undefined : { id, method: event(component, id) };
   };
+  const screen = readScreenId(component, screenIds);
+  // The runtime's MsmScreens.container: a holder opens no menu, so its screen is a load error.
+  if (screen !== undefined && layout === 'NONE') {
+    component.fail(
+      `screen ${screen}: layout 'none' is a holder, which opens no menu (the runtime does not use the screen)`,
+    );
+  }
   return {
     layout,
     rows,
@@ -179,7 +192,27 @@ export function readContainer(
     closeSound: sound('close_sound'),
     onOpen: fired('on_open'),
     onClose: fired('on_close'),
+    screen,
   };
+}
+
+/**
+ * `screen` of `msm:container` or `msm:machine` (ADR 0142 D2): a screen definition of the project.
+ * One that is not fails, where the runtime opens the vanilla menu with a load error.
+ */
+export function readScreenId(
+  component: Reader,
+  screenIds: ReadonlySet<string>,
+): string | undefined {
+  const value = component.optionalString('screen');
+  if (value === undefined) return undefined;
+  const id = namespacedId(component, 'screen', value);
+  if (!screenIds.has(id)) {
+    component.fail(
+      `screen ${id} is not a screen definition of the project (the runtime opens the vanilla menu)`,
+    );
+  }
+  return id;
 }
 
 /** `Optional.of(Identifier...)` or `Optional.empty()`. */
@@ -401,7 +434,9 @@ export function containerBlockMembers(
           ]
         : [
             `    if (level instanceof ${serverLevel}) {`,
-            '        player.openMenu(storage); // a locked container sends its own message and opens nothing',
+            info.screen === undefined
+              ? '        player.openMenu(storage); // a locked container sends its own message and opens nothing'
+              : '        player.openMenu(storage.menuProvider()); // its own screen (ADR 0142 D2); a locked container opens nothing',
             '    }',
           ]),
       ...interactLine,
@@ -479,7 +514,9 @@ export function containerSpecLines(file: JavaFile, info: ContainerInfo): string[
     `        ${info.keepContents}, ${info.hoppers}, ${info.comparator}, // keep_contents, hoppers, comparator`,
     `        ${optionalId(file, info.openSound)}, ${optionalId(file, info.closeSound)}, // open_sound, close_sound (absent: a barrel's)`,
     `        ${optionalId(file, info.onOpen?.id)}, ${optionalId(file, info.onClose?.id)}, // on_open, on_close`,
-    `        ${info.perPlayer}); // per_player`,
+    info.screen === undefined
+      ? `        ${info.perPlayer}); // per_player`
+      : `        ${info.perPlayer}, ${optionalId(file, info.screen)}); // per_player, screen`,
   ];
 }
 
@@ -520,7 +557,10 @@ export function writeContainerFiles(context: GenerationContext): void {
     context.files.push({ path: classPath(context, 'block', name), contents });
   };
   add('ContainerSpec', containerSpecJava(blockPackage));
-  add('StorageBlockEntity', storageBlockEntityJava(blockPackage, copyDisplayServer(context)));
+  add(
+    'StorageBlockEntity',
+    storageBlockEntityJava(blockPackage, copyDisplayServer(context), screensClass(context)),
+  );
   add('ContainerMenus', containerMenusJava(blockPackage));
   add('ContainerOpeners', containerOpenersJava(blockPackage));
   add('HolderInteraction', holderInteractionJava(blockPackage));
@@ -543,7 +583,12 @@ export function writeStorage2Files(
   if (used.perPlayer) {
     add(
       'PlayerStores',
-      playerStoresJava(blockPackage, context.input.javaPackage, context.input.modId),
+      playerStoresJava(
+        blockPackage,
+        context.input.javaPackage,
+        context.input.modId,
+        screensClass(context),
+      ),
     );
   }
 }

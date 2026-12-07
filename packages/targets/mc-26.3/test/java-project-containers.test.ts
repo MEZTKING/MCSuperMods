@@ -147,37 +147,27 @@ const RENAMES: readonly (readonly [string, string])[] = [
  * (`MsmScreens`, ADR 0142 D2) are not ejected.
  */
 const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
-  // The first recipe shape only, written out (ADR 0142 D3's second shape is not ejected yet).
-  MachineRecipe: [
+  // The attachment and logger are the mod's own (B517).
+  PlayerStores: [
     [
-      `public final class MachineRecipe implements Recipe<MachineInput> {
-`,
-      `public final class MachineRecipe implements Recipe<MachineInput> {
-    public static final int MAX_TIME = 32767;
-
-`,
-    ],
-    [
-      `        return MachineRecipeFormat.fullMapCodec(Ingredient.CODEC, ItemStackTemplate.MAP_CODEC.codec()).xmap(
-                full -> new MachineRecipe(kind,
-                        full.inputs().stream().map(i -> new Input(i.ingredient(), i.count())).toList(),
-                        full.outputs().stream().map(o -> new Output(o.item(), o.chance())).toList(),
-                        full.time(), full.experience()),
-                recipe -> new MachineRecipeFormat.Full<>(
-                        recipe.inputs().stream().map(i -> new MachineRecipeFormat.Input<>(i.ingredient(), i.count())).toList(),
-                        recipe.outputs().stream().map(o -> new MachineRecipeFormat.Output<>(o.item(), o.chance())).toList(),
-                        recipe.time(), recipe.experience()));`,
-      `        return RecordCodecBuilder.mapCodec(i -> i.group(
-                Ingredient.CODEC.fieldOf("ingredient").forGetter(MachineRecipe::ingredient),
-                Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(MachineRecipe::count),
-                ItemStackTemplate.MAP_CODEC.codec().fieldOf("result").forGetter(MachineRecipe::result),
-                Codec.intRange(1, MAX_TIME).optionalFieldOf("time").forGetter(MachineRecipe::time),
-                Codec.floatRange(0.0f, Float.MAX_VALUE).optionalFieldOf("experience", 0.0f).forGetter(MachineRecipe::experience))
-                .apply(i, (ingredient, count, result, time, experience) -> new MachineRecipe(kind,
-                        List.of(new Input(ingredient, count)), List.of(new Output(result, 1.0f)), time, experience)));`,
+      'public final class PlayerStores {\n',
+      'public final class PlayerStores {\n    private static final String MOD_ID = "msm_test";\n    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);\n',
     ],
   ],
-  // Screens of a block's own (ADR 0142 D2, B1003) are not ejected: the furnace's slots and menu.
+  MachineRecipes: [
+    [
+      '    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();\n',
+      '    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();\n    private static final String MOD_ID = "msm_test";\n    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);\n',
+    ],
+  ],
+};
+
+/**
+ * The differences of a project where no block opens a screen of its own (ADR 0142 D2): the
+ * furnace's slots and menu and the layouts' vanilla menus, without `MsmScreens` (B1014b copies it
+ * only when a block names a screen).
+ */
+const SCREENLESS: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
   MachineBlockEntity: [
     [
       `        this.layout = MsmScreens.machineLayout(spec);
@@ -216,24 +206,13 @@ const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[
       '',
     ],
   ],
-  // The attachment and logger are the mod's own (B517).
   PlayerStores: [
-    [
-      'public final class PlayerStores {\n',
-      'public final class PlayerStores {\n    private static final String MOD_ID = "msm_test";\n    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);\n',
-    ],
     [
       `        MenuProvider vanilla = new SimpleMenuProvider((id, inventory, p) -> ContainerMenus.create(storage.spec(), id, inventory, store),
                 storage.getDisplayName());
         player.openMenu(MsmScreens.storeProvider(storage, store, vanilla));`,
       `        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ContainerMenus.create(storage.spec(), id, inventory, store),
                 storage.getDisplayName()));`,
-    ],
-  ],
-  MachineRecipes: [
-    [
-      '    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();\n',
-      '    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();\n    private static final String MOD_ID = "msm_test";\n    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);\n',
     ],
   ],
 };
@@ -246,10 +225,18 @@ function code(source: string): string[] {
 }
 
 /** The runtime's source with the renames and a class's deliberate differences applied. */
-async function runtimeAsEjected(runtimePath: string, ejected: string): Promise<string> {
+async function runtimeAsEjected(
+  runtimePath: string,
+  ejected: string,
+  screens = false,
+): Promise<string> {
   let source = await readFile(join(runtimeRoot, runtimePath), 'utf8');
   for (const [from, to] of RENAMES) source = source.replaceAll(from, to);
-  for (const [from, to] of DIFFERENCES[ejected] ?? []) {
+  const differences = [
+    ...(screens ? [] : (SCREENLESS[ejected] ?? [])),
+    ...(DIFFERENCES[ejected] ?? []),
+  ];
+  for (const [from, to] of differences) {
     expect(source, `${ejected}: ${from}`).toContain(from);
     source = source.replace(from, to);
   }
@@ -411,6 +398,76 @@ describe('Java generator: containers and machines (mc-26.3)', () => {
     const name = ejectPath.slice(ejectPath.indexOf('/') + 1, -'.java'.length);
     expect(ejected.startsWith('// Generated by MCSuperMods: copied from msm_runtime')).toBe(true);
     expect(code(ejected)).toEqual(code(await runtimeAsEjected(runtimePath, name)));
+  });
+
+  it.each([
+    ['container/MsmStorageBlockEntity.java', 'block/StorageBlockEntity.java'],
+    ['container/PlayerStores.java', 'block/PlayerStores.java'],
+    ['machine/MsmMachineBlockEntity.java', 'block/MachineBlockEntity.java'],
+  ])(
+    'copies %s line by line with screens of their own (B1014b)',
+    async (runtimePath, ejectPath) => {
+      const gametest = join(here, '../../../../engine-mod/src/gametest/resources/msm/msm_test');
+      const screen = async (name: string): Promise<DefinitionInput> => ({
+        id: `msm_test:${name}`,
+        path: `msm/msm_test/screen/${name}.json`,
+        definition: JSON.parse(
+          await readFile(join(gametest, 'screen', `${name}.json`), 'utf8'),
+        ) as JsonObject,
+      });
+      const { files } = generateJavaProject({
+        ...input([
+          inline('screen_mine', {
+            format: 1,
+            type: 'block',
+            components: { 'msm:container': { per_player: true, rows: 1, screen: 'msm_test:row' } },
+          }),
+          inline('screen_kiln', {
+            format: 1,
+            type: 'block',
+            components: { 'msm:machine': { screen: 'msm_test:kiln' } },
+          }),
+        ]),
+        screens: [await screen('row'), await screen('kiln')],
+      });
+      const ejected = text(files, `/${ejectPath}`);
+      const name = ejectPath.slice(ejectPath.indexOf('/') + 1, -'.java'.length);
+      expect(code(ejected)).toEqual(code(await runtimeAsEjected(runtimePath, name, true)));
+      expect(text(files, '/ModScreens.java')).toContain('MsmScreens.register(Map.ofEntries(');
+      expect(text(files, '/client/MsmTestModClient.java')).toContain('ScreenClient.init();');
+      expect(text(files, '/msm/registry/screen/MsmScreens.java')).toContain(
+        'Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "screen")',
+      );
+      expect(text(files, '/msm/registry/screen/MsmScreens.java')).not.toContain('LoadReport');
+      expect(text(files, '/block/ScreenKilnBlock.java')).toContain(
+        'player.openMenu(machine.menuProvider());',
+      );
+    },
+  );
+
+  it('refuses a screen the project does not have and slots without a screen (B1014b)', () => {
+    expect(() =>
+      generateJavaProject(
+        input([
+          inline('screen_missing', {
+            format: 1,
+            type: 'block',
+            components: { 'msm:container': { rows: 1, screen: 'msm_test:no_such_screen' } },
+          }),
+        ]),
+      ),
+    ).toThrow('screen msm_test:no_such_screen is not a screen definition of the project');
+    expect(() =>
+      generateJavaProject(
+        input([
+          inline('machine2_alone', {
+            format: 1,
+            type: 'block',
+            components: { 'msm:machine': { power: 'always', slots: { inputs: 2, outputs: 1 } } },
+          }),
+        ]),
+      ),
+    ).toThrow('slots (2 input(s), 1 output(s)) need a screen it can use');
   });
 
   it("gives block classes MsmContainerBlock's container and machine lines", async () => {

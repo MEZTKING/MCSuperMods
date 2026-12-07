@@ -16315,3 +16315,41 @@ Next: none.
 **Next**
 - After B1014 and B1014b: set `SAMPLE_CLIENT_EJECT` to "true", empty `WAITING_FOR_B1014`, pin the eject tree hash; the ejected run must pass all 15 `sample_client_*`.
 - B1016 and the close: the in-game checks in `fixtures/sample-client/README.md`.
+
+## 2026-12-07 — executor — B1014b the rest of the client eject
+
+**What**
+- The Java project eject (26.3) now copies the runtime's own code through B1014's `runtime-copies.ts` route for:
+  - screens: `msm:screen` (a new optional `JavaProjectInput.screens`, routed from the `screen` folder by `@msm/exporters`), a container's `screen`, a machine's `screen` and `slots`, the four recipe shapes (`MachineRecipeFormat`), and the client `MsmScreen` with `ScreenClient`. The new `screens.ts` writes `ModScreens`, which decodes each definition with `ClientData.decode` and registers the blocks that use one. Blocks without a screen keep the vanilla menus.
+  - `slotRole` in `ModScriptServices`.
+  - held items (`MobHeldItems`).
+  - the GeckoLib aim pose (`AimPose`, `MobLauncherGoal`, `MobAim`).
+  - a variant's `scale` and `geometry`.
+  - emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`; `EmitterClient`, `EmitterMath`).
+- The new copied files are listed in `tools/sync-runtime-sources` (CLIENT_SOURCES and CLIENT_SEAMS), and `runtime-client-sources.generated.ts` has been regenerated.
+- Templates: `MachineSpec` gains `screen` and `Slots`, `ContainerSpec` gains `screen`, and the menu providers take a screens variant. `MachineRecipe` uses `MachineRecipeFormat.fullMapCodec`, as the runtime does. The containers test compares them line by line with the runtime, with and without screens.
+- Still refused by name: `msm:key_bind` and `msm:hud` (`export.not-in-eject`), with the key and HUD members of `ModScriptServices`.
+- Checked:
+  - `@msm/target-mc-26.3`: 194 tests pass.
+  - `@msm/exporters`: 2766 tests pass.
+  - `@msm/plugin-api`: 196 tests pass.
+  - The sync check is up to date; typecheck and lint are clean.
+  - The 13 ejected samples build.
+  - Ejected parity passes with no runtime: machines 19, portals 13, creatures 12, mobs and commands 26, script 15.
+  - A scratch eject of B1015's `fixtures/sample-client` refuses only the key bind and the HUD, and its project builds with Gradle.
+
+**Decisions**
+- Keys and the HUD stay refused. The runtime's `controls/`, `hud/`, `client/hud/` and `client/controls/` packages are about 2000 lines over `EventRunner`, `EventContext`, the payloads, `InputGuard`, the parsers, `LoadReport`, the vehicle dashboard and `ScriptData`. The eject has no `EventRunner` (its events are generated Java), so key events would need a generated bridge of their own.
+- The eject is stricter than the runtime. These fail generation (`export.java-generation-failed`) instead of falling back with a log line:
+  - an unknown screen id;
+  - a holder with a screen;
+  - machine `slots` other than one input and one output without a screen.
+- A double chest with a screen logs the runtime's warning at start.
+- `JavaProjectInput.screens?` is added within plugin API 1.39.0 (`@experimental`; CHANGELOG line).
+- Golden and pin changes (real eject changes only):
+  - target goldens: `GeoModelBase` in nine fixtures, `ContainerSpec`, `MachineSpec` and `MachineRecipe` (machines, particles) and the new `MachineRecipeFormat` copy, plus mob-ranged's client, models, entities and the new `MobAim`, `MobLauncherGoal` and `AimPose`;
+  - exporter sha pins: creatures, machines, mob, mobs-and-commands, particles, plants-and-storage, rules, script, vanilla-blocks, villagers-and-fluids.
+
+**Next**
+- B1015: `sample-client` ejects with only `key_bind` and `hud` refused, so its golden test's waiting list can shrink to those two.
+- B1016: a generated bridge for key events and the HUD, if keys and the HUD are to eject.

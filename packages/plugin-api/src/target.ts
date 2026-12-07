@@ -2536,6 +2536,14 @@ export interface JavaProjectInput {
    * 1.20.0; ADR 0111 D6, ADR 0112 D3).
    */
   stats?: DefinitionInput[];
+  /**
+   * The project's screen definitions (`msm/<namespace>/screen/*.json`), in a stable order, for
+   * the containers and machines that open a screen of their own. Optional: absent means the same
+   * as an empty array. Since 1.39.0 (added 2026-12-07 within 1.39.0; ADR 0142 D2, D10; B1014b).
+   *
+   * @experimental
+   */
+  screens?: DefinitionInput[];
   /** `true` when the project has entities and the target has {@link TargetFacts.geckolib} facts. */
   geckolib: boolean;
 }

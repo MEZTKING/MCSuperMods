@@ -117,7 +117,13 @@ describe
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    // No definition folder leaks in; the runtime's classes copied under <package>/msm/ are code (B1014b: the bow pose).
+    expect(
+      paths.some(
+        (path) =>
+          path.startsWith('msm/') || (path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),
+      ),
+    ).toBe(false);
     const modJson = JSON.parse(
       utf8.decode(files.get('src/main/resources/fabric.mod.json') as Uint8Array),
     ) as { depends: Record<string, string>; entrypoints: Record<string, string[]> };

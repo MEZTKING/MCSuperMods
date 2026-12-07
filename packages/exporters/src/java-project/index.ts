@@ -123,6 +123,8 @@ const LISTED_KINDS = [
   'villager_type',
   'game_rule',
   'stat',
+  // Screens of a container's or machine's own (ADR 0142 D2; B1014b).
+  'screen',
 ] as const;
 type ListedKind = (typeof LISTED_KINDS)[number];
 
@@ -677,6 +679,7 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           ...optionalList('villagerTypes', 'villager_type'),
           ...optionalList('gameRules', 'game_rule'),
           ...optionalList('stats', 'stat'),
+          ...optionalList('screens', 'screen'),
           geckolib: geckolib !== undefined,
           // The transpiled scripts (B1013), only when there are any.
           ...(ejected.length > 0 ? { scripts: ejected } : {}),

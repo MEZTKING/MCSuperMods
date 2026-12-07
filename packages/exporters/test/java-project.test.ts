@@ -493,6 +493,32 @@ describe.each(
     expect(Object.hasOwn(captured as unknown as JavaProjectInput, 'creativeTabs')).toBe(false);
   });
 
+  it('routes screen definitions into screens (ADR 0142 D2; B1014b)', async () => {
+    let captured: JavaProjectInput | undefined;
+    const spy: Target = {
+      ...target,
+      javaProject: {
+        generate(input) {
+          captured = input;
+          return [];
+        },
+      },
+    };
+    const screen = raw('ruby:kiln', {
+      path: 'msm/ruby/screen/kiln.json',
+      layer: 'msm',
+      json: { format: 1, background: 'ruby:gui/kiln', slots: [] },
+    });
+    const { report } = await eject([screen, plainItem], { wrapper, target: spy });
+    expect(report.ok).toBe(true);
+    expect(captured?.screens?.map((entry) => entry.id)).toEqual(['ruby:kiln']);
+    expect(report.problems.map((problem) => problem.code)).not.toContain(
+      ExportProblemCodes.javaGenerationFailed,
+    );
+    await eject([plainItem], { wrapper, target: spy });
+    expect(Object.hasOwn(captured as unknown as JavaProjectInput, 'screens')).toBe(false);
+  });
+
   it('routes biome and loot additions into their inputs, never entities, and omits them when absent', async () => {
     let captured: JavaProjectInput | undefined;
     const spy: Target = {

@@ -32,7 +32,7 @@
  * @packageDocumentation
  */
 
-import type { DefinitionInput } from '@msm/plugin-api';
+import type { DefinitionInput, JsonObject } from '@msm/plugin-api';
 import {
   type Events,
   eventMethod,
@@ -45,6 +45,7 @@ import {
 } from './actions';
 import { tabLine } from './blocks';
 import { classPath, type GenerationContext, packageOf } from './context';
+import { noteMobEmitters, readEmitter } from './emitters';
 import {
   identifierExpression,
   indent,
@@ -55,7 +56,16 @@ import {
   trimBlank,
 } from './java';
 import { className, constantName, NameTable, splitId } from './names';
+import { noteParticleSpecs } from './particles';
 import { checkFormat, type Reader, readDefinition } from './read';
+import { RUNTIME_PACKAGE } from './runtime-client-sources.generated';
+import {
+  copiedClass,
+  copyClientComponents,
+  copyRuntime,
+  decodeExpression,
+  writeRuntimeStandIn,
+} from './runtime-copies';
 
 /** The GeckoLib controller that loops `idle` and `walk`. */
 export const MAIN_CONTROLLER = 'msm_main';
@@ -97,6 +107,8 @@ const ENTITY_COMPONENTS = [
   'msm:storage',
   'msm:trader',
   'msm:shoulder_riding',
+  'msm:held_items',
+  'msm:particles',
 ];
 export const CATEGORIES = [
   'monster',
@@ -227,7 +239,7 @@ interface Sounds {
   readonly ambientIntervalTicks: number | undefined;
 }
 
-interface EntitySpec {
+export interface EntitySpec {
   readonly input: DefinitionInput;
   readonly reader: Reader;
   readonly category: string;
@@ -250,6 +262,8 @@ interface EntitySpec {
     fly: string | undefined;
     swim: string | undefined;
     transitionTicks: number;
+    /** `hands` (ADR 0142 D6): the bones the mob holds its items at; `undefined` without. */
+    hands: { right: string | undefined; left: string | undefined } | undefined;
   };
   readonly base: Base;
   readonly maxHealth: number;
@@ -302,6 +316,10 @@ interface EntitySpec {
   readonly trader: TraderSpec | undefined;
   /** `msm:shoulder_riding` (ADR 0098 D4, ADR 0109 D2): the sides the pet may take. */
   readonly shoulder: { sides: 'LEFT' | 'RIGHT' | 'EITHER' } | undefined;
+  /** `msm:held_items` (ADR 0142 D6) as written, decoded at start with `ClientComponents.HeldItems.CODEC`. */
+  readonly heldItems: JsonObject | undefined;
+  /** `msm:particles` (ADR 0142 D8) as written, decoded at client start with `ClientComponents.EntityParticles.CODEC`. */
+  readonly particles: JsonObject | undefined;
 }
 
 /** `msm:trader` with the runtime's defaults (`TraderParser.Trader`). */
@@ -359,6 +377,12 @@ interface Variants {
     texture: string;
     weight: number;
     biomes: readonly string[];
+    /** Its own geometry (ADR 0142 D7), as `msm:animated_model.model`; `undefined` for the mob's. */
+    geometry: string | undefined;
+    /** Its own animations (ADR 0142 D7); `undefined` for the mob's. */
+    animations: string | undefined;
+    /** Its size (ADR 0142 D7), 0.25 to 4; 1 sets no modifier. */
+    scale: number;
   }[];
 }
 
@@ -520,16 +544,31 @@ function readVariants(component: Reader | undefined): Variants | undefined {
   return {
     biome: choose === 'BIOME',
     variants: entries.map((entry) => {
-      entry.onlyKeys(['id', 'texture', 'weight', 'biomes'], 'msm:variants variant field');
+      entry.onlyKeys(
+        ['id', 'texture', 'weight', 'biomes', 'geometry', 'animations', 'scale'],
+        'msm:variants variant field',
+      );
       const texture = splitId(entry.requiredString('texture'));
       return {
         id: entry.requiredString('id'),
         texture: `${texture.namespace}:textures/${texture.path}.png`,
         weight: inRange(entry, 'weight', entry.integer('weight', 1), 1),
         biomes: idsOrTags(entry, 'biomes', false),
+        geometry: elementId(entry, 'geometry'),
+        animations: elementId(entry, 'animations'),
+        scale: inRange(entry, 'scale', entry.number('scale', 1), 0.25, 4),
       };
     }),
   };
+}
+
+/** An optional element id written as `string @ 1..` (`ClientComponents.NON_EMPTY_ID`), with its namespace. */
+function elementId(reader: Reader, key: string): string | undefined {
+  const value = reader.optionalString(key);
+  if (value === undefined) return undefined;
+  if (!ID_OR_TAG.test(value) || value.startsWith('#'))
+    reader.fail(`${key} '${value}' is not an id`);
+  return fullId(value);
 }
 
 function readBossBar(component: Reader | undefined): BossBar | undefined {
@@ -776,9 +815,17 @@ function readEntity(input: DefinitionInput, throwables: ReadonlySet<string>): En
       'swim',
       'transition_ticks',
       'renderer',
+      'hands',
     ],
     'msm:animated_model field',
   );
+  const hands = model.object('hands');
+  hands?.onlyKeys(['right', 'left'], 'msm:animated_model hands field');
+  const handBone = (key: string): string | undefined => {
+    const bone = hands?.optionalString(key);
+    if (bone === '') hands?.fail(`${key} must not be empty`);
+    return bone;
+  };
   // ADR 0072 D8, limit M15: the Java project draws every entity with GeckoLib, whatever the renderer.
   model.enumConstant('renderer', RENDERERS, 'auto');
   const modelId = model.requiredString('model');
@@ -857,6 +904,7 @@ function readEntity(input: DefinitionInput, throwables: ReadonlySet<string>): En
       fly: model.optionalString('fly'),
       swim: model.optionalString('swim'),
       transitionTicks: model.integer('transition_ticks', 0),
+      hands: hands === undefined ? undefined : { right: handBone('right'), left: handBone('left') },
     },
     base: base as Base,
     maxHealth: health?.requiredNumber('max') ?? 20,
@@ -911,7 +959,38 @@ function readEntity(input: DefinitionInput, throwables: ReadonlySet<string>): En
     storage: readStorage(components.object('msm:storage')),
     trader: readTrader(components.object('msm:trader'), events),
     shoulder: readShoulder(components.object('msm:shoulder_riding')),
+    heldItems: readHeldItems(components.object('msm:held_items')),
+    particles: readEntityParticles(components.object('msm:particles')),
   };
+}
+
+/** `msm:held_items` (ADR 0142 D6) with the closed Codec's keys and ranges checked; kept as written. */
+function readHeldItems(component: Reader | undefined): JsonObject | undefined {
+  if (component === undefined) return undefined;
+  component.onlyKeys(['main_hand', 'off_hand', 'drop_chance'], 'msm:held_items field');
+  for (const hand of ['main_hand', 'off_hand']) {
+    const stack = component.object(hand);
+    if (stack === undefined) continue;
+    stack.onlyKeys(['id', 'count', 'components'], `msm:held_items ${hand} field`);
+    const id = stack.requiredString('id');
+    if (!ID_OR_TAG.test(id) || id.startsWith('#')) stack.fail(`id '${id}' is not an item id`);
+    inRange(stack, 'count', stack.integer('count', 1), 1, 99);
+    stack.object('components');
+  }
+  inRange(component, 'drop_chance', component.number('drop_chance', 0.085), 0, 1);
+  return component.value;
+}
+
+/** `msm:particles` (ADR 0142 D8) with its shape checked; kept as written (the closed Codec checks the rest at client start). */
+function readEntityParticles(component: Reader | undefined): JsonObject | undefined {
+  if (component === undefined) return undefined;
+  component.onlyKeys(['emitters', 'bone'], 'msm:particles field');
+  const emitters = component.objects('emitters');
+  if (emitters.length < 1 || emitters.length > 4) {
+    component.fail(`emitters must list 1 to 4 emitters, not ${emitters.length}`);
+  }
+  for (const emitter of emitters) readEmitter(emitter);
+  return component.value;
 }
 
 /** An id with its namespace, or a `#` tag with its namespace, as the runtime's `MsmCodecs.ID_OR_TAG`. */
@@ -1158,6 +1237,16 @@ export function generateEntities(
     const entityClass = classNames.take(className(path, 'Entity'), (n) => [`entity.${n}`], '');
     const modelClass = classNames.take(className(path, 'Model'), (n) => [`client.entity.${n}`], '');
     names.push({ spec, field, entityClass, modelClass });
+    if (spec.particles !== undefined || spec.model.hands !== undefined) {
+      noteMobEmitters(context, {
+        field,
+        id: spec.input.id,
+        particles: spec.particles,
+        hands: spec.model.hands,
+        model: fullId(spec.model.model),
+        scale: spec.model.scale,
+      });
+    }
     writeEntityClass(context, spec, entityClass, field);
     const type = file.use(`${packageOf(context, 'entity')}.${entityClass}`);
 
@@ -1664,9 +1753,17 @@ function writeEntityClass(
           break;
         }
         const { chargeTicks, intervalTicks, range } = spec.ranged;
-        goalLines.push(
-          `goalSelector.addGoal(${priority}, new MobRangedAttackGoal<>(this, ${javaFloat(goal.number('speed', 1))}, ${javaInt(chargeTicks)}, ${javaInt(intervalTicks)}, ${javaFloat(range)}, ${goal.boolean('strafe', false)}));`,
-        );
+        if (spec.ranged.kind === 'arrow') {
+          // The bow pose (ADR 0142 D6): MobRanged.LauncherGoal uses the main-hand bow or crossbow while it charges.
+          context.mobShared.add('MobLauncherGoal');
+          goalLines.push(
+            `goalSelector.addGoal(${priority}, new MobLauncherGoal<>(this, ${javaFloat(goal.number('speed', 1))}, ${javaInt(chargeTicks)}, ${javaInt(intervalTicks)}, ${javaFloat(range)}, ${goal.boolean('strafe', false)}, true));`,
+          );
+        } else {
+          goalLines.push(
+            `goalSelector.addGoal(${priority}, new MobRangedAttackGoal<>(this, ${javaFloat(goal.number('speed', 1))}, ${javaInt(chargeTicks)}, ${javaInt(intervalTicks)}, ${javaFloat(range)}, ${goal.boolean('strafe', false)}));`,
+          );
+        }
         targetGoals(goal, n, 'RANGED_TARGETS');
         break;
       }
@@ -1783,7 +1880,8 @@ function writeEntityClass(
     );
   }
   if (predicates.length > 0) members.push('', ...predicates);
-  if (spec.variants !== undefined) members.push(...variantFields(file, spec.variants, name));
+  if (spec.variants !== undefined)
+    members.push(...variantFields(file, spec.variants, name, context.input.modId));
   if (spec.bossBar !== undefined) {
     members.push(
       '',
@@ -2076,7 +2174,8 @@ function writeEntityClass(
       '}',
     );
   }
-  if (spec.onSpawn !== undefined || spec.variants !== undefined) {
+  if (spec.heldItems !== undefined) members.push(...heldItemFields(context, file, spec));
+  if (spec.onSpawn !== undefined || spec.variants !== undefined || spec.heldItems !== undefined) {
     const spawnGroupData = file.use('net.minecraft.world.entity.SpawnGroupData');
     const accessor = file.use('net.minecraft.world.level.ServerLevelAccessor');
     const difficulty = file.use('net.minecraft.world.DifficultyInstance');
@@ -2084,6 +2183,12 @@ function writeEntityClass(
     const lines = [
       `${spawnGroupData} out = super.finalizeSpawn(accessor, difficulty, reason, data);`,
     ];
+    if (spec.heldItems !== undefined) {
+      const heldItems = file.use(copiedClass(context, 'registry/mob/MobHeldItems.java'));
+      lines.push(
+        `${heldItems}.equip(this, ${identifierExpression(file, spec.input.id)}, HELD_ITEMS, accessor.registryAccess()); // ADR 0142 D6`,
+      );
+    }
     if (spec.variants !== undefined) {
       const matcher = spec.variants.biome
         ? 'biomeMatcher(accessor.getBiome(blockPosition())), '
@@ -2104,12 +2209,14 @@ function writeEntityClass(
     const onSpawnDoc =
       'msm:on_spawn: once when the mob spawns (natural, egg, spawner, command), before it joins the level; not when it loads with its chunk';
     const variantDoc = 'Picks the variant unless saved data or a parent gave one (ADR 0071 D4)';
-    const doc =
-      spec.variants === undefined
-        ? onSpawnDoc
-        : spec.onSpawn === undefined
-          ? variantDoc
-          : `${variantDoc}; then ${onSpawnDoc}`;
+    const heldDoc = 'Puts msm:held_items in its hands (ADR 0142 D6)';
+    const doc = [
+      spec.heldItems === undefined ? undefined : heldDoc,
+      spec.variants === undefined ? undefined : variantDoc,
+      spec.onSpawn === undefined ? undefined : onSpawnDoc,
+    ]
+      .filter((part) => part !== undefined)
+      .join('; then ');
     members.push(
       '',
       `/** ${doc}. */`,
@@ -2205,9 +2312,21 @@ function writeEntityClass(
   }
   controllers.push('controllers.add(main);');
   const controllerNames = new NameTable();
-  controllerNames.reserve('main', 'idle', 'walk', 'sit', 'swim', 'fly', 'controllers');
+  controllerNames.reserve(
+    'main',
+    'idle',
+    'walk',
+    'sit',
+    'swim',
+    'fly',
+    'controllers',
+    'aim',
+    'aimLoop',
+  );
+  const aims = aimsWithBow(spec);
   for (const [controller, anims] of triggers) {
     if (controller === MAIN_CONTROLLER) continue;
+    if (aims && controller === 'msm_aim') continue;
     const variable = controllerNames.take(
       controller === TRIGGERED_CONTROLLER ? 'triggered' : 'controller',
       (v) => [v],
@@ -2222,6 +2341,21 @@ function writeEntityClass(
       );
     }
     controllers.push(`controllers.add(${variable});`);
+  }
+  if (aims) {
+    // ADR 0142 D6 (GeoControllers.register): msm_aim, registered last so it wins over the loops on the bones it
+    // moves, loops the aim animation while the mob draws its bow and its animation file has one.
+    context.mobShared.add('MobAim');
+    controllers.push(
+      `${rawAnimation} aimLoop = ${rawAnimation}.begin().thenLoop(MobAim.AIM);`,
+      `${animationController}<${name}> aim = new ${animationController}<>(MobAim.AIM_CONTROLLER, ${javaInt(spec.model.transitionTicks)},`,
+      `        test -> test.getDataOrDefault(MobAim.AIM_CLIP, false) ? test.setAndContinue(aimLoop) : ${playState}.STOP);`,
+      ...(triggers.get('msm_aim') ?? []).map(
+        (anim) =>
+          `aim.triggerableAnim(${javaString(anim)}, ${rawAnimation}.begin().thenPlay(${javaString(anim)}));`,
+      ),
+      'controllers.add(aim);',
+    );
   }
   members.push(
     '',
@@ -2542,7 +2676,20 @@ function rangedMembers(
 }
 
 /** The static tables and synched data of `msm:variants` (ADR 0071 D4). */
-function variantFields(file: JavaFile, variants: Variants, name: string): string[] {
+/** Whether any variant has its own geometry, animations or scale (ADR 0142 D7). */
+function variantModels(variants: Variants): {
+  geometry: boolean;
+  animations: boolean;
+  scale: boolean;
+} {
+  return {
+    geometry: variants.variants.some((v) => v.geometry !== undefined),
+    animations: variants.variants.some((v) => v.animations !== undefined),
+    scale: variants.variants.some((v) => v.scale !== 1),
+  };
+}
+
+function variantFields(file: JavaFile, variants: Variants, name: string, modId: string): string[] {
   const accessor = file.use('net.minecraft.network.syncher.EntityDataAccessor');
   const synched = file.use('net.minecraft.network.syncher.SynchedEntityData');
   const serializers = file.use('net.minecraft.network.syncher.EntityDataSerializers');
@@ -2559,6 +2706,28 @@ function variantFields(file: JavaFile, variants: Variants, name: string): string
     '};',
     `private static final int[] VARIANT_WEIGHTS = {${variants.variants.map((v) => javaInt(v.weight)).join(', ')}};`,
   ];
+  const own = variantModels(variants);
+  const ids = (key: 'geometry' | 'animations', what: string): void => {
+    lines.push(
+      `/** Each variant's own ${what} (ADR 0142 D7), as msm:animated_model names it; null for the mob's. */`,
+      `private static final ${identifier}[] VARIANT_${key.toUpperCase()} = {`,
+      ...variants.variants.map((v, i) => {
+        const value = v[key];
+        return `    ${value === undefined ? 'null' : identifierExpression(file, value)}${i === variants.variants.length - 1 ? '' : ','}`;
+      }),
+      '};',
+    );
+  };
+  if (own.geometry) ids('geometry', 'geometry');
+  if (own.animations) ids('animations', 'animations');
+  if (own.scale) {
+    lines.push(
+      "/** Each variant's size (ADR 0142 D7), a permanent modifier on minecraft:scale; 1 removes it. */",
+      `private static final float[] VARIANT_SCALES = {${variants.variants.map((v) => javaFloat(v.scale)).join(', ')}};`,
+      "/** The id of the minecraft:scale modifier a variant's scale sets (MobVariants.SCALE_MODIFIER). */",
+      `private static final ${identifier} VARIANT_SCALE = ${identifierExpression(file, `${modId}:variant_scale`)};`,
+    );
+  }
   if (variants.biome) {
     lines.push(
       '/** Where each variant is picked: biome ids or #biome tags; none = the fallback pool. */',
@@ -2575,10 +2744,59 @@ function variantFields(file: JavaFile, variants: Variants, name: string): string
   return lines;
 }
 
+/** Whether the mob draws a bow (ADR 0142 D6): a `ranged_attack` goal shooting arrows, so `MobLauncherGoal` runs. */
+export function aimsWithBow(spec: EntitySpec): boolean {
+  return (
+    spec.ranged?.kind === 'arrow' &&
+    spec.goals.some((goal) => goal.optionalString('type') === 'ranged_attack')
+  );
+}
+
+/**
+ * The `HELD_ITEMS` field of a mob with `msm:held_items` (ADR 0142 D6), decoded at class load with the
+ * copied closed Codec, and the copied `MobHeldItems` that equips them.
+ */
+function heldItemFields(context: GenerationContext, file: JavaFile, spec: EntitySpec): string[] {
+  writeRuntimeStandIn(context);
+  const components = file.use(copyClientComponents(context, () => noteParticleSpecs(context)));
+  copyRuntime(context, 'registry/mob/MobHeldItems.java', {
+    cuts: [
+      {
+        start:
+          '    /** Gives {@code mob} its {@code msm:held_items}; nothing without the component. */\n',
+        end: '        ClientComponents.HeldItems items = held.get();\n',
+        to: `    /** Gives {@code body}, a mob of {@code owner}, its {@code msm:held_items}. */
+    public static void equip(Mob body, Identifier owner, ClientComponents.HeldItems items, HolderLookup.Provider registries) {
+`,
+      },
+    ],
+    edits: [
+      [`import ${RUNTIME_PACKAGE}.loader.EntityDefinition;\n`, ''],
+      [`import ${RUNTIME_PACKAGE}.registry.MsmMob;\n`, ''],
+      ['mob.definitionId()', 'owner', 'all'],
+    ],
+  });
+  return [
+    '',
+    "/** msm:held_items (ADR 0142 D6), read with msm_runtime's closed Codec. */",
+    `private static final ${components}.HeldItems HELD_ITEMS = ${decodeExpression(context, file, `${components}.HeldItems.CODEC`, spec.heldItems, `${spec.input.id}: components: msm:held_items`)};`,
+  ];
+}
+
 /** The variant methods of `MobVariants` (ADR 0071 D4). */
 function variantMembers(file: JavaFile, variants: Variants): string[] {
   const synched = file.use('net.minecraft.network.syncher.SynchedEntityData');
   const identifier = file.use('net.minecraft.resources.Identifier');
+  const own = variantModels(variants);
+  const attributeInstance = own.scale
+    ? file.use('net.minecraft.world.entity.ai.attributes.AttributeInstance')
+    : '';
+  const attributeModifier = own.scale
+    ? file.use('net.minecraft.world.entity.ai.attributes.AttributeModifier')
+    : '';
+  const attributes = own.scale
+    ? file.use('net.minecraft.world.entity.ai.attributes.Attributes')
+    : '';
   const valueOutput = file.use('net.minecraft.world.level.storage.ValueOutput');
   const valueInput = file.use('net.minecraft.world.level.storage.ValueInput');
   const predicate = file.use('java.util.function.Predicate');
@@ -2609,11 +2827,56 @@ function variantMembers(file: JavaFile, variants: Variants): string[] {
     '    return VARIANT_TEXTURES[variant()];',
     '}',
     '',
-    '/** Sets the variant by index (out of range: the first). */',
+    ...(own.geometry
+      ? [
+          "/** The current variant's own geometry (ADR 0142 D7), or null for the mob's. */",
+          `public ${identifier} variantGeometry() {`,
+          '    return VARIANT_GEOMETRY[variant()];',
+          '}',
+          '',
+        ]
+      : []),
+    ...(own.animations
+      ? [
+          "/** The current variant's own animations (ADR 0142 D7), or null for the mob's. */",
+          `public ${identifier} variantAnimations() {`,
+          '    return VARIANT_ANIMATIONS[variant()];',
+          '}',
+          '',
+        ]
+      : []),
+    own.scale
+      ? '/** Sets the variant by index (out of range: the first), with its size (ADR 0142 D7). */'
+      : '/** Sets the variant by index (out of range: the first). */',
     'public void setVariant(int index) {',
     '    getEntityData().set(DATA_VARIANT, index < 0 || index >= VARIANT_IDS.length ? 0 : index);',
     '    variantChosen = true;',
+    ...(own.scale ? ['    applyVariantScale(VARIANT_SCALES[variant()]);'] : []),
     '}',
+    ...(own.scale
+      ? [
+          '',
+          '/**',
+          " * The variant's size as a permanent minecraft:scale modifier multiplying the attribute (a total multiplier of",
+          ' * scale - 1); server side only, since vanilla syncs the attribute. Scale 1 removes the modifier.',
+          ' */',
+          'private void applyVariantScale(float scale) {',
+          '    if (level().isClientSide()) {',
+          '        return;',
+          '    }',
+          `    ${attributeInstance} attribute = getAttribute(${attributes}.SCALE);`,
+          '    if (attribute == null) {',
+          '        return;',
+          '    }',
+          '    if (scale == 1.0f) {',
+          '        attribute.removeModifier(VARIANT_SCALE);',
+          '    } else {',
+          `        attribute.addOrReplacePermanentModifier(new ${attributeModifier}(VARIANT_SCALE, scale - 1.0,`,
+          `                ${attributeModifier}.Operation.ADD_MULTIPLIED_TOTAL));`,
+          '    }',
+          '}',
+        ]
+      : []),
     '',
     '/** set_variant (ADR 0142 D12): the variant {@code id}, or one picked by weight over every variant when null. */',
     '@Override',

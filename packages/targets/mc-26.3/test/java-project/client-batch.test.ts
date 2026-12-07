@@ -174,6 +174,50 @@ describe('the client batch in the eject (B1014)', () => {
     expect(text('entity/VariantMob.java')).toContain('boolean chooseVariant(String id);');
   });
 
+  it('writes held items, the bow pose, variant looks and sizes, and the emitters (B1014b)', async () => {
+    const entities = await Promise.all(
+      ['hi_geo_aimer', 'hi_archer', 'em_smoker', 'em_wizard', 'vm_golem'].map((name) =>
+        definition('entity', name),
+      ),
+    );
+    const items = await Promise.all(['em_star', 'em_wand'].map((name) => definition('item', name)));
+    const { files: list } = generateJavaProject(input({ entities, items }));
+    const files = new Map(list.map((file) => [file.path, file.contents]));
+    const text = (path: string): string => {
+      const contents = files.get(`src/main/java/msm_test/${path}`);
+      if (contents === undefined) throw new Error(`no ${path}`);
+      return contents;
+    };
+    for (const [path, contents] of files) {
+      expect(contents, path).not.toContain('msm_runtime:');
+      expect(contents, path).not.toContain('dev.mcsupermods.runtime');
+    }
+    // Held items: the runtime's MobHeldItems, given first at spawn.
+    const aimer = text('entity/HiGeoAimerEntity.java');
+    expect(aimer).toContain('MobHeldItems.equip(this, ');
+    expect(text('msm/registry/mob/MobHeldItems.java')).toContain(
+      'public static void equip(Mob body, Identifier owner, ClientComponents.HeldItems items, HolderLookup.Provider registries) {',
+    );
+    // The bow pose: the launcher goal, the msm_aim controller and the model's aim pose.
+    expect(aimer).toContain('new MobLauncherGoal<>(this, ');
+    expect(aimer).toContain('MobAim.AIM_CONTROLLER');
+    expect(text('entity/MobAim.java')).toContain('public static boolean aiming(Mob mob) {');
+    expect(text('msm/client/mob/AimPose.java')).toContain('package msm_test.msm.client.mob;');
+    // Variants: their own model, animations and size.
+    const golem = text('entity/VmGolemEntity.java');
+    expect(golem).toContain('VARIANT_GEOMETRY');
+    expect(golem).toContain('VARIANT_SCALES');
+    expect(golem).toContain('"variant_scale"');
+    expect(golem).toContain('AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL');
+    // Emitters: the mob's particles, the held item's and the throwable's trail.
+    const sources = text('msm/client/emitter/EmitterSources.java');
+    expect(sources).toContain('ModEntities.EM_SMOKER');
+    expect(sources).toContain('ModItems.EM_WAND');
+    expect(sources).toContain('ModItems.EM_STAR');
+    expect(text('msm/client/emitter/EmitterClient.java')).not.toContain('EntityDefinition');
+    expect(text('client/MsmTestModClient.java')).toContain('EmitterClient.init();');
+  });
+
   it('refuses a display on a type without a block entity', async () => {
     const block = await definition('block', 'display_pedestal', (json) => {
       json.type = 'slab';

@@ -56,6 +56,7 @@ import { classPath, type GenerationContext, packageOf } from './context';
 import { generateCreativeTabs, projectTabIds } from './creative-tabs';
 import { generateDisplays } from './displays';
 import { generateEffects } from './effects';
+import { writeEmitters } from './emitters';
 import { generateEntities } from './entities';
 import { generateFluids } from './fluids';
 import { generateGameRules, generateStats } from './game-rules';
@@ -68,6 +69,7 @@ import { generateParticles, writeParticleSpecFiles } from './particles';
 import { checkLightPortals, isPortal, portalInitLines } from './portals';
 import { generatePotions } from './potions';
 import { generateProfessions } from './professions';
+import { writeScreens } from './screens';
 import { ejectedScripts, writeScripting } from './scripts';
 import { generateSounds } from './sounds';
 import { actionsJava } from './templates/actions-java';
@@ -75,6 +77,7 @@ import { modBoatsJava } from './templates/boats-java';
 import { cooldownMapJava } from './templates/cooldown-map-java';
 import { followTypesGoalJava } from './templates/follow-types-goal-java';
 import { hoverMoveControlJava } from './templates/hover-move-control-java';
+import { mobAimJava, mobLauncherGoalJava } from './templates/mob-aim-java';
 import {
   barterGoalJava,
   collectItemsGoalJava,
@@ -175,6 +178,9 @@ export function generateJavaProject(input: JavaProjectInput): {
       'HoverMoveControl',
       'DryBucketItem',
       'MobStorage',
+      // The bow pose (ADR 0142 D6; B1014b).
+      'MobLauncherGoal',
+      'MobAim',
     ].map((name) => `entity.${name}`),
     'client.entity.GeoModelBase',
     'effect.MobEffectBase',
@@ -230,10 +236,15 @@ export function generateJavaProject(input: JavaProjectInput): {
   if (displays !== undefined) registrations.push(displays);
   const recipes = generateRecipes(context, blocks?.machines ?? []);
   if (recipes !== undefined) registrations.push(recipes);
+  // Screens of a container's or machine's own (ADR 0142 D2), once the blocks are known.
+  const screens = writeScreens(context);
+  if (screens !== undefined) registrations.push(screens);
   const items = generateItems(context, classNames);
   if (items !== undefined) registrations.push(items);
   const entities = generateEntities(context, classNames);
   if (entities !== undefined) registrations.push(entities.className);
+  // Particle emitters of mobs, held items and thrown items (ADR 0142 D8), once both are known.
+  writeEmitters(context);
   // Professions after the blocks and items their job sites, secondary blocks and requested items name (ADR 0098 D2).
   const professions = generateProfessions(context);
   if (professions !== undefined) registrations.push(professions);
@@ -370,6 +381,9 @@ export function generateJavaProject(input: JavaProjectInput): {
     PerchOnOwnerGoal: () => perchOnOwnerGoalJava(entityPackage),
     // set_variant and the script API's setVariant (ADR 0142 D12; B1014).
     VariantMob: () => variantMobJava(entityPackage),
+    // The bow pose (ADR 0142 D6; B1014b).
+    MobLauncherGoal: () => mobLauncherGoalJava(entityPackage),
+    MobAim: () => mobAimJava(entityPackage),
   };
   for (const name of [...context.mobShared].sort()) {
     const make = mobShared[name];

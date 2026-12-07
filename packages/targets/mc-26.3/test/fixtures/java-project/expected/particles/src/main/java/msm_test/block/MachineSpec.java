@@ -9,11 +9,20 @@ import net.minecraft.resources.Identifier;
  * The settings of an {@code msm:machine} block (ADR 0075 D1) with the defaults applied: the recipe types in order
  * (default the machine's own id), {@code power} (default fuel), {@code speed} (default 1), {@code default_time} (default
  * 200 ticks), the screen (default from the first vanilla cooking type, else a furnace), {@code hoppers} (default true),
- * {@code comparator} (default contents), {@code lit_light} (default 13) and the {@code on_start} and {@code on_finish}
- * events.
+ * {@code comparator} (default contents), {@code lit_light} (default 13), the {@code on_start} and {@code on_finish}
+ * events, and a screen of its own with its {@code slots} (ADR 0142 D2, D3; default none and the furnace's one input and
+ * one output).
  */
 public record MachineSpec(List<Identifier> recipeTypes, Power power, float speed, int defaultTime, Menu menu,
-        boolean hoppers, Comparator comparator, int litLight, Optional<Identifier> onStart, Optional<Identifier> onFinish) {
+        boolean hoppers, Comparator comparator, int litLight, Optional<Identifier> onStart, Optional<Identifier> onFinish,
+        Optional<Identifier> screen, Slots slots) {
+    /** A machine without a screen of its own: the furnace's slots. */
+    public MachineSpec(List<Identifier> recipeTypes, Power power, float speed, int defaultTime, Menu menu,
+            boolean hoppers, Comparator comparator, int litLight, Optional<Identifier> onStart, Optional<Identifier> onFinish) {
+        this(recipeTypes, power, speed, defaultTime, menu, hoppers, comparator, litLight, onStart, onFinish,
+                Optional.empty(), Slots.FURNACE);
+    }
+
     /** The vanilla cooking recipe types a machine may take. */
     public static final List<Identifier> COOKING_TYPES = List.of(Identifier.withDefaultNamespace("smelting"),
             Identifier.withDefaultNamespace("blasting"), Identifier.withDefaultNamespace("smoking"),
@@ -44,5 +53,11 @@ public record MachineSpec(List<Identifier> recipeTypes, Power power, float speed
         PROGRESS,
         /** No signal. */
         NONE
+    }
+
+    /** The number of input and output slots (ADR 0142 D3): 1 to 4 each; they take effect with a screen of its own. */
+    public record Slots(int inputs, int outputs) {
+        /** The furnace's one input and one output, the default. */
+        public static final Slots FURNACE = new Slots(1, 1);
     }
 }

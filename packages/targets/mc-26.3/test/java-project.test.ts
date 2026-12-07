@@ -1279,7 +1279,9 @@ describe('Java generator (mc-26.3)', () => {
       'ProjectileUtil.getMobArrow(this, stack, power, new ItemStack(Items.BOW))',
     );
     expect(archer).toContain('projectile.setBaseDamage(3.0f);');
-    expect(archer).toContain('new MobRangedAttackGoal<>(this, 1.0f, 10, 20, 12.0f, false)');
+    // An arrow shooter draws its bow while it charges (ADR 0142 D6; B1014b).
+    expect(archer).toContain('new MobLauncherGoal<>(this, 1.0f, 10, 20, 12.0f, false, true)');
+    expect(files.some((file) => file.path.endsWith('/entity/MobLauncherGoal.java'))).toBe(true);
     expect(archer).toContain('triggerAnim("msm_triggered", "shoot");');
     expect(archer).toContain('triggered.triggerableAnim("shoot"');
     expect(text('RgDartThrowerEntity')).toContain(
@@ -1288,7 +1290,7 @@ describe('Java generator (mc-26.3)', () => {
     expect(text('RgSnowmanEntity')).toContain('p -> item.shoot(p, dx, dy, dz, 1.6f, 6.0f)');
     expect(text('RgLookoutEntity')).toContain('new HurtByTargetGoal(this)');
     expect(text('RgLookoutEntity')).toContain(
-      'new MobRangedAttackGoal<>(this, 1.0f, 20, 40, 15.0f, true)',
+      'new MobLauncherGoal<>(this, 1.0f, 20, 40, 15.0f, true, true)',
     );
     const goal = files.find((file) => file.path.endsWith('/entity/MobRangedAttackGoal.java'));
     expect(goal?.contents).toContain(
@@ -1315,6 +1317,44 @@ describe('Java generator (mc-26.3)', () => {
         .filter((line) => !/^\s*(\*|\/\*\*|\/\/|package )/.test(line))
         .map((line) => line.replaceAll('MsmRangedAttackGoal', 'MobRangedAttackGoal'));
     expect(code(copy ?? '')).toEqual(code(runtime));
+  });
+
+  it('copies MobRanged.LauncherGoal but for the package, the name and isLauncher beside it (B1014b)', async () => {
+    const runtime = await readFile(
+      join(
+        here,
+        '../../../../engine-mod/src/main/java/dev/mcsupermods/runtime/registry/mob/MobRanged.java',
+      ),
+      'utf8',
+    );
+    const { files } = generateJavaProject(
+      input({ entities: [await definition('entity', 'rg_archer')], geckolib: true }),
+    );
+    const copy = files.find((file) => file.path.endsWith('/entity/MobLauncherGoal.java'))?.contents;
+    const lines = runtime.split('\n');
+    const block = (start: string, indent: string): string[] => {
+      const from = lines.findIndex((line) => line.startsWith(start));
+      const to = lines.findIndex((line, index) => index > from && line === `${indent}}`);
+      return lines.slice(from, to + 1).map((line) => line.replace(/^ {4}/, ''));
+    };
+    const code = (text: string[]): string[] =>
+      text
+        .filter((line) => !/^\s*(\*|\/\*\*|\/\/|package |import )/.test(line) && line.trim() !== '')
+        .map((line) =>
+          line
+            .replace(/\s*\/\/.*$/, '')
+            .replaceAll('MsmRangedAttackGoal', 'MobRangedAttackGoal')
+            .replace(/^static final class LauncherGoal/, 'public class MobLauncherGoal')
+            .replace(/^(\s*)LauncherGoal\(/, '$1public MobLauncherGoal('),
+        );
+    const launcher = block('    public static boolean isLauncher(', '    ');
+    const goal = block('    static final class LauncherGoal<', '    ');
+    const expected = code([
+      ...goal.slice(0, 11),
+      ...launcher.map((line) => `    ${line}`),
+      ...goal.slice(11),
+    ]);
+    expect(code((copy ?? '').split('\n'))).toEqual(expected);
   });
 
   it('generates variants and boss bars (ADR 0071 D9)', async () => {

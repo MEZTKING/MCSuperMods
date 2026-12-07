@@ -544,6 +544,465 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
     }
 }
 `,
+  'client/emitter/EmitterClient.java': `package dev.mcsupermods.runtime.client.emitter;
+
+import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.components.ClientComponents;
+import dev.mcsupermods.runtime.components.EntityComponents;
+import dev.mcsupermods.runtime.components.ItemComponents;
+import dev.mcsupermods.runtime.events.ParticleSpecs;
+import dev.mcsupermods.runtime.loader.EntityDefinition;
+import dev.mcsupermods.runtime.loader.ItemDefinition;
+import dev.mcsupermods.runtime.model.GeoMesh;
+import dev.mcsupermods.runtime.model.GeoMeshReader;
+import dev.mcsupermods.runtime.registry.MsmBowItem;
+import dev.mcsupermods.runtime.registry.MsmCrossbowItem;
+import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
+import dev.mcsupermods.runtime.registry.MsmItem;
+import dev.mcsupermods.runtime.registry.MsmMaceItem;
+import dev.mcsupermods.runtime.registry.MsmThrownItem;
+import dev.mcsupermods.runtime.registry.boat.MsmBoatItem;
+import dev.mcsupermods.runtime.registry.inventory.MsmBundleItem;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Particle emitters on the client (ADR 0142 D8 as amended after the spike B1000, CS20): every client tick, for the
+ * entities the client tracks, a project mob's {@code msm:particles}, the {@code msm:held_particles} of an item in any
+ * living entity's hand, and the {@code trail} of a thrown project item, spawned through {@code ClientLevel.addParticle}
+ * as vanilla spawns its own ambient mob particles: no packets, nothing on a dedicated server (limit CL8).
+ *
+ * <p>Where each spawns, before its {@code offset} (world axes) and a random point of its {@code spread} box:
+ *
+ * <ul>
+ *   <li>a mob's emitters: at its {@code bone}'s rest place in the model (the runtime's own renderer only; the bone's
+ *       animation is not followed), else, and with GeckoLib, the body centre;
+ *   <li>held-item emitters: for a player at {@code Player.getRopeHoldPosition} (first person follows the camera, third
+ *       person the body; B1000 CS20), mirrored for the off hand; for a project mob with {@code hands} at the hand bone's
+ *       rest place, at the arm's end (the vanilla renderer) or the bone itself (GeckoLib); for any other living
+ *       entity at a humanoid's hand height beside its body;
+ *   <li>a trail: at the thrown item, each tick.
+ * </ul>
+ *
+ * <p>A client spawns at most {@link EmitterMath#MAX_PER_TICK} emitter particles a tick; past that the nearest sources
+ * to the camera go first. Named only from {@code MsmRuntimeClient}, so a dedicated server never loads it.
+ */
+public final class EmitterClient {
+    /** Model pixels from a hand bone's pivot (a vanilla arm's shoulder) to where the item is held (B1006). */
+    static final float ARM_LENGTH_PIXELS = 10f;
+    /** A held item's height on an entity without hand bones, as a share of its height. */
+    static final float HAND_HEIGHT = 0.42f;
+
+    /** What a source is, for the counts the client GameTests read. */
+    public enum Kind {
+        MOB, HELD, TRAIL
+    }
+
+    /** One source's particles this tick. */
+    private record Request(Kind kind, Entity entity, Vec3 anchor, ClientComponents.Emitter emitter, int count, double distance) {}
+
+    /** The counts since start, and of the last tick (client GameTests). */
+    public record Stats(long ticks, long requested, long spawned, int maxSpawnedInATick, int lastRequested, int lastSpawned,
+            Map<Kind, Long> spawnedByKind, Map<Kind, Vec3> lastPlace) {}
+
+    private static final RandomSource RANDOM = RandomSource.create();
+    private static final Map<EntityType<?>, Optional<EntityDefinition>> MOBS = new IdentityHashMap<>();
+    private static final Map<Item, Optional<ClientComponents.HeldParticles>> ITEMS = new IdentityHashMap<>();
+    private static final Map<Identifier, Map<String, GeoMesh.Vec3>> PIVOTS = new HashMap<>();
+    private static final Set<String> WARNED = new HashSet<>();
+
+    private static long ticks;
+    private static long requestedTotal;
+    private static long spawnedTotal;
+    private static int maxSpawned;
+    private static int lastRequested;
+    private static int lastSpawned;
+    private static final Map<Kind, Long> BY_KIND = new EnumMap<>(Kind.class);
+    private static final Map<Kind, Vec3> LAST_PLACE = new EnumMap<>(Kind.class);
+
+    private EmitterClient() {}
+
+    /** Called once from {@code MsmRuntimeClient.onInitializeClient}: starts the client tick. */
+    public static void init() {
+        ClientTickEvents.END_CLIENT_TICK.register(EmitterClient::tick);
+    }
+
+    /** The counts so far (client GameTests). */
+    public static synchronized Stats stats() {
+        return new Stats(ticks, requestedTotal, spawnedTotal, maxSpawned, lastRequested, lastSpawned, Map.copyOf(BY_KIND),
+                Map.copyOf(LAST_PLACE));
+    }
+
+    static synchronized void tick(Minecraft mc) {
+        ClientLevel level = mc.level;
+        if (level == null || mc.isPaused()) {
+            return;
+        }
+        Vec3 camera = mc.gameRenderer.mainCamera().position();
+        long time = level.getGameTime();
+        List<Request> requests = new ArrayList<>();
+        for (Entity entity : level.entitiesForRendering()) {
+            collect(entity, time, camera, requests);
+        }
+        int asked = 0;
+        for (Request r : requests) {
+            asked += r.count();
+        }
+        if (asked > EmitterMath.MAX_PER_TICK) {
+            requests.sort(Comparator.comparingDouble(Request::distance));
+        }
+        int[] wanted = new int[requests.size()];
+        for (int i = 0; i < wanted.length; i++) {
+            wanted[i] = requests.get(i).count();
+        }
+        int[] given = EmitterMath.allot(wanted, EmitterMath.MAX_PER_TICK);
+        int spawned = 0;
+        for (int i = 0; i < given.length; i++) {
+            spawned += spawn(level, requests.get(i), given[i]);
+        }
+        ticks++;
+        requestedTotal += asked;
+        spawnedTotal += spawned;
+        lastRequested = asked;
+        lastSpawned = spawned;
+        maxSpawned = Math.max(maxSpawned, spawned);
+    }
+
+    /** The requests of one entity this tick. */
+    private static void collect(Entity entity, long time, Vec3 camera, List<Request> out) {
+        if (entity.isRemoved() || entity instanceof LivingEntity dying && dying.isDeadOrDying()) {
+            return; // a dying mob stays drawn for its fall, without its particles
+        }
+        if (entity instanceof Mob mob) {
+            mobDefinition(mob).flatMap(def -> def.components().particles()).ifPresent(particles -> {
+                Vec3 anchor = mobAnchor(mob, particles.bone());
+                List<ClientComponents.Emitter> emitters = particles.emitters();
+                for (int i = 0; i < emitters.size(); i++) {
+                    ClientComponents.Emitter emitter = emitters.get(i);
+                    if (active(mob, emitter.when())) {
+                        add(out, Kind.MOB, entity, anchor, emitter, time, i, camera);
+                    }
+                }
+            });
+        }
+        if (entity instanceof LivingEntity living) {
+            for (InteractionHand hand : InteractionHand.values()) {
+                Item item = living.getItemInHand(hand).getItem();
+                Optional<ClientComponents.HeldParticles> held = heldParticles(item);
+                if (held.isEmpty() || !inHand(held.get().hand(), hand)) {
+                    continue;
+                }
+                Vec3 anchor = handPlace(living, hand);
+                List<ClientComponents.Emitter> emitters = held.get().emitters();
+                for (int i = 0; i < emitters.size(); i++) {
+                    add(out, Kind.HELD, entity, anchor, emitters.get(i), time, 4 + hand.ordinal() * 2 + i, camera);
+                }
+            }
+        }
+        if (entity instanceof MsmThrownItem thrown) {
+            thrown.throwable().flatMap(ItemComponents.Throwable::trail)
+                    .ifPresent(trail -> add(out, Kind.TRAIL, entity, entity.position(), trail, time, 8, camera));
+        }
+    }
+
+    private static void add(List<Request> out, Kind kind, Entity entity, Vec3 anchor, ClientComponents.Emitter emitter, long time,
+            int index, Vec3 camera) {
+        int count = EmitterMath.countAt(emitter.rate(), time + entity.getId() * 31L + index * 7L);
+        if (count > 0) {
+            out.add(new Request(kind, entity, anchor, emitter, count, anchor.distanceToSqr(camera)));
+        }
+    }
+
+    /** Spawns {@code count} particles of one request; returns how many were spawned. */
+    private static int spawn(ClientLevel level, Request request, int count) {
+        if (count <= 0) {
+            return 0;
+        }
+        ClientComponents.Emitter emitter = request.emitter();
+        Optional<ParticleOptions> particle = ParticleSpecs.resolve(emitter.particle(), level.registryAccess(),
+                typeId(request.entity()) + ": emitter");
+        if (particle.isEmpty()) {
+            return 0;
+        }
+        List<Float> offset = emitter.offset();
+        List<Float> spread = emitter.spread();
+        List<Float> motion = emitter.motion();
+        double x0 = request.anchor().x + offset.get(0);
+        double y0 = request.anchor().y + offset.get(1);
+        double z0 = request.anchor().z + offset.get(2);
+        for (int i = 0; i < count; i++) {
+            double x = x0 + (RANDOM.nextDouble() * 2 - 1) * spread.get(0);
+            double y = y0 + (RANDOM.nextDouble() * 2 - 1) * spread.get(1);
+            double z = z0 + (RANDOM.nextDouble() * 2 - 1) * spread.get(2);
+            level.addParticle(particle.get(), x, y, z, motion.get(0), motion.get(1), motion.get(2));
+        }
+        BY_KIND.merge(request.kind(), (long) count, Long::sum);
+        LAST_PLACE.put(request.kind(), new Vec3(x0, y0, z0));
+        return count;
+    }
+
+    private static String typeId(Entity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+    }
+
+    /** Whether a mob's emitter spawns now ({@code when}). */
+    static boolean active(Mob mob, ClientComponents.EmitterWhen when) {
+        return switch (when) {
+            case ALWAYS -> true;
+            case MOVING -> moving(mob);
+            case STILL -> !moving(mob);
+            case ANGRY -> mob.isAggressive();
+            case IN_WATER -> mob.isInWater();
+            case BURNING -> mob.isOnFire();
+        };
+    }
+
+    private static boolean moving(Entity entity) {
+        double dx = entity.getX() - entity.xo;
+        double dy = entity.getY() - entity.yo;
+        double dz = entity.getZ() - entity.zo;
+        return dx * dx + dy * dy + dz * dz > 1.0E-4;
+    }
+
+    private static boolean inHand(ItemComponents.HeldHand wanted, InteractionHand hand) {
+        return switch (wanted) {
+            case EITHER -> true;
+            case MAIN -> hand == InteractionHand.MAIN_HAND;
+            case OFF -> hand == InteractionHand.OFF_HAND;
+        };
+    }
+
+    // Definitions
+
+    private static Optional<EntityDefinition> mobDefinition(Mob mob) {
+        return MOBS.computeIfAbsent(mob.getType(), MsmEntityRegistrar::definition);
+    }
+
+    /** An item's {@code msm:held_particles}, for every runtime item class that carries a definition. */
+    static Optional<ClientComponents.HeldParticles> heldParticles(Item item) {
+        return ITEMS.computeIfAbsent(item, i -> itemDefinition(i).flatMap(def -> def.components().heldParticles()));
+    }
+
+    private static Optional<ItemDefinition> itemDefinition(Item item) {
+        return switch (item) {
+            case MsmItem i -> Optional.of(i.definition());
+            case MsmBowItem i -> Optional.of(i.definition());
+            case MsmCrossbowItem i -> Optional.of(i.definition());
+            case MsmMaceItem i -> Optional.of(i.definition());
+            case MsmBundleItem i -> Optional.of(i.definition());
+            case MsmBoatItem i -> Optional.of(i.definition());
+            default -> Optional.empty();
+        };
+    }
+
+    // Places
+
+    /** A mob's emitters' anchor: its bone's rest place with the runtime's own renderer, else the body centre. */
+    private static Vec3 mobAnchor(Mob mob, Optional<String> bone) {
+        if (bone.isPresent() && !MsmEntityRegistrar.geoTypes().contains(mob.getType())) {
+            Optional<Vec3> at = bonePlace(mob, bone.get(), 0f);
+            if (at.isPresent()) {
+                return at.get();
+            }
+        }
+        return mob.position().add(0, mob.getBbHeight() / 2.0, 0);
+    }
+
+    /** Where {@code living} holds the item of {@code hand}. */
+    static Vec3 handPlace(LivingEntity living, InteractionHand hand) {
+        if (living instanceof Player player) {
+            Vec3 rope = player.getRopeHoldPosition(1f);
+            if (hand == InteractionHand.MAIN_HAND) {
+                return rope;
+            }
+            Vec3 d = rope.subtract(player.position());
+            float yaw = Minecraft.getInstance().player == player && !Minecraft.getInstance().gameRenderer.mainCamera().isDetached()
+                    ? player.getYRot() : player.yBodyRot;
+            double[] m = EmitterMath.mirror(d.x, d.y, d.z, yaw);
+            return player.position().add(m[0], m[1], m[2]);
+        }
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? living.getMainArm() : living.getMainArm().getOpposite();
+        if (living instanceof Mob mob) {
+            Optional<EntityDefinition> def = mobDefinition(mob);
+            Optional<String> boneName = def.flatMap(d -> d.components().animatedModel().hands())
+                    .flatMap(h -> arm == HumanoidArm.RIGHT ? h.right() : h.left());
+            if (boneName.isPresent()) {
+                boolean geo = MsmEntityRegistrar.geoTypes().contains(mob.getType());
+                Optional<Vec3> at = bonePlace(mob, boneName.get(), geo ? 0f : ARM_LENGTH_PIXELS);
+                if (at.isPresent()) {
+                    return at.get();
+                }
+            }
+        }
+        double side = living.getBbWidth() * 0.6;
+        double[] p = EmitterMath.bodyPoint(arm == HumanoidArm.RIGHT ? side : -side, living.getBbHeight() * HAND_HEIGHT, 0.1,
+                living.yBodyRot);
+        return living.position().add(p[0], p[1], p[2]);
+    }
+
+    /**
+     * The rest place of bone {@code name} of a project mob's model, {@code down} model pixels below its pivot; empty
+     * when the model or the bone cannot be read (warned once).
+     */
+    private static Optional<Vec3> bonePlace(Mob mob, String name, float down) {
+        Optional<EntityDefinition> def = mobDefinition(mob);
+        if (def.isEmpty()) {
+            return Optional.empty();
+        }
+        EntityComponents.AnimatedModel model = def.get().components().animatedModel();
+        GeoMesh.Vec3 pivot = pivots(model.model()).get(name);
+        if (pivot == null) {
+            warnOnce(model.model() + "#" + name, "bone '" + name + "' is not in " + model.model() + "; its particles use the body centre");
+            return Optional.empty();
+        }
+        double[] p = EmitterMath.modelPoint(pivot.x(), pivot.y() + down, pivot.z(), mob.yBodyRot, model.scale() * mob.getScale());
+        return Optional.of(mob.position().add(p[0], p[1], p[2]));
+    }
+
+    /** Every bone's pivot of the geometry {@code model} ({@code ns:entity/x}), read once from the client's resources. */
+    private static Map<String, GeoMesh.Vec3> pivots(Identifier model) {
+        return PIVOTS.computeIfAbsent(model, id -> {
+            Identifier file = id.withPath(p -> "geckolib/models/" + p + ".geo.json");
+            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
+            if (resource.isEmpty()) {
+                return Map.of();
+            }
+            try (Reader reader = resource.get().openAsReader()) {
+                Map<String, GeoMesh.Vec3> out = new HashMap<>();
+                for (GeoMesh.Bone bone : GeoMeshReader.read(reader).bones()) {
+                    out.putIfAbsent(bone.name(), bone.pivot());
+                }
+                return out;
+            } catch (IOException | RuntimeException e) {
+                warnOnce(file.toString(), "could not read " + file + " for its bones: " + e.getMessage());
+                return Map.of();
+            }
+        });
+    }
+
+    private static void warnOnce(String key, String message) {
+        if (WARNED.add(key)) {
+            MsmRuntime.LOGGER.warn("[{}] emitters: {}", MsmRuntime.MOD_ID, message);
+        }
+    }
+}
+`,
+  'client/emitter/EmitterMath.java': `package dev.mcsupermods.runtime.client.emitter;
+
+/**
+ * The pure numbers of particle emitters (ADR 0142 D8 as amended after the spike B1000, CS20): how many particles an
+ * emitter spawns on a tick, the cap shared by every emitter of a client, and where a model bone sits in the world.
+ */
+public final class EmitterMath {
+    /**
+     * The most emitter particles a client spawns in one tick (vetoable; B1000 CS20 halved 500), equal to
+     * {@code ClientFacts.emitters.maxPerTick} on both targets.
+     */
+    public static final int MAX_PER_TICK = 250;
+
+    private EmitterMath() {}
+
+    /**
+     * Particles an emitter of {@code rate} a tick spawns on tick {@code tick}: over any run of ticks the total is the
+     * rate times their number, rounded down at each end, so 0.05 gives one every 20 ticks and 2.5 gives 2 and 3 in turn.
+     * {@code tick} carries each source's own offset, so sources of the same rate do not all spawn on the same tick.
+     */
+    public static int countAt(float rate, long tick) {
+        if (!(rate > 0f)) {
+            return 0;
+        }
+        return (int) (Math.floor((tick + 1) * (double) rate) - Math.floor(tick * (double) rate));
+    }
+
+    /**
+     * Shares {@code cap} among {@code requested} counts in their order (the nearest source first): each gets what it
+     * asks while any is left. The result has the same length; its sum is the smaller of the requests' sum and the cap.
+     */
+    public static int[] allot(int[] requested, int cap) {
+        int[] out = new int[requested.length];
+        int left = Math.max(0, cap);
+        for (int i = 0; i < requested.length && left > 0; i++) {
+            int n = Math.min(Math.max(0, requested[i]), left);
+            out[i] = n;
+            left -= n;
+        }
+        return out;
+    }
+
+    /**
+     * Where a model point sits from the entity's feet, in blocks and world axes: {@code x}, {@code y}, {@code z} in Java
+     * model space (model pixels, y down, the feet at y 24, the front towards -z; {@code GeoMesh}), for an entity turned
+     * to {@code bodyYaw} degrees (0 faces +z) and drawn {@code scale} times its model size, as the runtime's renderer
+     * places its model in the world. Rest pose: the bone's animation is not followed.
+     *
+     * @return {@code {x, y, z}}
+     */
+    public static double[] modelPoint(double x, double y, double z, float bodyYaw, float scale) {
+        double lx = -x / 16.0 * scale;
+        double ly = (24.0 - y) / 16.0 * scale;
+        double lz = z / 16.0 * scale;
+        double theta = Math.toRadians(180.0 - bodyYaw);
+        double cos = Math.cos(theta);
+        double sin = Math.sin(theta);
+        return new double[] {lx * cos + lz * sin, ly, -lx * sin + lz * cos};
+    }
+
+    /**
+     * A point of an entity's own frame turned to {@code yaw} degrees, in world axes: {@code right} blocks to its right,
+     * {@code up} blocks up and {@code forward} blocks ahead.
+     *
+     * @return {@code {x, y, z}}
+     */
+    public static double[] bodyPoint(double right, double up, double forward, float yaw) {
+        double rad = Math.toRadians(yaw);
+        double sin = Math.sin(rad);
+        double cos = Math.cos(rad);
+        // Ahead is (-sin, 0, cos); the entity's right is (-cos, 0, -sin).
+        return new double[] {-sin * forward - cos * right, up, cos * forward - sin * right};
+    }
+
+    /**
+     * {@code offset} (from the entity's feet) mirrored across the vertical plane through the entity's facing at
+     * {@code yaw} degrees: the other hand's place from one hand's.
+     *
+     * @return {@code {x, y, z}}
+     */
+    public static double[] mirror(double x, double y, double z, float yaw) {
+        double rad = Math.toRadians(yaw);
+        double rx = -Math.cos(rad);
+        double rz = -Math.sin(rad);
+        double along = x * rx + z * rz;
+        return new double[] {x - 2 * along * rx, y, z - 2 * along * rz};
+    }
+}
+`,
   'client/fluid/FluidFog.java': `package dev.mcsupermods.runtime.client.fluid;
 
 import java.util.Optional;
@@ -717,6 +1176,50 @@ abstract class FogRendererMixin {
         FluidFog.cameraFluid(Minecraft.getInstance().gameRenderer.mainCamera())
                 .flatMap(FluidFogTable::fogFor)
                 .ifPresent(fog -> FluidFogTable.apply(fog, data));
+    }
+}
+`,
+  'client/mob/AimPose.java': `package dev.mcsupermods.runtime.client.mob;
+
+/**
+ * The fixed aiming pose (ADR 0142 D6 as amended after B1000 CS16): the rotation, in radians, the runtime's own renderer
+ * gives a mob's hand bones while it charges a bow or crossbow and its animation file has no {@code aim} animation.
+ * Vanilla's bow-and-arrow arms as observed on the skeleton, the same on 26.3 and 26.4 and the same aggressive or not:
+ * the arms follow the head, so x is the head's pitch plus an offset and y the head's yaw plus an offset; z is the idle
+ * sway at age 0. Crossbows use the same numbers (ADR 0142 "Choices the orchestrator took" 3).
+ *
+ * <p>The offsets equal {@code TargetFacts.client.heldItems.aimPose} of both targets ({@code packages/targets}); this
+ * class is the runtime's copy, kept pure so a JUnit test checks it against the spike's table.
+ */
+public final class AimPose {
+    private AimPose() {}
+
+    /** The right arm's x offset on the head's pitch: -π/2, the arm held straight forward. */
+    public static final float RIGHT_X = (float) (-Math.PI / 2);
+    /** The right arm's y offset on the head's yaw. */
+    public static final float RIGHT_Y = -0.1f;
+    /** The right arm's z rotation. */
+    public static final float RIGHT_Z = 0.1f;
+    /** The left arm's x offset on the head's pitch: -π/2, as the right. */
+    public static final float LEFT_X = (float) (-Math.PI / 2);
+    /** The left arm's y offset on the head's yaw: the arm reaches across to the string. */
+    public static final float LEFT_Y = 0.5f;
+    /** The left arm's z rotation. */
+    public static final float LEFT_Z = -0.1f;
+
+    /**
+     * The right arm's rotation for a head pitch and yaw in radians, as {@code {x, y, z}}.
+     *
+     * @param pitch the head's pitch (the render state's {@code xRot} in radians)
+     * @param yaw   the head's yaw relative to the body (the render state's {@code yRot} in radians)
+     */
+    public static float[] right(float pitch, float yaw) {
+        return new float[] {RIGHT_X + pitch, RIGHT_Y + yaw, RIGHT_Z};
+    }
+
+    /** The left arm's rotation for a head pitch and yaw in radians, as {@code {x, y, z}}. */
+    public static float[] left(float pitch, float yaw) {
+        return new float[] {LEFT_X + pitch, LEFT_Y + yaw, LEFT_Z};
     }
 }
 `,
@@ -924,6 +1427,571 @@ public final class PortalCurve {
     /** How opaque the picture is drawn at strength {@code intensity}: 0 at none, fully at {@link #MAX}. */
     public static float alpha(float intensity) {
         return Math.clamp(intensity / MAX, 0f, 1f);
+    }
+}
+`,
+  'client/screen/DrawnSlot.java': `package dev.mcsupermods.runtime.client.screen;
+
+/**
+ * Where an open screen puts a menu slot's item area, as the screen itself places it (ADR 0142 D2, B1000 CS3): 26.3 from
+ * the slot ({@code slot.x + leftPos}, {@code slot.y + topPos}), 26.4 from its slot widget. Read by
+ * {@code VersionedContainerScreen.drawnSlots()} for the client GameTest, which checks both against {@link ScreenGeometry}.
+ *
+ * @param menuIndex the slot's index in the menu
+ * @param x the item area's left in GUI pixels on the screen
+ * @param y the item area's top
+ * @param section 26.4: the name of the slot's {@code Slot.Section}, whose widget group sets the keyboard tab order;
+ *     26.3: empty (no sections)
+ * @param group 26.4: the position of the widget group the slot is in among the screen's children (slots of one section
+ *     share one); 26.3: -1
+ */
+public record DrawnSlot(int menuIndex, int x, int y, String section, int group) {}
+`,
+  'client/screen/MsmScreen.java': `package dev.mcsupermods.runtime.client.screen;
+
+import dev.mcsupermods.runtime.loader.ScreenDefinition;
+import dev.mcsupermods.runtime.registry.screen.MsmScreenMenu;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * A container's or machine's screen of its own (ADR 0142 D2, B1004), the screen of the menu type
+ * {@code msm_runtime:screen}: the background picture, the bars cut by the machine's values, the title, the inventory
+ * label and the labels, each where {@link ScreenGeometry} puts it; the slots and their items are vanilla's, at the places
+ * the menu gave them (B1003). Draws only through {@link ScreenDraw}, so it names no class of one version; the per-version
+ * base screen {@link VersionedContainerScreen} turns vanilla's background and label methods into {@link #drawBackground}
+ * and {@link #drawLabels}.
+ *
+ * <p>The pictures' sizes are read once when the screen is made ({@link ScreenPictures}). A label's text is a language key
+ * when the game has a translation for it, else plain text. When this client did not load the screen the server opened
+ * (the jars differ; {@code MsmScreenMenu.screen()} is empty), a plain grey panel is drawn with a frame at each slot and a
+ * line saying so in place of the inventory label.
+ *
+ * <p>{@link #drawn()} keeps what the last frame drew, in GUI pixels on the screen, for the client GameTest.
+ */
+public class MsmScreen extends VersionedContainerScreen<MsmScreenMenu> {
+    /** The panel colour of a screen this client did not load. */
+    static final int MISSING_PANEL = 0xFFC6C6C6;
+    /** The slot frame colour of a screen this client did not load. */
+    static final int MISSING_SLOT = 0xFF8B8B8B;
+    /** The colour of the line saying the screen was not loaded. */
+    static final int MISSING_TEXT = 0xAA0000;
+
+    private final Optional<ScreenDefinition> screen;
+    private final Map<Identifier, Optional<int[]>> sizes = new HashMap<>();
+    private volatile Drawn drawn = Drawn.NOTHING;
+    private Drawn building = Drawn.NOTHING;
+
+    /** A line of text drawn, in GUI pixels on the screen. */
+    public record Text(String text, int x, int y, int rgb) {}
+
+    /**
+     * What the last frame drew, in GUI pixels on the screen.
+     *
+     * @param background where the background picture went (empty size before the first frame)
+     * @param bars each bar's drawn part, in the definition's order ({@link ScreenGeometry.Cut#NONE}'s size 0 when empty)
+     * @param texts the title, the inventory label (when shown) and the labels, in that order
+     */
+    public record Drawn(ScreenGeometry.Rect background, List<ScreenGeometry.Rect> bars, List<Text> texts) {
+        static final Drawn NOTHING = new Drawn(new ScreenGeometry.Rect(0, 0, 0, 0), List.of(), List.of());
+
+        public Drawn {
+            bars = List.copyOf(bars);
+            texts = List.copyOf(texts);
+        }
+    }
+
+    public MsmScreen(MsmScreenMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, menu.screen().map(s -> s.size().width()).orElse(ScreenDefinition.Size.DEFAULT.width()),
+                menu.screen().map(s -> s.size().height()).orElse(ScreenDefinition.Size.DEFAULT.height()));
+        this.screen = menu.screen();
+        screen.ifPresent(s -> {
+            sizes.put(s.background(), ScreenPictures.size(s.background()));
+            for (ScreenDefinition.Bar bar : s.bars()) {
+                sizes.computeIfAbsent(bar.picture(), ScreenPictures::size);
+            }
+        });
+    }
+
+    /** The layout of this screen's definition with its background at {@code leftPos}, {@code topPos}; empty when not loaded. */
+    public Optional<ScreenGeometry.Layout> layout() {
+        return screen.map(s -> ScreenGeometry.layout(s, this::pictureSize, new ScreenGeometry.Point(leftPos, topPos)));
+    }
+
+    /** What the last frame drew. */
+    public Drawn drawn() {
+        return drawn;
+    }
+
+    /** The text a label's {@code text} shows: the translation when the game has one for it as a key, else the text itself. */
+    public static Component labelText(String text) {
+        return Language.getInstance().has(text) ? Component.translatable(text) : Component.literal(text);
+    }
+
+    private Optional<int[]> pictureSize(Identifier picture) {
+        return sizes.getOrDefault(picture, Optional.empty());
+    }
+
+    @Override
+    protected void drawBackground(ScreenDraw draw) {
+        List<ScreenGeometry.Rect> bars = new ArrayList<>();
+        ScreenGeometry.Rect background = new ScreenGeometry.Rect(leftPos, topPos, imageWidth, imageHeight);
+        if (screen.isEmpty()) {
+            draw.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, MISSING_PANEL);
+            for (Slot slot : menu.slots) {
+                int x = leftPos + slot.x - 1;
+                int y = topPos + slot.y - 1;
+                draw.fill(x, y, x + ScreenGeometry.ITEM_SIZE + 2, y + ScreenGeometry.ITEM_SIZE + 2, MISSING_SLOT);
+            }
+        } else {
+            ScreenDefinition definition = screen.get();
+            ScreenGeometry.Layout layout = layout().orElseThrow();
+            background = layout.background();
+            int[] size = pictureSize(definition.background()).orElse(new int[] {background.width(), background.height()});
+            draw.blit(ScreenPictures.texture(definition.background()), background.x(), background.y(), 0, 0, background.width(),
+                    background.height(), size[0], size[1]);
+            for (ScreenGeometry.BarPlace bar : layout.bars()) {
+                ScreenGeometry.Rect at = bar.rect();
+                int[] values = ScreenGeometry.values(bar.source(), menu::value);
+                ScreenGeometry.Cut cut = ScreenGeometry.cut(bar.direction(), at.width(), at.height(), values[0], values[1]);
+                if (cut.drawn()) {
+                    draw.blit(ScreenPictures.texture(bar.picture()), at.x() + cut.x(), at.y() + cut.y(), cut.u(), cut.v(), cut.width(),
+                            cut.height(), at.width(), at.height());
+                }
+                bars.add(new ScreenGeometry.Rect(at.x() + cut.x(), at.y() + cut.y(), cut.width(), cut.height()));
+            }
+        }
+        building = new Drawn(background, bars, List.of());
+    }
+
+    /** Draws in pixels from the background's corner (vanilla moves the drawing there before the labels). */
+    @Override
+    protected void drawLabels(ScreenDraw draw) {
+        List<Text> texts = new ArrayList<>();
+        if (screen.isEmpty()) {
+            text(draw, texts, title, 8, 6, ScreenDefinition.LABEL_GREY);
+            text(draw, texts, Component.translatableWithFallback("screen.msm_runtime.not_loaded",
+                    "This game did not load the screen %s", menu.screenId().toString()), 8, 72, MISSING_TEXT);
+        } else {
+            ScreenDefinition definition = screen.get();
+            ScreenGeometry.Layout layout = ScreenGeometry.layout(definition, this::pictureSize, new ScreenGeometry.Point(0, 0));
+            text(draw, texts, title, layout.title().x(), layout.title().y(), definition.title().colour());
+            layout.inventoryLabel().ifPresent(p -> text(draw, texts, playerInventoryTitle, p.x(), p.y(), ScreenDefinition.LABEL_GREY));
+            for (int i = 0; i < definition.labels().size(); i++) {
+                ScreenDefinition.Label label = definition.labels().get(i);
+                ScreenGeometry.Point at = layout.labels().get(i);
+                text(draw, texts, labelText(label.text()), at.x(), at.y(), label.colour());
+            }
+        }
+        drawn = new Drawn(building.background(), building.bars(), texts);
+    }
+
+    private void text(ScreenDraw draw, List<Text> texts, Component text, int x, int y, int rgb) {
+        draw.text(text, x, y, rgb);
+        texts.add(new Text(text.getString(), x + leftPos, y + topPos, rgb));
+    }
+}
+`,
+  'client/screen/ScreenClient.java': `package dev.mcsupermods.runtime.client.screen;
+
+import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.registry.screen.MsmScreens;
+
+/**
+ * Client side of project screens (ADR 0142 D2, B1004): registers {@link MsmScreen} as the screen of the menu type
+ * {@code msm_runtime:screen} (B1003) through the {@code ScreenRegistration} seam. Named only from
+ * {@code MsmRuntimeClient}, so a dedicated server never loads it.
+ */
+public final class ScreenClient {
+    private ScreenClient() {}
+
+    /** Called once from {@code MsmRuntimeClient.onInitializeClient}, after the common init registered the menu type. */
+    public static void init() {
+        try {
+            ScreenRegistration.register(MsmScreens.menuType(), MsmScreen::new);
+        } catch (IllegalStateException e) {
+            MsmRuntime.LOGGER.error("[{}] project screens are off: {}", MsmRuntime.MOD_ID, e.getMessage());
+        }
+    }
+}
+`,
+  'client/screen/ScreenDraw.java': `package dev.mcsupermods.runtime.client.screen;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Version seam (ADR 0142 D2, B1000's "Seams"): what a project screen draws with, so shared code names no pipeline.
+ * 26.3: {@code GuiGraphicsExtractor.blit} with {@code RenderPipelines.GUI_TEXTURED}. Handed to
+ * {@link VersionedContainerScreen}'s {@code drawBackground} and {@code drawLabels}; positions are GUI pixels as the
+ * caller gives them (the screen adds {@code leftPos} and {@code topPos} where it needs them).
+ */
+public final class ScreenDraw {
+    private final GuiGraphicsExtractor graphics;
+    private final Font font;
+
+    ScreenDraw(GuiGraphicsExtractor graphics, Font font) {
+        this.graphics = graphics;
+        this.font = font;
+    }
+
+    /**
+     * Draws the part {@code u}, {@code v}, {@code width} by {@code height} of the picture {@code texture} (the full
+     * texture id, {@code textures/...png}) of size {@code textureWidth} by {@code textureHeight} at {@code x},
+     * {@code y}.
+     */
+    public void blit(Identifier texture, int x, int y, float u, float v, int width, int height, int textureWidth,
+            int textureHeight) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+    }
+
+    /** Fills the rectangle from {@code x0}, {@code y0} to {@code x1}, {@code y1} (exclusive) with the colour {@code argb}. */
+    public void fill(int x0, int y0, int x1, int y1, int argb) {
+        graphics.fill(x0, y0, x1, y1, argb);
+    }
+
+    /** Draws {@code text} at {@code x}, {@code y} in the RGB colour {@code rgb}, opaque and without a shadow. */
+    public void text(Component text, int x, int y, int rgb) {
+        graphics.text(font, text, x, y, 0xFF000000 | rgb, false);
+    }
+}
+`,
+  'client/screen/ScreenGeometry.java': `package dev.mcsupermods.runtime.client.screen;
+
+import dev.mcsupermods.runtime.client.hud.HudLayout;
+import dev.mcsupermods.runtime.loader.ScreenDefinition;
+import dev.mcsupermods.runtime.registry.container.SlotRole;
+import dev.mcsupermods.runtime.registry.screen.ScreenLayout;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Where every part of a project screen is drawn (ADR 0142 D2, B1004): the background, the title, the inventory label,
+ * the labels, the item area of each slot and each bar with the part of its picture a value shows. Pure: it reads a
+ * {@link ScreenDefinition}, the pictures' sizes and the menu's data values, touches no client class, so JUnit runs it,
+ * {@code MsmScreen} draws from it and the golden {@code fixtures/screen-layout/golden.json} pins it for the Screen
+ * Studio (B1010), which must place the same parts in the same places.
+ *
+ * <p>The rules, written from ADR 0142 D2 (never from vanilla's screen classes):
+ * <ul>
+ *   <li>The GUI's size is the window's over the GUI scale, rounded up ({@link HudLayout#guiSize}). The background is
+ *       centred: its corner at {@code (guiWidth - width) / 2}, {@code (guiHeight - height) / 2}, each divided as Java
+ *       divides integers (towards zero).
+ *   <li>Every place in the definition is from the background's top-left corner; on the screen it moves by that corner.
+ *   <li>The background is the part {@code width} by {@code height} of its picture from the picture's top-left corner.
+ *   <li>The title is at the definition's {@code title} (default 8, 6). The player's inventory label ("Inventory") is
+ *       {@link #INVENTORY_LABEL_ABOVE} pixels above the first inventory slot's item area, at its left edge, and is not
+ *       drawn when the inventory is hidden. Labels are where written.
+ *   <li>Slots are the menu's ({@link ScreenLayout#slots}): the screen's slots as written, then the player's 27 and 9.
+ *       This class gives each one's 16 by 16 item area; the slot frames are part of the background picture.
+ *   <li>A bar's place is its {@code x}, {@code y} and its picture's full size. A value of {@code value} of {@code max}
+ *       fills {@link #filled} pixels along the bar's direction, rounded up so that any work shows a pixel; nothing when
+ *       {@code max} or {@code value} is 0 or less; never more than the picture. {@code right} shows the left part,
+ *       {@code left} the right part, {@code up} the bottom part, {@code down} the top part, each drawn where it sits in
+ *       the full picture ({@link #cut}). {@code progress} is data value 2 of 3 (cook progress of total time), {@code fuel}
+ *       data value 0 of 1 (burn time left of the fuel's burn time), the furnace's four values ({@link #values}).
+ * </ul>
+ */
+public final class ScreenGeometry {
+    /** The size of a slot's item area. */
+    public static final int ITEM_SIZE = 16;
+    /** Pixels from the inventory label's top to the first inventory slot's item area (vanilla's furnace: 72 and 84). */
+    public static final int INVENTORY_LABEL_ABOVE = 12;
+
+    private ScreenGeometry() {}
+
+    /** A rectangle in GUI pixels. */
+    public record Rect(int x, int y, int width, int height) {
+        /** This rectangle moved by {@code dx}, {@code dy}. */
+        public Rect moved(int dx, int dy) {
+            return new Rect(x + dx, y + dy, width, height);
+        }
+    }
+
+    /** A point in GUI pixels. */
+    public record Point(int x, int y) {
+        /** This point moved by {@code dx}, {@code dy}. */
+        public Point moved(int dx, int dy) {
+            return new Point(x + dx, y + dy);
+        }
+    }
+
+    /** A slot's item area: its role, the block's or player's slot index, and the item area's top-left. */
+    public record SlotPlace(SlotRole role, int index, int x, int y) {}
+
+    /** A bar: what it shows, which way it fills, and where its full picture sits (empty size when the picture is unknown). */
+    public record BarPlace(ScreenDefinition.BarSource source, ScreenDefinition.BarDirection direction, Identifier picture, Rect rect) {}
+
+    /**
+     * Every drawn part of a screen, from the corner {@code origin}.
+     *
+     * @param origin the background's top-left (0, 0 for places from the background's corner; {@code leftPos},
+     *     {@code topPos} on a screen)
+     * @param inventoryLabel empty when the inventory is hidden
+     */
+    public record Layout(Point origin, Rect background, Point title, Optional<Point> inventoryLabel, List<Point> labels, List<SlotPlace> slots,
+            List<BarPlace> bars) {
+        public Layout {
+            labels = List.copyOf(labels);
+            slots = List.copyOf(slots);
+            bars = List.copyOf(bars);
+        }
+    }
+
+    /**
+     * The part of a bar's picture drawn for a value: {@code x}, {@code y} from the bar's top-left, {@code u}, {@code v} in
+     * the picture, and the size; a size of 0 draws nothing.
+     */
+    public record Cut(int x, int y, int u, int v, int width, int height) {
+        public static final Cut NONE = new Cut(0, 0, 0, 0, 0, 0);
+
+        /** Whether anything is drawn. */
+        public boolean drawn() {
+            return width > 0 && height > 0;
+        }
+    }
+
+    /** The background's corner in a GUI of {@code guiWidth} by {@code guiHeight}: centred, as integers divide. */
+    public static Point origin(int guiWidth, int guiHeight, ScreenDefinition.Size size) {
+        return new Point((guiWidth - size.width()) / 2, (guiHeight - size.height()) / 2);
+    }
+
+    /** The first inventory slot's item area, or empty when the inventory is hidden. */
+    public static Optional<Point> inventory(ScreenDefinition screen) {
+        if (!screen.playerInventory().shown()) {
+            return Optional.empty();
+        }
+        ScreenDefinition.Place at = screen.playerInventory().at(screen.size());
+        return Optional.of(new Point(at.x(), at.y()));
+    }
+
+    /**
+     * Every drawn part of {@code screen} with its background's corner at {@code origin}; {@code pictureSize} gives a
+     * picture's width and height by its id ({@code ns:path} for {@code assets/ns/textures/path.png}), empty when unknown
+     * (the bar is then not drawn).
+     */
+    public static Layout layout(ScreenDefinition screen, Function<Identifier, Optional<int[]>> pictureSize, Point origin) {
+        int dx = origin.x();
+        int dy = origin.y();
+        Rect background = new Rect(dx, dy, screen.size().width(), screen.size().height());
+        Point title = new Point(screen.title().x(), screen.title().y()).moved(dx, dy);
+        Optional<Point> inventoryLabel = inventory(screen).map(p -> new Point(p.x(), p.y() - INVENTORY_LABEL_ABOVE).moved(dx, dy));
+        List<Point> labels = new ArrayList<>();
+        for (ScreenDefinition.Label label : screen.labels()) {
+            labels.add(new Point(label.x(), label.y()).moved(dx, dy));
+        }
+        List<SlotPlace> slots = new ArrayList<>();
+        for (ScreenLayout.MenuSlot slot : ScreenLayout.slots(screen)) {
+            slots.add(new SlotPlace(slot.role(), slot.index(), slot.x() + dx, slot.y() + dy));
+        }
+        List<BarPlace> bars = new ArrayList<>();
+        for (ScreenDefinition.Bar bar : screen.bars()) {
+            int[] size = pictureSize.apply(bar.picture()).orElse(new int[] {0, 0});
+            bars.add(new BarPlace(bar.source(), bar.direction(), bar.picture(), new Rect(bar.x() + dx, bar.y() + dy, size[0], size[1])));
+        }
+        return new Layout(origin, background, title, inventoryLabel, labels, slots, bars);
+    }
+
+    /** Pixels a bar of {@code size} fills for {@code value} of {@code max}: rounded up, 0 to {@code size}. */
+    public static int filled(int size, int value, int max) {
+        if (size <= 0 || max <= 0 || value <= 0) {
+            return 0;
+        }
+        long n = ((long) size * value + max - 1) / max;
+        return (int) Math.min(size, n);
+    }
+
+    /** The part of a {@code width} by {@code height} bar picture drawn for {@code value} of {@code max}. */
+    public static Cut cut(ScreenDefinition.BarDirection direction, int width, int height, int value, int max) {
+        Cut cut = switch (direction) {
+            case RIGHT -> {
+                int f = filled(width, value, max);
+                yield new Cut(0, 0, 0, 0, f, height);
+            }
+            case LEFT -> {
+                int f = filled(width, value, max);
+                yield new Cut(width - f, 0, width - f, 0, f, height);
+            }
+            case UP -> {
+                int f = filled(height, value, max);
+                yield new Cut(0, height - f, 0, height - f, width, f);
+            }
+            case DOWN -> {
+                int f = filled(height, value, max);
+                yield new Cut(0, 0, 0, 0, width, f);
+            }
+        };
+        return cut.drawn() ? cut : Cut.NONE;
+    }
+
+    /**
+     * The value and the maximum a bar of {@code source} shows from the menu's four data values ({@code data} by index:
+     * lit time, lit duration, cook progress, cook total time).
+     */
+    public static int[] values(ScreenDefinition.BarSource source, IntUnaryOperator data) {
+        return switch (source) {
+            case PROGRESS -> new int[] {data.applyAsInt(2), data.applyAsInt(3)};
+            case FUEL -> new int[] {data.applyAsInt(0), data.applyAsInt(1)};
+        };
+    }
+}
+`,
+  'client/screen/ScreenPictures.java': `package dev.mcsupermods.runtime.client.screen;
+
+import dev.mcsupermods.runtime.MsmRuntime;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+
+/**
+ * The pictures of a project screen (ADR 0142 D2): a picture id {@code ns:path} is the resource pack file
+ * {@code assets/ns/textures/path.png}, and its size is read from the PNG's header when a screen opens (no cache, so a
+ * resource pack reload is seen at the next open). A missing or unreadable picture is logged once per id; the screen then
+ * draws the background over its own size (the missing-texture pattern) and leaves the bar out.
+ */
+public final class ScreenPictures {
+    private static final long PNG_SIGNATURE = 0x89504E470D0A1A0AL;
+    private static final int IHDR = 0x49484452;
+    private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
+
+    private ScreenPictures() {}
+
+    /** The texture id of the picture {@code picture}: {@code ns:textures/path.png}. */
+    public static Identifier texture(Identifier picture) {
+        return picture.withPath(p -> "textures/" + p + ".png");
+    }
+
+    /** The width and height in a PNG's header, or empty when {@code in} does not start as a PNG does. Pure. */
+    public static Optional<int[]> pngSize(InputStream in) throws IOException {
+        DataInputStream data = new DataInputStream(in);
+        if (data.readLong() != PNG_SIGNATURE) {
+            return Optional.empty();
+        }
+        data.readInt(); // the IHDR chunk's length
+        if (data.readInt() != IHDR) {
+            return Optional.empty();
+        }
+        int width = data.readInt();
+        int height = data.readInt();
+        return width > 0 && height > 0 ? Optional.of(new int[] {width, height}) : Optional.empty();
+    }
+
+    /** The size of the picture {@code picture} in the client's resource packs, or empty when it is missing or not a PNG. */
+    public static Optional<int[]> size(Identifier picture) {
+        Identifier texture = texture(picture);
+        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(texture);
+        Optional<int[]> size = Optional.empty();
+        if (resource.isPresent()) {
+            try (InputStream in = resource.get().open()) {
+                size = pngSize(in);
+            } catch (IOException e) {
+                size = Optional.empty();
+            }
+        }
+        if (size.isEmpty() && WARNED.add(picture)) {
+            MsmRuntime.LOGGER.warn("[{}] the screen picture {} ({}) is missing or not a PNG", MsmRuntime.MOD_ID, picture, texture);
+        }
+        return size;
+    }
+}
+`,
+  'client/screen/ScreenRegistration.java': `package dev.mcsupermods.runtime.client.screen;
+
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+
+/**
+ * Version seam (ADR 0142 D2, B1000's "Seams"): registers the screen of a menu type. 26.3: vanilla's private
+ * {@code MenuScreens.register(type, constructor)}, made accessible by fabric-transitive-access-wideners-v1 (no access
+ * widener of our own). Called once at client init by {@code ScreenClient} (B1004).
+ */
+public final class ScreenRegistration {
+    private ScreenRegistration() {}
+
+    public static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+            MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
+        MenuScreens.register(type, constructor);
+    }
+}
+`,
+  'client/screen/VersionedContainerScreen.java': `package dev.mcsupermods.runtime.client.screen;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * Version seam (ADR 0142 D2, B1000's "Seams"): the container screen a project screen extends, with the drawing calls
+ * that differ between versions turned into two version-free hooks. 26.3: {@code extractBackground(graphics, mouseX,
+ * mouseY, partialTick)} (vanilla's own first, the dimmed world behind, then the hook) and {@code extractLabels(graphics,
+ * mouseX, mouseY)} (the hook alone, so the screen draws its own title and inventory label where and in the colour its
+ * definition says). Extended by {@code MsmScreen} (B1004).
+ *
+ * @param <M> the menu
+ */
+public abstract class VersionedContainerScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
+    protected VersionedContainerScreen(M menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+    }
+
+    protected VersionedContainerScreen(M menu, Inventory inventory, Component title, int width, int height) {
+        super(menu, inventory, title, width, height);
+    }
+
+    /** Draws the background, in screen pixels (add {@code leftPos} and {@code topPos}). */
+    protected abstract void drawBackground(ScreenDraw draw);
+
+    /** Draws the labels, in pixels from the background's top-left corner. */
+    protected abstract void drawLabels(ScreenDraw draw);
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        drawBackground(new ScreenDraw(graphics, font));
+    }
+
+    /** Vanilla's own (the title and the inventory label at fixed places) is not called: {@link #drawLabels} draws every word. */
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        drawLabels(new ScreenDraw(graphics, font));
+    }
+
+    /** Where this screen puts each menu slot's item area: 26.3 places slots at {@code slot.x + leftPos}, {@code slot.y + topPos}. */
+    public List<DrawnSlot> drawnSlots() {
+        List<DrawnSlot> out = new ArrayList<>();
+        for (Slot slot : menu.slots) {
+            out.add(new DrawnSlot(slot.index, slot.x + leftPos, slot.y + topPos, "", -1));
+        }
+        return out;
     }
 }
 `,
@@ -1911,6 +2979,276 @@ public final class MsmCodecs {
     }
 }
 `,
+  'loader/ScreenDefinition.java': `package dev.mcsupermods.runtime.loader;
+
+import static dev.mcsupermods.runtime.loader.MsmCodecs.ID;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.intRange;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.listOfLength;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.optional;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.required;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.mcsupermods.runtime.components.ClientComponents;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.resources.Identifier;
+
+/**
+ * A screen definition, {@code msm/<namespace>/screen/<path>.json} ({@code ::msm::definition::Screen}, ADR 0142 D2): the
+ * layout, background, labels and bars of a container's or machine's screen of its own, named by the {@code screen} field
+ * of {@code msm:container} or {@code msm:machine}. Sizes and places are GUI pixels from the background's top-left
+ * corner. Closed throughout: an unknown key, a value out of range or an unknown role, bar source or direction is an
+ * error and the screen is not registered. Pure: no registry is touched, so JUnit runs it over the conformance corpus.
+ *
+ * <p>B1001 parses and keeps screens ({@link #loaded}); nothing opens one yet (B1003, B1004 do).
+ *
+ * @param size the background's size; default 176 by 166 (a chest's)
+ * @param background the background picture, {@code ns:gui/container/x} for {@code assets/ns/textures/gui/container/x.png}
+ * @param title where the title is drawn; default 8, 6 in vanilla's grey
+ * @param playerInventory where the player's inventory is drawn; {@link Inventory#DEFAULT} under the slots, as vanilla
+ * @param slots one to 54 slots of the block entity
+ * @param bars a machine's bars, zero to four
+ * @param labels zero to eight lines of text
+ */
+public record ScreenDefinition(Size size, Identifier background, Title title, Inventory playerInventory, List<Slot> slots, List<Bar> bars,
+        List<Label> labels) {
+    /** The scanner's kind folder. */
+    public static final String KIND = "screen";
+    /** Vanilla's label grey, {@code #404040}. */
+    public static final int LABEL_GREY = 0x404040;
+    /** The most slots of a screen (the largest vanilla chest's 54). */
+    public static final int MAX_SLOTS = 54;
+    public static final List<String> KEYS = List.of("format", "size", "background", "title", "player_inventory", "slots", "bars", "labels");
+
+    /**
+     * The place codec in a holder of its own, so a nested record's Codec never reads it through this
+     * record's class initialisation: touching {@code Title} before {@code ScreenDefinition} once built
+     * {@code CODEC} around a null {@code Title.CODEC} (B1004's finding).
+     */
+    private static final class Places {
+        static final Codec<Integer> PLACE = intRange(0, 256);
+
+        private Places() {
+        }
+    }
+
+    /** The background's size, 64 to 256 each way ({@code ScreenSize}). */
+    public record Size(int width, int height) {
+        /** A chest's, the default. */
+        public static final Size DEFAULT = new Size(176, 166);
+        public static final List<String> KEYS = List.of("width", "height");
+        public static final Codec<Size> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                required("width", intRange(64, 256)).forGetter(Size::width),
+                required("height", intRange(64, 256)).forGetter(Size::height)).apply(i, Size::new)), KEYS);
+    }
+
+    /** Where the title is drawn ({@code ScreenTitle}); {@code colour} RGB, default {@link #LABEL_GREY}. */
+    public record Title(int x, int y, int colour) {
+        public static final Title DEFAULT = new Title(8, 6, LABEL_GREY);
+        public static final List<String> KEYS = List.of("x", "y", "colour");
+        public static final Codec<Title> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                required("x", Places.PLACE).forGetter(Title::x),
+                required("y", Places.PLACE).forGetter(Title::y),
+                optional("colour", ClientComponents.RGB, LABEL_GREY).forGetter(Title::colour)).apply(i, Title::new)), KEYS);
+    }
+
+    /**
+     * Where the player's 27 inventory slots are drawn ({@code ScreenInventory | false}): the first slot's item area; the
+     * hotbar follows 58 pixels below.
+     *
+     * @param shown false when {@code player_inventory} is {@code false}
+     * @param place the first slot's top-left as written; empty: under the slots as vanilla lays it out ({@link #at})
+     */
+    public record Inventory(boolean shown, Optional<Place> place) {
+        public static final Inventory DEFAULT = new Inventory(true, Optional.empty());
+        public static final Inventory HIDDEN = new Inventory(false, Optional.empty());
+
+        /** The first inventory slot's top-left in a screen of {@code size}: as written, else 8 and 82 above the bottom. */
+        public Place at(Size size) {
+            return place.orElse(new Place(8, size.height() - 82));
+        }
+
+        /** {@code ScreenInventory | false}: {@code true} is an error. */
+        static final Codec<Inventory> CODEC = Codec.either(Codec.BOOL, Place.CODEC).comapFlatMap(
+                either -> either.map(
+                        b -> b ? DataResult.error(() -> "true is not allowed (an object with x and y, or false)") : DataResult.success(HIDDEN),
+                        p -> DataResult.success(new Inventory(true, Optional.of(p)))),
+                inventory -> inventory.shown() ? Either.right(inventory.at(Size.DEFAULT)) : Either.left(false));
+    }
+
+    /** A place in GUI pixels, 0 to 256 each way ({@code ScreenInventory}). */
+    public record Place(int x, int y) {
+        public static final List<String> KEYS = List.of("x", "y");
+        public static final Codec<Place> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                required("x", Places.PLACE).forGetter(Place::x),
+                required("y", Places.PLACE).forGetter(Place::y)).apply(i, Place::new)), KEYS);
+    }
+
+    /** What a slot is for ({@code ScreenSlotRole}). */
+    public enum SlotRole {
+        STORAGE("storage"),
+        INPUT("input"),
+        FUEL("fuel"),
+        OUTPUT("output");
+
+        public static final Codec<SlotRole> CODEC = MsmCodecs.named("role", values(), SlotRole::id);
+        private final String id;
+
+        SlotRole(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+    }
+
+    /** One slot ({@code ScreenSlot}): the block entity's slot {@code index}, 0 to 53, drawn with its item area at x, y. */
+    public record Slot(SlotRole role, int index, int x, int y) {
+        public static final List<String> KEYS = List.of("role", "index", "x", "y");
+        public static final Codec<Slot> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                required("role", SlotRole.CODEC).forGetter(Slot::role),
+                required("index", intRange(0, MAX_SLOTS - 1)).forGetter(Slot::index),
+                required("x", Places.PLACE).forGetter(Slot::x),
+                required("y", Places.PLACE).forGetter(Slot::y)).apply(i, Slot::new)), KEYS);
+    }
+
+    /** What a bar shows ({@code ScreenBarSource}). */
+    public enum BarSource {
+        PROGRESS("progress"),
+        FUEL("fuel");
+
+        public static final Codec<BarSource> CODEC = MsmCodecs.named("source", values(), BarSource::id);
+        private final String id;
+
+        BarSource(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        /** The way it fills without {@code direction}: right for progress, up for fuel. */
+        public BarDirection defaultDirection() {
+            return this == PROGRESS ? BarDirection.RIGHT : BarDirection.UP;
+        }
+    }
+
+    /** Which way a bar fills ({@code ScreenBarDirection}). */
+    public enum BarDirection {
+        RIGHT("right"),
+        LEFT("left"),
+        UP("up"),
+        DOWN("down");
+
+        public static final Codec<BarDirection> CODEC = MsmCodecs.named("direction", values(), BarDirection::id);
+        private final String id;
+
+        BarDirection(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+    }
+
+    /**
+     * A machine's bar ({@code ScreenBar}): the full picture, drawn cut by the value.
+     *
+     * @param directionSetting as written; {@link #direction} applies the source's default
+     */
+    public record Bar(BarSource source, int x, int y, Identifier picture, Optional<BarDirection> directionSetting) {
+        public static final List<String> KEYS = List.of("source", "x", "y", "picture", "direction");
+        public static final Codec<Bar> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                required("source", BarSource.CODEC).forGetter(Bar::source),
+                required("x", Places.PLACE).forGetter(Bar::x),
+                required("y", Places.PLACE).forGetter(Bar::y),
+                required("picture", ID).forGetter(Bar::picture),
+                optional("direction", BarDirection.CODEC).forGetter(Bar::directionSetting)).apply(i, Bar::new)), KEYS);
+
+        public BarDirection direction() {
+            return directionSetting.orElse(source.defaultDirection());
+        }
+    }
+
+    /** A line of text ({@code ScreenLabel}): a language key or plain text; {@code colour} RGB, default {@link #LABEL_GREY}. */
+    public record Label(String text, int x, int y, int colour) {
+        public static final List<String> KEYS = List.of("text", "x", "y", "colour");
+        public static final Codec<Label> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                required("text", ClientComponents.NON_EMPTY).forGetter(Label::text),
+                required("x", Places.PLACE).forGetter(Label::x),
+                required("y", Places.PLACE).forGetter(Label::y),
+                optional("colour", ClientComponents.RGB, LABEL_GREY).forGetter(Label::colour)).apply(i, Label::new)), KEYS);
+    }
+
+    /** The whole file; {@code format} is checked before ({@link #parse}) and only allowed here. */
+    public static final Codec<ScreenDefinition> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+            optional("size", Size.CODEC, Size.DEFAULT).forGetter(ScreenDefinition::size),
+            required("background", ID).forGetter(ScreenDefinition::background),
+            optional("title", Title.CODEC, Title.DEFAULT).forGetter(ScreenDefinition::title),
+            optional("player_inventory", Inventory.CODEC, Inventory.DEFAULT).forGetter(ScreenDefinition::playerInventory),
+            required("slots", listOfLength(Slot.CODEC, 1, MAX_SLOTS)).forGetter(ScreenDefinition::slots),
+            optional("bars", listOfLength(Bar.CODEC, 0, 4), List.of()).forGetter(ScreenDefinition::bars),
+            optional("labels", listOfLength(Label.CODEC, 0, 8), List.of()).forGetter(ScreenDefinition::labels))
+            .apply(i, ScreenDefinition::new)), KEYS);
+
+    private static volatile Map<Identifier, ScreenDefinition> loaded = Map.of();
+
+    /**
+     * The screen definitions among {@code definitions} that parse, by id in scan order; problems are added to
+     * {@code errors} and {@code warnings}, each starting with the file it concerns.
+     */
+    public static Map<Identifier, ScreenDefinition> parseAll(List<RawDefinition> definitions, List<String> errors, List<String> warnings) {
+        Map<Identifier, ScreenDefinition> out = new LinkedHashMap<>();
+        for (RawDefinition raw : definitions) {
+            if (!raw.kind().equals(KIND)) {
+                continue;
+            }
+            ParseResult<ScreenDefinition> result = parse(raw.json());
+            result.errors().forEach(e -> errors.add(raw.describe() + ": " + e));
+            result.warnings().forEach(w -> warnings.add(raw.describe() + ": " + w));
+            result.definition().ifPresent(def -> out.put(raw.id(), def));
+        }
+        return Collections.unmodifiableMap(out);
+    }
+
+    /** Parses one screen file. */
+    public static ParseResult<ScreenDefinition> parse(JsonElement json) {
+        if (!(json instanceof JsonObject object)) {
+            return new ParseResult<>(Optional.empty(), List.of("top level must be an object"), List.of());
+        }
+        String formatError = CommandParser.checkFormat(object);
+        if (formatError != null) {
+            return new ParseResult<>(Optional.empty(), List.of(formatError), List.of());
+        }
+        DataResult<ScreenDefinition> decoded = CODEC.parse(StrictJsonOps.INSTANCE, object);
+        if (decoded.error().isPresent()) {
+            return new ParseResult<>(Optional.empty(), List.of(decoded.error().get().message()), List.of());
+        }
+        return new ParseResult<>(Optional.of(decoded.getOrThrow()), List.of(), List.of());
+    }
+
+    /** Keeps the screens parsed at start-up ({@code MsmRegistrar}), for the menus and screens of B1003 and B1004. */
+    public static void remember(Map<Identifier, ScreenDefinition> screens) {
+        loaded = Collections.unmodifiableMap(new LinkedHashMap<>(screens));
+    }
+
+    /** The screens parsed at start-up, by id; empty before. */
+    public static Map<Identifier, ScreenDefinition> loaded() {
+        return loaded;
+    }
+}
+`,
   'model/GeoAnimationClip.java': `package dev.mcsupermods.runtime.model;
 
 import dev.mcsupermods.runtime.model.GeoMesh.Vec3;
@@ -2620,6 +3958,82 @@ public final class GeoMeshReader {
     }
 }
 `,
+  'registry/container/SlotFactory.java': `package dev.mcsupermods.runtime.registry.container;
+
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * Version seam (ADR 0142, B1000's "Seams"): makes a menu slot for a {@link SlotRole}. 26.3's {@code Slot} has no role
+ * ({@code Slot(Container, int, int, int)}), so the role is dropped here; 26.4's twin passes vanilla's
+ * {@code Slot.Section}. Shared slot subclasses extend {@link VersionedSlot} and are made through {@link SlotMaker}.
+ * {@code registry.screen.MsmScreenMenu} makes its slots here (B1003).
+ */
+public final class SlotFactory {
+    private SlotFactory() {}
+
+    /** A plain slot of {@code container}'s slot {@code index} at {@code x}, {@code y}. */
+    public static Slot create(Container container, int index, int x, int y, SlotRole role) {
+        return new VersionedSlot(container, index, x, y, role);
+    }
+
+    /** A slot made by {@code maker}, for a shared subclass of {@link VersionedSlot}. */
+    public static <S extends Slot> S create(SlotMaker<S> maker, Container container, int index, int x, int y, SlotRole role) {
+        return maker.make(container, index, x, y, role);
+    }
+
+    /** A slot whose constructor takes a {@link SlotRole} on both versions, for shared subclasses. */
+    public static class VersionedSlot extends Slot {
+        public VersionedSlot(Container container, int index, int x, int y, SlotRole role) {
+            super(container, index, x, y);
+        }
+    }
+}
+`,
+  'registry/container/SlotMaker.java': `package dev.mcsupermods.runtime.registry.container;
+
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * Makes a slot of a shared subclass (ADR 0142, the {@code SlotFactory} seam's second form): shared code names a
+ * subclass of {@code SlotFactory.VersionedSlot}, whose constructor takes a {@link SlotRole} on both versions, as
+ * {@code MySlot::new}, and {@code SlotFactory.create(maker, ...)} calls it. {@code registry.screen.MsmScreenMenu} makes
+ * its {@code ScreenSlot} and {@code ScreenResultSlot} this way (B1003).
+ *
+ * @param <S> the slot class made
+ */
+@FunctionalInterface
+public interface SlotMaker<S extends Slot> {
+    /** A slot of {@code container}'s slot {@code index}, drawn at {@code x}, {@code y}, for {@code role}. */
+    S make(Container container, int index, int x, int y, SlotRole role);
+}
+`,
+  'registry/container/SlotRole.java': `package dev.mcsupermods.runtime.registry.container;
+
+/**
+ * What a menu slot is for (ADR 0142, as amended after the spike B1000): the shared name the {@code SlotFactory} seam
+ * turns into a slot. 26.3's slots carry no role; 26.4's carry vanilla's {@code Slot.Section}, which drives its
+ * quick-move and hover rules: {@link #STORAGE} is {@code CONTAINER}, {@link #INPUT} is {@code INPUT} (every input
+ * slot), {@link #FUEL} is {@code FUEL}, {@link #OUTPUT} is {@code RESULT}, {@link #PLAYER_INVENTORY} is
+ * {@code INVENTORY} and {@link #PLAYER_HOTBAR} is {@code HOTBAR}. The first four are a screen's slot roles
+ * ({@code ScreenDefinition.SlotRole}); the last two are the player's own slots under it.
+ */
+public enum SlotRole {
+    /** A container's slot. */
+    STORAGE,
+    /** A machine's input slot. */
+    INPUT,
+    /** A machine's fuel slot. */
+    FUEL,
+    /** A machine's output slot. */
+    OUTPUT,
+    /** One of the player's 27 inventory slots. */
+    PLAYER_INVENTORY,
+    /** One of the player's 9 hotbar slots. */
+    PLAYER_HOTBAR
+}
+`,
   'registry/display/BlockAnimPayload.java': `package dev.mcsupermods.runtime.registry.display;
 
 import dev.mcsupermods.runtime.MsmRuntime;
@@ -3141,6 +4555,1094 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MsmDisplayBlockEntity extends BlockEntity {
     public MsmDisplayBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+}
+`,
+  'registry/machine/MachineRecipeFormat.java': `package dev.mcsupermods.runtime.registry.machine;
+
+import static dev.mcsupermods.runtime.loader.MsmCodecs.floatAtLeast;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.intRange;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.optional;
+import static dev.mcsupermods.runtime.loader.MsmCodecs.required;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.mcsupermods.runtime.loader.MsmCodecs;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The fields of a machine recipe file ({@code ::msm::recipe::MachineRecipe}, ADR 0075 D2) with their ranges and defaults,
+ * closed, independent of how the ingredient and the result are decoded: the runtime plugs in vanilla's
+ * {@code Ingredient.CODEC} and {@code ItemStackTemplate.MAP_CODEC} ({@link MsmMachineRecipe}), and the JUnit corpus test
+ * plugs in registry-free stand-ins. Pure: it touches no Minecraft registry.
+ *
+ * <p>{@code type} is consumed by vanilla's recipe dispatch, which hands the whole map to the recipe's codec, so it is an
+ * allowed key here but not a field.
+ *
+ * <p>Two shapes (ADR 0142 D3): {@code ingredient} (with {@code count}) and {@code result}, or {@code ingredients} (one to
+ * four inputs, matched shapeless) and {@code results} (one to four outputs with chances), read by {@link #fullMapCodec}.
+ */
+public final class MachineRecipeFormat {
+    /** Every key of a recipe file of either shape (ADR 0142 D3), {@code type} included. */
+    public static final List<String> FULL_KEYS = List.of("type", "ingredient", "count", "ingredients", "result", "results", "time",
+            "experience");
+    /** The most inputs and outputs of a recipe and a machine (ADR 0142 D3). */
+    public static final int MAX_SLOTS = 4;
+    /** The highest {@code time} (and machine {@code default_time}): menu data is 16-bit (limit C5). */
+    public static final int MAX_TIME = 32767;
+
+    private MachineRecipeFormat() {}
+
+    /**
+     * One input of {@code ingredients} ({@code ::msm::recipe::MachineRecipeInput}, ADR 0142 D3), or the first shape's
+     * {@code ingredient} with its {@code count}.
+     *
+     * @param count used per output, 1 to 64; default 1
+     */
+    public record Input<I>(I ingredient, int count) {
+        public static final List<String> KEYS = List.of("ingredient", "count");
+
+        public static <I> Codec<Input<I>> codec(Codec<I> ingredient) {
+            return MsmCodecs.closed(RecordCodecBuilder.<Input<I>>create(i -> i.group(
+                    required("ingredient", ingredient).forGetter(Input::ingredient),
+                    optional("count", intRange(1, 64), 1).forGetter(Input::count)).apply(i, Input::new)), KEYS);
+        }
+    }
+
+    /**
+     * One output of {@code results} ({@code ::msm::recipe::MachineRecipeOutput}, ADR 0142 D3), or the first shape's
+     * {@code result} with chance 1. The first output is the main result; the others are byproducts.
+     *
+     * @param chance 0 to 1 that it is made each time; default 1
+     */
+    public record Output<R>(R item, float chance) {
+        public static final List<String> KEYS = List.of("item", "chance");
+
+        public static <R> Codec<Output<R>> codec(Codec<R> result) {
+            return MsmCodecs.closed(RecordCodecBuilder.<Output<R>>create(i -> i.group(
+                    required("item", result).forGetter(Output::item),
+                    optional("chance", MsmCodecs.floatRange(0f, 1f), 1f).forGetter(Output::chance)).apply(i, Output::new)), KEYS);
+        }
+    }
+
+    /**
+     * The decoded fields of a recipe of either shape (ADR 0142 D3): a first-shape recipe has one input and one output with
+     * chance 1.
+     */
+    public record Full<I, R>(List<Input<I>> inputs, List<Output<R>> outputs, Optional<Integer> time, float experience) {}
+
+    /** Every field of either shape as written, before the one-of checks. */
+    private record Written<I, R>(Optional<I> ingredient, Optional<Integer> count, Optional<List<Input<I>>> ingredients,
+            Optional<R> result, Optional<List<Output<R>>> results, Optional<Integer> time, float experience) {}
+
+    /**
+     * The map codec of either shape (ADR 0142 D3): exactly one of {@code ingredient} and {@code ingredients}, exactly one
+     * of {@code result} and {@code results}, {@code count} only beside {@code ingredient}; unknown keys are errors.
+     */
+    public static <I, R> MapCodec<Full<I, R>> fullMapCodec(Codec<I> ingredient, Codec<R> result) {
+        MapCodec<Written<I, R>> written = RecordCodecBuilder.mapCodec(i -> i.group(
+                optional("ingredient", ingredient).forGetter((Written<I, R> w) -> w.ingredient()),
+                optional("count", intRange(1, 64)).forGetter((Written<I, R> w) -> w.count()),
+                optional("ingredients", MsmCodecs.listOfLength(Input.codec(ingredient), 1, MAX_SLOTS))
+                        .forGetter((Written<I, R> w) -> w.ingredients()),
+                optional("result", result).forGetter((Written<I, R> w) -> w.result()),
+                optional("results", MsmCodecs.listOfLength(Output.codec(result), 1, MAX_SLOTS)).forGetter((Written<I, R> w) -> w.results()),
+                optional("time", intRange(1, MAX_TIME)).forGetter((Written<I, R> w) -> w.time()),
+                optional("experience", floatAtLeast(0), 0f).forGetter((Written<I, R> w) -> w.experience()))
+                .apply(i, Written::new));
+        return MsmCodecs.closedMap(written.flatXmap(MachineRecipeFormat::full, MachineRecipeFormat::written), FULL_KEYS);
+    }
+
+    private static <I, R> DataResult<Full<I, R>> full(Written<I, R> w) {
+        if (w.ingredient().isPresent() && w.ingredients().isPresent()) {
+            return DataResult.error(() -> "ingredients: not allowed beside ingredient (a recipe uses one of them)");
+        }
+        if (w.ingredient().isEmpty() && w.ingredients().isEmpty()) {
+            return DataResult.error(() -> "ingredient: missing (a recipe needs ingredient or ingredients)");
+        }
+        if (w.ingredients().isPresent() && w.count().isPresent()) {
+            return DataResult.error(() -> "count: unknown field beside ingredients (each input has its own count)");
+        }
+        if (w.result().isPresent() && w.results().isPresent()) {
+            return DataResult.error(() -> "results: not allowed beside result (a recipe uses one of them)");
+        }
+        if (w.result().isEmpty() && w.results().isEmpty()) {
+            return DataResult.error(() -> "result: missing (a recipe needs result or results)");
+        }
+        List<Input<I>> inputs = w.ingredients().orElseGet(() -> List.of(new Input<>(w.ingredient().get(), w.count().orElse(1))));
+        List<Output<R>> outputs = w.results().orElseGet(() -> List.of(new Output<>(w.result().get(), 1f)));
+        return DataResult.success(new Full<>(List.copyOf(inputs), List.copyOf(outputs), w.time(), w.experience()));
+    }
+
+    /** Writes a recipe back in the first shape when it fits (one input, one certain output), else the second. */
+    private static <I, R> DataResult<Written<I, R>> written(Full<I, R> f) {
+        boolean oneIn = f.inputs().size() == 1;
+        boolean oneOut = f.outputs().size() == 1 && f.outputs().getFirst().chance() == 1f;
+        return DataResult.success(new Written<>(
+                oneIn ? Optional.of(f.inputs().getFirst().ingredient()) : Optional.empty(),
+                oneIn ? Optional.of(f.inputs().getFirst().count()) : Optional.empty(),
+                oneIn ? Optional.empty() : Optional.of(f.inputs()),
+                oneOut ? Optional.of(f.outputs().getFirst().item()) : Optional.empty(),
+                oneOut ? Optional.empty() : Optional.of(f.outputs()),
+                f.time(), f.experience()));
+    }
+}
+`,
+  'registry/mob/MobHeldItems.java': `package dev.mcsupermods.runtime.registry.mob;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.components.ClientComponents;
+import dev.mcsupermods.runtime.loader.EntityDefinition;
+import dev.mcsupermods.runtime.registry.MsmMob;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Items in a mob's hands at spawn, ADR 0142 D6 ({@code msm:held_items}). {@link #equip} runs from
+ * {@code MobDriver.finalizeSpawn} (a natural, egg, spawner or command spawn; never when a saved mob loads, which keeps
+ * what it holds): each named item goes into vanilla's main-hand or off-hand equipment slot and both hands take the
+ * component's {@code drop_chance} as vanilla's per-slot drop chance, so vanilla's death loot drops them (a chance of 1
+ * always, 0 never). A mob with held items is right-handed (vanilla makes about one mob in twenty left-handed at spawn), so
+ * {@code hands.right} always shows the main-hand item, as the format says. {@code /item replace entity} keeps working.
+ *
+ * <p>Items are vanilla's item stack form ({@code id}, {@code count}, {@code components}) decoded with
+ * {@link ItemStack#CODEC} over the level's registries; an unknown item or a component that does not decode leaves that
+ * hand empty and logs one error per definition and hand.
+ */
+public final class MobHeldItems {
+    /** Definition and hand pairs already reported, so a broken item is logged once a game. */
+    private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+
+    private MobHeldItems() {}
+
+    /** Gives {@code mob} its {@code msm:held_items}; nothing without the component. */
+    public static void equip(MsmMob mob, EntityDefinition definition, HolderLookup.Provider registries) {
+        if (definition == null) {
+            return;
+        }
+        Optional<ClientComponents.HeldItems> held = definition.components().heldItems();
+        if (held.isEmpty()) {
+            return;
+        }
+        Mob body = mob.asMob();
+        ClientComponents.HeldItems items = held.get();
+        items.mainHand().flatMap(spec -> stack(mob.definitionId(), "main_hand", spec, registries))
+                .ifPresent(stack -> body.setItemSlot(EquipmentSlot.MAINHAND, stack));
+        items.offHand().flatMap(spec -> stack(mob.definitionId(), "off_hand", spec, registries))
+                .ifPresent(stack -> body.setItemSlot(EquipmentSlot.OFFHAND, stack));
+        body.setDropChance(EquipmentSlot.MAINHAND, items.dropChance());
+        body.setDropChance(EquipmentSlot.OFFHAND, items.dropChance());
+        body.setLeftHanded(false);
+    }
+
+    /** The stack of one {@code ItemStackSpec}, or empty (logged once) when it does not decode. */
+    static Optional<ItemStack> stack(Identifier owner, String hand, ClientComponents.ItemStackSpec spec,
+            HolderLookup.Provider registries) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", spec.id().toString());
+        json.addProperty("count", spec.count());
+        if (!spec.components().isEmpty()) {
+            JsonObject components = new JsonObject();
+            for (Map.Entry<Identifier, JsonElement> entry : spec.components().entrySet()) {
+                components.add(entry.getKey().toString(), entry.getValue());
+            }
+            json.add("components", components);
+        }
+        DataResult<ItemStack> result = ItemStack.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, registries), json);
+        Optional<ItemStack> stack = result.result().filter(s -> !s.isEmpty());
+        if (stack.isEmpty() && REPORTED.add(owner + " " + hand)) {
+            String why = result.error().map(e -> e.message()).orElse("the item is empty");
+            MsmRuntime.LOGGER.error("[{}] {}: msm:held_items {} '{}' does not make an item ({}); that hand stays empty",
+                    MsmRuntime.MOD_ID, owner, hand, spec.id(), why);
+        }
+        return stack;
+    }
+}
+`,
+  'registry/screen/MsmScreenMenu.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.loader.ScreenDefinition;
+import dev.mcsupermods.runtime.registry.container.SlotFactory;
+import dev.mcsupermods.runtime.registry.container.SlotRole;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The menu of a container's or machine's own screen (ADR 0142 D2), the menu type {@code msm_runtime:screen}: the
+ * screen's slots in the order written, then the player's 27 and 9 unless {@code player_inventory} is {@code false}
+ * ({@link ScreenLayout}), each made through the {@code SlotFactory} seam with its role, and the furnace's four data
+ * values (a machine's {@code MachineData}; zeros for a container). Shift-click follows {@link QuickMoveOrder}; a menu of
+ * our own has no recipe book (B1000 CL5). {@code stillValid} is the block entity's (vanilla's distance check).
+ *
+ * <p>The client builds the same slots from the opening data ({@link ScreenOpening}) and the screen definition it loaded
+ * at start-up; the server's rules (recipes, a locked or per-player container) are the server's, and the client's guess
+ * is corrected by the server (limit C10).
+ */
+public class MsmScreenMenu extends AbstractContainerMenu {
+    /** The data values: lit time, lit duration, progress, total time (the furnace's order). */
+    public static final int DATA_VALUES = 4;
+
+    private final Identifier screenId;
+    private final Optional<ScreenDefinition> screen;
+    private final Container container;
+    private final ContainerData data;
+    private final List<SlotRole> roles = new ArrayList<>();
+    private final Predicate<ItemStack> takenByInput;
+
+    MsmScreenMenu(int id, Inventory inventory, Container container, Identifier screenId, Optional<ScreenDefinition> screen,
+            List<ScreenLayout.MenuSlot> slots, ContainerData data, Predicate<ItemStack> takenByInput) {
+        super(MsmScreens.menuType(), id);
+        this.screenId = screenId;
+        this.screen = screen;
+        this.container = container;
+        this.data = data;
+        this.takenByInput = takenByInput;
+        Player player = inventory.player;
+        for (ScreenLayout.MenuSlot slot : slots) {
+            Slot made;
+            if (slot.player()) {
+                made = SlotFactory.create(inventory, slot.index(), slot.x(), slot.y(), slot.role());
+            } else if (slot.role() == SlotRole.OUTPUT) {
+                made = SlotFactory.create((c, index, x, y, role) -> new ScreenResultSlot(player, c, index, x, y), container,
+                        slot.index(), slot.x(), slot.y(), slot.role());
+            } else {
+                made = SlotFactory.create(ScreenSlot::new, container, slot.index(), slot.x(), slot.y(), slot.role());
+            }
+            addSlot(made);
+            roles.add(slot.role());
+        }
+        checkContainerDataCount(data, DATA_VALUES);
+        addDataSlots(data);
+        container.startOpen(player);
+    }
+
+    /**
+     * The client's menu from the opening data: the screen it loaded at start-up, or, when it has none of that id (the
+     * jars differ), one storage slot per block slot and the player's slots where vanilla puts them.
+     */
+    static MsmScreenMenu client(int id, Inventory inventory, ScreenOpening opening) {
+        SimpleContainer container = new SimpleContainer(Math.max(1, opening.slots()));
+        Optional<ScreenDefinition> screen = Optional.ofNullable(ScreenDefinition.loaded().get(opening.screen()));
+        List<ScreenLayout.MenuSlot> slots = new ArrayList<>();
+        if (screen.isPresent()) {
+            for (ScreenLayout.MenuSlot slot : ScreenLayout.slots(screen.get())) {
+                if (slot.player() || slot.index() < container.getContainerSize()) {
+                    slots.add(slot);
+                }
+            }
+        } else {
+            MsmRuntime.LOGGER.warn("[{}] the server opened the screen {}, which this game did not load; its slots are shown"
+                    + " in a row", MsmRuntime.MOD_ID, opening.screen());
+            for (int i = 0; i < container.getContainerSize(); i++) {
+                slots.add(new ScreenLayout.MenuSlot(SlotRole.STORAGE, i, 8 + (i % 9) * ScreenLayout.SLOT_SIZE, 18 + (i / 9) * ScreenLayout.SLOT_SIZE));
+            }
+            slots.addAll(ScreenLayout.playerSlots(new ScreenDefinition(ScreenDefinition.Size.DEFAULT, opening.screen(),
+                    ScreenDefinition.Title.DEFAULT, ScreenDefinition.Inventory.DEFAULT,
+                    List.of(new ScreenDefinition.Slot(ScreenDefinition.SlotRole.STORAGE, 0, 0, 0)), List.of(), List.of())));
+        }
+        return new MsmScreenMenu(id, inventory, container, opening.screen(), screen, slots, new SimpleContainerData(DATA_VALUES),
+                stack -> true);
+    }
+
+    /** The screen definition's id. */
+    public Identifier screenId() {
+        return screenId;
+    }
+
+    /** The screen definition; empty on a client that did not load it. */
+    public Optional<ScreenDefinition> screen() {
+        return screen;
+    }
+
+    /** The block's container (on the client a copy the server fills). */
+    public Container container() {
+        return container;
+    }
+
+    /** The role of each menu slot, in order. */
+    public List<SlotRole> roles() {
+        return List.copyOf(roles);
+    }
+
+    /** One of the four data values ({@link #DATA_VALUES}), as the client last received it. */
+    public int value(int index) {
+        return data.get(index);
+    }
+
+    /** The share of the current recipe done, 0 to 1 (a {@code progress} bar). */
+    public float progress() {
+        int total = data.get(3);
+        return total <= 0 ? 0f : Math.clamp((float) data.get(2) / total, 0f, 1f);
+    }
+
+    /** The share of the burning fuel left, 0 to 1 (a {@code fuel} bar). */
+    public float fuel() {
+        int duration = data.get(1);
+        return duration <= 0 ? 0f : Math.clamp((float) data.get(0) / duration, 0f, 1f);
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return container.stillValid(player);
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        container.stopOpen(player);
+    }
+
+    /**
+     * Moves the stack in slot {@code index} along {@link QuickMoveOrder}: first onto stacks of the same item, then into
+     * the first empty slot that takes it. Returns a copy of the stack as it was when anything moved, else empty, which
+     * ends vanilla's repeat loop.
+     */
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        if (index < 0 || index >= slots.size()) {
+            return ItemStack.EMPTY;
+        }
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        boolean fromBlock = roles.get(index) != SlotRole.PLAYER_INVENTORY && roles.get(index) != SlotRole.PLAYER_HOTBAR;
+        boolean taken = !fromBlock && takenByInput.test(stack);
+        boolean burns = !fromBlock && stack.has(DataComponents.COOKING_FUEL);
+        if (!moveAlong(stack, QuickMoveOrder.targets(roles, index, taken, burns))) {
+            return ItemStack.EMPTY;
+        }
+        if (slot instanceof ScreenResultSlot result) {
+            result.quickTaken(original, original.getCount() - stack.getCount());
+        }
+        if (stack.isEmpty()) {
+            slot.set(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        slot.onTake(player, stack);
+        return original;
+    }
+
+    /** Moves {@code stack} into the slots of {@code order}; true when any of it moved. */
+    private boolean moveAlong(ItemStack stack, List<Integer> order) {
+        boolean moved = false;
+        for (int i : order) {
+            if (stack.isEmpty()) {
+                return moved;
+            }
+            Slot target = slots.get(i);
+            ItemStack there = target.getItem();
+            if (!there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack) && target.mayPlace(stack)) {
+                int room = target.getMaxStackSize(there) - there.getCount();
+                if (room > 0) {
+                    int n = Math.min(room, stack.getCount());
+                    there.grow(n);
+                    stack.shrink(n);
+                    target.setChanged();
+                    moved = true;
+                }
+            }
+        }
+        if (stack.isEmpty()) {
+            return moved;
+        }
+        for (int i : order) {
+            Slot target = slots.get(i);
+            if (!target.hasItem() && target.mayPlace(stack)) {
+                target.set(stack.split(Math.min(target.getMaxStackSize(stack), stack.getCount())));
+                target.setChanged();
+                return true;
+            }
+        }
+        return moved;
+    }
+}
+`,
+  'registry/screen/MsmScreens.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.components.BlockComponents;
+import dev.mcsupermods.runtime.loader.LoadReport;
+import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.loader.ScreenDefinition;
+import dev.mcsupermods.runtime.registry.container.MsmContainerBlock;
+import dev.mcsupermods.runtime.registry.container.MsmDoubleChestBlock;
+import dev.mcsupermods.runtime.registry.container.MsmStorageBlockEntity;
+import dev.mcsupermods.runtime.registry.machine.MachineLayout;
+import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuConstructor;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * Screens of a container's or machine's own (ADR 0142 D2, D3), the server half: the menu type
+ * {@code msm_runtime:screen} (Fabric's extended menu type, registered at init on both sides; the menu registry is synced,
+ * so a client without it is refused when it joins, B1000 CS1), which blocks use their {@code screen}, and the menus and
+ * providers they open.
+ *
+ * <p>A block uses its screen when the screen was loaded and fits the block ({@link ScreenLayout}); otherwise the problem
+ * is a load error and the block opens its vanilla menu as before. A machine's slots ({@link MachineLayout}) are
+ * {@code slots}' inputs and outputs and a fuel slot with {@code power: fuel} only when its screen is used; without one
+ * it keeps the furnace's three slots, and {@code slots} other than one and one is an error (the furnace menu has three
+ * slots). Not supported, each reported: a screen on a {@code none} container (a holder, which opens no menu) and on a
+ * double chest (a warning: it opens the vanilla chest menu).
+ */
+public final class MsmScreens {
+    /** The menu type's id. */
+    public static final Identifier MENU_ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "screen");
+
+    private static final Map<Object, Resolved> RESOLVED = new ConcurrentHashMap<>();
+    private static volatile ExtendedMenuType<MsmScreenMenu, ScreenOpening> menuType;
+
+    private MsmScreens() {}
+
+    /**
+     * A screen a block uses.
+     *
+     * @param screenId the screen definition's id
+     * @param screen the definition
+     * @param slots the menu's slots
+     */
+    public record Use(Identifier screenId, ScreenDefinition screen, List<ScreenLayout.MenuSlot> slots) {}
+
+    /** What a block's {@code screen} and {@code slots} come to: the slots of a machine, the screen used, the problems. */
+    private record Resolved(MachineLayout layout, Optional<Use> use, List<String> errors, List<String> warnings) {}
+
+    private record MachineKey(Optional<Identifier> screen, BlockComponents.MachineSlots slots, boolean fuel) {}
+
+    private record ContainerKey(Identifier screen, BlockComponents.ContainerLayout layout, int slots) {}
+
+    /** Registers the menu type and checks every project block's {@code screen}; problems join the report. */
+    public static LoadReport register(LoadReport report) {
+        if (menuType == null) {
+            menuType = Registry.register(BuiltInRegistries.MENU, MENU_ID,
+                    new ExtendedMenuType<>(MsmScreenMenu::client, ScreenOpening.STREAM_CODEC));
+        }
+        List<String> errors = new ArrayList<>();
+        List<String> warnings = new ArrayList<>();
+        Map<Identifier, String> files = new HashMap<>();
+        for (RawDefinition raw : report.definitions()) {
+            if (raw.kind().equals("block")) {
+                files.putIfAbsent(raw.id(), raw.describe());
+            }
+        }
+        int used = 0;
+        for (Identifier id : report.blocks()) {
+            String file = files.getOrDefault(id, "block " + id);
+            Block block = BuiltInRegistries.BLOCK.getValue(id);
+            Optional<Resolved> resolved = Optional.empty();
+            String component = "";
+            if (block instanceof MsmContainerBlock container && container.machine().isPresent()) {
+                resolved = Optional.of(machine(container.machine().get()));
+                component = "msm:machine";
+            } else if (block instanceof MsmContainerBlock container && container.container().isPresent()) {
+                resolved = Optional.of(container(container.container().get()));
+                component = "msm:container";
+            } else if (block instanceof MsmDoubleChestBlock chest && chest.spec().screen().isPresent()) {
+                warnings.add(file + ": components: msm:container: screen " + chest.spec().screen().get()
+                        + ": a double chest opens the vanilla chest menu; its screen is not used");
+            }
+            if (resolved.isPresent()) {
+                String prefix = file + ": components: " + component + ": ";
+                resolved.get().errors().forEach(e -> errors.add(prefix + e));
+                resolved.get().warnings().forEach(w -> warnings.add(prefix + w));
+                if (resolved.get().use().isPresent()) {
+                    used++;
+                }
+            }
+        }
+        MsmRuntime.LOGGER.info("[{}] {} block(s) open a screen of their own", MsmRuntime.MOD_ID, used);
+        return report.withProblems(errors, warnings);
+    }
+
+    /** The menu type {@code msm_runtime:screen}; registered by {@link #register}. */
+    public static ExtendedMenuType<MsmScreenMenu, ScreenOpening> menuType() {
+        if (menuType == null) {
+            throw new IllegalStateException(MENU_ID + " is not registered yet");
+        }
+        return menuType;
+    }
+
+    /** The slots of a machine block entity of {@code spec} (the furnace's three without a screen it can use). */
+    public static MachineLayout machineLayout(BlockComponents.Machine spec) {
+        return machine(spec).layout();
+    }
+
+    /** The screen a machine of {@code spec} uses, if any. */
+    public static Optional<Use> machineScreen(BlockComponents.Machine spec) {
+        return machine(spec).use();
+    }
+
+    /** The screen a container of {@code spec} uses, if any. */
+    public static Optional<Use> containerScreen(BlockComponents.Container spec) {
+        return spec.screen().isEmpty() ? Optional.empty() : container(spec).use();
+    }
+
+    /** The menu of {@code machine}'s own screen, or empty when it has none (the furnace menu opens). */
+    public static Optional<AbstractContainerMenu> machineMenu(MsmMachineBlockEntity machine, int id, Inventory inventory) {
+        return machineScreen(machine.spec()).map(use -> new MsmScreenMenu(id, inventory, machine, use.screenId(),
+                Optional.of(use.screen()), use.slots(), machine.menuData(), machine::canProcess));
+    }
+
+    /**
+     * The menu of {@code storage}'s own screen over {@code shown} (the block entity, or a player's own store), or empty
+     * when it has none (the layout's vanilla menu opens).
+     */
+    public static Optional<AbstractContainerMenu> containerMenu(MsmStorageBlockEntity storage, int id, Inventory inventory, Container shown) {
+        return containerScreen(storage.spec()).map(use -> new MsmScreenMenu(id, inventory, shown, use.screenId(),
+                Optional.of(use.screen()), use.slots(), new SimpleContainerData(MsmScreenMenu.DATA_VALUES), stack -> true));
+    }
+
+    /** What a machine opens: the block entity itself, or with a screen of its own a provider that also sends the screen. */
+    public static MenuProvider provider(MsmMachineBlockEntity machine) {
+        return machineScreen(machine.spec())
+                .<MenuProvider>map(use -> new Provider(machine.getDisplayName(), new ScreenOpening(use.screenId(), machine.getContainerSize()),
+                        machine::createMenu))
+                .orElse(machine);
+    }
+
+    /** What a container opens: the block entity itself, or with a screen of its own a provider that also sends the screen. */
+    public static MenuProvider provider(MsmStorageBlockEntity storage) {
+        return containerScreen(storage.spec())
+                .<MenuProvider>map(use -> new Provider(storage.getDisplayName(), new ScreenOpening(use.screenId(), storage.getContainerSize()),
+                        storage::createMenu))
+                .orElse(storage);
+    }
+
+    /**
+     * What a player's own store of {@code storage} opens (ADR 0104 D5): {@code vanilla} without a screen, else the screen's
+     * menu over {@code store}.
+     */
+    public static MenuProvider storeProvider(MsmStorageBlockEntity storage, Container store, MenuProvider vanilla) {
+        return containerScreen(storage.spec())
+                .<MenuProvider>map(use -> new Provider(vanilla.getDisplayName(), new ScreenOpening(use.screenId(), store.getContainerSize()),
+                        (id, inventory, player) -> containerMenu(storage, id, inventory, store).orElse(null)))
+                .orElse(vanilla);
+    }
+
+    /** A menu provider that also sends the opening data, as Fabric's extended menu type needs. */
+    private record Provider(Component name, ScreenOpening opening, MenuConstructor constructor) implements ExtendedMenuProvider<ScreenOpening> {
+        @Override
+        public ScreenOpening getScreenOpeningData(ServerPlayer player) {
+            return opening;
+        }
+
+        @Override
+        public Component getDisplayName() {
+            return name;
+        }
+
+        @Override
+        public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+            return constructor.createMenu(id, inventory, player);
+        }
+    }
+
+    private static Resolved machine(BlockComponents.Machine spec) {
+        boolean fuel = spec.power() == BlockComponents.MachinePower.FUEL;
+        return RESOLVED.computeIfAbsent(new MachineKey(spec.screen(), spec.slots(), fuel), key -> {
+            List<String> errors = new ArrayList<>();
+            List<String> warnings = new ArrayList<>();
+            boolean furnaceSlots = spec.slots().equals(BlockComponents.MachineSlots.FURNACE);
+            Optional<Use> use = Optional.empty();
+            MachineLayout wanted = new MachineLayout(spec.slots().inputs(), fuel, spec.slots().outputs());
+            if (spec.screen().isPresent()) {
+                Identifier screenId = spec.screen().get();
+                ScreenDefinition screen = ScreenDefinition.loaded().get(screenId);
+                if (screen == null) {
+                    errors.add("screen " + screenId + " is not a loaded screen definition; the furnace menu opens");
+                } else {
+                    ScreenLayout.Result result = ScreenLayout.forMachine(screen, wanted);
+                    result.errors().forEach(e -> errors.add("screen " + screenId + ": " + e + "; the furnace menu opens"));
+                    result.warnings().forEach(w -> warnings.add("screen " + screenId + ": " + w));
+                    if (result.ok()) {
+                        use = Optional.of(new Use(screenId, screen, result.slots()));
+                    }
+                }
+            }
+            if (use.isEmpty() && !furnaceSlots) {
+                errors.add("slots (" + spec.slots().inputs() + " input(s), " + spec.slots().outputs() + " output(s)) need a screen it"
+                        + " can use (the furnace menu has three slots); the furnace's one input and one output are used");
+            }
+            return new Resolved(use.isPresent() ? wanted : MachineLayout.FURNACE, use, errors, warnings);
+        });
+    }
+
+    private static Resolved container(BlockComponents.Container spec) {
+        if (spec.screen().isEmpty()) {
+            return new Resolved(MachineLayout.FURNACE, Optional.empty(), List.of(), List.of());
+        }
+        Identifier screenId = spec.screen().get();
+        return RESOLVED.computeIfAbsent(new ContainerKey(screenId, spec.layout(), spec.slotCount()), key -> {
+            List<String> errors = new ArrayList<>();
+            List<String> warnings = new ArrayList<>();
+            Optional<Use> use = Optional.empty();
+            ScreenDefinition screen = ScreenDefinition.loaded().get(screenId);
+            if (spec.layout() == BlockComponents.ContainerLayout.NONE) {
+                errors.add("screen " + screenId + ": layout 'none' is a holder, which opens no menu; the screen is not used");
+            } else if (screen == null) {
+                errors.add("screen " + screenId + " is not a loaded screen definition; the vanilla menu opens");
+            } else {
+                ScreenLayout.Result result = ScreenLayout.forContainer(screen, spec.slotCount());
+                result.errors().forEach(e -> errors.add("screen " + screenId + ": " + e + "; the vanilla menu opens"));
+                result.warnings().forEach(w -> warnings.add("screen " + screenId + ": " + w));
+                if (result.ok()) {
+                    use = Optional.of(new Use(screenId, screen, result.slots()));
+                }
+            }
+            return new Resolved(MachineLayout.FURNACE, use, errors, warnings);
+        });
+    }
+}
+`,
+  'registry/screen/QuickMoveOrder.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import dev.mcsupermods.runtime.registry.container.SlotRole;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Where a shift-click in a screen of our own tries to put the clicked stack (ADR 0142 D2), written from the order
+ * observed on vanilla's furnace (B1000 CS5) and chest menus, not from vanilla's code. Pure: JUnit runs every row of
+ * CS5's table, and the Screen Studio's Run it (B1010) can mirror it.
+ *
+ * <ul>
+ *   <li>From an {@code output} slot: the hotbar from its last slot, then the inventory from its last slot (CS5: the
+ *       iron ingot lands in hotbar 38).
+ *   <li>From a {@code storage} slot: the same, as a chest moves its items (the last hotbar slot first).
+ *   <li>From an {@code input} or {@code fuel} slot: the inventory from its first slot, then the hotbar (CS5: raw iron
+ *       and coal land in inventory 3).
+ *   <li>From the player's slots: every {@code storage} and {@code input} slot in order when the block takes the item
+ *       there ({@code takenByInput}: a machine's recipes take it, or any item for a container), then the {@code fuel}
+ *       slots when it burns; an item that both smelts and burns goes to the input first (CS5: the oak log). An item no
+ *       block slot takes moves between the inventory and the hotbar (CS5: dirt).
+ * </ul>
+ *
+ * <p>The mover ({@code MsmScreenMenu}) first tops up stacks of the same item along the order, then fills the first
+ * empty slot that takes it; slots that refuse the item are skipped.
+ */
+public final class QuickMoveOrder {
+    private QuickMoveOrder() {}
+
+    /**
+     * The menu slots, in the order to try, for a shift-click on menu slot {@code from} of a menu whose slots have
+     * {@code roles}; empty when the stack goes nowhere (for example the block's slot with the player's inventory hidden).
+     *
+     * @param takenByInput whether the block's {@code storage} and {@code input} slots take the stack (ignored for a
+     *     click on a block slot)
+     * @param burns whether the stack is a fuel (ignored for a click on a block slot)
+     */
+    public static List<Integer> targets(List<SlotRole> roles, int from, boolean takenByInput, boolean burns) {
+        List<Integer> inventory = indicesOf(roles, SlotRole.PLAYER_INVENTORY);
+        List<Integer> hotbar = indicesOf(roles, SlotRole.PLAYER_HOTBAR);
+        List<Integer> out = new ArrayList<>();
+        switch (roles.get(from)) {
+            case OUTPUT, STORAGE -> {
+                out.addAll(hotbar.reversed());
+                out.addAll(inventory.reversed());
+            }
+            case INPUT, FUEL -> {
+                out.addAll(inventory);
+                out.addAll(hotbar);
+            }
+            case PLAYER_INVENTORY, PLAYER_HOTBAR -> {
+                if (takenByInput) {
+                    for (int i = 0; i < roles.size(); i++) {
+                        if (roles.get(i) == SlotRole.STORAGE || roles.get(i) == SlotRole.INPUT) {
+                            out.add(i);
+                        }
+                    }
+                }
+                if (burns) {
+                    out.addAll(indicesOf(roles, SlotRole.FUEL));
+                }
+                if (out.isEmpty()) {
+                    out.addAll(roles.get(from) == SlotRole.PLAYER_INVENTORY ? hotbar : inventory);
+                }
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static List<Integer> indicesOf(List<SlotRole> roles, SlotRole role) {
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < roles.size(); i++) {
+            if (roles.get(i) == role) {
+                out.add(i);
+            }
+        }
+        return out;
+    }
+}
+`,
+  'registry/screen/ScreenLayout.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import dev.mcsupermods.runtime.loader.ScreenDefinition;
+import dev.mcsupermods.runtime.registry.container.SlotRole;
+import dev.mcsupermods.runtime.registry.machine.MachineLayout;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * The slots of a screen's menu and the screen's checks against the block that names it (ADR 0142 D2, D3). Pure: it
+ * reads a {@link ScreenDefinition} and the block's slots, touches no registry, so JUnit runs it and the Screen Studio's
+ * Run it (B1010) can mirror it.
+ *
+ * <p>The menu's slots are the screen's slots in the order written, then, when {@code player_inventory} is not
+ * {@code false}, the player's 27 inventory slots (rows of nine, 18 pixels apart, from {@code ScreenDefinition.Inventory#at})
+ * and the 9 hotbar slots 58 pixels below the first row. A hidden inventory gives no player slots.
+ *
+ * <p>Checks (an error means the screen is not used and the block opens its vanilla menu): an index past the block's
+ * slots, two screen slots on one index, an {@code output} slot on a container, and on a machine a slot whose role is not
+ * the role of that index in the machine's {@link MachineLayout} (inputs first, then fuel when {@code power} is
+ * {@code fuel}, then outputs). A bar on a container is a warning (it would always be empty).
+ */
+public final class ScreenLayout {
+    /** Pixels between two slots' item areas. */
+    public static final int SLOT_SIZE = 18;
+    /** Pixels from the first inventory row to the hotbar. */
+    public static final int HOTBAR_GAP = 58;
+    /** The player's inventory slots under a screen (rows of nine). */
+    public static final int INVENTORY_SLOTS = 27;
+    /** The player's hotbar slots under a screen. */
+    public static final int HOTBAR_SLOTS = 9;
+
+    private ScreenLayout() {}
+
+    /**
+     * One slot of the menu.
+     *
+     * @param role what it is for
+     * @param index the block entity's slot for the first four roles; the player's {@code Inventory} slot for the last two
+     *     (hotbar 0 to 8, inventory 9 to 35)
+     * @param x the item area's left in GUI pixels from the background's corner
+     * @param y the item area's top
+     */
+    public record MenuSlot(SlotRole role, int index, int x, int y) {
+        /** Whether it is one of the player's own slots. */
+        public boolean player() {
+            return role == SlotRole.PLAYER_INVENTORY || role == SlotRole.PLAYER_HOTBAR;
+        }
+    }
+
+    /** The menu's slots when the screen fits its block, and the problems found (each a sentence after the block's id). */
+    public record Result(List<MenuSlot> slots, List<String> errors, List<String> warnings) {
+        public Result {
+            slots = List.copyOf(slots);
+            errors = List.copyOf(errors);
+            warnings = List.copyOf(warnings);
+        }
+
+        /** Whether the screen can be used (no error). */
+        public boolean ok() {
+            return errors.isEmpty();
+        }
+
+        /** The roles of the menu's slots in order. */
+        public List<SlotRole> roles() {
+            return slots.stream().map(MenuSlot::role).toList();
+        }
+    }
+
+    /** The shared role of a screen slot's role. */
+    public static SlotRole role(ScreenDefinition.SlotRole role) {
+        return switch (role) {
+            case STORAGE -> SlotRole.STORAGE;
+            case INPUT -> SlotRole.INPUT;
+            case FUEL -> SlotRole.FUEL;
+            case OUTPUT -> SlotRole.OUTPUT;
+        };
+    }
+
+    /** The role of each slot of a machine of {@code layout}: inputs, then the fuel slot when there is one, then outputs. */
+    public static List<SlotRole> machineRoles(MachineLayout layout) {
+        List<SlotRole> out = new ArrayList<>();
+        for (int i = 0; i < layout.inputs(); i++) {
+            out.add(SlotRole.INPUT);
+        }
+        if (layout.fuel()) {
+            out.add(SlotRole.FUEL);
+        }
+        for (int i = 0; i < layout.outputs(); i++) {
+            out.add(SlotRole.OUTPUT);
+        }
+        return List.copyOf(out);
+    }
+
+    /** The menu of {@code screen} on a container of {@code blockSlots} slots. */
+    public static Result forContainer(ScreenDefinition screen, int blockSlots) {
+        List<String> errors = new ArrayList<>();
+        List<String> warnings = new ArrayList<>();
+        checkIndices(screen, blockSlots, errors);
+        for (ScreenDefinition.Slot slot : screen.slots()) {
+            if (slot.role() == ScreenDefinition.SlotRole.OUTPUT) {
+                errors.add("slot " + slot.index() + " is an output slot, which a container does not have");
+            }
+        }
+        if (!screen.bars().isEmpty()) {
+            warnings.add("a container has no progress or fuel, so its " + screen.bars().size() + " bar(s) stay empty");
+        }
+        return result(screen, errors, warnings);
+    }
+
+    /** The menu of {@code screen} on a machine of {@code layout}. */
+    public static Result forMachine(ScreenDefinition screen, MachineLayout layout) {
+        List<String> errors = new ArrayList<>();
+        checkIndices(screen, layout.size(), errors);
+        List<SlotRole> roles = machineRoles(layout);
+        for (ScreenDefinition.Slot slot : screen.slots()) {
+            if (slot.index() < roles.size() && roles.get(slot.index()) != role(slot.role())) {
+                errors.add("slot " + slot.index() + " is the machine's " + name(roles.get(slot.index())) + " slot, not "
+                        + slot.role().id() + " (inputs first, then fuel with power fuel, then outputs)");
+            }
+        }
+        return result(screen, errors, List.of());
+    }
+
+    /** The player's slots under a screen: none when the inventory is hidden. */
+    public static List<MenuSlot> playerSlots(ScreenDefinition screen) {
+        ScreenDefinition.Inventory inventory = screen.playerInventory();
+        if (!inventory.shown()) {
+            return List.of();
+        }
+        ScreenDefinition.Place at = inventory.at(screen.size());
+        List<MenuSlot> out = new ArrayList<>();
+        for (int row = 0; row < 3; row++) {
+            for (int column = 0; column < 9; column++) {
+                out.add(new MenuSlot(SlotRole.PLAYER_INVENTORY, 9 + row * 9 + column, at.x() + column * SLOT_SIZE, at.y() + row * SLOT_SIZE));
+            }
+        }
+        for (int column = 0; column < 9; column++) {
+            out.add(new MenuSlot(SlotRole.PLAYER_HOTBAR, column, at.x() + column * SLOT_SIZE, at.y() + HOTBAR_GAP));
+        }
+        return List.copyOf(out);
+    }
+
+    /** The menu's slots of {@code screen} without any check: the screen's slots as written, then the player's. */
+    public static List<MenuSlot> slots(ScreenDefinition screen) {
+        List<MenuSlot> out = new ArrayList<>();
+        for (ScreenDefinition.Slot slot : screen.slots()) {
+            out.add(new MenuSlot(role(slot.role()), slot.index(), slot.x(), slot.y()));
+        }
+        out.addAll(playerSlots(screen));
+        return List.copyOf(out);
+    }
+
+    private static void checkIndices(ScreenDefinition screen, int blockSlots, List<String> errors) {
+        Set<Integer> seen = new HashSet<>();
+        List<Integer> past = new ArrayList<>();
+        for (ScreenDefinition.Slot slot : screen.slots()) {
+            if (slot.index() >= blockSlots) {
+                past.add(slot.index());
+            }
+            if (!seen.add(slot.index())) {
+                errors.add("two slots show the block's slot " + slot.index());
+            }
+        }
+        if (!past.isEmpty()) {
+            errors.add("slot index " + past.stream().map(String::valueOf).collect(Collectors.joining(", ")) + " past the block's "
+                    + blockSlots + " slot(s)");
+        }
+    }
+
+    private static Result result(ScreenDefinition screen, List<String> errors, List<String> warnings) {
+        return new Result(errors.isEmpty() ? slots(screen) : List.of(), errors, warnings);
+    }
+
+    private static String name(SlotRole role) {
+        return switch (role) {
+            case STORAGE -> "storage";
+            case INPUT -> "input";
+            case FUEL -> "fuel";
+            case OUTPUT -> "output";
+            case PLAYER_INVENTORY -> "inventory";
+            case PLAYER_HOTBAR -> "hotbar";
+        };
+    }
+}
+`,
+  'registry/screen/ScreenOpening.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+
+/**
+ * The opening data of the menu type {@code msm_runtime:screen} (ADR 0142 D2, B1000 CS1): the screen's id and the block
+ * entity's slot count, sent with the open packet so the client builds the same slots.
+ *
+ * @param screen the screen definition's id
+ * @param slots the block entity's slot count
+ */
+public record ScreenOpening(Identifier screen, int slots) {
+    public static final StreamCodec<ByteBuf, ScreenOpening> STREAM_CODEC = StreamCodec.composite(
+            Identifier.STREAM_CODEC, ScreenOpening::screen,
+            ByteBufCodecs.VAR_INT, ScreenOpening::slots,
+            ScreenOpening::new);
+}
+`,
+  'registry/screen/ScreenResultSlot.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import dev.mcsupermods.runtime.registry.container.SlotRole;
+import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * An {@code output} slot of a screen of our own (ADR 0142 D2): nothing can be put in; taking from it counts the items
+ * taken, runs the item's own crafted triggers ({@code ItemStack.onCraftedBy}) and pays the machine's stored experience
+ * to the taker, as {@code MsmMachineResultSlot} does for the furnace menu.
+ */
+public class ScreenResultSlot extends ScreenSlot {
+    private final Player taker;
+    private int removeCount;
+
+    public ScreenResultSlot(Player taker, Container container, int index, int x, int y) {
+        super(container, index, x, y, SlotRole.OUTPUT);
+        this.taker = taker;
+    }
+
+    @Override
+    public boolean mayPlace(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public ItemStack remove(int amount) {
+        if (hasItem()) {
+            removeCount += Math.min(amount, getItem().getCount());
+        }
+        return super.remove(amount);
+    }
+
+    @Override
+    public void onTake(Player player, ItemStack stack) {
+        checkTakeAchievements(stack);
+        super.onTake(player, stack);
+    }
+
+    /** {@code amount} items of {@code stack} moved out by a shift-click: counted and their triggers run at once. */
+    void quickTaken(ItemStack stack, int amount) {
+        onQuickCraft(stack, amount);
+    }
+
+    @Override
+    protected void onQuickCraft(ItemStack stack, int amount) {
+        removeCount += amount;
+        checkTakeAchievements(stack);
+    }
+
+    @Override
+    protected void checkTakeAchievements(ItemStack stack) {
+        stack.onCraftedBy(taker, removeCount);
+        if (taker instanceof ServerPlayer player && container instanceof MsmMachineBlockEntity machine) {
+            machine.payExperience(player);
+        }
+        removeCount = 0;
+    }
+}
+`,
+  'registry/screen/ScreenSlot.java': `package dev.mcsupermods.runtime.registry.screen;
+
+import dev.mcsupermods.runtime.registry.container.SlotFactory;
+import dev.mcsupermods.runtime.registry.container.SlotRole;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * A block slot of a screen of our own (ADR 0142 D2), made through the {@code SlotFactory} seam: {@code storage} and
+ * {@code input} take what the block entity's {@code canPlaceItem} takes; {@code fuel} only a {@code cooking_fuel} item or
+ * an empty bucket (one at a time), and only when the block entity takes it; {@code output} takes nothing
+ * ({@link ScreenResultSlot}).
+ */
+public class ScreenSlot extends SlotFactory.VersionedSlot {
+    private final SlotRole role;
+
+    public ScreenSlot(Container container, int index, int x, int y, SlotRole role) {
+        super(container, index, x, y, role);
+        this.role = role;
+    }
+
+    /** What the slot is for. */
+    public SlotRole role() {
+        return role;
+    }
+
+    /** Whether a {@code fuel} slot can hold {@code stack}: a {@code cooking_fuel} item or an empty bucket. */
+    public static boolean fuelLike(ItemStack stack) {
+        return stack.has(DataComponents.COOKING_FUEL) || stack.is(Items.BUCKET);
+    }
+
+    @Override
+    public boolean mayPlace(ItemStack stack) {
+        return switch (role) {
+            case OUTPUT -> false;
+            case FUEL -> fuelLike(stack) && container.canPlaceItem(getContainerSlot(), stack);
+            default -> container.canPlaceItem(getContainerSlot(), stack);
+        };
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return role == SlotRole.FUEL && stack.is(Items.BUCKET) ? 1 : super.getMaxStackSize(stack);
     }
 }
 `,

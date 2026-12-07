@@ -28,7 +28,7 @@
  * @packageDocumentation
  */
 
-import type { DefinitionInput } from '@msm/plugin-api';
+import type { DefinitionInput, JsonObject } from '@msm/plugin-api';
 import {
   type Events,
   eventMethod,
@@ -40,6 +40,7 @@ import {
 } from './actions';
 import { RARITIES, tabLine } from './blocks';
 import { classPath, type GenerationContext, packageOf } from './context';
+import { noteItemEmitters, readEmitter, readHeldParticles } from './emitters';
 import {
   identifierExpression,
   indent,
@@ -73,6 +74,7 @@ const ITEM_COMPONENTS = [
   'msm:item_inventory',
   'msm:bundle',
   'msm:boat',
+  'msm:held_particles',
 ];
 
 /** `msm:while_held` hands (`HeldHand`) and the slot test of each, as `MsmItem.inventoryTickWithEvent`. */
@@ -252,6 +254,8 @@ export interface ThrowableSpec {
   /** Event method names. */
   readonly onHitEntity: string | undefined;
   readonly onHitBlock: string | undefined;
+  /** `trail` (ADR 0142 D8) as written, or `undefined`. */
+  readonly trail: JsonObject | undefined;
 }
 
 interface ItemSpec {
@@ -280,6 +284,8 @@ interface ItemSpec {
   readonly bundle: boolean;
   /** `msm:boat` (ADR 0110 D1). */
   readonly boat: BoatSpec | undefined;
+  /** `msm:held_particles` (ADR 0142 D8) as written, or `undefined`. */
+  readonly heldParticles: JsonObject | undefined;
 }
 
 /** A parsed `msm:boat` (ADR 0110 D1, as the runtime's `BoatParser.Boat`). */
@@ -580,6 +586,7 @@ function readItem(input: DefinitionInput): ItemSpec {
       return bundle !== undefined;
     })(),
     boat,
+    heldParticles: readHeldParticles(components?.object('msm:held_particles')),
   };
 }
 
@@ -597,9 +604,12 @@ function readThrowable(throwable: Reader, events: Events): ThrowableSpec {
       'dispensable',
       'on_hit_entity',
       'on_hit_block',
+      'trail',
     ],
     'msm:throwable field',
   );
+  const trail = throwable.object('trail');
+  if (trail !== undefined) readEmitter(trail);
   const hit = (key: string): string | undefined => {
     const reader = throwable.object(key);
     if (reader === undefined) return undefined;
@@ -622,6 +632,7 @@ function readThrowable(throwable: Reader, events: Events): ThrowableSpec {
     dispensable: throwable.boolean('dispensable', true),
     onHitEntity: hit('on_hit_entity'),
     onHitBlock: hit('on_hit_block'),
+    trail: trail?.value,
   };
 }
 
@@ -1210,6 +1221,14 @@ export function generateItems(
       `${name}_ATTACK_DURATION`,
     ]);
     const camel = camelOf(field);
+    if (spec.heldParticles !== undefined || spec.throwable?.trail !== undefined) {
+      noteItemEmitters(context, {
+        field,
+        id,
+        held: spec.heldParticles,
+        trail: spec.throwable?.trail,
+      });
+    }
     const materials: string[] = [];
     const base = gearBase(spec);
     let type: string;

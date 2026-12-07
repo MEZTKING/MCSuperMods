@@ -20,6 +20,7 @@ import {
   namespacedId,
   newBlockEntityMembers,
   optionalId,
+  readScreenId,
   removalMembers,
   type UseParts,
 } from './containers';
@@ -27,6 +28,7 @@ import { classPath, type GenerationContext, packageOf } from './context';
 import { copyDisplayServer } from './displays';
 import { identifierExpression, indent, JavaFile, javaFloat, javaInt } from './java';
 import type { Reader } from './read';
+import { copyRecipeFormat, screensClass } from './screens';
 import {
   machineBlockEntityJava,
   machineDataJava,
@@ -53,6 +55,8 @@ const MACHINE_KEYS = [
   'lit_light',
   'on_start',
   'on_finish',
+  'screen',
+  'slots',
 ];
 
 /** The vanilla cooking recipe types a machine may take (`BlockComponents.Machine.COOKING_TYPES`). */
@@ -85,6 +89,11 @@ export interface MachineInfo {
   readonly litLight: number;
   readonly onStart: FiredEvent | undefined;
   readonly onFinish: FiredEvent | undefined;
+  /** `screen` (ADR 0142 D2): a screen definition of the project, opened instead of the furnace menu. */
+  readonly screen: string | undefined;
+  /** `slots` (ADR 0142 D3): 1 to 4 inputs and 1 to 4 outputs; other than one and one only with a screen. */
+  readonly inputs: number;
+  readonly outputs: number;
   /** The component, for messages naming a recipe type. */
   readonly reader: Reader;
 }
@@ -96,11 +105,13 @@ export interface MachineInfo {
  * @param id - The machine block's id.
  * @param component - The component.
  * @param event - Resolves an event id the component names to its method (fails when undeclared).
+ * @param screenIds - The project's screen definitions (`msm:screen`).
  */
 export function readMachine(
   id: string,
   component: Reader,
   event: (reader: Reader, id: string) => string,
+  screenIds: ReadonlySet<string>,
 ): MachineInfo {
   component.onlyKeys(MACHINE_KEYS, 'msm:machine field');
   let recipeTypes = [id];
@@ -132,6 +143,19 @@ export function readMachine(
     const eventId = component.optionalString(key);
     return eventId === undefined ? undefined : { id: eventId, method: event(component, eventId) };
   };
+  const screen = readScreenId(component, screenIds);
+  const slots = component.object('slots');
+  slots?.onlyKeys(['inputs', 'outputs'], 'msm:machine slots field');
+  const inputs = slots?.integer('inputs', 1) ?? 1;
+  const outputs = slots?.integer('outputs', 1) ?? 1;
+  if (inputs < 1 || inputs > 4) component.fail('slots inputs must be 1 to 4');
+  if (outputs < 1 || outputs > 4) component.fail('slots outputs must be 1 to 4');
+  // The runtime's MsmScreens.machine: without a screen the furnace menu's three slots are used.
+  if (screen === undefined && (inputs !== 1 || outputs !== 1)) {
+    component.fail(
+      `slots (${inputs} input(s), ${outputs} output(s)) need a screen it can use (the furnace menu has three slots)`,
+    );
+  }
   return {
     id,
     recipeTypes,
@@ -144,6 +168,9 @@ export function readMachine(
     litLight,
     onStart: fired('on_start'),
     onFinish: fired('on_finish'),
+    screen,
+    inputs,
+    outputs,
     reader: component,
   };
 }
@@ -221,7 +248,9 @@ export function machineBlockMembers(
     `        return ${parts.onInteract === undefined ? `${interactionResult}.PASS` : 'interact(level, pos, player)'};`,
     '    }',
     `    if (level instanceof ${serverLevel}) {`,
-    '        player.openMenu(machine); // a locked machine sends its own message and opens nothing',
+    info.screen === undefined
+      ? '        player.openMenu(machine); // a locked machine sends its own message and opens nothing'
+      : '        player.openMenu(machine.menuProvider()); // its own screen (ADR 0142 D2); a locked machine opens nothing',
     '    }',
     ...(parts.onInteract === undefined
       ? []
@@ -278,7 +307,10 @@ export function writeMachineEntityClass(
     `    public static final MachineSpec SPEC = new MachineSpec(${list}.of(${recipeTypes.join(', ')}), // recipe_types, in order`,
     `            MachineSpec.Power.${info.power}, ${javaFloat(info.speed)}, ${javaInt(info.defaultTime)}, MachineSpec.Menu.${info.menu}, // power, speed, default_time, menu`,
     `            ${info.hoppers}, MachineSpec.Comparator.${info.comparator}, ${javaInt(info.litLight)}, // hoppers, comparator, lit_light`,
-    `            ${optionalId(file, info.onStart?.id)}, ${optionalId(file, info.onFinish?.id)}); // on_start, on_finish`,
+    info.screen === undefined
+      ? `            ${optionalId(file, info.onStart?.id)}, ${optionalId(file, info.onFinish?.id)}); // on_start, on_finish`
+      : `            ${optionalId(file, info.onStart?.id)}, ${optionalId(file, info.onFinish?.id)}, // on_start, on_finish
+            ${optionalId(file, info.screen)}, new MachineSpec.Slots(${javaInt(info.inputs)}, ${javaInt(info.outputs)})); // screen, slots`,
     '',
     `    public ${entityClass}(${blockPos} pos, ${blockState} state) {`,
     `        super(${types}.${typeField}, pos, state, ID, SPEC);`,
@@ -304,13 +336,18 @@ export function writeMachineFiles(context: GenerationContext): void {
   block('MachineSpec', machineSpecJava(blockPackage));
   block(
     'MachineBlockEntity',
-    machineBlockEntityJava(blockPackage, recipePackage, copyDisplayServer(context)),
+    machineBlockEntityJava(
+      blockPackage,
+      recipePackage,
+      copyDisplayServer(context),
+      screensClass(context),
+    ),
   );
   block('MachineData', machineDataJava(blockPackage));
   block('MachineLayout', machineLayoutJava(blockPackage));
   block('MachineFurnaceMenu', machineFurnaceMenuJava(blockPackage));
   block('MachineResultSlot', machineResultSlotJava(blockPackage));
-  recipe('MachineRecipe', machineRecipeJava(recipePackage));
+  recipe('MachineRecipe', machineRecipeJava(recipePackage, copyRecipeFormat(context)));
   recipe('MachineInput', machineInputJava(recipePackage));
   recipe('MachineMatching', machineMatchingJava(recipePackage));
   recipe('MachineRecipes', machineRecipesJava(recipePackage, blockPackage, context.input.modId));

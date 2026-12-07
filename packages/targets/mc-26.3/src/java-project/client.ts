@@ -19,9 +19,10 @@
 import type { LeafTint } from './block-types';
 import type { LeafTintEntry } from './blocks';
 import { classPath, type GenerationContext, packageOf } from './context';
-import type { EntityNames } from './entities';
-import { identifierExpression, indent, JavaFile, javaFloat } from './java';
+import { aimsWithBow, type EntityNames } from './entities';
+import { identifierExpression, indent, JavaFile, javaFloat, javaString } from './java';
 import { type ParticleEntry, particleProviderLines } from './particles';
+import { copyRuntime } from './runtime-copies';
 import { boatRenderersJava } from './templates/boats-java';
 import { geoModelBaseJava } from './templates/geo-model-base-java';
 
@@ -103,9 +104,15 @@ export function generateClient(
     const modelBase = file.use(`${modelPackage}.GeoModelBase`);
     const modelClass = file.use(`${modelPackage}.${entity.modelClass}`);
     const variable = `${entity.modelClass.charAt(0).toLowerCase()}${entity.modelClass.slice(1)}`;
+    const { hands } = entity.spec.model;
+    const handed = hands !== undefined || aimsWithBow(entity.spec);
+    const bone = (name: string | undefined): string =>
+      name === undefined ? 'null' : javaString(name);
     body.push(
       `${modelClass} ${variable} = new ${modelClass}();`,
-      `${renderers()}.register(${modEntities}.${entity.field}, ctx -> ${modelBase}.renderer(ctx, ${variable}, ${javaFloat(entity.spec.model.scale)}));`,
+      handed
+        ? `${renderers()}.register(${modEntities}.${entity.field}, ctx -> ${modelBase}.renderer(ctx, ${variable}, ${javaFloat(entity.spec.model.scale)}, ${bone(hands?.right)}, ${bone(hands?.left)}, ${hands !== undefined}));`
+        : `${renderers()}.register(${modEntities}.${entity.field}, ctx -> ${modelBase}.renderer(ctx, ${variable}, ${javaFloat(entity.spec.model.scale)}));`,
     );
     writeModel(context, entity);
   }
@@ -192,6 +199,55 @@ function writeModel(context: GenerationContext, entity: EntityNames): void {
       '    }',
     );
   }
+  const variants = entity.spec.variants?.variants ?? [];
+  if (variants.some((v) => v.geometry !== undefined)) {
+    const identifier = file.use('net.minecraft.resources.Identifier');
+    overrides.push(
+      '',
+      "    /** The current variant's own geometry (ADR 0142 D7), or null for the mob's. */",
+      '    @Override',
+      `    protected ${identifier} geometry(${entityClass} entity) {`,
+      '        return entity.variantGeometry();',
+      '    }',
+    );
+  }
+  if (variants.some((v) => v.animations !== undefined)) {
+    const identifier = file.use('net.minecraft.resources.Identifier');
+    overrides.push(
+      '',
+      "    /** The current variant's own animations (ADR 0142 D7), else the mob's. */",
+      '    @Override',
+      `    protected ${identifier} animations(${entityClass} entity) {`,
+      `        ${identifier} own = entity.variantAnimations();`,
+      '        return own == null ? super.animations(entity) : own;',
+      '    }',
+    );
+  }
+  if (aimsWithBow(entity.spec)) {
+    const geoRenderState = file.use('com.geckolib.renderer.base.GeoRenderState');
+    const mobAim = file.use(`${packageOf(context, 'entity')}.MobAim`);
+    const aimPose = file.use(copyRuntime(context, 'client/mob/AimPose.java'));
+    overrides.push(
+      '',
+      '    /**',
+      "     * While the mob draws its bow (ADR 0142 D6): the aim animation's clip for its msm_aim controller when the animation",
+      '     * file has one, else the fixed aim pose for its hand bones.',
+      '     */',
+      '    @Override',
+      `    protected void aimData(${entityClass} entity, ${geoRenderState} renderState) {`,
+      `        boolean aiming = ${mobAim}.aiming(entity);`,
+      `        boolean clip = aiming && hasAnimation(getAnimationResource(entity), ${mobAim}.AIM);`,
+      `        renderState.addGeckolibData(${mobAim}.AIM_CLIP, clip);`,
+      '        renderState.addGeckolibData(AIM_POSE, aiming && !clip);',
+      '    }',
+      '',
+      '    /** The fixed aim pose (ADR 0142 D6 as amended after B1000 CS16). */',
+      '    @Override',
+      '    protected float[] aimPose(boolean right, float pitch, float yaw) {',
+      `        return right ? ${aimPose}.right(pitch, yaw) : ${aimPose}.left(pitch, yaw);`,
+      '    }',
+    );
+  }
   if (entity.spec.rideable?.saddleBone !== undefined) {
     overrides.push(
       '',
@@ -204,7 +260,12 @@ function writeModel(context: GenerationContext, entity: EntityNames): void {
   }
   const what = [
     'model, animations and texture',
-    entity.spec.variants !== undefined ? 'variant textures' : undefined,
+    entity.spec.variants !== undefined
+      ? variants.some((v) => v.geometry !== undefined || v.animations !== undefined)
+        ? 'variant textures and models'
+        : 'variant textures'
+      : undefined,
+    aimsWithBow(entity.spec) ? 'aim' : undefined,
     entity.spec.rideable?.saddleBone !== undefined ? 'saddle bone' : undefined,
   ].filter((part) => part !== undefined);
   const last = what.pop();

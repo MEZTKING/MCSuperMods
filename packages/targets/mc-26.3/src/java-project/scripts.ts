@@ -228,6 +228,50 @@ function blockAnimationService(
 }
 
 /** `msm/ModScriptServices.java`. */
+/**
+ * `slotRole` (Script API 1.9; B1014b), as the runtime's `RuntimeScriptServices.slotRole`: a
+ * machine's inputs, fuel and outputs by its `MachineLayout`; every slot of a container is storage.
+ */
+function slotRoleService(
+  context: GenerationContext,
+  file: JavaFile,
+  optional: string,
+  blockEntity: string,
+): string[] {
+  const has = (name: string): boolean =>
+    context.files.some((generated) => generated.path === classPath(context, 'block', name));
+  const machines = has('MachineBlockEntity');
+  const containers = has('StorageBlockEntity');
+  const body: string[] = [];
+  if (machines) {
+    const machine = file.use(`${packageOf(context, 'block')}.MachineBlockEntity`);
+    const layout = file.use(`${packageOf(context, 'block')}.MachineLayout`);
+    body.push(
+      `        if (entity instanceof ${machine} machine) {`,
+      `            ${layout} layout = machine.layout();`,
+      `            return layout.isInput(slot) ? ${optional}.of("input")`,
+      `                    : slot == layout.fuelSlot() ? ${optional}.of("fuel")`,
+      `                    : layout.isOutput(slot) ? ${optional}.of("output")`,
+      `                    : ${optional}.empty();`,
+      '        }',
+    );
+  }
+  body.push(
+    containers
+      ? `        return entity instanceof ${file.use(`${packageOf(context, 'block')}.StorageBlockEntity`)} ? ${optional}.of("storage") : ${optional}.empty();`
+      : `        return ${optional}.empty();`,
+  );
+  return [
+    machines || containers
+      ? "    /** A machine's inputs, fuel and outputs by its {@code MachineLayout}; every slot of a container is storage. */"
+      : '    /** This project has no containers or machines of its own: vanilla blocks answer by their own slots. */',
+    '    @Override',
+    `    public ${optional}<String> slotRole(${blockEntity} entity, int slot) {`,
+    ...body,
+    '    }',
+  ];
+}
+
 function scriptServicesJava(context: GenerationContext): string {
   const { javaPackage, modClassName } = context.input;
   const file = new JavaFile(packageOf(context, MSM_PACKAGE), 'the project (its scripts)');
@@ -408,11 +452,7 @@ function scriptServicesJava(context: GenerationContext): string {
     '',
     ...variantServices(context, file, optional, entity),
     ...blockAnimationService(context, file, serverLevel, blockPos),
-    "    /** This project's containers and machines answer by vanilla's slots until B1014 names their roles. */",
-    '    @Override',
-    `    public ${optional}<String> slotRole(${blockEntity} entity, int slot) {`,
-    `        return ${optional}.empty();`,
-    '    }',
+    ...slotRoleService(context, file, optional, blockEntity),
     '',
     '    /** HUD elements are not in this project. */',
     '    @Override',
