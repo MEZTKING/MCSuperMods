@@ -38046,10 +38046,149 @@
       ],
       "kind": "struct"
     },
+    "::msm::world_design::DimensionBiomeLayout": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The listed biomes, each covering about its share.",
+          "identifier": "Mix",
+          "value": "mix"
+        },
+        {
+          "desc": "One biome everywhere: the first of the list.",
+          "identifier": "Fixed",
+          "value": "fixed"
+        }
+      ]
+    },
+    "::msm::world_design::DimensionBiomeShare": {
+      "fields": [
+        {
+          "desc": "A vanilla biome, by id.",
+          "key": "biome",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "worldgen/biome"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Its share, in any unit: the shares are scaled to add up to 100 % (the validator notes a\nlist that does not). Only the `mix` layout reads it.",
+          "key": "share",
+          "kind": "pair",
+          "type": {
+            "kind": "double",
+            "valueRange": {
+              "kind": 0,
+              "max": 100,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::world_design::DimensionBiomes": {
+      "fields": [
+        {
+          "desc": "How the biomes are laid out.",
+          "key": "layout",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::DimensionBiomeLayout"
+          }
+        },
+        {
+          "desc": "Which biomes.",
+          "key": "list",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::world_design::DimensionBiomeShare"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 16,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::world_design::End": {
+      "fields": [
+        {
+          "desc": "What the End is.",
+          "key": "kind",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::EndKind"
+          }
+        },
+        {
+          "desc": "How much outer island land (`own` only): a term on the outer islands' density, -0.1 fewer\nto 0.1 more (about -17 % to +17 % of the outer land, B1030 S19), none inside 1,100 blocks of\nthe middle and full from 1,500 (the target's `designer.end` facts). Absent or 0: no term,\nthe outer islands as Minecraft's.",
+          "key": "outer_islands",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "double",
+            "valueRange": {
+              "kind": 0,
+              "max": 0.1,
+              "min": -0.1
+            }
+          }
+        },
+        {
+          "desc": "The outer biomes (`own` only): one or a mix of the four outer End biomes, laid outside the\nmiddle island; they do not change the land. Absent: the four where Minecraft's End lays\nthem.",
+          "key": "outer_biomes",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::DimensionBiomes"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::world_design::EndKind": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Minecraft's End: the stem by id, as before part 2. No other field of `end` is read.",
+          "identifier": "Minecraft",
+          "value": "minecraft"
+        },
+        {
+          "desc": "An End of my own: noise settings of the design's own that keep vanilla's End shape and\nname its island density by id, with `the_end` kept in the middle, so the middle island, its\npillars and crystals, the exit portal and the gateways stay Minecraft's. Its preview needs\nthe user's Minecraft folder (ADR 0139 L16). There is no \"more islands\" (B1030 S19).",
+          "identifier": "Own",
+          "value": "own"
+        }
+      ]
+    },
     "::msm::world_design::HillsAndMountains": {
       "fields": [
         {
-          "desc": "How tall are the mountains: about the height of the highest peaks (110 to 290 measured).\nAbsent: no mountains. The validator checks that it is above the slope's base.",
+          "desc": "How tall are the mountains: about the height of the highest peaks, 60 to 290 (110 to 290\nmeasured by B920 S1, widened down to 60 by B1030 S28: h95 81 to 171 on Blank; 290 stays the\nhigh end, since 350 reaches the build limit on Blank). Absent: no mountains. The validator\nchecks that it is above the slope's base, and warns that the peaks may reach the build limit\nwhen How much land is high and the top is above 200 (ADR 0139 D24).",
           "key": "mountain_top",
           "kind": "pair",
           "optional": true,
@@ -38057,13 +38196,13 @@
             "kind": "int",
             "valueRange": {
               "kind": 0,
-              "max": 2031,
-              "min": -2032
+              "max": 290,
+              "min": 60
             }
           }
         },
         {
-          "desc": "How jagged: the weight of the ridges on the peaks, 0 smooth to about 3 (ADR 0139 D4, wider\nthan the spike's 0 to 1.2). Needs `mountain_top`. Absent or 0: no ridges.",
+          "desc": "How jagged: the weight of the ridges on the peaks, 0 smooth to 16 (ADR 0139 D4; widened from\n0 to 3 by B1030 S28, where 16 moves the land's roughness by about +24 %; a step of 0.1 above\n3 is enough). Needs `mountain_top`. Absent or 0: no ridges.",
           "key": "jagged",
           "kind": "pair",
           "optional": true,
@@ -38071,7 +38210,7 @@
             "kind": "double",
             "valueRange": {
               "kind": 0,
-              "max": 3,
+              "max": 16,
               "min": 0
             }
           }
@@ -38620,6 +38759,128 @@
       ],
       "kind": "struct"
     },
+    "::msm::world_design::Nether": {
+      "fields": [
+        {
+          "desc": "What the Nether is.",
+          "key": "kind",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::NetherKind"
+          }
+        },
+        {
+          "desc": "The Nether's biomes, read for `minecraft_biomes` and `msm`: a mix with shares or one biome\neverywhere. Absent there: the validator says \"no biome\".",
+          "key": "biomes",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::DimensionBiomes"
+          }
+        },
+        {
+          "desc": "How open (`msm` only): an offset on the cavern noise, -0.25 closed to 0.25 open (B1030 S15).\nAbsent: 0.",
+          "key": "open",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "double",
+            "valueRange": {
+              "kind": 0,
+              "max": 0.25,
+              "min": -0.25
+            }
+          }
+        },
+        {
+          "desc": "The lava sea (`msm` only): its level, the noise settings' `sea_level`, 16 to 48. Absent: 32.",
+          "key": "lava_sea",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 48,
+              "min": 16
+            }
+          }
+        },
+        {
+          "desc": "The roof (`msm` only): the height of the bedrock ceiling, the noise settings' height, 96 to\n320, a multiple of 16; the roof's bedrock rule follows it. Up to 256 (the Nether's own\nheight) the stem keeps the dimension type `minecraft:the_nether` by id; above 256 the\nlowering writes a Nether dimension type of the design's own (height 320, logical height 192,\nevery Nether rule stated as its own attribute; B1030 S14), which is why the format holds the\nroof at 320 at most. Absent: 128.",
+          "key": "roof",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 320,
+              "min": 96
+            }
+          }
+        },
+        {
+          "desc": "The rock (`msm` only): the block every solid cell is, a solid block (netherrack, blackstone\nand basalt offered). Absent: netherrack.",
+          "key": "rock",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "block"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "How big are the biomes (`msm` only): the climate noises' lowest octave, -7 small to -11 huge\n(B1030 S15). Absent: -9.",
+          "key": "biome_size",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": -7,
+              "min": -11
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::world_design::NetherKind": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Minecraft's Nether: the stem by id, as before part 2. No other field of `nether` is read.",
+          "identifier": "Minecraft",
+          "value": "minecraft"
+        },
+        {
+          "desc": "Minecraft's Nether, my own biomes: vanilla's Nether land (its noise settings by id) with\nthe design's `biomes`, laid over the distribution of vanilla's Nether climate (the target's\n`designer.nether.climate`). Its preview needs the user's Minecraft folder (ADR 0139 L16).",
+          "identifier": "MinecraftBiomes",
+          "value": "minecraft_biomes"
+        },
+        {
+          "desc": "MCSuperMods Nether: the design's own noise settings, noises and density functions (fixed ids\nunder `<ns>:<id>/nether/`), with `open`, `lava_sea`, `roof`, `rock`, `biome_size` and\n`biomes`. It names no Minecraft data id, so it previews without the Minecraft folder.",
+          "identifier": "Msm",
+          "value": "msm"
+        }
+      ]
+    },
     "::msm::world_design::NoiseShape": {
       "fields": [
         {
@@ -39152,6 +39413,26 @@
           "type": {
             "kind": "reference",
             "path": "::msm::world_design::MoreOptions"
+          }
+        },
+        {
+          "desc": "The Nether (ADR 0139 D16). Absent: Minecraft's Nether.",
+          "key": "nether",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::Nether"
+          }
+        },
+        {
+          "desc": "The End (ADR 0139 D17). Absent: Minecraft's End.",
+          "key": "end",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::world_design::End"
           }
         }
       ],
@@ -40633,5 +40914,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:1b40f97174eeb6d8342306568bba4b2136342a71af7752c0282ccf7911d056cf"
+  "ref": "msm-mcdoc:sha256:511443396e2c515ceec9e357a9c8a7f63ef7d3a1d531609db96f3dd15e9bbb08"
 }

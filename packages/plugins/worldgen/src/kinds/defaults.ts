@@ -145,7 +145,9 @@ export const WORLDGEN_DEFAULTS: Readonly<Record<WorldgenRegistry, Json>> = {
  * `MSM_DEFAULTS`) on MCSuperMods land with four vanilla biomes in equal shares, coldest first.
  * Every control it uses is set; the More options numbers it leaves out take their documented
  * values (`::msm::world_design::MoreOptions`). How flat are the lowlands is in blocks (ADR 0139
- * D4: the spike's 0.2 density units at its scale of 24 are about 5 blocks; 8 here).
+ * D4: the spike's 0.2 density units at its scale of 24 are about 5 blocks; 8 here). It has no
+ * `nether` or `end`: its Nether and End are Minecraft's, as every preset's are (ADR 0139 D16, D17),
+ * so it lowers to the same bytes as before part 2.
  */
 export const WORLD_DESIGN_BLANK: Json = {
   display_name: 'My World',

@@ -16584,3 +16584,19 @@ Next: none.
 **Tests:** plugin-api 197, targets mc-26.3 195, mc-26.4 82, all 313, migrate 23, plugin-kit 42, core registry 12, worldgen plugin 430, tools new-target 33; `pnpm lint` and `pnpm typecheck` clean.
 
 **Next:** B1033 (format), B1034 (the lowering reads `seaThresholds`, `nether`, `end`), B1035 (the designer's names), B1036 and B1041 read the facts.
+## 2026-12-07 — executor — B1033 format: the Nether, the End and wider ranges
+
+**What**
+- `packages/schemas/mcdoc/msm/world_design.mcdoc`: `WorldDesign` gains `nether?` (`Nether`: `kind` `minecraft` | `minecraft_biomes` | `msm`; `biomes?` as `DimensionBiomes` `{ layout: 'mix' | 'fixed', list }` of vanilla biome ids and shares; for `msm` `open` -0.25..0.25 (absent 0), `lava_sea` 16..48 (absent 32), `roof` 96..320, a multiple of 16, above 256 an own Nether dimension type (absent 128), `rock` a block id (absent netherrack), `biome_size` -11..-7 (absent -9)) and `end?` (`End`: `kind` `minecraft` | `own`; for `own` `outer_islands` -0.1..0.1 (absent or 0: no term) and `outer_biomes?` as `DimensionBiomes` (absent: where Minecraft's End lays them); no "more islands"). Absent `nether` and `end` mean Minecraft's. `mountain_top` now `60..290` (was `-2032..2031`), `jagged` `0..16` (was `0..3`). `symbols.json` regenerated (887 types, seven new).
+- `packages/plugins/worldgen/src/design/types.ts`: the matching TypeScript (`WorldDesignNether`, `WorldDesignEnd`, `WorldDesignDimensionBiomes` and kinds), `WORLD_DESIGN_RANGES` (the seven ranges), `WORLD_DESIGN_NETHER_ROOF_IN_VANILLA_TYPE` (256), `WORLD_DESIGN_MSM_NETHER_ABSENT` (what an absent MCSuperMods Nether control means, the spike's `NETHER_BASE`), and the starting groups `WORLD_DESIGN_MSM_NETHER` and `WORLD_DESIGN_OWN_END` for when a choice is made; all exported through the design index.
+- `src/kinds/defaults.ts`: Blank unchanged; its doc says its Nether and End are Minecraft's.
+- `test/design-kind.test.ts`: eleven new valid designs (both ends of every new range, every Nether and End choice), invalid cases for each new field and for the new range ends, a test that holds `WORLD_DESIGN_RANGES` against the schema at both ends and one step past them, and one that no preset has a Nether or End.
+- Checked: worldgen plugin 479 tests, schemas 2336, library 1196, `tools/build-msm-mcdoc` 8 and `--check`, exporters `world-design.test.ts` 8, `app/test/world-flows-design.test.ts` 17 unchanged; `pnpm lint` and `pnpm typecheck` clean. No lowering change, so every golden is unchanged.
+
+**Decisions**
+- The new constants live in `design/types.ts` (an owner file, star-exported), not `kinds/defaults.ts`, whose export list is in `kinds/index.ts` (not this brief's).
+- Biome lists of the Nether and the End take vanilla ids only (no `land`), 1 to 16 entries; which ids are allowed is the validators' (B1034), from the target's facts.
+- `mountain_top` below 60 or above 290 is now a schema error; the designer and every flow already stayed within 110 to 290.
+
+**Next**
+- B1034 lowers `nether` and `end` and maps the wider ranges; B1035 builds the groups from `WORLD_DESIGN_RANGES`.

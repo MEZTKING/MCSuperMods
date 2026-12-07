@@ -5,6 +5,10 @@
 // plain worldgen files (a world preset, its noise settings, density functions and noises, an own
 // dimension type when the height differs, biomes of its own, tag entries and the English name),
 // so the runtime never reads this format and the conformance corpus has no design files.
+// Part 2 (ADR 0139 D16, D17 and D24 as amended by the spike B1030; plan
+// `docs/PLAN-world-designer-2.md`, B1033) adds the Nether and the End (`nether`, `end`; absent:
+// Minecraft's) and widens How tall are the mountains and How jagged; a design without them is
+// the same design as before.
 //
 // One rule for every optional number or step below: a term of the land is written only when its
 // field is present (and, for a weight, above 0). Absent means off, never "a default the plugin
@@ -81,12 +85,16 @@ enum(string) Rivers {
 
 /// Hills and mountains.
 struct HillsAndMountains {
-	/// How tall are the mountains: about the height of the highest peaks (110 to 290 measured).
-	/// Absent: no mountains. The validator checks that it is above the slope's base.
-	mountain_top?: int @ -2032..2031,
-	/// How jagged: the weight of the ridges on the peaks, 0 smooth to about 3 (ADR 0139 D4, wider
-	/// than the spike's 0 to 1.2). Needs `mountain_top`. Absent or 0: no ridges.
-	jagged?: double @ 0..3,
+	/// How tall are the mountains: about the height of the highest peaks, 60 to 290 (110 to 290
+	/// measured by B920 S1, widened down to 60 by B1030 S28: h95 81 to 171 on Blank; 290 stays the
+	/// high end, since 350 reaches the build limit on Blank). Absent: no mountains. The validator
+	/// checks that it is above the slope's base, and warns that the peaks may reach the build limit
+	/// when How much land is high and the top is above 200 (ADR 0139 D24).
+	mountain_top?: int @ 60..290,
+	/// How jagged: the weight of the ridges on the peaks, 0 smooth to 16 (ADR 0139 D4; widened from
+	/// 0 to 3 by B1030 S28, where 16 moves the land's roughness by about +24 %; a step of 0.1 above
+	/// 3 is enough). Needs `mountain_top`. Absent or 0: no ridges.
+	jagged?: double @ 0..16,
 	/// How flat are the lowlands, in blocks: how high the hills off the mountains rise, 0 flat to
 	/// 40 (ADR 0139 D4, re-specified in blocks; measured again in B928). Absent or 0: no hills.
 	lowland_hills?: double @ 0..40,
@@ -375,6 +383,110 @@ struct MoreOptions {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The Nether and the End (ADR 0139 D16, D17 as amended by the spike B1030; plan
+// `docs/PLAN-world-designer-2.md`, B1033). Absent: Minecraft's, as every design written before
+// part 2 means, with no new file. The biome ids are vanilla's (the target's `designer.nether` and
+// `designer.end` facts name them); that a biome is one of the Nether's five or the End's four outer
+// biomes, that `the_end` is not asked as an outer biome, that the shares add up, that the roof
+// fits its dimension type and that the rock is a solid block are the plugin validators' (B1034).
+// ---------------------------------------------------------------------------------------------
+
+/// How the biomes of the Nether or of the End's outer islands are laid out.
+enum(string) DimensionBiomeLayout {
+	/// The listed biomes, each covering about its share.
+	Mix = "mix",
+	/// One biome everywhere: the first of the list.
+	Fixed = "fixed",
+}
+
+/// One vanilla biome of the Nether's or the outer End's list, and its share.
+struct DimensionBiomeShare {
+	/// A vanilla biome, by id.
+	biome: #[id="worldgen/biome"] string,
+	/// Its share, in any unit: the shares are scaled to add up to 100 % (the validator notes a
+	/// list that does not). Only the `mix` layout reads it.
+	share: double @ 0..100,
+}
+
+/// The biomes of the Nether or of the End's outer islands. There are no land kinds of my own in
+/// either (ADR 0139 L11).
+struct DimensionBiomes {
+	/// How the biomes are laid out.
+	layout: DimensionBiomeLayout,
+	/// Which biomes.
+	list: [DimensionBiomeShare] @ 1..16,
+}
+
+/// What the Nether is (ADR 0139 D16).
+enum(string) NetherKind {
+	/// Minecraft's Nether: the stem by id, as before part 2. No other field of `nether` is read.
+	Minecraft = "minecraft",
+	/// Minecraft's Nether, my own biomes: vanilla's Nether land (its noise settings by id) with
+	/// the design's `biomes`, laid over the distribution of vanilla's Nether climate (the target's
+	/// `designer.nether.climate`). Its preview needs the user's Minecraft folder (ADR 0139 L16).
+	MinecraftBiomes = "minecraft_biomes",
+	/// MCSuperMods Nether: the design's own noise settings, noises and density functions (fixed ids
+	/// under `<ns>:<id>/nether/`), with `open`, `lava_sea`, `roof`, `rock`, `biome_size` and
+	/// `biomes`. It names no Minecraft data id, so it previews without the Minecraft folder.
+	Msm = "msm",
+}
+
+/// The Nether of the design (ADR 0139 D16). Whatever the kind, the stem keeps the key
+/// `minecraft:the_nether`, portals link at vanilla's coordinate scale and the Nether's rules stay
+/// vanilla's; its biomes are vanilla's five.
+struct Nether {
+	/// What the Nether is.
+	kind: NetherKind,
+	/// The Nether's biomes, read for `minecraft_biomes` and `msm`: a mix with shares or one biome
+	/// everywhere. Absent there: the validator says "no biome".
+	biomes?: DimensionBiomes,
+	/// How open (`msm` only): an offset on the cavern noise, -0.25 closed to 0.25 open (B1030 S15).
+	/// Absent: 0.
+	open?: double @ -0.25..0.25,
+	/// The lava sea (`msm` only): its level, the noise settings' `sea_level`, 16 to 48. Absent: 32.
+	lava_sea?: int @ 16..48,
+	/// The roof (`msm` only): the height of the bedrock ceiling, the noise settings' height, 96 to
+	/// 320, a multiple of 16; the roof's bedrock rule follows it. Up to 256 (the Nether's own
+	/// height) the stem keeps the dimension type `minecraft:the_nether` by id; above 256 the
+	/// lowering writes a Nether dimension type of the design's own (height 320, logical height 192,
+	/// every Nether rule stated as its own attribute; B1030 S14), which is why the format holds the
+	/// roof at 320 at most. Absent: 128.
+	roof?: int @ 96..320,
+	/// The rock (`msm` only): the block every solid cell is, a solid block (netherrack, blackstone
+	/// and basalt offered). Absent: netherrack.
+	rock?: #[id="block"] string,
+	/// How big are the biomes (`msm` only): the climate noises' lowest octave, -7 small to -11 huge
+	/// (B1030 S15). Absent: -9.
+	biome_size?: int @ -11..-7,
+}
+
+/// What the End is (ADR 0139 D17 as amended by B1030 S18 to S20).
+enum(string) EndKind {
+	/// Minecraft's End: the stem by id, as before part 2. No other field of `end` is read.
+	Minecraft = "minecraft",
+	/// An End of my own: noise settings of the design's own that keep vanilla's End shape and
+	/// name its island density by id, with `the_end` kept in the middle, so the middle island, its
+	/// pillars and crystals, the exit portal and the gateways stay Minecraft's. Its preview needs
+	/// the user's Minecraft folder (ADR 0139 L16). There is no "more islands" (B1030 S19).
+	Own = "own",
+}
+
+/// The End of the design (ADR 0139 D17).
+struct End {
+	/// What the End is.
+	kind: EndKind,
+	/// How much outer island land (`own` only): a term on the outer islands' density, -0.1 fewer
+	/// to 0.1 more (about -17 % to +17 % of the outer land, B1030 S19), none inside 1,100 blocks of
+	/// the middle and full from 1,500 (the target's `designer.end` facts). Absent or 0: no term,
+	/// the outer islands as Minecraft's.
+	outer_islands?: double @ -0.1..0.1,
+	/// The outer biomes (`own` only): one or a mix of the four outer End biomes, laid outside the
+	/// middle island; they do not change the land. Absent: the four where Minecraft's End lays
+	/// them.
+	outer_biomes?: DimensionBiomes,
+}
+
+// ---------------------------------------------------------------------------------------------
 // msm:world_design (ADR 0139 D1)
 // ---------------------------------------------------------------------------------------------
 
@@ -404,4 +516,8 @@ struct WorldDesign {
 	lands?: [OwnLand] @ 0..16,
 	/// The exact numbers behind the controls.
 	more?: MoreOptions,
+	/// The Nether (ADR 0139 D16). Absent: Minecraft's Nether.
+	nether?: Nether,
+	/// The End (ADR 0139 D17). Absent: Minecraft's End.
+	end?: End,
 }
