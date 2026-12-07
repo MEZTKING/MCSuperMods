@@ -196,7 +196,7 @@ async function stillColours(still: Locator): Promise<number> {
 }
 
 /** The world cards (B588), whose stills and clips draw their generated land. */
-const WORLD_IDS = ['world-islands', 'world-mountains', 'world-caves'] as const;
+const WORLD_IDS = ['world-islands', 'world-mountains', 'world-caves', 'world-designer'] as const;
 
 /**
  * **Make this** on "A set of wood" with no mod open: the name-only New prefilled "Elm Mod", the

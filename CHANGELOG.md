@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.25.
+World designer part 2.
+
+### Added
+
+- **The Nether and the End in a world of your own.** The World designer's map has **Overworld**, **The Nether** and **The End**. A design can keep Minecraft's Nether, give it your own mix of the five Nether biomes, or make an **MCSuperMods Nether** with sliders for how open it is, the lava sea, the roof, the rock and the size of its biomes. The End can be **An End of my own**, with more or less land on the outer islands and your choice of outer biomes; the middle island and the dragon fight stay Minecraft's. **Walk in it** walks in the Nether or End you made.
+- **Carved caves on the map.** The **Side cut** and Try it's **My world generation** now draw the caves and ravines that carvers cut, about right: the right amount and size, though the game carves them in other places. A **Carved caves** switch under the cut turns them off and on, and a carver shows a side cut of a world that uses it.
+- **Open any World Type in the World designer.** A World Type you made by hand, edited, or brought in from a data pack shows **Open in the World designer (nearest)**: a card finds the nearest preset, shows your map beside the design's, says how much stays the same and what changes, and only then makes the design. **Undo** puts your files back.
+- **A Showcase card for the World designer.** Home's Featured row has a fourteenth card, **Design your own world**, with a look along a coast of Four Climes; **Make this** opens the World designer.
+- **A new example, Crimson Isles**: the Islands world with a Nether of its own of crimson forest, soul sand valley and basalt deltas.
+
+### Changed
+
+- **Wider mountain ranges.** **How tall are the mountains** now reaches down to 60, and **How jagged** up to 16, so both change the land much more. Worlds made before keep their land.
 
 ## [1.5.25] - 2026-12-07
 

@@ -357,6 +357,32 @@ export const DESIGNER_QUESTIONS: readonly {
   },
 ];
 
+/**
+ * The search words of the nearest preset's banner button and the card's **Open as a design**
+ * (ADR 0139 D22; B1038): a copy of the app's `studios/world-designer/words.ts` `BUTTON_WORDS`
+ * `open_nearest` and `nearest_open`, held in step by the app's
+ * `test/world-designer/entry-search.test.ts` (B1043). They are words of the World Type kind
+ * below, whose banner the button is on. The card's **Keep my files** changes nothing and has no door.
+ */
+export const DESIGNER_NEAREST_WORDS: Readonly<
+  Record<'open_nearest' | 'nearest_open', readonly string[]>
+> = {
+  open_nearest: [
+    'open in the world designer',
+    'nearest preset',
+    'my own world type',
+    'hand-made world',
+    'world type as a design',
+  ],
+  nearest_open: [
+    'open as a design',
+    'nearest preset',
+    'world designer',
+    'world type',
+    'replace my files',
+  ],
+};
+
 /** Each list once, in order. */
 const once = (words: readonly string[]): string[] => [...new Set(words)];
 
@@ -529,6 +555,11 @@ export const SEARCH: PluginSearchData = {
       'create world',
       'amplified',
       'custom world type',
+      // A World Type of one's own opens in the World designer at the nearest preset (B1038).
+      ...DESIGNER_NEAREST_WORDS.open_nearest,
+      ...DESIGNER_NEAREST_WORDS.nearest_open.filter(
+        (word) => !DESIGNER_NEAREST_WORDS.open_nearest.includes(word) && word !== 'world type',
+      ),
     ],
     'minecraft:worldgen/noise_settings': [
       'terrain',

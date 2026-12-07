@@ -48,8 +48,9 @@ export const WORLDGEN_MAP_REGISTRIES: readonly WorldgenRegistry[] = Object.freez
  * The rest of the worldgen kinds the preview panel draws live (ADR 0119 D7, B585), also as
  * `previewKind: 'worldgen_map'` (the panel's map picks the view by the element's kind): a
  * **Value map** for density functions and noises, a **Scatter** of flat land for features, placed
- * features and block state providers, and for carvers a line saying their caves show only in the
- * game (limit WL4).
+ * features and block state providers, and for carvers a **Side cut** of a world that uses them,
+ * carved about right (ADR 0139 D19, D20; B1037, closing ADR 0119's limit WL4 for caves and
+ * canyons).
  */
 export const WORLDGEN_VALUE_REGISTRIES: readonly WorldgenRegistry[] = Object.freeze([
   'worldgen/density_function',

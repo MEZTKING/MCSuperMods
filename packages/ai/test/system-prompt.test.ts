@@ -903,7 +903,8 @@ describe('systemPrompt worlds and the live world map (ADR 0119, B590)', () => {
       "not the game's generator",
       'Play is the real check',
       'trees, plants and ores are about right',
-      'carved caves and ravines, buildings and the land the game shapes around buildings are not drawn',
+      'carved caves too, only on the Side cut and in Try it',
+      'buildings and the land the game shapes around them are not drawn',
       'show their real land with one biome',
       'the End is about right',
       'biome borders are only about right (the map says so)',
@@ -1003,7 +1004,10 @@ describe('the prompt in topic files (B681)', () => {
   // steps set_variant and play_block_animation and the condition mob_variant.
   // B1016 moved it for the client batch as it runs: displays, screens with Run it, emitters, a
   // fluid's own fog and a portal's own overlay said as real, needing the Fabric mod jar.
-  const PINNED = 'f2d9d1d1d19608df10e6355df31214154b553e199af95cf4048322c095c4b374';
+  // B1043 moved it for World designer part 2 in the worlds topic: a design's own Nether and End,
+  // the nearest preset's banner, the example Crimson Isles and carved caves drawn about right on
+  // the Side cut and in Try it, paid for by trims in the same topic.
+  const PINNED = '0d765817438e1790f1859b65f72575603f320013755021b52f6dae89b9cb255f';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

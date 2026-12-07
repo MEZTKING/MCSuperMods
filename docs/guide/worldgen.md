@@ -28,7 +28,7 @@ Good to know:
 
 - **Empty sky with a start island**: this makes the empty world only. The start island, its chest and the things you start with come from the **Skyblock** flow under **Games** ([Game modes](game-modes.md)), which **Make a world** offers in its place on Home. On its own, players start in the air and fall: play it in Creative, or add a start island in the World Setup Studio.
 - **Caves only** with a roof: players start on top of the rock roof and dig down.
-- Each flow has an example under **Help > Examples…**, category **Worlds**: Coral Isles, Frost Peaks, Endless Blossom, Ember Caverns and Cloud Realm. Three of them are cards in [See what you can make](showcase.md). A sixth, Four Climes, is the World designer's Blank.
+- Each flow has an example under **Help > Examples…**, category **Worlds**: Coral Isles, Frost Peaks, Endless Blossom, Ember Caverns and Cloud Realm. Three of them are cards in [See what you can make](showcase.md). A sixth, Four Climes, is the World designer's Blank, and a seventh, Crimson Isles, is the Islands world with a Nether of its own from the World designer ([The Nether and the End](world-designer.md#the-nether-and-the-end)).
 - The templates **Noise settings: islands**, **Noise settings: tall mountains**, **Noise settings: caves only** and **Noise settings: empty sky** (category **Worldgen (advanced)**) are the same land on their own, to build on.
 
 ## Games and their worlds

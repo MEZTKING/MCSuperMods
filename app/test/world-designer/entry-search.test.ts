@@ -8,8 +8,14 @@
 import worldgen from '@msm/plugin-worldgen';
 import { describe, expect, it } from 'vitest';
 import { CONTROLS, GROUPS } from '../../src/renderer/src/studios/world-designer/design-model';
+import { NEAREST_CARD_WORDS } from '../../src/renderer/src/studios/world-designer/NearestWorldCard';
 import { PRESETS } from '../../src/renderer/src/studios/world-designer/presets';
-import { CONTROL_WORDS, PRESET_WORDS } from '../../src/renderer/src/studios/world-designer/words';
+import {
+  BUTTON_WORDS,
+  CONTROL_WORDS,
+  PRESET_WORDS,
+} from '../../src/renderer/src/studios/world-designer/words';
+import { OPEN_NEAREST_WORDS } from '../../src/renderer/src/studios/worldgen/MadeByDesign';
 
 const once = (words: readonly string[]): string[] => [...new Set(words)];
 
@@ -37,6 +43,18 @@ describe('the worldgen plugin’s copy of the designer’s words (B927)', () => 
       expect(entry?.title, preset.id).toBe(`World designer: ${preset.label}`);
       expect(entry?.words, preset.id).toEqual(once(PRESET_WORDS[preset.id] ?? []));
       expect(entry?.opens).toEqual({ type: 'kind', id: 'msm:world_design' });
+    }
+  });
+
+  it('has the nearest preset’s button and card words, as the banner and the card say them (B1043)', async () => {
+    expect(BUTTON_WORDS.open_nearest?.words).toEqual(OPEN_NEAREST_WORDS);
+    expect(BUTTON_WORDS.nearest_open?.words).toEqual(NEAREST_CARD_WORDS.open);
+    expect(BUTTON_WORDS.nearest_keep?.words).toEqual(NEAREST_CARD_WORDS.keep);
+    // The worldgen plugin's copy: the World Type kind's words (its banner carries the button).
+    const data = await worldgen.contributes.searchData?.();
+    const preset = data?.keywords?.['minecraft:worldgen/world_preset'] ?? [];
+    for (const word of [...OPEN_NEAREST_WORDS, ...NEAREST_CARD_WORDS.open]) {
+      expect(preset, word).toContain(word);
     }
   });
 });

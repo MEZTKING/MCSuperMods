@@ -3341,6 +3341,148 @@
       "mode": "easy",
       "expect": "rule:step:play_block_animation",
       "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "design the nether",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:world_designer",
+      "same": [
+        "entry:msm.worldgen:world-designer-nether",
+        "kind:msm:world_design",
+        "command:openWorldDesigner",
+        "example:example_world_crimson_isles",
+        "guide:world-designer#the-nether-and-the-end"
+      ],
+      "top3": ["example:example_world_crimson_isles"],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "mcsupermods nether",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-nether",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "more open nether",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-nether",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "lava sea",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-nether",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "taller nether roof",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-nether",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "nether rock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-nether",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "nether biome size",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-nether",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "nether biomes in my world type",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:world_designer",
+      "same": [
+        "entry:msm.worldgen:world-designer-nether",
+        "kind:msm:world_design",
+        "command:openWorldDesigner"
+      ],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "nether of my world type",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:world_designer",
+      "same": [
+        "entry:msm.worldgen:world-designer-nether",
+        "kind:msm:world_design",
+        "command:openWorldDesigner"
+      ],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "design the end",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-end",
+      "same": ["guide:world-designer#the-nether-and-the-end"],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "outer end islands",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-end",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "outer end biomes",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-end",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "crimson isles",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:example_world_crimson_isles",
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "carved caves side cut",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "entry:msm.worldgen:world-designer-carved-caves",
+      "same": ["guide:live-world#limits"],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "open my hand-made world type in the world designer",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "kind:minecraft:worldgen/world_preset",
+      "same": ["guide:world-designer#a-world-type-the-flows-did-not-make"],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "world type at the nearest preset",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "kind:minecraft:worldgen/world_preset",
+      "same": ["guide:world-designer#a-world-type-the-flows-did-not-make"],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
+    },
+    {
+      "q": "design your own world",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:world_designer",
+      "same": ["command:openWorldDesigner", "kind:msm:world_design"],
+      "reason": "B1043 (ADR 0139 Part 2, World designer part 2): every new control, choice, button and the card has one query; candidates from the notes of B1035, B1037, B1038, B1040 and B1042."
     }
   ]
 }

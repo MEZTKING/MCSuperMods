@@ -16823,3 +16823,26 @@ Next: none.
 - An engine brief for the End's outer islands (heights about 50 % exact, outer biomes 39 %).
 - The orchestrator decides on ADR 0139's parity rates (D19 and L17 lines) and whether an MCSuperMods Nether should carry biome surfaces: it lays netherrack or The rock everywhere, with no soul sand or nylium, which the Crimson Isles check will show.
 - CI runs `parity.test.ts`'s carved part and `carvers-parity.test.ts` only where the jar is, and no step does that today; the preview engine step could add them (a `ci.yml` line outside this brief's timeouts).
+
+## 2026-12-07 — executor — B1043 World designer part 2: e2e, guide, search, AI helper lines, audit and changelog lines
+
+**What**
+- New e2e `app/e2e/world-designer-2-path.spec.ts`, four tests, no Minecraft folder:
+  - Blank, then **The Nether**: the Nether group, **MCSuperMods Nether**, a drag of **How open** (coarse map median 25 to 32 ms over three runs, a new world on release) and of the first Nether biome's share (a new Biomes picture, median 25 to 35 ms), the design's file; **Walk in it** opens Try it on the design's own Nether (host key `…:minecraft:the_nether`) and makes its land; **The End** shows its group.
+  - The Side cut with **Carved caves** on, off and on again, on Four Climes given one land kind of its own that carves, with the three carver files it names brought by the project (a cave carver that always carves). The pictures are read on the preview panel's cut; the designer's cut follows the same switch.
+  - A hand-made Coral Isles (`noise/land` `base_octave` -7 to -6): **Open in the World designer (nearest)**, the card (Islands, about 27 % kept, so "This will look quite different."), its two maps on **Biomes** and **Height**, **Open as a design**, and **Undo** byte for byte.
+  - Home's card 14 **Design your own world**: hovered, its land draws; **Make this** asks for "Climes Mod", the Creator's flow, **Create** opens the designer.
+- `showcase-path.spec.ts`: `world-designer` in `WORLD_IDS` (its still and its hovered clip are checked as the other world cards are).
+- Guide: `world-designer.md` (the Nether and the End, the map's three dimensions, carved caves and the switch, **A World Type the flows did not make** with the card's sentences and refusals, the wider mountain ranges, limits L11 to L17, the old line 90 and the limits row corrected), `live-world.md`, `try-it.md`, `showcase.md` (its out-of-date carved caves sentence), the fourteen cards in `README.md`, `first-mod.md` and `more-options.md` (two places), and Four Climes and Crimson Isles in `worldgen.md` and `templates-and-examples.md`.
+- Search: 17 golden queries (every new control, the dimension tab, the switch, the nearest button and card, "design the nether", "crimson isles", "carved caves side cut", "open my hand-made world type in the world designer", "design your own world"); all first. First rate 97.7 % before (434 queries), 97.8 % after (451). `OPEN_NEAREST_WORDS` and `NEAREST_CARD_WORDS` copied into `words.ts` (`BUTTON_WORDS.open_nearest`, `nearest_open`, `nearest_keep`) and the banner's and **Open as a design**'s words into the worldgen plugin's `search.ts` (`DESIGNER_NEAREST_WORDS`, words of the World Type kind), held in step by `entry-search.test.ts`.
+- AI prompt: the worlds topic names the map's The Nether and The End, MCSuperMods Nether and An End of my own, the nearest banner, Crimson Isles and carved caves drawn about right on the Side cut and in Try it (with the switch); the old "carved caves are not drawn" lines are gone. Paid for by trims in the same topic: 110,064 to 110,296 characters of the 110,300 budget, no raise line. The pinned hash moved once; the worlds truth test pins the seven new labels and bites on each.
+- `docs/LIVE-VIEW-AUDIT.md`: the `msm:world_design` and `minecraft:worldgen/carver` rows and a dated line (count unchanged, 130 kinds). The carvers comment in `packages/plugins/worldgen/src/kinds/index.ts`. CHANGELOG lines under `[Unreleased]`.
+
+**Decisions**
+- Without the Minecraft folder a design's carvers are Minecraft's own carver files, which the stand-ins do not include, so the designer's own Side cut carves nothing there; the carved-caves e2e brings carver files in the project and reads the preview panel's cut, which draws the whole project.
+- The card's **Keep my files** has no search door (it changes nothing); its words are in `words.ts` only.
+- First paint unchanged at 5,720,171 bytes (measured from an empty `app/out` before and after: the new words sit in lazy chunks).
+
+**Next**
+- Two defects for the close (product code, not changed here): Try it's ground on the design's own MCSuperMods Nether shows the stand-in note, which follows the project's files, not the dimension; and the designer's Side cut says carved caves are about right while it draws none without the folder (the missing carver files are not named in its notes).
+- Parity figures are B1041's; ADR 0139 Part 2, ROADMAP, HANDOFF and DESIGN are the close's (B1044).

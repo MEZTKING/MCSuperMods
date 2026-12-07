@@ -198,6 +198,33 @@ export const BUTTON_WORDS: Readonly<Record<string, { label: string; words: reado
     label: 'Carved caves',
     words: ['carved caves', 'carvers', 'ravines', 'canyons', 'cave carvers on the side cut'],
   },
+  // A World Type the flows did not make, at the nearest preset (ADR 0139 D22; B1038): copies of
+  // `studios/worldgen/MadeByDesign.tsx` `OPEN_NEAREST_WORDS` and `NearestWorldCard.tsx`
+  // `NEAREST_CARD_WORDS` (B1043), held in step by `test/world-designer/entry-search.test.ts`.
+  open_nearest: {
+    label: 'Open in the World designer (nearest)',
+    words: [
+      'open in the world designer',
+      'nearest preset',
+      'my own world type',
+      'hand-made world',
+      'world type as a design',
+    ],
+  },
+  nearest_open: {
+    label: 'Open as a design',
+    words: [
+      'open as a design',
+      'nearest preset',
+      'world designer',
+      'world type',
+      'replace my files',
+    ],
+  },
+  nearest_keep: {
+    label: 'Keep my files',
+    words: ['keep my files', 'leave my world as it is', 'cancel'],
+  },
 };
 
 /** Search words of each preset of the strip, by preset id (`presets.ts`). */
