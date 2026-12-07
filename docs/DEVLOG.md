@@ -16482,3 +16482,47 @@ Next: none.
 **Next**
 - The first-paint ceiling for World designer part 2 (ADR 0139 D27) is 5,743,169 bytes: a later brief adds at most 500 bytes; the batch ends at or below 5,744,169.
 - `app/CLAUDE.md`'s showcase line and figures (first paint 5,764,575) could name `scripts/` and the new figure (the orchestrator's file).
+## 2026-12-07 — executor — B1038 world types not made by the flows, at the nearest preset
+
+**What** (ADR 0139 D22, reserve B935)
+- `packages/plugins/library/src/starters/world-nearest.ts`, exported through the existing subpath `@msm/plugin-library/world-recognise`:
+  - step 1, `readWorldType`: the land by its noise settings (Minecraft's families by the designer facts, Like Minecraft by the overworld's parameter list, other vanilla settings, or the project's own), the sea level, the height of an own dimension type, the biome source;
+  - the refusals with their sentences: flat, debug, a Nether or End not vanilla's by id, a dimension of its own;
+  - the elements a design replaces: the World Type, its own folder, its own noise settings and dimension type when nothing else uses them;
+  - `nearestCandidates`: Blank, the five Make a world presets and Like Minecraft with the reading laid over each (the sea level, the height, the biomes; Minecraft's land with its family; a bands preset keeps its bands);
+  - `mapAgreement` (same biome and a surface within 4 blocks), `biomeShares`, `nearestBySettings` (step 1 alone), `nearestChanges` (plain words) and `oldWorldFiles`.
+- The recogniser's worker (`flow-world.worker.ts` `answerNearest`) answers three new requests: `read`, `candidates` (lowered with the kind's `lower()`; a `multi_noise` world's shares from the old map) and `score`. The client has `askNearest` and `setNearestSource`.
+- `studios/world-designer/nearest-world.ts` (new, lazy) runs the search: the old world and each candidate are drawn by the engine in a terrain worker of its own, at three seeds, on a 32 by 32 grid every 32 blocks. Without the Minecraft folder the maps use B937's stand-ins. A world that names other Minecraft files is picked from step 1 alone, and the card says why.
+- `NearestWorldCard.tsx` (new, lazy):
+  - both maps side by side through `CompareView`'s `against` slot, Biomes or Height;
+  - "About N % of the map stays the same", with "This will look quite different." first below 50 %;
+  - what changes and what it replaces;
+  - **Open as a design** and **Keep my files**.
+- `MadeByDesign.tsx`: an unmatched World Type, or an element of its own folder, gets **Open in the World designer (nearest)**, or the sentence saying why it is not offered. `flow-world.ts` has `planNearestWorld`, `readNearestWorld` and `worldTypeOfElement`. `FlowWorldChange.nearest` is new.
+- Core: `commands.collapseIntoWorldDesign(design, removes, updates, { nearest })`. The command does the same; with `nearest` its undo label says "at the nearest preset". Core tests cover a nearest collapse with other files and its byte-for-byte undo.
+
+**Checks**
+- Library 1196 tests (11 new).
+- Core 251 (2 new).
+- App `test/world-designer` and the world flow tests: 141 tests, `flow-world.test.tsx` 22 (7 new):
+  - an edited Islands world is nearest Islands at 100 %;
+  - islands made twice as large are nearest the best-scoring preset;
+  - a hand-made Blank with sea level 70 is nearest Blank (70 %) on both targets, and undo restores it byte for byte;
+  - a vanilla-land world without the folder is picked from step 1;
+  - the banner and card go end to end, with every step asked of the worker;
+  - Keep my files, and the 50 % sentence;
+  - flat and own-Nether World Types are refused.
+- e2e `world-designer-path` 2 of 2.
+- A throwaway e2e (deleted) in the built app, on Coral Isles with its land noise edited: the card found Islands at 27 % in 1.2 s through the real workers, both maps drawn, no console errors, then opened the designer.
+- First paint 5,764,609 to 5,764,721 (+112 bytes: the core label). Renderer +29.5 kB (worker +12.7 kB, card chunk 8.8 kB). `pnpm lint` and `pnpm typecheck` clean.
+
+**Decisions**
+- The engine samples in the terrain worker, not in the recogniser's worker. A second copy of `@msm/terrain` in that worker would cost about 235 kB of renderer, most of D27's 0.3 MB for the whole batch. The recogniser's worker does every other step, the scores included; the main thread only passes answers on.
+- Without the Minecraft folder the stand-ins draw what a design of its own names. Only a world naming other Minecraft files falls back to step 1 alone. D22 says "a world on vanilla's settings cannot be drawn", and the stand-ins make the rest drawable.
+- A World Type without a Nether or End is offered: the design adds Minecraft's, and the card says so. A dimension of its own beside the three is refused, since the design would lose it.
+- Biomes the designer does not offer (a project's own biome) are left out of the list and named on the card. Sea, beach and river biomes come from the land.
+
+**Next**
+- `session/project-session.ts` `collapseIntoWorldDesign` should pass `change.nearest` to the core command, so the app's undo label says "at the nearest preset" (that file's owner).
+- Search words for the banner and card buttons (`OPEN_NEAREST_WORDS`, `NEAREST_CARD_WORDS`) belong in `words.ts` and the worldgen plugin's `search.ts` (B1035/B1043). Golden query: "open my hand-made world type in the world designer".
+- `docs/LIVE-VIEW-AUDIT.md`: the `msm:world_design` row gains "a World Type opened at the nearest preset: the card's two maps".

@@ -33,9 +33,13 @@ import {
 } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
 import { libraryStarters } from '@msm/plugin-library';
-import type { WorldElement, WorldRecognition } from '@msm/plugin-library/world-recognise';
+import type {
+  NearestRead,
+  WorldElement,
+  WorldRecognition,
+} from '@msm/plugin-library/world-recognise';
 import type { FlowWorldRequest } from './flow-world.worker';
-import { recogniseInWorker } from './flow-world-client';
+import { askNearest, recogniseInWorker } from './flow-world-client';
 import { handOffKinds } from './hand-off-files';
 import type { FlowWorldChange } from './host';
 
@@ -94,6 +98,46 @@ export async function findFlowWorlds(
     return [];
   }
 }
+const WORLD_PRESET_KIND = 'minecraft:worldgen/world_preset';
+
+/**
+ * The World Type an open element belongs to, for the nearest banner (B1038): a World Type itself,
+ * or an element of a World Type's own folder (`<id>/…`); `null` otherwise.
+ */
+export function worldTypeOfElement(
+  project: Project,
+  element: { readonly id: string; readonly kind: string },
+): string | null {
+  if (element.kind === WORLD_PRESET_KIND) return element.id;
+  for (const namespace of project.namespaces) {
+    for (const entry of namespace.elements) {
+      if (entry.kind === WORLD_PRESET_KIND && element.id.startsWith(`${entry.id}/`)) {
+        return entry.id;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Step 1 of the nearest preset (ADR 0139 D22; B1038) for the World Type `presetId`, read in the
+ * recogniser's worker: what can be read of it, or why it is not offered.
+ */
+export async function readNearestWorld(
+  project: Project,
+  presetId: string,
+  target: TargetFacts,
+): Promise<NearestRead> {
+  const answer = await askNearest({
+    op: 'read',
+    elements: worldElementsOf(project),
+    presetId,
+    target,
+    folders: [],
+  });
+  return answer.read;
+}
+
 /** The recognised world `element` is part of (one it replaces), or `null`. */
 export function flowWorldFor(
   worlds: readonly WorldRecognition[],
@@ -257,7 +301,68 @@ export function flowWorldCommand(change: FlowWorldChange, now?: () => string) {
     }),
     change.removes,
     change.updates,
+    change.nearest === true ? { nearest: true } : {},
   );
+}
+
+/** What {@link planNearestWorld} puts in place: the chosen preset's design for a World Type. */
+export interface NearestPlanInput {
+  /** The World Type's id (the design's). */
+  readonly presetId: string;
+  /** The design's data (the chosen candidate's). */
+  readonly design: Json;
+  /** The preset it starts from, in a sentence ("Blank", "Islands", ...). */
+  readonly title: string;
+  /** The elements it replaces (step 1's `replaces`). */
+  readonly replaces: readonly { readonly kind: string; readonly id: string }[];
+  /** The shared entries the design writes again (step 1's `shared`). */
+  readonly shared: WorldRecognition['shared'];
+}
+
+/**
+ * **Open in the World designer (nearest)** (B1038, ADR 0139 D22): the change that puts the chosen
+ * preset's design in place of a World Type the flows did not write. The user's consent on the
+ * card stands in place of {@link planFlowWorld}'s equal-bytes check: the design writes its own
+ * files. The shared entries are taken out as {@link planFlowWorld} does (the design writes them
+ * again); the change is tried on a scratch copy, and refused with a sentence if it cannot be made.
+ */
+export function planNearestWorld(project: Project, input: NearestPlanInput): FlowWorldPlan {
+  const design = {
+    id: input.presetId as ResourceLocation,
+    kind: WORLD_DESIGN_KIND,
+    data: structuredClone(input.design),
+    notes: `Opened in the World designer at the nearest preset, ${input.title}; it now writes the design's files. Change it in the World designer.`,
+  };
+  const removes: { id: ResourceLocation; kind: string }[] = input.replaces
+    .filter((entry) => findElement(project, entry.id, entry.kind) !== undefined)
+    .map((entry) => ({ id: entry.id as ResourceLocation, kind: entry.kind }));
+  const updates: { id: ResourceLocation; kind: string; data: Json }[] = [];
+  const tag = findElement(project, input.shared.tag.id, input.shared.tag.kind);
+  if (tag !== undefined) {
+    const data = tagWithout(tag.data, input.shared.tag.value);
+    if (data === null) removes.push({ id: tag.id, kind: tag.kind });
+    else if (stableStringify(data) !== stableStringify(tag.data)) {
+      updates.push({ id: tag.id, kind: tag.kind, data });
+    }
+  }
+  const lang = findElement(project, input.shared.lang.id, input.shared.lang.kind);
+  if (lang !== undefined) {
+    const data = langWithout(lang.data, input.shared.lang.key);
+    if (data === null) removes.push({ id: lang.id, kind: lang.kind });
+    else if (stableStringify(data) !== stableStringify(lang.data)) {
+      updates.push({ id: lang.id, kind: lang.kind, data });
+    }
+  }
+  const change: FlowWorldChange = { design, removes, updates, nearest: true };
+  try {
+    applyFlowWorld(project, change);
+  } catch (error) {
+    return {
+      ok: false,
+      reason: `${input.presetId} cannot be opened as a design: ${messageOf(error)}`,
+    };
+  }
+  return { ok: true, change };
 }
 
 /** `project` with `change` applied (a scratch copy; `project` is never changed). */

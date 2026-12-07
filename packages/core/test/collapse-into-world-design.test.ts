@@ -226,4 +226,46 @@ describe('commands.collapseIntoWorldDesign', () => {
       ),
     ).toThrow();
   });
+
+  it('opens a world at the nearest preset (B1038): other files, one undo step, its own label', async () => {
+    // A hand-made World Type: its land noise is not what the design writes (octaves 7, not 3).
+    const project = looseProject();
+    const land = project.namespaces[0]?.elements.find(
+      (element) => element.id === 'isles:sunny/noise/land',
+    );
+    if (land === undefined) throw new Error('no land');
+    land.data = { octaves: 7 };
+    const before = lowerProject(project, registry(), testTarget);
+    const saved = await savedBytes(project);
+    const stack = new CommandStack(project, { now: () => 0 });
+    const command = commands.collapseIntoWorldDesign(
+      design(),
+      REMOVES,
+      [{ id: 'minecraft:normal', kind: TAG.id, data: { values: ['isles:other'] } }],
+      { nearest: true },
+    );
+    expect(command.label).toBe('Open isles:sunny in the World designer at the nearest preset');
+    expect(command.id).toBe('core.collapse-into-world-design');
+    stack.execute(command);
+    const after = lowerProject(stack.state, registry(), testTarget);
+    expect(after.problems).toEqual([]);
+    // The design writes its own files: the land noise changes, as the card said it would.
+    const landOf = (files: readonly OutputFile[]) =>
+      files.find((file) => file.path.endsWith('/noise/sunny/noise/land.json'))?.contents;
+    expect(landOf(before.files)).toEqual({ octaves: 7 });
+    expect(landOf(after.files)).toEqual({ octaves: 3 });
+    expect(stack.undo()).toBe(true);
+    expect(stack.state).toEqual(project);
+    expect(await savedBytes(stack.state)).toEqual(saved);
+    expect(stack.undo()).toBe(false);
+  });
+
+  it('keeps the old label without the nearest option', () => {
+    expect(commands.collapseIntoWorldDesign(design(), REMOVES, []).label).toBe(
+      'Open isles:sunny in the World designer',
+    );
+    expect(commands.collapseIntoWorldDesign(design(), REMOVES, [], { nearest: false }).label).toBe(
+      'Open isles:sunny in the World designer',
+    );
+  });
 });

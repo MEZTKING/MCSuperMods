@@ -11,6 +11,14 @@
  * The old worlds are the five flows' starter projects as the `examples/` mirror held them before
  * B924 (`app/test/fixtures/world-flows-design/before/world-*`, on 26.3), and on 26.4 the same
  * flows' worlds made loose by Hand off's **Make them my own files** (`planMakeOwn`).
+ *
+ * B1038 (ADR 0139 D22): a World Type the recogniser does not match opens at the nearest preset.
+ * The search runs as the worker runs it (`answerNearest`, the target as plain data) and the engine
+ * in this thread (`@msm/terrain`, as the terrain worker runs it): an edited Islands world is
+ * nearest Islands, a hand-made world of Blank's land with another sea level nearest Blank; flat
+ * World Types and those with a Nether of their own are refused with a sentence; **Open as a
+ * design** is one undo step that puts the old elements back byte for byte; a world on
+ * Minecraft's own land without the Minecraft folder is picked from its settings alone.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -33,22 +41,27 @@ import { libraryStarters, WORLD_FLOW_IDS } from '@msm/plugin-library';
 import { recogniseWorld, worldFlowTable } from '@msm/plugin-library/world-recognise';
 import { lowerWorldDesign } from '@msm/plugin-worldgen';
 import { builtInTargets } from '@msm/targets';
+import { createTerrainWorld, sampleBiomes, sampleHeights, seedFromText } from '@msm/terrain';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { StructureStudioHostContext } from '../../src/renderer/src/studios/structures/host';
 import {
   findFlowWorlds,
   flowTitle,
+  flowWorldCommand,
   flowWorldFor,
   planFlowWorld,
+  planNearestWorld,
 } from '../../src/renderer/src/studios/world-designer/flow-world';
 import {
+  answerNearest,
   designLowering,
   recogniseFlowWorlds,
 } from '../../src/renderer/src/studios/world-designer/flow-world.worker';
 import {
   plainFacts,
   setFlowWorldSource,
+  setNearestSource,
 } from '../../src/renderer/src/studios/world-designer/flow-world-client';
 import {
   handOffKinds,
@@ -58,9 +71,19 @@ import {
   type FlowWorldChange,
   WorldDesignerHostContext,
 } from '../../src/renderer/src/studios/world-designer/host';
+import NearestWorldCard from '../../src/renderer/src/studios/world-designer/NearestWorldCard';
+import {
+  findNearestWorld,
+  MissingFilesError,
+  NEAREST_REGION,
+  type NearestResult,
+  type NearestSampler,
+  setNearestSampler,
+} from '../../src/renderer/src/studios/world-designer/nearest-world';
 import {
   FlowWorldBanner,
   OPEN_IN_DESIGNER_LABEL,
+  OPEN_NEAREST_LABEL,
 } from '../../src/renderer/src/studios/worldgen/MadeByDesign';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -215,11 +238,46 @@ async function oldWorld(flowId: string, targetId: string, from: string): Promise
 const asTheWorker = (request: Parameters<typeof recogniseFlowWorlds>[0]) =>
   recogniseFlowWorlds({ ...request, target: plainFacts(request.target) });
 
+/** The engine in this thread, as the terrain worker runs it (B1038's sampler). */
+const engineSampler: NearestSampler = {
+  async map(world, seed) {
+    const made = createTerrainWorld({
+      files: { vanilla: world.vanilla, project: world.project },
+      source: { preset: world.presetId, dimension: 'minecraft:overworld' },
+      seed: seedFromText(seed),
+      facts: world.facts,
+    });
+    const missing = made.unsupported().filter((part) => part.kind === 'file');
+    if (missing.length > 0) throw new MissingFilesError(missing.map((part) => part.type));
+    const grid = sampleBiomes(made, NEAREST_REGION);
+    return {
+      palette: grid.palette,
+      cells: grid.cells,
+      heights: sampleHeights(made, NEAREST_REGION, 'surface'),
+    };
+  },
+};
+
+/** The nearest requests answered as the worker answers them (the target as plain data). */
+let nearestAsked = 0;
+const nearestAsTheWorker = (request: Parameters<typeof answerNearest>[0]) => {
+  nearestAsked += 1;
+  return Promise.resolve(
+    answerNearest(structuredClone({ ...request, target: plainFacts(request.target) })),
+  );
+};
+
 beforeAll(() => {
   // The worker's table, built here as the worker builds it (from the target as plain data).
   setFlowWorldSource(asTheWorker);
+  setNearestSource(nearestAsTheWorker);
+  setNearestSampler(() => engineSampler);
 });
-afterAll(() => setFlowWorldSource(null));
+afterAll(() => {
+  setFlowWorldSource(null);
+  setNearestSource(null);
+  setNearestSampler(null);
+});
 afterEach(cleanup);
 
 describe('Open in the World designer', () => {
@@ -371,4 +429,337 @@ describe('Open in the World designer', () => {
     });
     expect(await findFlowWorlds(project, target)).toEqual([]);
   });
+});
+
+/** No Minecraft folder: the stand-ins draw what a design of its own names (B937). */
+const NO_FOLDER = { files: null, key: null, needsSetUp: true } as const;
+
+/**
+ * An edited Islands world: a noise of its own changed by hand, `noise` (`land`, whose lowest
+ * octave one lower makes the islands twice as large, or `detail`, whose second octave is
+ * softened).
+ */
+function editedIslands(noise: 'land' | 'detail' = 'detail'): Project {
+  const project = projectOf(join(BEFORE, 'world-islands'));
+  const element = elementsOf(project).find(
+    (entry) => entry.kind === 'minecraft:worldgen/noise' && entry.id.endsWith(`/noise/${noise}`),
+  ) as Element;
+  const data = element.data as Record<string, Json>;
+  element.data =
+    noise === 'land'
+      ? { ...data, base_octave: (data.base_octave as number) - 1 }
+      : { ...data, amplitude_modifiers: [1, 0.3] };
+  return project;
+}
+
+/** A hand-made world: Blank made loose, its sea level raised by hand and its name taken out. */
+async function handMade(target: Target): Promise<Project> {
+  const starter = libraryStarters.find((entry) => entry.id === 'world_designer');
+  if (starter === undefined) throw new Error('no world designer flow');
+  const bundle = (await starter.build({
+    namespace: 'msm_starter',
+    projectName: 'Demo',
+    target,
+    values: { world_name: 'Hand World', preset: 'blank' },
+  })) as ContentBundle;
+  const project = createEmptyProject('Demo', { targets: [target.id] });
+  project.namespaces.push({
+    name: 'msm_starter',
+    elements: bundle.elements.map((entry) =>
+      createElement({
+        id: entry.id as Element['id'],
+        kind: entry.kind,
+        data: entry.data,
+        now: NOW,
+      }),
+    ),
+    assets: [],
+  });
+  const design = elementsOf(project).find((entry) => entry.kind === 'msm:world_design') as Element;
+  const plan = await planMakeOwn(project, design, target);
+  if (!plan.ok) throw new Error(plan.reason);
+  const stack = new CommandStack(project);
+  stack.execute(
+    commands.expandWorldDesign(
+      design.id,
+      plan.elements.map((entry) =>
+        createElement({ id: entry.id, kind: entry.kind, data: entry.data, now: NOW }),
+      ),
+    ),
+  );
+  const out = structuredClone(stack.state) as Project;
+  for (const element of elementsOf(out)) {
+    if (element.kind === 'minecraft:worldgen/noise_settings') {
+      element.data = { ...(element.data as Record<string, Json>), sea_level: 70 };
+    }
+  }
+  return out;
+}
+
+const presetOf = (project: Project) =>
+  elementsOf(project).find((entry) => entry.kind === PRESET_KIND) as Element;
+
+/** Renders the banner with hosts that run a nearest change on a command stack. */
+function renderNearestBanner(project: Project, element: Element, target: Target) {
+  const stack = new CommandStack(project);
+  const opened: string[] = [];
+  const host = {
+    makeOwnFiles: vi.fn(),
+    openFlowWorld: (change: FlowWorldChange) => stack.execute(flowWorldCommand(change, NOW)),
+  };
+  const structureHost = {
+    replaceFromFile: vi.fn(),
+    exportStructures: vi.fn(),
+    openElement: (id: string) => opened.push(id),
+  };
+  render(
+    <StructureStudioHostContext.Provider value={structureHost}>
+      <WorldDesignerHostContext.Provider value={host}>
+        <FlowWorldBanner project={project} element={element} target={target} />
+      </WorldDesignerHostContext.Provider>
+    </StructureStudioHostContext.Provider>,
+  );
+  return { stack, opened };
+}
+
+describe('Open in the World designer (nearest) (B1038)', () => {
+  it('an edited flow world opens at its own preset, most of its map kept', async () => {
+    const target = targetOf('mc-26.3');
+    const project = editedIslands();
+    const result = await findNearestWorld({
+      project,
+      presetId: presetOf(project).id,
+      target,
+      vanilla: NO_FOLDER,
+      sampler: engineSampler,
+    });
+    if (!result.ok) throw new Error(result.refusal.reason);
+    expect(result.drawn).toBe(true);
+    expect(result.candidates[result.nearest]?.preset).toBe('islands');
+    expect(result.share ?? 0).toBeGreaterThan(0.5);
+    // Every candidate was drawn and scored; the nearest scored best.
+    for (const entry of result.candidates) {
+      expect(entry.share ?? 0).toBeLessThanOrEqual(result.share ?? 0);
+    }
+    expect(result.changes[0]).toBe('It starts from the Islands preset, on MCSuperMods land.');
+  }, 120_000);
+
+  it('islands made twice as large by hand: the nearest is the best-scoring preset, whichever it is', async () => {
+    const target = targetOf('mc-26.3');
+    const project = editedIslands('land');
+    const result = await findNearestWorld({
+      project,
+      presetId: presetOf(project).id,
+      target,
+      vanilla: NO_FOLDER,
+      sampler: engineSampler,
+    });
+    if (!result.ok) throw new Error(result.refusal.reason);
+    const best = Math.max(...result.candidates.map((entry) => entry.share ?? 0));
+    expect(result.share).toBe(best);
+    expect(result.candidates[result.nearest]?.share).toBe(best);
+    // Larger islands are not the Islands preset's any more: less of the map is kept.
+    expect(best).toBeLessThan(1);
+  }, 120_000);
+
+  it.each(['mc-26.3', 'mc-26.4'])(
+    'a hand-made world on %s opens at Blank with its sea level, as one undo step that restores it byte for byte',
+    async (targetId) => {
+      const target = targetOf(targetId);
+      const project = await handMade(target);
+      // The exact recogniser does not match it (its sea level was changed by hand).
+      expect(await findFlowWorlds(project, target)).toEqual([]);
+      const saved = await savedBytes(project);
+      const result = (await findNearestWorld({
+        project,
+        presetId: presetOf(project).id,
+        target,
+        vanilla: NO_FOLDER,
+        sampler: engineSampler,
+      })) as Extract<NearestResult, { ok: true }>;
+      expect(result.ok).toBe(true);
+      const chosen = result.candidates[result.nearest];
+      expect(chosen?.preset).toBe('blank');
+      expect((chosen?.design.land_and_sea as Record<string, Json> | undefined)?.sea_level).toBe(70);
+      expect(result.changes).toContain('The sea level stays at 70.');
+
+      const plan = planNearestWorld(project, {
+        presetId: result.reading.presetId,
+        design: chosen?.design ?? {},
+        title: chosen?.title ?? '',
+        replaces: result.replaces,
+        shared: result.shared,
+      });
+      if (!plan.ok) throw new Error(plan.reason);
+      expect(plan.change.nearest).toBe(true);
+      const stack = new CommandStack(project);
+      const command = flowWorldCommand(plan.change, NOW);
+      expect(command.label).toContain('at the nearest preset');
+      stack.execute(command);
+      const after = elementsOf(stack.state);
+      expect(after.filter((entry) => entry.kind === 'msm:world_design').map((e) => e.id)).toEqual([
+        result.reading.presetId,
+      ]);
+      for (const entry of result.replaces) {
+        expect(after.some((e) => e.id === entry.id && e.kind === entry.kind)).toBe(false);
+      }
+      // The project lowers cleanly as a design, and the design is the card's.
+      await filesOf(stack.state, target);
+      expect(stack.undo()).toBe(true);
+      expect(stableStringify(stack.state as unknown as Json)).toBe(
+        stableStringify(project as unknown as Json),
+      );
+      expect(await savedBytes(stack.state)).toEqual(saved);
+    },
+    120_000,
+  );
+
+  it("a world on Minecraft's land without the Minecraft folder is picked from its settings alone", async () => {
+    const target = targetOf('mc-26.3');
+    const project = editedIslands();
+    const preset = presetOf(project);
+    const data = structuredClone(preset.data) as {
+      dimensions: Record<string, Record<string, Json>>;
+    };
+    data.dimensions['minecraft:overworld'] = {
+      type: 'minecraft:overworld',
+      generator: {
+        type: 'minecraft:noise',
+        settings: 'minecraft:overworld',
+        biome_source: { type: 'minecraft:multi_noise', preset: 'minecraft:overworld' },
+      },
+    };
+    preset.data = data as unknown as Json;
+    const result = await findNearestWorld({
+      project,
+      presetId: preset.id,
+      target,
+      vanilla: NO_FOLDER,
+      sampler: engineSampler,
+    });
+    if (!result.ok) throw new Error(result.refusal.reason);
+    expect(result.drawn).toBe(false);
+    expect(result.share).toBe(null);
+    expect(result.candidates[result.nearest]?.preset).toBe('like-minecraft');
+    expect(result.why).toContain('need your Minecraft folder');
+  }, 60_000);
+
+  it('the banner offers the button on an unmatched World Type, and the card opens it as a design', async () => {
+    const target = targetOf('mc-26.3');
+    const project = editedIslands();
+    const saved = await savedBytes(project);
+    const asked = nearestAsked;
+    const { stack, opened } = renderNearestBanner(project, presetOf(project), target);
+    const banner = await screen.findByTestId('flow-world-nearest', {}, { timeout: 30_000 });
+    expect(banner.getAttribute('data-offered')).toBe('yes');
+    expect(screen.queryByTestId('flow-world')).toBe(null);
+    const button = screen.getByTestId('flow-world-nearest-open');
+    expect(button.textContent).toBe(OPEN_NEAREST_LABEL);
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    const card = await screen.findByTestId('nearest-world-card', {}, { timeout: 30_000 });
+    await waitFor(() => expect(card.getAttribute('data-state')).toBe('found'), {
+      timeout: 90_000,
+    });
+    // Every step was asked of the worker, none run here.
+    expect(nearestAsked - asked).toBeGreaterThanOrEqual(4);
+    expect(card.getAttribute('data-preset')).toBe('islands');
+    expect(screen.getByTestId('nearest-world-summary').textContent).toMatch(
+      /About \d+ % of the map stays the same\./,
+    );
+    expect(screen.getAllByTestId('terrain-compare-view')).toHaveLength(2);
+    expect(screen.getByTestId('nearest-world-changes').textContent).toContain('Islands preset');
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('nearest-world-open'));
+    });
+    expect(screen.queryByTestId('nearest-world-problem')).toBe(null);
+    expect(opened).toEqual([presetOf(project).id]);
+    expect(elementsOf(stack.state).some((entry) => entry.kind === 'msm:world_design')).toBe(true);
+    expect(stack.undo()).toBe(true);
+    expect(await savedBytes(stack.state)).toEqual(saved);
+  }, 150_000);
+
+  it('Keep my files changes nothing; below half the card says it will look quite different', async () => {
+    const target = targetOf('mc-26.3');
+    const project = editedIslands();
+    const onOpen = vi.fn();
+    const onKeep = vi.fn();
+    const found = await findNearestWorld({
+      project,
+      presetId: presetOf(project).id,
+      target,
+      vanilla: NO_FOLDER,
+      sampler: engineSampler,
+    });
+    if (!found.ok) throw new Error('refused');
+    const low: NearestResult = { ...found, share: 0.3 };
+    const idle = {
+      setWorld: () => new Promise(() => undefined),
+      dispose: vi.fn(),
+      cancel: vi.fn(),
+    };
+    render(
+      <NearestWorldCard
+        project={project}
+        presetId={presetOf(project).id}
+        target={target}
+        onOpen={onOpen}
+        onKeep={onKeep}
+        find={async () => low}
+        readVanilla={async () => null}
+        clients={{ old: idle as never, design: idle as never }}
+      />,
+    );
+    expect((await screen.findByTestId('nearest-world-different')).textContent).toBe(
+      'This will look quite different.',
+    );
+    expect(screen.getByTestId('nearest-world-summary').textContent).toContain(
+      'About 30 % of the map stays the same.',
+    );
+    fireEvent.click(screen.getByTestId('nearest-world-keep'));
+    expect(onKeep).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+  }, 120_000);
+
+  it('a flat World Type and one with a Nether of its own are refused with a sentence', async () => {
+    const target = targetOf('mc-26.3');
+    for (const [code, overworld, nether] of [
+      [
+        'flat',
+        {
+          type: 'minecraft:overworld',
+          generator: { type: 'minecraft:flat', settings: { layers: [] } },
+        },
+        undefined,
+      ],
+      [
+        'nether',
+        undefined,
+        {
+          type: 'minecraft:the_nether',
+          generator: {
+            type: 'minecraft:noise',
+            settings: 'msm_starter:my_nether',
+            biome_source: { type: 'minecraft:fixed', biome: 'minecraft:basalt_deltas' },
+          },
+        },
+      ],
+    ] as const) {
+      const project = editedIslands();
+      const preset = presetOf(project);
+      const data = structuredClone(preset.data) as { dimensions: Record<string, Json> };
+      if (overworld !== undefined)
+        data.dimensions['minecraft:overworld'] = overworld as unknown as Json;
+      if (nether !== undefined) data.dimensions['minecraft:the_nether'] = nether as unknown as Json;
+      preset.data = data as unknown as Json;
+      renderNearestBanner(project, preset, target);
+      const banner = await screen.findByTestId('flow-world-nearest', {}, { timeout: 30_000 });
+      expect(banner.getAttribute('data-offered')).toBe('no');
+      expect(banner.getAttribute('data-code')).toBe(code);
+      expect(banner.textContent).toContain('so it stays with its files');
+      expect(screen.queryByTestId('flow-world-nearest-open')).toBe(null);
+      cleanup();
+    }
+  }, 120_000);
 });

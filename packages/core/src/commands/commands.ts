@@ -654,9 +654,15 @@ export const commands = {
    * the project lowers to the same files afterwards. The design may take the id of an element it
    * replaces (its World Type does), since those are removed first.
    *
+   * B1038 (ADR 0139 D22): **Open in the World designer (nearest)** puts a design in the place of
+   * a World Type the flows did not write, at the nearest preset, with the user's consent on a card
+   * that shows what changes in place of the app's equal-bytes check; `options.nearest` says so in
+   * the undo step's label. What the command does is the same.
+   *
    * @param design - The design element to add.
    * @param removes - The elements to remove, by id and kind, each once.
    * @param updates - Shared elements that take new data, by id and kind (none also removed).
+   * @param options - `nearest`: the design is the nearest preset, not the same files (the label).
    * @throws Error If an id is named twice or `removes` is empty; `InvalidResourceLocationError`
    *   if an id is malformed (immediately).
    * @throws {@link ElementNotFoundError} On execute, if an element to remove or update does not
@@ -672,6 +678,7 @@ export const commands = {
       readonly kind: string;
       readonly data: Json;
     }[],
+    options: { readonly nearest?: boolean } = {},
   ): ProjectCommand {
     parseResourceLocation(design.id);
     if (removes.length === 0) {
@@ -694,7 +701,10 @@ export const commands = {
     }));
     return {
       id: 'core.collapse-into-world-design',
-      label: `Open ${design.id} in the World designer`,
+      label:
+        options.nearest === true
+          ? `Open ${design.id} in the World designer at the nearest preset`
+          : `Open ${design.id} in the World designer`,
       apply(draft) {
         const kindCheck = (element: Draft<Element>, kind: string) => {
           if (element.kind !== kind) {

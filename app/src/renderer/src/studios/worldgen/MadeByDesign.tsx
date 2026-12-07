@@ -10,13 +10,19 @@
  * matches, which puts one design in the elements' place (one undo step) and opens it. The
  * element form loads this module lazily, only for the worldgen kinds such a world has.
  *
+ * B1038 (ADR 0139 D22, reserve B935): a World Type the recogniser does not match (hand-made, a
+ * flow's files edited since, or brought in from a data pack) gets **Open in the World designer
+ * (nearest)** on its banner instead, which opens the card (`NearestWorldCard.tsx`, lazy) with both
+ * maps and what changes; flat and debug World Types and those with a Nether, End or dimension of
+ * their own get a sentence saying why they stay with their files.
+ *
  * @packageDocumentation
  */
 
 import type { Element, Project } from '@msm/core';
-import type { OutputFile, TargetFacts } from '@msm/plugin-api';
-import type { WorldRecognition } from '@msm/plugin-library/world-recognise';
-import { type KeyboardEvent, useEffect, useState } from 'react';
+import type { OutputFile, Target, TargetFacts } from '@msm/plugin-api';
+import type { NearestRead, WorldRecognition } from '@msm/plugin-library/world-recognise';
+import { type KeyboardEvent, lazy, Suspense, useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { useStructureStudioHost } from '../structures/host';
 import {
@@ -25,6 +31,8 @@ import {
   flowWorldFor,
   flowWorldName,
   planFlowWorld,
+  readNearestWorld,
+  worldTypeOfElement,
 } from '../world-designer/flow-world';
 import { useWorldDesignerHost } from '../world-designer/host';
 import { BUTTON_WORDS } from '../world-designer/words';
@@ -167,6 +175,25 @@ export interface FlowWorldBannerProps {
   readonly target: TargetFacts;
 }
 
+/** The nearest banner's button (B1038). */
+export const OPEN_NEAREST_LABEL = 'Open in the World designer (nearest)';
+
+/** Search words of the nearest banner's button (the findable rule; copies go in `words.ts`). */
+export const OPEN_NEAREST_WORDS: readonly string[] = [
+  'open in the world designer',
+  'nearest preset',
+  'my own world type',
+  'hand-made world',
+  'world type as a design',
+];
+
+/** The nearest banner's sentence for a World Type the flows did not write. */
+export function nearestSentence(name: string): string {
+  return `${name} was not made by Make a world, so it cannot open in the World designer exactly. It can open at the nearest preset: a card shows your map beside the design's and what changes before anything does.`;
+}
+
+const NearestWorldCard = lazy(() => import('../world-designer/NearestWorldCard'));
+
 /**
  * The banner of a world an old Make a world flow wrote: shown when the recogniser finds the
  * world the open element belongs to; nothing otherwise. **Open in the World designer** checks
@@ -197,7 +224,8 @@ export function FlowWorldBanner({ project, element, target }: FlowWorldBannerPro
 
   useEffect(() => setProblem(null), [id]);
 
-  if (world === null) return null;
+  if (world === null)
+    return <NearestWorldBanner project={project} element={element} target={target} />;
   const name = flowWorldName(world);
   const title = flowTitle(world.flowId);
 
@@ -246,6 +274,99 @@ export function FlowWorldBanner({ project, element, target }: FlowWorldBannerPro
           {problem}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The banner of a World Type the recogniser does not match (B1038): **Open in the World designer
+ * (nearest)** and its card, or the sentence why it is not offered. Step 1 is read in the
+ * recogniser's worker; nothing is shown until it answers, or when the open element belongs to
+ * no World Type.
+ */
+function NearestWorldBanner({ project, element, target }: FlowWorldBannerProps) {
+  const host = useWorldDesignerHost();
+  const studioHost = useStructureStudioHost();
+  const presetId = worldTypeOfElement(project, element);
+  const [read, setRead] = useState<NearestRead | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setRead(null);
+    setOpen(false);
+    if (presetId === null) return;
+    let live = true;
+    readNearestWorld(project, presetId, target).then(
+      (answer) => {
+        if (live) setRead(answer);
+      },
+      () => {
+        if (live) setRead(null);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [project, presetId, target]);
+
+  if (presetId === null || read === null) return null;
+  if (!read.ok) {
+    return (
+      <div
+        role="note"
+        className="rounded border border-border bg-panel p-2 text-sm"
+        data-testid="flow-world-nearest"
+        data-world={presetId}
+        data-offered="no"
+        data-code={read.refusal.code}
+      >
+        <p>{read.refusal.reason}</p>
+      </div>
+    );
+  }
+  return (
+    <div
+      role="note"
+      className="flex flex-col gap-2 rounded border border-border bg-panel p-2 text-sm"
+      data-testid="flow-world-nearest"
+      data-world={presetId}
+      data-offered="yes"
+    >
+      <p>{nearestSentence(read.reading.worldName)}</p>
+      <div className="flex">
+        <Button
+          data-testid="flow-world-nearest-open"
+          title={OPEN_NEAREST_WORDS.join(', ')}
+          aria-expanded={open}
+          disabled={open}
+          onClick={() => setOpen(true)}
+        >
+          {OPEN_NEAREST_LABEL}
+        </Button>
+      </div>
+      {open ? (
+        <Suspense
+          fallback={
+            <p role="status" className="text-muted">
+              Opening the card…
+            </p>
+          }
+        >
+          <NearestWorldCard
+            project={project}
+            presetId={presetId}
+            target={target as Target}
+            onKeep={() => setOpen(false)}
+            onOpen={(change) => {
+              if (host?.openFlowWorld === undefined) {
+                throw new Error('The World designer cannot be opened from here.');
+              }
+              host.openFlowWorld(change);
+              studioHost?.openElement(change.design.id);
+            }}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

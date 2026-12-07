@@ -34,6 +34,12 @@ export interface FlowWorldChange {
     readonly kind: string;
     readonly data: Json;
   }[];
+  /**
+   * True for **Open in the World designer (nearest)** (B1038, ADR 0139 D22): a World Type the
+   * flows did not write, opened at the nearest preset with the user's consent; the design does
+   * not write the same files.
+   */
+  readonly nearest?: boolean;
 }
 
 /** The host actions of the World designer. */

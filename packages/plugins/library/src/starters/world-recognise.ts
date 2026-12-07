@@ -702,3 +702,7 @@ export async function recogniseWorlds(
   }
   return out;
 }
+
+// World Types the flows did not write, at the nearest preset (ADR 0139 D22; B1038), through the
+// same subpath so the app's worker loads both from one place.
+export * from './world-nearest';
