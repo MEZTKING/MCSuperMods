@@ -20,7 +20,7 @@
  * target's version (skipped without it). The gate of D19 on the three base seeds: the per-chunk
  * carved share's mean within 25 % and 90th percentile within 40 % of the game's, the fill
  * agreement 85 % or more, the cell match reported; and the long-run ratio (the engine's mean
- * share over the game's at all ten seeds) between 0.75 and 1.33 (B1036's note). A miss is held at
+ * share over the game's at all ten seeds) between 0.85 and 1.18 (B1046). A miss is held at
  * its measured value in `CARVED_HELD` or `LONG_RUN_HELD` and reported for a recalibration brief.
  */
 
@@ -62,24 +62,20 @@ const TOP_FOUR_REPORTED: Readonly<Record<string, string>> = {
 const CARVED_HELD: Readonly<Record<string, { mean: number; p90: number; fill: number }>> = {};
 
 /**
- * Long-run ratios outside `LONG_RUN_BAND`, held at what B1041 measured (2026-12-07, rounded up to
- * two places), by target and dimension. Every overworld source meets D19's gate on the three base
- * seeds (the engine 0 to 22 % over the game's mean) but carves about 1.40 to 1.44 times the game's
- * mean over all ten: the base seeds carve more than the game's long run does (0.737 % against
- * 0.716 % a chunk for `overworld_plains`), and the engine more than the game at seven of the ten.
- * Reported to the orchestrator for a recalibration brief (B1036's note), not changed here.
+ * Long-run ratios outside `LONG_RUN_BAND`, held at what B1046 measured (2026-12-07, rounded down to
+ * two places), by target and dimension. B1046 fitted the carvers on the seven long-run seeds that
+ * are not the gate's, which brought every other source to 0.88 to 1.00; these two stay under:
+ * - `floating_islands_plains` (0.815 on both): the engine carves about 0.72 of the game at the
+ *   seven fit seeds under every walk length, ease and stream tried, against 0.9 to 1.1 for the
+ *   other overworld sources; what the islands' carving does differently is not yet known;
+ * - `nether_wastes` on the newer target (0.847; 0.874 on the default from the same engine
+ *   cells): its game carves 3 % more at the same seeds, and a longer ease (`START_EASE`) that lifts
+ *   it would push the Nether designs with The roof past D19's gate on the three seeds.
  */
 const LONG_RUN_HELD: Readonly<Record<string, { low: number; high: number }>> = {
-  'mc-26.3 worldgen_vanilla:amplified_meadow': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.3 worldgen_vanilla:large_biomes_forest': { low: 0.75, high: 1.4 }, // msm-allow-version
-  'mc-26.3 worldgen_vanilla:overworld_checker': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.3 worldgen_vanilla:overworld_climate': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.3 worldgen_vanilla:overworld_plains': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.4 worldgen_vanilla:amplified_meadow': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.4 worldgen_vanilla:large_biomes_forest': { low: 0.75, high: 1.4 }, // msm-allow-version
-  'mc-26.4 worldgen_vanilla:overworld_checker': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.4 worldgen_vanilla:overworld_climate': { low: 0.75, high: 1.44 }, // msm-allow-version
-  'mc-26.4 worldgen_vanilla:overworld_plains': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.3 worldgen_vanilla:floating_islands_plains': { low: 0.81, high: 1.18 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:floating_islands_plains': { low: 0.81, high: 1.18 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:nether_wastes': { low: 0.84, high: 1.18 }, // msm-allow-version
 };
 
 const expectations = readExpectations();

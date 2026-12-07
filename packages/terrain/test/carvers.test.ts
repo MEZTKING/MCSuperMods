@@ -8,6 +8,8 @@
  *   (air above the sea, water or lava below as the aquifer says, lava below the lava line);
  * - the source chunk's biome decides, so carving reaches a few chunks into a biome without
  *   carvers and no farther than the source radius;
+ * - a cave's `start_vertical_radius_multiplier` lifts its start (room and the first part of each
+ *   tunnel, B1046): above 1 it carves more cells, at 1 (or absent) the same as before;
  * - a carver type it does not draw, a missing carver file and an unknown biome list are named in
  *   the notes, and every carving request carries the "about right" note.
  */
@@ -20,7 +22,13 @@ import {
   sampleSlice,
   type TerrainWorld,
 } from '../src/api';
-import { CANYON_STEPS, CARVED_ABOUT_RIGHT, CARVER_TYPES, SOURCE_RADIUS } from '../src/carvers';
+import {
+  CANYON_STEPS,
+  CARVED_ABOUT_RIGHT,
+  CARVER_TYPES,
+  SOURCE_RADIUS,
+  START_EASE,
+} from '../src/carvers';
 import { carvedCells } from '../src/columns';
 import type { EngineWorld } from '../src/world';
 import { hills, hillsFiles, input } from './fixture';
@@ -216,6 +224,33 @@ describe('carvers (B1036)', () => {
     expect(a.size).toBeGreaterThan(0);
     const other = cells(world(carving(), 8n), 1, 1);
     expect([...other]).not.toEqual([...a]);
+  });
+
+  it("eases each tunnel from the cave's start multiplier (B1046)", () => {
+    expect(START_EASE).toBeGreaterThan(0);
+    expect(START_EASE).toBeLessThanOrEqual(1);
+    const withStart = (start: number | undefined) =>
+      world(
+        carving(undefined, {
+          'worldgen/carver': {
+            'msm:cave': {
+              ...CAVE,
+              ...(start === undefined ? {} : { start_vertical_radius_multiplier: start }),
+            },
+            'msm:canyon': { ...CANYON, probability: 0 },
+          },
+        }),
+      );
+    const count = (w: TerrainWorld) => {
+      let n = 0;
+      for (let cx = 0; cx < 3; cx += 1)
+        for (let cz = 0; cz < 3; cz += 1) n += cells(w, cx, cz).size;
+      return n;
+    };
+    const plain = count(withStart(undefined));
+    expect(plain).toBeGreaterThan(0);
+    expect(count(withStart(1))).toBe(plain);
+    expect(count(withStart(3))).toBeGreaterThan(plain);
   });
 
   it("follows the source chunk's biome, within the source radius", () => {

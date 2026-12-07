@@ -315,12 +315,13 @@ export function pct(r: number): string {
 export const CARVED_GATE = { mean: 0.25, p90: 0.4, fill: 0.85 } as const;
 
 /**
- * The band the engine's long-run carved share must keep to the game's (B1036's note): the
- * engine's mean over every long-run seed against the game's, between 0.75 and 1.33 times. A
- * source outside it is reported for a recalibration brief, never fixed here (the engine is not
- * this fixture's to change).
+ * The band the engine's long-run carved share must keep to the game's: the engine's mean over
+ * every long-run seed against the game's, between 0.85 and 1.18 times (B1046, tightened from
+ * B1036's 0.75 to 1.33 once the carvers were fitted on the long-run seeds). A source outside it is
+ * held at its reading with a reason and reported for a recalibration brief, never fixed here (the
+ * engine is not this fixture's to change).
  */
-export const LONG_RUN_BAND = { low: 0.75, high: 1.33 } as const;
+export const LONG_RUN_BAND = { low: 0.85, high: 1.18 } as const;
 
 /** One chunk the game measured: its carved count and, for a few, its carved cells as runs. */
 export interface CarvedReading {

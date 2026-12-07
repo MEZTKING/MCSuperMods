@@ -34,7 +34,7 @@
  * and must move by 10 % or more. Carved cells (`carve` on, the views' own carving path) are scored
  * for every terrain and Nether design at D19's gate (`parity-fixture.ts`): the mean within 25 %, the
  * 90th percentile within 40 %, the fill agreement 85 %, the cell match reported; Blank and caves
- * many also at ten seeds, their long-run ratio between 0.75 and 1.33 (B1036's note). Misses are held
+ * many also at ten seeds, their long-run ratio between 0.85 and 1.18 (B1046). Misses are held
  * in `CARVED_HELD` and `LONG_RUN_HELD` and reported. With `DESIGN_PARITY=1` the designs of
  * `BELOW_FLOOR` are also scored with the engine's carvers against the game's carved columns.
  */
@@ -106,34 +106,23 @@ const BELOW_FLOOR: Readonly<
 const READ_WITH_CACHE: ReadonlySet<string> = new Set<string>([]);
 
 /**
- * The designs whose carved cells miss D19's gate (B1041), by target and design, each held at what B1041 measured (the
- * mean's and the 90th percentile's distance from the game's, the fill agreement), rounded so that
- * a change for the worse still fails; reported to the orchestrator for a recalibration brief, not
- * fixed here (the engine is product code).
+ * The designs whose carved cells miss D19's gate, by target and design, each held at its reading
+ * (the mean's and the 90th percentile's distance from the game's, the fill agreement), rounded so
+ * that a change for the worse still fails, with its reason. Empty since B1046: the carvers fitted
+ * on the long-run seeds bring the Nether with The roof at 96, 256 or 320 (B1041's 30 to 46 % over)
+ * to 9 to 19 % over the game's mean on the three seeds, How tall to 13 % and How open 0.25 on the
+ * newer target to 12 %. No cause of their own was found for the roof's misses (B1046): the game
+ * carves the same caves at the moved heights, its top limit is the engine's (`height - 8`), and the
+ * engine's response to a moved roof is within the game's own spread over three seeds.
  */
-const CARVED_HELD: Readonly<Record<string, { mean: number; p90: number; fill: number }>> = {
-  // MCSuperMods Nether with The roof at 96, 256 or 320 (the base is 128): the engine carves 30 to
-  // 46 % more than the game over the three seeds.
-  'mc-26.3 a wdp:nether_roof': { mean: 0.458, p90: 0.626, fill: 0.85 }, // msm-allow-version
-  'mc-26.3 b wdp:nether_roof': { mean: 0.299, p90: 0.4, fill: 0.85 }, // msm-allow-version
-  'mc-26.3 b wdp:nether_tall': { mean: 0.351, p90: 0.477, fill: 0.85 }, // msm-allow-version
-  'mc-26.4 a wdp:nether_roof': { mean: 0.338, p90: 0.476, fill: 0.85 }, // msm-allow-version
-  'mc-26.4 b wdp:nether_roof': { mean: 0.299, p90: 0.4, fill: 0.85 }, // msm-allow-version
-  'mc-26.4 b wdp:nether_tall': { mean: 0.351, p90: 0.477, fill: 0.85 }, // msm-allow-version
-  // How open 0.25: the game's 90th percentile is 2.80 % on the newer target, 1.88 % on the default.
-  'mc-26.4 b wdp:nether_open': { mean: 0.25, p90: 0.413, fill: 0.85 }, // msm-allow-version
-};
+const CARVED_HELD: Readonly<Record<string, { mean: number; p90: number; fill: number }>> = {};
 
 /**
  * The long-run carved ratios (the engine's mean share over the game's, every long-run seed)
- * outside `LONG_RUN_BAND`, by target and design, each held at what B1041 measured.
+ * outside `LONG_RUN_BAND`, by target and design, each held at its reading with its reason. Empty
+ * since B1046 (Blank 1.08, caves many 1.05 on both targets; B1041 had Blank at 1.46).
  */
-const LONG_RUN_HELD: Readonly<Record<string, { low: number; high: number }>> = {
-  // Blank: 0 to 15 % over the game on the three seeds, 1.458 times its mean over all ten (as the
-  // vanilla test dimensions of fixtures/worldgen-parity, 1.40 to 1.44): a recalibration brief.
-  'mc-26.3 a wdp:world': { low: 0.75, high: 1.46 }, // msm-allow-version
-  'mc-26.4 a wdp:world': { low: 0.75, high: 1.46 }, // msm-allow-version
-};
+const LONG_RUN_HELD: Readonly<Record<string, { low: number; high: number }>> = {};
 
 /** Whether a target's readings predate B936: Blank's surface heights differ between the groups. */
 function readCachedBlank(e: Expectations): boolean {

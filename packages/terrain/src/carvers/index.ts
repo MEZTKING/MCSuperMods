@@ -28,7 +28,7 @@ import { type CarverConfig, carverType, readCarver } from './config';
 import { SOURCE_RADIUS, SPHERE, walkSource } from './walk';
 
 export { CARVER_TYPES } from './config';
-export { CANYON_STEPS, CAVE_STEPS, SOURCE_RADIUS } from './walk';
+export { CANYON_STEPS, CAVE_STEPS, SOURCE_RADIUS, START_EASE } from './walk';
 
 /** The note every carving request carries (labelled as the features' note is, ADR 0119 D6). */
 export const CARVED_ABOUT_RIGHT: Unsupported = Object.freeze({
