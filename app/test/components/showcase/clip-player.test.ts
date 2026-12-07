@@ -8,21 +8,21 @@ import { SCRIPT_API } from '@msm/plugin-scripting';
 import { type CompiledScript, inProcessRunner, type ScriptModuleFn } from '@msm/sim';
 import ts from 'typescript';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ShowcaseClip } from '../../../src/renderer/src/showcase/clip';
+import type { PlayableClip } from '../../../src/renderer/src/showcase/clip';
 import {
   ClipPlayer,
   MAX_TICKS_PER_FRAME,
   SCRIPT_WAIT_MS,
   TICK_MS,
 } from '../../../src/renderer/src/showcase/clip-player';
-import { SHOWCASES } from '../../../src/renderer/src/showcase/showcases';
+import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import type {
   TranspileOutcome,
   TryItScripts,
 } from '../../../src/renderer/src/tryit/session-source';
 import { filesOf, TARGETS } from './showcase-fixture';
 
-const woodSet = SHOWCASES[0] as ShowcaseClip;
+const woodSet = SHOWCASE_CLIPS[0] as PlayableClip;
 const players: ClipPlayer[] = [];
 
 afterEach(() => {
@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 async function playerFor(
-  clip: ShowcaseClip,
+  clip: PlayableClip,
   targetIndex = 0,
   scripts?: TryItScripts,
 ): Promise<ClipPlayer> {
@@ -73,7 +73,7 @@ describe('clip 1, a set of wood', () => {
   }
 
   it('reports a step that does not give what the clip expects', async () => {
-    const clip: ShowcaseClip = {
+    const clip: PlayableClip = {
       ...woodSet,
       steps: [
         ...woodSet.steps,
@@ -143,7 +143,7 @@ describe('clip 1, a set of wood', () => {
 });
 
 describe('mobs and vehicles by order', () => {
-  const pet: ShowcaseClip = {
+  const pet: PlayableClip = {
     ...woodSet,
     id: 'pet-test',
     exampleId: 'example_msm_tameable_pet',
@@ -183,7 +183,7 @@ describe('mobs and vehicles by order', () => {
   });
 
   it('drives the first vehicle with a held move and rides with the driver camera', async () => {
-    const clip: ShowcaseClip = {
+    const clip: PlayableClip = {
       ...woodSet,
       id: 'vehicle-test',
       exampleId: 'example_msm_vehicle',
@@ -237,7 +237,7 @@ describe('scripts', () => {
     }).outputText,
   });
 
-  const rules: ShowcaseClip = {
+  const rules: PlayableClip = {
     ...woodSet,
     id: 'rules-test',
     exampleId: 'example_msm_rules',

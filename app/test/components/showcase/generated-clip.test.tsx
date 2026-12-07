@@ -12,14 +12,14 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
 import { ClipView } from '../../../src/renderer/src/showcase/ClipView';
-import type { ShowcaseClip } from '../../../src/renderer/src/showcase/clip';
+import type { PlayableClip } from '../../../src/renderer/src/showcase/clip';
 import {
   ClipPlayer,
   exampleTerrainFiles,
   showcaseTerrainClient,
   TICK_MS,
 } from '../../../src/renderer/src/showcase/clip-player';
-import { SHOWCASES } from '../../../src/renderer/src/showcase/showcases';
+import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import { clearStills, stillKey } from '../../../src/renderer/src/showcase/still-cache';
 import type { TryItSceneProps } from '../../../src/renderer/src/tryit/render/TryItScene';
 import type { LocalWorker } from '../terrain/fake-engine';
@@ -54,7 +54,7 @@ vi.mock('../../../src/renderer/src/tryit/render/TryItScene', () => ({
   },
 }));
 
-const islands = SHOWCASES.find((clip) => clip.id === 'world-islands') as ShowcaseClip;
+const islands = SHOWCASE_CLIPS.find((clip) => clip.id === 'world-islands') as PlayableClip;
 const target = TARGETS[0] as NonNullable<(typeof TARGETS)[0]>;
 const players: ClipPlayer[] = [];
 
@@ -72,7 +72,7 @@ async function runWorker(done: () => boolean, rounds = 400): Promise<void> {
   }
 }
 
-async function playerFor(clip: ShowcaseClip): Promise<ClipPlayer> {
+async function playerFor(clip: PlayableClip): Promise<ClipPlayer> {
   const player = new ClipPlayer({ clip, example: await filesOf(clip.exampleId, target) });
   players.push(player);
   return player;
@@ -148,8 +148,8 @@ describe('a clip on a generated ground', () => {
   }, 30_000);
 
   it('never plays a ground that cannot be made, and says why', async () => {
-    const ground = islands.ground as Extract<ShowcaseClip['ground'], { kind: 'generated' }>;
-    const lost: ShowcaseClip = {
+    const ground = islands.ground as Extract<PlayableClip['ground'], { kind: 'generated' }>;
+    const lost: PlayableClip = {
       ...islands,
       id: 'lost',
       ground: { ...ground, preset: './no_such_world' },

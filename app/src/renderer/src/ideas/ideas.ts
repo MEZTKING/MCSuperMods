@@ -30,8 +30,8 @@ import { imageDataUrl } from '../components/texture-editor/png-canvas';
 import {
   type ClipBlock,
   type ClipStep,
+  type PlayableClip,
   SHOWCASE_NAMESPACE,
-  type ShowcaseClip,
 } from '../showcase/clip';
 import { CANVAS_CODEC, composeStill, firstFrame, type StillCodec } from '../showcase/drawn-still';
 import { rollSurprise, type SurpriseMod, usableLeads } from '../surprise/surprise';
@@ -61,7 +61,7 @@ export interface Idea extends IdeaSpec {
   /** The things' bundles as one (namespace `showcase`), for the clip. */
   readonly bundle: ContentBundle;
   /** The clip, or `null` when the idea has no block or spawn egg to show. */
-  readonly clip: ShowcaseClip | null;
+  readonly clip: PlayableClip | null;
   /** The bundle as an example, for the Showcase's clip player. */
   readonly example: ExampleProject;
 }
@@ -173,7 +173,7 @@ const local = (id: string): string =>
  * short pillars in a row, one hatched from its spawn egg wanders in front, and the camera turns
  * slowly round them. `null` when it has neither a plain block nor a spawn egg.
  */
-export function ideaClip(spec: IdeaSpec, name: string, bundle: ContentBundle): ShowcaseClip | null {
+export function ideaClip(spec: IdeaSpec, name: string, bundle: ContentBundle): PlayableClip | null {
   const blocks = bundle.elements
     .filter(
       (entry) =>

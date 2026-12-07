@@ -21,11 +21,12 @@ import { imageDataUrl } from '../components/texture-editor/png-canvas';
 import { TerrainClient } from '../terrain/client';
 import type { CameraPose } from '../tryit/render/camera';
 import { cameraAt } from './camera-path';
-import type { ShowcaseClip } from './clip';
+import type { PlayableClip, ShowcaseClip } from './clip';
 import { ClipPlayer } from './clip-player';
 import { CANVAS_CODEC, type StillCodec, type StillSize } from './drawn-still';
 import { type ExampleFilesDeps, exampleFiles } from './example-files';
 import { drawLand } from './land-picture';
+import { playable } from './scripts';
 
 /** How long a still waits for its land before giving up. */
 export const LAND_STILL_WAIT_MS = 60_000;
@@ -52,7 +53,7 @@ export function clearLandStills(): void {
 }
 
 /** The camera of `clip` at its `stillAt` (its keys; the player's camera otherwise). */
-export function stillPose(clip: ShowcaseClip, player: ClipPlayer): CameraPose {
+export function stillPose(clip: PlayableClip, player: ClipPlayer): CameraPose {
   const camera = clip.camera;
   if (camera.type === 'keys' || camera.type === 'follow') {
     if (camera.keys.length > 0) return cameraAt(camera.keys, clip.stillAt);
@@ -100,11 +101,12 @@ export function landStill(
 }
 
 async function makeLandStill(
-  clip: ShowcaseClip,
+  line: ShowcaseClip,
   example: ExampleProject,
   target: Target,
   options: LandStillOptions,
 ): Promise<string> {
+  const clip = playable(line);
   if (clip.ground.kind !== 'generated') throw new Error('This card is not a world.');
   const files = await exampleFiles(example, target, options.deps);
   const player = new ClipPlayer({

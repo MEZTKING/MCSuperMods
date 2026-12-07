@@ -257,7 +257,7 @@ export function ShowcaseGallery(props: ShowcaseGalleryProps) {
       drawnStill(example, target, codec, size).then(keep(setDrawn, clip.id), () => {
         // No pictures: the card keeps its plain ground.
       });
-      if (clip.ground.kind !== 'generated' || makeLand === null) continue;
+      if (clip.world !== true || makeLand === null) continue;
       makeLand(clip, example, target, {
         deps: { registry, plugins },
         size,

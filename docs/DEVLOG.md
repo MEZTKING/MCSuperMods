@@ -16465,3 +16465,20 @@ Next: none.
 
 **Next**
 - Start wave V0: B1030, B1031, B1038. Fold B1030's report into ADR 0139 Part 2 and the plan before V1.
+
+## 2026-12-07 — executor — B1031 first paint room: the clips' scripts out of the first paint
+
+**What**
+- Every Showcase and gallery clip is split into an index line and a script. `showcase/clip.ts`: `ShowcaseClip` is now the index line (id, title, sentence, example, **Make this**, and `world` for a clip on a generated ground); `ClipScript` is the script (ground, player, set-up, spawns, steps, camera, captions, still tick, length) and `PlayableClip` the two together; `validateClip` takes a `PlayableClip` and also checks that `world` says true exactly when the ground is generated.
+- `showcase/showcases.ts` keeps `SHOWCASES` (thirteen index lines), `showcasesFor` and `showcaseModName`, as `App.tsx` imports them; `showcase/flow-clips.ts` keeps `FLOW_CARDS` (each card's clip an index line, `flow-<flowId>` or a reused showcase line). The scripts moved unchanged to the new `showcase/scripts/` (`showcase-scripts.ts`, `flow-scripts.ts`; `index.ts` with `clipScript`, `playable`, `SHOWCASE_CLIPS` and `flowClips`), imported only by `ClipView.tsx` and `land-still.ts`, both lazy. `ClipView` and `landStill` take an index line and join its script with `playable` (a whole clip, such as More ideas', is played as it is); `ShowcaseGallery` reads `world` for the land stills. `clip-player.ts` and `ideas/ideas.ts` take `PlayableClip` (type names only).
+- Tests: the showcase tests read the scripts through `scripts/` (`SHOWCASE_CLIPS`, `flowClips`); the new `app/test/components/showcase/clip-scripts.test.ts` checks every line has its script and every script a card, the lines carry no script, `playable`, that only `ClipView.tsx` and `land-still.ts` import `showcase/scripts/`, and that no clip changed (each clip's hash, keys sorted and `world` left out, pinned from the code before the split; the whole canonical dump of all 44 clips was also compared byte for byte before and after).
+
+**Checks:** first paint from an empty `app/out`: 5,764,609 bytes before (121 files), 5,743,169 after (122 files): 21,440 bytes less, 23,999 under the stop line 5,767,168. The new lazy chunk `scripts-*.js` is 30,566 bytes; Rollup also gave `showcases.ts` its own first-paint chunk (2,790 bytes, shared by the index and the scripts chunk). Renderer total 21,473,786 bytes (646 fewer). App tests: `test/components/showcase` 19 files, 227 tests; gamehub, home, search components, redstone and the related files 47 files, 967 tests; `test/search` and `world-flows-design.test.ts` 16 files, 140 tests. e2e under `xvfb-run -a`: `showcase-path` 3 of 3, `home-gallery-path`, `home-ideas-path` and `search-path` 5 of 5. `pnpm lint` and `pnpm typecheck` clean.
+
+**Decisions**
+- `ShowcaseClip` keeps its name as the index line, since `App.tsx` (not touched) types its card handlers with it; the full clip got the new name `PlayableClip`.
+- The scripts are joined synchronously inside the lazy chunks, so no card waits for an extra load; `playable` keeps one joined clip per line (a `WeakMap`), so `ClipView`'s effects do not rebuild.
+
+**Next**
+- The first-paint ceiling for World designer part 2 (ADR 0139 D27) is 5,743,169 bytes: a later brief adds at most 500 bytes; the batch ends at or below 5,744,169.
+- `app/CLAUDE.md`'s showcase line and figures (first paint 5,764,575) could name `scripts/` and the new figure (the orchestrator's file).

@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RgbaImage } from '../../../src/renderer/src/components/texture-editor/pixels';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
 import { ClipView } from '../../../src/renderer/src/showcase/ClipView';
-import type { ShowcaseClip } from '../../../src/renderer/src/showcase/clip';
+import type { PlayableClip } from '../../../src/renderer/src/showcase/clip';
 import { SHOWCASE_NAMESPACE } from '../../../src/renderer/src/showcase/clip';
 import { TICK_MS } from '../../../src/renderer/src/showcase/clip-player';
 import {
@@ -32,7 +32,7 @@ import {
   type LandStillMaker,
   ShowcaseGallery,
 } from '../../../src/renderer/src/showcase/ShowcaseGallery';
-import { SHOWCASES } from '../../../src/renderer/src/showcase/showcases';
+import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import { clearStills, stillKey } from '../../../src/renderer/src/showcase/still-cache';
 import { encodeRgbaPng } from '../../../src/renderer/src/tryit/render/fallback-colours';
 import type { TryItSceneProps } from '../../../src/renderer/src/tryit/render/TryItScene';
@@ -67,7 +67,7 @@ vi.mock('../../../src/renderer/src/tryit/render/TryItScene', () => ({
   },
 }));
 
-const WORLD_CARDS = SHOWCASES.filter((clip) => clip.ground.kind === 'generated');
+const WORLD_CARDS = SHOWCASE_CLIPS.filter((clip) => clip.ground.kind === 'generated');
 const target = TARGETS[0] as NonNullable<(typeof TARGETS)[0]>;
 const deps = { registry: theRegistry(), plugins: builtInPlugins };
 
@@ -180,7 +180,7 @@ describe('a world card’s land still', () => {
   );
 
   it('is made once per clip, target and size', async () => {
-    const clip = WORLD_CARDS[0] as ShowcaseClip;
+    const clip = WORLD_CARDS[0] as PlayableClip;
     const codec = keepingCodec();
     const options = { deps, size: { width: 32, height: 18 }, codec };
     const first = landStill(clip, exampleById(clip.exampleId), target, options);
@@ -190,9 +190,9 @@ describe('a world card’s land still', () => {
   }, 60_000);
 
   it('rejects, and is not kept, when the land cannot be made', async () => {
-    const clip = WORLD_CARDS[0] as ShowcaseClip;
-    const ground = clip.ground as Extract<ShowcaseClip['ground'], { kind: 'generated' }>;
-    const lost: ShowcaseClip = { ...clip, id: 'lost', ground: { ...ground, preset: './nowhere' } };
+    const clip = WORLD_CARDS[0] as PlayableClip;
+    const ground = clip.ground as Extract<PlayableClip['ground'], { kind: 'generated' }>;
+    const lost: PlayableClip = { ...clip, id: 'lost', ground: { ...ground, preset: './nowhere' } };
     const options = { deps, size: { width: 32, height: 18 }, codec: keepingCodec() };
     const made = landStill(lost, exampleById(clip.exampleId), target, options);
     await expect(settle(made)).rejects.toThrow(/could not be made/);
@@ -260,9 +260,9 @@ describe('the gallery’s world cards', () => {
 
 describe('a live world clip whose land cannot be made', () => {
   it('keeps the still over the picture and says so', async () => {
-    const islands = WORLD_CARDS[0] as ShowcaseClip;
-    const ground = islands.ground as Extract<ShowcaseClip['ground'], { kind: 'generated' }>;
-    const lost: ShowcaseClip = {
+    const islands = WORLD_CARDS[0] as PlayableClip;
+    const ground = islands.ground as Extract<PlayableClip['ground'], { kind: 'generated' }>;
+    const lost: PlayableClip = {
       ...islands,
       id: 'lost',
       ground: { ...ground, preset: './nowhere' },

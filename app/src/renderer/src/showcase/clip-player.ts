@@ -53,7 +53,7 @@ import {
   type ClipPoint,
   clipId,
   clipIdOf,
-  type ShowcaseClip,
+  type PlayableClip,
 } from './clip';
 import type { ExampleFiles } from './example-files';
 
@@ -70,7 +70,7 @@ const FOLLOW_LOOK_HEIGHT = 0.6;
 
 /** Options of {@link ClipPlayer}. */
 export interface ClipPlayerOptions {
-  readonly clip: ShowcaseClip;
+  readonly clip: PlayableClip;
   readonly example: ExampleFiles;
   /** Runs the example's scripts; without it scripts are said to run only in the game. */
   readonly scripts?: TryItScripts;
@@ -108,7 +108,7 @@ interface PendingLine {
 
 /** A clip playing in its own Try it area. */
 export class ClipPlayer {
-  readonly clip: ShowcaseClip;
+  readonly clip: PlayableClip;
   readonly area: TryItArea;
   private tickNow = 0;
   private loopCount = 0;
@@ -676,7 +676,7 @@ function groundLink(example: ExampleFiles, client: GroundTerrainLink['client']):
   };
 }
 
-function groundOf(clip: ShowcaseClip): GroundBlocks | undefined {
+function groundOf(clip: PlayableClip): GroundBlocks | undefined {
   switch (clip.ground.kind) {
     case 'grid':
     case 'generated':

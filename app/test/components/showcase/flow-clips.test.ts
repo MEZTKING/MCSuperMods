@@ -22,7 +22,8 @@ import ts from 'typescript';
 import { afterEach, describe, expect, it } from 'vitest';
 import { validateClip } from '../../../src/renderer/src/showcase/clip';
 import { ClipPlayer } from '../../../src/renderer/src/showcase/clip-player';
-import { FLOW_CARDS, flowClips } from '../../../src/renderer/src/showcase/flow-clips';
+import { FLOW_CARDS } from '../../../src/renderer/src/showcase/flow-clips';
+import { flowClips } from '../../../src/renderer/src/showcase/scripts';
 import {
   boxInFrustum,
   type CameraPose,

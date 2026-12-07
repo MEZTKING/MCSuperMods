@@ -35,11 +35,12 @@ import type { VanillaAssetReader } from '../preview/model-chain';
 import { fluidLooks } from '../tryit/fluids/fluid-pass';
 import { TryItScene } from '../tryit/render/TryItScene';
 import type { TranspileOutcome, TryItScripts } from '../tryit/session-source';
-import type { ShowcaseClip } from './clip';
+import type { PlayableClip, ShowcaseClip } from './clip';
 import { ClipPlayer, ClipSharpness } from './clip-player';
 import { MAX_PIXEL_RATIO } from './drawn-still';
 import { type ExampleFiles, type ExampleFilesDeps, exampleFiles } from './example-files';
 import { LAND_NOT_MADE } from './ShowcaseCard';
+import { playable } from './scripts';
 import { hasStill, keepStill } from './still-cache';
 
 /** The part of the scripting service a clip uses (ADR 0031 D2). */
@@ -49,7 +50,8 @@ export interface ClipScripting {
 
 /** Props of {@link ClipView}. */
 export interface ClipViewProps {
-  readonly clip: ShowcaseClip;
+  /** The clip: a card's index line (its script is looked up) or a whole clip. */
+  readonly clip: ShowcaseClip | PlayableClip;
   readonly example: ExampleProject;
   readonly target: Target;
   readonly deps: ExampleFilesDeps;
@@ -87,7 +89,9 @@ function scriptsOf(scripting: ClipScripting | null): TryItScripts | undefined {
 
 /** A live clip over Try it's renderer, with its captions. */
 export function ClipView(props: ClipViewProps) {
-  const { clip, example, target, vanillaBlockstates } = props;
+  const { example, target, vanillaBlockstates } = props;
+  // The card's index line with its script (`scripts/`, loaded with this chunk; B1031).
+  const clip = playable(props.clip);
   // The registry and plugins, not the `deps` object, so a host's fresh object rebuilds nothing.
   const { registry, plugins } = props.deps;
   const [playing, setPlaying] = useState<{ player: ClipPlayer; files: ExampleFiles } | null>(null);

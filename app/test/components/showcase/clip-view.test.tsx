@@ -11,14 +11,14 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
 import { ClipView } from '../../../src/renderer/src/showcase/ClipView';
-import type { ShowcaseClip } from '../../../src/renderer/src/showcase/clip';
+import type { PlayableClip } from '../../../src/renderer/src/showcase/clip';
 import {
   CLIP_FRAME_WINDOW,
   ClipPlayer,
   clearClipRatios,
   TICK_MS,
 } from '../../../src/renderer/src/showcase/clip-player';
-import { SHOWCASES } from '../../../src/renderer/src/showcase/showcases';
+import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import { clearStills, stillKey, takenStill } from '../../../src/renderer/src/showcase/still-cache';
 import type { TryItSceneProps } from '../../../src/renderer/src/tryit/render/TryItScene';
 import { exampleById, filesOf, TARGETS, theRegistry } from './showcase-fixture';
@@ -32,7 +32,7 @@ vi.mock('../../../src/renderer/src/tryit/render/TryItScene', () => ({
   },
 }));
 
-const woodSet = SHOWCASES[0] as ShowcaseClip;
+const woodSet = SHOWCASE_CLIPS[0] as PlayableClip;
 const target = TARGETS[0];
 if (target === undefined) throw new Error('no target');
 const deps = { registry: theRegistry(), plugins: builtInPlugins };
@@ -188,7 +188,7 @@ describe('ClipView', () => {
   });
 
   it('runs scripts through the scripting service, and waits for them', async () => {
-    const rules: ShowcaseClip = {
+    const rules: PlayableClip = {
       ...woodSet,
       id: 'rules-fixture',
       exampleId: 'example_msm_rules',

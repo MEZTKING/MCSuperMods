@@ -174,7 +174,12 @@ export interface ClipCaption {
 /** What a card's **Make this** opens: a Home tile action, or the example itself (Rules). */
 export type ShowcaseMake = MakeTileAction | { readonly type: 'example' };
 
-/** One showcase clip with its card's words (ADR 0118 D4). */
+/**
+ * One clip's index line (ADR 0118 D4; B1031): what a card shows without playing it, its words,
+ * example and **Make this**. The index lines (`showcases.ts`' `SHOWCASES`, `flow-clips.ts`'
+ * `FLOW_CARDS`) are in the first paint; their scripts are not (`scripts/`, loaded with the clip
+ * view and the land still).
+ */
 export interface ShowcaseClip {
   readonly id: string;
   /** The card's title and sentence, plain words, no ids. */
@@ -183,6 +188,12 @@ export interface ShowcaseClip {
   /** The library example it is drawn from. */
   readonly exampleId: string;
   readonly make: ShowcaseMake;
+  /** Whether it plays on a `generated` ground (a world card, whose drawn still is its land). */
+  readonly world?: boolean;
+}
+
+/** A clip's script: what plays (ADR 0118 D4). */
+export interface ClipScript {
   readonly ground: ClipGround;
   /** Where the player's feet stand before the first step (away from what it places). */
   readonly player: ClipPoint;
@@ -196,6 +207,9 @@ export interface ShowcaseClip {
   /** Ticks until the clip starts over; at most {@link CLIP_MAX_TICKS}. */
   readonly length: number;
 }
+
+/** A clip with its script: what the clip player plays and {@link validateClip} checks. */
+export interface PlayableClip extends ShowcaseClip, ClipScript {}
 
 /** An id or a block state with `./` made into the showcase namespace. */
 export function clipId(text: string): string {
@@ -250,7 +264,7 @@ const at = (point: ClipPoint): string => `${point.x}, ${point.y}, ${point.z}`;
  * `showcase:` block and item the clip names must be the example's; `minecraft:` ids are props
  * and are not checked here.
  */
-export function validateClip(clip: ShowcaseClip, ids?: ClipIds): string[] {
+export function validateClip(clip: PlayableClip, ids?: ClipIds): string[] {
   const problems: string[] = [];
   const add = (where: string, message: string): void => {
     problems.push(`${clip.id} ${where}: ${message}`);
@@ -272,6 +286,9 @@ export function validateClip(clip: ShowcaseClip, ids?: ClipIds): string[] {
 
   if (clip.title.trim() === '' || clip.sentence.trim() === '')
     add('card', 'needs a title and a sentence');
+  if ((clip.world === true) !== (clip.ground.kind === 'generated')) {
+    add('world', 'must say true exactly when the ground is generated');
+  }
   if (!Number.isInteger(clip.length) || clip.length <= 0)
     add('length', 'must be a whole number of ticks');
   if (clip.length > CLIP_MAX_TICKS) {

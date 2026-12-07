@@ -6,13 +6,13 @@ import {
   type ClipIds,
   clipId,
   clipIdOf,
-  type ShowcaseClip,
+  type PlayableClip,
   validateClip,
 } from '../../../src/renderer/src/showcase/clip';
-import { SHOWCASES } from '../../../src/renderer/src/showcase/showcases';
+import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import { filesOf, TARGETS } from './showcase-fixture';
 
-const woodSet = SHOWCASES[0] as ShowcaseClip;
+const woodSet = SHOWCASE_CLIPS[0] as PlayableClip;
 const IDS: ClipIds = {
   has: (id) =>
     ['showcase:elm_planks', 'showcase:elm_log', 'showcase:elm_slab', 'showcase:elm_door'].includes(
@@ -39,7 +39,7 @@ describe('validateClip', () => {
   });
 
   it('rejects an id the example does not have', () => {
-    const clip: ShowcaseClip = {
+    const clip: PlayableClip = {
       ...woodSet,
       steps: [
         ...woodSet.steps,
@@ -52,7 +52,7 @@ describe('validateClip', () => {
     expect(validateClip(clip, IDS)).toEqual([
       expect.stringContaining('the example has no ./oak_planks'),
     ]);
-    const bare: ShowcaseClip = {
+    const bare: PlayableClip = {
       ...woodSet,
       setup: [{ pos: { x: 1, y: 9, z: 1 }, state: 'planks' }],
     };
@@ -60,7 +60,7 @@ describe('validateClip', () => {
   });
 
   it('rejects a step after the end and steps out of order', () => {
-    const late: ShowcaseClip = {
+    const late: PlayableClip = {
       ...woodSet,
       steps: [
         ...woodSet.steps,
@@ -70,7 +70,7 @@ describe('validateClip', () => {
     expect(validateClip(late, IDS)).toEqual([
       expect.stringContaining('tick 201 is after the end (200)'),
     ]);
-    const backwards: ShowcaseClip = {
+    const backwards: PlayableClip = {
       ...woodSet,
       steps: [
         ...woodSet.steps,
@@ -83,7 +83,7 @@ describe('validateClip', () => {
   });
 
   it('rejects a camera key out of the area', () => {
-    const clip: ShowcaseClip = {
+    const clip: PlayableClip = {
       ...woodSet,
       camera: {
         type: 'keys',
@@ -96,12 +96,12 @@ describe('validateClip', () => {
     expect(validateClip(clip, IDS)).toEqual([
       expect.stringContaining('the eye 23.5, 40, 33 is outside the area'),
     ]);
-    const none: ShowcaseClip = { ...woodSet, camera: { type: 'keys', keys: [] } };
+    const none: PlayableClip = { ...woodSet, camera: { type: 'keys', keys: [] } };
     expect(validateClip(none, IDS)).toEqual([expect.stringContaining('needs at least one key')]);
   });
 
   it('rejects a loop over 12 seconds', () => {
-    const clip: ShowcaseClip = { ...woodSet, length: CLIP_MAX_TICKS + 1 };
+    const clip: PlayableClip = { ...woodSet, length: CLIP_MAX_TICKS + 1 };
     expect(validateClip(clip, IDS)).toEqual([
       expect.stringContaining('longer than 240 (12 seconds)'),
     ]);
@@ -109,7 +109,7 @@ describe('validateClip', () => {
   });
 
   it('rejects a still, caption, tool, block or order outside what can play', () => {
-    const clip: ShowcaseClip = {
+    const clip: PlayableClip = {
       ...woodSet,
       stillAt: 300,
       captions: [{ start: 50, end: 40, text: 'Backwards' }],
@@ -131,11 +131,11 @@ describe('validateClip', () => {
 });
 
 describe('a generated ground (B588)', () => {
-  const islands = SHOWCASES.find((clip) => clip.id === 'world-islands') as ShowcaseClip;
-  const ground = islands.ground as Extract<ShowcaseClip['ground'], { kind: 'generated' }>;
+  const islands = SHOWCASE_CLIPS.find((clip) => clip.id === 'world-islands') as PlayableClip;
+  const ground = islands.ground as Extract<PlayableClip['ground'], { kind: 'generated' }>;
 
   it('accepts the world cards against their examples on both targets', async () => {
-    for (const clip of SHOWCASES.filter((one) => one.ground.kind === 'generated')) {
+    for (const clip of SHOWCASE_CLIPS.filter((one) => one.ground.kind === 'generated')) {
       for (const target of TARGETS) {
         const files = await filesOf(clip.exampleId, target);
         expect(validateClip(clip, files.ids), `${clip.id} ${target.id}`).toEqual([]);
@@ -144,7 +144,7 @@ describe('a generated ground (B588)', () => {
   });
 
   it('rejects a seed, a centre, a bottom or an id that cannot be a world', () => {
-    const bad: ShowcaseClip = {
+    const bad: PlayableClip = {
       ...islands,
       ground: {
         ...ground,

@@ -23,14 +23,11 @@ import ts from 'typescript';
 import { afterEach, describe, expect, it } from 'vitest';
 import { creatorFlows } from '../../../src/renderer/src/components/creator/creator-model';
 import { VEHICLE_FLOW_IDS } from '../../../src/renderer/src/components/home/tiles';
-import { type ShowcaseClip, validateClip } from '../../../src/renderer/src/showcase/clip';
+import { type PlayableClip, validateClip } from '../../../src/renderer/src/showcase/clip';
 import { ClipPlayer } from '../../../src/renderer/src/showcase/clip-player';
 import type { ExampleFiles } from '../../../src/renderer/src/showcase/example-files';
-import {
-  SHOWCASES,
-  showcaseModName,
-  showcasesFor,
-} from '../../../src/renderer/src/showcase/showcases';
+import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
+import { showcaseModName, showcasesFor } from '../../../src/renderer/src/showcase/showcases';
 import { TerrainClient } from '../../../src/renderer/src/terrain/client';
 import { GENERATED_WORDS } from '../../../src/renderer/src/tryit/grounds';
 import {
@@ -131,7 +128,7 @@ afterEach(() => {
  * A clip's player, ready to play: a generated ground's land comes from the real engine in a
  * worker run in the test's thread, which is run until the land is in.
  */
-async function readyPlayer(clip: ShowcaseClip, example: ExampleFiles): Promise<ClipPlayer> {
+async function readyPlayer(clip: PlayableClip, example: ExampleFiles): Promise<ClipPlayer> {
   let local: LocalWorker | null = null;
   const terrainClient =
     clip.ground.kind === 'generated'
@@ -239,7 +236,7 @@ function subjectBox(
 
 describe('the showcase list', () => {
   it('has the ten cards of the plan, then the three world cards, in order', () => {
-    expect(SHOWCASES.map((clip) => [clip.title, clip.exampleId])).toEqual([
+    expect(SHOWCASE_CLIPS.map((clip) => [clip.title, clip.exampleId])).toEqual([
       ['A set of wood', 'example_msm_wood_set'],
       ['A pet', 'example_msm_tameable_pet'],
       ['Plants that grow', 'example_msm_crop'],
@@ -254,11 +251,11 @@ describe('the showcase list', () => {
       ['A world of tall mountains', 'example_world_frost_peaks'],
       ['A world of caves', 'example_world_ember_caverns'],
     ]);
-    expect(new Set(SHOWCASES.map((clip) => clip.id)).size).toBe(SHOWCASES.length);
+    expect(new Set(SHOWCASE_CLIPS.map((clip) => clip.id)).size).toBe(SHOWCASE_CLIPS.length);
   });
 
   it('opens the flow of each card, the vehicle picker for the vehicle and the example for Rules', () => {
-    expect(SHOWCASES.map((clip) => clip.make)).toEqual([
+    expect(SHOWCASE_CLIPS.map((clip) => clip.make)).toEqual([
       { type: 'flows', flowIds: ['wood-set'] },
       { type: 'flows', flowIds: ['pet'] },
       { type: 'flows', flowIds: ['crop'] },
@@ -276,7 +273,7 @@ describe('the showcase list', () => {
   });
 
   it('plays the world cards on a generated ground of their example, named in plain words', () => {
-    const worlds = SHOWCASES.filter((clip) => clip.ground.kind === 'generated');
+    const worlds = SHOWCASE_CLIPS.filter((clip) => clip.ground.kind === 'generated');
     expect(worlds.map((clip) => clip.id)).toEqual([...WORLD_CARDS]);
     expect(worlds.map((clip) => [clip.sentence, showcaseModName(clip)])).toEqual([
       ['Your own world: small sandy islands in a wide sea.', 'Island Mod'],
@@ -294,7 +291,7 @@ describe('the showcase list', () => {
   });
 
   it('says what it shows in plain words, with no ids', () => {
-    for (const clip of SHOWCASES) {
+    for (const clip of SHOWCASE_CLIPS) {
       const words = [clip.title, clip.sentence, ...clip.captions.map((caption) => caption.text)];
       for (const text of words) expect(text, clip.id).not.toMatch(/[a-z0-9][:_][a-z0-9]/);
       expect(clip.sentence.endsWith('.'), clip.id).toBe(true);
@@ -304,14 +301,14 @@ describe('the showcase list', () => {
   for (const target of TARGETS) {
     it(`finds every example and flow in the library on ${target.id}`, () => {
       expect(showcasesFor(target, libraryExamples).map((clip) => clip.id)).toEqual(
-        SHOWCASES.map((clip) => clip.id),
+        SHOWCASE_CLIPS.map((clip) => clip.id),
       );
       const flows = new Set(
         creatorFlows(libraryStarters, target)
           .filter((flow) => flow.unavailable === null)
           .map((flow) => flow.starter.id),
       );
-      for (const clip of SHOWCASES) {
+      for (const clip of SHOWCASE_CLIPS) {
         if (clip.make.type !== 'flows') continue;
         for (const id of clip.make.flowIds) expect(flows.has(id), `${clip.id}: ${id}`).toBe(true);
       }
@@ -323,7 +320,7 @@ describe('every clip', () => {
   /** The lines of each clip on the first target, to compare the second with. */
   const firstLines = new Map<string, readonly string[]>();
   for (const [index, target] of TARGETS.entries()) {
-    for (const clip of SHOWCASES) {
+    for (const clip of SHOWCASE_CLIPS) {
       it(`${clip.id} plays to its end on ${target.id}`, async () => {
         const example = await filesOf(clip.exampleId, target);
         expect(example.problems).toEqual([]);
@@ -394,7 +391,7 @@ describe('a loop', () => {
   it('plays every clip again with every step as expected after it starts over', async () => {
     const target = TARGETS[0];
     if (target === undefined) throw new Error('no target');
-    for (const clip of SHOWCASES) {
+    for (const clip of SHOWCASE_CLIPS) {
       const example = await filesOf(clip.exampleId, target);
       const player = await readyPlayer(clip, example);
       player.playToEnd();
@@ -408,7 +405,7 @@ describe('a loop', () => {
 
   it('keeps the lucky block counter across loops, so no caption names its number', async () => {
     // The area's Clear keeps the rule's counter (script data), so the second loop says 3 and 4.
-    const clip = SHOWCASES.find((one) => one.id === 'rules') as ShowcaseClip;
+    const clip = SHOWCASE_CLIPS.find((one) => one.id === 'rules') as PlayableClip;
     expect(clip.captions.some((caption) => /\d/.test(caption.text))).toBe(false);
   });
 });
