@@ -1291,7 +1291,7 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 - [x] B955 Draw on mob skins (Blockloom's `generateSkin`), shape drawings take the palette, tint and depth, Make with AI's tool colour check reads the head (B950's follow-ups; Opus, medium)
 - Reserves: B951 the loop for item pictures (on hold: no item drawing), B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B956 to B959 free; B965 a clearer placeholder look (only on the user's word); B967 to B969 free.
 
-### The client batch (ADR 0142 proposed and amended after the spike B1000, `docs/PLAN-client.md`, 2026-12-07)
+### The client batch (ADR 0142, accepted with findings at close B1017, 2026-12-07; the plan folded into the ADR and deleted)
 
 The client-only gaps every batch since 2026-11-22 left for "the next client batch" (coverage audit B15): screens of our own for containers and machines with backgrounds, slot layouts, labels and progress bars, and machines with up to four inputs and four outputs (limits C3, C4); block displays, items and animated models drawn on blocks (C9); a project fluid's own fog (N18); items in mobs' hands and the aiming pose; variants that change the model and size; particle emitters on mobs, held items and thrown items; a portal's own overlay and entry sound (P2); scripts, key binds, the HUD and this batch's features in the eject (B142). Client commands are not made (vanilla has none; ADR 0142 D13). Fabric mod jar only; each new kind and component has a live view (ADR 0142 D14). The spike B1000 is folded into ADR 0142 (2026-12-07: four version seams, one client Mixin for the fluid fog, the portal overlay without a Mixin, the emitter cap 250 a tick, the `ScriptServices` seam in B1013); wave C1 next.
 
@@ -1312,7 +1312,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
 - [x] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
 - [x] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
-- [ ] B1017 Close (wave C7; main session)
+- [x] B1017 Close (wave C7; main session)
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
 - [x] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
 - [x] B1014b The rest of the client eject (Opus, high; Gradle): screens, machine `slots`, `screen` and the recipe shapes, container `screen`, `slotRole`, held items, the GeckoLib aim pose, a variant's `scale` and `geometry`, emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`), and the HUD and keys in `ModScriptServices`, through B1014's `runtime-copies.ts`; the ejected `fixtures/sample-client` builds and passes its parity on 26.3.

@@ -10,7 +10,7 @@
  *   `engine-mod/` for `./gradlew build` (CI's ejected build).
  *
  * The tree hash is pinned in `test/fixtures/<target id>/sample-client-java.sha256` (the close, B1017; `UPDATE_GOLDENS=1`
- * rewrites it). CI builds the ejected project and runs its parity on 26.3 (`SAMPLE_CLIENT_EJECT` in `ci.yml`).
+ * rewrites it). CI builds the ejected project and runs its parity on the eject's target (`SAMPLE_CLIENT_EJECT` in `ci.yml`).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';

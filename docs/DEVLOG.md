@@ -16416,3 +16416,13 @@ Next: none.
 
 **Next**
 - ROADMAP and HANDOFF still name `docs/PLAN-client.md` (orchestrator files); the CHANGELOG 1.5.24 lines; `ClientComponents`' javadoc with the eject pins; a pinned hash for the sample-client eject.
+
+## 2026-12-07 — main session — B1017 close and 1.5.24
+
+**What:** merged B1015 (sample client fixture, parity, CI), B1014b (the rest of the client eject), B1016 (e2e, guide, search, AI lines, plain words, needs-jar infos, scripts in the app's eject) and the close's docs (ADR 0142 accepted with findings, the plan folded and deleted). Turned on the sample client's ejected build and parity in CI (`SAMPLE_CLIENT_EJECT`), narrowed its waiting list to the key bind and the HUD line, and pinned its eject tree hash (`sample-client-java.sha256`). Bumped the app, `engine-mod` and `engine-paper` to 1.5.24, regenerated the runtime copies and re-pinned the eject goldens and hashes (they carry the runtime version); wrote CHANGELOG `[1.5.24] - 2026-12-07`, the root CLAUDE.md counts, HANDOFF and ROADMAP.
+
+**Checks:** CI run 47772376606 on be20b56e green on every job, the first run of the sample client content and ejected parity, the ejected sample script and the full ejected mobs-and-commands filter; locally `@msm/target-mc-26.3` 194, `@msm/exporters` 2,778 (69 env-gated skips), the What's New and runtime version tests.
+
+**Decisions:** key binds and the HUD stay out of the eject (ADR 0142 D10 as amended); the next batches as told to the user: World designer part 2 (B931–B935), redstone part 2 (B913), Rules on Paper (B793, spike first), Try it follow-ups.
+
+**Next:** CI on the close commit, then release 1.5.24; put ADR 0142's "For the user" list and the in-game checks to the user.
