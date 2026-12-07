@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { Element, OutputFile, Project, Target } from '@msm/plugin-api';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forbiddenIn } from '../../../src/renderer/src/components/ai/ai-words';
 import { PlainContext } from '../../../src/renderer/src/components/ui/MoreOptions';
 import {
@@ -173,6 +173,17 @@ async function settle(local: LocalWorker, rounds = 6): Promise<void> {
   }
 }
 
+/** Settles until `done` holds, for at most `ms` of real time (then the test's own checks fail). */
+async function settleUntil(local: LocalWorker, done: () => boolean, ms = 10_000): Promise<void> {
+  const end = Date.now() + ms;
+  await settle(local);
+  while (!done() && Date.now() < end) {
+    await settle(local, 1);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  await settle(local);
+}
+
 function show(
   r: Rig,
   start: Project,
@@ -200,6 +211,12 @@ type SampleMessage = Extract<WorkerInbound, { pass: 'coarse' | 'fine' }>;
 const biomeRequests = (sent: WorkerInbound[]): SampleMessage[] =>
   sent.filter((m): m is SampleMessage => m.type === 'biomes');
 
+// Preload the stand-ins (B938): the files import them dynamically when the jar is absent, and a
+// first import under a loaded machine can outlast the fixed settle rounds.
+beforeAll(async () => {
+  await import('../../../src/renderer/src/terrain/stand-ins');
+});
+
 beforeEach(() => {
   forgetVanillaWorldgen();
   useTerrainView.getState().reset();
@@ -212,7 +229,9 @@ describe('WorldMap', () => {
     const start = project([OWN_LAND, OWN_WORLD, MOOR]);
     const r = rig(start, null);
     show(r, start, OWN_WORLD);
-    await settle(r.local);
+    // The files load the stand-ins by a dynamic import when the jar is absent (B938), which can
+    // take more than a fixed number of rounds on a loaded machine: settle until both passes ask.
+    await settleUntil(r.local, () => biomeRequests(r.local.sent).length >= 2);
     expect(screen.queryByTestId('terrain-set-up')).toBeNull();
     const requests = biomeRequests(r.local.sent);
     expect(requests.map((m) => m.pass)).toEqual(['coarse', 'fine']);

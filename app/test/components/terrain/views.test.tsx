@@ -6,7 +6,7 @@
  */
 import type { Element, OutputFile, Project, Target } from '@msm/plugin-api';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { TerrainClient, type WorkerInbound } from '../../../src/renderer/src/terrain/client';
 import {
   ADDITIONS_FOLDER,
@@ -193,6 +193,12 @@ const MORE = element('demo:more', 'msm:biome_addition', {
   format: 1,
   biomes: ['demo:moor'],
   features: [{ feature: 'demo:flowers', step: 'vegetal_decoration' }],
+});
+
+// Preload the stand-ins (B938): the files import them dynamically when the jar is absent, and a
+// first import under a loaded machine can outlast the fixed settle rounds.
+beforeAll(async () => {
+  await import('../../../src/renderer/src/terrain/stand-ins');
 });
 
 beforeEach(() => {
