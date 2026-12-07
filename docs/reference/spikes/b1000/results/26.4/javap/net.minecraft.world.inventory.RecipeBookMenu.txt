@@ -1,0 +1,7 @@
+Compiled from "RecipeBookMenu.java"
+public abstract class net.minecraft.world.inventory.RecipeBookMenu extends net.minecraft.world.inventory.AbstractContainerMenu {
+  public net.minecraft.world.inventory.RecipeBookMenu(net.minecraft.world.inventory.MenuType<?>, int);
+  public abstract net.minecraft.world.inventory.RecipeBookMenu$PostPlaceAction handlePlacement(boolean, boolean, net.minecraft.world.item.crafting.RecipeHolder<?>, net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.player.Inventory);
+  public abstract void fillCraftSlotsStackedContents(net.minecraft.world.entity.player.StackedItemContents);
+  public abstract net.minecraft.world.inventory.RecipeBookType getRecipeBookType();
+}

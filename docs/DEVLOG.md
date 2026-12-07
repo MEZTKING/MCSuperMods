@@ -15904,3 +15904,21 @@ Next: none.
 **Next**
 - Once 1.5.23 is released: run B1000 alone; then the orchestrator writes ADR 0142's "Amendment after the spike (B1000)" and starts wave C1 (B1001, B1002, B1013).
 - At the close: put ADR 0142's vetoable defaults and the plan's four questions to the user.
+
+## 2026-12-07 — executor — B1000 the client APIs spike
+
+**What**
+- Answered ADR 0142's CS1 to CS22 on 26.3 and 26.4-snapshot-7 in `docs/reference/spikes/b1000/README.md`: signatures by `javap` over the Loom-cached jars and the Fabric API modules (58 classes a version, diffed), and a throwaway mod (`spike-src/`) synced into a scratch copy of `engine-mod` with server GameTests on a dedicated server and client GameTests headless (Mesa software GL under Xvfb), both versions, plus a hand-made eject of `fixtures/sample-script` with `scripting/` copied in for CS21.
+- Evidence in `results/` (numbers, signatures, log excerpts); screenshots not committed (they show Mojang textures), described by mean colours and pixel counts.
+- Fact table CF1 to CF31, the four seams with signatures, the one Mixin, the `ClientFacts` numbers and what changes in each of B1001 to B1017.
+
+**Decisions**
+- A fluid's own fog: one client-only Mixin at RETURN of `FogRenderer.setupFog`, the same class on both versions (no Fabric fog hook; 26.3's environment list is private, 26.4's immutable and `FogType` closed); measured working on both.
+- The portal overlay and sound need no Mixin: the runtime's portal returns `Portal.Transition.NONE` and draws, wobbles and sounds itself, holding vanilla's purple back through the `MISC_OVERLAYS` HUD element.
+- Held items reuse vanilla's `ItemInHandLayer` through `ArmedModel`; GeckoLib's `ItemInHandGeoLayer` is a go; a mob's bow release shoots nothing in vanilla, so the runtime keeps firing its own arrow.
+- Recommended caps: emitters 250 a tick (D8 said 500), a Studio warning past 200 shown display items in view.
+- CS21: copying `scripting/` alone does not compile (100 errors, 18 runtime classes named directly, 285 of 363 reached); a `ScriptServices` seam is proposed for B1013; the parity run on an ejected jar was not reached.
+
+**Next**
+- The orchestrator writes ADR 0142's amendment from the README's "Amendments for the orchestrator" (nine items, including B1013's file ownership) before wave C1.
+- For a person: the portal sounds (no audio device headless), display and emitter costs on a real GPU, GeckoLib held items drawn in a game.

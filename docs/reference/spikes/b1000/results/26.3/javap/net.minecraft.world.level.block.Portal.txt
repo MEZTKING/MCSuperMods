@@ -1,0 +1,6 @@
+Compiled from "Portal.java"
+public interface net.minecraft.world.level.block.Portal {
+  public default int getPortalTransitionTime(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity);
+  public abstract net.minecraft.world.level.portal.TeleportTransition getPortalDestination(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity, net.minecraft.core.BlockPos);
+  public default net.minecraft.world.level.block.Portal$Transition getLocalTransition();
+}

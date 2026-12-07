@@ -1,0 +1,6 @@
+5,6d4
+<   public static final net.minecraft.resources.Identifier SPECTATOR_MENU;
+<   public static final net.minecraft.resources.Identifier HOTBAR;
+14a13,14
+>   public static final net.minecraft.resources.Identifier SPECTATOR_MENU;
+>   public static final net.minecraft.resources.Identifier HOTBAR;

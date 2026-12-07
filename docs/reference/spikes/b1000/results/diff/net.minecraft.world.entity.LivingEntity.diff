@@ -1,0 +1,45 @@
+34d33
+<   public static final float WATER_DRAG;
+36d34
+<   public static final float LAVA_DRAG;
+41,42d38
+<   public static final float FLYING_LAVA_DRAG;
+<   public static final float FLYING_WATER_DRAG;
+90c86
+<   protected void checkFallDamage(double, boolean, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos);
+---
+>   protected void checkFallDamage(boolean, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos);
+98,99d93
+<   protected void removeFrost();
+<   protected void tryAddFrost();
+130c124
+<   protected net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> getEquipSound(net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack, net.minecraft.world.item.equipment.Equippable);
+---
+>   protected final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> getEquipSound(net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.equipment.Equippable);
+154c148
+<   public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance);
+---
+>   public final boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance);
+164a159,160
+>   public void healNaturally(float);
+>   public boolean canHealNaturally();
+171a168
+>   public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> getConsumeSoundOverride(net.minecraft.world.item.ItemStack);
+175a173
+>   public final void setLastDamageSource(net.minecraft.world.damagesource.DamageSource);
+277c275
+<   protected void jumpInLiquid(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+---
+>   protected void jumpInLiquid(java.util.List<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>>);
+286c284
+<   protected void travelFlying(net.minecraft.world.phys.Vec3, float, float, float);
+---
+>   protected void travelFlying(net.minecraft.world.phys.Vec3, float, float);
+290,291c288,289
+<   protected boolean isInShallowFluid(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+<   public boolean isInFluidDeeperThan(double, net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+---
+>   protected void jumpOutOfFluid(double);
+>   public boolean isFluidDeepEnoughToSwim(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+406a405
+>   protected boolean isWearingFreezeImmuneWearables();

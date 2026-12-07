@@ -1,0 +1,6 @@
+Compiled from "ContainerData.java"
+public interface net.minecraft.world.inventory.ContainerData {
+  public abstract int get(int);
+  public abstract void set(int, int);
+  public abstract int getCount();
+}

@@ -1,0 +1,40 @@
+# Excerpt of runClientGameTest.log (lines naming the spike, GameTests, failures, and the last 25 lines); the full log stayed in the scratchpad
+7:Failed to parse fabric.mod.json: /tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/main/resources/fabric.mod.json
+10:> Task :deleteGameTestRunDir
+15:> Task :acceptGameTestEula
+23:> Task :runClientGameTest
+80:	- msm_runtime_gametest 0.0.0
+181:[01:23:25] [Render thread/ERROR] (Minecraft) Failed to create backend Vulkan
+183:com.mojang.renderpearl.api.device.BackendCreationException: Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
+184:	at knot//com.mojang.renderpearl.backend.vulkan.VulkanBackend.loadLibrary(VulkanBackend.java:77)
+195:[01:23:26] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+4710:[01:23:29] [Worker-Main-2/WARN] (Minecraft) Missing model for variant: 'Block{b1000:display}'
+4729:java.lang.IllegalStateException: Failed to open OpenAL device
+4770:[01:23:29] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+4993:BUILD SUCCESSFUL in 2m
+...
+[01:25:00] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1620 at 1620 in minecraft:overworld
+[01:25:01] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1640 at 1640 in minecraft:overworld
+[01:25:02] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1660 at 1660 in minecraft:overworld
+[01:25:03] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1680 at 1680 in minecraft:overworld
+[01:25:04] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1700 at 1700 in minecraft:overworld
+[01:25:05] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1720 at 1720 in minecraft:overworld
+[01:25:06] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1740 at 1740 in minecraft:overworld
+[01:25:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1760 at 1760 in minecraft:overworld
+[01:25:08] [Render thread/INFO] (Minecraft) Loaded 21 advancements
+[01:25:08] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1780 at 1780 in minecraft:overworld
+[01:25:09] [Server thread/INFO] (Minecraft) System chat: Killed 27 entities
+[01:25:09] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[01:25:09] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[01:25:09] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[01:25:09] [Server thread/INFO] (Minecraft) Stopping server
+[01:25:09] [Server thread/INFO] (Minecraft) Saving players
+[01:25:09] [Server thread/INFO] (Minecraft) Saving worlds
+[01:25:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[01:25:10] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[01:25:10] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[01:25:10] [Render thread/INFO] (Minecraft) Stopping!
+
+BUILD SUCCESSFUL in 2m
+10 actionable tasks: 4 executed, 6 up-to-date
+Configuration cache entry stored.

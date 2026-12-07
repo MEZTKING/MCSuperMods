@@ -1,0 +1,14 @@
+Compiled from "Slot.java"
+public final class net.minecraft.world.inventory.Slot$Section extends java.lang.Enum<net.minecraft.world.inventory.Slot$Section> {
+  public static final net.minecraft.world.inventory.Slot$Section EQUIPMENT;
+  public static final net.minecraft.world.inventory.Slot$Section CONTAINER;
+  public static final net.minecraft.world.inventory.Slot$Section INPUT;
+  public static final net.minecraft.world.inventory.Slot$Section SECOND_INPUT;
+  public static final net.minecraft.world.inventory.Slot$Section FUEL;
+  public static final net.minecraft.world.inventory.Slot$Section RESULT;
+  public static final net.minecraft.world.inventory.Slot$Section INVENTORY;
+  public static final net.minecraft.world.inventory.Slot$Section HOTBAR;
+  public static net.minecraft.world.inventory.Slot$Section[] values();
+  public static net.minecraft.world.inventory.Slot$Section valueOf(java.lang.String);
+  static {};
+}

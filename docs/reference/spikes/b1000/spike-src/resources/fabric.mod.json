@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_runtime_gametest",
+  "version": "0.0.0",
+  "name": "MSM Runtime GameTests (B1000 spike)",
+  "description": "Throwaway: replaces the GameTest mod's entrypoints in a scratch copy of engine-mod for the B1000 client APIs spike.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.mcsupermods.runtime.gametest.b1000.B1000Spike"],
+    "client": ["dev.mcsupermods.runtime.gametest.b1000.B1000Client"],
+    "fabric-gametest": ["dev.mcsupermods.runtime.gametest.b1000.B1000ServerGameTest"],
+    "fabric-client-gametest": ["dev.mcsupermods.runtime.gametest.b1000.B1000ClientGameTest"]
+  },
+  "mixins": [
+    {"config": "b1000.client.mixins.json", "environment": "client"}
+  ],
+  "depends": {
+    "msm_runtime": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

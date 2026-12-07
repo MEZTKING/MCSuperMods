@@ -1,0 +1,6 @@
+Compiled from "BlockEntityRenderers.java"
+public class net.minecraft.client.renderer.blockentity.BlockEntityRenderers {
+  public net.minecraft.client.renderer.blockentity.BlockEntityRenderers();
+  public static net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?> bootstrap(net.minecraft.core.Registry<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>>);
+  public static java.util.Map<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.client.renderer.blockentity.BlockEntityRenderer<?, ?>> createEntityRenderers(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider$Context);
+}

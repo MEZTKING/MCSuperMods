@@ -1,0 +1,4 @@
+Compiled from "ExtendedMenuProvider.java"
+public interface net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<D> extends net.minecraft.world.MenuProvider {
+  public abstract D getScreenOpeningData(net.minecraft.server.level.ServerPlayer);
+}

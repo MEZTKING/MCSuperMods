@@ -1,0 +1,48 @@
+3a4,8
+>   public net.minecraft.client.DeltaTracker deltaTracker();
+>   public int mouseX();
+>   public int mouseY();
+>   public void extractWithoutMouse(java.lang.Runnable);
+>   public float partialTicks();
+17c22
+<   public void fill(com.mojang.renderpearl.api.pipeline.RenderPipeline, int, int, int, int, int);
+---
+>   public void fill(net.minecraft.client.gui.GuiPipeline, int, int, int, int, int);
+19c24
+<   public void fill(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.client.gui.render.TextureSetup, int, int, int, int);
+---
+>   public void fill(net.minecraft.client.gui.GuiPipeline, net.minecraft.client.gui.render.TextureSetup, int, int, int, int);
+34,37c39,42
+<   public void blit(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int, int);
+<   public void blit(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int);
+<   public void blit(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int, int, int);
+<   public void blit(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int, int, int, int);
+---
+>   public void blit(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int, int);
+>   public void blit(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int);
+>   public void blit(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int, int, int);
+>   public void blit(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, float, float, int, int, int, int, int, int, int);
+40,46c45,51
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, int, int);
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, int, int, float);
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, int, int, int);
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, int, int, int, int, int, int);
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.resources.Identifier, int, int, int, int, int, int, int, int, int);
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.client.renderer.texture.TextureAtlasSprite, int, int, int, int);
+<   public void blitSprite(com.mojang.renderpearl.api.pipeline.RenderPipeline, net.minecraft.client.renderer.texture.TextureAtlasSprite, int, int, int, int, int);
+---
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, int, int);
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, int, int, float);
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, int, int, int);
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, int, int, int, int, int, int);
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.resources.Identifier, int, int, int, int, int, int, int, int, int);
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.client.renderer.texture.TextureAtlasSprite, int, int, int, int);
+>   public void blitSprite(net.minecraft.client.gui.GuiPipeline, net.minecraft.client.renderer.texture.TextureAtlasSprite, int, int, int, int, int);
+62a68
+>   public void setTooltipForNextFrame(net.minecraft.client.gui.Font, net.minecraft.world.item.ItemStack, net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner, int, int);
+66a73
+>   public void setTooltipForNextFrame(net.minecraft.client.gui.Font, java.util.List<net.minecraft.util.FormattedCharSequence>, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent>, net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner, int, int, boolean, net.minecraft.resources.Identifier, boolean);
+76c83
+<   public void extractDeferredElements(int, int, float);
+---
+>   public void extractDeferredElements();

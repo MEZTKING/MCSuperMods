@@ -1,0 +1,7 @@
+Compiled from "ExtendedMenuType.java"
+public class net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<T extends net.minecraft.world.inventory.AbstractContainerMenu, D> extends net.minecraft.world.inventory.MenuType<T> {
+  public net.fabricmc.fabric.api.menu.v1.ExtendedMenuType(net.fabricmc.fabric.api.menu.v1.ExtendedMenuType$ExtendedFactory<T, D>, net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, D>);
+  public final T create(int, net.minecraft.world.entity.player.Inventory);
+  public T create(int, net.minecraft.world.entity.player.Inventory, D);
+  public net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, D> getStreamCodec();
+}

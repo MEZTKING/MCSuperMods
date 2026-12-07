@@ -1,0 +1,61 @@
+Compiled from "BlockAndItemGeoLayer.java"
+public abstract class com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer<T extends com.geckolib.animatable.GeoAnimatable, O, R extends com.geckolib.renderer.base.GeoRenderState> extends com.geckolib.renderer.layer.GeoRenderLayer<T, O, R> {
+  public static final com.geckolib.constant.dataticket.DataTicket<java.util.List<com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData>> CONTENTS;
+  protected net.minecraft.client.renderer.item.ItemModelResolver itemModelResolver;
+  protected net.minecraft.client.renderer.block.BlockModelResolver blockModelResolver;
+  public com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context, com.geckolib.renderer.base.GeoRenderer<T, O, R>);
+  protected abstract java.util.List<com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData> getRelevantBones(T, O, R, float);
+  public abstract void addRenderData(T, O, R, float);
+  public void addPerBoneRender(com.geckolib.renderer.base.RenderPassInfo<R>, java.util.function.BiConsumer<com.geckolib.cache.model.GeoBone, com.geckolib.renderer.base.PerBoneRender<R>>);
+  protected void submitItemStackRender(com.mojang.blaze3d.vertex.PoseStack, com.geckolib.cache.model.GeoBone, net.minecraft.client.renderer.item.ItemStackRenderState, net.minecraft.world.item.ItemDisplayContext, R, net.minecraft.client.renderer.SubmitNodeCollector, int);
+  protected void submitBlockRender(com.mojang.blaze3d.vertex.PoseStack, com.geckolib.cache.model.GeoBone, net.minecraft.client.renderer.block.BlockModelRenderState, R, net.minecraft.client.renderer.SubmitNodeCollector, int);
+  static {};
+}
+Compiled from "BlockAndItemGeoLayer.java"
+public final class com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData extends java.lang.Record {
+  public com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData(java.lang.String, net.minecraft.world.item.ItemDisplayContext, com.mojang.datafixers.util.Either<net.minecraft.client.renderer.item.ItemStackRenderState, net.minecraft.client.renderer.block.BlockModelRenderState>);
+  public static com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData item(java.lang.String, net.minecraft.world.item.ItemDisplayContext, net.minecraft.client.renderer.item.ItemStackRenderState);
+  public static com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData block(java.lang.String, net.minecraft.client.renderer.block.BlockModelRenderState);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String boneName();
+  public net.minecraft.world.item.ItemDisplayContext displayContext();
+  public com.mojang.datafixers.util.Either<net.minecraft.client.renderer.item.ItemStackRenderState, net.minecraft.client.renderer.block.BlockModelRenderState> modelState();
+}
+Compiled from "ItemInHandGeoLayer.java"
+public class com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer<T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable, O, R extends com.geckolib.renderer.base.GeoRenderState> extends com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer<T, O, R> {
+  public static final com.geckolib.constant.dataticket.DataTicket<java.lang.Boolean> MAINHAND_SHIELD;
+  public static final com.geckolib.constant.dataticket.DataTicket<java.lang.Boolean> OFFHAND_SHIELD;
+  protected final java.lang.String rightHandBone;
+  protected final java.lang.String leftHandBone;
+  public com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context, com.geckolib.renderer.base.GeoRenderer<T, O, R>);
+  public com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context, com.geckolib.renderer.base.GeoRenderer<T, O, R>, java.lang.String, java.lang.String);
+  protected java.util.List<com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData> getRelevantBones(T, O, R, float);
+  protected com.geckolib.renderer.layer.builtin.BlockAndItemGeoLayer$RenderData renderDataForHand(java.lang.String, net.minecraft.world.entity.HumanoidArm, T, R);
+  public void addRenderData(T, O, R, float);
+  protected void submitItemStackRender(com.mojang.blaze3d.vertex.PoseStack, com.geckolib.cache.model.GeoBone, net.minecraft.client.renderer.item.ItemStackRenderState, net.minecraft.world.item.ItemDisplayContext, R, net.minecraft.client.renderer.SubmitNodeCollector, int);
+  public void addRenderData(com.geckolib.animatable.GeoAnimatable, java.lang.Object, com.geckolib.renderer.base.GeoRenderState, float);
+  protected java.util.List getRelevantBones(com.geckolib.animatable.GeoAnimatable, java.lang.Object, com.geckolib.renderer.base.GeoRenderState, float);
+  static {};
+}
+Compiled from "GeoRenderLayer.java"
+public abstract class com.geckolib.renderer.layer.GeoRenderLayer<T extends com.geckolib.animatable.GeoAnimatable, O, R extends com.geckolib.renderer.base.GeoRenderState> {
+  protected final com.geckolib.renderer.base.GeoRenderer<T, O, R> renderer;
+  public com.geckolib.renderer.layer.GeoRenderLayer(com.geckolib.renderer.base.GeoRenderer<T, O, R>);
+  public com.geckolib.model.GeoModel<T> getGeoModel();
+  public com.geckolib.cache.model.BakedGeoModel getDefaultBakedModel(com.geckolib.renderer.base.GeoRenderState);
+  public com.geckolib.renderer.base.GeoRenderer<T, O, R> getRenderer();
+  protected net.minecraft.resources.Identifier getTextureResource(R);
+  public void addRenderData(T, O, R, float);
+  public void preRender(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.SubmitNodeCollector);
+  public void submitRenderTask(com.geckolib.renderer.base.RenderPassInfo<R>, net.minecraft.client.renderer.SubmitNodeCollector);
+  public void addPerBoneRender(com.geckolib.renderer.base.RenderPassInfo<R>, java.util.function.BiConsumer<com.geckolib.cache.model.GeoBone, com.geckolib.renderer.base.PerBoneRender<R>>);
+}
+-- ItemInHandGeoLayer constructor constants (default hand bone names)
+         3: ldc           #1                  // String RightHandItem
+         5: ldc           #3                  // String LeftHandItem
+-- GeoEntityRenderer
+public class com.geckolib.renderer.GeoEntityRenderer<T extends net.minecraft.world.entity.Entity & com.geckolib.animatable.GeoAnimatable, R extends net.minecraft.client.renderer.entity.state.EntityRenderState> extends net.minecraft.client.renderer.entity.EntityRenderer<T, R> implements com.geckolib.renderer.base.GeoRenderer<T, java.lang.Void, R> {
+  public com.geckolib.renderer.GeoEntityRenderer<T, R> withRenderLayer(java.util.function.Function<? super com.geckolib.renderer.GeoEntityRenderer<T, R>, com.geckolib.renderer.layer.GeoRenderLayer<T, java.lang.Void, R>>);
+  public com.geckolib.renderer.GeoEntityRenderer<T, R> withRenderLayer(com.geckolib.renderer.layer.GeoRenderLayer<T, java.lang.Void, R>);

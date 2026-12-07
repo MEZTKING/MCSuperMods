@@ -1,0 +1,7 @@
+2,3c2,4
+< public interface net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
+<   public abstract void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker);
+---
+> public interface net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement extends net.minecraft.client.gui.components.Updatable {
+>   public default void update(net.minecraft.client.DeltaTracker);
+>   public abstract void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);

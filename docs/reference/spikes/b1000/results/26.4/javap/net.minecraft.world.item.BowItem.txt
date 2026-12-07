@@ -1,0 +1,14 @@
+Compiled from "BowItem.java"
+public class net.minecraft.world.item.BowItem extends net.minecraft.world.item.ProjectileWeaponItem {
+  public static final int MAX_DRAW_DURATION;
+  public static final int DEFAULT_RANGE;
+  public net.minecraft.world.item.BowItem(net.minecraft.world.item.Item$Properties);
+  public boolean releaseUsing(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, int);
+  protected void shootProjectile(net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.projectile.Projectile, int, float, float, float, net.minecraft.world.entity.LivingEntity);
+  public static float getPowerForTime(int);
+  public int getUseDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public net.minecraft.world.item.ItemUseAnimation getUseAnimation(net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  public java.util.function.Predicate<net.minecraft.world.item.ItemStack> getAllSupportedProjectiles();
+  public int getDefaultProjectileRange();
+}

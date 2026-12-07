@@ -1,0 +1,8 @@
+Compiled from "Portal.java"
+public final class net.minecraft.world.level.block.Portal$Transition extends java.lang.Enum<net.minecraft.world.level.block.Portal$Transition> {
+  public static final net.minecraft.world.level.block.Portal$Transition CONFUSION;
+  public static final net.minecraft.world.level.block.Portal$Transition NONE;
+  public static net.minecraft.world.level.block.Portal$Transition[] values();
+  public static net.minecraft.world.level.block.Portal$Transition valueOf(java.lang.String);
+  static {};
+}

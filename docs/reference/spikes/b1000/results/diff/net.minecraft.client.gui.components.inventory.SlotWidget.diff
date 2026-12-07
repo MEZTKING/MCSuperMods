@@ -1,0 +1,29 @@
+1c1,26
+< (absent on 26.3)
+---
+> Compiled from "SlotWidget.java"
+> public class net.minecraft.client.gui.components.inventory.SlotWidget extends net.minecraft.client.gui.components.AbstractWidget {
+>   protected static final net.minecraft.resources.Identifier SLOT_HIGHLIGHT_BACK_SPRITE;
+>   protected static final net.minecraft.resources.Identifier SLOT_HIGHLIGHT_FRONT_SPRITE;
+>   protected final net.minecraft.client.Minecraft minecraft;
+>   public net.minecraft.client.gui.components.inventory.SlotWidget(net.minecraft.world.inventory.Slot, net.minecraft.client.Minecraft, int, int, int);
+>   public net.minecraft.client.gui.components.inventory.SlotWidget(net.minecraft.world.inventory.Slot, net.minecraft.client.Minecraft, int, int, int, java.util.function.Supplier<net.minecraft.client.gui.components.Tooltip>);
+>   public net.minecraft.client.gui.components.inventory.SlotWidget(net.minecraft.world.inventory.Slot, net.minecraft.client.Minecraft, int, int, int, java.util.function.Function<net.minecraft.world.inventory.Slot, net.minecraft.client.gui.components.Tooltip>, java.util.function.Supplier<net.minecraft.client.gui.components.Tooltip>);
+>   public net.minecraft.world.inventory.Slot slot();
+>   public void updateX(int);
+>   public void overrideItemToRender(net.minecraft.world.item.ItemStack, java.lang.String);
+>   protected void extractWidgetRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+>   protected void extractSlotHighlight(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.resources.Identifier);
+>   protected void extractTooltipForNextRenderPass(net.minecraft.client.gui.GuiGraphicsExtractor);
+>   public boolean mouseScrolled(double, double, double, double);
+>   public void clickSlot(net.minecraft.world.inventory.ContainerInput);
+>   public void onStopHovering();
+>   public boolean isActive();
+>   public void playDownSound(net.minecraft.client.sounds.SoundManager);
+>   protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput);
+>   void updateNarration(net.minecraft.client.gui.narration.NarrationElementOutput, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+>   protected net.minecraft.network.chat.Component createNarrationContents();
+>   protected net.minecraft.network.chat.Component createNarrationUsage();
+>   protected void updateTooltipNarration(net.minecraft.client.gui.narration.NarrationElementOutput);
+>   static {};
+> }

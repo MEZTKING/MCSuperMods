@@ -1,0 +1,4 @@
+Compiled from "ArmedModel.java"
+public interface net.minecraft.client.model.ArmedModel<T extends net.minecraft.client.renderer.entity.state.EntityRenderState> {
+  public abstract void translateToHand(T, net.minecraft.world.entity.HumanoidArm, com.mojang.blaze3d.vertex.PoseStack);
+}

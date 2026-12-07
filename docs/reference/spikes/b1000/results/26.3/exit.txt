@@ -1,0 +1,2 @@
+runGameTest exit 0
+runClientGameTest exit 0

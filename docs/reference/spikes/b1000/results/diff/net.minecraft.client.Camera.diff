@@ -1,0 +1,4 @@
+15a16
+>   public net.minecraft.world.level.material.FogType getFogType();
+34d34
+<   public net.minecraft.world.level.material.FogType getFluidInCamera();

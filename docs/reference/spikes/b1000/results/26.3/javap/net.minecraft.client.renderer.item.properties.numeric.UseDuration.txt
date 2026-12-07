@@ -1,0 +1,13 @@
+Compiled from "UseDuration.java"
+public final class net.minecraft.client.renderer.item.properties.numeric.UseDuration extends java.lang.Record implements net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.client.renderer.item.properties.numeric.UseDuration> MAP_CODEC;
+  public net.minecraft.client.renderer.item.properties.numeric.UseDuration(boolean);
+  public float get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.ItemOwner, int);
+  public com.mojang.serialization.MapCodec<net.minecraft.client.renderer.item.properties.numeric.UseDuration> type();
+  public static int useDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public boolean remaining();
+  static {};
+}

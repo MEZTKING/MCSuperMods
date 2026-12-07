@@ -1,0 +1,15 @@
+5a6
+>   public static final int INTERPOLATION_TICKS;
+31a33
+>   protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler();
+145c147
+<   protected void doWaterSplashEffect();
+---
+>   protected void onEnterFluid(net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>);
+159d160
+<   public boolean isHurt();
+227c228,229
+<   public java.lang.String debugInfo();
+---
+>   protected com.google.common.base.MoreObjects$ToStringHelper debugInfoBuilder(boolean);
+>   public java.lang.String debugInfo(boolean);

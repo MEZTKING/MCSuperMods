@@ -1,0 +1,11 @@
+Compiled from "FogType.java"
+public final class net.minecraft.world.level.material.FogType extends java.lang.Enum<net.minecraft.world.level.material.FogType> {
+  public static final net.minecraft.world.level.material.FogType LAVA;
+  public static final net.minecraft.world.level.material.FogType WATER;
+  public static final net.minecraft.world.level.material.FogType POWDER_SNOW;
+  public static final net.minecraft.world.level.material.FogType ATMOSPHERIC;
+  public static final net.minecraft.world.level.material.FogType NONE;
+  public static net.minecraft.world.level.material.FogType[] values();
+  public static net.minecraft.world.level.material.FogType valueOf(java.lang.String);
+  static {};
+}

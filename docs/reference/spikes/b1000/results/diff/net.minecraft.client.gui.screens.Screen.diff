@@ -1,0 +1,34 @@
+2c2
+< public abstract class net.minecraft.client.gui.screens.Screen extends net.minecraft.client.gui.components.events.AbstractContainerEventHandler implements net.minecraft.client.gui.components.Renderable {
+---
+> public abstract class net.minecraft.client.gui.screens.Screen extends net.minecraft.client.gui.components.events.AbstractContainerEventHandler implements net.minecraft.client.gui.components.Renderable,net.minecraft.client.gui.components.Updatable {
+6,7c6,7
+<   public static final net.minecraft.resources.Identifier INWORLD_HEADER_SEPARATOR;
+<   public static final net.minecraft.resources.Identifier INWORLD_FOOTER_SEPARATOR;
+---
+>   public static final net.minecraft.resources.Identifier MENU_LIST_BACKGROUND;
+>   public static final net.minecraft.resources.Identifier INWORLD_MENU_LIST_BACKGROUND;
+20,21c20,21
+<   public final void extractRenderStateWithTooltipAndSubtitles(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+<   public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+---
+>   public final void extractRenderStateWithTooltipAndSubtitles(net.minecraft.client.gui.GuiGraphicsExtractor);
+>   public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+31d30
+<   protected <T extends net.minecraft.client.gui.components.Renderable> T addRenderableOnly(T);
+40a40
+>   protected final boolean isInitialized();
+46a47
+>   public void update(net.minecraft.client.DeltaTracker);
+49c50,51
+<   public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+---
+>   public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor);
+>   protected static void extractBackgroundScreen(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.screens.Screen);
+51c53
+<   protected void extractPanorama(net.minecraft.client.gui.GuiGraphicsExtractor, float);
+---
+>   protected void extractPanorama(net.minecraft.client.gui.GuiGraphicsExtractor);
+55a58,59
+>   public void extractListSeparators(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.layouts.HeaderAndFooterLayout, int);
+>   public static void extractListSeparators(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, int, int, int, boolean);

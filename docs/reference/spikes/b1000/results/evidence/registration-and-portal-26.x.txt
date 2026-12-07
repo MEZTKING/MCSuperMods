@@ -1,0 +1,53 @@
+# Fabric access wideners that open the registration methods (grep of the Fabric API module jars' .accesswidener/.classtweaker files)
+26.3 fabric-menu-api-v1-2.0.31+ed66f0a35d.jar accessible	class	net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+26.3 fabric-menu-api-v1-2.0.31+ed66f0a35d.jar accessible	method	net/minecraft/client/gui/screens/MenuScreens	getConstructor	(Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+26.3 fabric-menu-api-v1-2.0.31+ed66f0a35d.jar accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
+26.3 fabric-transitive-access-wideners-v1-8.1.17+e2f63d3e5d.jar transitive-accessible	class	net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+26.3 fabric-transitive-access-wideners-v1-8.1.17+e2f63d3e5d.jar transitive-accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
+26.3 fabric-transitive-access-wideners-v1-8.1.17+e2f63d3e5d.jar transitive-accessible	method	net/minecraft/client/renderer/blockentity/BlockEntityRenderers	register	(Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
+26.4 fabric-menu-api-v1-2.0.39+122f4e67b7.jar accessible	class	net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+26.4 fabric-menu-api-v1-2.0.39+122f4e67b7.jar accessible	method	net/minecraft/client/gui/screens/MenuScreens	getConstructor	(Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+26.4 fabric-menu-api-v1-2.0.39+122f4e67b7.jar accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/core/Registry;Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+26.4 fabric-transitive-access-wideners-v1-9.0.3+229059c0b7.jar transitive-accessible	class	net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+26.4 fabric-transitive-access-wideners-v1-9.0.3+229059c0b7.jar transitive-accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/core/Registry;Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+26.4 fabric-transitive-access-wideners-v1-9.0.3+229059c0b7.jar transitive-accessible	method	net/minecraft/client/renderer/blockentity/BlockEntityRenderers	register	(Lnet/minecraft/core/Registry;Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;
+
+# The same methods in the jars (javap -p), before widening
+## 26.3
+  private static <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void register(net.minecraft.world.inventory.MenuType<? extends M>, net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<M, U>);
+  private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void register(net.minecraft.world.level.block.entity.BlockEntityType<? extends T>, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S>);
+## 26.3 Hud and LocalPlayer portal members
+  private static final float PORTAL_OVERLAY_ALPHA_MIN;
+  private void extractCameraOverlays(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker);
+  private void extractPortalOverlay(net.minecraft.client.gui.GuiGraphicsExtractor, float);
+  private static java.lang.String lambda$extractCameraOverlays$0(java.lang.String);
+  private static final float PORTAL_SPINNING_SPEED;
+  public float portalEffectIntensity;
+  public float oPortalEffectIntensity;
+  public net.minecraft.world.level.block.Portal$Transition getActivePortalLocalTransition();
+  private void handlePortalTransitionEffect(boolean);
+## 26.4
+  private static <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?> register(net.minecraft.core.Registry<net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?>>, net.minecraft.world.inventory.MenuType<? extends M>, net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<M, U>);
+  public static net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?> bootstrap(net.minecraft.core.Registry<net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?>>);
+  public static net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?> bootstrap(net.minecraft.core.Registry<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>>);
+  private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?> register(net.minecraft.core.Registry<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>>, net.minecraft.world.level.block.entity.BlockEntityType<? extends T>, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S>);
+## 26.4 Hud and LocalPlayer portal members
+  private static final float PORTAL_OVERLAY_ALPHA_MIN;
+  private void extractCameraOverlays(net.minecraft.client.gui.GuiGraphicsExtractor);
+  private void extractPortalOverlay(net.minecraft.client.gui.GuiGraphicsExtractor, float);
+  private static java.lang.String lambda$extractCameraOverlays$0(java.lang.String);
+  private static final float PORTAL_SPINNING_SPEED;
+  public float portalEffectIntensity;
+  public float oPortalEffectIntensity;
+  public net.minecraft.world.level.block.Portal$Transition getActivePortalLocalTransition();
+  private void handlePortalTransitionEffect(boolean);
+
+# Portal constants (javap -p -constants)
+26.3   private static final float PORTAL_OVERLAY_ALPHA_MIN = 0.2f;
+26.3   private static final float PORTAL_SPINNING_SPEED = 20.0f;
+26.4   private static final float PORTAL_OVERLAY_ALPHA_MIN = 0.2f;
+26.4   private static final float PORTAL_SPINNING_SPEED = 20.0f;
+
+# Fabric API classes named for fog or portals (none: no fog or portal event in Fabric API on either version)
+26.3 Fabric API module jars, non-Mixin entries matching fog|portal: 0
+26.4 Fabric API module jars, non-Mixin entries matching fog|portal: 0

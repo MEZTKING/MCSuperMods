@@ -1,0 +1,10 @@
+Compiled from "BlockEntityRenderState.java"
+public class net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState {
+  public net.minecraft.core.BlockPos blockPos;
+  public net.minecraft.world.level.block.entity.BlockEntityType<?> blockEntityType;
+  public int lightCoords;
+  public net.minecraft.client.renderer.feature.ModelFeatureRenderer$CrumblingOverlay breakProgress;
+  public net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState();
+  public static void extractBase(net.minecraft.world.level.block.entity.BlockEntity, net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState, net.minecraft.client.renderer.feature.ModelFeatureRenderer$CrumblingOverlay);
+  public void fillCrashReportCategory(net.minecraft.CrashReportCategory);
+}

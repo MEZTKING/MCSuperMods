@@ -1,0 +1,5 @@
+Compiled from "MenuScreens.java"
+interface net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<T extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<T>> {
+  public default void fromPacket(net.minecraft.network.chat.Component, net.minecraft.world.inventory.MenuType<T>, net.minecraft.client.Minecraft, int);
+  public abstract U create(T, net.minecraft.world.entity.player.Inventory, net.minecraft.network.chat.Component);
+}

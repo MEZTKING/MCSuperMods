@@ -1,0 +1,5 @@
+Compiled from "HudElement.java"
+public interface net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement extends net.minecraft.client.gui.components.Updatable {
+  public default void update(net.minecraft.client.DeltaTracker);
+  public abstract void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);
+}

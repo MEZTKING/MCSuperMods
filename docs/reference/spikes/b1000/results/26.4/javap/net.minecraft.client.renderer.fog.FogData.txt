@@ -1,0 +1,12 @@
+Compiled from "FogData.java"
+public class net.minecraft.client.renderer.fog.FogData {
+  public float environmentalStart;
+  public float renderDistanceStart;
+  public float environmentalEnd;
+  public float renderDistanceEnd;
+  public float skyEnd;
+  public float cloudEnd;
+  public boolean shouldCreateBossFog;
+  public org.joml.Vector4f color;
+  public net.minecraft.client.renderer.fog.FogData();
+}

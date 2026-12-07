@@ -1,0 +1,51 @@
+# Excerpt of runGameTest.log (lines naming the spike, GameTests, failures, and the last 25 lines); the full log stayed in the scratchpad
+7:Failed to parse fabric.mod.json: /tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/main/resources/fabric.mod.json
+17:> Task :deleteGameTestRunDir
+18:> Task :acceptGameTestEula
+21:> Task :runGameTest
+71:	- msm_runtime_gametest 0.0.0
+158:[01:23:01] [main/INFO] (FabricGameTestRunner) Starting test server
+180:[01:23:05] [Server thread/INFO] (Minecraft) Started game test server
+194:[01:23:05] [Server thread/INFO] (Minecraft) 8 tests are now running at position -529892, 4, -5968561!
+195:[01:23:06] [Server thread/INFO] (Minecraft) Running test environment 'minecraft:default' batch 0 (8 tests)...
+196:[01:23:06] [Server thread/INFO] (Minecraft) b1000a[embedded] logged in with entity id 3 at (0.0, 0.0, 0.0)
+197:[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: player.join b1000a in minecraft:overworld
+198:[01:23:07] [Server thread/INFO] (Minecraft) System chat: b1000a joined the game
+200:[01:23:07] [Server thread/INFO] (Minecraft) b1000b[embedded] logged in with entity id 4 at (0.0, 0.0, 0.0)
+201:[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: player.join b1000b in minecraft:overworld
+202:[01:23:07] [Server thread/INFO] (Minecraft) System chat: b1000b joined the game
+203:[01:23:07] [Server thread/INFO] (Minecraft) b1000c[embedded] logged in with entity id 5 at (0.0, 0.0, 0.0)
+204:[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: player.join b1000c in minecraft:overworld
+205:[01:23:07] [Server thread/INFO] (Minecraft) System chat: b1000c joined the game
+213:[01:23:07] [Server thread/INFO] (Minecraft) All 8 required tests passed :)
+218:[01:23:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+219:[01:23:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+220:[01:23:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+221:[01:23:09] [Server thread/INFO] (Minecraft) Game test server shutting down
+223:BUILD SUCCESSFUL in 19s
+...
+[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: player.join b1000b in minecraft:overworld
+[01:23:07] [Server thread/INFO] (Minecraft) System chat: b1000b joined the game
+[01:23:07] [Server thread/INFO] (Minecraft) b1000c[embedded] logged in with entity id 5 at (0.0, 0.0, 0.0)
+[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: player.join b1000c in minecraft:overworld
+[01:23:07] [Server thread/INFO] (Minecraft) System chat: b1000c joined the game
+[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:timers: schedule(5) at load ran
+[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 20 at 20 in minecraft:overworld
+[01:23:07] [Server thread/INFO] (Minecraft) [+++++_++]
+[01:23:07] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 40 at 40 in minecraft:overworld
+[01:23:07] [Server thread/INFO] (Minecraft) [+++++_++]
+[01:23:07] [Server thread/INFO] (Minecraft) [++++++++]
+[01:23:07] [Server thread/INFO] (Minecraft) ========= 8 GAME TESTS COMPLETE IN 2.740 s ======================
+[01:23:07] [Server thread/INFO] (Minecraft) All 8 required tests passed :)
+[01:23:07] [Server thread/INFO] (Minecraft) ====================================================
+[01:23:07] [Server thread/INFO] (Minecraft) Stopping server
+[01:23:07] [Server thread/INFO] (Minecraft) Saving players
+[01:23:07] [Server thread/INFO] (Minecraft) Saving worlds
+[01:23:08] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[01:23:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[01:23:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[01:23:09] [Server thread/INFO] (Minecraft) Game test server shutting down
+
+BUILD SUCCESSFUL in 19s
+9 actionable tasks: 4 executed, 5 up-to-date
+Configuration cache entry stored.

@@ -1,0 +1,29 @@
+5c5
+<   protected net.minecraft.world.level.material.Fluid();
+---
+>   protected net.minecraft.world.level.material.Fluid(net.minecraft.world.level.material.Fluid$Properties);
+6a7
+>   protected net.minecraft.world.level.material.FluidState makeDefaultState(net.minecraft.world.level.material.FluidState);
+10c11,12
+<   public abstract net.minecraft.world.item.Item getBucket();
+---
+>   public net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item> getBucket();
+>   public float getFallDistanceMultiplier();
+16c18
+<   protected abstract boolean canBeReplacedWith(net.minecraft.world.level.material.FluidState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.level.material.Fluid, net.minecraft.core.Direction);
+---
+>   protected abstract boolean canBeReplacedWith(net.minecraft.world.level.material.FluidState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.level.material.FluidState, net.minecraft.core.Direction);
+17a20
+>   public double getFlowScale(net.minecraft.world.level.Level);
+21c24
+<   protected abstract float getExplosionResistance();
+---
+>   protected float getExplosionResistance();
+25a29
+>   public abstract boolean isFalling(net.minecraft.world.level.material.FluidState);
+27,28d30
+<   public boolean isSame(net.minecraft.world.level.material.Fluid);
+<   public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+32a35,36
+>   public float getDrag();
+>   public net.minecraft.world.level.material.FogType getFogType();

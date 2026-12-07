@@ -1,0 +1,8 @@
+Compiled from "CrossbowPull.java"
+public class net.minecraft.client.renderer.item.properties.numeric.CrossbowPull implements net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.client.renderer.item.properties.numeric.CrossbowPull> MAP_CODEC;
+  public net.minecraft.client.renderer.item.properties.numeric.CrossbowPull();
+  public float get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.ItemOwner, int);
+  public com.mojang.serialization.MapCodec<net.minecraft.client.renderer.item.properties.numeric.CrossbowPull> type();
+  static {};
+}

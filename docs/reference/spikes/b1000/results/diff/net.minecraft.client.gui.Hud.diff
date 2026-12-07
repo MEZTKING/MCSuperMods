@@ -1,0 +1,9 @@
+2c2
+< public class net.minecraft.client.gui.Hud {
+---
+> public class net.minecraft.client.gui.Hud implements net.minecraft.client.gui.components.Renderable,net.minecraft.client.gui.components.Updatable {
+10c10,11
+<   public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker);
+---
+>   public void update(net.minecraft.client.DeltaTracker);
+>   public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor);

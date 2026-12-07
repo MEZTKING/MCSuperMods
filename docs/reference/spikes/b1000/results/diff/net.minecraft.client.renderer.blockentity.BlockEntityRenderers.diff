@@ -1,0 +1,4 @@
+3a4
+>   public static net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?> bootstrap(net.minecraft.core.Registry<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>>);
+5d5
+<   static {};

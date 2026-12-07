@@ -1,0 +1,4 @@
+2c2
+< interface net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<T extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<T>> {
+---
+> public interface net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<T extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<T>> {

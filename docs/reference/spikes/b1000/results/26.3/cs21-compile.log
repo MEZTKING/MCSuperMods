@@ -1,0 +1,843 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=40599 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Calculating task graph as no cached configuration is available for tasks: compileJava
+
+> Configure project :
+Fabric Loom: 1.19.3
+
+> Task :compileJava FAILED
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:3: error: cannot find symbol
+import dev.mcsupermods.runtime.MsmRuntime;
+                              ^
+  symbol:   class MsmRuntime
+  location: package dev.mcsupermods.runtime
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:4: error: package dev.mcsupermods.runtime.events does not exist
+import dev.mcsupermods.runtime.events.EventContext;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:5: error: package dev.mcsupermods.runtime.events does not exist
+import dev.mcsupermods.runtime.events.TickLimiter;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptApi.java:4: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                               ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:3: error: cannot find symbol
+import dev.mcsupermods.runtime.MsmRuntime;
+                              ^
+  symbol:   class MsmRuntime
+  location: package dev.mcsupermods.runtime
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:4: error: package dev.mcsupermods.runtime.dev does not exist
+import dev.mcsupermods.runtime.dev.DevMode;
+                                  ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:434: error: cannot find symbol
+    public static void runAction(Identifier owner, Identifier event, Identifier handler, EventContext ctx) {
+                                                                                         ^
+  symbol:   class EventContext
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:449: error: cannot find symbol
+    public void action(Identifier owner, Identifier event, Identifier handler, EventContext ctx) {
+                                                                               ^
+  symbol:   class EventContext
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:82: error: package DevMode does not exist
+    private static void addOverlay(DevMode.State dev, List<ModContainer> mods, List<ScriptSource> found, List<String> errors) {
+                                          ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptData.java:9: error: cannot find symbol
+import dev.mcsupermods.runtime.MsmRuntime;
+                              ^
+  symbol:   class MsmRuntime
+  location: package dev.mcsupermods.runtime
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:9: error: package dev.mcsupermods.runtime.events does not exist
+import dev.mcsupermods.runtime.events.EventRunner;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:10: error: package dev.mcsupermods.runtime.events does not exist
+import dev.mcsupermods.runtime.events.ParticleSpecs;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:3: error: package dev.mcsupermods.runtime.events does not exist
+import dev.mcsupermods.runtime.events.AnimationTarget;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:4: error: package dev.mcsupermods.runtime.events does not exist
+import dev.mcsupermods.runtime.events.Motion;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:5: error: package dev.mcsupermods.runtime.loader does not exist
+import dev.mcsupermods.runtime.loader.EntityDefinition;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:6: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                               ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:3: error: cannot find symbol
+import dev.mcsupermods.runtime.MsmRuntime;
+                              ^
+  symbol:   class MsmRuntime
+  location: package dev.mcsupermods.runtime
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:4: error: package dev.mcsupermods.runtime.hud does not exist
+import dev.mcsupermods.runtime.hud.HudServer;
+                                  ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:3: error: package dev.mcsupermods.runtime.controls does not exist
+import dev.mcsupermods.runtime.controls.KeyBinds;
+                                       ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:4: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                               ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:5: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+import dev.mcsupermods.runtime.registry.vehicle.VehicleEvents;
+                                               ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:442: error: package KeyBinds does not exist
+    static final KeyBinds.KeyListener KEYS = new KeyBinds.KeyListener() {
+                         ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:466: error: package VehicleEvents does not exist
+    static final VehicleEvents.Listener VEHICLES = new VehicleEvents.Listener() {
+                              ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:493: error: cannot find symbol
+    private static void vehicle(String event, ServerLevel level, MsmVehicle vehicle, Player player, String weapon) {
+                                                                 ^
+  symbol:   class MsmVehicle
+  location: class ScriptBridges
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:3: error: package dev.mcsupermods.runtime.loader does not exist
+import dev.mcsupermods.runtime.loader.VehicleDefinition;
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:4: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                               ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:59: error: cannot find symbol
+    static int weapon(MsmVehicle vehicle, Object[] args, int i) {
+                      ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptDataAttachment.java:3: error: cannot find symbol
+import dev.mcsupermods.runtime.MsmRuntime;
+                              ^
+  symbol:   class MsmRuntime
+  location: package dev.mcsupermods.runtime
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:131: error: cannot find symbol
+        this.version = FabricLoader.getInstance().getModContainer(MsmRuntime.MOD_ID)
+                                                                  ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:231: error: package MsmRuntime does not exist
+        MsmRuntime.LOGGER.info(summary());
+                  ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:356: error: cannot find symbol
+            case "warn" -> MsmRuntime.LOGGER.warn("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                                                 ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:356: error: package MsmRuntime does not exist
+            case "warn" -> MsmRuntime.LOGGER.warn("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:357: error: cannot find symbol
+            case "error" -> MsmRuntime.LOGGER.error("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                                                   ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:357: error: package MsmRuntime does not exist
+            case "error" -> MsmRuntime.LOGGER.error("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                      ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:358: error: cannot find symbol
+            default -> MsmRuntime.LOGGER.info("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                                             ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:358: error: package MsmRuntime does not exist
+            default -> MsmRuntime.LOGGER.info("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                 ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:438: error: cannot find symbol
+                MsmRuntime.LOGGER.error("[{}] {}: run_script handler {} is not defined (no scripts loaded)", MsmRuntime.MOD_ID, owner, handler);
+                                                                                                             ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:438: error: package MsmRuntime does not exist
+                MsmRuntime.LOGGER.error("[{}] {}: run_script handler {} is not defined (no scripts loaded)", MsmRuntime.MOD_ID, owner, handler);
+                          ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:509: error: cannot find symbol
+                        if (Math.floorMod(now + player.getId(), (long) h.interval) != 0 || !TickLimiter.tryFire(player.level())) {
+                                                                                            ^
+  symbol:   variable TickLimiter
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:594: error: cannot find symbol
+        MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                                           ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:594: error: package MsmRuntime does not exist
+        MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                  ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:601: error: cannot find symbol
+            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                                               ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:601: error: package MsmRuntime does not exist
+            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                      ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:603: error: cannot find symbol
+            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line, e);
+                                               ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:603: error: package MsmRuntime does not exist
+            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line, e);
+                      ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:645: error: cannot find symbol
+        return "[" + MsmRuntime.MOD_ID + "] loaded " + scriptCount + " script(s); " + loadErrors.size() + " error(s)";
+                     ^
+  symbol:   variable MsmRuntime
+  location: class ScriptHost
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptApi.java:110: error: cannot find symbol
+        return new HostObject(this, entity instanceof MsmVehicle ? ScriptVehicle.TYPE : ScriptEntity.TYPE, new EntityHandle(entity));
+                                                      ^
+  symbol:   class MsmVehicle
+  location: class ScriptApi
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:72: error: package DevMode does not exist
+        DevMode.State dev = DevMode.current();
+               ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:72: error: cannot find symbol
+        DevMode.State dev = DevMode.current();
+                            ^
+  symbol:   variable DevMode
+  location: class ScriptScanner
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:77: error: cannot find symbol
+            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, error);
+                                               ^
+  symbol:   variable MsmRuntime
+  location: class ScriptScanner
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:77: error: package MsmRuntime does not exist
+            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, error);
+                      ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:150: error: cannot find symbol
+        return MsmRuntime.MOD_ID;
+               ^
+  symbol:   variable MsmRuntime
+  location: class ScriptScanner
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptData.java:86: error: cannot find symbol
+                        MsmRuntime.MOD_ID, namespace);
+                        ^
+  symbol:   variable MsmRuntime
+  location: class ScriptData
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptData.java:85: error: package MsmRuntime does not exist
+                MsmRuntime.LOGGER.error("[{}] saved script data of namespace {} is not a JSON object and reads as empty",
+                          ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:72: error: cannot find symbol
+                Optional<BlockState> state = EventRunner.parseState(ScriptValues.string(args, 1, "state"));
+                                             ^
+  symbol:   variable EventRunner
+  location: class ScriptWorld
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:86: error: cannot find symbol
+                if (motion.isPresent() && count > ParticleSpecs.MAX_COUNT) {
+                                                  ^
+  symbol:   variable ParticleSpecs
+  location: class ScriptWorld
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:88: error: cannot find symbol
+                            + ParticleSpecs.MAX_COUNT + " particles are sent per call");
+                              ^
+  symbol:   variable ParticleSpecs
+  location: class ScriptWorld
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:93: error: cannot find symbol
+                ParticleSpecs.send(l, particle, at, count, spread, speed, motion, force);
+                ^
+  symbol:   variable ParticleSpecs
+  location: class ScriptWorld
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:268: error: package ParticleSpecs does not exist
+        ParticleSpecs.Spec spec;
+                     ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:272: error: package ParticleSpecs does not exist
+            DataResult<ParticleSpecs.Spec> parsed = ParticleSpecs.Spec.CODEC.parse(JsonOps.INSTANCE, json);
+                                    ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:272: error: package ParticleSpecs.Spec does not exist
+            DataResult<ParticleSpecs.Spec> parsed = ParticleSpecs.Spec.CODEC.parse(JsonOps.INSTANCE, json);
+                                                                      ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:280: error: package ParticleSpecs does not exist
+            spec = ParticleSpecs.Spec.of(ScriptValues.id(id, "particle type"));
+                                ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:282: error: cannot find symbol
+        DataResult<ParticleOptions> decoded = ParticleSpecs.decode(spec, level.registryAccess());
+                                              ^
+  symbol:   variable ParticleSpecs
+  location: class ScriptWorld
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:57: error: cannot find symbol
+                Motion.set(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"), ScriptValues.number(args, 2, "z"));
+                ^
+  symbol:   variable Motion
+  location: class ScriptEntity
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:61: error: cannot find symbol
+                Motion.add(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"), ScriptValues.number(args, 2, "z"));
+                ^
+  symbol:   variable Motion
+  location: class ScriptEntity
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:140: error: cannot find symbol
+                        : EntityDefinition.TRIGGERED_CONTROLLER;
+                          ^
+  symbol:   variable EntityDefinition
+  location: class ScriptEntity
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:141: error: cannot find symbol
+                if (e instanceof AnimationTarget target) {
+                                 ^
+  symbol:   class AnimationTarget
+  location: class ScriptEntity
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:175: error: cannot find symbol
+            .constant("isVehicle", Entity.class, (api, e) -> e instanceof MsmVehicle)
+                                                                          ^
+  symbol:   class MsmVehicle
+  location: class ScriptEntity
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:176: error: cannot find symbol
+            .method("asVehicle", 0, 0, Entity.class, (api, e, args) -> e instanceof MsmVehicle ? api.entity(e) : null)
+                                                                                    ^
+  symbol:   class MsmVehicle
+  location: class ScriptEntity
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:138: error: cannot find symbol
+            .method("showHud", 1, 1, ServerPlayer.class, (api, p, args) -> HudServer.show(p, hudId(args)))
+                                                                           ^
+  symbol:   variable HudServer
+  location: class ScriptPlayer
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:139: error: cannot find symbol
+            .method("hideHud", 1, 1, ServerPlayer.class, (api, p, args) -> HudServer.hide(p, hudId(args)))
+                                                                           ^
+  symbol:   variable HudServer
+  location: class ScriptPlayer
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:144: error: cannot find symbol
+                    return HudServer.set(p, id, n.doubleValue());
+                           ^
+  symbol:   variable HudServer
+  location: class ScriptPlayer
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:147: error: cannot find symbol
+                    return HudServer.set(p, id, text.toString());
+                           ^
+  symbol:   variable HudServer
+  location: class ScriptPlayer
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:181: error: cannot find symbol
+                MsmRuntime.LOGGER.warn("[{}] openDialog: {} is no dialog of this game", MsmRuntime.MOD_ID, id);
+                                                                                        ^
+  symbol:   variable MsmRuntime
+  location: class ScriptPlayer
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:181: error: package MsmRuntime does not exist
+                MsmRuntime.LOGGER.warn("[{}] openDialog: {} is no dialog of this game", MsmRuntime.MOD_ID, id);
+                          ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:96: error: cannot find symbol
+        KeyBinds.addListener(KEYS);
+        ^
+  symbol:   variable KeyBinds
+  location: class ScriptBridges
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:97: error: cannot find symbol
+        VehicleEvents.addListener(VEHICLES);
+        ^
+  symbol:   variable VehicleEvents
+  location: class ScriptBridges
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:442: error: package KeyBinds does not exist
+    static final KeyBinds.KeyListener KEYS = new KeyBinds.KeyListener() {
+                                                         ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:443: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:448: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:456: error: cannot find symbol
+        if (host != null && host.handles(event) && KeyBinds.definition(key).isPresent()) {
+                                                   ^
+  symbol:   variable KeyBinds
+  location: class ScriptBridges
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:466: error: package VehicleEvents does not exist
+    static final VehicleEvents.Listener VEHICLES = new VehicleEvents.Listener() {
+                                                                    ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:468: error: cannot find symbol
+        public void mounted(ServerLevel level, MsmVehicle vehicle, Player player) {
+                                               ^
+  symbol: class MsmVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:473: error: cannot find symbol
+        public void dismounted(ServerLevel level, MsmVehicle vehicle, Player player) {
+                                                  ^
+  symbol: class MsmVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:478: error: cannot find symbol
+        public void fired(ServerLevel level, MsmVehicle vehicle, int index, Player shooter) {
+                                             ^
+  symbol: class MsmVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:483: error: cannot find symbol
+        public void destroyed(ServerLevel level, MsmVehicle vehicle, Player player) {
+                                                 ^
+  symbol: class MsmVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:467: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:472: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:477: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:482: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:56: error: cannot find symbol
+            .live("driver", MsmVehicle.class, (api, v) -> v.driver() instanceof ServerPlayer p ? api.player(p) : null);
+                            ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:51: error: cannot find symbol
+            .method("setAmmo", 2, 2, MsmVehicle.class, (api, v, args) -> {
+                                     ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:50: error: cannot find symbol
+            .method("ammo", 1, 1, MsmVehicle.class, (api, v, args) -> (double) v.weapons().ammo(weapon(v, args, 0)))
+                                  ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:37: error: cannot find symbol
+            .method("setDamageTaken", 1, 1, MsmVehicle.class, (api, v, args) -> {
+                                            ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:36: error: cannot find symbol
+            .live("damageTaken", MsmVehicle.class, (api, v) -> (double) v.getDamage())
+                                 ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:32: error: cannot find symbol
+            .method("setFuel", 1, 1, MsmVehicle.class, (api, v, args) -> {
+                                     ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:31: error: cannot find symbol
+            .live("fuel", MsmVehicle.class, (api, v) -> (double) v.fuel().fuel())
+                          ^
+  symbol:   class MsmVehicle
+  location: class ScriptVehicle
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:31: error: cannot find symbol
+            .live("fuel", MsmVehicle.class, (api, v) -> (double) v.fuel().fuel())
+                                                                  ^
+  symbol:   method fuel()
+  location: variable v of type Object
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:60: error: package VehicleDefinition does not exist
+        List<VehicleDefinition.Weapon> weapons = vehicle.definition().weapons();
+                              ^
+/tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptDataAttachment.java:17: error: cannot find symbol
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "script_data");
+                                                                        ^
+  symbol:   variable MsmRuntime
+  location: class ScriptDataAttachment
+100 errors
+
+[Incubating] Problems report is available at: file:///tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:3: error: cannot find symbol
+  import dev.mcsupermods.runtime.MsmRuntime;
+                                ^
+    symbol:   class MsmRuntime
+    location: package dev.mcsupermods.runtime
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:3: error: cannot find symbol
+  import dev.mcsupermods.runtime.MsmRuntime;
+                                ^
+    symbol:   class MsmRuntime
+    location: package dev.mcsupermods.runtime
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:434: error: cannot find symbol
+      public static void runAction(Identifier owner, Identifier event, Identifier handler, EventContext ctx) {
+                                                                                           ^
+    symbol:   class EventContext
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:449: error: cannot find symbol
+      public void action(Identifier owner, Identifier event, Identifier handler, EventContext ctx) {
+                                                                                 ^
+    symbol:   class EventContext
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptData.java:9: error: cannot find symbol
+  import dev.mcsupermods.runtime.MsmRuntime;
+                                ^
+    symbol:   class MsmRuntime
+    location: package dev.mcsupermods.runtime
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:3: error: cannot find symbol
+  import dev.mcsupermods.runtime.MsmRuntime;
+                                ^
+    symbol:   class MsmRuntime
+    location: package dev.mcsupermods.runtime
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:493: error: cannot find symbol
+      private static void vehicle(String event, ServerLevel level, MsmVehicle vehicle, Player player, String weapon) {
+                                                                   ^
+    symbol:   class MsmVehicle
+    location: class ScriptBridges
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:59: error: cannot find symbol
+      static int weapon(MsmVehicle vehicle, Object[] args, int i) {
+                        ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptDataAttachment.java:3: error: cannot find symbol
+  import dev.mcsupermods.runtime.MsmRuntime;
+                                ^
+    symbol:   class MsmRuntime
+    location: package dev.mcsupermods.runtime
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:131: error: cannot find symbol
+          this.version = FabricLoader.getInstance().getModContainer(MsmRuntime.MOD_ID)
+                                                                    ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:356: error: cannot find symbol
+              case "warn" -> MsmRuntime.LOGGER.warn("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                                                   ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:357: error: cannot find symbol
+              case "error" -> MsmRuntime.LOGGER.error("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                                                     ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:358: error: cannot find symbol
+              default -> MsmRuntime.LOGGER.info("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                                               ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:438: error: cannot find symbol
+                  MsmRuntime.LOGGER.error("[{}] {}: run_script handler {} is not defined (no scripts loaded)", MsmRuntime.MOD_ID, owner, handler);
+                                                                                                               ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:509: error: cannot find symbol
+                          if (Math.floorMod(now + player.getId(), (long) h.interval) != 0 || !TickLimiter.tryFire(player.level())) {
+                                                                                              ^
+    symbol:   variable TickLimiter
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:594: error: cannot find symbol
+          MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                                             ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:601: error: cannot find symbol
+              MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                                                 ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:603: error: cannot find symbol
+              MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line, e);
+                                                 ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:645: error: cannot find symbol
+          return "[" + MsmRuntime.MOD_ID + "] loaded " + scriptCount + " script(s); " + loadErrors.size() + " error(s)";
+                       ^
+    symbol:   variable MsmRuntime
+    location: class ScriptHost
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptApi.java:110: error: cannot find symbol
+          return new HostObject(this, entity instanceof MsmVehicle ? ScriptVehicle.TYPE : ScriptEntity.TYPE, new EntityHandle(entity));
+                                                        ^
+    symbol:   class MsmVehicle
+    location: class ScriptApi
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:72: error: cannot find symbol
+          DevMode.State dev = DevMode.current();
+                              ^
+    symbol:   variable DevMode
+    location: class ScriptScanner
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:77: error: cannot find symbol
+              MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, error);
+                                                 ^
+    symbol:   variable MsmRuntime
+    location: class ScriptScanner
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:150: error: cannot find symbol
+          return MsmRuntime.MOD_ID;
+                 ^
+    symbol:   variable MsmRuntime
+    location: class ScriptScanner
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptData.java:86: error: cannot find symbol
+                          MsmRuntime.MOD_ID, namespace);
+                          ^
+    symbol:   variable MsmRuntime
+    location: class ScriptData
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:72: error: cannot find symbol
+                  Optional<BlockState> state = EventRunner.parseState(ScriptValues.string(args, 1, "state"));
+                                               ^
+    symbol:   variable EventRunner
+    location: class ScriptWorld
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:86: error: cannot find symbol
+                  if (motion.isPresent() && count > ParticleSpecs.MAX_COUNT) {
+                                                    ^
+    symbol:   variable ParticleSpecs
+    location: class ScriptWorld
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:88: error: cannot find symbol
+                              + ParticleSpecs.MAX_COUNT + " particles are sent per call");
+                                ^
+    symbol:   variable ParticleSpecs
+    location: class ScriptWorld
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:93: error: cannot find symbol
+                  ParticleSpecs.send(l, particle, at, count, spread, speed, motion, force);
+                  ^
+    symbol:   variable ParticleSpecs
+    location: class ScriptWorld
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:282: error: cannot find symbol
+          DataResult<ParticleOptions> decoded = ParticleSpecs.decode(spec, level.registryAccess());
+                                                ^
+    symbol:   variable ParticleSpecs
+    location: class ScriptWorld
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:57: error: cannot find symbol
+                  Motion.set(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"), ScriptValues.number(args, 2, "z"));
+                  ^
+    symbol:   variable Motion
+    location: class ScriptEntity
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:61: error: cannot find symbol
+                  Motion.add(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"), ScriptValues.number(args, 2, "z"));
+                  ^
+    symbol:   variable Motion
+    location: class ScriptEntity
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:140: error: cannot find symbol
+                          : EntityDefinition.TRIGGERED_CONTROLLER;
+                            ^
+    symbol:   variable EntityDefinition
+    location: class ScriptEntity
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:141: error: cannot find symbol
+                  if (e instanceof AnimationTarget target) {
+                                   ^
+    symbol:   class AnimationTarget
+    location: class ScriptEntity
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:175: error: cannot find symbol
+              .constant("isVehicle", Entity.class, (api, e) -> e instanceof MsmVehicle)
+                                                                            ^
+    symbol:   class MsmVehicle
+    location: class ScriptEntity
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:176: error: cannot find symbol
+              .method("asVehicle", 0, 0, Entity.class, (api, e, args) -> e instanceof MsmVehicle ? api.entity(e) : null)
+                                                                                      ^
+    symbol:   class MsmVehicle
+    location: class ScriptEntity
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:138: error: cannot find symbol
+              .method("showHud", 1, 1, ServerPlayer.class, (api, p, args) -> HudServer.show(p, hudId(args)))
+                                                                             ^
+    symbol:   variable HudServer
+    location: class ScriptPlayer
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:139: error: cannot find symbol
+              .method("hideHud", 1, 1, ServerPlayer.class, (api, p, args) -> HudServer.hide(p, hudId(args)))
+                                                                             ^
+    symbol:   variable HudServer
+    location: class ScriptPlayer
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:144: error: cannot find symbol
+                      return HudServer.set(p, id, n.doubleValue());
+                             ^
+    symbol:   variable HudServer
+    location: class ScriptPlayer
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:147: error: cannot find symbol
+                      return HudServer.set(p, id, text.toString());
+                             ^
+    symbol:   variable HudServer
+    location: class ScriptPlayer
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:181: error: cannot find symbol
+                  MsmRuntime.LOGGER.warn("[{}] openDialog: {} is no dialog of this game", MsmRuntime.MOD_ID, id);
+                                                                                          ^
+    symbol:   variable MsmRuntime
+    location: class ScriptPlayer
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:96: error: cannot find symbol
+          KeyBinds.addListener(KEYS);
+          ^
+    symbol:   variable KeyBinds
+    location: class ScriptBridges
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:97: error: cannot find symbol
+          VehicleEvents.addListener(VEHICLES);
+          ^
+    symbol:   variable VehicleEvents
+    location: class ScriptBridges
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:456: error: cannot find symbol
+          if (host != null && host.handles(event) && KeyBinds.definition(key).isPresent()) {
+                                                     ^
+    symbol:   variable KeyBinds
+    location: class ScriptBridges
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:56: error: cannot find symbol
+              .live("driver", MsmVehicle.class, (api, v) -> v.driver() instanceof ServerPlayer p ? api.player(p) : null);
+                              ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:51: error: cannot find symbol
+              .method("setAmmo", 2, 2, MsmVehicle.class, (api, v, args) -> {
+                                       ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:50: error: cannot find symbol
+              .method("ammo", 1, 1, MsmVehicle.class, (api, v, args) -> (double) v.weapons().ammo(weapon(v, args, 0)))
+                                    ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:37: error: cannot find symbol
+              .method("setDamageTaken", 1, 1, MsmVehicle.class, (api, v, args) -> {
+                                              ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:36: error: cannot find symbol
+              .live("damageTaken", MsmVehicle.class, (api, v) -> (double) v.getDamage())
+                                   ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:32: error: cannot find symbol
+              .method("setFuel", 1, 1, MsmVehicle.class, (api, v, args) -> {
+                                       ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:31: error: cannot find symbol
+              .live("fuel", MsmVehicle.class, (api, v) -> (double) v.fuel().fuel())
+                            ^
+    symbol:   class MsmVehicle
+    location: class ScriptVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptDataAttachment.java:17: error: cannot find symbol
+      public static final Identifier ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "script_data");
+                                                                          ^
+    symbol:   variable MsmRuntime
+    location: class ScriptDataAttachment
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:4: error: package dev.mcsupermods.runtime.events does not exist
+  import dev.mcsupermods.runtime.events.EventContext;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:5: error: package dev.mcsupermods.runtime.events does not exist
+  import dev.mcsupermods.runtime.events.TickLimiter;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptApi.java:4: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+  import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                                 ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:4: error: package dev.mcsupermods.runtime.dev does not exist
+  import dev.mcsupermods.runtime.dev.DevMode;
+                                    ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:82: error: package DevMode does not exist
+      private static void addOverlay(DevMode.State dev, List<ModContainer> mods, List<ScriptSource> found, List<String> errors) {
+                                            ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:9: error: package dev.mcsupermods.runtime.events does not exist
+  import dev.mcsupermods.runtime.events.EventRunner;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:10: error: package dev.mcsupermods.runtime.events does not exist
+  import dev.mcsupermods.runtime.events.ParticleSpecs;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:3: error: package dev.mcsupermods.runtime.events does not exist
+  import dev.mcsupermods.runtime.events.AnimationTarget;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:4: error: package dev.mcsupermods.runtime.events does not exist
+  import dev.mcsupermods.runtime.events.Motion;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:5: error: package dev.mcsupermods.runtime.loader does not exist
+  import dev.mcsupermods.runtime.loader.EntityDefinition;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptEntity.java:6: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+  import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                                 ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:4: error: package dev.mcsupermods.runtime.hud does not exist
+  import dev.mcsupermods.runtime.hud.HudServer;
+                                    ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:3: error: package dev.mcsupermods.runtime.controls does not exist
+  import dev.mcsupermods.runtime.controls.KeyBinds;
+                                         ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:4: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+  import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                                 ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:5: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+  import dev.mcsupermods.runtime.registry.vehicle.VehicleEvents;
+                                                 ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:442: error: package KeyBinds does not exist
+      static final KeyBinds.KeyListener KEYS = new KeyBinds.KeyListener() {
+                           ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:466: error: package VehicleEvents does not exist
+      static final VehicleEvents.Listener VEHICLES = new VehicleEvents.Listener() {
+                                ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:3: error: package dev.mcsupermods.runtime.loader does not exist
+  import dev.mcsupermods.runtime.loader.VehicleDefinition;
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:4: error: package dev.mcsupermods.runtime.registry.vehicle does not exist
+  import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
+                                                 ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:231: error: package MsmRuntime does not exist
+          MsmRuntime.LOGGER.info(summary());
+                    ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:356: error: package MsmRuntime does not exist
+              case "warn" -> MsmRuntime.LOGGER.warn("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:357: error: package MsmRuntime does not exist
+              case "error" -> MsmRuntime.LOGGER.error("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                        ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:358: error: package MsmRuntime does not exist
+              default -> MsmRuntime.LOGGER.info("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+                                   ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:438: error: package MsmRuntime does not exist
+                  MsmRuntime.LOGGER.error("[{}] {}: run_script handler {} is not defined (no scripts loaded)", MsmRuntime.MOD_ID, owner, handler);
+                            ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:594: error: package MsmRuntime does not exist
+          MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                    ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:601: error: package MsmRuntime does not exist
+              MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+                        ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptHost.java:603: error: package MsmRuntime does not exist
+              MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line, e);
+                        ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:72: error: package DevMode does not exist
+          DevMode.State dev = DevMode.current();
+                 ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptScanner.java:77: error: package MsmRuntime does not exist
+              MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, error);
+                        ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptData.java:85: error: package MsmRuntime does not exist
+                  MsmRuntime.LOGGER.error("[{}] saved script data of namespace {} is not a JSON object and reads as empty",
+                            ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:268: error: package ParticleSpecs does not exist
+          ParticleSpecs.Spec spec;
+                       ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:272: error: package ParticleSpecs does not exist
+              DataResult<ParticleSpecs.Spec> parsed = ParticleSpecs.Spec.CODEC.parse(JsonOps.INSTANCE, json);
+                                      ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:272: error: package ParticleSpecs.Spec does not exist
+              DataResult<ParticleSpecs.Spec> parsed = ParticleSpecs.Spec.CODEC.parse(JsonOps.INSTANCE, json);
+                                                                        ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptWorld.java:280: error: package ParticleSpecs does not exist
+              spec = ParticleSpecs.Spec.of(ScriptValues.id(id, "particle type"));
+                                  ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptPlayer.java:181: error: package MsmRuntime does not exist
+                  MsmRuntime.LOGGER.warn("[{}] openDialog: {} is no dialog of this game", MsmRuntime.MOD_ID, id);
+                            ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:442: error: package KeyBinds does not exist
+      static final KeyBinds.KeyListener KEYS = new KeyBinds.KeyListener() {
+                                                           ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:466: error: package VehicleEvents does not exist
+      static final VehicleEvents.Listener VEHICLES = new VehicleEvents.Listener() {
+                                                                      ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:60: error: package VehicleDefinition does not exist
+          List<VehicleDefinition.Weapon> weapons = vehicle.definition().weapons();
+                                ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:443: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:448: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:467: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:472: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:477: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:482: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:468: error: cannot find symbol
+          public void mounted(ServerLevel level, MsmVehicle vehicle, Player player) {
+                                                 ^
+    symbol: class MsmVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:473: error: cannot find symbol
+          public void dismounted(ServerLevel level, MsmVehicle vehicle, Player player) {
+                                                    ^
+    symbol: class MsmVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:478: error: cannot find symbol
+          public void fired(ServerLevel level, MsmVehicle vehicle, int index, Player shooter) {
+                                               ^
+    symbol: class MsmVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptBridges.java:483: error: cannot find symbol
+          public void destroyed(ServerLevel level, MsmVehicle vehicle, Player player) {
+                                                   ^
+    symbol: class MsmVehicle
+  /tmp/claude-0/s/250447040010/scratchpad/b1000/eject/hand/src/main/java/dev/mcsupermods/runtime/scripting/ScriptVehicle.java:31: error: cannot find symbol
+              .live("fuel", MsmVehicle.class, (api, v) -> (double) v.fuel().fuel())
+                                                                    ^
+    symbol:   method fuel()
+    location: variable v of type Object
+  100 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 11s
+1 actionable task: 1 executed
+Configuration cache entry stored.
+exit 1

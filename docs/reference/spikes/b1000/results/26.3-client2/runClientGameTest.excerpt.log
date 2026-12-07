@@ -1,0 +1,63 @@
+# Excerpt of runClientGameTest.log (lines naming the spike, GameTests, failures, and the last 25 lines); the full log stayed in the scratchpad
+7:Failed to parse fabric.mod.json: /tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/main/resources/fabric.mod.json
+11:> Task :deleteGameTestRunDir
+12:> Task :acceptGameTestEula
+26:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmFluid2GameTest.java:260: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+29:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmFluidGameTest.java:298: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+32:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmScriptGameTest.java:117: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+35:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmGrowingPlantGameTest.java:87: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+38:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmWeatheringGameTest.java:66: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+41:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmPortalBlockGameTest.java:74: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+44:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmMachineGameTest.java:82: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+47:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmFlowerPotGameTest.java:57: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+50:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmDevModeGameTest.java:138: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+53:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmScriptApi14GameTest.java:163: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+56:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmPlantTypes2GameTest.java:93: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+59:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmContainerGameTest.java:83: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+62:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmOwnSoundsGameTest.java:114: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+65:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmVanillaPairsGameTest.java:50: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+68:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmStorage2GameTest.java:98: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+71:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmTriggerGameTest.java:73: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+74:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmItemInventoryGameTest.java:66: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+77:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmBlockTypeGameTest.java:82: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+80:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmSimParityGameTest.java:762: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+83:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmFurnitureGameTest.java:104: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+86:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmPlantGameTest.java:210: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+89:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmPlantGameTest.java:354: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+92:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmRedstoneTypeGameTest.java:77: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+95:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmWeathering2GameTest.java:145: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+98:/tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/gametest/java/dev/mcsupermods/runtime/gametest/MsmThrowableGameTest.java:230: warning: [removal] makeMockServerPlayerInLevel() in GameTestHelper has been deprecated and marked for removal
+107:> Task :runClientGameTest
+166:	- msm_runtime_gametest 0.0.0
+271:[01:31:48] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+275:[01:31:51] [Worker-Main-3/WARN] (Minecraft) Missing model for variant: 'Block{b1000:display}'
+4804:java.lang.IllegalStateException: Failed to open OpenAL device
+4842:[01:31:51] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+5064:[Incubating] Problems report is available at: file:///tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/build/reports/problems/problems-report.html
+5066:BUILD SUCCESSFUL in 2m 5s
+...
+[01:33:24] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1680 at 1680 in minecraft:overworld
+[01:33:25] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1700 at 1700 in minecraft:overworld
+[01:33:26] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1720 at 1720 in minecraft:overworld
+[01:33:27] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1740 at 1740 in minecraft:overworld
+[01:33:28] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1760 at 1760 in minecraft:overworld
+[01:33:29] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1780 at 1780 in minecraft:overworld
+[01:33:30] [Render thread/INFO] (Minecraft) Loaded 21 advancements
+[01:33:30] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1800 at 1800 in minecraft:overworld
+[01:33:31] [Server thread/INFO] (Minecraft) System chat: Killed 30 entities
+[01:33:31] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[01:33:31] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[01:33:31] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[01:33:31] [Server thread/INFO] (Minecraft) Stopping server
+[01:33:31] [Server thread/INFO] (Minecraft) Saving players
+[01:33:31] [Server thread/INFO] (Minecraft) Saving worlds
+[01:33:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[01:33:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[01:33:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[01:33:32] [Render thread/INFO] (Minecraft) Stopping!
+
+[Incubating] Problems report is available at: file:///tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 5s
+10 actionable tasks: 8 executed, 2 up-to-date
+Configuration cache entry stored.

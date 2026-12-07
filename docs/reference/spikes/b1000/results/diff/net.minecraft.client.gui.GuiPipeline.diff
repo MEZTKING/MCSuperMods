@@ -1,0 +1,25 @@
+1c1,22
+< (absent on 26.3)
+---
+> Compiled from "GuiPipeline.java"
+> public final class net.minecraft.client.gui.GuiPipeline {
+>   public static final net.minecraft.client.gui.GuiPipeline DEFAULT;
+>   public static final net.minecraft.client.gui.GuiPipeline INVERT;
+>   public static final net.minecraft.client.gui.GuiPipeline TEXT_HIGHLIGHT;
+>   public static final net.minecraft.client.gui.GuiPipeline TEXTURED;
+>   public static final net.minecraft.client.gui.GuiPipeline TEXTURED_PREMULTIPLIED_ALPHA;
+>   public static final net.minecraft.client.gui.GuiPipeline OPAQUE_TEXTURED_BACKGROUND;
+>   public static final net.minecraft.client.gui.GuiPipeline NAUSEA_OVERLAY;
+>   public static final net.minecraft.client.gui.GuiPipeline VIGNETTE;
+>   public static final net.minecraft.client.gui.GuiPipeline CROSSHAIR;
+>   public static final net.minecraft.client.gui.GuiPipeline MOJANG_LOGO;
+>   public static final net.minecraft.client.gui.GuiPipeline TEXT;
+>   public static final net.minecraft.client.gui.GuiPipeline TEXT_GRAYSCALE;
+>   public static final net.minecraft.client.gui.GuiPipeline END_PORTAL;
+>   public static net.minecraft.client.gui.GuiPipeline of(net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant);
+>   public static net.minecraft.client.gui.GuiPipeline of(java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderPipeline>);
+>   public com.mojang.blaze3d.pipeline.RenderPipeline pipeline();
+>   public int getSortKey();
+>   public static void updateSortKeySeed();
+>   static {};
+> }

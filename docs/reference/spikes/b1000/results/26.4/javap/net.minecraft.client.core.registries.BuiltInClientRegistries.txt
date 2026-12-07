@@ -1,0 +1,19 @@
+Compiled from "BuiltInClientRegistries.java"
+public class net.minecraft.client.core.registries.BuiltInClientRegistries {
+  public static final net.minecraft.core.Registry<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>> BLOCK_ENTITY_RENDERER;
+  public static final net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty>> CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE;
+  public static final net.minecraft.core.Registry<net.minecraft.client.gui.components.debug.DebugScreenEntry> DEBUG_SCREEN_ENTRY;
+  public static final net.minecraft.core.Registry<net.minecraft.client.renderer.entity.EntityRendererProvider<?>> ENTITY_RENDERER;
+  public static final net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.item.ItemModel$Unbaked>> ITEM_MODEL_TYPE;
+  public static final net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.client.color.item.ItemTintSource>> ITEM_TINT_SOURCE_TYPE;
+  public static final net.minecraft.core.Registry<net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?>> MENU_SCREEN;
+  public static final net.minecraft.core.Registry<net.minecraft.client.particle.ParticleProvider<?>> PARTICLE_PROVIDER;
+  public static final net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty>> RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE;
+  public static final net.minecraft.core.Registry<net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty$Type<?, ?>> SELECT_ITEM_MODEL_PROPERTY_TYPE;
+  public static final net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.special.SpecialModelRenderer$Unbaked<?>>> SPECIAL_MODEL_RENDERER_TYPE;
+  public static final net.minecraft.core.Registry<com.mojang.serialization.MapCodec<? extends net.minecraft.client.renderer.texture.atlas.SpriteSource>> SPRITE_SOURCE_TYPE;
+  public static final net.minecraft.core.Registry<? extends net.minecraft.core.Registry<?>> REGISTRY;
+  public net.minecraft.client.core.registries.BuiltInClientRegistries();
+  public static void bootStrap();
+  static {};
+}

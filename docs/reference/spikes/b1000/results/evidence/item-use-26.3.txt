@@ -1,0 +1,58 @@
+-- client.renderer.item.properties.conditional.IsUsingItem
+         1: invokespecial #19                 // Method java/lang/Record."<init>":()V
+  public boolean get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.LivingEntity, int, net.minecraft.world.item.ItemDisplayContext);
+         7: invokevirtual #35                 // Method net/minecraft/world/entity/LivingEntity.isUsingItem:()Z
+        14: invokevirtual #39                 // Method net/minecraft/world/entity/LivingEntity.getUseItem:()Lnet/minecraft/world/item/ItemStack;
+         4: invokespecial #77                 // Method "<init>":()V
+-- client.renderer.item.properties.numeric.UseDuration
+         1: invokespecial #32                 // Method java/lang/Record."<init>":()V
+  public float get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.ItemOwner, int);
+         9: invokeinterface #49,  1           // InterfaceMethod net/minecraft/world/entity/ItemOwner.asLivingEntity:()Lnet/minecraft/world/entity/LivingEntity;
+        23: invokevirtual #55                 // Method net/minecraft/world/entity/LivingEntity.getUseItem:()Lnet/minecraft/world/item/ItemStack;
+        41: invokevirtual #59                 // Method net/minecraft/world/entity/LivingEntity.getUseItemRemainingTicks:()I
+        51: invokestatic  #63                 // Method useDuration:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I
+         2: invokevirtual #80                 // Method net/minecraft/world/item/ItemStack.getUseDuration:(Lnet/minecraft/world/entity/LivingEntity;)I
+         6: invokevirtual #59                 // Method net/minecraft/world/entity/LivingEntity.getUseItemRemainingTicks:()I
+         7: invokestatic  #120                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        15: invokedynamic #144,  0            // InvokeDynamic #1:apply:()Ljava/util/function/Function;
+        27: invokedynamic #160,  0            // InvokeDynamic #2:apply:()Ljava/util/function/Function;
+        32: invokevirtual #163                // Method com/mojang/datafixers/Products$P1.apply:(Lcom/mojang/datafixers/kinds/Applicative;Ljava/util/function/Function;)Lcom/mojang/datafixers/kinds/App;
+         0: invokedynamic #171,  0            // InvokeDynamic #3:apply:()Ljava/util/function/Function;
+-- client.renderer.item.properties.numeric.CrossbowPull
+         1: invokespecial #14                 // Method java/lang/Object."<init>":()V
+  public float get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.ItemOwner, int);
+         9: invokeinterface #29,  1           // InterfaceMethod net/minecraft/world/entity/ItemOwner.asLivingEntity:()Lnet/minecraft/world/entity/LivingEntity;
+        24: invokestatic  #37                 // Method net/minecraft/world/item/CrossbowItem.isCharged:(Lnet/minecraft/world/item/ItemStack;)Z
+        35: invokestatic  #41                 // Method net/minecraft/world/item/CrossbowItem.getChargeDuration:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I
+        43: invokestatic  #46                 // Method net/minecraft/client/renderer/item/properties/numeric/UseDuration.useDuration:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I
+         4: invokespecial #60                 // Method "<init>":()V
+-- client.renderer.item.properties.select.Charge
+         1: invokespecial #31                 // Method java/lang/Record."<init>":()V
+  public net.minecraft.world.item.CrossbowItem$ChargeType get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.LivingEntity, int, net.minecraft.world.item.ItemDisplayContext);
+         4: invokevirtual #52                 // Method net/minecraft/world/item/ItemStack.get:(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;
+         7: checkcast     #54                 // class net/minecraft/world/item/component/ChargedProjectiles
+        19: invokevirtual #58                 // Method net/minecraft/world/item/component/ChargedProjectiles.isEmpty:()Z
+        34: invokevirtual #72                 // Method net/minecraft/world/item/component/ChargedProjectiles.contains:(Lnet/minecraft/world/item/Item;)Z
+  public java.lang.Object get(net.minecraft.world.item.ItemStack, net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.LivingEntity, int, net.minecraft.world.item.ItemDisplayContext);
+         8: invokevirtual #124                // Method get:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/LivingEntity;ILnet/minecraft/world/item/ItemDisplayContext;)Lnet/minecraft/world/item/CrossbowItem$ChargeType;
+        10: invokespecial #129                // Method "<init>":()V
+-- world.item.BowItem
+  public boolean releaseUsing(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, int);
+         1: instanceof    #9                  // class net/minecraft/world/entity/player/Player
+        21: invokevirtual #11                 // Method net/minecraft/world/entity/player/Player.getProjectile:(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;
+        77: instanceof    #37                 // class net/minecraft/server/level/ServerLevel
+       131: invokevirtual #47                 // Method shoot:(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Ljava/util/List;FFZLnet/minecraft/world/entity/LivingEntity;)V
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+        10: invokevirtual #11                 // Method net/minecraft/world/entity/player/Player.getProjectile:(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;
+-- world.item.CrossbowItem
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+        46: invokevirtual #51                 // Method performShooting:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;FFLnet/minecraft/world/entity/LivingEntity;)V
+        56: invokevirtual #61                 // Method net/minecraft/world/entity/player/Player.getProjectile:(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;
+  public boolean releaseUsing(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, int);
+        24: invokestatic  #94                 // Method isCharged:(Lnet/minecraft/world/item/ItemStack;)Z
+  public void onUseTick(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, int);
+       130: invokestatic  #94                 // Method isCharged:(Lnet/minecraft/world/item/ItemStack;)Z
+       138: invokestatic  #389                // Method tryLoadProjectiles:(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z
+  private static void lambda$onUseTick$2(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  private static void lambda$onUseTick$1(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  private static void lambda$onUseTick$0(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);

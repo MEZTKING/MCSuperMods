@@ -1,0 +1,8 @@
+Compiled from "MenuScreens.java"
+public class net.minecraft.client.gui.screens.MenuScreens {
+  public net.minecraft.client.gui.screens.MenuScreens();
+  public static <T extends net.minecraft.world.inventory.AbstractContainerMenu> void create(net.minecraft.world.inventory.MenuType<T>, net.minecraft.client.Minecraft, int, net.minecraft.network.chat.Component);
+  public static net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?> bootstrap(net.minecraft.core.Registry<net.minecraft.client.gui.screens.MenuScreens$ScreenConstructor<?, ?>>);
+  public static boolean selfTest();
+  static {};
+}

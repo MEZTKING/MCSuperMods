@@ -1,0 +1,4 @@
+3d2
+<   public static final net.minecraft.client.model.geom.builders.MeshTransformer BABY_TRANSFORMER;
+20a20
+>   public static net.minecraft.client.model.geom.builders.LayerDefinition createBodyLayerWithCustomLeftArmsAndLegs(net.minecraft.client.model.geom.builders.CubeDeformation);

@@ -1,0 +1,10 @@
+Compiled from "DataSlot.java"
+public abstract class net.minecraft.world.inventory.DataSlot {
+  public net.minecraft.world.inventory.DataSlot();
+  public static net.minecraft.world.inventory.DataSlot forContainer(net.minecraft.world.inventory.ContainerData, int);
+  public static net.minecraft.world.inventory.DataSlot shared(int[], int);
+  public static net.minecraft.world.inventory.DataSlot standalone();
+  public abstract int get();
+  public abstract void set(int);
+  public boolean checkAndClearUpdateFlag();
+}

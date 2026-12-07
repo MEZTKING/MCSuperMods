@@ -1,0 +1,22 @@
+Compiled from "AbstractFurnaceMenu.java"
+public abstract class net.minecraft.world.inventory.AbstractFurnaceMenu extends net.minecraft.world.inventory.RecipeBookMenu {
+  public static final int INGREDIENT_SLOT;
+  public static final int FUEL_SLOT;
+  public static final int RESULT_SLOT;
+  public static final int SLOT_COUNT;
+  public static final int DATA_COUNT;
+  protected final net.minecraft.world.level.Level level;
+  protected net.minecraft.world.inventory.AbstractFurnaceMenu(net.minecraft.world.inventory.MenuType<?>, net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.RecipePropertySet>, net.minecraft.world.inventory.RecipeBookType, int, net.minecraft.world.entity.player.Inventory);
+  protected net.minecraft.world.inventory.AbstractFurnaceMenu(net.minecraft.world.inventory.MenuType<?>, net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.RecipePropertySet>, net.minecraft.world.inventory.RecipeBookType, int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.Container, net.minecraft.world.inventory.ContainerData);
+  public void fillCraftSlotsStackedContents(net.minecraft.world.entity.player.StackedItemContents);
+  public net.minecraft.world.inventory.Slot getResultSlot();
+  public boolean stillValid(net.minecraft.world.entity.player.Player);
+  public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player, int);
+  protected boolean canSmelt(net.minecraft.world.item.ItemStack);
+  protected boolean isFuel(net.minecraft.world.item.ItemStack);
+  public float getBurnProgress();
+  public float getLitProgress();
+  public boolean isLit();
+  public net.minecraft.world.inventory.RecipeBookType getRecipeBookType();
+  public net.minecraft.world.inventory.RecipeBookMenu$PostPlaceAction handlePlacement(boolean, boolean, net.minecraft.world.item.crafting.RecipeHolder<?>, net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.player.Inventory);
+}

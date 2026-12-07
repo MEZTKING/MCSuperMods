@@ -1,0 +1,12 @@
+Compiled from "ClientboundContainerSetDataPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket(int, int, int);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public int getContainerId();
+  public int getId();
+  public int getValue();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

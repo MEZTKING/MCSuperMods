@@ -1,0 +1,37 @@
+# Excerpt of runClientGameTest.log (lines naming the spike, GameTests, failures, and the last 25 lines); the full log stayed in the scratchpad
+7:Failed to parse fabric.mod.json: /tmp/claude-0/s/250447040010/scratchpad/b1000-run/engine-mod/src/main/resources/fabric.mod.json
+10:> Task :deleteGameTestRunDir
+19:> Task :acceptGameTestEula
+23:> Task :runClientGameTest
+82:	- msm_runtime_gametest 0.0.0
+186:[01:20:15] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+191:[01:20:17] [Worker-Main-3/WARN] (Minecraft) Missing model for variant: 'Block{b1000:display}'
+4704:java.lang.IllegalStateException: Failed to open OpenAL device
+4758:[01:20:18] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+4981:BUILD SUCCESSFUL in 1m 58s
+...
+[01:21:50] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1640 at 1640 in minecraft:overworld
+[01:21:51] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1660 at 1660 in minecraft:overworld
+[01:21:52] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1680 at 1680 in minecraft:overworld
+[01:21:53] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2009ms or 40 ticks behind
+[01:21:53] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1700 at 1700 in minecraft:overworld
+[01:21:54] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1720 at 1720 in minecraft:overworld
+[01:21:56] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1740 at 1740 in minecraft:overworld
+[01:21:57] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1760 at 1760 in minecraft:overworld
+[01:21:58] [Render thread/INFO] (Minecraft) Loaded 21 advancements
+[01:21:58] [Server thread/INFO] (msm_runtime) [msm_runtime] msm_test:events: server.tick 1780 at 1780 in minecraft:overworld
+[01:21:59] [Server thread/INFO] (Minecraft) System chat: Killed 29 entities
+[01:21:59] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[01:21:59] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[01:21:59] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[01:21:59] [Server thread/INFO] (Minecraft) Stopping server
+[01:21:59] [Server thread/INFO] (Minecraft) Saving players
+[01:21:59] [Server thread/INFO] (Minecraft) Saving worlds
+[01:21:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[01:21:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[01:21:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[01:22:00] [Render thread/INFO] (Minecraft) Stopping!
+
+BUILD SUCCESSFUL in 1m 58s
+10 actionable tasks: 3 executed, 7 up-to-date
+Configuration cache entry stored.
