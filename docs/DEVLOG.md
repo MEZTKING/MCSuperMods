@@ -16984,3 +16984,38 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 - The fixture READMEs (`fixtures/worldgen-parity`, `fixtures/world-designer-parity`) still say about 1.4 times. They are outside this brief.
 - The floating islands' long run, and why the MSM Nether carves about 1.2 to 1.4 times the vanilla Nether's ratio (terrain-dependent): a later engine brief.
 - B1047 is re-measuring `fixtures/world-designer-parity`. Once it lands, re-run `design-parity.test.ts` against the new readings.
+
+## 2026-12-07 — orchestrator — B1044 World designer part 2 closed, ADR 0139 Part 2 accepted with findings
+
+**What**
+- `docs/adr/0139-world-designer.md`: the heading "Part 2 (proposed)" is now "Part 2", and a new "Close (B1044)" section sits at its end. It records:
+  - each decision's outcome as built, D16 to D27. This includes B1047's Nether floors, the End's outer mix laid by End climate noises of the design's own, B1046's recalibration with what it still holds, D20's absolute bound of 150 ms for the Side cut, B1034b's lazy lowering and B1039's one worker;
+  - the limits as found: L17 is read beside the engine's outer End islands, "a sketch", 42 to 58 % exact in height;
+  - the budgets (first paint 5,720,189 at B1048), the parity rates, findings F11 to F21, the plan's notes, the in-game checks' list, the vetoable defaults and the four questions (all open), and the reserves.
+- The Status paragraph now reads "Part 2 accepted with findings". The header and part 1's follow-ups point to the close.
+- `docs/PLAN-world-designer-2.md` is deleted. Links to it are fixed in the ADR, DESIGN, ROADMAP, HANDOFF and the B1030 spike README. Two code comments still name it, and they are listed as a follow-up because this close is docs only: `packages/terrain/src/api.ts` and `packages/schemas/mcdoc/msm/world_design.mcdoc`.
+- **Reserves renumbered.** The plan's unused reserves took ids the main session had already given to done briefs, so they move to the next free ids after the UI polish plan's B1064 to B1069. No B107x id was used anywhere in the repository.
+  - Nether land kinds of my own: B1046 becomes **B1070**.
+  - The shore aquifer and beach border shortfalls: B1047 becomes **B1071**.
+  - A map clip for the Showcase: B1048 becomes **B1072**.
+  - B1045 and B1049 are unchanged.
+- DESIGN section 22 has a "Part 2" subsection rewritten as built, and part 2's rates in "Checked on the game". The file still has 22 H2 headings.
+- `docs/LIVE-VIEW-AUDIT.md` has a close line; the count is unchanged at 130.
+- ROADMAP: the section is closed, B1044 is ticked, the reserves are renumbered, there is a closing paragraph, and the Milestone Log has a row.
+- HANDOFF:
+  - a "State (2026-12-07, B1044)" entry;
+  - Next item 0 says part 2 is closed;
+  - the UI polish item says to run wave U1 after the release and B1050's fold;
+  - "Waiting on the user" has a new item 46 with the defaults, the questions and the in-game checks.
+- Root `CLAUDE.md`: a sentence on part 2, and the file is still 70 lines. `docs/CLAUDE.md` has the close in its status line and lists `PLAN-ui-polish.md` among the open plans.
+- `fixtures/worldgen-parity/README.md` and `fixtures/world-designer-parity/README.md` now give B1046's long-run readings: 0.88 to 1.00 for the vanilla overworld and Blank 1.078, in the band 0.85 to 1.18. They name the held sources, floating islands 0.815 and 26.4's `nether_wastes` 0.847, and `CARVED_HELD` and `LONG_RUN_HELD` are empty. The in-game checks heading is now "In-game checks (part 2)", and carver check step 3 no longer says 1.4 times.
+- `CHANGELOG.md` `[Unreleased]`: the Nether bullet now covers the biome floors (B1047) and the Nether drawing without the Minecraft folder. The carved caves bullet now says the designer's Side cut uses the project's own carver files and says why when it carves nothing (B1048). The heading stays `[Unreleased]`.
+
+**Decisions**
+- B1048's fixes are folded into the Added lines rather than a Fixed section, because carvers and the designer's Nether have not been released yet.
+- No figure was measured for this close. Renderer and `app.asar` are left to the main session's clean-worktree verification at the release.
+
+**Next**
+- The main session: run the clean-worktree verification, then CI on the tip, then the version bump and the release. After that, ask the user item 46.
+- Then the UI polish plan (`docs/PLAN-ui-polish.md`): fold B1050's audit, then wave U1. B1051 merges only after the release commit.
+- A small follow-up: point the two code comments at ADR 0139 "Close (B1044)".

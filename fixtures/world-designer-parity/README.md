@@ -121,7 +121,7 @@ Every other direction of B928 holds as before. The Nether mixes keep their share
 
 ### Carved cells (ADR 0139 D19's gate on the three seeds)
 
-Fill agreement 100 % for every design on both targets; the cell match 0.9 to 6.9 %, reported. Every overworld design meets the gate (the engine 0.3 to 15.9 % over the game's mean, its 90th percentile -20.9 to +11.5 %). The MCSuperMods Nether at its base and at most ends meets it too (How open -0.25, the lava sea, the rock, the biome size, MCSuperMods Nether's five biomes, Minecraft's Nether land); the misses, held in `CARVED_HELD` at their readings and reported:
+Fill agreement 100 % for every design on both targets; the cell match 0.9 to 6.9 %, reported. At B1041 every overworld design met the gate (the engine 0.3 to 15.9 % over the game's mean, its 90th percentile -20.9 to +11.5 %), and the MCSuperMods Nether at its base and at most ends too (How open -0.25, the lava sea, the rock, the biome size, MCSuperMods Nether's five biomes, Minecraft's Nether land); the misses were held in `CARVED_HELD` (B1041's readings, superseded by B1046 below):
 
 | Design | 26.3: mean / p90 against the game | 26.4 |
 |---|---|---|
@@ -130,9 +130,9 @@ Fill agreement 100 % for every design on both targets; the cell match 0.9 to 6.9
 | `b nether_tall` (320, its own type) | +35.0 % / +47.6 % | +35.0 % / +47.6 % |
 | `b nether_open` (How open 0.25) | -15.3 % / -12.3 % (meets) | -24.0 % / -41.2 % |
 
-The engine carves more than the game when The roof moves away from 128 (the base); why is not known here.
+**Since B1046** (the carvers refitted on ten seeds) every design meets the gate and `CARVED_HELD` is empty: `a nether_roof` +18.5 % (26.3) and +8.7 % (26.4), `b nether_roof` +17.6 %, `b nether_tall` +13.1 %, `b nether_open` +11.9 % on 26.4 (p90 -21.8 %). No cause of the roof's own was found: the old walk was too long.
 
-The long run (ten seeds): Blank 1.458 times the game's mean share on both targets (held in `LONG_RUN_HELD`), caves many 1.306 (within 0.75 to 1.33), as the vanilla test dimensions of `fixtures/worldgen-parity` (1.40 to 1.44 for the overworld, its README): for a recalibration brief.
+The long run (ten seeds): at B1041 Blank carved 1.458 times the game's mean share and caves many 1.306. **Since B1046** Blank reads 1.078 and caves many 1.047 on both targets, inside the band 0.85 to 1.18, and `LONG_RUN_HELD` is empty; the vanilla test dimensions of `fixtures/worldgen-parity` read 0.88 to 1.00 (its README; floating islands and 26.4's `nether_wastes` held there).
 
 ## Measured (2026-12-06, B928)
 
@@ -208,7 +208,9 @@ The heights miss at shores, where the engine's aquifers fill water the game keep
 
 Beds: can sleep at night and midnight, not by day, noon or after the wake-up marker. Nether portals: obsidian frames at y -110 and 330 light and are found; a portal built for an arrival at (40, 70, 40) lands at (45, 58, 31). The type differs from the overworld's only in its sky colour (the design's `#78a8ff`, a hair from the overworld's) and its cloud colour (none written, so the clouds come out clear): a lowering finding for B923.
 
-## In-game checks (PLAN-world-designer-2 section 7, for the user at the close)
+## In-game checks (part 2)
+
+For the user, from ADR 0139 Part 2 ("Close (B1044)"; the plan's section 7).
 
 On both 26.3 and 26.4-snapshot-7, in a Prism instance made by **Play** (or **Play with friends** for a server), each in a new world. Note anything that differs from a step and tell the orchestrator; the GameTests above cannot see a player, a portal trip, the dragon or the exit portal.
 
@@ -243,7 +245,7 @@ On both 26.3 and 26.4-snapshot-7, in a Prism instance made by **Play** (or **Pla
 
 1. Open any design (for example Blank) and on the map's **Side cut** turn **Carved caves** on (B1037); pan until a ravine or a large cave crosses the cut. Note the seed, X and Z.
 2. **Play** a new world of the design with that seed; `/tp` to that X and Z and dig down or look in spectator mode: the ravine or cave is at the same place and depth.
-3. The engine's carvers are about right, not exact (below: the right amount over three seeds, about 1.4 times the game's over ten); say how close it looks.
+3. The engine's carvers are about right, not exact: the right amount (0.88 to 1.08 times the game's carved share over ten seeds since B1046), in other places; say how close it looks.
 
 ### 5. The nearest preset
 

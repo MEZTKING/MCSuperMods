@@ -1,6 +1,6 @@
 # B1030 spike: the Nether, the End and carvers, measured on the game
 
-Answers S13 to S29 of `docs/PLAN-world-designer-2.md` for [ADR 0139](../../../adr/0139-world-designer.md) part 2, measured on 2026-12-07 on this cloud machine (4 cores, 15 GB, shared with other workers) for the targets 26.3 and 26.4-snapshot-7. Nothing here is built, linted or shipped, and no real build refers to `spike-src/`.
+Answers S13 to S29 of the World designer part 2 plan (`PLAN-world-designer-2.md`, folded into ADR 0139 "Part 2" and deleted at its close, B1044) for [ADR 0139](../../../adr/0139-world-designer.md) part 2, measured on 2026-12-07 on this cloud machine (4 cores, 15 GB, shared with other workers) for the targets 26.3 and 26.4-snapshot-7. Nothing here is built, linted or shipped, and no real build refers to `spike-src/`.
 
 Clean room: the designs are MSM's own files written by hand (`spike-src/make_designs.py`) or by the worldgen plugin's own `lowerWorldDesign` (`spike-src/lower_overworld.ts`, the product code called, never edited); vanilla files are named by id only. The carver prototype (`spike-src/carver-proto/`) was written from the carver files' fields and from S24's observations only; no Mojang method body was read. Vanilla files were read at run time from the user's jars (the prepared server jars and the Loom cache's client jars) and never written into this folder; `results/` holds ids, numbers and observed cell positions, no vanilla file.
 
@@ -379,7 +379,7 @@ interface EndDesignerFacts {
 - **L13:** about right, not exact.
 - **New limit:** on 26.4 an End of my own lays the outer biomes 80 % like Minecraft's End (99.95 % on 26.3); the middle and the fight are the same.
 
-### docs/PLAN-world-designer-2.md
+### The part 2 plan (`PLAN-world-designer-2.md`, since folded into ADR 0139 "Part 2")
 
 - B1032, B1033, B1034, B1035, B1036, B1037, B1041 and B1042 as in "What this changes in each brief"; B1038 gains one sentence; B1031, B1039 and B1040 unchanged.
 - Section 7's in-game checks gain: a round trip through a portal into an MCSuperMods Nether, a dragon fight in an End of my own (pillars, crystals, the exit portal, a gateway), and the roof above 256 with its own type.
