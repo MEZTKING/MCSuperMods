@@ -1296,7 +1296,7 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 The client-only gaps every batch since 2026-11-22 left for "the next client batch" (coverage audit B15): screens of our own for containers and machines with backgrounds, slot layouts, labels and progress bars, and machines with up to four inputs and four outputs (limits C3, C4); block displays, items and animated models drawn on blocks (C9); a project fluid's own fog (N18); items in mobs' hands and the aiming pose; variants that change the model and size; particle emitters on mobs, held items and thrown items; a portal's own overlay and entry sound (P2); scripts, key binds, the HUD and this batch's features in the eject (B142). Client commands are not made (vanilla has none; ADR 0142 D13). Fabric mod jar only; each new kind and component has a live view (ADR 0142 D14). The spike B1000 is folded into ADR 0142 (2026-12-07: four version seams, one client Mixin for the fluid fog, the portal overlay without a Mixin, the emitter cap 250 a tick, the `ScriptServices` seam in B1013); wave C1 next.
 
 - [x] B1000 Spike: what the client APIs allow, on both targets (wave C0; Opus, high; Gradle)
-- [ ] B1001 Format, Codecs and the runtime scaffold (wave C1; Opus, high; Gradle)
+- [x] B1001 Format, Codecs and the runtime scaffold (wave C1; Opus, high; Gradle)
 - [x] B1002 Plugin API 1.39.0 and the client facts (wave C1; Opus, medium)
 - [x] B1013 The `ScriptServices` seam and scripts in the eject (wave C1; Opus, high; Gradle)
 - [ ] B1003 The screen menu and machines with more slots (wave C2; Opus, high; Gradle)
