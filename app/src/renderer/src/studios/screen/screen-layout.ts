@@ -232,11 +232,17 @@ export function barDirectionOf(
   return source === 'fuel' ? 'up' : 'right';
 }
 
-/** The drawn length of a bar `length` long at `value` (0 to 1): halves round up. */
+/**
+ * The drawn length of a bar `length` long at `value` (0 to 1), as the runtime cuts it (B1004's
+ * `ScreenGeometry`, `fixtures/screen-layout/golden.json` `bar_cuts`): `ceil(length × value)`, at most
+ * `length`, and 0 for nothing, so any work shows a pixel.
+ */
 export function barLength(value: number, length: number): number {
-  if (!Number.isFinite(value)) return 0;
-  const ratio = Math.min(1, Math.max(0, value));
-  return Math.floor(length * ratio + 0.5);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  const ratio = Math.min(1, value);
+  // The runtime works in whole numbers (`ceil(size × value / max)`); the small step keeps a ratio
+  // such as 0.3 from rounding past a whole length.
+  return Math.min(length, Math.ceil(length * ratio - 1e-9));
 }
 
 /**

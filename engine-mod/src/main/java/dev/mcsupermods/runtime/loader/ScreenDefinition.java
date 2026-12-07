@@ -47,7 +47,17 @@ public record ScreenDefinition(Size size, Identifier background, Title title, In
     public static final int MAX_SLOTS = 54;
     public static final List<String> KEYS = List.of("format", "size", "background", "title", "player_inventory", "slots", "bars", "labels");
 
-    private static final Codec<Integer> PLACE = intRange(0, 256);
+    /**
+     * The place codec in a holder of its own, so a nested record's Codec never reads it through this
+     * record's class initialisation: touching {@code Title} before {@code ScreenDefinition} once built
+     * {@code CODEC} around a null {@code Title.CODEC} (B1004's finding).
+     */
+    private static final class Places {
+        static final Codec<Integer> PLACE = intRange(0, 256);
+
+        private Places() {
+        }
+    }
 
     /** The background's size, 64 to 256 each way ({@code ScreenSize}). */
     public record Size(int width, int height) {
@@ -64,8 +74,8 @@ public record ScreenDefinition(Size size, Identifier background, Title title, In
         public static final Title DEFAULT = new Title(8, 6, LABEL_GREY);
         public static final List<String> KEYS = List.of("x", "y", "colour");
         public static final Codec<Title> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
-                required("x", PLACE).forGetter(Title::x),
-                required("y", PLACE).forGetter(Title::y),
+                required("x", Places.PLACE).forGetter(Title::x),
+                required("y", Places.PLACE).forGetter(Title::y),
                 optional("colour", ClientComponents.RGB, LABEL_GREY).forGetter(Title::colour)).apply(i, Title::new)), KEYS);
     }
 
@@ -97,8 +107,8 @@ public record ScreenDefinition(Size size, Identifier background, Title title, In
     public record Place(int x, int y) {
         public static final List<String> KEYS = List.of("x", "y");
         public static final Codec<Place> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
-                required("x", PLACE).forGetter(Place::x),
-                required("y", PLACE).forGetter(Place::y)).apply(i, Place::new)), KEYS);
+                required("x", Places.PLACE).forGetter(Place::x),
+                required("y", Places.PLACE).forGetter(Place::y)).apply(i, Place::new)), KEYS);
     }
 
     /** What a slot is for ({@code ScreenSlotRole}). */
@@ -126,8 +136,8 @@ public record ScreenDefinition(Size size, Identifier background, Title title, In
         public static final Codec<Slot> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
                 required("role", SlotRole.CODEC).forGetter(Slot::role),
                 required("index", intRange(0, MAX_SLOTS - 1)).forGetter(Slot::index),
-                required("x", PLACE).forGetter(Slot::x),
-                required("y", PLACE).forGetter(Slot::y)).apply(i, Slot::new)), KEYS);
+                required("x", Places.PLACE).forGetter(Slot::x),
+                required("y", Places.PLACE).forGetter(Slot::y)).apply(i, Slot::new)), KEYS);
     }
 
     /** What a bar shows ({@code ScreenBarSource}). */
@@ -180,8 +190,8 @@ public record ScreenDefinition(Size size, Identifier background, Title title, In
         public static final List<String> KEYS = List.of("source", "x", "y", "picture", "direction");
         public static final Codec<Bar> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
                 required("source", BarSource.CODEC).forGetter(Bar::source),
-                required("x", PLACE).forGetter(Bar::x),
-                required("y", PLACE).forGetter(Bar::y),
+                required("x", Places.PLACE).forGetter(Bar::x),
+                required("y", Places.PLACE).forGetter(Bar::y),
                 required("picture", ID).forGetter(Bar::picture),
                 optional("direction", BarDirection.CODEC).forGetter(Bar::directionSetting)).apply(i, Bar::new)), KEYS);
 
@@ -195,8 +205,8 @@ public record ScreenDefinition(Size size, Identifier background, Title title, In
         public static final List<String> KEYS = List.of("text", "x", "y", "colour");
         public static final Codec<Label> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
                 required("text", ClientComponents.NON_EMPTY).forGetter(Label::text),
-                required("x", PLACE).forGetter(Label::x),
-                required("y", PLACE).forGetter(Label::y),
+                required("x", Places.PLACE).forGetter(Label::x),
+                required("y", Places.PLACE).forGetter(Label::y),
                 optional("colour", ClientComponents.RGB, LABEL_GREY).forGetter(Label::colour)).apply(i, Label::new)), KEYS);
     }
 

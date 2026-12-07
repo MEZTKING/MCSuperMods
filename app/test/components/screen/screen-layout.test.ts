@@ -96,10 +96,11 @@ describe('screen layout', () => {
     expect(hidden.inventoryLabel).toBeNull();
   });
 
-  it('cuts bars as they fill, halves rounding up, with stand-in sizes for unknown pictures', () => {
+  it('cuts bars as they fill, any work showing a pixel, with stand-in sizes for unknown pictures', () => {
     expect(barLength(0.5, 24)).toBe(12);
-    expect(barLength(0.52, 24)).toBe(12);
-    expect(barLength(0.53, 24)).toBe(13);
+    expect(barLength(0.52, 24)).toBe(13);
+    expect(barLength(0.001, 24)).toBe(1);
+    expect(barLength(0, 24)).toBe(0);
     expect(barLength(2, 24)).toBe(24);
     expect(barLength(Number.NaN, 24)).toBe(0);
     expect(barCut('right', 24, 16, 0.5)).toEqual([0, 0, 12, 16]);
@@ -175,6 +176,25 @@ function fixtureScreens(): FixtureScreen[] | null {
 
 describe('screen layout against the game', () => {
   const screens = fixtureScreens();
+
+  it.runIf(existsSync(join(FIXTURE, 'golden.json')))('cuts every bar as the runtime does', () => {
+    const golden = JSON.parse(readFileSync(join(FIXTURE, 'golden.json'), 'utf8')) as {
+      bar_cuts?: {
+        direction: string;
+        filled: number;
+        max: number;
+        size: [number, number];
+        value: number;
+      }[];
+    };
+    const cuts = golden.bar_cuts ?? [];
+    expect(cuts.length).toBeGreaterThan(0);
+    for (const cut of cuts) {
+      const along = cut.direction === 'up' || cut.direction === 'down' ? cut.size[1] : cut.size[0];
+      const ratio = cut.max > 0 ? cut.value / cut.max : 0;
+      expect(barLength(ratio, along), JSON.stringify(cut)).toBe(cut.filled);
+    }
+  });
 
   it.runIf(screens !== null)('matches every reading in fixtures/screen-layout/', () => {
     for (const screen of screens ?? []) {
