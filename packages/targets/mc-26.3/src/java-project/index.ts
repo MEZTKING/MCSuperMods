@@ -66,6 +66,7 @@ import { generateParticles, writeParticleSpecFiles } from './particles';
 import { checkLightPortals, isPortal, portalInitLines } from './portals';
 import { generatePotions } from './potions';
 import { generateProfessions } from './professions';
+import { ejectedScripts, writeScripting } from './scripts';
 import { generateSounds } from './sounds';
 import { actionsJava } from './templates/actions-java';
 import { modBoatsJava } from './templates/boats-java';
@@ -124,6 +125,7 @@ export function generateJavaProject(input: JavaProjectInput): {
     input,
     javaRoot: `src/main/java/${input.javaPackage.replaceAll('.', '/')}`,
     files: [],
+    scripts: ejectedScripts(input),
     projectTabs: projectTabIds(input.creativeTabs),
     usesActions: false,
     usesApplyEffect: false,
@@ -134,6 +136,7 @@ export function generateJavaProject(input: JavaProjectInput): {
     usesRunFunctionAsEntity: false,
     usesRunFunctionAsTriggerActor: false,
     usesRunFunctionAsOwnMob: false,
+    usesRunScript: false,
     usesTickLimiter: false,
     usesCooldownMap: false,
     usesVanillaComponents: false,
@@ -256,10 +259,22 @@ export function generateJavaProject(input: JavaProjectInput): {
   if (fluids?.after.includes('fluid.FluidMixing') === true) registrations.push('fluid.FluidMixing');
   const vanillaRules = generateVanillaBlockRules(context);
   if (vanillaRules !== undefined) registrations.push(vanillaRules);
+  // The script engine (B1013) with scripts or a run_script action: its services before the
+  // registrations, its bridges after them and before the portals' lines, as MsmRuntime orders them.
+  const scripting =
+    context.scripts.length > 0 || context.usesRunScript
+      ? writeScripting(context, context.scripts)
+      : undefined;
   const main = generateMod(
     context,
     registrations,
-    portals ? (file) => portalInitLines(file, context) : undefined,
+    scripting !== undefined || portals
+      ? (file) => [
+          ...(scripting?.after(file) ?? []),
+          ...(portals ? portalInitLines(file, context) : []),
+        ]
+      : undefined,
+    scripting?.before,
   );
   const leafTints = blocks?.leafTints ?? [];
   const particleTypes = particles?.particles ?? [];

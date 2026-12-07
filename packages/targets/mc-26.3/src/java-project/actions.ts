@@ -97,7 +97,11 @@ function takesOther(kind: EventOwnerKind): boolean {
   return kind === 'entity' || kind === 'effect' || kind === 'throwable' || kind === 'actor_item';
 }
 
-/** Action types the generator writes. `run_script` is removed by the exporter beforehand. */
+/**
+ * Action types the generator writes. `run_script` (ADR 0032 D4) calls the copied script engine's
+ * `ScriptHost.runAction` (ADR 0142 D10, B1013; `scripts.ts`); the exporter removes it only when it
+ * leaves the scripts out (a host without a transpiler).
+ */
 export const ACTION_TYPES = [
   'run_function',
   'spawn_particle',
@@ -112,6 +116,7 @@ export const ACTION_TYPES = [
   'heal',
   'light_portal',
   'open_dialog',
+  'run_script',
 ] as const;
 
 /** The default `play_animation` controller (the runtime's `TRIGGERED_CONTROLLER`). */
@@ -133,6 +138,8 @@ export interface Events {
   readonly appliesEffects: boolean;
   /** Whether an `open_dialog` action is used (ADR 0111 D4; `Actions.openDialog` is then written). */
   readonly opensDialogs: boolean;
+  /** Whether a `run_script` action is used (the script engine is then written, B1013). */
+  readonly runsScripts: boolean;
   /** Whether any action is `launch` (the `Actions` helper then has `launch`, ADR 0052). */
   readonly launches: boolean;
   /** Whether any action is `damage` (the `Actions` helper then has `damage`, ADR 0055 D4). */
@@ -219,9 +226,11 @@ export function readEvents(definition: Reader, kind: EventOwnerKind, triggerActo
   return {
     byId,
     methods: eventMethodNames([...byId.keys()]),
-    otherParameter: takesOther(kind) && otherTarget,
+    // A run_script handler sees the other entity (ActionEvent.other), so it takes the parameter too.
+    otherParameter: takesOther(kind) && (otherTarget || used.has('run_script')),
     appliesEffects: used.has('apply_effect'),
     opensDialogs: used.has('open_dialog'),
+    runsScripts: used.has('run_script'),
     launches: used.has('launch'),
     damages: used.has('damage'),
     heals: used.has('heal'),
@@ -298,6 +307,7 @@ export function noteActions(context: GenerationContext, file: JavaFile, events: 
     context.usesRunFunctionAsTriggerActor = true;
   if (events.runsFunctionsAsStepper && events.ownMob) context.usesRunFunctionAsOwnMob = true;
   if (events.particleSpecs) noteParticleSpecs(context);
+  if (events.runsScripts) context.usesRunScript = true;
   return file.use(`${context.input.javaPackage}.Actions`);
 }
 
@@ -401,7 +411,7 @@ export function eventMethods(
       '}',
     ];
     for (const action of actions) {
-      body.push(...actionLines(file, action, events, kind, actionsClass, particleFields));
+      body.push(...actionLines(file, id, action, events, kind, actionsClass, particleFields));
     }
     lines.push(...indent(body), '}');
   }
@@ -410,6 +420,7 @@ export function eventMethods(
 
 function actionLines(
   file: JavaFile,
+  eventId: string,
   action: Reader,
   events: Events,
   kind: EventOwnerKind,
@@ -568,6 +579,32 @@ function actionLines(
         `${lighting}.byId(${identifierExpression(file, portal)}).ifPresent(portal -> ${lighting}.lightNear(level, portal, base));`,
       ];
     }
+    case 'run_script': {
+      // ADR 0032 D4 (the runtime's ScriptHost.runAction): the handler sees the event's block, place,
+      // player, entity and other entity (ActionEvent), as the runtime's EventContext gives them.
+      action.onlyKeys(['type', 'handler'], 'run_script field');
+      const handler = action.requiredString('handler');
+      if (!/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/.test(handler))
+        action.fail(`handler '${handler}' is not an id`);
+      const modPackage =
+        MOD_PACKAGES.get(file) ?? action.fail('run_script: the events were not noted');
+      const scripting = `${modPackage}.msm.scripting`;
+      const host = file.use(`${scripting}.ScriptHost`);
+      const context = file.use(`${scripting}.ScriptActionContext`);
+      const identifier = file.use('net.minecraft.resources.Identifier');
+      const args = [
+        'level',
+        runScriptBlock(kind, events),
+        'origin',
+        'player',
+        'entity',
+        runScriptOther(file, kind, events),
+      ].join(', ');
+      return [
+        `${host}.runAction(${identifier}.parse(OWNER), ${identifierExpression(file, eventId)}, ${identifierExpression(file, handler)},`,
+        `        ${context}.of(${args}));`,
+      ];
+    }
     default:
       return action.fail(`action type '${type}' cannot be ejected`);
   }
@@ -592,6 +629,27 @@ function livingTarget(
   }
   if (!selfFallsBackToEntity(kind)) return 'player';
   return livingFallback(file);
+}
+
+/**
+ * The block a `run_script` handler sees (`ActionEvent.block`), as the runtime's `EventContext`:
+ * the block of a block event; the block a thrown item hit (its events have no other entity then);
+ * none for items, entities and effects. An item's `msm:on_use_on_block` has none here (the runtime
+ * gives the clicked block), since its event method is shared with the item's other triggers.
+ */
+function runScriptBlock(kind: EventOwnerKind, events: Events): string {
+  if (kind === 'block' || kind === 'step_block') return 'base';
+  if (kind === 'throwable' && events.otherParameter) return 'other == null ? base : null';
+  return 'null';
+}
+
+/**
+ * The other entity a `run_script` handler sees (`ActionEvent.other`): the `other` parameter, the
+ * player of a block or plain item event, or for a step block the player, else the living stepper.
+ */
+function runScriptOther(file: JavaFile, kind: EventOwnerKind, events: Events): string {
+  if (events.otherParameter) return 'other';
+  return kind === 'step_block' ? livingFallback(file) : 'player';
 }
 
 /** The player, else the event's entity when it is living. */

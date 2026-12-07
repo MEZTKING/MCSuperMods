@@ -6,8 +6,10 @@
  * This module is version-free. It reads the definitions from the `msm` layer, writes the
  * Gradle files, README, licence notes, wrapper, `fabric.mod.json`, the copied `assets/` and
  * `data/` files and the manifest, and calls the target's Java generator (`javaProject`, else
- * `loadJavaProject`; ADR 0126) for the Java sources. Scripts are not ejected
- * (`export.scripts-not-ejected`).
+ * `loadJavaProject`; ADR 0126) for the Java sources. Scripts are ejected with the runtime's script
+ * engine (ADR 0142 D10 as amended, B1013): transpiled by the factory's `transpileScript` and handed
+ * to the generator, which copies the engine and writes them as resources; Rhino is nested. A host
+ * without a transpiler leaves them out (`export.scripts-not-ejected`), as before B1013.
  *
  * @packageDocumentation
  */
@@ -19,6 +21,7 @@ import type {
   ExporterInput,
   GeneratedFile,
   JavaProjectGenerator,
+  JavaProjectInput,
   Json,
   JsonObject,
   OutputFile,
@@ -29,6 +32,8 @@ import {
   entityRenderers,
   FABRIC_MOD_JSON_FILE,
   MSM_RUNTIME_MOD_ID,
+  type ScriptTranspileResult,
+  transpiledScriptPath,
 } from '../fabric-content-jar/index';
 import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
 import { ExportProblemCodes } from '../problem-codes';
@@ -43,6 +48,7 @@ import {
   settingsGradle,
   wrapperProperties,
 } from './files';
+import { RHINO_VERSION, RUNTIME_LICENCE, RUNTIME_VERSION } from './runtime-facts.generated';
 
 /** The exporter's id. */
 export const JAVA_PROJECT_EXPORTER_ID = 'java-project';
@@ -66,6 +72,23 @@ export interface JavaProjectOptions {
    * reported. A throw counts as missing.
    */
   loadGradleWrapper?: () => Promise<GradleWrapper | undefined>;
+  /**
+   * Transpiles one script to the ES5 CommonJS JavaScript Rhino runs, as the content jar's option
+   * of the same name (ADR 0031 D5). With it, scripts and `run_script` actions are ejected with the
+   * runtime's script engine (B1013); a script that does not transpile is an error and nothing is
+   * written. Without it, scripts and `run_script` actions are left out with
+   * `export.scripts-not-ejected`.
+   */
+  transpileScript?: (source: string, name: string) => Promise<ScriptTranspileResult>;
+}
+
+/**
+ * A transpiled script as the generator receives it (the hidden `scripts` field of its input, not
+ * yet a member of the plugin API's `JavaProjectInput`; the target generator's `EjectedScript`).
+ */
+interface EjectedScript {
+  path: string;
+  contents: string;
 }
 
 /** Where `fabric.mod.json` goes in the ejected project. */
@@ -104,8 +127,9 @@ const LISTED_KINDS = [
 type ListedKind = (typeof LISTED_KINDS)[number];
 
 /**
- * The script events that need the runtime's Mixins (ADR 0096 D3, D6): a script subscribing to one
- * also gets `export.not-in-eject`, because the eject has neither scripts nor the Mixins.
+ * The script events that need the runtime's Mixins (ADR 0096 D3, D6): when the scripts are left
+ * out (no transpiler), a script subscribing to one also gets `export.not-in-eject`. Ejected scripts
+ * bring the seven Mixins with them (B1013).
  */
 export const MIXIN_EVENTS: Readonly<Record<string, string>> = {
   'block.place': 'block placement',
@@ -289,6 +313,53 @@ function withoutScripts(definition: JsonObject): {
 }
 
 /**
+ * Transpiles every ejected script (path order) to `msm/<ns>/script/<path>.js`; returns them, or
+ * `undefined` after reporting why the export must stop (a syntax error, a throwing transpiler).
+ */
+async function transpileScripts(
+  scripts: readonly OutputFile[],
+  transpile: JavaProjectOptions['transpileScript'],
+  problems: ExporterInput['problems'],
+): Promise<EjectedScript[] | undefined> {
+  if (scripts.length === 0 || transpile === undefined) return [];
+  const out: EjectedScript[] = [];
+  let failed = false;
+  for (const script of [...scripts].sort((a, b) => comparePaths(a.path, b.path))) {
+    const source = utf8.decode(outputFileBytes(script));
+    let result: ScriptTranspileResult;
+    try {
+      result = await transpile(source, script.path);
+    } catch (error) {
+      problems.report({
+        severity: 'error',
+        code: ExportProblemCodes.scriptTranspileFailed,
+        file: script.path,
+        message: `${script.path} could not be transpiled: ${error instanceof Error ? error.message : String(error)}`,
+      });
+      failed = true;
+      continue;
+    }
+    if ('problems' in result) {
+      for (const problem of result.problems) {
+        problems.report({ ...problem, file: problem.file ?? script.path });
+      }
+      if (!result.problems.some((problem) => problem.severity === 'error')) {
+        problems.report({
+          severity: 'error',
+          code: ExportProblemCodes.scriptTranspileFailed,
+          file: script.path,
+          message: `${script.path} could not be transpiled.`,
+        });
+      }
+      failed = true;
+      continue;
+    }
+    out.push({ path: transpiledScriptPath(script.path), contents: result.js });
+  }
+  return failed ? undefined : out;
+}
+
+/**
  * The sound event keys of every `assets/<ns>/sounds.json` in the resources, namespaced,
  * sorted, without `minecraft` (ADR 0057 D5). A file that is not a JSON object, and a key that
  * is not a valid sound id, is reported as a warning and skipped.
@@ -349,12 +420,14 @@ async function loadWrapper(
  * Problems: `export.no-fabric-target` and `export.no-java-project-target` when the target
  * lacks Fabric facts or a generator, `export.no-geckolib-target` for entities without
  * GeckoLib facts, `export.invalid-mod-json`, `export.java-generation-failed` when the
- * generator throws (all write nothing); `export.scripts-not-ejected` (warning) per script
- * and per definition event with `run_script` actions; `export.java-generation-failed` is also a
+ * generator throws (all write nothing); with a transpiler, the problems of a script that does not
+ * transpile and `export.script-transpile-failed` (errors, nothing written); without one,
+ * `export.scripts-not-ejected` (warning) per script and per definition event with `run_script`
+ * actions; `export.java-generation-failed` is also a
  * warning for a malformed `assets/<ns>/sounds.json` or an invalid key (skipped; ADR 0057 D5); `export.gradle-wrapper-missing` (info);
  * `export.outside-jar-folders` (info) for pack files outside `assets/` and `data/`;
  * `export.not-in-eject` (warning) per key bind, HUD element and vehicle, which the eject leaves out
- * (ADR 0088 D10, ADR 0090 D14), and per script and
+ * (ADR 0088 D10, ADR 0090 D14), and, when the scripts are left out, per script and
  * Mixin event it listens to (`block.place`, `world.explosion`; ADR 0096 D6); command, creative tab,
  * villager profession, fluid, villager type, game rule, statistic and vanilla block rules
  * definitions go to the generator (ADR 0096 D6, ADR 0112 D3; B537); every mob component is
@@ -362,7 +435,7 @@ async function loadWrapper(
  * B537b, traders and shoulder pets since eject 2c); `export.eject-uses-geckolib` (info) per entity with renderer `vanilla`, which the eject draws
  * with GeckoLib (ADR 0072 D8).
  *
- * @param options - Where the Gradle wrapper comes from.
+ * @param options - Where the Gradle wrapper comes from, and the script transpiler.
  */
 export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exporter {
   return {
@@ -407,7 +480,9 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       const items: DefinitionInput[] = [];
       const entities: DefinitionInput[] = [];
       const lists = new Map<ListedKind, DefinitionInput[]>(LISTED_KINDS.map((kind) => [kind, []]));
+      const transpile = options.transpileScript;
       const scripts: string[] = [];
+      const scriptFiles: OutputFile[] = [];
       const resources: OutputFile[] = [];
       let provided: OutputFile | undefined;
       let outside = 0;
@@ -429,6 +504,11 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         if (script !== null || file.language === 'typescript') {
           const id = script === null ? file.path : `${script[1]}:${script[2]}`;
           scripts.push(id);
+          // With a transpiler, a script in msm/<ns>/script/ is ejected (B1013).
+          if (transpile !== undefined && script !== null) {
+            scriptFiles.push(file);
+            continue;
+          }
           problems.report({
             severity: 'warning',
             code: ExportProblemCodes.scriptsNotEjected,
@@ -488,7 +568,8 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           });
           return;
         }
-        const { definition, dropped } = withoutScripts(json);
+        const { definition, dropped } =
+          transpile === undefined ? withoutScripts(json) : { definition: json, dropped: [] };
         for (const [event, handler] of dropped) {
           problems.report({
             severity: 'warning',
@@ -562,6 +643,10 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         }
         modJson = parsed;
       }
+      // The scripts, transpiled for Rhino (ADR 0031 D2) before anything is generated.
+      const ejected = await transpileScripts(scriptFiles, transpile, problems);
+      if (ejected === undefined) return;
+
       const modId = typeof modJson.id === 'string' ? modJson.id : 'msm_mod';
       const modVersion = typeof modJson.version === 'string' ? modJson.version : '1.0.0';
       const javaPackage = javaPackageFor(modId);
@@ -569,7 +654,7 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
 
       let generated: GeneratedFile[];
       try {
-        generated = generator.generate({
+        const generatorInput: JavaProjectInput & { scripts?: EjectedScript[] } = {
           modId,
           javaPackage,
           modClassName,
@@ -593,7 +678,10 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
           ...optionalList('gameRules', 'game_rule'),
           ...optionalList('stats', 'stat'),
           geckolib: geckolib !== undefined,
-        });
+          // The transpiled scripts (B1013), only when there are any.
+          ...(ejected.length > 0 ? { scripts: ejected } : {}),
+        };
+        generated = generator.generate(generatorInput);
       } catch (error) {
         problems.report({
           severity: 'error',
@@ -627,10 +715,16 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         : {};
       entrypoints.main = [`${javaPackage}.${modClassName}`];
       if (hasClient) entrypoints.client = [clientClass];
+      // The script Mixins' config, when the generator wrote the script engine (B1013).
+      const mixinConfig = `${modId}.mixins.json`;
+      const hasMixins = generated.some((file) => file.path === `src/main/resources/${mixinConfig}`);
+      const mixins: Json[] = Array.isArray(modJson.mixins) ? [...modJson.mixins] : [];
+      if (hasMixins && !mixins.includes(mixinConfig)) mixins.push(mixinConfig);
       const finalModJson: JsonObject = {
         ...modJson,
         depends,
         entrypoints,
+        ...(mixins.length > 0 ? { mixins } : {}),
         version: VERSION_PLACEHOLDER,
       };
       delete finalModJson.jars; // Loom writes the nested jar entries itself.
@@ -647,7 +741,11 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         fabric,
         geckolib,
         msmVersion: input.meta.msmVersion,
-        scripts,
+        scripts: ejected.length > 0 ? [] : scripts,
+        ejectedScripts: ejected.length > 0 ? scripts : [],
+        runtimeCode: hasMixins
+          ? { version: RUNTIME_VERSION, rhino: RHINO_VERSION, licence: RUNTIME_LICENCE }
+          : undefined,
         wrapper: wrapper !== undefined,
       };
 

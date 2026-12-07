@@ -5,14 +5,15 @@
  * an effect naming a project particle, a function and a script.
  *
  * - The export succeeds without errors; its warnings are only project ids the vanilla
- *   registries do not know and the one script, which is not ejected
- *   (`export.scripts-not-ejected`); the project's files and contents hash to the value pinned in
+ *   registries do not know; the script is ejected with the runtime's script engine (B1013: it
+ *   uses `world.spawnParticle`, which reaches `particle/ParticleSpecs` through the generated
+ *   `msm/ModScriptServices`); the project's files and contents hash to the value pinned in
  *   `test/fixtures/<target id>/sample-particles-java.sha256` in two time zones (with a stub
  *   Gradle wrapper, so the pin does not follow the engine-mod wrapper).
  * - The layout holds the Gradle files, `ModParticles.java`, the client particle classes copied
  *   from the runtime (`client/particle/ModParticle`, `ModParticleProvider`, `ParticleLook`),
  *   `particle/ParticleSpecs` and `particle/AmbientParticles`, the descriptions and frames, the
- *   function as data, and no `msm/` definitions and no script.
+ *   function as data, the script as JavaScript in `msm_scripts/`, and no `msm/` definitions.
  * - With `MSM_SAMPLE_PARTICLES_JAVA_OUT` (a folder), the project is written there with the real
  *   wrapper from `engine-mod/` for `./gradlew build` (CI's ejected build).
  */
@@ -56,11 +57,8 @@ const NAMESPACE = 'msm_sample_particles';
 const PKG = `src/main/java/${NAMESPACE}`;
 const PARTICLES = ['bubble', 'petal', 'spark'] as const;
 const FRAMES = 4;
-/** Warnings the eject may give: project ids and the script it leaves out. */
-const EXPECTED_WARNINGS: ReadonlySet<string> = new Set([
-  'schema.unknown-id',
-  'export.scripts-not-ejected',
-]);
+/** Warnings the eject may give: project ids. */
+const EXPECTED_WARNINGS: ReadonlySet<string> = new Set(['schema.unknown-id']);
 const unexpected = (problem: Problem): boolean =>
   problem.severity === 'error' ||
   (problem.severity === 'warning' && !EXPECTED_WARNINGS.has(problem.code));
@@ -88,9 +86,6 @@ describe.each(
     const { files, problems, ok } = await run();
     expect(problems.filter(unexpected)).toEqual([]);
     expect(ok).toBe(true);
-    // The script is left out, with one warning naming it.
-    const scripts = problems.filter((problem) => problem.code === 'export.scripts-not-ejected');
-    expect(scripts.length).toBe(1);
     const paths = [...files.keys()];
     const resources = 'src/main/resources';
     const data = bundle.target.folders.data;
@@ -112,6 +107,10 @@ describe.each(
       `${PKG}/client/particle/ModParticleProvider.java`,
       `${PKG}/client/particle/ParticleLook.java`,
       `${resources}/data/${NAMESPACE}/${data.function}/burst.mcfunction`,
+      // The script (B1013) and the services it reaches the particles through.
+      `${resources}/msm_scripts/${NAMESPACE}/script/particles.js`,
+      `${PKG}/msm/ModScriptServices.java`,
+      `${PKG}/msm/scripting/ScriptWorld.java`,
       ...PARTICLES.map(
         (name) => `${resources}/assets/${NAMESPACE}/${descriptionFolder}/${name}.json`,
       ),
@@ -125,8 +124,10 @@ describe.each(
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
-    expect(paths.some((path) => path.includes('/script/') || /\.(ts|js)$/.test(path))).toBe(false);
+    expect(
+      paths.some((path) => path.startsWith('msm/') || path.startsWith(`${resources}/msm/`)),
+    ).toBe(false);
+    expect(paths.some((path) => path.endsWith('.ts'))).toBe(false);
 
     const java = (path: string): string => utf8.decode(files.get(`${PKG}/${path}`) as Uint8Array);
     const particles = java('ModParticles.java');

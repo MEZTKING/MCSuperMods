@@ -2,19 +2,18 @@
  * Golden over the Java project eject of `fixtures/sample-rules` (ADR 0033, ADR 0082 D10, plan
  * B380). As in the app (B371), the eject receives the **expanded** project
  * (`expandProject(project, PLUGINS, target)`): plain rules are ordinary events on their
- * subjects and eject with them, while rules that need a script are left out with the scripts
- * (`export.scripts-not-ejected`; the app's Export Java project dialog lists each of those rules
- * as `rules.not-in-eject`).
+ * subjects and eject with them, and since B1013 the rules that need a script eject too: their
+ * generated scripts run on the runtime's script engine, copied into the project, and their
+ * subjects' `run_script` actions call them.
  *
  * - The export succeeds without errors; its warnings are only project ids the vanilla
- *   registries do not know and the generated scripts it leaves out; the project's files and
- *   contents hash to the value pinned in `test/fixtures/<target id>/sample-rules-java.sha256` in
- *   two time zones (with a stub Gradle wrapper, so the pin does not follow the engine-mod
- *   wrapper).
+ *   registries do not know; the project's files and contents hash to the value pinned in
+ *   `test/fixtures/<target id>/sample-rules-java.sha256` in two time zones (with a stub Gradle
+ *   wrapper, so the pin does not follow the engine-mod wrapper).
  * - The plain rules are in the Java code: the Chime Block's `block_used` event (a chime and a
  *   Ruby) and the Sentinel's `mob_every` event (a bell, sparkles and Glowing). The rules with
- *   logic (the Lucky Block, the Rally Horn and the world book) have no script in the project,
- *   and their subjects' `run_script` events do nothing there.
+ *   logic (the Lucky Block, the Rally Horn and the world book) are the three generated scripts in
+ *   `msm_scripts/`, and the Lucky Block's and the Rally Horn's events call them.
  * - With `MSM_SAMPLE_RULES_JAVA_OUT` (a folder), the project is written there with the real
  *   wrapper from `engine-mod/` for `./gradlew build` (CI's ejected build).
  */
@@ -44,6 +43,7 @@ import {
   repoRoot,
   STUB_WRAPPER,
   treeHash,
+  typescriptTranspile,
   writeTree,
 } from './sample-java';
 import { selectedTarget } from './selected-target';
@@ -73,13 +73,10 @@ const meta = {
 };
 const NAMESPACE = 'msm_sample_rules';
 const PKG = `src/main/java/${NAMESPACE}`;
-/** The books whose rules need a script: left out of the eject. */
+/** The books whose rules need a script: ejected as JavaScript (B1013). */
 const SCRIPT_BOOKS = ['lucky_block_rules', 'rally_horn_rules', 'world_rules'] as const;
-/** Warnings the eject may give: project ids and the generated scripts it leaves out. */
-const EXPECTED_WARNINGS: ReadonlySet<string> = new Set([
-  'schema.unknown-id',
-  'export.scripts-not-ejected',
-]);
+/** Warnings the eject may give: project ids. */
+const EXPECTED_WARNINGS: ReadonlySet<string> = new Set(['schema.unknown-id']);
 const unexpected = (problem: Problem): boolean =>
   problem.severity === 'error' ||
   (problem.severity === 'warning' && !EXPECTED_WARNINGS.has(problem.code));
@@ -113,7 +110,10 @@ async function ejectExpanded(
     target: bundle.target,
     schemaIndex,
     registries,
-    exporter: createJavaProjectExporter({ loadGradleWrapper: async () => wrapper }),
+    exporter: createJavaProjectExporter({
+      loadGradleWrapper: async () => wrapper,
+      transpileScript: typescriptTranspile,
+    }),
     sink,
     readAsset: (namespace, path) => fs.readFile(`assets/${namespace}/${path}`),
     meta,
@@ -128,24 +128,20 @@ describe.each(
 )('sample rules Java project (%s)', (_id, bundle) => {
   const run = (wrapper: GradleWrapper | undefined = STUB_WRAPPER) => ejectExpanded(bundle, wrapper);
 
-  it('exports with no errors, the plain rules as events and no scripts', async () => {
+  it('exports with no errors, the plain rules as events and the generated scripts', async () => {
     const { files, problems, ok } = await run();
     expect(problems.filter(unexpected)).toEqual([]);
     expect(ok).toBe(true);
-    // Each generated script is left out with a warning, and so is each subject's `run_script`
-    // action (the Lucky Block's and the Rally Horn's events).
-    const notEjected = problems
-      .filter((problem) => problem.code === 'export.scripts-not-ejected')
-      .map((problem) => problem.file ?? '')
-      .sort();
-    expect(notEjected).toEqual(
-      [
-        ...SCRIPT_BOOKS.map((name) => ruleScriptPath(`${NAMESPACE}:${name}`)),
-        `msm/${NAMESPACE}/block/lucky_block.json`,
-        `msm/${NAMESPACE}/item/rally_horn.json`,
-      ].sort(),
-    );
     const paths = [...files.keys()];
+    // Each generated script is ejected as JavaScript (B1013).
+    expect(
+      paths.filter((path) => path.startsWith('src/main/resources/msm_scripts/')).sort(),
+    ).toEqual(
+      SCRIPT_BOOKS.map(
+        (name) =>
+          `src/main/resources/msm_scripts/${ruleScriptPath(`${NAMESPACE}:${name}`).slice('msm/'.length, -'.ts'.length)}.js`,
+      ).sort(),
+    );
     const resources = 'src/main/resources';
     for (const path of [
       'build.gradle.kts',
@@ -160,8 +156,10 @@ describe.each(
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
-    expect(paths.some((path) => path.includes('/script/') || /\.(ts|js)$/.test(path))).toBe(false);
+    expect(
+      paths.some((path) => path.startsWith('msm/') || path.startsWith('src/main/resources/msm/')),
+    ).toBe(false);
+    expect(paths.some((path) => path.endsWith('.ts'))).toBe(false);
 
     const java = [...files.entries()]
       .filter(([path]) => path.endsWith('.java'))
@@ -174,6 +172,8 @@ describe.each(
       'block.note_block.bell',
       'end_rod',
       'glowing',
+      // The Lucky Block's and the Rally Horn's run_script actions (B1013).
+      'ScriptHost.runAction(',
     ]) {
       expect(java, text).toContain(text);
     }

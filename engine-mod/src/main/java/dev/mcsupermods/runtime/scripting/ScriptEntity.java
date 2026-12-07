@@ -1,9 +1,5 @@
 package dev.mcsupermods.runtime.scripting;
 
-import dev.mcsupermods.runtime.events.AnimationTarget;
-import dev.mcsupermods.runtime.events.Motion;
-import dev.mcsupermods.runtime.loader.EntityDefinition;
-import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import java.util.Set;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
@@ -28,7 +24,7 @@ import org.mozilla.javascript.Scriptable;
 
 /**
  * {@code Entity} (ADR 0032 D2) over any {@link Entity}; health, healing and effects apply to living entities and do
- * nothing (health 0) on others. {@code playAnimation} reaches MSM entities through {@link AnimationTarget} and does
+ * nothing (health 0) on others. {@code playAnimation} reaches MSM entities through {@link ScriptServices#playAnimation} and does
  * nothing on others. {@code runCommand} and {@code runFunction} run as and at the entity (ADR 0058 D2) and do nothing
  * (0 or false) when it is not in a server level. Script API 1.1 (ADR 0065 D2, D5 to D7): equipment of living
  * entities (nothing on others), typed damage with an attacker, raycasts from the eyes, teleport to another dimension.
@@ -54,11 +50,13 @@ final class ScriptEntity {
             .live("look", Entity.class, (api, e) -> api.pos(ScriptPos.of(e.getLookAngle())))
             .live("data", Entity.class, (api, e) -> api.entityData(e))
             .method("setVelocity", 3, 3, Entity.class, (api, e, args) -> {
-                Motion.set(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"), ScriptValues.number(args, 2, "z"));
+                ScriptServices.get().setVelocity(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"),
+                        ScriptValues.number(args, 2, "z"));
                 return null;
             })
             .method("addVelocity", 3, 3, Entity.class, (api, e, args) -> {
-                Motion.add(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"), ScriptValues.number(args, 2, "z"));
+                ScriptServices.get().addVelocity(e, ScriptValues.number(args, 0, "x"), ScriptValues.number(args, 1, "y"),
+                        ScriptValues.number(args, 2, "z"));
                 return null;
             })
             .method("damage", 1, 2, Entity.class, (api, e, args) -> {
@@ -136,11 +134,8 @@ final class ScriptEntity {
             })
             .method("playAnimation", 1, 2, Entity.class, (api, e, args) -> {
                 String name = ScriptValues.string(args, 0, "name");
-                String controller = ScriptValues.present(args, 1) ? ScriptValues.string(args, 1, "controller")
-                        : EntityDefinition.TRIGGERED_CONTROLLER;
-                if (e instanceof AnimationTarget target) {
-                    target.playAnimation(controller, name);
-                }
+                String controller = ScriptValues.present(args, 1) ? ScriptValues.string(args, 1, "controller") : null;
+                ScriptServices.get().playAnimation(e, controller, name);
                 return null;
             })
             .method("asPlayer", 0, 0, Entity.class, (api, e, args) -> e instanceof ServerPlayer p ? api.player(p) : null)
@@ -172,8 +167,8 @@ final class ScriptEntity {
             // Script API 1.5 (ADR 0089 D8, ADR 0090 D11): riding.
             .live("vehicle", Entity.class, (api, e) -> e.getVehicle() == null ? null : api.entity(e.getVehicle()))
             .live("passengers", Entity.class, (api, e) -> api.array(e.getPassengers().stream().map(api::entity).toArray()))
-            .constant("isVehicle", Entity.class, (api, e) -> e instanceof MsmVehicle)
-            .method("asVehicle", 0, 0, Entity.class, (api, e, args) -> e instanceof MsmVehicle ? api.entity(e) : null)
+            .constant("isVehicle", Entity.class, (api, e) -> ScriptServices.get().vehicle(e).isPresent())
+            .method("asVehicle", 0, 0, Entity.class, (api, e, args) -> ScriptServices.get().vehicle(e).isPresent() ? api.entity(e) : null)
             // Script API 1.6 (ADR 0096 D4): getting on and off.
             .method("ride", 1, 1, Entity.class, (api, e, args) -> ride(e, ScriptValues.entity(args[0], "entity")))
             .method("dismount", 0, 0, Entity.class, (api, e, args) -> {

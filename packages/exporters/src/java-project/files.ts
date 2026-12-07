@@ -21,8 +21,16 @@ export interface ProjectFacts {
   /** GeckoLib facts when the project has entities. */
   geckolib: GeckolibFacts | undefined;
   msmVersion: string;
-  /** Ids of the scripts left out of the eject. */
+  /** Ids of the scripts left out of the eject (a host without a transpiler). */
   scripts: readonly string[];
+  /** Ids of the scripts ejected with the runtime's script engine (B1013). */
+  ejectedScripts: readonly string[];
+  /**
+   * Set when the project carries code copied from the MCSuperMods runtime (the script engine and
+   * its Mixins, B1013): the runtime version it comes from, the Rhino version to nest and the MIT
+   * notice the copies carry.
+   */
+  runtimeCode: { version: string; rhino: string; licence: string } | undefined;
   /** Whether the host supplied the Gradle wrapper. */
   wrapper: boolean;
 }
@@ -78,6 +86,14 @@ repositories {
     val geckolib = "maven.modrinth:geckolib:\${providers.gradleProperty("geckolib_modrinth_version_id").get()}"
     implementation(geckolib)
     include(geckolib)`;
+  const rhino =
+    facts.runtimeCode === undefined
+      ? ''
+      : `
+    // Rhino, the JavaScript engine of the scripts (from Maven Central), nested in the built jar.
+    val rhino = "org.mozilla:rhino:\${providers.gradleProperty("rhino_version").get()}"
+    implementation(rhino)
+    include(rhino)`;
   return `plugins {
     id("net.fabricmc.fabric-loom")
 }
@@ -92,7 +108,7 @@ ${repositories}
 dependencies {
     minecraft("com.mojang:minecraft:\${providers.gradleProperty("minecraft_version").get()}")
     implementation("net.fabricmc:fabric-loader:\${providers.gradleProperty("loader_version").get()}")
-    implementation("net.fabricmc.fabric-api:fabric-api:\${providers.gradleProperty("fabric_api_version").get()}")${geckolib}
+    implementation("net.fabricmc.fabric-api:fabric-api:\${providers.gradleProperty("fabric_api_version").get()}")${geckolib}${rhino}
 }
 
 tasks.processResources {
@@ -131,6 +147,7 @@ export function gradleProperties(facts: ProjectFacts): string {
       `geckolib_modrinth_version_id=${facts.geckolib.modrinthVersionId ?? facts.geckolib.version}`,
     );
   }
+  if (facts.runtimeCode !== undefined) lines.push(`rhino_version=${facts.runtimeCode.rhino}`);
   lines.push(
     '',
     `mod_version=${propertyValue(facts.modVersion)}`,
@@ -221,12 +238,32 @@ export function readme(facts: ProjectFacts): string {
     `| \`src/main/java/${packagePath}/block/\`, \`item/\`, \`entity/\`, \`recipe/\` | Classes for content with behaviour (events, redstone, containers, machines, AI goals, animations) and the machine recipes |`,
     `| \`src/main/java/${packagePath}/Actions.java\` | The event actions (functions, particles, block states, items, sounds) |`,
     `| \`src/main/java/${packagePath}/client/\` | The client entrypoint and GeckoLib models (projects with entities) |`,
+    ...(facts.runtimeCode === undefined
+      ? []
+      : [
+          `| \`src/main/java/${packagePath}/msm/\` | The script engine copied from the MCSuperMods runtime (\`scripting/\`, the Mixins of the script events in \`mixin/\`) and \`ModScriptServices.java\`, what the scripts reach in this mod |`,
+          '| `src/main/resources/msm_scripts/` | The scripts, as the JavaScript the engine runs |',
+          `| \`src/main/resources/${facts.modId}.mixins.json\` | The Mixins of the script events |`,
+        ]),
     '| `src/main/resources/fabric.mod.json` | Mod metadata |',
     '| `src/main/resources/assets/`, `data/` | Models, textures, language files, loot tables, functions and other pack files |',
     '| `msm.export.json` | Which MCSuperMods version and target produced this project |',
     '',
     'Files that did not exist for this project (for example `ModEntities.java` without entities) are not written.',
   );
+  if (facts.runtimeCode !== undefined) {
+    sections.push(
+      '',
+      '## Scripts',
+      '',
+      `The project's ${facts.ejectedScripts.length} script(s) run in this mod as in MCSuperMods: \`src/main/resources/msm_scripts/<namespace>/script/\` holds them as the JavaScript that Rhino ${facts.runtimeCode.rhino} runs (Rhino is downloaded from Maven Central and nested in the jar), and \`run_script\` actions call their handlers. To change a script, edit its \`.js\` file (the TypeScript stays in your MCSuperMods project).`,
+      '',
+      `The script engine in \`src/main/java/${packagePath}/msm/\` is copied from the MCSuperMods runtime (\`msm_runtime\` ${facts.runtimeCode.version}) with only its package names changed; \`ModScriptServices.java\` is what it reaches in this mod. Key binds, HUD elements and vehicles are not in this project, so a script's key and vehicle events never fire and its HUD calls do nothing. The script engine and the Mixins are MCSuperMods' code under the MIT licence (see \`LICENSE-NOTES.md\`).`,
+    );
+    if (facts.ejectedScripts.length > 0) {
+      sections.push('', ...facts.ejectedScripts.map((id) => `- \`${id}\``));
+    }
+  }
   if (facts.scripts.length > 0) {
     sections.push(
       '',
@@ -264,9 +301,23 @@ export function licenceNotes(facts: ProjectFacts): string {
       `- GeckoLib ${facts.geckolib.version}: MIT licence (https://github.com/bernie-g/geckolib). Nested in the built jar.`,
     );
   }
+  if (facts.runtimeCode !== undefined) {
+    lines.push(
+      `- Rhino ${facts.runtimeCode.rhino}: Mozilla Public License 2.0 (https://github.com/mozilla/rhino). Nested in the built jar, unmodified; its source is at that address.`,
+      `- The script engine in \`src/main/java/${facts.javaPackage.replaceAll('.', '/')}/msm/scripting/\` and the Mixins in \`msm/mixin/\`: copied from the MCSuperMods runtime (\`msm_runtime\` ${facts.runtimeCode.version}, https://github.com/MEZTKING/MCSuperMods) with only their package names changed, under the MIT licence below, which must stay with them.`,
+    );
+  }
   lines.push(
     `- Minecraft ${facts.mcVersion}: Mojang's game code is downloaded by Loom at build time under the Minecraft EULA and is not part of this project or of the built jar.`,
     '',
   );
+  if (facts.runtimeCode !== undefined) {
+    lines.push(
+      '## The MCSuperMods runtime code',
+      '',
+      ...facts.runtimeCode.licence.trimEnd().split('\n'),
+      '',
+    );
+  }
   return lines.join('\n');
 }

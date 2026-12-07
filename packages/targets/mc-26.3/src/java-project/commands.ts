@@ -32,6 +32,7 @@ import { eventMethod, eventMethods, fireCall, noteActions, readEvents } from './
 import { classPath, type GenerationContext } from './context';
 import { identifierExpression, indent, JavaFile, javaString } from './java';
 import { checkFormat, type Reader, readDefinition } from './read';
+import { scriptingPackage } from './scripts';
 
 /** One argument kind: its Brigadier parser as the facts write it, its Java class, type and value. */
 interface ArgumentKind {
@@ -551,6 +552,86 @@ function argumentType(file: JavaFile, arg: ArgumentSpec): string {
 }
 
 /** The statements putting one argument's macro value into `args`. */
+/**
+ * The statements putting an argument's script value into `json` (Script API 1.6 `CommandEvent.args`,
+ * ADR 0111 D2), as the runtime's `CommandArguments.put` writes it: the macro value where they are
+ * the same (read back from `args`), else from the command context again.
+ */
+function jsonArgument(file: JavaFile, arg: ArgumentSpec): string[] {
+  const name = javaString(arg.name);
+  const info = ARGUMENT_TYPES[arg.type] as ArgumentKind;
+  const cls = (): string => file.use(info.java);
+  const jsonArray = (): string => file.use('com.google.gson.JsonArray');
+  const array = (values: string[]): string[] => [
+    '{',
+    `    ${jsonArray()} values = new ${jsonArray()}();`,
+    ...values.map((value) => `    ${value}`),
+    `    json.add(${name}, values);`,
+    '}',
+  ];
+  switch (arg.type) {
+    case 'integer':
+    case 'time':
+      return [`json.addProperty(${name}, args.getIntOr(${name}, 0));`];
+    case 'number':
+      return [`json.addProperty(${name}, args.getDoubleOr(${name}, 0.0));`];
+    case 'boolean':
+      return [`json.addProperty(${name}, args.getBooleanOr(${name}, false));`];
+    case 'angle':
+      return [`json.addProperty(${name}, args.getFloatOr(${name}, 0.0f));`];
+    case 'player':
+      // The macro has the name; the script event keeps the UUID (Script API 1.6).
+      return [`json.addProperty(${name}, ${cls()}.getPlayer(context, ${name}).getStringUUID());`];
+    case 'players':
+      return array([
+        `${cls()}.getPlayers(context, ${name}).forEach(p -> values.add(p.getName().getString()));`,
+      ]);
+    case 'score_holders':
+      return array([
+        `${cls()}.getNames(context, ${name}).forEach(h -> values.add(h.getScoreboardName()));`,
+      ]);
+    case 'position':
+      return array([
+        `${file.use('net.minecraft.world.phys.Vec3')} pos = ${cls()}.getVec3(context, ${name});`,
+        'values.add(pos.x);',
+        'values.add(pos.y);',
+        'values.add(pos.z);',
+      ]);
+    case 'block_position':
+      return array([
+        `${file.use('net.minecraft.core.BlockPos')} pos = ${cls()}.getBlockPos(context, ${name});`,
+        'values.add(pos.getX());',
+        'values.add(pos.getY());',
+        'values.add(pos.getZ());',
+      ]);
+    case 'rotation':
+      // Typed as yaw then pitch; the parsed Vec2 holds the pitch in x and the yaw in y (B525).
+      return array([
+        `${file.use('net.minecraft.world.phys.Vec2')} rotation = ${cls()}.getRotation(context, ${name}).getRotation(context.getSource());`,
+        'values.add(rotation.y);',
+        'values.add(rotation.x);',
+      ]);
+    case 'text_component':
+      return [
+        `json.addProperty(${name}, ${cls()}.getResolvedComponent(context, ${name}).getString());`,
+      ];
+    case 'int_range': {
+      const object = file.use('com.google.gson.JsonObject');
+      return [
+        '{',
+        `    ${object} range = new ${object}();`,
+        `    var bounds = ${cls()}.Ints.getRange(context, ${name}).bounds();`,
+        '    bounds.min().ifPresent(min -> range.addProperty("min", min));',
+        '    bounds.max().ifPresent(max -> range.addProperty("max", max));',
+        `    json.add(${name}, range);`,
+        '}',
+      ];
+    }
+    default:
+      return [`json.addProperty(${name}, args.getStringOr(${name}, ""));`];
+  }
+}
+
 function putArgument(file: JavaFile, arg: ArgumentSpec): string[] {
   const info = ARGUMENT_TYPES[arg.type] as ArgumentKind;
   return info.put(file.use(info.java), javaString(arg.name), file);
@@ -620,6 +701,11 @@ export function generateCommands(context: GenerationContext): string | undefined
       '}',
     );
     const body: string[] = [`${source} source = context.getSource();`];
+    // With scripts (B1013), the arguments also go to the script event `command` and to the
+    // command's own event as ActionEvent.args, as the runtime's CommandArguments writes them.
+    const scripted = context.scripts.length > 0;
+    const jsonObject = scripted ? file.use('com.google.gson.JsonObject') : '';
+    if (scripted) body.push(`${jsonObject} json = new ${jsonObject}();`);
     // Every given argument is read first, whatever the command runs, as the runtime's
     // `MsmCommands.run` does: a getter that checks at run time (an unknown dimension, as vanilla's
     // `execute in`; an unknown structure) refuses the command before anything happens (B541 fix).
@@ -628,7 +714,7 @@ export function generateCommands(context: GenerationContext): string | undefined
       args.forEach((arg, i) => {
         const helper = HELPERS[arg.type];
         if (helper !== undefined) helpersUsed.add(helper);
-        const put = putArgument(file, arg);
+        const put = [...putArgument(file, arg), ...(scripted ? jsonArgument(file, arg) : [])];
         if (arg.optional) body.push(`if (present > ${i}) {`, ...indent(put), '}');
         else body.push(...put);
       });
@@ -641,14 +727,24 @@ export function generateCommands(context: GenerationContext): string | undefined
         `        "function " + ${javaString(spec.func.includes(':') ? spec.func : `minecraft:${spec.func}`)} + " with storage " + ${javaString(`${context.input.modId}:args`)});`,
       );
     } else if (spec.event !== undefined) {
+      const call = `INSTANCE.${fireCall(spec.event, `source.getLevel(), ${blockPosType}.containing(source.getPosition()), source.getPosition(), player, player == null ? entity : null`)}`;
       body.push(
         `${entityType} entity = source.getEntity();`,
         `${playerType} player = entity instanceof ${playerType} p ? p : null;`,
-        `INSTANCE.${fireCall(spec.event, `source.getLevel(), ${blockPosType}.containing(source.getPosition()), source.getPosition(), player, player == null ? entity : null`)}`,
+        ...(scripted
+          ? [
+              `${file.use(`${scriptingPackage(context.input.javaPackage)}.CommandEvents`)}.withArgs(json, () -> ${call.slice(0, -1)});`,
+            ]
+          : [call]),
       );
-    } else {
+    } else if (!scripted) {
       body.push(
         '// Neither function nor event: a script listens to this command, and scripts are not ejected.',
+      );
+    }
+    if (scripted) {
+      body.push(
+        `${file.use(`${scriptingPackage(context.input.javaPackage)}.CommandEvents`)}.fire(${identifierExpression(file, spec.input.id)}, ${javaString(spec.literals[0] as string)}, source, json);`,
       );
     }
     if (spec.feedback !== undefined) {

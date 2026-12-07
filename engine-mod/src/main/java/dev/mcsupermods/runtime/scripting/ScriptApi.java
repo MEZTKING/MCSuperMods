@@ -1,7 +1,6 @@
 package dev.mcsupermods.runtime.scripting;
 
 import com.google.gson.JsonElement;
-import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import com.mojang.serialization.JsonOps;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -107,7 +106,8 @@ public final class ScriptApi {
         if (entity instanceof ServerPlayer p) {
             return player(p);
         }
-        return new HostObject(this, entity instanceof MsmVehicle ? ScriptVehicle.TYPE : ScriptEntity.TYPE, new EntityHandle(entity));
+        return new HostObject(this, ScriptServices.get().vehicle(entity).isPresent() ? ScriptVehicle.TYPE : ScriptEntity.TYPE,
+                new EntityHandle(entity));
     }
 
     /** A dropped item (Script API 1.6), following the item entity across a dimension change. */

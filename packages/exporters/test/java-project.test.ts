@@ -17,6 +17,7 @@ import {
   javaPackageFor,
   modClassNameFor,
   runExport,
+  type ScriptTranspileResult,
 } from '../src/index';
 import { element, fakeAsset, indexesFor, meta, project, raw, testRegistry } from './helpers';
 
@@ -127,7 +128,12 @@ describe.each(
 
   async function eject(
     elements: Element[],
-    options: { wrapper?: GradleWrapper | undefined; target?: Target; name?: string } = {
+    options: {
+      wrapper?: GradleWrapper | undefined;
+      target?: Target;
+      name?: string;
+      transpileScript?: (source: string, name: string) => Promise<ScriptTranspileResult>;
+    } = {
       wrapper,
     },
   ) {
@@ -139,7 +145,12 @@ describe.each(
       target: options.target ?? target,
       schemaIndex,
       registries,
-      exporter: createJavaProjectExporter({ loadGradleWrapper: async () => options.wrapper }),
+      exporter: createJavaProjectExporter({
+        loadGradleWrapper: async () => options.wrapper,
+        ...(options.transpileScript === undefined
+          ? {}
+          : { transpileScript: options.transpileScript }),
+      }),
       sink,
       readAsset: fakeAsset,
       meta,
@@ -280,7 +291,55 @@ describe.each(
     );
   });
 
-  it('leaves scripts and run_script actions out with warnings', async () => {
+  it('ejects scripts and run_script actions with the script engine (B1013)', async () => {
+    const { report, files } = await eject([block, script], {
+      wrapper,
+      transpileScript: async (source) => ({ js: `/* es5 */ ${source}` }),
+    });
+    expect(report.ok).toBe(true);
+    expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+    expect(text(files, 'src/main/resources/msm_scripts/ruby/script/glow.js')).toContain(
+      '/* es5 */ import',
+    );
+    expect([...files.keys()].some((path) => path.endsWith('.ts'))).toBe(false);
+    const blockClass = text(files, 'src/main/java/ruby_pack/block/RubyBlock.java');
+    expect(blockClass).toContain('Actions.playSound(');
+    expect(blockClass).toContain('ScriptHost.runAction(Identifier.parse(OWNER)');
+    expect(blockClass).toContain('Identifier.fromNamespaceAndPath("ruby", "glow")');
+    expect(files.has('src/main/java/ruby_pack/msm/scripting/ScriptHost.java')).toBe(true);
+    expect(files.has('src/main/java/ruby_pack/msm/ModScriptServices.java')).toBe(true);
+    const modJson = JSON.parse(text(files, JAVA_PROJECT_MOD_JSON)) as { mixins: string[] };
+    expect(modJson.mixins).toEqual(['ruby_pack.mixins.json']);
+    expect(files.has('src/main/resources/ruby_pack.mixins.json')).toBe(true);
+    expect(text(files, 'build.gradle.kts')).toContain('include(rhino)');
+    expect(text(files, 'README.md')).toContain('`ruby:glow`');
+    expect(text(files, 'README.md')).not.toContain('Scripts are not ejected');
+    expect(text(files, 'LICENSE-NOTES.md')).toContain('Mozilla Public License 2.0');
+  });
+
+  it('stops on a script that does not transpile and writes nothing', async () => {
+    const failing = await eject([block, script], {
+      wrapper,
+      transpileScript: async (_source, name) => ({
+        problems: [{ severity: 'error', code: 'scripting.syntax', message: 'bad', file: name }],
+      }),
+    });
+    expect(failing.report.ok).toBe(false);
+    const errors = (problems: Problem[]) =>
+      codes(problems.filter((problem) => problem.severity === 'error'));
+    expect(errors(failing.report.problems)).toEqual(['scripting.syntax']);
+    expect(failing.files.size).toBe(0);
+    const throwing = await eject([block, script], {
+      wrapper,
+      transpileScript: async () => {
+        throw new Error('no TypeScript');
+      },
+    });
+    expect(errors(throwing.report.problems)).toEqual([ExportProblemCodes.scriptTranspileFailed]);
+    expect(throwing.files.size).toBe(0);
+  });
+
+  it('leaves scripts and run_script actions out with warnings without a transpiler', async () => {
     const { report, files } = await eject([block, script]);
     expect(report.ok).toBe(true);
     const warnings = report.problems.filter((problem) => problem.severity === 'warning');

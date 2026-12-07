@@ -17,11 +17,13 @@ import {
 } from '@msm/core';
 import type { Problem, Target } from '@msm/plugin-api';
 import type { TargetBundle } from '@msm/targets';
+import ts from 'typescript';
 import {
   createJavaProjectExporter,
   createMemorySink,
   type GradleWrapper,
   runExport,
+  type ScriptTranspileResult,
 } from '../src/index';
 import { indexesFor } from './helpers';
 
@@ -78,7 +80,45 @@ export const STUB_WRAPPER: GradleWrapper = {
   gradlewBat: '@echo stub gradlew.bat\r\n',
 };
 
-/** Exports a fixture as a Java project; returns the files and problems. */
+/**
+ * The transpiler of ADR 0031 D2, as the app's main process runs it: TypeScript to ES5 CommonJS;
+ * syntax errors as problems. The Java project eject takes it since B1013.
+ */
+export async function typescriptTranspile(
+  source: string,
+  name: string,
+): Promise<ScriptTranspileResult> {
+  const output = ts.transpileModule(source, {
+    fileName: name,
+    reportDiagnostics: true,
+    compilerOptions: {
+      target: ts.ScriptTarget.ES5,
+      module: ts.ModuleKind.CommonJS,
+      downlevelIteration: true,
+      ignoreDeprecations: '6.0',
+    },
+  });
+  const diagnostics = (output.diagnostics ?? []).filter(
+    (diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error,
+  );
+  if (diagnostics.length > 0) {
+    return {
+      problems: diagnostics.map((diagnostic) => ({
+        severity: 'error',
+        code: 'scripting.syntax',
+        message: ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'),
+        file: name,
+      })),
+    };
+  }
+  return { js: output.outputText };
+}
+
+/**
+ * Exports a fixture as a Java project; returns the files and problems. Scripts are transpiled
+ * with {@link typescriptTranspile} and ejected unless `transpile` is `false` (a host without a
+ * transpiler, which leaves them out).
+ */
 export async function exportJavaProject(input: {
   root: string;
   registry: ElementKindRegistry;
@@ -86,6 +126,7 @@ export async function exportJavaProject(input: {
   target?: Target;
   meta: { msmVersion: string; plugins: string[] };
   wrapper: GradleWrapper | undefined;
+  transpile?: boolean;
 }): Promise<{ files: Map<string, Uint8Array>; problems: Problem[]; ok: boolean }> {
   const fs = fixtureFs(input.root);
   const { project, problems: loadProblems } = await loadProject(fs, input.registry);
@@ -98,7 +139,10 @@ export async function exportJavaProject(input: {
     target: input.target ?? input.bundle.target,
     schemaIndex,
     registries,
-    exporter: createJavaProjectExporter({ loadGradleWrapper: async () => input.wrapper }),
+    exporter: createJavaProjectExporter({
+      loadGradleWrapper: async () => input.wrapper,
+      ...(input.transpile === false ? {} : { transpileScript: typescriptTranspile }),
+    }),
     sink,
     readAsset: (namespace, path) => fs.readFile(`assets/${namespace}/${path}`),
     meta: input.meta,

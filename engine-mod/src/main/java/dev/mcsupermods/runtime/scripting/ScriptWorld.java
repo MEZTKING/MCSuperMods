@@ -5,9 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
-import dev.mcsupermods.runtime.events.EventRunner;
-import dev.mcsupermods.runtime.events.ParticleSpecs;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -69,7 +66,7 @@ final class ScriptWorld {
                     BlockStateParser.serialize(l.getBlockState(ScriptPos.arg(args, 0, "pos").block())))
             .method("setBlock", 2, 2, ServerLevel.class, (api, l, args) -> {
                 ScriptPos pos = ScriptPos.arg(args, 0, "pos");
-                Optional<BlockState> state = EventRunner.parseState(ScriptValues.string(args, 1, "state"));
+                Optional<BlockState> state = ScriptServices.get().parseState(ScriptValues.string(args, 1, "state"));
                 return state.isPresent() && l.setBlockAndUpdate(pos.block(), state.get());
             })
             .method("breakBlock", 1, 2, ServerLevel.class, (api, l, args) -> {
@@ -83,14 +80,15 @@ final class ScriptWorld {
                 Scriptable options = ScriptValues.options(args, 2, "options");
                 Optional<Vec3> motion = motion(ScriptValues.member(options, "motion"));
                 int count = (int) Math.max(1, ScriptValues.numberMember(options, "count", 1));
-                if (motion.isPresent() && count > ParticleSpecs.MAX_COUNT) {
+                int max = ScriptServices.get().maxParticleCount();
+                if (motion.isPresent() && count > max) {
                     throw ScriptValues.rangeError("options.count is " + count + "; with options.motion at most "
-                            + ParticleSpecs.MAX_COUNT + " particles are sent per call");
+                            + max + " particles are sent per call");
                 }
                 double spread = Math.max(0, ScriptValues.numberMember(options, "spread", 0));
                 double speed = Math.max(0, ScriptValues.numberMember(options, "speed", 0));
                 boolean force = ScriptValues.booleanMember(options, "force", false);
-                ParticleSpecs.send(l, particle, at, count, spread, speed, motion, force);
+                ScriptServices.get().sendParticles(l, particle, at, count, spread, speed, motion, force);
                 return null;
             })
             .method("playSound", 2, 3, ServerLevel.class, (api, l, args) -> {
@@ -265,23 +263,17 @@ final class ScriptWorld {
      * {@code TypeError} naming the problem.
      */
     private static ParticleOptions particle(ServerLevel level, Object[] args) {
-        ParticleSpecs.Spec spec;
+        DataResult<ParticleOptions> decoded;
         if (ScriptValues.present(args, 0) && args[0] instanceof Scriptable object && !(args[0] instanceof Function)
                 && !(args[0] instanceof CharSequence)) {
-            JsonElement json = ScriptJson.fromScript(object);
-            DataResult<ParticleSpecs.Spec> parsed = ParticleSpecs.Spec.CODEC.parse(JsonOps.INSTANCE, json);
-            if (parsed.isError()) {
-                throw ScriptRuntime.typeError("particle: " + parsed.error().map(DataResult.Error::message).orElse(""));
-            }
-            spec = parsed.getOrThrow();
+            decoded = ScriptServices.get().particle(level, ScriptJson.fromScript(object));
         } else {
             String id = ScriptValues.string(args, 0, "particle");
             ScriptValues.entry(BuiltInRegistries.PARTICLE_TYPE, id, "particle type");
-            spec = ParticleSpecs.Spec.of(ScriptValues.id(id, "particle type"));
+            decoded = ScriptServices.get().particle(level, ScriptValues.id(id, "particle type"));
         }
-        DataResult<ParticleOptions> decoded = ParticleSpecs.decode(spec, level.registryAccess());
         if (decoded.isError()) {
-            throw ScriptRuntime.typeError("particle " + spec.describe() + ": " + decoded.error().map(DataResult.Error::message).orElse(""));
+            throw ScriptRuntime.typeError(decoded.error().map(DataResult.Error::message).orElse("particle"));
         }
         return decoded.getOrThrow();
     }

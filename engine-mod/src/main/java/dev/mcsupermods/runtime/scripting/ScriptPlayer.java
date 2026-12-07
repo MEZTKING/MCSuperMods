@@ -1,7 +1,5 @@
 package dev.mcsupermods.runtime.scripting;
 
-import dev.mcsupermods.runtime.MsmRuntime;
-import dev.mcsupermods.runtime.hud.HudServer;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,7 +31,7 @@ import org.mozilla.javascript.Scriptable;
  * change the server state, and vanilla's {@code ServerPlayer.doTick} sends them on the player's next tick (it compares
  * with the last values sent); the game mode is sent at once by {@code ServerPlayer.setGameMode}; titles and the action
  * bar are packets sent at once. Script API 1.5 (ADR 0089 D8): {@code showHud}, {@code hideHud} and {@code setHud}
- * go through {@link HudServer} as the {@code show_hud}, {@code hide_hud} and {@code set_hud} actions do; they return
+ * go through {@link ScriptServices#showHud} and its siblings as the {@code show_hud}, {@code hide_hud} and {@code set_hud} actions do; they return
  * {@code false} for an id that is not a HUD element of this game (logged once) or a number that is not finite. Script API
  * 1.7 (ADR 0111 D4, D6): {@code stat} and {@code addStat} read and add to a custom statistic (saved with the player;
  * {@code awardStat} also moves the scoreboard objectives that count it), and {@code openDialog} opens a dialog of the
@@ -135,16 +133,16 @@ final class ScriptPlayer {
                 return null;
             })
             // Script API 1.5 (ADR 0089 D8): the player's HUD elements.
-            .method("showHud", 1, 1, ServerPlayer.class, (api, p, args) -> HudServer.show(p, hudId(args)))
-            .method("hideHud", 1, 1, ServerPlayer.class, (api, p, args) -> HudServer.hide(p, hudId(args)))
+            .method("showHud", 1, 1, ServerPlayer.class, (api, p, args) -> ScriptServices.get().showHud(p, hudId(args)))
+            .method("hideHud", 1, 1, ServerPlayer.class, (api, p, args) -> ScriptServices.get().hideHud(p, hudId(args)))
             .method("setHud", 2, 2, ServerPlayer.class, (api, p, args) -> {
                 Identifier id = hudId(args);
                 Object value = args[1];
                 if (value instanceof Number n) {
-                    return HudServer.set(p, id, n.doubleValue());
+                    return ScriptServices.get().setHud(p, id, n.doubleValue());
                 }
                 if (value instanceof CharSequence text) {
-                    return HudServer.set(p, id, text.toString());
+                    return ScriptServices.get().setHud(p, id, text.toString());
                 }
                 throw ScriptRuntime.typeError("value is not a number or a string");
             })
@@ -178,7 +176,7 @@ final class ScriptPlayer {
                 .get(ResourceKey.create(Registries.DIALOG, id));
         if (dialog.isEmpty()) {
             if (UNKNOWN_DIALOGS.add(id)) {
-                MsmRuntime.LOGGER.warn("[{}] openDialog: {} is no dialog of this game", MsmRuntime.MOD_ID, id);
+                ScriptServices.get().log().warn("[{}] openDialog: {} is no dialog of this game", ScriptServices.get().modId(), id);
             }
             return false;
         }

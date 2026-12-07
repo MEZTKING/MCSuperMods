@@ -20,12 +20,14 @@ import { indent, JavaFile, javaString } from './java';
  *   or `<sub-package>.<Name>` (for example `entity.ThrownItemEntity`).
  * @param after - Lines after the registrations (statements of `onInitialize`), given the file
  *   for imports.
+ * @param before - Lines before the registrations (the script services, B1013), likewise.
  * @returns The fully qualified initialiser class.
  */
 export function generateMod(
   context: GenerationContext,
   registrations: readonly string[],
   after?: (file: JavaFile) => string[],
+  before?: (file: JavaFile) => string[],
 ): string {
   const { javaPackage, modClassName, modId } = context.input;
   const file = new JavaFile(javaPackage, 'the project');
@@ -37,6 +39,7 @@ export function generateMod(
     '',
     '    @Override',
     '    public void onInitialize() {',
+    ...indent(before?.(file) ?? [], 2),
     ...indent(
       registrations.map(
         (name) => `${name.includes('.') ? file.use(`${javaPackage}.${name}`) : name}.register();`,

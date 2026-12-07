@@ -5,6 +5,7 @@
  */
 
 import type { GeneratedFile, JavaProjectInput } from '@msm/plugin-api';
+import type { EjectedScript } from './scripts';
 
 /** The generation of one ejected project. */
 export interface GenerationContext {
@@ -18,6 +19,11 @@ export interface GenerationContext {
   readonly javaRoot: string;
   /** Files generated so far. */
   readonly files: GeneratedFile[];
+  /**
+   * The project's transpiled scripts (B1013; the input's hidden `scripts`): with any, the script
+   * engine is written and project commands fire the script event `command`.
+   */
+  readonly scripts: readonly EjectedScript[];
   /** Set when a generated class calls the `Actions` helpers. */
   usesActions: boolean;
   /** Set when an event uses `apply_effect` (`Actions.applyEffect` is then written). */
@@ -45,6 +51,8 @@ export interface GenerationContext {
    * no player; the `Actions.runFunction` comment then names the mob too).
    */
   usesRunFunctionAsOwnMob: boolean;
+  /** Set when an event uses `run_script` (the script engine is then written, B1013; `scripts.ts`). */
+  usesRunScript: boolean;
   /** Set when a tick trigger is generated (`TickLimiter.java` is then written, ADR 0061 D4). */
   usesTickLimiter: boolean;
   /** Set when a block has `msm:on_entity_inside` (`CooldownMap.java` is then written). */

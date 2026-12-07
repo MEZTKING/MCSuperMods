@@ -40,7 +40,7 @@ public final class MoreEvents {
 
     private MoreEvents() {}
 
-    /** Registers the sleep listeners; called once from {@code MsmRuntime.onInitialize}. */
+    /** Registers the sleep listeners; called once from the mod initialiser. */
     public static void init() {
         if (registered) {
             return;

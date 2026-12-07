@@ -577,8 +577,8 @@ public final class ScriptEvents {
      * API 1.5), then ADR 0096 D4 (Script API 1.6), then ADR 0111 D3 (Script API 1.7). The 1.5 and 1.6 events and four
      * of the 1.7 events come from the runtime's own listeners, not from Fabric callbacks: {@code source} names the
      * listener method
-     * ({@link dev.mcsupermods.runtime.controls.KeyBinds.KeyListener},
-     * {@link dev.mcsupermods.runtime.registry.vehicle.VehicleEvents.Listener}, {@code MsmCommands.run}) or the Mixin
+     * (the runtime's {@code KeyBinds.KeyListener} and {@code VehicleEvents.Listener}, reaching scripts through
+     * {@link ScriptServices.Listener}, and {@code MsmCommands.run}) or the Mixin
      * ({@code BlockItemPlaceMixin}, {@code ServerExplosionMixin}, {@code CraftedMixin}, {@code ItemPickupMixin},
      * {@code ConsumeMixin}, {@code AdvancementRewardsMixin}; no Fabric API event exists for any of them). Sleeping and
      * waking are Fabric's {@code EntitySleepEvents} ({@link MoreEvents}).

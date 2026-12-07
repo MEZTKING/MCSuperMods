@@ -1,8 +1,5 @@
 package dev.mcsupermods.runtime.scripting;
 
-import dev.mcsupermods.runtime.MsmRuntime;
-import dev.mcsupermods.runtime.events.EventContext;
-import dev.mcsupermods.runtime.events.TickLimiter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -15,7 +12,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -128,8 +124,7 @@ public final class ScriptHost {
     private ScriptHost(MinecraftServer server, MsmContextFactory factory) {
         this.server = server;
         this.factory = factory;
-        this.version = FabricLoader.getInstance().getModContainer(MsmRuntime.MOD_ID)
-                .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+        this.version = services().runtimeVersion();
     }
 
     // ---- lifecycle -------------------------------------------------------------------------------------
@@ -153,6 +148,11 @@ public final class ScriptHost {
     /** The running server's host, or null before {@code SERVER_STARTING} and after {@code SERVER_STOPPED}. */
     public static ScriptHost current() {
         return current;
+    }
+
+    /** The mod's services (ADR 0142 D10). */
+    private static ScriptServices services() {
+        return ScriptServices.get();
     }
 
     /**
@@ -228,7 +228,7 @@ public final class ScriptHost {
                 }
             }
         }
-        MsmRuntime.LOGGER.info(summary());
+        services().log().info(summary());
     }
 
     /** Evaluates a module once; true when it loaded. Its handlers are committed only when it loads without an error. */
@@ -353,9 +353,9 @@ public final class ScriptHost {
             text.append(Context.toString(args[i]));
         }
         switch (level) {
-            case "warn" -> MsmRuntime.LOGGER.warn("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
-            case "error" -> MsmRuntime.LOGGER.error("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
-            default -> MsmRuntime.LOGGER.info("[{}] {}: {}", MsmRuntime.MOD_ID, m.id(), text);
+            case "warn" -> services().log().warn("[{}] {}: {}", services().modId(), m.id(), text);
+            case "error" -> services().log().error("[{}] {}: {}", services().modId(), m.id(), text);
+            default -> services().log().info("[{}] {}: {}", services().modId(), m.id(), text);
         }
         remember(m.id() + ": " + text);
         return null;
@@ -431,11 +431,12 @@ public final class ScriptHost {
      * A {@code run_script} action (ADR 0032 D4): calls the handler {@code msm.actions.define} defined for
      * {@code handler}; an undefined handler (or no running host) is logged once per handler id.
      */
-    public static void runAction(Identifier owner, Identifier event, Identifier handler, EventContext ctx) {
+    public static void runAction(Identifier owner, Identifier event, Identifier handler, ScriptActionContext ctx) {
         ScriptHost host = current;
         if (host == null || host.server != ctx.level().getServer()) {
             if (UNDEFINED_WITHOUT_HOST.add(handler)) {
-                MsmRuntime.LOGGER.error("[{}] {}: run_script handler {} is not defined (no scripts loaded)", MsmRuntime.MOD_ID, owner, handler);
+                services().log().error("[{}] {}: run_script handler {} is not defined (no scripts loaded)", services().modId(), owner,
+                        handler);
             }
             return;
         }
@@ -446,7 +447,7 @@ public final class ScriptHost {
      * Calls the {@code run_script} handler {@code handler} of this host as {@link #runAction} does for the server's
      * host; GameTests use it on a {@link #detached} host.
      */
-    public void action(Identifier owner, Identifier event, Identifier handler, EventContext ctx) {
+    public void action(Identifier owner, Identifier event, Identifier handler, ScriptActionContext ctx) {
         Handler h = actions.get(handler);
         if (h == null) {
             if (undefinedLogged.add(handler)) {
@@ -468,7 +469,7 @@ public final class ScriptHost {
      * {@code END_SERVER_TICK}: due {@code msm.schedule} callbacks, then the {@code server.tick} handlers, then the
      * {@code player.tick} handlers: each runs for an online player when {@code (tick + player entity id) % interval}
      * is 0, so players are spread over the interval, and each such call counts against the shared tick limiter of
-     * ADR 0061 D4 ({@link TickLimiter}); a call over its cap is skipped.
+     * ADR 0061 D4 ({@link ScriptServices#allowTick}); a call over its cap is skipped.
      */
     public void tick() {
         long now = server.getTickCount();
@@ -506,7 +507,7 @@ public final class ScriptHost {
                 for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                     Scriptable ev = null;
                     for (Handler h : tickers) {
-                        if (Math.floorMod(now + player.getId(), (long) h.interval) != 0 || !TickLimiter.tryFire(player.level())) {
+                        if (Math.floorMod(now + player.getId(), (long) h.interval) != 0 || !services().allowTick(player.level())) {
                             continue;
                         }
                         if (ev == null) {
@@ -591,16 +592,16 @@ public final class ScriptHost {
 
     private void error(List<String> list, String line) {
         list.add(line);
-        MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+        services().log().error("[{}] {}", services().modId(), line);
     }
 
     /** Script errors are logged without a stack trace; unexpected Java exceptions with one. */
     private void error(List<String> list, String line, Throwable e) {
         list.add(line);
         if (e instanceof RhinoException || e instanceof ScriptTimeout) {
-            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line);
+            services().log().error("[{}] {}", services().modId(), line);
         } else {
-            MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, line, e);
+            services().log().error("[{}] {}", services().modId(), line, e);
         }
     }
 
@@ -642,7 +643,7 @@ public final class ScriptHost {
      * scripts that failed to load and unknown event names used while loading (ADR 0031 D4 and its spike findings).
      */
     public String summary() {
-        return "[" + MsmRuntime.MOD_ID + "] loaded " + scriptCount + " script(s); " + loadErrors.size() + " error(s)";
+        return "[" + services().modId() + "] loaded " + scriptCount + " script(s); " + loadErrors.size() + " error(s)";
     }
 
     /** What the last load found: script ids in load order, their states and the load errors. */

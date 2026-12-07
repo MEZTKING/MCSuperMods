@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
-import dev.mcsupermods.runtime.MsmRuntime;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
@@ -82,8 +81,11 @@ public final class ScriptData {
                 obj = null;
             }
             if (obj == null) {
-                MsmRuntime.LOGGER.error("[{}] saved script data of namespace {} is not a JSON object and reads as empty",
-                        MsmRuntime.MOD_ID, namespace);
+                ScriptServices services = ScriptServicesHolder.orNull(); // null only in unit tests without a game
+                if (services != null) {
+                    services.log().error("[{}] saved script data of namespace {} is not a JSON object and reads as empty",
+                            services.modId(), namespace);
+                }
                 obj = new JsonObject();
             }
             parsed.put(namespace, obj);

@@ -1842,16 +1842,46 @@ describe('Java generator (mc-26.3)', () => {
               format: 1,
               components: { 'msm:on_interact': { event: 'msm_test:x' } },
               events: {
-                'msm_test:x': { actions: [{ type: 'run_script', handler: 'msm_test:h' }] },
+                'msm_test:x': { actions: [{ type: 'msm_test:sparkle' }] },
               },
             }),
           ],
         }),
-      ).toThrow(/action type 'run_script' cannot be ejected/);
+      ).toThrow(/action type 'msm_test:sparkle' cannot be ejected/);
       expect(generate({ blocks: [block({ format: 1, colour: 'red' })] })).toThrow(
         /unknown top-level key 'colour'/,
       );
       expect(generate({ blocks: [block({ format: 2 })] })).toThrow(/format 2/);
+    });
+
+    // B1013: run_script ejects to the copied script engine, its scripts as resources.
+    it('ejects run_script with the script engine and refuses a script path it cannot place', () => {
+      const scripted = block({
+        format: 1,
+        components: { 'msm:on_interact': { event: 'msm_test:x' } },
+        events: { 'msm_test:x': { actions: [{ type: 'run_script', handler: 'msm_test:h' }] } },
+      });
+      const scripts = [{ path: 'msm/msm_test/script/h.js', contents: 'function h() {}' }];
+      const files = new Map(
+        generateJavaProject({
+          ...input({ blocks: [scripted] }),
+          scripts,
+        } as JavaProjectInput).files.map((file) => [file.path, file.contents] as const),
+      );
+      expect(files.get('src/main/resources/msm_scripts/msm_test/script/h.js')).toBe(
+        'function h() {}',
+      );
+      expect(files.get('src/main/java/msm_test/block/BadBlock.java')).toContain(
+        'ScriptHost.runAction(Identifier.parse(OWNER)',
+      );
+      expect(files.has('src/main/java/msm_test/msm/scripting/ScriptHost.java')).toBe(true);
+      expect(files.has('src/main/java/msm_test/msm/ModScriptServices.java')).toBe(true);
+      expect(
+        generate({
+          blocks: [scripted],
+          scripts: [{ path: 'msm/msm_test/script/../h.js', contents: '' }],
+        } as Partial<JavaProjectInput>),
+      ).toThrow();
     });
 
     it('rejects types and type fields the runtime refuses (ADR 0067 D3, D4)', async () => {

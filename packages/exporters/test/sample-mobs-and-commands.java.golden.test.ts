@@ -7,14 +7,16 @@
  * shoulder riding (eject 2c), the larch boat and its chest boat, the two commands with their
  * argument types and the dialog action, the game rules, the statistics and the hand-ordered tab.
  *
- * `export.not-in-eject` names the script's four newer Mixin events (one warning each); the script and `/tally`'s `run_script` action are not ejected
- * (scripts never are, ADR 0033), with their own warnings.
+ * The script and `/tally`'s `run_script` action are ejected with the runtime's script engine and
+ * the seven script Mixins (B1013), so its four newer Mixin events fire in the ejected mod too, and
+ * the commands fire the script event `command` with their arguments.
  *
- * - The export succeeds without errors or warnings other than those and project ids the vanilla
- *   registries do not know; the project's files and contents hash to the value pinned in
+ * - The export succeeds without errors or warnings other than project ids the vanilla registries
+ *   do not know; the project's files and contents hash to the value pinned in
  *   `test/fixtures/<target id>/sample-mobs-and-commands-java.sha256` in two time zones (with a
  *   stub Gradle wrapper, so the pin does not follow the engine-mod wrapper).
- * - The layout holds the Gradle files and the batch 2 classes, and no `msm/` definitions.
+ * - The layout holds the Gradle files, the batch 2 classes and the script engine, and no `msm/`
+ *   definitions.
  * - With `MSM_SAMPLE_MOBS_COMMANDS_JAVA_OUT` (a folder), the project is written there with the
  *   real wrapper from `engine-mod/` for `./gradlew build` (CI's ejected build).
  */
@@ -65,12 +67,8 @@ const meta = {
 const NAMESPACE = 'msm_sample_mobs';
 const PKG = `src/main/java/${NAMESPACE}`;
 
-/** Warnings the eject may give: project ids and the script. */
-const EXPECTED_WARNINGS: ReadonlySet<string> = new Set([
-  'schema.unknown-id',
-  'export.scripts-not-ejected',
-  'export.not-in-eject',
-]);
+/** Warnings the eject may give: project ids. */
+const EXPECTED_WARNINGS: ReadonlySet<string> = new Set(['schema.unknown-id']);
 const unexpected = (problem: Problem): boolean =>
   problem.severity === 'error' ||
   (problem.severity === 'warning' && !EXPECTED_WARNINGS.has(problem.code));
@@ -98,15 +96,6 @@ describe.each(
     const { files, problems, ok } = await run();
     expect(problems.filter(unexpected)).toEqual([]);
     expect(ok).toBe(true);
-    const fileOf = (code: string): (string | undefined)[] =>
-      problems.filter((problem) => problem.code === code).map((problem) => problem.file);
-    expect(fileOf('export.not-in-eject')).toEqual(
-      Array(4).fill(`msm/${NAMESPACE}/script/mob_notes.ts`),
-    );
-    expect(fileOf('export.scripts-not-ejected').sort()).toEqual([
-      `msm/${NAMESPACE}/command/tally.json`,
-      `msm/${NAMESPACE}/script/mob_notes.ts`,
-    ]);
     const paths = [...files.keys()];
     for (const path of [
       'build.gradle.kts',
@@ -143,10 +132,17 @@ describe.each(
       `${PKG}/entity/RestockAtWorkSiteGoal.java`,
       `${PKG}/entity/MobShoulder.java`,
       `${PKG}/entity/PerchOnOwnerGoal.java`,
+      // The script and its engine (B1013).
+      `src/main/resources/msm_scripts/${NAMESPACE}/script/mob_notes.js`,
+      `src/main/resources/${NAMESPACE}.mixins.json`,
+      `${PKG}/msm/ModScriptServices.java`,
+      `${PKG}/msm/mixin/CraftedMixin.java`,
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    expect(
+      paths.some((path) => path.startsWith('msm/') || path.startsWith('src/main/resources/msm/')),
+    ).toBe(false);
     const java = (path: string): string => utf8.decode(files.get(`${PKG}/${path}`) as Uint8Array);
     const all = [...files.entries()]
       .filter(([path]) => path.endsWith('.java'))
@@ -159,6 +155,9 @@ describe.each(
     expect(java('ModGameRules.java')).toContain('"merchant_bonus"');
     expect(java('ModStats.java')).toContain('"distance_hopped"');
     expect(java('ModCommands.java')).toContain('"signal"');
+    // The script event command and /tally's run_script handler see the arguments (Script API 1.7).
+    expect(java('ModCommands.java')).toContain('CommandEvents.fire(');
+    expect(java('ModCommands.java')).toContain('CommandEvents.withArgs(json, () -> ');
     const modJson = JSON.parse(
       utf8.decode(files.get('src/main/resources/fabric.mod.json') as Uint8Array),
     ) as { depends: Record<string, string> };

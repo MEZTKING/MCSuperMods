@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.events;
 
+import dev.mcsupermods.runtime.scripting.ScriptActionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -24,9 +25,11 @@ import net.minecraft.world.phys.Vec3;
  *               (ADR 0056 D3), the living entity that steps on a block (ADR 0058 D1); or null
  * @param source what kind of definition fired the event (ADR 0058 D1): it selects the sound source of
  *               {@code play_sound} and who {@code run_function} runs as
+ *
+ * <p>It is also what a {@code run_script} action's handler sees ({@link ScriptActionContext}, ADR 0142 D10).
  */
 public record EventContext(ServerLevel level, BlockPos base, Vec3 origin, Player player, Entity entity, BlockPos block,
-        LivingEntity other, Source source) {
+        LivingEntity other, Source source) implements ScriptActionContext {
     /** The kind of definition an event belongs to. */
     public enum Source {
         BLOCK, ITEM, ENTITY, EFFECT, THROWN

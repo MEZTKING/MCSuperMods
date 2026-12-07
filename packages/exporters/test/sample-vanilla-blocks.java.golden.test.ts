@@ -5,16 +5,17 @@
  * a bundle, two commands (an event and a macro function), a conveyor and the creative tabs. As
  * in the app (B371), the eject receives the **expanded** project (`expandProject(project,
  * PLUGINS, target)`): the plain rule on `/greet` is an ordinary event action and ejects with the
- * command, while the Script API 1.6 script and the rule book's script are left out
- * (`export.scripts-not-ejected`), and with them the conveyor's `run_script` step event (B462b).
+ * command, and the Script API 1.6 script, the rule book's script and the conveyor's `run_script`
+ * step event (B462b) eject with the runtime's script engine and its seven Mixins (B1013), so the
+ * scripts' `block.place` and `world.explosion` events fire in the ejected mod too.
  *
  * - The export succeeds without errors or warnings other than project ids the vanilla
- *   registries do not know and the scripts it leaves out; the project's files and contents hash to the value pinned in
+ *   registries do not know; the project's files and contents hash to the value pinned in
  *   `test/fixtures/<target id>/sample-vanilla-blocks-java.sha256` in two time zones (with a stub
  *   Gradle wrapper, so the pin does not follow the engine-mod wrapper).
  * - The layout holds the Gradle files, the shared block drivers, the companions, the weathering
- *   and waxing classes, the bags, the commands and the tab, the writing-screen pictures, and no
- *   `msm/` definitions.
+ *   and waxing classes, the bags, the commands and the tab, the writing-screen pictures, the two
+ *   scripts as JavaScript, and no `msm/` definitions.
  * - With `MSM_SAMPLE_VANILLA_BLOCKS_JAVA_OUT` (a folder), the project is written there with the
  *   real wrapper from `engine-mod/` for `./gradlew build` (CI's ejected build).
  */
@@ -42,6 +43,7 @@ import {
   repoRoot,
   STUB_WRAPPER,
   treeHash,
+  typescriptTranspile,
   writeTree,
 } from './sample-java';
 import { selectedTarget } from './selected-target';
@@ -68,15 +70,8 @@ const meta = {
 };
 const NAMESPACE = 'msm_sample_vanilla_blocks';
 const PKG = `src/main/java/${NAMESPACE}`;
-/**
- * Warnings the eject may give: project ids, the scripts it leaves out, and the scripts' Mixin
- * events (`block.place`, `world.explosion`), which only the Fabric mod jar has (ADR 0096 D6).
- */
-const EXPECTED_WARNINGS: ReadonlySet<string> = new Set([
-  'schema.unknown-id',
-  'export.scripts-not-ejected',
-  'export.not-in-eject',
-]);
+/** Warnings the eject may give: project ids. */
+const EXPECTED_WARNINGS: ReadonlySet<string> = new Set(['schema.unknown-id']);
 const unexpected = (problem: Problem): boolean =>
   problem.severity === 'error' ||
   (problem.severity === 'warning' && !EXPECTED_WARNINGS.has(problem.code));
@@ -110,7 +105,10 @@ async function ejectExpanded(
     target: bundle.target,
     schemaIndex,
     registries,
-    exporter: createJavaProjectExporter({ loadGradleWrapper: async () => wrapper }),
+    exporter: createJavaProjectExporter({
+      loadGradleWrapper: async () => wrapper,
+      transpileScript: typescriptTranspile,
+    }),
     sink,
     readAsset: (namespace, path) => fs.readFile(`assets/${namespace}/${path}`),
     meta,
@@ -129,37 +127,27 @@ describe.each(
     const { files, problems, ok } = await run();
     expect(problems.filter(unexpected)).toEqual([]);
     expect(ok).toBe(true);
-    // The two scripts are left out with a warning each, and so is the conveyor's `run_script`.
-    const notEjected = problems
-      .filter((problem) => problem.code === 'export.scripts-not-ejected')
-      .map((problem) => problem.file ?? '')
+    // Both scripts are ejected as JavaScript (B1013), with the Mixins their events need.
+    const scripts = [...files.keys()]
+      .filter((path) => path.startsWith('src/main/resources/msm_scripts/'))
       .sort();
-    expect(notEjected).toEqual(
+    expect(scripts).toEqual(
       [
         `msm/${NAMESPACE}/script/script_api_1_6.ts`,
         ruleScriptPath(`${NAMESPACE}:vanilla_blocks_rules`),
-        `msm/${NAMESPACE}/block/conveyor.json`,
-      ].sort(),
-    );
-    // Both scripts listen to the two Mixin events, which are named once each per script.
-    const mixinEvents = problems
-      .filter((problem) => problem.code === 'export.not-in-eject')
-      .map(
-        (problem) =>
-          `${problem.file ?? ''} ${/\((block\.place|world\.explosion)\)/.exec(problem.message)?.[1] ?? '?'}`,
-      )
-      .sort();
-    expect(mixinEvents).toEqual(
-      [
-        ruleScriptPath(`${NAMESPACE}:vanilla_blocks_rules`),
-        `msm/${NAMESPACE}/script/script_api_1_6.ts`,
       ]
-        .flatMap((file) => [`${file} block.place`, `${file} world.explosion`])
+        .map(
+          (path) => `src/main/resources/msm_scripts/${path.slice('msm/'.length, -'.ts'.length)}.js`,
+        )
         .sort(),
     );
-    expect(
-      [...files.keys()].some((path) => path.includes('/script/') || /\.(ts|js)$/.test(path)),
-    ).toBe(false);
+    expect([...files.keys()].some((path) => path.endsWith('.ts'))).toBe(false);
+    expect(utf8.decode(files.get(`${PKG}/block/ConveyorBlock.java`) ?? new Uint8Array())).toContain(
+      'ScriptHost.runAction(',
+    );
+    for (const mixin of ['BlockItemPlaceMixin', 'ServerExplosionMixin']) {
+      expect([...files.keys()]).toContain(`${PKG}/msm/mixin/${mixin}.java`);
+    }
     const paths = [...files.keys()];
     const resources = 'src/main/resources';
     for (const path of [
@@ -194,7 +182,10 @@ describe.each(
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    // No definitions (the script engine's Java package is src/main/java/<package>/msm/).
+    expect(
+      paths.some((path) => path.startsWith('msm/') || path.startsWith(`${resources}/msm/`)),
+    ).toBe(false);
 
     const java = (path: string): string => utf8.decode(files.get(`${PKG}/${path}`) as Uint8Array);
     const blocks = java('ModBlocks.java');

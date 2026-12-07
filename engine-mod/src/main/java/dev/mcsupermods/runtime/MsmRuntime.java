@@ -25,6 +25,7 @@ import dev.mcsupermods.runtime.registry.weathering.Lightning;
 import dev.mcsupermods.runtime.scripting.MoreEvents;
 import dev.mcsupermods.runtime.scripting.ScriptBridges;
 import dev.mcsupermods.runtime.scripting.ScriptDataAttachment;
+import dev.mcsupermods.runtime.scripting.ScriptServices;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.slf4j.Logger;
@@ -42,6 +43,8 @@ public final class MsmRuntime implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // What scripts reach in the runtime (ADR 0142 D10, B1013): first, before any script class is used.
+        ScriptServices.install(new RuntimeScriptServices());
         LoadReport scanned = DefinitionScanner.scanAllMods();
         // Project creative tabs first (ADR 0096 D2): block and item definitions name them in creative_tab.
         scanned = MsmCreativeTabs.register(scanned);

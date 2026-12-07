@@ -15955,3 +15955,22 @@ Next: none.
 
 **Next**
 - B1009 and B1011 read `client.displays.warnItemsInView` and `client.heldItems.aimPose`; B1010 the screen facts; B1007 the portal curve (its maximum to verify).
+## 2026-12-07 — executor — B1013 the `ScriptServices` seam and scripts in the eject
+
+**What**
+- engine-mod: `scripting/ScriptServices` (the seam: mod id, log and runtime version; script roots and the dev overlay; block states, particles, velocity, animations and the tick limiter; the HUD; listeners and vehicles), `ScriptServicesHolder`, `ScriptActionContext` (which `events/EventContext` implements), and `RuntimeScriptServices`, installed first in `MsmRuntime.onInitialize`. `scripting/` and the seven script Mixins now name no runtime class outside `scripting/`; `ScriptingClosureTest` (JUnit) checks it. Behaviour is unchanged: `./gradlew build` green on 26.3, on `-Pmc=26.4` and with `-PwithoutGeckolib` (877 GameTests each, `ScriptApiContractTest` included); `SampleScriptParityTest` 15 of 15 on the content jar.
+- `tools/sync-runtime-sources` (new, with `--check` and a test) writes `packages/targets/mc-26.3/src/java-project/runtime-sources.generated.ts` (`scripting/` and the seven Mixins byte for byte, the runtime version) and `packages/exporters/src/java-project/runtime-facts.generated.ts` (Rhino's version, the MIT notice).
+- The 26.3 Java generator ejects scripts: the copies in `<package>/msm/scripting/` and `<package>/msm/mixin/` (packages rewritten, a header line), `<mod id>.mixins.json`, a generated `msm/ModScriptServices`, scripts as resources in `msm_scripts/<ns>/script/*.js`, `run_script` actions as `ScriptHost.runAction`, commands that fire the script command event with their arguments as JSON, Rhino nested. The exporter takes a new option `transpileScript`; without one, scripts are left out with `export.scripts-not-ejected` as before. README "## Scripts" and LICENSE-NOTES (Rhino MPL 2.0, the runtime code MIT) in the eject.
+- Ejected `fixtures/sample-script` builds with Gradle and `SampleScriptParityTest` passes 15 of 15 on it with no `msm_runtime`. Ejected sample mobs and commands now passes all 31 of `sample_mobs_and_commands_*` (CI runs 26, the parity class only), vanilla blocks 29, rules 8 and particles 12 of their full filters.
+- Eject goldens: new pin `sample-script-java.sha256`; pins regenerated once for sample-mobs-and-commands-java, sample-particles-java, sample-rules-java and sample-vanilla-blocks-java (these projects have scripts).
+
+**Decisions**
+- Every one of the seven Mixins is copied as it is; the seam replaces none of them.
+- The vehicle handle is `ScriptServices.Vehicle` (the name `ScriptVehicle` is taken by the script-facing type).
+- The transpiled scripts reach the generator as an extra `scripts` field of its input, not yet in the plugin API's `JavaProjectInput` (B1002's package).
+- Limits in the eject: an item's `on_use_on_block` gives the handler no block; a command's event owner is the mod id and its event has the base block; keys, the HUD and vehicles are stubs in `ModScriptServices` (B1014, B1018).
+
+**Next**
+- The app passes `transpileScript` to the eject (`app/src/renderer/src/session/project-session.ts`, `app/test/session-java-project.test.ts`).
+- B1015: CI steps for the ejected sample script and the wider ejected filters. Docs that say scripts are not ejected (DESIGN, COVERAGE-AUDIT, `packages/exporters/CLAUDE.md`, fixture READMEs, the `SampleScriptParityTest` javadoc).
+- B1008 reruns `node tools/sync-runtime-sources/index.ts` after changing `scripting/`; B1014 fills the HUD and keys in `scripts.ts`.

@@ -1,16 +1,15 @@
 package dev.mcsupermods.runtime.scripting;
 
-import dev.mcsupermods.runtime.loader.VehicleDefinition;
-import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import java.util.List;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import org.mozilla.javascript.Context;
 
 /**
- * {@code Vehicle extends Entity} (Script API 1.5, ADR 0089 D8 and ADR 0090 D11) over a project vehicle
- * ({@link MsmVehicle}, an {@code msm:vehicle}); {@link ScriptApi#entity} gives every such entity this type. Values are
- * read and written straight away on the server and reach the clients through the vehicle's synched data:
+ * {@code Vehicle extends Entity} (Script API 1.5, ADR 0089 D8 and ADR 0090 D11) over a project vehicle (an
+ * {@code msm:vehicle}, reached through {@link ScriptServices#vehicle}); {@link ScriptApi#entity} gives every such entity
+ * this type. Values are read and written straight away on the server and reach the clients through the vehicle's
+ * synched data:
  * <ul>
  *   <li>{@code fuel} and {@code setFuel(ticks)}: ticks of driving left, clamped to 0 to the tank's capacity (always 0
  *       for a vehicle without {@code engine.fuel}).</li>
@@ -28,36 +27,41 @@ final class ScriptVehicle {
     private ScriptVehicle() {}
 
     static final ScriptType TYPE = ScriptType.extending("Vehicle", ScriptEntity.TYPE)
-            .live("fuel", MsmVehicle.class, (api, v) -> (double) v.fuel().fuel())
-            .method("setFuel", 1, 1, MsmVehicle.class, (api, v, args) -> {
-                v.fuel().setFuel(clampedInt(ScriptValues.number(args, 0, "ticks")));
+            .live("fuel", Entity.class, (api, e) -> (double) vehicle(e).fuel())
+            .method("setFuel", 1, 1, Entity.class, (api, e, args) -> {
+                vehicle(e).setFuel(clampedInt(ScriptValues.number(args, 0, "ticks")));
                 return null;
             })
-            .live("damageTaken", MsmVehicle.class, (api, v) -> (double) v.getDamage())
-            .method("setDamageTaken", 1, 1, MsmVehicle.class, (api, v, args) -> {
+            .live("damageTaken", Entity.class, (api, e) -> (double) vehicle(e).damageTaken())
+            .method("setDamageTaken", 1, 1, Entity.class, (api, e, args) -> {
                 float amount = (float) Math.max(0, ScriptValues.number(args, 0, "amount"));
-                if (v.isRemoved()) {
+                if (e.isRemoved()) {
                     return null;
                 }
-                if (amount >= v.health().max() && v.level() instanceof ServerLevel level) {
-                    v.setDamage(v.health().max());
-                    v.health().destroy(level, level.damageSources().generic(), true);
-                } else {
-                    v.setDamage(amount);
-                }
+                vehicle(e).setDamageTaken(amount);
                 return null;
             })
-            .method("ammo", 1, 1, MsmVehicle.class, (api, v, args) -> (double) v.weapons().ammo(weapon(v, args, 0)))
-            .method("setAmmo", 2, 2, MsmVehicle.class, (api, v, args) -> {
+            .method("ammo", 1, 1, Entity.class, (api, e, args) -> {
+                ScriptServices.Vehicle v = vehicle(e);
+                return (double) v.ammo(weapon(v, args, 0));
+            })
+            .method("setAmmo", 2, 2, Entity.class, (api, e, args) -> {
+                ScriptServices.Vehicle v = vehicle(e);
                 int index = weapon(v, args, 0);
-                v.weapons().setAmmo(index, clampedInt(ScriptValues.number(args, 1, "rounds")));
+                v.setAmmo(index, clampedInt(ScriptValues.number(args, 1, "rounds")));
                 return null;
             })
-            .live("driver", MsmVehicle.class, (api, v) -> v.driver() instanceof ServerPlayer p ? api.player(p) : null);
+            .live("driver", Entity.class, (api, e) -> vehicle(e).driver() instanceof ServerPlayer p ? api.player(p) : null);
+
+    /** The project vehicle {@code entity} is; only entities given this type reach here. */
+    private static ScriptServices.Vehicle vehicle(Entity entity) {
+        return ScriptServices.get().vehicle(entity)
+                .orElseThrow(() -> new IllegalStateException(entity + " is not a project vehicle"));
+    }
 
     /** A weapon argument: its {@code id} (a string) or its index from 0 (a number); anything else is a {@code RangeError}. */
-    static int weapon(MsmVehicle vehicle, Object[] args, int i) {
-        List<VehicleDefinition.Weapon> weapons = vehicle.definition().weapons();
+    static int weapon(ScriptServices.Vehicle vehicle, Object[] args, int i) {
+        List<String> weapons = vehicle.weapons();
         if (ScriptValues.present(args, i) && args[i] instanceof Number) {
             double d = ScriptValues.number(args, i, "weapon");
             if (d != Math.floor(d) || d < 0 || d >= weapons.size()) {
@@ -68,7 +72,7 @@ final class ScriptVehicle {
         }
         String id = ScriptValues.string(args, i, "weapon");
         for (int w = 0; w < weapons.size(); w++) {
-            if (weapons.get(w).id().equals(id)) {
+            if (weapons.get(w).equals(id)) {
                 return w;
             }
         }
