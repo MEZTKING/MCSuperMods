@@ -16574,3 +16574,13 @@ Next: none.
 
 **Next**
 - Wave V1: B1032, B1033 and B1036 (B1040 is done; B1038 done). HANDOFF's "Next" line still says to fold B1030 first: the main session updates it.
+
+## 2026-12-07 — executor — B1032 plugin API 1.40.0 and the World designer's Nether, End and sea facts
+
+**What:** plugin API 1.40.0 (ADR 0139 D23 as amended; plan brief B1032, World designer part 2, wave V1). `WorldDesignerFacts.minecraftLand.seaThresholds` (`DesignerSeaThresholds`: `deepOcean` -0.455, `ocean` -0.19, `coast` -0.11), `WorldDesignerFacts.nether?` (`NetherDesignerFacts`: `minecraft:nether` settings and parameter list, `minecraft:the_nether` type, the five Nether biomes with plain names sorted by id, `minecraft:nether_cave`, and vanilla's Nether climate as two 41-pair `DesignerClimateTable`s) and `WorldDesignerFacts.end?` (`EndDesignerFacts`: `minecraft:end` settings and material rule, `minecraft:the_end` type and middle biome, the four outer biomes with plain names, `minecraft:end/islands`, `minecraft:end/sloped_cheese`, `middleRadius` 1024, `outerFrom` 1100, `outerFull` 1500), plus `DesignerNamedBiome`; every new declaration and member `@experimental`. Values in `packages/targets/mc-26.3/src/designer.ts` and `mc-26.4/src/designer.ts` from B1030's `results/<target>/facts-draft.json` (the same on both targets). Each target's id test now checks the spike's 19 ids in its vendored registries, and a new test holds the facts equal to the spike's `facts-draft.json` (climate tables of 41 rising shares from -1 by 0.05). CHANGELOG 1.40.0; the kit's stability table rewritten (`UPDATE_API_STABILITY=1`) and the app's inspector copy kept in step.
+
+**Decisions:** `seaThresholds` is required inside the already experimental `minecraftLand` (as drafted); `nether` and `end` optional. The outer End biomes' `erosion` thresholds and MSM's own Nether climate table are not facts (B1034's recipe constants). No golden re-pinned. There is no separate API report file in the repository; the CHANGELOG and `types.test.ts` "1.40.0 additions" are the record.
+
+**Tests:** plugin-api 197, targets mc-26.3 195, mc-26.4 82, all 313, migrate 23, plugin-kit 42, core registry 12, worldgen plugin 430, tools new-target 33; `pnpm lint` and `pnpm typecheck` clean.
+
+**Next:** B1033 (format), B1034 (the lowering reads `seaThresholds`, `nether`, `end`), B1035 (the designer's names), B1036 and B1041 read the facts.

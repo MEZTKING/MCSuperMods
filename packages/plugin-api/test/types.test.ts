@@ -15,12 +15,16 @@ import type {
   DataFormName,
   DefinitionInput,
   DesignerBiome,
+  DesignerClimateTable,
+  DesignerNamedBiome,
   DesignerOre,
+  DesignerSeaThresholds,
   DevFacts,
   DimensionHeightFacts,
   Element,
   ElementKind,
   ElementPatch,
+  EndDesignerFacts,
   EntityFacts,
   ExpansionInput,
   ExpansionResult,
@@ -48,6 +52,7 @@ import type {
   MigrationReverse,
   MinecraftLandFamily,
   ModrinthFileFacts,
+  NetherDesignerFacts,
   OutputFile,
   OutputMergeMode,
   PaperFacts,
@@ -1498,5 +1503,40 @@ describe('1.39.0 additions', () => {
     expectTypeOf<keyof ClientArmRotation>().toEqualTypeOf<'x' | 'y' | 'z'>();
     expectTypeOf<keyof ClientFacts['heldItems']['aimPose']>().toEqualTypeOf<'right' | 'left'>();
     expectTypeOf<keyof ClientPortalCurve>().toEqualTypeOf<'risePerTick' | 'fallPerTick' | 'max'>();
+  });
+});
+
+describe('1.40.0 additions', () => {
+  it("types the designer's sea thresholds, Nether and End, the last two optional", () => {
+    expectTypeOf<
+      WorldDesignerFacts['minecraftLand']['seaThresholds']
+    >().toEqualTypeOf<DesignerSeaThresholds>();
+    expectTypeOf<keyof DesignerSeaThresholds>().toEqualTypeOf<'deepOcean' | 'ocean' | 'coast'>();
+    expectTypeOf<WorldDesignerFacts['nether']>().toEqualTypeOf<NetherDesignerFacts | undefined>();
+    expectTypeOf<WorldDesignerFacts['end']>().toEqualTypeOf<EndDesignerFacts | undefined>();
+    expectTypeOf<keyof NetherDesignerFacts>().toEqualTypeOf<
+      'noiseSettings' | 'dimensionType' | 'biomeParameterList' | 'biomes' | 'carvers' | 'climate'
+    >();
+    expectTypeOf<keyof NetherDesignerFacts['climate']>().toEqualTypeOf<
+      'temperature' | 'vegetation'
+    >();
+    expectTypeOf<
+      NetherDesignerFacts['climate']['temperature']
+    >().toEqualTypeOf<DesignerClimateTable>();
+    expectTypeOf<DesignerClimateTable>().toEqualTypeOf<readonly (readonly [number, number])[]>();
+    expectTypeOf<keyof EndDesignerFacts>().toEqualTypeOf<
+      | 'noiseSettings'
+      | 'dimensionType'
+      | 'materialRule'
+      | 'middleBiome'
+      | 'outerBiomes'
+      | 'islands'
+      | 'slopedCheese'
+      | 'middleRadius'
+      | 'outerFrom'
+      | 'outerFull'
+    >();
+    expectTypeOf<EndDesignerFacts['outerBiomes']>().toEqualTypeOf<readonly DesignerNamedBiome[]>();
+    expectTypeOf<keyof DesignerNamedBiome>().toEqualTypeOf<'id' | 'name'>();
   });
 });

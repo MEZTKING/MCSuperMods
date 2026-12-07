@@ -1074,7 +1074,77 @@ describe('target mc-26.4 World designer facts (ADR 0139 D11; plugin API 1.38.0)'
         check('worldgen/feature', feature);
       }
     }
+    // The Nether and the End (plugin API 1.40.0, B1032): the 19 ids the B1030 spike checked.
+    const nether = designer.nether;
+    const end = designer.end;
+    if (nether === undefined || end === undefined) throw new Error('no Nether or End facts');
+    let checked = 0;
+    const checkCounted = (registry: string, id: string) => {
+      checked += 1;
+      check(registry, id);
+    };
+    checkCounted('worldgen/noise_settings', nether.noiseSettings);
+    checkCounted('dimension_type', nether.dimensionType);
+    checkCounted('worldgen/multi_noise_biome_source_parameter_list', nether.biomeParameterList);
+    for (const biome of nether.biomes) checkCounted('worldgen/biome', biome.id);
+    for (const carver of nether.carvers) checkCounted('worldgen/carver', carver);
+    checkCounted('worldgen/noise_settings', end.noiseSettings);
+    checkCounted('dimension_type', end.dimensionType);
+    checkCounted('worldgen/material_rule', end.materialRule);
+    checkCounted('worldgen/biome', end.middleBiome);
+    for (const biome of end.outerBiomes) checkCounted('worldgen/biome', biome.id);
+    checkCounted('worldgen/density_function', end.islands);
+    checkCounted('worldgen/density_function', end.slopedCheese);
+    expect(checked).toBe(19);
     expect(missing).toEqual([]);
+  });
+
+  it("holds the B1030 spike's sea thresholds, Nether and End (plugin API 1.40.0)", async () => {
+    const draft = (await readJson(
+      '../../../../docs/reference/spikes/b1030/results/mc-26.4/facts-draft.json',
+    )) as Record<string, unknown>;
+    const { checked: _checked, ...facts } = draft;
+    expect(designer?.minecraftLand.seaThresholds).toEqual({
+      deepOcean: -0.455,
+      ocean: -0.19,
+      coast: -0.11,
+    });
+    expect({
+      minecraftLand: { seaThresholds: designer?.minecraftLand.seaThresholds },
+      nether: designer?.nether,
+      end: designer?.end,
+    }).toEqual(facts);
+    const nether = designer?.nether;
+    const end = designer?.end;
+    if (nether === undefined || end === undefined) throw new Error('no Nether or End facts');
+    expect(nether.biomes.map((biome) => biome.name)).toEqual([
+      'Basalt deltas',
+      'Crimson forest',
+      'Nether wastes',
+      'Soul sand valley',
+      'Warped forest',
+    ]);
+    const ids = nether.biomes.map((biome) => biome.id);
+    expect(ids).toEqual([...ids].sort());
+    expect(nether.carvers).toEqual(['minecraft:nether_cave']);
+    for (const table of [nether.climate.temperature, nether.climate.vegetation]) {
+      expect(table).toHaveLength(41);
+      table.forEach(([value, share], index) => {
+        expect(value).toBeCloseTo(-1 + index * 0.05, 10);
+        expect(share).toBeGreaterThanOrEqual(0);
+        expect(share).toBeLessThanOrEqual(1);
+        if (index > 0) expect(share).toBeGreaterThanOrEqual(table[index - 1]?.[1] ?? 0);
+      });
+    }
+    const outer = end.outerBiomes.map((biome) => biome.id);
+    expect(outer).toEqual([
+      'minecraft:end_barrens',
+      'minecraft:end_highlands',
+      'minecraft:end_midlands',
+      'minecraft:small_end_islands',
+    ]);
+    expect(outer).not.toContain(end.middleBiome);
+    expect([end.middleRadius, end.outerFrom, end.outerFull]).toEqual([1024, 1100, 1500]);
   });
 
   it('names the three land families, large biomes with its own climate', () => {

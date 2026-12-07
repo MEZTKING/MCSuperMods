@@ -633,6 +633,14 @@ export interface WorldDesignerFacts {
     readonly shift: { readonly x: string; readonly z: string };
     /** The multi-noise parameter list of **Like Minecraft** (ADR 0139 D5). */
     readonly biomeParameterList: string;
+    /**
+     * The continentalness at which vanilla's overworld lays deep ocean, ocean and coast: below
+     * `deepOcean` deep ocean, below `ocean` ocean, below `coast` coast, land above (B1030 S29).
+     * Since 1.40.0 (ADR 0139 D23).
+     *
+     * @experimental
+     */
+    readonly seaThresholds: DesignerSeaThresholds;
   };
   /** The four aquifer noises by role (B920 S5). */
   readonly aquiferNoises: {
@@ -665,6 +673,120 @@ export interface WorldDesignerFacts {
   readonly ores: Readonly<
     Record<DesignerOre, readonly { readonly placed: string; readonly feature: string }[]>
   >;
+  /**
+   * What a design's Nether names from this target: Minecraft's Nether by id, its five biomes,
+   * its carver and its climate's spread. Optional: a target without it offers no Nether of a
+   * design's own. Since 1.40.0 (ADR 0139 D16, D23).
+   *
+   * @experimental
+   */
+  readonly nether?: NetherDesignerFacts;
+  /**
+   * What a design's End names from this target: Minecraft's End by id, its middle and outer
+   * biomes, the island density functions and the distances of the outer islands. Optional: a
+   * target without it offers no End of a design's own. Since 1.40.0 (ADR 0139 D17, D23).
+   *
+   * @experimental
+   */
+  readonly end?: EndDesignerFacts;
+}
+
+/**
+ * The continentalness thresholds of vanilla's overworld oceans and coast
+ * ({@link WorldDesignerFacts.minecraftLand}), measured on the game (B1030 S29). Since 1.40.0
+ * (ADR 0139 D23).
+ *
+ * @experimental
+ */
+export interface DesignerSeaThresholds {
+  /** Below this, deep ocean. */
+  readonly deepOcean: number;
+  /** Below this (and from `deepOcean`), ocean. */
+  readonly ocean: number;
+  /** Below this (and from `ocean`), coast; land above. */
+  readonly coast: number;
+}
+
+/**
+ * A biome a design's Nether or End offers, with its plain name
+ * ({@link NetherDesignerFacts.biomes}, {@link EndDesignerFacts.outerBiomes}). Since 1.40.0
+ * (ADR 0139 D23).
+ *
+ * @experimental
+ */
+export interface DesignerNamedBiome {
+  /** The biome's id, namespaced. */
+  readonly id: string;
+  /** Its plain English name, as the World designer shows it. */
+  readonly name: string;
+}
+
+/**
+ * The share of a climate value's samples below each value, as `[value, share]` pairs from -1 to 1
+ * by 0.05 (41 pairs), measured on the game ({@link NetherDesignerFacts.climate}). Since 1.40.0
+ * (ADR 0139 D23).
+ *
+ * @experimental
+ */
+export type DesignerClimateTable = readonly (readonly [number, number])[];
+
+/**
+ * The Nether facts of the World designer ({@link WorldDesignerFacts.nether}): the B1030 spike's
+ * drafted facts, every id namespaced and found in the target's vendored registries. Since 1.40.0
+ * (ADR 0139 D16, D23).
+ *
+ * @experimental
+ */
+export interface NetherDesignerFacts {
+  /** Minecraft's Nether noise settings, by id. */
+  readonly noiseSettings: string;
+  /** Minecraft's Nether dimension type, by id. */
+  readonly dimensionType: string;
+  /** The multi-noise parameter list of Minecraft's Nether, by id. */
+  readonly biomeParameterList: string;
+  /** The Nether biomes, sorted by id, with plain names. */
+  readonly biomes: readonly DesignerNamedBiome[];
+  /** The carvers the Nether's biomes name, sorted. */
+  readonly carvers: readonly string[];
+  /**
+   * Vanilla's Nether climate: the share of samples below each value from -1 to 1 by 0.05, for
+   * temperature and vegetation (B1030 S16). What a mix of the design's own Nether biomes is laid
+   * over when the land stays Minecraft's.
+   */
+  readonly climate: {
+    readonly temperature: DesignerClimateTable;
+    readonly vegetation: DesignerClimateTable;
+  };
+}
+
+/**
+ * The End facts of the World designer ({@link WorldDesignerFacts.end}): the B1030 spike's
+ * drafted facts, every id namespaced and found in the target's vendored registries; distances in
+ * blocks from the middle. Since 1.40.0 (ADR 0139 D17, D23).
+ *
+ * @experimental
+ */
+export interface EndDesignerFacts {
+  /** Minecraft's End noise settings, by id. */
+  readonly noiseSettings: string;
+  /** Minecraft's End dimension type, by id. */
+  readonly dimensionType: string;
+  /** The End's named material (surface) rule, by id. */
+  readonly materialRule: string;
+  /** The middle island's biome, by id. */
+  readonly middleBiome: string;
+  /** The outer End biomes, sorted by id, with plain names. */
+  readonly outerBiomes: readonly DesignerNamedBiome[];
+  /** The End's island density function, by id. */
+  readonly islands: string;
+  /** The End's sloped cheese density function, by id. */
+  readonly slopedCheese: string;
+  /** Within this distance the middle biome stays (observed, B1030 S20). */
+  readonly middleRadius: number;
+  /** Where the outer island term starts. */
+  readonly outerFrom: number;
+  /** Where the outer island term reaches its full weight. */
+  readonly outerFull: number;
 }
 
 /**

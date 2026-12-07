@@ -2,6 +2,16 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.40.0 — 2026-12-07
+
+The World designer's Nether, End and sea facts (ADR 0139 D23 as amended after the spike; plan brief B1032, from the B1030 spike's "The drafted facts"). `API_VERSION` is `1.40.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured numbers only, no vanilla file; every id is found in each target's vendored registries by its test; the values are the same on both built-in targets.
+
+- `WorldDesignerFacts.minecraftLand.seaThresholds: DesignerSeaThresholds` (`deepOcean` -0.455, `ocean` -0.19, `coast` -0.11): the continentalness where vanilla's overworld lays deep ocean, ocean and coast (B1030 S29). A member of the already experimental `minecraftLand`, required: a target that fills `designer` fills it.
+- `WorldDesignerFacts.nether?: NetherDesignerFacts`: `noiseSettings` (`minecraft:nether`), `dimensionType` (`minecraft:the_nether`), `biomeParameterList` (`minecraft:nether`), `biomes` (the five Nether biomes, sorted by id, with plain names), `carvers` (`minecraft:nether_cave`) and `climate` (`temperature` and `vegetation`, each a `DesignerClimateTable`: vanilla's Nether climate as the share below each value from -1 to 1 by 0.05, 41 pairs, B1030 S16).
+- `WorldDesignerFacts.end?: EndDesignerFacts`: `noiseSettings` (`minecraft:end`), `dimensionType` (`minecraft:the_end`), `materialRule` (`minecraft:end`), `middleBiome` (`minecraft:the_end`), `outerBiomes` (the four outer End biomes, sorted by id, with plain names), `islands` (`minecraft:end/islands`), `slopedCheese` (`minecraft:end/sloped_cheese`), `middleRadius` 1024 (the middle biome stays inside it, observed in S20), `outerFrom` 1100 and `outerFull` 1500 (where the outer island term starts and reaches full weight).
+- `DesignerSeaThresholds`, `DesignerNamedBiome` (`id`, `name`), `DesignerClimateTable`, `NetherDesignerFacts`, `EndDesignerFacts`.
+- Not facts: the outer End biomes' `erosion` thresholds and MSM's own Nether climate table are constants of the lowering's recipe (B1034).
+
 ## 1.39.0 — 2026-12-07
 
 The client facts (ADR 0142 D11 as amended after the spike; plan brief B1002, from the B1000 spike's "ClientFacts numbers"). `API_VERSION` is `1.39.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Numbers only, no vanilla file; filled alike on both built-in targets.

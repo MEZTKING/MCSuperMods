@@ -4,10 +4,11 @@
  * 2026-12-06). Ids come from the vendored `vendor/mcmeta/registries.json`; the links between them (a
  * structure's biome tag, a placed feature's configured feature, a biome's temperature, precipitation
  * and tags) were read from this version's client jar in memory. Ids, classes and booleans only, no
- * vanilla file. `test/target.test.ts` finds every id in the vendored registries.
+ * vanilla file. `test/target.test.ts` finds every id in the vendored registries. Since plugin API
+ * 1.40.0 (B1032) also the sea thresholds, the Nether and the End of the B1030 spike's drafted facts.
  */
 
-import type { WorldDesignerFacts } from '@msm/plugin-api';
+import type { EndDesignerFacts, NetherDesignerFacts, WorldDesignerFacts } from '@msm/plugin-api';
 
 /**
  * The overworld biomes, sorted by id. `kind` from vanilla's biome tags (`is_ocean`, `is_river`,
@@ -234,6 +235,146 @@ const ORES: WorldDesignerFacts['ores'] = {
   emerald: [{ placed: 'minecraft:ore_emerald', feature: 'minecraft:ore_emerald' }],
 };
 
+/**
+ * Vanilla's Nether climate (plugin API 1.40.0, B1032): the share of samples below each value from
+ * -1 to 1 by 0.05, measured on this version's dedicated server by the B1030 spike
+ * (`docs/reference/spikes/b1030/results/mc-26.4/s16-nether-climate.json`, `b1030_n_vanilla`
+ * `temperatureCdf` and `humidityCdf`, through `facts-draft.json`). The same on both targets.
+ */
+const NETHER_TEMPERATURE: NetherDesignerFacts['climate']['temperature'] = [
+  [-1, 0.0008],
+  [-0.95, 0.0011],
+  [-0.9, 0.0022],
+  [-0.85, 0.0034],
+  [-0.8, 0.0057],
+  [-0.75, 0.0087],
+  [-0.7, 0.0132],
+  [-0.65, 0.0197],
+  [-0.6, 0.0283],
+  [-0.55, 0.0398],
+  [-0.5, 0.0558],
+  [-0.45, 0.0758],
+  [-0.4, 0.0997],
+  [-0.35, 0.1309],
+  [-0.3, 0.1676],
+  [-0.25, 0.2079],
+  [-0.2, 0.2555],
+  [-0.15, 0.3084],
+  [-0.1, 0.3649],
+  [-0.05, 0.4253],
+  [0, 0.4884],
+  [0.05, 0.5516],
+  [0.1, 0.6149],
+  [0.15, 0.675],
+  [0.2, 0.73],
+  [0.25, 0.78],
+  [0.3, 0.8231],
+  [0.35, 0.8603],
+  [0.4, 0.8907],
+  [0.45, 0.9158],
+  [0.5, 0.9372],
+  [0.55, 0.9538],
+  [0.6, 0.9678],
+  [0.65, 0.9784],
+  [0.7, 0.9855],
+  [0.75, 0.9906],
+  [0.8, 0.9941],
+  [0.85, 0.9966],
+  [0.9, 0.998],
+  [0.95, 0.9991],
+  [1, 0.9996],
+];
+
+const NETHER_VEGETATION: NetherDesignerFacts['climate']['vegetation'] = [
+  [-1, 0.0004],
+  [-0.95, 0.001],
+  [-0.9, 0.0017],
+  [-0.85, 0.0032],
+  [-0.8, 0.0051],
+  [-0.75, 0.0078],
+  [-0.7, 0.0127],
+  [-0.65, 0.0196],
+  [-0.6, 0.0294],
+  [-0.55, 0.0415],
+  [-0.5, 0.0568],
+  [-0.45, 0.0778],
+  [-0.4, 0.1037],
+  [-0.35, 0.1354],
+  [-0.3, 0.173],
+  [-0.25, 0.2164],
+  [-0.2, 0.2653],
+  [-0.15, 0.3187],
+  [-0.1, 0.3776],
+  [-0.05, 0.4385],
+  [0, 0.4997],
+  [0.05, 0.5627],
+  [0.1, 0.6234],
+  [0.15, 0.6787],
+  [0.2, 0.7316],
+  [0.25, 0.7792],
+  [0.3, 0.8228],
+  [0.35, 0.8589],
+  [0.4, 0.8909],
+  [0.45, 0.9167],
+  [0.5, 0.9386],
+  [0.55, 0.9552],
+  [0.6, 0.969],
+  [0.65, 0.9784],
+  [0.7, 0.986],
+  [0.75, 0.9909],
+  [0.8, 0.9946],
+  [0.85, 0.9965],
+  [0.9, 0.9975],
+  [0.95, 0.9983],
+  [1, 0.9988],
+];
+
+/**
+ * The Nether (ADR 0139 D16, D23; plugin API 1.40.0, B1032): the B1030 spike's drafted facts
+ * (`docs/reference/spikes/b1030/results/mc-26.4/facts-draft.json`), every id in the vendored registries
+ * (`worldgen/noise_settings`, `dimension_type`, `worldgen/multi_noise_biome_source_parameter_list`,
+ * `worldgen/biome`, `worldgen/carver`). The same on both targets.
+ */
+const NETHER: NetherDesignerFacts = {
+  noiseSettings: 'minecraft:nether',
+  dimensionType: 'minecraft:the_nether',
+  biomeParameterList: 'minecraft:nether',
+  biomes: [
+    { id: 'minecraft:basalt_deltas', name: 'Basalt deltas' },
+    { id: 'minecraft:crimson_forest', name: 'Crimson forest' },
+    { id: 'minecraft:nether_wastes', name: 'Nether wastes' },
+    { id: 'minecraft:soul_sand_valley', name: 'Soul sand valley' },
+    { id: 'minecraft:warped_forest', name: 'Warped forest' },
+  ],
+  carvers: ['minecraft:nether_cave'],
+  climate: { temperature: NETHER_TEMPERATURE, vegetation: NETHER_VEGETATION },
+};
+
+/**
+ * The End (ADR 0139 D17, D23; plugin API 1.40.0, B1032): the B1030 spike's drafted facts, every id
+ * in the vendored registries (`worldgen/noise_settings`, `dimension_type`, `worldgen/material_rule`,
+ * `worldgen/biome`, `worldgen/density_function`). `middleRadius` is where the game kept
+ * `the_end` (observed, S20); `outerFrom` and `outerFull` are where an End of a design's own starts
+ * its outer island term and reaches full weight (S18, S19). The same on both targets.
+ */
+const END: EndDesignerFacts = {
+  noiseSettings: 'minecraft:end',
+  dimensionType: 'minecraft:the_end',
+  materialRule: 'minecraft:end',
+  middleBiome: 'minecraft:the_end',
+  outerBiomes: [
+    { id: 'minecraft:end_barrens', name: 'End barrens' },
+    { id: 'minecraft:end_highlands', name: 'End highlands' },
+    { id: 'minecraft:end_midlands', name: 'End midlands' },
+    { id: 'minecraft:small_end_islands', name: 'Small End islands' },
+  ],
+  islands: 'minecraft:end/islands',
+  slopedCheese: 'minecraft:end/sloped_cheese',
+  middleRadius: 1024,
+  outerFrom: 1100,
+  outerFull: 1500,
+};
+
 export const designer: WorldDesignerFacts = {
   // The noise router's fields of the vendored mcdoc's `NoiseRouter` for this version, sorted.
   routerFields: [
@@ -313,6 +454,9 @@ export const designer: WorldDesignerFacts = {
     shift: { x: 'minecraft:shift_x', z: 'minecraft:shift_z' },
     // The vendored `worldgen/multi_noise_biome_source_parameter_list` registry.
     biomeParameterList: 'minecraft:overworld',
+    // The continentalness edges of vanilla's deep ocean, ocean and coast, measured on this version's
+    // dedicated server (B1030 S29, `results/mc-26.4/s29-sea-thresholds.json`; plugin API 1.40.0).
+    seaThresholds: { deepOcean: -0.455, ocean: -0.19, coast: -0.11 },
   },
   // The vendored `worldgen/noise` registry.
   aquiferNoises: {
@@ -330,4 +474,6 @@ export const designer: WorldDesignerFacts = {
   biomes: BIOMES,
   structures: STRUCTURES,
   ores: ORES,
+  nether: NETHER,
+  end: END,
 };
