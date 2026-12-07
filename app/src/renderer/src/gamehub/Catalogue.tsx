@@ -61,7 +61,7 @@ const PICTURE_WIDTH = 240;
 const PICTURE_HEIGHT = 150;
 
 const pillClass =
-  'inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 text-[10px] font-medium';
+  'inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 text-xs font-medium';
 const chipClass =
   'cursor-pointer rounded-full border border-border bg-panel px-3 py-1 font-medium text-xs ' +
   'hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ' +

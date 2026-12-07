@@ -120,7 +120,7 @@ export function ItemSlot(props: ItemSlotProps) {
           setOpen(false);
         }
       }}
-      className="relative flex size-12 items-center justify-center rounded border border-border bg-bg text-center text-[0.6rem] leading-tight outline-none [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-accent"
+      className="relative flex size-12 items-center justify-center rounded border border-border bg-bg text-center text-xs leading-tight outline-none [overflow-wrap:anywhere] focus-visible:ring-2 focus-visible:ring-accent"
     >
       {picture !== null ? (
         <img alt="" src={picture} className="size-10 [image-rendering:pixelated]" />

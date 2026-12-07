@@ -114,7 +114,7 @@ export function MoreOptions({
     <div className="flex flex-col gap-2" data-more-options={storageKey}>
       <button
         type="button"
-        className="inline-flex cursor-pointer items-center gap-1 self-start rounded px-1 py-0.5 font-medium text-accent text-xs underline-offset-2 hover:underline"
+        className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 self-start rounded-control px-1 font-medium text-accent text-sm underline-offset-2 hover:underline"
         aria-expanded={open}
         aria-controls={contentId}
         data-testid={`more-options-${storageKey}`}

@@ -48,7 +48,7 @@ export function StatusToast() {
           </Toast.Close>
         </Toast.Root>
       )}
-      <Toast.Viewport className="fixed right-0 bottom-8 z-50 m-0 flex w-[min(452px,100vw)] max-w-[100vw] list-none flex-col gap-2 p-4 outline-none" />
+      <Toast.Viewport className="fixed right-0 bottom-8 z-50 m-0 flex w-[min(452px,100vw)] max-w-[100vw] list-none flex-col gap-2 p-4" />
     </>
   );
 }

@@ -222,10 +222,7 @@ function FlowPicker(props: {
             data-testid={`creator-group-${group}`}
             className="flex flex-col gap-1.5"
           >
-            <h3
-              id={`creator-group-${group}-heading`}
-              className="text-xs font-semibold tracking-wide text-muted uppercase"
-            >
+            <h3 id={`creator-group-${group}-heading`} className="text-xs font-semibold text-muted">
               {title}
             </h3>
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2 p-0">
@@ -250,7 +247,7 @@ function FlowPicker(props: {
       })}
       {unavailable.length > 0 && (
         <section aria-label="Not available" className="flex flex-col gap-1 text-xs text-muted">
-          <h3 className="font-semibold tracking-wide uppercase">Not available</h3>
+          <h3 className="font-semibold">Not available</h3>
           <ul className="m-0 list-none p-0">
             {unavailable.map((flow) => (
               <li key={flow.starter.id} data-testid={`creator-unavailable-${flow.starter.id}`}>
@@ -566,9 +563,7 @@ export function CreatorDialog(props: CreatorDialogProps) {
                     key={group.title}
                     className="m-0 flex min-w-0 flex-col gap-2 rounded border border-border p-2"
                   >
-                    <legend className="px-1 text-xs font-semibold tracking-wide text-muted uppercase">
-                      {group.title}
-                    </legend>
+                    <legend className="px-1 text-xs font-semibold text-muted">{group.title}</legend>
                     {group.parameters.map((parameter) =>
                       parameter.type === 'audio' && props.pickAudio !== undefined ? (
                         <CreatorAudioField

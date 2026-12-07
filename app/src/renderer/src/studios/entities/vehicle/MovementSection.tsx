@@ -106,7 +106,7 @@ export function ModePicker(props: {
             aria-checked={chosen}
             title={VEHICLE_MODE_NOTES[mode]}
             data-testid={`vehicle-mode-${mode}`}
-            className={`flex w-24 flex-col items-center gap-1 rounded border p-1 text-xs ${chosen ? 'border-accent bg-accent/10' : 'border-border'}`}
+            className={`flex w-24 flex-col items-center gap-1 rounded border p-1 text-xs ${chosen ? 'border-accent bg-note' : 'border-border'}`}
             onClick={() => props.onChange(mode)}
           >
             <ModePicture mode={mode} />

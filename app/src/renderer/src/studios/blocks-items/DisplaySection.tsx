@@ -144,7 +144,7 @@ export function DisplayPicture(props: { display: Json | undefined; nowMs: number
               stroke="#555"
               opacity={0.8}
             />
-            <text x={at.left} y={at.top + 4} textAnchor="middle" className="fill-text text-[10px]">
+            <text x={at.left} y={at.top + 4} textAnchor="middle" className="fill-text text-xs">
               {typeof item.slot === 'number' ? item.slot + 1 : '?'}
             </text>
           </g>

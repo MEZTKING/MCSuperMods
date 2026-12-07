@@ -162,9 +162,7 @@ export function ProblemsPanel({
       )}
       {exportProblems.length > 0 && (
         <section aria-label="Last export" data-testid="export-problems">
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
-            Last export
-          </h3>
+          <h3 className="mb-1 text-xs font-semibold text-muted">Last export</h3>
           <ul className="flex flex-col gap-1">
             {exportProblems.map((problem, index) => (
               <ProblemRow

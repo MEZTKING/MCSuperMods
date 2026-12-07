@@ -403,8 +403,8 @@ export function groupByKind(namespace: Namespace): [kind: string, elements: Elem
     ]);
 }
 
-const headingClass = 'mt-3 mb-1 text-xs font-semibold uppercase tracking-wide text-muted';
-const subHeadingClass = 'mt-1 px-1 text-[0.7rem] text-muted';
+const headingClass = 'mt-3 mb-1 text-xs font-semibold text-muted';
+const subHeadingClass = 'mt-1 px-1 text-xs text-muted';
 const emptyClass = 'px-1 py-0.5 text-muted';
 
 function ElementRow(props: {
@@ -739,7 +739,7 @@ export function ElementSidebar({
               <input
                 type="search"
                 data-testid="sidebar-search"
-                className="min-w-0 flex-1 bg-transparent outline-none"
+                className="min-w-0 flex-1 bg-transparent"
                 placeholder="Search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}

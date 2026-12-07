@@ -229,7 +229,7 @@ export const NO_MOD_REASON = 'Open a mod first.';
 export const BUSY_REASON = 'An export is running.';
 
 const menuItemClass =
-  'flex cursor-pointer flex-col rounded px-2 py-1 text-sm outline-none select-none ' +
+  'flex cursor-pointer flex-col rounded px-2 py-1 text-sm select-none ' +
   'data-[highlighted]:bg-bg data-[highlighted]:text-accent ' +
   'data-[disabled]:cursor-default data-[disabled]:text-muted';
 
@@ -491,7 +491,7 @@ function RecentRows(props: {
                 data-testid={`recent-project-remove-${index}`}
                 aria-label={`Remove ${entry.name} from recent mods`}
                 title="Remove from recent mods"
-                className={`${iconButtonClass} outline-none data-[highlighted]:bg-bg data-[highlighted]:text-accent`}
+                className={`${iconButtonClass} data-[highlighted]:bg-bg data-[highlighted]:text-accent`}
                 onSelect={() => props.onRemove?.(entry.root)}
               >
                 <Trash2 size={14} aria-hidden />

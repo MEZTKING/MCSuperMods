@@ -94,7 +94,7 @@ export function ChatBox({ start, history, commands, onRun, onClose }: ChatBoxPro
         aria-label="Chat: type a command"
         data-testid="tryit-chat-input"
         value={line}
-        className="w-full rounded bg-black/70 px-2 py-1 font-mono text-white outline-none"
+        className="w-full rounded bg-black/70 px-2 py-1 font-mono text-white"
         onChange={(event) => setLine(event.target.value)}
         onKeyDown={(event) => {
           event.stopPropagation();

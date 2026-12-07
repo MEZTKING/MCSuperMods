@@ -43,7 +43,7 @@ export function StatusBar({
           For Minecraft {target.mcVersion}
           {target.channel === 'snapshot' && (
             <span
-              className="rounded border border-border px-1 text-[0.65rem]"
+              className="rounded border border-border px-1 text-xs"
               data-testid="project-target-snapshot"
             >
               snapshot
@@ -52,7 +52,7 @@ export function StatusBar({
           {newer !== null && (
             <button
               type="button"
-              className="cursor-pointer rounded border border-accent px-1 text-[0.65rem] text-accent hover:underline"
+              className="cursor-pointer rounded border border-accent px-1 text-xs text-accent hover:underline"
               aria-label={`Minecraft ${newer.mcVersion} is ready for this mod: see what changes`}
               data-testid="project-target-newer"
               onClick={newer.onOpen}

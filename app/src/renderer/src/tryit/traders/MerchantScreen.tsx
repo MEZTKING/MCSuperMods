@@ -88,7 +88,7 @@ export function MerchantScreen({ open, nameOf, onTrade, onClose }: MerchantScree
       data-level={merchant.level}
       data-xp={merchant.xp}
       tabIndex={-1}
-      className="absolute top-1/2 left-1/2 z-30 flex max-h-[90%] w-[26rem] max-w-[95%] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-auto rounded border border-border bg-panel p-3 text-sm shadow-lg outline-none"
+      className="absolute top-1/2 left-1/2 z-30 flex max-h-[90%] w-[26rem] max-w-[95%] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-auto rounded border border-border bg-panel p-3 text-sm shadow-lg"
       onMouseDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         event.stopPropagation();

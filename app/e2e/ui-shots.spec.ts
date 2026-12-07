@@ -13,6 +13,8 @@
  *
  * - `UI_SHOTS_SIZES`: window content sizes, default `1366x768,1920x1080,2560x1440` (the screen of
  *   xvfb must be at least as large as the largest).
+ * - Size of everything is set to 100 % after each launch (B1052), so the window's CSS width is its
+ *   content width.
  * - `UI_SHOTS_LOOKS`: default `dark,light` (Settings > Looks' built-in look, chosen by the
  *   computer's colours, which the run emulates).
  *
@@ -139,6 +141,7 @@ async function launch(
   }
   const { window } = shared.launched;
   await window.waitForLoadState('domcontentloaded');
+  await pinSize(window);
   await sizeWindow(shared.launched, SIZES[0] ?? { width: 1920, height: 1080 });
   if (options.newInstall === true) {
     const welcome = window.getByTestId('welcome-dialog');
@@ -177,6 +180,27 @@ function withLaunch(options: { project?: string; newInstall?: boolean }): () => 
     if (shared.launched === undefined) throw new Error('The app was not launched');
     return shared.launched;
   };
+}
+
+/**
+ * Size of everything at 100 % (ADR 0143 D14 as amended, B1052): stored through the settings
+ * bridge the Looks section uses (`looks.size`), so main zooms the window to 1 and a 2,560-pixel
+ * window is 2,560 CSS pixels wide, as in the audit's `before/` set.
+ */
+async function pinSize(window: Page): Promise<void> {
+  // A write at launch can meet the app's own first settings write (the same temporary file), so
+  // it is tried again.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await window.evaluate(
+        `window.msm.settings.set({ looks: { size: 100 } }).then(() => undefined)`,
+      );
+      return;
+    } catch (error) {
+      if (attempt >= 5) throw error;
+      await window.waitForTimeout(500);
+    }
+  }
 }
 
 /** Sets the window's content size and waits until the page has it. */

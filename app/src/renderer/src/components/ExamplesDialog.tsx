@@ -322,9 +322,7 @@ export function ExamplesDialog(props: ExamplesDialogProps) {
                     data-testid={`examples-group-${categorySlug(category)}`}
                     className="m-0 min-w-0 border-0 p-0 flex flex-col gap-0.5"
                   >
-                    <legend className="text-xs font-semibold tracking-wide text-muted uppercase">
-                      {category}
-                    </legend>
+                    <legend className="text-xs font-semibold text-muted">{category}</legend>
                     {entries.map((example) => (
                       <label
                         key={example.id}

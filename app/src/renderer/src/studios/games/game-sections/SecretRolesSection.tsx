@@ -160,7 +160,7 @@ export function SecretRolesSection(props: MechanicProps) {
                 data-testid="game-secret-roles-card"
                 data-role={role.id}
               >
-                <figcaption className="self-stretch text-[10px] text-white/70">
+                <figcaption className="self-stretch text-xs text-white/70">
                   {role.name}: only the player sees this
                 </figcaption>
                 <span className="font-semibold text-lg" data-testid="game-secret-roles-card-title">

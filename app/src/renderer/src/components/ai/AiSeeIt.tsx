@@ -184,7 +184,7 @@ export function AiSeeIt(props: AiSeeItProps) {
   );
   return (
     <section aria-label="See it" data-testid="ai-see-it" className="flex flex-col gap-2">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">See it</h4>
+      <h4 className="text-xs font-semibold text-muted">See it</h4>
       {preview.things.length === 0 ? (
         <p className="text-xs text-muted" data-testid="ai-see-it-empty">
           {nothingToPicture(preview.unpictured)}

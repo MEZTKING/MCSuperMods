@@ -63,7 +63,7 @@ export function SignPlaque({ name, text, side }: SignPlaqueProps) {
           {line}
         </span>
       ))}
-      <figcaption className="rounded bg-black/40 px-1 text-[10px] text-white">
+      <figcaption className="rounded bg-black/40 px-1 text-xs text-white">
         Mock-up · {side === 'front' ? 'front' : 'back'} · {colourWords(face.colour)}
         {face.glowing ? ', glowing' : ''}
         {text.waxed ? ', waxed' : ''}

@@ -121,7 +121,7 @@ function RanksView(props: { rows: readonly RankRow[]; last: string; round: Priso
                   <span>{player.name}</span>
                   <span style={{ color: colourOf(row.colour) }}>{row.name}</span>
                   <span
-                    className="text-[10px]"
+                    className="text-xs"
                     data-testid="game-ranks-money"
                   >{`Money ${player.money}`}</span>
                 </span>

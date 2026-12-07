@@ -172,7 +172,7 @@ export function ParameterField({
         <span className="flex flex-wrap items-center gap-2">
           {text === '' ? (
             <span
-              className="flex h-12 w-12 items-center justify-center rounded border border-border text-center text-[10px] text-muted"
+              className="flex h-12 w-12 items-center justify-center rounded border border-border text-center text-xs text-muted"
               data-testid={`${testId}-empty`}
             >
               No image

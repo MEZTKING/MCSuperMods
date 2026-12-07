@@ -105,7 +105,7 @@ function NewHere() {
     <aside
       aria-label="New here?"
       data-testid="redstone-new-here"
-      className="flex items-start gap-2 rounded border border-accent/40 bg-accent/10 px-2 py-1.5 text-sm"
+      className="flex items-start gap-2 rounded border border-accent/40 bg-note px-2 py-1.5 text-sm"
     >
       <b className="shrink-0">New here?</b>
       <span className="flex-1">{SHOWROOM_NEW_HERE}</span>

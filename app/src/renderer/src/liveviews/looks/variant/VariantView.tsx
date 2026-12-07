@@ -97,7 +97,7 @@ function FlatSheet(props: { path: string | null; model: string; source: LookPict
               key={part.name}
               aria-hidden
               title={part.name}
-              className="absolute border border-accent text-[9px] leading-none text-accent"
+              className="absolute border border-accent text-xs leading-none text-accent"
               style={{
                 left: part.rect[0] * scale,
                 top: part.rect[1] * scale,

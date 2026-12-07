@@ -44,7 +44,7 @@ export const MOD_FOLDER_GONE = "This mod's folder is not there any more.";
 export const YOUR_MODS_SHOWN = 8;
 
 const menuItemClass =
-  'flex cursor-pointer rounded px-2 py-1 text-sm outline-none select-none ' +
+  'flex cursor-pointer rounded px-2 py-1 text-sm select-none ' +
   'data-[highlighted]:bg-bg data-[highlighted]:text-accent';
 
 /** Props of {@link YourMods}. */

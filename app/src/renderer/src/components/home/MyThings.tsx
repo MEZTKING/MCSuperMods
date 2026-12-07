@@ -64,7 +64,7 @@ export interface ThingPluginItem {
 const NO_IDS = { ids: () => [] as readonly string[] };
 
 const menuItemClass =
-  'flex cursor-pointer rounded px-2 py-1 text-sm outline-none select-none ' +
+  'flex cursor-pointer rounded px-2 py-1 text-sm select-none ' +
   'data-[highlighted]:bg-bg data-[highlighted]:text-accent';
 
 /** The pictures of the project's things by element id. */

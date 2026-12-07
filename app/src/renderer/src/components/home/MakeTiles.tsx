@@ -90,9 +90,7 @@ export function MakeTiles({ tiles, onTile }: MakeTilesProps) {
             className="flex flex-col gap-1"
           >
             {group.id !== 'start' && (
-              <h3 className="font-semibold text-muted text-xs uppercase tracking-wide">
-                {group.title}
-              </h3>
+              <h3 className="font-semibold text-muted text-xs">{group.title}</h3>
             )}
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2 p-0">
               {shown.map((entry) => {

@@ -105,7 +105,7 @@ export class SignalLayer {
     if (span === undefined) {
       span = document.createElement('span');
       span.className =
-        'pointer-events-none absolute top-0 left-0 rounded-sm px-0.5 font-mono text-[10px] leading-none text-white shadow';
+        'pointer-events-none absolute top-0 left-0 rounded-sm px-0.5 font-mono text-xs leading-none text-white shadow';
       span.setAttribute('data-testid', 'tryit-signal-label');
       span.style.minWidth = '6px';
       span.style.minHeight = '6px';
@@ -133,7 +133,7 @@ export function SignalLegend(props: SignalLegendProps) {
     <p className="text-xs text-muted" data-testid="tryit-signal-legend">
       <span
         aria-hidden
-        className="mr-1 inline-block rounded-sm px-0.5 font-mono text-[10px] text-white"
+        className="mr-1 inline-block rounded-sm px-0.5 font-mono text-xs text-white"
         style={{ background: dustCss(15) }}
       >
         15

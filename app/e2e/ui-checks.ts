@@ -16,6 +16,13 @@
  *   by an ellipsis.
  * - **Targets:** buttons, links, tabs, check boxes and the like under 24 by 24 CSS pixels.
  * - **Cut cards:** list items (cards) a sideways-clipping row shows only in part (Home's rails).
+ * - **Ids** (D16, B1052): a visible word (in a text node or a text input's value) that reads as an
+ *   id: `namespace:path` (`^[a-z0-9_.-]+:[a-z0-9_./-]+$`, with a letter on each side and no `//`,
+ *   so times and links do not count) or a `snake_case/path` with a slash (both sides with a
+ *   letter, not two short words such as `and/or`), outside a **More options** (`data-more-options`),
+ *   a `.monaco-editor`, a `textarea`, `pre` or `code`, and anything under `[data-ids-ok]`.
+ * - **Cut text with no tooltip** (D23, B1052): text cut with an ellipsis whose element and its
+ *   ancestors carry no `title` and no `Tip` (`data-tip`).
  *
  * With a dialog open (`role="dialog"` or `alertdialog`), the checks but the page's overflow and the
  * focus walk look only inside the top one; the page behind it is dimmed and inert. Text inside an
@@ -74,6 +81,10 @@ export interface UiStaticChecks {
   truncatedText: UiCheckList;
   smallTargets: UiCheckList;
   cutCards: UiCheckList;
+  /** Visible words that read as ids (ADR 0143 D16). */
+  idText: UiCheckList;
+  /** Text cut with an ellipsis that has no `title` or tooltip (ADR 0143 D23). */
+  truncatedUntitled: UiCheckList;
   /** The font sizes of visible text, CSS px to the number of elements. */
   fontSizes: Record<string, number>;
 }
@@ -186,6 +197,30 @@ const PAGE_CHECKS = String.raw`(limit) => {
   const lowContrast = list();
   const overPicture = list();
   const truncatedText = list();
+  const truncatedUntitled = list();
+  const idText = list();
+  const idsOk = 'textarea, pre, code, .monaco-editor, [data-more-options], [data-ids-ok]';
+  const letter = /[a-z]/;
+  const isId = (word) => {
+    const w = word.replace(/^[("'\u2018\u201c[]+|[)"'\u2019\u201d\],.;:!?]+$/g, '');
+    if (w.includes('//')) return false;
+    let m = /^([a-z0-9_.-]+):([a-z0-9_./-]+)$/.exec(w);
+    if (m !== null) return letter.test(m[1]) && letter.test(m[2]);
+    m = /^([a-z0-9_]+)\/([a-z0-9_./-]+)$/.exec(w);
+    if (m === null || !letter.test(m[1]) || !letter.test(m[2])) return false;
+    return !(m[1].length <= 3 && m[2].length <= 3);
+  };
+  const idWords = (el, value) => {
+    if (el.closest(idsOk) !== null) return;
+    const found = value.split(/\s+/).filter((word) => word !== '' && isId(word));
+    if (found.length > 0) add(idText, { where: where(el), text: short(value), note: found.slice(0, 3).join(' ') });
+  };
+  for (const input of scope.querySelectorAll('input')) {
+    const type = (input.getAttribute('type') ?? 'text').toLowerCase();
+    if (!['text', 'search', ''].includes(type) || input.value === '') continue;
+    if (visibleBox(input) === null) continue;
+    idWords(input, input.value);
+  }
   const fontSizes = {};
   let textElements = 0;
   const seen = new Set();
@@ -206,7 +241,11 @@ const PAGE_CHECKS = String.raw`(limit) => {
     fontSizes[key] = (fontSizes[key] ?? 0) + 1;
     const text = short(el.textContent ?? '');
     if (size < 11.95) add(smallText, { where: where(el), text, size });
-    if (s.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) add(truncatedText, { where: where(el), text, size });
+    if (s.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) {
+      add(truncatedText, { where: where(el), text, size });
+      if (el.closest('[title], [data-tip]') === null) add(truncatedUntitled, { where: where(el), text, size });
+    }
+    idWords(el, node.nodeValue);
     if (disabled(el)) continue;
     // Colours: the text's, its opacity, then the layers behind it up to an opaque one.
     let fg = rgba(s.color);
@@ -301,7 +340,7 @@ const PAGE_CHECKS = String.raw`(limit) => {
     }
   }
 
-  return { viewport: [view.w, view.h], scope: scopeName, textElements, smallText, lowContrast, overPicture, pageOverflowX, sidewaysScroll, truncatedText, smallTargets, cutCards, fontSizes };
+  return { viewport: [view.w, view.h], scope: scopeName, textElements, smallText, lowContrast, overPicture, pageOverflowX, sidewaysScroll, truncatedText, smallTargets, cutCards, idText, truncatedUntitled, fontSizes };
 }`;
 
 /** Runs the static checks (all but focus) on the page as it is now. */

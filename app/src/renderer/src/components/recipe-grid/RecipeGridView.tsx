@@ -46,7 +46,7 @@ function Slot(props: {
       role="img"
       aria-label={filled ? title : 'Empty slot'}
       title={filled ? title : undefined}
-      className="flex size-12 items-center justify-center overflow-hidden rounded border border-border bg-bg text-center text-[0.6rem] leading-tight [overflow-wrap:anywhere]"
+      className="flex size-12 items-center justify-center overflow-hidden rounded border border-border bg-bg text-center text-xs leading-tight [overflow-wrap:anywhere]"
     >
       {src !== undefined ? (
         <img alt="" src={src} className="size-10 [image-rendering:pixelated]" />

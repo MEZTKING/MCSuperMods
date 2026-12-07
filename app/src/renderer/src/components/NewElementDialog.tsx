@@ -325,9 +325,7 @@ export function NewElementDialog(props: {
                 data-testid={`template-group-${categorySlug(category)}`}
                 className="m-0 min-w-0 border-0 p-0 flex flex-col gap-1"
               >
-                <legend className="text-xs font-semibold tracking-wide text-muted uppercase">
-                  {category}
-                </legend>
+                <legend className="text-xs font-semibold text-muted">{category}</legend>
                 <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                   {entries.map((entry) => (
                     <label

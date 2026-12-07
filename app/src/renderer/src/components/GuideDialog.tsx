@@ -390,12 +390,7 @@ export function GuideDialog({ guide, page, anchor, onClose }: GuideDialogProps) 
                 </p>
               )}
               {content.state === 'ready' && (
-                <article
-                  ref={articleRef}
-                  tabIndex={-1}
-                  aria-label={title}
-                  className="break-words outline-none"
-                >
+                <article ref={articleRef} tabIndex={-1} aria-label={title} className="break-words">
                   <Markdown
                     source={content.markdown}
                     linkHandler={linkHandler}

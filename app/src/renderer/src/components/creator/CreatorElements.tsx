@@ -69,7 +69,7 @@ export function CreatorElements(props: {
         const kept = section.statuses.includes('keep');
         return (
           <section key={section.title} aria-label={section.title} className="flex flex-col gap-1">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <h4 className="text-xs font-semibold text-muted">
               {section.title} ({entries.length})
             </h4>
             {kept && (

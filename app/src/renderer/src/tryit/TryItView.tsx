@@ -1172,7 +1172,7 @@ export default function TryItView(props: TryItViewProps) {
         <div
           role="status"
           data-testid="tryit-example"
-          className="flex flex-wrap items-center gap-2 border-b border-border bg-accent/10 px-3 py-1.5 text-sm"
+          className="flex flex-wrap items-center gap-2 border-b border-border bg-note px-3 py-1.5 text-sm"
         >
           <strong data-testid="tryit-example-name">{example.name}</strong>
           <span data-testid="tryit-example-words">

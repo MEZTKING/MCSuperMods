@@ -173,9 +173,7 @@ export function Field({
       ) : null}
       {labelSlot ?? <span className="truncate font-medium text-sm">{label}</span>}
       {deprecated === true && (
-        <span className="rounded border border-warning px-1 text-[10px] text-warning">
-          deprecated
-        </span>
+        <span className="rounded border border-warning px-1 text-xs text-warning">deprecated</span>
       )}
       <DescriptionTip label={label} desc={description} />
       {headerExtra}

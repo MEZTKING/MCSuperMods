@@ -263,9 +263,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                         data-testid={`starter-group-${group.category}`}
                         className="m-0 min-w-0 border-0 p-0 flex flex-col gap-1"
                       >
-                        <legend className="text-xs font-semibold tracking-wide text-muted uppercase">
-                          {group.title}
-                        </legend>
+                        <legend className="text-xs font-semibold text-muted">{group.title}</legend>
                         {entries.map((option) => (
                           <label
                             key={option.id}
@@ -289,7 +287,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                                 {option.layers.map((layer) => (
                                   <span
                                     key={layer}
-                                    className="rounded border border-border px-1 text-[0.7rem] text-muted"
+                                    className="rounded border border-border px-1 text-xs text-muted"
                                     data-testid={`starter-${option.id}-layer-${layer}`}
                                   >
                                     {layerLabel(layer)}
@@ -297,7 +295,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                                 ))}
                                 {hasParameters(option.starter) && (
                                   <span
-                                    className="rounded border border-border px-1 text-[0.7rem] text-muted"
+                                    className="rounded border border-border px-1 text-xs text-muted"
                                     data-testid={`starter-${option.id}-wizard`}
                                   >
                                     Wizard

@@ -347,7 +347,7 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
                           </span>
                           {target.channel === 'snapshot' && (
                             <span
-                              className="rounded border border-border px-1 text-[0.7rem] text-muted"
+                              className="rounded border border-border px-1 text-xs text-muted"
                               title="A test version of Minecraft"
                               data-testid={`upgrade-target-${target.id}-snapshot`}
                             >

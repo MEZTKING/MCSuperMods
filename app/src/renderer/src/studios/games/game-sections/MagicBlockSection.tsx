@@ -97,7 +97,7 @@ function MagicBlockLook(props: { parts: GameParts; data: Json }) {
         {run.map((entry, index) => (
           <li
             key={index}
-            className={`rounded border px-1 ${index === now ? 'border-accent bg-accent/10' : 'border-border'}`}
+            className={`rounded border px-1 ${index === now ? 'border-accent bg-note' : 'border-border'}`}
             data-now={index === now ? 'true' : undefined}
             data-phase={entry.phase}
           >

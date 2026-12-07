@@ -466,10 +466,7 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
                           style={{ aspectRatio: `${picture.width} / ${picture.height}` }}
                         />
                         {words !== undefined && (
-                          <span
-                            className="text-[10px] text-muted"
-                            data-testid={`draw-role-${index}`}
-                          >
+                          <span className="text-xs text-muted" data-testid={`draw-role-${index}`}>
                             {words}
                           </span>
                         )}
@@ -478,7 +475,7 @@ export function DrawPictureDialog(props: DrawPictureDialogProps) {
                         type="button"
                         aria-pressed={liked}
                         data-testid={`draw-like-${index}`}
-                        className={`flex items-center gap-1 rounded px-1 text-[11px] ${liked ? 'text-accent' : 'text-muted'}`}
+                        className={`flex items-center gap-1 rounded px-1 text-xs ${liked ? 'text-accent' : 'text-muted'}`}
                         onClick={() => toggleLike(pick)}
                       >
                         <Heart size={11} aria-hidden fill={liked ? 'currentColor' : 'none'} />

@@ -111,7 +111,7 @@ export function ContraptionCard(props: ContraptionCardProps) {
           target={props.target}
           live={live}
         />
-        <span className="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/70 px-1 py-0.5 text-[10px] text-white">
+        <span className="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/70 px-1 py-0.5 text-xs text-white">
           {live ? <Pause aria-hidden size={10} /> : <Play aria-hidden size={10} />}
           {live ? 'Pause' : 'Play'}
         </span>

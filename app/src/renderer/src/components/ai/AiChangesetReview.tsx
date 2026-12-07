@@ -201,7 +201,7 @@ export function AiChangesetReview(props: {
           if (group.length === 0) return null;
           return (
             <div key={op} className="flex flex-col gap-1">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <h4 className="text-xs font-semibold text-muted">
                 {CHANGE_OP_LABELS[op]} ({group.length})
               </h4>
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0">

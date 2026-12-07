@@ -37,10 +37,7 @@ export interface AddedPools {
 /** A small tag beside a row. */
 export function RowTag({ children, testId }: { children: string; testId: string }) {
   return (
-    <span
-      data-testid={testId}
-      className="rounded border border-border px-1 text-[0.65rem] uppercase tracking-wide text-muted"
-    >
+    <span data-testid={testId} className="rounded border border-border px-1 text-xs text-muted">
       {children}
     </span>
   );

@@ -249,7 +249,7 @@ function TileButton(props: TileProps) {
       aria-pressed={props.chosen}
       data-testid={thing === null ? 'thing-none' : `thing-${thing.id}`}
       title={props.label}
-      className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded border p-1.5 text-center text-xs cursor-pointer hover:border-accent focus:border-accent focus:outline-none ${props.chosen ? 'border-accent bg-bg' : 'border-border'}`}
+      className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded border p-1.5 text-center text-xs cursor-pointer hover:border-accent focus:border-accent ${props.chosen ? 'border-accent bg-bg' : 'border-border'}`}
       onClick={props.onPick}
       onKeyDown={(event) => props.onKeyDown(event, index)}
     >

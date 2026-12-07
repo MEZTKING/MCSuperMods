@@ -103,7 +103,7 @@ function PaintingView(props: {
         >
           {picture === null ? (
             <div
-              className="absolute flex items-center justify-center border border-black/40 bg-black/20 p-1 text-center text-[10px] text-white"
+              className="absolute flex items-center justify-center border border-black/40 bg-black/20 p-1 text-center text-xs text-white"
               style={{
                 left: WALL_MARGIN * WALL_BLOCK_PX,
                 top: WALL_MARGIN * WALL_BLOCK_PX,
@@ -256,7 +256,7 @@ function EffectView(props: {
       <div className="flex items-center gap-2 rounded border-2 border-[#2a0f5c] bg-[#120018] px-2 py-1 font-mono text-sm w-fit max-w-full">
         {icon === null ? (
           <span
-            className="inline-block h-9 w-9 border border-white/30 text-center text-[9px] leading-9 text-white"
+            className="inline-block h-9 w-9 border border-white/30 text-center text-xs leading-9 text-white"
             data-testid="creator-effect-icon"
           >
             {loaded ? 'No icon' : '…'}

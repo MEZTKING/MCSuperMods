@@ -566,7 +566,7 @@ export function SearchPanel(props: SearchPanelProps) {
               <div
                 id={`${base}-${group.id}-heading`}
                 role="presentation"
-                className="px-2 pb-0.5 font-semibold text-muted text-xs uppercase tracking-wide"
+                className="px-2 pb-0.5 font-semibold text-muted text-xs"
               >
                 {group.heading}
               </div>

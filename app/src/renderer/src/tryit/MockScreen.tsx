@@ -174,7 +174,7 @@ export function MockScreen({ screen, onClose, ...props }: MockScreenProps) {
       data-testid="tryit-screen"
       data-screen={own ? 'own' : spec.kind === 'machine' ? 'machine' : spec.layout}
       tabIndex={-1}
-      className="absolute top-1/2 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded border border-border bg-panel p-3 text-sm shadow-lg outline-none"
+      className="absolute top-1/2 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded border border-border bg-panel p-3 text-sm shadow-lg"
       onMouseDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         event.stopPropagation();

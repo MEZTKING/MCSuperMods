@@ -61,7 +61,7 @@ export function MenuList(props: {
                 type="button"
                 aria-pressed={choice.chosen === true}
                 data-testid={choice.testId}
-                className={`rounded px-2 py-1 text-left cursor-pointer hover:bg-bg focus:bg-bg focus:outline-none ${choice.chosen === true ? 'font-semibold text-accent' : ''}`}
+                className={`rounded px-2 py-1 text-left cursor-pointer hover:bg-bg focus:bg-bg ${choice.chosen === true ? 'font-semibold text-accent' : ''}`}
                 onClick={() => props.onPick(choice.key)}
               >
                 {choice.label}

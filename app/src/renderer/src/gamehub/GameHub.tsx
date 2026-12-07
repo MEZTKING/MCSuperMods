@@ -304,7 +304,7 @@ export default function GameHub(props: GameHubProps) {
           >
             <Tabs.List
               aria-label="Game and map Studio"
-              className="flex flex-wrap border-border border-b"
+              className="flex flex-wrap border-border border-b focus-visible:ring-2 focus-visible:ring-accent"
               data-testid="game-hub-tabs"
             >
               {HUB_TABS.map((entry) => (
@@ -322,7 +322,7 @@ export default function GameHub(props: GameHubProps) {
               <Tabs.Content
                 key={entry.id}
                 value={entry.id}
-                className="flex min-h-0 flex-1 flex-col focus-visible:outline-none"
+                className="flex min-h-0 flex-1 flex-col"
                 data-testid={`game-hub-panel-${entry.id}`}
               >
                 {entry.id === tab && (

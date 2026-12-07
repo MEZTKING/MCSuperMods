@@ -182,7 +182,7 @@ export default function GameNameDialog(props: GameNameDialogProps) {
           {mark !== undefined && (
             <p>
               <span
-                className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 font-medium text-[10px]"
+                className="inline-flex items-center rounded-full border border-border bg-bg px-2 py-0.5 font-medium text-xs"
                 data-testid="game-name-mark"
               >
                 {MARK_LABELS[markWithAnswers(mark, answers)]}

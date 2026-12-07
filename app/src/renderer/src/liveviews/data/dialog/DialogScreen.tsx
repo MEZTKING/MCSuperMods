@@ -270,7 +270,7 @@ function Widget({
         maxLength: widget.maxLength,
         value: typeof value === 'string' ? value : widget.initial,
         className:
-          'resize-none border border-[#a0a0a0] bg-[#000000] px-[4px] text-[8px] leading-[9px] text-white outline-none focus:border-white',
+          'resize-none border border-[#a0a0a0] bg-[#000000] px-[4px] text-[8px] leading-[9px] text-white outline-none focus-visible:border-white',
         style,
       };
       return widget.lines > 1 ? (

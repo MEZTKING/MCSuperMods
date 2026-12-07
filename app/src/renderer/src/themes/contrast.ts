@@ -1,8 +1,11 @@
 /**
  * The host's check of a plugin's theme (ADR 0137 D2 `themes`, B848): every colour is a `#rrggbb`
- * value, and the theme stays readable in both light and dark colours: text on the background and
- * on a panel at least 4.5 to 1, the accent and errors on a panel at least 3 to 1 (WCAG 2's
- * contrast ratio). A theme that fails is refused whole, with the pair that failed in plain words.
+ * value, and the theme stays readable in both light and dark colours: text and quiet text on the
+ * background and on a panel at least 4.5 to 1, the accent and errors on a panel at least 3 to 1,
+ * and (ADR 0143 D4, B1052) the tokens `styles.css` derives from the eight: the text of an accent
+ * button on the accent 4.5 to 1, a control's edge on a panel 3 to 1 and quiet text on a note 4.5
+ * to 1 (WCAG 2's contrast ratio). A theme that fails is refused whole, with the pair that failed
+ * in plain words.
  *
  * Loaded after the first paint, with the plugins (`connectLooks` in `apply.ts`'s caller).
  *
@@ -12,10 +15,32 @@
 import { THEME_TOKEN_NAMES, type ThemeColours, type ThemeTokenName } from '@msm/plugin-api';
 import type { LookScheme, ThemeOption } from './apply';
 
+/** A token `styles.css` derives from the eight theme colours (ADR 0143 D4). */
+export type DerivedTokenName = 'border-strong' | 'surface-raised' | 'on-accent' | 'focus' | 'note';
+
+/** A theme colour or a derived one. */
+export type ContrastToken = ThemeTokenName | DerivedTokenName;
+
+/**
+ * How `styles.css` derives each token: `share` of `from` mixed into `into` in OKLab
+ * (`color-mix(in oklab, var(--color-<from>) <share>%, var(--color-<into>))`); a share of 1 is the
+ * colour itself. `--color-scrim` (the background at 85 % over a picture) is not a pair and is
+ * not listed. `app/test/components/themes/contrast.test.ts` holds these to the CSS.
+ */
+export const DERIVED_MIXES: Readonly<
+  Record<DerivedTokenName, { from: ThemeTokenName; into: ThemeTokenName; share: number }>
+> = Object.freeze({
+  'border-strong': { from: 'text', into: 'border', share: 0.4 },
+  'surface-raised': { from: 'text', into: 'panel', share: 0.06 },
+  'on-accent': { from: 'panel', into: 'panel', share: 1 },
+  focus: { from: 'accent', into: 'accent', share: 1 },
+  note: { from: 'accent', into: 'bg', share: 0.06 },
+});
+
 /** One pair the host checks: `fore` on `back`, at least `min` to 1. */
 export interface ContrastPair {
-  fore: ThemeTokenName;
-  back: ThemeTokenName;
+  fore: ContrastToken;
+  back: ContrastToken;
   min: number;
 }
 
@@ -25,10 +50,15 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = Object.freeze([
   { fore: 'text', back: 'panel', min: 4.5 },
   { fore: 'accent', back: 'panel', min: 3 },
   { fore: 'error', back: 'panel', min: 3 },
+  { fore: 'muted', back: 'bg', min: 4.5 },
+  { fore: 'muted', back: 'panel', min: 4.5 },
+  { fore: 'on-accent', back: 'accent', min: 4.5 },
+  { fore: 'border-strong', back: 'panel', min: 3 },
+  { fore: 'muted', back: 'note', min: 4.5 },
 ]);
 
 /** The words for a token in a refusal. */
-const TOKEN_WORDS: Record<ThemeTokenName, string> = {
+const TOKEN_WORDS: Record<ContrastToken, string> = {
   bg: 'the background',
   panel: 'a panel',
   border: 'borders',
@@ -37,6 +67,11 @@ const TOKEN_WORDS: Record<ThemeTokenName, string> = {
   accent: 'the accent colour',
   error: 'error text',
   warning: 'warnings',
+  'border-strong': "a control's edge",
+  'surface-raised': 'a raised row',
+  'on-accent': 'the text of an accent button',
+  focus: 'the focus ring',
+  note: 'a note',
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -57,6 +92,67 @@ export function contrastRatio(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
+const toLinear = (channel: number): number => {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+
+const fromLinear = (value: number): number => {
+  const srgb = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
+  return Math.min(255, Math.max(0, Math.round(srgb * 255)));
+};
+
+/** A `#rrggbb` colour in OKLab (Björn Ottosson's matrices, as CSS Color 4 uses them). */
+function toOklab(hex: string): [number, number, number] {
+  const [r, g, b] = [1, 3, 5].map((offset) =>
+    toLinear(Number.parseInt(hex.slice(offset, offset + 2), 16)),
+  ) as [number, number, number];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/**
+ * `share` (0 to 1) of `a` mixed into `b` in OKLab, as CSS `color-mix(in oklab, a share, b)`
+ * paints it: back in sRGB, each channel clipped and rounded to a whole value.
+ */
+export function mixOklab(a: string, b: string, share: number): string {
+  const x = toOklab(a);
+  const y = toOklab(b);
+  const [L, A, B] = x.map((value, index) => value * share + (y[index] as number) * (1 - share)) as [
+    number,
+    number,
+    number,
+  ];
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const channels = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return `#${channels.map((value) => fromLinear(value).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** A theme colour or a derived one, from one side's eight `#rrggbb` colours. */
+export function tokenColour(
+  colours: Readonly<Record<ThemeTokenName, string>>,
+  token: ContrastToken,
+): string {
+  if (token in DERIVED_MIXES) {
+    const mix = DERIVED_MIXES[token as DerivedTokenName];
+    if (mix.share >= 1) return colours[mix.from];
+    return mixOklab(colours[mix.from], colours[mix.into], mix.share);
+  }
+  return colours[token as ThemeTokenName];
+}
+
 /** A ratio as people read it: one decimal, rounded down so "4.5" never hides 4.49. */
 const ratioWords = (ratio: number): string => `${Math.floor(ratio * 10) / 10} to 1`;
 
@@ -71,8 +167,9 @@ function sideProblem(value: unknown, scheme: LookScheme): string | null {
       return `In ${words}, ${TOKEN_WORDS[token]} is not a colour like #1d1d1b.`;
     }
   }
+  const side = colours as Record<ThemeTokenName, string>;
   for (const pair of CONTRAST_PAIRS) {
-    const ratio = contrastRatio(colours[pair.fore] as string, colours[pair.back] as string);
+    const ratio = contrastRatio(tokenColour(side, pair.fore), tokenColour(side, pair.back));
     if (ratio < pair.min) {
       return (
         `In ${words}, ${TOKEN_WORDS[pair.fore]} on ${TOKEN_WORDS[pair.back]} is too hard to read ` +

@@ -50,7 +50,7 @@ const shortId = (id: string): string => {
 function Slot(props: { label: string; count: number; badge?: string; testId: string }) {
   return (
     <div
-      className="relative grid size-12 place-items-center rounded border border-border bg-panel text-center text-[10px] leading-tight"
+      className="relative grid size-12 place-items-center rounded border border-border bg-panel text-center text-xs leading-tight"
       data-testid={props.testId}
       title={props.label}
     >
@@ -59,7 +59,7 @@ function Slot(props: { label: string; count: number; badge?: string; testId: str
         <span className="absolute right-0.5 bottom-0 font-medium text-xs">{props.count}</span>
       )}
       {props.badge !== undefined && (
-        <span className="absolute top-0 right-0 rounded bg-accent px-1 text-[9px] text-white">
+        <span className="absolute top-0 right-0 rounded bg-accent px-1 text-xs text-white">
           {props.badge}
         </span>
       )}

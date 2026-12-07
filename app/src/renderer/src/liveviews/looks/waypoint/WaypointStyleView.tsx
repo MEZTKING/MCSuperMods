@@ -118,7 +118,7 @@ function Bar(props: {
         <span
           role="img"
           aria-label={props.label}
-          className="relative flex items-center justify-center rounded-full border border-dashed border-muted text-[10px] text-muted"
+          className="relative flex items-center justify-center rounded-full border border-dashed border-muted text-xs text-muted"
           style={{ width: 9 * SCALE, height: 9 * SCALE }}
         >
           {dot?.state === 'loading' ? '' : '?'}

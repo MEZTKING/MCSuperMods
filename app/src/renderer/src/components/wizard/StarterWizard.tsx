@@ -67,7 +67,7 @@ export function TargetSelect({ targets, targetId, onChange }: TargetSelectProps)
         </select>
         {chosen?.channel === 'snapshot' && (
           <span
-            className="rounded border border-border px-1 text-[0.7rem] text-muted"
+            className="rounded border border-border px-1 text-xs text-muted"
             data-testid="new-project-target-snapshot"
           >
             snapshot

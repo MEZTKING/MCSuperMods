@@ -145,9 +145,7 @@ function NodeIcon({ id, source }: { id: string; source: ItemPictureSource }) {
   if (picture !== null) {
     return <img alt="" src={picture} className="size-6 [image-rendering:pixelated]" />;
   }
-  return (
-    <span className="text-[0.55rem] leading-none text-white">{itemName(id, null).slice(0, 3)}</span>
-  );
+  return <span className="text-xs leading-none text-white">{itemName(id, null).slice(0, 3)}</span>;
 }
 
 /** The tab's background texture tiled, from the jar cache, or `null`. */

@@ -547,7 +547,7 @@ function ShowcaseBody(body: BodyProps & { card: string; example: string }) {
         ) : (
           picture
         )}
-        <span className="pointer-events-none absolute top-1 left-1 rounded bg-black/70 px-1 py-0.5 font-medium text-[10px] text-white uppercase tracking-wide">
+        <span className="pointer-events-none absolute top-1 left-1 rounded bg-black/70 px-1 py-0.5 font-medium text-xs text-white">
           Preview
         </span>
       </div>

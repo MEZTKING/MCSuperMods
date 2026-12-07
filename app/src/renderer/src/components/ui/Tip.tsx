@@ -46,8 +46,8 @@ function safeMatches(element: HTMLElement, selector: string): boolean | undefine
 }
 
 /**
- * Wraps one focusable element in a Radix tooltip (shown on hover and keyboard focus).
- * Needs a `Tooltip.Provider` above it; the app shell provides one.
+ * Wraps one focusable element in a Radix tooltip (shown on hover and keyboard focus); the trigger
+ * carries `data-tip`, so the UI checks know a cut name has its full words here. Needs a `Tooltip.Provider` above it; the app shell provides one.
  *
  * A tooltip opens only while the pointer is over its trigger or when the last input was the
  * keyboard. A menu or dialog opened from the trigger hands focus back to it when it closes,
@@ -71,6 +71,8 @@ export function Tip({ label, children }: { label: ReactNode; children: ReactElem
       <Tooltip.Trigger
         ref={trigger}
         asChild
+        // Marks the trigger as carrying its words in a tooltip (`truncatedUntitled`, ADR 0143 D23).
+        data-tip=""
         onPointerDown={() => {
           pressed.current = true;
           setOpen(false);

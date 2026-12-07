@@ -294,7 +294,7 @@ export default function HudStudio(props: StudioProps) {
               aria-checked={look === entry}
               data-testid={`hud-look-${entry}`}
               className={`rounded border px-2 py-1 text-xs ${
-                look === entry ? 'border-accent bg-accent/10' : 'border-border'
+                look === entry ? 'border-accent bg-note' : 'border-border'
               }`}
               onClick={() => {
                 if (entry !== look) onChange('', withHudLook(data, entry));

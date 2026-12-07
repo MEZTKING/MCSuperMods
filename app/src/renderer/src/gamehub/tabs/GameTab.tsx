@@ -33,7 +33,7 @@ export function TurnIntoGame() {
   if (turned === null || host?.addElement === undefined) return null;
   return (
     <aside
-      className="flex flex-wrap items-center gap-3 rounded border border-accent/40 bg-accent/10 p-3"
+      className="flex flex-wrap items-center gap-3 rounded border border-accent/40 bg-note p-3"
       data-testid="game-hub-turn-into-game"
     >
       <p className="min-w-0 flex-1 text-sm">

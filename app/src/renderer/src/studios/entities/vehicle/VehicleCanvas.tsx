@@ -368,7 +368,7 @@ export default function VehicleCanvas(props: VehicleCanvasProps) {
                   if (element === null) markerRefs.current.delete(marker.key);
                   else markerRefs.current.set(marker.key, element);
                 }}
-                className={`pointer-events-none absolute grid size-4 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-medium text-[10px] ${MARKER_CLASSES[marker.kind]}`}
+                className={`pointer-events-none absolute grid size-4 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-medium text-xs ${MARKER_CLASSES[marker.kind]}`}
                 title={marker.label}
                 data-testid={`vehicle-marker-${marker.key}`}
               >

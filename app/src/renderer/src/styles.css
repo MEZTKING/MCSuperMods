@@ -19,6 +19,40 @@
   --color-warning: light-dark(#8a5a00, #e8c06a);
   --font-sans: system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
+  /*
+   * Derived tokens (ADR 0143 D4): mixed from the eight above, so a plugin's theme, which sets only
+   * those eight, gets them too; `themes/contrast.ts` (`DERIVED_MIXES`) computes the same mixes.
+   * `COLOR-MIX` is in capitals (CSS reads function names in any case) so Tailwind adds no fixed
+   * fallback colours, which a plugin's theme could not change and which cost first-paint bytes.
+   */
+  --color-border-strong: COLOR-MIX(in oklab, var(--color-text) 40%, var(--color-border));
+  --color-surface-raised: COLOR-MIX(in oklab, var(--color-text) 6%, var(--color-panel));
+  --color-on-accent: var(--color-panel);
+  --color-scrim: COLOR-MIX(in oklab, var(--color-bg) 85%, transparent);
+  --color-focus: var(--color-accent);
+  --color-note: COLOR-MIX(in oklab, var(--color-accent) 6%, var(--color-bg));
+  /*
+   * The type scale (ADR 0143 D3), in rem of the 14-pixel root: 12/16, 13/18, 14/20, 16/22, 18/24,
+   * 22/28 and 28/34 px. Each size is rounded up, so the floor is never 11.99 px.
+   */
+  --text-xs: 0.857143rem;
+  --text-xs--line-height: 1.33334;
+  --text-sm: 0.928572rem;
+  --text-sm--line-height: 1.38462;
+  --text-base: 1rem;
+  --text-base--line-height: 1.42858;
+  --text-lg: 1.142858rem;
+  --text-lg--line-height: 1.375;
+  --text-xl: 1.285715rem;
+  --text-xl--line-height: 1.33334;
+  --text-2xl: 1.571429rem;
+  --text-2xl--line-height: 1.27273;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.21429;
+  /* Corners (ADR 0143 D10): controls, cards and dialogs, the hero. */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-hero: 14px;
 }
 
 :root[data-scheme="dark"] {
@@ -51,10 +85,45 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 1px;
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 }
+
+/* Windows contrast themes (ADR 0143 D12): system colours for focus, edges and text. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    border-color: ButtonBorder;
+  }
+
+  body {
+    color: CanvasText;
+  }
+}
+
+/*
+ * Nothing moves when the computer asks for less motion (ADR 0143 D12): `!important`, so a
+ * utility's own transition or animation cannot win.
+ */
+/* biome-ignore-start lint/complexity/noImportantStyles: the reduced-motion override must win */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: the reduced-motion override must win */
 
 /*
  * Radix ScrollArea hides native scrollbars with an inline <style> element, which the

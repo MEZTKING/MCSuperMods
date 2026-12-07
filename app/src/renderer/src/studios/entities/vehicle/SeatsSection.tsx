@@ -122,7 +122,7 @@ export function SeatPlan(props: {
         d={`M${centre - 8} ${centre - half - 4} L${centre} ${centre - half - 12} L${centre + 8} ${centre - half - 4}`}
         className="fill-none stroke-current text-muted"
       />
-      <text x={centre} y={12} textAnchor="middle" className="fill-current text-[9px] text-muted">
+      <text x={centre} y={12} textAnchor="middle" className="fill-current text-xs text-muted">
         Front
       </text>
       {offsets.map((offset, index) => {
@@ -154,7 +154,7 @@ export function SeatPlan(props: {
               x={x}
               y={y + 3.5}
               textAnchor="middle"
-              className={`pointer-events-none text-[10px] ${index === 0 ? 'fill-panel' : 'fill-current'}`}
+              className={`pointer-events-none text-xs ${index === 0 ? 'fill-panel' : 'fill-current'}`}
             >
               {index + 1}
             </text>

@@ -146,7 +146,7 @@ function HoldStrip(props: { play: RoundPlay; hold: number; finds: readonly Find[
   const width = (ticks: number) => `${(100 * ticks) / total}%`;
   return (
     <div className="flex flex-col gap-1" data-testid="game-disguise-strip">
-      <div className="relative flex h-5 w-full overflow-hidden rounded border border-border text-[10px]">
+      <div className="relative flex h-5 w-full overflow-hidden rounded border border-border text-xs">
         {countdown > 0 && (
           <div className="bg-bg px-1" style={{ width: width(countdown) }} data-part="countdown">
             Countdown

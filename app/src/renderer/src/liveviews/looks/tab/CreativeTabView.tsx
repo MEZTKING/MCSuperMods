@@ -107,7 +107,7 @@ function ThingIcon(props: {
       role="img"
       aria-label={name}
       data-testid={props.testId}
-      className="flex items-center justify-center bg-[#6f6f6f] font-medium text-[11px] text-white"
+      className="flex items-center justify-center bg-[#6f6f6f] font-medium text-xs text-white"
       style={{ width: size, height: size }}
     >
       {initials(name)}

@@ -80,7 +80,7 @@ export function GraceSection(props: MechanicProps) {
       </At>
       <div className="flex flex-col gap-1" data-testid="game-grace-live">
         <div
-          className="flex h-6 w-full max-w-md overflow-hidden rounded border border-border text-[10px] text-white"
+          className="flex h-6 w-full max-w-md overflow-hidden rounded border border-border text-xs text-white"
           role="img"
           aria-label="The round strip with the safe start"
           data-testid="game-grace-strip"

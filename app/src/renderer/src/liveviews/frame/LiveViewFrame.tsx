@@ -82,7 +82,7 @@ function PreviewTag() {
     <span
       data-testid="live-view-tag"
       title="Worked out by MSM from your files, not made by the game. Play is the real check."
-      className="rounded border border-border px-1.5 py-0.5 text-xs uppercase tracking-wide text-muted"
+      className="rounded border border-border px-1.5 py-0.5 text-xs text-muted"
     >
       Preview
     </span>

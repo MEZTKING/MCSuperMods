@@ -227,7 +227,7 @@ function AssetRow(props: {
   );
 }
 
-const headingClass = 'mt-3 mb-1 text-xs font-semibold uppercase tracking-wide text-muted';
+const headingClass = 'mt-3 mb-1 text-xs font-semibold text-muted';
 
 /**
  * The "Pictures and sounds" section of one namespace (plan B703): each file by a plain name with a

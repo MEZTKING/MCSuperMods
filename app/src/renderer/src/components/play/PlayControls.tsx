@@ -74,7 +74,7 @@ const CHIP_CLASS: Record<PlayChipState, string> = {
 };
 
 const menuItemClass =
-  'flex cursor-pointer flex-col rounded px-2 py-1 text-sm outline-none select-none ' +
+  'flex cursor-pointer flex-col rounded px-2 py-1 text-sm select-none ' +
   'data-[highlighted]:bg-bg data-[highlighted]:text-accent ' +
   'data-[disabled]:cursor-default data-[disabled]:text-muted';
 

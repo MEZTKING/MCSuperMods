@@ -15,8 +15,10 @@
  */
 export const STORE_CARD_WIDTH = 242;
 // The border, the picture box, the words and the actions in the app's 14-pixel rem (their line
-// heights are set by the classes, not the font), as `home-gallery-path` measures it.
-export const STORE_CARD_HEIGHT = 272.25;
+// heights are set by the classes, not the font), as `home-gallery-path` measures it: 286.75 since
+// the type scale and the 32-pixel buttons (B1052, measured on a gallery card of the built app
+// under xvfb; 272.25 before).
+export const STORE_CARD_HEIGHT = 286.75;
 /** The gap between cards (`gap-[12px]` in the rows and grids). */
 export const STORE_CARD_GAP = 12;
 
@@ -32,8 +34,8 @@ export const storePictureClass = 'relative block aspect-[16/10] w-full overflow-
 /** The words and actions under the picture. */
 export const storeBodyClass = 'flex flex-1 flex-col gap-1 px-3 pt-2.5 pb-3';
 
-/** The small group tag above the title. */
-export const storeTagClass = 'font-semibold text-[10px] text-muted uppercase tracking-wider';
+/** The small group tag above the title, in sentence case (ADR 0143 D3). */
+export const storeTagClass = 'font-semibold text-muted text-xs';
 
 /** The title. */
 export const storeTitleClass = 'truncate font-semibold text-sm';
@@ -44,17 +46,11 @@ export const storeSentenceClass = 'line-clamp-2 min-h-[2lh] text-muted text-xs';
 /** The actions row. */
 export const storeActionsClass = 'mt-auto flex flex-wrap gap-1.5 pt-2';
 
-/** The primary action (**Make this**). */
-export const primaryButtonClass =
-  'inline-flex cursor-pointer items-center gap-1.5 rounded border border-accent bg-accent px-2.5 py-1 ' +
-  'font-semibold text-panel text-xs hover:opacity-90 focus-visible:outline-2 ' +
-  'focus-visible:outline-accent focus-visible:outline-offset-2';
-
-/** The secondary action (**See the example**). */
-export const secondaryButtonClass =
-  'inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-panel px-2.5 py-1 ' +
-  'text-xs hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ' +
-  'focus-visible:outline-offset-2';
+/**
+ * The primary action (**Make this**) and the secondary one (**See the example**): the app's own
+ * (`components/ui/Button.tsx`, ADR 0143 D7), kept under these names for the cards.
+ */
+export { primaryButtonClass, secondaryButtonClass } from '../../ui/Button';
 
 /** A row of cards: one sideways-scrolling line that snaps to cards and shows part of the next. */
 export const railClass =

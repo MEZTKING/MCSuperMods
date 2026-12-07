@@ -220,7 +220,7 @@ export default function SideCut({ client, world, view, onChange, carving }: Side
         ) : null}
       </div>
       <div className="flex gap-1">
-        <div className="flex flex-col justify-between text-[10px] text-muted tabular-nums">
+        <div className="flex flex-col justify-between text-xs text-muted tabular-nums">
           <span>{`y ${top}`}</span>
           <span>{`y ${summary.minY}`}</span>
         </div>
