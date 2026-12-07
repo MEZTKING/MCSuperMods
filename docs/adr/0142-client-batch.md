@@ -1,6 +1,6 @@
 # ADR 0142: The client batch: screens of our own, block displays, fluid fog, held items, model variants, particle emitters, the portal overlay and scripts in the eject
 
-Filed as **Proposed** with `docs/PLAN-client.md` (briefs B1000 to B1017, reserves B1018 and B1019) on 2026-12-07 by the orchestrator. **Amended after the spike B1000 (2026-12-07)** from [`docs/reference/spikes/b1000/README.md`](../reference/spikes/b1000/README.md) (CS1 to CS22 answered on 26.3 and 26.4-snapshot-7, facts CF1 to CF31): D2, D4 to D11 and D15, the limits CL3, CL5, CL8 and CL9, the risks, the consequences and the vetoable defaults, each decision with an "Amended after the spike" note, and the section "Amendment after the spike (B1000)" below with every answer and its evidence. No brief of the plan changes a decision here without a further amendment.
+Filed as **Proposed** with the plan `docs/PLAN-client.md` (briefs B1000 to B1017, reserves B1018 and B1019; deleted at the close, its notes folded into "Close (B1017)") on 2026-12-07 by the orchestrator. **Amended after the spike B1000 (2026-12-07)** from [`docs/reference/spikes/b1000/README.md`](../reference/spikes/b1000/README.md) (CS1 to CS22 answered on 26.3 and 26.4-snapshot-7, facts CF1 to CF31): D2, D4 to D11 and D15, the limits CL3, CL5, CL8 and CL9, the risks, the consequences and the vetoable defaults, each decision with an "Amended after the spike" note, and the section "Amendment after the spike (B1000)" below with every answer and its evidence. No brief of the plan changes a decision here without a further amendment. **Accepted with findings at the close B1017 (2026-12-07)**: D10 amended (key binds and the HUD stay out of the eject), each decision's outcome, the limits as found, budgets, parity counts and the questions for the user in "Close (B1017)".
 
 ## Context
 
@@ -190,6 +190,8 @@ The eject (26.3, one-way) stops dropping scripts:
 - Rhino nests by Loom's `include` as in `engine-mod` (confirmed: Rhino 1.9.2 resolved in the hand-made eject).
 - B1013 stays in wave C1, so the seam lands before B1008 (wave C4), whose Script API 1.9 members reach the runtime through it (a new service where a member needs one). This is the one finding that grows a brief; no separate seam brief is made.
 
+**Amended at the close (B1017, 2026-12-07).** Scripts and this batch's features eject on 26.3; **key binds and the HUD do not**. They stay `export.not-in-eject`, with vehicles: the runtime's `controls/`, `hud/`, `client/hud/` and `client/controls/` packages (about 2,000 lines) stand on `EventRunner`, `EventContext`, the payloads, `InputGuard`, the parsers, `LoadReport`, the vehicle dashboard and `ScriptData`, and the eject has no `EventRunner` (its events are generated Java), so key events would need a generated bridge of their own: a later design question, not a copy (B1014b). The key and HUD members of the eject's `ModScriptServices` stay stubs that do nothing. The eject is also stricter than the runtime: generation fails (`export.java-generation-failed`) for a screen id no `msm:screen` defines, for a holder (`layout: none`) with a screen, and for machine `slots` other than one input and one output without a usable screen, where the runtime logs a line and falls back; a double chest with a screen logs the runtime's warning at start. The route is not one bundle but two: `runtime-sources.generated.ts` (B1013: `scripting/` and the seven script Mixins, every Mixin copied as it is, none replaced by the seam) and `runtime-client-sources.generated.ts` (B1014: `CLIENT_SOURCES` and the 26.3 `CLIENT_SEAMS`, copied by the 26.3 generator's `java-project/runtime-copies.ts` byte for byte but for the package, a class map, exact edits and cuts that throw when they stop matching, and `msm_runtime` replaced by the mod id), both written by `tools/sync-runtime-sources` and checked by its `--check`.
+
 ### D11 Versions: facts and seams
 
 - **Plugin API 1.39.0** (additive; every new member `@experimental` until the close): `TargetFacts.client?: ClientFacts` with `screens` (largest size, the slot size 18, the player inventory's size and default place, the bar sources, the most slots), `displays` (the most items, the cost cap from CS9), `fluidFog` (whether the target draws a fluid's own fog: `own` or `none`), `heldItems` (the default aim pose numbers, the item properties a pulled bow reads), `emitters` (the cap), `portalOverlay` (what can be replaced: picture, sound, wobble). Both targets fill it from the spike's measurements; nothing version-specific is written anywhere else. `ExampleProject` and starters need nothing new.
@@ -207,6 +209,8 @@ The eject (26.3, one-way) stops dropping scripts:
 - **Script API 1.9** (additive, "Since runtime" the release that carries it): `Entity.variant` (the variant id or `undefined`) and `Entity.setVariant(id)` (returns whether it took), `Entity.heldItem(hand)` and `setHeldItem(hand, item)` for any mob (players have them already: verify against `script-api-v1.json` and keep one name), `World.playBlockAnimation(pos, name)` (a display model's animation, once), `Container.role(slot)` (`"storage"`, `"input"`, `"fuel"`, `"output"` or `undefined`). The contract `script-api-v1.json` first; `ScriptApiContractTest` fails until the runtime matches.
 - **Rules**: two steps and one condition (Rules becomes 69 triggers, 70 steps, 27 conditions, 17 values): step `set_variant` "Change how the mob looks" (to a variant, or a random one), step `play_block_animation` "Play the block's animation", condition `mob_variant` "The mob looks like". Each lowers to the matching new format action (`set_variant`, `play_block_animation`) on the Fabric jar; `rules.needs-jar` as every Rules step today.
 - **Format actions**: `set_variant { variant?: string }` (random when absent) and `play_block_animation { animation: string, at?: "self" }`.
+
+**Note at the close (B1017).** Held items got no new member: a mob's held items stay `Entity.equipment` and `setEquipment`, which already work on any mob, and `Player.heldItem` is a string property, so an `Entity.heldItem(hand)` method would clash with it ("keep one name"). `Entity.setVariant` takes an optional id, so "Change how the mob looks to a random variant" compiles to a script.
 
 ### D13 Client commands: not made
 
@@ -276,7 +280,7 @@ Each answered **go**, **go with a change** or **no-go**, on 26.3 and 26.4-snapsh
 
 The spike also writes the fact table **CF1** onward (every signature this batch uses, per version) for the amendment, and names every Mixin it recommends with the alternative it rejected.
 
-## Limits (to be confirmed by the spike and the close)
+## Limits (confirmed or changed at the close: "Limits as found")
 
 - **CL1** Screens hold slots, pictures, labels and bars only; no buttons, text fields or sliders (D1).
 - **CL2** At most 54 slots on a screen and four bars; one screen a block.
@@ -289,7 +293,7 @@ The spike also writes the fact table **CF1** onward (every signature this batch 
 - **CL9** Held items need a hand bone. GeckoLib mobs on 26.3 get them through GeckoLib's `ItemInHandGeoLayer` (B1000 CS15: a go).
 - **CL10** The fog is the camera's inside the fluid; fog over a whole dimension stays dimension type data.
 - **CL11** Everything here needs the Fabric mod jar; nothing lowers to vanilla packs but the pictures and lang lines.
-- **CL12** The eject stays 26.3-only and one-way; vehicles stay out of it (reserve B1018).
+- **CL12** The eject stays 26.3-only and one-way; vehicles stay out of it (reserve B1018). Changed at the close: key binds and HUD elements stay out too (D10 as amended).
 
 ## Risks
 
@@ -370,8 +374,127 @@ The fact table CF1 to CF31 stays in the spike's README: the rows that differ bet
 
 Not reachable on a headless machine, added to D15's in-game checks and to the close B1017: the portal's own sound and no vanilla whoosh; 200 displays and emitters at the cap on a real GPU on Windows; GeckoLib held items drawn in a game; the crossbow charge pose.
 
+## Close (B1017)
+
+2026-12-07. The briefs B1000 to B1016 ran with the follow-ups B1009b, B1011b, B1014b and B1020; the reserves B1018 (vehicles in the eject) and B1019 (per-spawn options on project particle types) were not run. `docs/PLAN-client.md` is deleted; what it held that is not above is folded here (its section 1, the checks A1 to A13 at `5820bf8e`, is the Context; its section 3 rules are kept as findings where they shaped the work).
+
+### The briefs as run
+
+| Brief | What it made |
+|---|---|
+| B1000 | The spike (`docs/reference/spikes/b1000/`), folded above |
+| B1001 | The format: `screen.mcdoc` and every new field and component in mcdoc and the conformance corpus, the closed Codecs (`ClientComponents`, `ScreenDefinition`), the scanner's kind `screen`, the empty client packages, the four seam stubs on both versions, the empty client Mixin config |
+| B1002 | Plugin API 1.39.0 `TargetFacts.client` (`ClientFacts`), both targets alike, `packages/targets/all/test/client.test.ts` |
+| B1003 | The menu type `msm_runtime:screen` and `MsmScreenMenu` (`registry/screen/`), `ScreenLayout`, `QuickMoveOrder`, machines with up to four inputs and four outputs, the four recipe shapes (`MachineRecipeFormat.fullMapCodec`) |
+| B1004 | `client/screen/` (`MsmScreen`, `ScreenGeometry`, `ScreenPictures`, `DrawnSlot`, `ScreenClient`), the screen seam on both versions, `fixtures/screen-layout/golden.json` |
+| B1005 | `registry/display/` (`BlockDisplays`, `DisplaySync`, `MsmDisplayBlockEntity`, `DisplayPose`, payload `msm_runtime:block_anim_v1`), `client/blockentity/MsmDisplayRenderer`, the update packet on the storage and machine block entities |
+| B1006 | Hand bones and held items through vanilla's `ItemInHandLayer` and GeckoLib's `ItemInHandGeoLayer`, `MobHeldItems`, the bow in use, `client/mob/AimPose`, variant geometry, animations and scale |
+| B1007 | `client/emitter/`, `client/fog/FogRendererMixin` with `client/fluid/FluidFogTable` and the `FluidFog` seam, `client/portal/` (`PortalClient`, `PortalCurve`) |
+| B1008 | Script API 1.9, the actions `set_variant` and `play_block_animation`, Rules at 69, 70, 27, 17 |
+| B1009, B1009b | Kind `msm:screen` (the 130th), the lowering and validators of every new field, the vanilla packs' needs-jar infos, search words; the AI prompt's words after the format |
+| B1010 | The Screen Studio (`studios/screen/`) with **Run it**, the preview panel's `screen` view |
+| B1011, B1011b | The other live views of D14, `packages/sim/src/client/`, Try it's emitters, variants and fog; the shared screen drawing in the Inventory section's copy and Try it |
+| B1012 | Templates, the flows' "Give it its own screen", the examples "A workshop" and "The archers' camp", MSM's procedural GUI pictures |
+| B1013 | The `ScriptServices` seam, `RuntimeScriptServices`, `ScriptingClosureTest`, scripts in the eject, `tools/sync-runtime-sources` |
+| B1014, B1014b | This batch's features in the eject through the 26.3 generator's `java-project/runtime-copies.ts` |
+| B1015 | `fixtures/sample-client`, `SampleClientParityTest`, `MsmClientBatchClientGameTest`, CI steps |
+| B1016 | e2e `client-batch-path`, guide page `screens-and-displays.md` and lines in ten pages, 22 golden queries, the AI prompt's client lines, plain words, the needs-jar infos in vanilla packs, `transpileScript` in the app's eject |
+| B1020 | The GeckoLib aim pose: the `msm_aim` controller in `registry/GeoControllers` |
+
+What the plan did not change, as it said: the vanilla menus of blocks without `screen`; every existing golden (every new field is optional); the eject's target (26.3 only); the channel's serverbound surface (no new serverbound payload); Paper (none of this runs there; the Paper export refuses jar-only things by name, ADR 0134).
+
+### Each decision's outcome
+
+- **D1** as decided. Cut as decided: client commands (D13), buttons and text fields, energy and tanks, a custom camera, tooltips and vanilla HUD parts. Left out besides: vehicles in the eject (B1018 not run), per-spawn particle options (B1019 not run), and key binds and the HUD in the eject (D10 as amended at the close).
+- **D2** built as amended (B1001, B1003, B1004, B1009, B1010). The menu type lives in `registry/screen/MsmScreens` (`menuType()`, opening data `ScreenOpening`), not in `net/`; the provider is chosen per block, because Fabric refuses an extended provider with a plain menu type and the reverse, so the call sites ask the block entity's `menuProvider()`. The `SlotMaker` form: shared slot classes extend each version's `SlotFactory.VersionedSlot` and are made with `SlotFactory.create(maker, container, index, x, y, role)`. Defaults: 176 by 166, the title at 8, 6, the player's inventory at 8 and 82 above the bottom (vetoable, "For the user"). Measured on live vanilla menus: the furnace's inventory at 8, 84 and hotbar at 8, 142; a three-row chest's at 8, 85 and 8, 143 (its background is 168 high, so 83 above the bottom). A bar is `ceil(size × value / max)`, at most `size`, 0 for no value or no maximum, so any work shows a pixel (`progress` reads data value 2 of 3, `fuel` 0 of 1). A machine slot's role must be its index's role; a container of layout `none` with a screen is a runtime error and a double chest with a screen a warning (the vanilla menu opens). A shift-click from a storage slot fills the hotbar from its end, as a chest's does. On a client without the definition the menu shows a row of storage slots and a warning. `ScreenDraw.text` draws opaque without a shadow; `blit` takes the full texture id. `ScreenDefinition`'s class-initialisation cycle (nested Codecs reading the outer place) was fixed by a holder class (B1004). The runtime's `ScreenLayoutGoldenTest` writes `fixtures/screen-layout/golden.json` (`UPDATE_GOLDENS=1`) and the Screen Studio's `screen-layout.test.ts` reads it, positions and bar cuts both, so the two drawings cannot drift.
+- **D3** built (B1003). The cooking lookup (vanilla furnace recipes) matches only when exactly one input is filled; a machine without `slots` keeps the furnace's numbering (a redstone or always-on machine's output stays at index 2); a byproduct with no room is lost (CL4, vetoable).
+- **D4** built (B1005) with one change: the payload `msm_runtime:block_anim_v1` carries the animation's **name**, not its index, because a dedicated server never reads the client's animation files and a script may name any animation of the file. `idle` plays only while no other state animation plays (the runtime, the sim and the Studio; the mcdoc reads "Looped while no other state animation plays." since B1011b). The client copy of a container or machine holds the shown slots only. A display-only block with `msm:weathering` keeps its weathering and shows nothing, with a warning. The default item scale is 0.5. Cost: 200 spinning displays in view cost nothing measurable on llvmpipe at the frame cap (33 to 35 ms frames on both versions), so the warning at `warnItemsInView` 200 stays a warning.
+- **D5** built as amended (B1007): `FogRendererMixin`, the only client Mixin, its config `msm_runtime.client.mixins.json` (`environment: client`); `MsmFogClientGameTest` fails with the config entry removed and `MsmClientMixinServerGameTest` finds the config absent on a dedicated server. Own fog on both versions, no info line.
+- **D6** built (B1006, B1020). A hand bone stands for a vanilla arm (its pivot is the shoulder and vanilla's layer offsets put the item at the arm's end, as a skeleton holds its bow); GeckoLib's own layer draws at the bone, so the same model holds its item a little differently under the two renderers. The bow use is a goal subclass in `MobRanged` (the shared ranged goal is untouched). The fixed pose is `client/mob/AimPose.right/left(pitch, yaw)`; an `aim` clip replaces it. GeckoLib mobs aim on 26.3 through the `msm_aim` controller in `registry/GeoControllers` (B1020), which loops `aim` when the file has it and otherwise puts `AimPose` on the hand bones (`hands`, else GeckoLib's default `RightHandItem` and `LeftHandItem`). `drop_chance` follows vanilla: equipment drops only from a player's kill unless the chance is above 1; the default is 0.085. The item property ids are `minecraft:using_item`, `minecraft:use_duration` and `minecraft:crossbow/pull` (not `crossbow_pull`).
+- **D7** built (B1006). The variant's scale is a `minecraft:scale` modifier `msm_runtime:variant_scale`, `ADD_MULTIPLIED_TOTAL` of scale − 1 (not the spike's `ADD_VALUE` probe), so it multiplies with any other scale modifier. A variant's `geometry` resolves as `msm:animated_model.model` does (`ns:entity/x` to `ns:geckolib/models/entity/x.geo.json`).
+- **D8** built (B1007). Rates are deterministic (`floor((t + 1) r) - floor(t r)`); bone anchors use the rest pose, not the animated one; one cap of 250 a tick over every source.
+- **D9** built as amended (B1007). The overlay's maximum is **1**, not 0.8, measured against vanilla's nether portal by `MsmPortalOverlayClientGameTest`; the orchestrator set `client.portalOverlay.curve.max` to 1 on both targets. The overlay's alpha is linear in intensity over the maximum. The sound is an in-game check.
+- **D10** as amended at the close (above): scripts and every feature of D2 to D9 eject on 26.3; key binds, the HUD and vehicles do not.
+- **D11** built (B1002, B1014b). Plugin API 1.39.0 carries `TargetFacts.client` and, within the same version, `JavaProjectInput.screens?` (both `@experimental`). Exactly four version seams and one client Mixin; no access widener.
+- **D12** built (B1008) with the note above: Script API 1.9 "Since runtime 1.5.24" (`Entity.variant`, `Entity.setVariant(id?)`, `World.playBlockAnimation(pos, name)`, `Container.role(slot)`); Rules 69 triggers, 70 steps, 27 conditions, 17 values; 29 Rules problem codes. The variant and display checks (`rules.unknown-variant`, `rules.no-display-model`) look at the trigger's own project mob or block only.
+- **D13** as decided; the guide's sentence is in `commands-and-tabs.md` (B1016).
+- **D14** built (B1010, B1011, B1011b). `docs/LIVE-VIEW-AUDIT.md`: 130 kinds, has one 121, needs one 0, exempt 9, and the batch's components in "Surfaces that are not kinds". The new sections (What it shows, Under the surface, Overlay, Held items, Particles, Particles in the hand, Trail) stay off `plain.ts`'s common lists: they work only in the Fabric mod jar, and each has its one-line why (B1016).
+- **D15** built (B1015 and every Gradle brief): JUnit `ClientBatchFormatTest`, `ScreenLayoutTest`, `ScreenLayoutGoldenTest`, `QuickMoveOrderTest`, `MachineMatchingTest`, `ScreenGeometryTest`, `DisplayPoseTest`, `AimPoseTest`, `EmitterMathTest`, `FluidFogTableTest`, `PortalCurveTest`, `ScriptingClosureTest`; server GameTests `MsmScreenGameTest`, `MsmMachine2GameTest`, `MsmDisplayGameTest`, `MsmHeldItemsGameTest`, `MsmVariantModelGameTest`, `MsmScriptApi19GameTest`, `MsmClientMixinServerGameTest`; client GameTests `MsmScreenClientGameTest`, `MsmDisplayClientGameTest`, `MsmMobClientBatchClientGameTest`, `MsmEmitterClientGameTest`, `MsmFogClientGameTest`, `MsmPortalOverlayClientGameTest`, `MsmClientBatchClientGameTest` (the Mixin config by reflection, frames per 100 ticks on an empty pad and with 200 spinning pedestals, an aiming archer and ten emitters, the cap, the 200 client copies, a shift-click on an own screen's output); parity `SampleClientParityTest`.
+- **D16** within the stop lines (below), with no room to spare at first paint.
+
+### Limits as found
+
+- **CL1, CL2, CL3, CL5, CL6, CL7, CL10, CL11** confirmed as written.
+- **CL4** confirmed; still vetoable ("For the user").
+- **CL8** confirmed: 250 emitter particles a tick a client, on both versions.
+- **CL9** confirmed, and the GeckoLib aim pose with it (B1020).
+- **CL12** changed: the eject stays 26.3-only and one-way, and **vehicles, key binds and HUD elements** stay out of it (D10 as amended); the eject refuses at generation what the runtime only logs (an unknown screen id, a holder with a screen, odd machine slots without a screen).
+- Found besides:
+  - **CL13** A mob made by `/summon` with NBT skips `finalizeSpawn`, so it gets no `msm:held_items` (vanilla's own rule for spawn equipment).
+  - **CL14** Try it names held items on the mob's plate rather than drawing them at the hand, draws no thrown trail and no displays (they are in the simulation, `displaysIn`, not drawn), anchors a mob's emitters at the top of its hitbox, and keeps angry, in-water and burning emitters quiet; its screen is the shared drawing of the Screen Studio.
+  - **CL15** A display-only block with `msm:weathering` shows nothing (warned).
+  - **CL16** In the eject, an item's **On use on a block** gives a script no block, and a command's event belongs to the mod id (B1013); key, HUD and vehicle calls from a script do nothing there.
+  - **CL17** On a client without the screen's definition, a block of more than three rows gets fallback rows that overlap the player's inventory (B1003's menu; a follow-up).
+
+### Budgets and counts
+
+- **First paint 5,764,575 bytes** of the 5,767,168 stop line (5.5 MB), 2,593 under it: the needs-jar wiring cost about 1,460 bytes, so the plain words of the whole client side (this batch's and the vehicles', keys' and HUD's) moved into the lazy chunk `session/plain-problems-client.ts`. Anything after this batch must be lazy or win room back first. **Renderer 21,309,615 bytes** (stop line 20.8 MB, 21,810,380 bytes). `app.asar` 31,355,949 bytes measured by B1010 from a `dist:dir` (stop line 31 MB); rechecked from an empty `app/out` at the release.
+- AI prompt 110,064 of 110,300 characters (no ADR 0125 D7 line needed). Search: 22 golden queries for the batch, first hit 97.7 % of 434 on mc-26.4, top three 99.5 %.
+- Library: 326 templates (blocks-items 116, entities 35), 312 examples, 99 starters. 130 kinds; plugin API 1.39.0; Script API 1.9; Rules 69, 70, 27, 17.
+- **Server GameTests: 914 per variant** (26.3, 26.4, `-PwithoutGeckolib`); **client GameTests on both versions** in CI.
+- **Parity:** sample client **15 of 15** on both content jars, and on the 26.3 ejected jar expected in CI (`SAMPLE_CLIENT_EJECT` on); the ejected sample script **15 of 15**; the ejected sample mobs and commands **31 of 31** (the whole `sample_mobs_and_commands_*` filter, without `--extra geckolib.jar`); ejected sample machines 19, portals 13, creatures 12 with no runtime. The script tests of sample particles (12), rules (8) and vanilla blocks (29) pass on their ejected jars too (B1013); CI runs them on the content jars.
+
+### Notes and follow-ups (from the briefs)
+
+- The client GameTests need `SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24"` (plain `xvfb-run -a` hangs on GLX). Fabric's client GameTest input sends clicks with no modifiers; on both versions the left button is 1 and shift is modifier 3 (`InputConstants`), so a shift-click test hands the click to the screen at the drawn place. On 26.4 the slot widgets answer the pointer only when the last input was the mouse, and the first move after a screen opens only sets the anchor: a client GameTest that clicks an own screen's slot moves the mouse twice first (the test's input, not a runtime bug).
+- Clean room as the plan required: behaviour by observation (GameTests, screenshots), pixel counts of the project's own colours in the tests, no committed screenshot showing Mojang textures, MSM's own GUI pictures in the samples.
+- `packages/schemas/mcdoc/msm/symbols.json` passed 1 MiB, so Biome's `files.maxSize` is 2 MiB.
+- `loader/NotYetApplied` has no entry left; it stays as the seam for a later batch's fields (B1017 tidied its javadoc and `ScreenDefinition`'s).
+- The screens' GUI pictures are procedural MSM drawings in `packages/plugins/library/src/assets/gui.ts`, an exception to ADR 0141 recorded there, with the Blockloom wishlist entry U29. Template screens name vanilla's pictures by id (templates carry no assets), so the crusher's second output has no frame on the furnace picture.
+- `JavaProjectInput.scripts?` belongs in a later plugin API version (the generator reads an undeclared `scripts` field today).
+- Follow-ups: a runtime load warning for an unknown screen id (the eject already refuses one); validators mirroring the runtime's screen errors (a container of layout `none` with a screen, slots other than one input and one output without a usable screen, a double chest naming a screen); the fallback rows of CL17; a `still` prop on `ScreenDrawing` so copies show no pointer cursor on items; Try it drawing held items at the hand, trails and displays (CL14); the conformance example `mymod:golem_big` does not follow the variant geometry form; `--extra geckolib.jar` is probably redundant on the other ejected CI steps; `components/ClientComponents`' class javadoc still says the runtime does nothing with the fields (it is copied byte for byte into the eject, so changing it moves the eject goldens); a generated key and HUD bridge if they are to eject.
+
+### In-game checks (for the user)
+
+Written step by step in `fixtures/sample-client/README.md`: each screen with shift-clicks; the two-input machine and its byproduct; a pedestal seen by a second player on a dedicated server; a lid opening; the fog under the fluid on both versions; the archer drawing its bow; three variants side by side; a wand in first and third person; a thrown item's trail; standing in the portal; an ejected copy built and played with its scripts (its key bind and HUD line are not in the eject). Four a headless machine cannot reach:
+
+- **The portal's own sound:** a portal with an object `overlay` plays only its own sound and no vanilla whoosh; one with `overlay: true` still plays vanilla's.
+- **200 displays and emitters on a real GPU** (Windows): frame time with and without the room of 200 pedestals with items, and beside a crowd of emitting mobs at the cap of 250 a tick.
+- **GeckoLib held items in game** (26.3): the GeckoLib mob holds its items at its hand bones in first and third person views of it.
+- **The crossbow charge pose:** the crossbow archer with no `aim` animation looks right while charging (the bow's pose).
+
+A mob summoned with NBT holds nothing (CL13): spawn it with its egg or naturally.
+
+### For the user
+
+Vetoable defaults (work went ahead on the standing word "take the recommended options"):
+
+1. Screens as a kind of their own, `msm:screen` (D2).
+2. Vanilla menus kept when a block names no screen (D2).
+3. No buttons, text fields or sliders on screens; a dialog does that (D1, CL1).
+4. Up to four inputs and four outputs a machine (D3).
+5. A byproduct that does not fit is lost; the main result stalls the machine (D3, CL4).
+6. The component name `msm:display` and the section name **What it shows** (D4).
+7. The display warning at 200 shown items in view, not a hard limit (D4).
+8. A fluid's own fog the same on both versions, by one client Mixin (D5).
+9. The fixed aim pose (vanilla's bow-and-arrow arms) when a mob has no `aim` animation, crossbows included (D6).
+10. Variants change size through the `minecraft:scale` attribute (D7).
+11. Emitters on the client only, at most 250 particles a tick (D8; the spike halved 500).
+12. A portal's own overlay as an object on `travel.overlay` (D9).
+13. Copying the runtime's own code into the eject rather than translating scripts into Java (D10).
+14. Vehicles, key binds and HUD elements left out of the eject for now (D1, D10).
+15. Client commands not made (D13).
+16. The defaults B1001 chose: a screen 176 by 166 with its title at 8, 6 and the player's inventory 8 from the left and 82 above the bottom; a shown item at scale 0.5; a held item's drop chance 0.085 (vanilla's).
+
+Questions only the user can answer:
+
+1. Should a byproduct that does not fit be lost (as decided) or stall the machine?
+2. Is the fixed aim pose right for mobs whose model has no `aim` animation, or should the Mob Studio insist on one?
+3. Is a warning in **What it shows** at 200 shown items in view enough, or should a display have a hard limit? (The spike answered the original question: a fluid's own fog works the same on both versions.)
+4. Vehicles in the eject (reserve B1018): wanted? And key binds and the HUD in the eject, which need a generated bridge of their own: wanted?
+
 ## Status
 
-**Proposed** (2026-12-07, the orchestrator). Amended after the spike B1000 (2026-12-07); the close B1017 accepts it with findings.
+**Accepted with findings** (2026-12-07, close B1017). Filed as Proposed and amended after the spike B1000 on the same day; D10 amended at the close; the findings are in "Close (B1017)". Unreleased at the close, awaiting the user's in-game checks and answers ("For the user").
 
-**Vetoable defaults** to put to the user: screens as a kind of their own (D2); vanilla menus kept when no screen is set (D2); no buttons or text fields on screens (D1, CL1); up to four inputs and four outputs (D3); a byproduct that does not fit is lost (D3, CL4); the component name `msm:display` and the section name **What it shows** (D4); the display warning at 200 shown items in view, not a limit (D4); fog the same on both versions, by one client Mixin (D5); the fixed aim pose when no `aim` animation exists, crossbows included (D6); variants change size through the `minecraft:scale` attribute (D7); emitters on the client only, with a cap of 250 a tick (D8; the spike halved 500); the portal overlay as an object on `travel.overlay` (D9); copying the runtime's sources into the eject rather than translating scripts (D10); vehicles left out of the eject for now (D1, reserve B1018); client commands not made (D13).
+**Vetoable defaults** (also listed under "For the user"): screens as a kind of their own (D2); vanilla menus kept when no screen is set (D2); no buttons or text fields on screens (D1, CL1); up to four inputs and four outputs (D3); a byproduct that does not fit is lost (D3, CL4); the component name `msm:display` and the section name **What it shows** (D4); the display warning at 200 shown items in view, not a limit (D4); fog the same on both versions, by one client Mixin (D5); the fixed aim pose when no `aim` animation exists, crossbows included (D6); variants change size through the `minecraft:scale` attribute (D7); emitters on the client only, with a cap of 250 a tick (D8; the spike halved 500); the portal overlay as an object on `travel.overlay` (D9); copying the runtime's sources into the eject rather than translating scripts (D10); vehicles left out of the eject for now (D1, reserve B1018); client commands not made (D13).

@@ -37,9 +37,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Behaviour parity of the vanilla blocks sample's scripts (B462b), on content jars only: the Script API 1.6 script
+ * Behaviour parity of the vanilla blocks sample's scripts (B462b): the Script API 1.6 script
  * {@code msm_sample_vanilla_blocks:script_api_1_6} (B455) and the rules of {@code vanilla_blocks_rules} that need a
- * script (B458) are not part of the Java project eject (ADR 0033, ADR 0096 D6), so this class has its own name and
+ * script (B458) were not part of the Java project eject (ADR 0033, ADR 0096 D6) until ADR 0142 D10 (B1013), so this class has its own name and
  * filter ({@code --gametest-filter msm_parity_tests:sample_vanilla_blocks_script_*}), which the ejected run's {@code
  * sample_vanilla_blocks_parity_test_*} does not match. The plain rule on {@code /greet} (a cookie) is ejected and is
  * checked in {@link SampleVanillaBlocksParityTest}.

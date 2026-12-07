@@ -1,6 +1,6 @@
 # B1000 spike: what the client APIs allow, on both targets
 
-Answers CS1 to CS22 of draft [ADR 0142](../../../adr/0142-client-batch.md) for `docs/PLAN-client.md` (brief B1000), measured on 2026-12-07 on this cloud machine (4 cores, 15 GB shared with other workers, no GPU: Mesa llvmpipe under Xvfb) for the targets 26.3 and 26.4-snapshot-7. Nothing here is built, linted or shipped; no real build names `spike-src/`.
+Answers CS1 to CS22 of draft [ADR 0142](../../../adr/0142-client-batch.md) for the client batch's plan (`docs/PLAN-client.md`, brief B1000; the plan was deleted at the close B1017 and folded into the ADR), measured on 2026-12-07 on this cloud machine (4 cores, 15 GB shared with other workers, no GPU: Mesa llvmpipe under Xvfb) for the targets 26.3 and 26.4-snapshot-7. Nothing here is built, linted or shipped; no real build names `spike-src/`.
 
 Clean room: vanilla behaviour was learned by observation (server and client GameTests that call vanilla and record what it does) and signatures by `javap` over the Loom-cached merged jars and the Fabric API module jars. No Mojang source was read or copied (`javap -c` was used only to list which methods and type checks a few methods make, trimmed to those lines: `results/evidence/item-use-*.txt`); `results/` holds signatures, numbers and logs, no Mojang file. Screenshots were taken of every visual check but are **not committed** (they show Mojang textures); each is described below by its mean colour or a pixel count measured in the GameTest itself.
 

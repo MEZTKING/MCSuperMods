@@ -39,7 +39,7 @@ import org.joml.Vector3f;
  * ServerPlayerGameMode.useItem}, the player's own tick), commands ({@code /particle}, {@code /function}), the effect's
  * vanilla {@code createParticleOptions} and synced entity data, and the particle packets a real player receives
  * ({@link ParityEars#particles}). Run with {@code --gametest-filter msm_parity_tests:sample_particles_parity_test_*}
- * on content and ejected jars; the script's test is {@link SampleParticlesScriptParityTest} (content jars only).
+ * on content and ejected jars; the script's test is {@link SampleParticlesScriptParityTest} (CI: content jars only).
  *
  * <ul>
  *   <li>Particles {@code spark}, {@code petal} and {@code bubble} ({@code always_show}, so its type overrides the

@@ -174,6 +174,10 @@ As planned, surveyed at commit `11128730` by grepping the art module's exports (
 
 As built, the "After ADR 0141" column holds but for B945's matches: the storage block draws (gem and metal), the copper stages do not (F1, D4).
 
+## Exception: the screen pictures (B1012, recorded at the client batch's close B1017, 2026-12-07)
+
+[ADR 0142](0142-client-batch.md) D2 gives containers and machines screens of their own (`msm:screen`), and Blockloom draws no screen pictures. So the library draws the screens' GUI pictures itself, procedurally, in `packages/plugins/library/src/assets/gui.ts` (B1012): `screenBackgroundPng` (a grey panel with a raised edge, sunken slot frames, a big frame for a machine's main output, the player's inventory and hotbar frames, the empty outlines of the arrow and the flame, on a 256 by 256 picture with the rest transparent), `progressArrowPng` (24 by 17) and `fuelFlamePng` (14 by 14), the full bars the runtime cuts. This is an exception to D1's "no new drawing in MSM's code", limited to that file and to these flat shapes in flat shades (as D2's placeholders are): they are drawn from that description, never from a Mojang picture, and a user replaces them in the Screen Studio. They are not a picture slot (no recipe id, no **Draw**). When Blockloom can draw screen panels and bars (wishlist [U29](../reference/blockloom-upstream.md#u29-screen-panels-slot-frames-and-bars)), the library takes them from the core and this exception ends.
+
 ## Status
 
 Proposed (2026-12-06, the orchestrator, on the user's choice of the same day: "Remove your style, only use Blockloom's"). **Accepted with findings at the picture quality batch's close (B949, 2026-12-06)**: D1 to D11 are built as the findings say; D4's copper stages were not mapped (the report refused them). In 1.5.22 (being released from commit `13c55706`); awaiting the user's look at the plainer flows and examples (F2).

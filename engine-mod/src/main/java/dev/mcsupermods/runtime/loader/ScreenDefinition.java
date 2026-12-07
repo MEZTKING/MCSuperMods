@@ -27,7 +27,8 @@ import net.minecraft.resources.Identifier;
  * corner. Closed throughout: an unknown key, a value out of range or an unknown role, bar source or direction is an
  * error and the screen is not registered. Pure: no registry is touched, so JUnit runs it over the conformance corpus.
  *
- * <p>B1001 parses and keeps screens ({@link #loaded}); nothing opens one yet (B1003, B1004 do).
+ * <p>The scanner keeps the loaded screens ({@link #loaded}); {@code registry.screen.MsmScreenMenu} opens them on the
+ * server and {@code client.screen.MsmScreen} draws them.
  *
  * @param size the background's size; default 176 by 166 (a chest's)
  * @param background the background picture, {@code ns:gui/container/x} for {@code assets/ns/textures/gui/container/x.png}

@@ -231,3 +231,12 @@ MSM now draws 100 of its 101 picture slots with the core. What is left, and what
 - **What:** MSM's `lucky_block` slot (16 by 16, a mark `question` or `star` on a block face in two colours) is the only slot left a placeholder.
 - **Asked:** a face variant with a centred mark in the accent colour.
 - **Status:** open.
+
+## From the client batch (B1012, recorded at B1017, 2026-12-07)
+
+### U29 Screen panels, slot frames and bars
+
+- **What:** screens of a project's own (`msm:screen`, [ADR 0142](../adr/0142-client-batch.md) D2) need a background and the bars a machine fills: a panel with a raised edge, sunken 18 by 18 slot frames (a 24 by 24 frame for a machine's main output), the player's inventory and hotbar frames, the empty outline of a progress arrow and a fuel flame, and the two full bars (an arrow 24 by 17, a flame 14 by 14), at vanilla's 256 by 256 screen picture size with the screen in its top left corner. The core draws none of these, so MSM draws flat procedural stand-ins in `packages/plugins/library/src/assets/gui.ts` (an exception to ADR 0141, recorded there).
+- **Asked:** a `gui` kind (or panel, frame and bar materials) taking a size, the slot and bar places and a theme colour, drawing the panel, frames and bar outlines in the core's style, and the full bars in a fill colour; golden cases for a chest-like and a furnace-like screen.
+- **MSM side:** `screenBackgroundPng(spec)`, `progressArrowPng()` and `fuelFlamePng()` would call the core with the same spec; the Screen Studio's **Draw** would then offer it.
+- **Status:** open.

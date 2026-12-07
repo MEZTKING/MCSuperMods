@@ -80,7 +80,7 @@ The actions (the action list shows each by its name with its id in brackets, for
 | `launch` | Pushes the player (or with **Target** `other` the other entity) so it flies smoothly, like a slime block or a wind charge: **Strength** in blocks per tick (1 is a strong dash, up to 10) where they look, flat along the ground (`horizontal`) or straight `up`, plus an **Extra upward push**. In Raw JSON, `"add": true` adds to their current motion instead of replacing it. Add a slow falling `apply_effect` to soften the landing. Needs the runtime of MCSuperMods 1.4.0 or later. |
 | `damage` (**Hurt**) | Hurts the player (or with **Target** `other` the other entity) by **Amount (half hearts)** of magic damage, which armour does not reduce. Needs the runtime of MCSuperMods 1.4.0 or later. |
 | `heal` (**Heal**) | Heals the player (or with **Target** `other` the other entity) by **Amount (half hearts)**. Needs the runtime of MCSuperMods 1.4.0 or later. |
-| `run_script` | Calls a handler that one of the project's scripts defines with `msm.actions.define`; pick it in the handler list or type its id. See [Scripting](scripting.md#run_script-from-the-events-editor). Scripts are not part of the Java project export. |
+| `run_script` | Calls a handler that one of the project's scripts defines with `msm.actions.define`; pick it in the handler list or type its id. See [Scripting](scripting.md#run_script-from-the-events-editor). The Java project export carries the scripts and their `run_script` actions. |
 
 **Problems** reports an event a trigger or `trigger_event` names but the element does not have (removing an event leaves its uses in place, so this is how you find them), and events that trigger each other in a loop. Both are errors.
 

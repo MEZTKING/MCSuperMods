@@ -42,8 +42,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Behaviour parity over {@code fixtures/sample-script} (namespace {@code msm_sample_script}), against vanilla and
- * Fabric API only. Scripts are not part of the Java project eject (ADR 0033), so this class runs on content jars
- * only (ADR 0058 D4): it checks what the scripts do in the world, not how.
+ * Fabric API only. It checks what the scripts do in the world, not how (ADR 0058 D4), so it runs unchanged on the
+ * content jars and on the 26.3 ejected jar, which carries the scripts with a copy of the runtime's script engine since
+ * ADR 0142 D10 (B1013; CI runs both).
  *
  * <ul>
  *   <li>{@code on_entity_interact}: a main-hand use of an entity runs {@code Entity.runCommand("tag @s add

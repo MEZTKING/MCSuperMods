@@ -25,9 +25,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Behaviour parity of the script {@code msm_sample_mobs:mob_notes} in {@code fixtures/sample-mobs-and-commands} (Script
- * API 1.7, ADR 0111 D3 to D6; B541), on content jars only: scripts are not part of the Java project eject (ADR 0033)
- * and neither are the Mixin events of ADR 0111 D3 (limit N23), so this class has its own name, which the ejected run's
- * filter {@code sample_mobs_and_commands_parity_test_*} does not match. Black box: a {@link ParityEars} player picks
+ * API 1.7, ADR 0111 D3 to D6; B541). Scripts and the Mixin events of ADR 0111 D3 were not part of the Java project eject
+ * (ADR 0033, limit N23) until ADR 0142 D10 (B1013), so this class has its own name; CI's ejected run now uses the
+ * whole filter {@code sample_mobs_and_commands_*}, which runs it on the ejected jar too. Black box: a {@link ParityEars} player picks
  * up, eats, crafts through a crafting table's menu, is granted an advancement and types {@code /tally}; the lines the
  * script sends it are read from its chat packets (each line goes to the event's own player, so other tests' players
  * never show up here).

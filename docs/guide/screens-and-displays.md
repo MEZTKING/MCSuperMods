@@ -95,7 +95,7 @@ They also show in plain words in **Things to fix**.
 - **A block shows its items and its model only.** No text, maps or mobs on a block.
 - **Models on blocks move as mobs' built-in models do**: plain numbers and straight or smooth keyframes; no Molang and no other easings ([Mob behaviours](mob-behaviours.md#choose-how-the-mob-is-drawn)).
 - **Everything here needs the Fabric mod jar.** Only the pictures and words go into the vanilla resource pack.
-- **The Java project export** carries what blocks show; screens of your own and machines with more slots wait for a later update of the export ([Eject to a Java project](eject.md#what-is-not-included)).
+- **The Java project export** (Minecraft 26.3) carries screens of your own, machines with more slots and what blocks show. It is stricter than the game: a block naming a screen the project does not have, a holder with a screen, or a machine with more than one input or output and no screen stops the export ([Eject to a Java project](eject.md#what-it-covers)).
 - **Fixed at start-up.** A new screen, or a block that starts opening one, needs a game restart; **Play** restarts it for you.
 
 ## In the game

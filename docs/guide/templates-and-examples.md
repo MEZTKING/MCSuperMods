@@ -534,7 +534,7 @@ The model templates put `entity/` in front of the name you type.
 
 #### Scripts
 
-Scripts (`msm:script`) are TypeScript that the `msm_runtime` mod runs in the game, so they too exist only in the **Fabric mod jar** export; the Java project export leaves them out (see [Scripting](scripting.md)). The templates use only vanilla ids: change the block, item and entity ids to your own.
+Scripts (`msm:script`) are TypeScript that the `msm_runtime` mod runs in the game, so of the mod exports they are in the **Fabric mod jar**, and the Java project export carries them with a copy of the script engine (see [Scripting](scripting.md)); the vanilla packs leave them out. The templates use only vanilla ids: change the block, item and entity ids to your own.
 
 | Template | id | Kind | Notes |
 |---|---|---|---|
@@ -554,7 +554,7 @@ Scripts (`msm:script`) are TypeScript that the `msm_runtime` mod runs in the gam
 | Timed statistic | `msm_stat_time` | `msm:stat` | A time counted for each player in ticks (20 a second) and shown in the Statistics screen as seconds, minutes, hours or days. Add 20 to it every second the player spends somewhere. Category **Statistics**. |
 #### Rules
 
-Rule books (`msm:rules`) give things behaviour with no code (see [Rules](rules.md)). They become events and scripts that the `msm_runtime` mod runs, so they work only in the **Fabric mod jar** export; rules with logic are not in the Java project export. The templates use only vanilla things: change the block, item or mob to your own.
+Rule books (`msm:rules`) give things behaviour with no code (see [Rules](rules.md)). They become events and scripts that the `msm_runtime` mod runs, so they work in the **Fabric mod jar** export and in the Java project export (rules with logic go in as their scripts), not in vanilla packs. The templates use only vanilla things: change the block, item or mob to your own.
 
 | Template | id | Kind | Notes |
 |---|---|---|---|
@@ -687,7 +687,7 @@ Five starters need a word of explanation (and every starter with mod content nee
 
 - **Custom ore needs the Fabric mod jar.** Its ore, ruby and Block of Ruby are new blocks and items (`msm:block`, `msm:item`), which a resource or data pack cannot add. Export the **Fabric mod jar** and install it with Fabric Loader and Fabric API; the jar carries the `msm_runtime` mod inside unless you choose a separate runtime. The resource and data pack exports still work but hold only the models, textures, names, loot tables, tags, recipes and advancements, which do nothing without the blocks and items. Nothing in the `minecraft` namespace is changed: emerald ore stays emerald ore.
 - **Custom mob and the other mob starters need the Fabric mod jar.** The Ruby Golem is a new mob (`msm:entity`), drawn from its model (`msm:geo_model`) and animations (`msm:animation`) by GeckoLib on 26.3 or by the runtime's built-in renderer on the 26.4 snapshot (all mob starters offer both versions). Export the **Fabric mod jar**: it nests `msm_runtime` and, for GeckoLib mobs, GeckoLib, which MCSuperMods downloads once (see [Entities and models](entities-and-models.md#export-the-mod-jar-and-the-renderer)). Replace the placeholder skin by importing a Blockbench model of your own and choosing it in the Entity Studio.
-- **Scripted ore needs the Fabric mod jar too.** Its scripts (`msm:script`) run inside the game through `msm_runtime`, so they work only in the Fabric mod jar; the Java project export leaves them out. The Block of Ruby's step event calls the `guard` handler of a script through a `run_script` action (see [Scripting](scripting.md)).
+- **Scripted ore needs the Fabric mod jar too.** Its scripts (`msm:script`) run inside the game through `msm_runtime`, so they work in the Fabric mod jar and in the Java project export, not in vanilla packs. The Block of Ruby's step event calls the `guard` handler of a script through a `run_script` action (see [Scripting](scripting.md)).
 - **The music disc plays a vanilla track.** MCSuperMods bundles no audio, so the sound event points at the game's own `records/cat` file. The disc itself is the vanilla `music_disc_13` item carrying the new song and a name, drawn with the starter's own disc model; the `give_disc` function gives it to you (`/function <namespace>:give_disc`), because a pack cannot add a new item to the creative inventory.
 - **A custom biome needs its own World Type.** A data pack cannot add a biome to the normal overworld, so the Custom biome starters add a World Type that lists the new biome. Choose it when creating a new world; existing worlds keep their biomes, although the hamlets of the jigsaw starters do appear in new chunks of an existing world.
 

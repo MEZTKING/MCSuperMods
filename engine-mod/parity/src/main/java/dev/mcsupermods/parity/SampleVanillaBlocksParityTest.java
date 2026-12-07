@@ -60,7 +60,7 @@ import net.minecraft.world.phys.Vec3;
  * vanilla and Fabric API only, so the same tests run against the content jar (the runtime's classes, B445 to B454) and
  * the ejected jar (the generated ones, B457). Run with {@code --gametest-filter msm_parity_tests:sample_vanilla_blocks_parity_test_*}
  * (or {@code sample_vanilla_blocks_*} on a content jar, which also runs {@link SampleVanillaBlocksScriptParityTest}: the
- * sample's Script API 1.6 script and its rules that need a script are not ejected, B462b).
+ * sample's Script API 1.6 script and its rules that need a script, B462b; ejected too since ADR 0142 D10, B1013).
  *
  * <p>Black box, as {@code SampleVehiclesParityTest} (B426): states are set and tested with {@code setblock} and
  * {@code execute if block} (their names are the format's), light with {@code getLightEmission}, loot with

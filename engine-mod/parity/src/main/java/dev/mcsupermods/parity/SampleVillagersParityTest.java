@@ -70,8 +70,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Behaviour parity over {@code fixtures/sample-villagers-and-fluids} (namespace {@code msm_sample_villagers}, ADRs 0098
- * to 0100), on content jars only: traders, professions, mob storage, shoulder pets and fluids are not part of the Java
- * project eject (B478 warns and strips them), so the filter is {@code msm_parity_tests:sample_villagers_*}. Black-box
+ * to 0100), on the content jars and, since the 26.3 eject writes traders, professions, mob storage, shoulder pets and
+ * fluids (ADR 0112 D3, B537 and eject 2c), on the ejected jar too; the filter is {@code msm_parity_tests:sample_villagers_*}. Black-box
  * through vanilla and Fabric API alone (ADR 0033 D5): the registries, a real {@link ServerPlayer} ({@link ParityEars})
  * using mobs, items and blocks as the network handler does, vanilla's {@link Merchant} and {@link MerchantMenu}, the
  * mobs' saved data ({@code Offers}, {@code Xp}, {@code TraderLevel}, {@code RestockHalfDay}; {@code StorageItems},

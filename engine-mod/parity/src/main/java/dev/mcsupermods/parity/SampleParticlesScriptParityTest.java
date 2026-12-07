@@ -26,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Behaviour parity of the sample particles' script ({@code msm_sample_particles:particles}, Script API 1.3,
- * {@code World.spawnParticle}), on content jars only: scripts are not part of the Java project eject (ADR 0033), so this
- * class has its own name and filter ({@code --gametest-filter msm_parity_tests:sample_particles_script_*}), which the
+ * {@code World.spawnParticle}). Scripts were not part of the Java project eject (ADR 0033) until ADR 0142 D10 (B1013), so
+ * this class has its own name and filter ({@code --gametest-filter msm_parity_tests:sample_particles_script_*}), which the
  * ejected run's {@code sample_particles_parity_test_*} does not match. Black-box like {@link SampleParticlesParityTest}:
  * a real player's use of the block ({@code ServerPlayerGameMode.useItemOn}) and the particle packets it receives.
  */

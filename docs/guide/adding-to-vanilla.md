@@ -129,7 +129,7 @@ When Minecraft already pairs the block for that tool (an axe already strips an o
 
 Limits:
 
-- **Rules for vanilla blocks need the Fabric mod jar**: the vanilla pack exports leave them out with the info `export.needs-jar`, and the Java project export does not include them yet (`export.not-in-eject`).
+- **Rules for vanilla blocks need the Fabric mod jar**: the vanilla pack exports leave them out with the info `export.needs-jar`, and the [Java project export](eject.md) (Minecraft 26.3) includes them.
 - **Ageing vanilla blocks** works on Minecraft 26.3 only, and only for blocks that already age as copper does; on 26.4 the rule is skipped with a warning in the game log.
 - **Only players with the tool** use the rules; a dispenser does not.
 - A data pack can also change what vanilla's axes, shovels and hoes do with a `minecraft:block_transformer` named `minecraft:axe`, `minecraft:shovel` or `minecraft:hoe` (see [Other data kinds](#other-data-kinds)); the rules here run before it.

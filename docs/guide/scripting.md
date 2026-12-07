@@ -73,7 +73,7 @@ Every event object `e` has `e.world`, the dimension it happened in. Through it a
 | `item.use` | A player uses (right-clicks) a held item | `item` (`id`, `count`), `player`, `hand` | Yes |
 | `entity.interact` | A player uses (right-clicks) an entity | `entity`, `player`, `hand` | Yes |
 | `entity.hurt` | Before a living entity takes damage | `entity`, `amount`, `attacker` (when there is one) | Yes |
-| `entity.death` | After a living entity dies | `entity`, `attacker` (when there is one) | No |
+| `entity.death` | After a living entity dies | `entity`, `attacker` (when there is one), `killer` (who gets the kill, [Script API 1.8](#script-api-18)) | No |
 | `player.join` | A player joins the server | `player` | No |
 | `server.started` | Once, when the server (or the single-player world) has started | (`world` is the overworld) | No |
 | `server.tick` | At the end of every server tick, 20 times a second | `tick` (`world` is the overworld) | No |
@@ -255,6 +255,19 @@ msm.events.on("player.slept", (e) => {
 ```
 
 Limits: the six events come from small hooks the runtime adds to the game; the [Java project export](eject.md) copies those hooks with the scripts. Try it does not fire them: **What happened** says they are only in Minecraft ([Try it](try-it.md)).
+
+## Script API 1.8
+
+Script API 1.8 (runtime 1.5.10 or later; the member says "Since runtime 1.5.10") is additive. It adds one member, for games:
+
+- **Who gets the kill.** `entity.death`'s `e.killer` is the entity the game credits with the kill, as kill scores and death messages do: the attacker of a direct hit, and also the last player or mob that hurt the dying one a short while before a death with no attacker (a knock into the void, a fall, lava). It is `undefined` when nobody is credited. `e.attacker` stays the direct attacker only. The Rules moment **A player dies** names the same killer ([Rules](rules.md)).
+
+```ts
+msm.events.on("entity.death", (e) => {
+  const killer = e.killer?.asPlayer();
+  if (e.entity.isPlayer && killer) killer.sendMessage("You got " + e.entity.name);
+});
+```
 
 ## Script API 1.9
 

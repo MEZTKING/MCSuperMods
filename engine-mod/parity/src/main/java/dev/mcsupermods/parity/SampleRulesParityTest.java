@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * through vanilla and Fabric API alone (ADR 0033 D5): a real player's use of the block ({@code
  * ServerPlayerGameMode.useItemOn}), the player's inventory, the sound and particle packets a real player receives
  * ({@link ParityEars}) and the mob's effects. Run with {@code --gametest-filter msm_parity_tests:sample_rules_parity_test_*}
- * on content and ejected jars; the rules that need a script are {@link SampleRulesScriptParityTest} (content jars only).
+ * on content and ejected jars; the rules that need a script are {@link SampleRulesScriptParityTest} (CI: content jars only).
  *
  * <ul>
  *   <li>{@code chime_block_rules}, "Ring the chime" ({@code msm:on_interact}, event {@code

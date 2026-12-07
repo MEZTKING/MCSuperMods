@@ -421,8 +421,8 @@ public enum BlockType {
      * @param scale the destination's scale against {@code return_to}; empty: from the two dimension types
      * @param delayTicks survival players' delay; empty: the gamerule {@code players_nether_portal_default_delay}
      * @param cooldownTicks the cooldown on the arrived entity; empty: vanilla's
-     * @param overlay {@code false} written: no overlay; otherwise vanilla's (also for an object, until B1007 draws the
-     *     portal's own, ADR 0142 D9)
+     * @param overlay {@code false} written: no overlay; {@code true} written: vanilla's; also {@code true} for an object, whose
+     *     own overlay ({@code ownOverlay}) the portal draws instead of vanilla's (ADR 0142 D9)
      * @param ownOverlay the portal's own overlay object (ADR 0142 D9), present when {@code overlay} was written as an object
      */
     public record PortalTravel(Optional<Double> scale, PortalArrival arrival, Optional<Integer> delayTicks, Optional<Integer> cooldownTicks,

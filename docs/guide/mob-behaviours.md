@@ -124,7 +124,7 @@ In **Appearance**, beside **Idle animation**, **Walk animation** and **Attack an
 
 The built-in renderer reads the same model and animation files as GeckoLib, so nothing is converted. It plays the subset of animations that vanilla knows: plain numbers and linear or smooth (`catmullrom`) keyframes. Molang expressions play as 0, other easings play as linear, and sound and particle keyframes are silent; **Problems** names what the mob uses (`entities.vanilla-renderer-subset`). A note under **Renderer** says which renderer a mob gets on the project's version. The ready-made models stay inside the subset.
 
-The [Java project export](eject.md) draws every mob with GeckoLib, including built-in ones, and says so. An ejected mob keeps its normal pose while it roosts or plays dead.
+The [Java project export](eject.md) draws every mob with GeckoLib, including built-in ones, and says so; held items, aiming, a variant's own model and size and a mob's particles go in too. An ejected mob keeps its normal pose while it roosts or plays dead.
 
 ## Traders, storage and shoulder pets
 

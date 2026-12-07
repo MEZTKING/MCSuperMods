@@ -16400,3 +16400,19 @@ Next: none.
   - CHANGELOG 1.5.24 lines (proposed in the report);
   - `eject.md` and `screens-and-displays.md` to update when B1014b ejects screens, machine slots, held items, the aim pose, variant models and emitters;
   - a Script API 1.8 section is missing from `scripting.md`.
+
+## 2026-12-07 — executor — B1017 close: docs
+
+**What**
+- ADR 0142: "Close (B1017)" with the briefs as run, each decision's outcome, the limits as found (CL13 to CL17 new), budgets and counts, notes and follow-ups, the in-game checks and a "For the user" list (16 vetoable defaults, 4 questions); D10 amended (key binds and the HUD stay out of the eject, which has no `EventRunner`; the eject's stricter refusals); D12's note on held items (`equipment`/`setEquipment`); Status **Accepted with findings** (2026-12-07, close B1017). `docs/PLAN-client.md` folded in and deleted; the spike READMEs say so.
+- ADR 0141: the exception for `packages/plugins/library/src/assets/gui.ts`; wishlist U29 in `docs/reference/blockloom-upstream.md`.
+- DESIGN §9, §10 and §12; ADRs 0033, 0074, 0075, 0077, 0080 and 0099 closed where the batch closes them, each pointing to ADR 0142; COVERAGE-AUDIT and LIVE-VIEW-AUDIT (130 kinds).
+- Guide: `eject.md`, `screens-and-displays.md`, a Script API 1.8 section in `scripting.md`, and stale eject lines in `rules.md`, `blocks-and-items.md`, `templates-and-examples.md`, `adding-to-vanilla.md`, `mob-behaviours.md` and the guide's README.
+- Scoped CLAUDE.md files (targets, exporters, engine-mod without its status line, app); stale javadoc in `ScreenDefinition`, `NotYetApplied`, `BlockType.PortalTravel` and the parity tests, the parity `fabric.mod.json` description; five fixture READMEs that said scripts are not ejected. `runtime-client-sources.generated.ts` regenerated for `ScreenDefinition`'s javadoc.
+- Checked: `pnpm lint`, the guide test, the mc-26.3 target tests, the exporters' sample-client tests, `compileJava compileGametestJava` and the parity compile.
+
+**Decisions**
+- `ClientComponents`' javadoc left alone: it is copied byte for byte into every eject and would move the pinned eject goldens.
+
+**Next**
+- ROADMAP and HANDOFF still name `docs/PLAN-client.md` (orchestrator files); the CHANGELOG 1.5.24 lines; `ClientComponents`' javadoc with the eject pins; a pinned hash for the sample-client eject.

@@ -6,7 +6,7 @@ Tier 2 ([Scripting and Escape Hatches](../DESIGN.md#12-scripting-and-escape-hatc
 
 ## Decision
 
-**D1. Scope of v0.6.** The eject covers everything `msm_runtime` v1 registers: `msm:block` (every component: `msm:breakable`, `msm:light_emitter`, `msm:on_interact`, `msm:on_step`, `msm:redstone`; block items and creative tabs; loot table override), `msm:item` (`msm:food`, `msm:tool`, `msm:durability`, `msm:on_use`), `msm:entity` (attributes, the six goal types including the runtime's `FollowTypesGoal` copied into the project, triggers, spawn egg, natural spawn, the GeckoLib bridge and client renderer) and every action (`run_function`, `spawn_particle`, `set_block_state`, `give_item`, `play_sound`, `trigger_event`, `play_animation`). **Scripts are not ejected**: `msm:script` elements and `run_script` actions are left out with one `export.scripts-not-ejected` warning per script naming it, and the generated README says so (a follow-up may copy the runtime's `scripting/` sources and nest Rhino). `assets/` and `data/` files are copied unchanged; `msm/` definitions do not appear in the output.
+**D1. Scope of v0.6.** The eject covers everything `msm_runtime` v1 registers: `msm:block` (every component: `msm:breakable`, `msm:light_emitter`, `msm:on_interact`, `msm:on_step`, `msm:redstone`; block items and creative tabs; loot table override), `msm:item` (`msm:food`, `msm:tool`, `msm:durability`, `msm:on_use`), `msm:entity` (attributes, the six goal types including the runtime's `FollowTypesGoal` copied into the project, triggers, spawn egg, natural spawn, the GeckoLib bridge and client renderer) and every action (`run_function`, `spawn_particle`, `set_block_state`, `give_item`, `play_sound`, `trigger_event`, `play_animation`). **Scripts are not ejected**: `msm:script` elements and `run_script` actions are left out with one `export.scripts-not-ejected` warning per script naming it, and the generated README says so (a follow-up may copy the runtime's `scripting/` sources and nest Rhino). **Closed by [ADR 0142](0142-client-batch.md) D10 (close B1017, 2026-12-07):** scripts are ejected with copies of the runtime's `scripting/` sources and its seven script Mixins, Rhino nested, behind the `ScriptServices` seam; `export.scripts-not-ejected` remains only when the host has no script transpiler. Key binds, HUD elements and vehicles stay out (`export.not-in-eject`). `assets/` and `data/` files are copied unchanged; `msm/` definitions do not appear in the output.
 
 **D2. Layout of the generated project** (`<mod_id>/`, package `<java package>` = the mod id with `-` as `_`, prefixed `mod_` when it starts with a digit or is a Java keyword):
 
@@ -38,7 +38,7 @@ Gradle facts come from the target: `Target.fabric` (`loom`, `loader`, `api`, `mi
 - A user who outgrows MSM gets a conventional Fabric project (Loom, Mojang names, Java 25) that builds as it stands and reads like hand-written code.
 - The generator doubles the places a component's semantics are written (runtime Java and generated Java); the parity GameTests keep them equal, and every new component in later phases lands in both or is reported as not ejectable.
 - CI grows by two Gradle builds and two server runs (estimated five minutes).
-- Scripts remain runtime-only in v0.6.
+- Scripts remain runtime-only in v0.6 (ejected since [ADR 0142](0142-client-batch.md) D10).
 
 ## Status
 
