@@ -31,7 +31,7 @@ import {
 } from '@msm/plugin-entities';
 import { GAMES_CHECKER_CATEGORIES, GAMES_KIND_IDS, gamesGeneratedIds } from '@msm/plugin-games';
 import { RULES_KIND, rulesGeneratedIds } from '@msm/plugin-rules';
-import { lowerWorldDesign } from '@msm/plugin-worldgen';
+import { loadWorldDesignLowering, worldDesignLoweringIfLoaded } from '@msm/plugin-worldgen';
 import {
   BUILT_IN_EXTENSIONS,
   createRegistryIndex,
@@ -403,7 +403,7 @@ const worldDesignIdCache = new WeakMap<object, WeakMap<Element, [string, string]
 /**
  * The registry ids a world design's lowering writes (B924; ADR 0139 D2): its noises, density
  * functions, noise settings, biomes, placed and configured features, world preset and dimension
- * type, read from the paths of {@link lowerWorldDesign}'s files. Tag entries name ids, they add
+ * type, read from the paths of `lowerWorldDesign`'s files (loaded lazily, B1034b). Tag entries name ids, they add
  * none. Needs the target's full facts (the designer's facts); nothing without them or for a
  * design that does not lower (its validators say why).
  */
@@ -412,6 +412,13 @@ function worldDesignExtraIds(
   target: Pick<TargetFacts, 'blocks'> | undefined,
 ): [string, string][] {
   if (target === undefined || !('worldgen' in target)) return [];
+  // The lowering loads by `import()` (B1034b); `loadSchemaContext` awaits it, so by the time a
+  // context asks it is here. Before that, nothing is cached and the load starts.
+  const lowerWorldDesign = worldDesignLoweringIfLoaded();
+  if (lowerWorldDesign === undefined) {
+    void loadWorldDesignLowering().catch(() => undefined);
+    return [];
+  }
   let byElement = worldDesignIdCache.get(target);
   if (byElement === undefined) {
     byElement = new WeakMap();
@@ -892,6 +899,8 @@ export async function loadSchemaContext(
   const [symbolBytes, registryBytes] = await Promise.all([
     platform.targets.readVendored(target.id, 'vanillaMcdocSymbols'),
     platform.targets.readVendored(target.id, 'mcmetaRegistries'),
+    // The world design lowering, for a design's registry ids (B1034b: a lazy chunk).
+    loadWorldDesignLowering(),
   ]);
   const symbols = mergeExternalSymbols(
     parseVanillaMcdocSymbols(parseJsonBytes(symbolBytes, 'vanilla-mcdoc symbols')),

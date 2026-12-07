@@ -14,7 +14,7 @@ import {
   createMemoryFileSystem,
   type Element,
   type Json,
-  lowerProject,
+  lowerProjectAsync,
   type Project,
   saveProject,
   stableStringify,
@@ -103,7 +103,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       async (_name, data) => {
         const project = designProject(data, target.id);
         const kinds = handOffKinds();
-        const before = lowerProject(project, kinds, target);
+        const before = await lowerProjectAsync(project, kinds, target);
         expect(before.problems).toEqual([]);
 
         const plan = await planMakeOwn(project, designOf(project), target);
@@ -123,7 +123,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
             .flatMap((namespace) => namespace.elements)
             .some((e) => e.kind === DESIGN_KIND),
         ).toBe(false);
-        const after = lowerProject(stack.state, kinds, target);
+        const after = await lowerProjectAsync(stack.state, kinds, target);
         expect(after.problems).toEqual([]);
         expect(stableStringify(after.files as unknown as Json)).toBe(
           stableStringify(before.files as unknown as Json),
@@ -161,14 +161,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         assets: [],
       });
       const kinds = handOffKinds();
-      const before = lowerProject(project, kinds, target);
+      const before = await lowerProjectAsync(project, kinds, target);
       expect(before.problems).toEqual([]);
       const plan = await planMakeOwn(project, designOf(project), target);
       if (!plan.ok) throw new Error(plan.reason);
       expect([...plan.merged].sort()).toEqual(['isles:en_us', 'minecraft:normal']);
       const stack = new CommandStack(project);
       expand(stack, plan.elements);
-      const after = lowerProject(stack.state, kinds, target);
+      const after = await lowerProjectAsync(stack.state, kinds, target);
       expect(after.problems).toEqual([]);
       expect(stableStringify(after.files as unknown as Json)).toBe(
         stableStringify(before.files as unknown as Json),

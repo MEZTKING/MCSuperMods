@@ -39,7 +39,7 @@ import {
 import type { ContentBundle, Target, TargetFacts } from '@msm/plugin-api';
 import { libraryStarters, WORLD_FLOW_IDS } from '@msm/plugin-library';
 import { recogniseWorld, worldFlowTable } from '@msm/plugin-library/world-recognise';
-import { lowerWorldDesign } from '@msm/plugin-worldgen';
+import { lowerWorldDesignLazily } from '@msm/plugin-worldgen';
 import { builtInTargets } from '@msm/targets';
 import { createTerrainWorld, sampleBiomes, sampleHeights, seedFromText } from '@msm/terrain';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -391,7 +391,8 @@ describe('Open in the World designer', () => {
   }, 60_000);
 
   it('the worker lowers with the kind registered lower(), and its table finds a world without the parse', async () => {
-    expect(handOffKinds().get('msm:world_design')?.lower).toBe(lowerWorldDesign);
+    // The kind's lower() is the lazy door to lowerWorldDesign, which the worker imports itself (B1034b).
+    expect(handOffKinds().get('msm:world_design')?.lower).toBe(lowerWorldDesignLazily);
     const target = targetOf('mc-26.4');
     const project = await looseFlowWorld('world-caves', target);
     const facts = plainFacts(target);

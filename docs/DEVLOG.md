@@ -16644,3 +16644,26 @@ Next: none.
 **Next**
 - The orchestrator decides on first paint (a lazy design lowering would need `lowerWorldDesign` callers in the app to await it).
 - B1035 builds the designer's Nether and End groups; B1041 plays the new goldens on the game; B1042 makes the library example.
+
+## 2026-12-07 — executor — B1034b the design lowering lazy: first paint room back
+
+**What**
+- First paint (empty `app/out`, `node tools/check-size/index.ts`, the files `index.html` names, summed exactly): **5,765,654 before, 5,721,713 after** (43,941 won; 22,354 under D27's ceiling 5,744,067 and 45,455 under the stop line 5,767,168).
+- The earlier 10.5 kB, bisected by builds of each commit from an empty `app/out` in a scratch worktree: B1040 (`d69889a9`) 5,743,567; B1032 (`53a73d46`) 5,747,489 (+3,922: the Nether, End and sea facts in `packages/targets/*/src/designer.ts`, in the targets chunk); B1033 (`c73cd10f`) 5,754,082 (+6,593: +6,469 the `msm:world_design` schema in `packages/schemas/mcdoc/msm/symbols.json`, in the schemas chunk, and +124 the `design/types.ts` constants); B1034 (`bc4fc2cb`) 5,765,654 (+11,572, the worldgen plugin chunk). B1038 was already in B1040's figure. Neither the facts (a sync `TargetFacts` member) nor the schema can be made lazy without changing the plugin API or the schema loading, so the room is won back in the worldgen plugin instead.
+- `@msm/plugin-worldgen`:
+  - `lowerWorldDesign` moved to `src/design/lower.ts`; `src/design/lazy.ts` loads it by `import()` (`loadWorldDesignLowering`, `worldDesignLoweringIfLoaded`, `lowerWorldDesignLazily`); the kind's `lower()` is `lowerWorldDesignLazily` (always a promise; `PluginKind.lower` already returns `MaybePromise`). The package root still exports `lowerWorldDesign` for tests, tools and the flow-world worker.
+  - The `msm.worldgen.world-design` validator's checks (and their messages) moved to `src/design/check.ts`, loaded by `import()` only when the project has a world design; without one the validator returns `[]` at once as before. `isSolidBlockId` and `WORLD_DESIGN_PROBLEM_CODES` stay in `validators.ts`.
+- App:
+  - `app/electron.vite.config.ts`: the renderer treats `packages/plugins/worldgen/src/design/` as free of side effects (without it the re-exports of the Nether, End and land modules kept them in first paint: 5,758,181).
+  - `session/schema-context.ts`: `loadSchemaContext` awaits the lowering's load; a design's registry ids read it synchronously after that.
+  - `session/project-session.ts`: `buildMapContent` awaits the load before reading registry ids (the other export paths lower first).
+  - `components/creator/CreatorPreview.tsx`: the Map tab loads the lowering when it draws a design ("Loading the map…" for that moment); `creatorWorldPlan` takes the lowering as an optional fourth argument.
+- Tests adapted (no golden changed): `design-controls.test.ts` calls `lowerWorldDesign`; `design-validators.test.ts` runs the checks directly and gains a test that the registered validator gives the same problems as a promise and `[]` without a design; app `hand-off.test.ts` uses `lowerProjectAsync`; `flow-world.test.tsx` expects the kind's `lower` to be `lowerWorldDesignLazily`; `creator-world-map.test.tsx` waits for the map.
+- Checked: worldgen plugin 607, library 1196, core 251, exporters 2778 (69 skipped); app `world-flows-design`, `world-designer`, `components/creator`, `components/showcase`, `creator-world-map` 406, 56 further app files naming designs or the Creator 1512, `test/session` 221, search and prompt-truth 161; e2e `world-designer-path` and `showcase-path` 5 of 5 under `xvfb-run -a` after the build; `pnpm lint` and `pnpm typecheck` clean.
+
+**Decisions**
+- The validator's design checks load lazily rather than being trimmed: they are the larger part, and their helpers (the design context, the climate table, the land kinds' biomes) were what kept a shared chunk in first paint.
+- The kind's `lower()` is always asynchronous (not synchronous once loaded), so the synchronous `lowerProject` gives the same `lowering.async-not-supported` problem every time rather than depending on load order; no production path uses it.
+
+**Next**
+- B1035 and B1037: new app code that lowers a design synchronously uses `worldDesignLoweringIfLoaded()` after `await loadWorldDesignLowering()`, or the kind's `lower()`; never import `lowerWorldDesign` from first-paint code (only workers and tests). Measure first paint from 5,721,713.

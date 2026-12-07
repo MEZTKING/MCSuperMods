@@ -19,13 +19,13 @@ import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { LOOK_FEATURES } from '../src/design/lands';
 import {
+  lowerWorldDesign,
   ownDesignTerms,
   WORLD_DESIGN_BLANK,
   WORLD_DESIGN_KIND_ID,
   WORLD_DESIGN_MSM_NETHER,
   WORLD_DESIGN_RANGES,
   type WorldDesignData,
-  worldDesignKind,
 } from '../src/index';
 
 type Data = Record<string, Json>;
@@ -457,8 +457,7 @@ const NOISE_NAMES = new Set([
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
   'world design controls on %s',
   (_id, target: TargetFacts) => {
-    const lower = (data: Data): OutputFile[] =>
-      worldDesignKind.lower(element(data), target) as OutputFile[];
+    const lower = (data: Data): OutputFile[] => lowerWorldDesign(element(data), target);
 
     it.each(CONTROLS.map(([name, low, high]) => [name, low, high] as const))(
       '%s changes the files and keeps every noise id',

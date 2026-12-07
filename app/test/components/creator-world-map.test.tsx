@@ -131,7 +131,8 @@ describe('the Map tab', () => {
     expect(screen.getByTestId('creator-tab-map').textContent).toBe(CREATOR_MAP_TAB.label);
     expect(onTabChange).toHaveBeenCalledWith('map');
     shownView.rerender(view(first, 'map'));
-    expect(screen.getByTestId('creator-map')).toBeTruthy();
+    // The world design lowering loads by `import()` the first time (B1034b).
+    expect(await screen.findByTestId('creator-map')).toBeTruthy();
     expect(await screen.findByTestId('creator-map-stub')).toBeTruthy();
     const firstProps = shown.at(-1) as {
       owner: string;

@@ -219,6 +219,19 @@ const MAIN_LIBRARY_SIDE_EFFECTS = [
   { test: /[\\/]packages[\\/]plugins[\\/]library[\\/]src[\\/]/, sideEffects: false },
 ];
 
+/**
+ * Tree-shaking rule for `@msm/plugin-worldgen`'s world design modules in the renderer (B1034b,
+ * ADR 0139 D27): the kind's `lower()` loads the lowering by `import()` (`design/lazy.ts`), and the
+ * validators use only a few of its helpers. The package declares no `sideEffects`, so the
+ * bundler kept every module the package root re-exports (the Nether, the End, the lands) in the
+ * first-paint chunk. Those modules only declare constants and functions, so a module is kept
+ * eagerly only when first-paint code uses it, and the rest goes to the lazy chunk.
+ */
+const RENDERER_SIDE_EFFECTS = [
+  ...DEEPSLATE_SIDE_EFFECTS,
+  { test: /[\\/]packages[\\/]plugins[\\/]worldgen[\\/]src[\\/]design[\\/]/, sideEffects: false },
+];
+
 export default defineConfig({
   // Main is ESM and bundles every dependency (ADR 0013: the packaged app collects no
   // node_modules). electron-vite still externalises `electron` and Node built-ins when
@@ -253,7 +266,7 @@ export default defineConfig({
   renderer: {
     build: {
       minify: true,
-      rolldownOptions: { treeshake: { moduleSideEffects: DEEPSLATE_SIDE_EFFECTS } },
+      rolldownOptions: { treeshake: { moduleSideEffects: RENDERER_SIDE_EFFECTS } },
     },
     plugins: [
       dropVendoredDataFromRenderer(),

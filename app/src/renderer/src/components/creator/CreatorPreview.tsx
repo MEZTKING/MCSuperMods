@@ -24,7 +24,11 @@
 import type { Project } from '@msm/core';
 import type { ContentBundle, Element, TargetFacts } from '@msm/plugin-api';
 import { lowerWorldSetup } from '@msm/plugin-games';
-import { lowerWorldDesign } from '@msm/plugin-worldgen';
+import {
+  loadWorldDesignLowering,
+  type WorldDesignLowering,
+  worldDesignLoweringIfLoaded,
+} from '@msm/plugin-worldgen';
 import { targetById } from '@msm/targets';
 import { Tabs } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -166,21 +170,26 @@ export function bundleWorld(bundle: ContentBundle): { kind: string; id: string }
  * What the Map tab draws for `element` of `preview` (the bundle laid over the project): a world
  * preset or dimension as it is; a `msm:world_setup` by its World Type, lowered in memory and laid
  * over the project, as the World Setup Studio's map does (B557); a world design (B924) the same
- * way, by its own lowering's World Type.
+ * way, by its own lowering's World Type (`lowerDesign`, the lazily loaded `lowerWorldDesign`;
+ * B1034b: a world design without it cannot be drawn yet).
  */
 export function creatorWorldPlan(
   preview: Project,
   element: Element,
   target: TargetFacts,
+  lowerDesign: WorldDesignLowering | undefined = worldDesignLoweringIfLoaded(),
 ): WorldMapPlan {
   if (element.kind !== WORLD_SETUP_KIND && element.kind !== WORLD_DESIGN_KIND) {
     return { draw: true, project: preview, preset: element };
   }
   let lowered: ReturnType<typeof lowerWorldSetup> | Error;
   try {
+    if (element.kind === WORLD_DESIGN_KIND && lowerDesign === undefined) {
+      throw new Error('The world design lowering has not loaded yet.');
+    }
     lowered =
-      element.kind === WORLD_DESIGN_KIND
-        ? lowerWorldDesign(element, target)
+      element.kind === WORLD_DESIGN_KIND && lowerDesign !== undefined
+        ? lowerDesign(element, target)
         : lowerWorldSetup(element, target);
   } catch (error) {
     lowered = error instanceof Error ? error : new Error(String(error));
@@ -216,11 +225,32 @@ function WorldTab(props: {
   }, [preview, props.world.kind, props.world.id]);
   const targetId = props.project.targets[0];
   const target = targetId === undefined ? undefined : targetById(targetId)?.target;
+  // A world design's lowering loads by `import()` (B1034b), only when this tab draws one.
+  const isDesign = element?.kind === WORLD_DESIGN_KIND;
+  const [lowerDesign, setLowerDesign] = useState(worldDesignLoweringIfLoaded);
+  useEffect(() => {
+    if (!isDesign || lowerDesign !== undefined) return;
+    let live = true;
+    loadWorldDesignLowering().then(
+      (lower) => {
+        if (live) setLowerDesign(() => lower);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [isDesign, lowerDesign]);
   const plan = useMemo(
     (): WorldMapPlan | null =>
-      element === null || target === undefined ? null : creatorWorldPlan(preview, element, target),
-    [preview, element, target],
+      element === null || target === undefined || (isDesign && lowerDesign === undefined)
+        ? null
+        : creatorWorldPlan(preview, element, target, lowerDesign),
+    [preview, element, target, isDesign, lowerDesign],
   );
+  if (isDesign && lowerDesign === undefined && target !== undefined) {
+    return <Empty>Loading the map…</Empty>;
+  }
   if (plan === null || target === undefined) {
     return <Empty>This flow's world cannot be drawn here.</Empty>;
   }

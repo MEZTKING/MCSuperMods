@@ -104,6 +104,7 @@ import type {
 import { particleSpritePath, potionNeedsJarProblem } from '@msm/plugin-blocks-items';
 import { RULES_KIND } from '@msm/plugin-rules';
 import { MSM_RUNTIME_TYPINGS } from '@msm/plugin-scripting';
+import { loadWorldDesignLowering } from '@msm/plugin-worldgen';
 import { type SchemaNode, type VanillaMcdocSymbols, validateJson } from '@msm/schemas';
 import { targetFacts } from '@msm/targets';
 import { PluginProblemCodes } from '../../../shared/ipc-channels';
@@ -3129,6 +3130,8 @@ export class ProjectSession {
   async buildMapContent(): Promise<MapContent> {
     const project = this.#requireStack().state;
     const target = this.target;
+    // A world design's registry ids need its lowering, a lazy chunk (B1034b).
+    await loadWorldDesignLowering();
     const modOnly = modOnlyIdsOf(
       withExtraIds(
         dataRegistryIds(project, this.registry, target),

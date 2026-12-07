@@ -6,7 +6,8 @@
  */
 import type { ElementKind, TargetFacts } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
-import { lowerWorldDesign, WORLD_DESIGN_KIND_ID } from '../design/index';
+import { lowerWorldDesignLazily } from '../design/lazy';
+import { WORLD_DESIGN_KIND_ID } from '../design/types';
 import { lowerJsonData } from '../lowering/json-data';
 import { WORLD_DESIGN_BLANK, WORLDGEN_DEFAULTS } from './defaults';
 import { noiseSettingsFor } from './per-target';
@@ -110,7 +111,8 @@ export const worldgenKinds: readonly ElementKind[] = Object.freeze(
  * (`::msm::world_design::WorldDesign`), kind-folder `world_design`. Its live view is the world map
  * (`previewKind: 'worldgen_map'`, ADR 0139 D12) over its lowered files; its Studio is the World
  * designer (B926). New designs start as the Blank preset. It lowers itself to every file of the
- * World Type (`../design/`; a stub writing the Islands flow's default files until B923).
+ * World Type (`../design/`), loaded by `import()` on the first lowering (`../design/lazy.ts`,
+ * B1034b), so the recipes stay out of the app's first paint.
  */
 export const worldDesignKind: ElementKind = {
   id: WORLD_DESIGN_KIND_ID,
@@ -118,7 +120,7 @@ export const worldDesignKind: ElementKind = {
   folder: 'world_design',
   defaultData: structuredClone(WORLD_DESIGN_BLANK),
   previewKind: 'worldgen_map',
-  lower: lowerWorldDesign,
+  lower: lowerWorldDesignLazily,
 };
 
 /** The kind of `registry`. */

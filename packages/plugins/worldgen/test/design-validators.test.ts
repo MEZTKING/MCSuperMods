@@ -6,6 +6,7 @@
 import type { Element, Json, Problem, Target, ValidationInput } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
+import { worldDesigns } from '../src/design/check';
 import * as plugin from '../src/index';
 import { WORLD_DESIGN_BLANK, WORLD_DESIGN_KIND_ID, WORLD_DESIGN_MSM_NETHER } from '../src/index';
 import { isSolidBlockId, WORLD_DESIGN_PROBLEM_CODES, worldgenValidators } from '../src/validators';
@@ -23,12 +24,13 @@ const element = (kind: string, id: `${string}:${string}`, data: Json): Element =
 const registry: ValidationInput['registry'] = { has: () => true, ids: () => [] };
 const validator = worldgenValidators.find((entry) => entry.id === 'msm.worldgen.world-design');
 
-/** Every problem of the design validator over `elements` on `target`. */
+/**
+ * Every problem of the design validator over `elements` on `target`: its checks, which the
+ * registered validator loads by `import()` (B1034b; the same result, below).
+ */
 function run(elements: Element[], target: Target): Problem[] {
   if (validator === undefined) throw new Error('no world design validator');
-  const problems = validator.validate({ elements, target, registry });
-  if (problems instanceof Promise) throw new Error('validates asynchronously');
-  return problems;
+  return worldDesigns(elements, target);
 }
 
 const blank = (): Data => structuredClone(WORLD_DESIGN_BLANK) as Data;
@@ -48,6 +50,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       change(data);
       return codes(run([design(data)], target));
     };
+
+    it('loads its checks only for a project with a world design, with the same result (B1034b)', async () => {
+      const biome = element('minecraft:worldgen/biome', 'demo:b', {});
+      expect(validator?.validate({ elements: [biome], target, registry })).toEqual([]);
+      const data = blank();
+      group(data, 'height').min_y = 3;
+      const elements = [design(data)];
+      const found = validator?.validate({ elements, target, registry });
+      expect(found).toBeInstanceOf(Promise);
+      expect(await found).toEqual(run(elements, target));
+      expect(run(elements, target)).not.toEqual([]);
+    });
 
     it('reads world designs and biomes, and finds nothing wrong with Blank', () => {
       expect(validator?.kinds).toEqual([WORLD_DESIGN_KIND_ID, 'minecraft:worldgen/biome']);
