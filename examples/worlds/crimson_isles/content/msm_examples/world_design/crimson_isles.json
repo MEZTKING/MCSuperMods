@@ -1,0 +1,93 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "bands",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        },
+        {
+          "biome": "minecraft:desert",
+          "share": 1
+        }
+      ],
+      "sea_biomes": true,
+      "size": -10
+    },
+    "display_name": "Crimson Isles",
+    "land": "msm",
+    "land_and_sea": {
+      "continents": {
+        "how_much_land": -0.05,
+        "size": -9
+      },
+      "sea_level": 63
+    },
+    "more": {
+      "base": 63,
+      "continents_rise": 48,
+      "detail": 0.15,
+      "noises": {
+        "detail": {
+          "amplitudes": [
+            1,
+            0.5
+          ],
+          "octave": -5
+        },
+        "land": {
+          "amplitudes": [
+            1,
+            0.6,
+            0.3,
+            0.15
+          ]
+        },
+        "temperature": {
+          "amplitudes": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "scale": 24
+    },
+    "nether": {
+      "biome_size": -10,
+      "biomes": {
+        "layout": "mix",
+        "list": [
+          {
+            "biome": "minecraft:crimson_forest",
+            "share": 40
+          },
+          {
+            "biome": "minecraft:soul_sand_valley",
+            "share": 30
+          },
+          {
+            "biome": "minecraft:basalt_deltas",
+            "share": 30
+          }
+        ]
+      },
+      "kind": "msm",
+      "lava_sea": 24,
+      "open": 0.15,
+      "rock": "minecraft:netherrack",
+      "roof": 128
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:crimson_isles",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The World Type Crimson Isles: large islands in about half sea, with few trees (grass and woods, sand and dry grass), beaches around them and ocean between. Choose it under More > World Type when creating a world. Its Nether is an MCSuperMods Nether of its own: more open caverns than Minecraft's, a lava sea at 24, the roof at 128 and big biomes of crimson forest (40 %), soul sand valley and basalt deltas (30 % each), with Minecraft's Nether rules, mobs and structures and portals that link as usual. Its End is the vanilla one. Open it in the World designer to change it on the live map; it lowers to its own noises, density functions and noise settings, never a copy of a vanilla file.",
+    "tags": [
+      "example",
+      "worlds"
+    ]
+  }
+}

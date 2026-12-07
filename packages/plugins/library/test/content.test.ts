@@ -668,7 +668,7 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 127 per-kind examples, one per built-in kind, 59 behaviour examples, 6 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+  it('has 127 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
     expect(kindExamples).toHaveLength(127);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
@@ -761,6 +761,7 @@ describe('examples', () => {
         'ember_caverns',
         'cloud_realm',
         'four_climes',
+        'crimson_isles',
       ].map((id) => `example_world_${id}`),
     );
     for (const example of worldExamples) expect(example.category).toBe(WORLDS_CATEGORY);
@@ -808,9 +809,9 @@ describe('examples', () => {
     // Batch 2's game types add their examples to their own lists (B746 to B748), counted here;
     // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889); 272 with the
     // World designer flow's world (B924); 275 with the client batch's screen, workshop and
-    // archers' camp (B1012).
+    // archers' camp (B1012); 276 with Crimson Isles, a world with its own Nether (B1042).
     expect(libraryExamples).toHaveLength(
-      275 +
+      276 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +
@@ -1185,7 +1186,7 @@ describe('structure and worldgen content', () => {
     entry.requiresKinds.some((kind) => WORLDGEN_KINDS.has(kind)),
   );
 
-  it('covers the worldgen starters, the 21 structure and worldgen examples, the generating ores, the trees and wild crops, the fluid lakes, the five worlds and the World designer, the game flows and their examples, four popular ideas, the Frost realm and the worldgen starter projects', () => {
+  it('covers the worldgen starters, the 21 structure and worldgen examples, the generating ores, the trees and wild crops, the fluid lakes, the five worlds, the World designer and Crimson Isles, the game flows and their examples, four popular ideas, the Frost realm and the worldgen starter projects', () => {
     expect(worldgenEntries.map((entry) => entry.id)).toEqual([
       'custom_ore',
       'wood-set',
@@ -1245,6 +1246,7 @@ describe('structure and worldgen content', () => {
       'example_world_ember_caverns',
       'example_world_cloud_realm',
       'example_world_four_climes',
+      'example_world_crimson_isles',
       'example_game_cloud_farm',
       'example_game_deep_block',
       'example_game_blossom_isles',

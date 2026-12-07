@@ -16667,3 +16667,19 @@ Next: none.
 
 **Next**
 - B1035 and B1037: new app code that lowers a design synchronously uses `worldDesignLoweringIfLoaded()` after `await loadWorldDesignLowering()`, or the kind's `lower()`; never import `lowerWorldDesign` from first-paint code (only workers and tests). Measure first paint from 5,721,713.
+
+## 2026-12-07 — executor — B1042 library: a world example with its own Nether
+
+**What**
+- `packages/plugins/library/src/examples/worlds.ts`: the seventh world example, **Crimson Isles** (`example_world_crimson_isles`, tags world, islands, nether, designer): the Islands flow's large islands of desert and plains in about half sea, with `nether` an MCSuperMods Nether (`kind: 'msm'`, open 0.15, lava sea 24, roof 128 so the stem keeps Minecraft's dimension type by id, netherrack, biome size -10, crimson forest 40 %, soul sand valley 30 %, basalt deltas 30 %); no `end`, so the End stays Minecraft's. `withNether` adds the field and replaces the flow notes' sentence on the vanilla Nether and End with one on the design's Nether.
+- `src/search/keywords.ts`: the World designer flow gains "my own nether", "custom nether" and "nether generation" (the example's words are its tags, as for every example).
+- The `examples/worlds/crimson_isles/` mirror (`UPDATE_GOLDENS=1` once, then a clean run) and its line in `examples/README.md`.
+- Tests: the library's counts (7 worlds, 276 + the game and showroom examples); the new `app/test/world-example-nether.test.ts` draws the example's Nether and overworld on both targets with no Minecraft files (nothing unsupported, the three chosen biomes and nothing else in a 2,048-block square, netherrack and lava in a slice; B1030 S22); `app/test/fixtures/world-flows-design/<target>.json` gain the example's hash only (no flow answer's bytes change).
+- Checked: library 1196, worldgen plugin 607, exporters `library.test.ts` 1917 (7 skipped); app `world-flows-design`, `world-flows-preview`, `world-designer` (13 files), `world-example-nether` 6, `test/search` 123; `pnpm lint` and `pnpm typecheck` clean; no app source changed, so first paint is untouched.
+
+**Decisions**
+- The overworld comes from the Islands flow rather than the Blank preset, so the whole example draws without the Minecraft folder and `world-flows-preview.test.ts` needs no exception (Blank names vanilla's aquifer and ore vein ids and draws over stand-ins).
+- An MCSuperMods Nether rather than an End of my own, whose preview needs the folder (L16).
+
+**Next**
+- B1043: a golden query such as "design the nether" (today: the World designer flow first, Crimson Isles second) or "crimson isles" (the example first); the guide's world examples list gains Crimson Isles; the audit's `msm:world_design` row may name the example's Nether map.

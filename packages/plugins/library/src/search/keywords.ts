@@ -431,6 +431,10 @@ export const KEYWORDS: Record<string, string[]> = {
     'bigger continents',
     'more caves',
     'land and sea',
+    // Part 2 (B1042): the design's own Nether, as in the example Crimson Isles.
+    'my own nether',
+    'custom nether',
+    'nether generation',
   ],
   portal: ['portal', 'gateway', 'frame', 'nether portal', 'travel'],
   'villager-trade': ['trade', 'villager', 'emeralds', 'buy', 'sell', 'trading'],
