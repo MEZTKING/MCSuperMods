@@ -120,7 +120,7 @@ export function MoreOptions({
         data-testid={`more-options-${storageKey}`}
         onClick={toggle}
       >
-        {open ? <ChevronDown size={12} aria-hidden /> : <ChevronRight size={12} aria-hidden />}
+        {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />}
         {label}
       </button>
       <section

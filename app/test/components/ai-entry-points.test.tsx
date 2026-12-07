@@ -41,17 +41,17 @@ const element: Element = {
   meta: { createdAt: '2026-01-01T00:00:00.000Z' },
 };
 
-describe('EditorArea "Ask AI" (ADR 0041 D8)', () => {
+describe('EditorArea "Ask about this" (ADR 0041 D8, ADR 0143 D21)', () => {
   it('asks about the element from the editor header', async () => {
     const onAskAi = vi.fn();
     render(<EditorArea element={element} onApply={vi.fn()} onAskAi={onAskAi} />);
     const button = screen.getByTestId('editor-ask-ai');
-    expect(button.textContent).toBe('Ask AI');
+    expect(button.textContent).toBe('Ask about this');
     await userEvent.setup().click(button);
     expect(onAskAi).toHaveBeenCalledWith('demo:greet');
   });
 
-  it('hides "Ask AI" without onAskAi', () => {
+  it('hides "Ask about this" without onAskAi', () => {
     render(<EditorArea element={element} onApply={vi.fn()} />);
     expect(screen.queryByTestId('editor-ask-ai')).toBeNull();
   });

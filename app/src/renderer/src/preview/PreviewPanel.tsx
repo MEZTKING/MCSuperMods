@@ -324,6 +324,34 @@ export function PreviewPanel(props: PreviewPanelProps) {
       </Suspense>
     );
 
+  // Nothing to show (ADR 0143 D22): one sentence in a block at most 320 px wide, centred; the
+  // editor keeps the pane that narrow (`data-preview-empty`, D19). No Minecraft folder is needed
+  // for it, so its warning waits for something to draw.
+  if (subject === null && armour === null && element?.kind !== 'minecraft:recipe') {
+    return (
+      <section
+        aria-label="Preview"
+        data-preview-empty=""
+        data-testid="preview-empty"
+        className="grid h-full min-h-28 place-items-center"
+      >
+        {previewKind === 'vehicle' ? (
+          <p
+            className="max-w-80 text-center text-base text-muted"
+            data-testid="preview-vehicle-note"
+          >
+            Vehicles are shown in the Vehicle Studio's own Preview section, where the turret follows
+            the mouse and the wheels turn.
+          </p>
+        ) : (
+          <p className="max-w-80 text-center text-base text-muted">
+            Pick something with a picture to see it here.
+          </p>
+        )}
+      </section>
+    );
+  }
+
   return (
     <section aria-label="Preview" className="flex flex-col gap-3">
       {vanilla === null ? (
@@ -335,19 +363,7 @@ export function PreviewPanel(props: PreviewPanelProps) {
           <Button onClick={onSetup}>Set up Minecraft folder</Button>
         </div>
       ) : null}
-      {subject === null ? (
-        previewKind === 'vehicle' ? (
-          <p className="text-sm text-muted" data-testid="preview-vehicle-note">
-            Vehicles are shown in the Vehicle Studio's own Preview section, where the turret follows
-            the mouse and the wheels turn.
-          </p>
-        ) : armour === null && element?.kind !== 'minecraft:recipe' ? (
-          <p className="text-sm text-muted">
-            Select an item, block, armour look, recipe, model, blockstate, item definition,
-            structure template, dimension, geo model, animation set or entity to preview it.
-          </p>
-        ) : null
-      ) : element !== null &&
+      {subject === null ? null : element !== null &&
         subject.previewKind === 'structure' &&
         redstoneFacts !== undefined &&
         holdsRedstoneBlock(element.data, redstoneFacts) ? (

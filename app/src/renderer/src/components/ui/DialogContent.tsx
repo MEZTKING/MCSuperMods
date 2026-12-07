@@ -17,6 +17,21 @@
 
 import { Dialog } from 'radix-ui';
 import { type ComponentProps, createContext, type KeyboardEvent, useContext } from 'react';
+import {
+  dialogLargeClass,
+  dialogMaxHeightClass,
+  dialogMediumClass,
+  dialogSmallClass,
+} from './layout';
+
+/** The three dialog widths (ADR 0143 D17), each no taller than 90 % of the window. */
+export type DialogSize = 'small' | 'medium' | 'large';
+
+const SIZE = { small: dialogSmallClass, medium: dialogMediumClass, large: dialogLargeClass };
+
+/** The classes of a dialog of `size` (its width and the 90 % height cap). */
+export const dialogSizeClass = (size: DialogSize): string =>
+  `${SIZE[size]} ${dialogMaxHeightClass}`;
 
 /** The open dialog's `onOpenChange`, from {@link DialogRoot} to {@link DialogContent}. */
 const OpenChange = createContext<((open: boolean) => void) | undefined>(undefined);
@@ -41,7 +56,7 @@ export function escapeNotTaken(event: KeyboardEvent<HTMLElement>): boolean {
 }
 
 /**
- * Radix's `Dialog.Content` with that Escape: use it, inside a {@link DialogRoot}, for every
+ * Radix's `Dialog.Content` with that Escape and the shared widths: use it, inside a {@link DialogRoot}, for every
  * dialog in its place. It closes the dialog as Radix's Escape does, through the root's
  * `onOpenChange(false)`.
  */
@@ -49,8 +64,16 @@ export function DialogContent({
   onKeyDown,
   onEscapeKeyDown,
   children,
+  size,
+  className,
   ...props
-}: ComponentProps<typeof Dialog.Content>) {
+}: ComponentProps<typeof Dialog.Content> & {
+  /**
+   * One of the three widths of ADR 0143 D17 (small: questions, medium: forms, large: cards,
+   * lists with a detail pane, pages), added to `className`; absent leaves the width to it.
+   */
+  size?: DialogSize;
+}) {
   const onOpenChange = useContext(OpenChange);
   const keyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     onKeyDown?.(event);
@@ -65,7 +88,9 @@ export function DialogContent({
   return (
     <Dialog.Content
       {...props}
-      {...(onEscapeKeyDown === undefined ? {} : { onEscapeKeyDown })}
+      className={
+        size === undefined ? className : `${dialogSizeClass(size)} ${className ?? ''}`.trimEnd()
+      }
       onKeyDown={keyDown}
     >
       {children}

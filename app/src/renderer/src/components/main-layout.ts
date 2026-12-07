@@ -17,8 +17,11 @@ export interface MainLayout {
   columns: string;
 }
 
-const WITH_MOD = 'grid-cols-[minmax(200px,280px)_minmax(0,1fr)_minmax(260px,360px)]';
-const HOME_WITH_DOCK = 'grid-cols-[minmax(0,1fr)_minmax(260px,360px)]';
+// The dock is 260 to 360 px, and up to 440 px from a 2,200-pixel window (ADR 0143 D19).
+const WITH_MOD =
+  'grid-cols-[minmax(200px,280px)_minmax(0,1fr)_minmax(260px,var(--dock,360px))] min-[2200px]:[--dock:440px]';
+const HOME_WITH_DOCK =
+  'grid-cols-[minmax(0,1fr)_minmax(260px,var(--dock,360px))] min-[2200px]:[--dock:440px]';
 const HOME_ALONE = 'grid-cols-[minmax(0,1fr)]';
 
 /** The main area for an open mod (`projectOpen`) or Home, with the dock opened there or not. */

@@ -84,7 +84,16 @@ const FOCUS_SIZE = [...SIZES].sort(
 
 /** A screen's checks as kept in `checks.json`. */
 interface ScreenChecks {
-  [shot: string]: (UiStaticChecks & { picture: string }) | UiFocusChecks | string;
+  [shot: string]:
+    | (UiStaticChecks & {
+        picture: string;
+        /** The same checks limited to named parts of the screen (B1058: the editor area). */
+        parts?: Record<string, UiStaticChecks>;
+        /** Widths in CSS pixels of named columns (B1058: the form and the preview). */
+        columns?: Record<string, number | null>;
+      })
+    | UiFocusChecks
+    | string;
 }
 
 function checksFile(): string {
@@ -249,7 +258,14 @@ async function capture(
   launched: LaunchedApp,
   id: string,
   frame: (shoot: Shoot, size: Size) => Promise<void> = async (shoot) => shoot(),
-  options: { settleMs?: number; focus?: boolean } = {},
+  options: {
+    settleMs?: number;
+    focus?: boolean;
+    /** Parts checked on their own as well, by name: a CSS selector each. */
+    parts?: Record<string, string>;
+    /** Columns measured, by name: a CSS selector each (its width, or null when not shown). */
+    columns?: Record<string, string>;
+  } = {},
 ): Promise<void> {
   const { window } = launched;
   const folder = SHOTS ?? '';
@@ -266,7 +282,22 @@ async function capture(
         await window.screenshot({ path: join(folder, `${name}.png`), timeout: 60_000 });
         const checks = await runUiChecks(window);
         const key = `${page === undefined ? '' : `${page} `}${size.width}x${size.height}-${look}`;
-        record(id, key, { picture: `${name}.png`, ...checks });
+        const parts: Record<string, UiStaticChecks> = {};
+        for (const [part, selector] of Object.entries(options.parts ?? {})) {
+          parts[part] = await runUiChecks(window, selector, 60);
+        }
+        const columns: Record<string, number | null> = {};
+        for (const [column, selector] of Object.entries(options.columns ?? {})) {
+          columns[column] = (await window.evaluate(
+            `(() => { const el = document.querySelector(${JSON.stringify(selector)}); return el === null ? null : Math.round(el.getBoundingClientRect().width); })()`,
+          )) as number | null;
+        }
+        record(id, key, {
+          picture: `${name}.png`,
+          ...checks,
+          ...(options.parts === undefined ? {} : { parts }),
+          ...(options.columns === undefined ? {} : { columns }),
+        });
       }, size);
     }
   }
@@ -601,15 +632,53 @@ test.describe('all kinds', () => {
     ['studio-function', 'msm_examples:check_sky'],
     ['studio-structure', 'msm_examples:stone_well'],
   ];
+  /** The Studio shell's part and columns (B1058, ADR 0143 D19). */
+  const SHELL = {
+    parts: { editor: 'section[aria-label="Editor"]' },
+    columns: {
+      editor: 'section[aria-label="Editor"]',
+      form: '[data-testid="editor-form"]',
+      preview: '[data-testid="editor-preview"]',
+      dock: '[data-testid="main-area"] > :last-child',
+    },
+  };
   for (const [id, element] of STUDIOS) {
     test(id, async () => {
       const launched = app();
       const { window } = launched;
       await closeDialogs(window);
       if (!(await reachOr(id, () => selectElement(window, element)))) return;
-      await capture(launched, id, async (shoot) => shoot(), { settleMs: 3_000 });
+      await capture(launched, id, async (shoot) => shoot(), { settleMs: 3_000, ...SHELL });
     });
   }
+
+  // A Studio whose preview has nothing to show (the Rules Studio): the form keeps 880 px and the
+  // empty preview 320 px, the pair centred (ADR 0143 D19, D22). Then the same Studio with the
+  // preview hidden, so the dock's Preview tab holds it (D21).
+  test('studio-empty-preview', async () => {
+    const launched = app();
+    const { window } = launched;
+    await closeDialogs(window);
+    const element = 'msm_examples:lucky_block_rules';
+    if (!(await reachOr('studio-empty-preview', () => selectElement(window, element)))) return;
+    await expect(window.getByTestId('preview-empty')).toBeVisible();
+    await capture(launched, 'studio-empty-preview', async (shoot) => shoot(), {
+      settleMs: 2_000,
+      focus: false,
+      ...SHELL,
+    });
+    const toggle = window.getByTestId('editor-toggle-preview');
+    await toggle.click();
+    await expect(toggle).toHaveText('Show preview');
+    await openDockTab(window, 'preview');
+    await capture(launched, 'studio-preview-in-dock', async (shoot) => shoot(), {
+      settleMs: 2_000,
+      focus: false,
+      ...SHELL,
+    });
+    await toggle.click();
+    await expect(toggle).toHaveText('Hide preview');
+  });
 
   test('add-element', async () => {
     const launched = app();

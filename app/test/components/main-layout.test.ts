@@ -9,7 +9,8 @@ describe('mainLayout (B970)', () => {
       expect(mainLayout(true, homeDockOpen)).toEqual({
         sidebar: true,
         dock: true,
-        columns: 'grid-cols-[minmax(200px,280px)_minmax(0,1fr)_minmax(260px,360px)]',
+        columns:
+          'grid-cols-[minmax(200px,280px)_minmax(0,1fr)_minmax(260px,var(--dock,360px))] min-[2200px]:[--dock:440px]',
       });
     }
   });
@@ -22,11 +23,18 @@ describe('mainLayout (B970)', () => {
     });
   });
 
+  it('widens the dock to 440 px from a 2,200-pixel window (ADR 0143 D19)', () => {
+    expect(mainLayout(true, false).columns).toContain('min-[2200px]:[--dock:440px]');
+    expect(mainLayout(false, true).columns).toContain('min-[2200px]:[--dock:440px]');
+    expect(mainLayout(false, false).columns).not.toContain('440px');
+  });
+
   it('puts the dock beside Home once it was opened, never the sidebar', () => {
     expect(mainLayout(false, true)).toEqual({
       sidebar: false,
       dock: true,
-      columns: 'grid-cols-[minmax(0,1fr)_minmax(260px,360px)]',
+      columns:
+        'grid-cols-[minmax(0,1fr)_minmax(260px,var(--dock,360px))] min-[2200px]:[--dock:440px]',
     });
   });
 });

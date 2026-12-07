@@ -49,6 +49,15 @@ describe('EditorArea notes callout', () => {
     window.msmMoreOptionsOpen = true;
   });
 
+  it('draws no Notes when nothing is left in plain words, the note as written under Name (ADR 0143 D22)', () => {
+    window.msmMoreOptionsOpen = false;
+    render(<EditorArea element={element('textures/block/ruby_ore.png')} onApply={vi.fn()} />);
+    expect(screen.queryByTestId('element-notes')).toBeNull();
+    fireEvent.click(screen.getByTestId('more-options-thing-name'));
+    expect(screen.getByTestId('element-notes-full').textContent).toContain('ruby_ore.png');
+    window.msmMoreOptionsOpen = true;
+  });
+
   it('has no callout without notes', () => {
     render(<EditorArea element={element()} onApply={vi.fn()} />);
     expect(screen.queryByTestId('element-notes')).toBeNull();
@@ -141,5 +150,74 @@ describe('one mode (ADR 0130 D2, D4)', () => {
     globalThis.localStorage.clear();
     render(<EditorArea element={element()} onApply={vi.fn()} tab="json" />);
     expect(screen.getByTestId('where-raw-text')).toBeTruthy();
+  });
+});
+
+describe('EditorArea header and columns (ADR 0143 D19, D21)', () => {
+  const preview = <section data-testid="the-preview">A picture</section>;
+
+  it('words the preview toggle Hide preview and Show preview', () => {
+    const onTogglePreview = vi.fn();
+    render(
+      <EditorArea
+        element={element()}
+        onApply={vi.fn()}
+        preview={preview}
+        previewShown
+        onTogglePreview={onTogglePreview}
+      />,
+    );
+    const toggle = screen.getByTestId('editor-toggle-preview');
+    expect(toggle.textContent).toBe('Hide preview');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(toggle);
+    expect(onTogglePreview).toHaveBeenCalledOnce();
+    cleanup();
+    render(
+      <EditorArea
+        element={element()}
+        onApply={vi.fn()}
+        preview={preview}
+        previewShown={false}
+        onTogglePreview={onTogglePreview}
+      />,
+    );
+    expect(screen.getByTestId('editor-toggle-preview').textContent).toBe('Show preview');
+    expect(screen.queryByTestId('editor-preview')).toBeNull();
+  });
+
+  it('gives the header buttons 28-pixel targets at the text-sm size', () => {
+    render(
+      <EditorArea
+        element={element()}
+        onApply={vi.fn()}
+        onAskAi={vi.fn()}
+        preview={preview}
+        onTogglePreview={vi.fn()}
+      />,
+    );
+    for (const id of ['editor-toggle-preview', 'editor-ask-ai', 'new-here-dismiss']) {
+      const classes = screen.getByTestId(id).className;
+      expect(classes).toContain('min-h-[28px]');
+      expect(classes).toContain('text-sm');
+      expect(classes).not.toContain('text-xs');
+    }
+  });
+
+  it('keeps the form to 880 px beside the preview, and an empty preview to 320 px', () => {
+    render(
+      <EditorArea
+        element={element()}
+        onApply={vi.fn()}
+        preview={preview}
+        onTogglePreview={vi.fn()}
+      />,
+    );
+    const grid = screen.getByTestId('editor-preview').parentElement as HTMLElement;
+    expect(grid.className).toContain('grid-cols-[minmax(0,880px)_minmax(240px,1fr)]');
+    expect(grid.className).toContain(
+      'has-[[data-preview-empty]]:grid-cols-[minmax(0,880px)_minmax(0,320px)]',
+    );
+    expect(grid.className).toContain('justify-center');
   });
 });

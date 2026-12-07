@@ -33,7 +33,7 @@ export interface EditorAreaProps {
   tab?: EditorTab;
   onTabChange?(tab: EditorTab): void;
   /**
-   * Asks the AI helper about the element (ADR 0041 D8); the header then has an "Ask AI" button
+   * Asks the AI helper about the element (ADR 0041 D8); the header then has an "Ask about this" button
    * (`editor-ask-ai`). Hidden when absent.
    */
   onAskAi?(id: ResourceLocation): void;
@@ -66,6 +66,21 @@ export interface EditorAreaProps {
   /** Opens another element (a Used by row). */
   onOpenElement?(id: ResourceLocation): void;
 }
+
+/**
+ * The header's and New here?'s quiet buttons (ADR 0143 D7): compact, 28 px high, no edge until
+ * hovered.
+ */
+const quietButtonClass =
+  'inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-2 text-sm text-muted hover:bg-bg hover:text-text';
+
+/**
+ * The form beside the preview (ADR 0143 D19): the form up to 880 px, the preview the rest (at
+ * least 240 px); a preview with nothing to show (`data-preview-empty`, D22) keeps 320 px and the
+ * pair is centred.
+ */
+const FORM_AND_PREVIEW =
+  'grid min-h-0 flex-1 grid-cols-[minmax(0,880px)_minmax(240px,1fr)] justify-center has-[[data-preview-empty]]:grid-cols-[minmax(0,880px)_minmax(0,320px)]';
 
 /** The Studio header's name (ADR 0130 D2: a name, never an id). */
 function nameOf(element: Element): string {
@@ -126,57 +141,56 @@ export function EditorArea({
       ? element.meta.notes
       : undefined;
   const name = nameOf(element);
+  const shownNotes = notes !== undefined && notes.trim() !== '';
 
   return (
     <section aria-label="Editor" className="flex min-h-0 min-w-0 flex-col">
-      <div className="flex items-center gap-3 border-b border-border px-2 py-1">
-        <h2 className="truncate font-semibold text-sm" data-testid="editor-name">
+      <div className="flex items-center gap-1 border-b border-border px-3 py-1">
+        <h2 className="truncate font-semibold text-xl" title={name} data-testid="editor-name">
           {name}
         </h2>
         <span className="ml-auto" />
         {onEditInCreator !== undefined && element.meta.creator !== undefined && (
           <button
             type="button"
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
+            className={quietButtonClass}
             data-testid="editor-edit-in-creator"
             title="Reopen the set this belongs to in the Creator"
             onClick={() => onEditInCreator(element)}
           >
-            <WandSparkles size={12} aria-hidden />
+            <WandSparkles size={14} aria-hidden />
             Edit in Creator
           </button>
         )}
         {preview !== undefined && onTogglePreview !== undefined && (
           <button
             type="button"
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
+            className={quietButtonClass}
             data-testid="editor-toggle-preview"
             aria-pressed={previewShown}
             title={previewShown ? 'Hide the live preview' : 'Show the live preview beside the form'}
             onClick={onTogglePreview}
           >
-            {previewShown ? <EyeOff size={12} aria-hidden /> : <Eye size={12} aria-hidden />}
-            Preview
+            {previewShown ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
+            {previewShown ? 'Hide preview' : 'Show preview'}
           </button>
         )}
         {onAskAi !== undefined && (
           <button
             type="button"
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
+            className={quietButtonClass}
             data-testid="editor-ask-ai"
             title="Ask the AI helper about this"
             onClick={() => onAskAi(element.id)}
           >
-            <Sparkles size={12} aria-hidden />
-            Ask AI
+            <Sparkles size={14} aria-hidden />
+            Ask about this
           </button>
         )}
       </div>
       <div
         className={
-          preview !== undefined && previewShown
-            ? 'grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
-            : 'flex min-h-0 flex-1 flex-col'
+          preview !== undefined && previewShown ? FORM_AND_PREVIEW : 'flex min-h-0 flex-1 flex-col'
         }
       >
         <ScrollArea.Root className="size-full min-h-0 overflow-hidden">
@@ -186,16 +200,18 @@ export function EditorArea({
               form sideways out of reach (B714). A block box keeps it the column's width, and
               the form clips a row still too wide rather than letting the view scroll. */}
           <ScrollArea.Viewport className="size-full [&>div]:block!">
-            <div className="flex flex-col gap-3 overflow-x-clip p-2" data-testid="editor-form">
+            <div className="flex flex-col gap-3 overflow-x-clip p-3" data-testid="editor-form">
               <NewHereTip kind={element.kind} />
-              {((notes !== undefined && notes.trim() !== '') || fullNotes !== undefined) && (
+              {/* A note with nothing left in plain words is not drawn (ADR 0143 D22): the note
+                  as written is then under the Name section's More options. */}
+              {shownNotes && (
                 <details
                   open
                   data-testid="element-notes"
                   className="rounded border border-border bg-bg px-2 py-1 text-sm"
                 >
                   <summary
-                    className="cursor-pointer font-medium"
+                    className="cursor-pointer py-1 font-medium"
                     data-testid="element-notes-toggle"
                   >
                     Notes
@@ -218,7 +234,12 @@ export function EditorArea({
                   )}
                 </details>
               )}
-              <NameSection element={element} onRename={onRename} onChangeId={onChangeId} />
+              <NameSection
+                element={element}
+                onRename={onRename}
+                onChangeId={onChangeId}
+                fullNotes={shownNotes ? undefined : fullNotes}
+              />
               <div data-testid="editor-studio">
                 {form ?? <p className="text-muted">There is nothing to change here.</p>}
               </div>
@@ -244,7 +265,7 @@ export function EditorArea({
           <aside
             aria-label="Live preview"
             data-testid="editor-preview"
-            className={`min-h-0 overflow-auto border-l border-border p-2 ${previewDrop.over ? 'outline-2 outline-accent' : ''}`}
+            className={`min-h-0 overflow-auto border-l border-border p-3 ${previewDrop.over ? 'outline-2 outline-accent' : ''}`}
             {...previewDrop.dropProps}
           >
             {preview}
@@ -300,11 +321,11 @@ function NewHereTip({ kind }: { kind: string }) {
       </span>
       <button
         type="button"
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
+        className={quietButtonClass}
         data-testid="new-here-dismiss"
         onClick={dismiss}
       >
-        <X size={12} aria-hidden />
+        <X size={14} aria-hidden />
         Got it
       </button>
     </aside>
@@ -316,6 +337,8 @@ function NameSection(props: {
   element: Element;
   onRename: ((element: Element) => void) | undefined;
   onChangeId: ((id: ResourceLocation) => void) | undefined;
+  /** A note with no plain sentence left, shown as written in More options. */
+  fullNotes?: string | undefined;
 }) {
   const { element } = props;
   return (
@@ -333,11 +356,7 @@ function NameSection(props: {
             ({element.kind})
           </span>
           {props.onChangeId !== undefined && (
-            <Button
-              className="text-xs"
-              data-testid="thing-change-id"
-              onClick={() => props.onChangeId?.(element.id)}
-            >
+            <Button data-testid="thing-change-id" onClick={() => props.onChangeId?.(element.id)}>
               Change id…
             </Button>
           )}
@@ -345,6 +364,11 @@ function NameSection(props: {
             The name Minecraft uses inside. Change it only if you know you need to: worlds that
             already have this thing lose it.
           </p>
+          {props.fullNotes !== undefined && (
+            <p className="w-full whitespace-pre-line" data-testid="element-notes-full">
+              {props.fullNotes}
+            </p>
+          )}
         </div>
       }
     >
@@ -353,12 +377,8 @@ function NameSection(props: {
           {displayNameOf(element)}
         </span>
         {props.onRename !== undefined && (
-          <Button
-            className="text-xs"
-            data-testid="thing-rename"
-            onClick={() => props.onRename?.(element)}
-          >
-            <Pencil size={12} aria-hidden />
+          <Button data-testid="thing-rename" onClick={() => props.onRename?.(element)}>
+            <Pencil size={14} aria-hidden />
             Rename…
           </Button>
         )}
@@ -409,7 +429,7 @@ function WhereItGoes(props: {
                   {props.onOpenElement !== undefined && (
                     <button
                       type="button"
-                      className="cursor-pointer text-accent underline-offset-2 hover:underline"
+                      className="min-h-[28px] cursor-pointer px-1 text-accent underline-offset-2 hover:underline"
                       onClick={() => props.onOpenElement?.(entry.id as ResourceLocation)}
                     >
                       Open
@@ -469,7 +489,7 @@ function FilesItMakes(props: {
       <span className="font-medium">Files it makes</span>
       {files === null ? (
         <Button
-          className="self-start text-xs"
+          className="self-start"
           data-testid="where-files-show"
           disabled={busy}
           onClick={show}

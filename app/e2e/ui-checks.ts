@@ -101,7 +101,7 @@ export interface UiFocusChecks {
   backgroundOnly: UiCheckList;
 }
 
-const PAGE_CHECKS = String.raw`(limit) => {
+const PAGE_CHECKS = String.raw`(limit, within) => {
   const doc = document;
   const view = { w: window.innerWidth, h: window.innerHeight };
   const canvas = doc.createElement('canvas');
@@ -191,7 +191,8 @@ const PAGE_CHECKS = String.raw`(limit) => {
   const canvasColour = rootBg[3] > 0.99 ? rootBg : doc.documentElement.getAttribute('data-scheme') === 'dark' ? [18, 18, 18, 1] : [255, 255, 255, 1];
   // With a dialog open, only the top dialog counts: the page behind it is dimmed and inert.
   const dialogs = [...doc.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter((d) => visibleBox(d) !== null);
-  const scope = dialogs.length > 0 ? dialogs[dialogs.length - 1] : doc.body;
+  const part = within ? doc.querySelector(within) : null;
+  const scope = part !== null ? part : dialogs.length > 0 ? dialogs[dialogs.length - 1] : doc.body;
   const scopeName = scope === doc.body ? 'page' : where(scope);
   const smallText = list();
   const lowContrast = list();
@@ -343,9 +344,19 @@ const PAGE_CHECKS = String.raw`(limit) => {
   return { viewport: [view.w, view.h], scope: scopeName, textElements, smallText, lowContrast, overPicture, pageOverflowX, sidewaysScroll, truncatedText, smallTargets, cutCards, idText, truncatedUntitled, fontSizes };
 }`;
 
-/** Runs the static checks (all but focus) on the page as it is now. */
-export async function runUiChecks(page: Page): Promise<UiStaticChecks> {
-  return (await page.evaluate(`(${PAGE_CHECKS})(${EXAMPLE_LIMIT})`)) as UiStaticChecks;
+/**
+ * Runs the static checks (all but focus) on the page as it is now; `within` (a CSS selector)
+ * limits them to one part of the page (the Studio's editor area, B1058), with `limit` examples a
+ * list. A part that is not there checks the whole page or the open dialog as usual.
+ */
+export async function runUiChecks(
+  page: Page,
+  within?: string,
+  limit = EXAMPLE_LIMIT,
+): Promise<UiStaticChecks> {
+  return (await page.evaluate(
+    `(${PAGE_CHECKS})(${limit}, ${JSON.stringify(within ?? null)})`,
+  )) as UiStaticChecks;
 }
 
 const FOCUS_BASELINE = `() => {

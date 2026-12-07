@@ -117,6 +117,17 @@ describe('PreviewPanel', () => {
     expect(screen.queryByTestId('climate-map')).toBeNull();
   });
 
+  it('says in one sentence when there is nothing to show, without the Minecraft folder warning (ADR 0143 D22)', () => {
+    renderPanel(
+      { id: 'demo:rules', kind: 'msm:rules', data: {} } as unknown as Element,
+      undefined as unknown as string,
+    );
+    const empty = screen.getByTestId('preview-empty');
+    expect(empty.hasAttribute('data-preview-empty')).toBe(true);
+    expect(empty.textContent).toBe('Pick something with a picture to see it here.');
+    expect(screen.queryByText(/Vanilla assets not found/)).toBeNull();
+  });
+
   it('points a vehicle to the Vehicle Studio preview', () => {
     renderPanel(
       { id: 'demo:tank', kind: 'msm:vehicle', data: {} } as unknown as Element,
