@@ -1283,8 +1283,10 @@ describe.each(TARGETS)(
       const name = `${entry.group} ${entry.id}`;
       // The End is drawn about right (WL16): its rates are reported, not gated (B1041).
       const isEnd = entry.sample === 'end';
+      // Carved cells need vanilla's carvers, read from the jar: without it nothing is carved, so
+      // the carved gate runs only with the jar (the engine-mod job), as in carvers-parity.test.ts.
       const score = scoreDesign({ vanilla, project }, facts, e.layout, entry, d, {
-        carved: true,
+        carved: jar !== null,
         carvedColumns: report && name in BELOW_FLOOR,
       });
       const r = {
