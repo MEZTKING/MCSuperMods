@@ -12,6 +12,11 @@
  * vanilla recipes chosen. Ids derive from `machine_name`: `grinder`, its textures
  * `block/grinder`, `block/grinder_front`, `block/grinder_front_lit` and `block/grinder_top`,
  * and the crafting recipe `grinder_from_furnace`. Machines need the Fabric mod jar export.
+ *
+ * **Give it its own screen** (ADR 0142 D2; B1012; off by default, so the bundle without it is
+ * what it was) adds the `msm:screen` `grinder_screen` with MSM's own pictures
+ * (`gui/container/grinder`, `_arrow`, `_flame`; `content/screens.ts`) in place of the furnace
+ * screen, with the same slots: input, fuel (when it burns fuel) and output.
  */
 import type {
   BundleContext,
@@ -33,6 +38,7 @@ import {
   rl,
 } from '../content/bundle';
 import {
+  booleanValue,
   hexFromRgb,
   imageValue,
   NAME_MAX_LENGTH,
@@ -44,6 +50,7 @@ import {
   setValue,
   stringValue,
 } from '../content/parameters';
+import { machineScreen } from '../content/screens';
 
 /** How the machine is powered (ADR 0075 D1), with the Block Studio's labels (ADR 0076 D1). */
 const POWERS: readonly { value: string; label: string; words: string }[] = [
@@ -226,6 +233,15 @@ export const MACHINE_PARAMETERS: readonly StarterParameter[] = Object.freeze([
     step: 0.5,
   },
   {
+    id: 'own_screen',
+    label: 'Give it its own screen',
+    description:
+      'A screen of its own, drawn by MSM with the same slots, an arrow and a flame, in place of the furnace screen; change it in the Screen Studio.',
+    group: 'Machine',
+    type: 'boolean',
+    default: false,
+  },
+  {
     id: 'vanilla_types',
     label: 'Also takes vanilla recipes',
     description:
@@ -306,6 +322,16 @@ export function machineBundle(context: BundleContext): ContentBundle {
   }
   if (power.value !== 'fuel') machine.power = power.value;
   if (speed !== 1) machine.speed = speed;
+  // Its own screen (ADR 0142 D2): the furnace's slots, without fuel when it burns none.
+  const screen = booleanValue(values, 'own_screen')
+    ? machineScreen(namespace, id, name.lower, {
+        inputs: 1,
+        fuel: power.value === 'fuel',
+        outputs: 1,
+        furnace: true,
+      })
+    : undefined;
+  if (screen !== undefined) machine.screen = screen.id;
   const recipes: Json[] = own.map((entry) => {
     const recipe: JsonObject = {
       ingredient: entry.ingredient,
@@ -349,9 +375,10 @@ export function machineBundle(context: BundleContext): ContentBundle {
       block,
       KINDS.block,
       data,
-      `A machine (msm:machine) in a vanilla furnace screen: input, fuel and output. It ${power.words}${speed === 1 ? '' : `, at ${speed} times a furnace's speed`}, and takes ${takes.length === 0 ? 'no recipes yet: add some to recipes' : takes.join(', ')}.${recipeWords} It turns its front towards the player who places it and shows textures.front_lit while it works (the block state lit), giving light of level 13. Hoppers fill the input from above and the fuel from the sides and empty the output from below; comparators read its contents. Machines need the Fabric mod jar export.`,
+      `A machine (msm:machine) in ${screen === undefined ? 'a vanilla furnace screen' : `its own screen ${screen.id} (machine screen)`}: input, fuel and output. It ${power.words}${speed === 1 ? '' : `, at ${speed} times a furnace's speed`}, and takes ${takes.length === 0 ? 'no recipes yet: add some to recipes' : takes.join(', ')}.${recipeWords} It turns its front towards the player who places it and shows textures.front_lit while it works (the block state lit), giving light of level 13. Hoppers fill the input from above and the fuel from the sides and empty the output from below; comparators read its contents. Machines need the Fabric mod jar export.`,
     ),
   ];
+  if (screen !== undefined) elements.push(screen.element);
   if (ingredient !== undefined && ingredient.value !== 'none') {
     elements.push(
       element(
@@ -377,5 +404,5 @@ export function machineBundle(context: BundleContext): ContentBundle {
       picture.lit === true ? COLOURS.amber : colour,
     ),
   );
-  return { elements, assets };
+  return { elements, assets: [...assets, ...(screen?.assets ?? [])] };
 }

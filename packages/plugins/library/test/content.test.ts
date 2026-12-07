@@ -183,6 +183,8 @@ const KIND_IDS = [
   'msm:story',
   // B889: the main lobby's example, after the story's.
   'msm:main_lobby',
+  // The client batch's screen (ADR 0142 D2; B1012).
+  'msm:screen',
 ];
 
 /**
@@ -666,8 +668,8 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 126 per-kind examples, one per built-in kind, 57 behaviour examples, 6 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
-    expect(kindExamples).toHaveLength(126);
+  it('has 127 per-kind examples, one per built-in kind, 59 behaviour examples, 6 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+    expect(kindExamples).toHaveLength(127);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
       [
@@ -720,6 +722,7 @@ describe('examples', () => {
       'example_msm_adventurers_satchel',
       'example_msm_berry_juice',
       'example_msm_frost_boots',
+      'example_msm_workshop',
     ]);
     expect(entityBehaviourExamples.map((example) => example.id)).toEqual([
       'example_msm_hostile_mob',
@@ -735,6 +738,7 @@ describe('examples', () => {
       'example_msm_fetching_finch',
       'example_msm_fair_trader',
       'example_msm_roadside_merchant',
+      'example_msm_archers_camp',
     ]);
     expect(scriptBehaviourExamples.map((example) => example.id)).toEqual([
       'example_msm_script_schedule',
@@ -803,9 +807,10 @@ describe('examples', () => {
     }
     // Batch 2's game types add their examples to their own lists (B746 to B748), counted here;
     // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889); 272 with the
-    // World designer flow's world (B924).
+    // World designer flow's world (B924); 275 with the client batch's screen, workshop and
+    // archers' camp (B1012).
     expect(libraryExamples).toHaveLength(
-      272 +
+      275 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +
@@ -982,6 +987,9 @@ describe('every starter and example', () => {
         ['game-rule', { counts: true }],
         // Prison's mod form (B888).
         ['prison', { use_mod: true }],
+        // The Storage crate's and the Machine's own screens (B1012).
+        ['storage-crate', { own_screen: true }],
+        ['machine', { own_screen: true }],
       ] as const) {
         if (entry.id !== id) continue;
         for (const element of build(entry, 'demo', values).elements) used.add(element.kind);

@@ -14,6 +14,11 @@
  * nothing drops when it is broken and hoppers do not reach it. Neither goes with keeping the
  * contents, nor with each other (the player's own store wins).
  *
+ * **Give it its own screen** (ADR 0142 D2; B1012; off by default, so the bundle without it is
+ * what it was) adds the `msm:screen` `<crate>_screen` with MSM's own picture
+ * (`gui/container/<crate>`; `content/screens.ts`) of the crate's rows in place of the chest
+ * screen. A double chest and a crate that keeps its contents keep vanilla's screens.
+ *
  * Ids derive from `crate_name`: `supply_crate`, its textures `block/supply_crate`,
  * `block/supply_crate_front` and `block/supply_crate_front_open`, and the recipe
  * `supply_crate_from_chest`. Containers need the Fabric mod jar export.
@@ -47,6 +52,7 @@ import {
   rgbFromHex,
   stringValue,
 } from '../content/parameters';
+import { crateScreen } from '../content/screens';
 
 /** The crate sizes: rows of nine slots (ADR 0076 D2). */
 export const STORAGE_CRATE_SIZES = Object.freeze([
@@ -167,6 +173,15 @@ export const STORAGE_CRATE_PARAMETERS: readonly StarterParameter[] = Object.free
     default: false,
   },
   {
+    id: 'own_screen',
+    label: 'Give it its own screen',
+    description:
+      'A screen of its own, drawn by MSM with its rows of slots, in place of the chest screen; change it in the Screen Studio. Not for a double chest or a crate that keeps its contents.',
+    group: 'Crate',
+    type: 'boolean',
+    default: false,
+  },
+  {
     id: 'look',
     label: 'Look',
     description: 'Its sounds, how it is mined and the drawn pictures.',
@@ -241,6 +256,12 @@ export function storageCrateBundle(context: BundleContext): ContentBundle {
   if (keeps) container.keep_contents = true;
   if (double) container.double = true;
   if (perPlayer) container.per_player = true;
+  // Its own screen (ADR 0142 D2), not for the double chest's or the shulker box's screens.
+  const screen =
+    booleanValue(values, 'own_screen') && !double && !keeps
+      ? crateScreen(namespace, id, name.lower, rows)
+      : undefined;
+  if (screen !== undefined) container.screen = screen.id;
   const kindWords = double
     ? ' Two side by side join into a double chest of 54 slots (container double), and each half keeps its own 27 slots for hoppers, comparators and drops.'
     : perPlayer
@@ -267,7 +288,9 @@ export function storageCrateBundle(context: BundleContext): ContentBundle {
         },
       },
       [
-        `A crate with ${rows * 9} slots in a vanilla chest screen of ${rows} row${rows === 1 ? '' : 's'} (msm:container, layout chest).`,
+        screen === undefined
+          ? `A crate with ${rows * 9} slots in a vanilla chest screen of ${rows} row${rows === 1 ? '' : 's'} (msm:container, layout chest).`
+          : `A crate with ${rows * 9} slots (msm:container, layout chest) that opens its own screen ${screen.id} (container screen) of ${rows} row${rows === 1 ? '' : 's'} in place of the chest screen.`,
         double
           ? 'It faces one of four directions, as a chest does.'
           : 'It faces any of six directions, as a barrel does, and shows textures.front_open while a player has it open (the block state open).',
@@ -286,6 +309,7 @@ export function storageCrateBundle(context: BundleContext): ContentBundle {
         .join(' '),
     ),
   ];
+  if (screen !== undefined) elements.push(screen.element);
   if (ingredient !== 'none') {
     elements.push(
       element(
@@ -316,5 +340,5 @@ export function storageCrateBundle(context: BundleContext): ContentBundle {
       ),
     );
   }
-  return { elements, assets };
+  return { elements, assets: [...assets, ...(screen?.assets ?? [])] };
 }

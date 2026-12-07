@@ -657,6 +657,8 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
         blurb:
           'A crate that stores items in a chest screen, and keeps them when broken if you like.',
       },
+      // Its own screen (ADR 0142 D2; B1012).
+      probeValues: [{ own_screen: true }],
     },
   ),
   starter(
@@ -672,6 +674,8 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
         group: 'blocks',
         blurb: 'A machine with its own recipes that burns fuel or runs on redstone.',
       },
+      // Its own screen (ADR 0142 D2; B1012).
+      probeValues: [{ own_screen: true }],
     },
   ),
   starter(

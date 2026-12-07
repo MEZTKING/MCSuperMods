@@ -3,6 +3,7 @@ import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, {
+  clientMobTemplates,
   DEFINITION_FORMAT,
   descriptionKey,
   EntitiesLoweringError,
@@ -98,6 +99,7 @@ describe('@msm/plugin-entities', () => {
       ...vehicleTemplates.map((t) => t.id),
       ...villagerTemplates.map((t) => t.id),
       ...mob2Templates.map((t) => t.id),
+      ...clientMobTemplates.map((t) => t.id),
     ]);
     expect(plugin.contributes.validators?.map((v) => v.id)).toEqual([
       'msm.entities.unknown-event',

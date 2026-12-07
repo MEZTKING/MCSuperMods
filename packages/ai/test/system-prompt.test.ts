@@ -997,7 +997,8 @@ describe('the prompt in topic files (B681)', () => {
   // drawn, in five families with their sizes; the app map's and read tools' wording).
   // B1009b moved it for the client format (ADR 0142): msm:screen, machine slots, variant models
   // and held items said truthfully, with what the runtime and Studios do not use yet.
-  const PINNED = '61585908a54a0b5d94c5b43931e1068d501317881f954672da142a2923a2ffe0';
+  // B1012 moved it for the fluid template msm_fluid_foggy in the villagers and fluids topic's list.
+  const PINNED = '707b3c2ce505de5129822e5b9cf7d294785e8b7ed247716e103852460860ff1f';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

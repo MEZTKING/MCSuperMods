@@ -1,0 +1,184 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:breakable": {
+          "hardness": 3.5,
+          "requires_tool": true,
+          "resistance": 3.5
+        },
+        "msm:machine": {
+          "power": "fuel",
+          "screen": "demo:crusher_screen",
+          "slots": {
+            "inputs": 1,
+            "outputs": 2
+          }
+        }
+      },
+      "format": 1,
+      "item": {
+        "creative_tab": "minecraft:functional_blocks"
+      },
+      "sound_type": "stone",
+      "type": "horizontal"
+    },
+    "layer": "msm",
+    "path": "msm/demo/block/crusher.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "minecraft:block/furnace_front",
+        "side": "minecraft:block/furnace_side",
+        "top": "minecraft:block/furnace_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/crusher.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "minecraft:block/furnace_front_on",
+        "side": "minecraft:block/furnace_side",
+        "top": "minecraft:block/furnace_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/crusher_lit.json"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,lit=false": {
+          "model": "demo:block/crusher",
+          "y": 90
+        },
+        "facing=east,lit=true": {
+          "model": "demo:block/crusher_lit",
+          "y": 90
+        },
+        "facing=north,lit=false": {
+          "model": "demo:block/crusher"
+        },
+        "facing=north,lit=true": {
+          "model": "demo:block/crusher_lit"
+        },
+        "facing=south,lit=false": {
+          "model": "demo:block/crusher",
+          "y": 180
+        },
+        "facing=south,lit=true": {
+          "model": "demo:block/crusher_lit",
+          "y": 180
+        },
+        "facing=west,lit=false": {
+          "model": "demo:block/crusher",
+          "y": 270
+        },
+        "facing=west,lit=true": {
+          "model": "demo:block/crusher_lit",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/blockstates/crusher.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "demo:block/crusher",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/crusher.json"
+  },
+  {
+    "contents": {
+      "block.demo.crusher": "Crusher"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:crusher"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/mineable/pickaxe.json"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "bonus_rolls": 0,
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "entries": [
+            {
+              "name": "demo:crusher",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "demo:blocks/crusher",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/demo/loot_table/blocks/crusher.json"
+  },
+  {
+    "contents": {
+      "ingredient": "minecraft:cobblestone",
+      "results": [
+        {
+          "item": {
+            "id": "minecraft:gravel"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "id": "minecraft:flint"
+          }
+        }
+      ],
+      "type": "demo:crusher"
+    },
+    "layer": "datapack",
+    "path": "data/demo/recipe/crusher/gravel.json"
+  },
+  {
+    "contents": {
+      "ingredient": "minecraft:gravel",
+      "results": [
+        {
+          "item": {
+            "id": "minecraft:sand"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "id": "minecraft:flint"
+          }
+        }
+      ],
+      "type": "demo:crusher"
+    },
+    "layer": "datapack",
+    "path": "data/demo/recipe/crusher/sand.json"
+  }
+]

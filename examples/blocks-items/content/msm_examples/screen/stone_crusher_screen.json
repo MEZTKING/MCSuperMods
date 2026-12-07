@@ -1,0 +1,61 @@
+{
+  "data": {
+    "background": "msm_examples:gui/container/stone_crusher",
+    "bars": [
+      {
+        "picture": "msm_examples:gui/container/stone_crusher_arrow",
+        "source": "progress",
+        "x": 79,
+        "y": 34
+      },
+      {
+        "picture": "msm_examples:gui/container/stone_crusher_flame",
+        "source": "fuel",
+        "x": 56,
+        "y": 36
+      }
+    ],
+    "format": 1,
+    "size": {
+      "height": 166,
+      "width": 176
+    },
+    "slots": [
+      {
+        "index": 0,
+        "role": "input",
+        "x": 56,
+        "y": 17
+      },
+      {
+        "index": 1,
+        "role": "fuel",
+        "x": 56,
+        "y": 53
+      },
+      {
+        "index": 2,
+        "role": "output",
+        "x": 116,
+        "y": 35
+      },
+      {
+        "index": 3,
+        "role": "output",
+        "x": 146,
+        "y": 35
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:stone_crusher_screen",
+  "kind": "msm:screen",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The stone crusher's own screen (msm:screen): 1 input, a fuel slot and 2 outputs (the inputs first, then the fuel, then the outputs, as the machine numbers its slots), with a progress arrow and a fuel flame drawn cut by the machine's values, on pictures of MSM's own drawing (msm_examples:gui/container/stone_crusher). It replaces the vanilla furnace screen in the Fabric mod jar; a vanilla game cannot load it. Change the pictures, the slots' places or add labels in the Screen Studio.",
+    "tags": [
+      "example",
+      "blocks"
+    ]
+  }
+}

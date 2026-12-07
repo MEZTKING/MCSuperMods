@@ -900,6 +900,7 @@ export const QUESTIONS: Record<string, Hints> = {
     },
     double: { words: ['double', 'double chest', 'joins', 'side by side'] },
     per_player: { words: ['per player', 'private', 'ender chest', 'every player', 'personal'] },
+    own_screen: { words: ['own screen', 'custom gui', 'own gui', 'custom screen'] },
     look: {
       words: ['look', 'made of'],
       choiceWords: { wood: ['wooden', 'barrel', 'wood'], stone: ['stone', 'rock'] },
@@ -923,6 +924,7 @@ export const QUESTIONS: Record<string, Hints> = {
       },
     },
     speed: { words: ['speed', 'faster', 'times as fast', 'quick'] },
+    own_screen: { words: ['own screen', 'custom gui', 'own gui', 'custom screen'] },
     vanilla_types: {
       words: ['also', 'vanilla recipes', 'works like'],
       choiceWords: {

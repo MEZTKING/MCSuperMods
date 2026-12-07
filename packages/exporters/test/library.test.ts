@@ -1218,6 +1218,9 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
     { crate_name: 'Twin Bin', double: true, size: 'large', keep_contents: true },
     { crate_name: 'Own Box', per_player: true, ingredient: 'minecraft:ender_pearl' },
     { crate_name: 'Both Box', per_player: true, double: true, look: 'stone' },
+    // ADR 0142 D2 (B1012): its own screen, at every size and with a player's own store.
+    { crate_name: 'Tiny Locker', size: 'small', own_screen: true },
+    { crate_name: 'Big Locker', size: 'large', own_screen: true, per_player: true },
   ],
   // ADR 0076 D2: every power, speeds, vanilla recipe types with and without its own, pictures.
   machine: [
@@ -1246,6 +1249,9 @@ const WIZARD_ALTERNATIVES: Readonly<Record<string, readonly Record<string, Json>
       ingredient: 'none',
     },
     { machine_name: 'Spinner', recipe_1: 'string', recipe_2: 'string', recipe_3: 'sugar' },
+    // ADR 0142 D2 (B1012): its own screen, burning fuel and on redstone.
+    { machine_name: 'Press', own_screen: true },
+    { machine_name: 'Signal Press', own_screen: true, power: 'redstone' },
   ],
   'goat-horn': [
     {

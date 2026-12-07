@@ -8,6 +8,7 @@
 import { definePlugin } from '@msm/plugin-api';
 import { entitiesKinds } from './kinds';
 import { entitiesTemplates } from './templates';
+import { clientMobTemplates } from './templates/client';
 import { mob2Templates } from './templates/mobs-2';
 import { vehicleTemplates } from './templates/vehicles';
 import { villagerTemplates } from './templates/villagers';
@@ -74,6 +75,11 @@ export {
   villagerTypeTexturePaths,
 } from './lowering/villager-type';
 export { displayName, entitiesTemplates } from './templates';
+export {
+  BIPED_HANDS,
+  CLIENT_MOB_TEMPLATE_CATEGORY,
+  clientMobTemplates,
+} from './templates/client';
 export { bucketTextureId, MOB2_TEMPLATE_CATEGORY, mob2Templates } from './templates/mobs-2';
 export {
   VEHICLE_GEOMETRY_FORMAT_VERSION,
@@ -125,6 +131,7 @@ export default definePlugin({
       ...vehicleTemplates,
       ...villagerTemplates,
       ...mob2Templates,
+      ...clientMobTemplates,
     ],
     validators: [
       ...entitiesValidators,

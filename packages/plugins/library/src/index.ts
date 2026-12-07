@@ -64,6 +64,16 @@ export { hashSeed } from './art/noise';
 export { type ArtSkinLook, artSkinPixels, artSkinPng } from './art/skin';
 export { ART_RECIPE_INFO, artRecipeInfo } from './art/table';
 export {
+  fuelFlamePng,
+  GUI_ARROW_SIZE,
+  GUI_FLAME_SIZE,
+  GUI_TEXTURE_SIZE,
+  type GuiSlotFrame,
+  progressArrowPng,
+  type ScreenBackgroundSpec,
+  screenBackgroundPng,
+} from './assets/gui';
+export {
   ARMOR_LAYER_SIZE,
   armorLayerPng,
   bodyArmorLayerPng,

@@ -348,6 +348,7 @@ export const KEYWORDS: Record<string, string[]> = {
     'container',
     'shulker',
     'inventory',
+    'custom gui',
   ],
   machine: [
     'machine',
@@ -359,6 +360,7 @@ export const KEYWORDS: Record<string, string[]> = {
     'redstone',
     'recipes',
     'tech',
+    'custom gui',
   ],
   food: ['food', 'eat', 'snack', 'fruit', 'hunger', 'meal'],
   cake: ['cake', 'pie', 'slice', 'dessert', 'bake'],

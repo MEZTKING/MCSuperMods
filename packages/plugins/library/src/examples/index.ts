@@ -27,6 +27,7 @@ import {
   behaviourExamples as blocksItemsBehaviourExamples,
   blocksItemsExamples,
 } from './blocks-items';
+import { archersCampExample, screenKindExample, workshopExample } from './client';
 import { communityGameExamples } from './community-games';
 import { communityGamesDuelExamples } from './community-games-duel';
 import { communityGamesHiddenExamples } from './community-games-hidden';
@@ -103,6 +104,8 @@ export const scriptBehaviourExamples: readonly ExampleProject[] = Object.freeze(
 export const entityBehaviourExamples: readonly ExampleProject[] = Object.freeze([
   ...mobBehaviourExamples,
   ...villagerBehaviourExamples,
+  // The client batch's archers' camp (ADR 0142; B1012).
+  archersCampExample,
 ]);
 
 /** The per-kind particle examples (ADR 0081 D5): the description first, then the type. */
@@ -138,6 +141,8 @@ export const kindExamples: readonly ExampleProject[] = Object.freeze([
   ...villagerFluidKindExamples,
   vanillaBlockRulesKindExample,
   ...gameKindExamples,
+  // The client batch's screen (ADR 0142 D2; B1012).
+  screenKindExample,
 ]);
 
 /**
@@ -151,6 +156,8 @@ export const behaviourExamples: readonly ExampleProject[] = Object.freeze([
   ...portalExamples,
   ...particleExamples,
   ...vanillaParityBehaviourExamples,
+  // The client batch's workshop (ADR 0142; B1012).
+  workshopExample,
 ]);
 
 /** The category of the starter projects in the gallery. */

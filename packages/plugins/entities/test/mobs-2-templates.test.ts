@@ -95,9 +95,12 @@ function companions(context: TemplateContext): Element[] {
 }
 
 describe('ADR 0109 and villager look templates', () => {
-  it('has the ids in picker order, contributed last', () => {
+  it('has the ids in picker order, contributed after the villager templates', () => {
     expect(mob2Templates.map((template) => template.id)).toEqual(IDS);
-    expect(plugin.contributes.elementTemplates?.slice(-IDS.length).map((t) => t.id)).toEqual(IDS);
+    // The client batch's templates follow (`client-templates.test.ts`, B1012).
+    const all = plugin.contributes.elementTemplates?.map((t) => t.id) ?? [];
+    const start = all.indexOf(IDS[0] as string);
+    expect(all.slice(start, start + IDS.length)).toEqual(IDS);
     for (const template of mob2Templates) {
       expect(template.category, template.id).toBe(
         template.kind === villagerTypeKind.id ? VILLAGER_TEMPLATE_CATEGORY : MOB2_TEMPLATE_CATEGORY,

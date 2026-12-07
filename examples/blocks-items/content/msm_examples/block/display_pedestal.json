@@ -1,0 +1,52 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 3.5,
+        "resistance": 3.5,
+        "tool": "pickaxe"
+      },
+      "msm:container": {
+        "layout": "none",
+        "size": 1
+      },
+      "msm:display": {
+        "items": [
+          {
+            "offset": [
+              0.5,
+              1.25,
+              0.5
+            ],
+            "scale": 0.6,
+            "slot": 0,
+            "spin": 0.25
+          }
+        ]
+      }
+    },
+    "display_name": "Display Pedestal",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "self",
+    "sound_type": "stone",
+    "textures": {
+      "end": "msm_examples:block/display_pedestal_top",
+      "side": "msm_examples:block/display_pedestal"
+    },
+    "type": "pillar"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:display_pedestal",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A pedestal that holds one stack (msm:container, layout none: no screen; use it with an item to put it on, with an empty hand to take it off) and shows it turning slowly above its top (msm:display items: slot 0 at [0.5, 1.25, 0.5], a quarter turn a second). Players near it see the item change at once. Put the workshop's best ingot on show. Needs the Fabric mod jar.",
+    "tags": [
+      "example",
+      "blocks"
+    ]
+  }
+}

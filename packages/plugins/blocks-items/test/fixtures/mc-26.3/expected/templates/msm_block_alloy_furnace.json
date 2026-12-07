@@ -1,0 +1,181 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:breakable": {
+          "hardness": 3.5,
+          "requires_tool": true,
+          "resistance": 3.5
+        },
+        "msm:machine": {
+          "power": "fuel",
+          "screen": "demo:alloy_furnace_screen",
+          "slots": {
+            "inputs": 2,
+            "outputs": 1
+          }
+        }
+      },
+      "format": 1,
+      "item": {
+        "creative_tab": "minecraft:functional_blocks"
+      },
+      "sound_type": "stone",
+      "type": "horizontal"
+    },
+    "layer": "msm",
+    "path": "msm/demo/block/alloy_furnace.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "minecraft:block/blast_furnace_front",
+        "side": "minecraft:block/blast_furnace_side",
+        "top": "minecraft:block/blast_furnace_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/alloy_furnace.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "minecraft:block/blast_furnace_front_on",
+        "side": "minecraft:block/blast_furnace_side",
+        "top": "minecraft:block/blast_furnace_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/alloy_furnace_lit.json"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,lit=false": {
+          "model": "demo:block/alloy_furnace",
+          "y": 90
+        },
+        "facing=east,lit=true": {
+          "model": "demo:block/alloy_furnace_lit",
+          "y": 90
+        },
+        "facing=north,lit=false": {
+          "model": "demo:block/alloy_furnace"
+        },
+        "facing=north,lit=true": {
+          "model": "demo:block/alloy_furnace_lit"
+        },
+        "facing=south,lit=false": {
+          "model": "demo:block/alloy_furnace",
+          "y": 180
+        },
+        "facing=south,lit=true": {
+          "model": "demo:block/alloy_furnace_lit",
+          "y": 180
+        },
+        "facing=west,lit=false": {
+          "model": "demo:block/alloy_furnace",
+          "y": 270
+        },
+        "facing=west,lit=true": {
+          "model": "demo:block/alloy_furnace_lit",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/blockstates/alloy_furnace.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "demo:block/alloy_furnace",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/alloy_furnace.json"
+  },
+  {
+    "contents": {
+      "block.demo.alloy_furnace": "Alloy Furnace"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:alloy_furnace"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/mineable/pickaxe.json"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "bonus_rolls": 0,
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "entries": [
+            {
+              "name": "demo:alloy_furnace",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "demo:blocks/alloy_furnace",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/demo/loot_table/blocks/alloy_furnace.json"
+  },
+  {
+    "contents": {
+      "experience": 0.7,
+      "ingredients": [
+        {
+          "count": 4,
+          "ingredient": "minecraft:copper_ingot"
+        },
+        {
+          "ingredient": "minecraft:gold_nugget"
+        }
+      ],
+      "result": {
+        "id": "minecraft:gold_ingot"
+      },
+      "type": "demo:alloy_furnace"
+    },
+    "layer": "datapack",
+    "path": "data/demo/recipe/alloy_furnace/gold_ingot.json"
+  },
+  {
+    "contents": {
+      "ingredients": [
+        {
+          "count": 4,
+          "ingredient": "minecraft:brick"
+        },
+        {
+          "ingredient": "minecraft:clay_ball"
+        }
+      ],
+      "result": {
+        "id": "minecraft:bricks"
+      },
+      "type": "demo:alloy_furnace"
+    },
+    "layer": "datapack",
+    "path": "data/demo/recipe/alloy_furnace/bricks.json"
+  }
+]

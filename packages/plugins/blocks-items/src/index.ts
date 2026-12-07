@@ -157,7 +157,12 @@ export {
   waxableInto,
   weatheringOf,
 } from './lowering/weathering';
-export { blocksItemsTemplates, modIdFromNamespace } from './templates';
+export {
+  blocksItemsTemplates,
+  modIdFromNamespace,
+  ownScreenId,
+  SCREEN_TEMPLATE_CATEGORY,
+} from './templates';
 export {
   BLOCKS_ITEMS_PROBLEM_CODES,
   blocksItemsValidators,

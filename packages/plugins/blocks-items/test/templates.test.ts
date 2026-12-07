@@ -83,9 +83,14 @@ const IDS = [
   'msm_block_grinder_machine',
   'msm_block_fast_furnace',
   'msm_block_redstone_machine',
+  'msm_block_alloy_furnace',
+  'msm_block_crusher',
+  'msm_block_pedestal',
+  'msm_block_lid_chest',
   'msm_block_portal_nether',
   'msm_block_portal_end',
   'msm_block_portal_trigger_lit',
+  'msm_block_portal_own_overlay',
   'msm_block_sleeping_bag',
   'msm_block_pie',
   'msm_block_berry_bush',
@@ -138,6 +143,8 @@ const IDS = [
   'msm_item_satchel',
   'msm_item_pouch',
   'msm_item_quiver_bundle',
+  'msm_item_sparkling_wand',
+  'msm_item_trail_throwable',
   'msm_item_boat',
   'msm_effect_status',
   'msm_effect_damage_over_time',
@@ -156,6 +163,10 @@ const IDS = [
   'msm_fluid_lava_like',
   'msm_fluid_cauldron_bottle',
   'msm_fluid_mixing',
+  'msm_fluid_foggy',
+  'msm_screen_crate',
+  'msm_screen_alloy_furnace',
+  'msm_screen_crusher',
 ];
 const CATEGORIES = new Set([
   'Blocks',
@@ -169,6 +180,7 @@ const CATEGORIES = new Set([
   'Additions',
   'Particles',
   'Fluids',
+  'Screens',
 ]);
 
 const kindOf = (template: ElementTemplate) => {
@@ -265,17 +277,89 @@ function withOwnIds(
   const machine = created.kind === BLOCK_KIND && machineOf(created.data) !== undefined;
   const companions =
     created.kind === BLOCK_KIND ? blockGeneratedBlockIds(created.id, created.data as never) : [];
-  if (itemId === undefined && modelIds.length === 0 && !machine && companions.length === 0) {
+  if (
+    created.kind !== BLOCK_KIND &&
+    itemId === undefined &&
+    modelIds.length === 0 &&
+    !machine &&
+    companions.length === 0
+  ) {
     return indexes;
   }
   const project: Record<string, readonly string[]> = {
     ...PROJECT_IDS,
-    block: [...(PROJECT_IDS.block ?? []), ...companions],
+    // The block's own id, for a template with a default name of its own (B1012).
+    block: [
+      ...(PROJECT_IDS.block ?? []),
+      ...(created.kind === BLOCK_KIND ? [created.id] : []),
+      ...companions,
+    ],
     item: [...(PROJECT_IDS.item ?? []), ...(itemId === undefined ? [] : [itemId])],
     model: [...(PROJECT_IDS.model ?? []), ...modelIds],
     ...(machine ? { recipe_type: [created.id], recipe_serializer: [created.id] } : {}),
   };
   return { ...indexes, registries: createRegistryIndex({ vanilla: indexes.vanilla, project }) };
+}
+
+/**
+ * The screen of each machine template that names `<its id>_screen`, by template id (B1012), and
+ * the block template that names each screen template (the crate screen in the Storage crate's
+ * container).
+ */
+const SCREEN_OF: Readonly<Record<string, string>> = {
+  msm_block_alloy_furnace: 'msm_screen_alloy_furnace',
+  msm_block_crusher: 'msm_screen_crusher',
+};
+const USER_OF: Readonly<Record<string, string>> = {
+  msm_screen_crate: 'msm_block_storage_crate',
+  msm_screen_alloy_furnace: 'msm_block_alloy_furnace',
+  msm_screen_crusher: 'msm_block_crusher',
+};
+
+const templateById = (id: string): ElementTemplate =>
+  blocksItemsTemplates.find((entry) => entry.id === id) as ElementTemplate;
+
+/**
+ * The elements a template's element `created` names, as the user adds them (B1012): a machine's
+ * screen, the block that opens a screen, and the chest with a lid's geo model (with a bone
+ * `lid`) and animation set (with `open`).
+ */
+async function companionsOf(id: string, created: Element, target: TargetFacts): Promise<Element[]> {
+  const screen = SCREEN_OF[id];
+  if (screen !== undefined) {
+    const template = templateById(screen);
+    const context = { ...contextFor(template, target), id: `${created.id}_screen` as const };
+    return [element('msm:screen', context.id, await template.data(context))];
+  }
+  const user = USER_OF[id];
+  if (user !== undefined) {
+    const template = templateById(user);
+    const context = { ...contextFor(template, target), id: `${created.id}_user` as const };
+    const data = structuredClone(await template.data(context)) as {
+      components: Record<string, { screen?: string }>;
+    };
+    const component = data.components['msm:machine'] ?? data.components['msm:container'];
+    if (component !== undefined) component.screen = created.id;
+    return [element(BLOCK_KIND, context.id, data as unknown as Json)];
+  }
+  if (id === 'msm_block_lid_chest') {
+    return [
+      element('msm:geo_model', `${created.id}_model`, {
+        format_version: '1.12.0',
+        'minecraft:geometry': [
+          {
+            description: { identifier: 'geometry.lid', texture_width: 64, texture_height: 64 },
+            bones: [{ name: 'lid' }],
+          },
+        ],
+      }),
+      element('msm:animation', `${created.id}_animations`, {
+        format_version: '1.8.0',
+        animations: { open: { loop: 'hold_on_last_frame', bones: {} } },
+      }),
+    ];
+  }
+  return [];
 }
 
 describe('blocks-items templates', () => {
@@ -286,8 +370,7 @@ describe('blocks-items templates', () => {
 
   it('covers every kind with a title, description and category', () => {
     // Creative tab templates come with the command templates (plan B461), not from this plugin.
-    // Screen templates come with the client batch's library brief (B1012), after B1009.
-    const without: string[] = [CREATIVE_TAB_KIND, 'msm:screen'];
+    const without: string[] = [CREATIVE_TAB_KIND];
     expect(new Set(blocksItemsTemplates.map((t) => t.kind))).toEqual(
       new Set(blocksItemsKinds.map((kind) => kind.id).filter((id) => !without.includes(id))),
     );
@@ -345,16 +428,21 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const files = await kind.lower(created, bundle.target);
         const indexes = withOwnIds(await indexesFor(bundle), created, files, bundle.target);
         expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        // The elements a template's element names by an id derived from its own (B1012): a
+        // machine's screen, a screen's block, a display's model; the template's own element must
+        // report nothing beside them.
+        const others = await companionsOf(id, created, bundle.target);
         const problems = await Promise.all(
           (plugin.contributes.validators ?? []).map((validator) =>
             validator.validate({
-              elements: [created],
+              elements: [created, ...others],
               target: bundle.target,
               registry: indexes.registries,
             }),
           ),
         );
-        expect(problems.flat()).toEqual([]);
+        expect(problems.flat().filter((problem) => problem.elementId === created.id)).toEqual([]);
+        if (others.length === 0) expect(problems.flat()).toEqual([]);
         for (const file of files) {
           if (file.schema === undefined) continue;
           expect(blockingProblems(indexes, file.schema, file.contents as Json), file.path).toEqual(

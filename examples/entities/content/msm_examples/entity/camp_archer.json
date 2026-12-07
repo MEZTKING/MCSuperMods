@@ -1,0 +1,134 @@
+{
+  "data": {
+    "base": "monster",
+    "category": "monster",
+    "components": {
+      "msm:ai_goals": {
+        "goals": [
+          {
+            "retaliate": true,
+            "strafe": true,
+            "targets": [
+              "minecraft:player"
+            ],
+            "type": "ranged_attack"
+          },
+          {
+            "type": "wander"
+          },
+          {
+            "type": "look_at_player"
+          },
+          {
+            "type": "look_around"
+          }
+        ]
+      },
+      "msm:animated_model": {
+        "animations": "msm_examples:entity/camp_archer_animations",
+        "hands": {
+          "left": "left_arm",
+          "right": "right_arm"
+        },
+        "idle": "idle",
+        "model": "msm_examples:entity/camp_archer",
+        "renderer": "auto",
+        "scale": 0.8,
+        "shoot": "shoot",
+        "texture": "msm_examples:entity/camp_archer",
+        "walk": "walk"
+      },
+      "msm:health": {
+        "max": 30
+      },
+      "msm:held_items": {
+        "main_hand": {
+          "id": "minecraft:bow"
+        }
+      },
+      "msm:movement": {
+        "speed": 0.28
+      },
+      "msm:on_death": {
+        "event": "msm_examples:camp_archer_death"
+      },
+      "msm:ranged_attack": {
+        "damage": 2,
+        "interval_ticks": 40,
+        "projectile": "minecraft:arrow",
+        "range": 15,
+        "sound": "minecraft:entity.skeleton.shoot"
+      },
+      "msm:variants": {
+        "choose": "random",
+        "variants": [
+          {
+            "id": "default",
+            "texture": "msm_examples:entity/camp_archer"
+          },
+          {
+            "id": "variant_1",
+            "texture": "msm_examples:entity/camp_archer_variant_1"
+          },
+          {
+            "id": "variant_2",
+            "texture": "msm_examples:entity/camp_archer_variant_2"
+          },
+          {
+            "geometry": "msm_examples:entity/camp_archer_captain",
+            "id": "captain",
+            "scale": 1.25,
+            "texture": "msm_examples:entity/camp_archer_captain",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    "display_name": "Camp Archer",
+    "events": {
+      "msm_examples:camp_archer_death": {
+        "actions": [
+          {
+            "count": 12,
+            "particle": "minecraft:crit",
+            "spread": 0.5,
+            "type": "spawn_particle"
+          },
+          {
+            "function": "msm_examples:archer/death",
+            "type": "run_function"
+          }
+        ]
+      }
+    },
+    "format": 1,
+    "loot_table": "msm_examples:entities/camp_archer",
+    "size": {
+      "height": 1.6,
+      "width": 0.9
+    },
+    "spawn": {
+      "biomes": [
+        "#minecraft:is_taiga"
+      ],
+      "max_group": 2,
+      "min_group": 1,
+      "rule": "monster",
+      "weight": 6
+    },
+    "spawn_egg": {
+      "texture": "msm_examples:item/camp_archer_spawn_egg"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:camp_archer",
+  "kind": "msm:entity",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A new mob. It is a monster (base monster: an enemy removed in Peaceful) with a 0.9 by 1.6 block hitbox, 30 health (15 hearts) and a walking speed of 0.28. Its goals run in list order: ranged_attack with minecraft:player as its target means it hunts players, circling them (strafe) and shooting arrows from up to 15 blocks every two seconds with msm:ranged_attack, and with retaliate it also shoots back when hurt; otherwise it wanders and looks about. It holds a bow in its right hand (msm:held_items, drawn at the right_arm bone named in hands) and pulls it while it aims, its arms raised as a skeleton raises them. It spawns naturally in every taiga (#minecraft:is_taiga) where it is dark enough for monsters (rule monster) in groups of one or two, has a spawn egg with its own texture, drops the loot table msm_examples:entities/camp_archer, and its death event spawns sparks and runs a function. msm:variants gives it 3 looks picked at random when it spawns: default and variant_1 (anywhere (random)), variant_2 (anywhere (random)); babies take a parent's look. msm:animated_model names the model, animation set and texture with renderer auto (GeckoLib where the target has it, the runtime's own renderer elsewhere); scale 0.8 shrinks the two-block biped model to the hitbox. Export the Fabric mod jar to try it in game. The captain, a fourth look, has a model of its own (variants geometry: slim arms) and stands a quarter taller (scale 1.25: its hitbox and eyes follow), and still holds its bow at the right_arm bone, which its model also has.",
+    "tags": [
+      "example",
+      "entities"
+    ]
+  }
+}

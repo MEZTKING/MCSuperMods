@@ -6,7 +6,7 @@
  * and the `msm:mod` metadata. ADR 0073 D2 adds a fourth behaviour, the hostile archer that
  * shoots arrows (`msm:ranged_attack`), `base` `monster` for the hostile ones, `renderer` `auto`
  * (GeckoLib where the target has it, the runtime's own renderer elsewhere, ADR 0072 D6) and
- * extra variants. New entities need the Fabric mod jar export (with `msm_runtime`, and GeckoLib
+ * extra variants. Since ADR 0142 D6 (B1012) the archer holds a bow at its arm bones. New entities need the Fabric mod jar export (with `msm_runtime`, and GeckoLib
  * where the target has it); the vanilla pack exports carry only the models, textures, language
  * keys, loot table and function.
  */
@@ -219,7 +219,7 @@ export function customMobBundle(context: BundleContext): ContentBundle {
     { type: 'look_around' },
   ];
   const goalsText = archer
-    ? 'Its goals run in list order: ranged_attack with minecraft:player as its target means it hunts players, circling them (strafe) and shooting arrows from up to 15 blocks every two seconds with msm:ranged_attack, and with retaliate it also shoots back when hurt; otherwise it wanders and looks about.'
+    ? 'Its goals run in list order: ranged_attack with minecraft:player as its target means it hunts players, circling them (strafe) and shooting arrows from up to 15 blocks every two seconds with msm:ranged_attack, and with retaliate it also shoots back when hurt; otherwise it wanders and looks about. It holds a bow in its right hand (msm:held_items, drawn at the right_arm bone named in hands) and pulls it while it aims, its arms raised as a skeleton raises them.'
     : hostile
       ? `Its goals run in list order: melee_attack with minecraft:player as its target means it hunts players, and with retaliate it also fights back when hurt, hitting for 4 damage (msm:attack) and firing ${onAttack}; otherwise it wanders and looks about.`
       : fights
@@ -278,6 +278,8 @@ export function customMobBundle(context: BundleContext): ContentBundle {
                     range: 15,
                     sound: 'minecraft:entity.skeleton.shoot',
                   },
+                  // The archer holds a bow it pulls while it aims (ADR 0142 D6; B1012).
+                  'msm:held_items': { main_hand: { id: 'minecraft:bow' } },
                 }
               : {}),
             'msm:ai_goals': { goals },
@@ -291,7 +293,9 @@ export function customMobBundle(context: BundleContext): ContentBundle {
               idle: 'idle',
               walk: 'walk',
               ...(fights ? { attack: 'attack' } : {}),
-              ...(archer ? { shoot: 'shoot' } : {}),
+              ...(archer
+                ? { shoot: 'shoot', hands: { right: 'right_arm', left: 'left_arm' } }
+                : {}),
             },
             'msm:on_death': { event: onDeath },
           },

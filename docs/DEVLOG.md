@@ -16152,3 +16152,46 @@ Next: none.
 - B1010 compares the Screen Studio with `fixtures/screen-layout/golden.json` (`screens[].name`, `definition`, `cases`).
 - B1014 copies `client/screen/` with the 26.3 seams into the eject.
 - Follow-ups: the `ScreenDefinition` class-initialisation cycle; the menu's client fallback rows overlapping the inventory past three rows.
+## 2026-12-07 — executor — B1012 library: templates, flows and examples of the client batch
+
+**What**
+- Templates (13 more):
+  - In blocks-items `templates/client.ts`:
+    - Screens (category Screens): crate, alloy furnace, crusher.
+    - Blocks: alloy furnace (two inputs), crusher with a byproduct, pedestal (`msm:display`), chest with an opening lid (a display model playing `open`).
+    - Items: sparkling wand (`held_particles`), thrown item with a trail.
+    - A fluid with its own fog and a portal with its own overlay.
+  - In entities `templates/client/`: archer with a bow (`msm:held_items`, `hands`) and a mob with three models (variants with their own geometry and scale).
+  - Templates name their companions by derived ids: `<id>_screen`, `<id>_model`, `<id>_animations`, `entity/<path>_small`/`_big`.
+  - The screen templates use vanilla's furnace and shulker pictures by id.
+- Flows:
+  - Storage crate and Machine gain **Give it its own screen** (`own_screen`, default off). It adds a `msm:screen` with MSM's own pictures; a double or per-player crate keeps the vanilla screen.
+  - Custom mob's archer now holds a bow at its arm bones.
+  - No golden of a flow with the answer off changed.
+- Examples:
+  - `example_msm_screen`, the per-kind example of `msm:screen`.
+  - **A workshop**: a stone crusher with byproducts, an alloy furnace of two inputs, a display pedestal.
+  - **The archers' camp**: archers with bows in three looks, plus a captain with its own slim model at scale 1.25, and smoke bombs with a trail.
+  - The `examples/` mirror gains only new files.
+- GUI pictures: `library/src/assets/gui.ts` draws a screen background (panel, slot frames, inventory, empty bars), a full white arrow and a full orange flame, all procedurally and byte-stable. `content/screens.ts` lays out crate and machine screens.
+- Search words for every new template; question hints and the words "custom gui" for the two flows.
+- The AI helper's villagers and fluids topic now lists `msm_fluid_foggy`, as `app/test/ai-rules.test.ts` asks; the pinned hash in `packages/ai/test/system-prompt.test.ts` is moved for it.
+- The pedestal template uses the model `minecraft:block/lodestone`, which Try it's fallback models already cover.
+- Verified:
+  - Tests: blocks-items 1227, entities 270, library 1185.
+  - Exporters `library.test.ts`: 1914 passed, 7 skipped.
+  - App unit tests: 6738 passed. One failure was already there before this work: `sound-pickers.test.tsx` wants `studios/blocks-items/PortalOverlayPreview.tsx`, a file from another brief, in `SOUND_PICKERS`.
+  - `@msm/ai`: 163 passed.
+  - `pnpm typecheck`, `pnpm lint` and check-deps.
+  - The library's vanilla data packs on a local 26.3 vanilla server: 699 packs, PASS.
+
+**Decisions**
+- Blockloom draws no screens, so the GUI pictures are plain procedural drawings in code (authorised for this brief despite ADR 0141's "no new drawing"). They are never Mojang pictures.
+- Bars are full pictures; the runtime cuts them. Their directions are left to the defaults (right for progress, up for fuel).
+- A machine without `slots` keeps the furnace's numbering, so a redstone or always-on machine's output stays at index 2.
+- Templates are one element each: the test adds the companion screen, model and animations before validating.
+
+**Next**
+- B1016: search golden queries for the new things (listed in the B1012 report).
+- B1015: the workshop and the archers' camp can serve as the client batch's fixture.
+- A Blockloom GUI wishlist line, if wanted.

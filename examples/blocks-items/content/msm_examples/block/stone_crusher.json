@@ -1,0 +1,98 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 3.5,
+        "resistance": 3.5,
+        "tool": "pickaxe"
+      },
+      "msm:machine": {
+        "screen": "msm_examples:stone_crusher_screen",
+        "slots": {
+          "inputs": 1,
+          "outputs": 2
+        }
+      }
+    },
+    "display_name": "Stone Crusher",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "self",
+    "recipes": [
+      {
+        "ingredient": "minecraft:cobblestone",
+        "name": "gravel",
+        "results": [
+          {
+            "item": {
+              "id": "minecraft:gravel"
+            }
+          },
+          {
+            "chance": 0.25,
+            "item": {
+              "id": "minecraft:flint"
+            }
+          }
+        ]
+      },
+      {
+        "ingredient": "minecraft:gravel",
+        "name": "sand",
+        "results": [
+          {
+            "item": {
+              "id": "minecraft:sand"
+            }
+          },
+          {
+            "chance": 0.1,
+            "item": {
+              "id": "minecraft:flint"
+            }
+          }
+        ]
+      },
+      {
+        "ingredient": "minecraft:bone",
+        "name": "bone_meal",
+        "results": [
+          {
+            "item": {
+              "count": 3,
+              "id": "minecraft:bone_meal"
+            }
+          },
+          {
+            "chance": 0.5,
+            "item": {
+              "count": 2,
+              "id": "minecraft:bone_meal"
+            }
+          }
+        ]
+      }
+    ],
+    "sound_type": "stone",
+    "textures": {
+      "front": "msm_examples:block/stone_crusher_front",
+      "front_lit": "msm_examples:block/stone_crusher_front_lit",
+      "side": "msm_examples:block/stone_crusher",
+      "top": "msm_examples:block/stone_crusher_top"
+    },
+    "type": "horizontal"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:stone_crusher",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A machine with one input, a fuel slot and two outputs (msm:machine slots { inputs: 1, outputs: 2 }) in its own screen. Each recipe lists results: the first is the main one, which stalls the machine when it does not fit; the second is a byproduct made only by its chance (a flint one time in four from cobblestone) and lost when it does not fit. Hoppers fill the input from above, the fuel from the sides and empty both outputs from below. Needs the Fabric mod jar.",
+    "tags": [
+      "example",
+      "blocks"
+    ]
+  }
+}

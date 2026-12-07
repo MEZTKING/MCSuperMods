@@ -96,6 +96,8 @@ export const SEARCH: PluginSearchData = {
     msm_entity_fish: ['fish', 'swims', 'water mob', 'sea creature'],
     msm_entity_archer: ['skeleton-like', 'shoots arrows', 'bow', 'ranged', 'archer'],
     msm_entity_boss: ['boss', 'boss bar', 'miniboss', 'strong mob', 'raid boss'],
+    msm_entity_bow_archer: ['mob holding a bow', 'holds a bow', 'aims', 'skeleton-like', 'archer'],
+    msm_entity_model_variants: ['variants', 'different models', 'sizes', 'big and small', 'looks'],
     msm_entity_wandering_merchant: ['trader', 'merchant', 'wandering trader', 'shop', 'sells'],
     msm_entity_fair_trader: ['reputation', 'discount', 'remembers', 'trader'],
     msm_entity_pack_mule: ['mule', 'donkey', 'carries a chest', 'storage', 'pack animal'],

@@ -1,0 +1,136 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:breakable": {
+          "hardness": 2.5,
+          "requires_tool": false,
+          "resistance": 2.5
+        },
+        "msm:container": {
+          "layout": "chest",
+          "rows": 3
+        },
+        "msm:display": {
+          "model": {
+            "animations": "demo:lid_chest_animations",
+            "geometry": "demo:lid_chest_model",
+            "play": {
+              "open": "open"
+            },
+            "texture": "minecraft:entity/chest/normal"
+          }
+        }
+      },
+      "format": 1,
+      "item": {
+        "creative_tab": "minecraft:functional_blocks"
+      },
+      "sound_type": "wood",
+      "type": "horizontal"
+    },
+    "layer": "msm",
+    "path": "msm/demo/block/lid_chest.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "minecraft:block/spruce_planks",
+        "side": "minecraft:block/spruce_planks",
+        "top": "minecraft:block/spruce_planks"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/lid_chest.json"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,open=false": {
+          "model": "demo:block/lid_chest",
+          "y": 90
+        },
+        "facing=east,open=true": {
+          "model": "demo:block/lid_chest",
+          "y": 90
+        },
+        "facing=north,open=false": {
+          "model": "demo:block/lid_chest"
+        },
+        "facing=north,open=true": {
+          "model": "demo:block/lid_chest"
+        },
+        "facing=south,open=false": {
+          "model": "demo:block/lid_chest",
+          "y": 180
+        },
+        "facing=south,open=true": {
+          "model": "demo:block/lid_chest",
+          "y": 180
+        },
+        "facing=west,open=false": {
+          "model": "demo:block/lid_chest",
+          "y": 270
+        },
+        "facing=west,open=true": {
+          "model": "demo:block/lid_chest",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/blockstates/lid_chest.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "demo:block/lid_chest",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/lid_chest.json"
+  },
+  {
+    "contents": {
+      "block.demo.lid_chest": "Lid Chest"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:lid_chest"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/mineable/axe.json"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "bonus_rolls": 0,
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "entries": [
+            {
+              "name": "demo:lid_chest",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "demo:blocks/lid_chest",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/demo/loot_table/blocks/lid_chest.json"
+  }
+]

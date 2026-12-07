@@ -116,6 +116,7 @@ export const KINDS = Object.freeze({
   geoModel: 'msm:geo_model',
   animation: 'msm:animation',
   script: 'msm:script',
+  screen: 'msm:screen',
 } as const);
 
 /** Ruby red, gem blue, frost white and the other placeholder colours the library uses. */

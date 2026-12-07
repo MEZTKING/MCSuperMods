@@ -1,0 +1,189 @@
+{
+  "data": {
+    "background": "msm_examples:gui/container/tool_crate",
+    "format": 1,
+    "size": {
+      "height": 166,
+      "width": 176
+    },
+    "slots": [
+      {
+        "index": 0,
+        "role": "storage",
+        "x": 8,
+        "y": 18
+      },
+      {
+        "index": 1,
+        "role": "storage",
+        "x": 26,
+        "y": 18
+      },
+      {
+        "index": 2,
+        "role": "storage",
+        "x": 44,
+        "y": 18
+      },
+      {
+        "index": 3,
+        "role": "storage",
+        "x": 62,
+        "y": 18
+      },
+      {
+        "index": 4,
+        "role": "storage",
+        "x": 80,
+        "y": 18
+      },
+      {
+        "index": 5,
+        "role": "storage",
+        "x": 98,
+        "y": 18
+      },
+      {
+        "index": 6,
+        "role": "storage",
+        "x": 116,
+        "y": 18
+      },
+      {
+        "index": 7,
+        "role": "storage",
+        "x": 134,
+        "y": 18
+      },
+      {
+        "index": 8,
+        "role": "storage",
+        "x": 152,
+        "y": 18
+      },
+      {
+        "index": 9,
+        "role": "storage",
+        "x": 8,
+        "y": 36
+      },
+      {
+        "index": 10,
+        "role": "storage",
+        "x": 26,
+        "y": 36
+      },
+      {
+        "index": 11,
+        "role": "storage",
+        "x": 44,
+        "y": 36
+      },
+      {
+        "index": 12,
+        "role": "storage",
+        "x": 62,
+        "y": 36
+      },
+      {
+        "index": 13,
+        "role": "storage",
+        "x": 80,
+        "y": 36
+      },
+      {
+        "index": 14,
+        "role": "storage",
+        "x": 98,
+        "y": 36
+      },
+      {
+        "index": 15,
+        "role": "storage",
+        "x": 116,
+        "y": 36
+      },
+      {
+        "index": 16,
+        "role": "storage",
+        "x": 134,
+        "y": 36
+      },
+      {
+        "index": 17,
+        "role": "storage",
+        "x": 152,
+        "y": 36
+      },
+      {
+        "index": 18,
+        "role": "storage",
+        "x": 8,
+        "y": 54
+      },
+      {
+        "index": 19,
+        "role": "storage",
+        "x": 26,
+        "y": 54
+      },
+      {
+        "index": 20,
+        "role": "storage",
+        "x": 44,
+        "y": 54
+      },
+      {
+        "index": 21,
+        "role": "storage",
+        "x": 62,
+        "y": 54
+      },
+      {
+        "index": 22,
+        "role": "storage",
+        "x": 80,
+        "y": 54
+      },
+      {
+        "index": 23,
+        "role": "storage",
+        "x": 98,
+        "y": 54
+      },
+      {
+        "index": 24,
+        "role": "storage",
+        "x": 116,
+        "y": 54
+      },
+      {
+        "index": 25,
+        "role": "storage",
+        "x": 134,
+        "y": 54
+      },
+      {
+        "index": 26,
+        "role": "storage",
+        "x": 152,
+        "y": 54
+      }
+    ],
+    "title": {
+      "x": 8,
+      "y": 6
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:tool_crate_screen",
+  "kind": "msm:screen",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The tool crate's own screen (msm:screen): 3 rows of nine slots over the player's inventory, on a picture of MSM's own drawing (msm_examples:gui/container/tool_crate, a grey panel with sunken slot frames). It replaces the vanilla chest screen in the Fabric mod jar; a vanilla game, which cannot load it, opens the chest screen. Change the picture, the slots' places or the title in the Screen Studio.",
+    "tags": [
+      "example",
+      "blocks"
+    ]
+  }
+}
