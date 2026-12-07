@@ -1280,7 +1280,7 @@ The Nether and the End in a design (three Nether choices; the End as an End of m
 - [x] B1041 Parity on the game: the Nether and the End, carved cells, the new ranges (wave V3; Opus, high; Gradle)
 - [ ] B1046 Carvers recalibrated on ten seeds, and the Nether carver with The roof (after B1041; Opus, high)
 - [ ] B1047 The MCSuperMods Nether's biome floors: soul sand, nylium, basalt and blackstone where each biome has them (after B1041; Opus, high; Gradle for the parity fixture)
-- [ ] B1048 Two defects from B1043's e2e: Try it's stand-in note on a design's own Nether, and the project's carver files on the designer's map (Opus, medium)
+- [x] B1048 Two defects from B1043's e2e: Try it's stand-in note on a design's own Nether, and the project's carver files on the designer's map (Opus, medium)
 - [x] B1042 Library: a world example with its own Nether (wave V3; Opus, medium)
 - [x] B1039 One map worker while a design is open (wave V4; Opus, medium)
 - [x] B1043 e2e, guide, search, AI helper lines, audit and changelog lines (wave V5; Opus and Sonnet)
