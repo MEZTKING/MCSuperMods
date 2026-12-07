@@ -1272,7 +1272,7 @@ The Nether and the End in a design (three Nether choices; the End only where the
 - [ ] B1032 Plugin API 1.40.0 and the facts (wave V1; Opus, medium)
 - [ ] B1033 Format: the Nether, the End and wider ranges (wave V1; Opus, medium)
 - [ ] B1036 Carvers in `@msm/terrain` (wave V1; Opus, high)
-- [ ] B1040 A Showcase card for a design (wave V1, after B1031; Opus, medium)
+- [x] B1040 A Showcase card for a design (wave V1, after B1031; Opus, medium)
 - [ ] B1034 The lowering: the Nether, the End, wider ranges, codes exported (wave V2; Opus, high)
 - [ ] B1037 Carvers on the map and in Try it (wave V2; Opus, high)
 - [ ] B1035 The designer: the Nether and the End, the map's dimension (wave V3; Opus, high)
