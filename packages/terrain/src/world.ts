@@ -2,7 +2,7 @@
  * `TerrainWorld` (ADR 0119 D3, D4, D6): a dimension, or a world preset's inline dimension, turned
  * into a generator, a biome source and settings.
  *
- * - Noise worlds: the settings through the pre-pass (F1 to F5) and our fronts; deepslate's
+ * - Noise worlds: the settings through the pre-pass (F1 to F4) and our fronts; deepslate's
  *   `RandomState` for the noises (kept between edits when no noise, density function or router
  *   changed, and noise instances kept by id, seed and file, WS14); the router and aquifer
  *   functions optimised by `fill.ts`.

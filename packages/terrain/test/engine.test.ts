@@ -1,3 +1,5 @@
+import { Interval } from 'deepslate/math';
+import { DensityFunction } from 'deepslate/worldgen';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   buildColumns,
@@ -7,7 +9,7 @@ import {
   sampleSlice,
   sampleValues,
 } from '../src';
-import { HeightSearch } from '../src/fill';
+import { B, compileBound, HeightSearch } from '../src/fill';
 import { forgetRegistries } from '../src/registries';
 import { type EngineWorld, forgetKeptStates } from '../src/world';
 import { hills, hillsFiles, input } from './fixture';
@@ -323,7 +325,7 @@ describe('fixes F1 to F6 in a world', () => {
     expect(world.unsupported()).toEqual([]);
   });
 
-  it('F5: interval_select keeps its last band', () => {
+  it('F5: interval_select keeps its last band (deepslate 0.27.3, no pre-pass)', () => {
     const world = createTerrainWorld(input(hillsFiles()));
     const fn = {
       type: 'minecraft:interval_select',
@@ -340,6 +342,44 @@ describe('fixes F1 to F6 in a world', () => {
     };
     const values = sampleValues(world, fn, { x0: 0, z0: 0, width: 30, depth: 1, step: 5 });
     expect(Array.from(values)).toEqual([10, 10, 20, 20, 30, 30]);
+  });
+
+  it('F5: an interval_select is bounded by the bands its input can reach', () => {
+    /** An input known only by its range (bounded through `range()`). */
+    class Spread extends DensityFunction {
+      private readonly lo: number;
+      private readonly hi: number;
+      constructor(lo: number, hi: number) {
+        super();
+        this.lo = lo;
+        this.hi = hi;
+      }
+      compute(): number {
+        return this.lo;
+      }
+      mapChildren(visitor: DensityFunction.Visitor): DensityFunction {
+        return visitor.apply(this);
+      }
+      range(): Interval {
+        return Interval.of(this.lo, this.hi);
+      }
+    }
+    const bands = [10, 20, 30].map((v) => new DensityFunction.Constant(v));
+    const bound = (lo: number, hi: number): [number, number] => {
+      compileBound(new DensityFunction.IntervalSelect(new Spread(lo, hi), [1, 2], bands))(
+        0,
+        0,
+        0,
+        0,
+      );
+      return [B.lo, B.hi];
+    };
+    expect(bound(0, 0.5)).toEqual([10, 10]);
+    expect(bound(1, 1.5)).toEqual([20, 20]);
+    expect(bound(2, 9)).toEqual([30, 30]);
+    expect(bound(0.5, 1.5)).toEqual([10, 20]);
+    expect(bound(1.5, 3)).toEqual([20, 30]);
+    expect(bound(0, 3)).toEqual([10, 30]);
   });
 
   it('F6: two biomes in one chunk each get their own surface', () => {

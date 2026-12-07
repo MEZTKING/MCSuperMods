@@ -1,5 +1,5 @@
 /**
- * A correction to deepslate 0.27.2's surface depth (ADR 0119 D3: corrected in our own code path,
+ * A correction to deepslate 0.27.3's surface depth (ADR 0119 D3: corrected in our own code path,
  * never by patching `node_modules`). deepslate keeps a column's surface depth (the `surface`
  * noise times 2.75, plus 3, plus a random part below 0.25) as a fraction; the game's is a whole
  * number, the fraction dropped (towards 0). It shows wherever the depth meets another fraction

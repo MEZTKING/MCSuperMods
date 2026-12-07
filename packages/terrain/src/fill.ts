@@ -10,7 +10,7 @@
  *   (interval arithmetic, with the column's own exact values for the parts that do not depend on
  *   y) and evaluating exactly only the cells that may hold the surface.
  *
- * The aquifer: deepslate 0.27.2 hands `NoiseAquifer` the settings' unmapped functions, whose
+ * The aquifer: deepslate 0.27.3 hands `NoiseAquifer` the settings' unmapped functions, whose
  * noises are all 0. The engine binds them to the world's noises (`BIND_AQUIFER_NOISES` true):
  * against the real game on the parity fixture's `aquifers` dimension (57,600 cells a target,
  * B579 and B581) binding gives 98.62 % of cells of the same class against 98.01 % unbound, and
@@ -505,6 +505,32 @@ function compileNode(fn: DensityFunction, c: BoundCompiler): BoundFn {
         outRange(x, z, ylo, yhi);
         set(Math.min(alo, B.lo), Math.max(ahi, B.hi));
       }
+    };
+  }
+  if (fn instanceof DF.IntervalSelect) {
+    // The first band whose threshold the input is below; past every threshold, the last. A band
+    // is possible when the input can be below its threshold and not below any earlier one.
+    const input = sub(fn.input);
+    const bands = fn.functions.map(sub);
+    const thresholds = fn.thresholds;
+    return (x, z, ylo, yhi) => {
+      input(x, z, ylo, yhi);
+      const lo = B.lo;
+      const hi = B.hi;
+      let outLo = Number.POSITIVE_INFINITY;
+      let outHi = Number.NEGATIVE_INFINITY;
+      let earlier = Number.NEGATIVE_INFINITY;
+      for (let i = 0; i < bands.length; i += 1) {
+        const last = i >= thresholds.length;
+        if (hi >= earlier && (last || lo < (thresholds[i] as number))) {
+          (bands[i] as BoundFn)(x, z, ylo, yhi);
+          if (B.lo < outLo) outLo = B.lo;
+          if (B.hi > outHi) outHi = B.hi;
+        }
+        if (last) break;
+        earlier = Math.max(earlier, thresholds[i] as number);
+      }
+      set(outLo, outHi);
     };
   }
   if (fn instanceof DF.Clamp) {

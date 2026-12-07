@@ -1,5 +1,5 @@
 /**
- * A correction to deepslate 0.27.2's aquifers (ADR 0119 D3: corrected in our own code path, never
+ * A correction to deepslate 0.27.3's aquifers (ADR 0119 D3: corrected in our own code path, never
  * by patching `node_modules`). `NoiseAquifer.computeFluid` looks at the preliminary surface of
  * the chunks around an aquifer cell, by a list of (x, z) chunk offsets; deepslate builds the
  * sample's x from the z offset (`x + (zOffset << 4)`), so it reads a diagonal of chunks instead of

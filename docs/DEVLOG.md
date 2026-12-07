@@ -15850,3 +15850,22 @@ Next: none.
 **Next**
 - Ask Blockloom for a `palette` and a saddle or strap part on `generateSkin` (blockloom-upstream U9).
 - The user's look at the drawn skins in game.
+
+## 2026-12-06 — executor — housekeeping: deepslate 0.27.3
+
+**What**
+- The catalogue pin `deepslate` in `pnpm-workspace.yaml` moved from 0.27.2 to 0.27.3 (published 2026-11-16, past the two-week rule); `pnpm-lock.yaml` updated by `pnpm i`.
+- What changed upstream (the package's files compared with 0.27.2): `DensityFunction.IntervalSelect` keeps `thresholds + 1` functions (F5 fixed; no functions becomes the constant 0), and `StructurePlacement` gains the `dimension_origin` type and an `AbstractSpreadingStructurePlacement` base holding the frequency, salt and exclusion zone of `random_spread` and `concentric_rings`. Nothing else in `lib/` differs.
+- `@msm/terrain`: the pre-pass for F5 (`interval_select` rewritten into nested `range_choice`) is dropped from `src/prepass.ts` (and `PrepassLog.intervalSelect` with it); `src/fill.ts`'s compiled bounds gain an `IntervalSelect` case (the bands the input's bound can reach), so the height search stays as tight as with the old `range_choice` nodes. Tests: `prepass.test.ts` now checks that `interval_select` is left to deepslate; `engine.test.ts` keeps "F5: interval_select keeps its last band" (now through deepslate itself) and adds the bound's six cases.
+- The five corrections to deepslate are all kept and apply unchanged: `extensions/positional-random.ts` (`XoroshiroPositionalRandom`/`LegacyPositionalRandom.at`), `surface-depth.ts` (`MaterialRuleContext.updateXZ`), `aquifer.ts` (`NoiseAquifer.computeFluid`), `corrections.ts` (rounding types and `slice`) and `NoiseBinder` in `fill.ts`; none of the replaced code changed in 0.27.3. Their header comments now name 0.27.3. The app's structure markers (`terrain/markers.ts`) use only `random_spread` and are unaffected by the new base class.
+- Docs: HANDOFF's Housekeeping line marked done, ROADMAP's housekeeping item ticked, `packages/terrain/CLAUDE.md` status and contents lines.
+
+**Checked**
+- Parity before and after, identical to the last digit: worldgen-parity 26.3 all biomes 100.00 %, cells 99.93 %, heights exact 99.94 %, within one 99.98 %, top four 94.66 %; 26.4 97.65 %, 99.95 %, 99.95 %, 99.99 %, 96.14 % (`functions_choice`, the `interval_select` case, 100 % on both); structures-parity and design-parity print the same report (every measure the same) and pass.
+- `@msm/terrain` 580 passed, 9 skipped (579 before, plus the bound test); structures plugin 119; `@msm/interop` 365; app `test/world-designer`, `test/world-flows-*`, `test/components/terrain`, `test/components/tryit` 72 files, 521 tests; `pnpm typecheck`; `pnpm lint` (Biome and check-deps). First paint from an empty `app/out`: 5,665,934 bytes (5,665,898 before).
+
+**Decisions**
+- The bound for `interval_select` is our own (the old `range_choice` nodes had one); without it the node would fall back to its whole `range()` and the height search would evaluate more cells.
+
+**Next**
+- The markers could draw `dimension_origin` sets with deepslate's own placement now (HANDOFF's live world generation (g)); not in this brief.

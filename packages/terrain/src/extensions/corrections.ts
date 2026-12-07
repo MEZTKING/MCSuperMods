@@ -1,5 +1,5 @@
 /**
- * Density function types deepslate 0.27.2 parses but computes differently from the game, taken
+ * Density function types deepslate 0.27.3 parses but computes differently from the game, taken
  * over by the parser front (ADR 0119 D3). Each keeps deepslate's own class (a subclass where the
  * value changes), so the fill's per-column cache and bounds still know it.
  *

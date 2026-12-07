@@ -4,7 +4,7 @@
  * a world reaches (its noise settings, router, aquifers, named functions, noises, surface rules
  * and conditions) and lists every type no parser knows, every field no parser reads and every
  * file that is missing, so the views can name them (never dropped silently). The known types and
- * fields are deepslate 0.27.2's (read from its MIT source) plus the engine's own and the
+ * fields are deepslate 0.27.3's (read from its MIT source) plus the engine's own and the
  * extensions' (`extensions/index.ts`).
  */
 

@@ -6,7 +6,7 @@ import {
   prepassRule,
 } from '../src/prepass';
 
-describe('the pre-pass (F1 to F5)', () => {
+describe('the pre-pass (F1 to F4)', () => {
   it('F1 renames the router field chunk_surface_level', () => {
     const log = emptyPrepassLog();
     const out = prepassNoiseSettings(
@@ -94,32 +94,13 @@ describe('the pre-pass (F1 to F5)', () => {
     expect(log.upscaleMapped).toBe(1);
   });
 
-  it('F5 turns interval_select into nested range_choice with the last band kept', () => {
-    const log = emptyPrepassLog();
-    const out = prepassDensityFunction(
-      {
-        type: 'minecraft:interval_select',
-        input: 'msm:in',
-        thresholds: [0, 1],
-        functions: [10, 20, 30],
-      },
-      log,
-    );
-    expect(out).toEqual({
-      type: 'minecraft:range_choice',
+  it('leaves interval_select to deepslate (F5 fixed upstream in 0.27.3)', () => {
+    const fn = {
+      type: 'minecraft:interval_select',
       input: 'msm:in',
-      min_inclusive: Number.NEGATIVE_INFINITY,
-      max_exclusive: 0,
-      when_in_range: 10,
-      when_out_of_range: {
-        type: 'minecraft:range_choice',
-        input: 'msm:in',
-        min_inclusive: Number.NEGATIVE_INFINITY,
-        max_exclusive: 1,
-        when_in_range: 20,
-        when_out_of_range: 30,
-      },
-    });
-    expect(log.intervalSelect).toBe(1);
+      thresholds: [0, 1],
+      functions: [10, 20, 30],
+    };
+    expect(prepassDensityFunction(fn)).toEqual(fn);
   });
 });

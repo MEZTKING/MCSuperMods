@@ -1,6 +1,6 @@
 /**
  * The engine's first seam (ADR 0119 D3; plan brief B581): types the targets have and deepslate
- * 0.27.2 lacks or computes differently, read by B578's parser front (`parser.ts`), rule front
+ * 0.27.3 lacks or computes differently, read by B578's parser front (`parser.ts`), rule front
  * (`rules.ts`) and world (`world.ts`), and by the walker, which stops reporting a type listed
  * here. One file per type; each says how it was learned (the data format's fields and what the
  * worldgen parity fixture's real worlds show, never a Mojang method body).

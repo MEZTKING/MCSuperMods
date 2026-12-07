@@ -1,6 +1,6 @@
 /**
- * The JSON pre-pass (ADR 0119 D3 seam 1; spike B574 fixes F1 to F5): field renames and lossless
- * rewrites applied to a file before deepslate 0.27.2 or our fronts parse it. Every function
+ * The JSON pre-pass (ADR 0119 D3 seam 1; spike B574 fixes F1 to F4): field renames and lossless
+ * rewrites applied to a file before deepslate 0.27.3 or our fronts parse it. Every function
  * returns a new tree and never changes its input.
  *
  * - F1: the router field `chunk_surface_level` is read by deepslate as `preliminary_surface_level`.
@@ -10,8 +10,8 @@
  *   replace.
  * - F4: `upscale` with every axis `interpolate_linear` and equal x and z cells is deepslate's
  *   `interpolated` (exact, WS8). Other modes stay `upscale` for the extensions (B581).
- * - F5: `interval_select` keeps one function too few in 0.27.2 (fixed in 0.27.3); it becomes
- *   nested `range_choice` nodes with the same first-match choice.
+ * - F5 (`interval_select` keeping one function too few) was fixed upstream in deepslate 0.27.3;
+ *   its rewrite into nested `range_choice` nodes was dropped with the pin move (2026-12-06).
  */
 
 /** How often each fix fired; tests and the notes read it. */
@@ -20,7 +20,6 @@ export interface PrepassLog {
   renamedStoneDepth: number;
   defaultBlockAdded: number;
   upscaleMapped: number;
-  intervalSelect: number;
 }
 
 export function emptyPrepassLog(): PrepassLog {
@@ -29,7 +28,6 @@ export function emptyPrepassLog(): PrepassLog {
     renamedStoneDepth: 0,
     defaultBlockAdded: 0,
     upscaleMapped: 0,
-    intervalSelect: 0,
   };
 }
 
@@ -61,7 +59,7 @@ function isLinearAxis(axis: unknown): axis is { cell_size: number } {
   return shortType(mode) === 'interpolate_linear';
 }
 
-/** F4 and F5 over a density function tree (named file, router field or inline). */
+/** F4 over a density function tree (named file, router field or inline). */
 export function prepassDensityFunction(
   json: unknown,
   log: PrepassLog = emptyPrepassLog(),
@@ -81,26 +79,6 @@ export function prepassDensityFunction(
       }
       return o;
     }
-    if (t === 'interval_select') {
-      const thresholds = Array.isArray(o.thresholds) ? o.thresholds : [];
-      const functions = Array.isArray(o.functions) ? o.functions : [];
-      if (functions.length !== thresholds.length + 1) return o;
-      log.intervalSelect += 1;
-      if (thresholds.length === 0) return functions[0] as Json;
-      // The first band whose threshold the input is below wins; past every threshold, the last.
-      let node: unknown = functions[thresholds.length];
-      for (let i = thresholds.length - 1; i >= 0; i -= 1) {
-        node = {
-          type: 'minecraft:range_choice',
-          input: o.input,
-          min_inclusive: Number.NEGATIVE_INFINITY,
-          max_exclusive: thresholds[i],
-          when_in_range: functions[i],
-          when_out_of_range: node,
-        };
-      }
-      return node as Json;
-    }
     return o;
   });
 }
@@ -118,7 +96,7 @@ export function prepassRule(json: unknown, log: PrepassLog = emptyPrepassLog()):
   });
 }
 
-/** F1 to F5 over a noise settings file. */
+/** F1 to F4 over a noise settings file. */
 export function prepassNoiseSettings(json: unknown, log: PrepassLog = emptyPrepassLog()): Json {
   const settings: Json = isObject(json) ? { ...json } : {};
   if (isObject(settings.noise_router)) {

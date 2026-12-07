@@ -1,5 +1,5 @@
 /**
- * A correction to deepslate 0.27.2's positional randoms (ADR 0119 D3: corrected in our own code
+ * A correction to deepslate 0.27.3's positional randoms (ADR 0119 D3: corrected in our own code
  * path, never by patching `node_modules`). deepslate's `getSeed(x, y, z)` multiplies x as a 64-bit
  * number; the game's x term wraps at 32 bits before it is widened, so for |x| above 686 every
  * random drawn at a position differs: the surface depth's small random part (`stone_depth` with
