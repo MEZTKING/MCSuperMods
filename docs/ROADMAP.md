@@ -1290,3 +1290,28 @@ The Draw dialog draws eight variants of a block picture, the user likes the ones
 - [x] B954 First paint under the stop line again (the Blockloom core loaded lazily, `world-recognise` by its subpath; ADR 0135 amended)
 - [x] B955 Draw on mob skins (Blockloom's `generateSkin`), shape drawings take the palette, tint and depth, Make with AI's tool colour check reads the head (B950's follow-ups; Opus, medium)
 - Reserves: B951 the loop for item pictures (on hold: no item drawing), B952 My style in flows, Surprise me and the AI helper, B953 a sheet in the docs site; B956 to B959 free; B965 a clearer placeholder look (only on the user's word); B967 to B969 free.
+
+### The client batch (ADR 0142 proposed, `docs/PLAN-client.md`, 2026-12-07)
+
+The client-only gaps every batch since 2026-11-22 left for "the next client batch" (coverage audit B15): screens of our own for containers and machines with backgrounds, slot layouts, labels and progress bars, and machines with up to four inputs and four outputs (limits C3, C4); block displays, items and animated models drawn on blocks (C9); a project fluid's own fog (N18); items in mobs' hands and the aiming pose; variants that change the model and size; particle emitters on mobs, held items and thrown items; a portal's own overlay and entry sound (P2); scripts, key binds, the HUD and this batch's features in the eject (B142). Client commands are not made (vanilla has none; ADR 0142 D13). Fabric mod jar only; each new kind and component has a live view (ADR 0142 D14). Start with the spike B1000 alone.
+
+- [ ] B1000 Spike: what the client APIs allow, on both targets (wave C0; Opus, high; Gradle)
+- [ ] B1001 Format, Codecs and the runtime scaffold (wave C1; Opus, high; Gradle)
+- [ ] B1002 Plugin API 1.39.0 and the client facts (wave C1; Opus, medium)
+- [ ] B1013 Scripts in the eject (wave C1; Opus, high; Gradle)
+- [ ] B1003 The screen menu and machines with more slots (wave C2; Opus, high; Gradle)
+- [ ] B1006 Held items, the aim pose and model variants in the runtime (wave C2; Opus, high; Gradle)
+- [ ] B1009 App scaffold, lowering and validators (wave C2; Opus, medium)
+- [ ] B1004 Screens drawn on the client (wave C3; Opus, high; Gradle)
+- [ ] B1005 Block displays (wave C3; Opus, high; Gradle)
+- [ ] B1010 The Screen Studio (wave C3; Opus, high)
+- [ ] B1011 The other live views (wave C3; Opus, high)
+- [ ] B1007 Emitters, fluid fog and the portal overlay (wave C4; Opus, medium; Gradle)
+- [ ] B1008 Script API 1.9, actions and Rules (wave C4; Opus, medium; Gradle)
+- [ ] B1012 Library: templates, flows and examples (wave C4; Opus, medium; art by Sonnet)
+- [ ] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
+- [ ] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
+- [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
+- [ ] B1017 Close (wave C7; main session)
+- [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
+- Reserves: B1018 vehicles in the eject (only on the user's word), B1019 per-spawn options on project particle types.

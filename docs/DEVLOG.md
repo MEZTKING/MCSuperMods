@@ -15886,3 +15886,21 @@ Next: none.
 **Next**
 - Retake the shots after a big look change: `pnpm --filter @msm/app build`, then `cd app && README_SHOTS="$PWD/../docs/images" xvfb-run -a pnpm exec playwright test -c e2e/playwright.config.ts readme-shots`, then pngquant.
 - `docs/guide/getting-started.md` line 19 still says starters come "with the first release after 0.2.1" (stale words, outside this brief).
+
+## 2026-12-07 — orchestrator — the client batch planned (ADR 0142, PLAN-client.md)
+
+**What**
+- Planned the client batch: the client-only gaps every batch since 2026-11-22 left for later (coverage audit B15; ADR 0112 "Client-only rendering"; HANDOFF "Next" item 6). Read the audits, ADRs 0070 to 0077, 0080, 0081, 0088 to 0091, 0099, 0101, 0108, 0112, 0134 and 0139, DESIGN sections 10 and 12 and `engine-mod/CLAUDE.md`, at `5820bf8e`.
+- New `docs/adr/0142-client-batch.md` (Proposed): D1 scope; D2 the kind `msm:screen` (slots, background, labels, bars) opened through one menu type of the runtime's own; D3 machines with up to four inputs and four outputs and recipes with byproducts; D4 `msm:display` (items and animated models on blocks, with the block entity update packet); D5 a fluid's own fog; D6 `hands`, `msm:held_items` and the aim pose; D7 variants with their own geometry and size; D8 particle emitters on mobs, held items and thrown items; D9 the portal's own overlay and sound; D10 scripts, key binds, the HUD and this batch's features in the eject; D11 plugin API 1.39.0 `TargetFacts.client` and the seams; D12 Script API 1.9 and Rules (two steps, one condition); D13 client commands not made; D14 the live views; D15 tests and in-game checks; D16 budgets. The spike's questions CS1 to CS22, limits CL1 to CL12, risks, alternatives and the vetoable defaults.
+- New `docs/PLAN-client.md`: briefs B1000 to B1017 in waves C0 to C7 (at most two Gradle briefs at once), the owner of each shared file, reserves B1018 (vehicles in the eject) and B1019 (per-spawn particle options). The block B1000 to B1019 was free.
+- ROADMAP: section "The client batch" with unticked briefs. HANDOFF "Next": item 0 (start with the spike B1000 alone); item 6 now points at it.
+
+**Decisions**
+- Cut, with reasons in ADR 0142 D1 and D13: client commands (vanilla Java has none; `msm:command` at permission 0 and the HUD channel already cover it), buttons and text fields on screens (vanilla's dialogs do it in data; no new serverbound input), energy and tanks (not vanilla), a custom camera, tooltips and vanilla HUD parts (not asked), vehicles in the eject and per-spawn particle options (reserves).
+- Screens are a kind of their own so a set of blocks can share one layout and the Studio is its live view; without `screen` every block keeps its vanilla menu, so no existing golden changes.
+- Emitters run on the client only (vanilla's way for mob ambience); block displays bring the update packet the audit asked for; the eject copies the runtime's tested sources instead of translating scripts.
+- Version differences go behind new seams (`SlotFactory`, `ScreenRegistration`, `BlockEntityRendererRegistration`, `FluidFog`); a Mixin only where the spike shows no event serves.
+
+**Next**
+- Once 1.5.23 is released: run B1000 alone; then the orchestrator writes ADR 0142's "Amendment after the spike (B1000)" and starts wave C1 (B1001, B1002, B1013).
+- At the close: put ADR 0142's vetoable defaults and the plan's four questions to the user.
