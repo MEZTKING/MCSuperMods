@@ -10,9 +10,11 @@ import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.projectile.Projectiles.Kind;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -21,7 +23,10 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ChargedProjectiles;
 
 /**
  * Ranged attacks, ADR 0070 D4 and D5 ({@code msm:ranged_attack}). Every body implements {@code RangedAttackMob} and
@@ -36,6 +41,13 @@ import net.minecraft.world.item.ItemStack;
  * {@link MobAnimations} (it plays once the name is triggerable) and {@code on_shoot} ({@code self} the mob,
  * {@code other} the target). An item that is none of these shoots nothing and logs one error per item id. The projectile
  * is made and launched by {@link dev.mcsupermods.runtime.registry.projectile.Projectiles}, shared with vehicle weapons.
+ *
+ * <p>The bow pose (ADR 0142 D6 as amended after B1000 CS14): a mob whose projectile is an arrow and whose main hand holds a
+ * bow or crossbow uses that item while it charges ({@code startUsingItem} when the aim starts), as a skeleton does, so the
+ * item's own {@code using_item} and {@code use_duration} properties draw the pulled bow or the charging crossbow on every
+ * client and the renderer poses the arms. At the end of the charge the runtime fires its own arrow (vanilla's
+ * {@code BowItem.releaseUsing} shoots nothing for a mob) and then calls {@code stopUsingItem}, never
+ * {@code releaseUsingItem}; a crossbow's loaded arrow is cleared after the shot. A lost aim stops using the item too.
  */
 public final class MobRanged {
     /**
@@ -86,8 +98,77 @@ public final class MobRanged {
 
     private static <T extends PathfinderMob & RangedAttackMob> MsmRangedAttackGoal<T> goal(T shooter, Goal.RangedAttack goal,
             EntityComponents.RangedAttack attack) {
-        return new MsmRangedAttackGoal<>(shooter, goal.speed(), attack.chargeTicks(), attack.intervalTicks(), attack.range(),
-                goal.strafe());
+        boolean arrows = dev.mcsupermods.runtime.registry.projectile.Projectiles.kind(attack.projectile()) == Kind.ARROW;
+        return new LauncherGoal<>(shooter, goal.speed(), attack.chargeTicks(), attack.intervalTicks(), attack.range(),
+                goal.strafe(), arrows);
+    }
+
+    /** A bow or crossbow: the main-hand items the bow pose uses (ADR 0142 D6); project bows and crossbows extend them. */
+    public static boolean isLauncher(ItemStack stack) {
+        return stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem;
+    }
+
+    /**
+     * The {@code ranged_attack} goal with the bow pose (ADR 0142 D6): {@link MsmRangedAttackGoal} unchanged, and around
+     * each tick the main-hand launcher is used while the goal charges. Without arrows or without a launcher in the main
+     * hand nothing changes.
+     */
+    static final class LauncherGoal<T extends PathfinderMob & RangedAttackMob> extends MsmRangedAttackGoal<T> {
+        private final T shooter;
+        private final boolean arrows;
+        /** This goal started the current use, so only this goal stops it. */
+        private boolean using;
+
+        LauncherGoal(T shooter, double speed, int chargeTicks, int intervalTicks, float range, boolean strafe, boolean arrows) {
+            super(shooter, speed, chargeTicks, intervalTicks, range, strafe);
+            this.shooter = shooter;
+            this.arrows = arrows;
+        }
+
+        @Override
+        public void tick() {
+            boolean wasCharging = isCharging();
+            super.tick();
+            boolean charging = isCharging();
+            if (charging && !wasCharging) {
+                startUse();
+            } else if (!charging && using) {
+                stopUse(); // shot (the arrow is already out) or aim lost
+            } else if (charging && using && !shooter.isUsingItem()) {
+                using = false; // the item changed hands; vanilla stopped the use
+            }
+        }
+
+        @Override
+        public void stop() {
+            super.stop();
+            if (using) {
+                stopUse();
+            }
+        }
+
+        private void startUse() {
+            if (arrows && !shooter.isUsingItem() && isLauncher(shooter.getMainHandItem())) {
+                shooter.startUsingItem(InteractionHand.MAIN_HAND);
+                using = shooter.isUsingItem();
+            }
+        }
+
+        private void stopUse() {
+            using = false;
+            if (shooter.isUsingItem()) {
+                shooter.stopUsingItem();
+            }
+            clearCrossbow();
+        }
+
+        /** A crossbow loads itself while used; after a shot or a lost aim it holds no arrow. */
+        private void clearCrossbow() {
+            ItemStack held = shooter.getMainHandItem();
+            if (held.getItem() instanceof CrossbowItem && held.has(DataComponents.CHARGED_PROJECTILES)) {
+                held.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            }
+        }
     }
 
     /**

@@ -1,0 +1,25 @@
+{
+  "animations": {
+    "aim": {
+      "animation_length": 1.0,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": [
+              45,
+              0,
+              0
+            ],
+            "1.0": [
+              45,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "loop": true
+    }
+  },
+  "format_version": "1.8.0"
+}

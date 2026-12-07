@@ -1,6 +1,5 @@
 package dev.mcsupermods.runtime.loader;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +11,8 @@ import java.util.Optional;
  * new field loads and is ignored with one debug line"). Pure: it reads a definition's raw JSON and names the fields, so
  * {@code MsmRegistrar} logs one debug line per definition. Each later brief removes the entries it applies: B1003 and
  * B1004 the screens and machine slots, B1005 the displays, B1006 the hands, held items and variant models, B1007 the
- * fog, emitters and the portal overlay.
+ * fog, emitters and the portal overlay (B1006 done: an entity's {@code hands}, {@code msm:held_items} and the variants'
+ * {@code geometry}, {@code animations} and {@code scale} are applied).
  */
 public final class NotYetApplied {
     private NotYetApplied() {}
@@ -21,7 +21,7 @@ public final class NotYetApplied {
     private static final Map<String, List<String>> COMPONENTS = Map.of(
             "block", List.of("msm:display"),
             "item", List.of("msm:held_particles"),
-            "entity", List.of("msm:held_items", "msm:particles"));
+            "entity", List.of("msm:particles")); // B1006 applies msm:held_items
 
     /**
      * The new fields {@code json} of {@code kind} uses that are not applied yet, as paths such as
@@ -51,21 +51,7 @@ public final class NotYetApplied {
             }
             case "item" -> components.flatMap(c -> object(c, "msm:throwable")).filter(t -> t.has("trail"))
                     .ifPresent(t -> out.add("components.msm:throwable.trail"));
-            case "entity" -> {
-                components.flatMap(c -> object(c, "msm:animated_model")).filter(m -> m.has("hands"))
-                        .ifPresent(m -> out.add("components.msm:animated_model.hands"));
-                components.flatMap(c -> object(c, "msm:variants")).ifPresent(v -> {
-                    JsonElement list = v.get("variants");
-                    if (list != null && list.isJsonArray()) {
-                        for (JsonElement variant : list.getAsJsonArray()) {
-                            if (variant instanceof JsonObject o && (o.has("geometry") || o.has("animations") || o.has("scale"))) {
-                                out.add("components.msm:variants.variants[].geometry/animations/scale");
-                                break;
-                            }
-                        }
-                    }
-                });
-            }
+            // B1006 applies the entity's hands, held items and variant models; only its emitters wait (B1007).
             case "fluid" -> {
                 if (json.has("fog")) {
                     out.add("fog");

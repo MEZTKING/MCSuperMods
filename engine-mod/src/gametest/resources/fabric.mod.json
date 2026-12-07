@@ -77,7 +77,9 @@
       "dev.mcsupermods.runtime.gametest.MsmBoatGameTest",
       "dev.mcsupermods.runtime.gametest.MsmCommand2GameTest",
       "dev.mcsupermods.runtime.gametest.MsmGameRuleStatGameTest",
-      "dev.mcsupermods.runtime.gametest.MsmScriptApi17GameTest"
+      "dev.mcsupermods.runtime.gametest.MsmScriptApi17GameTest",
+      "dev.mcsupermods.runtime.gametest.MsmHeldItemsGameTest",
+      "dev.mcsupermods.runtime.gametest.MsmVariantModelGameTest"
     ],
     "fabric-client-gametest": [
       "dev.mcsupermods.runtime.gametest.MsmParticleClientGameTest",
@@ -88,7 +90,8 @@
       "dev.mcsupermods.runtime.gametest.MsmVanillaBlocksClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmFluidClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmPlants3ClientGameTest",
-      "dev.mcsupermods.runtime.gametest.MsmMobs2ClientGameTest"
+      "dev.mcsupermods.runtime.gametest.MsmMobs2ClientGameTest",
+      "dev.mcsupermods.runtime.gametest.MsmMobClientBatchClientGameTest"
     ]
   },
   "depends": {

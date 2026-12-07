@@ -9,6 +9,7 @@ import dev.mcsupermods.runtime.registry.GeoControllers;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
 
@@ -26,6 +27,11 @@ import net.minecraft.world.entity.Mob;
  * GeckoLib calls once per frame while extracting the render state: the variant texture ({@link #TEXTURE}; ADR 0071 D4),
  * the saddle bone to hide ({@link #HIDDEN_BONE}; D3) and the baby scale ({@link #AGE_SCALE}), read by
  * {@link #getTextureResource} and {@code GeckolibRenderers.MsmGeoRenderer}.
+ *
+ * <p>Variants with a model of their own (ADR 0142 D7): the variant's {@code geometry} goes into the render state as
+ * {@link #MODEL} and {@link #getModelResource} reads it; {@link #getAnimationResource} answers per animatable with the
+ * variant's {@code animations}, else the mob's. Both ids are in the same form as {@code msm:animated_model}'s. A variant's
+ * {@code scale} is the {@code minecraft:scale} attribute, which GeckoLib already draws.
  */
 final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
     /** The texture file to draw this frame (variant or default), as a full {@code textures/...png} path. */
@@ -34,6 +40,8 @@ final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
     static final DataTicket<String> HIDDEN_BONE = DataTicket.create("msm_runtime_hidden_bone", String.class);
     /** {@code getAgeScale()}: {@code baby_scale} for a baby, else 1. */
     static final DataTicket<Float> AGE_SCALE = DataTicket.create("msm_runtime_age_scale", Float.class);
+    /** The geometry to draw this frame: the variant's own (ADR 0142 D7); absent for the mob's. */
+    static final DataTicket<Identifier> MODEL = DataTicket.create("msm_runtime_model", Identifier.class);
 
     private final Identifier model;
     private final Identifier animations;
@@ -54,7 +62,7 @@ final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return model;
+        return renderState.getOrDefaultGeckolibData(MODEL, model);
     }
 
     @Override
@@ -64,6 +72,13 @@ final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
 
     @Override
     public Identifier getAnimationResource(T animatable) {
+        if (animatable instanceof MsmMob mob) {
+            Optional<EntityComponents.Variant> variant = mob.driver().variants().current();
+            if (variant.isPresent()) {
+                // The variant's own animations; with only its own geometry, the mob's animations (ADR 0142 D7).
+                return variant.get().animations().orElse(animations);
+            }
+        }
         return animations;
     }
 
@@ -75,6 +90,8 @@ final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
         }
         renderState.addGeckolibData(TEXTURE, paths.computeIfAbsent(GeoControllers.texture(mob), MsmGeoModel::path));
         GeoControllers.hiddenBone(mob).ifPresent(bone -> renderState.addGeckolibData(HIDDEN_BONE, bone));
+        mob.driver().variants().current().flatMap(EntityComponents.Variant::geometry)
+                .ifPresent(geometry -> renderState.addGeckolibData(MODEL, geometry));
         renderState.addGeckolibData(AGE_SCALE, GeoControllers.ageScale(mob));
     }
 }

@@ -1,0 +1,41 @@
+{
+  "category": "creature",
+  "components": {
+    "msm:ai_goals": {
+      "goals": [
+        {
+          "type": "ranged_attack"
+        }
+      ]
+    },
+    "msm:animated_model": {
+      "hands": {
+        "left": "left_arm",
+        "right": "right_arm"
+      },
+      "model": "msm_test:entity/hi_armed",
+      "renderer": "auto",
+      "texture": "msm_test:entity/hi_armed"
+    },
+    "msm:held_items": {
+      "drop_chance": 0.0,
+      "main_hand": {
+        "id": "minecraft:bow"
+      }
+    },
+    "msm:ranged_attack": {
+      "charge_ticks": 20,
+      "damage": 1,
+      "inaccuracy": 0,
+      "interval_ticks": 200,
+      "projectile": "minecraft:arrow",
+      "range": 12
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.95,
+    "width": 0.6
+  },
+  "spawn_egg": false
+}

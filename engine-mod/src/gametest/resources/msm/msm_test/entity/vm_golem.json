@@ -1,0 +1,45 @@
+{
+  "category": "creature",
+  "components": {
+    "msm:animated_model": {
+      "model": "msm_test:entity/hi_armed",
+      "renderer": "vanilla",
+      "texture": "msm_test:entity/hi_armed"
+    },
+    "msm:variants": {
+      "variants": [
+        {
+          "id": "plain",
+          "texture": "msm_test:entity/hi_armed"
+        },
+        {
+          "geometry": "msm_test:entity/vm_horned",
+          "id": "horned",
+          "scale": 1.5,
+          "texture": "msm_test:entity/vm_horned"
+        },
+        {
+          "id": "big",
+          "scale": 2,
+          "texture": "msm_test:entity/hi_armed"
+        },
+        {
+          "animations": "msm_test:entity/hi_aim",
+          "id": "aiming",
+          "texture": "msm_test:entity/hi_armed"
+        },
+        {
+          "geometry": "msm_test:entity/vm_no_such_model",
+          "id": "lost",
+          "texture": "msm_test:entity/hi_armed"
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.95,
+    "width": 0.6
+  },
+  "spawn_egg": false
+}

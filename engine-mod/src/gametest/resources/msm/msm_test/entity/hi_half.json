@@ -1,0 +1,26 @@
+{
+  "category": "creature",
+  "components": {
+    "msm:animated_model": {
+      "model": "msm_test:entity/hi_armed",
+      "renderer": "vanilla",
+      "texture": "msm_test:entity/hi_armed"
+    },
+    "msm:held_items": {
+      "drop_chance": 0.5,
+      "main_hand": {
+        "count": 3,
+        "id": "minecraft:stick"
+      },
+      "off_hand": {
+        "id": "minecraft:feather"
+      }
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.95,
+    "width": 0.6
+  },
+  "spawn_egg": false
+}

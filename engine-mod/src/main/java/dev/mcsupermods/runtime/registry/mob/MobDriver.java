@@ -348,6 +348,7 @@ public final class MobDriver {
      */
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor accessor, DifficultyInstance difficulty, EntitySpawnReason reason,
             SpawnGroupData data) {
+        MobHeldItems.equip(mob, definition, accessor.registryAccess()); // ADR 0142 D6
         variants.finalizeSpawn(accessor, difficulty, reason);
         if (definition != null) {
             definition.components().onSpawn().ifPresent(onSpawn -> fire(accessor.getLevel(), onSpawn.event(), null));
