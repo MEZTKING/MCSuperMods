@@ -1,17 +1,20 @@
 package dev.mcsupermods.runtime.client.screen;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 
 /**
  * Version seam (ADR 0142 D2, B1000's "Seams"): the container screen a project screen extends, with the drawing calls
  * that differ between versions turned into two version-free hooks. 26.3: {@code extractBackground(graphics, mouseX,
- * mouseY, partialTick)} and {@code extractLabels(graphics, mouseX, mouseY)}; each runs vanilla's own first (the dimmed
- * world behind, the title and inventory labels), then the hook. Nothing extends it yet (B1001); B1004's
- * {@code MsmScreen} does.
+ * mouseY, partialTick)} (vanilla's own first, the dimmed world behind, then the hook) and {@code extractLabels(graphics,
+ * mouseX, mouseY)} (the hook alone, so the screen draws its own title and inventory label where and in the colour its
+ * definition says). Extended by {@code MsmScreen} (B1004).
  *
  * @param <M> the menu
  */
@@ -36,9 +39,18 @@ public abstract class VersionedContainerScreen<M extends AbstractContainerMenu> 
         drawBackground(new ScreenDraw(graphics, font));
     }
 
+    /** Vanilla's own (the title and the inventory label at fixed places) is not called: {@link #drawLabels} draws every word. */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
         drawLabels(new ScreenDraw(graphics, font));
+    }
+
+    /** Where this screen puts each menu slot's item area: 26.3 places slots at {@code slot.x + leftPos}, {@code slot.y + topPos}. */
+    public List<DrawnSlot> drawnSlots() {
+        List<DrawnSlot> out = new ArrayList<>();
+        for (Slot slot : menu.slots) {
+            out.add(new DrawnSlot(slot.index, slot.x + leftPos, slot.y + topPos, "", -1));
+        }
+        return out;
     }
 }

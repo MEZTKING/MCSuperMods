@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.MenuType;
 /**
  * Version seam (ADR 0142 D2, B1000's "Seams"): registers the screen of a menu type. 26.3: vanilla's private
  * {@code MenuScreens.register(type, constructor)}, made accessible by fabric-transitive-access-wideners-v1 (no access
- * widener of our own). Nothing calls it yet (B1001); B1004 does from {@code ScreenClient}.
+ * widener of our own). Called once at client init by {@code ScreenClient} (B1004).
  */
 public final class ScreenRegistration {
     private ScreenRegistration() {}

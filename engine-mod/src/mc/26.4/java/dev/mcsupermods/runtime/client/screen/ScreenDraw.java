@@ -31,6 +31,11 @@ public final class ScreenDraw {
         graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
+    /** Fills the rectangle from {@code x0}, {@code y0} to {@code x1}, {@code y1} (exclusive) with the colour {@code argb}. */
+    public void fill(int x0, int y0, int x1, int y1, int argb) {
+        graphics.fill(x0, y0, x1, y1, argb);
+    }
+
     /** Draws {@code text} at {@code x}, {@code y} in the RGB colour {@code rgb}, opaque and without a shadow. */
     public void text(Component text, int x, int y, int rgb) {
         graphics.text(font, text, x, y, 0xFF000000 | rgb, false);

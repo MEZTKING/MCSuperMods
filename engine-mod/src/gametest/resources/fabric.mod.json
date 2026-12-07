@@ -97,7 +97,8 @@
       "dev.mcsupermods.runtime.gametest.MsmMobClientBatchClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmEmitterClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmFogClientGameTest",
-      "dev.mcsupermods.runtime.gametest.MsmPortalOverlayClientGameTest"
+      "dev.mcsupermods.runtime.gametest.MsmPortalOverlayClientGameTest",
+      "dev.mcsupermods.runtime.gametest.MsmScreenClientGameTest"
     ]
   },
   "depends": {

@@ -1,0 +1,9 @@
+{
+  "components": {
+    "msm:container": {
+      "rows": 2,
+      "screen": "msm_test:satchel"
+    }
+  },
+  "format": 1
+}

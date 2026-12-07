@@ -1,0 +1,9 @@
+{
+  "components": {
+    "msm:machine": {
+      "default_time": 400,
+      "screen": "msm_test:kiln"
+    }
+  },
+  "format": 1
+}

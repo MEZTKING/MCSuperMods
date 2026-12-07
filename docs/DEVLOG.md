@@ -16132,3 +16132,23 @@ Next: none.
 - B1002's `client.portalOverlay.curve.max` should be 1.0, not 0.8 (measured here).
 - `BlockType.PortalTravel`'s Javadoc still says "until B1007".
 - B1014's eject copies `client/emitter/`, `client/portal/`, `client/fog/`, `client/fluid/FluidFogTable` and the two `HudRegistration` methods; B1015 can reuse `ClientBatchPixels` and these fixtures; the portal sound is an in-game check.
+
+## 2026-12-07 — executor — B1004 Screens drawn on the client
+
+**What**
+- `client/screen/MsmScreen` over the per-version `VersionedContainerScreen`, registered at client init through `ScreenRegistration` (no access widener of ours) and drawing only through `ScreenDraw`: the background picture one pixel for one from its top-left corner (its real size read from the PNG header, `ScreenPictures`), the bars cut by value and direction from the menu's furnace values, the title in the definition's colour, the "Inventory" label 12 above the first inventory row (not drawn when the inventory is hidden) and each label (a language key when the game has a translation, else plain text). A client without the definition draws a grey panel with slot frames and one red line instead of failing.
+- `ScreenGeometry` (pure): the background's corner, every slot, word and bar place, and each bar's cut; shared by `MsmScreen`, the golden and the client GameTest.
+- The seams: `ScreenDraw.fill` on both versions; `VersionedContainerScreen.drawnSlots()` (26.3 from the slots, 26.4 from the slot widgets with their section and group); vanilla's own label method is no longer called (ours draws the title and the inventory label).
+- `fixtures/screen-layout/golden.json` and its README: three sample screens (kiln, satchel, bare) at 1920 by 1080 at scales 1 to 4 and 854 by 480 at 2, each screen with `name`, `definition` and `cases` in the Screen Studio's shape (B1010), plus the full layout and the bar cuts; JUnit `ScreenLayoutGoldenTest` (writer with `UPDATE_GOLDENS=1`, checks each definition is the GameTest's screen file) and `ScreenGeometryTest`.
+- Client GameTest `MsmScreenClientGameTest`, green on 26.3 and 26.4: the three screens open from their blocks, their corner, slots (on 26.4 grouped by section) and words are where `ScreenGeometry` puts them at GUI scales 2 and 1, each background is found by pixel count of MSM's own test pictures, a shift-click at a hotbar slot's drawn place moves cobblestone into the kiln's input on the server, and the arrow's pixels match the drawn cut and grow after 100 ticks of work while the flame shows.
+- `./gradlew build`, `build -Pmc=26.4` and `build -PwithoutGeckolib` pass (1531 JUnit, 902 GameTests each); `runClientGameTest` passes on both versions.
+
+**Decisions**
+- A bar's filled length is `ceil(size × value / max)` in integers, clamped, 0 when value or max is 0 or less: any work shows a pixel.
+- Both versions number mouse buttons from 1 and shift is modifier 3 (`InputConstants`); Fabric's simulated mouse sends no modifiers, so the GameTest hands the shift-click to the screen itself at the drawn place, after moving the real cursor there.
+- The tests load `ScreenDefinition` before its nested records, working round a class-initialisation cycle in `loader/` (reported, not fixed here).
+
+**Next**
+- B1010 compares the Screen Studio with `fixtures/screen-layout/golden.json` (`screens[].name`, `definition`, `cases`).
+- B1014 copies `client/screen/` with the 26.3 seams into the eject.
+- Follow-ups: the `ScreenDefinition` class-initialisation cycle; the menu's client fallback rows overlapping the inventory past three rows.

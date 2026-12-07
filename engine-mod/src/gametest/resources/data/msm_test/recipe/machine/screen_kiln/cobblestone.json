@@ -1,0 +1,8 @@
+{
+  "ingredient": "minecraft:cobblestone",
+  "result": {
+    "id": "minecraft:stone"
+  },
+  "time": 400,
+  "type": "msm_test:screen_kiln"
+}
