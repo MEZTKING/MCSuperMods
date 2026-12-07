@@ -1,6 +1,8 @@
 package dev.mcsupermods.runtime.client;
 
 import com.geckolib.animatable.GeoEntity;
+import com.geckolib.cache.GeckoLibResources;
+import com.geckolib.cache.animation.BakedAnimations;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
@@ -32,6 +34,12 @@ import net.minecraft.world.entity.Mob;
  * {@link #MODEL} and {@link #getModelResource} reads it; {@link #getAnimationResource} answers per animatable with the
  * variant's {@code animations}, else the mob's. Both ids are in the same form as {@code msm:animated_model}'s. A variant's
  * {@code scale} is the {@code minecraft:scale} attribute, which GeckoLib already draws.
+ *
+ * <p>Aiming (ADR 0142 D6; B1020): while the mob draws a bow or crossbow ({@link GeoControllers#aiming}) the state carries
+ * {@link #AIMING}, and {@link GeoControllers#AIM_CLIP} when the animation file it plays from has an {@code aim} animation,
+ * which the controller {@code msm_aim} then loops; without one the renderer puts the hand bones in the fixed aim pose.
+ * The file is looked up in GeckoLib's baked animation cache directly, because {@code getBakedAnimation} logs an error for
+ * every missing name.
  */
 final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
     /** The texture file to draw this frame (variant or default), as a full {@code textures/...png} path. */
@@ -42,6 +50,8 @@ final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
     static final DataTicket<Float> AGE_SCALE = DataTicket.create("msm_runtime_age_scale", Float.class);
     /** The geometry to draw this frame: the variant's own (ADR 0142 D7); absent for the mob's. */
     static final DataTicket<Identifier> MODEL = DataTicket.create("msm_runtime_model", Identifier.class);
+    /** The mob draws a bow or crossbow this frame (ADR 0142 D6). */
+    static final DataTicket<Boolean> AIMING = DataTicket.create("msm_runtime_aiming", Boolean.class);
 
     private final Identifier model;
     private final Identifier animations;
@@ -93,5 +103,14 @@ final class MsmGeoModel<T extends Mob & GeoEntity> extends GeoModel<T> {
         mob.driver().variants().current().flatMap(EntityComponents.Variant::geometry)
                 .ifPresent(geometry -> renderState.addGeckolibData(MODEL, geometry));
         renderState.addGeckolibData(AGE_SCALE, GeoControllers.ageScale(mob));
+        boolean aiming = GeoControllers.aiming(animatable);
+        renderState.addGeckolibData(AIMING, aiming);
+        renderState.addGeckolibData(GeoControllers.AIM_CLIP, aiming && hasAnimation(getAnimationResource(animatable), GeoControllers.AIM));
+    }
+
+    /** Whether GeckoLib's loaded animation file {@code file} has the animation {@code name}, without logging. */
+    static boolean hasAnimation(Identifier file, String name) {
+        BakedAnimations baked = GeckoLibResources.getBakedAnimations().cache().get(file);
+        return baked != null && baked.animations().containsKey(name);
     }
 }

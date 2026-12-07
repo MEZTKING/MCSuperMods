@@ -5,8 +5,10 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
+import com.geckolib.constant.dataticket.DataTicket;
 import dev.mcsupermods.runtime.components.EntityComponents;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
+import dev.mcsupermods.runtime.registry.mob.MobRanged;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -27,12 +29,25 @@ import net.minecraft.world.entity.TamableAnimal;
  * {@code msm_triggered} plays animations on request and has the names of {@link #triggerable} registered as
  * triggerable ({@code idle}, {@code walk}, {@code attack}, {@code shoot} and the {@code play_animation} names). A
  * {@code play_animation} naming another controller gets a controller of that name (or adds to {@code msm_main}).
+ * {@code msm_aim}, registered last so it wins over the loops on the bones it moves, loops the {@code aim} animation while
+ * the mob draws a bow or crossbow ({@link #aiming}) and its animation file has one ({@link #AIM_CLIP}, which the GeckoLib
+ * model sets each frame; ADR 0142 D6). Without the animation the renderer puts the hand bones in the fixed aim pose
+ * instead ({@link #snapshotRotation}).
  */
 public final class GeoControllers {
     /** Controller for the state loops. */
     static final String MAIN = EntityDefinition.MAIN_CONTROLLER;
     /** Controller that plays animations on request ({@code triggerAnim}, {@code play_animation}). */
     static final String TRIGGERED = EntityDefinition.TRIGGERED_CONTROLLER;
+    /** Controller that loops the {@code aim} animation while the mob aims (ADR 0142 D6). */
+    public static final String AIM_CONTROLLER = "msm_aim";
+    /** The name of the animation played while aiming, as for the runtime's own renderer (ADR 0142 D6). */
+    public static final String AIM = "aim";
+    /**
+     * Render-state fact, set by the GeckoLib model each frame: the mob aims and its animation file has {@link #AIM}.
+     * A GeckoLib data ticket touches no client class, so this class still loads on a dedicated server.
+     */
+    public static final DataTicket<Boolean> AIM_CLIP = DataTicket.create("msm_runtime_aim_clip", Boolean.class);
 
     private GeoControllers() {}
 
@@ -51,7 +66,7 @@ public final class GeoControllers {
         addTriggerable(main, triggerable.getOrDefault(MAIN, Set.of()));
         controllers.add(main);
         for (Map.Entry<String, Set<String>> entry : triggerable.entrySet()) {
-            if (entry.getKey().equals(MAIN)) {
+            if (entry.getKey().equals(MAIN) || entry.getKey().equals(AIM_CONTROLLER)) {
                 continue;
             }
             // Triggerable animations are registered by name; the handler itself plays nothing.
@@ -59,6 +74,12 @@ public final class GeoControllers {
             addTriggerable(controller, entry.getValue());
             controllers.add(controller);
         }
+        RawAnimation aimLoop = RawAnimation.begin().thenLoop(AIM);
+        AnimationController<T> aim = new AnimationController<>(AIM_CONTROLLER, model.transitionTicks(),
+                test -> test.getDataOrDefault(AIM_CLIP, false) ? test.setAndContinue(aimLoop) : PlayState.STOP);
+        // A play_animation naming this controller adds its names here rather than making a second one of the name.
+        addTriggerable(aim, triggerable.getOrDefault(AIM_CONTROLLER, Set.of()));
+        controllers.add(aim);
     }
 
     private static void addTriggerable(AnimationController<?> controller, Set<String> names) {
@@ -100,6 +121,28 @@ public final class GeoControllers {
             return model.walk();
         }
         return model.idle();
+    }
+
+    /**
+     * Aiming (ADR 0142 D6): the mob uses an item ({@code startUsingItem}, synched by vanilla, which
+     * {@code MobRanged.LauncherGoal} starts while it charges) and that item is a bow or crossbow. The same test as the
+     * runtime's own renderer.
+     */
+    public static boolean aiming(Mob mob) {
+        return mob.isUsingItem() && MobRanged.isLauncher(mob.getUseItem());
+    }
+
+    /**
+     * The GeckoLib bone snapshot rotation (radians) that puts a bone at {@code pose}, a rotation in Java model space such
+     * as {@code client/mob/AimPose}'s, set as {@code ModelPart.setRotation} sets it (the whole rotation, not an offset).
+     * GeckoLib draws the model turned half round the z axis from Java model space, so x and y rotations change sign
+     * ({@code model/GeoMesh}), and it adds the snapshot to the bone's rest rotation ({@code baseRot}), which is taken off.
+     *
+     * @param pose  {@code {x, y, z}} in Java model space
+     * @param baseX the bone's rest rotation about x as GeckoLib holds it ({@code GeoBone.baseRotX()}); likewise y and z
+     */
+    public static float[] snapshotRotation(float[] pose, float baseX, float baseY, float baseZ) {
+        return new float[] {-pose[0] - baseX, -pose[1] - baseY, pose[2] - baseZ};
     }
 
     /** Sitting: an {@code animal} body in its sitting pose (synched, so the client agrees). */

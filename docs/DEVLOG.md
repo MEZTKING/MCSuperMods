@@ -16216,3 +16216,21 @@ Next: none.
 - B1014: the eject copies `registry/display/`, `client/blockentity/`, the seam's 26.3 implementation and the overrides in the two block entities.
 - B1015: the pedestal and lid fixtures, the red and yellow pixel predicates and the HUD frame counter can be reused.
 - The mcdoc's `idle` wording; the Studio's 200-items warning stays a warning.
+
+## 2026-12-07 — executor — B1020 the GeckoLib aim pose
+
+**What**
+- GeckoLib mobs (26.3) now aim as the runtime's own renderer does since B1006 (ADR 0142 D6). `registry/GeoControllers` registers a last controller `msm_aim` that loops the `aim` animation while the mob draws a bow or crossbow and its animation file has one; `GeoControllers.aiming(Mob)` (using an item that `MobRanged.isLauncher` accepts, the vanilla renderer's test), the render-state ticket `AIM_CLIP` and the pure `snapshotRotation` (a Java-model-space pose to a GeckoLib bone snapshot: x and y negated, the bone's rest rotation taken off, so it is the whole rotation as `ModelPart.setRotation` sets it). A `play_animation` naming `msm_aim` adds its names to that controller.
+- `client/MsmGeoModel` sets the tickets `AIMING` and `AIM_CLIP` each frame; the `aim` animation is looked up in GeckoLib's baked animation cache directly, since `getBakedAnimation` logs an error for every missing name.
+- `client/GeckolibRenderers.MsmGeoRenderer` puts the hand bones (the definition's `hands`, else GeckoLib's `RightHandItem` and `LeftHandItem`) in `AimPose.right/left` from the living render state's head pitch and yaw in `adjustModelBonesForRender`, after the controllers, when the mob aims without an `aim` animation; a model without such a bone leaves it out.
+- AI prompt `packages/ai/src/prompt/mobs.ts`: the aim sentence no longer says "not yet with GeckoLib"; `system-prompt.test.ts` re-pinned (dbd82041...).
+- Tests: `MsmMobClientBatchClientGameTest` on 26.3 with GeckoLib spawns `hi_geo` and the new fixture `hi_geo_aimer` (the same with `hi_aim`'s animations), makes both draw their bows and runs one render pass's bone snapshots without drawing: `hi_geo`'s arms are at the fixed pose, `hi_geo_aimer`'s `msm_aim` plays `aim`, its right arm is at -45 degrees in GeckoLib's signs (the file's 45, negated as the fixed pose's x is, which confirms the sign rule) and its left arm stays at rest; screenshot `msm_geo_aiming_<mc>` (not committed).
+- Verified: `./gradlew build` on 26.3, `-Pmc=26.4` and `-PwithoutGeckolib` (904 GameTests each); `runClientGameTest` on 26.3 and 26.4; `pnpm --filter @msm/ai test` (163), `app/test/ai-prompt-truth*` (95), `pnpm lint`.
+
+**Decisions**
+- The fixed pose goes on the hand bones even when the definition names no `hands` (GeckoLib's default names), as the brief says; under the runtime's own renderer it needs `hands`. A model without those bones is unchanged.
+- The aim controller is always registered (whether the file has `aim` is known only on the client, per frame); its handler stops when the ticket is off.
+- A test that builds GeckoLib bone snapshots by hand must clean them up: GeckoLib keeps a pass's snapshots on the baked model's bones, which every mob of the model shares (the first run failed on exactly that).
+
+**Next**
+- B1014's eject carries the GeckoLib aim with the rest of `GeoControllers`, `MsmGeoModel` and `GeckolibRenderers` (the ejected project draws every mob with GeckoLib, so this is the eject's only aim path).

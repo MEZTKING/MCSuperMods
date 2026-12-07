@@ -998,7 +998,8 @@ describe('the prompt in topic files (B681)', () => {
   // B1009b moved it for the client format (ADR 0142): msm:screen, machine slots, variant models
   // and held items said truthfully, with what the runtime and Studios do not use yet.
   // B1012 moved it for the fluid template msm_fluid_foggy in the villagers and fluids topic's list.
-  const PINNED = '707b3c2ce505de5129822e5b9cf7d294785e8b7ed247716e103852460860ff1f';
+  // B1020 moved it for the mobs topic: a GeckoLib mob aims too (the aim animation or the fixed pose).
+  const PINNED = 'dbd820416faacd033deff955c460e19d09ebd6b9b3b30229b1d346a6c8259831';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

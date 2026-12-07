@@ -4,6 +4,7 @@ import dev.mcsupermods.runtime.client.mob.AimPose;
 import dev.mcsupermods.runtime.client.vanilla.MsmVanillaModel;
 import dev.mcsupermods.runtime.client.vanilla.MsmVanillaRenderState;
 import dev.mcsupermods.runtime.client.vanilla.MsmVanillaRenderer;
+import dev.mcsupermods.runtime.registry.GeoControllers;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.mob.MobVariants;
 import java.util.List;
@@ -47,7 +48,9 @@ import net.minecraft.world.level.block.Blocks;
  * archer aims and its arms take the fixed pose of {@link AimPose} while the aimer's {@code aim} animation turns its arm
  * instead ({@code msm_aiming_bow_<mc>}); the horned golem draws its own model with the horn (a red pixel count in
  * {@code msm_variant_model_<mc>}) at the synched scale, and the lost one falls back to the mob's model. With GeckoLib
- * (26.3), the GeckoLib renderer of {@code hi_geo} carries GeckoLib's held-item layer. No screenshot is committed; the
+ * (26.3), the GeckoLib renderer of {@code hi_geo} carries GeckoLib's held-item layer, and while drawing their bows
+ * {@code hi_geo} takes the fixed pose on its hand bones and {@code hi_geo_aimer} loops its {@code aim} animation (B1020;
+ * {@code msm_geo_aiming_<mc>}). No screenshot is committed; the
  * pixel counts are of MSM's own test pictures.
  */
 public class MsmMobClientBatchClientGameTest implements FabricClientGameTest {
@@ -85,9 +88,7 @@ public class MsmMobClientBatchClientGameTest implements FabricClientGameTest {
             aiming(context, server, ids, mc);
             variants(context, ids, mc);
             if (FabricLoader.getInstance().isModLoaded("geckolib")) {
-                server.runOnServer(s -> spawn(s.overworld(), "hi_geo", 9.5, 3.5));
-                context.waitTicks(20);
-                context.runOnClient(Geo::checkLayer);
+                geckolib(context, server, mc);
             }
         }
     }
@@ -280,6 +281,42 @@ public class MsmMobClientBatchClientGameTest implements FabricClientGameTest {
         check(horn > 20, "the horned variant's horn was not drawn: " + horn + " red pixels");
     }
 
+    /**
+     * GeckoLib (26.3): {@code hi_geo} (no {@code aim} animation) and {@code hi_geo_aimer} (the {@code aim} animation of
+     * {@code hi_aim}) in front of the player; the held-item layer, then both draw their bows: the first takes the fixed
+     * pose on its hand bones, the second loops {@code aim} through the controller {@code msm_aim} ({@code
+     * msm_geo_aiming_<mc>}).
+     */
+    private static void geckolib(ClientGameTestContext context, TestServerContext server, String version) {
+        int[] geo = server.computeOnServer(s -> new int[] {spawn(s.overworld(), "hi_geo", 7.5, 10.5).getId(),
+                spawn(s.overworld(), "hi_geo_aimer", 11.5, 10.5).getId()});
+        context.waitFor(mc -> mc.level.getEntity(geo[1]) != null, 100);
+        context.waitTicks(20);
+        context.runOnClient(Geo::checkLayer);
+        context.runOnClient(mc -> Geo.checkNotAiming(mob(mc, geo[0])));
+        server.runOnServer(s -> {
+            for (int id : geo) {
+                Mob mob = (Mob) s.overworld().getEntity(id);
+                check(mob != null, "a GeckoLib archer is gone on the server");
+                mob.startUsingItem(InteractionHand.MAIN_HAND);
+                check(mob.isUsingItem(), "the server's GeckoLib archer did not start using its bow");
+            }
+        });
+        context.waitTicks(12);
+        context.runOnClient(mc -> {
+            Geo.checkFixedPose(mob(mc, geo[0]));
+            Geo.checkAimClip(mob(mc, geo[1]));
+        });
+        context.takeScreenshot("msm_geo_aiming_" + version);
+        server.runOnServer(s -> {
+            for (int id : geo) {
+                if (s.overworld().getEntity(id) instanceof Mob mob) {
+                    mob.stopUsingItem();
+                }
+            }
+        });
+    }
+
     /** Named only when GeckoLib is loaded, so the GeckoLib classes load only then. */
     private static final class Geo {
         private Geo() {}
@@ -294,6 +331,109 @@ public class MsmMobClientBatchClientGameTest implements FabricClientGameTest {
             check(layers.stream().anyMatch(l -> l instanceof com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer<?, ?, ?>),
                     "hi_geo's GeckoLib renderer has no held-item layer: " + layers);
             check(geo.getMainHandItem().is(Items.BOW), "hi_geo holds " + geo.getMainHandItem());
+        }
+
+        /** The GeckoLib renderer's state for {@code mob}, extracted as for a frame (the controllers run). */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static com.geckolib.renderer.base.GeoRenderState extract(Minecraft mc, Mob mob) {
+            EntityRenderer<?, ?> renderer = mc.getEntityRenderDispatcher().getRenderer(mob);
+            check(renderer instanceof com.geckolib.renderer.GeoEntityRenderer<?, ?>, mob.getType() + " is drawn by " + renderer.getClass().getSimpleName());
+            com.geckolib.renderer.GeoEntityRenderer raw = (com.geckolib.renderer.GeoEntityRenderer) renderer;
+            // GeckoLib's no-argument createRenderState gives nothing; this one creates and extracts, as the dispatcher does.
+            return (com.geckolib.renderer.base.GeoRenderState) raw.createRenderState(mob, 0f);
+        }
+
+        /**
+         * The bone snapshots of one render pass: the controllers' animation (as {@code AnimationProcessor} makes them),
+         * then the renderer's own bone adjustments ({@code adjustModelBonesForRender}), without drawing; {@code check}
+         * reads them. GeckoLib keeps a pass's snapshots on the baked model's bones, which every mob of the model shares,
+         * so they are cleaned up afterwards as a drawn pass does.
+         */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static void pass(Minecraft mc, Mob mob, com.geckolib.renderer.base.GeoRenderState state,
+                java.util.function.Consumer<com.geckolib.renderer.base.BoneSnapshots> check) {
+            com.geckolib.renderer.GeoEntityRenderer raw = (com.geckolib.renderer.GeoEntityRenderer) mc.getEntityRenderDispatcher().getRenderer(mob);
+            com.geckolib.renderer.base.RenderPassInfo info = com.geckolib.renderer.base.RenderPassInfo.create(raw, state,
+                    new com.mojang.blaze3d.vertex.PoseStack(), null, false);
+            List<com.geckolib.animation.state.BoneSnapshot> made = new java.util.ArrayList<>();
+            com.geckolib.renderer.base.BoneSnapshots snapshots = com.geckolib.renderer.base.BoneSnapshots.createForModel(info.model(), made);
+            try {
+                com.geckolib.animation.state.ControllerState[] controllers = state.getOrDefaultGeckolibData(
+                        com.geckolib.constant.DataTickets.ANIMATION_CONTROLLER_STATES, new com.geckolib.animation.state.ControllerState[0]);
+                for (com.geckolib.animation.state.ControllerState controller : controllers) {
+                    if (controller.animationPoint() != null) {
+                        com.geckolib.animation.AnimationProcessor.createBoneSnapshots(controller, snapshots);
+                    }
+                }
+                raw.adjustModelBonesForRender(info, snapshots);
+                check.accept(snapshots);
+            } finally {
+                made.forEach(com.geckolib.animation.state.BoneSnapshot::cleanup);
+            }
+        }
+
+        static void checkNotAiming(Mob geo) {
+            check(!GeoControllers.aiming(geo), "hi_geo aims before using its bow");
+        }
+
+        /** {@code hi_geo} aims without an {@code aim} animation: its hand bones are at the fixed pose of {@link AimPose}. */
+        static void checkFixedPose(Mob geo) {
+            Minecraft mc = Minecraft.getInstance();
+            check(GeoControllers.aiming(geo), "the client's hi_geo using its bow does not aim");
+            com.geckolib.renderer.base.GeoRenderState state = extract(mc, geo);
+            check(!state.getOrDefaultGeckolibData(GeoControllers.AIM_CLIP, true), "hi_geo has no aim animation, yet the aim clip is on");
+            check(state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState, "hi_geo's render state is not a living one");
+            var living = (net.minecraft.client.renderer.entity.state.LivingEntityRenderState) state;
+            float pitch = living.xRot * Mth.DEG_TO_RAD;
+            float yaw = living.yRot * Mth.DEG_TO_RAD;
+            pass(mc, geo, state, snapshots -> {
+                checkBone(snapshots, "right_arm", AimPose.right(pitch, yaw));
+                checkBone(snapshots, "left_arm", AimPose.left(pitch, yaw));
+            });
+        }
+
+        /**
+         * The bone's whole rotation (its rest rotation plus the snapshot) equals {@code pose} given in Java model space, which
+         * GeckoLib holds with x and y negated.
+         */
+        private static void checkBone(com.geckolib.renderer.base.BoneSnapshots snapshots, String name, float[] pose) {
+            com.geckolib.animation.state.BoneSnapshot snapshot = snapshots.get(name).orElse(null);
+            check(snapshot != null, "hi_geo's model has no bone " + name);
+            com.geckolib.cache.model.GeoBone bone = snapshot.getBone();
+            float x = bone.baseRotX() + snapshot.getRotX();
+            float y = bone.baseRotY() + snapshot.getRotY();
+            float z = bone.baseRotZ() + snapshot.getRotZ();
+            check(Math.abs(x + pose[0]) < EPSILON && Math.abs(y + pose[1]) < EPSILON && Math.abs(z - pose[2]) < EPSILON,
+                    "hi_geo's " + name + " is at " + x + ", " + y + ", " + z + " (GeckoLib signs), not the fixed aim pose " + pose[0] + ", "
+                            + pose[1] + ", " + pose[2]);
+        }
+
+        /**
+         * {@code hi_geo_aimer} aims with an {@code aim} animation: {@code msm_aim} loops it and it turns the right arm by
+         * {@code hi_aim}'s 45 degrees about x (negated in GeckoLib's signs, as the fixed pose's x is), not the fixed pose;
+         * the left arm, which the animation leaves alone, stays at rest.
+         */
+        @SuppressWarnings("unchecked")
+        static void checkAimClip(Mob aimer) {
+            Minecraft mc = Minecraft.getInstance();
+            check(GeoControllers.aiming(aimer), "the client's hi_geo_aimer using its bow does not aim");
+            com.geckolib.renderer.base.GeoRenderState state = extract(mc, aimer);
+            check(state.getOrDefaultGeckolibData(GeoControllers.AIM_CLIP, false), "hi_geo_aimer has an aim animation, yet the aim clip is off");
+            var manager = ((com.geckolib.animatable.GeoEntity) aimer).getAnimatableInstanceCache().getManagerForId(aimer.getId());
+            com.geckolib.animation.AnimationController<?> controller = manager.getAnimationControllers().get(GeoControllers.AIM_CONTROLLER);
+            check(controller != null, "hi_geo_aimer has no controller " + GeoControllers.AIM_CONTROLLER);
+            com.geckolib.animation.RawAnimation playing = controller.getCurrentRawAnimation();
+            check(playing != null && playing.getAnimationStages().stream().anyMatch(st -> st.animationName().equals(GeoControllers.AIM)),
+                    "msm_aim plays " + playing + ", not aim");
+            pass(mc, aimer, state, snapshots -> {
+                com.geckolib.animation.state.BoneSnapshot right = snapshots.get("right_arm").orElseThrow();
+                float expected = -45f * Mth.DEG_TO_RAD;
+                check(Math.abs(right.getRotX() - expected) < 0.01f,
+                        "hi_geo_aimer's right arm is at " + right.getRotX() + " about x, not the aim animation's " + expected);
+                com.geckolib.animation.state.BoneSnapshot left = snapshots.get("left_arm").orElseThrow();
+                check(Math.abs(left.getRotX()) < EPSILON && Math.abs(left.getRotY()) < EPSILON,
+                        "hi_geo_aimer's left arm moved (" + left.getRotX() + ", " + left.getRotY() + ") although the aim animation leaves it");
+            });
         }
     }
 }
