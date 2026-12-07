@@ -74,22 +74,9 @@ const unexpected = (problem: Problem): boolean =>
  */
 const WAITING_CODES = new Set(['export.not-in-eject', 'export.java-generation-failed']);
 const WAITING_FOR_B1014: readonly string[] = [
-  'block/alloy_furnace.json',
-  'block/display_pedestal.json',
-  'block/lid_chest.json',
-  'block/sea_portal.json',
-  'block/stone_crusher.json',
-  'block/tool_crate.json',
-  'entity/camp_archer.json',
-  'entity/crossbow_archer.json',
-  'fluid/bog_water.json',
+  // Key binds and the HUD are not ejected yet (B1014b: the eject has no EventRunner; ADR 0142 D10).
   'hud/captain_line.json',
-  'item/smoke_bomb.json',
-  'item/sparkling_wand.json',
   'key_bind/call_captain.json',
-  'screen/alloy_furnace_screen.json',
-  'screen/stone_crusher_screen.json',
-  'screen/tool_crate_screen.json',
 ].map((file) => `msm/${NAMESPACE}/${file}`);
 const waiting = (problem: Problem): boolean =>
   WAITING_CODES.has(problem.code) &&
@@ -107,7 +94,6 @@ describe.each(
     const { files, problems, ok } = await run();
     const left = problems.filter(unexpected);
     expect(left.filter((problem) => !waiting(problem))).toEqual([]);
-    if (left.length > 0) return; // the eject waits for B1014; see WAITING_FOR_B1014
     expect(ok).toBe(true);
     const paths = [...files.keys()];
     expect(paths).toContain(`${RESOURCES}/fabric.mod.json`);

@@ -107,7 +107,7 @@ jobs:
       # The ejected build and parity of fixtures/sample-client (B1015) wait for the client features
       # in the eject (B1014): until then the eject leaves out its screens, the fluid's fog, the HUD
       # element and the key bind and fails. Set to "true" once B1014 and B1014b are merged.
-      SAMPLE_CLIENT_EJECT: "false"
+      SAMPLE_CLIENT_EJECT: "true"
     steps:
       # A full checkout: the JUnit corpus test reads packages/schemas/mcdoc/msm/conformance/
       # relative to engine-mod/, so both folders must stay side by side.
