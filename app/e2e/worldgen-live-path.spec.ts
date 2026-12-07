@@ -496,7 +496,7 @@ test('Try it: See it on the map and Walk in it from the Biome Studio, the ground
   await expect.poll(() => webglColours(view), { timeout: 15_000 }).toBeGreaterThan(1);
 });
 
-test('Very easy: a world card draws, Make a world > Islands shows the Map tab and makes a world type', async () => {
+test('Very easy: a world card draws, Make a world > Islands shows the Map tab and makes a world design', async () => {
   test.setTimeout(150_000);
   setEnv('MSM_E2E_NEW_INSTALL', '1');
   base = mkdtempSync(join(tmpdir(), 'msm-worldgen-live-easy-'));
@@ -560,16 +560,15 @@ test('Very easy: a world card draws, Make a world > Islands shows the Map tab an
   await expect(state).not.toHaveAttribute('data-world', before ?? '', { timeout: 30_000 });
   state = await mapDrawn(mapView, 'biomes');
 
-  // Create makes the world type. ---------------------------------------------------------------
+  // Create makes the world. Since B924 the flow writes a world design (ADR 0139), which opens in
+  // the World designer with its own live map.
   const create = creator.getByTestId('creator-create');
   await expect(create).toBeEnabled({ timeout: 30_000 });
   await create.click();
   await expect(creator).toBeHidden({ timeout: 60_000 });
-  // The world type opens, with its live map in the preview.
-  await expect(window.getByTestId('element-notes-text')).toContainText('The World Type ');
-  const presetMap = window.getByTestId('editor-preview').getByTestId('world-map');
-  await expect(presetMap).toBeVisible({ timeout: 30_000 });
-  await mapDrawn(presetMap, 'biomes');
-  await expect(presetMap.getByTestId('terrain-seed')).toHaveValue(SEED);
-  await expect.poll(() => canvasColours(presetMap.getByTestId('terrain-map'))).toBeGreaterThan(1);
+  await expect(window.getByTestId('world-designer')).toBeVisible({ timeout: 30_000 });
+  const designerState = window.getByTestId('designer-map-state');
+  await expect(designerState).toHaveAttribute('data-world', /.+/, { timeout: 30_000 });
+  await expect(designerState).toHaveAttribute('data-drawing', 'no', { timeout: 30_000 });
+  await expect(window.getByTestId('designer-map-error')).toHaveCount(0);
 });

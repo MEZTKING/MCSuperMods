@@ -6,13 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-### Added
-
-- Mob skins are drawn by Blockloom: **Draw…** beside the skin in the Mob Studio and **Draw it for me** on the Creator's skin fields paint a coat on the mob's own model, with a face on its head and the saddle in leather, and new mobs from flows, starters and examples get one. **Match my picture** now colours items, plants, worn pictures, the effect icon and particles too, and Make with AI checks a tool's colour on its head only, so a wooden handle no longer counts against it.
-
-### Changed
-
-- **Your own world designs draw without the Minecraft folder.** The World designer's map, **Walk in it** (Try it's **My world generation**) and the preview panel's world map now draw a design of your own without your Minecraft folder set up, approximately: the bedrock floor, the ore veins and the water underground use MCSuperMods' own stand-ins until the folder is set up, and a note says so.
+Nothing yet since 1.5.23.
 
 ## [1.5.23] - 2026-12-06
 
@@ -25,12 +19,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **See the files and Make them my own files.** See every file a design writes, read only. **Make them my own files** turns the design into ordinary world generation files for the detailed Studios; it says first that this is one way, and **Undo** brings the design back.
 - **Open in the World designer.** A world made by **Make a world** before this version shows a banner with **Open in the World designer**, which makes it one design that writes the same files (one step that **Undo** takes back).
 - **A guide page, The World designer,** with the controls, Minecraft's land, the map, handing off to the detailed Studios, worlds made before, the game and the limits.
+- Mob skins are drawn by Blockloom: **Draw…** beside the skin in the Mob Studio and **Draw it for me** on the Creator's skin fields paint a coat on the mob's own model, with a face on its head and the saddle in leather, and new mobs from flows, starters and examples get one. **Match my picture** now colours items, plants, worn pictures, the effect icon and particles too, and Make with AI checks a tool's colour on its head only, so a wooden handle no longer counts against it.
 
 ### Changed
 
 - **Make a world's flows now write a world design.** Islands, Tall mountains, One biome everywhere, Caves only and Empty sky with a start island keep their questions and write exactly the same files as before, so a world made from them in Minecraft stays the same; open the design to change it in the World designer.
 - **A world of your own design generates the land the map shows.** The game builds a designed world's land from the same recipe the World designer's map draws, with no shortcut that would change it. Such a world takes a little longer to generate than Minecraft's own land (about 1.4 times as long a chunk on average); worlds from the Make a world flows are as fast as before. The map of a design of your own needs your Minecraft folder set up, because it uses a few of Minecraft's own underground settings by name (the bedrock floor, big ore veins and underground water); the flows' presets draw without it.
 - **Draw is back for far more pictures.** MCSuperMods now uses Blockloom 1.17.0, which draws 100 of the 101 kinds of picture: as well as block faces, **Draw…** works on items, tools and weapons, plants and crop stages, armour layers, banner, shield, trim and pot patterns, boats, the villager robe, the effect icon, particles (all four frames) and paintings, with the eight drawings to pick from, **I like this**, **Match my picture** and My style. The flows and examples draw these pictures too. Only the lucky block and a few finishes (such as the chest boat and the robe's sash) still get a plain placeholder, and mob skins still say "Blockloom can't draw this yet.".
+- **Your own world designs draw without the Minecraft folder.** The World designer's map, **Walk in it** (Try it's **My world generation**) and the preview panel's world map now draw a design of your own without your Minecraft folder set up, approximately: the bedrock floor, the ore veins and the water underground use MCSuperMods' own stand-ins until the folder is set up, and a note says so.
+- The AI helper uses version 1.12.0 of Anthropic's library, and the world map's engine uses deepslate 0.27.3; nothing you see changes.
 
 ### Fixed
 
