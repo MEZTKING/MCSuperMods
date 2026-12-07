@@ -1,0 +1,45 @@
+{
+  "data": {
+    "category": "sample_client",
+    "category_name": "Sample client",
+    "cooldown_ticks": 20,
+    "default_key": "key.keyboard.y",
+    "display_name": "Call the captain",
+    "events": {
+      "msm_sample_client:captain_pressed": {
+        "actions": [
+          {
+            "handler": "msm_sample_client:call_captain",
+            "type": "run_script"
+          },
+          {
+            "hud": "msm_sample_client:captain_line",
+            "type": "set_hud",
+            "value": "The captain is coming"
+          },
+          {
+            "hud": "msm_sample_client:captain_line",
+            "type": "show_hud"
+          }
+        ]
+      },
+      "msm_sample_client:captain_released": {
+        "actions": [
+          {
+            "hud": "msm_sample_client:captain_line",
+            "type": "hide_hud"
+          }
+        ]
+      }
+    },
+    "format": 1,
+    "msm:on_press": "msm_sample_client:captain_pressed",
+    "msm:on_release": "msm_sample_client:captain_released"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:call_captain",
+  "kind": "msm:key_bind",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

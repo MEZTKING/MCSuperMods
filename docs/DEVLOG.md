@@ -16297,3 +16297,21 @@ Next: none.
 **Next**
 - Not ejected yet (still refused by the generator): screens, machine slots and recipe shapes, `slotRole`; held items, the aim pose and a variant's `scale` and `geometry`; emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`); key binds and the HUD with their `ModScriptServices` members.
 - sample-vehicles does not eject: `explode` is an action the eject has never had (`battle_tank_shell`).
+## 2026-12-07 — executor — B1015 sample client fixture, parity, client GameTests and CI
+
+**What**
+- `fixtures/sample-client`: one project with every client-batch feature (three screens, the two-input alloy furnace, the crusher with its byproduct, a pedestal and a lid chest, a bow and a crossbow archer, the GeckoLib captain with held items and variants, a wand with emitters and a trail, a fluid with its own fog, a portal with its own overlay and sound, a room of 200 pedestals, the workshop script and the Call the captain key bind with its HUD line). Its README lists the in-game checks of ADR 0142 D15 as amended (plan section 7).
+- `SampleClientParityTest` (15 parity GameTests, `sample_client_*`): 15 of 15 on the content jar on 26.3 and on 26.4. The content-only list in the parity mod's description no longer names the script samples.
+- Exporter goldens: `sample-client.golden.test.ts` (pins `sample-client-jar.sha256` per version) and `sample-client.java.golden.test.ts` (the eject: problems allowed only for the files waiting for B1014 and B1014b, no hash yet).
+- `MsmClientBatchClientGameTest`: the Mixin config by reflection, frames per 100 ticks on an empty pad and with 200 spinning pedestals, an aiming archer and ten emitters, the emitter cap, the gem's red pixels, the 200 client copies, and a shift-click on an own screen's output. Passes on 26.3 and 26.4.
+- CI (`ci.yml`): the sample client's export, server check and content-jar parity on every version; the ejected build, server check and parity on 26.3 behind `SAMPLE_CLIENT_EJECT` (off until B1014 and B1014b are merged). B1013's leftovers: the ejected sample script build, server check and `sample_script_*` parity on 26.3; the ejected mobs-and-commands filter widened to `sample_mobs_and_commands_*` without `--extra geckolib.jar`. Measured here: sample script ejected 15 of 15, mobs and commands ejected 31 of 31.
+- B1009b's leftover: four heavy app vitest files get a 60 s limit of their own.
+
+**Decisions**
+- 26.4's slot widgets answer the pointer only when the last input was the mouse, and the first mouse move after a screen opens only sets the anchor; the client GameTest moves the cursor twice before its click (this is the test's input, not a runtime bug).
+- The own-screens parity test checks the menu type's namespace is not `minecraft`, so the same test runs on the ejected jar.
+- `forceload` and `/function` results are not read in the pedestal room test (both report no success in ordinary cases).
+
+**Next**
+- After B1014 and B1014b: set `SAMPLE_CLIENT_EJECT` to "true", empty `WAITING_FOR_B1014`, pin the eject tree hash; the ejected run must pass all 15 `sample_client_*`.
+- B1016 and the close: the in-game checks in `fixtures/sample-client/README.md`.

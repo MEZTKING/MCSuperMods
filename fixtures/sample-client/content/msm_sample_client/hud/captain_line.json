@@ -1,0 +1,23 @@
+{
+  "data": {
+    "anchor": "top",
+    "color": "#ffd070",
+    "format": 1,
+    "offset": [
+      0,
+      20
+    ],
+    "show": "always",
+    "starts_hidden": true,
+    "type": "text",
+    "value": {
+      "source": "set"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:captain_line",
+  "kind": "msm:hud",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "data": {
+    "behaves_like": "water",
+    "bucket_display_name": "Bog Water Bucket",
+    "display_name": "Bog Water",
+    "flow": {
+      "drop_off": 1,
+      "infinite": true,
+      "slope_distance": 4,
+      "tick_delay": 5
+    },
+    "fog": {
+      "colour": 3099164,
+      "end": 6,
+      "start": 0
+    },
+    "format": 1,
+    "textures": {
+      "bucket": "minecraft:item/water_bucket",
+      "flowing": "minecraft:block/water_flow",
+      "overlay": "minecraft:block/water_overlay",
+      "still": "minecraft:block/water_still"
+    },
+    "tint": 4877098
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:bog_water",
+  "kind": "msm:fluid",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

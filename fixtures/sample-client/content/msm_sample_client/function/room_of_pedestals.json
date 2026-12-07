@@ -1,0 +1,15 @@
+{
+  "data": {
+    "lines": [
+      "# 200 display pedestals, 20 by 10, each showing a diamond: stand back and watch the frame time.",
+      "fill ~2 ~-1 ~2 ~23 ~-1 ~13 minecraft:smooth_stone",
+      "fill ~3 ~ ~3 ~22 ~ ~12 msm_sample_client:display_pedestal{Items:[{Slot:0b,id:\"minecraft:diamond\",count:1}]} replace"
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:room_of_pedestals",
+  "kind": "minecraft:function",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

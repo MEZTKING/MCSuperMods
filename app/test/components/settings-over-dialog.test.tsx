@@ -22,6 +22,11 @@ import type { MenuCommand } from '../../src/shared/ipc-channels';
 import type { MinecraftStatus, MsmBridge, PlatformAdapter } from '../../src/shared/platform';
 import { PATHS } from './mc-textures/paths';
 
+// A heavy component file: under the full app run on 4 shared cores its
+// tests took longer than the 15 s default now and then while each passes alone in a few seconds
+// (B1009b, B1015), so the file gets a longer limit of its own.
+vi.setConfig({ testTimeout: 60_000 });
+
 /** Vendored URLs read over Vitest's HTTP server under happy-dom (see `forms/schemas.ts`). */
 function toPath(url: URL): string {
   if (url.protocol === 'file:') return fileURLToPath(url.href);

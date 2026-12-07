@@ -1,0 +1,18 @@
+{
+  "data": {
+    "authors": [
+      "MCSuperMods"
+    ],
+    "description": "Sample client batch: own screens, a two-input machine and a byproduct, a pedestal and a lid, archers holding a bow and a crossbow, variants with their own model, particles from mobs, hands and a thrown item, a fluid with its own fog, a portal with its own overlay, a script and a key bind.",
+    "licence": "MIT",
+    "mod_id": "msm_sample_client",
+    "name": "MSM Sample Client",
+    "version": "1.0.0"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:mod",
+  "kind": "msm:mod",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

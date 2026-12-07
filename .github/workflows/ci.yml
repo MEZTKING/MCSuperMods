@@ -104,6 +104,10 @@ jobs:
       CI: true
       # The exporter golden tests export the samples for this target (B153).
       MSM_TARGET_ID: mc-${{ matrix.mc }}
+      # The ejected build and parity of fixtures/sample-client (B1015) wait for the client features
+      # in the eject (B1014): until then the eject leaves out its screens, the fluid's fog, the HUD
+      # element and the key bind and fails. Set to "true" once B1014 and B1014b are merged.
+      SAMPLE_CLIENT_EJECT: "false"
     steps:
       # A full checkout: the JUnit corpus test reads packages/schemas/mcdoc/msm/conformance/
       # relative to engine-mod/, so both folders must stay side by side.
@@ -589,6 +593,30 @@ jobs:
           --runs 2 --expect-line 'msm_sample_script:start_counter: start counter: {run}'
           --work "$RUNNER_TEMP/fabric-server"
           --cache ~/.cache/msm-fabric-server
+      # The client batch's sample (ADR 0142, B1015): own screens, a two-input machine and a
+      # byproduct, a pedestal and a lid, archers with a bow and a crossbow, variants, emitters, a
+      # fluid with its own fog, a portal with its own overlay, a script and a key bind. On a
+      # version with GeckoLib the jar nests it (MSM_GECKOLIB_JAR).
+      - name: Export the sample client with the real runtime (and GeckoLib where the version has it)
+        run: |
+          MSM_GECKOLIB_JAR="$HOME/.cache/msm-fabric-server/geckolib.jar" MSM_SAMPLE_CLIENT_OUT="$RUNNER_TEMP/sample-client" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-client.golden.test.ts
+          test -f "$RUNNER_TEMP/sample-client/msm_sample_client.jar"
+          cat "$RUNNER_TEMP/sample-client/fabric-facts.json"
+      # The facts' expectBlocks, expectItems, expectEntities and expectScripts make the runtime's
+      # counts and "loaded 1 script(s); 0 error(s)" required; no client class may load on a
+      # dedicated server (the screens, displays, emitters, fog and overlay are client code).
+      - name: Headless Fabric server check (sample client)
+        run: >-
+          node tools/run-fabric-server/index.ts
+          --jar "$RUNNER_TEMP/sample-client/msm_sample_client.jar"
+          --facts "$RUNNER_TEMP/sample-client/fabric-facts.json"
+          --expect-line '[msm_runtime] registered 2 display block(s)'
+          --forbid-line NoClassDefFoundError
+          --forbid-line 'Mixin apply'
+          --forbid-line MixinTransformerError
+          --work "$RUNNER_TEMP/fabric-server-mob"
+          --cache ~/.cache/msm-fabric-server
       # The sample data pack's villager trade (B231) on a vanilla dedicated server: no Fabric and
       # no runtime, since the trade is plain data. Zombie-converted fletchers must offer the new
       # trade and still the vanilla arrow trade (both counts above zero). Since B255 it also
@@ -916,6 +944,74 @@ jobs:
       # its own report. The filter picks the sample's tests from the one parity jar. The sample
       # mod runs include the potion tests (SampleModPotionParityTest, B255) on the content jar of
       # every version and on the ejected jar.
+      # The sample script as a Java project (B1013, B1015): its scripts run in the ejected mod on
+      # the runtime's script engine (copied), Rhino nested; built and served for 26.3.
+      - name: Export the sample script as a Java project
+        if: matrix.mc == '26.3'
+        run: |
+          MSM_SAMPLE_SCRIPT_JAVA_OUT="$RUNNER_TEMP/java/sample-script" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-script.java.golden.test.ts
+          test -x "$RUNNER_TEMP/java/sample-script/gradlew"
+      - name: Build the ejected sample script
+        if: matrix.mc == '26.3'
+        working-directory: ${{ runner.temp }}/java/sample-script
+        run: ./gradlew build --no-daemon
+      - name: Find the ejected sample script jar
+        if: matrix.mc == '26.3'
+        run: |
+          mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-script"/build/libs/msm_sample_script-*.jar | grep -v -e '-sources\.jar$')
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "::error::Expected one ejected sample-script jar, found ${#jars[@]}: ${jars[*]}"
+            exit 1
+          fi
+          echo "Ejected sample-script jar: ${jars[0]}"
+          echo "MSM_EJECTED_SCRIPT_JAR=${jars[0]}" >> "$GITHUB_ENV"
+      - name: Headless Fabric server check (ejected sample script)
+        if: matrix.mc == '26.3'
+        run: >-
+          node tools/run-fabric-server/index.ts
+          --jar "$MSM_EJECTED_SCRIPT_JAR"
+          --facts "$RUNNER_TEMP/sample-script/fabric-facts.json" --no-runtime
+          --forbid-line NoClassDefFoundError
+          --forbid-line 'Mixin apply'
+          --forbid-line MixinTransformerError
+          --work "$RUNNER_TEMP/fabric-server"
+          --cache ~/.cache/msm-fabric-server
+      # The sample client as a Java project (B1015): needs the client features in the eject
+      # (B1014, B1014b); see SAMPLE_CLIENT_EJECT above. GeckoLib is nested by the ejected build.
+      # The ejected ModDisplays logs the runtime's display warnings at start; the sample leaves no
+      # display item out on purpose, so none is allowed here.
+      - name: Export the sample client as a Java project
+        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        run: |
+          MSM_SAMPLE_CLIENT_JAVA_OUT="$RUNNER_TEMP/java/sample-client" \
+            pnpm --filter @msm/exporters exec vitest run test/sample-client.java.golden.test.ts
+          test -x "$RUNNER_TEMP/java/sample-client/gradlew"
+      - name: Build the ejected sample client
+        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        working-directory: ${{ runner.temp }}/java/sample-client
+        run: ./gradlew build --no-daemon
+      - name: Find the ejected sample client jar
+        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        run: |
+          mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-client"/build/libs/msm_sample_client-*.jar | grep -v -e '-sources\.jar$')
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "::error::Expected one ejected sample-client jar, found ${#jars[@]}: ${jars[*]}"
+            exit 1
+          fi
+          echo "Ejected sample-client jar: ${jars[0]}"
+          echo "MSM_EJECTED_CLIENT_JAR=${jars[0]}" >> "$GITHUB_ENV"
+      - name: Headless Fabric server check (ejected sample client)
+        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        run: >-
+          node tools/run-fabric-server/index.ts
+          --jar "$MSM_EJECTED_CLIENT_JAR"
+          --facts "$RUNNER_TEMP/sample-client/fabric-facts.json" --no-runtime
+          --forbid-line NoClassDefFoundError
+          --forbid-line 'Mixin apply'
+          --forbid-line MixinTransformerError
+          --work "$RUNNER_TEMP/fabric-server-mob"
+          --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mod, content jar)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -1203,9 +1299,9 @@ jobs:
       # statistics; /signal's argument types and dialog; the trader's reputation; the
       # right-shoulder pet; the tab's order) on the content jar of every version and on the 26.3
       # ejected jar (traders and shoulder pets are ejected since eject 2c);
-      # SampleMobsAndCommandsScriptParityTest (5: the Script API 1.7 events and /tally) on content
-      # jars only: sample_mobs_and_commands_* matches both classes,
-      # sample_mobs_and_commands_parity_test_* only the first.
+      # SampleMobsAndCommandsScriptParityTest (5: the Script API 1.7 events and /tally), on the
+      # content jar of every version and, since scripts are ejected (B1013), on the 26.3 ejected jar
+      # (sample_mobs_and_commands_* matches both classes; GeckoLib is nested by the ejected build).
       - name: Parity GameTests (sample mobs and commands, content jar)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -1224,9 +1320,8 @@ jobs:
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOBS_COMMANDS_JAR"
           --facts "$RUNNER_TEMP/sample-mobs-commands/fabric-facts.json" --no-runtime
-          --extra ~/.cache/msm-fabric-server/geckolib.jar
           --forbid-line NoClassDefFoundError
-          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_mobs_and_commands_parity_test_*'
+          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_mobs_and_commands_*'
           --report "$RUNNER_TEMP/parity-reports/sample-mobs-commands-ejected.xml"
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
@@ -1290,9 +1385,9 @@ jobs:
               --work "$RUNNER_TEMP/fabric-server-parity" \
               --cache ~/.cache/msm-fabric-server < /dev/null
           done < <(cat "$RUNNER_TEMP/sample-community-games/games.txt" "$RUNNER_TEMP/sample-community-games/variants.txt")
-      # The fifth run (ADR 0058 D4): script behaviour on the content jar only, since scripts
-      # are not part of the Java project eject (ADR 0033); since B255 also every Script API 1.1
-      # behaviour (ADR 0065) on every version.
+      # The fifth run (ADR 0058 D4): script behaviour; since B255 also every Script API 1.1
+      # behaviour (ADR 0065) on every version; since B1013 the scripts are ejected too, so the 26.3
+      # ejected jar runs the same tests.
       - name: Parity GameTests (sample script, content jar)
         run: >-
           node tools/run-fabric-server/index.ts
@@ -1300,6 +1395,46 @@ jobs:
           --facts "$RUNNER_TEMP/sample-script/fabric-facts.json"
           --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_script_*'
           --report "$RUNNER_TEMP/parity-reports/sample-script-content.xml"
+          --work "$RUNNER_TEMP/fabric-server-parity"
+          --cache ~/.cache/msm-fabric-server
+      - name: Parity GameTests (sample script, ejected jar)
+        if: matrix.mc == '26.3'
+        run: >-
+          node tools/run-fabric-server/index.ts
+          --jar "$MSM_EJECTED_SCRIPT_JAR"
+          --facts "$RUNNER_TEMP/sample-script/fabric-facts.json" --no-runtime
+          --forbid-line NoClassDefFoundError
+          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_script_*'
+          --report "$RUNNER_TEMP/parity-reports/sample-script-ejected.xml"
+          --work "$RUNNER_TEMP/fabric-server-parity"
+          --cache ~/.cache/msm-fabric-server
+      # The client batch (ADR 0142, B1015): SampleClientParityTest (15: registration and slots, the
+      # own screens' menus and shift-clicks, hoppers running the two-input machine, the crusher's
+      # byproduct and the script's slot roles, the pedestal seen by a tracking player, the room of
+      # 200 pedestals, the lid chest's bounce, both archers' launchers and charges, the captain
+      # called from chat, the fluid, the portal's transition, the thrown item) on the content jar of
+      # every version and on the 26.3 ejected jar once the eject carries the client features (B1014).
+      - name: Parity GameTests (sample client, content jar)
+        run: >-
+          node tools/run-fabric-server/index.ts
+          --jar "$RUNNER_TEMP/sample-client/msm_sample_client.jar"
+          --facts "$RUNNER_TEMP/sample-client/fabric-facts.json"
+          --forbid-line NoClassDefFoundError
+          --forbid-line 'Mixin apply'
+          --forbid-line MixinTransformerError
+          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_client_*'
+          --report "$RUNNER_TEMP/parity-reports/sample-client-content.xml"
+          --work "$RUNNER_TEMP/fabric-server-parity"
+          --cache ~/.cache/msm-fabric-server
+      - name: Parity GameTests (sample client, ejected jar)
+        if: matrix.mc == '26.3' && env.SAMPLE_CLIENT_EJECT == 'true'
+        run: >-
+          node tools/run-fabric-server/index.ts
+          --jar "$MSM_EJECTED_CLIENT_JAR"
+          --facts "$RUNNER_TEMP/sample-client/fabric-facts.json" --no-runtime
+          --forbid-line NoClassDefFoundError
+          --gametest "$MSM_PARITY_JAR" --gametest-filter 'msm_parity_tests:sample_client_*'
+          --report "$RUNNER_TEMP/parity-reports/sample-client-ejected.xml"
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       # Worldgen parity (B579, ADR 0119 D13): WorldgenParityTest builds a level of its own for every
@@ -1479,6 +1614,12 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
+          name: msm-sample-client-mc${{ matrix.mc }}
+          path: ${{ runner.temp }}/sample-client/msm_sample_client.jar
+          if-no-files-found: ignore
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
           name: msm-ejected-jars-mc${{ matrix.mc }}
           path: |
             ${{ runner.temp }}/java/sample-mod/build/libs/*.jar
@@ -1492,6 +1633,8 @@ jobs:
             ${{ runner.temp }}/java/sample-plants/build/libs/*.jar
             ${{ runner.temp }}/java/sample-villagers/build/libs/*.jar
             ${{ runner.temp }}/java/sample-mobs-commands/build/libs/*.jar
+            ${{ runner.temp }}/java/sample-script/build/libs/*.jar
+            ${{ runner.temp }}/java/sample-client/build/libs/*.jar
           if-no-files-found: ignore
       - if: always()
         uses: actions/upload-artifact@v7

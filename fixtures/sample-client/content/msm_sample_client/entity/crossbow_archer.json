@@ -1,0 +1,124 @@
+{
+  "data": {
+    "base": "monster",
+    "category": "monster",
+    "components": {
+      "msm:ai_goals": {
+        "goals": [
+          {
+            "retaliate": true,
+            "strafe": true,
+            "targets": [
+              "minecraft:player"
+            ],
+            "type": "ranged_attack"
+          },
+          {
+            "type": "wander"
+          },
+          {
+            "type": "look_at_player"
+          },
+          {
+            "type": "look_around"
+          }
+        ]
+      },
+      "msm:animated_model": {
+        "animations": "msm_sample_client:entity/camp_archer_animations",
+        "hands": {
+          "left": "left_arm",
+          "right": "right_arm"
+        },
+        "idle": "idle",
+        "model": "msm_sample_client:entity/camp_archer",
+        "renderer": "vanilla",
+        "scale": 0.8,
+        "shoot": "shoot",
+        "texture": "msm_sample_client:entity/crossbow_archer",
+        "walk": "walk"
+      },
+      "msm:health": {
+        "max": 24
+      },
+      "msm:held_items": {
+        "drop_chance": 0.085,
+        "main_hand": {
+          "id": "minecraft:crossbow"
+        }
+      },
+      "msm:movement": {
+        "follow_range": 20,
+        "speed": 0.28
+      },
+      "msm:particles": {
+        "bone": "head",
+        "emitters": [
+          {
+            "motion": [
+              0,
+              0.01,
+              0
+            ],
+            "offset": [
+              0,
+              0.6,
+              0
+            ],
+            "particle": "minecraft:small_flame",
+            "rate": 0.25,
+            "spread": [
+              0.05,
+              0,
+              0.05
+            ]
+          },
+          {
+            "offset": [
+              0,
+              0.5,
+              0
+            ],
+            "particle": "minecraft:smoke",
+            "rate": 1,
+            "spread": [
+              0.2,
+              0.1,
+              0.2
+            ],
+            "when": "angry"
+          }
+        ]
+      },
+      "msm:ranged_attack": {
+        "charge_ticks": 25,
+        "damage": 3,
+        "interval_ticks": 50,
+        "projectile": "minecraft:arrow",
+        "range": 15,
+        "sound": "minecraft:item.crossbow.shoot",
+        "speed": 1.6
+      }
+    },
+    "display_name": "Crossbow Archer",
+    "format": 1,
+    "size": {
+      "height": 1.6,
+      "width": 0.9
+    },
+    "sounds": {
+      "ambient": "minecraft:entity.pillager.ambient",
+      "death": "minecraft:entity.pillager.death",
+      "hurt": "minecraft:entity.pillager.hurt"
+    },
+    "spawn_egg": {
+      "texture": "msm_sample_client:item/crossbow_archer_spawn_egg"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:crossbow_archer",
+  "kind": "msm:entity",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

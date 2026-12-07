@@ -12,9 +12,14 @@ import worldgenPlugin from '@msm/plugin-worldgen';
 import type { RegistryIndex, SchemaIndex, SchemaNode } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defaultValue, SchemaForm } from '../../src/renderer/src/forms';
 import { completionsFrom, registryIndexFor, schemaIndexFor } from './forms/schemas';
+
+// A heavy component file: under the full app run on 4 shared cores its
+// tests took longer than the 15 s default now and then while each passes alone in a few seconds
+// (B1009b, B1015), so the file gets a longer limit of its own.
+vi.setConfig({ testTimeout: 60_000 });
 
 const DISPATCHERS: readonly string[] = [
   'minecraft:recipe_serializer',

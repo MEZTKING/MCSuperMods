@@ -1,0 +1,56 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 2.5,
+        "requires_tool": false,
+        "resistance": 2.5,
+        "tool": "axe"
+      },
+      "msm:container": {
+        "layout": "chest",
+        "on_open": "msm_sample_client:lid_opened",
+        "rows": 3
+      },
+      "msm:display": {
+        "model": {
+          "animations": "msm_sample_client:lid_chest_animations",
+          "geometry": "msm_sample_client:lid_chest_model",
+          "play": {
+            "open": "open"
+          },
+          "texture": "msm_sample_client:block/lid_chest"
+        }
+      }
+    },
+    "display_name": "Lid Chest",
+    "events": {
+      "msm_sample_client:lid_opened": {
+        "actions": [
+          {
+            "handler": "msm_sample_client:lid_opened",
+            "type": "run_script"
+          }
+        ]
+      }
+    },
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "self",
+    "sound_type": "wood",
+    "textures": {
+      "front": "minecraft:block/spruce_planks",
+      "side": "minecraft:block/spruce_planks",
+      "top": "minecraft:block/spruce_planks"
+    },
+    "type": "horizontal"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:lid_chest",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

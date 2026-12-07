@@ -1,0 +1,41 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 2.5,
+        "requires_tool": false,
+        "resistance": 2.5,
+        "tool": "axe"
+      },
+      "msm:container": {
+        "layout": "chest",
+        "rows": 3,
+        "screen": "msm_sample_client:tool_crate_screen"
+      }
+    },
+    "display_name": "Tool Crate",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "self",
+    "sound_type": "wood",
+    "textures": {
+      "all": "msm_sample_client:block/tool_crate",
+      "front": "msm_sample_client:block/tool_crate_front",
+      "front_open": "msm_sample_client:block/tool_crate_front_open"
+    },
+    "type": "directional"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:tool_crate",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z",
+    "notes": "A crate with 27 slots (msm:container, layout chest) that opens its own screen msm_sample_client:tool_crate_screen (container screen) of 3 rows in place of the chest screen. It faces any of six directions, as a barrel does, and shows textures.front_open while a player has it open (the block state open). Hoppers fill it from above and the sides and empty it from below, and comparators read how full it is; \"hoppers\": false or \"comparator\": false turn that off. Breaking it drops its contents and the crate. The open and close sounds are a barrel's unless open_sound and close_sound name others; on_open and on_close run events. Containers need the Fabric mod jar export.",
+    "tags": [
+      "example",
+      "blocks"
+    ]
+  }
+}

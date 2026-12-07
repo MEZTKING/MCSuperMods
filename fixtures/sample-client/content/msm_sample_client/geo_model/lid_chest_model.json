@@ -1,0 +1,82 @@
+{
+  "data": {
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+      {
+        "bones": [
+          {
+            "cubes": [
+              {
+                "origin": [
+                  -7,
+                  16,
+                  -7
+                ],
+                "size": [
+                  14,
+                  3,
+                  14
+                ],
+                "uv": [
+                  0,
+                  0
+                ]
+              }
+            ],
+            "name": "lid",
+            "pivot": [
+              0,
+              16,
+              7
+            ]
+          },
+          {
+            "cubes": [
+              {
+                "origin": [
+                  -1,
+                  14,
+                  -8
+                ],
+                "size": [
+                  2,
+                  4,
+                  1
+                ],
+                "uv": [
+                  0,
+                  17
+                ]
+              }
+            ],
+            "name": "latch",
+            "parent": "lid",
+            "pivot": [
+              0,
+              16,
+              -7
+            ]
+          }
+        ],
+        "description": {
+          "identifier": "geometry.msm_sample_client.lid_chest",
+          "texture_height": 32,
+          "texture_width": 64,
+          "visible_bounds_height": 2,
+          "visible_bounds_offset": [
+            0,
+            1,
+            0
+          ],
+          "visible_bounds_width": 2
+        }
+      }
+    ]
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:lid_chest_model",
+  "kind": "msm:geo_model",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "data": {
+    "components": {
+      "msm:held_particles": {
+        "emitters": [
+          {
+            "motion": [
+              0,
+              0.01,
+              0
+            ],
+            "offset": [
+              0,
+              0.4,
+              0
+            ],
+            "particle": "minecraft:end_rod",
+            "rate": 0.5,
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ]
+          }
+        ],
+        "hand": "either"
+      }
+    },
+    "creative_tab": "minecraft:tools_and_utilities",
+    "display_name": "Sparkling Wand",
+    "format": 1,
+    "max_stack_size": 1,
+    "model": "minecraft:item/blaze_rod",
+    "rarity": "uncommon"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:sparkling_wand",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z"
+  }
+}

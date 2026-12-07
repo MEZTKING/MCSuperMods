@@ -18,7 +18,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App, focusedLocation, templatesFirst } from '../../src/renderer/src/App';
 import { useAiPanelStore } from '../../src/renderer/src/components/ai/ai-controller';
 import { fuzzyScore } from '../../src/renderer/src/components/CommandPalette';
@@ -63,6 +63,11 @@ import type {
 import { fakeAi } from './ai-fixtures';
 import { fakeLibraryPlugin } from './library-fixtures';
 import { chooseInToolbarMenu, openToolbarMenu } from './toolbar-menu';
+
+// A heavy component file: under the full app run on 4 shared cores its
+// tests took longer than the 15 s default now and then while each passes alone in a few seconds
+// (B1009b, B1015), so the file gets a longer limit of its own.
+vi.setConfig({ testTimeout: 60_000 });
 
 /** Reports line 1 of any source containing `bogus` as a parse error. */
 const stubChecker: McfunctionChecker = {

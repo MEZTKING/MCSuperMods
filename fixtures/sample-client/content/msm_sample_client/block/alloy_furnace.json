@@ -1,0 +1,72 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 3.5,
+        "resistance": 3.5,
+        "tool": "pickaxe"
+      },
+      "msm:machine": {
+        "screen": "msm_sample_client:alloy_furnace_screen",
+        "slots": {
+          "inputs": 2,
+          "outputs": 1
+        }
+      }
+    },
+    "display_name": "Alloy Furnace",
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:functional_blocks"
+    },
+    "loot": "self",
+    "recipes": [
+      {
+        "experience": 0.7,
+        "ingredients": [
+          {
+            "count": 4,
+            "ingredient": "minecraft:copper_ingot"
+          },
+          {
+            "ingredient": "minecraft:gold_nugget"
+          }
+        ],
+        "name": "gold_ingot",
+        "result": "minecraft:gold_ingot"
+      },
+      {
+        "ingredients": [
+          {
+            "count": 4,
+            "ingredient": "minecraft:brick"
+          },
+          {
+            "ingredient": "minecraft:clay_ball"
+          }
+        ],
+        "name": "bricks",
+        "result": "minecraft:bricks"
+      }
+    ],
+    "sound_type": "stone",
+    "textures": {
+      "front": "msm_sample_client:block/alloy_furnace_front",
+      "front_lit": "msm_sample_client:block/alloy_furnace_front_lit",
+      "side": "msm_sample_client:block/alloy_furnace",
+      "top": "msm_sample_client:block/alloy_furnace_top"
+    },
+    "type": "horizontal"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:alloy_furnace",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z",
+    "notes": "A machine with two inputs, a fuel slot and an output (msm:machine slots { inputs: 2, outputs: 1 }) in its own screen. A recipe with ingredients needs every one of them, each in any input slot, with its count: four copper ingots and a gold nugget make a gold ingot. More than one input needs a screen of its own, as the furnace screen shows one. Needs the Fabric mod jar.",
+    "tags": [
+      "example",
+      "blocks"
+    ]
+  }
+}

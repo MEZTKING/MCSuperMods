@@ -1,0 +1,19 @@
+{
+  "data": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "msm_sample_client:item/smoke_bomb"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:item/smoke_bomb",
+  "kind": "minecraft:model",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z",
+    "notes": "A flat item model drawn from textures/item/smoke_bomb.png. Paint over the drawn picture to restyle it.",
+    "tags": [
+      "example",
+      "entities"
+    ]
+  }
+}

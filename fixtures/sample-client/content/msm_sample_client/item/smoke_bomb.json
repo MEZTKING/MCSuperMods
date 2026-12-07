@@ -1,0 +1,38 @@
+{
+  "data": {
+    "components": {
+      "msm:throwable": {
+        "after_throw": "consume",
+        "damage": 4,
+        "gravity": 0.03,
+        "sound": "minecraft:entity.snowball.throw",
+        "speed": 1.5,
+        "trail": {
+          "particle": "minecraft:campfire_cosy_smoke",
+          "rate": 1,
+          "spread": [
+            0.05,
+            0.05,
+            0.05
+          ]
+        }
+      }
+    },
+    "creative_tab": "minecraft:combat",
+    "display_name": "Smoke Bomb",
+    "format": 1,
+    "max_stack_size": 16,
+    "model": "msm_sample_client:item/smoke_bomb"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_client:smoke_bomb",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-12-07T00:00:00.000Z",
+    "notes": "A throwable: msm:throwable throws it at 1.5 blocks per tick with gravity 0.03 at once on use, dealing 4 half hearts to the mob hit. Each throw uses one item (after_throw consume). In flight it is drawn as its item picture. Its trail (msm:throwable trail) leaves a puff of campfire smoke a tick behind it while it flies, drawn by each player's game.",
+    "tags": [
+      "example",
+      "entities"
+    ]
+  }
+}

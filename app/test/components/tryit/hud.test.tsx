@@ -30,6 +30,11 @@ import TryItView from '../../../src/renderer/src/tryit/TryItView';
 import { useTryItStore } from '../../../src/renderer/src/tryit/tryit-store';
 import { demoOutputs, fakeSession, NS, TARGET } from './tryit-fixture';
 
+// A heavy component file: under the full app run on 4 shared cores its
+// tests took longer than the 15 s default now and then while each passes alone in a few seconds
+// (B1009b, B1015), so the file gets a longer limit of its own.
+vi.setConfig({ testTimeout: 60_000 });
+
 interface Golden {
   elements: {
     id: string;
