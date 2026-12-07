@@ -1,0 +1,54 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "chest",
+      "rows": 1
+    },
+    "msm:display": {
+      "items": [
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        },
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 0
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "type": "block"
+}

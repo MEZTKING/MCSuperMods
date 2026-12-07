@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:throwable": {
+      "trail": {
+        "motion": [0, 0, 0],
+        "offset": [0, 0, 0],
+        "particle": "minecraft:crit",
+        "rate": 2,
+        "spread": [0.1, 0.1, 0.1],
+        "when": "always"
+      }
+    }
+  },
+  "format": 1
+}

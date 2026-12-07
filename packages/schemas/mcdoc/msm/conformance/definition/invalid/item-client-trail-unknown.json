@@ -1,0 +1,12 @@
+{
+  "components": {
+    "msm:throwable": {
+      "trail": {
+        "colour": 1,
+        "particle": "minecraft:crit",
+        "rate": 1
+      }
+    }
+  },
+  "format": 1
+}

@@ -1,0 +1,24 @@
+{
+  "category": "monster",
+  "components": {
+    "msm:animated_model": {
+      "hands": {},
+      "model": "mymod:entity/golem",
+      "texture": "mymod:entity/golem"
+    },
+    "msm:held_items": {},
+    "msm:particles": {
+      "emitters": [
+        {
+          "particle": "minecraft:flame",
+          "rate": 0.05
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.8,
+    "width": 0.8
+  }
+}

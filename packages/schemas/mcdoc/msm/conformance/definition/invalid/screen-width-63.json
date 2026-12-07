@@ -1,0 +1,16 @@
+{
+  "background": "mymod:gui/container/crate",
+  "format": 1,
+  "size": {
+    "height": 166,
+    "width": 63
+  },
+  "slots": [
+    {
+      "index": 0,
+      "role": "storage",
+      "x": 80,
+      "y": 35
+    }
+  ]
+}

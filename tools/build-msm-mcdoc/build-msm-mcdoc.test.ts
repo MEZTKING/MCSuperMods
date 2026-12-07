@@ -45,6 +45,7 @@ describe('build-msm-mcdoc', () => {
       'mod.mcdoc',
       'recipe.mcdoc',
       'rules.mcdoc',
+      'screen.mcdoc',
       'vanilla_overlay.mcdoc',
       'vehicle.mcdoc',
       'world_design.mcdoc',

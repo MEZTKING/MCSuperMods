@@ -1,0 +1,18 @@
+{
+  "components": {
+    "msm:on_use": {
+      "event": "mymod:go"
+    }
+  },
+  "events": {
+    "mymod:go": {
+      "actions": [
+        {
+          "animation": "",
+          "type": "play_block_animation"
+        }
+      ]
+    }
+  },
+  "format": 1
+}

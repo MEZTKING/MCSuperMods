@@ -4,7 +4,7 @@
 // `msm:vehicle` (ADR 0090 D2), `msm:command` and `msm:creative_tab` (ADR 0096 D1, D2),
 // `msm:villager_profession` (ADR 0098 D2), `msm:fluid` (ADR 0099 D1),
 // `msm:vanilla_block_rules` (ADR 0105 D4), `msm:villager_type` (ADR 0107 D5), `msm:game_rule` and
-// `msm:stat` (ADR 0111 D5, D6):
+// `msm:stat` (ADR 0111 D5, D6), `msm:screen` (ADR 0142 D2):
 // the runtime definition plus editor-only fields that lower to ordinary pack files.
 
 use super::definition::BiomeAddition as DefinitionBiomeAddition
@@ -36,6 +36,8 @@ use super::controls::KeyBindCommon
 use super::vehicle::VehicleCommon
 use super::recipe::Ingredient
 use super::recipe::ItemStackTemplate
+use super::definition::HandBones
+use super::screen::ScreenCommon
 
 /// A tool whose mineable tag a block joins.
 enum(string) BlockTool {
@@ -152,23 +154,85 @@ struct BlockStateModels {
 /// The output of a machine recipe in element data: an item id (one item) or a stack.
 type MachineRecipeResult = (#[id="item"] string | ItemStackTemplate)
 
-/// A machine recipe of an `msm:machine` block in element data (ADR 0075 D8), lowered to
-/// `data/<ns>/recipe/<machine path>/<name>.json` with `type` set to the machine's id.
-struct MachineRecipeEntry {
-	/// The recipe file name; defaults to the result's path, with `_2`, `_3` added on a clash.
-	name?: string,
-	/// What the input slot must hold: an item id, an item tag (`#`-prefixed) or a list of item
+/// One input of a machine recipe entry's `ingredients` (ADR 0142 D3).
+struct MachineRecipeEntryInput {
+	/// What an input slot must hold: an item id, an item tag (`#`-prefixed) or a list of item
 	/// ids.
 	ingredient: Ingredient,
-	/// Inputs used per output, 1 to 64; defaults to 1.
+	/// How many are used per output, 1 to 64; defaults to 1.
 	count?: int @ 1..64,
-	/// The output.
-	result: MachineRecipeResult,
+}
+
+/// One result of a machine recipe entry's `results` (ADR 0142 D3).
+struct MachineRecipeEntryOutput {
+	/// The output: an item id (one item) or a stack.
+	item: MachineRecipeResult,
+	/// The chance, 0 to 1, that it is made each time; defaults to 1.
+	chance?: float @ 0..1,
+}
+
+/// Fields every shape of a machine recipe entry shares.
+struct MachineRecipeEntryCommon {
+	/// The recipe file name; defaults to the result's path, with `_2`, `_3` added on a clash.
+	name?: string,
 	/// Ticks at speed 1, 1 to 32767; defaults to the machine's `default_time`.
 	time?: int @ 1..32767,
 	/// Experience stored per output; defaults to 0.
 	experience?: float @ 0..,
 }
+
+/// One input slot's ingredient (ADR 0075 D8).
+struct MachineRecipeEntryOneInput {
+	/// What the input slot must hold: an item id, an item tag (`#`-prefixed) or a list of item
+	/// ids.
+	ingredient: Ingredient,
+	/// Inputs used per output, 1 to 64; defaults to 1.
+	count?: int @ 1..64,
+}
+
+/// Several ingredients (ADR 0142 D3): all needed, each in any input slot (shapeless).
+struct MachineRecipeEntryManyInputs {
+	/// One to four ingredients.
+	ingredients: [MachineRecipeEntryInput] @ 1..4,
+}
+
+/// One result (ADR 0075 D8).
+struct MachineRecipeEntryOneResult {
+	/// The output.
+	result: MachineRecipeResult,
+}
+
+/// Several results (ADR 0142 D3): the first is the main result; the others are byproducts.
+struct MachineRecipeEntryManyResults {
+	/// One to four results.
+	results: [MachineRecipeEntryOutput] @ 1..4,
+}
+
+/// A machine recipe of an `msm:machine` block in element data (ADR 0075 D8), lowered to
+/// `data/<ns>/recipe/<machine path>/<name>.json` with `type` set to the machine's id. It uses
+/// either `ingredient` or `ingredients`, and either `result` or `results` (ADR 0142 D3).
+type MachineRecipeEntry = (
+	struct MachineRecipeEntrySimple {
+		...MachineRecipeEntryCommon,
+		...MachineRecipeEntryOneInput,
+		...MachineRecipeEntryOneResult,
+	} |
+	struct MachineRecipeEntrySimpleResults {
+		...MachineRecipeEntryCommon,
+		...MachineRecipeEntryOneInput,
+		...MachineRecipeEntryManyResults,
+	} |
+	struct MachineRecipeEntryManyInputsOneResult {
+		...MachineRecipeEntryCommon,
+		...MachineRecipeEntryManyInputs,
+		...MachineRecipeEntryOneResult,
+	} |
+	struct MachineRecipeEntryFull {
+		...MachineRecipeEntryCommon,
+		...MachineRecipeEntryManyInputs,
+		...MachineRecipeEntryManyResults,
+	}
+)
 
 /// Textures of a `slab` or `stairs` (ADR 0067 D7): `all`, or `top`, `bottom` and `side`.
 struct SlabTextures {
@@ -800,6 +864,9 @@ struct AnimatedModel {
 	swim?: string,
 	/// Animation played once on each ranged shot (ADR 0071 D6, ADR 0070 D4).
 	shoot?: string,
+	/// The hand bones (ADR 0142 D6): with a bone, both renderers draw the mob's main-hand and
+	/// off-hand items at it.
+	hands?: HandBones,
 }
 
 /// Entity components in element data.
@@ -1072,4 +1139,12 @@ struct Stat {
 	/// The statistic's name in the Statistics screen, lowered to the `stat.<ns>.<path>` language
 	/// key.
 	display_name?: string,
+}
+
+/// `msm:screen` element data (ADR 0142 D2): the definition with `format` optional, as lowering
+/// sets it. The background and bar pictures are the project's resource pack pictures.
+struct Screen {
+	/// Definition format; lowering writes 1.
+	format?: 1,
+	...ScreenCommon,
 }

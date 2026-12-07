@@ -1,0 +1,38 @@
+{
+  "category": "monster",
+  "components": {
+    "msm:animated_model": {
+      "model": "mymod:entity/golem",
+      "texture": "mymod:entity/golem"
+    },
+    "msm:particles": {
+      "emitters": [
+        {
+          "particle": "minecraft:smoke",
+          "rate": 20,
+          "when": "always"
+        },
+        {
+          "particle": "minecraft:smoke",
+          "rate": 20,
+          "when": "moving"
+        },
+        {
+          "particle": "minecraft:smoke",
+          "rate": 20,
+          "when": "still"
+        },
+        {
+          "particle": "minecraft:smoke",
+          "rate": 20,
+          "when": "in_water"
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.8,
+    "width": 0.8
+  }
+}

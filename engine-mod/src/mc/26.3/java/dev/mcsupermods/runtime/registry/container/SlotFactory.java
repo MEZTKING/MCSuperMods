@@ -1,0 +1,31 @@
+package dev.mcsupermods.runtime.registry.container;
+
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
+
+/**
+ * Version seam (ADR 0142, B1000's "Seams"): makes a menu slot for a {@link SlotRole}. 26.3's {@code Slot} has no role
+ * ({@code Slot(Container, int, int, int)}), so the role is dropped here; 26.4's twin passes vanilla's
+ * {@code Slot.Section}. Shared slot subclasses extend {@link VersionedSlot} and are made through {@link SlotMaker}.
+ * Nothing calls it yet (B1001); B1003's screen menu does.
+ */
+public final class SlotFactory {
+    private SlotFactory() {}
+
+    /** A plain slot of {@code container}'s slot {@code index} at {@code x}, {@code y}. */
+    public static Slot create(Container container, int index, int x, int y, SlotRole role) {
+        return new VersionedSlot(container, index, x, y, role);
+    }
+
+    /** A slot made by {@code maker}, for a shared subclass of {@link VersionedSlot}. */
+    public static <S extends Slot> S create(SlotMaker<S> maker, Container container, int index, int x, int y, SlotRole role) {
+        return maker.make(container, index, x, y, role);
+    }
+
+    /** A slot whose constructor takes a {@link SlotRole} on both versions, for shared subclasses. */
+    public static class VersionedSlot extends Slot {
+        public VersionedSlot(Container container, int index, int x, int y, SlotRole role) {
+            super(container, index, x, y);
+        }
+    }
+}

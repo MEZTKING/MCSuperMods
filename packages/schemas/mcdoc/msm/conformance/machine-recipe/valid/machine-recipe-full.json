@@ -1,0 +1,25 @@
+{
+  "ingredients": [
+    {
+      "ingredient": "minecraft:wheat"
+    },
+    {
+      "count": 2,
+      "ingredient": "minecraft:egg"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:cake"
+      }
+    },
+    {
+      "chance": 0.5,
+      "item": {
+        "id": "minecraft:bucket"
+      }
+    }
+  ],
+  "type": "mymod:oven"
+}

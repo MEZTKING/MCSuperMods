@@ -47,6 +47,12 @@ import {
  * `msm:stat`; the new trader, shoulder, mob, boat, fluid, command and tab fields live in files of
  * the existing prefixes (`trader-2-`, `shoulder-2-`, `entity-mobs-2-`, `item-boat-`, `fluid-2-`,
  * `command-2-`, `creative-tab-2-`).
+ * The client batch (ADR 0142): `screen-` files are the kind `msm:screen`; `container-screen`,
+ * `container-client-`, `machine-client-`, `block-client-`, `fluid-client-`, `entity-client-`,
+ * `item-client-` and `portal-client-` files the new fields of containers, machines, blocks
+ * (`msm:display`), fluids, mobs, items and portals; `action-client-` files (and
+ * `action-client-item-` and the like) the actions `set_variant` and `play_block_animation`;
+ * `conformance/machine-recipe/` also holds the second recipe shape (`ingredients`, `results`).
  * The longest matching file name prefix selects the schema;
  * `expected-errors.json` maps each invalid file to one error (pointer and code) that
  * `validateJson` must report.
@@ -55,7 +61,10 @@ const CORPUS = new URL('../mcdoc/msm/conformance/', import.meta.url);
 
 type Group = 'definition' | 'element' | 'geometry' | 'animation' | 'machine-recipe';
 
-/** The machine recipe file of ADR 0075 D2, checked by its type path (no schema reference yet). */
+/**
+ * The machine recipe file of ADR 0075 D2, checked by its type path (no schema reference yet): a
+ * union of four structs since ADR 0142 D3 (`ingredient` or `ingredients`, `result` or `results`).
+ */
 const MACHINE_RECIPE = '::msm::recipe::MachineRecipe';
 
 /**
@@ -75,6 +84,7 @@ const BLOCK_PREFIXES: Readonly<Record<string, readonly string[]>> = {
     'action-explode',
     'action-hud',
     'action-dialog',
+    'action-client',
     'waterlog',
     'weathering',
   ],
@@ -87,14 +97,15 @@ const KIND_PREFIXES: readonly string[] = [
   'action-explode',
   'action-hud',
   'action-dialog',
+  'action-client',
 ];
 
 /**
- * The `action-explode-`, `action-hud-` and `action-dialog-` prefixes per kind (ADR 0089 D6,
- * ADR 0090 D6, ADR 0111 D4).
+ * The `action-explode-`, `action-hud-`, `action-dialog-` and `action-client-` prefixes per kind
+ * (ADR 0089 D6, ADR 0090 D6, ADR 0111 D4, ADR 0142 D12).
  */
 const NEW_ACTION_PREFIXES: Record<string, string> = Object.fromEntries(
-  ['action-explode', 'action-hud', 'action-dialog'].flatMap((base) => [
+  ['action-explode', 'action-hud', 'action-dialog', 'action-client'].flatMap((base) => [
     [base, MSM_SCHEMA_REFS.blockDefinition],
     [`${base}-item`, MSM_SCHEMA_REFS.itemDefinition],
     [`${base}-entity`, MSM_SCHEMA_REFS.entityDefinition],
@@ -118,21 +129,30 @@ const UNION_REFS: ReadonlySet<string> = new Set([
   MSM_TYPE_PATHS.biomeAdditionDefinition,
 ]);
 
-/** A struct, or (for {@link UNION_REFS}) a union of exactly two structs. */
+/** References whose root is a union of four structs (ADR 0142 D3's machine recipe shapes). */
+const FOUR_SHAPE_REFS: ReadonlySet<string> = new Set([
+  MSM_SCHEMA_REFS.machineRecipe,
+  MSM_TYPE_PATHS.machineRecipe,
+]);
+
+/**
+ * A struct, or a union of exactly two structs (for {@link UNION_REFS}) or four (for
+ * {@link FOUR_SHAPE_REFS}).
+ */
 const expectRootKind = (ref: string): void => {
   let node = index.resolveSchemaRef(ref);
   // An element alias (`type BiomeAddition = DefinitionBiomeAddition`) is a reference.
   while (node.kind === 'reference') node = node.resolve();
-  if (!UNION_REFS.has(ref)) {
+  const members = UNION_REFS.has(ref) ? 2 : FOUR_SHAPE_REFS.has(ref) ? 4 : 0;
+  if (members === 0) {
     expect(node.kind, ref).toBe('struct');
     return;
   }
   expect(node.kind, ref).toBe('union');
   if (node.kind === 'union') {
-    expect(node.members.map((m) => (m.kind === 'reference' ? m.resolve() : m).kind)).toEqual([
-      'struct',
-      'struct',
-    ]);
+    expect(node.members.map((m) => (m.kind === 'reference' ? m.resolve() : m).kind)).toEqual(
+      Array.from({ length: members }, () => 'struct'),
+    );
   }
 };
 
@@ -175,6 +195,7 @@ const SCHEMAS: Record<Group, Record<string, string>> = {
     'villager-type': MSM_SCHEMA_REFS.villagerTypeDefinition,
     'game-rule': MSM_SCHEMA_REFS.gameRuleDefinition,
     stat: MSM_SCHEMA_REFS.statDefinition,
+    screen: MSM_SCHEMA_REFS.screenDefinition,
   },
   element: {
     block: MSM_SCHEMA_REFS.block,
@@ -207,6 +228,7 @@ const SCHEMAS: Record<Group, Record<string, string>> = {
     'villager-type': MSM_SCHEMA_REFS.villagerType,
     'game-rule': MSM_SCHEMA_REFS.gameRule,
     stat: MSM_SCHEMA_REFS.stat,
+    screen: MSM_SCHEMA_REFS.screen,
   },
   geometry: { geometry: MSM_SCHEMA_REFS.geoModel },
   animation: { animation: MSM_SCHEMA_REFS.animation },
@@ -290,11 +312,13 @@ describe('MSM mcdoc symbols', () => {
       'light_portal',
       'open_dialog',
       'play_animation',
+      'play_block_animation',
       'play_sound',
       'run_function',
       'run_script',
       'set_block_state',
       'set_hud',
+      'set_variant',
       'show_hud',
       'spawn_particle',
       'trigger_event',
@@ -519,8 +543,27 @@ describe('MSM conformance corpus coverage', () => {
     ['element', 'villager-type-', 2, 3],
     ['element', 'game-rule-', 2, 2],
     ['element', 'stat-', 2, 2],
+    ['definition', 'screen-', 4, 18],
+    ['element', 'screen-', 2, 2],
+    ['definition', 'container-screen', 1, 0],
+    ['definition', 'container-client-', 0, 2],
+    ['definition', 'machine-client-', 2, 5],
+    ['element', 'machine-client-', 1, 2],
+    ['definition', 'block-client-display-', 3, 12],
+    ['definition', 'fluid-client-', 2, 4],
+    ['element', 'fluid-client-', 1, 1],
+    ['definition', 'entity-client-', 4, 16],
+    ['element', 'entity-client-', 1, 1],
+    ['definition', 'item-client-', 3, 7],
+    ['element', 'item-client-', 1, 0],
+    ['definition', 'portal-client-', 2, 4],
+    ['element', 'portal-client-', 1, 0],
+    ['definition', 'action-client-', 4, 6],
+    ['machine-recipe', 'machine-recipe-many-', 2, 0],
+    ['machine-recipe', 'machine-recipe-ingredients-', 0, 4],
+    ['machine-recipe', 'machine-recipe-results-', 0, 4],
   ] as const)(
-    'has enough %s %s cases (ADRs 0055, 0056, 0059, 0060, 0061, 0070-0072, 0074, 0075, 0077, 0080, 0088-0090, 0094-0096, 0098, 0099, 0103-0105, 0107-0111)',
+    'has enough %s %s cases (ADRs 0055, 0056, 0059, 0060, 0061, 0070-0072, 0074, 0075, 0077, 0080, 0088-0090, 0094-0096, 0098, 0099, 0103-0105, 0107-0111, 0142)',
     (group, prefix, minValid, minInvalid) => {
       const count = (kind: 'valid' | 'invalid') =>
         files(group, kind).filter((name) => name.startsWith(prefix)).length;
@@ -529,17 +572,24 @@ describe('MSM conformance corpus coverage', () => {
     },
   );
 
-  it.each(['damage', 'heal', 'light_portal', 'explode', 'show_hud', 'hide_hud', 'set_hud'])(
-    'has valid and invalid %s action cases',
-    (type) => {
-      const uses = (kind: 'valid' | 'invalid') =>
-        files('definition', kind).filter((name) =>
-          JSON.stringify(read('definition', kind, name)).includes(`"type":"${type}"`),
-        ).length;
-      expect(uses('valid')).toBeGreaterThanOrEqual(2);
-      expect(uses('invalid')).toBeGreaterThanOrEqual(2);
-    },
-  );
+  it.each([
+    'damage',
+    'heal',
+    'light_portal',
+    'explode',
+    'show_hud',
+    'hide_hud',
+    'set_hud',
+    'set_variant',
+    'play_block_animation',
+  ])('has valid and invalid %s action cases', (type) => {
+    const uses = (kind: 'valid' | 'invalid') =>
+      files('definition', kind).filter((name) =>
+        JSON.stringify(read('definition', kind, name)).includes(`"type":"${type}"`),
+      ).length;
+    expect(uses('valid')).toBeGreaterThanOrEqual(2);
+    expect(uses('invalid')).toBeGreaterThanOrEqual(2);
+  });
 
   it('uses every goal type in a valid entity definition and element', () => {
     const goals = (group: Group): string[] => {
@@ -598,6 +648,8 @@ describe('MSM conformance corpus coverage', () => {
     ['element', 'game-rule', MSM_SCHEMA_REFS.gameRule],
     ['definition', 'stat', MSM_SCHEMA_REFS.statDefinition],
     ['element', 'stat', MSM_SCHEMA_REFS.stat],
+    ['definition', 'screen', MSM_SCHEMA_REFS.screenDefinition],
+    ['element', 'screen', MSM_SCHEMA_REFS.screen],
   ] as const)('sets every %s %s field in some valid file', (group, prefix, ref) => {
     const declared = new Set<string>();
     fieldPaths(index.resolveSchemaRef(ref), '', declared);

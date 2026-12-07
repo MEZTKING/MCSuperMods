@@ -1,7 +1,8 @@
 // MSM machine recipes (ADR 0075 D2, D8): data pack files `data/<ns>/recipe/<path>.json` whose
 // `type` is a machine block's id. Vanilla's recipe dispatch does not know these types, so
 // lowering checks the files against `MachineRecipe` instead. Runtimes older than the release
-// that ships ADR 0075 have no such recipe types, and the game refuses the files.
+// that ships ADR 0075 have no such recipe types, and the game refuses the files. ADR 0142 D3
+// adds a second shape with several ingredients and results.
 
 use super::definition::VanillaComponents
 
@@ -22,20 +23,85 @@ struct ItemStackTemplate {
 	components?: VanillaComponents,
 }
 
-/// A machine recipe (ADR 0075 D2): takes `count` of the ingredient from the input slot and,
-/// after `time` ticks at speed 1, puts `result` into the output slot.
-struct MachineRecipe {
+/// One input of a machine recipe's `ingredients` (ADR 0142 D3).
+struct MachineRecipeInput {
+	/// What an input slot must hold.
+	ingredient: Ingredient,
+	/// How many are used per output, 1 to 64; defaults to 1.
+	count?: int @ 1..64,
+}
+
+/// One result of a machine recipe's `results` (ADR 0142 D3).
+struct MachineRecipeOutput {
+	/// The output.
+	item: ItemStackTemplate,
+	/// The chance, 0 to 1, that it is made each time; defaults to 1.
+	chance?: float @ 0..1,
+}
+
+/// Fields every shape of a machine recipe shares.
+struct MachineRecipeCommon {
 	/// The machine's id, which is also its recipe type and serialiser, such as `mymod:grinder`.
 	type: #[id="recipe_serializer"] string,
-	/// What the input slot must hold.
-	ingredient: Ingredient,
-	/// Inputs used per output, 1 to 64; defaults to 1.
-	count?: int @ 1..64,
-	/// The output.
-	result: ItemStackTemplate,
 	/// Ticks at speed 1, 1 to 32767; defaults to the machine's `default_time`.
 	time?: int @ 1..32767,
 	/// Experience stored per output and paid when a player takes it from the screen; defaults to
 	/// 0.
 	experience?: float @ 0..,
 }
+
+/// One input slot's ingredient (ADR 0075 D2).
+struct MachineRecipeOneInput {
+	/// What the input slot must hold.
+	ingredient: Ingredient,
+	/// Inputs used per output, 1 to 64; defaults to 1.
+	count?: int @ 1..64,
+}
+
+/// Several ingredients (ADR 0142 D3): all needed, each in any input slot (shapeless).
+struct MachineRecipeManyInputs {
+	/// One to four ingredients.
+	ingredients: [MachineRecipeInput] @ 1..4,
+}
+
+/// One result (ADR 0075 D2).
+struct MachineRecipeOneResult {
+	/// The output.
+	result: ItemStackTemplate,
+}
+
+/// Several results (ADR 0142 D3): the first is the main result, which stalls the machine when it
+/// does not fit; the others are byproducts, lost when they do not fit.
+struct MachineRecipeManyResults {
+	/// One to four results.
+	results: [MachineRecipeOutput] @ 1..4,
+}
+
+/// A machine recipe (ADR 0075 D2): takes `count` of the ingredient from the input slot and,
+/// after `time` ticks at speed 1, puts `result` into the output slot. Since ADR 0142 D3 a recipe
+/// may instead list `ingredients` (matched shapeless over the machine's input slots) and
+/// `results` (with chances): it uses either `ingredient` or `ingredients`, and either `result`
+/// or `results`. Runtimes older than the release that ships ADR 0142 refuse `ingredients` and
+/// `results`.
+type MachineRecipe = (
+	struct MachineRecipeSimple {
+		...MachineRecipeCommon,
+		...MachineRecipeOneInput,
+		...MachineRecipeOneResult,
+	} |
+	struct MachineRecipeSimpleResults {
+		...MachineRecipeCommon,
+		...MachineRecipeOneInput,
+		...MachineRecipeManyResults,
+	} |
+	struct MachineRecipeManyInputsOneResult {
+		...MachineRecipeCommon,
+		...MachineRecipeManyInputs,
+		...MachineRecipeOneResult,
+	} |
+	struct MachineRecipeFull {
+		...MachineRecipeCommon,
+		...MachineRecipeManyInputs,
+		...MachineRecipeManyResults,
+	}
+)

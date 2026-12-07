@@ -11,7 +11,10 @@
     "main": ["dev.mcsupermods.runtime.MsmRuntime"],
     "client": ["dev.mcsupermods.runtime.client.MsmRuntimeClient"]
   },
-  "mixins": ["msm_runtime.mixins.json"],
+  "mixins": [
+    "msm_runtime.mixins.json",
+    { "config": "msm_runtime.client.mixins.json", "environment": "client" }
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "${minecraft_dependency}",

@@ -49,9 +49,12 @@ class ConformanceCorpusTest {
      * {@code checkAgeing}'s Q8 drop. Batch 2's format (B527) decodes every new field in its own parsers: {@code villager-type-}
      * ({@code VillagerTypeParser}), {@code game-rule-} ({@code GameRuleParser}), {@code stat-} ({@code StatParser}), and the
      * new fields of traders, shoulders, mobs, boats, fluids, commands and tabs in the files of the existing prefixes.
-     * Nothing is pending now; a later format batch adds its prefixes here.
+     * The client batch's format (B1001, ADR 0142) decodes {@code screen-} ({@code ScreenDefinition}) and every new field
+     * in the files of the existing prefixes ({@code block-client-}, {@code container-}, {@code machine-client-},
+     * {@code portal-client-}, {@code item-client-}, {@code entity-client-}, {@code fluid-client-}); {@code action-client-}
+     * (the actions {@code set_variant} and {@code play_block_animation}) is pending until B1008 decodes it.
      */
-    private static final List<String> PENDING = List.of();
+    private static final List<String> PENDING = List.of("action-client-");
 
     private static boolean pending(String name) {
         return PENDING.stream().anyMatch(name::startsWith);
@@ -130,7 +133,8 @@ class ConformanceCorpusTest {
             new Kind("vanilla-block-rules-", VanillaBlockRulesParser::parse), // B506
             new Kind("villager-type-", VillagerTypeParser::parse), // B527
             new Kind("game-rule-", GameRuleParser::parse), // B527
-            new Kind("stat-", StatParser::parse)) // B527
+            new Kind("stat-", StatParser::parse), // B527
+            new Kind("screen-", ScreenDefinition::parse)) // B1001
             .sorted(Comparator.comparingInt((Kind k) -> k.prefix().length()).reversed())
             .toList();
 

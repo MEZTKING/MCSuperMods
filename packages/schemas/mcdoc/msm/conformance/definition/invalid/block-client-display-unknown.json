@@ -1,0 +1,13 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "chest",
+      "rows": 1
+    },
+    "msm:display": {
+      "text": "hello"
+    }
+  },
+  "format": 1,
+  "type": "block"
+}

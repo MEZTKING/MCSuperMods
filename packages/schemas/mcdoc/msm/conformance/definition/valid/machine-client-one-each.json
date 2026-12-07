@@ -1,0 +1,12 @@
+{
+  "components": {
+    "msm:machine": {
+      "slots": {
+        "inputs": 1,
+        "outputs": 1
+      }
+    }
+  },
+  "format": 1,
+  "type": "directional"
+}

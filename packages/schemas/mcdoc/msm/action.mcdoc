@@ -40,6 +40,10 @@ enum(string) ActionType {
 	SetHud = "set_hud",
 	/// Opens a vanilla or project dialog for the player or the other entity of the event (ADR 0111 D4).
 	OpenDialog = "open_dialog",
+	/// Changes the event's mob to one of its `msm:variants` (ADR 0142 D12).
+	SetVariant = "set_variant",
+	/// Plays an animation of the event block's `msm:display` model once (ADR 0142 D12).
+	PlayBlockAnimation = "play_block_animation",
 }
 
 /// Who an `apply_effect`, `launch`, `damage`, `heal` or `open_dialog` action affects.
@@ -293,4 +297,30 @@ dispatch msm:action[open_dialog] to struct OpenDialog {
 	dialog: #[id="dialog"] string,
 	/// Defaults to `self`.
 	target?: EffectTarget,
+}
+
+/// Changes the event's mob to one of its `msm:variants` (ADR 0142 D7, D12): its texture, model
+/// and size follow, and the choice is saved with the mob. A mob without `msm:variants`, an
+/// unknown variant id or no mob in the event does nothing and logs once. Runtimes older than the
+/// release that ships ADR 0142 reject it as an unknown type.
+dispatch msm:action[set_variant] to struct SetVariant {
+	/// A variant `id` of the mob's `msm:variants`; absent picks one at random by weight.
+	variant?: string @ 1..,
+}
+
+/// Where a `play_block_animation` action plays.
+enum(string) BlockAnimationAt {
+	/// The event block.
+	Self = "self",
+}
+
+/// Plays an animation of a block's `msm:display` model once (ADR 0142 D4, D12), sent to the
+/// players near the block. A block without a display model, an animation its `animations` lack
+/// or no block in the event does nothing and logs once. Runtimes older than the release that
+/// ships ADR 0142 reject it as an unknown type.
+dispatch msm:action[play_block_animation] to struct PlayBlockAnimation {
+	/// An animation name in the display model's `animations`.
+	animation: string @ 1..,
+	/// Defaults to `self`.
+	at?: BlockAnimationAt,
 }

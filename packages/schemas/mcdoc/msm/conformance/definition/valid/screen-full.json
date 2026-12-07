@@ -1,0 +1,81 @@
+{
+  "background": "mymod:gui/container/grinder",
+  "bars": [
+    {
+      "direction": "right",
+      "picture": "mymod:gui/container/grinder_arrow",
+      "source": "progress",
+      "x": 79,
+      "y": 34
+    },
+    {
+      "direction": "up",
+      "picture": "mymod:gui/container/grinder_flame",
+      "source": "fuel",
+      "x": 56,
+      "y": 36
+    },
+    {
+      "direction": "left",
+      "picture": "mymod:gui/container/grinder_back",
+      "source": "progress",
+      "x": 100,
+      "y": 10
+    },
+    {
+      "direction": "down",
+      "picture": "mymod:gui/container/grinder_drip",
+      "source": "fuel",
+      "x": 30,
+      "y": 10
+    }
+  ],
+  "format": 1,
+  "labels": [
+    {
+      "colour": 16777215,
+      "text": "container.mymod.grinder.hint",
+      "x": 100,
+      "y": 60
+    }
+  ],
+  "player_inventory": {
+    "x": 8,
+    "y": 84
+  },
+  "size": {
+    "height": 166,
+    "width": 176
+  },
+  "slots": [
+    {
+      "index": 0,
+      "role": "input",
+      "x": 56,
+      "y": 17
+    },
+    {
+      "index": 1,
+      "role": "fuel",
+      "x": 56,
+      "y": 53
+    },
+    {
+      "index": 2,
+      "role": "output",
+      "x": 116,
+      "y": 35
+    },
+    {
+      "index": 3,
+      "role": "storage",
+      "x": 140,
+      "y": 35
+    }
+  ],
+  "title": {
+    "colour": 4210752,
+    "x": 8,
+    "y": 6
+  }
+}

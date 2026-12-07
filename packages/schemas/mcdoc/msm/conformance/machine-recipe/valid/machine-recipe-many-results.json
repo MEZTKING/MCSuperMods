@@ -1,0 +1,35 @@
+{
+  "experience": 0.5,
+  "ingredient": "minecraft:gravel",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:flint"
+      }
+    },
+    {
+      "chance": 0.1,
+      "item": {
+        "components": {
+          "minecraft:custom_name": "Lucky nugget"
+        },
+        "count": 1,
+        "id": "minecraft:gold_nugget"
+      }
+    },
+    {
+      "chance": 0,
+      "item": {
+        "id": "minecraft:sand"
+      }
+    },
+    {
+      "chance": 1,
+      "item": {
+        "count": 99,
+        "id": "minecraft:dirt"
+      }
+    }
+  ],
+  "type": "mymod:sifter"
+}

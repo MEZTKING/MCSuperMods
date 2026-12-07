@@ -1,0 +1,14 @@
+{
+  "destination": "mymod:glimmer",
+  "format": 1,
+  "frame": "minecraft:crying_obsidian",
+  "travel": {
+    "overlay": {
+      "picture": "mymod:misc/swirl",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "tint": 6737151,
+      "wobble": false
+    }
+  },
+  "type": "portal"
+}

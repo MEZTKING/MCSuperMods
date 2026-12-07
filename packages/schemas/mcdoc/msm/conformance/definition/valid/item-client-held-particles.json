@@ -1,0 +1,26 @@
+{
+  "components": {
+    "msm:held_particles": {
+      "emitters": [
+        {
+          "offset": [0, 0.2, 0],
+          "particle": "minecraft:end_rod",
+          "rate": 0.2,
+          "spread": [0.05, 0.05, 0.05],
+          "when": "always"
+        },
+        {
+          "motion": [0, 0.02, 0],
+          "particle": {
+            "color": [0.2, 0.4, 1],
+            "scale": 0.5,
+            "type": "minecraft:dust"
+          },
+          "rate": 0.1
+        }
+      ],
+      "hand": "main"
+    }
+  },
+  "format": 1
+}

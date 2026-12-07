@@ -1,0 +1,13 @@
+{
+  "components": {
+    "msm:machine": {
+      "screen": "mymod:grinder",
+      "slots": {
+        "inputs": 2,
+        "outputs": 3
+      }
+    }
+  },
+  "format": 1,
+  "type": "horizontal"
+}

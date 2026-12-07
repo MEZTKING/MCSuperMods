@@ -1,0 +1,11 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "chest",
+      "rows": 1,
+      "screen": "mymod:crate"
+    }
+  },
+  "format": 1,
+  "type": "pillar"
+}

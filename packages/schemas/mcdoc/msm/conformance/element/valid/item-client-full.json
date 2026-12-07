@@ -1,0 +1,32 @@
+{
+  "components": {
+    "msm:held_particles": {
+      "emitters": [
+        {
+          "motion": [0, 0.05, 0],
+          "offset": [0, 1.2, 0],
+          "particle": {
+            "color": [1, 0.5, 0],
+            "scale": 1,
+            "type": "minecraft:dust"
+          },
+          "rate": 0.5,
+          "spread": [0.3, 0.3, 0.3],
+          "when": "angry"
+        }
+      ],
+      "hand": "either"
+    },
+    "msm:throwable": {
+      "trail": {
+        "motion": [0, 0.01, 0],
+        "offset": [0, 0, 0],
+        "particle": "minecraft:crit",
+        "rate": 1,
+        "spread": [0.1, 0.1, 0.1],
+        "when": "always"
+      }
+    }
+  },
+  "format": 1
+}

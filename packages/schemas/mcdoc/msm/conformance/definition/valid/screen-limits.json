@@ -1,0 +1,107 @@
+{
+  "background": "mymod:gui/container/crate",
+  "bars": [
+    {
+      "picture": "mymod:gui/bar",
+      "source": "progress",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "picture": "mymod:gui/bar",
+      "source": "progress",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "picture": "mymod:gui/bar",
+      "source": "progress",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "picture": "mymod:gui/bar",
+      "source": "progress",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "format": 1,
+  "labels": [
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "colour": 0,
+      "text": "x",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "player_inventory": {
+    "x": 0,
+    "y": 0
+  },
+  "size": {
+    "height": 256,
+    "width": 256
+  },
+  "slots": [
+    {
+      "index": 53,
+      "role": "output",
+      "x": 256,
+      "y": 256
+    },
+    {
+      "index": 0,
+      "role": "input",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "title": {
+    "colour": 16777215,
+    "x": 256,
+    "y": 256
+  }
+}

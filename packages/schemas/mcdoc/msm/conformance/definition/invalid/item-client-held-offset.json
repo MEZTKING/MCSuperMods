@@ -1,0 +1,14 @@
+{
+  "components": {
+    "msm:held_particles": {
+      "emitters": [
+        {
+          "offset": [0, 1],
+          "particle": "minecraft:glow",
+          "rate": 1
+        }
+      ]
+    }
+  },
+  "format": 1
+}

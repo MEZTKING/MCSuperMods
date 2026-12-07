@@ -1,0 +1,12 @@
+{
+  "background": "mymod:gui/container/crate",
+  "format": 1,
+  "slots": [
+    {
+      "index": 54,
+      "role": "storage",
+      "x": 8,
+      "y": 18
+    }
+  ]
+}

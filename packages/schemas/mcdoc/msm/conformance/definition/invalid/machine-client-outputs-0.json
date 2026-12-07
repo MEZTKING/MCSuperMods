@@ -1,0 +1,11 @@
+{
+  "components": {
+    "msm:machine": {
+      "slots": {
+        "outputs": 0
+      }
+    }
+  },
+  "format": 1,
+  "type": "block"
+}

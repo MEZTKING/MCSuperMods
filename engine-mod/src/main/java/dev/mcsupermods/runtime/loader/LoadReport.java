@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
  * and {@code professions} the villager professions (ADR 0098 D2), both set by the registrar ({@link #withFluids},
  * {@link #withProfessions}); {@code villagerTypes} (ADR 0107 D5), {@code boats} (ADR 0110 D1), {@code gameRules} and {@code stats}
  * (ADR 0111 D5, D6) are set by their registration steps ({@link #withVillagerTypes}, {@link #withBoats}, {@link #withGameRules},
- * {@link #withStats}).
+ * {@link #withStats}); {@code screens} the project screens (ADR 0142 D2), set by the registrar ({@link #withScreens}).
  */
 public record LoadReport(
         int filesRead,
@@ -42,6 +42,7 @@ public record LoadReport(
         List<Identifier> boats,
         List<Identifier> gameRules,
         List<Identifier> stats,
+        List<Identifier> screens,
         List<String> errors,
         List<String> warnings) {
     public static final LoadReport EMPTY = new LoadReport(0, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
@@ -52,85 +53,92 @@ public record LoadReport(
             List<Identifier> effects, List<Identifier> potions, List<Identifier> sounds, List<Identifier> particles, List<Identifier> biomeAdditions,
             List<Identifier> lootAdditions, List<String> errors, List<String> warnings) {
         this(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, List.of(), List.of(),
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), errors, warnings);
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), errors, warnings);
     }
 
     /** This report plus warnings found later (after server start-up). */
     public LoadReport withWarnings(List<String> more) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, errors, concat(warnings, more));
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, screens, errors, concat(warnings, more));
     }
 
     /** This report plus errors and warnings of a later start-up step (the vanilla block rules, ADR 0105 D4; own sounds). */
     public LoadReport withProblems(List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the key binds registered (ADR 0088 D3) and their errors and warnings added. */
     public LoadReport withKeyBinds(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions,
-                List.copyOf(ids), hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                List.copyOf(ids), hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the HUD elements registered (ADR 0089 D1) and their errors and warnings added. */
     public LoadReport withHudElements(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                List.copyOf(ids), vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                List.copyOf(ids), vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the vehicle types registered (ADR 0090 D1) and their errors and warnings added. */
     public LoadReport withVehicles(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, List.copyOf(ids), commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, List.copyOf(ids), commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project commands registered (ADR 0096 D1) and their errors and warnings added. */
     public LoadReport withCommands(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, List.copyOf(ids), creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, List.copyOf(ids), creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project creative tabs registered (ADR 0096 D2) and their errors and warnings added. */
     public LoadReport withCreativeTabs(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, List.copyOf(ids), fluids, professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, List.copyOf(ids), fluids, professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project fluids registered (ADR 0099 D1) and their errors and warnings added. */
     public LoadReport withFluids(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, List.copyOf(ids), professions, villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, List.copyOf(ids), professions, villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the villager professions registered (ADR 0098 D2) and their errors and warnings added. */
     public LoadReport withProfessions(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, List.copyOf(ids), villagerTypes, boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, fluids, List.copyOf(ids), villagerTypes, boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project villager types registered (ADR 0107 D5) and their errors and warnings added. */
     public LoadReport withVillagerTypes(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, professions, List.copyOf(ids), boats, gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, List.copyOf(ids), boats, gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project boats registered (ADR 0110 D1) and their errors and warnings added. */
     public LoadReport withBoats(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, List.copyOf(ids), gameRules, stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, List.copyOf(ids), gameRules, stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project game rules registered (ADR 0111 D5) and their errors and warnings added. */
     public LoadReport withGameRules(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, List.copyOf(ids), stats, concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, List.copyOf(ids), stats, screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     /** This report with the project statistics registered (ADR 0111 D6) and their errors and warnings added. */
     public LoadReport withStats(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
         return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
-                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, List.copyOf(ids), concat(errors, moreErrors), concat(warnings, moreWarnings));
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, List.copyOf(ids), screens, concat(errors, moreErrors), concat(warnings, moreWarnings));
+    }
+
+    /** This report with the screens parsed (ADR 0142 D2) and their errors and warnings added. */
+    public LoadReport withScreens(List<Identifier> ids, List<String> moreErrors, List<String> moreWarnings) {
+        return new LoadReport(filesRead, definitions, blocks, items, entities, effects, potions, sounds, particles, biomeAdditions, lootAdditions, keyBinds,
+                hudElements, vehicles, commands, creativeTabs, fluids, professions, villagerTypes, boats, gameRules, stats, List.copyOf(ids),
+                concat(errors, moreErrors), concat(warnings, moreWarnings));
     }
 
     private static List<String> concat(List<String> first, List<String> second) {

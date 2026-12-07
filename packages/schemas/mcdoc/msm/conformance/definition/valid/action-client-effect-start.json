@@ -1,0 +1,32 @@
+{
+  "category": "harmful",
+  "color": 16711680,
+  "components": {
+    "msm:on_start": {
+      "event": "mymod:go"
+    }
+  },
+  "events": {
+    "mymod:go": {
+      "actions": [
+        {
+          "type": "set_variant"
+        },
+        {
+          "type": "set_variant",
+          "variant": "mossy"
+        },
+        {
+          "animation": "animation.grinder.open",
+          "type": "play_block_animation"
+        },
+        {
+          "animation": "animation.grinder.open",
+          "at": "self",
+          "type": "play_block_animation"
+        }
+      ]
+    }
+  },
+  "format": 1
+}

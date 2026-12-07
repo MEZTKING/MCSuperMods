@@ -57,12 +57,25 @@ public record EntityComponents(
         Optional<TraderParser.Trader> trader,
         Optional<StorageParser.Storage> storage,
         Optional<StorageParser.ShoulderRiding> shoulderRiding,
-        Optional<Bucketable> bucketable) {
+        Optional<Bucketable> bucketable,
+        Optional<ClientComponents.HeldItems> heldItems,
+        Optional<ClientComponents.EntityParticles> particles) {
 
     public static final List<String> KEYS = List.of("msm:animated_model", "msm:health", "msm:movement", "msm:attack", "msm:ai_goals",
             "msm:on_hurt", "msm:on_death", "msm:on_interact", "msm:on_tick", "msm:on_spawn", "msm:ranged_attack", "msm:tameable",
             "msm:breedable", "msm:rideable", "msm:variants", "msm:boss_bar", "msm:trader", "msm:storage",
-            "msm:shoulder_riding", "msm:bucketable");
+            "msm:shoulder_riding", "msm:bucketable", "msm:held_items", "msm:particles");
+
+    /** The components before ADR 0142 D6 and D8 ({@code msm:held_items}, {@code msm:particles}). */
+    public EntityComponents(AnimatedModel animatedModel, Optional<Health> health, Optional<Movement> movement, Optional<Attack> attack,
+            Optional<AiGoals> aiGoals, Optional<OnHurt> onHurt, Optional<OnDeath> onDeath, Optional<BlockComponents.OnInteract> onInteract,
+            Optional<OnTick> onTick, Optional<OnSpawn> onSpawn, Optional<RangedAttack> rangedAttack, Optional<Tameable> tameable,
+            Optional<Breedable> breedable, Optional<Rideable> rideable, Optional<Variants> variants, Optional<BossBar> bossBar,
+            Optional<TraderParser.Trader> trader, Optional<StorageParser.Storage> storage,
+            Optional<StorageParser.ShoulderRiding> shoulderRiding, Optional<Bucketable> bucketable) {
+        this(animatedModel, health, movement, attack, aiGoals, onHurt, onDeath, onInteract, onTick, onSpawn, rangedAttack, tameable, breedable,
+                rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable, Optional.empty(), Optional.empty());
+    }
 
     /** Components that need {@code base} {@code animal} (ADR 0071 D1, D2). */
     public static final List<String> ANIMAL_ONLY = List.of("msm:tameable", "msm:breedable");
@@ -98,26 +111,36 @@ public record EntityComponents(
             optional("msm:trader", TraderParser.Trader.CODEC).forGetter(EntityComponents::trader), // ADR 0098 D1, B474
             optional("msm:storage", StorageParser.Storage.CODEC).forGetter(EntityComponents::storage), // ADR 0098 D3, B479
             optional("msm:shoulder_riding", StorageParser.ShoulderRiding.CODEC).forGetter(EntityComponents::shoulderRiding), // D4, B479
-            optional("msm:bucketable", Bucketable.CODEC).forGetter(EntityComponents::bucketable)) // ADR 0109 D1, B527
-            .apply(i, (first, trader, storage, shoulder, bucketable) -> first.withTrader(trader).withStorage(storage, shoulder)
-                    .withBucketable(bucketable)));
+            optional("msm:bucketable", Bucketable.CODEC).forGetter(EntityComponents::bucketable), // ADR 0109 D1, B527
+            optional("msm:held_items", ClientComponents.HeldItems.CODEC).forGetter(EntityComponents::heldItems), // ADR 0142 D6, B1001
+            optional("msm:particles", ClientComponents.EntityParticles.CODEC).forGetter(EntityComponents::particles)) // D8, B1001
+            .apply(i, (first, trader, storage, shoulder, bucketable, held, particles) -> first.withTrader(trader)
+                    .withStorage(storage, shoulder).withBucketable(bucketable).withClient(held, particles)));
+
+    /** A copy with {@code msm:held_items} and {@code msm:particles} set (ADR 0142 D6, D8). */
+    public EntityComponents withClient(Optional<ClientComponents.HeldItems> held, Optional<ClientComponents.EntityParticles> emitters) {
+        return new EntityComponents(animatedModel, health, movement, attack, aiGoals, onHurt, onDeath, onInteract, onTick, onSpawn,
+                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable, held, emitters);
+    }
 
     /** A copy with {@code msm:trader} set (ADR 0098 D1). */
     public EntityComponents withTrader(Optional<TraderParser.Trader> trader) {
         return new EntityComponents(animatedModel, health, movement, attack, aiGoals, onHurt, onDeath, onInteract, onTick, onSpawn,
-                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable);
+                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable, heldItems,
+                particles);
     }
 
     /** A copy with {@code msm:bucketable} set (ADR 0109 D1); empty drops it. */
     public EntityComponents withBucketable(Optional<Bucketable> other) {
         return new EntityComponents(animatedModel, health, movement, attack, aiGoals, onHurt, onDeath, onInteract, onTick, onSpawn,
-                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, other);
+                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, other, heldItems, particles);
     }
 
     /** A copy with {@code msm:storage} and {@code msm:shoulder_riding} set (ADR 0098 D3, D4). */
     public EntityComponents withStorage(Optional<StorageParser.Storage> storage, Optional<StorageParser.ShoulderRiding> shoulderRiding) {
         return new EntityComponents(animatedModel, health, movement, attack, aiGoals, onHurt, onDeath, onInteract, onTick, onSpawn,
-                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable);
+                rangedAttack, tameable, breedable, rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable, heldItems,
+                particles);
     }
 
     /** The keys of {@link #ANIMAL_ONLY} present here. */
@@ -131,7 +154,8 @@ public record EntityComponents(
     /** A copy without {@code msm:tameable} and {@code msm:breedable} (dropped on a base other than {@code animal}). */
     public EntityComponents withoutAnimalOnly() {
         return new EntityComponents(animatedModel, health, movement, attack, aiGoals, onHurt, onDeath, onInteract, onTick, onSpawn,
-                rangedAttack, Optional.empty(), Optional.empty(), rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable);
+                rangedAttack, Optional.empty(), Optional.empty(), rideable, variants, bossBar, trader, storage, shoulderRiding, bucketable,
+                heldItems, particles);
     }
 
     /** Every event id a component names, with the component for messages. */
@@ -292,7 +316,14 @@ public record EntityComponents(
      */
     public record AnimatedModel(Identifier model, Optional<Identifier> animations, Identifier texture, float scale, Optional<String> idle,
             Optional<String> walk, Optional<String> attack, int transitionTicks, Renderer renderer, Optional<String> sit,
-            Optional<String> fly, Optional<String> swim, Optional<String> shoot) {
+            Optional<String> fly, Optional<String> swim, Optional<String> shoot, Optional<ClientComponents.HandBones> hands) {
+        /** A model without ADR 0142 D6's {@code hands}. */
+        public AnimatedModel(Identifier model, Optional<Identifier> animations, Identifier texture, float scale, Optional<String> idle,
+                Optional<String> walk, Optional<String> attack, int transitionTicks, Renderer renderer, Optional<String> sit,
+                Optional<String> fly, Optional<String> swim, Optional<String> shoot) {
+            this(model, animations, texture, scale, idle, walk, attack, transitionTicks, renderer, sit, fly, swim, shoot, Optional.empty());
+        }
+
         public static final Codec<AnimatedModel> CODEC = RecordCodecBuilder.create(i -> i.group(
                 required("model", ID).forGetter(AnimatedModel::model),
                 optional("animations", ID).forGetter(AnimatedModel::animations),
@@ -306,7 +337,8 @@ public record EntityComponents(
                 optional("sit", Codec.STRING).forGetter(AnimatedModel::sit),
                 optional("fly", Codec.STRING).forGetter(AnimatedModel::fly),
                 optional("swim", Codec.STRING).forGetter(AnimatedModel::swim),
-                optional("shoot", Codec.STRING).forGetter(AnimatedModel::shoot)).apply(i, AnimatedModel::new));
+                optional("shoot", Codec.STRING).forGetter(AnimatedModel::shoot),
+                optional("hands", ClientComponents.HandBones.CODEC).forGetter(AnimatedModel::hands)).apply(i, AnimatedModel::new));
     }
 
     /** Fires an event after the entity takes damage and survives. */
@@ -487,13 +519,23 @@ public record EntityComponents(
     }
 
     /** One texture variant; {@code biomes} are biome ids or {@code #}-prefixed biome tags, kept as written. */
-    public record Variant(String id, Identifier texture, int weight, List<String> biomes) {
-        public static final List<String> KEYS = List.of("id", "texture", "weight", "biomes");
+    public record Variant(String id, Identifier texture, int weight, List<String> biomes, Optional<Identifier> geometry,
+            Optional<Identifier> animations, float scale) {
+        public static final List<String> KEYS = List.of("id", "texture", "weight", "biomes", "geometry", "animations", "scale");
+
+        /** A variant without ADR 0142 D7's {@code geometry}, {@code animations} and {@code scale}: a texture only. */
+        public Variant(String id, Identifier texture, int weight, List<String> biomes) {
+            this(id, texture, weight, biomes, Optional.empty(), Optional.empty(), 1.0f);
+        }
+
         public static final Codec<Variant> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
                 required("id", Codec.STRING).forGetter(Variant::id),
                 required("texture", ID).forGetter(Variant::texture),
                 optional("weight", intAtLeast(1), 1).forGetter(Variant::weight),
-                optional("biomes", ID_OR_TAG.listOf(), List.of()).forGetter(Variant::biomes)).apply(i, Variant::new)), KEYS);
+                optional("biomes", ID_OR_TAG.listOf(), List.of()).forGetter(Variant::biomes),
+                optional("geometry", ClientComponents.NON_EMPTY_ID).forGetter(Variant::geometry), // ADR 0142 D7, B1001
+                optional("animations", ClientComponents.NON_EMPTY_ID).forGetter(Variant::animations),
+                optional("scale", floatRange(0.25f, 4f), 1.0f).forGetter(Variant::scale)).apply(i, Variant::new)), KEYS);
     }
 
     /** {@code msm:variants} (ADR 0071 D4): one to 32 variants, picked at random unless {@code choose} is {@code biome}. */

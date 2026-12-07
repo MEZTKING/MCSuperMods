@@ -1,7 +1,7 @@
 {
   "components": {
     "msm:machine": {
-      "slots": 3
+      "rows": 3
     }
   },
   "format": 1,

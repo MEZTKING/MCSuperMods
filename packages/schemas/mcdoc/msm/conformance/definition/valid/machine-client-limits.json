@@ -1,0 +1,21 @@
+{
+  "components": {
+    "msm:display": {
+      "items": [
+        {
+          "offset": [0.5, 1, 0.5],
+          "slot": 53
+        }
+      ]
+    },
+    "msm:machine": {
+      "screen": "mymod:big_grinder",
+      "slots": {
+        "inputs": 4,
+        "outputs": 4
+      }
+    }
+  },
+  "format": 1,
+  "type": "block"
+}

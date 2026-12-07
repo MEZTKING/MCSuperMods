@@ -47,21 +47,34 @@ public record BlockComponents(
         Optional<Weathering> weathering,
         Optional<Waxable> waxable,
         Optional<Flattenable> flattenable,
-        Optional<Tillable> tillable) {
+        Optional<Tillable> tillable,
+        Optional<ClientComponents.Display> display) {
 
     public static final List<String> KEYS = List.of("msm:breakable", "msm:light_emitter", "msm:on_interact", "msm:on_step", "msm:redstone",
             "msm:shape", "msm:on_break", "msm:on_place", "msm:on_random_tick", "msm:on_entity_inside",
             "msm:flammable", "msm:strippable", "msm:container", "msm:machine", "msm:ambient_particles",
-            "msm:waterloggable", "msm:weathering", "msm:waxable", "msm:flattenable", "msm:tillable");
+            "msm:waterloggable", "msm:weathering", "msm:waxable", "msm:flattenable", "msm:tillable", "msm:display");
     public static final BlockComponents NONE = new BlockComponents(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
             Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
             Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-            Optional.empty(), Optional.empty());
+            Optional.empty(), Optional.empty(), Optional.empty());
+
+    /** The components before ADR 0142 D4's {@code msm:display}; the copies below keep {@code display}. */
+    public BlockComponents(Optional<Breakable> breakable, Optional<LightEmitter> lightEmitter, Optional<OnInteract> onInteract,
+            Optional<OnStep> onStep, Optional<Redstone> redstone, Optional<Shape> shape, Optional<OnBreak> onBreak, Optional<OnPlace> onPlace,
+            Optional<OnRandomTick> onRandomTick, Optional<OnEntityInside> onEntityInside, Optional<Flammable> flammable,
+            Optional<Strippable> strippable, Optional<Container> container, Optional<Machine> machine,
+            Optional<AmbientParticles> ambientParticles, Optional<Waterloggable> waterloggable, Optional<Weathering> weathering,
+            Optional<Waxable> waxable, Optional<Flattenable> flattenable, Optional<Tillable> tillable) {
+        this(breakable, lightEmitter, onInteract, onStep, redstone, shape, onBreak, onPlace, onRandomTick, onEntityInside, flammable,
+                strippable, container, machine, ambientParticles, waterloggable, weathering, waxable, flattenable, tillable, Optional.empty());
+    }
 
     /**
      * The first 15 components, 15 of the 16 fields a {@code RecordCodecBuilder} group takes (limit C18, ADR 0080 D6;
      * limit K14); the waterlogging and weathering components of ADR 0094 D7 to D9 are the nested group {@link #AGEING},
-     * and the flattening and tilling components of ADR 0105 D3 the nested group {@link #TOOLS}.
+     * the flattening and tilling components of ADR 0105 D3 the nested group {@link #TOOLS}, and {@code msm:display} of ADR
+     * 0142 D4 the nested group {@link #CLIENT}.
      */
     private static final MapCodec<BlockComponents> FIRST = RecordCodecBuilder.mapCodec(i -> i.group(
             optional("msm:breakable", Breakable.CODEC).forGetter(BlockComponents::breakable),
@@ -97,18 +110,25 @@ public record BlockComponents(
             optional("msm:flattenable", Flattenable.CODEC).forGetter(Tools::flattenable),
             optional("msm:tillable", Tillable.CODEC).forGetter(Tools::tillable)).apply(i, Tools::new));
 
+    /** {@code msm:display} (ADR 0142 D4). */
+    private record Client(Optional<ClientComponents.Display> display) {}
+
+    private static final MapCodec<Client> CLIENT = RecordCodecBuilder.mapCodec(i -> i.group(
+            optional("msm:display", ClientComponents.Display.CODEC).forGetter(Client::display)).apply(i, Client::new));
+
     public static final Codec<BlockComponents> CODEC = RecordCodecBuilder.create(i -> i.group(
             FIRST.forGetter(c -> c),
             AGEING.forGetter(c -> new Ageing(c.waterloggable, c.weathering, c.waxable)),
-            TOOLS.forGetter(c -> new Tools(c.flattenable, c.tillable)))
-            .apply(i, (first, ageing, tools) -> first.withAgeing(ageing.waterloggable(), ageing.weathering(), ageing.waxable())
-                    .withTools(tools.flattenable(), tools.tillable())));
+            TOOLS.forGetter(c -> new Tools(c.flattenable, c.tillable)),
+            CLIENT.forGetter(c -> new Client(c.display)))
+            .apply(i, (first, ageing, tools, client) -> first.withAgeing(ageing.waterloggable(), ageing.weathering(), ageing.waxable())
+                    .withTools(tools.flattenable(), tools.tillable()).withDisplay(client.display())));
 
     /** The keys of the components present, in {@link #KEYS} order. */
     public List<String> present() {
         List<Optional<?>> values = List.of(breakable, lightEmitter, onInteract, onStep, redstone, shape, onBreak, onPlace, onRandomTick,
                 onEntityInside, flammable, strippable, container, machine, ambientParticles, waterloggable, weathering, waxable, flattenable,
-                tillable);
+                tillable, display);
         List<String> out = new ArrayList<>();
         for (int n = 0; n < KEYS.size(); n++) {
             if (values.get(n).isPresent()) {
@@ -140,19 +160,29 @@ public record BlockComponents(
                 keys.contains("msm:weathering") ? Optional.empty() : weathering,
                 keys.contains("msm:waxable") ? Optional.empty() : waxable,
                 keys.contains("msm:flattenable") ? Optional.empty() : flattenable,
-                keys.contains("msm:tillable") ? Optional.empty() : tillable);
+                keys.contains("msm:tillable") ? Optional.empty() : tillable,
+                keys.contains("msm:display") ? Optional.empty() : display);
     }
 
     /** These components with the three of ADR 0094 D7 to D9 replaced. */
     public BlockComponents withAgeing(Optional<Waterloggable> water, Optional<Weathering> weather, Optional<Waxable> wax) {
         return new BlockComponents(breakable, lightEmitter, onInteract, onStep, redstone, shape, onBreak, onPlace, onRandomTick,
-                onEntityInside, flammable, strippable, container, machine, ambientParticles, water, weather, wax, flattenable, tillable);
+                onEntityInside, flammable, strippable, container, machine, ambientParticles, water, weather, wax, flattenable, tillable,
+                display);
     }
 
     /** These components with the two of ADR 0105 D3 replaced. */
     public BlockComponents withTools(Optional<Flattenable> flatten, Optional<Tillable> till) {
         return new BlockComponents(breakable, lightEmitter, onInteract, onStep, redstone, shape, onBreak, onPlace, onRandomTick,
-                onEntityInside, flammable, strippable, container, machine, ambientParticles, waterloggable, weathering, waxable, flatten, till);
+                onEntityInside, flammable, strippable, container, machine, ambientParticles, waterloggable, weathering, waxable, flatten, till,
+                display);
+    }
+
+    /** These components with {@code msm:display} replaced (ADR 0142 D4; empty removes it). */
+    public BlockComponents withDisplay(Optional<ClientComponents.Display> other) {
+        return new BlockComponents(breakable, lightEmitter, onInteract, onStep, redstone, shape, onBreak, onPlace, onRandomTick,
+                onEntityInside, flammable, strippable, container, machine, ambientParticles, waterloggable, weathering, waxable, flattenable,
+                tillable, other);
     }
 
     /**
@@ -183,7 +213,7 @@ public record BlockComponents(
     public BlockComponents withContainer(Optional<Container> other) {
         return new BlockComponents(breakable, lightEmitter, onInteract, onStep, redstone, shape, onBreak, onPlace, onRandomTick,
                 onEntityInside, flammable, strippable, other, machine, ambientParticles, waterloggable, weathering, waxable, flattenable,
-                tillable);
+                tillable, display);
     }
 
     /**
@@ -503,13 +533,23 @@ public record BlockComponents(
      * @param perPlayerSetting {@code per_player} as written (ADR 0104 D5); {@link #perPlayer()} applies the default false
      * @param openSound absent: the barrel's open sound
      * @param closeSound absent: the barrel's close sound
+     * @param screen an {@code msm:screen} id (ADR 0142 D2); absent: the vanilla screen of {@code layout}
      */
     public record Container(ContainerLayout layout, Optional<Integer> rowsSetting, Optional<Integer> sizeSetting,
             Optional<Boolean> keepContentsSetting, Optional<Boolean> doubleChestSetting, Optional<Boolean> perPlayerSetting,
             boolean hoppers, boolean comparator, Optional<Identifier> openSound, Optional<Identifier> closeSound,
-            Optional<Identifier> onOpen, Optional<Identifier> onClose) {
+            Optional<Identifier> onOpen, Optional<Identifier> onClose, Optional<Identifier> screen) {
         public static final List<String> KEYS = List.of("layout", "rows", "size", "keep_contents", "double", "per_player", "hoppers",
-                "comparator", "open_sound", "close_sound", "on_open", "on_close");
+                "comparator", "open_sound", "close_sound", "on_open", "on_close", "screen");
+
+        /** A container without ADR 0142 D2's {@code screen}. */
+        public Container(ContainerLayout layout, Optional<Integer> rowsSetting, Optional<Integer> sizeSetting,
+                Optional<Boolean> keepContentsSetting, Optional<Boolean> doubleChestSetting, Optional<Boolean> perPlayerSetting,
+                boolean hoppers, boolean comparator, Optional<Identifier> openSound, Optional<Identifier> closeSound,
+                Optional<Identifier> onOpen, Optional<Identifier> onClose) {
+            this(layout, rowsSetting, sizeSetting, keepContentsSetting, doubleChestSetting, perPlayerSetting, hoppers, comparator, openSound,
+                    closeSound, onOpen, onClose, Optional.empty());
+        }
 
         public static final Codec<Container> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
                 optional("layout", ContainerLayout.CODEC, ContainerLayout.CHEST).forGetter(Container::layout),
@@ -523,7 +563,8 @@ public record BlockComponents(
                 optional("open_sound", ID).forGetter(Container::openSound),
                 optional("close_sound", ID).forGetter(Container::closeSound),
                 optional("on_open", ID).forGetter(Container::onOpen),
-                optional("on_close", ID).forGetter(Container::onClose)).apply(i, Container::new)), KEYS);
+                optional("on_close", ID).forGetter(Container::onClose),
+                optional("screen", ClientComponents.NON_EMPTY_ID).forGetter(Container::screen)).apply(i, Container::new)), KEYS);
 
         /** Rows of nine of a {@code chest} layout: as written, else 3. */
         public int rows() {
@@ -563,19 +604,19 @@ public record BlockComponents(
         /** This container with {@code keep_contents} turned off. */
         public Container withoutKeepContents() {
             return new Container(layout, rowsSetting, sizeSetting, Optional.empty(), doubleChestSetting, perPlayerSetting, hoppers,
-                    comparator, openSound, closeSound, onOpen, onClose);
+                    comparator, openSound, closeSound, onOpen, onClose, screen);
         }
 
         /** This container with {@code double} turned off. */
         public Container withoutDoubleChest() {
             return new Container(layout, rowsSetting, sizeSetting, keepContentsSetting, Optional.empty(), perPlayerSetting, hoppers,
-                    comparator, openSound, closeSound, onOpen, onClose);
+                    comparator, openSound, closeSound, onOpen, onClose, screen);
         }
 
         /** This container with {@code per_player} turned off. */
         public Container withoutPerPlayer() {
             return new Container(layout, rowsSetting, sizeSetting, keepContentsSetting, doubleChestSetting, Optional.empty(), hoppers,
-                    comparator, openSound, closeSound, onOpen, onClose);
+                    comparator, openSound, closeSound, onOpen, onClose, screen);
         }
     }
 
@@ -653,12 +694,22 @@ public record BlockComponents(
      * @param litLight light while working, 0 to 15; default 13
      * @param onStart event when a recipe starts, at the block with no actor
      * @param onFinish event when an output is made, at the block with no actor
+     * @param screen an {@code msm:screen} id (ADR 0142 D2); absent: the vanilla screen of {@code menu}
+     * @param slots inputs and outputs (ADR 0142 D3); default one of each
      */
     public record Machine(Optional<List<Identifier>> recipeTypesSetting, MachinePower power, float speed, int defaultTime,
             Optional<MachineMenu> menuSetting, boolean hoppers, MachineComparator comparator, int litLight,
-            Optional<Identifier> onStart, Optional<Identifier> onFinish) {
+            Optional<Identifier> onStart, Optional<Identifier> onFinish, Optional<Identifier> screen, MachineSlots slots) {
         public static final List<String> KEYS = List.of("recipe_types", "power", "speed", "default_time", "menu", "hoppers",
-                "comparator", "lit_light", "on_start", "on_finish");
+                "comparator", "lit_light", "on_start", "on_finish", "screen", "slots");
+
+        /** A machine without ADR 0142 D2's {@code screen} and D3's {@code slots}: the furnace's one input and one output. */
+        public Machine(Optional<List<Identifier>> recipeTypesSetting, MachinePower power, float speed, int defaultTime,
+                Optional<MachineMenu> menuSetting, boolean hoppers, MachineComparator comparator, int litLight,
+                Optional<Identifier> onStart, Optional<Identifier> onFinish) {
+            this(recipeTypesSetting, power, speed, defaultTime, menuSetting, hoppers, comparator, litLight, onStart, onFinish,
+                    Optional.empty(), MachineSlots.FURNACE);
+        }
         /** The vanilla cooking recipe types a machine may take (the target fact {@code BlockFacts.machineRecipeTypes}). */
         public static final List<Identifier> COOKING_TYPES = List.of(Identifier.withDefaultNamespace("smelting"),
                 Identifier.withDefaultNamespace("blasting"), Identifier.withDefaultNamespace("smoking"),
@@ -674,7 +725,9 @@ public record BlockComponents(
                 optional("comparator", MachineComparator.CODEC, MachineComparator.CONTENTS).forGetter(Machine::comparator),
                 optional("lit_light", intRange(0, 15), 13).forGetter(Machine::litLight),
                 optional("on_start", ID).forGetter(Machine::onStart),
-                optional("on_finish", ID).forGetter(Machine::onFinish)).apply(i, Machine::new)), KEYS);
+                optional("on_finish", ID).forGetter(Machine::onFinish),
+                optional("screen", ClientComponents.NON_EMPTY_ID).forGetter(Machine::screen),
+                optional("slots", MachineSlots.CODEC, MachineSlots.FURNACE).forGetter(Machine::slots)).apply(i, Machine::new)), KEYS);
 
         /** The recipe types the machine processes, in order: as written, else the machine's own id {@code self}. */
         public List<Identifier> recipeTypes(Identifier self) {
@@ -700,6 +753,23 @@ public record BlockComponents(
             }
             return MachineMenu.FURNACE;
         }
+    }
+
+    /**
+     * How many inputs and outputs a machine has ({@code ::msm::definition::MachineSlots}, ADR 0142 D3); closed. Slot
+     * indices: the inputs first, then the fuel slot (with {@code power} {@code fuel}), then the outputs. More than one of
+     * either needs {@code screen} (the validators' rule).
+     *
+     * @param inputs 1 to 4; default 1
+     * @param outputs 1 to 4; default 1
+     */
+    public record MachineSlots(int inputs, int outputs) {
+        /** The furnace's one input and one output, the default. */
+        public static final MachineSlots FURNACE = new MachineSlots(1, 1);
+        public static final List<String> KEYS = List.of("inputs", "outputs");
+        public static final Codec<MachineSlots> CODEC = MsmCodecs.closed(RecordCodecBuilder.create(i -> i.group(
+                optional("inputs", intRange(1, 4), 1).forGetter(MachineSlots::inputs),
+                optional("outputs", intRange(1, 4), 1).forGetter(MachineSlots::outputs)).apply(i, MachineSlots::new)), KEYS);
     }
 
     /**

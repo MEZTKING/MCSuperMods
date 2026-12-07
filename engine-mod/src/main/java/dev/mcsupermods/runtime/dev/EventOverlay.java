@@ -50,10 +50,10 @@ public final class EventOverlay {
     public static final List<String> KINDS_WITH_EVENTS = List.of("block", "item", "entity", "effect", "key_bind", "command");
     /**
      * Definition kinds an overlay cannot change: they have no events, or (vehicles, ADR 0090 plan limit V5) their events
-     * live with a type fixed at start; HUD elements (ADR 0089 D3) are indexed by both sides at start. An overlay for one needs a restart. Keep in step with {@code DefinitionScanner}.
+     * live with a type fixed at start; HUD elements (ADR 0089 D3) are indexed by both sides at start; screens (ADR 0142 D2) are read once at start. An overlay for one needs a restart. Keep in step with {@code DefinitionScanner}.
      */
     public static final List<String> KINDS_WITHOUT_EVENTS = List.of("potion", "particle", "biome_addition", "loot_addition", "vehicle", "hud",
-            "creative_tab", "vanilla_block_rules", "villager_profession", "villager_type", "game_rule", "stat");
+            "creative_tab", "vanilla_block_rules", "villager_profession", "villager_type", "game_rule", "stat", "screen");
 
     /** One applied overlay: {@code original} is the installed definition's events, matched at fire time. */
     record Entry(String kind, Identifier id, Events original, Events replacement) {}

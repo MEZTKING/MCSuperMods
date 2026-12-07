@@ -1,0 +1,12 @@
+{
+  "ingredient": "minecraft:gravel",
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:flint"
+      },
+      "weight": 2
+    }
+  ],
+  "type": "mymod:sifter"
+}

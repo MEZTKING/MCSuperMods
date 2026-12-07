@@ -1,0 +1,17 @@
+{
+  "category": "monster",
+  "components": {
+    "msm:animated_model": {
+      "hands": {
+        "tail": "tail"
+      },
+      "model": "mymod:entity/golem",
+      "texture": "mymod:entity/golem"
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1,
+    "width": 1
+  }
+}

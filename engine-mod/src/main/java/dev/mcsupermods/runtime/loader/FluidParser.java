@@ -13,6 +13,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.components.ItemComponents;
 import dev.mcsupermods.runtime.events.Action;
 import dev.mcsupermods.runtime.events.EventDefinition;
@@ -50,6 +51,8 @@ import net.minecraft.resources.Identifier;
  *       ({@code water}, {@code lava}) or fluid id and at least one of {@code source} and {@code flowing} (a rule with
  *       neither is dropped with a warning); {@code cauldron} {@code levels} on a lava-like fluid is ignored with a warning;
  *       {@code bottle.on_drink} must name a declared event (an error otherwise; the bottle registers without it).</li>
+ *   <li>ADR 0142 D5 (B1001's format, closed): {@code fog} is decoded and kept in {@link FluidDefinition#fog}; the client
+ *       draws it from B1007.</li>
  * </ol>
  */
 public final class FluidParser {
@@ -112,9 +115,9 @@ public final class FluidParser {
     /** {@code Fluid} as written, before the defaults. */
     record Raw(Optional<Behaviour> behavesLike, Optional<RawFlow> flow, Optional<Integer> light, Optional<Integer> tint,
             Optional<Float> explosionResistance, Optional<String> onEntityInside, Events events, Optional<List<RawMixing>> mixing,
-            Optional<RawCauldron> cauldron, Optional<RawBottle> bottle) {
+            Optional<RawCauldron> cauldron, Optional<RawBottle> bottle, Optional<ClientComponents.Fog> fog) {
         static final List<String> KEYS = List.of("format", "behaves_like", "flow", "light", "tint", "explosion_resistance",
-                "on_entity_inside", "events", "mixing", "cauldron", "bottle");
+                "on_entity_inside", "events", "mixing", "cauldron", "bottle", "fog");
     }
 
     static final Codec<Raw> CODEC = closed(RecordCodecBuilder.create(i -> i.group(
@@ -127,7 +130,8 @@ public final class FluidParser {
             MsmCodecs.optional("events", Events.CODEC, Events.NONE).forGetter(Raw::events),
             optional("mixing", listOfLength(RAW_MIXING_CODEC, 1, 16)).forGetter(Raw::mixing),
             optional("cauldron", CAULDRON_CODEC).forGetter(Raw::cauldron),
-            optional("bottle", BOTTLE_CODEC).forGetter(Raw::bottle)).apply(i, Raw::new)), Raw.KEYS);
+            optional("bottle", BOTTLE_CODEC).forGetter(Raw::bottle),
+            optional("fog", ClientComponents.Fog.CODEC).forGetter(Raw::fog)).apply(i, Raw::new)), Raw.KEYS); // fog: ADR 0142 D5
 
     /**
      * The fluid definitions among {@code definitions} that parse, by id in scan order; problems are added to
@@ -218,7 +222,7 @@ public final class FluidParser {
         });
         FluidDefinition def = new FluidDefinition(behaviour, flow, raw.light().orElse(behaviour.defaultLight()), raw.tint(),
                 raw.explosionResistance().orElse(FluidDefinition.DEFAULT_EXPLOSION_RESISTANCE), inside, events, List.copyOf(mixing),
-                cauldron, bottle);
+                cauldron, bottle, raw.fog());
         return new ParseResult<>(Optional.of(def), List.copyOf(errors), List.copyOf(warnings));
     }
 }

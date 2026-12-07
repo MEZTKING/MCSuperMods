@@ -26,7 +26,9 @@ public final class DefinitionScanner {
             KeyBindParser.KIND, HudParser.KIND, VehicleParser.KIND, CommandParser.KIND, CreativeTabParser.KIND, FluidParser.KIND,
             ProfessionParser.KIND, VanillaBlockRulesParser.KIND, VillagerTypeParser.KIND,
             // ADR 0111 D5, D6: parsed by registry.MsmGameRules and registry.MsmStats (their parseAll).
-            GameRuleParser.KIND, StatParser.KIND);
+            GameRuleParser.KIND, StatParser.KIND,
+            // ADR 0142 D2: parsed by registry.MsmRegistrar (ScreenDefinition.parseAll).
+            ScreenDefinition.KIND);
 
     private DefinitionScanner() {}
 

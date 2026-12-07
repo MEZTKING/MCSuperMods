@@ -1,0 +1,19 @@
+{
+  "components": {
+    "msm:display": {
+      "model": {
+        "animations": "mymod:grinder",
+        "geometry": "mymod:grinder",
+        "play": {
+          "idle": "animation.grinder.idle",
+          "lit": "animation.grinder.work",
+          "open": "animation.grinder.open",
+          "powered": "animation.grinder.spin"
+        },
+        "texture": "mymod:block/grinder"
+      }
+    }
+  },
+  "format": 1,
+  "type": "horizontal"
+}

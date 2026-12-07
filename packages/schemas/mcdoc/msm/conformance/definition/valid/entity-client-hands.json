@@ -1,0 +1,52 @@
+{
+  "category": "monster",
+  "components": {
+    "msm:animated_model": {
+      "hands": {
+        "left": "left_arm",
+        "right": "right_arm"
+      },
+      "model": "mymod:entity/golem",
+      "texture": "mymod:entity/golem"
+    },
+    "msm:held_items": {
+      "drop_chance": 0.085,
+      "main_hand": {
+        "components": {
+          "minecraft:custom_name": "Old blade"
+        },
+        "count": 1,
+        "id": "minecraft:iron_sword"
+      },
+      "off_hand": {
+        "components": {
+          "minecraft:custom_name": "Old shield"
+        },
+        "count": 1,
+        "id": "minecraft:shield"
+      }
+    },
+    "msm:particles": {
+      "bone": "head",
+      "emitters": [
+        {
+          "motion": [0, 0.05, 0],
+          "offset": [0, 1.2, 0],
+          "particle": {
+            "color": [1, 0.5, 0],
+            "scale": 1,
+            "type": "minecraft:dust"
+          },
+          "rate": 0.5,
+          "spread": [0.3, 0.3, 0.3],
+          "when": "angry"
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.8,
+    "width": 0.8
+  }
+}

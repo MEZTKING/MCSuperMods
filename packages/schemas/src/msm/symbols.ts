@@ -58,6 +58,9 @@ import { parseVanillaMcdocSymbols, type VanillaMcdocSymbols } from '../symbols/p
  *   `display_name` and `description`, statistics `display_name`) and the runtime definitions
  *   written to `msm/<ns>/villager_type/<path>.json`, `msm/<ns>/game_rule/<path>.json` and
  *   `msm/<ns>/stat/<path>.json` (ADR 0107 D5, ADR 0111 D5, D6).
+ * - `screen` / `screenDefinition`: element data of the `msm:screen` kind (the definition with
+ *   `format` optional) and the runtime definition written to `msm/<ns>/screen/<path>.json`
+ *   (ADR 0142 D2), named by an `msm:container`'s or `msm:machine`'s `screen`.
  * - `rules`: element data of the `msm:rules` kind, a rule book (ADR 0082 D2, D5). Editor-only:
  *   the rules plugin compiles it at lowering time into events and a script, so no runtime
  *   definition exists and the conformance corpus has no rule book files.
@@ -123,6 +126,8 @@ export const MSM_SCHEMA_REFS = {
   gameRuleDefinition: 'msm:game_rule_definition',
   stat: 'msm:stat',
   statDefinition: 'msm:stat_definition',
+  screen: 'msm:screen',
+  screenDefinition: 'msm:screen_definition',
   worldSetup: 'msm:world_setup',
   oneBlock: 'msm:one_block',
   team: 'msm:team',
@@ -181,6 +186,8 @@ export const MSM_TYPE_PATHS = {
   gameRuleDefinition: '::msm::definition::GameRule',
   stat: '::msm::element::Stat',
   statDefinition: '::msm::definition::Stat',
+  screen: '::msm::element::Screen',
+  screenDefinition: '::msm::definition::Screen',
   worldSetup: '::msm::games::WorldSetup',
   oneBlock: '::msm::games::OneBlock',
   team: '::msm::games::Team',
@@ -240,6 +247,8 @@ export const MSM_SCHEMA_ALIASES: Readonly<Record<string, string>> = Object.freez
   [MSM_SCHEMA_REFS.gameRuleDefinition]: MSM_TYPE_PATHS.gameRuleDefinition,
   [MSM_SCHEMA_REFS.stat]: MSM_TYPE_PATHS.stat,
   [MSM_SCHEMA_REFS.statDefinition]: MSM_TYPE_PATHS.statDefinition,
+  [MSM_SCHEMA_REFS.screen]: MSM_TYPE_PATHS.screen,
+  [MSM_SCHEMA_REFS.screenDefinition]: MSM_TYPE_PATHS.screenDefinition,
   [MSM_SCHEMA_REFS.worldSetup]: MSM_TYPE_PATHS.worldSetup,
   [MSM_SCHEMA_REFS.oneBlock]: MSM_TYPE_PATHS.oneBlock,
   [MSM_SCHEMA_REFS.team]: MSM_TYPE_PATHS.team,

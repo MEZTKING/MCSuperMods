@@ -1,0 +1,130 @@
+// MSM definition format v1: screens of a project's own for containers and machines (ADR 0142
+// D2). The definition `::msm::definition::Screen` and the element `::msm::element::Screen`
+// spread `ScreenCommon`. Lowering writes `msm/<ns>/screen/<path>.json`; an `msm:container` or
+// `msm:machine` names it in its `screen` field, so one layout serves several blocks. The
+// background, bar pictures and labels' language keys are ordinary resource pack files. Every
+// record is closed: an unknown key is an error. Screens need the Fabric mod jar (vanilla packs
+// leave the definition out and the block opens its vanilla menu); runtimes older than the
+// release that ships ADR 0142 ignore the `screen` folder. Sizes and places are in GUI pixels,
+// as vanilla's own screens are drawn, from the top-left corner of the background.
+
+/// The size of a screen's background in GUI pixels (ADR 0142 D2).
+struct ScreenSize {
+	/// Width, 64 to 256.
+	width: int @ 64..256,
+	/// Height, 64 to 256.
+	height: int @ 64..256,
+}
+
+/// Where the title is drawn (ADR 0142 D2): the block's name, or its anvil name.
+struct ScreenTitle {
+	/// Left edge, 0 to 256.
+	x: int @ 0..256,
+	/// Top edge, 0 to 256.
+	y: int @ 0..256,
+	/// An RGB colour, 0 to 16777215; defaults to 4210752 (vanilla's grey, `#404040`).
+	colour?: int @ 0..16777215,
+}
+
+/// Where the player's 27 inventory slots and the hotbar under them are drawn (ADR 0142 D2):
+/// the top-left of the first inventory slot's item area; the hotbar follows 58 pixels below,
+/// as vanilla lays it out.
+struct ScreenInventory {
+	/// Left edge of the first slot's item area, 0 to 256.
+	x: int @ 0..256,
+	/// Top edge of the first slot's item area, 0 to 256.
+	y: int @ 0..256,
+}
+
+/// What a slot of a screen is for (ADR 0142 D2, as amended after the spike B1000).
+enum(string) ScreenSlotRole {
+	/// A container's slot: takes anything the block takes.
+	Storage = "storage",
+	/// A machine's input slot: takes anything the block takes.
+	Input = "input",
+	/// A machine's fuel slot: takes only items with vanilla's `minecraft:cooking_fuel`.
+	Fuel = "fuel",
+	/// A machine's output slot: takes nothing; taking from it pays the stored experience.
+	Output = "output",
+}
+
+/// One slot of a screen (ADR 0142 D2): a slot of the block entity drawn at a place.
+struct ScreenSlot {
+	/// What the slot is for.
+	role: ScreenSlotRole,
+	/// The block entity's slot, 0 to 53: a container's slot in order; a machine's inputs first,
+	/// then fuel (with `power` `fuel`), then outputs.
+	index: int @ 0..53,
+	/// Left edge of the 16 by 16 item area, 0 to 256.
+	x: int @ 0..256,
+	/// Top edge of the 16 by 16 item area, 0 to 256.
+	y: int @ 0..256,
+}
+
+/// What a bar shows (ADR 0142 D2): one of a machine's four furnace values.
+enum(string) ScreenBarSource {
+	/// The cooking progress of the current recipe.
+	Progress = "progress",
+	/// The fuel left in the burning item.
+	Fuel = "fuel",
+}
+
+/// Which way a bar fills (ADR 0142 D2).
+enum(string) ScreenBarDirection {
+	/// From the left edge to the right; the default for `progress`.
+	Right = "right",
+	/// From the right edge to the left.
+	Left = "left",
+	/// From the bottom edge up; the default for `fuel`.
+	Up = "up",
+	/// From the top edge down.
+	Down = "down",
+}
+
+/// A bar of a machine's screen (ADR 0142 D2): the full picture, drawn cut by the value.
+struct ScreenBar {
+	/// The value the bar shows.
+	source: ScreenBarSource,
+	/// Left edge, 0 to 256.
+	x: int @ 0..256,
+	/// Top edge, 0 to 256.
+	y: int @ 0..256,
+	/// The full bar, a resource pack picture such as `mymod:gui/container/grinder_arrow`
+	/// (`assets/mymod/textures/gui/container/grinder_arrow.png`).
+	picture: #[id="texture"] string,
+	/// Which way it fills; defaults to `right` for `progress` and `up` for `fuel`.
+	direction?: ScreenBarDirection,
+}
+
+/// A line of text on a screen (ADR 0142 D2).
+struct ScreenLabel {
+	/// A language key (written to the language file by lowering) or plain text.
+	text: string @ 1..,
+	/// Left edge, 0 to 256.
+	x: int @ 0..256,
+	/// Top edge, 0 to 256.
+	y: int @ 0..256,
+	/// An RGB colour, 0 to 16777215; defaults to 4210752 (vanilla's grey, `#404040`).
+	colour?: int @ 0..16777215,
+}
+
+/// Fields every screen definition and screen element share (ADR 0142 D2). A screen holds slots,
+/// pictures, labels and bars only: no buttons, text fields or sliders (limit CL1).
+struct ScreenCommon {
+	/// The background's size; defaults to 176 by 166 (a chest's).
+	size?: ScreenSize,
+	/// The background, a resource pack picture such as `mymod:gui/container/crate`
+	/// (`assets/mymod/textures/gui/container/crate.png`), drawn from its top-left corner.
+	background: #[id="texture"] string,
+	/// Where the title is drawn; defaults to 8, 6 in vanilla's grey.
+	title?: ScreenTitle,
+	/// Where the player's inventory is drawn; defaults to under the slots, as vanilla lays it
+	/// out (8, 84 in a 176 by 166 screen); `false` hides it.
+	player_inventory?: (ScreenInventory | false),
+	/// The block entity's slots, 1 to 54, one place each.
+	slots: [ScreenSlot] @ 1..54,
+	/// A machine's bars, 0 to 4; none on a container.
+	bars?: [ScreenBar] @ 0..4,
+	/// Lines of text, 0 to 8.
+	labels?: [ScreenLabel] @ 0..8,
+}

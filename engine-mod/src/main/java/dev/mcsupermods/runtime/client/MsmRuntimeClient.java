@@ -1,12 +1,17 @@
 package dev.mcsupermods.runtime.client;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.blockentity.BlockEntityClient;
 import dev.mcsupermods.runtime.client.boat.BoatRenderers;
 import dev.mcsupermods.runtime.client.controls.ControlsClient;
 import dev.mcsupermods.runtime.client.dev.DevClient;
+import dev.mcsupermods.runtime.client.emitter.EmitterClient;
 import dev.mcsupermods.runtime.client.fluid.FluidClient;
 import dev.mcsupermods.runtime.client.hud.HudClient;
+import dev.mcsupermods.runtime.client.mob.MobClient;
 import dev.mcsupermods.runtime.client.particle.MsmParticleProvider;
+import dev.mcsupermods.runtime.client.portal.PortalClient;
+import dev.mcsupermods.runtime.client.screen.ScreenClient;
 import dev.mcsupermods.runtime.client.vanilla.MsmVanillaRenderer;
 import dev.mcsupermods.runtime.client.vehicle.VehicleClient;
 import dev.mcsupermods.runtime.loader.BlockType;
@@ -59,6 +64,12 @@ public final class MsmRuntimeClient implements ClientModInitializer {
         FluidClient.init();
         // Project boats (ADR 0110 D2): vanilla boat renderers over their own model layers.
         BoatRenderers.init();
+        // The client batch (ADR 0142): screens, block displays, emitters, portal overlays, mobs' hands and variants.
+        ScreenClient.init();
+        BlockEntityClient.init();
+        EmitterClient.init();
+        PortalClient.init();
+        MobClient.init();
     }
 
     /**

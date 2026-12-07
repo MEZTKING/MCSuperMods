@@ -1,0 +1,23 @@
+{
+  "category": "monster",
+  "components": {
+    "msm:animated_model": {
+      "model": "mymod:entity/golem",
+      "texture": "mymod:entity/golem"
+    },
+    "msm:particles": {
+      "emitters": [
+        {
+          "particle": "mymod:spark",
+          "rate": 1,
+          "when": "burning"
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.8,
+    "width": 0.8
+  }
+}

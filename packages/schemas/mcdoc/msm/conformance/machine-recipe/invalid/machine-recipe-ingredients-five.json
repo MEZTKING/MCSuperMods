@@ -1,0 +1,23 @@
+{
+  "ingredients": [
+    {
+      "ingredient": "minecraft:stone"
+    },
+    {
+      "ingredient": "minecraft:stone"
+    },
+    {
+      "ingredient": "minecraft:stone"
+    },
+    {
+      "ingredient": "minecraft:stone"
+    },
+    {
+      "ingredient": "minecraft:stone"
+    }
+  ],
+  "result": {
+    "id": "minecraft:stone"
+  },
+  "type": "mymod:smelter"
+}

@@ -1,0 +1,9 @@
+{
+  "ingredient": "minecraft:gravel",
+  "results": [
+    {
+      "chance": 0.5
+    }
+  ],
+  "type": "mymod:sifter"
+}

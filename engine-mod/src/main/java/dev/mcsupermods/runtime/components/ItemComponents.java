@@ -45,14 +45,26 @@ public record ItemComponents(
         Optional<WhileWorn> whileWorn,
         Map<Identifier, JsonElement> vanilla,
         ItemInventoryParser.Inventory inventory,
-        Optional<BoatParser.Boat> boat) {
+        Optional<BoatParser.Boat> boat,
+        Optional<ClientComponents.HeldParticles> heldParticles) {
 
     public static final List<String> KEYS = List.of("msm:food", "msm:tool", "msm:durability", "msm:on_use", "msm:armor",
             "msm:consumable", "msm:ranged_weapon", "msm:shield", "msm:death_protection", "msm:throwable", "msm:on_hit", "msm:on_use_on_block",
-            "msm:while_held", "msm:while_worn", "msm:components", "msm:item_inventory", "msm:bundle", "msm:boat");
+            "msm:while_held", "msm:while_worn", "msm:components", "msm:item_inventory", "msm:bundle", "msm:boat", "msm:held_particles");
     public static final ItemComponents NONE = new ItemComponents(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
             Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-            Optional.empty(), Optional.empty(), Optional.empty(), Map.of(), ItemInventoryParser.Inventory.NONE, Optional.empty());
+            Optional.empty(), Optional.empty(), Optional.empty(), Map.of(), ItemInventoryParser.Inventory.NONE, Optional.empty(),
+            Optional.empty());
+
+    /** The components before ADR 0142 D8's {@code msm:held_particles}. */
+    public ItemComponents(Optional<Food> food, Optional<Tool> tool, Optional<Durability> durability, Optional<OnUse> onUse,
+            Optional<Armor> armor, Optional<Consumable> consumable, Optional<RangedWeapon> rangedWeapon, Optional<Shield> shield,
+            Optional<DeathProtection> deathProtection, Optional<Throwable> throwable, Optional<OnHit> onHit,
+            Optional<OnUseOnBlock> onUseOnBlock, Optional<WhileHeld> whileHeld, Optional<WhileWorn> whileWorn,
+            Map<Identifier, JsonElement> vanilla, ItemInventoryParser.Inventory inventory, Optional<BoatParser.Boat> boat) {
+        this(food, tool, durability, onUse, armor, consumable, rangedWeapon, shield, deathProtection, throwable, onHit, onUseOnBlock,
+                whileHeld, whileWorn, vanilla, inventory, boat, Optional.empty());
+    }
 
     /**
      * {@code msm:components} (ADR 0044 D1): vanilla data component ids to their vanilla JSON, kept as JSON here
@@ -98,13 +110,20 @@ public record ItemComponents(
 
     public static final Codec<ItemComponents> CODEC = RecordCodecBuilder.create(i -> i.group(
             FIRST.forGetter(c -> c),
-            optional("msm:boat", BoatParser.Boat.CODEC).forGetter(ItemComponents::boat)) // ADR 0110 D1, B527
-            .apply(i, (first, boat) -> first.withBoat(boat)));
+            optional("msm:boat", BoatParser.Boat.CODEC).forGetter(ItemComponents::boat), // ADR 0110 D1, B527
+            optional("msm:held_particles", ClientComponents.HeldParticles.CODEC).forGetter(ItemComponents::heldParticles)) // ADR 0142 D8
+            .apply(i, (first, boat, held) -> first.withBoat(boat).withHeldParticles(held)));
+
+    /** These components with {@code msm:held_particles} set (ADR 0142 D8). */
+    public ItemComponents withHeldParticles(Optional<ClientComponents.HeldParticles> other) {
+        return new ItemComponents(food, tool, durability, onUse, armor, consumable, rangedWeapon, shield, deathProtection, throwable,
+                onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, inventory, boat, other);
+    }
 
     /** These components with {@code msm:boat} set (ADR 0110 D1). */
     public ItemComponents withBoat(Optional<BoatParser.Boat> other) {
         return new ItemComponents(food, tool, durability, onUse, armor, consumable, rangedWeapon, shield, deathProtection, throwable,
-                onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, inventory, other);
+                onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, inventory, other, heldParticles);
     }
 
     /**
@@ -131,7 +150,7 @@ public record ItemComponents(
     /** These components without the mutually exclusive ones (used when more than one is present). */
     public ItemComponents withoutExclusive() {
         return new ItemComponents(food, Optional.empty(), durability, onUse, Optional.empty(), consumable, Optional.empty(),
-                Optional.empty(), deathProtection, throwable, onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, inventory, boat);
+                Optional.empty(), deathProtection, throwable, onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, inventory, boat, heldParticles);
     }
 
     /**
@@ -170,19 +189,19 @@ public record ItemComponents(
         boolean dropTool = tool.isPresent() && tool.get().type() == ToolType.MACE;
         return new ItemComponents(Optional.empty(), dropTool ? Optional.empty() : tool, durability, onUse, Optional.empty(),
                 Optional.empty(), Optional.empty(), Optional.empty(), deathProtection, Optional.empty(), onHit, onUseOnBlock, whileHeld,
-                whileWorn, vanilla, inventory, boat);
+                whileWorn, vanilla, inventory, boat, heldParticles);
     }
 
     /** These components without {@code msm:while_worn} (used when there is no {@code msm:armor} to wear; ADR 0061 D1). */
     public ItemComponents withoutWhileWorn() {
         return new ItemComponents(food, tool, durability, onUse, armor, consumable, rangedWeapon, shield, deathProtection, throwable,
-                onHit, onUseOnBlock, whileHeld, Optional.empty(), vanilla, inventory, boat);
+                onHit, onUseOnBlock, whileHeld, Optional.empty(), vanilla, inventory, boat, heldParticles);
     }
 
     /** These components with other {@code msm:item_inventory} and {@code msm:bundle} components (ADR 0095). */
     public ItemComponents withInventory(ItemInventoryParser.Inventory other) {
         return new ItemComponents(food, tool, durability, onUse, armor, consumable, rangedWeapon, shield, deathProtection, throwable,
-                onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, other, boat);
+                onHit, onUseOnBlock, whileHeld, whileWorn, vanilla, other, boat, heldParticles);
     }
 
     /** Every event id a component names, with the component for messages. */
@@ -292,8 +311,17 @@ public record ItemComponents(
             Optional<Identifier> sound,
             boolean dispensable,
             Optional<OnThrownHit> onHitEntity,
-            Optional<OnThrownHit> onHitBlock) {
+            Optional<OnThrownHit> onHitBlock,
+            Optional<ClientComponents.Emitter> trail) {
         public static final float DEFAULT_SPEED = 1.5f;
+
+        /** A throwable without ADR 0142 D8's {@code trail}. */
+        public Throwable(float speed, float inaccuracy, float gravity, float damage, int chargeTicks, AfterThrow afterThrow,
+                int cooldownTicks, Optional<Identifier> sound, boolean dispensable, Optional<OnThrownHit> onHitEntity,
+                Optional<OnThrownHit> onHitBlock) {
+            this(speed, inaccuracy, gravity, damage, chargeTicks, afterThrow, cooldownTicks, sound, dispensable, onHitEntity, onHitBlock,
+                    Optional.empty());
+        }
         public static final float DEFAULT_GRAVITY = 0.03f;
 
         public static final Codec<Throwable> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -307,7 +335,8 @@ public record ItemComponents(
                 optional("sound", ID).forGetter(Throwable::sound),
                 optional("dispensable", Codec.BOOL, true).forGetter(Throwable::dispensable),
                 optional("on_hit_entity", OnThrownHit.CODEC).forGetter(Throwable::onHitEntity),
-                optional("on_hit_block", OnThrownHit.CODEC).forGetter(Throwable::onHitBlock)).apply(i, Throwable::new));
+                optional("on_hit_block", OnThrownHit.CODEC).forGetter(Throwable::onHitBlock),
+                optional("trail", ClientComponents.Emitter.CODEC).forGetter(Throwable::trail)).apply(i, Throwable::new));
     }
 
     /** Whether the item is damageable, which forces a stack size of 1. */

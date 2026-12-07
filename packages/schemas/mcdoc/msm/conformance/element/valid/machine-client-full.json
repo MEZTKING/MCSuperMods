@@ -1,0 +1,71 @@
+{
+  "components": {
+    "msm:display": {
+      "model": {
+        "animations": "mymod:grinder",
+        "geometry": "mymod:grinder",
+        "play": {
+          "idle": "animation.grinder.idle",
+          "lit": "animation.grinder.work",
+          "open": "animation.grinder.open",
+          "powered": "animation.grinder.spin"
+        },
+        "texture": "mymod:block/grinder"
+      }
+    },
+    "msm:machine": {
+      "screen": "mymod:grinder",
+      "slots": {
+        "inputs": 2,
+        "outputs": 2
+      }
+    }
+  },
+  "format": 1,
+  "recipes": [
+    {
+      "ingredients": [
+        {
+          "count": 2,
+          "ingredient": "minecraft:iron_ore"
+        },
+        {
+          "ingredient": "#minecraft:coals"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:iron_ingot"
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 2,
+            "id": "minecraft:gravel"
+          }
+        }
+      ]
+    },
+    {
+      "ingredient": "minecraft:cobblestone",
+      "result": "minecraft:gravel"
+    },
+    {
+      "ingredient": "minecraft:gravel",
+      "results": [
+        {
+          "item": "minecraft:flint"
+        }
+      ]
+    },
+    {
+      "ingredients": [
+        {
+          "ingredient": "minecraft:sand"
+        }
+      ],
+      "result": "minecraft:glass"
+    }
+  ],
+  "type": "horizontal"
+}

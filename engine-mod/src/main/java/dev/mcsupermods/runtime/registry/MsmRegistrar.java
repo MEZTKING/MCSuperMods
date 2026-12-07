@@ -15,9 +15,11 @@ import dev.mcsupermods.runtime.loader.EffectDefinition;
 import dev.mcsupermods.runtime.loader.ItemDefinition;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.MsmRarity;
+import dev.mcsupermods.runtime.loader.NotYetApplied;
 import dev.mcsupermods.runtime.loader.ParseResult;
 import dev.mcsupermods.runtime.loader.PotionDefinition;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.loader.ScreenDefinition;
 import dev.mcsupermods.runtime.loader.types.PlantFields;
 import dev.mcsupermods.runtime.registry.boat.MsmBoats;
 import dev.mcsupermods.runtime.registry.container.BlockEntityHooks;
@@ -235,11 +237,31 @@ public final class MsmRegistrar {
         MsmRuntime.LOGGER.info("[{}] registered {} biome addition(s) and {} loot addition(s)", MsmRuntime.MOD_ID, biomeAdditions.size(),
                 lootAdditions.size());
         checkPortalActions(errors);
+        // Screens (ADR 0142 D2): parsed and kept for the menus of B1003 and B1004; nothing opens one yet.
+        Map<Identifier, ScreenDefinition> screens = ScreenDefinition.parseAll(scanned.definitions(), errors, warnings);
+        ScreenDefinition.remember(screens);
+        MsmRuntime.LOGGER.info("[{}] registered {} screen(s)", MsmRuntime.MOD_ID, screens.size());
+        logNotYetApplied(scanned.definitions());
         return new LoadReport(scanned.filesRead(), scanned.definitions(), List.copyOf(blocks), List.copyOf(items),
                 List.copyOf(entities), List.copyOf(effects), List.copyOf(potions), sounds, particles, biomeAdditions, lootAdditions, List.copyOf(errors), List.copyOf(warnings))
                 .withCreativeTabs(scanned.creativeTabs(), List.of(), List.of()) // registered before this pass (MsmCreativeTabs.register)
                 .withFluids(fluids, List.of(), List.of())
-                .withProfessions(professions, List.of(), List.of());
+                .withProfessions(professions, List.of(), List.of())
+                .withScreens(List.copyOf(screens.keySet()), List.of(), List.of());
+    }
+
+    /**
+     * One debug line per definition that uses a field of the client batch (ADR 0142) the runtime decodes but does not
+     * apply yet ({@link NotYetApplied}).
+     */
+    private static void logNotYetApplied(List<RawDefinition> definitions) {
+        for (RawDefinition raw : definitions) {
+            List<String> fields = NotYetApplied.fields(raw.kind(), raw.json());
+            if (!fields.isEmpty()) {
+                MsmRuntime.LOGGER.debug("[{}] {}: {} decoded but not applied yet by this runtime", MsmRuntime.MOD_ID, raw.describe(),
+                        String.join(", ", fields));
+            }
+        }
     }
 
     /**

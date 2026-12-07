@@ -1,0 +1,17 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "chest",
+      "rows": 1
+    },
+    "msm:display": {
+      "items": [
+        {
+          "slot": 0
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "type": "block"
+}

@@ -1,0 +1,25 @@
+{
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": "minecraft:iron_ore"
+    },
+    {
+      "ingredient": "#minecraft:coals"
+    },
+    {
+      "count": 64,
+      "ingredient": ["minecraft:sand", "minecraft:red_sand"]
+    },
+    {
+      "count": 1,
+      "ingredient": "minecraft:flint"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "minecraft:iron_ingot"
+  },
+  "time": 200,
+  "type": "mymod:smelter"
+}

@@ -303,6 +303,10 @@
     "code": "schema.type-mismatch",
     "path": "/display_name"
   },
+  "entity-client-hands-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:animated_model/hands/tail"
+  },
   "entity-display-name-number.json": {
     "code": "schema.type-mismatch",
     "path": "/display_name"
@@ -383,6 +387,10 @@
     "code": "schema.type-mismatch",
     "path": "/bucket_display_name"
   },
+  "fluid-client-fog-no-colour.json": {
+    "code": "schema.missing-field",
+    "path": "/fog/colour"
+  },
   "fluid-format-2.json": {
     "code": "schema.invalid-literal",
     "path": "/format"
@@ -442,6 +450,14 @@
   "loot-addition-empty-pools.json": {
     "code": "schema.invalid-length",
     "path": "/pools"
+  },
+  "machine-client-inputs-5.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:machine/slots/inputs"
+  },
+  "machine-client-recipe-chance.json": {
+    "code": "schema.out-of-range",
+    "path": "/recipes/0/results/0/chance"
   },
   "machine-recipe-count-0.json": {
     "code": "schema.out-of-range",
@@ -542,6 +558,14 @@
   "profession-textures-witch.json": {
     "code": "schema.unknown-field",
     "path": "/textures/witch"
+  },
+  "screen-format-2.json": {
+    "code": "schema.invalid-literal",
+    "path": "/format"
+  },
+  "screen-missing-background.json": {
+    "code": "schema.missing-field",
+    "path": "/background"
   },
   "shoulder-2-sides-both.json": {
     "code": "schema.invalid-enum",

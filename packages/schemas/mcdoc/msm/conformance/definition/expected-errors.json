@@ -1,4 +1,28 @@
 {
+  "action-client-animation-at.json": {
+    "code": "schema.invalid-enum",
+    "path": "/events/mymod:go/actions/0/at"
+  },
+  "action-client-animation-missing.json": {
+    "code": "schema.missing-field",
+    "path": "/events/mymod:go/actions/0/animation"
+  },
+  "action-client-entity-variant-number.json": {
+    "code": "schema.type-mismatch",
+    "path": "/events/mymod:go/actions/0/variant"
+  },
+  "action-client-item-animation-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/events/mymod:go/actions/0/animation"
+  },
+  "action-client-variant-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/events/mymod:go/actions/0/variant"
+  },
+  "action-client-variant-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/events/mymod:go/actions/0/texture"
+  },
   "action-dialog-dialog-number.json": {
     "code": "schema.type-mismatch",
     "path": "/events/mymod:go/actions/0/dialog"
@@ -162,6 +186,58 @@
   "block-action-missing-type.json": {
     "code": "schema.missing-field",
     "path": "/events/mymod:x/actions/0/type"
+  },
+  "block-client-display-how.json": {
+    "code": "schema.invalid-enum",
+    "path": "/components/msm:display/items/0/how"
+  },
+  "block-client-display-model-no-geometry.json": {
+    "code": "schema.missing-field",
+    "path": "/components/msm:display/model/geometry"
+  },
+  "block-client-display-model-no-texture.json": {
+    "code": "schema.missing-field",
+    "path": "/components/msm:display/model/texture"
+  },
+  "block-client-display-no-offset.json": {
+    "code": "schema.missing-field",
+    "path": "/components/msm:display/items/0/offset"
+  },
+  "block-client-display-offset-two.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:display/items/0/offset"
+  },
+  "block-client-display-play-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:display/model/play/idle"
+  },
+  "block-client-display-play-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:display/model/play/closed"
+  },
+  "block-client-display-rotation.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:display/items/0/rotation"
+  },
+  "block-client-display-scale.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:display/items/0/scale"
+  },
+  "block-client-display-slot-54.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:display/items/0/slot"
+  },
+  "block-client-display-spin.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:display/items/0/spin"
+  },
+  "block-client-display-ten-items.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:display/items"
+  },
+  "block-client-display-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:display/text"
   },
   "block-damage-negative.json": {
     "code": "schema.out-of-range",
@@ -775,6 +851,14 @@
     "code": "schema.out-of-range",
     "path": "/permission"
   },
+  "container-client-screen-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:container/screen"
+  },
+  "container-client-screen-number.json": {
+    "code": "schema.type-mismatch",
+    "path": "/components/msm:container/screen"
+  },
   "container-close-sound-number.json": {
     "code": "schema.type-mismatch",
     "path": "/components/msm:container/close_sound"
@@ -946,6 +1030,78 @@
   "entity-bad-placement.json": {
     "code": "schema.invalid-enum",
     "path": "/spawn/placement"
+  },
+  "entity-client-hand-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:animated_model/hands/right"
+  },
+  "entity-client-hands-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:animated_model/hands/head"
+  },
+  "entity-client-held-count.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:held_items/off_hand/count"
+  },
+  "entity-client-held-drop-chance.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:held_items/drop_chance"
+  },
+  "entity-client-held-no-id.json": {
+    "code": "schema.missing-field",
+    "path": "/components/msm:held_items/main_hand/id"
+  },
+  "entity-client-held-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:held_items/head"
+  },
+  "entity-client-particles-bone-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:particles/bone"
+  },
+  "entity-client-particles-five.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:particles/emitters"
+  },
+  "entity-client-particles-motion.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:particles/emitters/0/motion"
+  },
+  "entity-client-particles-no-particle.json": {
+    "code": "schema.missing-field",
+    "path": "/components/msm:particles/emitters/0/particle"
+  },
+  "entity-client-particles-no-rate.json": {
+    "code": "schema.missing-field",
+    "path": "/components/msm:particles/emitters/0/rate"
+  },
+  "entity-client-particles-none.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:particles/emitters"
+  },
+  "entity-client-particles-rate.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:particles/emitters/0/rate"
+  },
+  "entity-client-particles-when.json": {
+    "code": "schema.invalid-enum",
+    "path": "/components/msm:particles/emitters/0/when"
+  },
+  "entity-client-variant-animations-number.json": {
+    "code": "schema.type-mismatch",
+    "path": "/components/msm:variants/variants/0/animations"
+  },
+  "entity-client-variant-geometry-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:variants/variants/0/geometry"
+  },
+  "entity-client-variant-scale-low.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:variants/variants/0/scale"
+  },
+  "entity-client-variant-scale.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:variants/variants/0/scale"
   },
   "entity-flee-missing-from.json": {
     "code": "schema.missing-field",
@@ -1339,6 +1495,26 @@
     "code": "schema.invalid-enum",
     "path": "/behaves_like"
   },
+  "fluid-client-fog-colour-high.json": {
+    "code": "schema.out-of-range",
+    "path": "/fog/colour"
+  },
+  "fluid-client-fog-end-negative.json": {
+    "code": "schema.out-of-range",
+    "path": "/fog/end"
+  },
+  "fluid-client-fog-no-colour.json": {
+    "code": "schema.missing-field",
+    "path": "/fog/colour"
+  },
+  "fluid-client-fog-string.json": {
+    "code": "schema.type-mismatch",
+    "path": "/fog"
+  },
+  "fluid-client-fog-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/fog/density"
+  },
   "fluid-display-name.json": {
     "code": "schema.unknown-field",
     "path": "/display_name"
@@ -1587,6 +1763,34 @@
     "code": "schema.type-mismatch",
     "path": "/components/msm:boat/wood_texture"
   },
+  "item-client-held-hand.json": {
+    "code": "schema.invalid-enum",
+    "path": "/components/msm:held_particles/hand"
+  },
+  "item-client-held-offset.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:held_particles/emitters/0/offset"
+  },
+  "item-client-held-rate-low.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:held_particles/emitters/0/rate"
+  },
+  "item-client-held-three.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:held_particles/emitters"
+  },
+  "item-client-trail-rate.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:throwable/trail/rate"
+  },
+  "item-client-trail-spread.json": {
+    "code": "schema.type-mismatch",
+    "path": "/components/msm:throwable/trail/spread"
+  },
+  "item-client-trail-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:throwable/trail/colour"
+  },
   "item-components-not-object.json": {
     "code": "schema.type-mismatch",
     "path": "/components/msm:components"
@@ -1831,6 +2035,26 @@
     "code": "schema.unknown-field",
     "path": "/replace"
   },
+  "machine-client-inputs-5.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:machine/slots/inputs"
+  },
+  "machine-client-outputs-0.json": {
+    "code": "schema.out-of-range",
+    "path": "/components/msm:machine/slots/outputs"
+  },
+  "machine-client-screen-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/components/msm:machine/screen"
+  },
+  "machine-client-slots-number.json": {
+    "code": "schema.type-mismatch",
+    "path": "/components/msm:machine/slots"
+  },
+  "machine-client-slots-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/components/msm:machine/slots/fuel"
+  },
   "machine-comparator-signal.json": {
     "code": "schema.invalid-enum",
     "path": "/components/msm:machine/comparator"
@@ -1897,7 +2121,7 @@
   },
   "machine-unknown-key.json": {
     "code": "schema.unknown-field",
-    "path": "/components/msm:machine/slots"
+    "path": "/components/msm:machine/rows"
   },
   "particle-alpha-2.json": {
     "code": "schema.out-of-range",
@@ -2015,6 +2239,22 @@
     "code": "schema.invalid-enum",
     "path": "/travel/arrival"
   },
+  "portal-client-overlay-picture.json": {
+    "code": "schema.type-mismatch",
+    "path": "/travel/overlay/picture"
+  },
+  "portal-client-overlay-tint.json": {
+    "code": "schema.out-of-range",
+    "path": "/travel/overlay/tint"
+  },
+  "portal-client-overlay-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/travel/overlay/strength"
+  },
+  "portal-client-overlay-wobble.json": {
+    "code": "schema.type-mismatch",
+    "path": "/travel/overlay/wobble"
+  },
   "portal-color-16777216.json": {
     "code": "schema.out-of-range",
     "path": "/particles/color"
@@ -2096,7 +2336,7 @@
     "path": "/on_travel"
   },
   "portal-overlay-string.json": {
-    "code": "schema.type-mismatch",
+    "code": "schema.no-union-match",
     "path": "/travel/overlay"
   },
   "portal-particle-type-number.json": {
@@ -2222,6 +2462,86 @@
   "profession-textures.json": {
     "code": "schema.unknown-field",
     "path": "/textures"
+  },
+  "screen-background-number.json": {
+    "code": "schema.type-mismatch",
+    "path": "/background"
+  },
+  "screen-bar-direction.json": {
+    "code": "schema.invalid-enum",
+    "path": "/bars/0/direction"
+  },
+  "screen-bar-no-picture.json": {
+    "code": "schema.missing-field",
+    "path": "/bars/0/picture"
+  },
+  "screen-bar-source.json": {
+    "code": "schema.invalid-enum",
+    "path": "/bars/0/source"
+  },
+  "screen-empty-slots.json": {
+    "code": "schema.invalid-length",
+    "path": "/slots"
+  },
+  "screen-five-bars.json": {
+    "code": "schema.invalid-length",
+    "path": "/bars"
+  },
+  "screen-format-2.json": {
+    "code": "schema.invalid-literal",
+    "path": "/format"
+  },
+  "screen-height-257.json": {
+    "code": "schema.out-of-range",
+    "path": "/size/height"
+  },
+  "screen-inventory-true.json": {
+    "code": "schema.no-union-match",
+    "path": "/player_inventory"
+  },
+  "screen-label-empty.json": {
+    "code": "schema.invalid-length",
+    "path": "/labels/0/text"
+  },
+  "screen-missing-background.json": {
+    "code": "schema.missing-field",
+    "path": "/background"
+  },
+  "screen-missing-slots.json": {
+    "code": "schema.missing-field",
+    "path": "/slots"
+  },
+  "screen-nine-labels.json": {
+    "code": "schema.invalid-length",
+    "path": "/labels"
+  },
+  "screen-slot-index-54.json": {
+    "code": "schema.out-of-range",
+    "path": "/slots/0/index"
+  },
+  "screen-slot-role.json": {
+    "code": "schema.invalid-enum",
+    "path": "/slots/0/role"
+  },
+  "screen-slot-unknown.json": {
+    "code": "schema.unknown-field",
+    "path": "/slots/0/tooltip"
+  },
+  "screen-slot-x-257.json": {
+    "code": "schema.out-of-range",
+    "path": "/slots/0/x"
+  },
+  "screen-title-colour.json": {
+    "code": "schema.out-of-range",
+    "path": "/title/colour"
+  },
+  "screen-unknown-key.json": {
+    "code": "schema.unknown-field",
+    "path": "/buttons"
+  },
+  "screen-width-63.json": {
+    "code": "schema.out-of-range",
+    "path": "/size/width"
   },
   "shoulder-2-sides-both.json": {
     "code": "schema.invalid-enum",

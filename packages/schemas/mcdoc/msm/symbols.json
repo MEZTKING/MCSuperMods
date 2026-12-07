@@ -185,6 +185,16 @@
           "desc": "Opens a vanilla or project dialog for the player or the other entity of the event (ADR 0111 D4).",
           "identifier": "OpenDialog",
           "value": "open_dialog"
+        },
+        {
+          "desc": "Changes the event's mob to one of its `msm:variants` (ADR 0142 D12).",
+          "identifier": "SetVariant",
+          "value": "set_variant"
+        },
+        {
+          "desc": "Plays an animation of the event block's `msm:display` model once (ADR 0142 D12).",
+          "identifier": "PlayBlockAnimation",
+          "value": "play_block_animation"
         }
       ]
     },
@@ -248,6 +258,17 @@
         }
       ],
       "kind": "struct"
+    },
+    "::msm::action::BlockAnimationAt": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The event block.",
+          "identifier": "Self",
+          "value": "self"
+        }
+      ]
     },
     "::msm::action::Damage": {
       "fields": [
@@ -676,6 +697,33 @@
       ],
       "kind": "struct"
     },
+    "::msm::action::PlayBlockAnimation": {
+      "fields": [
+        {
+          "desc": "An animation name in the display model's `animations`.",
+          "key": "animation",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Defaults to `self`.",
+          "key": "at",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::action::BlockAnimationAt"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::action::PlaySound": {
       "fields": [
         {
@@ -831,6 +879,24 @@
                 }
               }
             ]
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::action::SetVariant": {
+      "fields": [
+        {
+          "desc": "A variant `id` of the mob's `msm:variants`; absent picks one at random by weight.",
+          "key": "variant",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
           }
         }
       ],
@@ -2604,6 +2670,16 @@
           "type": {
             "kind": "string"
           }
+        },
+        {
+          "desc": "The hand bones (ADR 0142 D6): with a bone, both renderers draw the mob's main-hand and\noff-hand items at it.",
+          "key": "hands",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::HandBones"
+          }
         }
       ],
       "kind": "struct"
@@ -3771,6 +3847,16 @@
           "type": {
             "kind": "reference",
             "path": "::msm::definition::Waxable"
+          }
+        },
+        {
+          "desc": "What the block shows on itself (ADR 0142 D4): items of its slots and an animated model.",
+          "key": "msm:display",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::Display"
           }
         }
       ],
@@ -5914,6 +6000,19 @@
           "type": {
             "kind": "string"
           }
+        },
+        {
+          "desc": "An `msm:screen` id (ADR 0142 D2): the block opens the runtime's own menu with that\nscreen's layout, background, labels and bars instead of the vanilla screen of `layout`.\nAbsent: the vanilla screen, as before. Not with the `none` layout (the validators check\nit).",
+          "key": "screen",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
         }
       ],
       "kind": "struct"
@@ -6252,6 +6351,266 @@
             "valueRange": {
               "kind": 0,
               "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::Display": {
+      "fields": [
+        {
+          "desc": "Items of the block's slots, 1 to 9.",
+          "key": "items",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::definition::DisplayItem"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 9,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "An animated model.",
+          "key": "model",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::DisplayModel"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::DisplayHow": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "As an item in an item frame (vanilla's fixed item view); the default.",
+          "identifier": "Item",
+          "value": "item"
+        },
+        {
+          "desc": "A block item as its block, sitting on the place.",
+          "identifier": "Block",
+          "value": "block"
+        },
+        {
+          "desc": "Flat, as a picture lying on the place.",
+          "identifier": "Flat",
+          "value": "flat"
+        }
+      ]
+    },
+    "::msm::definition::DisplayItem": {
+      "fields": [
+        {
+          "desc": "The slot, 0 to 53, of the block's `msm:container` or `msm:machine`.",
+          "key": "slot",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 53,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "`[x, y, z]` in blocks from the block's corner, such as `[0.5, 1.1, 0.5]` above its top.",
+          "key": "offset",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "float"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "`[x, y, z]` rotation in degrees; defaults to `[0, 0, 0]`.",
+          "key": "rotation",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "float"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "Size, 0.05 to 2; defaults to 0.5.",
+          "key": "scale",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 2,
+              "min": 0.05
+            }
+          }
+        },
+        {
+          "desc": "Turns per second about the vertical axis, -20 to 20; defaults to 0 (still).",
+          "key": "spin",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 20,
+              "min": -20
+            }
+          }
+        },
+        {
+          "desc": "How the item is drawn; defaults to `item`.",
+          "key": "how",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::DisplayHow"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::DisplayModel": {
+      "fields": [
+        {
+          "desc": "The geometry: an `msm:geo_model` element id, read from\n`assets/<ns>/geckolib/models/<path>.geo.json`.",
+          "key": "geometry",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The texture; `ns:block/x` is `assets/ns/textures/block/x.png`.",
+          "key": "texture",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "texture"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "An `msm:animation` element id.",
+          "key": "animations",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The animation each state plays.",
+          "key": "play",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::DisplayPlay"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::DisplayPlay": {
+      "fields": [
+        {
+          "desc": "Looped always, under the others.",
+          "key": "idle",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Played while the block's `open` state is true (a container with a player in it).",
+          "key": "open",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Played while the block's `lit` state is true (a working machine).",
+          "key": "lit",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Played while the block's `powered` state is true.",
+          "key": "powered",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
             }
           }
         }
@@ -6660,6 +7019,130 @@
       ],
       "kind": "struct"
     },
+    "::msm::definition::Emitter": {
+      "fields": [
+        {
+          "desc": "A particle type without options (vanilla or a project particle), or a vanilla particle\noptions object (ADR 0080 D5).",
+          "key": "particle",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::action::ParticleSpec"
+          }
+        },
+        {
+          "desc": "Particles a tick, 0.05 to 20 (0.05 is one a second).",
+          "key": "rate",
+          "kind": "pair",
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 20,
+              "min": 0.05
+            }
+          }
+        },
+        {
+          "desc": "`[x, y, z]` in blocks from the anchor; defaults to `[0, 0, 0]`.",
+          "key": "offset",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "float"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "`[x, y, z]` random box in blocks around the anchor; defaults to `[0, 0, 0]`.",
+          "key": "spread",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "float"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "`[x, y, z]` starting velocity in blocks per tick; defaults to `[0, 0, 0]`.",
+          "key": "motion",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "float"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 3,
+              "min": 3
+            }
+          }
+        },
+        {
+          "desc": "On a mob, when it spawns; defaults to `always`. Emitters on items and thrown items always\nspawn and ignore it.",
+          "key": "when",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::EmitterWhen"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::EmitterWhen": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "Always; the default.",
+          "identifier": "Always",
+          "value": "always"
+        },
+        {
+          "desc": "While the mob moves.",
+          "identifier": "Moving",
+          "value": "moving"
+        },
+        {
+          "desc": "While the mob stands still.",
+          "identifier": "Still",
+          "value": "still"
+        },
+        {
+          "desc": "While the mob has a target.",
+          "identifier": "Angry",
+          "value": "angry"
+        },
+        {
+          "desc": "While the mob is in water.",
+          "identifier": "InWater",
+          "value": "in_water"
+        },
+        {
+          "desc": "While the mob is on fire.",
+          "identifier": "Burning",
+          "value": "burning"
+        }
+      ]
+    },
     "::msm::definition::Entity": {
       "fields": [
         {
@@ -6909,6 +7392,26 @@
             "kind": "reference",
             "path": "::msm::definition::Bucketable"
           }
+        },
+        {
+          "desc": "Items in the mob's hands at spawn (ADR 0142 D6).",
+          "key": "msm:held_items",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::HeldItems"
+          }
+        },
+        {
+          "desc": "Particles the mob gives off (ADR 0142 D8).",
+          "key": "msm:particles",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::EntityParticles"
+          }
         }
       ],
       "kind": "struct"
@@ -7063,6 +7566,41 @@
           "type": {
             "kind": "reference",
             "path": "::msm::action::Event"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::EntityParticles": {
+      "fields": [
+        {
+          "desc": "One to four emitters.",
+          "key": "emitters",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::definition::Emitter"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "A bone of the model the emitters are anchored to (the runtime's own renderer); absent, or\nwith GeckoLib, the body centre.",
+          "key": "bone",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
           }
         }
       ],
@@ -7297,6 +7835,46 @@
               "kind": "string"
             },
             "kind": "list"
+          }
+        },
+        {
+          "desc": "A geometry of its own (ADR 0142 D7): an `msm:geo_model` element id; absent uses the\nmob's `msm:animated_model.model`.",
+          "key": "geometry",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "An animation set of its own (ADR 0142 D7): an `msm:animation` element id; absent uses the\nmob's.",
+          "key": "animations",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Size, 0.25 to 4, applied through the `minecraft:scale` attribute when the variant is\npicked, so the hitbox, eye height and riders follow (ADR 0142 D7); defaults to 1.",
+          "key": "scale",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 0.25
+            }
           }
         }
       ],
@@ -7683,6 +8261,16 @@
           }
         },
         {
+          "desc": "The fog the player sees with the camera inside the fluid (ADR 0142 D5); absent means\nwater's or lava's by `behaves_like`.",
+          "key": "fog",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::FluidFog"
+          }
+        },
+        {
           "desc": "Events that `on_entity_inside` and `bottle.on_drink` refer to, by id.",
           "key": "events",
           "kind": "pair",
@@ -7772,6 +8360,46 @@
           "optional": true,
           "type": {
             "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::FluidFog": {
+      "fields": [
+        {
+          "desc": "An RGB colour, 0 to 16777215.",
+          "key": "colour",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 16777215,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Where the fog starts, in blocks from the camera; defaults to water's or lava's by\n`behaves_like`.",
+          "key": "start",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float"
+          }
+        },
+        {
+          "desc": "Where the fog is full, in blocks from the camera, 0 or more; defaults to water's or\nlava's by `behaves_like`.",
+          "key": "end",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "min": 0
+            }
           }
         }
       ],
@@ -8376,6 +9004,37 @@
         }
       ]
     },
+    "::msm::definition::HandBones": {
+      "fields": [
+        {
+          "desc": "The right hand's bone, where the main-hand item is drawn.",
+          "key": "right",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The left hand's bone, where the off-hand item is drawn.",
+          "key": "left",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::definition::Health": {
       "fields": [
         {
@@ -8432,6 +9091,77 @@
           "value": "either"
         }
       ]
+    },
+    "::msm::definition::HeldItems": {
+      "fields": [
+        {
+          "desc": "The main-hand item.",
+          "key": "main_hand",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::ItemStackTemplate"
+          }
+        },
+        {
+          "desc": "The off-hand item.",
+          "key": "off_hand",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::ItemStackTemplate"
+          }
+        },
+        {
+          "desc": "The chance, 0 to 1, that each item drops when the mob dies; defaults to vanilla's 0.085.",
+          "key": "drop_chance",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 1,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::HeldParticles": {
+      "fields": [
+        {
+          "desc": "One or two emitters.",
+          "key": "emitters",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::definition::Emitter"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 2,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "The hand the item must be in; defaults to `either`.",
+          "key": "hand",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::HeldHand"
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::definition::HolderLayoutFields": {
       "fields": [
@@ -8789,6 +9519,16 @@
           "type": {
             "kind": "reference",
             "path": "::msm::definition::Boat"
+          }
+        },
+        {
+          "desc": "Particles at the hand of whoever holds the item (ADR 0142 D8).",
+          "key": "msm:held_particles",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::HeldParticles"
           }
         }
       ],
@@ -9296,6 +10036,29 @@
           "type": {
             "kind": "string"
           }
+        },
+        {
+          "desc": "An `msm:screen` id (ADR 0142 D2): the machine opens the runtime's own menu with that\nscreen's layout, background, labels and bars instead of `menu`. Absent: the vanilla\nscreen, as before.",
+          "key": "screen",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Inputs and outputs (ADR 0142 D3); defaults to one of each, the furnace's.",
+          "key": "slots",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::MachineSlots"
+          }
         }
       ],
       "kind": "struct"
@@ -9359,6 +10122,39 @@
           "value": "always"
         }
       ]
+    },
+    "::msm::definition::MachineSlots": {
+      "fields": [
+        {
+          "desc": "Input slots, 1 to 4; defaults to 1. A recipe's `ingredients` are matched shapeless over\nthem; hoppers fill them from the top in order.",
+          "key": "inputs",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Output slots, 1 to 4; defaults to 1. A recipe's first result goes into the first output\nthat holds it; a byproduct that does not fit is lost.",
+          "key": "outputs",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
     },
     "::msm::definition::MeleeAttackGoal": {
       "fields": [
@@ -10810,6 +11606,76 @@
       ],
       "kind": "struct"
     },
+    "::msm::definition::PortalOverlay": {
+      "fields": [
+        {
+          "desc": "The picture drawn over the screen, such as `mymod:misc/swirl`\n(`assets/mymod/textures/misc/swirl.png`); absent draws only `tint`.",
+          "key": "picture",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "texture"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "An RGB colour, 0 to 16777215, multiplied over the picture (or drawn plain without one);\nabsent means none.",
+          "key": "tint",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 16777215,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "The sound played to the player on entering; absent plays none.",
+          "key": "sound",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "sound_event"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Whether the screen wobbles as in vanilla's portal; defaults to false.",
+          "key": "wobble",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::definition::PortalParticles": {
       "fields": [
         {
@@ -10999,12 +11865,21 @@
           }
         },
         {
-          "desc": "Whether standing in the portal shows vanilla's portal wobble and overlay and plays its\nentry sound; defaults to true. These are the Nether portal's (limit P2 of ADR 0077).",
+          "desc": "Whether standing in the portal shows vanilla's portal wobble and overlay and plays its\nentry sound; defaults to true. These are the Nether portal's (limit P2 of ADR 0077). An\nobject shows the portal's own overlay instead (ADR 0142 D9); `false` shows none.",
           "key": "overlay",
           "kind": "pair",
           "optional": true,
           "type": {
-            "kind": "boolean"
+            "kind": "union",
+            "members": [
+              {
+                "kind": "boolean"
+              },
+              {
+                "kind": "reference",
+                "path": "::msm::definition::PortalOverlay"
+              }
+            ]
           }
         }
       ],
@@ -11846,6 +12721,30 @@
               }
             ],
             "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::definition::Screen": {
+      "fields": [
+        {
+          "desc": "Definition format; this is version 1.",
+          "key": "format",
+          "kind": "pair",
+          "type": {
+            "kind": "literal",
+            "value": {
+              "kind": "int",
+              "value": 1
+            }
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenCommon"
           }
         }
       ],
@@ -13230,6 +14129,16 @@
           "type": {
             "kind": "reference",
             "path": "::msm::definition::OnThrownHit"
+          }
+        },
+        {
+          "desc": "Particles left behind the thrown item in flight (ADR 0142 D8), spawned on the client.",
+          "key": "trail",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::Emitter"
           }
         }
       ],
@@ -14914,6 +15823,16 @@
           "optional": true,
           "type": {
             "kind": "string"
+          }
+        },
+        {
+          "desc": "The hand bones (ADR 0142 D6): with a bone, both renderers draw the mob's main-hand and\noff-hand items at it.",
+          "key": "hands",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::definition::HandBones"
           }
         }
       ],
@@ -17737,6 +18656,115 @@
       "kind": "struct"
     },
     "::msm::element::MachineRecipeEntry": {
+      "kind": "union",
+      "members": [
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryOneInput"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryOneResult"
+              }
+            }
+          ],
+          "kind": "struct"
+        },
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryOneInput"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryManyResults"
+              }
+            }
+          ],
+          "kind": "struct"
+        },
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryManyInputs"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryOneResult"
+              }
+            }
+          ],
+          "kind": "struct"
+        },
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryManyInputs"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::element::MachineRecipeEntryManyResults"
+              }
+            }
+          ],
+          "kind": "struct"
+        }
+      ]
+    },
+    "::msm::element::MachineRecipeEntryCommon": {
       "fields": [
         {
           "desc": "The recipe file name; defaults to the result's path, with `_2`, `_3` added on a clash.",
@@ -17745,38 +18773,6 @@
           "optional": true,
           "type": {
             "kind": "string"
-          }
-        },
-        {
-          "desc": "What the input slot must hold: an item id, an item tag (`#`-prefixed) or a list of item\nids.",
-          "key": "ingredient",
-          "kind": "pair",
-          "type": {
-            "kind": "reference",
-            "path": "::msm::recipe::Ingredient"
-          }
-        },
-        {
-          "desc": "Inputs used per output, 1 to 64; defaults to 1.",
-          "key": "count",
-          "kind": "pair",
-          "optional": true,
-          "type": {
-            "kind": "int",
-            "valueRange": {
-              "kind": 0,
-              "max": 64,
-              "min": 1
-            }
-          }
-        },
-        {
-          "desc": "The output.",
-          "key": "result",
-          "kind": "pair",
-          "type": {
-            "kind": "reference",
-            "path": "::msm::element::MachineRecipeResult"
           }
         },
         {
@@ -17804,6 +18800,252 @@
               "kind": 0,
               "min": 0
             }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryFull": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryManyInputs"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryManyResults"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryInput": {
+      "fields": [
+        {
+          "desc": "What an input slot must hold: an item id, an item tag (`#`-prefixed) or a list of item\nids.",
+          "key": "ingredient",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::Ingredient"
+          }
+        },
+        {
+          "desc": "How many are used per output, 1 to 64; defaults to 1.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryManyInputs": {
+      "fields": [
+        {
+          "desc": "One to four ingredients.",
+          "key": "ingredients",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::element::MachineRecipeEntryInput"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryManyInputsOneResult": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryManyInputs"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryOneResult"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryManyResults": {
+      "fields": [
+        {
+          "desc": "One to four results.",
+          "key": "results",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::element::MachineRecipeEntryOutput"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryOneInput": {
+      "fields": [
+        {
+          "desc": "What the input slot must hold: an item id, an item tag (`#`-prefixed) or a list of item\nids.",
+          "key": "ingredient",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::Ingredient"
+          }
+        },
+        {
+          "desc": "Inputs used per output, 1 to 64; defaults to 1.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryOneResult": {
+      "fields": [
+        {
+          "desc": "The output.",
+          "key": "result",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeResult"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntryOutput": {
+      "fields": [
+        {
+          "desc": "The output: an item id (one item) or a stack.",
+          "key": "item",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeResult"
+          }
+        },
+        {
+          "desc": "The chance, 0 to 1, that it is made each time; defaults to 1.",
+          "key": "chance",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 1,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntrySimple": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryOneInput"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryOneResult"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::MachineRecipeEntrySimpleResults": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryOneInput"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::element::MachineRecipeEntryManyResults"
           }
         }
       ],
@@ -18578,6 +19820,31 @@
               }
             ],
             "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::element::Screen": {
+      "fields": [
+        {
+          "desc": "Definition format; lowering writes 1.",
+          "key": "format",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "literal",
+            "value": {
+              "kind": "int",
+              "value": 1
+            }
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenCommon"
           }
         }
       ],
@@ -27779,6 +29046,115 @@
       "kind": "struct"
     },
     "::msm::recipe::MachineRecipe": {
+      "kind": "union",
+      "members": [
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeOneInput"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeOneResult"
+              }
+            }
+          ],
+          "kind": "struct"
+        },
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeOneInput"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeManyResults"
+              }
+            }
+          ],
+          "kind": "struct"
+        },
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeManyInputs"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeOneResult"
+              }
+            }
+          ],
+          "kind": "struct"
+        },
+        {
+          "fields": [
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeCommon"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeManyInputs"
+              }
+            },
+            {
+              "kind": "spread",
+              "type": {
+                "kind": "reference",
+                "path": "::msm::recipe::MachineRecipeManyResults"
+              }
+            }
+          ],
+          "kind": "struct"
+        }
+      ]
+    },
+    "::msm::recipe::MachineRecipeCommon": {
       "fields": [
         {
           "desc": "The machine's id, which is also its recipe type and serialiser, such as `mymod:grinder`.",
@@ -27798,38 +29174,6 @@
               }
             ],
             "kind": "string"
-          }
-        },
-        {
-          "desc": "What the input slot must hold.",
-          "key": "ingredient",
-          "kind": "pair",
-          "type": {
-            "kind": "reference",
-            "path": "::msm::recipe::Ingredient"
-          }
-        },
-        {
-          "desc": "Inputs used per output, 1 to 64; defaults to 1.",
-          "key": "count",
-          "kind": "pair",
-          "optional": true,
-          "type": {
-            "kind": "int",
-            "valueRange": {
-              "kind": 0,
-              "max": 64,
-              "min": 1
-            }
-          }
-        },
-        {
-          "desc": "The output.",
-          "key": "result",
-          "kind": "pair",
-          "type": {
-            "kind": "reference",
-            "path": "::msm::recipe::ItemStackTemplate"
           }
         },
         {
@@ -27857,6 +29201,252 @@
               "kind": 0,
               "min": 0
             }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeFull": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeManyInputs"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeManyResults"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeInput": {
+      "fields": [
+        {
+          "desc": "What an input slot must hold.",
+          "key": "ingredient",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::Ingredient"
+          }
+        },
+        {
+          "desc": "How many are used per output, 1 to 64; defaults to 1.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeManyInputs": {
+      "fields": [
+        {
+          "desc": "One to four ingredients.",
+          "key": "ingredients",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::recipe::MachineRecipeInput"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeManyInputsOneResult": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeManyInputs"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeOneResult"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeManyResults": {
+      "fields": [
+        {
+          "desc": "One to four results.",
+          "key": "results",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::recipe::MachineRecipeOutput"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeOneInput": {
+      "fields": [
+        {
+          "desc": "What the input slot must hold.",
+          "key": "ingredient",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::Ingredient"
+          }
+        },
+        {
+          "desc": "Inputs used per output, 1 to 64; defaults to 1.",
+          "key": "count",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 64,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeOneResult": {
+      "fields": [
+        {
+          "desc": "The output.",
+          "key": "result",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::ItemStackTemplate"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeOutput": {
+      "fields": [
+        {
+          "desc": "The output.",
+          "key": "item",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::ItemStackTemplate"
+          }
+        },
+        {
+          "desc": "The chance, 0 to 1, that it is made each time; defaults to 1.",
+          "key": "chance",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "float",
+            "valueRange": {
+              "kind": 0,
+              "max": 1,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeSimple": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeOneInput"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeOneResult"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::recipe::MachineRecipeSimpleResults": {
+      "fields": [
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeCommon"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeOneInput"
+          }
+        },
+        {
+          "kind": "spread",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::recipe::MachineRecipeManyResults"
           }
         }
       ],
@@ -33969,6 +35559,481 @@
         }
       ]
     },
+    "::msm::screen::ScreenBar": {
+      "fields": [
+        {
+          "desc": "The value the bar shows.",
+          "key": "source",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenBarSource"
+          }
+        },
+        {
+          "desc": "Left edge, 0 to 256.",
+          "key": "x",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Top edge, 0 to 256.",
+          "key": "y",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "The full bar, a resource pack picture such as `mymod:gui/container/grinder_arrow`\n(`assets/mymod/textures/gui/container/grinder_arrow.png`).",
+          "key": "picture",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "texture"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Which way it fills; defaults to `right` for `progress` and `up` for `fuel`.",
+          "key": "direction",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenBarDirection"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::screen::ScreenBarDirection": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "From the left edge to the right; the default for `progress`.",
+          "identifier": "Right",
+          "value": "right"
+        },
+        {
+          "desc": "From the right edge to the left.",
+          "identifier": "Left",
+          "value": "left"
+        },
+        {
+          "desc": "From the bottom edge up; the default for `fuel`.",
+          "identifier": "Up",
+          "value": "up"
+        },
+        {
+          "desc": "From the top edge down.",
+          "identifier": "Down",
+          "value": "down"
+        }
+      ]
+    },
+    "::msm::screen::ScreenBarSource": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "The cooking progress of the current recipe.",
+          "identifier": "Progress",
+          "value": "progress"
+        },
+        {
+          "desc": "The fuel left in the burning item.",
+          "identifier": "Fuel",
+          "value": "fuel"
+        }
+      ]
+    },
+    "::msm::screen::ScreenCommon": {
+      "fields": [
+        {
+          "desc": "The background's size; defaults to 176 by 166 (a chest's).",
+          "key": "size",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenSize"
+          }
+        },
+        {
+          "desc": "The background, a resource pack picture such as `mymod:gui/container/crate`\n(`assets/mymod/textures/gui/container/crate.png`), drawn from its top-left corner.",
+          "key": "background",
+          "kind": "pair",
+          "type": {
+            "attributes": [
+              {
+                "name": "id",
+                "value": {
+                  "kind": "literal",
+                  "value": {
+                    "kind": "string",
+                    "value": "texture"
+                  }
+                }
+              }
+            ],
+            "kind": "string"
+          }
+        },
+        {
+          "desc": "Where the title is drawn; defaults to 8, 6 in vanilla's grey.",
+          "key": "title",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenTitle"
+          }
+        },
+        {
+          "desc": "Where the player's inventory is drawn; defaults to under the slots, as vanilla lays it\nout (8, 84 in a 176 by 166 screen); `false` hides it.",
+          "key": "player_inventory",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "union",
+            "members": [
+              {
+                "kind": "reference",
+                "path": "::msm::screen::ScreenInventory"
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "boolean",
+                  "value": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "desc": "The block entity's slots, 1 to 54, one place each.",
+          "key": "slots",
+          "kind": "pair",
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::screen::ScreenSlot"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 54,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "A machine's bars, 0 to 4; none on a container.",
+          "key": "bars",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::screen::ScreenBar"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 4,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Lines of text, 0 to 8.",
+          "key": "labels",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "reference",
+              "path": "::msm::screen::ScreenLabel"
+            },
+            "kind": "list",
+            "lengthRange": {
+              "kind": 0,
+              "max": 8,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::screen::ScreenInventory": {
+      "fields": [
+        {
+          "desc": "Left edge of the first slot's item area, 0 to 256.",
+          "key": "x",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Top edge of the first slot's item area, 0 to 256.",
+          "key": "y",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::screen::ScreenLabel": {
+      "fields": [
+        {
+          "desc": "A language key (written to the language file by lowering) or plain text.",
+          "key": "text",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Left edge, 0 to 256.",
+          "key": "x",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Top edge, 0 to 256.",
+          "key": "y",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "An RGB colour, 0 to 16777215; defaults to 4210752 (vanilla's grey, `#404040`).",
+          "key": "colour",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 16777215,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::screen::ScreenSize": {
+      "fields": [
+        {
+          "desc": "Width, 64 to 256.",
+          "key": "width",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 64
+            }
+          }
+        },
+        {
+          "desc": "Height, 64 to 256.",
+          "key": "height",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 64
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::screen::ScreenSlot": {
+      "fields": [
+        {
+          "desc": "What the slot is for.",
+          "key": "role",
+          "kind": "pair",
+          "type": {
+            "kind": "reference",
+            "path": "::msm::screen::ScreenSlotRole"
+          }
+        },
+        {
+          "desc": "The block entity's slot, 0 to 53: a container's slot in order; a machine's inputs first,\nthen fuel (with `power` `fuel`), then outputs.",
+          "key": "index",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 53,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Left edge of the 16 by 16 item area, 0 to 256.",
+          "key": "x",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Top edge of the 16 by 16 item area, 0 to 256.",
+          "key": "y",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::screen::ScreenSlotRole": {
+      "enumKind": "string",
+      "kind": "enum",
+      "values": [
+        {
+          "desc": "A container's slot: takes anything the block takes.",
+          "identifier": "Storage",
+          "value": "storage"
+        },
+        {
+          "desc": "A machine's input slot: takes anything the block takes.",
+          "identifier": "Input",
+          "value": "input"
+        },
+        {
+          "desc": "A machine's fuel slot: takes only items with vanilla's `minecraft:cooking_fuel`.",
+          "identifier": "Fuel",
+          "value": "fuel"
+        },
+        {
+          "desc": "A machine's output slot: takes nothing; taking from it pays the stored experience.",
+          "identifier": "Output",
+          "value": "output"
+        }
+      ]
+    },
+    "::msm::screen::ScreenTitle": {
+      "fields": [
+        {
+          "desc": "Left edge, 0 to 256.",
+          "key": "x",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "Top edge, 0 to 256.",
+          "key": "y",
+          "kind": "pair",
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 256,
+              "min": 0
+            }
+          }
+        },
+        {
+          "desc": "An RGB colour, 0 to 16777215; defaults to 4210752 (vanilla's grey, `#404040`).",
+          "key": "colour",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "int",
+            "valueRange": {
+              "kind": 0,
+              "max": 16777215,
+              "min": 0
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::vanilla_overlay::DimensionOriginPlacement": {
       "fields": [],
       "kind": "struct"
@@ -37085,6 +39150,10 @@
         "kind": "reference",
         "path": "::msm::action::PlayAnimation"
       },
+      "play_block_animation": {
+        "kind": "reference",
+        "path": "::msm::action::PlayBlockAnimation"
+      },
       "play_sound": {
         "kind": "reference",
         "path": "::msm::action::PlaySound"
@@ -37104,6 +39173,10 @@
       "set_hud": {
         "kind": "reference",
         "path": "::msm::action::SetHud"
+      },
+      "set_variant": {
+        "kind": "reference",
+        "path": "::msm::action::SetVariant"
       },
       "show_hud": {
         "kind": "reference",
@@ -38461,5 +40534,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:a75cc32d65bf5c7656ada993111a6b6a60b00fd07746f835186fbf7a430553df"
+  "ref": "msm-mcdoc:sha256:1c98076b9d8051c7d3e12124de7ac9c44706453aac510c9c250fb4a270e0b693"
 }

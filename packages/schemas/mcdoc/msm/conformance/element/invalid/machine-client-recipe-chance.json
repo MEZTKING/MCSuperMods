@@ -1,0 +1,18 @@
+{
+  "components": {
+    "msm:machine": {}
+  },
+  "format": 1,
+  "recipes": [
+    {
+      "ingredient": "minecraft:stone",
+      "results": [
+        {
+          "chance": 2,
+          "item": "minecraft:gravel"
+        }
+      ]
+    }
+  ],
+  "type": "block"
+}

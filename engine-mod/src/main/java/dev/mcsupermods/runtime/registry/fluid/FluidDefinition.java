@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.registry.fluid;
 
+import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.components.ItemComponents;
 import dev.mcsupermods.runtime.events.Events;
 import java.util.List;
@@ -26,9 +27,17 @@ import net.minecraft.resources.Identifier;
  *                            acts on it), in file order; empty means vanilla's behaviour per version
  * @param cauldron            the cauldron companion {@code <ns>:<path>_cauldron} (ADR 0108 D2); empty means none
  * @param bottle              the bottle companion {@code <ns>:<path>_bottle} (ADR 0108 D3); empty means none
+ * @param fog                 the fog seen with the camera inside the fluid (ADR 0142 D5); empty means water's or lava's
  */
 public record FluidDefinition(Behaviour behavesLike, Flow flow, int light, Optional<Integer> tint, float explosionResistance,
-        Optional<Identifier> onEntityInside, Events events, List<Mixing> mixing, Optional<Cauldron> cauldron, Optional<Bottle> bottle) {
+        Optional<Identifier> onEntityInside, Events events, List<Mixing> mixing, Optional<Cauldron> cauldron, Optional<Bottle> bottle,
+        Optional<ClientComponents.Fog> fog) {
+    /** A fluid without ADR 0142 D5's {@code fog}: water's or lava's by {@code behaves_like}. */
+    public FluidDefinition(Behaviour behavesLike, Flow flow, int light, Optional<Integer> tint, float explosionResistance,
+            Optional<Identifier> onEntityInside, Events events, List<Mixing> mixing, Optional<Cauldron> cauldron, Optional<Bottle> bottle) {
+        this(behavesLike, flow, light, tint, explosionResistance, onEntityInside, events, mixing, cauldron, bottle, Optional.empty());
+    }
+
     /** Seconds a bottle takes to drink (ADR 0108 D3 as amended: a potion's 1.6, B525). */
     public static final float BOTTLE_DRINK_SECONDS = 1.6f;
     /** Explosion resistance without {@code explosion_resistance}: water's. */

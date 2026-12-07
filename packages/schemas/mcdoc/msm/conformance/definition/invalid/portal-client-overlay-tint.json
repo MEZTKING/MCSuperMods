@@ -1,0 +1,11 @@
+{
+  "destination": "mymod:glimmer",
+  "format": 1,
+  "frame": "minecraft:crying_obsidian",
+  "travel": {
+    "overlay": {
+      "tint": 16777216
+    }
+  },
+  "type": "portal"
+}

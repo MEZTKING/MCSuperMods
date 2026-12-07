@@ -9,6 +9,7 @@ import static dev.mcsupermods.runtime.loader.MsmCodecs.intRange;
 import static dev.mcsupermods.runtime.loader.MsmCodecs.optional;
 import static dev.mcsupermods.runtime.loader.MsmCodecs.required;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -16,6 +17,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.loader.types.FurnitureFields;
 import dev.mcsupermods.runtime.loader.types.GrowingPlantFields;
 import dev.mcsupermods.runtime.loader.types.PlantFields;
@@ -83,10 +85,11 @@ public enum BlockType {
 
     /**
      * Components allowed only on {@link #BLOCK}, {@link #PILLAR}, {@link #HORIZONTAL} and {@link #DIRECTIONAL} (ADR 0067 D3;
-     * {@code msm:container}, ADR 0074 D1, and {@code msm:machine}, ADR 0075 D1: only the {@code MsmBlock} family can carry
-     * a block entity).
+     * {@code msm:container}, ADR 0074 D1, {@code msm:machine}, ADR 0075 D1, and {@code msm:display}, ADR 0142 D4: only the
+     * {@code MsmBlock} family can carry a block entity).
      */
-    public static final List<String> SHAPED_ONLY_COMPONENTS = List.of("msm:shape", "msm:redstone", "msm:container", "msm:machine");
+    public static final List<String> SHAPED_ONLY_COMPONENTS = List.of("msm:shape", "msm:redstone", "msm:container", "msm:machine",
+            "msm:display");
 
     /**
      * The only components a {@link #PORTAL} may carry (ADR 0077 D1); any other is an error and is not applied. The
@@ -418,11 +421,29 @@ public enum BlockType {
      * @param scale the destination's scale against {@code return_to}; empty: from the two dimension types
      * @param delayTicks survival players' delay; empty: the gamerule {@code players_nether_portal_default_delay}
      * @param cooldownTicks the cooldown on the arrived entity; empty: vanilla's
+     * @param overlay {@code false} written: no overlay; otherwise vanilla's (also for an object, until B1007 draws the
+     *     portal's own, ADR 0142 D9)
+     * @param ownOverlay the portal's own overlay object (ADR 0142 D9), present when {@code overlay} was written as an object
      */
     public record PortalTravel(Optional<Double> scale, PortalArrival arrival, Optional<Integer> delayTicks, Optional<Integer> cooldownTicks,
-            boolean playersOnly, boolean overlay) {
+            boolean playersOnly, boolean overlay, Optional<ClientComponents.PortalOverlay> ownOverlay) {
         public static final PortalTravel DEFAULT = new PortalTravel(Optional.empty(), PortalArrival.PORTAL, Optional.empty(), Optional.empty(),
                 false, true);
+
+        /** A travel setting without ADR 0142 D9's overlay object. */
+        public PortalTravel(Optional<Double> scale, PortalArrival arrival, Optional<Integer> delayTicks, Optional<Integer> cooldownTicks,
+                boolean playersOnly, boolean overlay) {
+            this(scale, arrival, delayTicks, cooldownTicks, playersOnly, overlay, Optional.empty());
+        }
+
+        /** {@code overlay} as written: a boolean, or the portal's own overlay object (ADR 0142 D9). */
+        private static final Codec<Either<Boolean, ClientComponents.PortalOverlay>> OVERLAY = Codec.either(Codec.BOOL,
+                ClientComponents.PortalOverlay.CODEC);
+
+        private Either<Boolean, ClientComponents.PortalOverlay> overlaySetting() {
+            return ownOverlay.<Either<Boolean, ClientComponents.PortalOverlay>>map(Either::right).orElse(Either.left(overlay));
+        }
+
         public static final List<String> KEYS = List.of("scale", "arrival", "delay_ticks", "cooldown_ticks", "players_only", "overlay");
         public static final double MIN_SCALE = 0.00001;
         public static final double MAX_SCALE = 30000000;
@@ -435,7 +456,9 @@ public enum BlockType {
                 optional("delay_ticks", intRange(0, 32767)).forGetter(PortalTravel::delayTicks),
                 optional("cooldown_ticks", intRange(0, 32767)).forGetter(PortalTravel::cooldownTicks),
                 optional("players_only", Codec.BOOL, false).forGetter(PortalTravel::playersOnly),
-                optional("overlay", Codec.BOOL, true).forGetter(PortalTravel::overlay)).apply(i, PortalTravel::new)), KEYS);
+                optional("overlay", OVERLAY, Either.left(true)).forGetter(PortalTravel::overlaySetting))
+                .apply(i, (scale, arrival, delay, cooldown, playersOnly, overlay) -> new PortalTravel(scale, arrival, delay, cooldown,
+                        playersOnly, overlay.map(on -> on, own -> true), overlay.right()))), KEYS);
     }
 
     /**

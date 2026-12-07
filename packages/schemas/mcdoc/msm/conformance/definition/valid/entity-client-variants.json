@@ -1,0 +1,35 @@
+{
+  "category": "monster",
+  "components": {
+    "msm:animated_model": {
+      "model": "mymod:entity/golem",
+      "texture": "mymod:entity/golem"
+    },
+    "msm:variants": {
+      "variants": [
+        {
+          "id": "plain",
+          "texture": "mymod:entity/golem"
+        },
+        {
+          "animations": "mymod:golem_big",
+          "geometry": "mymod:golem_big",
+          "id": "big",
+          "scale": 4,
+          "texture": "mymod:entity/golem_big",
+          "weight": 2
+        },
+        {
+          "id": "small",
+          "scale": 0.25,
+          "texture": "mymod:entity/golem_small"
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.8,
+    "width": 0.8
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ingredients": [
+    {
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:stone"
+  },
+  "type": "mymod:smelter"
+}

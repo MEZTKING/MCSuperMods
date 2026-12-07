@@ -3,7 +3,8 @@
 // D2, D3), particle types (ADR 0080 D1), key binds (ADR 0088 D3), HUD elements (ADR 0089 D1),
 // vehicles (ADR 0090 D2), commands and creative tabs (ADR 0096 D1, D2), villager professions
 // (ADR 0098 D2), fluids (ADR 0099 D1), rules for vanilla blocks (ADR 0105 D4), villager types
-// (ADR 0107 D5), game rules and statistics (ADR 0111 D5, D6). Lowering writes these to
+// (ADR 0107 D5), game rules and statistics (ADR 0111 D5, D6), screens (ADR 0142 D2). Lowering
+// writes these to
 // `msm/<ns>/block/<path>.json`, `msm/<ns>/item/<path>.json`, `msm/<ns>/entity/<path>.json`,
 // `msm/<ns>/effect/<path>.json`, `msm/<ns>/biome_addition/<path>.json`,
 // `msm/<ns>/loot_addition/<path>.json`, `msm/<ns>/particle/<path>.json`,
@@ -11,12 +12,18 @@
 // `msm/<ns>/command/<path>.json`, `msm/<ns>/creative_tab/<path>.json`,
 // `msm/<ns>/villager_profession/<path>.json`, `msm/<ns>/fluid/<path>.json`,
 // `msm/<ns>/vanilla_block_rules/<path>.json`, `msm/<ns>/villager_type/<path>.json`,
-// `msm/<ns>/game_rule/<path>.json` and `msm/<ns>/stat/<path>.json`.
+// `msm/<ns>/game_rule/<path>.json`, `msm/<ns>/stat/<path>.json` and
+// `msm/<ns>/screen/<path>.json`. The client batch (ADR 0142) adds `msm:display`,
+// `msm:held_items`, `msm:particles`, `msm:held_particles` and new fields of containers,
+// machines, fluids, animated models, variants, throwables and portals; runtimes older than the
+// release that ships ADR 0142 reject them.
 
 use super::action::Event
 use super::action::ParticleSpec
 use super::controls::HudCommon
 use super::controls::KeyBindCommon
+use super::recipe::ItemStackTemplate
+use super::screen::ScreenCommon
 use super::vehicle::VehicleCommon
 
 /// A block's sound type: any vanilla sound type name of the target in lower case (vanilla
@@ -279,6 +286,8 @@ struct BlockBehaviourComponents {
 	"msm:weathering"?: Weathering,
 	/// Can be waxed with honeycomb (ADR 0094 D9); needs `msm:weathering`.
 	"msm:waxable"?: Waxable,
+	/// What the block shows on itself (ADR 0142 D4): items of its slots and an animated model.
+	"msm:display"?: Display,
 }
 
 /// Lets the block hold water as vanilla's waterloggable blocks (ADR 0094 D7): it gains the
@@ -431,6 +440,11 @@ struct Container {
 	on_open?: string,
 	/// Event fired when a player closes the screen; self and `other` are the player.
 	on_close?: string,
+	/// An `msm:screen` id (ADR 0142 D2): the block opens the runtime's own menu with that
+	/// screen's layout, background, labels and bars instead of the vanilla screen of `layout`.
+	/// Absent: the vanilla screen, as before. Not with the `none` layout (the validators check
+	/// it).
+	screen?: string @ 1..,
 }
 
 /// Fields of the `chest` layout, also when `layout` is absent (ADR 0074 D1, D6).
@@ -496,8 +510,21 @@ enum(string) MachineComparator {
 	None = "none",
 }
 
+/// How many inputs and outputs a machine has (ADR 0142 D3). Slot indices: the inputs first, then
+/// the fuel slot (with `power` `fuel`), then the outputs. More than one of either needs `screen`
+/// (the furnace screen has three slots; the validators check it).
+struct MachineSlots {
+	/// Input slots, 1 to 4; defaults to 1. A recipe's `ingredients` are matched shapeless over
+	/// them; hoppers fill them from the top in order.
+	inputs?: int @ 1..4,
+	/// Output slots, 1 to 4; defaults to 1. A recipe's first result goes into the first output
+	/// that holds it; a byproduct that does not fit is lost.
+	outputs?: int @ 1..4,
+}
+
 /// Makes the block a machine that processes items over time in a vanilla furnace screen (ADR
-/// 0075 D1), with the furnace's three slots: input (0), fuel (1) and output (2). Only on the
+/// 0075 D1), with the furnace's three slots: input (0), fuel (1) and output (2); with `slots`
+/// and `screen`, up to four inputs and four outputs in a screen of its own (ADR 0142 D3). Only on the
 /// types `block`, `pillar`, `horizontal` and `directional`, and never together with
 /// `msm:container`. The runtime registers a recipe type and serialiser with the block's own id;
 /// machine recipes are data pack files `data/<ns>/recipe/<path>.json` whose `type` is that id
@@ -530,6 +557,78 @@ struct Machine {
 	on_start?: string,
 	/// Event fired at the block when an output is made, with no actor.
 	on_finish?: string,
+	/// An `msm:screen` id (ADR 0142 D2): the machine opens the runtime's own menu with that
+	/// screen's layout, background, labels and bars instead of `menu`. Absent: the vanilla
+	/// screen, as before.
+	screen?: string @ 1..,
+	/// Inputs and outputs (ADR 0142 D3); defaults to one of each, the furnace's.
+	slots?: MachineSlots,
+}
+
+/// How a display draws an item (ADR 0142 D4).
+enum(string) DisplayHow {
+	/// As an item in an item frame (vanilla's fixed item view); the default.
+	Item = "item",
+	/// A block item as its block, sitting on the place.
+	Block = "block",
+	/// Flat, as a picture lying on the place.
+	Flat = "flat",
+}
+
+/// One item a block shows (ADR 0142 D4): the contents of one of its slots.
+struct DisplayItem {
+	/// The slot, 0 to 53, of the block's `msm:container` or `msm:machine`.
+	slot: int @ 0..53,
+	/// `[x, y, z]` in blocks from the block's corner, such as `[0.5, 1.1, 0.5]` above its top.
+	offset: [float] @ 3,
+	/// `[x, y, z]` rotation in degrees; defaults to `[0, 0, 0]`.
+	rotation?: [float] @ 3,
+	/// Size, 0.05 to 2; defaults to 0.5.
+	scale?: float @ 0.05..2,
+	/// Turns per second about the vertical axis, -20 to 20; defaults to 0 (still).
+	spin?: float @ -20..20,
+	/// How the item is drawn; defaults to `item`.
+	how?: DisplayHow,
+}
+
+/// The animation each block state plays on a display's model (ADR 0142 D4), by name in its
+/// `animations`. A state's animation plays while the state is true; `idle` loops otherwise.
+struct DisplayPlay {
+	/// Looped always, under the others.
+	idle?: string @ 1..,
+	/// Played while the block's `open` state is true (a container with a player in it).
+	open?: string @ 1..,
+	/// Played while the block's `lit` state is true (a working machine).
+	lit?: string @ 1..,
+	/// Played while the block's `powered` state is true.
+	powered?: string @ 1..,
+}
+
+/// An animated model drawn on a block (ADR 0142 D4), with the mob renderer's subset of
+/// animation (ADR 0072 D3: no Molang, linear easing).
+struct DisplayModel {
+	/// The geometry: an `msm:geo_model` element id, read from
+	/// `assets/<ns>/geckolib/models/<path>.geo.json`.
+	geometry: string @ 1..,
+	/// The texture; `ns:block/x` is `assets/ns/textures/block/x.png`.
+	texture: #[id="texture"] string,
+	/// An `msm:animation` element id.
+	animations?: string @ 1..,
+	/// The animation each state plays.
+	play?: DisplayPlay,
+}
+
+/// What a block shows on itself (ADR 0142 D4), drawn on the client by a block entity renderer.
+/// On the types `block`, `pillar`, `horizontal` and `directional`. `items` needs
+/// `msm:container` or `msm:machine` (the items are those slots' contents, sent to the players
+/// near the block when a shown slot changes); `model` works on any of the four types, and a
+/// block with `model` and no container gets a plain block entity of its own. At least one of
+/// the two (the validators check it).
+struct Display {
+	/// Items of the block's slots, 1 to 9.
+	items?: [DisplayItem] @ 1..9,
+	/// An animated model.
+	model?: DisplayModel,
 }
 
 /// The block's outline and collision shape (ADR 0059 D1). Absent means the full solid cube.
@@ -849,8 +948,26 @@ struct PortalTravel {
 	/// Whether only players travel; defaults to false (items, mobs and vehicles travel too).
 	players_only?: boolean,
 	/// Whether standing in the portal shows vanilla's portal wobble and overlay and plays its
-	/// entry sound; defaults to true. These are the Nether portal's (limit P2 of ADR 0077).
-	overlay?: boolean,
+	/// entry sound; defaults to true. These are the Nether portal's (limit P2 of ADR 0077). An
+	/// object shows the portal's own overlay instead (ADR 0142 D9); `false` shows none.
+	overlay?: (boolean | PortalOverlay),
+}
+
+/// A portal's own overlay and entry sound (ADR 0142 D9 as amended after the spike B1000): while
+/// a player stands in the portal the picture is drawn over the screen with vanilla's strength
+/// curve, `sound` plays on entering, and none of vanilla's purple, wobble or whoosh plays unless
+/// asked for here.
+struct PortalOverlay {
+	/// The picture drawn over the screen, such as `mymod:misc/swirl`
+	/// (`assets/mymod/textures/misc/swirl.png`); absent draws only `tint`.
+	picture?: #[id="texture"] string,
+	/// An RGB colour, 0 to 16777215, multiplied over the picture (or drawn plain without one);
+	/// absent means none.
+	tint?: int @ 0..16777215,
+	/// The sound played to the player on entering; absent plays none.
+	sound?: #[id="sound_event"] string,
+	/// Whether the screen wobbles as in vanilla's portal; defaults to false.
+	wobble?: boolean,
 }
 
 /// Sounds of a portal (ADR 0077 D1); `false` plays none.
@@ -1440,6 +1557,53 @@ struct Throwable {
 	on_hit_entity?: OnThrownHit,
 	/// Fires when the thrown item hits a block.
 	on_hit_block?: OnThrownHit,
+	/// Particles left behind the thrown item in flight (ADR 0142 D8), spawned on the client.
+	trail?: Emitter,
+}
+
+/// When an emitter on a mob spawns (ADR 0142 D8); emitters on items and thrown items always do.
+enum(string) EmitterWhen {
+	/// Always; the default.
+	Always = "always",
+	/// While the mob moves.
+	Moving = "moving",
+	/// While the mob stands still.
+	Still = "still",
+	/// While the mob has a target.
+	Angry = "angry",
+	/// While the mob is in water.
+	InWater = "in_water",
+	/// While the mob is on fire.
+	Burning = "burning",
+}
+
+/// A particle emitter (ADR 0142 D8): particles spawned on the client each client tick for the
+/// things the client tracks (no packets; a dedicated server spawns none), at most 250 emitter
+/// particles a tick a client (the target's `ClientFacts.emitters`).
+struct Emitter {
+	/// A particle type without options (vanilla or a project particle), or a vanilla particle
+	/// options object (ADR 0080 D5).
+	particle: ParticleSpec,
+	/// Particles a tick, 0.05 to 20 (0.05 is one a second).
+	rate: float @ 0.05..20,
+	/// `[x, y, z]` in blocks from the anchor; defaults to `[0, 0, 0]`.
+	offset?: [float] @ 3,
+	/// `[x, y, z]` random box in blocks around the anchor; defaults to `[0, 0, 0]`.
+	spread?: [float] @ 3,
+	/// `[x, y, z]` starting velocity in blocks per tick; defaults to `[0, 0, 0]`.
+	motion?: [float] @ 3,
+	/// On a mob, when it spawns; defaults to `always`. Emitters on items and thrown items always
+	/// spawn and ignore it.
+	when?: EmitterWhen,
+}
+
+/// Particles drawn at the hand of whoever holds the item (ADR 0142 D8): a player in first and
+/// third person, a mob with `hands`.
+struct HeldParticles {
+	/// One or two emitters.
+	emitters: [Emitter] @ 1..2,
+	/// The hand the item must be in; defaults to `either`.
+	hand?: HeldHand,
 }
 
 /// Fires an event after the holder hits an entity with the item (`postHurtEnemy`, ADR 0061
@@ -1597,6 +1761,8 @@ struct ItemComponents {
 	"msm:bundle"?: Bundle,
 	/// A boat or raft (ADR 0110 D1).
 	"msm:boat"?: Boat,
+	/// Particles at the hand of whoever holds the item (ADR 0142 D8).
+	"msm:held_particles"?: HeldParticles,
 }
 
 /// Fields every item definition and item element share.
@@ -2095,6 +2261,17 @@ struct AnimatedModel {
 	swim?: string,
 	/// Animation played once on each ranged shot (ADR 0071 D6, ADR 0070 D4).
 	shoot?: string,
+	/// The hand bones (ADR 0142 D6): with a bone, both renderers draw the mob's main-hand and
+	/// off-hand items at it.
+	hands?: HandBones,
+}
+
+/// The bones a mob holds its items at (ADR 0142 D6), by name in its geometry.
+struct HandBones {
+	/// The right hand's bone, where the main-hand item is drawn.
+	right?: string @ 1..,
+	/// The left hand's bone, where the off-hand item is drawn.
+	left?: string @ 1..,
 }
 
 /// Fires an event after the entity takes damage.
@@ -2235,7 +2412,7 @@ enum(string) VariantChoice {
 	Biome = "biome",
 }
 
-/// One texture variant of a mob.
+/// One variant of a mob: a texture and, since ADR 0142 D7, a model and size of its own.
 struct EntityVariant {
 	/// Saved in the mob's data as `Variant`, so `/summon` and `/data` can set it and reordering
 	/// the list does not repaint saved mobs; an unknown saved id falls back to the first variant.
@@ -2247,10 +2424,19 @@ struct EntityVariant {
 	weight?: int @ 1..,
 	/// With `choose` `biome`: biome ids and biome tags (`#`-prefixed) where the variant is picked.
 	biomes?: [#[id(registry="worldgen/biome", tags="allowed")] string],
+	/// A geometry of its own (ADR 0142 D7): an `msm:geo_model` element id; absent uses the
+	/// mob's `msm:animated_model.model`.
+	geometry?: string @ 1..,
+	/// An animation set of its own (ADR 0142 D7): an `msm:animation` element id; absent uses the
+	/// mob's.
+	animations?: string @ 1..,
+	/// Size, 0.25 to 4, applied through the `minecraft:scale` attribute when the variant is
+	/// picked, so the hitbox, eye height and riders follow (ADR 0142 D7); defaults to 1.
+	scale?: float @ 0.25..4,
 }
 
-/// Texture variants (ADR 0071 D4), picked when the mob spawns and drawn by both renderers. Only
-/// textures vary. Runtimes older than the release that ships ADR 0071 ignore the component with
+/// Variants (ADR 0071 D4), picked when the mob spawns and drawn by both renderers. Textures
+/// vary, and since ADR 0142 D7 also the model, its animations and the size. Runtimes older than the release that ships ADR 0071 ignore the component with
 /// a warning.
 struct Variants {
 	/// Defaults to `random`.
@@ -2466,6 +2652,30 @@ struct EntityBehaviourComponents {
 	"msm:shoulder_riding"?: ShoulderRiding,
 	/// Caught in a bucket (ADR 0109 D1); needs `msm:movement` `mode` `swim`.
 	"msm:bucketable"?: Bucketable,
+	/// Items in the mob's hands at spawn (ADR 0142 D6).
+	"msm:held_items"?: HeldItems,
+	/// Particles the mob gives off (ADR 0142 D8).
+	"msm:particles"?: EntityParticles,
+}
+
+/// Items a mob holds when it spawns (ADR 0142 D6), in vanilla's equipment slots. Drawn at the
+/// `msm:animated_model` `hands` bones; `/item replace entity` still works on the mob.
+struct HeldItems {
+	/// The main-hand item.
+	main_hand?: ItemStackTemplate,
+	/// The off-hand item.
+	off_hand?: ItemStackTemplate,
+	/// The chance, 0 to 1, that each item drops when the mob dies; defaults to vanilla's 0.085.
+	drop_chance?: float @ 0..1,
+}
+
+/// Particles a mob gives off (ADR 0142 D8), as a blaze's smoke or an allay's sparkles.
+struct EntityParticles {
+	/// One to four emitters.
+	emitters: [Emitter] @ 1..4,
+	/// A bone of the model the emitters are anchored to (the runtime's own renderer); absent, or
+	/// with GeckoLib, the body centre.
+	bone?: string @ 1..,
 }
 
 /// Runtime entity components; `msm:animated_model` is required.
@@ -3080,10 +3290,25 @@ struct FluidCommon {
 	/// glass bottle. Absent means none. Runtimes older than the release that ships ADR 0108 refuse
 	/// the field.
 	bottle?: FluidBottle,
+	/// The fog the player sees with the camera inside the fluid (ADR 0142 D5); absent means
+	/// water's or lava's by `behaves_like`.
+	fog?: FluidFog,
 	/// Events that `on_entity_inside` and `bottle.on_drink` refer to, by id.
 	events?: struct FluidEvents {
 		[string]: Event,
 	},
+}
+
+/// A fluid's own fog (ADR 0142 D5), the same on every target (`ClientFacts.fluidFog` `own`).
+struct FluidFog {
+	/// An RGB colour, 0 to 16777215.
+	colour: int @ 0..16777215,
+	/// Where the fog starts, in blocks from the camera; defaults to water's or lava's by
+	/// `behaves_like`.
+	start?: float,
+	/// Where the fog is full, in blocks from the camera, 0 or more; defaults to water's or
+	/// lava's by `behaves_like`.
+	end?: float @ 0..,
 }
 
 /// The other liquid of a mixing rule (ADR 0108 D1): any fluid in vanilla's water or lava tag.
@@ -3298,4 +3523,13 @@ struct Stat {
 	/// Definition format; this is version 1.
 	format: 1,
 	...StatCommon,
+}
+
+/// A screen definition, `msm/<ns>/screen/<path>.json` (ADR 0142 D2): the layout, background,
+/// labels and bars of a container's or machine's screen of its own. Runtimes older than the
+/// release that ships ADR 0142 ignore the `screen` folder.
+struct Screen {
+	/// Definition format; this is version 1.
+	format: 1,
+	...ScreenCommon,
 }

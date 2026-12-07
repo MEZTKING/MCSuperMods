@@ -1,0 +1,9 @@
+{
+  "components": {
+    "msm:machine": {
+      "screen": ""
+    }
+  },
+  "format": 1,
+  "type": "block"
+}
