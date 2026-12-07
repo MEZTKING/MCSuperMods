@@ -16784,3 +16784,42 @@ Next: none.
 **Next**
 - B1043: no e2e or guide words change; a LIVE-VIEW-AUDIT line is not needed (the live view is unchanged).
 - ADR 0119 F9 now reads "one world a client" rather than "one world a worker" (a line for the orchestrator).
+## 2026-12-07 — executor — B1041 parity on the game: the Nether and the End, carved cells, the new ranges
+
+**What**
+- `fixtures/world-designer-parity/make_fixture.ts` and `designs.json`: 17 designs more (47 in all; group a 25, group b 22). They are the five MCSuperMods Nether controls at both ends (How open -0.25 and 0.25, The lava sea 16 and 48, The roof 96 and 256, The rock netherrack and blackstone, How big are the biomes -7 and -11), each over a three-biome mix (50, 30, 20); MCSuperMods Nether at its base (five biomes); every control high with the roof at 320 in its own type; Minecraft's Nether land with a mix of my own; and one biome. On the End side there are An End of my own with no term, with -0.1 (three outer biomes) and with 0.1 (one outer biome), all on Empty sky's overworld as the plugin's part 2 goldens are. The widened ends: How tall are the mountains 60 to 290 and How jagged 0 to 16, sampled on B920's grid of 100 chunks. Entries gain `dimension`, `grid` and `longRun`. The lowered files are regenerated on both targets.
+- `WorldgenLevels` (both versions): `twin(stem, biome)`, the same noise settings over a `FixedBiomeSource` of a biome without carvers. The new `CarvedCells` implements B1030 S24's twin method: a carved cell is one whose class changed and that is not solid; it gives counts and runs.
+- `WorldDesignerParityTest`: each design is read in its own stem. Every terrain and Nether design records carved cells per cluster chunk, with runs for the centre chunks. The Nether sample records roof, ceiling, floor, the lava sea's top, the band's air and lava, and solids by block. The End sample records the middle's biomes, base heights over the middle and outer islands, and the fight's pillars, obsidian and ten crystals; a miss fails the GameTest. `grid` designs also record heights on B920's grid. Blank and caves many also record carved counts at seven more seeds.
+- `WorldgenParityTest.measuresCarvedCells` measures the `worldgen_vanilla` test dimensions (all but the End) at ten seeds against twins over `worldgen_parity:meadow`. The results go to each target's `carved` section of `fixtures/worldgen-parity/expectations.json`, checked exactly. `writeSection` keeps a section's other keys.
+- `packages/terrain/test/`:
+  - `parity-fixture.ts` gains the carved scoring at D19's gate (`scoreCarved` and friends).
+  - `parity.test.ts` scores `carved` with the jar: the gate on three seeds, plus the long-run ratio on ten.
+  - `design-parity.test.ts` reads each design in its dimension. It adds the measures `gridH95`, `gridRoughness`, `netherAir`, `lavaTop50`, `roofTop50`, `netherrackShare` and `outerLand`; the Nether controls and the widened ones (10 % or more on the grid); the Nether mixes within 5 points; the roof above 256; and the End (middle, fight, outer land's order, one outer biome). It also covers the Nether's floors, the End reported (WL16), the carved gate and the long run, and the shortfalls re-measured with `carve` on (reported).
+- READMEs:
+  - The fixture's README has the designs, the measures, times, directions, floors, carved rates and the long run.
+  - It also has the in-game checks of PLAN section 7, step by step (Crimson Isles for the Nether).
+  - The worldgen-parity README gains a "Carved cells" section.
+- `ci.yml` timeouts: World designer parity GameTest 35 minutes (was 25), Worldgen parity GameTest 15 (none before), the preview engine's Vitest 30 (was 15).
+- Checks:
+  - `worldDesignerParity` and `worldgenParity` passed on 26.3 and 26.4, with and without the update flags.
+  - `design-parity.test.ts` passed: 148 tests, 2 skipped, in 343 s.
+  - `parity.test.ts` passed and the rest of `@msm/terrain` passed.
+  - The exporters' worldgen-parity golden passed.
+  - `pnpm lint` and `pnpm typecheck` are clean.
+
+**Decisions**
+- The new designs go into the existing groups a and b, so there are no new jars or server runs. The twin biome is a fixture biome without carvers (`wdp:own/deep`, `worldgen_parity:meadow`).
+- The End's floors are reported, not gated (WL16; ADR 0139 part 2: "the End as WL16 says (reported)"). The middle island's heights are exact (100 %), but the outer islands' are only 42 to 58 % exact on both targets: the engine puts land or void the same as the game at about 55 % of the outer points. This is reported, not fixed.
+- Carved misses and long-run ratios outside 0.75 to 1.33 are held at their readings (`CARVED_HELD` and `LONG_RUN_HELD`, keyed by target) and reported. The engine is untouched.
+  - The vanilla overworld sources carve 1.40 to 1.44 times the game's long-run share. Blank carves 1.458 times. Every source meets the gate on the three seeds.
+  - MCSuperMods Nether carves 30 to 46 % too much with The roof at 96, 256 or 320. How open 0.25 has a p90 of -41 % on 26.4.
+- `BELOW_FLOOR`:
+  - `a`/`b mountains` are held at 96.35 % within one; exact heights now meet the floor.
+  - `a nether_mix` biome cells are held at 97.50 % on 26.3.
+  - Carving does not close the shore shortfalls: heights drop 1 to 6 points with carve on.
+
+**Next**
+- A recalibration brief for the carvers' walk lengths on the ten seeds, and for the Nether's carver against The roof.
+- An engine brief for the End's outer islands (heights about 50 % exact, outer biomes 39 %).
+- The orchestrator decides on ADR 0139's parity rates (D19 and L17 lines) and whether an MCSuperMods Nether should carry biome surfaces: it lays netherrack or The rock everywhere, with no soul sand or nylium, which the Crimson Isles check will show.
+- CI runs `parity.test.ts`'s carved part and `carvers-parity.test.ts` only where the jar is, and no step does that today; the preview engine step could add them (a `ci.yml` line outside this brief's timeouts).

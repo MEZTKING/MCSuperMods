@@ -1,0 +1,43 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "End fewer",
+    "end": {
+      "kind": "own",
+      "outer_biomes": {
+        "layout": "mix",
+        "list": [
+          {
+            "biome": "minecraft:end_highlands",
+            "share": 30
+          },
+          {
+            "biome": "minecraft:end_midlands",
+            "share": 30
+          },
+          {
+            "biome": "minecraft:small_end_islands",
+            "share": 40
+          }
+        ]
+      },
+      "outer_islands": -0.1
+    },
+    "land": "empty"
+  },
+  "formatVersion": 1,
+  "id": "wdp:end_fewer",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design end fewer: An End of my own with How much outer island land -0.1 and three outer biomes, 30, 30, 40 (golden end-own-mix)."
+  }
+}

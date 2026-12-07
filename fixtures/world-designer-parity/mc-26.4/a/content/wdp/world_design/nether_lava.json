@@ -1,0 +1,47 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "Nether the lava sea low",
+    "land": "empty",
+    "nether": {
+      "biome_size": -9,
+      "biomes": {
+        "layout": "mix",
+        "list": [
+          {
+            "biome": "minecraft:nether_wastes",
+            "share": 50
+          },
+          {
+            "biome": "minecraft:crimson_forest",
+            "share": 30
+          },
+          {
+            "biome": "minecraft:soul_sand_valley",
+            "share": 20
+          }
+        ]
+      },
+      "kind": "msm",
+      "lava_sea": 16,
+      "open": 0,
+      "rock": "minecraft:netherrack",
+      "roof": 128
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:nether_lava",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design the lava sea low: MCSuperMods Nether, the lava sea at its low end (16), three-biome mix."
+  }
+}

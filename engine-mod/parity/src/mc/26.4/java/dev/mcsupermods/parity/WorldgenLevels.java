@@ -11,12 +11,14 @@ import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -89,6 +91,20 @@ final class WorldgenLevels {
             throw new IllegalStateException("closing the level " + level.dimension().identifier(), e);
         }
         server.managedBlock(() -> server.getPendingTasksCount() == 0);
+    }
+
+    /**
+     * The twin of a noise stem (B1041, B1030 S24): the same dimension type and noise settings over one fixed biome that
+     * has no carvers, so a level made of it at the same seed has the same noise, aquifers and surface as the stem's own
+     * level but carves nothing. The cells whose class differs between a chunk of the two levels at the {@code terrain}
+     * status are the cells the carvers changed. Only vanilla's own constructors are called.
+     */
+    static LevelStem twin(LevelStem stem, Holder<Biome> uncarved) {
+        if (!(stem.generator() instanceof NoiseBasedChunkGenerator noise)) {
+            throw new IllegalArgumentException("a twin needs a noise generator, not " + stem.generator());
+        }
+        return new LevelStem(stem.type(), new NoiseBasedChunkGenerator(new FixedBiomeSource(uncarved),
+                noise.generatorSettings()));
     }
 
     /**

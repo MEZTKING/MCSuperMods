@@ -1,0 +1,25 @@
+{
+  "default_fluid": "minecraft:air",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": {
+    "result_state": "minecraft:stone",
+    "type": "minecraft:block"
+  },
+  "noise": {
+    "height": 384,
+    "min_y": -64
+  },
+  "noise_router": {
+    "chunk_surface_level": 0,
+    "continents": 0,
+    "depth": 0,
+    "erosion": 0,
+    "final_density": "wdp:nether_msm/final_density",
+    "ridges": 0,
+    "temperature": 0,
+    "vegetation": 0
+  },
+  "sea_level": -64,
+  "spawn_target": []
+}

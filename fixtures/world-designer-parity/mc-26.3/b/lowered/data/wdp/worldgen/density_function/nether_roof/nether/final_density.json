@@ -1,0 +1,32 @@
+{
+  "left": {
+    "left": {
+      "axis": "y",
+      "from_coordinate": 0,
+      "from_value": 1.5,
+      "to_coordinate": 20,
+      "to_value": -1.5,
+      "type": "minecraft:gradient"
+    },
+    "right": {
+      "axis": "y",
+      "from_coordinate": 232,
+      "from_value": -1.5,
+      "to_coordinate": 256,
+      "to_value": 1.5,
+      "type": "minecraft:gradient"
+    },
+    "type": "minecraft:max"
+  },
+  "right": {
+    "left": 0,
+    "right": {
+      "noise": "wdp:nether_roof/nether/noise/caverns",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0.5
+    },
+    "type": "minecraft:add"
+  },
+  "type": "minecraft:max"
+}

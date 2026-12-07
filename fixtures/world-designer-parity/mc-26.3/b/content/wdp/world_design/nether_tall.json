@@ -1,0 +1,43 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "Nether tall",
+    "land": "empty",
+    "nether": {
+      "biome_size": -11,
+      "biomes": {
+        "layout": "mix",
+        "list": [
+          {
+            "biome": "minecraft:basalt_deltas",
+            "share": 60
+          },
+          {
+            "biome": "minecraft:warped_forest",
+            "share": 40
+          }
+        ]
+      },
+      "kind": "msm",
+      "lava_sea": 48,
+      "open": 0.25,
+      "rock": "minecraft:blackstone",
+      "roof": 320
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:nether_tall",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design nether tall: MCSuperMods Nether with every control at its high end and the roof at 320 in a dimension type of its own (golden nether-msm-tall)."
+  }
+}

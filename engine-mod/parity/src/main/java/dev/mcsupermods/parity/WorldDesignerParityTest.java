@@ -65,8 +65,8 @@ import net.minecraft.world.level.storage.LevelStorageSource;
  * its own loaded by its own server run (the parity build's {@code worldDesignerParityA} and {@code B} tasks): the two
  * ends of a control share an element id, so their noises share their random fields (a design's noise ids are fixed,
  * ADR 0139 D2), and one data pack cannot hold an id twice. For every world preset of the namespace {@code wdp} and
- * each of {@link #SEEDS} the test builds a level of the preset's overworld through the {@link WorldgenLevels} seam and
- * samples it as {@code designs.json} says:
+ * each of {@link #SEEDS} the test builds a level of the preset's stem that {@code designs.json} names (the overworld,
+ * or since B1041 the Nether or the End) through the {@link WorldgenLevels} seam and samples it as that file says:
  *
  * <ul>
  *   <li>{@code biomes}: a {@code 16 x 16} biome grid 384 blocks apart at the sea level's quart and two transects of
@@ -75,10 +75,21 @@ import net.minecraft.world.level.storage.LevelStorageSource;
  *       the {@code terrain} status (B920 S11: the terrain status first makes every chunk within 8 of a sample, so
  *       clusters share their neighbours), 16 columns a chunk: the surface height, its block, the fluid above it, the
  *       highest deepslate, cave air, water and lava, the vein blocks; the whole column as runs for the cluster's centre
- *       chunk (64 columns a seed, for {@code @msm/terrain}'s floors);
+ *       chunk (64 columns a seed, for {@code @msm/terrain}'s floors); and the carved cells of each chunk against a twin
+ *       level without carvers ({@link WorldgenLevels#twin}, B1030 S24; {@link CarvedCells}), as runs for the centre
+ *       chunks;
+ *   <li>{@code nether} (B1041): the terrain sample over the Nether stem, and the roof, ceiling, floor and lava sea of
+ *       each column, the air and lava between the floor and the ceiling, the solid cells by block;
+ *   <li>{@code end} (B1041): the biome grid, the middle's biomes, the base-column heights over the middle island and
+ *       the outer islands, and the dragon fight's pillars, their obsidian and the ten end crystals (a miss fails the
+ *       test, as the middle's biome where it is not {@code minecraft:the_end});
  *   <li>{@code ores}: the grid, and diamond ore in 16 chunks at the {@code features} status, and the village starts at
  *       the {@code minecraft:villages} set's potential chunks with the structure's own biome check.
  * </ul>
+ *
+ * <p>A design marked {@code grid} also records base heights on B920's grid of 100 chunks (B1030 S28: the widened How
+ * tall are the mountains and How jagged), and one marked {@code longRun} the carved counts at the
+ * {@link #LONG_RUN_SEEDS} beyond the three (B1036's note: the engine's long-run carved share against the game's).
  *
  * <p>Without {@code MSM_WORLD_DESIGNER_UPDATE} the measurements must equal the group's section of the target's
  * {@code expectations.json} exactly; with it the test rewrites that section. The directions of the controls and the
@@ -118,7 +129,7 @@ public class WorldDesignerParityTest {
     static final int TRANSECT_STEP = 64;
     static final int TRANSECT_START = -6144;
     /** The centre chunks of the four terrain clusters of 3 x 3 chunks, 1,280 blocks apart. */
-    static final int[][] CLUSTERS = {{-40, -40}, {40, -40}, {-40, 40}, {40, 40}};
+    static final int[][] CLUSTERS = WorldgenParityTest.CARVED_CLUSTERS;
     /** The ore chunks: 4 x 4, 9 chunks apart (B920 S4). */
     static final int ORE_CHUNKS = 4;
     static final int ORE_STEP = 9;
@@ -129,6 +140,35 @@ public class WorldDesignerParityTest {
      * village start assembles the whole village (about 1.4 s each here), so all 64 cost about 270 s a design (B928).
      */
     static final int VILLAGE_STARTS_TRIED = 4;
+    /**
+     * The carved cells' long-run seeds (B1041): the three seeds and seven more ({@link WorldgenParityTest}'s), read for
+     * the designs marked {@code longRun}, since the preview engine's carvers were calibrated on the three (B1036).
+     */
+    static final long[] LONG_RUN_SEEDS = WorldgenParityTest.LONG_RUN_SEEDS;
+    /**
+     * The biome of every twin level (B1041, B1030 S24): the land kind of my own of the {@code own} pair, which both
+     * groups hold, lowered with no carvers. A twin is made only to the {@code terrain} status, so its features never
+     * run.
+     */
+    static final String UNCARVED_BIOME = NAMESPACE + ":own/deep";
+    /**
+     * B920's grid of 100 chunks (B1030 S28): 25 clusters of 2 x 2 chunks, 40 chunks (640 blocks) apart, 16 columns a
+     * chunk, base-column surface heights; read for the designs marked {@code grid} (How tall are the mountains, How
+     * jagged), since the four terrain clusters hold almost no mountains.
+     */
+    static final int GRID_CHUNKS = 10;
+    static final int GRID_SPACING = 40;
+    /** The End's middle (B1030 S20): biomes at 9 x 9 points this far apart; those within the radius are the_end. */
+    static final int END_MIDDLE_POINTS = 9;
+    static final int END_MIDDLE_STEP = 200;
+    static final int END_MIDDLE_RADIUS = 1024;
+    /** The End's base columns: the middle island (step, half span) and the outer islands (B1030 S19). */
+    static final int END_MID_STEP = 16;
+    static final int END_MID_SPAN = 256;
+    static final int END_OUTER_STEP = 128;
+    static final int END_OUTER_SPAN = 4096;
+    /** The dragon fight's pillars an End must hold, each with obsidian and a crystal (B1030 S18, S23). */
+    static final int END_SPIKES = 10;
 
     // --- the designs ---------------------------------------------------------------------------------------------
 
@@ -138,8 +178,8 @@ public class WorldDesignerParityTest {
         Path fixture = fixture();
         String target = env(TARGET_ENV);
         String group = env(GROUP_ENV);
-        Map<String, String> samples = samples(fixture, group);
-        Map<Identifier, LevelStem> stems = stems(server);
+        Map<String, Design> samples = samples(fixture, group);
+        Map<Identifier, LevelStem> stems = stems(server, samples);
         String only = System.getenv(ONLY_ENV);
         if (only != null && !only.isBlank()) {
             List<String> ids = List.of(only.split(","));
@@ -152,15 +192,18 @@ public class WorldDesignerParityTest {
                         + group + " " + samples.keySet());
 
         JsonObject measured = new JsonObject();
+        List<String> fight = new ArrayList<>();
         long all = System.nanoTime();
         Path dir = Files.createTempDirectory("msm-world-designer-parity");
         try (LevelStorageSource.LevelStorageAccess storage = LevelStorageSource.createDefault(dir).createAccess("w")) {
             for (Map.Entry<Identifier, LevelStem> entry : stems.entrySet()) {
                 String id = entry.getKey().toString();
+                Design design = samples.get(id);
                 long start = System.nanoTime();
                 Timing timing = new Timing();
-                measured.add(id, measure(server, storage, entry.getKey(), entry.getValue(), samples.get(id), timing));
-                System.out.println(LOG + target + " " + group + " " + id + " (" + samples.get(id) + ") measured in "
+                measured.add(id, measure(server, storage, entry.getKey(), entry.getValue(), design, timing, fight));
+                System.out.println(LOG + target + " " + group + " " + id + " (" + design.sample()
+                        + (design.grid() ? ", grid" : "") + (design.longRun() ? ", long run" : "") + ") measured in "
                         + (System.nanoTime() - start) / 1_000_000 + " ms" + timing.describe() + ", " + heap());
             }
             if (group.equals("a")) timeVanillaOverworld(server, storage, target);
@@ -169,6 +212,9 @@ public class WorldDesignerParityTest {
         }
         System.out.println(LOG + target + " " + group + ": " + stems.size() + " designs in "
                 + (System.nanoTime() - all) / 1_000_000 + " ms");
+        // Every End of a design keeps the_end in the middle, and with it the fight's pillars and crystals (S18, S23),
+        // whether the run checks or rewrites the file.
+        helper.assertTrue(fight.isEmpty(), "the End of a design: " + String.join("; ", fight));
 
         if (only != null && !only.isBlank()) {
             helper.succeed();
@@ -195,20 +241,43 @@ public class WorldDesignerParityTest {
         helper.succeed();
     }
 
-    /** Every world preset of the fixture's namespace, by id: its overworld. */
-    private static Map<Identifier, LevelStem> stems(MinecraftServer server) {
+    /**
+     * Every world preset of the fixture's namespace, by id: the stem its design samples (designs.json's
+     * {@code dimension}: the overworld, the Nether or the End, B1041), the overworld for a preset not in the list.
+     */
+    private static Map<Identifier, LevelStem> stems(MinecraftServer server, Map<String, Design> designs) {
         Map<Identifier, LevelStem> out = new TreeMap<>(Comparator.comparing(Identifier::toString));
         server.registryAccess().lookupOrThrow(Registries.WORLD_PRESET).listElements().forEach(preset -> {
             Identifier id = preset.key().identifier();
             if (!id.getNamespace().equals(NAMESPACE)) return;
-            out.put(id, preset.value().overworld().orElseThrow(() ->
-                    new IllegalStateException("world preset " + id + " has no overworld")));
+            Design design = designs.get(id.toString());
+            String dimension = design == null ? "minecraft:overworld" : design.dimension();
+            LevelStem stem = preset.value().createWorldDimensions().dimensions()
+                    .get(ResourceKey.create(Registries.LEVEL_STEM, Identifier.parse(dimension)));
+            if (stem == null) throw new IllegalStateException("world preset " + id + " has no " + dimension);
+            out.put(id, stem);
         });
         return out;
     }
 
+    /** A level of {@code stem} at {@code seed} through the seam, keyed under the design's id. */
+    private static ServerLevel level(MinecraftServer server, LevelStorageSource.LevelStorageAccess storage,
+            Identifier id, String name, LevelStem stem, long seed) {
+        ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION,
+                Identifier.fromNamespaceAndPath(NAMESPACE, id.getPath() + "/" + name + "_" + Long.toString(seed)));
+        return WorldgenLevels.create(server, storage,
+                new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), key, stem, seed);
+    }
+
+    private static void close(ServerLevel level) {
+        if (level == null) return;
+        WorldgenLevels.close(level);
+        CLOSED.add(new java.lang.ref.WeakReference<>(level));
+    }
+
     private static JsonObject measure(MinecraftServer server, LevelStorageSource.LevelStorageAccess storage,
-            Identifier id, LevelStem stem, String sample, Timing timing) {
+            Identifier id, LevelStem stem, Design design, Timing timing, List<String> fight) {
+        String sample = design.sample();
         DimensionType type = stem.type().value();
         int minY = type.minY();
         int height = type.height();
@@ -218,12 +287,13 @@ public class WorldDesignerParityTest {
         JsonObject seeds = new JsonObject();
         int sea = 0;
         int qy = 0;
+        boolean carves = sample.equals("terrain") || sample.equals("nether");
+        LevelStem twinStem = carves ? WorldgenLevels.twin(stem, uncarved(server)) : null;
         for (long seed : SEEDS) {
-            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION,
-                    Identifier.fromNamespaceAndPath(NAMESPACE, id.getPath() + "/seed_" + Long.toString(seed)));
-            ServerLevel level = WorldgenLevels.create(server, storage,
-                    new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), key, stem, seed);
+            ServerLevel level = level(server, storage, id, "seed", stem, seed);
+            ServerLevel twin = null;
             try {
+                if (carves) twin = level(server, storage, id, "twin", twinStem, seed);
                 sea = level.getChunkSource().getGenerator().getSeaLevel();
                 qy = Math.max(minY, Math.min(minY + height - 1, sea)) >> 2;
                 JsonObject one = new JsonObject();
@@ -242,15 +312,19 @@ public class WorldDesignerParityTest {
                     }
                     one.add(axis, line);
                 }
-                if (sample.equals("terrain")) terrain(level, one, blocks, minY, height, sea, timing);
+                if (carves) terrain(level, twin, one, blocks, minY, height, sea, timing);
+                if (sample.equals("nether")) nether(level, one, minY, height);
                 if (sample.equals("ores")) ores(server, level, seed, qy, one);
+                if (sample.equals("end")) end(level, one, biomes, biomeHolders, id + " seed " + seed, fight);
+                if (design.grid()) one.add("hg", gridHeights(level));
                 seeds.add(Long.toString(seed), one);
             } finally {
-                WorldgenLevels.close(level);
-                CLOSED.add(new java.lang.ref.WeakReference<>(level));
+                close(level);
+                close(twin);
             }
         }
         JsonObject out = new JsonObject();
+        if (design.longRun()) out.add("longRun", longRun(server, storage, id, stem, twinStem, minY, height));
         out.addProperty("sample", sample);
         out.addProperty("minY", minY);
         out.addProperty("height", height);
@@ -336,8 +410,10 @@ public class WorldDesignerParityTest {
         return out;
     }
 
-    private static void terrain(ServerLevel level, JsonObject one, Palette blocks, int minY, int height, int sea,
-            Timing timing) {
+    private static void terrain(ServerLevel level, ServerLevel twin, JsonObject one, Palette blocks, int minY,
+            int height, int sea, Timing timing) {
+        JsonArray carved = new JsonArray();
+        JsonArray carvedRuns = new JsonArray();
         JsonArray h = new JsonArray();
         JsonArray top = new JsonArray();
         JsonArray wet = new JsonArray();
@@ -357,6 +433,11 @@ public class WorldDesignerParityTest {
             ChunkAccess chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.TERRAIN, true);
             timing.add(System.nanoTime() - t);
             boolean centre = c % 9 == 0;
+            // The carved cells (B1041, B1030 S24): against the twin's chunk; as runs for the centre chunks.
+            ChunkAccess uncarved = twin.getChunkSource().getChunk(cx, cz, ChunkStatus.TERRAIN, true);
+            JsonArray runs = centre ? new JsonArray() : null;
+            carved.add(CarvedCells.count(chunk, uncarved, minY, height, runs));
+            if (centre) carvedRuns.add(runs);
             for (int i = 0; i < 4; i++) {
                 for (int j = 0; j < 4; j++) {
                     int x = cx * 16 + 1 + 4 * i;
@@ -409,6 +490,206 @@ public class WorldDesignerParityTest {
         cave.addProperty("cells", caveCells);
         one.add("cave", cave);
         one.addProperty("veins", veins);
+        one.add("carved", carved);
+        one.add("carvedRuns", carvedRuns);
+    }
+
+    /**
+     * The Nether's own measures (B1041, B1030 S15) over the terrain columns: for each column (in the terrain columns'
+     * order) the top of the roof (the highest solid block), the ceiling (the lowest block of the top solid run), the
+     * floor (the top of the lowest solid run) and the top of the lava sea (lava with air above it inside the band
+     * between the floor and the ceiling, the level's bottom less one where there is none); over all columns the air,
+     * lava and cells of that band, and the solid cells by block (bedrock left out).
+     */
+    private static void nether(ServerLevel level, JsonObject one, int minY, int height) {
+        JsonArray roof = new JsonArray();
+        JsonArray ceiling = new JsonArray();
+        JsonArray floor = new JsonArray();
+        JsonArray lava = new JsonArray();
+        long air = 0, lavaCells = 0, cells = 0;
+        Map<String, Long> solids = new TreeMap<>();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int[] at : terrainChunks()) {
+            ChunkAccess chunk = level.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN, true);
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    int x = at[0] * 16 + 1 + 4 * i;
+                    int z = at[1] * 16 + 1 + 4 * j;
+                    BlockState[] column = new BlockState[height];
+                    for (int y = 0; y < height; y++) column[y] = chunk.getBlockState(pos.set(x, minY + y, z));
+                    int top = height - 1;
+                    while (top >= 0 && CarvedCells.classOf(column[top]) != 0) top--;
+                    int ceil = top;
+                    while (ceil > 0 && CarvedCells.classOf(column[ceil - 1]) == 0) ceil--;
+                    int bottom = 0;
+                    while (bottom + 1 < height && CarvedCells.classOf(column[bottom + 1]) == 0) bottom++;
+                    int lavaTop = -1;
+                    for (int y = bottom + 1; y < ceil; y++) {
+                        cells++;
+                        if (column[y].isAir()) air++;
+                        else if (column[y].is(Blocks.LAVA)) {
+                            lavaCells++;
+                            if (y + 1 < height && column[y + 1].isAir()) lavaTop = y;
+                        }
+                    }
+                    for (BlockState s : column) {
+                        if (CarvedCells.classOf(s) != 0 || s.is(Blocks.BEDROCK)) continue;
+                        solids.merge(BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(), 1L, Long::sum);
+                    }
+                    roof.add(minY + top);
+                    ceiling.add(minY + ceil);
+                    floor.add(minY + bottom);
+                    lava.add(minY + lavaTop);
+                }
+            }
+        }
+        one.add("roof", roof);
+        one.add("ceiling", ceiling);
+        one.add("floor", floor);
+        one.add("lavaTop", lava);
+        JsonObject band = new JsonObject();
+        band.addProperty("air", air);
+        band.addProperty("lava", lavaCells);
+        band.addProperty("cells", cells);
+        one.add("band", band);
+        JsonObject solid = new JsonObject();
+        solids.forEach(solid::addProperty);
+        one.add("solids", solid);
+    }
+
+    /**
+     * The End's measures (B1041, B1030 S18 to S20, S23): the biomes of the middle ({@link #END_MIDDLE_POINTS} squared
+     * points {@link #END_MIDDLE_STEP} apart, palette indexes), the base columns' surface heights over the middle
+     * island and over the outer islands, and what a GameTest sees of the dragon fight: the ten pillars' positions,
+     * obsidian at each once its chunk is decorated, and the end crystals in the decorated chunks. Every middle point
+     * within {@link #END_MIDDLE_RADIUS} blocks must be {@code the_end} and every pillar must stand with its crystal;
+     * a miss is added to {@code fight}.
+     */
+    private static void end(ServerLevel level, JsonObject one, Palette biomes, Map<String, Holder<Biome>> holders,
+            String where, List<String> fight) {
+        JsonArray middle = new JsonArray();
+        int notEnd = 0;
+        for (int i = 0; i < END_MIDDLE_POINTS; i++) {
+            for (int j = 0; j < END_MIDDLE_POINTS; j++) {
+                int x = (i - END_MIDDLE_POINTS / 2) * END_MIDDLE_STEP + 8;
+                int z = (j - END_MIDDLE_POINTS / 2) * END_MIDDLE_STEP + 8;
+                int index = biomeAt(level, x, 0, z, biomes, holders);
+                middle.add(index);
+                if ((long) x * x + (long) z * z <= (long) END_MIDDLE_RADIUS * END_MIDDLE_RADIUS
+                        && !biomes.names.get(index).equals("minecraft:the_end")) {
+                    notEnd++;
+                }
+            }
+        }
+        one.add("middle", middle);
+        if (notEnd > 0) fight.add(where + ": " + notEnd + " middle points are not minecraft:the_end");
+        one.add("midTop", baseTops(level, END_MID_STEP, END_MID_SPAN));
+        one.add("outerTop", baseTops(level, END_OUTER_STEP, END_OUTER_SPAN));
+
+        var spikes = net.minecraft.world.level.levelgen.feature.EndSpikeFeature.getSpikesForLevel(level);
+        int withObsidian = 0;
+        int crystals = 0;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (var spike : spikes) {
+            int x = spike.getCenterX();
+            int z = spike.getCenterZ();
+            ChunkAccess chunk = level.getChunkSource().getChunk(x >> 4, z >> 4, ChunkStatus.FEATURES, true);
+            int obsidian = 0;
+            for (int y = level.getMinY(); y < level.getMinY() + level.getHeight(); y++) {
+                if (chunk.getBlockState(pos.set(x, y, z)).is(Blocks.OBSIDIAN)) obsidian++;
+            }
+            if (obsidian > 0) withObsidian++;
+            if (chunk instanceof net.minecraft.world.level.chunk.ProtoChunk proto) {
+                for (var tag : proto.getEntities()) {
+                    if (tag.toString().contains("minecraft:end_crystal")) crystals++;
+                }
+            }
+        }
+        JsonObject f = new JsonObject();
+        f.addProperty("spikes", spikes.size());
+        f.addProperty("spikesWithObsidian", withObsidian);
+        f.addProperty("crystals", crystals);
+        one.add("fight", f);
+        if (spikes.size() != END_SPIKES || withObsidian != END_SPIKES || crystals != END_SPIKES) {
+            fight.add(where + ": " + spikes.size() + " pillars, " + withObsidian + " with obsidian, " + crystals
+                    + " crystals (" + END_SPIKES + " of each expected)");
+        }
+    }
+
+    /** The highest solid block of the generator's base column, the level's bottom less one where there is none. */
+    private static int baseTop(ServerLevel level, int x, int z) {
+        var generator = level.getChunkSource().getGenerator();
+        var column = generator.getBaseColumn(x, z, level, level.getChunkSource().randomState());
+        for (int y = level.getMinY() + level.getHeight() - 1; y >= level.getMinY(); y--) {
+            if (CarvedCells.classOf(column.getBlock(y)) == 0) return y;
+        }
+        return level.getMinY() - 1;
+    }
+
+    /** Base-column surface heights on a square grid {@code step} apart over {@code -span..span}, x outer. */
+    private static JsonArray baseTops(ServerLevel level, int step, int span) {
+        JsonArray out = new JsonArray();
+        for (int x = -span; x <= span; x += step) {
+            for (int z = -span; z <= span; z += step) out.add(baseTop(level, x, z));
+        }
+        return out;
+    }
+
+    /** The chunks of B920's grid of 100 (B1030 S28): 25 clusters of 2 x 2 chunks, 40 chunks apart. */
+    static List<int[]> gridChunks() {
+        List<int[]> out = new ArrayList<>();
+        for (int i = 0; i < GRID_CHUNKS; i++) {
+            for (int j = 0; j < GRID_CHUNKS; j++) {
+                out.add(new int[] {(i / 2 - GRID_CHUNKS / 4) * GRID_SPACING + i % 2,
+                        (j / 2 - GRID_CHUNKS / 4) * GRID_SPACING + j % 2});
+            }
+        }
+        return out;
+    }
+
+    /** Base-column surface heights on B920's grid: 16 columns a chunk (every fourth block from 1), chunk by chunk. */
+    private static JsonArray gridHeights(ServerLevel level) {
+        JsonArray out = new JsonArray();
+        for (int[] chunk : gridChunks()) {
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) out.add(baseTop(level, chunk[0] * 16 + 1 + 4 * i, chunk[1] * 16 + 1 + 4 * j));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The carved cells of the terrain chunks at the long-run seeds that are not {@link #SEEDS} (B1041): per seed the
+     * count of each chunk, in the terrain chunks' order.
+     */
+    private static JsonObject longRun(MinecraftServer server, LevelStorageSource.LevelStorageAccess storage,
+            Identifier id, LevelStem stem, LevelStem twinStem, int minY, int height) {
+        JsonObject out = new JsonObject();
+        for (long seed : LONG_RUN_SEEDS) {
+            if (java.util.Arrays.stream(SEEDS).anyMatch(s -> s == seed)) continue;
+            ServerLevel level = level(server, storage, id, "long", stem, seed);
+            ServerLevel twin = null;
+            try {
+                twin = level(server, storage, id, "longtwin", twinStem, seed);
+                JsonArray counts = new JsonArray();
+                for (int[] at : terrainChunks()) {
+                    ChunkAccess chunk = level.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN, true);
+                    ChunkAccess uncarved = twin.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN, true);
+                    counts.add(CarvedCells.count(chunk, uncarved, minY, height, null));
+                }
+                out.add(Long.toString(seed), counts);
+            } finally {
+                close(level);
+                close(twin);
+            }
+        }
+        return out;
+    }
+
+    /** The twin levels' biome. */
+    private static Holder<Biome> uncarved(MinecraftServer server) {
+        return server.registryAccess().lookupOrThrow(Registries.BIOME)
+                .getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(UNCARVED_BIOME)));
     }
 
     /**
@@ -767,12 +1048,14 @@ public class WorldDesignerParityTest {
                 : new JsonObject();
         root.addProperty("format", FORMAT);
         root.addProperty("target", target);
-        root.addProperty("about", "Measured by WorldDesignerParityTest on the real game (ADR 0139 D13, B928): for each"
-                + " group, design and seed, the biome grid and transects (palette indexes into biomes) and, by the"
-                + " design's sample, the terrain columns (surface height, its block, the fluid above, the highest"
-                + " deepslate, whole columns of the clusters' centre chunks as runs of palette index and length and"
-                + " their base columns before the surface rule and the carvers as runs of class (0 solid, 1 water,"
-                + " 2 lava, 3 air) and length, cave and vein counts) or the ores and village starts. Rewritten by the"
+        root.addProperty("about", "Measured by WorldDesignerParityTest on the real game (ADR 0139 D13 and D26, B928,"
+                + " B1041): for each group, design and seed, the biome grid and transects (palette indexes into biomes)"
+                + " of the stem the design samples and, by the design's sample, the terrain columns (surface height,"
+                + " its block, the fluid above, the highest deepslate, whole columns of the clusters' centre chunks as"
+                + " runs of palette index and length and their base columns before the surface rule and the carvers"
+                + " as runs of class (0 solid, 1 water, 2 lava, 3 air) and length, cave and vein counts, the carved"
+                + " cells), the Nether's roof, ceiling, floor, lava sea and solid blocks, the End's middle, heights"
+                + " and dragon fight, or the ores and village starts. Rewritten by the"
                 + " parity build's worldDesignerParity task with -PupdateWorldDesignerParity, which keeps the key"
                 + " reported (written by packages/terrain/test/design-parity.test.ts); never edited by hand.");
         JsonArray seeds = new JsonArray();
@@ -814,11 +1097,37 @@ public class WorldDesignerParityTest {
             chunks.add(a);
         }
         out.add("terrainChunks", chunks);
+        JsonArray grid = new JsonArray();
+        for (int[] chunk : gridChunks()) {
+            JsonArray a = new JsonArray();
+            a.add(chunk[0]);
+            a.add(chunk[1]);
+            grid.add(a);
+        }
+        out.add("gridChunks", grid);
+        JsonArray longRun = new JsonArray();
+        for (long seed : LONG_RUN_SEEDS) longRun.add(Long.toString(seed));
+        out.add("longRunSeeds", longRun);
+        JsonObject end = new JsonObject();
+        end.addProperty("middlePoints", END_MIDDLE_POINTS);
+        end.addProperty("middleStep", END_MIDDLE_STEP);
+        end.addProperty("middleRadius", END_MIDDLE_RADIUS);
+        end.addProperty("midStep", END_MID_STEP);
+        end.addProperty("midSpan", END_MID_SPAN);
+        end.addProperty("outerStep", END_OUTER_STEP);
+        end.addProperty("outerSpan", END_OUTER_SPAN);
+        out.add("end", end);
         out.addProperty("columnsPerChunk", 16);
         out.addProperty("about", "grid i, j (i outer) at x = (i - n/2) * step + 8, z = (j - n/2) * step + 8; transect k"
                 + " at start + step * k + 8 along x (tx, z 8) or z (tz, x 8); terrain columns chunk by chunk (centre"
                 + " chunk first in each cluster of nine), x = chunk x * 16 + 1 + 4i, z = chunk z * 16 + 1 + 4j, i outer;"
-                + " whole columns of the centre chunks only, in the same order; biomes read at quart qy");
+                + " whole columns of the centre chunks only, in the same order; biomes read at quart qy. carved: the"
+                + " carved cells of each terrain chunk (in its order) against a twin level without carvers, and as"
+                + " runs (column = local x * 16 + local z, lowest y, length, class taken) for the centre chunks; hg:"
+                + " base-column surface heights on gridChunks, 16 columns a chunk as the terrain columns; longRun: the"
+                + " carved counts at the longRunSeeds not in seeds; the End's middle biomes at middlePoints squared"
+                + " points (i outer) middleStep apart from (i - points/2) * step + 8, its base-column heights midTop"
+                + " and outerTop on grids step apart over -span..span (x outer)");
         return out;
     }
 
@@ -836,15 +1145,24 @@ public class WorldDesignerParityTest {
         return Path.of(env(FIXTURE_ENV));
     }
 
-    /** The group's designs from {@code designs.json}: id, then what to sample. */
-    private static Map<String, String> samples(Path fixture, String group) throws IOException {
+    /**
+     * A design of {@code designs.json}: what to sample, the stem it samples, whether it also reads the base heights on
+     * B920's grid and the carved cells at the long-run seeds (B1041).
+     */
+    record Design(String sample, String dimension, boolean grid, boolean longRun) {}
+
+    /** The group's designs from {@code designs.json}, by id. */
+    private static Map<String, Design> samples(Path fixture, String group) throws IOException {
         JsonObject root = JsonParser.parseString(Files.readString(fixture.resolve("designs.json"),
                 StandardCharsets.UTF_8)).getAsJsonObject();
-        Map<String, String> out = new TreeMap<>();
+        Map<String, Design> out = new TreeMap<>();
         for (JsonElement e : root.getAsJsonArray("designs")) {
             JsonObject design = e.getAsJsonObject();
             if (design.get("group").getAsString().equals(group)) {
-                out.put(design.get("id").getAsString(), design.get("sample").getAsString());
+                out.put(design.get("id").getAsString(), new Design(design.get("sample").getAsString(),
+                        design.has("dimension") ? design.get("dimension").getAsString() : "minecraft:overworld",
+                        design.has("grid") && design.get("grid").getAsBoolean(),
+                        design.has("longRun") && design.get("longRun").getAsBoolean()));
             }
         }
         return out;

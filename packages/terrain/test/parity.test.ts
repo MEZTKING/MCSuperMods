@@ -12,22 +12,43 @@
  * - the top four blocks of a dimension whose world names a type the engine draws only about right
  *   (its `unsupported()` note says "About right"), and of `rules_biome` (`TOP_FOUR_REPORTED`).
  * Every other note in `unsupported()` fails the test: every fixture dimension is drawn.
+ *
+ * Carved cells (B1041; ADR 0139 D19 as amended, the twin method of B1030 S24): each target's
+ * `carved` section, the `worldgen_vanilla` test dimensions (vanilla's noise settings and biomes, so
+ * vanilla's carvers) measured by `WorldgenParityTest.measuresCarvedCells` against a twin level
+ * without carvers, played through the engine's carvers with the Loom cache's client jar of the
+ * target's version (skipped without it). The gate of D19 on the three base seeds: the per-chunk
+ * carved share's mean within 25 % and 90th percentile within 40 % of the game's, the fill
+ * agreement 85 % or more, the cell match reported; and the long-run ratio (the engine's mean
+ * share over the game's at all ten seeds) between 0.75 and 1.33 (B1036's note). A miss is held at
+ * its measured value in `CARVED_HELD` or `LONG_RUN_HELD` and reported for a recalibration brief.
  */
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { TerrainWorld } from '../src/api';
+import { createTerrainWorld } from '../src/api';
+import { forgetRegistries } from '../src/registries';
+import { jarOf } from './carvers-data';
 import {
+  carvedLine,
+  carvedMisses,
+  carvedReadingsOf,
   emptyScore,
   FIXTURE,
+  LONG_RUN_BAND,
   loweredFiles,
   pct,
   rates,
   readExpectations,
   type Score,
+  scoreCarved,
   scoreDimension,
   targetFacts,
+  vanillaTestDimensions,
 } from './parity-fixture';
+import { readJarWorldgen } from './vanilla-jar';
 
 const FLOORS = { biomes: 0.995, cells: 0.99, heightExact: 0.95, heightNear: 0.98, top4: 0.95 };
 
@@ -35,6 +56,30 @@ const FLOORS = { biomes: 0.995, cells: 0.99, heightExact: 0.95, heightNear: 0.98
 const TOP_FOUR_REPORTED: Readonly<Record<string, string>> = {
   'worldgen_parity:rules_biome':
     "near a biome border the game reads a biome condition's biome from a nearby cell, in all three directions; not learned (B581)",
+};
+
+/** Carved sources that miss D19's gate on the base seeds, held at what B1041 measured. */
+const CARVED_HELD: Readonly<Record<string, { mean: number; p90: number; fill: number }>> = {};
+
+/**
+ * Long-run ratios outside `LONG_RUN_BAND`, held at what B1041 measured (2026-12-07, rounded up to
+ * two places), by target and dimension. Every overworld source meets D19's gate on the three base
+ * seeds (the engine 0 to 22 % over the game's mean) but carves about 1.40 to 1.44 times the game's
+ * mean over all ten: the base seeds carve more than the game's long run does (0.737 % against
+ * 0.716 % a chunk for `overworld_plains`), and the engine more than the game at seven of the ten.
+ * Reported to the orchestrator for a recalibration brief (B1036's note), not changed here.
+ */
+const LONG_RUN_HELD: Readonly<Record<string, { low: number; high: number }>> = {
+  'mc-26.3 worldgen_vanilla:amplified_meadow': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.3 worldgen_vanilla:large_biomes_forest': { low: 0.75, high: 1.4 }, // msm-allow-version
+  'mc-26.3 worldgen_vanilla:overworld_checker': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.3 worldgen_vanilla:overworld_climate': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.3 worldgen_vanilla:overworld_plains': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:amplified_meadow': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:large_biomes_forest': { low: 0.75, high: 1.4 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:overworld_checker': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:overworld_climate': { low: 0.75, high: 1.44 }, // msm-allow-version
+  'mc-26.4 worldgen_vanilla:overworld_plains': { low: 0.75, high: 1.44 }, // msm-allow-version
 };
 
 const expectations = readExpectations();
@@ -110,6 +155,79 @@ describe('worldgen parity fixture (ADR 0119 D13)', { timeout: 30_000 }, () => {
         }
         expect(total.columns).toBeGreaterThan(0);
       });
+    });
+  }
+});
+
+// Heavy: a dimension is ten worlds and 36 chunks each whose carved spans are surfaced and carved
+// by the views' own path. An explicit timeout, never a retry (B1041 measured the times; README).
+describe('carved cells of the vanilla test dimensions (B1041, ADR 0139 D19)', {
+  timeout: 120_000,
+}, () => {
+  for (const [target, section] of Object.entries(expectations.targets)) {
+    const carved = section.carved;
+    const jar = jarOf(target);
+    describe.skipIf(!carved || !jar)(target, () => {
+      // Collected even when skipped: nothing here may read the jar before a test runs.
+      const dims = Object.entries(carved?.dimensions ?? {});
+      const facts = targetFacts(target);
+      it('measured every test dimension but the End at ten seeds', () => {
+        expect(carved?.seeds).toHaveLength(10);
+        expect(dims.length).toBeGreaterThanOrEqual(7);
+      });
+      for (const [id, dim] of dims) {
+        it(`${id} meets D19's gate and keeps its long-run ratio`, () => {
+          if (!carved || !jar) return;
+          forgetRegistries();
+          const vanilla = readJarWorldgen(jar);
+          const project = vanillaTestDimensions();
+          const worlds = new Map<string, TerrainWorld>();
+          const worldOf = (seed: string) => {
+            let world = worlds.get(seed);
+            if (world === undefined) {
+              world = createTerrainWorld({
+                files: { vanilla, project },
+                source: { dimension: id },
+                seed: BigInt(seed),
+                facts,
+              });
+              worlds.set(seed, world);
+            }
+            return world;
+          };
+          const base = scoreCarved(
+            worldOf,
+            carvedReadingsOf(carved, id, expectations.seeds),
+            dim.minY,
+            dim.height,
+          );
+          const long = scoreCarved(
+            worldOf,
+            carvedReadingsOf(carved, id, carved.seeds),
+            dim.minY,
+            dim.height,
+          );
+          const ratio = long.game.mean === 0 ? 1 : long.engine.mean / long.game.mean;
+          if (report) {
+            console.log(`${target} ${id} carved, three seeds: ${carvedLine(base)}`);
+            console.log(
+              `${target} ${id} carved, ten seeds: ${carvedLine(long)}; engine/game ${ratio.toFixed(3)}`,
+            );
+          }
+          const key = `${target} ${id}`;
+          const held = CARVED_HELD[key];
+          if (held === undefined) expect(carvedMisses(base), carvedLine(base)).toEqual([]);
+          else {
+            const off = (e: number, g: number) => Math.abs(g === 0 ? e : e / g - 1);
+            expect(off(base.engine.mean, base.game.mean)).toBeLessThanOrEqual(held.mean);
+            expect(off(base.engine.p90, base.game.p90)).toBeLessThanOrEqual(held.p90);
+            expect(base.fillAgreement).toBeGreaterThanOrEqual(held.fill);
+          }
+          const band = LONG_RUN_HELD[key] ?? LONG_RUN_BAND;
+          expect(ratio).toBeGreaterThanOrEqual(band.low);
+          expect(ratio).toBeLessThanOrEqual(band.high);
+        });
+      }
     });
   }
 });

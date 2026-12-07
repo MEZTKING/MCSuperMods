@@ -27,7 +27,7 @@
     "hills_and_mountains": {
       "jagged": 0.6,
       "lowland_hills": 8,
-      "mountain_top": 200,
+      "mountain_top": 60,
       "rivers": "few"
     },
     "land": "msm",
@@ -57,6 +57,6 @@
   "kind": "msm:world_design",
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
-    "notes": "World designer parity (B928), design twin: Blank's values, the partner of design 5."
+    "notes": "World designer parity (B928), design mountains low: How tall are the mountains at its low end (top 60, Blank 200; B1030 S28)."
   }
 }

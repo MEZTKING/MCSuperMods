@@ -25,7 +25,7 @@
     },
     "display_name": "My World",
     "hills_and_mountains": {
-      "jagged": 3,
+      "jagged": 16,
       "lowland_hills": 8,
       "mountain_top": 290,
       "rivers": "few"
@@ -57,6 +57,6 @@
   "kind": "msm:world_design",
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
-    "notes": "World designer parity (B928), design jagged high: How jagged at its high end (3) on a mountain world."
+    "notes": "World designer parity (B928), design jagged high: How jagged at its high end (16; 3 until B1030 S28) on a mountain world."
   }
 }

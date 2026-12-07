@@ -1,0 +1,26 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "End own",
+    "end": {
+      "kind": "own",
+      "outer_islands": 0
+    },
+    "land": "empty"
+  },
+  "formatVersion": 1,
+  "id": "wdp:end_own",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design end own: An End of my own with no outer term and no outer biomes (golden end-own)."
+  }
+}

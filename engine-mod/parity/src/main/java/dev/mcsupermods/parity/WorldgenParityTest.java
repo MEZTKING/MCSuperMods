@@ -91,6 +91,22 @@ public class WorldgenParityTest {
     /** Biome cells read: 200, spread over 2,048 blocks each way and over the dimension's height. */
     static final int BIOME_CELLS = 200;
 
+    /**
+     * The carved cells' seeds (B1041): {@link #SEEDS} and seven more, ten in all, so that the preview engine's carvers,
+     * calibrated on the three (B1036), are read over a long run. Shared with {@link WorldDesignerParityTest}.
+     */
+    static final long[] LONG_RUN_SEEDS = {0L, 12345L, -7046235981325167892L, 1L, 2L, 3L, 42L, 2026L, -12345L,
+            987654321L};
+    /**
+     * The carved chunks (B1041): four clusters of 3 x 3 chunks around these centres, 1,280 blocks apart, as B1030's
+     * datasets (S24) and {@link WorldDesignerParityTest}'s terrain clusters.
+     */
+    static final int[][] CARVED_CLUSTERS = {{-40, -40}, {40, -40}, {-40, 40}, {40, 40}};
+    /** The fixture's own biome of every twin level: it has no carvers (as every fixture biome). */
+    static final String UNCARVED_BIOME = NAMESPACE + ":meadow";
+    /** The vanilla test dimensions whose carved cells are not read: the End's biomes have no carvers. */
+    static final List<String> UNCARVED_DIMENSIONS = List.of(VANILLA_NAMESPACE + ":end");
+
     @GameTest(maxTicks = 20)
     public void measuresEveryDimension(GameTestHelper helper) throws IOException {
         MinecraftServer server = helper.getLevel().getServer();
@@ -108,7 +124,7 @@ public class WorldgenParityTest {
             helper.succeed();
             return;
         }
-        JsonObject expected = expectations(target);
+        JsonObject expected = section(target);
         helper.assertTrue(expected != null, "expectations.json has no section for " + target
                 + "; run the parity build's worldgenParity task with -PupdateWorldgenParity");
         List<String> problems = compare(expected, measured);
@@ -154,6 +170,153 @@ public class WorldgenParityTest {
         System.out.println("[msm worldgen parity] wrote " + target + " vanilla settings (" + stems.size()
                 + " dimensions) to " + out);
         helper.succeed();
+    }
+
+    /**
+     * The carved cells (B1041; ADR 0139 D19 and D26, the twin method of B1030 S24) of the {@code worldgen_vanilla} test
+     * dimensions (vanilla's own noise settings and biomes, so vanilla's own carvers): for each dimension and each of
+     * {@link #LONG_RUN_SEEDS}, the chunks of {@link #CARVED_CLUSTERS} at the {@code terrain} status against a twin level
+     * (the same noise settings and seed over the fixture's own biome {@link #UNCARVED_BIOME}, which has no carvers):
+     * the number of carved cells of each chunk, and for {@link #SEEDS} the centre chunks' carved cells as runs. The
+     * counts are numbers and the runs positions, never vanilla's land. Checked against, or with
+     * {@code MSM_WORLDGEN_PARITY_WRITE} written into, the target's {@code carved} section of {@code expectations.json};
+     * {@code @msm/terrain}'s {@code parity.test.ts} plays them through the engine's carvers at D19's gate.
+     */
+    @GameTest(maxTicks = 20)
+    public void measuresCarvedCells(GameTestHelper helper) throws IOException {
+        MinecraftServer server = helper.getLevel().getServer();
+        String target = target();
+        Map<Identifier, LevelStem> stems = stems(server, VANILLA_NAMESPACE);
+        stems.keySet().removeIf(id -> UNCARVED_DIMENSIONS.contains(id.toString()));
+        helper.assertTrue(!stems.isEmpty(), "no " + VANILLA_NAMESPACE + " dimension in the server's resources");
+        var uncarved = server.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(
+                Registries.BIOME, Identifier.parse(UNCARVED_BIOME)));
+        JsonObject dimensions = new JsonObject();
+        long all = System.nanoTime();
+        Path dir = Files.createTempDirectory("msm-worldgen-carved");
+        try (LevelStorageSource.LevelStorageAccess storage = LevelStorageSource.createDefault(dir).createAccess("w")) {
+            for (Map.Entry<Identifier, LevelStem> entry : stems.entrySet()) {
+                long start = System.nanoTime();
+                Identifier id = entry.getKey();
+                LevelStem stem = entry.getValue();
+                LevelStem twinStem = WorldgenLevels.twin(stem, uncarved);
+                DimensionType type = stem.type().value();
+                JsonObject seeds = new JsonObject();
+                for (long seed : LONG_RUN_SEEDS) {
+                    ServerLevel level = WorldgenLevels.create(server, storage,
+                            new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
+                            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(id.getNamespace(),
+                                    id.getPath() + "/carved_" + seed)), stem, seed);
+                    ServerLevel twin = null;
+                    try {
+                        twin = WorldgenLevels.create(server, storage,
+                                new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()),
+                                ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(
+                                        id.getNamespace(), id.getPath() + "/twin_" + seed)), twinStem, seed);
+                        boolean kept = java.util.Arrays.stream(SEEDS).anyMatch(s -> s == seed);
+                        JsonArray counts = new JsonArray();
+                        JsonArray runs = new JsonArray();
+                        int k = 0;
+                        for (int[] at : carvedChunks()) {
+                            ChunkAccess chunk = level.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN,
+                                    true);
+                            ChunkAccess before = twin.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN,
+                                    true);
+                            JsonArray one = kept && k % 9 == 0 ? new JsonArray() : null;
+                            counts.add(CarvedCells.count(chunk, before, type.minY(), type.height(), one));
+                            if (one != null) runs.add(one);
+                            k++;
+                        }
+                        JsonObject measured = new JsonObject();
+                        measured.add("counts", counts);
+                        if (kept) measured.add("runs", runs);
+                        seeds.add(Long.toString(seed), measured);
+                    } finally {
+                        WorldgenLevels.close(level);
+                        if (twin != null) WorldgenLevels.close(twin);
+                    }
+                }
+                JsonObject one = new JsonObject();
+                one.addProperty("minY", type.minY());
+                one.addProperty("height", type.height());
+                one.add("seeds", seeds);
+                dimensions.add(id.toString(), one);
+                System.out.println("[msm worldgen parity] " + target + " carved cells of " + id + " measured in "
+                        + (System.nanoTime() - start) / 1_000_000 + " ms");
+            }
+        } finally {
+            deleteTree(dir);
+        }
+        System.out.println("[msm worldgen parity] " + target + " carved cells: " + dimensions.size()
+                + " dimensions in " + (System.nanoTime() - all) / 1_000_000 + " ms");
+        JsonObject measured = new JsonObject();
+        JsonArray seeds = new JsonArray();
+        for (long seed : LONG_RUN_SEEDS) seeds.add(Long.toString(seed));
+        measured.add("seeds", seeds);
+        JsonArray chunks = new JsonArray();
+        for (int[] at : carvedChunks()) {
+            JsonArray a = new JsonArray();
+            a.add(at[0]);
+            a.add(at[1]);
+            chunks.add(a);
+        }
+        measured.add("chunks", chunks);
+        measured.addProperty("uncarved", UNCARVED_BIOME);
+        measured.add("dimensions", dimensions);
+
+        String write = System.getenv(WRITE_ENV);
+        if (write != null && !write.isBlank()) {
+            writeSection(Path.of(write), target, "carved", measured);
+            System.out.println("[msm worldgen parity] wrote " + target + " carved cells to " + write);
+            helper.succeed();
+            return;
+        }
+        JsonObject section = section(target);
+        JsonObject expected = section == null ? null : section.getAsJsonObject("carved");
+        helper.assertTrue(expected != null, "expectations.json has no carved cells for " + target
+                + "; run the parity build's worldgenParity task with -PupdateWorldgenParity");
+        List<String> problems = new ArrayList<>();
+        for (String key : List.of("seeds", "chunks", "uncarved")) {
+            if (!measured.get(key).equals(expected.get(key))) problems.add(key + " differs");
+        }
+        JsonObject want = expected.getAsJsonObject("dimensions");
+        for (String id : want.keySet()) {
+            if (!dimensions.has(id)) problems.add(id + " is expected but not measured");
+        }
+        for (String id : dimensions.keySet()) {
+            if (!want.has(id)) {
+                problems.add(id + " has no expectations");
+                continue;
+            }
+            for (String seed : dimensions.getAsJsonObject(id).getAsJsonObject("seeds").keySet()) {
+                JsonElement a = want.getAsJsonObject(id).getAsJsonObject("seeds").get(seed);
+                JsonElement b = dimensions.getAsJsonObject(id).getAsJsonObject("seeds").get(seed);
+                if (!b.equals(a)) problems.add(id + " seed " + seed + " differs");
+            }
+            for (String field : List.of("minY", "height")) {
+                if (!dimensions.getAsJsonObject(id).get(field).equals(want.getAsJsonObject(id).get(field))) {
+                    problems.add(id + " " + field + " differs");
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), "the real game's carved cells differ from expectations.json ("
+                + target + "): " + String.join("; ", problems.subList(0, Math.min(problems.size(), 8)))
+                + (problems.size() > 8 ? "; and " + (problems.size() - 8) + " more" : ""));
+        helper.succeed();
+    }
+
+    /** The carved chunks: for each cluster its nine chunks, the centre first. */
+    static List<int[]> carvedChunks() {
+        List<int[]> out = new ArrayList<>();
+        for (int[] centre : CARVED_CLUSTERS) {
+            out.add(new int[] {centre[0], centre[1]});
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dz != 0) out.add(new int[] {centre[0] + dx, centre[1] + dz});
+                }
+            }
+        }
+        return out;
     }
 
     // --- measuring ---------------------------------------------------------------------------------------------------
@@ -426,8 +589,8 @@ public class WorldgenParityTest {
         return properties.getProperty("target");
     }
 
-    /** The committed expectations of {@code target}, or null. */
-    private static JsonObject expectations(String target) throws IOException {
+    /** The committed expectations of {@code target} (its section of the file), or null. */
+    private static JsonObject section(String target) throws IOException {
         try (InputStream in = resource("worldgen_parity/expectations.json")) {
             if (in == null) return null;
             JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
@@ -441,23 +604,34 @@ public class WorldgenParityTest {
         return WorldgenParityTest.class.getClassLoader().getResourceAsStream(path);
     }
 
-    /** Replaces {@code target}'s section of the file (kept for the other targets), sorted, two spaces. */
+    /** Replaces {@code target}'s dimensions in the file (the rest kept), sorted, two spaces. */
     private static void writeExpectations(Path file, String target, JsonObject measured) throws IOException {
+        writeSection(file, target, "dimensions", measured);
+    }
+
+    /**
+     * Replaces one key of {@code target}'s section of the file ({@code dimensions}, or {@code carved} since B1041),
+     * keeping the section's other keys and the other targets, sorted, two spaces.
+     */
+    private static void writeSection(Path file, String target, String key, JsonObject measured) throws IOException {
         JsonObject root = Files.isRegularFile(file)
                 ? JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject()
                 : new JsonObject();
         root.addProperty("format", FORMAT);
         root.addProperty("about", "Measured by WorldgenParityTest on the real game (ADR 0119 D13): for each target,"
                 + " fixture dimension and seed, the stored biome of each biome cell (quart x, y, z) and each block"
-                + " column (block x, z) from minY up as runs of palette index and length, at the terrain status."
-                + " Rewritten by the parity build's worldgenParity task with -PupdateWorldgenParity; never edited"
-                + " by hand.");
+                + " column (block x, z) from minY up as runs of palette index and length, at the terrain status;"
+                + " and for each target the carved cells (B1041) of the worldgen_vanilla test dimensions against a"
+                + " twin level without carvers: counts a chunk (in chunks' order) at every seed, and for the first"
+                + " three seeds the cluster centres' carved cells as runs (column = local x * 16 + local z, lowest y,"
+                + " length, class taken: 1 water, 2 lava, 3 air). Rewritten by the parity build's worldgenParity task"
+                + " with -PupdateWorldgenParity; never edited by hand.");
         JsonArray seeds = new JsonArray();
         for (long seed : SEEDS) seeds.add(Long.toString(seed));
         root.add("seeds", seeds);
         JsonObject targets = root.has("targets") ? root.getAsJsonObject("targets") : new JsonObject();
-        JsonObject section = new JsonObject();
-        section.add("dimensions", measured);
+        JsonObject section = targets.has(target) ? targets.getAsJsonObject(target) : new JsonObject();
+        section.add(key, measured);
         targets.add(target, section);
         root.add("targets", targets);
         StringBuilder out = new StringBuilder();

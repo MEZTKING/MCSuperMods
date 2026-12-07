@@ -1,0 +1,47 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "Nether how big are the biomes high",
+    "land": "empty",
+    "nether": {
+      "biome_size": -11,
+      "biomes": {
+        "layout": "mix",
+        "list": [
+          {
+            "biome": "minecraft:nether_wastes",
+            "share": 50
+          },
+          {
+            "biome": "minecraft:crimson_forest",
+            "share": 30
+          },
+          {
+            "biome": "minecraft:soul_sand_valley",
+            "share": 20
+          }
+        ]
+      },
+      "kind": "msm",
+      "lava_sea": 32,
+      "open": 0,
+      "rock": "minecraft:netherrack",
+      "roof": 128
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:nether_size",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design how big are the biomes high: MCSuperMods Nether, how big are the biomes at its high end (-11), three-biome mix."
+  }
+}

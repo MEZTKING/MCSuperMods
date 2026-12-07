@@ -1,0 +1,34 @@
+{
+  "data": {
+    "biomes": {
+      "layout": "fixed",
+      "list": [
+        {
+          "biome": "minecraft:plains",
+          "share": 1
+        }
+      ]
+    },
+    "display_name": "Nether one biome",
+    "land": "empty",
+    "nether": {
+      "biomes": {
+        "layout": "fixed",
+        "list": [
+          {
+            "biome": "minecraft:warped_forest",
+            "share": 1
+          }
+        ]
+      },
+      "kind": "minecraft_biomes"
+    }
+  },
+  "formatVersion": 1,
+  "id": "wdp:nether_one",
+  "kind": "msm:world_design",
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "notes": "World designer parity (B928), design nether one biome: Minecraft's Nether land, warped forest everywhere (golden nether-one-biome)."
+  }
+}

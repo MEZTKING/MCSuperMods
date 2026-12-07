@@ -1,0 +1,146 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "generator": {
+        "biome_source": {
+          "biome": "minecraft:plains",
+          "type": "minecraft:fixed"
+        },
+        "settings": "wdp:end_fewer/terrain",
+        "type": "minecraft:noise"
+      },
+      "type": "minecraft:overworld"
+    },
+    "minecraft:the_end": {
+      "generator": {
+        "biome_source": {
+          "biomes": [
+            {
+              "biome": "minecraft:the_end",
+              "parameters": {
+                "continentalness": [
+                  -2,
+                  0
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "offset": 0,
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "minecraft:end_highlands",
+              "parameters": {
+                "continentalness": [
+                  0,
+                  2
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  0.0023
+                ],
+                "offset": 0,
+                "temperature": [
+                  -2,
+                  0.0743
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "minecraft:end_midlands",
+              "parameters": {
+                "continentalness": [
+                  0,
+                  2
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  0.0023,
+                  2
+                ],
+                "offset": 0,
+                "temperature": [
+                  -2,
+                  0.0743
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "minecraft:small_end_islands",
+              "parameters": {
+                "continentalness": [
+                  0,
+                  2
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "offset": 0,
+                "temperature": [
+                  0.0743,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            }
+          ],
+          "type": "minecraft:multi_noise"
+        },
+        "settings": "wdp:end_fewer/end/terrain",
+        "type": "minecraft:noise"
+      },
+      "type": "minecraft:the_end"
+    },
+    "minecraft:the_nether": {
+      "generator": {
+        "biome_source": {
+          "preset": "minecraft:nether",
+          "type": "minecraft:multi_noise"
+        },
+        "settings": "minecraft:nether",
+        "type": "minecraft:noise"
+      },
+      "type": "minecraft:the_nether"
+    }
+  }
+}

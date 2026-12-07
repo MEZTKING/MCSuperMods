@@ -54,11 +54,32 @@ Each isolates one group of types (namespace `worldgen_parity`):
 
 ```sh
 cd engine-mod
-./gradlew -p parity worldgenParity [-Pmc=26.4]                         # check (about 1 minute warm)
+./gradlew -p parity worldgenParity [-Pmc=26.4]                         # check (about 3 to 5 minutes since B1041)
 ./gradlew -p parity worldgenParity [-Pmc=26.4] -PupdateWorldgenParity  # rewrite this version's section
 ```
 
 The task runs `tools/run-fabric-server` on a production GameTest server with the fixture jar as the mod and the parity jar as the tests (it needs `node` and JDK 25). After changing `make_fixture.py`, run it, then the task with `-PupdateWorldgenParity` on both versions. CI's `engine-mod` job runs the check on every version.
+
+## Carved cells (B1041)
+
+`WorldgenParityTest.measuresCarvedCells` (in the same task) measures what the carvers do, by the twin method of the spike B1030 (S24): for every `vanilla/` test dimension but the End (vanilla's own noise settings and biomes, so vanilla's own carvers) and each of ten seeds (0, 12345, -7046235981325167892, 1, 2, 3, 42, 2026, -12345, 987654321), the 36 chunks of four clusters of 3 x 3 (centres (-40, -40), (40, -40), (-40, 40), (40, 40)) at the `terrain` status, against the same chunks of a twin level: the same noise settings and seed over the fixture's own biome `worldgen_parity:meadow`, which has no carvers. A cell is carved where its class (solid, water, lava, air) differs and it is not solid in the level. Written to each target's `carved` section of `expectations.json`: the count of every chunk, and for the first three seeds the centre chunks' carved cells as runs (column = local x * 16 + local z, lowest y, length, class taken). Counts and positions only, never vanilla's land. The check compares them exactly.
+
+`@msm/terrain`'s `parity.test.ts` plays them through the engine's carvers (`carvedCells`, the views' own path) with the Loom cache's client jar of the target's version (skipped without it), at the gate of ADR 0139 D19 on the three seeds: the per-chunk carved share's mean within 25 % and its 90th percentile within 40 % of the game's, the fill agreement of the cells both carve at least 85 %, the cell match reported; and the long-run ratio (the engine's mean share over the game's at all ten seeds) between 0.75 and 1.33 (B1036's note). `TERRAIN_PARITY=1` prints every source.
+
+Measured 2026-12-07 (both targets within a point of each other; 26.3 shown):
+
+| Dimension | Game mean / p90, three seeds | Engine against it | Fill | Ten seeds: game mean | Engine/game, ten seeds |
+|---|---|---|---|---|---|
+| `overworld_plains` | 0.737 % / 1.959 % | +12.9 % / -10.2 % | 100 % | 0.716 % | **1.434** |
+| `overworld_climate` | 0.738 % / 1.959 % | +12.8 % / -10.2 % | 100 % | 0.717 % | **1.433** |
+| `overworld_checker` | 0.737 % / 1.959 % | +12.9 % / -10.2 % | 100 % | 0.716 % | **1.434** |
+| `large_biomes_forest` | 0.683 % / 1.681 % | +14.2 % / -2.2 % | 100 % | 0.702 % | **1.398** |
+| `amplified_meadow` | 0.736 % / 1.813 % | +21.6 % / +3.9 % | 100 % | 0.787 % | **1.436** |
+| `caves_plains` | 0.561 % / 1.461 % | +11.8 % / +6.3 % | 100 % | 0.575 % | 1.320 (26.4: 1.285) |
+| `floating_islands_plains` | 0.404 % / 1.151 % | -5.6 % / -2.5 % | 100 % (of 4 cells) | 0.515 % | 1.200 |
+| `nether_wastes` | 1.806 % / 6.120 % | -12.7 % / -33.5 % | 100 % | 2.035 % | 0.863 (26.4: 0.837) |
+
+Every source meets D19's gate on the three seeds, but five of the overworld sources carve 1.40 to 1.44 times the game's long-run share (per seed the engine against the game ranges 0.42 to 4.07 times, `overworld_plains`): the three seeds B1036 calibrated on are a little above the game's long run and the engine above it at seven seeds of ten. They are held in `parity.test.ts`'s `LONG_RUN_HELD` at their measured ratios and reported for a recalibration brief; the engine is not changed here. The cell match is 0.05 to 1.5 % (about right in other places, as S25 found).
 
 ## The vanilla step (B581)
 

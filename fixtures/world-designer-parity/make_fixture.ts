@@ -11,7 +11,14 @@
  * noise's random field comes from its id, so the two ends of a control are compared at the same
  * element id, which one data pack cannot hold twice. The low end (or Blank's values) is in group
  * `a`, the high end in group `b`; each group is a fixture jar of its own, measured by a server of
- * its own (`WorldDesignerParityTest`). Designs with no partner are in group `a`.
+ * its own (`WorldDesignerParityTest`). Designs with no partner are in group `a`, but for a few
+ * Nether and End designs put in group `b` to share the two runs' time out (B1041).
+ *
+ * The Nether and End designs (B1041, ADR 0139 D26) stand on the Empty sky flow's overworld: each
+ * MCSuperMods Nether control at both ends, MCSuperMods Nether at its base and with a roof above 256
+ * in its own dimension type, Minecraft's Nether land with a three-biome mix over vanilla's Nether
+ * climate and with one biome, and An End of my own with no term, with -0.1 and a mix of outer
+ * biomes, and with 0.1 and one outer biome (the worldgen plugin's part 2 goldens' designs).
  *
  * Every file is exactly what the plugin lowers. Group `b`'s `wdp:world` is Blank again, a twin of
  * group `a`'s: until B936 it was Blank with the target's cell cache taken out of its files, the
@@ -44,8 +51,22 @@ interface OutputFile {
 /** The fixture's namespace (World Designer Parity). */
 const NS = 'wdp';
 
-/** What the GameTest samples for a design (`WorldDesignerParityTest`). */
-type Sample = 'terrain' | 'biomes' | 'ores';
+/**
+ * What the GameTest samples for a design (`WorldDesignerParityTest`): the overworld's `terrain`,
+ * `biomes` or `ores`, or the design's Nether (`nether`: biomes, terrain clusters and the Nether's
+ * own measures) or End (`end`: biomes, the middle, the outer islands and the dragon fight's
+ * pillars and crystals; B1041).
+ */
+type Sample = 'terrain' | 'biomes' | 'ores' | 'nether' | 'end';
+
+/** The stem a sample reads. */
+const DIMENSION: Readonly<Record<Sample, string>> = {
+  terrain: 'minecraft:overworld',
+  biomes: 'minecraft:overworld',
+  ores: 'minecraft:overworld',
+  nether: 'minecraft:the_nether',
+  end: 'minecraft:the_end',
+};
 
 interface Design {
   /** The element path; both ends of a control share it (same noise ids). */
@@ -56,6 +77,17 @@ interface Design {
   readonly about: string;
   readonly sample: Sample;
   readonly data: JsonObject;
+  /**
+   * Also the base-column surface heights on B920's grid of 100 chunks (25 clusters of 2 x 2
+   * chunks 640 blocks apart; B1030 S28): the mountains and How jagged are read there, since the
+   * four terrain clusters hold almost no mountains (B1041).
+   */
+  readonly grid?: boolean;
+  /**
+   * Also the carved cells at the GameTest's twelve long-run seeds (B1041, B1036's note: the
+   * engine's carvers were calibrated on the three seeds).
+   */
+  readonly longRun?: boolean;
 }
 
 const BLANK = worldgen.WORLD_DESIGN_BLANK as JsonObject;
@@ -149,8 +181,204 @@ const likeMinecraft = (warmer: number): JsonObject => ({
   biomes: { layout: 'mix', list: [], ...(warmer === 0 ? {} : { warmer }) },
 });
 
+/**
+ * The Nether and End designs (B1041; ADR 0139 D16, D17 and D26) stand on the Empty sky flow's
+ * overworld (no land, so nothing of the overworld is generated or sampled), as the worldgen
+ * plugin's part 2 goldens do (`packages/plugins/worldgen/test/fixtures/design-dimensions/`).
+ */
+const EMPTY_SKY: JsonObject = {
+  display_name: 'Sky Islands',
+  land: 'empty',
+  biomes: { layout: 'fixed', list: [{ biome: 'minecraft:plains', share: 1 }] },
+};
+
+/** An Empty sky design with the given Nether or End. */
+const onEmpty = (name: string, change: JsonObject): JsonObject => ({
+  ...structuredClone(EMPTY_SKY),
+  display_name: name,
+  ...structuredClone(change),
+});
+
+/** MCSuperMods Nether at the spike's base (the worldgen plugin's `WORLD_DESIGN_MSM_NETHER`). */
+const MSM_NETHER = worldgen.WORLD_DESIGN_MSM_NETHER as JsonObject;
+
+/**
+ * The Nether of a control pair: MCSuperMods Nether at its base values with a three-biome mix over
+ * MSM's own Nether climate (50, 30, 20; B1030 S16), and the control changed.
+ */
+const msmNether = (name: string, control: JsonObject): JsonObject =>
+  onEmpty(name, {
+    nether: {
+      ...structuredClone(MSM_NETHER),
+      biomes: {
+        layout: 'mix',
+        list: [
+          { biome: 'minecraft:nether_wastes', share: 50 },
+          { biome: 'minecraft:crimson_forest', share: 30 },
+          { biome: 'minecraft:soul_sand_valley', share: 20 },
+        ],
+      },
+      ...control,
+    },
+  });
+
+/** A Nether control's two ends: the low end in group a, the high end in group b. */
+const netherPair = (
+  pair: string,
+  what: string,
+  key: string,
+  low: Json,
+  high: Json,
+): readonly Design[] => [
+  {
+    pair,
+    group: 'a',
+    number: `${what} low`,
+    about: `MCSuperMods Nether, ${what} at its low end (${String(low)}), three-biome mix`,
+    sample: 'nether',
+    data: msmNether(`Nether ${what} low`, { [key]: low }),
+  },
+  {
+    pair,
+    group: 'b',
+    number: `${what} high`,
+    about: `MCSuperMods Nether, ${what} at its high end (${String(high)}), three-biome mix`,
+    sample: 'nether',
+    data: msmNether(`Nether ${what} high`, { [key]: high }),
+  },
+];
+
+/** The Nether and End designs (B1041); their numbers are roles, not the plan's B920 S11 list. */
+const DIMENSION_DESIGNS: readonly Design[] = [
+  ...netherPair('nether_open', 'how open', 'open', -0.25, 0.25),
+  ...netherPair('nether_lava', 'the lava sea', 'lava_sea', 16, 48),
+  ...netherPair('nether_roof', 'the roof', 'roof', 96, 256),
+  ...netherPair('nether_rock', 'the rock', 'rock', 'minecraft:netherrack', 'minecraft:blackstone'),
+  ...netherPair('nether_size', 'how big are the biomes', 'biome_size', -7, -11),
+  {
+    pair: 'nether_msm',
+    group: 'a',
+    number: 'nether msm',
+    about: 'MCSuperMods Nether at its base, five biomes in equal shares (golden nether-msm)',
+    sample: 'nether',
+    data: onEmpty('Nether msm', { nether: structuredClone(MSM_NETHER) }),
+  },
+  {
+    pair: 'nether_tall',
+    group: 'b',
+    number: 'nether tall',
+    about:
+      'MCSuperMods Nether with every control at its high end and the roof at 320 in a dimension type of its own (golden nether-msm-tall)',
+    sample: 'nether',
+    data: onEmpty('Nether tall', {
+      nether: {
+        kind: 'msm',
+        open: 0.25,
+        lava_sea: 48,
+        roof: 320,
+        rock: 'minecraft:blackstone',
+        biome_size: -11,
+        biomes: {
+          layout: 'mix',
+          list: [
+            { biome: 'minecraft:basalt_deltas', share: 60 },
+            { biome: 'minecraft:warped_forest', share: 40 },
+          ],
+        },
+      },
+    }),
+  },
+  {
+    pair: 'nether_mix',
+    group: 'a',
+    number: 'nether own biomes',
+    about:
+      "Minecraft's Nether land with a three-biome mix over vanilla's Nether climate, 50, 30, 20 (golden nether-own-biomes)",
+    sample: 'nether',
+    data: onEmpty('Nether own biomes', {
+      nether: {
+        kind: 'minecraft_biomes',
+        biomes: {
+          layout: 'mix',
+          list: [
+            { biome: 'minecraft:nether_wastes', share: 50 },
+            { biome: 'minecraft:crimson_forest', share: 30 },
+            { biome: 'minecraft:soul_sand_valley', share: 20 },
+          ],
+        },
+      },
+    }),
+  },
+  {
+    pair: 'nether_one',
+    group: 'b',
+    number: 'nether one biome',
+    about: "Minecraft's Nether land, warped forest everywhere (golden nether-one-biome)",
+    sample: 'nether',
+    data: onEmpty('Nether one biome', {
+      nether: {
+        kind: 'minecraft_biomes',
+        biomes: { layout: 'fixed', list: [{ biome: 'minecraft:warped_forest', share: 1 }] },
+      },
+    }),
+  },
+  {
+    pair: 'end_own',
+    group: 'a',
+    number: 'end own',
+    about: 'An End of my own with no outer term and no outer biomes (golden end-own)',
+    sample: 'end',
+    data: onEmpty('End own', { end: structuredClone(worldgen.WORLD_DESIGN_OWN_END as JsonObject) }),
+  },
+  {
+    pair: 'end_fewer',
+    group: 'a',
+    number: 'end fewer',
+    about:
+      'An End of my own with How much outer island land -0.1 and three outer biomes, 30, 30, 40 (golden end-own-mix)',
+    sample: 'end',
+    data: onEmpty('End fewer', {
+      end: {
+        kind: 'own',
+        outer_islands: -0.1,
+        outer_biomes: {
+          layout: 'mix',
+          list: [
+            { biome: 'minecraft:end_highlands', share: 30 },
+            { biome: 'minecraft:end_midlands', share: 30 },
+            { biome: 'minecraft:small_end_islands', share: 40 },
+          ],
+        },
+      },
+    }),
+  },
+  {
+    pair: 'end_bigger',
+    group: 'b',
+    number: 'end bigger',
+    about:
+      'An End of my own with How much outer island land 0.1 and end highlands outside the middle (golden end-own-islands)',
+    sample: 'end',
+    data: onEmpty('End bigger', {
+      end: {
+        kind: 'own',
+        outer_islands: 0.1,
+        outer_biomes: { layout: 'fixed', list: [{ biome: 'minecraft:end_highlands', share: 1 }] },
+      },
+    }),
+  },
+];
+
 const DESIGNS: readonly Design[] = [
-  { pair: 'world', group: 'a', number: '1', about: 'Blank', sample: 'terrain', data: blank() },
+  {
+    pair: 'world',
+    group: 'a',
+    number: '1',
+    about: 'Blank',
+    sample: 'terrain',
+    longRun: true,
+    data: blank(),
+  },
   {
     pair: 'world',
     group: 'b',
@@ -194,10 +422,11 @@ const DESIGNS: readonly Design[] = [
   {
     pair: 'mountains',
     group: 'a',
-    number: 'twin',
-    about: "Blank's values, the partner of design 5",
+    number: 'mountains low',
+    about: 'How tall are the mountains at its low end (top 60, Blank 200; B1030 S28)',
     sample: 'terrain',
-    data: blank(),
+    grid: true,
+    data: blank({ hills_and_mountains: { mountain_top: 60 } }),
   },
   {
     pair: 'mountains',
@@ -205,6 +434,7 @@ const DESIGNS: readonly Design[] = [
     number: '5',
     about: 'Tallest mountains (top 290, Blank 200)',
     sample: 'terrain',
+    grid: true,
     data: blank({ hills_and_mountains: { mountain_top: 290 } }),
   },
   {
@@ -237,6 +467,7 @@ const DESIGNS: readonly Design[] = [
     number: '8',
     about: 'Caves many (1)',
     sample: 'terrain',
+    longRun: true,
     data: blank({ underground: { caves: 1 } }),
   },
   {
@@ -293,6 +524,7 @@ const DESIGNS: readonly Design[] = [
     number: 'jagged low',
     about: 'How jagged at its low end (0) on a mountain world',
     sample: 'terrain',
+    grid: true,
     data: blank({
       ...MOUNTAINS,
       hills_and_mountains: { ...MOUNTAINS.hills_and_mountains, jagged: 0 },
@@ -302,11 +534,12 @@ const DESIGNS: readonly Design[] = [
     pair: 'jagged',
     group: 'b',
     number: 'jagged high',
-    about: 'How jagged at its high end (3) on a mountain world',
+    about: 'How jagged at its high end (16; 3 until B1030 S28) on a mountain world',
     sample: 'terrain',
+    grid: true,
     data: blank({
       ...MOUNTAINS,
-      hills_and_mountains: { ...MOUNTAINS.hills_and_mountains, jagged: 3 },
+      hills_and_mountains: { ...MOUNTAINS.hills_and_mountains, jagged: 16 },
     }),
   },
   {
@@ -399,6 +632,7 @@ const DESIGNS: readonly Design[] = [
     sample: 'ores',
     data: ownLand(true),
   },
+  ...DIMENSION_DESIGNS,
 ];
 
 const element = (design: Design) => ({
@@ -484,11 +718,14 @@ await put(
   join(here, 'designs.json'),
   sorted({
     about:
-      'The designs of the World designer parity fixture (B928), written by make_fixture.ts: element id, group, number in the plan (B920 S11) or role, what WorldDesignerParityTest samples.',
+      'The designs of the World designer parity fixture (B928, B1041), written by make_fixture.ts: element id, group, number in the plan (B920 S11) or role, what WorldDesignerParityTest samples, the stem it samples, whether it also reads the base heights on B920 S28 grid of 100 chunks (grid) and the carved cells at the long-run seeds (longRun).',
     designs: DESIGNS.map((design) => ({
       about: design.about,
+      dimension: DIMENSION[design.sample],
+      ...(design.grid ? { grid: true } : {}),
       group: design.group,
       id: `${NS}:${design.pair}`,
+      ...(design.longRun ? { longRun: true } : {}),
       number: design.number,
       sample: design.sample,
     })),

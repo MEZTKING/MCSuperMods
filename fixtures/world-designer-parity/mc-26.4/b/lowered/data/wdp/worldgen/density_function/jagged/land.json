@@ -60,7 +60,7 @@
         "type": "minecraft:add"
       },
       "right": {
-        "left": 3,
+        "left": 16,
         "right": {
           "left": {
             "input": {

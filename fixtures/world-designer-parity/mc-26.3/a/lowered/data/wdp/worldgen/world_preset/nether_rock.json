@@ -1,0 +1,118 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "generator": {
+        "biome_source": {
+          "biome": "minecraft:plains",
+          "type": "minecraft:fixed"
+        },
+        "settings": "wdp:nether_rock/terrain",
+        "type": "minecraft:noise"
+      },
+      "type": "minecraft:overworld"
+    },
+    "minecraft:the_end": {
+      "generator": {
+        "biome_source": {
+          "type": "minecraft:the_end"
+        },
+        "settings": "minecraft:end",
+        "type": "minecraft:noise"
+      },
+      "type": "minecraft:the_end"
+    },
+    "minecraft:the_nether": {
+      "generator": {
+        "biome_source": {
+          "biomes": [
+            {
+              "biome": "minecraft:nether_wastes",
+              "parameters": {
+                "continentalness": [
+                  -2,
+                  2
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "offset": 0,
+                "temperature": [
+                  -2,
+                  -0.0112
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "minecraft:crimson_forest",
+              "parameters": {
+                "continentalness": [
+                  -2,
+                  2
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  0.0855
+                ],
+                "offset": 0,
+                "temperature": [
+                  -0.0112,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "minecraft:soul_sand_valley",
+              "parameters": {
+                "continentalness": [
+                  -2,
+                  2
+                ],
+                "depth": 0,
+                "erosion": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  0.0855,
+                  2
+                ],
+                "offset": 0,
+                "temperature": [
+                  -0.0112,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ]
+              }
+            }
+          ],
+          "type": "minecraft:multi_noise"
+        },
+        "settings": "wdp:nether_rock/nether/terrain",
+        "type": "minecraft:noise"
+      },
+      "type": "minecraft:the_nether"
+    }
+  }
+}

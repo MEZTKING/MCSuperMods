@@ -12,10 +12,12 @@
  *   properties left out) are the same.
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import type { TerrainTargetFacts, Unsupported, WorldgenFileMap } from '../src/api';
+import type { TerrainTargetFacts, TerrainWorld, Unsupported, WorldgenFileMap } from '../src/api';
 import { buildColumns, createTerrainWorld, sampleBiomes } from '../src/api';
+import { carvedCells } from '../src/columns';
+import type { EngineWorld } from '../src/world';
 
 export const FIXTURE = join(import.meta.dirname, '..', '..', '..', 'fixtures', 'worldgen-parity');
 const TARGETS = join(import.meta.dirname, '..', '..', 'targets');
@@ -37,7 +39,38 @@ interface Expectations {
   readonly format: number;
   readonly seeds: readonly string[];
   readonly targets: Readonly<
-    Record<string, { readonly dimensions: Readonly<Record<string, DimensionExpectations>> }>
+    Record<
+      string,
+      {
+        readonly dimensions: Readonly<Record<string, DimensionExpectations>>;
+        readonly carved?: CarvedExpectations;
+      }
+    >
+  >;
+}
+
+/**
+ * A target's carved cells (B1041): the `worldgen_vanilla` test dimensions (vanilla's noise
+ * settings and biomes, so its carvers) at the long-run seeds, against a twin without carvers.
+ */
+export interface CarvedExpectations {
+  readonly seeds: readonly string[];
+  readonly chunks: readonly (readonly [number, number])[];
+  readonly uncarved: string;
+  readonly dimensions: Readonly<
+    Record<
+      string,
+      {
+        readonly minY: number;
+        readonly height: number;
+        readonly seeds: Readonly<
+          Record<
+            string,
+            { readonly counts: readonly number[]; readonly runs?: readonly (readonly number[])[] }
+          >
+        >;
+      }
+    >
   >;
 }
 
@@ -270,4 +303,200 @@ export function scoreDimension(
 /** Percent with one decimal, for the report. */
 export function pct(r: number): string {
   return `${(r * 100).toFixed(2)} %`;
+}
+
+// --- carved cells (B1041; ADR 0139 D19 and D26) -------------------------------------------------
+
+/**
+ * The carvers' gate of ADR 0139 D19 as amended (B1030 S25): the per-chunk carved share's mean
+ * within 25 % and its 90th percentile within 40 % of the game's, the fill agreement of the cells
+ * both carve at 85 % or more; the cell match reported, not gated.
+ */
+export const CARVED_GATE = { mean: 0.25, p90: 0.4, fill: 0.85 } as const;
+
+/**
+ * The band the engine's long-run carved share must keep to the game's (B1036's note): the
+ * engine's mean over every long-run seed against the game's, between 0.75 and 1.33 times. A
+ * source outside it is reported for a recalibration brief, never fixed here (the engine is not
+ * this fixture's to change).
+ */
+export const LONG_RUN_BAND = { low: 0.75, high: 1.33 } as const;
+
+/** One chunk the game measured: its carved count and, for a few, its carved cells as runs. */
+export interface CarvedReading {
+  readonly cx: number;
+  readonly cz: number;
+  readonly count: number;
+  /** Runs of (column = local x * 16 + local z, lowest y, length, class taken: 1 water, 2 lava, 3 air). */
+  readonly runs?: readonly number[];
+}
+
+export interface CarvedScore {
+  readonly chunks: number;
+  readonly game: { readonly mean: number; readonly p90: number };
+  readonly engine: { readonly mean: number; readonly p90: number };
+  /** Cells carved in both over cells carved in either (of the chunks with runs). */
+  readonly cellMatch: number;
+  /** Of the cells both carve, those that took the same class. */
+  readonly fillAgreement: number;
+  readonly shared: number;
+}
+
+/** The class a block takes in the game's runs (1 water, 2 lava, 3 air; 0 solid). */
+export function carvedClassOf(name: string): number {
+  const c = classOf(name);
+  return c === 'W' ? 1 : c === 'L' ? 2 : c === 'A' ? 3 : 0;
+}
+
+/** A sorted list's value at the spike's quantile reading (`round(p * (n - 1))`). */
+export function quantileAt(values: readonly number[], p: number): number {
+  const v = [...values].sort((a, b) => a - b);
+  return v[Math.min(v.length - 1, Math.round(p * (v.length - 1)))] ?? 0;
+}
+
+/**
+ * The engine's carved cells of one chunk, keyed `column * height + (y - minY)`, to the class each
+ * takes (`carvedCells`, the views' own carving path).
+ */
+export function engineCarved(
+  world: TerrainWorld,
+  cx: number,
+  cz: number,
+  minY: number,
+  height: number,
+): Map<number, number> {
+  const out = new Map<number, number>();
+  carvedCells(world as EngineWorld, cx, cz, (x, y, z, _before, after) => {
+    const column = (x - cx * 16) * 16 + (z - cz * 16);
+    out.set(column * height + (y - minY), carvedClassOf(after.getName().toString()));
+  });
+  return out;
+}
+
+/** The game's carved cells of one chunk from its runs, keyed as `engineCarved`'s. */
+export function gameCarved(
+  runs: readonly number[],
+  minY: number,
+  height: number,
+): Map<number, number> {
+  const out = new Map<number, number>();
+  for (let i = 0; i + 3 < runs.length; i += 4) {
+    const column = runs[i] as number;
+    const y0 = runs[i + 1] as number;
+    const length = runs[i + 2] as number;
+    const to = runs[i + 3] as number;
+    for (let k = 0; k < length; k += 1) out.set(column * height + (y0 - minY) + k, to);
+  }
+  return out;
+}
+
+/**
+ * Plays the game's carved readings through the engine's carvers: `worlds` gives the engine world
+ * of a seed; every chunk is a share of `256 * height` cells.
+ */
+export function scoreCarved(
+  worlds: (seed: string) => TerrainWorld,
+  readings: Readonly<Record<string, readonly CarvedReading[]>>,
+  minY: number,
+  height: number,
+): CarvedScore {
+  const gameShares: number[] = [];
+  const engineShares: number[] = [];
+  let both = 0;
+  let either = 0;
+  let same = 0;
+  const total = 256 * height;
+  for (const [seed, chunks] of Object.entries(readings)) {
+    const world = worlds(seed);
+    for (const chunk of chunks) {
+      const engine = engineCarved(world, chunk.cx, chunk.cz, minY, height);
+      gameShares.push(chunk.count / total);
+      engineShares.push(engine.size / total);
+      if (chunk.runs === undefined) continue;
+      const game = gameCarved(chunk.runs, minY, height);
+      let shared = 0;
+      for (const [cell, to] of engine) {
+        const g = game.get(cell);
+        if (g === undefined) continue;
+        shared += 1;
+        if (g === to) same += 1;
+      }
+      both += shared;
+      either += game.size + engine.size - shared;
+    }
+  }
+  const mean = (v: readonly number[]) => v.reduce((a, b) => a + b, 0) / Math.max(1, v.length);
+  return {
+    chunks: gameShares.length,
+    game: { mean: mean(gameShares), p90: quantileAt(gameShares, 0.9) },
+    engine: { mean: mean(engineShares), p90: quantileAt(engineShares, 0.9) },
+    cellMatch: either ? both / either : 1,
+    fillAgreement: both ? same / both : 1,
+    shared: both,
+  };
+}
+
+/** How far the engine's value is from the game's (a fraction; the engine's own value at 0). */
+export const carvedOff = (engine: number, game: number) =>
+  game === 0 ? engine : engine / game - 1;
+
+/** The gate's misses of a score, in words (none when it meets D19's gate). */
+export function carvedMisses(s: CarvedScore): string[] {
+  if (s.game.mean === 0) return s.engine.mean === 0 ? [] : ['the game carves nothing here'];
+  const out: string[] = [];
+  if (Math.abs(carvedOff(s.engine.mean, s.game.mean)) > CARVED_GATE.mean) out.push('mean share');
+  if (Math.abs(carvedOff(s.engine.p90, s.game.p90)) > CARVED_GATE.p90) out.push('90th percentile');
+  if (s.fillAgreement < CARVED_GATE.fill) out.push('fill agreement');
+  return out;
+}
+
+/** One score's line for the report. */
+export function carvedLine(s: CarvedScore): string {
+  const p = (x: number, d = 3) => `${(x * 100).toFixed(d)} %`;
+  return [
+    `share mean ${p(s.game.mean)} game, ${p(s.engine.mean)} engine (${p(carvedOff(s.engine.mean, s.game.mean), 1)})`,
+    `p90 ${p(s.game.p90)} game, ${p(s.engine.p90)} engine (${p(carvedOff(s.engine.p90, s.game.p90), 1)})`,
+    `fill ${p(s.fillAgreement, 1)} of ${s.shared}`,
+    `cell match ${p(s.cellMatch, 2)}`,
+    `${s.chunks} chunks`,
+  ].join('; ');
+}
+
+/** The `worldgen_vanilla` test dimensions (`vanilla/data/`) as the engine's project files. */
+export function vanillaTestDimensions(): WorldgenFileMap {
+  const root = join(FIXTURE, 'vanilla', 'data');
+  const dimension: Record<string, unknown> = {};
+  for (const ns of readdirSync(root)) {
+    const dir = join(root, ns, 'dimension');
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      if (!name.endsWith('.json')) continue;
+      dimension[`${ns}:${name.slice(0, -5)}`] = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    }
+  }
+  return { dimension };
+}
+
+/**
+ * The game's carved readings of one dimension in `scoreCarved`'s shape: the base seeds (with the
+ * centre chunks' runs), or every long-run seed (counts only).
+ */
+export function carvedReadingsOf(
+  carved: CarvedExpectations,
+  id: string,
+  seeds: readonly string[],
+): Record<string, CarvedReading[]> {
+  const dim = carved.dimensions[id];
+  const out: Record<string, CarvedReading[]> = {};
+  for (const seed of seeds) {
+    const s = dim?.seeds[seed];
+    if (s === undefined) continue;
+    out[seed] = carved.chunks.map(([cx, cz], c) => ({
+      cx,
+      cz,
+      count: s.counts[c] as number,
+      ...(s.runs !== undefined && c % 9 === 0 ? { runs: s.runs[c / 9] as readonly number[] } : {}),
+    }));
+  }
+  return out;
 }

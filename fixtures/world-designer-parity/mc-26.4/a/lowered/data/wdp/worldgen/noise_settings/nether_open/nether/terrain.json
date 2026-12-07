@@ -1,0 +1,77 @@
+{
+  "default_fluid": "minecraft:lava",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": {
+    "sequence": [
+      {
+        "if_true": {
+          "false_at_and_above": {
+            "above_bottom": 5
+          },
+          "random_name": "wdp:nether_open/nether/bedrock_floor",
+          "true_at_and_below": {
+            "above_bottom": 0
+          },
+          "type": "minecraft:vertical_gradient"
+        },
+        "then_run": {
+          "result_state": "minecraft:bedrock",
+          "type": "minecraft:block"
+        },
+        "type": "minecraft:condition"
+      },
+      {
+        "if_true": {
+          "invert": {
+            "false_at_and_above": {
+              "below_top": 0
+            },
+            "random_name": "wdp:nether_open/nether/bedrock_roof",
+            "true_at_and_below": {
+              "below_top": 5
+            },
+            "type": "minecraft:vertical_gradient"
+          },
+          "type": "minecraft:not"
+        },
+        "then_run": {
+          "result_state": "minecraft:bedrock",
+          "type": "minecraft:block"
+        },
+        "type": "minecraft:condition"
+      },
+      {
+        "result_state": "minecraft:netherrack",
+        "type": "minecraft:block"
+      }
+    ],
+    "type": "minecraft:sequence"
+  },
+  "noise": {
+    "height": 128,
+    "min_y": 0
+  },
+  "noise_router": {
+    "chunk_surface_level": 0,
+    "continents": 0,
+    "depth": 0,
+    "erosion": 0,
+    "final_density": "wdp:nether_open/nether/final_density",
+    "ridges": 0,
+    "temperature": {
+      "noise": "wdp:nether_open/nether/noise/temperature",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0
+    },
+    "vegetation": {
+      "noise": "wdp:nether_open/nether/noise/humidity",
+      "type": "minecraft:noise",
+      "xz_scale": 1,
+      "y_scale": 0
+    }
+  },
+  "sea_level": 32,
+  "spawn_target": []
+}

@@ -24,14 +24,36 @@
  * on the game that the target's cache changes Blank's land, heights exact in 82.06 % of columns),
  * so group `a`'s Blank and its twin in group `b` lower the same; and How flat are the lowlands'
  * change of `landRelief` (ADR 0139 D4: under 10 % it is dropped).
+ *
+ * Part 2 (B1041; ADR 0139 D16, D17, D19, D24, D26): the Nether and End designs, read in their own
+ * dimension (`designs.json`'s `dimension`): each MCSuperMods Nether control's direction, the Nether
+ * mixes' shares, a roof above 256 in its own type; every End's middle `the_end`, its pillars and
+ * crystals, and How much outer island land's direction. The Nether's floors are D13's (biome cells
+ * gated on the default target); the End's are reported (WL16, L17), its outer biomes apart. How tall
+ * are the mountains (60 to 290) and How jagged (0 to 16) are read on B920's grid of 100 chunks (S28)
+ * and must move by 10 % or more. Carved cells (`carve` on, the views' own carving path) are scored
+ * for every terrain and Nether design at D19's gate (`parity-fixture.ts`): the mean within 25 %, the
+ * 90th percentile within 40 %, the fill agreement 85 %, the cell match reported; Blank and caves
+ * many also at ten seeds, their long-run ratio between 0.75 and 1.33 (B1036's note). Misses are held
+ * in `CARVED_HELD` and `LONG_RUN_HELD` and reported. With `DESIGN_PARITY=1` the designs of
+ * `BELOW_FLOOR` are also scored with the engine's carvers against the game's carved columns.
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { TerrainTargetFacts, Unsupported, WorldgenFileMap } from '../src/api';
-import { buildColumns, createTerrainWorld, sampleBiomes } from '../src/api';
+import type { TerrainTargetFacts, TerrainWorld, Unsupported, WorldgenFileMap } from '../src/api';
+import { buildColumns, createTerrainWorld, sampleBiomes, sampleHeights } from '../src/api';
 import { forgetRegistries } from '../src/registries';
+import {
+  type CarvedReading,
+  type CarvedScore,
+  carvedLine,
+  carvedMisses,
+  carvedOff,
+  LONG_RUN_BAND,
+  scoreCarved,
+} from './parity-fixture';
 import { loomJars, readJarWorldgen } from './vanilla-jar';
 
 const FIXTURE = join(import.meta.dirname, '..', '..', '..', 'fixtures', 'world-designer-parity');
@@ -53,17 +75,23 @@ const FLOORS = { biomes: 0.995, cells: 0.99, heightExact: 0.95, heightNear: 0.98
  * are not drawn without the runtime's biome lists (WS9), so its biome cells are not gated.
  */
 const BELOW_FLOOR: Readonly<
-  Record<string, Partial<Record<'cells' | 'heightExact' | 'heightNear' | 'top4', number>>>
+  Record<
+    string,
+    Partial<Record<'biomes' | 'cells' | 'heightExact' | 'heightNear' | 'top4', number>>
+  >
 > = {
   'a wdp:world': { heightExact: 0.9375, heightNear: 0.9583 },
   'b wdp:world': { heightExact: 0.9375, heightNear: 0.9583 },
   'b wdp:land': { top4: 0.9273 },
-  'a wdp:mountains': { heightExact: 0.9427, heightNear: 0.9583 },
-  'b wdp:mountains': { heightExact: 0.9427, heightNear: 0.9583 },
+  'a wdp:mountains': { heightNear: 0.9635 },
+  'b wdp:mountains': { heightNear: 0.9635 },
   'a wdp:caves': { top4: 0.9424 },
   'b wdp:caves': { top4: 0.9417 },
   'a wdp:aquifers': { heightExact: 0.9427, heightNear: 0.9531, top4: 0.9186 },
   'a wdp:lowlands': { heightExact: 0.9479, heightNear: 0.9739, top4: 0.9294 },
+  // Minecraft's Nether land with a mix of my own over vanilla's Nether climate (B1041): biome
+  // cells on the default target (gated there) at 97.50 %; every MCSuperMods Nether meets 99.5 %.
+  'a wdp:nether_mix': { biomes: 0.975 },
 };
 /**
  * The terrain designs whose game readings in `expectations.json` were taken by B928 with the
@@ -76,6 +104,36 @@ const BELOW_FLOOR: Readonly<
  * fails until this list is emptied and `BELOW_FLOOR` reviewed.
  */
 const READ_WITH_CACHE: ReadonlySet<string> = new Set<string>([]);
+
+/**
+ * The designs whose carved cells miss D19's gate (B1041), by target and design, each held at what B1041 measured (the
+ * mean's and the 90th percentile's distance from the game's, the fill agreement), rounded so that
+ * a change for the worse still fails; reported to the orchestrator for a recalibration brief, not
+ * fixed here (the engine is product code).
+ */
+const CARVED_HELD: Readonly<Record<string, { mean: number; p90: number; fill: number }>> = {
+  // MCSuperMods Nether with The roof at 96, 256 or 320 (the base is 128): the engine carves 30 to
+  // 46 % more than the game over the three seeds.
+  'mc-26.3 a wdp:nether_roof': { mean: 0.458, p90: 0.626, fill: 0.85 }, // msm-allow-version
+  'mc-26.3 b wdp:nether_roof': { mean: 0.299, p90: 0.4, fill: 0.85 }, // msm-allow-version
+  'mc-26.3 b wdp:nether_tall': { mean: 0.351, p90: 0.477, fill: 0.85 }, // msm-allow-version
+  'mc-26.4 a wdp:nether_roof': { mean: 0.338, p90: 0.476, fill: 0.85 }, // msm-allow-version
+  'mc-26.4 b wdp:nether_roof': { mean: 0.299, p90: 0.4, fill: 0.85 }, // msm-allow-version
+  'mc-26.4 b wdp:nether_tall': { mean: 0.351, p90: 0.477, fill: 0.85 }, // msm-allow-version
+  // How open 0.25: the game's 90th percentile is 2.80 % on the newer target, 1.88 % on the default.
+  'mc-26.4 b wdp:nether_open': { mean: 0.25, p90: 0.413, fill: 0.85 }, // msm-allow-version
+};
+
+/**
+ * The long-run carved ratios (the engine's mean share over the game's, every long-run seed)
+ * outside `LONG_RUN_BAND`, by target and design, each held at what B1041 measured.
+ */
+const LONG_RUN_HELD: Readonly<Record<string, { low: number; high: number }>> = {
+  // Blank: 0 to 15 % over the game on the three seeds, 1.458 times its mean over all ten (as the
+  // vanilla test dimensions of fixtures/worldgen-parity, 1.40 to 1.44): a recalibration brief.
+  'mc-26.3 a wdp:world': { low: 0.75, high: 1.46 }, // msm-allow-version
+  'mc-26.4 a wdp:world': { low: 0.75, high: 1.46 }, // msm-allow-version
+};
 
 /** Whether a target's readings predate B936: Blank's surface heights differ between the groups. */
 function readCachedBlank(e: Expectations): boolean {
@@ -96,7 +154,13 @@ interface DesignEntry {
   readonly id: string;
   readonly group: 'a' | 'b';
   readonly number: string;
-  readonly sample: 'terrain' | 'biomes' | 'ores';
+  readonly sample: 'terrain' | 'biomes' | 'ores' | 'nether' | 'end';
+  /** The dimension the design is read in (B1041: the Nether and the End besides the overworld). */
+  readonly dimension: string;
+  /** Base heights on B920's grid of 100 chunks (`hg`, B1030 S28). */
+  readonly grid?: boolean;
+  /** Carved counts at the long-run seeds (`longRun`, B1036's note). */
+  readonly longRun?: boolean;
   readonly about: string;
 }
 
@@ -123,6 +187,28 @@ interface SeedMeasures {
   readonly villageBiome?: number;
   readonly villageTried?: number;
   readonly villageStarts?: number;
+  /** The carved cells of each terrain chunk against a twin without carvers (B1030 S24). */
+  readonly carved?: readonly number[];
+  /** The centre chunks' carved cells as runs (column, lowest y, length, class taken). */
+  readonly carvedRuns?: readonly (readonly number[])[];
+  /** Base heights on the layout's `gridChunks`, 16 columns a chunk. */
+  readonly hg?: readonly number[];
+  /** The Nether's columns (the terrain columns' order): roof top, ceiling, floor, lava sea's top. */
+  readonly roof?: readonly number[];
+  readonly ceiling?: readonly number[];
+  readonly floor?: readonly number[];
+  readonly lavaTop?: readonly number[];
+  readonly band?: { readonly air: number; readonly lava: number; readonly cells: number };
+  readonly solids?: Readonly<Record<string, number>>;
+  /** The End: the middle's biomes, its base heights over the middle and the outer islands. */
+  readonly middle?: readonly number[];
+  readonly midTop?: readonly number[];
+  readonly outerTop?: readonly number[];
+  readonly fight?: {
+    readonly spikes: number;
+    readonly spikesWithObsidian: number;
+    readonly crystals: number;
+  };
 }
 
 interface DesignMeasures {
@@ -135,6 +221,8 @@ interface DesignMeasures {
   readonly biomeInfo: Readonly<Record<string, { kind: string; temperature: number }>>;
   readonly blocks: readonly string[];
   readonly seeds: Readonly<Record<string, SeedMeasures>>;
+  /** The carved counts of the terrain chunks at the long-run seeds not in `seeds`. */
+  readonly longRun?: Readonly<Record<string, readonly number[]>>;
 }
 
 interface Layout {
@@ -142,12 +230,28 @@ interface Layout {
   readonly biomesGrid: { n: number; step: number };
   readonly transect: { points: number; step: number; start: number };
   readonly terrainChunks: readonly (readonly [number, number])[];
+  readonly gridChunks: readonly (readonly [number, number])[];
+  readonly longRunSeeds: readonly string[];
+  readonly end: {
+    readonly middlePoints: number;
+    readonly middleStep: number;
+    readonly middleRadius: number;
+    readonly midStep: number;
+    readonly midSpan: number;
+    readonly outerStep: number;
+    readonly outerSpan: number;
+  };
   readonly columnsPerChunk: number;
 }
 
 interface Reported {
   readonly about: string;
-  readonly biomeCells: Readonly<Record<string, { cells: number; match: number }>>;
+  readonly biomeCells: Readonly<
+    Record<
+      string,
+      { cells: number; match: number; outer?: { cells: number; match: number } | undefined }
+    >
+  >;
 }
 
 interface Expectations {
@@ -191,6 +295,8 @@ const FOLDERS = [
   'dimension_type',
   'dimension',
   'tags/worldgen/biome',
+  'worldgen/carver',
+  'tags/worldgen/carver',
 ];
 
 function walk(dir: string, prefix: string, out: string[]): string[] {
@@ -276,11 +382,42 @@ interface Measures {
   diamond: number;
   villageBiome: number;
   villageStarts: number;
+  /** B920's grid of 100 chunks (B1041): the 95th percentile of its base heights. */
+  gridH95: number;
+  /** The same grid's land roughness (as `landRoughness`). */
+  gridRoughness: number;
+  /** The Nether (B1041): air over the cells between the floor and the ceiling. */
+  netherAir: number;
+  /** The median top of the lava sea. */
+  lavaTop50: number;
+  /** The median top of the roof. */
+  roofTop50: number;
+  /** Netherrack's share of the solid cells (bedrock left out). */
+  netherrackShare: number;
+  /** The End (B1041): the share of the outer grid's points at least 1,100 blocks out with land. */
+  outerLand: number;
   /** Shares of the land points of the grid, by biome. */
   landShares: Record<string, number>;
 }
 
-function measures(d: DesignMeasures, transectStep: number): Measures {
+/** The mean step between neighbours of each chunk's 4 x 4 columns of land (B920 S1). */
+function roughness(h: readonly number[], sea: number): number {
+  const diffs: number[] = [];
+  for (let c = 0; c < h.length; c += 16) {
+    const g = h.slice(c, c + 16);
+    if (Math.min(...g) < sea) continue;
+    for (let i = 0; i < 15; i += 1) {
+      if (i % 4 !== 3) diffs.push(Math.abs((g[i] as number) - (g[i + 1] as number)));
+    }
+  }
+  return diffs.length > 0 ? mean(diffs) : Number.NaN;
+}
+
+/** The End's outer islands start past 1,024 blocks; the measure reads from 1,100 out. */
+const END_OUTER_FROM = 1100;
+
+function measures(d: DesignMeasures, layout: Layout): Measures {
+  const transectStep = layout.transect.step;
   const per: Partial<Record<keyof Measures, number[]>> = {};
   const add = (k: keyof Measures, v: number) => {
     if (Number.isNaN(v)) return;
@@ -321,15 +458,7 @@ function measures(d: DesignMeasures, transectStep: number): Measures {
       add('landColumns', h.filter((y) => y >= d.sea).length / h.length);
       add('h50', pct(h, 0.5));
       add('h95', pct(h, 0.95));
-      const diffs: number[] = [];
-      for (let c = 0; c < h.length; c += 16) {
-        const g = h.slice(c, c + 16);
-        if (Math.min(...g) < d.sea) continue;
-        for (let i = 0; i < 15; i += 1) {
-          if (i % 4 !== 3) diffs.push(Math.abs((g[i] as number) - (g[i + 1] as number)));
-        }
-      }
-      if (diffs.length > 0) add('landRoughness', mean(diffs));
+      add('landRoughness', roughness(h, d.sea));
       const landH = h.filter((y) => y >= d.sea);
       if (landH.length > 10) add('landRelief', pct(landH, 0.9) - pct(landH, 0.1));
       const deep = (seed.deep ?? []).filter((y) => y >= d.minY);
@@ -340,6 +469,34 @@ function measures(d: DesignMeasures, transectStep: number): Measures {
         add('caveWater', cave.water / cave.cells);
       }
       add('veinsPerColumn', (seed.veins ?? 0) / h.length);
+    }
+    if (seed.hg !== undefined) {
+      add('gridH95', pct(seed.hg, 0.95));
+      add('gridRoughness', roughness(seed.hg, d.sea));
+    }
+    if (seed.band !== undefined && seed.band.cells > 0) {
+      add('netherAir', seed.band.air / seed.band.cells);
+    }
+    const lava = (seed.lavaTop ?? []).filter((y) => y >= d.minY);
+    if (lava.length > 0) add('lavaTop50', pct(lava, 0.5));
+    if (seed.roof !== undefined) add('roofTop50', pct(seed.roof, 0.5));
+    if (seed.solids !== undefined) {
+      const all = Object.values(seed.solids).reduce((x, y) => x + y, 0);
+      if (all > 0) add('netherrackShare', (seed.solids['minecraft:netherrack'] ?? 0) / all);
+    }
+    if (seed.outerTop !== undefined) {
+      const { outerStep, outerSpan } = layout.end;
+      const n = (2 * outerSpan) / outerStep + 1;
+      let points = 0;
+      let land = 0;
+      seed.outerTop.forEach((y, k) => {
+        const x = -outerSpan + Math.floor(k / n) * outerStep;
+        const z = -outerSpan + (k % n) * outerStep;
+        if (x * x + z * z < END_OUTER_FROM * END_OUTER_FROM) return;
+        points += 1;
+        if (y >= d.minY) land += 1;
+      });
+      add('outerLand', land / points);
     }
     if (seed.diamond !== undefined) add('diamond', seed.diamond);
     if (seed.villageBiome !== undefined) add('villageBiome', seed.villageBiome);
@@ -366,6 +523,8 @@ interface Control {
   readonly way: 'up' | 'down';
   /** A second measure the control promises (B920 S11's table). */
   readonly also?: { readonly key: Key; readonly way: 'up' | 'down' };
+  /** The least change of the first measure, as a fraction of the low end's (B1041). */
+  readonly atLeast?: number;
 }
 
 const CONTROLS: readonly Control[] = [
@@ -377,7 +536,15 @@ const CONTROLS: readonly Control[] = [
     key: 'coastCrossingsPerKm',
     way: 'down',
   },
-  { name: 'Tallest mountains (Blank to 290)', pair: 'mountains', low: 'a', key: 'h95', way: 'up' },
+  {
+    name: 'How tall are the mountains (60 to 290, on the grid of 100 chunks)',
+    pair: 'mountains',
+    low: 'a',
+    key: 'gridH95',
+    way: 'up',
+    also: { key: 'h95', way: 'up' },
+    atLeast: 0.1,
+  },
   { name: 'Rivers (Blank to many)', pair: 'rivers', low: 'a', key: 'riverShare', way: 'up' },
   { name: 'Caves (none to many)', pair: 'caves', low: 'a', key: 'caveAir', way: 'up' },
   {
@@ -390,11 +557,13 @@ const CONTROLS: readonly Control[] = [
   },
   { name: 'Ore veins (Blank to off)', pair: 'veins', low: 'a', key: 'veinsPerColumn', way: 'down' },
   {
-    name: 'How jagged (0 to 3, mountains)',
+    name: 'How jagged (0 to 16, mountains, on the grid of 100 chunks)',
     pair: 'jagged',
     low: 'a',
-    key: 'landRoughness',
+    key: 'gridRoughness',
     way: 'up',
+    also: { key: 'landRoughness', way: 'up' },
+    atLeast: 0.1,
   },
   {
     name: 'How flat are the lowlands (hills 0 to 40)',
@@ -426,6 +595,42 @@ const CONTROLS: readonly Control[] = [
     way: 'up',
     also: { key: 'villageStarts', way: 'up' },
   },
+  // The Nether's controls over MCSuperMods' Nether (B1041, ADR 0139 D21): each at both ends.
+  {
+    name: 'Nether: how open (-0.25 to 0.25)',
+    pair: 'nether_open',
+    low: 'a',
+    key: 'netherAir',
+    way: 'up',
+  },
+  {
+    name: 'Nether: the lava sea (16 to 48)',
+    pair: 'nether_lava',
+    low: 'a',
+    key: 'lavaTop50',
+    way: 'up',
+  },
+  {
+    name: 'Nether: the roof (96 to 256)',
+    pair: 'nether_roof',
+    low: 'a',
+    key: 'roofTop50',
+    way: 'up',
+  },
+  {
+    name: 'Nether: the rock (netherrack to blackstone)',
+    pair: 'nether_rock',
+    low: 'a',
+    key: 'netherrackShare',
+    way: 'down',
+  },
+  {
+    name: 'Nether: biome size (-7 to -11)',
+    pair: 'nether_size',
+    low: 'a',
+    key: 'biomeChangesPerKm',
+    way: 'down',
+  },
 ];
 
 /** The shares the five-biome mix asks for (design 12), within 5 points (B920 S11). */
@@ -437,11 +642,33 @@ const MIX: Readonly<Record<string, number>> = {
   'minecraft:savanna': 0.1,
 };
 
+/** The Nether control pairs, each over the three-biome mix (B1041). */
+const NETHER_PAIRS = ['nether_open', 'nether_lava', 'nether_roof', 'nether_rock', 'nether_size'];
+
+/** The three-biome Nether mix (50, 30, 20) of the pairs and of Minecraft's Nether land. */
+const NETHER_MIX: Readonly<Record<string, number>> = {
+  'minecraft:nether_wastes': 0.5,
+  'minecraft:crimson_forest': 0.3,
+  'minecraft:soul_sand_valley': 0.2,
+};
+
+/** MCSuperMods Nether at its base: the five biomes in equal shares. */
+const FIVE_NETHER: Readonly<Record<string, number>> = {
+  'minecraft:nether_wastes': 0.2,
+  'minecraft:crimson_forest': 0.2,
+  'minecraft:warped_forest': 0.2,
+  'minecraft:soul_sand_valley': 0.2,
+  'minecraft:basalt_deltas': 0.2,
+};
+
 // --- the floors ---------------------------------------------------------------------------------
 
 interface Score {
   biomeCells: number;
   biomeMatch: number;
+  /** The End's outer biomes, past the middle's radius: reported (B1041, ADR 0139 L17). */
+  outerBiomeCells: number;
+  outerBiomeMatch: number;
   cells: number;
   /** Against the base column (before the carvers, which the engine does not draw). */
   cellMatch: number;
@@ -456,6 +683,13 @@ interface Score {
   samples: string[];
   notes: Unsupported[];
   biomesKnown: boolean;
+  /** The carved cells at D19's gate (B1041): the three seeds, and with the long-run seeds. */
+  carved?: CarvedScore;
+  longRun?: CarvedScore;
+  /** The columns with the engine's carvers against the game's carved columns (reported). */
+  carvedColumns?: CarvedColumns;
+  /** The End's base heights exact, over the middle island and over the outer islands (reported). */
+  endHeights?: { mid: [number, number]; outer: [number, number] };
 }
 
 const rate = (n: number, d: number) => (d === 0 ? 1 : n / d);
@@ -520,17 +754,54 @@ function biomePoints(
   return { grid, tx, tz };
 }
 
+/** The game's carved readings of a design, by seed, in `scoreCarved`'s shape (B1041). */
+function carvedReadings(
+  layout: Layout,
+  d: DesignMeasures,
+  longRun: boolean,
+): Record<string, CarvedReading[]> {
+  const out: Record<string, CarvedReading[]> = {};
+  const add = (seed: string, counts: readonly number[], runs?: readonly (readonly number[])[]) => {
+    out[seed] = layout.terrainChunks.map(([cx, cz], c) => ({
+      cx,
+      cz,
+      count: counts[c] as number,
+      ...(runs !== undefined && c % 9 === 0 ? { runs: runs[c / 9] as readonly number[] } : {}),
+    }));
+  };
+  for (const [seed, s] of Object.entries(d.seeds)) {
+    if (s.carved !== undefined) add(seed, s.carved, s.carvedRuns);
+  }
+  if (longRun) for (const [seed, counts] of Object.entries(d.longRun ?? {})) add(seed, counts);
+  return out;
+}
+
+/** The score of a design's columns against the game's carved columns, with the engine's carvers. */
+interface CarvedColumns {
+  cells: number;
+  cellMatch: number;
+  columns: number;
+  heightExact: number;
+  heightNear: number;
+  top4Columns: number;
+  top4Match: number;
+}
+
 /** Plays one design of one group through the engine at the GameTest's samples. */
 function scoreDesign(
   files: { vanilla: WorldgenFileMap | null; project: WorldgenFileMap },
   facts: TerrainTargetFacts,
   layout: Layout,
-  id: string,
+  entry: DesignEntry,
   d: DesignMeasures,
+  options: { carved: boolean; carvedColumns: boolean },
 ): Score {
+  const id = entry.id;
   const score: Score = {
     biomeCells: 0,
     biomeMatch: 0,
+    outerBiomeCells: 0,
+    outerBiomeMatch: 0,
     cells: 0,
     cellMatch: 0,
     rawCellMatch: 0,
@@ -544,16 +815,37 @@ function scoreDesign(
     notes: [],
     biomesKnown: true,
   };
+  const carvedColumns: CarvedColumns = {
+    cells: 0,
+    cellMatch: 0,
+    columns: 0,
+    heightExact: 0,
+    heightNear: 0,
+    top4Columns: 0,
+    top4Match: 0,
+  };
   const notes = new Map<string, Unsupported>();
   const points = biomePoints(layout, d.sample);
   const centres = layout.terrainChunks.filter((_, i) => i % 9 === 0);
+  const worlds = new Map<string, TerrainWorld>();
+  const worldOf = (seedText: string) => {
+    let world = worlds.get(seedText);
+    if (world === undefined) {
+      world = createTerrainWorld({
+        files,
+        source: { preset: id, dimension: entry.dimension },
+        seed: BigInt(seedText),
+        facts,
+      });
+      worlds.set(seedText, world);
+    }
+    return world;
+  };
+  const isEnd = entry.dimension === 'minecraft:the_end';
+  const outer = (x: number, z: number) =>
+    isEnd && x * x + z * z > layout.end.middleRadius * layout.end.middleRadius;
   for (const [seedText, measured] of Object.entries(d.seeds)) {
-    const world = createTerrainWorld({
-      files,
-      source: { preset: id, dimension: 'minecraft:overworld' },
-      seed: BigInt(seedText),
-      facts,
-    });
+    const world = worldOf(seedText);
     for (const u of world.unsupported()) notes.set(`${u.kind}|${u.type}|${u.where}`, u);
     if (!world.biomesKnown) score.biomesKnown = false;
     const lines: [readonly [number, number][], readonly number[]][] = [
@@ -561,6 +853,16 @@ function scoreDesign(
       [points.tx, measured.tx],
       [points.tz, measured.tz],
     ];
+    if (measured.middle !== undefined) {
+      const { middlePoints: n, middleStep: step } = layout.end;
+      const middle: [number, number][] = [];
+      for (let i = 0; i < n; i += 1) {
+        for (let j = 0; j < n; j += 1) {
+          middle.push([(i - Math.floor(n / 2)) * step + 8, (j - Math.floor(n / 2)) * step + 8]);
+        }
+      }
+      lines.push([middle, measured.middle]);
+    }
     for (const [pts, game] of lines) {
       pts.forEach(([x, z], i) => {
         const grid = sampleBiomes(world, {
@@ -571,10 +873,40 @@ function scoreDesign(
           step: 4,
           y: d.qy * 4,
         });
-        score.biomeCells += 1;
-        if (grid.palette[grid.cells[0] as number] === d.biomes[game[i] as number]) {
-          score.biomeMatch += 1;
+        const same = grid.palette[grid.cells[0] as number] === d.biomes[game[i] as number];
+        if (outer(x, z)) {
+          score.outerBiomeCells += 1;
+          if (same) score.outerBiomeMatch += 1;
+          return;
         }
+        score.biomeCells += 1;
+        if (same) score.biomeMatch += 1;
+      });
+    }
+    // The End's base heights (B1041): the middle island and the outer islands, every point.
+    for (const [tops, step, span, part] of [
+      [measured.midTop, layout.end.midStep, layout.end.midSpan, 'mid'],
+      [measured.outerTop, layout.end.outerStep, layout.end.outerSpan, 'outer'],
+    ] as const) {
+      if (tops === undefined) continue;
+      score.endHeights ??= { mid: [0, 0], outer: [0, 0] };
+      const tally = score.endHeights[part];
+      const n = (2 * span) / step + 1;
+      const engine = sampleHeights(
+        world,
+        { x0: -span, z0: -span, width: 2 * span + 1, depth: 2 * span + 1, step },
+        'ocean_floor',
+      );
+      tops.forEach((game, k) => {
+        // The game's list is x outer; the engine's rows are z.
+        const e = engine[(k % n) * n + Math.floor(k / n)] as number;
+        score.columns += 1;
+        tally[1] += 1;
+        if (e === game) {
+          score.heightExact += 1;
+          tally[0] += 1;
+        }
+        if (Math.abs(e - game) <= 1) score.heightNear += 1;
       });
     }
     if (measured.columns === undefined) continue;
@@ -582,11 +914,9 @@ function scoreDesign(
     centres.forEach(([cx, cz], c) => {
       const x0 = cx * 16 + 1;
       const z0 = cz * 16 + 1;
-      const built = buildColumns(
-        world,
-        { x0, z0, y0: d.minY, sizeX: 13, sizeY: d.height, sizeZ: 13 },
-        'surface',
-      );
+      const window = { x0, z0, y0: d.minY, sizeX: 13, sizeY: d.height, sizeZ: 13 };
+      const built = buildColumns(world, window, 'surface');
+      const carvedBuilt = options.carvedColumns ? buildColumns(world, window, 'carvers') : null;
       for (const n of built.notes) notes.set(`${n.kind}|${n.type}|${n.where}`, n);
       for (let i = 0; i < 4; i += 1) {
         for (let j = 0; j < 4; j += 1) {
@@ -637,10 +967,42 @@ function scoreDesign(
               );
             }
           }
+          // With the engine's carvers against the game's carved column (B1041, reported).
+          if (carvedBuilt === null) continue;
+          let topCarved = -1;
+          const carved: string[] = [];
+          for (let y = 0; y < d.height; y += 1) {
+            const b = carvedBuilt.blocks[(y * 13 + 4 * j) * 13 + 4 * i] as number;
+            carved.push(carvedBuilt.palette[b] ?? 'minecraft:air');
+          }
+          for (let y = d.height - 1; y >= 0; y -= 1) {
+            const e = classOf(carved[y] as string);
+            carvedColumns.cells += 1;
+            if (classOf(game[y] ?? 'minecraft:air') === e) carvedColumns.cellMatch += 1;
+            if (topCarved < 0 && e === 'S') topCarved = y;
+          }
+          carvedColumns.columns += 1;
+          if (topGame === topCarved) carvedColumns.heightExact += 1;
+          if (Math.abs(topGame - topCarved) <= 1) carvedColumns.heightNear += 1;
+          if (topGame === topCarved && topGame >= 3) {
+            carvedColumns.top4Columns += 1;
+            let same = true;
+            for (let y = topGame; same && y > topGame - 4; y -= 1) {
+              same = nameOf(game[y] ?? 'minecraft:air') === nameOf(carved[y] as string);
+            }
+            if (same) carvedColumns.top4Match += 1;
+          }
         }
       }
     });
   }
+  if (options.carved && (entry.sample === 'terrain' || entry.sample === 'nether')) {
+    score.carved = scoreCarved(worldOf, carvedReadings(layout, d, false), d.minY, d.height);
+    if (entry.longRun === true) {
+      score.longRun = scoreCarved(worldOf, carvedReadings(layout, d, true), d.minY, d.height);
+    }
+  }
+  if (options.carvedColumns) score.carvedColumns = carvedColumns;
   score.notes = [...notes.values()];
   return score;
 }
@@ -702,13 +1064,12 @@ describe('the World designer parity fixture (ADR 0139 D13)', () => {
 
 describe.each(TARGETS)('the World designer on the game, %s: directions', (target) => {
   const e = readExpectations(target);
-  const step = e.layout.transect.step;
   const of = (group: string, pair: string) => {
     const d = e.groups[group]?.designs[`wdp:${pair}`];
     if (d === undefined) throw new Error(`no wdp:${pair} in group ${group}`);
     return d;
   };
-  const m = (group: string, pair: string) => measures(of(group, pair), step);
+  const m = (group: string, pair: string) => measures(of(group, pair), e.layout);
 
   it.each(CONTROLS.map((c) => [c.name, c] as const))('%s moves its measure', (_name, c) => {
     const low = m(c.low, c.pair);
@@ -726,6 +1087,10 @@ describe.each(TARGETS)('the World designer on the game, %s: directions', (target
       expect(Number.isFinite(from) && Number.isFinite(to)).toBe(true);
       if (way === 'up') expect(to).toBeGreaterThan(from);
       else expect(to).toBeLessThan(from);
+    }
+    if (c.atLeast !== undefined) {
+      const from = low[c.key];
+      expect(Math.abs(high[c.key] - from) / Math.abs(from)).toBeGreaterThanOrEqual(c.atLeast);
     }
   });
 
@@ -775,6 +1140,79 @@ describe.each(TARGETS)('the World designer on the game, %s: directions', (target
     }
   });
 
+  it('each Nether mix gives each biome its share within 5 points', () => {
+    const want: [string, string, Record<string, number>][] = [
+      ['a', 'nether_msm', FIVE_NETHER],
+      ['a', 'nether_mix', NETHER_MIX],
+      ...NETHER_PAIRS.flatMap(
+        (pair) =>
+          [
+            ['a', pair, NETHER_MIX],
+            ['b', pair, NETHER_MIX],
+          ] as [string, string, Record<string, number>][],
+      ),
+    ];
+    for (const [group, pair, shares] of want) {
+      const got = m(group, pair).landShares;
+      if (report) console.log(`${target} ${group} ${pair} shares: ${JSON.stringify(got)}`);
+      for (const [biome, share] of Object.entries(shares)) {
+        expect(
+          Math.abs((got[biome] ?? 0) - share),
+          `${group} ${pair} ${biome}`,
+        ).toBeLessThanOrEqual(0.05);
+      }
+    }
+    expect(Object.keys(m('b', 'nether_one').landShares)).toEqual(['minecraft:warped_forest']);
+  });
+
+  it('a Nether roof above 256 has its own height; every other Nether keeps 256', () => {
+    const tall = of('b', 'nether_tall');
+    expect([tall.minY, tall.height]).toEqual([0, 320]);
+    expect(m('b', 'nether_tall').roofTop50).toBeGreaterThan(256);
+    for (const entry of designs.filter(
+      (d) => d.sample === 'nether' && d.id !== 'wdp:nether_tall',
+    )) {
+      const d = e.groups[entry.group]?.designs[entry.id] as DesignMeasures;
+      expect([entry.id, d.minY, d.height]).toEqual([entry.id, 0, 256]);
+    }
+  });
+
+  it('the End: the middle is the_end, its pillars and crystals stand, the outer land follows its term', () => {
+    const r = e.layout.end.middleRadius;
+    const n = e.layout.end.middlePoints;
+    const step = e.layout.end.middleStep;
+    for (const entry of designs.filter((d) => d.sample === 'end')) {
+      const d = e.groups[entry.group]?.designs[entry.id] as DesignMeasures;
+      for (const seed of Object.values(d.seeds)) {
+        expect(seed.fight).toEqual({ spikes: 10, spikesWithObsidian: 10, crystals: 10 });
+        (seed.middle ?? []).forEach((b, k) => {
+          const x = (Math.floor(k / n) - Math.floor(n / 2)) * step + 8;
+          const z = ((k % n) - Math.floor(n / 2)) * step + 8;
+          if (x * x + z * z <= r * r)
+            expect(d.biomes[b], `${entry.id} (${x}, ${z})`).toBe('minecraft:the_end');
+        });
+      }
+    }
+    const fewer = m('a', 'end_fewer').outerLand;
+    const own = m('a', 'end_own').outerLand;
+    const bigger = m('b', 'end_bigger').outerLand;
+    if (report) {
+      console.log(
+        `${target} the End's outer land (-0.1, none, 0.1): ${fewer.toFixed(4)}, ${own.toFixed(4)}, ${bigger.toFixed(4)}`,
+      );
+    }
+    expect(fewer).toBeLessThan(own);
+    expect(bigger).toBeGreaterThan(own);
+    // One outer biome: every outer point of the grid is end highlands.
+    const big = of('b', 'end_bigger');
+    for (const seed of Object.values(big.seeds)) {
+      biomePoints(e.layout, 'end').grid.forEach(([x, z], i) => {
+        if (x * x + z * z > r * r)
+          expect(big.biomes[seed.grid[i] as number]).toBe('minecraft:end_highlands');
+      });
+    }
+  });
+
   it('no design carries a cell cache; Blank and its twin lower the same (B936)', () => {
     const CACHE = /"minecraft:(interpolated|upscale)"/;
     const files = (group: string, folder: string) => {
@@ -783,8 +1221,12 @@ describe.each(TARGETS)('the World designer on the game, %s: directions', (target
         walk(root, '', []).map((rel) => [rel, readFileSync(join(root, rel), 'utf8')]),
       );
     };
+    // An own End's terrain names vanilla's End functions, which carry the cache as Minecraft's
+    // own End does (B1034); every other file is the design's own and carries none.
+    const ownEnd = (rel: string) => /\/end\/terrain\.json$/.test(rel);
     for (const group of ['a', 'b']) {
       for (const [rel, text] of Object.entries(files(group, 'worldgen'))) {
+        if (ownEnd(rel)) continue;
         expect(CACHE.test(text), `${group} ${rel}`).toBe(false);
       }
     }
@@ -810,9 +1252,10 @@ describe.each(TARGETS)('the World designer on the game, %s: directions', (target
 });
 
 // Heavy: each design makes three worlds and samples 640 to 1,408 biome cells and 64 whole columns
-// a seed (four 13 x 13 windows over the whole height). Measured here under load 14 on 4 cores
-// (2026-12-06): 2 to 9 s a design, about 3 minutes for both targets with the jar. An explicit
-// timeout, never a retry, with room for CI's slower runner.
+// a seed (four 13 x 13 windows over the whole height), and since B1041 carves the 36 cluster chunks
+// a seed (ten seeds for Blank and caves many). Measured here on 4 shared cores (2026-12-07): 1 to
+// 27 s a design, 343 s for both targets with the jars. An explicit timeout, never a retry, with
+// room for CI's slower runner.
 describe.each(TARGETS)(
   'the World designer through @msm/terrain, %s: floors',
   { timeout: 300_000 },
@@ -822,7 +1265,10 @@ describe.each(TARGETS)(
     const jar = jarOf(target);
     const gateBiomes = target === BIOMES_GATED_ON;
     const cachedReadings = readCachedBlank(e);
-    const recorded: Record<string, { cells: number; match: number }> = {};
+    const recorded: Record<
+      string,
+      { cells: number; match: number; outer?: { cells: number; match: number } }
+    > = {};
 
     const entries = designs.map((d) => [`${d.group} ${d.id} (${d.number})`, d] as const);
     it.each(entries)('%s meets the floors', (_name, entry) => {
@@ -834,7 +1280,7 @@ describe.each(TARGETS)(
       if (jar === null) {
         const probe = createTerrainWorld({
           files: { vanilla: null, project },
-          source: { preset: entry.id, dimension: 'minecraft:overworld' },
+          source: { preset: entry.id, dimension: entry.dimension },
           seed: 0n,
           facts,
         });
@@ -845,7 +1291,13 @@ describe.each(TARGETS)(
         forgetRegistries();
       }
       const vanilla = jar === null ? null : readJarWorldgen(jar);
-      const score = scoreDesign({ vanilla, project }, facts, e.layout, entry.id, d);
+      const name = `${entry.group} ${entry.id}`;
+      // The End is drawn about right (WL16): its rates are reported, not gated (B1041).
+      const isEnd = entry.sample === 'end';
+      const score = scoreDesign({ vanilla, project }, facts, e.layout, entry, d, {
+        carved: true,
+        carvedColumns: report && name in BELOW_FLOOR,
+      });
       const r = {
         biomes: rate(score.biomeMatch, score.biomeCells),
         cells: rate(score.cellMatch, score.cells),
@@ -853,21 +1305,68 @@ describe.each(TARGETS)(
         heightNear: rate(score.heightNear, score.columns),
         top4: rate(score.top4Match, score.top4Columns),
       };
-      recorded[`${entry.group} ${entry.id}`] = { cells: score.biomeCells, match: score.biomeMatch };
+      recorded[name] = {
+        cells: score.biomeCells,
+        match: score.biomeMatch,
+        ...(score.outerBiomeCells > 0
+          ? { outer: { cells: score.outerBiomeCells, match: score.outerBiomeMatch } }
+          : {}),
+      };
       if (report) {
         console.log(
-          `${target} ${entry.group} ${entry.id} (${entry.number}): biomes ${percent(r.biomes)}${score.biomesKnown ? '' : ' (biomes not drawn)'}, cells ${percent(r.cells)}, heights ${percent(r.heightExact)} exact, ${percent(r.heightNear)} within one, top four ${percent(r.top4)} of ${score.top4Columns}; with the carvers cells ${percent(rate(score.rawCellMatch, score.cells))}, heights ${percent(rate(score.rawHeightExact, score.columns))} exact${score.samples.length > 0 ? `; ${score.samples.join('; ')}` : ''}${score.notes.length > 0 ? `; notes ${score.notes.map((n) => `${n.kind} ${n.type} in ${n.where}`).join(', ')}` : ''}`,
+          `${target} ${entry.group} ${entry.id} (${entry.number}): biomes ${percent(r.biomes)}${score.biomesKnown ? '' : ' (biomes not drawn)'}, cells ${percent(r.cells)}, heights ${percent(r.heightExact)} exact, ${percent(r.heightNear)} within one, top four ${percent(r.top4)} of ${score.top4Columns}${score.cells > 0 ? `; against the carved game column cells ${percent(rate(score.rawCellMatch, score.cells))}, heights ${percent(rate(score.rawHeightExact, score.columns))} exact` : ''}${isEnd ? " (the End's base heights over the middle and the outer islands; reported, WL16)" : ''}${score.samples.length > 0 ? `; ${score.samples.join('; ')}` : ''}${score.notes.length > 0 ? `; notes ${score.notes.map((n) => `${n.kind} ${n.type} in ${n.where}`).join(', ')}` : ''}`,
         );
       }
+      if (report && score.outerBiomeCells > 0) {
+        const h = score.endHeights ?? { mid: [0, 0], outer: [0, 0] };
+        console.log(
+          `${target} ${name}: the End's outer biomes ${percent(rate(score.outerBiomeMatch, score.outerBiomeCells))} of ${score.outerBiomeCells} (reported, L17); base heights exact over the middle island ${percent(rate(...h.mid))}, over the outer islands ${percent(rate(...h.outer))}`,
+        );
+      }
+      const cc = score.carvedColumns;
+      if (report && cc !== undefined) {
+        console.log(
+          `${target} ${name} with the engine's carvers against the game's carved columns: cells ${percent(rate(cc.cellMatch, cc.cells))}, heights ${percent(rate(cc.heightExact, cc.columns))} exact, ${percent(rate(cc.heightNear, cc.columns))} within one, top four ${percent(rate(cc.top4Match, cc.top4Columns))} of ${cc.top4Columns}`,
+        );
+      }
+      if (score.carved !== undefined) {
+        if (report) console.log(`${target} ${name} carved: ${carvedLine(score.carved)}`);
+        const held = CARVED_HELD[`${target} ${name}`];
+        const misses = carvedMisses(score.carved);
+        if (held === undefined)
+          expect(misses, `carved cells: ${carvedLine(score.carved)}`).toEqual([]);
+        else {
+          // Held at what B1041 measured: the mean and the 90th percentile no further off, the
+          // fill agreement no lower.
+          const c = score.carved;
+          expect(Math.abs(carvedOff(c.engine.mean, c.game.mean))).toBeLessThanOrEqual(held.mean);
+          expect(Math.abs(carvedOff(c.engine.p90, c.game.p90))).toBeLessThanOrEqual(held.p90);
+          expect(c.fillAgreement).toBeGreaterThanOrEqual(held.fill);
+        }
+      }
+      if (score.longRun !== undefined) {
+        const ratio = score.longRun.engine.mean / score.longRun.game.mean;
+        if (report) {
+          console.log(
+            `${target} ${name} carved over ${Object.keys(d.longRun ?? {}).length + Object.keys(d.seeds).length} seeds: ${carvedLine(score.longRun)}; engine/game ${ratio.toFixed(3)}`,
+          );
+        }
+        const band = LONG_RUN_HELD[`${target} ${name}`] ?? LONG_RUN_BAND;
+        expect(ratio).toBeGreaterThanOrEqual(band.low);
+        expect(ratio).toBeLessThanOrEqual(band.high);
+      }
       expect(score.notes.filter(missingVanilla)).toEqual([]);
-      if (gateBiomes && score.biomesKnown) expect(r.biomes).toBeGreaterThanOrEqual(FLOORS.biomes);
+      if (gateBiomes && score.biomesKnown && !isEnd) {
+        const floor = Math.min(FLOORS.biomes, BELOW_FLOOR[name]?.biomes ?? FLOORS.biomes);
+        expect(r.biomes, `biomes (floor ${floor})`).toBeGreaterThanOrEqual(floor);
+      }
       const readWithCache = cachedReadings && READ_WITH_CACHE.has(`${entry.group} ${entry.id}`);
       if (report && readWithCache) {
         console.log(
           `${target} ${entry.group} ${entry.id}: read with the cell cache, columns not scored`,
         );
       }
-      if (score.columns > 0 && !readWithCache) {
+      if (score.columns > 0 && !readWithCache && !isEnd) {
         const below = BELOW_FLOOR[`${entry.group} ${entry.id}`] ?? {};
         for (const key of ['cells', 'heightExact', 'heightNear', 'top4'] as const) {
           const floor = Math.min(FLOORS[key], below[key] ?? FLOORS[key]);
@@ -880,10 +1379,7 @@ describe.each(TARGETS)(
           expect(
             known,
             `run with UPDATE_DESIGN_PARITY=1 to record ${target}'s biome cells`,
-          ).toEqual({
-            cells: score.biomeCells,
-            match: score.biomeMatch,
-          });
+          ).toEqual(recorded[name]);
         }
       }
     });
