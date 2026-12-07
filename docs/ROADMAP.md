@@ -1271,7 +1271,7 @@ The Nether and the End in a design (three Nether choices; the End as an End of m
 - [x] B1038 World types not made by the flows, at the nearest preset (wave V0; Opus, high)
 - [x] B1032 Plugin API 1.40.0 and the facts (wave V1; Opus, medium)
 - [x] B1033 Format: the Nether, the End and wider ranges (wave V1; Opus, medium)
-- [ ] B1036 Carvers in `@msm/terrain` (wave V1; Opus, high)
+- [x] B1036 Carvers in `@msm/terrain` (wave V1; Opus, high)
 - [x] B1040 A Showcase card for a design (wave V1, after B1031; Opus, medium)
 - [x] B1034 The lowering: the Nether, the End, wider ranges, codes exported (wave V2; Opus, high)
 - [x] B1034b The design lowering lazy: first paint room back (after B1034; Opus, medium)
