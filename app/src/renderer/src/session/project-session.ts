@@ -2322,6 +2322,8 @@ export class ProjectSession {
       readonly kind: string;
       readonly data: Json;
     }[];
+    /** Opened at the nearest preset (ADR 0139 D22, B1038): the undo label says so. */
+    readonly nearest?: boolean;
   }): void {
     const design = createElement({
       id: change.design.id,
@@ -2331,7 +2333,12 @@ export class ProjectSession {
       ...(this.#now === undefined ? {} : { now: this.#now }),
     });
     this.#requireStack().execute(
-      commands.collapseIntoWorldDesign(design, change.removes, change.updates),
+      commands.collapseIntoWorldDesign(
+        design,
+        change.removes,
+        change.updates,
+        change.nearest === true ? { nearest: true } : {},
+      ),
     );
   }
 
