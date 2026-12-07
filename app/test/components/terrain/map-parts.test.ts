@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BUILDINGS_ONLY_NOTE,
+  CARVED_NOT_HERE_NOTE,
+} from '../../../src/renderer/src/terrain/carved-note';
+import {
   heightColour,
   layerIndex,
   paintLayers,
@@ -270,6 +274,27 @@ describe('keys and notes', () => {
     );
   });
 
+  it('says carved caves are not drawn on the maps from above, and leaves them to the Side cut (B1037)', () => {
+    const base = {
+      facts: { dataFolders: [], approximate: [] },
+      summary: null,
+      end: false,
+      climate: true,
+      heightStep: null,
+      problems: [],
+      litCondition: false,
+    };
+    for (const mode of ['biomes', 'height'] as const) {
+      const lines = notesFor({ ...base, mode });
+      expect(lines).toContain(CARVED_NOT_HERE_NOTE);
+      expect(lines).toContain(BUILDINGS_ONLY_NOTE);
+    }
+    const cut = notesFor({ ...base, mode: 'side_cut' });
+    expect(cut).not.toContain(CARVED_NOT_HERE_NOTE);
+    expect(cut.join(' ')).not.toContain('Carved caves');
+    expect(cut).toContain(BUILDINGS_ONLY_NOTE);
+  });
+
   it('a missing vanilla file asks for the set-up, a missing project file does not', () => {
     const summary = (type: string) => ({
       generator: 'noise' as const,
@@ -297,5 +322,27 @@ describe('keys and notes', () => {
     expect(unsupportedLine(groups[0]?.part ?? steep('x'), groups[0]?.more)).toBe(
       'This world uses steep (in a and 2 more places), which the preview cannot work out yet. Never true: the rules it guards are skipped.',
     );
+  });
+});
+
+describe('the carver host (B1037)', () => {
+  it("copies Minecraft's plains with the carver as its only one, or a plain biome without them", () => {
+    const element = { kind: 'minecraft:worldgen/carver', id: 'demo:caves', data: {} };
+    const vanilla = {
+      'worldgen/biome': { 'minecraft:plains': { temperature: 0.8, carvers: ['minecraft:cave'] } },
+    };
+    const [host] = hostsFor(element, {}, vanilla);
+    expect(host?.plain).toBe(true);
+    expect(host?.source).toEqual({ dimension: `${HOST_NAMESPACE}:host` });
+    expect(host?.extra['worldgen/biome']?.[`${HOST_NAMESPACE}:host`]).toEqual({
+      temperature: 0.8,
+      carvers: ['demo:caves'],
+    });
+    const [bare] = hostsFor(element, {}, null);
+    expect(bare?.extra['worldgen/biome']?.[`${HOST_NAMESPACE}:host`]).toMatchObject({
+      carvers: ['demo:caves'],
+      features: [],
+    });
+    expect(bare?.key).not.toBe(host?.key);
   });
 });

@@ -22,8 +22,12 @@
  *   **Compare with vanilla** draws vanilla's world of the same seed beside the map
  *   (`CompareView.tsx`). The default export also picks the view of the other worldgen kinds: a
  *   **Value map** for density functions and noises (`ValueMap.tsx`), a **Scatter** for features,
- *   placed features, block state providers and biome additions (`Scatter.tsx`), and for a carver
- *   the line that its caves show only in the game (limit WL4).
+ *   placed features, block state providers and biome additions (`Scatter.tsx`).
+ * - B1037 (ADR 0139 D20 as amended): the Side cut carves caves and ravines, about right, with the
+ *   **Carved caves** switch under it (`SideCut.tsx`); Biomes and Height never carve and their
+ *   notes say so. A carver (`minecraft:worldgen/carver`) is drawn as a Side cut of a world that
+ *   uses it (`hosts.ts`: the project's, then a plain world of one biome carved by it alone), in
+ *   place of the line ADR 0119's limit WL4 gave it.
  * - B926: a world design (`msm:world_design`) draws the overworld of the World Type it lowers to.
  * - B938: without the Minecraft folder, a world that names the seven Minecraft ids a design of its
  *   own uses is drawn with MCSuperMods' stand-ins (`files.ts`, `stand-ins.ts`), says so in a note
@@ -50,6 +54,7 @@ import { Button } from '../components/ui/Button';
 import { usePlain } from '../studios/plain';
 import { plainWordsIn, plainWorldLabel } from '../studios/plain-things';
 import CompareView, { compareClientFor } from './CompareView';
+import { BUILDINGS_ONLY_NOTE, CARVED_NOT_HERE_NOTE } from './carved-note';
 import {
   COARSE_FACTOR,
   hashText,
@@ -92,6 +97,7 @@ import {
   type WorldgenSession,
 } from './files';
 import {
+  CARVER_FOLDER,
   filesWithHost,
   folderOfKind,
   hostDimension,
@@ -437,7 +443,9 @@ export function notesFor(input: {
   }
   if (input.litCondition)
     lines.push(`Glowstone (${LIT_BLOCK}) marks where this condition is true.`);
-  lines.push('Carved caves and buildings show only in the game.');
+  // The Side cut says how it draws carved caves itself, beside its switch (B1037).
+  if (input.mode !== 'side_cut') lines.push(CARVED_NOT_HERE_NOTE);
+  lines.push(BUILDINGS_ONLY_NOTE);
   lines.push('Trees, plants and ores are not drawn here.');
   return [...new Set(lines)];
 }
@@ -537,9 +545,9 @@ export const SCATTER_FOLDERS: ReadonlySet<string> = new Set([
   BIOME_ADDITION_KIND,
 ]);
 
-/** The words for a carver (limit WL4). */
+/** The words for a carver, above its Side cut (B1037; ADR 0119's limit WL4 closed for two types). */
 export const CARVER_WORDS =
-  'Carved caves show only in the game. A carver cuts caves and ravines into the land after it is made; the preview draws the land without them.';
+  'A carver cuts caves and ravines into the land after it is made. The Side cut shows a world that uses it, with its caves.';
 
 const MODE_LABELS: Record<TerrainMode, string> = {
   biomes: 'Biomes',
@@ -573,11 +581,11 @@ export default function WorldMap(props: WorldMapProps) {
   };
   if (VALUE_FOLDERS.has(folder)) return <ValueMap {...common} />;
   if (SCATTER_FOLDERS.has(folder)) return <Scatter {...common} />;
-  if (folder === 'worldgen/carver') {
+  if (folder === CARVER_FOLDER) {
     return (
-      <div className="flex flex-col gap-2" data-testid="terrain-carver">
-        <PreviewTag />
+      <div className="flex min-w-0 flex-col gap-2" data-testid="terrain-carver">
         <p className="text-sm">{CARVER_WORDS}</p>
+        <WorldMapView {...props} terrain={terrain} />
       </div>
     );
   }
@@ -628,6 +636,8 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   const isWorld = folder === 'dimension' || folder === 'worldgen/world_preset';
   // A world design draws its World Type's overworld (B926): one world, no picker, no climate tab.
   const isDesign = folder === WORLD_DESIGN_FOLDER;
+  // A carver is seen only in a cut through the ground (B1037).
+  const isCarver = folder === CARVER_FOLDER;
   const hosts = useMemo(
     () => (state === null ? [] : hostsFor(element, state.project, state.vanilla)),
     [element, state],
@@ -681,9 +691,11 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   const standInsUsed = !banner && world !== null && (state?.standIns.length ?? 0) > 0;
   const modes: TerrainMode[] = isWorld
     ? ['biomes', 'height', 'side_cut', 'climate']
-    : ['biomes', 'height', 'side_cut'];
+    : isCarver
+      ? ['side_cut']
+      : ['biomes', 'height', 'side_cut'];
   const storedMode = stored?.mode ?? 'biomes';
-  const mode: TerrainMode = modes.includes(storedMode) ? storedMode : 'biomes';
+  const mode: TerrainMode = modes.includes(storedMode) ? storedMode : (modes[0] as TerrainMode);
 
   // Dragging moves the picture at once and the view when the pointer is let go.
   const [drag, setDrag] = useState<{

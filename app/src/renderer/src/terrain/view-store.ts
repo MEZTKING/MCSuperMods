@@ -1,9 +1,10 @@
 /**
  * The live world generation view per project (ADR 0119 D9, the stored part; B580): the seed,
- * the position, the zoom and the mode, shared by the preview panel and Try it's ground. Kept
- * with the app's view preferences in the renderer's local storage, never in the project file.
- * Projects are keyed by their root folder; the last {@link MAX_PROJECTS} are kept. Storage
- * failures are ignored (the view then lasts for this run only).
+ * the position, the zoom, the mode and the Carved caves switch (B1037), shared by the preview
+ * panel and Try it's ground. Kept with the app's view preferences in the renderer's local
+ * storage, never in the project file. Projects are keyed by their root folder; the last
+ * {@link MAX_PROJECTS} are kept. Storage failures are ignored (the view then lasts for this run
+ * only).
  */
 
 import { create } from 'zustand';
@@ -29,6 +30,11 @@ export interface TerrainView {
   readonly z: number;
   readonly zoom: TerrainZoom;
   readonly mode: TerrainMode;
+  /**
+   * The Side cut's **Carved caves** switch (B1037, ADR 0139 D20): stored only when switched off;
+   * absent means on.
+   */
+  readonly carvedCaves?: boolean;
 }
 
 /** Projects whose view is kept. */
@@ -59,7 +65,14 @@ export function readView(value: unknown): TerrainView | null {
   if (typeof v.seed !== 'string' || !isFiniteNumber(v.x) || !isFiniteNumber(v.z)) return null;
   const zoom = TERRAIN_ZOOMS.includes(v.zoom as TerrainZoom) ? (v.zoom as TerrainZoom) : 4;
   const mode = TERRAIN_MODES.includes(v.mode as TerrainMode) ? (v.mode as TerrainMode) : 'biomes';
-  return { seed: v.seed, x: Math.round(v.x), z: Math.round(v.z), zoom, mode };
+  return {
+    seed: v.seed,
+    x: Math.round(v.x),
+    z: Math.round(v.z),
+    zoom,
+    mode,
+    ...(v.carvedCaves === false ? { carvedCaves: false as const } : {}),
+  };
 }
 
 function readStored(): Map<string, TerrainView> {

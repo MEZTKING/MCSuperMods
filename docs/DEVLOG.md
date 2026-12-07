@@ -16698,3 +16698,22 @@ Next: none.
 
 **Next**
 - B1037 shows carving on the Side cut and Try it's ground with the "about right" label; B1041 re-measures on the game. The features' `uniform` float reader takes `max_inclusive` only (carvers have their own): a follow-up.
+## 2026-12-07 — executor — B1037 carvers on the map and in Try it
+
+**What**
+- The terrain worker passes `carve` to `sampleHeights`, `sampleSlice` and `buildColumns` (`terrain/worker.ts`); `TerrainClient` sends it only on a fine pass and keeps carved answers apart in its cache (`terrain/client.ts`). The full Height pass and every coarse pass never carve.
+- `terrain/SideCut.tsx`: carves unless the view's **Carved caves** switch (`terrain/controls.tsx` `CarvedCavesSwitch`) is off; the switch is remembered per view (`TerrainView.carvedCaves`, stored only when off); the note under it says carved caves are about right (the engine's own words) or switched off. `data-carved` and `data-ms` on `terrain-side-cut`.
+- `terrain/carved-note.ts` (new): the switch's label and the lines; maps from above say "Carved caves are not drawn on this map: the Side cut and Try it draw them." and "Buildings show only in the game." in place of "Carved caves and buildings show only in the game." (`WorldMap.tsx` `notesFor`, `CompareView.tsx`).
+- `terrain/hosts.ts`: a host for `minecraft:worldgen/carver` (`CARVER_FOLDER`): a plain world of plains (vanilla's when the folder is set up, stand-in words otherwise) with only this carver, under the overworld's land; the carver's map is the Side cut alone with a line of words, replacing its one line. `terrain/files.ts`: `tags/worldgen/carver` is a project-only folder.
+- Try it's **My world generation** (`tryit/session-source.ts`, `tryit/grounds.ts`): the ground carves by default (stages terrain, carvers, features with `carve`; `GeneratedSpec.carve: false` keeps the old stages); its notes say carved caves are about right and buildings show only in the game, and biomes whose file is missing carve nothing, said in one line.
+- Tests: `client.test.ts`, `views.test.tsx`, `map-parts.test.ts`, `view-store.test.ts`, `WorldMap.test.tsx`, `views-engine.test.ts`, `generated-ground.test.ts`, `generated-ground-ui.test.tsx`, `showcases.test.ts` (clip notes); new `carved-caves-engine.test.ts` (the app's label is the engine's; a land kind of my own's carvers switch changes the Side cut, on 26.3).
+- Guide: `live-world.md` (the switch, the labels, the carver's Side cut, Limits) and `try-it.md` (the ground's notes and stages).
+- Checked: the vitest exit set 91 files, 746 tests; `pnpm lint` and `pnpm typecheck` clean; e2e `world-designer-path` 2 of 2, `worldgen-live-path` 3 of 3 (one earlier run missed the Height map's coarse edit budget, 307 ms of 250, which does not carve; the reruns passed). First paint 5,723,131 to 5,723,266 bytes (+135).
+
+**Decisions**
+- The ground's `carvers` stage replaces its `surface` stage (the engine lays the surface while it carves); `times.surface` is set from it so the readout keeps its keys.
+- Try it's ground always carves: the ground picker (B1035's file) does not pass the switch yet.
+- Side cut time in the built app (a throwaway spec, the worldgen-parity project with every biome carving a cave at 0.15 and a canyon at 0.01, seven places, zoom 4): carved median 39 ms against 15 ms, 2.6 times, above D27's 1.5 (B1036's engine measure: 1.08 and 1.15). Reported, not changed here.
+
+**Next**
+- B1035: the ground picker can pass `carve: view.carvedCaves !== false`; search words for the switch. B1043: the AI prompt's lines on carved caves, `showcase.md`, a golden query. The orchestrator: the Side cut's time with carving against D27.

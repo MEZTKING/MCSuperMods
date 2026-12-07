@@ -1,13 +1,15 @@
 /**
  * The live world map's shared controls (ADR 0119 D9; B582): the seed (typed, rolled, or taken
  * from one of the user's worlds), the position (X and Z boxes, Go to spawn), the zoom, the keys
- * that pan and zoom a focused map, the Preview tag, the set-up banner and the notes that say
- * what the view left out. Try it's ground (B584) uses the same seed and position.
+ * that pan and zoom a focused map, the Preview tag, the set-up banner, the Side cut's **Carved
+ * caves** switch (B1037) and the notes that say what the view left out. Try it's ground (B584)
+ * uses the same seed and position.
  */
 
 import { type KeyboardEvent, useEffect, useState } from 'react';
 import type { TryItWorldInfo, TryItWorldsPlatform } from '../../../shared/platform';
 import { Button } from '../components/ui/Button';
+import { CARVED_ABOUT_RIGHT_NOTE, CARVED_OFF_NOTE, CARVED_SWITCH } from './carved-note';
 import { randomSeed, TERRAIN_ZOOMS, type TerrainView, type TerrainZoom } from './view-store';
 
 /** The words of the set-up banner (plan, "Very easy wording"). */
@@ -259,6 +261,37 @@ export function SetUpBanner({ onSetup }: { onSetup(): void }) {
     >
       <span>{SET_UP_WORDS}</span>
       <Button onClick={onSetup}>Set up Minecraft folder</Button>
+    </div>
+  );
+}
+
+/** Props of {@link CarvedCavesSwitch}. */
+export interface CarvedCavesSwitchProps {
+  /** Whether carved caves are drawn (the view's `carvedCaves`, on unless stored off). */
+  on: boolean;
+  onChange(on: boolean): void;
+}
+
+/**
+ * The **Carved caves** switch under the Side cut (B1037, ADR 0139 D20), with the line that says
+ * how they are drawn: about right when on (the engine sends no notes for a cut, so the cut says
+ * it itself), or that they are off.
+ */
+export function CarvedCavesSwitch({ on, onChange }: CarvedCavesSwitchProps) {
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          data-testid="terrain-carved-caves"
+          checked={on}
+          onChange={(event) => onChange(event.target.checked)}
+        />
+        {CARVED_SWITCH}
+      </label>
+      <p className="text-xs text-muted" data-testid="terrain-carved-note">
+        {on ? CARVED_ABOUT_RIGHT_NOTE : CARVED_OFF_NOTE}
+      </p>
     </div>
   );
 }

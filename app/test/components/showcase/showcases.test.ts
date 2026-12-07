@@ -80,12 +80,17 @@ const ORE_VEINS =
   'This world uses ore_vein (in minecraft:overworld/copper_ore_vein and 3 more places), which the preview cannot work out yet. About right: the veins are where the game has them, but which of their blocks are ore rather than filler is only about right.';
 
 /**
- * The generated ground's notes for each world card: the three lines every generated ground
- * gives, the borders line where the target's biome layout is about right (26.4), and the cut top
- * for the caves (their rock roof is above the window).
+ * The generated ground's notes for each world card: the lines every carved ground gives (B1037),
+ * the borders line where the target's biome layout is about right (26.4), and the cut top for
+ * the caves (their rock roof is above the window).
  */
 function worldNotes(id: string, target: Target): string[] {
-  const always = [GENERATED_WORDS.aboutRight, GENERATED_WORDS.carved, GENERATED_WORDS.shaped];
+  const always = [
+    GENERATED_WORDS.aboutRight,
+    GENERATED_WORDS.carvedAboutRight,
+    GENERATED_WORDS.buildings,
+    GENERATED_WORDS.shaped,
+  ];
   const borders = target.worldgen.terrainPreview?.approximate.includes('biome_layout') === true;
   switch (id) {
     case 'world-islands':
@@ -100,6 +105,9 @@ function worldNotes(id: string, target: Target): string[] {
       return [];
   }
 }
+
+/** The ground's line for biomes whose files (Minecraft's, not in the tests) are missing. */
+const UNCARVED = /^No carved caves under .+: the biome's file is missing\.$/;
 
 /** Words of an info line that says an action did not work. */
 const FAILED = /\bnot\b|cannot|can't|nothing|no such/i;
@@ -399,7 +407,11 @@ describe('every clip', () => {
         expect(unexpected.map((line) => `${line.kind}: ${line.text}`)).toEqual([]);
         if (generated) {
           // The land, the notes and the subject (B588).
-          expect(player.area.generated?.state.notes).toEqual(worldNotes(clip.id, target));
+          // Without Minecraft's biome files here, their carvers are unknown: one line says so.
+          const notes = player.area.generated?.state.notes ?? [];
+          const uncarved = notes.filter((line) => UNCARVED.test(line));
+          expect(uncarved.length).toBeLessThanOrEqual(1);
+          expect(notes.filter((line) => !UNCARVED.test(line))).toEqual(worldNotes(clip.id, target));
           expect(inLand, 'ticks with the camera inside the land').toEqual([]);
           expect(seen).toEqual(WORLD_SUBJECTS[clip.id]);
         } else {

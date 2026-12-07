@@ -1,12 +1,19 @@
 // @vitest-environment happy-dom
 /**
  * B585's views in the preview panel over a fake engine: the Value map, the Scatter, the carver's
- * line, structure markers and Compare with vanilla; and the files the views read (biome
- * additions, the feature facts).
+ * Side cut and the Carved caves switch (B1037), structure markers and Compare with vanilla; and
+ * the files the views read (biome additions, the feature facts).
  */
 import type { Element, OutputFile, Project, Target } from '@msm/plugin-api';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  BUILDINGS_ONLY_NOTE,
+  CARVED_ABOUT_RIGHT_NOTE,
+  CARVED_NOT_HERE_NOTE,
+  CARVED_OFF_NOTE,
+  CARVED_SWITCH,
+} from '../../../src/renderer/src/terrain/carved-note';
 import { TerrainClient, type WorkerInbound } from '../../../src/renderer/src/terrain/client';
 import {
   ADDITIONS_FOLDER,
@@ -153,6 +160,19 @@ const samples = (sent: WorkerInbound[], type: string): SampleMessage[] =>
   sent.filter((m): m is SampleMessage => m.type === type);
 const worlds = (sent: WorkerInbound[]): WorldMessage[] =>
   sent.filter((m): m is WorldMessage => m.type === 'world');
+
+/** Vanilla's files with the plains biome a carver's plain world copies (B1037). */
+const VANILLA_PLAINS: VanillaWorldgenFiles = {
+  version: '26.3',
+  files: {
+    'worldgen/noise_settings': { 'minecraft:overworld': { sea_level: 63 } },
+    'worldgen/biome': {
+      'minecraft:plains': { temperature: 0.8, carvers: ['minecraft:cave'], features: [] },
+    },
+  },
+  fileCount: 2,
+  resolvedBiomeLists: null,
+};
 
 const VANILLA: VanillaWorldgenFiles = {
   version: '26.3',
@@ -316,12 +336,100 @@ describe('the Scatter', () => {
   });
 });
 
-describe('the carver', () => {
-  it('says its caves show only in the game', async () => {
+describe('the carver (B1037)', () => {
+  it('is drawn as a Side cut of a plain world it alone carves, the fine pass carved', async () => {
     const start = project([CAVES]);
-    const r = rig(start, null);
+    const r = rig(start, VANILLA_PLAINS);
     show(r, start, CAVES);
+    await settle(r);
     expect(screen.getByTestId('terrain-carver').textContent).toContain(CARVER_WORDS);
+    // Only the Side cut: no tab for the maps from above, which never carve.
+    expect(screen.getByTestId('terrain-mode-side_cut')).toBeTruthy();
+    expect(screen.queryByTestId('terrain-mode-biomes')).toBeNull();
+    expect(screen.getByTestId('terrain-side-cut').dataset.carved).toBe('yes');
+    expect(screen.getByTestId('terrain-host').textContent).toContain(
+      "A plain world: this carver under the overworld's land",
+    );
+    // Minecraft's plains, with this carver as its only one, everywhere on the overworld's land.
+    const world = worlds(r.local.sent).at(-1);
+    const host = world?.spec.project['worldgen/biome']?.['msm_preview:host'] as {
+      carvers: unknown;
+      temperature: unknown;
+    };
+    expect(host.carvers).toEqual(['demo:caves']);
+    expect(host.temperature).toBe(0.8);
+    expect(world?.spec.project.dimension?.['msm_preview:host']).toMatchObject({
+      generator: {
+        settings: 'minecraft:overworld',
+        biome_source: { type: 'minecraft:fixed', biome: 'msm_preview:host' },
+      },
+    });
+    const cuts = samples(r.local.sent, 'slice');
+    expect(cuts.map((m) => [m.pass, m.carve ?? false])).toEqual([
+      ['coarse', false],
+      ['fine', true],
+    ]);
+    expect(screen.getByTestId('terrain-carved-note').textContent).toBe(CARVED_ABOUT_RIGHT_NOTE);
+  });
+
+  it('a world of the project that uses the carver comes first', async () => {
+    const moor = element('demo:moor', 'minecraft:worldgen/biome', { carvers: ['demo:caves'] });
+    const start = project([LAND, WORLD, moor, CAVES]);
+    const r = rig(start, VANILLA_PLAINS);
+    show(r, start, CAVES);
+    await settle(r);
+    const options = [...(screen.getByTestId('terrain-host') as HTMLSelectElement).options];
+    expect(options.map((o) => o.value)).toEqual([
+      'dimension:demo:world',
+      expect.stringMatching(/^plain:/),
+    ]);
+    expect(worlds(r.local.sent).at(-1)?.spec.source).toEqual({ dimension: 'demo:world' });
+  });
+});
+
+describe('the Carved caves switch (B1037)', () => {
+  it('is on by default, remembered with the view, and asks for the cut again without carving', async () => {
+    const start = project([LAND, WORLD]);
+    const r = rig(start, null);
+    useTerrainView.getState().setView(ROOT, { mode: 'side_cut' });
+    show(r, start, WORLD);
+    await settle(r);
+    const toggle = screen.getByTestId('terrain-carved-caves') as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+    expect(toggle.closest('label')?.textContent).toBe(CARVED_SWITCH);
+    expect(samples(r.local.sent, 'slice').at(-1)?.carve).toBe(true);
+    // The map's notes leave the carved caves to the cut's own line.
+    const notes = screen.getByTestId('terrain-notes').textContent ?? '';
+    expect(notes).not.toContain('Carved caves');
+    expect(notes).toContain(BUILDINGS_ONLY_NOTE);
+
+    const before = r.local.sent.length;
+    fireEvent.click(toggle);
+    await settle(r);
+    expect(useTerrainView.getState().views.get(ROOT)?.carvedCaves).toBe(false);
+    expect((screen.getByTestId('terrain-carved-caves') as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByTestId('terrain-side-cut').dataset.carved).toBe('no');
+    expect(screen.getByTestId('terrain-carved-note').textContent).toBe(CARVED_OFF_NOTE);
+    // The coarse pass is the one kept from before: only an uncarved fine pass is asked.
+    const asked = samples(r.local.sent.slice(before), 'slice');
+    expect(asked.map((m) => [m.pass, m.carve ?? false])).toEqual([['fine', false]]);
+
+    fireEvent.click(screen.getByTestId('terrain-carved-caves'));
+    await settle(r);
+    expect(useTerrainView.getState().views.get(ROOT)?.carvedCaves).toBeUndefined();
+    expect(screen.getByTestId('terrain-side-cut').dataset.carved).toBe('yes');
+  });
+
+  it('the maps from above say carved caves are not drawn there', async () => {
+    const start = project([LAND, WORLD]);
+    const r = rig(start, null);
+    show(r, start, WORLD);
+    await settle(r);
+    expect(screen.queryByTestId('terrain-carved-caves')).toBeNull();
+    const notes = screen.getByTestId('terrain-notes').textContent ?? '';
+    expect(notes).toContain(CARVED_NOT_HERE_NOTE);
+    expect(notes).toContain(BUILDINGS_ONLY_NOTE);
+    expect(notes).not.toContain('Carved caves and buildings show only in the game.');
   });
 });
 
@@ -383,9 +491,8 @@ describe('the map: markers and Compare with vanilla', () => {
     expect(screen.getByTestId('terrain-compare-state').dataset.pass).toBe('fine');
     const notes = screen.getByTestId('terrain-compare-notes').textContent ?? '';
     expect(notes).toContain("Vanilla's overworld, from your own Minecraft files");
-    expect(notes).toContain(
-      'Carved caves, buildings and the land shaped around them show only in the game.',
-    );
+    expect(notes).toContain('Buildings and the land shaped around them show only in the game.');
+    expect(notes).toContain(CARVED_NOT_HERE_NOTE);
     // The project's map kept its own world.
     expect(worlds(r.local.sent).every((m) => m.spec.project.dimension !== undefined)).toBe(true);
   });

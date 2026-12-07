@@ -56,6 +56,7 @@ import type { TryItAreaCentre, TryItWorldArea, TryItWorldInfo } from '../../../s
 import { thingWords } from '../components/thing-picker/thing-sources';
 import { mineTemplatesOf, withMineCorners } from '../gamehub/rounds/prison';
 import { useUiStore } from '../store/ui-store';
+import { BUILDINGS_ONLY_NOTE, CARVED_ABOUT_RIGHT_NOTE } from '../terrain/carved-note';
 import type { TerrainFacts, TerrainSource, Unsupported, WorldSummary } from '../terrain/client';
 import { DESIGN_DIMENSION, designHostKey, presetDimensions, withNamespace } from '../terrain/hosts';
 
@@ -649,6 +650,9 @@ export const GENERATED_WORDS = {
   showOnMap: 'Show on the map',
   aboutRight: 'Trees, plants and ores are about right here; the game places them exactly.',
   carved: 'Carved caves and buildings show only in the game.',
+  /** With carving (B1037): the carved caves' label, and what is still left out. */
+  carvedAboutRight: CARVED_ABOUT_RIGHT_NOTE,
+  buildings: BUILDINGS_ONLY_NOTE,
   shaped: 'Land the game shapes around buildings is not drawn either.',
   end: 'The End is about right here.',
   borders: 'Biome borders are about right on this version.',
@@ -681,7 +685,8 @@ function grouped(parts: readonly Unsupported[]): { part: Unsupported; more: numb
 
 /** One part the ground could not work out, in plain words (as the map words it). */
 function partLine(part: Unsupported, more: number): string {
-  if (part.kind === 'feature' && part.where === 'features') return part.drawnInstead;
+  // The stages' own lines (features, carved caves) are whole sentences already.
+  if (part.where === (part.kind === 'feature' ? 'features' : 'carvers')) return part.drawnInstead;
   const type = part.type.startsWith('minecraft:')
     ? part.type.slice('minecraft:'.length)
     : part.type;
@@ -701,6 +706,8 @@ export interface GeneratedNotesInput {
   readonly climate: boolean;
   /** The columns' own notes (the features stage's "about right" and left-out types). */
   readonly columnNotes: readonly Unsupported[];
+  /** The land is carved (B1037): carved caves are drawn about right, not left out. */
+  readonly carving?: boolean;
   /** Land reaches the window's top layer (WL8). */
   readonly cutAtTop: boolean;
   /** Project files that could not be read. */
@@ -708,14 +715,17 @@ export interface GeneratedNotesInput {
 }
 
 /**
- * The ground's notes: the "about right" line always (B583), what is left out (WL4, WL5, WL15),
- * the target's approximate parts (WL16, WL17), a cut top (WL8) and every part the engine could
- * not work out, grouped by type.
+ * The ground's notes: the "about right" line always (B583), carved caves about right when the
+ * land is carved (B1037) or else left out, what is left out (WL5, WL15), the target's
+ * approximate parts (WL16, WL17), a cut top (WL8) and every part the engine could not work out,
+ * grouped by type.
  */
 export function generatedNotes(input: GeneratedNotesInput): string[] {
   const lines: string[] = [
     GENERATED_WORDS.aboutRight,
-    GENERATED_WORDS.carved,
+    ...(input.carving === true
+      ? [GENERATED_WORDS.carvedAboutRight, GENERATED_WORDS.buildings]
+      : [GENERATED_WORDS.carved]),
     GENERATED_WORDS.shaped,
   ];
   if (input.summary?.generator === 'debug') lines.push(GENERATED_WORDS.debug);
@@ -728,7 +738,15 @@ export function generatedNotes(input: GeneratedNotesInput): string[] {
   const parts = [...(input.summary?.unsupported ?? []), ...input.columnNotes].filter(
     (part) => part.type !== 'about_right',
   );
-  for (const group of grouped(parts)) lines.push(partLine(group.part, group.more));
+  // Biomes whose file is missing carve nothing (B1037): one line naming them all.
+  const uncarved = parts.filter((part) => part.kind === 'file' && part.where === 'carvers');
+  if (uncarved.length > 0) {
+    const names = uncarved.map((part) => part.type.replace(/^worldgen\/biome\//, ''));
+    lines.push(`No carved caves under ${names.join(', ')}: the biome's file is missing.`);
+  }
+  for (const group of grouped(parts.filter((part) => !uncarved.includes(part)))) {
+    lines.push(partLine(group.part, group.more));
+  }
   for (const problem of input.problems) {
     lines.push(`${problem.elementId} could not be read, so it is left out: ${problem.message}`);
   }

@@ -44,8 +44,11 @@ import { hashText, stableKey, type TerrainFacts, type WorldgenFileMap } from './
 /** A view asks again this long after the last edit (ADR 0119 D5). */
 export const TERRAIN_DEBOUNCE_MS = 150;
 
-/** Folders a project has that vanilla's jar does not (the vanilla dimensions are in presets). */
-const PROJECT_ONLY_FOLDERS: readonly string[] = ['dimension'];
+/**
+ * Folders a project has that vanilla's jar does not (the vanilla dimensions are in presets), and
+ * carver tags, which the engine's carvers read (B1036) though the jar has none (B1037).
+ */
+const PROJECT_ONLY_FOLDERS: readonly string[] = ['dimension', 'tags/worldgen/carver'];
 
 /** The folder key the engine reads biome additions under (`@msm/terrain` `ADDITIONS_FOLDER`). */
 export const ADDITIONS_FOLDER = 'msm/biome_addition';

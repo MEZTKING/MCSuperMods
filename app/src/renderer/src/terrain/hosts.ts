@@ -12,7 +12,9 @@
  *   by id anywhere in its file or in a project file it names, followed through the project's
  *   files). Last comes a **plain world** made around the element alone: these settings with one
  *   biome, this biome everywhere over the overworld's land, this list of biomes, these flat
- *   layers, this surface rule over the overworld's land. Its files live in memory only, under
+ *   layers, this surface rule over the overworld's land, and for a **carver** (B1037, ADR 0139
+ *   D20) the overworld's land under one biome, Minecraft's plains with this carver as its only
+ *   carver (the map draws a carver only as a Side cut). Its files live in memory only, under
  *   the namespace {@link HOST_NAMESPACE}; they are never written anywhere.
  */
 
@@ -97,6 +99,12 @@ function leadsTo(start: unknown, id: string, project: WorldgenFileMap): boolean 
   return false;
 }
 
+/** The kind folder of a carver (drawn only as a Side cut, B1037). */
+export const CARVER_FOLDER = 'worldgen/carver';
+
+/** The biome a carver's plain world copies (with the carver as its only one). */
+const PLAINS = 'minecraft:plains';
+
 /** The kind folder of `msm:world_design` (`files.ts` lowers it with the worldgen kinds). */
 export const WORLD_DESIGN_FOLDER = 'world_design';
 
@@ -170,6 +178,18 @@ export function plainHost(
       const settings = withRule(id);
       dimension = noiseDimension(settings, plains);
       label = "A plain world: this rule on the overworld's land";
+      break;
+    }
+    case CARVER_FOLDER: {
+      // Minecraft's plains, carved by this carver alone; without its file, a biome of the fields
+      // the game needs (the overworld's land needs the Minecraft folder anyway).
+      const plainsJson = vanilla?.['worldgen/biome']?.[PLAINS];
+      const biome = isObject(plainsJson)
+        ? plainsJson
+        : { has_precipitation: true, temperature: 0.8, downfall: 0.4, effects: {}, features: [] };
+      extra['worldgen/biome'] = { [HOST_ID]: { ...biome, carvers: [id] } };
+      dimension = noiseDimension(OVERWORLD_SETTINGS, { type: 'minecraft:fixed', biome: HOST_ID });
+      label = "A plain world: this carver under the overworld's land";
       break;
     }
     case 'worldgen/material_condition': {

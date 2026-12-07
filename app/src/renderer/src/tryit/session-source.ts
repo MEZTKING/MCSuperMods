@@ -1042,6 +1042,11 @@ export interface GeneratedSpec {
   readonly label: string;
   /** The element that makes the world (Show on the map opens it). */
   readonly elementId: string;
+  /**
+   * Carve caves and ravines into the land (B1037, ADR 0139 D20 as amended; about right); on
+   * when left out.
+   */
+  readonly carve?: boolean;
 }
 
 /** What the view adds to a generated ground. */
@@ -1082,8 +1087,15 @@ interface PlacedStructures {
   readonly stoppedAtLimit: boolean;
 }
 
-/** The ground's stages, in the order they arrive. */
+/** The ground's stages, in the order they arrive, without carving. */
 export const GENERATED_STAGES: readonly ColumnStage[] = ['terrain', 'surface', 'features'];
+
+/**
+ * The ground's stages with carving (B1037): the `carvers` stage is the surface with the caves
+ * cut into it, so it stands in the surface's place (one request fewer; B1030 S27's budget) and
+ * its time counts as the surface's too.
+ */
+export const CARVED_STAGES: readonly ColumnStage[] = ['terrain', 'carvers', 'features'];
 
 /** The lane the ground asks the worker in. */
 export const GROUND_LANE = 'ground';
@@ -1310,6 +1322,7 @@ export class GeneratedGround {
       end,
       climate: biomeSourceType(dimension) === 'minecraft:multi_noise',
       columnNotes: this.#columnNotes,
+      carving: this.spec.carve !== false,
       cutAtTop: this.#cutTop,
       problems: state.problems,
     });
@@ -1529,14 +1542,24 @@ export class GeneratedGround {
     }
     const structures = await this.#placeStructures(state, summary, window, live);
     if (!live()) return;
+    const carve = this.spec.carve !== false;
     const stages: readonly ColumnStage[] =
-      reason === 'edit' && sameWindow(before, window) ? ['features'] : GENERATED_STAGES;
+      reason === 'edit' && sameWindow(before, window)
+        ? ['features']
+        : carve
+          ? CARVED_STAGES
+          : GENERATED_STAGES;
     const times: Partial<Record<ColumnStage, number>> = reason === 'edit' ? this.#state.times : {};
     let lost = 0;
     let outside = 0;
     for (const stage of stages) {
       this.#set({ asking: stage, summary });
-      const answer = await client.sample(GROUND_LANE, { type: 'columns', region: window, stage });
+      const answer = await client.sample(GROUND_LANE, {
+        type: 'columns',
+        region: window,
+        stage,
+        ...(carve && stage !== 'terrain' ? { carve: true } : {}),
+      });
       if (!live()) return;
       if (answer === null) {
         await again();
@@ -1572,7 +1595,10 @@ export class GeneratedGround {
       lost += result.lost;
       outside = result.outside;
       const at = this.#now();
-      if (reason !== 'edit') times[stage] = Math.round(at - started);
+      if (reason !== 'edit') {
+        times[stage] = Math.round(at - started);
+        if (stage === 'carvers') times.surface = times[stage];
+      }
       this.#set({
         stage,
         window,

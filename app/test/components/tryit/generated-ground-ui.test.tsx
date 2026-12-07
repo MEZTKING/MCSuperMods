@@ -152,6 +152,37 @@ describe('My world generation in the grounds list (B584)', () => {
     expect(end).not.toContain(GENERATED_WORDS.borders);
     expect(end).toContain(GENERATED_WORDS.biomes);
     expect(generatedStripLine(end)).toBe(`${GENERATED_WORDS.strip} ${GENERATED_WORDS.end}`);
+
+    // Carved land (B1037): carved caves about right, buildings still left out; the carvers'
+    // own lines whole, the engine's label not repeated.
+    const carved = generatedNotes({
+      ...base,
+      carving: true,
+      columnNotes: [
+        ...base.columnNotes,
+        {
+          kind: 'carver' as const,
+          type: 'about_right',
+          where: 'carvers',
+          drawnInstead: GENERATED_WORDS.carvedAboutRight,
+          aboutRight: true,
+        },
+        {
+          kind: 'carver' as const,
+          type: 'biomes_unknown',
+          where: 'carvers',
+          drawnInstead: 'No carved caves: they follow the biomes.',
+        },
+      ],
+    });
+    expect(carved.slice(0, 3)).toEqual([
+      GENERATED_WORDS.aboutRight,
+      GENERATED_WORDS.carvedAboutRight,
+      GENERATED_WORDS.buildings,
+    ]);
+    expect(carved).not.toContain(GENERATED_WORDS.carved);
+    expect(carved.filter((line) => line === GENERATED_WORDS.carvedAboutRight)).toHaveLength(1);
+    expect(carved).toContain('No carved caves: they follow the biomes.');
   });
 
   it('the picker gathers a world, the seed and a place', async () => {

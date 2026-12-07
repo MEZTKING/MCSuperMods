@@ -16,6 +16,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CARVED_NOT_HERE_NOTE } from './carved-note';
 import {
   COARSE_FACTOR,
   type PaletteGrid,
@@ -154,10 +155,16 @@ export function compareNotes(input: {
     lines.push('Biome borders are about right on this version.');
   }
   lines.push(...partLines(input.summary?.unsupported ?? [], unsupportedLine));
-  lines.push('Carved caves, buildings and the land shaped around them show only in the game.');
-  lines.push('Trees, plants and ores are not drawn here.');
+  lines.push(...LEFT_OUT);
   return [...new Set(lines)];
 }
+
+/** What a compared map from above leaves out (carved caves only on a Side cut, B1037). */
+const LEFT_OUT = [
+  CARVED_NOT_HERE_NOTE,
+  'Buildings and the land shaped around them show only in the game.',
+  'Trees, plants and ores are not drawn here.',
+] as const;
 
 const clients = new WeakMap<object, TerrainClient>();
 
@@ -187,8 +194,7 @@ export function againstNotes(against: CompareAgainst, summary: WorldSummary | nu
     ...new Set([
       against.note ?? against.label,
       ...partLines(summary?.unsupported ?? [], unsupportedLine),
-      'Carved caves, buildings and the land shaped around them show only in the game.',
-      'Trees, plants and ores are not drawn here.',
+      ...LEFT_OUT,
     ]),
   ];
 }

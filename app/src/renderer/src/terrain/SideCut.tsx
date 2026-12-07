@@ -3,6 +3,9 @@
  * the view's position, west to east (or north to south), from the world's lowest block to its
  * highest, with the sea level marked. Asked in its own lane, every 4th column first; the old
  * picture stays until the new one comes. Blocks are drawn in MSM's own colours (`colours.ts`).
+ * B1037 (ADR 0139 D20 as amended): the fine pass carves caves and ravines, about right, unless
+ * the **Carved caves** switch under the cut is off (the view's `carvedCaves`, remembered with
+ * the rest of the view); the coarse pass never carves.
  */
 
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,7 +17,7 @@ import {
   type WorldSummary,
 } from './client';
 import { blockColour, type Rgb, SKY, UNKNOWN } from './colours';
-import { mapKeyHandler } from './controls';
+import { CarvedCavesSwitch, mapKeyHandler } from './controls';
 import type { TerrainView } from './view-store';
 
 /** Columns of the cut's picture. */
@@ -106,11 +109,14 @@ export default function SideCut({ client, world, view, onChange }: SideCutProps)
   const [axis, setAxis] = useState<'x' | 'z'>('x');
   const [layer, setLayer] = useState<CutLayer | null>(null);
   const [drawing, setDrawing] = useState(false);
+  // The worker's time for the last fine cut (for the budget checks, ADR 0139 D27).
+  const [fineMs, setFineMs] = useState<number | null>(null);
   const [hover, setHover] = useState<{ along: number; y: number } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const summary = world?.summary ?? null;
   const hash = world?.hash ?? null;
   const height = summary?.height ?? 256;
+  const carve = view.carvedCaves !== false;
 
   useEffect(() => {
     if (hash === null) return;
@@ -118,10 +124,11 @@ export default function SideCut({ client, world, view, onChange }: SideCutProps)
     const region = cutRegion({ x: view.x, z: view.z, zoom: view.zoom }, axis, height);
     setDrawing(true);
     client
-      .sample('cut', { type: 'slice', region }, (answer) => {
+      .sample('cut', { type: 'slice', region, carve }, (answer) => {
         if (!live) return;
         const step = answer.pass === 'coarse' ? region.step * COARSE_FACTOR : region.step;
         setLayer({ region: { ...region, step }, grid: answer.data as PaletteGrid });
+        if (answer.pass === 'fine') setFineMs(Math.round(answer.ms));
       })
       .then(
         (final) => {
@@ -135,7 +142,7 @@ export default function SideCut({ client, world, view, onChange }: SideCutProps)
       live = false;
       client.cancel('cut');
     };
-  }, [client, hash, view.x, view.z, view.zoom, axis, height]);
+  }, [client, hash, view.x, view.z, view.zoom, axis, height, carve]);
 
   const picture = useMemo(
     () => (summary === null ? null : paintCut(layer, view, axis, summary)),
@@ -180,7 +187,12 @@ export default function SideCut({ client, world, view, onChange }: SideCutProps)
   })();
 
   return (
-    <div className="flex flex-col gap-2" data-testid="terrain-side-cut">
+    <div
+      className="flex flex-col gap-2"
+      data-testid="terrain-side-cut"
+      data-carved={carve ? 'yes' : 'no'}
+      data-ms={fineMs ?? ''}
+    >
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-2">
           Cut
@@ -233,6 +245,7 @@ export default function SideCut({ client, world, view, onChange }: SideCutProps)
               hoveredBlock === null ? '' : `: ${hoveredBlock}`
             }`}
       </p>
+      <CarvedCavesSwitch on={carve} onChange={(on) => onChange({ carvedCaves: on })} />
     </div>
   );
 }

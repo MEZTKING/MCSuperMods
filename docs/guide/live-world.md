@@ -2,7 +2,7 @@
 
 When you make a world of your own, you see it while you make it. Every world generation element (a dimension, a World Type, noise settings, a density function, a biome, a feature and the rest) shows a live picture in the **Preview** tab: a **Map** of the world from above, a **Side cut** through it, a **Value map** or a **Scatter**. The picture is drawn again a moment after every edit, a rough one at once and the sharp one a little later. You can also walk in your world in [Try it](try-it.md#my-world-generation).
 
-MCSuperMods does not run Minecraft for this. It works the world out from the same files the game reads: your project's files and, for anything vanilla, the world generation files inside your own Minecraft, read on your computer as your textures are. Nothing of Minecraft's is shipped with MCSuperMods, written into your project, exported or sent to the AI helper. The land's shape, its water, its noise caves and the surface blocks are worked out as the game does it and checked against real worlds; trees, plants and ores are about right; carved caves and buildings are not drawn. Every picture carries a **Preview** tag ("Worked out by MSM from your files, not made by the game. Play is the real check.") and lists what it left out under the picture. The full list is under [Limits](#limits).
+MCSuperMods does not run Minecraft for this. It works the world out from the same files the game reads: your project's files and, for anything vanilla, the world generation files inside your own Minecraft, read on your computer as your textures are. Nothing of Minecraft's is shipped with MCSuperMods, written into your project, exported or sent to the AI helper. The land's shape, its water, its noise caves and the surface blocks are worked out as the game does it and checked against real worlds; trees, plants and ores are about right, and so are carved caves on the **Side cut** and in Try it; buildings are not drawn. Every picture carries a **Preview** tag ("Worked out by MSM from your files, not made by the game. Play is the real check.") and lists what it left out under the picture. The full list is under [Limits](#limits).
 
 To make a world in a few questions, use **Make a world** on Home or the Creator's world flows ([Worldgen](worldgen.md#make-a-world-in-a-few-questions)). To shape one with sliders while the map follows, use [the World designer](world-designer.md) (**Make a world** > **Design my own world**).
 
@@ -17,7 +17,7 @@ Select a world generation element in the sidebar and open the **Preview** tab. W
 | Noise settings, biome, biome parameter list, flat level preset, surface rule and condition | The same map, **Seen in** a world (see [Seen in](#seen-in)). A biome is lit on the map; a surface condition puts glowstone where it is true. |
 | Density function, noise | A **Value map** ([Value maps](#value-maps)). |
 | Feature, placed feature, block state provider, biome addition | A **Scatter** on a patch of land ([Scatter](#scatter)). |
-| Carver | One line: "Carved caves show only in the game. A carver cuts caves and ravines into the land after it is made; the preview draws the land without them." |
+| Carver | A **Side cut** of a world that uses it, with the line "A carver cuts caves and ravines into the land after it is made. The Side cut shows a world that uses it, with its caves." **Seen in** lists your worlds that use it, then "A plain world: this carver under the overworld's land" (Minecraft's plains with this carver as its only one; it needs your Minecraft folder). |
 | Dimension type | Its lines on the **Side cut** of a world that uses it, from its Studio's **See it on the map**. |
 
 The map is a 2D picture, so it works without WebGL.
@@ -26,7 +26,7 @@ The map is a 2D picture, so it works without WebGL.
 
 - **Biomes**: each biome in its own colour (its grass colour or sky colour when set). Hover the map to see the biome and the height there: "X 120, Z -48: minecraft:forest, land at y 71".
 - **Height**: the land shaded by height. It is shaded from fewer samples first ("Height is shaded from one sample every 16 blocks."), then more finely.
-- **Side cut**: a slice through the world from its lowest block to its highest, block by block. **Cut** chooses **West to east** or **North to south**; the dark line is the sea level. Hover to see the block at a place.
+- **Side cut**: a slice through the world from its lowest block to its highest, block by block. **Cut** chooses **West to east** or **North to south**; the dark line is the sea level. Hover to see the block at a place. The cut draws the caves and ravines that carvers cut, about right: "Carved caves and ravines are about right here: the right amount and size, but the game carves them in other places." **Carved caves**, a switch under the cut, is on at first and kept with the view; off, the cut shows the land without them ("Carved caves are switched off: the cut shows the land without them. Turn on Carved caves to draw them."). The rough first picture is never carved.
 - **Climate**: for dimensions and World Types whose biomes are chosen by climate, the climate map as before (see [Worldgen](worldgen.md#the-climate-map)).
 
 While a picture is being drawn, **Drawing…** shows beside the tabs. Each edit is seen about a sixth of a second after you stop typing.
@@ -100,7 +100,7 @@ Under each picture, **What this view leaves out** lists in plain words what the 
 - "This world uses `upscale` (in my_mod:terrain), which the preview cannot work out yet. Nothing: it counts as 0 where it is used." Every part the preview cannot work out is named by its type and where it is, with what was drawn instead.
 - "noise_settings is missing (named in my_mod:world). Nothing: the file is missing."
 - "About right: the bands of terracotta are there and move as in the game, but their colours are the preview's own." The same for ore veins (which of their blocks are ore) and the temperature condition (the game's cooling high up is not drawn).
-- "Carved caves and buildings show only in the game." and "Trees, plants and ores are not drawn here." on the map.
+- "Carved caves are not drawn on this map: the Side cut and Try it draw them.", "Buildings show only in the game." and "Trees, plants and ores are not drawn here." on the map (the **Side cut** says how it draws carved caves under its switch).
 
 ## Limits
 
@@ -109,7 +109,7 @@ Under each picture, **What this view leaves out** lists in plain words what the 
 | **A preview, not the game** | MCSuperMods works the world out itself from your files; it does not run Minecraft's generator. The land's shape, water, noise caves and surface blocks are checked against real worlds. Press **Play** for the real check. |
 | **Vanilla parts need your Minecraft folder** | Minecraft's own world files are never shipped. Without them, worlds made from your project's files still draw; anything naming a vanilla file shows the set-up line. |
 | **Trees, plants and ores are about right** | They are placed by your files' own rules, with MCSuperMods' own shapes, so they stand about where the game puts them, not block for block. Some kinds of feature are not drawn yet; the notes name them. |
-| **Carved caves are not drawn** | Caves and ravines cut by carvers show only in the game. Noise caves are drawn. |
+| **Carved caves are about right** | Caves and ravines cut by the two kinds of carver the game has (caves and canyons) are drawn on the **Side cut** and in Try it's ground: the right amount and size, but not in the game's places. The maps from above (**Biomes**, **Height**) do not draw them. Another kind of carver, a missing carver file or a biome whose file is missing is named in the notes. Noise caves are drawn exactly. |
 | **Buildings are not drawn** | Structures are only marked where they may start. Land the game raises or cuts around a building is not drawn either. |
 | **Some parts cannot be drawn yet** | A type the preview cannot work out is named, with what was drawn instead. A few are drawn about right: the colours of badlands bands, which blocks of an ore vein are ore, the cold high up in a temperature check, and a biome check in a surface rule right at a biome border. |
 | **Vanilla's overworld and Nether biomes** | Their biome list is not in Minecraft's files, so they show their real land with one biome. The notes say the biomes show after you have pressed **Play** once; reading the list from the test game comes in a later version. |

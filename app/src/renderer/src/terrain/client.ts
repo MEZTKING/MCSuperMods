@@ -294,15 +294,26 @@ export interface SampleQuery {
   /** For `columns`: how far to build. */
   readonly stage?: ColumnStage;
   /**
+   * Carve the slice or the columns (B1037, ADR 0139 D20 as amended): sent with the fine pass
+   * only; a coarse pass never carves, nor does the map's Height pass (it never asks).
+   */
+  readonly carve?: boolean;
+  /**
    * Ask for the region in one pass at its own step, without the coarse pass first (the World
    * designer picks its own coarse steps while a control is dragged, ADR 0139 D14; B926).
    */
   readonly once?: boolean;
 }
 
+/** Whether a pass of `query` carves: only a fine pass that asks to. */
+function carves(query: SampleQuery, pass: TerrainPass): boolean {
+  return pass === 'fine' && query.carve === true;
+}
+
 function cacheKeyOf(world: string, query: SampleQuery, pass: TerrainPass): string {
   const region = pass === 'coarse' ? coarseRegion(query.region) : query.region;
   return `${world}|${query.type}|${pass}|${stableKey({
+    carve: carves(query, pass) || undefined,
     fn: query.fn ?? null,
     region,
     stage: query.stage ?? null,
@@ -464,6 +475,7 @@ export class TerrainClient {
           region: pass === 'coarse' ? coarseRegion(query.region) : query.region,
           ...(query.fn === undefined ? {} : { fn: query.fn }),
           ...(query.stage === undefined ? {} : { stage: query.stage }),
+          ...(carves(query, pass) ? { carve: true } : {}),
         });
       }
     });

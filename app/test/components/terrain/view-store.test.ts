@@ -52,6 +52,21 @@ describe('the terrain view store', () => {
     expect(again.useTerrainView.getState().views.get('/projects/b')?.seed).toBe('7');
   });
 
+  it('keeps the Carved caves switch only when it is off (B1037)', async () => {
+    const first = await load();
+    first.useTerrainView.getState().setView('/projects/a', { seed: '1', carvedCaves: false });
+    expect(first.useTerrainView.getState().views.get('/projects/a')?.carvedCaves).toBe(false);
+    const again = await load({ [KEY]: first.storage.data.get(KEY) ?? '' });
+    expect(again.useTerrainView.getState().views.get('/projects/a')?.carvedCaves).toBe(false);
+    again.useTerrainView.getState().setView('/projects/a', { carvedCaves: true });
+    expect(again.useTerrainView.getState().views.get('/projects/a')).not.toHaveProperty(
+      'carvedCaves',
+    );
+    expect(again.readView({ seed: '1', x: 0, z: 0, carvedCaves: 'no' })).not.toHaveProperty(
+      'carvedCaves',
+    );
+  });
+
   it('refuses values that are not a view and survives broken storage', async () => {
     const broken = await load({ [KEY]: '{not json' });
     expect(broken.useTerrainView.getState().views.size).toBe(0);

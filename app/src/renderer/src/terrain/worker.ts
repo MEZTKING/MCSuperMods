@@ -187,6 +187,8 @@ export function createTerrainHost(
       return;
     }
     const started = performance.now();
+    // Carving is asked per request (B1037): the Side cut's and the ground's fine passes only.
+    const carve: [] | [{ carve: true }] = job.carve === true ? [{ carve: true }] : [];
     try {
       let data: TerrainAnswer['data'];
       let notes: readonly Unsupported[] = [];
@@ -199,10 +201,11 @@ export function createTerrainHost(
             current.world,
             job.region as MapRegion,
             job.fn === 'ocean_floor' ? 'ocean_floor' : 'surface',
+            ...carve,
           );
           break;
         case 'slice':
-          data = engine.sampleSlice(current.world, job.region as SliceRegion);
+          data = engine.sampleSlice(current.world, job.region as SliceRegion, ...carve);
           break;
         case 'values':
           data = engine.sampleValues(current.world, job.fn, job.region as MapRegion | SliceRegion);
@@ -212,6 +215,7 @@ export function createTerrainHost(
             current.world,
             job.region as ColumnWindow,
             job.stage ?? 'terrain',
+            ...carve,
           );
           data = columns;
           notes = columns.notes;

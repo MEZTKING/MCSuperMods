@@ -477,8 +477,9 @@ describe('Compare with vanilla', () => {
       "Vanilla's biomes show here after you have pressed Play once. Until then its land is drawn in one colour.",
     );
     expect(unknown).not.toContain('Biome borders are about right on this version.');
+    expect(unknown).toContain('Buildings and the land shaped around them show only in the game.');
     expect(unknown).toContain(
-      'Carved caves, buildings and the land shaped around them show only in the game.',
+      'Carved caves are not drawn on this map: the Side cut and Try it draw them.',
     );
     const known = compareNotes({
       facts: { dataFolders: [], approximate: ['biome_layout', 'end'] },

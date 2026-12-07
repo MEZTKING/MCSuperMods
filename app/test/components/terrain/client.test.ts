@@ -85,6 +85,33 @@ describe('TerrainClient', () => {
     ).toBe(true);
   });
 
+  it('carves only the fine pass of a cut that asks, and keeps carved and plain answers apart (B1037)', async () => {
+    const { client, local, calls } = setUp();
+    void client.setWorld(spec(), 'files-1', null);
+    const region = { axis: 'x' as const, at: 0, from: -128, to: 128, step: 1, yStep: 1 };
+    const carved = client.sample('cut', { type: 'slice', region, carve: true });
+    await local.flush();
+    expect((await carved)?.pass).toBe('fine');
+    const slices = calls.filter((c) => c.fn === 'slice');
+    // Coarse never carves; the fine pass does.
+    expect(slices.map((c) => [(c.region as { step: number }).step, c.carve ?? false])).toEqual([
+      [COARSE_FACTOR, false],
+      [1, true],
+    ]);
+    const posted = local.sent.filter((m) => m.type === 'slice');
+    expect(posted.map((m) => ('carve' in m ? m.carve : undefined))).toEqual([undefined, true]);
+    // The same cut uncarved is another answer (its coarse pass is the one already kept).
+    const before = calls.length;
+    const plain = client.sample('cut', { type: 'slice', region });
+    await local.flush();
+    expect((await plain)?.pass).toBe('fine');
+    expect(calls.slice(before).map((c) => [c.fn, c.carve ?? false])).toEqual([['slice', false]]);
+    // And the carved one again comes from the cache.
+    const again = calls.length;
+    await client.sample('cut', { type: 'slice', region, carve: true });
+    expect(calls.length).toBe(again);
+  });
+
   it('another lane is not cancelled', async () => {
     const { client, local } = setUp();
     void client.setWorld(spec(), 'files-1', null);

@@ -282,7 +282,11 @@ describe('WorldMap', () => {
     // The fake engine reports `minecraft:bandlands` in `demo:land`.
     expect(notes).toContain('This world uses bandlands (in land)');
     expect(notes).toContain('left flat');
-    expect(notes).toContain('Carved caves and buildings show only in the game.');
+    // Carved caves are drawn only on the Side cut and in Try it (B1037).
+    expect(notes).toContain(
+      'Carved caves are not drawn on this map: the Side cut and Try it draw them.',
+    );
+    expect(notes).toContain('Buildings show only in the game.');
     // Not the End and not a climate world: no "about right" line on this target.
     expect(notes).not.toContain('about right');
   });

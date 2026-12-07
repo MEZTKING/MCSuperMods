@@ -17,7 +17,13 @@ export interface EngineCall {
   readonly fn: string;
   readonly region?: MapRegion | SliceRegion | ColumnWindow;
   readonly arg?: unknown;
+  /** Set when the request carved (B1037). */
+  readonly carve?: true;
 }
+
+/** The `carve` mark of a call: present only when the engine was asked to carve. */
+const carved = (options?: { readonly carve?: boolean }): { carve?: true } =>
+  options?.carve === true ? { carve: true } : {};
 
 export function fakeEngine(options: { failWorld?: boolean; failBiomes?: boolean } = {}): {
   engine: TerrainEngine;
@@ -52,20 +58,20 @@ export function fakeEngine(options: { failWorld?: boolean; failBiomes?: boolean 
       if (options.failBiomes === true) throw new Error('no biomes here');
       return { palette: ['minecraft:plains'], cells: new Uint16Array(cellsOf(region)) };
     },
-    sampleHeights(_world, region, kind) {
-      calls.push({ fn: 'heights', region, arg: kind });
+    sampleHeights(_world, region, kind, options) {
+      calls.push({ fn: 'heights', region, arg: kind, ...carved(options) });
       return new Int16Array(cellsOf(region)).fill(70);
     },
-    sampleSlice(_world, region) {
-      calls.push({ fn: 'slice', region });
+    sampleSlice(_world, region, options) {
+      calls.push({ fn: 'slice', region, ...carved(options) });
       return { palette: ['minecraft:stone'], cells: new Uint16Array(4) };
     },
     sampleValues(_world, fn, region) {
       calls.push({ fn: 'values', region, arg: fn });
       return new Float32Array(4);
     },
-    buildColumns(_world, window, stage) {
-      calls.push({ fn: 'columns', region: window, arg: stage });
+    buildColumns(_world, window, stage, options) {
+      calls.push({ fn: 'columns', region: window, arg: stage, ...carved(options) });
       return {
         size: { x: window.sizeX, y: window.sizeY, z: window.sizeZ },
         palette: ['minecraft:air'],
