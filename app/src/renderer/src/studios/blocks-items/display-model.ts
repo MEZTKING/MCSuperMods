@@ -1,6 +1,6 @@
 /**
  * Pure helpers of the Block Studio's **What it shows** section (ADR 0142 D4, D14; B1011): the
- * `msm:display` component's items and model as the section edits them, which slots a block has,
+ * `msm:display` component's items and model as the section edits them,
  * the animation each toggle plays (the simulation's `displayAnimation`, shared with Try it), the
  * warning at the target's `client.displays.warnItemsInView`, and where each shown item is drawn
  * in the section's picture. No React, no session.
@@ -64,38 +64,6 @@ export function displayItems(display: Json | undefined): JsonObject[] {
     (entry): entry is JsonObject =>
       typeof entry === 'object' && entry !== null && !Array.isArray(entry),
   );
-}
-
-const positive = (value: Json | undefined, fallback: number): number =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : fallback;
-
-/**
- * How many slots the block's container or machine has, or `undefined` for neither: a machine's
- * inputs, fuel slot (when it burns fuel) and outputs; a chest's rows of nine (both halves when
- * double), a hopper's 5, a dispenser's 9, a holder's `size`. The same count as the plugin's
- * `blockSlotCount`, which `@msm/plugin-blocks-items` does not export (a follow-up).
- */
-export function slotsOf(data: Json | undefined): number | undefined {
-  const components = asObject(asObject(data).components);
-  const machine = components['msm:machine'];
-  if (typeof machine === 'object' && machine !== null && !Array.isArray(machine)) {
-    const slots = asObject(machine.slots);
-    const fuel = machine.power === undefined || machine.power === 'fuel' ? 1 : 0;
-    return positive(slots.inputs, 1) + fuel + positive(slots.outputs, 1);
-  }
-  const container = components['msm:container'];
-  if (typeof container !== 'object' || container === null || Array.isArray(container))
-    return undefined;
-  switch (container.layout) {
-    case 'hopper':
-      return 5;
-    case 'dispenser':
-      return 9;
-    case 'none':
-      return positive(container.size, 1);
-    default:
-      return positive(container.rows, 3) * 9 * (container.double === true ? 2 : 1);
-  }
 }
 
 /** A new shown item: the first slot not shown yet, a little above the block's top centre. */

@@ -16256,3 +16256,23 @@ Next: none.
 - B1015: `api19.js` and the gametest's events can serve the fixture and parity.
 - B1016: guide words for the new steps; golden queries; the AI prompt hash at the merge.
 - B1011: the action shapes are `{ type: 'set_variant', variant? }` and `{ type: 'play_block_animation', animation, at?: 'self' }`.
+
+## 2026-12-07 — executor — B1011b the screen drawing in thumbnails and Try it
+
+**What**
+- `studios/blocks-items/ScreenThumbnail.tsx` now draws with the Screen Studio's own `ScreenDrawing` (static: no `onMove`, no `onSelect`), placed by `layoutScreen` over `screenGeometry(target.client.screens)` with `useScreenPictures`, scaled down in a fixed-width frame. It exports `ScreenCopy` (any screen from its data and a picture source, with items in the block's slots) and `ScreenThumbnail` (the Inventory section's picker copy, pictures through the blocks and items Studio host; the block's name as the title). Test ids: `<copy>-drawing`, `<copy>-drawing-frame` and the drawing's own (`-slot-<n>`, `-title`, `-inventory-<n>`).
+- Try it's `MockScreen.tsx`: a block naming a project screen that is in the project shows that screen's drawing in `tryit-screen-own` (`data-screen-id`, the dialog's `data-screen` is `own`) with the items the simulation keeps in the block (`screenItemsOf`, over `containerItems` of the block entity), the standard slots only when the screen is not in the project (the old line, unchanged). `TryItView.tsx` passes the project, the area's target, the vanilla reader, the project asset reader and the items (one call site).
+- B1011's local copies are gone: `display-model.ts`'s `slotsOf` (the What it shows section now uses `@msm/plugin-blocks-items`'s `blockSlotCount`) and the thumbnail's screen defaults (the layout reads the target's facts).
+- The mcdoc's display `idle` now reads "Looped while no other state animation plays." (the runtime's and the sim's rule, B1005, B1011); `symbols.json` regenerated (`--check` passes).
+- The stale "a stub until B1010" comment in `studios/blocks-items/studios.tsx` is fixed.
+- Sizes from an empty `app/out`: first paint 5,756,367 before, 5,756,488 after (+121 bytes); renderer 21,108,784 before, 21,110,498 after. The Screen Studio stays its own chunk; `ScreenThumbnail` is a chunk of its own beside it.
+- Checks: `vitest run test/components/screen test/components/studios/blocks-items test/components/tryit test/components/liveviews` 131 files, 1103 passed, 1 skipped; `@msm/schemas` 2332 passed; `pnpm typecheck` and `pnpm lint` clean.
+
+**Decisions**
+- B1011's `slotsOf` said 2 slots for a machine with `power` other than `fuel` and no `slots`; the plugin (and the runtime since ADR 0075) keeps the furnace's three, so What it shows now offers three slots there. The test says so.
+- A copy with items passes `ScreenDrawing` a `run` whose slot click does nothing, the drawing's only way to show items; a slot with an item gets a pointer cursor in Try it (`ScreenDrawing.tsx` is B1010's file, untouched).
+- A screen without `background` (a validator error) draws MSM's plain panel, as the preview panel's `screen` view does, rather than `DEFAULT_SCREEN_BACKGROUND` (the new element's default, not a runtime fallback).
+- Try it's line under the drawing names the screen in words ("Your screen “Press screen”, …"), since `expectPlain` refuses ids.
+
+**Next**
+- B1016: e2e ids `tryit-screen-own-drawing` and `block-machine-screen-copy-drawing`; the LIVE-VIEW-AUDIT line for `msm:screen` can name Try it's drawing. A `pointer-events` or "still" prop on `ScreenDrawing` would drop the pointer cursor on items in copies (B1010's file).

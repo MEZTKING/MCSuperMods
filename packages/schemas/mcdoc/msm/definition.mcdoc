@@ -594,7 +594,7 @@ struct DisplayItem {
 /// The animation each block state plays on a display's model (ADR 0142 D4), by name in its
 /// `animations`. A state's animation plays while the state is true; `idle` loops otherwise.
 struct DisplayPlay {
-	/// Looped always, under the others.
+	/// Looped while no other state animation plays.
 	idle?: string @ 1..,
 	/// Played while the block's `open` state is true (a container with a player in it).
 	open?: string @ 1..,

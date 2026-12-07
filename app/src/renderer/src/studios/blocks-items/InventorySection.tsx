@@ -26,6 +26,7 @@ import { type FormProblem, inputClass } from '../../forms';
 import { typingKey } from '../../forms/context';
 import { projectElementsOfKind } from '../../preview/model-chain';
 import { usePlainWords } from '../plain-things';
+import { blockNameOf } from '../screen/screen-model';
 import { IdField, NumberField } from '../structures/pickers';
 import { Section } from '../worldgen/parts';
 import { asObject, eventNames, pointerOf } from './blocks-items-model';
@@ -109,6 +110,9 @@ const SCREEN_KIND = 'msm:screen';
  */
 function ScreenPicker(props: {
   project: Project | undefined;
+  target: Target;
+  /** The block's name, the copy's title. */
+  blockName: string;
   value: string;
   testId: string;
   onChange(value: string | undefined): void;
@@ -131,7 +135,13 @@ function ScreenPicker(props: {
         onChange={(value) => props.onChange(value === '' ? undefined : value)}
       />
       {chosen !== undefined ? (
-        <ScreenThumbnail id={chosen.id} data={chosen.data} testId={`${props.testId}-copy`} />
+        <ScreenThumbnail
+          id={chosen.id}
+          data={chosen.data}
+          target={props.target}
+          titleText={props.blockName}
+          testId={`${props.testId}-copy`}
+        />
       ) : props.value !== '' ? (
         <p className="text-warning text-xs" data-testid={`${props.testId}-missing`}>
           {props.value} is not a screen in this project.
@@ -244,6 +254,8 @@ export function InventorySection(props: InventorySectionProps) {
         {holds}
         <ScreenPicker
           project={props.project}
+          target={props.target}
+          blockName={blockNameOf(props.element)}
           value={str(fields.screen)}
           testId="block-container-screen"
           onChange={(value) => set([...CONTAINER_PATH, 'screen'], value)}
@@ -411,6 +423,8 @@ export function InventorySection(props: InventorySectionProps) {
       {holds}
       <ScreenPicker
         project={props.project}
+        target={props.target}
+        blockName={blockNameOf(props.element)}
         value={str(fields.screen)}
         testId="block-machine-screen"
         onChange={(value) => set([...MACHINE_PATH, 'screen'], value)}

@@ -236,7 +236,7 @@ export const studios: StudioEntry[] = [
     // Its list of common sections (ADR 0112 D1, B538).
     common: FLUID_COMMON_SECTIONS,
   },
-  // The Screen Studio (ADR 0142 D14): a stub until B1010.
+  // The Screen Studio (ADR 0142 D14; `studios/screen/`, B1010), lazy: a chunk of its own.
   {
     id: 'msm.blocks-items.screen',
     kindId: SCREEN_KIND,

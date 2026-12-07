@@ -6563,7 +6563,7 @@
     "::msm::definition::DisplayPlay": {
       "fields": [
         {
-          "desc": "Looped always, under the others.",
+          "desc": "Looped while no other state animation plays.",
           "key": "idle",
           "kind": "pair",
           "optional": true,
@@ -40633,5 +40633,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:b4607254350712a069ccb1a09aba50395f8e3049c3dd94925e4d6658f65c15dd"
+  "ref": "msm-mcdoc:sha256:1b40f97174eeb6d8342306568bba4b2136342a71af7752c0282ccf7911d056cf"
 }

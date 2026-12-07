@@ -8,6 +8,7 @@
  * trail. Each section follows its edits by itself and speaks in plain words.
  */
 import type { Element, Json, Project, ResourceLocation } from '@msm/core';
+import { blockSlotCount } from '@msm/plugin-blocks-items';
 import { builtInTargets } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
@@ -16,7 +17,6 @@ import { pathSetter } from '../../../../src/renderer/src/studios/blocks-items/bl
 import { DisplaySection } from '../../../../src/renderer/src/studios/blocks-items/DisplaySection';
 import {
   displayWarning,
-  slotsOf,
   withItemAdded,
 } from '../../../../src/renderer/src/studios/blocks-items/display-model';
 import {
@@ -37,7 +37,7 @@ import {
   PortalOverlaySection,
   withOverlayKind,
 } from '../../../../src/renderer/src/studios/blocks-items/PortalOverlayPreview';
-import { thumbnailScreen } from '../../../../src/renderer/src/studios/blocks-items/ScreenThumbnail';
+import { ScreenThumbnail } from '../../../../src/renderer/src/studios/blocks-items/ScreenThumbnail';
 import { element } from '../../fixtures';
 import { expectPlain } from '../../plain-sweep';
 
@@ -95,12 +95,19 @@ const click = (testId: string) => fireEvent.click(screen.getByTestId(testId));
 
 describe('What it shows', () => {
   it('counts slots, adds items up to nine and warns at 22 blocks for nine items', () => {
-    expect(slotsOf({ components: { 'msm:container': {} } })).toBe(27);
-    expect(slotsOf({ components: { 'msm:machine': { slots: { inputs: 2, outputs: 3 } } } })).toBe(
-      6,
-    );
-    expect(slotsOf({ components: { 'msm:machine': { power: 'redstone' } } })).toBe(2);
-    expect(slotsOf({})).toBeUndefined();
+    expect(blockSlotCount({ components: { 'msm:container': {} } })).toBe(27);
+    expect(
+      blockSlotCount({ components: { 'msm:machine': { slots: { inputs: 2, outputs: 3 } } } }),
+    ).toBe(6);
+    // A machine without `slots` keeps the furnace's three whatever its power, as the runtime
+    // does (the plugin's count; B1011's local copy said 2 here).
+    expect(blockSlotCount({ components: { 'msm:machine': { power: 'redstone' } } })).toBe(3);
+    expect(
+      blockSlotCount({
+        components: { 'msm:machine': { power: 'redstone', slots: { inputs: 1 } } },
+      }),
+    ).toBe(2);
+    expect(blockSlotCount({})).toBeUndefined();
     let display: Json = {};
     for (let i = 0; i < 12; i += 1) display = withItemAdded(display);
     expect((display as { items: Json[] }).items).toHaveLength(9);
@@ -214,8 +221,6 @@ describe('machine recipes', () => {
         { role: 'output', index: 2, x: 116, y: 35 },
       ],
     });
-    expect(thumbnailScreen(screenElement.data).inventory).toEqual({ x: 8, y: 84 });
-    expect(thumbnailScreen({ player_inventory: false }).inventory).toBeUndefined();
     const read = withData({ format: 1, components: { 'msm:machine': {} } }, (now, set) => (
       <InventorySection
         element={block(now)}
@@ -231,6 +236,23 @@ describe('machine recipes', () => {
       target: { value: 'demo:press_screen' },
     });
     expect(screen.getByTestId('block-machine-screen-copy').textContent).toContain('3 slots');
+    // The copy is the Screen Studio's drawing: the slots by role, the block's name as the title
+    // and the player's inventory in its default place (8, 84 on the screen).
+    const drawing = screen.getByTestId('block-machine-screen-copy-drawing');
+    expect(drawing.tagName.toLowerCase()).toBe('svg');
+    expect(
+      screen.getByTestId('block-machine-screen-copy-drawing-slot-2').getAttribute('data-role'),
+    ).toBe('output');
+    expect(screen.getByTestId('block-machine-screen-copy-drawing-title').textContent).toBe('Shelf');
+    const left = Number(drawing.getAttribute('data-left'));
+    const top = Number(drawing.getAttribute('data-top'));
+    const firstRow = screen.getByTestId('block-machine-screen-copy-drawing-inventory-0');
+    expect([
+      Number(firstRow.getAttribute('data-x')),
+      Number(firstRow.getAttribute('data-y')),
+    ]).toEqual([left + 8, top + 84]);
+    // Still: nothing in the copy is a button to drag or choose.
+    expect(drawing.querySelector('[role="button"]')).toBeNull();
     const inputs = screen.getByTestId('block-machine-inputs') as HTMLInputElement;
     fireEvent.change(inputs, { target: { value: '2' } });
     fireEvent.blur(inputs);
@@ -341,5 +363,37 @@ describe('Particles in the hand and Trail', () => {
     expect(screen.getByTestId('item-held-particles-preview-words').textContent).toBe(
       'About 4 particles a second.',
     );
+  });
+});
+
+describe('The screen copy', () => {
+  it('draws the screen small, follows its edits and hides the inventory when the screen does', () => {
+    const data = {
+      size: { width: 176, height: 133 },
+      background: 'demo:gui/crate',
+      player_inventory: false,
+      slots: [{ role: 'storage', index: 0, x: 8, y: 18 }],
+    };
+    const { rerender } = render(
+      <ScreenThumbnail id="demo:crate_screen" data={data} target={target} width={120} />,
+    );
+    const frame = screen.getByTestId('screen-thumbnail-drawing-frame');
+    expect(frame.style.width).toBe('120px');
+    expect(screen.queryByTestId('screen-thumbnail-drawing-inventory')).toBeNull();
+    const before = Number(
+      screen.getByTestId('screen-thumbnail-drawing-slot-0').getAttribute('data-x'),
+    );
+    rerender(
+      <ScreenThumbnail
+        id="demo:crate_screen"
+        data={{ ...data, slots: [{ role: 'storage', index: 0, x: 26, y: 18 }] }}
+        target={target}
+        width={120}
+      />,
+    );
+    expect(
+      Number(screen.getByTestId('screen-thumbnail-drawing-slot-0').getAttribute('data-x')),
+    ).toBe(before + 18);
+    expect(screen.getByTestId('screen-thumbnail').textContent).toContain('1 slot.');
   });
 });

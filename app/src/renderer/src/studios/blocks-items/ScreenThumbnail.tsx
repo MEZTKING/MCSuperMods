@@ -1,136 +1,148 @@
 /**
- * A small copy of a project screen (ADR 0142 D2, D14; B1011) for the Inventory section's picker:
- * the screen's size, its slots by role and the player's inventory in its place, drawn as frames.
- * It is a sketch, not the Screen Studio's drawing: once B1010's shared drawing is in, this file is
- * the one place to swap it in. Pure SVG; follows the screen's edits by itself.
+ * A small copy of a project screen (ADR 0142 D2, D14; B1011, B1011b): the Screen Studio's own
+ * drawing (`studios/screen/ScreenDrawing.tsx`, B1010), placed by `layoutScreen` as the runtime
+ * places it and scaled down, with nothing to drag or choose. {@link ScreenCopy} draws any screen
+ * from its data and a picture source (Try it's own-screen copy uses it, with the block's items);
+ * {@link ScreenThumbnail} is the Inventory section's picker copy, reading pictures through the
+ * blocks and items Studio host. Both follow the screen's edits by themselves.
  *
  * @packageDocumentation
  */
 
 import type { Json } from '@msm/core';
+import type { Target } from '@msm/plugin-api';
+import { useMemo } from 'react';
+import type { ItemPictureSource } from '../../liveviews/frame/item-picture';
+import { useHostProjectReader } from '../../liveviews/looks/particle/host-reader';
+import type { LookPictureSource } from '../../liveviews/looks/particle/look-pictures';
+import { blockKey, menuSlotsOf, type Stack } from '../screen/run-it';
+import { ScreenDrawing } from '../screen/ScreenDrawing';
+import { layoutScreen, screenGeometry, screenSlotsOf } from '../screen/screen-layout';
+import { useScreenPictures } from '../screen/screen-pictures';
 import { asObject } from './blocks-items-model';
+import { useBlocksItemsStudioHost } from './host';
 
-// The screen format's defaults (ADR 0142 D2; `lowering/screen.ts` of the blocks-items plugin,
-// which the package does not export): a 176 by 166 screen, 16-pixel item areas, the player's
-// inventory 8 from the left and 82 above the bottom.
-const DEFAULT_SCREEN_SIZE = { width: 176, height: 166 } as const;
-const SCREEN_ITEM_AREA = 16;
-const DEFAULT_INVENTORY_LEFT = 8;
-const DEFAULT_INVENTORY_ABOVE_BOTTOM = 82;
-
-/** One slot of a screen as the thumbnail draws it. */
-export interface ThumbnailSlot {
-  readonly x: number;
-  readonly y: number;
-  readonly role: string;
+/** An item in one of the block's slots (by the block's slot index). */
+export interface ScreenCopyItem {
+  readonly slot: number;
+  readonly id: string;
+  readonly count: number;
 }
 
-/** What the thumbnail draws of a screen's data. */
-export interface ThumbnailScreen {
-  readonly width: number;
-  readonly height: number;
-  readonly slots: readonly ThumbnailSlot[];
-  /** The top-left of the player's inventory, or `undefined` when the screen hides it. */
-  readonly inventory: { x: number; y: number } | undefined;
+/** Props of {@link ScreenCopy}. */
+export interface ScreenCopyProps {
+  /** The screen's data (`msm:screen`). */
+  data: Json | undefined;
+  /** The project's target, for its screen facts and resource folders; the defaults without it. */
+  target?: Pick<Target, 'client' | 'folders'> | undefined;
+  /** Where the background and bar pictures come from. */
+  source: LookPictureSource;
+  /** The title's words: the block's name. */
+  titleText: string;
+  /** Items in the block's slots, drawn in place; none by default. */
+  items?: readonly ScreenCopyItem[] | undefined;
+  /** Drawn width in pixels; the height follows the screen's shape. */
+  width: number;
+  testId: string;
 }
 
-const num = (value: Json | undefined, fallback: number): number =>
-  typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+/** Does nothing: a copy's items do not move. */
+const stayPut = (): void => undefined;
 
-/** The thumbnail's reading of `msm:screen` data. */
-export function thumbnailScreen(data: Json | undefined): ThumbnailScreen {
-  const object = asObject(data);
-  const size = asObject(object.size);
-  const width = num(size.width, DEFAULT_SCREEN_SIZE.width);
-  const height = num(size.height, DEFAULT_SCREEN_SIZE.height);
-  const slots = Array.isArray(object.slots)
-    ? object.slots.map((slot) => {
-        const fields = asObject(slot);
-        return {
-          x: num(fields.x, 0),
-          y: num(fields.y, 0),
-          role: typeof fields.role === 'string' ? fields.role : 'storage',
-        };
-      })
-    : [];
-  const inventoryValue = object.player_inventory;
-  const inventory =
-    inventoryValue === false
+/** A screen drawn still and small; see the module comment. */
+export function ScreenCopy(props: ScreenCopyProps) {
+  const { data, target, source } = props;
+  const geometry = useMemo(() => screenGeometry(target?.client?.screens), [target]);
+  const folders = target?.folders?.resource ?? null;
+  const pictures = useScreenPictures(data, source, folders?.textures ?? 'textures');
+  const layout = useMemo(
+    () =>
+      layoutScreen(data, {
+        geometry,
+        barSize: (picture) => {
+          const found = pictures?.get(picture);
+          return found === undefined || found === null ? undefined : [found.width, found.height];
+        },
+      }),
+    [data, geometry, pictures],
+  );
+  const run = useMemo(() => {
+    const items = props.items ?? [];
+    if (items.length === 0) return undefined;
+    const menu = menuSlotsOf(data, geometry);
+    const stacks: Record<string, Stack> = {};
+    for (const item of items) {
+      const key = blockKey(item.slot);
+      if (item.count < 1 || !menu.some((slot) => slot.key === key)) continue;
+      stacks[key] = { item: { id: item.id, works: true, burnTicks: 0 }, count: item.count };
+    }
+    return Object.keys(stacks).length === 0 ? undefined : { menu, stacks, onSlotClick: stayPut };
+  }, [data, geometry, props.items]);
+  const itemPictures: ItemPictureSource | undefined =
+    folders === null
       ? undefined
       : {
-          x: num(asObject(inventoryValue).x, DEFAULT_INVENTORY_LEFT),
-          y: num(asObject(inventoryValue).y, height - DEFAULT_INVENTORY_ABOVE_BOTTOM),
+          vanillaAssets: source.vanillaAssets,
+          folders,
+          ...(source.readProject === undefined ? {} : { readProject: source.readProject }),
         };
-  return { width, height, slots, inventory };
+  const background = asObject(data).background;
+  return (
+    <div style={{ width: props.width, maxWidth: '100%' }} data-testid={`${props.testId}-frame`}>
+      <ScreenDrawing
+        layout={layout}
+        background={typeof background === 'string' ? background : ''}
+        pictures={pictures}
+        titleText={props.titleText}
+        frames
+        {...(run === undefined ? {} : { run })}
+        {...(itemPictures === undefined ? {} : { itemPictures })}
+        testId={props.testId}
+      />
+    </div>
+  );
 }
-
-const ROLE_COLOURS: Readonly<Record<string, string>> = {
-  storage: '#8b8b8b',
-  input: '#4a7fd0',
-  fuel: '#d07a2a',
-  output: '#3f9a4f',
-};
 
 /** Props of {@link ScreenThumbnail}. */
 export interface ScreenThumbnailProps {
-  /** The screen's id, for the label. */
+  /** The screen's id, for the caption. */
   id: string;
   data: Json | undefined;
+  /** The project's target, for its screen facts and resource folders. */
+  target?: Pick<Target, 'client' | 'folders'> | undefined;
+  /** The title's words: the block's name. */
+  titleText?: string;
   /** Drawn width in pixels; the height follows the screen's shape. */
   width?: number;
   testId?: string;
 }
 
-/** The small copy of a screen; see the module comment. */
+/** The Inventory section's copy of a screen; see the module comment. */
 export function ScreenThumbnail(props: ScreenThumbnailProps) {
-  const screen = thumbnailScreen(props.data);
-  const drawn = props.width ?? 132;
-  const roles = new Set(screen.slots.map((slot) => slot.role));
+  const host = useBlocksItemsStudioHost();
+  const readProject = useHostProjectReader(host);
+  const vanillaAssets = host?.modelPreview?.vanilla ?? null;
+  const source = useMemo(
+    () => ({ vanillaAssets, ...(readProject === undefined ? {} : { readProject }) }),
+    [vanillaAssets, readProject],
+  );
+  const testId = props.testId ?? 'screen-thumbnail';
+  const slots = screenSlotsOf(props.data);
+  const roles = [...new Set(slots.map((slot) => slot.role))].filter((role) => role !== 'storage');
   return (
-    <figure className="flex flex-col gap-1" data-testid={props.testId ?? 'screen-thumbnail'}>
-      <svg
-        width={drawn}
-        height={(drawn * screen.height) / screen.width}
-        viewBox={`0 0 ${screen.width} ${screen.height}`}
-        role="img"
-        aria-label={`${props.id}: ${screen.slots.length} slots${screen.inventory === undefined ? '' : ' and the player’s inventory'}`}
-      >
-        <rect width={screen.width} height={screen.height} rx={4} fill="#c6c6c6" stroke="#555" />
-        {screen.slots.map((slot, index) => (
-          <rect
-            key={`slot-${index}`}
-            x={slot.x - 1}
-            y={slot.y - 1}
-            width={SCREEN_ITEM_AREA + 2}
-            height={SCREEN_ITEM_AREA + 2}
-            fill="#8b8b8b"
-            stroke={ROLE_COLOURS[slot.role] ?? '#373737'}
-            strokeWidth={slot.role === 'storage' ? 1 : 2}
-            data-role={slot.role}
-          />
-        ))}
-        {screen.inventory !== undefined &&
-          Array.from({ length: 36 }, (_unused, index) => {
-            const inventory = screen.inventory as { x: number; y: number };
-            const row = Math.floor(index / 9);
-            const y = inventory.y + (row < 3 ? row * 18 : 58);
-            return (
-              <rect
-                key={`inv-${index}`}
-                x={inventory.x + (index % 9) * 18 - 1}
-                y={y - 1}
-                width={SCREEN_ITEM_AREA + 2}
-                height={SCREEN_ITEM_AREA + 2}
-                fill="#9d9d9d"
-                stroke="#6f6f6f"
-              />
-            );
-          })}
-      </svg>
+    <figure className="flex flex-col gap-1" data-testid={testId}>
+      <ScreenCopy
+        data={props.data}
+        target={props.target}
+        source={source}
+        titleText={props.titleText ?? 'The block’s name'}
+        width={props.width ?? 176}
+        testId={`${testId}-drawing`}
+      />
       <figcaption className="text-muted text-xs">
-        {props.id}: {screen.slots.length} slot{screen.slots.length === 1 ? '' : 's'}
-        {[...roles].filter((role) => role !== 'storage').length > 0
-          ? ` (${[...roles].sort().join(', ')})`
+        {props.id}: {slots.length} slot{slots.length === 1 ? '' : 's'}
+        {roles.length > 0
+          ? ` (${[...new Set(slots.map((slot) => slot.role))].sort().join(', ')})`
           : ''}
         .
       </figcaption>

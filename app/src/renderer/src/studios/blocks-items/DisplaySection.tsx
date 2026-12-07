@@ -15,6 +15,7 @@
 
 import type { Element, Json, Project } from '@msm/core';
 import type { Target } from '@msm/plugin-api';
+import { blockSlotCount } from '@msm/plugin-blocks-items';
 import { type DisplayStates, displayAnimation, readDisplay } from '@msm/sim';
 import { Plus, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
@@ -45,7 +46,6 @@ import {
   hasDisplay,
   PLAY_LABELS,
   picturePoint,
-  slotsOf,
   withCoordinate,
   withItemAdded,
   withItemField,
@@ -163,7 +163,7 @@ export function DisplaySection(props: DisplaySectionProps) {
   const display = displayOf(data);
   const items = displayItems(display);
   const model = asObject(display.model);
-  const slots = slotsOf(data);
+  const slots = blockSlotCount(data);
   const facts = target?.client?.displays;
   const max = facts?.maxItems ?? DEFAULT_MAX_ITEMS;
   const warning = displayWarning(items.length, facts?.warnItemsInView);

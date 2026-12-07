@@ -129,7 +129,7 @@ import {
   type TryItCommand,
   turnLook,
 } from './input';
-import { MockScreen } from './MockScreen';
+import { MockScreen, screenItemsOf } from './MockScreen';
 import { usePlayRequest } from './play-request';
 import {
   type TryItPluginTool,
@@ -1417,7 +1417,17 @@ export default function TryItView(props: TryItViewProps) {
                 />
               </Suspense>
             )}
-            {screenOpen !== null && <MockScreen screen={screenOpen} onClose={closeScreen} />}
+            {screenOpen !== null && (
+              <MockScreen
+                screen={screenOpen}
+                onClose={closeScreen}
+                project={project}
+                target={area?.target}
+                vanilla={vanilla}
+                readProjectAsset={props.readProjectAsset}
+                items={screenItemsOf(area?.source.world.blockEntity(screenOpen.pos))}
+              />
+            )}
             {area?.redstone.openChest != null && (
               <TrappedChestScreen
                 signal={area.redstone.engine.strengthOf(area.redstone.openChest)}
