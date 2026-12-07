@@ -57,6 +57,7 @@ const KIND_IDS = [
   'msm:creative_tab',
   'msm:fluid',
   'msm:vanilla_block_rules',
+  'msm:screen',
 ];
 const kinds = (): ElementKind[] => plugin.contributes.elementKinds ?? [];
 const firstTarget = (builtInTargets[0] as TargetBundle).target;
@@ -85,7 +86,7 @@ describe('@msm/plugin-blocks-items', () => {
     expect(registrationProblems()).toEqual([]);
   });
 
-  it('contributes the eleven kinds with their schemas, folders and registries', () => {
+  it('contributes the twelve kinds with their schemas, folders and registries', () => {
     expect(kinds().map((kind) => kind.id)).toEqual(KIND_IDS);
     expect(blocksItemsKinds.map((kind) => kind.id)).toEqual(KIND_IDS);
     expect(kinds().map((kind) => [kind.schema, kind.folder, kind.registry])).toEqual([
@@ -100,6 +101,7 @@ describe('@msm/plugin-blocks-items', () => {
       [MSM_SCHEMA_REFS.creativeTab, 'creative_tab', 'creative_mode_tab'],
       [MSM_SCHEMA_REFS.fluid, 'fluid', 'fluid'],
       [MSM_SCHEMA_REFS.vanillaBlockRules, 'vanilla_block_rules', undefined],
+      [MSM_SCHEMA_REFS.screen, 'screen', undefined],
     ]);
   });
 
@@ -158,6 +160,8 @@ describe('@msm/plugin-blocks-items', () => {
       'msm.blocks-items.sounds',
       'msm.blocks-items.boats',
       'msm.blocks-items.cauldrons',
+      'msm.blocks-items.screens',
+      'msm.blocks-items.displays',
     ]);
     expect(blocksItemsValidators).toHaveLength(23);
   });

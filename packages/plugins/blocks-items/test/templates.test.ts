@@ -286,7 +286,8 @@ describe('blocks-items templates', () => {
 
   it('covers every kind with a title, description and category', () => {
     // Creative tab templates come with the command templates (plan B461), not from this plugin.
-    const without: string[] = [CREATIVE_TAB_KIND];
+    // Screen templates come with the client batch's library brief (B1012), after B1009.
+    const without: string[] = [CREATIVE_TAB_KIND, 'msm:screen'];
     expect(new Set(blocksItemsTemplates.map((t) => t.kind))).toEqual(
       new Set(blocksItemsKinds.map((kind) => kind.id).filter((id) => !without.includes(id))),
     );

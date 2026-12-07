@@ -1,0 +1,24 @@
+[
+  {
+    "contents": {
+      "background": "example:gui/vault",
+      "format": 1,
+      "player_inventory": false,
+      "size": {
+        "height": 64,
+        "width": 100
+      },
+      "slots": [
+        {
+          "index": 0,
+          "role": "storage",
+          "x": 42,
+          "y": 24
+        }
+      ]
+    },
+    "layer": "msm",
+    "path": "msm/example/screen/gui/vault.json",
+    "schema": "msm:screen_definition"
+  }
+]

@@ -2,7 +2,8 @@
  * The plugin's search data (plugin API 1.23.0, ADR 0124 D5, D13; B655): the plain words of the
  * mob, vehicle, village job and villager look kinds and of the plugin's templates, where their
  * titles do not carry them, and the technical words of the area (entities, mob AI, hostile and
- * passive, steering), loaded lazily through `searchData()`. The words of the things the Creator
+ * passive, steering, and the client batch's held items, aiming, variant models and mob
+ * particles), loaded lazily through `searchData()`. The words of the things the Creator
  * flows make (mobs, pets, mounts, vehicles, bosses, villagers and their jobs, taming and
  * breeding) are the library's; spawning is the Rules plugin's word. Every line is data; `test/search.test.ts` checks it with
  * `validateSearchContributions` and checks every vanilla id against both targets.
@@ -38,6 +39,30 @@ export const SEARCH: PluginSearchData = {
         idea: 'steer',
         same: ['drive', 'driving', 'pilot', 'steering'],
         near: ['wheel', 'throttle'],
+      },
+      {
+        // The client batch (ADR 0142 D6): items in mobs' hands.
+        idea: 'held items',
+        same: ['holds an item', 'item in hand', 'holding a sword', 'mob with a bow'],
+        near: ['hand bone', 'equipment', 'armed mob'],
+      },
+      {
+        // ADR 0142 D6: the bow pose while charging.
+        idea: 'aiming',
+        same: ['draws its bow', 'bow pose', 'aim pose', 'pulls the bow'],
+        near: ['archer', 'charging'],
+      },
+      {
+        // ADR 0142 D7: variants with a model and size of their own.
+        idea: 'variant model',
+        same: ['model per variant', 'variant size', 'bigger variant', 'different model'],
+        near: ['variants', 'sizes'],
+      },
+      {
+        // ADR 0142 D8: particles a mob gives off.
+        idea: 'mob particles',
+        same: ['gives off particles', 'smoking mob', 'sparkling mob', 'particles around a mob'],
+        near: ['ambient particles'],
       },
     ],
   },

@@ -55,7 +55,7 @@ const profession = (id: ResourceLocation, data: Record<string, Json>) =>
 const block = (id: ResourceLocation) => element('msm:block', id, { format: 1 });
 
 describe('villager validators', () => {
-  it('lists fourteen codes, apart from the entity and vehicle codes, and is contributed last', () => {
+  it('lists fourteen codes, apart from the entity and vehicle codes, and is contributed before the client validators', () => {
     expect(ENTITIES_VILLAGER_PROBLEM_CODES).toEqual([
       'entities.trade-set-unknown',
       'entities.trade-set-villager-only',
@@ -76,7 +76,8 @@ describe('villager validators', () => {
       expect(ENTITIES_PROBLEM_CODES as readonly string[]).not.toContain(code);
       expect(VEHICLE_PROBLEM_CODES as readonly string[]).not.toContain(code);
     }
-    expect(plugin.contributes.validators?.slice(-6)).toEqual([...entitiesVillagerValidators]);
+    // The client validators of ADR 0142 (B1009) come after them.
+    expect(plugin.contributes.validators?.slice(-9, -3)).toEqual([...entitiesVillagerValidators]);
   });
 
   it('reports nothing for an empty project', async () => {

@@ -20,6 +20,8 @@
  * - `blocks-items.portal-sound-unknown` (warning): a `sounds.ambient` or `sounds.travel` that is
  *   neither a vanilla sound event nor an event key of the project's `sounds.json` (project keys
  *   count, ADR 0057 D3). Only when the target has portal facts.
+ * - `blocks-items.portal-overlay-empty` (info, ADR 0142 D9): a `travel.overlay` object with no
+ *   picture, tint, sound or wobble, which shows nothing, as `false` does.
  * - `blocks-items.portal-event-unknown` (error): an `on_travel` that the element's `events` do
  *   not declare.
  * - `blocks-items.portal-frame-clash` (warning): two portals with the same frame and igniter;
@@ -59,6 +61,14 @@ export const PORTAL_PROBLEM_CODES = Object.freeze([
   'blocks-items.portal-event-unknown',
   'blocks-items.portal-frame-clash',
   'blocks-items.light-portal-not-portal',
+] as const);
+
+/**
+ * The code of the portal overlay check (ADR 0142 D9; B1009), kept apart from
+ * {@link PORTAL_PROBLEM_CODES} (which the Very easy wording pins) until the guide briefs word it.
+ */
+export const PORTAL_OVERLAY_PROBLEM_CODES = Object.freeze([
+  'blocks-items.portal-overlay-empty',
 ] as const);
 
 /** The block type of portals (ADR 0077 D1). */
@@ -401,6 +411,36 @@ function lightPortalActions(elements: readonly Element[]): Problem[] {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The portal's own overlay (ADR 0142 D9)
+
+/**
+ * An overlay object with no picture, no tint, no sound and no wobble: it holds vanilla's purple,
+ * wobble and whoosh back and shows nothing in their place, as `false` does.
+ */
+function emptyOverlays(portals: readonly Portal[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const { element, data } of portals) {
+    const overlay = record(record(data.travel)?.overlay);
+    if (overlay === undefined) continue;
+    const shows =
+      text(overlay.picture) !== undefined ||
+      typeof overlay.tint === 'number' ||
+      text(overlay.sound) !== undefined ||
+      overlay.wobble === true;
+    if (shows) continue;
+    problems.push({
+      severity: 'info',
+      code: 'blocks-items.portal-overlay-empty',
+      elementId: element.id,
+      path: pointer('travel', 'overlay'),
+      message:
+        'This overlay has no picture, colour, sound or wobble, so standing in the portal shows nothing, as with no overlay at all. Add a picture or a colour, or turn the overlay off.',
+    });
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Components (ADR 0077 D1)
 
 function portalComponents(portals: readonly Portal[]): Problem[] {
@@ -438,6 +478,7 @@ export const portalValidators: readonly ProjectValidator[] = Object.freeze([
         ...portalSounds(portals, elements, target, registry),
         ...travelEvents(portals),
         ...portalComponents(portals),
+        ...emptyOverlays(portals),
       ];
     },
   },

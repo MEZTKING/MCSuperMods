@@ -1,0 +1,66 @@
+[
+  {
+    "contents": {
+      "background": "example:gui/press",
+      "bars": [
+        {
+          "picture": "example:gui/press_arrow",
+          "source": "progress",
+          "x": 79,
+          "y": 34
+        },
+        {
+          "direction": "up",
+          "picture": "example:gui/press_flame",
+          "source": "fuel",
+          "x": 48,
+          "y": 37
+        }
+      ],
+      "format": 1,
+      "player_inventory": {
+        "x": 8,
+        "y": 98
+      },
+      "size": {
+        "height": 180,
+        "width": 176
+      },
+      "slots": [
+        {
+          "index": 0,
+          "role": "input",
+          "x": 38,
+          "y": 17
+        },
+        {
+          "index": 1,
+          "role": "input",
+          "x": 56,
+          "y": 17
+        },
+        {
+          "index": 2,
+          "role": "fuel",
+          "x": 47,
+          "y": 53
+        },
+        {
+          "index": 3,
+          "role": "output",
+          "x": 116,
+          "y": 35
+        },
+        {
+          "index": 4,
+          "role": "output",
+          "x": 134,
+          "y": 35
+        }
+      ]
+    },
+    "layer": "msm",
+    "path": "msm/example/screen/gui/press.json",
+    "schema": "msm:screen_definition"
+  }
+]

@@ -75,12 +75,18 @@ describe('the live view stubs (B601)', () => {
         if (kind.previewKind === 'live_view') declared.push(kind.id);
       }
     }
-    // 34 of batch 2, the 27 of batch 3's thirty whose view is in the panel (B620) and batch 4's 3 (B635).
-    expect(declared).toHaveLength(64);
+    // 34 of batch 2, the 27 of batch 3's thirty whose view is in the panel (B620), batch 4's 3
+    // (B635) and `msm:screen` (ADR 0142 D14, B1009).
+    expect(declared).toHaveLength(65);
     const existing = Object.keys(EXISTING_VIEWS);
     expect(existing.filter((kind) => declared.includes(kind))).toEqual([]);
     // The studios' kinds of batch 3 have a view without a panel one (looks/index.ts).
-    expect([...declared, ...existing, ...LOOKS_STUDIO_KINDS].sort()).toEqual([...liveViewKinds()]);
+    // `msm:screen` declares its view (B1009) before B1010 registers the screen view; B1010
+    // removes this exception with its registry line.
+    const registered = declared.filter((kind) => kind !== 'msm:screen');
+    expect([...registered, ...existing, ...LOOKS_STUDIO_KINDS].sort()).toEqual([
+      ...liveViewKinds(),
+    ]);
     // The merchant trade tag has the merchant screen (B615), not the tag members.
     expect(hasLiveView('minecraft:tag/villager_trade')).toBe(true);
   });

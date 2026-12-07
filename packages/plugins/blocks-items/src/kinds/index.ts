@@ -5,7 +5,8 @@
  * `msm:biome_addition` (`biome_addition`) and `msm:loot_addition` (`loot_addition`, ADR 0060
  * D2, D3) and `msm:vanilla_block_rules` (`vanilla_block_rules`, ADR 0105 D4), which belong to no
  * registry, and `msm:potion` (`potion`, ADR 0063 D1, registry
- * `potion`), and `msm:particle` (`particle`, ADR 0080 D1, registry `particle_type`). Element ids
+ * `potion`), `msm:particle` (`particle`, ADR 0080 D1, registry `particle_type`) and `msm:screen`
+ * (`screen`, ADR 0142 D2, no registry). Element ids
  * are the registry ids: `msm:block`
  * elements belong to the `block` registry, `msm:item` elements to `item` and `msm:effect`
  * elements to `mob_effect`, so references such as a `give_item` action or an `apply_effect`
@@ -26,6 +27,7 @@ import { lowerParticle } from '../lowering/particle';
 import { lowerPotion } from '../lowering/potion';
 import { creativeTabKind } from './creative-tab';
 import { fluidKind } from './fluid';
+import { screenKind } from './screen';
 
 /** Kind id of custom blocks. */
 export const BLOCK_KIND = 'msm:block';
@@ -229,4 +231,5 @@ export const blocksItemsKinds: readonly ElementKind[] = Object.freeze([
   creativeTabKind,
   fluidKind,
   vanillaBlockRulesKind,
+  screenKind,
 ]);

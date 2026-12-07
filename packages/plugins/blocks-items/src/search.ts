@@ -1,8 +1,9 @@
 /**
  * The plugin's search data (plugin API 1.23.0, ADR 0124 D5, D13; B655): the plain words of the
- * block, item, effect, potion, particle, fluid, creative tab and mod kinds and of the plugin's
- * templates, where their titles do not carry them, and the technical words of the area
- * (components, redstone, waterlogging, weathering, hit boxes, durability, hardness), loaded
+ * block, item, effect, potion, particle, fluid, creative tab, screen and mod kinds and of the
+ * plugin's templates, where their titles do not carry them, and the technical words of the area
+ * (components, redstone, waterlogging, weathering, hit boxes, durability, hardness, and the
+ * client batch's displays, byproducts, fluid fog, held particles and portal overlays), loaded
  * lazily through `searchData()`. The words of the things the Creator flows make (swords, ores,
  * food, effects, potions, particles, fluids, portals, machines and the rest) are the library's;
  * spawning is the Rules plugin's word. Every line is data;
@@ -83,6 +84,36 @@ export const SEARCH: PluginSearchData = {
         idea: 'cooldown',
         same: ['cool down', 'recharge', 'reload time'],
       },
+      {
+        // The client batch's components (ADR 0142 D4): the Block Studio's What it shows.
+        idea: 'what it shows',
+        same: ['block display', 'shows its item', 'item on top', 'shows its contents'],
+        near: ['pedestal', 'opening lid', 'spinning item', 'animated block'],
+      },
+      {
+        // ADR 0142 D3: machines with more slots and recipes with byproducts.
+        idea: 'byproduct',
+        same: ['by-product', 'second output', 'extra output', 'bonus output'],
+        near: ['two inputs', 'more inputs', 'more outputs', 'alloy'],
+      },
+      {
+        // ADR 0142 D5: a fluid's own fog, the Fluid Studio's Under the surface.
+        idea: 'under the surface',
+        same: ['liquid fog', 'fog under the liquid', 'murky water', 'fog colour'],
+        near: ['underwater view', 'haze'],
+      },
+      {
+        // ADR 0142 D8: particles at the hand and behind thrown items.
+        idea: 'held particles',
+        same: ['particles in hand', 'sparkling item', 'sparkles when held'],
+        near: ['particle trail', 'trail behind', 'magic wand'],
+      },
+      {
+        // ADR 0142 D9: a portal's own overlay and entry sound.
+        idea: 'portal overlay',
+        same: ['portal swirl', 'portal tint', 'portal screen effect', 'portal entry sound'],
+        near: ['purple overlay', 'nether wobble'],
+      },
     ],
   },
   keywords: {
@@ -113,6 +144,15 @@ export const SEARCH: PluginSearchData = {
     'msm:particle': ['particle', 'particles', 'sparkles', 'effects', 'vfx', 'smoke'],
     'msm:creative_tab': ['creative tab', 'creative inventory', 'item group', 'tab', 'category'],
     'msm:fluid': ['fluid', 'liquid', 'water-like', 'lava-like', 'bucket', 'flowing'],
+    'msm:screen': [
+      'screen',
+      'gui',
+      'own screen',
+      'container screen',
+      'machine screen',
+      'slots layout',
+      'inventory screen',
+    ],
     'msm:vanilla_block_rules': [
       'vanilla blocks',
       'flatten',

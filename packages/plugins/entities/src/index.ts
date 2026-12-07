@@ -12,6 +12,7 @@ import { mob2Templates } from './templates/mobs-2';
 import { vehicleTemplates } from './templates/vehicles';
 import { villagerTemplates } from './templates/villagers';
 import { entitiesValidators } from './validators';
+import { entitiesClientValidators } from './validators-client';
 import { entitiesMobValidators } from './validators-mobs';
 import { entitiesMob2Validators } from './validators-mobs-2';
 import { entitiesVehicleValidators } from './validators-vehicles';
@@ -90,6 +91,14 @@ export {
   villagerTemplates,
 } from './templates/villagers';
 export { ENTITIES_PROBLEM_CODES, entitiesValidators } from './validators';
+export {
+  ENTITIES_CLIENT_NEEDS_JAR_CODE,
+  ENTITIES_CLIENT_PROBLEM_CODES,
+  entitiesClientValidators,
+  entityClientNeedsJarProblems,
+  HELD_ITEMS_COMPONENT,
+  MOB_PARTICLES_COMPONENT,
+} from './validators-client';
 export { ENTITIES_MOB_PROBLEM_CODES, entitiesMobValidators } from './validators-mobs';
 export {
   blockReferenceTest,
@@ -123,6 +132,7 @@ export default definePlugin({
       ...entitiesMob2Validators,
       ...entitiesVehicleValidators,
       ...entitiesVillagerValidators,
+      ...entitiesClientValidators,
     ],
     searchData: () => import('./search').then((m) => m.SEARCH),
   },

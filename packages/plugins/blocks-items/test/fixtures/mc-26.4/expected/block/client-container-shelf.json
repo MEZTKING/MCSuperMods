@@ -1,0 +1,132 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:container": {
+          "rows": 1,
+          "screen": "example:gui/crate"
+        },
+        "msm:display": {
+          "items": [
+            {
+              "offset": [
+                0.25,
+                0.5,
+                0.5
+              ],
+              "slot": 0
+            },
+            {
+              "how": "flat",
+              "offset": [
+                0.75,
+                0.5,
+                0.5
+              ],
+              "rotation": [
+                0,
+                90,
+                0
+              ],
+              "scale": 0.5,
+              "slot": 1,
+              "spin": 2
+            }
+          ]
+        }
+      },
+      "format": 1,
+      "type": "horizontal"
+    },
+    "layer": "msm",
+    "path": "msm/example/block/shelf.json",
+    "schema": "msm:block_definition"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "example:block/press_front",
+        "side": "example:block/press_side",
+        "top": "example:block/press_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/shelf.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,open=false": {
+          "model": "example:block/shelf",
+          "y": 90
+        },
+        "facing=east,open=true": {
+          "model": "example:block/shelf",
+          "y": 90
+        },
+        "facing=north,open=false": {
+          "model": "example:block/shelf"
+        },
+        "facing=north,open=true": {
+          "model": "example:block/shelf"
+        },
+        "facing=south,open=false": {
+          "model": "example:block/shelf",
+          "y": 180
+        },
+        "facing=south,open=true": {
+          "model": "example:block/shelf",
+          "y": 180
+        },
+        "facing=west,open=false": {
+          "model": "example:block/shelf",
+          "y": 270
+        },
+        "facing=west,open=true": {
+          "model": "example:block/shelf",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/blockstates/shelf.json",
+    "schema": "::java::assets::block_state_definition::BlockStateDefinition"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "example:block/shelf",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/shelf.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "bonus_rolls": 0,
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "entries": [
+            {
+              "name": "example:shelf",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "example:blocks/shelf",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/example/loot_table/blocks/shelf.json",
+    "schema": "resource:loot_table"
+  }
+]

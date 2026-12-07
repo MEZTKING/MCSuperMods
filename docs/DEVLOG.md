@@ -16016,3 +16016,21 @@ Next: none.
 **Next**
 - GeckoLib's renderer has no aim pose or `aim` animation yet: that needs a controller in `registry/GeoControllers.java`, outside this brief's files.
 - B1008 calls `MobVariants.set(mob, id)` for `set_variant`; B1014's eject needs `client/mob/` and the new renderer code; B1009's lowering writes variant geometry ids in the `msm:animated_model.model` form.
+## 2026-12-07 — executor — B1009 Screens kind, lowering and validators of the client batch
+
+**What**
+- `@msm/plugin-blocks-items`: kind `msm:screen` (folder `screen`, no registry, `previewKind: 'live_view'`, default a 9 by 3 crate on vanilla's shulker box picture with 27 storage slots), lowered to `msm/<ns>/screen/<path>.json` (layer `msm`); the slot facts `blockSlotCount` and `machineSlotRoles` (inputs, then fuel, then outputs; a machine without `slots` keeps the furnace's three) in `lowering/screen.ts`. Machine recipes lower `ingredients` and `results` (bare result ids become `{ id }`); the unknown-item check reads every input and result.
+- Validators: `validators-screens.ts` (13 codes, `SCREEN_PROBLEM_CODES`; slot problems on the screen at `/slots/<n>`), `validators-display.ts` (9 codes), `blocks-items.fluid-fog-range`, `blocks-items.portal-overlay-empty`, `blocks-items.emitter-when-ignored` and the item emitters' particles checked as `spawn_particle`; a fluid with its own `fog` no longer gets `fluid-no-fog`. `@msm/plugin-entities` `validators-client.ts` (9 codes: hand bones, held items without hands, variant models, animations and bones, the particles bone, emitter particles). The vanilla pack notes as pure functions: `screenNeedsJarProblems`, `displayNeedsJarProblems`, `entityClientNeedsJarProblems` (all info).
+- Search words for the screen kind and every new component in both plugins.
+- App: the lazy Screen Studio line in `studios/blocks-items/studios.tsx` pointing at a stub `studios/screen/ScreenStudio.tsx` (the schema form), `SCREEN_COMMON_SECTIONS`, whys for the sections of B1010 and B1011, the sidebar label "Screens".
+- Tests: a case per validator (`blocks-items/test/validators-client.test.ts`, `entities/test/validators-client.test.ts`), new goldens `client-batch.golden.test.ts` (10 samples on both targets) and the entities sample `client-knight`; no existing golden changed. blocks-items 1205, entities 264, library 1173, `pnpm typecheck`, `pnpm lint` and `check-deps` pass. App: 6679 of 6686; the 7 red are 6 already red before this brief (B1001's schema growth in `ai-schema-summary` and `ai-prompt-truth`), now with two more lines in `ai-prompt-truth` naming `msm:screen`.
+
+**Decisions**
+- New codes live in lists of their own, so the lists the plain wording and the AI prompt pin stay as they are until the guide and AI briefs word them.
+- A missing background, bar or model picture is the schema's `schema.unknown-id`; no validator repeats it.
+- The live-view stub test counts 65 kinds and excepts `msm:screen` until B1010 registers its view; the templates test excepts `msm:screen` until B1012.
+
+**Next**
+- B1010 fills `studios/screen/`, registers the `screen` live view and removes the exception in `live-views-stubs.test.tsx`.
+- The app wires the three needs-jar functions into the vanilla pack export (`project-session.ts`) and the plain wording of the new codes (`plain-problems.ts`).
+- The AI prompt's topic files still say custom screens, more machine slots and variant models are missing (`ai-prompt-truth`); the `msm:entity` kind schema summary is past its budget (`ai-schema-summary`).

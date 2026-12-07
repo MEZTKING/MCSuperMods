@@ -1,0 +1,193 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:machine": {
+          "screen": "example:gui/press",
+          "slots": {
+            "inputs": 2,
+            "outputs": 2
+          }
+        }
+      },
+      "format": 1,
+      "type": "horizontal"
+    },
+    "layer": "msm",
+    "path": "msm/example/block/press.json",
+    "schema": "msm:block_definition"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "example:block/press_front",
+        "side": "example:block/press_side",
+        "top": "example:block/press_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/press.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/orientable",
+      "textures": {
+        "front": "example:block/press_front_lit",
+        "side": "example:block/press_side",
+        "top": "example:block/press_top"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/press_lit.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,lit=false": {
+          "model": "example:block/press",
+          "y": 90
+        },
+        "facing=east,lit=true": {
+          "model": "example:block/press_lit",
+          "y": 90
+        },
+        "facing=north,lit=false": {
+          "model": "example:block/press"
+        },
+        "facing=north,lit=true": {
+          "model": "example:block/press_lit"
+        },
+        "facing=south,lit=false": {
+          "model": "example:block/press",
+          "y": 180
+        },
+        "facing=south,lit=true": {
+          "model": "example:block/press_lit",
+          "y": 180
+        },
+        "facing=west,lit=false": {
+          "model": "example:block/press",
+          "y": 270
+        },
+        "facing=west,lit=true": {
+          "model": "example:block/press_lit",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/blockstates/press.json",
+    "schema": "::java::assets::block_state_definition::BlockStateDefinition"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "example:block/press",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/press.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "bonus_rolls": 0,
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "entries": [
+            {
+              "name": "example:press",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "example:blocks/press",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/example/loot_table/blocks/press.json",
+    "schema": "resource:loot_table"
+  },
+  {
+    "contents": {
+      "ingredients": [
+        {
+          "count": 4,
+          "ingredient": "minecraft:iron_ingot"
+        },
+        {
+          "ingredient": "minecraft:coal"
+        }
+      ],
+      "results": [
+        {
+          "item": {
+            "id": "minecraft:iron_block"
+          }
+        },
+        {
+          "chance": 0.25,
+          "item": {
+            "count": 2,
+            "id": "minecraft:flint"
+          }
+        }
+      ],
+      "time": 200,
+      "type": "example:press"
+    },
+    "layer": "datapack",
+    "path": "data/example/recipe/press/iron_block.json",
+    "schema": "msm:machine_recipe"
+  },
+  {
+    "contents": {
+      "ingredient": "minecraft:cobblestone",
+      "results": [
+        {
+          "item": {
+            "id": "minecraft:gravel"
+          }
+        },
+        {
+          "chance": 0.1,
+          "item": {
+            "id": "minecraft:flint"
+          }
+        }
+      ],
+      "type": "example:press"
+    },
+    "layer": "datapack",
+    "path": "data/example/recipe/press/gravel.json",
+    "schema": "msm:machine_recipe"
+  },
+  {
+    "contents": {
+      "ingredients": [
+        {
+          "ingredient": "minecraft:sand"
+        },
+        {
+          "ingredient": "minecraft:coal"
+        }
+      ],
+      "result": {
+        "id": "minecraft:glass"
+      },
+      "type": "example:press"
+    },
+    "layer": "datapack",
+    "path": "data/example/recipe/press/glass.json",
+    "schema": "msm:machine_recipe"
+  }
+]

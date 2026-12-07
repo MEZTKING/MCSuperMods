@@ -305,6 +305,56 @@ const SAMPLES: Sample[] = [
       },
     },
   },
+  {
+    // The client fields of ADR 0142 D6 to D8 (B1009): hands, held items, particles at a bone and
+    // variants with a model, animations and size of their own, passed through to the runtime.
+    name: 'client-knight',
+    id: 'example:knight',
+    data: {
+      format: 1,
+      display_name: 'Knight',
+      category: 'monster',
+      size: { width: 0.6, height: 1.9 },
+      spawn_egg: false,
+      components: {
+        'msm:animated_model': {
+          model: 'example:entity/knight',
+          animations: 'example:entity/knight_animations',
+          texture: 'example:entity/knight',
+          idle: 'idle',
+          hands: { right: 'right_arm', left: 'left_arm' },
+        },
+        'msm:held_items': {
+          main_hand: { id: 'minecraft:iron_sword' },
+          off_hand: { id: 'minecraft:shield' },
+          drop_chance: 0.085,
+        },
+        'msm:particles': {
+          emitters: [
+            { particle: 'minecraft:flame', rate: 0.25, offset: [0, 0.2, 0], when: 'moving' },
+            {
+              particle: { type: 'minecraft:dust', color: [0.2, 0.4, 1], scale: 1 },
+              rate: 1,
+              spread: [0.2, 0.2, 0.2],
+            },
+          ],
+          bone: 'head',
+        },
+        'msm:variants': {
+          variants: [
+            { id: 'plain', texture: 'example:entity/ruby_golem' },
+            {
+              id: 'squire',
+              texture: 'example:entity/ruby_golem',
+              geometry: 'example:entity/squire',
+              animations: 'example:entity/squire_animations',
+              scale: 0.75,
+            },
+          ],
+        },
+      },
+    },
+  },
 ];
 
 const fixturesRoot = new URL('./fixtures/', import.meta.url);

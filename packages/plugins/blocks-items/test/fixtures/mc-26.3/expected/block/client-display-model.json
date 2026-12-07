@@ -1,0 +1,70 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:display": {
+          "model": {
+            "animations": "example:statue",
+            "geometry": "example:statue",
+            "play": {
+              "idle": "animation.statue.idle",
+              "powered": "animation.statue.wave"
+            },
+            "texture": "example:block/statue"
+          }
+        }
+      },
+      "format": 1
+    },
+    "layer": "msm",
+    "path": "msm/example/block/statue.json",
+    "schema": "msm:block_definition"
+  },
+  {
+    "contents": {
+      "variants": {
+        "": {
+          "model": "example:block/statue"
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/blockstates/statue.json",
+    "schema": "::java::assets::block_state_definition::BlockStateDefinition"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "example:block/statue",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/statue.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "bonus_rolls": 0,
+          "condition": {
+            "type": "minecraft:survives_explosion"
+          },
+          "entries": [
+            {
+              "name": "example:statue",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "example:blocks/statue",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/example/loot_table/blocks/statue.json",
+    "schema": "resource:loot_table"
+  }
+]

@@ -4,7 +4,8 @@
  * content (ADR 0060), potions (ADR 0063), portal blocks (ADR 0077), particle types (ADR 0080), fluids (ADR 0099),
  * waterlogging and weathering (ADR 0094 D7 to D9) and item inventories and bundles (ADR 0095):
  * the `msm:block`, `msm:item`, `msm:effect`, `msm:mod`, `msm:biome_addition`,
- * `msm:loot_addition`, `msm:potion`, `msm:particle`, `msm:creative_tab` (ADR 0096) and `msm:fluid` kinds,
+ * `msm:loot_addition`, `msm:potion`, `msm:particle`, `msm:creative_tab` (ADR 0096), `msm:fluid` and
+ * `msm:screen` (ADR 0142 D2) kinds,
  * their lowering to runtime definitions under `msm/` plus vanilla pack files, the `blocks-items.*`
  * project validators and the "New element" templates.
  */
@@ -16,6 +17,7 @@ import { blocksItemsValidators } from './validators';
 import { boatValidators } from './validators-boats';
 import { containerValidators } from './validators-containers';
 import { creativeTabValidators } from './validators-creative-tabs';
+import { displayValidators } from './validators-display';
 import { fluidValidators } from './validators-fluids';
 import { furnitureValidators } from './validators-furniture';
 import { inventoryValidators } from './validators-inventory';
@@ -23,6 +25,7 @@ import { particleValidators } from './validators-particles';
 import { plants2Validators } from './validators-plants-2';
 import { plants3Validators } from './validators-plants-3';
 import { portalValidators } from './validators-portals';
+import { screenValidators } from './validators-screens';
 import { soundValidators } from './validators-sounds';
 import { storage2Validators } from './validators-storage-2';
 import { blockTypeValidators } from './validators-types';
@@ -36,6 +39,7 @@ export {
 export * from './kinds';
 export * from './kinds/creative-tab';
 export * from './kinds/fluid';
+export * from './kinds/screen';
 export * from './lowering';
 export { blockItemId, blockItemIdOf } from './lowering/block-item';
 export {
@@ -188,6 +192,15 @@ export {
   projectItemIds,
 } from './validators-creative-tabs';
 export {
+  DISPLAY_COMPONENT,
+  DISPLAY_NEEDS_JAR_CODE,
+  DISPLAY_PROBLEM_CODES,
+  displayNeedsJarProblems,
+  displayOf,
+  displayValidators,
+} from './validators-display';
+export {
+  FLUID_FOG_PROBLEM_CODES,
   FLUID_MIXING_PROBLEM_CODES,
   FLUID_PROBLEM_CODES,
   fluidValidators,
@@ -200,6 +213,8 @@ export {
 } from './validators-inventory';
 export {
   AMBIENT_PARTICLES_COMPONENT,
+  EMITTER_PROBLEM_CODES,
+  HELD_PARTICLES_COMPONENT,
   PARTICLE_DESCRIPTION_KIND,
   PARTICLE_PROBLEM_CODES,
   particleValidators,
@@ -214,10 +229,17 @@ export {
   isPortalElement,
   LIGHT_PORTAL_ACTION,
   PORTAL_COMPONENTS,
+  PORTAL_OVERLAY_PROBLEM_CODES,
   PORTAL_PROBLEM_CODES,
   PORTAL_TYPE,
   portalValidators,
 } from './validators-portals';
+export {
+  SCREEN_NEEDS_JAR_CODE,
+  SCREEN_PROBLEM_CODES,
+  screenNeedsJarProblems,
+  screenValidators,
+} from './validators-screens';
 export { SOUND_PROBLEM_CODES, soundValidators } from './validators-sounds';
 export { STORAGE2_PROBLEM_CODES, storage2Validators } from './validators-storage-2';
 export {
@@ -252,6 +274,8 @@ export default definePlugin({
       ...storage2Validators,
       ...soundValidators,
       ...boatValidators,
+      ...screenValidators,
+      ...displayValidators,
     ],
     searchData: () => import('./search').then((m) => m.SEARCH),
   },

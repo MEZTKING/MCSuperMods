@@ -17,7 +17,10 @@
  * - `blocks-items.fluid-no-fog` (warning): a fluid that behaves like nothing on a target that
  *   registers a liquid as one fluid (`fluidModel: 'one_fluid'`): its under-the-surface fog
  *   comes from the fluid's own properties, which the runtime copies from vanilla water or lava by
- *   `behaves_like`, so it has none and players see through it as through air.
+ *   `behaves_like`, so it has none and players see through it as through air. Not with a `fog`
+ *   of its own (ADR 0142 D5), which the runtime draws on every target.
+ * - `blocks-items.fluid-fog-range` (warning, ADR 0142 D5): `fog.start` is not below `fog.end`,
+ *   so the fog is full from the camera on.
  * - `blocks-items.fluid-unknown-event` (error, B485): `on_entity_inside`, or a `trigger_event`
  *   action in one of the fluid's events, names an event that is not in the fluid's own `events`.
  *   The runtime's `FluidParser` refuses such a definition, so the fluid would not load. The
@@ -69,6 +72,14 @@ export const FLUID_MIXING_PROBLEM_CODES: readonly string[] = Object.freeze([
   'blocks-items.fluid-mixing-self',
   'blocks-items.fluid-mixing-duplicate',
   'blocks-items.fluid-mixing-liquid-result',
+]);
+
+/**
+ * The codes of the fog check (ADR 0142 D5; B1009), kept apart from {@link FLUID_PROBLEM_CODES}
+ * like the mixing codes until the guide and AI briefs word them.
+ */
+export const FLUID_FOG_PROBLEM_CODES: readonly string[] = Object.freeze([
+  'blocks-items.fluid-fog-range',
 ]);
 
 /** The texture slots `fluid-texture-missing` asks for, in report order. */
@@ -204,15 +215,38 @@ function missingTextures(fluids: readonly Element[]): Problem[] {
 
 function missingFog(fluids: readonly Element[], target: TargetFacts): Problem[] {
   if (target.blocks?.fluidModel !== 'one_fluid') return [];
-  return fluids
-    .filter((element) => fluidBehaviourOf(dataOf(element)) === 'none')
-    .map((element) => ({
-      severity: 'warning' as const,
-      code: 'blocks-items.fluid-no-fog',
+  return (
+    fluids
+      .filter((element) => fluidBehaviourOf(dataOf(element)) === 'none')
+      // A fog of its own is drawn on every target (ADR 0142 D5, `client.fluidFog` `own`).
+      .filter((element) => !isRecord(dataOf(element).fog))
+      .map((element) => ({
+        severity: 'warning' as const,
+        code: 'blocks-items.fluid-no-fog',
+        elementId: element.id,
+        path: '/behaves_like',
+        message: `On Minecraft ${target.mcVersion} a fluid that behaves like nothing has no fog under its surface, so players see through it as through air. Give it a fog of its own, or make it behave like water or lava to give it their fog.`,
+      }))
+  );
+}
+
+/** A fog whose start is not before its end (ADR 0142 D5). */
+function fogRanges(fluids: readonly Element[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const element of fluids) {
+    const fog = dataOf(element).fog;
+    if (!isRecord(fog)) continue;
+    const { start, end } = fog;
+    if (typeof start !== 'number' || typeof end !== 'number' || start < end) continue;
+    problems.push({
+      severity: 'warning',
+      code: 'blocks-items.fluid-fog-range',
       elementId: element.id,
-      path: '/behaves_like',
-      message: `On Minecraft ${target.mcVersion} a fluid that behaves like nothing has no fog under its surface, so players see through it as through air. Make it behave like water or lava to give it their fog.`,
-    }));
+      path: '/fog/start',
+      message: `The fog starts at ${String(start)} blocks but is full at ${String(end)}, so players see nothing under the surface beyond the camera. Make the start smaller than the end.`,
+    });
+  }
+  return problems;
 }
 
 /** The events a fluid declares in its own `events` map. */
@@ -353,6 +387,7 @@ export const fluidValidators: readonly ProjectValidator[] = Object.freeze([
         ...missingFog(fluids, target),
         ...unknownFluidEvents(fluids),
         ...mixingProblems(fluids, target),
+        ...fogRanges(fluids),
       ];
     },
   },

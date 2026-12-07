@@ -7,7 +7,9 @@
  * `msm:rideable`, `msm:variants`, `msm:boss_bar`, the new movement fields, goals, animation
  * names and `renderer`), the flight modes, goals and ridden dash of ADR 0109 D3 and D4 (`hover`,
  * `phase`, `hover_height`, `swoop`, `roost`, `collect_items`, `dig_items`, `play_dead`, `barter`
- * with their loot table references, and `msm:rideable.dash`) unchanged. A bucketable mob
+ * with their loot table references, and `msm:rideable.dash`), and the client fields of ADR 0142
+ * D6 to D8 (`msm:animated_model.hands`, `msm:held_items`, `msm:particles` and a variant's
+ * `geometry`, `animations` and `scale`) unchanged. A bucketable mob
  * (`msm:bucketable`, ADR 0109 D1) also gets its bucket item's files and name (`./bucket`).
  */
 import type { Element, JsonObject, OutputFile, Target } from '@msm/plugin-api';

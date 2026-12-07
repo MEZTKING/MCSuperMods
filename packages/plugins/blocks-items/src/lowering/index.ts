@@ -20,6 +20,7 @@ export {
   machineRecipeEntries,
   machineRecipeNames,
   machineRecipeResultId,
+  machineRecipeResults,
 } from './machine-recipes';
 export {
   FABRIC_MOD_JSON,

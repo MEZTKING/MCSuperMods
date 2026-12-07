@@ -273,6 +273,22 @@ const WHY: Readonly<Record<string, string>> = Object.freeze({
   'enchantment-items': 'Which items it goes on.',
   'enchantment-on-item': 'How it reads on an item.',
   'enchantment-exclusive': 'Enchantments it cannot be on an item with.',
+  // Screens and the client batch (ADR 0142 D14; the sections of B1010 and B1011).
+  'screen-picture': 'The picture behind the screen, with the frames of its slots drawn on it.',
+  'screen-slots': 'Where each slot sits on the picture and what it is for.',
+  'screen-bars': 'Bars that fill as the block works, like a furnace’s flame and arrow.',
+  'screen-words': 'The title and other words on the screen.',
+  'screen-player-inventory': 'Where the player’s own items show, or whether they show at all.',
+  'screen-run-it': 'Try the screen with sample items, as a player would use it.',
+  'screen-used-by': 'The blocks that open this screen.',
+  'block-display': 'Items from its slots, or a model, that the block shows on itself.',
+  'mob-held-items': 'What the mob holds in its hands when it appears.',
+  'mob-particles': 'Little particles the mob gives off, like smoke or sparks.',
+  'item-held-particles': 'Little particles that come off the item while it is held.',
+  'item-trail': 'The trail of particles it leaves when thrown.',
+  'fluid-under-surface':
+    'How the world looks from under the fluid: its fog colour and how far you see.',
+  'portal-overlay': 'The picture, colour and sound over the screen while a player goes through.',
 });
 
 /** The why of the section with `testId`, if it has one. */

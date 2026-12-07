@@ -128,6 +128,9 @@ describe('@msm/plugin-entities', () => {
       'msm.entities.storage',
       'msm.entities.trader-reputation',
       'msm.entities.villager-type',
+      'msm.entities.hands',
+      'msm.entities.variant-models',
+      'msm.entities.particles',
     ]);
     expect(entitiesValidators).toHaveLength(8);
   });

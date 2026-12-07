@@ -20,7 +20,8 @@
  * - `blocks-items.machine-recipe-type-unknown` (error): a `recipe_types` entry that is neither
  *   the machine's own id, another project machine nor a type the target lists.
  * - `blocks-items.machine-recipe-item-unknown` (error): an ingredient or result item of a
- *   machine recipe that is neither vanilla nor a project item (tags are the schema's).
+ *   machine recipe that is neither vanilla nor a project item (tags are the schema's), in either
+ *   shape (`ingredient` and `result`, or ADR 0142 D3's `ingredients` and `results`).
  * - `blocks-items.machine-without-recipes` (warning): a machine that takes its own recipe type
  *   but has no recipe of it in the project (its `recipes`, or a recipe element with that type).
  * - `blocks-items.machine-fuel-unused` (info): a `redstone` or `always` machine with
@@ -43,7 +44,7 @@ import type {
 } from '@msm/plugin-api';
 import { BLOCK_KIND, ITEM_KIND } from './kinds';
 import { blockItemId } from './lowering/block-item';
-import { machineRecipeEntries, machineRecipeResultId } from './lowering/machine-recipes';
+import { machineRecipeEntries, machineRecipeResults } from './lowering/machine-recipes';
 import { isRecord, splitResourceLocation } from './lowering/paths';
 import {
   BLOCK_TYPES,
@@ -336,10 +337,16 @@ function unknownRecipeItems(
       const references: [string, (string | number)[]][] = ingredientItems(entry.ingredient).map(
         ([id, keys]) => [id, ['ingredient', ...keys]],
       );
-      const result = machineRecipeResultId(entry);
-      if (result !== undefined) {
-        references.push([result, typeof entry.result === 'string' ? ['result'] : ['result', 'id']]);
+      // The second shape (ADR 0142 D3): every input of `ingredients`.
+      if (Array.isArray(entry.ingredients)) {
+        entry.ingredients.forEach((input, inputIndex) => {
+          const ingredient = isRecord(input) ? input.ingredient : undefined;
+          for (const [id, keys] of ingredientItems(ingredient)) {
+            references.push([id, ['ingredients', inputIndex, 'ingredient', ...keys]]);
+          }
+        });
       }
+      for (const { id, keys } of machineRecipeResults(entry)) references.push([id, keys]);
       for (const [id, keys] of references) {
         if (known(id)) continue;
         problems.push({

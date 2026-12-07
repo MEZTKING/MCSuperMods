@@ -3,14 +3,15 @@
  * Studio, the Item Studio, the Effect Studio (B205, ADR 0055), the Potion Studio (B253, ADR 0063) and the "World addition" and
  * "Extra drops" Studios (B239, ADR 0060), the Particle Studio (B353, ADR 0081 D1), the Creative
  * Tab Studio and the Fluid Studio (B480, ADR 0099 D1), the "Vanilla block rules" Studio (B516,
- * ADR 0105 D4), the Particle, Creative Tab and Fluid Studios loaded with
+ * ADR 0105 D4) and the Screen Studio (ADR 0142 D14; `studios/screen/`, B1010), the Particle,
+ * Creative Tab, Fluid and Screen Studios loaded with
  * `React.lazy` inside a `Suspense` fallback so its code is a chunk of its own. `msm:mod` stays
  * on the schema form.
  *
  * @packageDocumentation
  */
 
-import { CREATIVE_TAB_KIND, FLUID_KIND } from '@msm/plugin-blocks-items';
+import { CREATIVE_TAB_KIND, FLUID_KIND, SCREEN_KIND } from '@msm/plugin-blocks-items';
 import { lazy, Suspense } from 'react';
 import {
   BLOCK_COMMON_SECTIONS,
@@ -92,6 +93,24 @@ function LazyFluidStudio(props: StudioProps) {
   );
 }
 
+/** The Screen Studio (ADR 0142 D14), a chunk of its own in `studios/screen/` (B1010). */
+const ScreenStudio = lazy(() => import('../screen/ScreenStudio'));
+
+/** The Screen Studio behind its loading fallback. */
+function LazyScreenStudio(props: StudioProps) {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-muted text-xs" data-testid="screen-studio-loading">
+          Loading the Screen Studio…
+        </p>
+      }
+    >
+      <ScreenStudio {...props} />
+    </Suspense>
+  );
+}
+
 /**
  * The common sections of the Studios split by B705 (ADR 0130 D3): what a first-timer sets to
  * get a working thing, its live view among them. Declared here, not in `studios/plain.ts`.
@@ -137,6 +156,19 @@ export const VANILLA_BLOCK_RULES_COMMON_SECTIONS: readonly string[] = [
   'vanilla-rules-till',
   'vanilla-rules-burn',
   'vanilla-rules-try-it-here',
+];
+
+/**
+ * The Screen Studio's sections in the main area (ADR 0142 D14), named here so B1010 fills them;
+ * More options holds the ids and exact numbers.
+ */
+export const SCREEN_COMMON_SECTIONS: readonly string[] = [
+  'screen-picture',
+  'screen-slots',
+  'screen-bars',
+  'screen-words',
+  'screen-player-inventory',
+  'screen-run-it',
 ];
 
 export const studios: StudioEntry[] = [
@@ -203,5 +235,12 @@ export const studios: StudioEntry[] = [
     component: LazyFluidStudio,
     // Its list of common sections (ADR 0112 D1, B538).
     common: FLUID_COMMON_SECTIONS,
+  },
+  // The Screen Studio (ADR 0142 D14): a stub until B1010.
+  {
+    id: 'msm.blocks-items.screen',
+    kindId: SCREEN_KIND,
+    component: LazyScreenStudio,
+    common: SCREEN_COMMON_SECTIONS,
   },
 ];

@@ -31,6 +31,10 @@
  *   decoded by the runtime at server start (limit K11 of the particles plan); a host with a
  *   schema index may validate the object against `::java::util::particle::Particle` itself.
  *
+ * The emitters of an item (ADR 0142 D8: `msm:held_particles` and `msm:throwable.trail`) are
+ * checked like `spawn_particle`; `blocks-items.emitter-when-ignored` (info) reports a `when` on
+ * them, which only mobs read.
+ *
  * `particle-needs-options` and `particle-options-unknown-type` are skipped for a target without
  * particle facts; `particle-options-unknown-type` also when the registry knows no particle
  * types at all. A missing `type` or a value of the wrong JSON type is the schema's problem and
@@ -59,6 +63,16 @@ export const PARTICLE_PROBLEM_CODES = Object.freeze([
   'blocks-items.particle-options-unknown-type',
   'blocks-items.particle-options-invalid',
 ] as const);
+
+/**
+ * The code of the item emitter check (ADR 0142 D8; B1009), kept apart from
+ * {@link PARTICLE_PROBLEM_CODES} (which the Very easy wording pins) until the guide briefs word
+ * it.
+ */
+export const EMITTER_PROBLEM_CODES = Object.freeze(['blocks-items.emitter-when-ignored'] as const);
+
+/** The item component of particles at the holder's hand (ADR 0142 D8). */
+export const HELD_PARTICLES_COMPONENT = 'msm:held_particles';
 
 /** Kind id of particle descriptions, contributed by `@msm/plugin-resourcepack` (ADR 0080 D2). */
 export const PARTICLE_DESCRIPTION_KIND = 'minecraft:particle';
@@ -191,7 +205,63 @@ function particleFields(element: Element): ParticleField[] {
       });
     }
   }
+  if (element.kind === ITEM_KIND) {
+    for (const emitter of itemEmitters(data)) {
+      if (emitter.value.particle === undefined) continue;
+      fields.push({
+        path: `${emitter.path}/particle`,
+        value: emitter.value.particle,
+        objects: true,
+      });
+    }
+  }
   return fields;
+}
+
+/**
+ * The emitters of an item (ADR 0142 D8): those of `msm:held_particles` and the `trail` of
+ * `msm:throwable`, with their JSON pointers.
+ */
+function itemEmitters(data: JsonObject): { path: string; value: JsonObject }[] {
+  const components = record(data.components);
+  const found: { path: string; value: JsonObject }[] = [];
+  const held = record(components?.[HELD_PARTICLES_COMPONENT])?.emitters;
+  if (Array.isArray(held)) {
+    held.forEach((emitter, index) => {
+      const value = record(emitter);
+      if (value !== undefined) {
+        found.push({
+          path: pointer('components', HELD_PARTICLES_COMPONENT, 'emitters', index),
+          value,
+        });
+      }
+    });
+  }
+  const trail = record(record(components?.['msm:throwable'])?.trail);
+  if (trail !== undefined) {
+    found.push({ path: pointer('components', 'msm:throwable', 'trail'), value: trail });
+  }
+  return found;
+}
+
+/** Item emitters with a `when` other than `always`, which only mobs read (ADR 0142 D8). */
+function ignoredWhens(elements: readonly Element[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const element of elements) {
+    if (element.kind !== ITEM_KIND) continue;
+    for (const { path, value } of itemEmitters(dataOf(element))) {
+      const when = text(value.when);
+      if (when === undefined || when === 'always') continue;
+      problems.push({
+        severity: 'info',
+        code: 'blocks-items.emitter-when-ignored',
+        elementId: element.id,
+        path: `${path}/when`,
+        message: `"${when}" is read only on mobs; particles of an item in a hand or in flight are always given off. Remove it.`,
+      });
+    }
+  }
+  return problems;
 }
 
 const OWNERS: ReadonlySet<string> = new Set([BLOCK_KIND, ITEM_KIND, EFFECT_KIND]);
@@ -305,6 +375,9 @@ export const particleValidators: readonly ProjectValidator[] = Object.freeze([
   {
     id: 'msm.blocks-items.particle-references',
     kinds: [BLOCK_KIND, ITEM_KIND, EFFECT_KIND, PARTICLE_KIND],
-    validate: ({ elements, target, registry }) => particleReferences(elements, target, registry),
+    validate: ({ elements, target, registry }) => [
+      ...particleReferences(elements, target, registry),
+      ...ignoredWhens(elements),
+    ],
   },
 ] satisfies ProjectValidator[]);
