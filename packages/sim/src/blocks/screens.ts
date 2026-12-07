@@ -24,6 +24,8 @@ export interface ContainerScreen {
   readonly columns: number;
   /** A chest layout with `keep_contents`: the shulker box screen. */
   readonly keepContents: boolean;
+  /** The project screen it opens in the game (`screen`, ADR 0142 D2), when it names one. */
+  readonly ownScreen?: string;
 }
 
 /** A machine's screen: input, fuel and output. */
@@ -33,6 +35,8 @@ export interface MachineScreen {
   readonly menu: string;
   /** How it is powered: `fuel` (the default), `redstone` or `always`. */
   readonly power: string;
+  /** The project screen it opens in the game (`screen`, ADR 0142 D2), when it names one. */
+  readonly ownScreen?: string;
 }
 
 /** The screen a block opens. */
@@ -53,16 +57,32 @@ export function screenOf(definition: Json | undefined): ScreenSpec | undefined {
       kind: 'machine',
       menu: typeof machine.menu === 'string' ? machine.menu : 'furnace',
       power: typeof machine.power === 'string' ? machine.power : 'fuel',
+      ...ownScreenOf(machine),
     });
   }
   const container = components['msm:container'];
   if (!isRecord(container)) return undefined;
+  const own = ownScreenOf(container);
   const layout = typeof container.layout === 'string' ? container.layout : 'chest';
   if (layout === 'hopper') {
-    return Object.freeze({ kind: 'container', layout, rows: 1, columns: 5, keepContents: false });
+    return Object.freeze({
+      kind: 'container',
+      layout,
+      rows: 1,
+      columns: 5,
+      keepContents: false,
+      ...own,
+    });
   }
   if (layout === 'dispenser') {
-    return Object.freeze({ kind: 'container', layout, rows: 3, columns: 3, keepContents: false });
+    return Object.freeze({
+      kind: 'container',
+      layout,
+      rows: 3,
+      columns: 3,
+      keepContents: false,
+      ...own,
+    });
   }
   if (layout !== 'chest') return undefined;
   const rows =
@@ -75,7 +95,15 @@ export function screenOf(definition: Json | undefined): ScreenSpec | undefined {
     rows,
     columns: 9,
     keepContents: container.keep_contents === true,
+    ...own,
   });
+}
+
+/** `{ ownScreen }` when a container or machine names a project screen (ADR 0142 D2), else `{}`. */
+function ownScreenOf(component: JsonObject): { ownScreen?: string } {
+  return typeof component.screen === 'string' && component.screen !== ''
+    ? { ownScreen: component.screen }
+    : {};
 }
 
 /** Every project block that opens a screen, by block id. */

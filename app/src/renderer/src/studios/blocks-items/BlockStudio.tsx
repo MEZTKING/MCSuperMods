@@ -96,6 +96,8 @@ const RulesSection = lazy(() => import('../rules/RulesSection'));
 
 /** The Inventory section (ADR 0076 D1), a chunk of its own. */
 const InventorySection = lazy(() => import('./InventorySection'));
+/** **What it shows** (ADR 0142 D4, B1011), loaded with the block types that take an inventory. */
+const DisplaySection = lazy(() => import('./DisplaySection'));
 /** The Portal section (ADR 0078 D1), a chunk of its own. */
 const PortalSection = lazy(() => import('./PortalSection'));
 /** The Ambient particles section (ADR 0081 D2), a chunk of its own. */
@@ -951,6 +953,18 @@ export function BlockStudio(props: StudioProps) {
             suggest={suggest}
             set={set}
             replace={(next) => onChange('', next)}
+            project={project}
+          />
+        </Suspense>
+      )}
+      {takesInventory(blockType) && (
+        <Suspense fallback={null}>
+          <DisplaySection
+            project={project}
+            element={element}
+            target={props.target}
+            problems={problems}
+            set={set}
           />
         </Suspense>
       )}

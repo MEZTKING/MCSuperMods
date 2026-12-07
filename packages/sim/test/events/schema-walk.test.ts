@@ -41,6 +41,8 @@ const SAMPLES: Readonly<Record<string, JsonObject>> = {
   show_hud: { hud: 'ev:mana' },
   hide_hud: { hud: 'ev:mana' },
   set_hud: { hud: 'ev:mana', value: 3 },
+  set_variant: { variant: 'tall' },
+  play_block_animation: { animation: 'open' },
 };
 
 describe('the action list of the schema', () => {

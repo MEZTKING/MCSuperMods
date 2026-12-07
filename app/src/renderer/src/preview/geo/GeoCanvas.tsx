@@ -127,6 +127,25 @@ type Status =
   | { state: 'error'; message: string };
 
 /** Renders a geo scene; rebuilds 100 ms after the model or texture changes. */
+/** A pose with the scene's added bone rotations (the aiming pose, B1011) on top. */
+export function withOverrides(
+  pose: ReadonlyMap<string, BonePose>,
+  overrides: Readonly<Record<string, readonly [number, number, number]>> | undefined,
+): ReadonlyMap<string, BonePose> {
+  if (overrides === undefined) return pose;
+  const out = new Map(pose);
+  for (const [bone, [x, y, z]] of Object.entries(overrides)) {
+    const at = out.get(bone);
+    out.set(bone, {
+      rotation:
+        at === undefined ? [x, y, z] : [at.rotation[0] + x, at.rotation[1] + y, at.rotation[2] + z],
+      position: at?.position ?? [0, 0, 0],
+      scale: at?.scale ?? [1, 1, 1],
+    });
+  }
+  return out;
+}
+
 export default function GeoCanvas(props: GeoCanvasProps) {
   const { scene, folders } = props;
   const hostRef = useRef<HTMLDivElement>(null);
@@ -152,6 +171,8 @@ export default function GeoCanvas(props: GeoCanvasProps) {
   currentRef.current = current;
   const scaleRef = useRef(scene.scale);
   scaleRef.current = scene.scale;
+  const overridesRef = useRef(scene.poseOverrides);
+  overridesRef.current = scene.poseOverrides;
 
   // A different initial animation (another subject, or the entity's idle changed) restarts.
   useEffect(() => {
@@ -194,6 +215,7 @@ export default function GeoCanvas(props: GeoCanvasProps) {
       const at = playbackTime(animation, elapsedRef.current);
       if (!at.rest) pose = samplePose(animation, at.time);
     }
+    pose = withOverrides(pose, overridesRef.current);
     renderer.draw(projection, viewMatrix, boneMatrices(model, pose, root));
   }, []);
 
@@ -312,6 +334,11 @@ export default function GeoCanvas(props: GeoCanvasProps) {
     void current;
     requestDraw();
   }, [current, requestDraw]);
+
+  // Redraw when the aiming pose is turned on or off (B1011).
+  useEffect(() => {
+    requestDraw();
+  }, [scene.poseOverrides, requestDraw]);
 
   // Dispose on unmount; redraw when the host resizes.
   useEffect(() => {

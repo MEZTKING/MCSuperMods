@@ -8,6 +8,8 @@
  *   (from the dimensions, or a number with "8:1 like the Nether"), "Arrive" (in a linked
  *   portal or on the ground), delay, cooldown, "Players only", "Wobble and overlay" and "On
  *   travel" (an event of the block; its actions are edited in the Events section).
+ * - Overlay (ADR 0142 D9, B1011): the Nether portal's, none or its own, with a preview and **Play**
+ *   (`PortalOverlayPreview.tsx`).
  * - Looks: particle type, "Colour" for dust, particles per tick, and the ambient and travel
  *   sounds, each with "None".
  *
@@ -28,6 +30,7 @@ import { usePlainWords } from '../plain-things';
 import { IdField, NumberField, SelectField } from '../structures/pickers';
 import { Section } from '../worldgen/parts';
 import { asObject, eventNames, pointerOf } from './blocks-items-model';
+import { PortalOverlaySection } from './PortalOverlayPreview';
 import { particlesFirst } from './particle-model';
 import { CheckField, EventSelect, ProblemsAt } from './parts';
 import {
@@ -335,7 +338,11 @@ export function PortalSection(props: PortalSectionProps) {
         />
       </div>
       <p className="text-muted text-xs">
-        The wobble, overlay and entry sound are the Nether portal's own.
+        {travel.overlay === undefined || travel.overlay === true
+          ? "The wobble, overlay and entry sound are the Nether portal's own."
+          : travel.overlay === false
+            ? 'No wobble, overlay or entry sound.'
+            : 'Its own overlay: see Overlay.'}
       </p>
       {['players_only', 'overlay'].map((key) => (
         <ProblemsAt key={key} problems={problems} pointer={pointerOf(['travel', key])} />
@@ -441,15 +448,27 @@ export function PortalSection(props: PortalSectionProps) {
   );
 
   return (
-    <Section title="Portal" testId="block-portal">
-      <p className="text-muted text-xs">
-        Players build the frame and light it; the portal block fills it and takes entities to the
-        destination and back. Portals need the Fabric mod jar.
-      </p>
-      {frameGroup}
-      {travelGroup}
-      {looksGroup}
-    </Section>
+    <>
+      <Section title="Portal" testId="block-portal">
+        <p className="text-muted text-xs">
+          Players build the frame and light it; the portal block fills it and takes entities to the
+          destination and back. Portals need the Fabric mod jar.
+        </p>
+        {frameGroup}
+        {travelGroup}
+        {looksGroup}
+      </Section>
+      <PortalOverlaySection
+        overlay={travel.overlay}
+        target={target}
+        problems={problems}
+        suggest={suggest}
+        setOverlay={(value, typing) => {
+          const edit = groupEdit(data, 'travel', 'overlay', value);
+          set(edit.path, edit.value, typing);
+        }}
+      />
+    </>
   );
 }
 

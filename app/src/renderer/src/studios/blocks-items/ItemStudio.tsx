@@ -43,6 +43,8 @@ import { FuelCompostFields, TriggersSection } from './triggers';
 
 /** The Rules section (ADR 0082 D7 (b)), a chunk of its own. */
 const RulesSection = lazy(() => import('../rules/RulesSection'));
+/** **Particles in the hand** and **Trail** (ADR 0142 D8, B1011). */
+const ItemParticlesSection = lazy(() => import('./ItemParticlesSection'));
 
 /** New component values when a component is switched on (ADR 0025 D3 examples). */
 const NEW_FOOD = { nutrition: 4, saturation: 0.3 };
@@ -456,6 +458,16 @@ export function ItemStudio(props: StudioProps) {
       {toolSection}
       {behaviour}
       {throwableSection}
+      <Suspense fallback={null}>
+        <ItemParticlesSection
+          project={project}
+          data={element.data}
+          target={props.target}
+          problems={problems}
+          suggest={suggest}
+          set={set}
+        />
+      </Suspense>
       <ItemInventorySection
         data={element.data}
         events={events}

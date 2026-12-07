@@ -5,6 +5,7 @@
 
 export * from './advancements/index.js';
 export * from './blocks/index.js';
+export * from './client/index.js';
 export * from './command-blocks/index.js';
 export * from './commands/containers.js';
 export * from './commands/functions.js';

@@ -1,7 +1,8 @@
 /**
  * The Entity Studio's "Variants" section (B297, ADR 0071 D4): `msm:variants` on or off, how a
  * variant is picked, and the list (id, texture picker over the project's textures, weight,
- * biome picker), with add and remove. The preview's variant switcher shows each one.
+ * biome picker, and a variant's own model, animations and size, ADR 0142 D7, B1011), with add
+ * and remove. The preview's variant switcher shows each one.
  *
  * @packageDocumentation
  */
@@ -13,7 +14,12 @@ import { asObject, pointerOf } from '../blocks-items/blocks-items-model';
 import { ProblemsAt, TextField } from '../blocks-items/parts';
 import { NumberField, SelectField } from '../structures/pickers';
 import { IdList, Section } from '../worldgen/parts';
-import { projectTextureIds } from './entities-model';
+import {
+  ANIMATION_KIND,
+  elementIdsOfKind,
+  GEO_MODEL_KIND,
+  projectTextureIds,
+} from './entities-model';
 import { ChoiceField, componentTools, FieldProblems, numberAt } from './MobKindSection';
 import {
   MAX_VARIANTS,
@@ -32,6 +38,8 @@ export function VariantsSection(props: MobSectionProps) {
   const { value } = tools;
   const variants = variantsOf(props.data);
   const textures = projectTextureIds(props.project);
+  const geometries = elementIdsOfKind(props.project, GEO_MODEL_KIND);
+  const animationSets = elementIdsOfKind(props.project, ANIMATION_KIND);
   const ownTexture = asObject(
     asObject(asObject(props.data).components)['msm:animated_model'],
   ).texture;
@@ -123,6 +131,44 @@ export function VariantsSection(props: MobSectionProps) {
                       <X size={12} aria-hidden />
                     </button>
                   </div>
+                  <div
+                    className="flex flex-wrap items-end gap-2"
+                    data-testid={`entity-variant-${index}-look`}
+                  >
+                    <SelectField
+                      label={`${name} model`}
+                      value={
+                        typeof variant.geometry === 'string' && variant.geometry !== ''
+                          ? variant.geometry
+                          : undefined
+                      }
+                      choices={geometries}
+                      emptyLabel="(the mob's own model)"
+                      testId={`entity-variant-${index}-geometry`}
+                      onChange={(next) => setVariant(index, 'geometry', next)}
+                    />
+                    <SelectField
+                      label={`${name} animations`}
+                      value={
+                        typeof variant.animations === 'string' && variant.animations !== ''
+                          ? variant.animations
+                          : undefined
+                      }
+                      choices={animationSets}
+                      emptyLabel="(the mob's own animations)"
+                      testId={`entity-variant-${index}-animations`}
+                      onChange={(next) => setVariant(index, 'animations', next)}
+                    />
+                    <NumberField
+                      label={`${name} size (0.25 to 4)`}
+                      value={numberAt(variant, 'scale')}
+                      allowEmpty
+                      testId={`entity-variant-${index}-scale`}
+                      onCommit={(next) =>
+                        setVariant(index, 'scale', next === 1 ? undefined : next, true)
+                      }
+                    />
+                  </div>
                   {byBiome && (
                     <div className="flex flex-col gap-0.5 text-xs">
                       <span className="text-muted">{name} biomes</span>
@@ -139,7 +185,7 @@ export function VariantsSection(props: MobSectionProps) {
                       />
                     </div>
                   )}
-                  {['', 'id', 'texture', 'weight'].map((key) => (
+                  {['', 'id', 'texture', 'weight', 'geometry', 'animations', 'scale'].map((key) => (
                     <ProblemsAt
                       key={key}
                       problems={props.problems}
@@ -167,8 +213,10 @@ export function VariantsSection(props: MobSectionProps) {
             {byBiome
               ? 'A mob picks among the variants listed for the biome it spawns in; variants without biomes are picked anywhere else.'
               : 'A mob picks a variant when it spawns: a variant with weight 2 comes up twice as often as one with weight 1.'}{' '}
-            Only the texture changes. The id is saved with each mob, so renaming it repaints saved
-            mobs as the first variant. Up to {MAX_VARIANTS} variants.
+            A variant changes the texture, and the model, animations and size when it names them
+            (those need the Fabric mod jar; the preview's Variant picker shows each). The id is
+            saved with each mob, so renaming it repaints saved mobs as the first variant. Up to{' '}
+            {MAX_VARIANTS} variants.
           </p>
           <ProblemsAt
             problems={props.problems}

@@ -77,6 +77,13 @@ export interface EntitySnapshot {
    * instead of `idle` (B393). Absent for the player.
    */
   readonly walking?: boolean;
+  /**
+   * The variant it was given when it spawned (ADR 0142 D7, B1011), when its type has
+   * `msm:variants`: drawn with that variant's texture, model, animations and size.
+   */
+  readonly variant?: string;
+  /** The items in its hands (ADR 0142 D6, B1011), when its type has `msm:held_items`. */
+  readonly held?: { readonly main?: string; readonly off?: string };
 }
 
 /** A visible or audible effect the simulation asks the view to show. */

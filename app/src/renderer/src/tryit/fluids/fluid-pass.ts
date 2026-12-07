@@ -15,7 +15,14 @@
  * Part of the lazy Try it chunk.
  */
 
-import type { BlockPos, BlockState, FluidSpec } from '@msm/sim';
+import {
+  type BlockPos,
+  type BlockState,
+  type FluidFogLook,
+  type FluidSpec,
+  fluidFogOf,
+  fogAmount,
+} from '@msm/sim';
 import { parseTextureAnimation, type TextureAnimation } from '../../preview/animation';
 import { normaliseId } from '../../preview/model-chain';
 import { FLOATS_PER_VERTEX, pixelTexture, type QuadBatch, type QuadRun } from '../render/particles';
@@ -38,6 +45,33 @@ export interface FluidLook {
   readonly tint: readonly [number, number, number] | null;
   /** Lava-like fluids draw opaque in their fallback colour. */
   readonly behavesLike: FluidSpec['behavesLike'];
+  /**
+   * The fluid's own fog with the camera inside (ADR 0142 D5, B1011); absent: the fog of the
+   * vanilla fluid it behaves like.
+   */
+  readonly fog?: FluidFogLook;
+}
+
+/**
+ * How strongly the fog over the whole view shows with the eye in a fluid (B1011): what it hides
+ * of a thing at {@link FOG_VIEW_DISTANCE} blocks, the depth Try it's view mostly shows.
+ */
+export const FOG_VIEW_DISTANCE = 6;
+
+/** The fog's colour and strength over the view, or `null` with the eye out of every fluid. */
+export function viewFog(
+  eye: { x: number; y: number; z: number },
+  blockAt: (pos: { x: number; y: number; z: number }) => { name: string } | null,
+  looks: ReadonlyMap<string, FluidLook>,
+): { colour: string; amount: number } | null {
+  const state = blockAt({ x: Math.floor(eye.x), y: Math.floor(eye.y), z: Math.floor(eye.z) });
+  const look = state === null ? undefined : looks.get(state.name);
+  if (look === undefined) return null;
+  const fog = look.fog ?? fluidFogOf(undefined, look.behavesLike);
+  return {
+    colour: `#${fog.colour.toString(16).padStart(6, '0')}`,
+    amount: Math.max(0.15, fogAmount(fog, FOG_VIEW_DISTANCE)),
+  };
 }
 
 /** A source's surface under open air: 8/9 of a block, as the game draws one. */
@@ -67,6 +101,7 @@ export function fluidLooks(fluids: readonly FluidSpec[]): Map<string, FluidLook>
           : { flowing: normaliseId(fluid.textures.flowing) }),
         tint: fluid.tint === undefined ? null : rgbOf(fluid.tint),
         behavesLike: fluid.behavesLike,
+        ...(fluid.fog?.own === true ? { fog: fluid.fog } : {}),
       }),
     );
   }

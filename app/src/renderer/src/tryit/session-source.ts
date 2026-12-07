@@ -109,6 +109,7 @@ import type { TerrainFilesState, WorldgenSession } from '../terrain/files';
 import { type MarkerStart, markerStarts, structureMarkers } from '../terrain/markers';
 import { STAND_IN_NOTE } from '../terrain/stand-in-note';
 import { AmbientParticles } from './ambient';
+import { TryItEmitters } from './client-emitters';
 import { PortalHums, type ReadProjectAsset, type SoundOut, TryItEffects } from './effects';
 import { assembledNotes, generatedNotes } from './grounds';
 import { TryItRedstone } from './redstone/redstone-area';
@@ -363,6 +364,8 @@ export class TryItArea {
   readonly particles: ParticleField;
   readonly ambient: AmbientParticles;
   readonly mobField: MobField;
+  /** Mobs' and held items' emitters (ADR 0142 D8, B1011). */
+  readonly emitters: TryItEmitters;
   readonly clock: SimClock;
   /** Chips and sound captions (B398). */
   readonly effects: TryItEffects;
@@ -438,6 +441,7 @@ export class TryItArea {
       ...(portal === undefined ? {} : { defaultPortalParticle: portal }),
     });
     this.mobField = new MobField({ catalogue: this.source.mobs, log });
+    this.emitters = new TryItEmitters(options.files, options.target.client?.emitters.maxPerTick);
     this.clock = new SimClock((tick) => this.tick(tick));
     this.effects = new TryItEffects({
       files: options.files,
@@ -648,6 +652,7 @@ export class TryItArea {
     this.redstone.setFacts(target.redstone);
     void this.loadVanillaData(target);
     this.particles.setFiles(files);
+    this.emitters.setFiles(files, target.client?.emitters.maxPerTick);
     this.ambient.setFiles(files);
     this.effects.setFiles(files);
     this.hums.setFiles(files);
@@ -890,6 +895,16 @@ export class TryItArea {
       player: this.source.player.position,
       sink: this.particles.sink,
     });
+    this.emitters.tick(
+      {
+        entities: this.source.entities.snapshots(),
+        catalogue: this.source.mobs,
+        heldItem: this.source.heldItem,
+        eye: this.source.player.eyePosition(1),
+        yaw: this.source.player.yaw,
+      },
+      this.particles.sink,
+    );
     this.particles.tick();
     this.hums.tick(this.source.world, this.source.player.eyePosition(1), (effect) =>
       this.effects.sound(effect),

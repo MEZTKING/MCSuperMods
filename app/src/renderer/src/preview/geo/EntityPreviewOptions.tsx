@@ -1,6 +1,7 @@
 /**
  * The entity preview's switcher (B297, ADR 0073 D5): a variant picker for mobs with
- * `msm:variants` and a baby toggle for mobs with `msm:breedable`. It sits above the geo canvas
+ * `msm:variants`, a baby toggle for mobs with `msm:breedable` and **Aiming** for mobs with hand
+ * bones (ADR 0142 D6, B1011). It sits above the geo canvas
  * and holds no project state: the choice is passed to `resolveGeoScene` as
  * {@link GeoSceneOptions}. Light (no gl-matrix), so it stays in the panel's chunk.
  *
@@ -21,7 +22,8 @@ export interface EntityPreviewOptionsProps {
 /** The variant picker and baby toggle; renders nothing when the entity has neither. */
 export function EntityPreviewOptions({ choices, value, onChange }: EntityPreviewOptionsProps) {
   const id = useId();
-  if (choices.variants.length === 0 && choices.babyScale === null) return null;
+  if (choices.variants.length === 0 && choices.babyScale === null && choices.aims !== true)
+    return null;
   const variant =
     value.variant !== undefined && choices.variants.some((entry) => entry.id === value.variant)
       ? value.variant
@@ -63,6 +65,17 @@ export function EntityPreviewOptions({ choices, value, onChange }: EntityPreview
             onChange={(event) => onChange({ ...value, baby: event.target.checked })}
           />
           Show as a baby
+        </label>
+      )}
+      {choices.aims === true && (
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            data-testid="preview-entity-aiming"
+            checked={value.aiming === true}
+            onChange={(event) => onChange({ ...value, aiming: event.target.checked })}
+          />
+          Aiming
         </label>
       )}
     </div>

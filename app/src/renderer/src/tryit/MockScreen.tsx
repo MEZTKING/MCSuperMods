@@ -42,6 +42,14 @@ export function screenWords(screen: Pick<OpenScreen, 'spec'>): string {
   return LAYOUT_WORDS[spec.layout] ?? spec.layout;
 }
 
+/**
+ * The line for a block that opens a project screen (ADR 0142 D2; B1011): Try it names it and
+ * shows the vanilla stand-in until it draws project screens with the Screen Studio's drawing.
+ */
+export function ownScreenWords(id: string): string {
+  return `In the game it opens your screen ${id}; Try it shows the standard slots here.`;
+}
+
 function Slot(props: { label?: string; large?: boolean }) {
   return (
     <span
@@ -105,6 +113,11 @@ export function MockScreen({ screen, onClose }: MockScreenProps) {
         </button>
       </div>
       <p className="text-xs text-muted">Stands for the game's {screenWords(screen)}.</p>
+      {spec.ownScreen !== undefined && (
+        <p className="text-xs text-muted" data-testid="tryit-screen-own">
+          {ownScreenWords(spec.ownScreen)}
+        </p>
+      )}
       {spec.kind === 'container' ? (
         <div
           className="grid w-fit gap-0.5"

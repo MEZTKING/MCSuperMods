@@ -59,6 +59,15 @@ import { type PortalPictureSource, readTexture } from './portal';
 
 /** The label on every mob's name plate (ADR 0085 D7). */
 export const MOB_PLATE_LABEL = 'wanders only in the preview';
+
+/**
+ * The plate's second line (B1011): {@link MOB_PLATE_LABEL}, and what the mob holds (ADR 0142 D6),
+ * as Try it names held items rather than drawing them at the hand bones.
+ */
+export function mobPlateLabel(held: { main?: string; off?: string } | undefined): string {
+  const items = [held?.main, held?.off].filter((id): id is string => id !== undefined);
+  return items.length === 0 ? MOB_PLATE_LABEL : `${MOB_PLATE_LABEL}; holds ${items.join(' and ')}`;
+}
 /** Name plates show for mobs within this many blocks of the eye. */
 export const PLATE_RANGE = 24;
 /** Model units per block (Bedrock geometry). */
@@ -482,6 +491,33 @@ const sameBytes = (a: Uint8Array | null, b: Uint8Array | null): boolean => {
   return true;
 };
 
+/**
+ * The mob as its variant draws it (ADR 0142 D7; B1011): the variant's texture, and its own model,
+ * animations and size when it names them, over the kind's. The same entity without a variant, or
+ * when the kind has no model.
+ */
+export function variantEntity(
+  entity: CatalogueEntity | undefined,
+  variantId: string | undefined,
+): CatalogueEntity | undefined {
+  if (entity === undefined || variantId === undefined || entity.model === undefined) return entity;
+  const variant = entity.client?.variants.find((entry) => entry.id === variantId);
+  if (variant === undefined) return entity;
+  const model = entity.model;
+  return {
+    ...entity,
+    model: {
+      ...model,
+      model: variant.model ?? model.model,
+      texture: variant.texture ?? model.texture,
+      ...(variant.animations === undefined && model.animations === undefined
+        ? {}
+        : { animations: variant.animations ?? model.animations }),
+      scale: model.scale * variant.scale,
+    },
+  };
+}
+
 const lookKey = (model: NonNullable<CatalogueEntity['model']>): string =>
   `${normaliseId(model.model)}|${normaliseId(model.texture)}|${
     model.animations === undefined ? '' : normaliseId(model.animations)
@@ -653,14 +689,15 @@ export class MobPass {
         : null;
   }
 
-  private plateFor(entity: { id: string; displayName: string }) {
-    if (this.plates.has(entity.displayName)) return this.plates.get(entity.displayName) ?? null;
-    const picture = this.makePlate(entity.displayName, MOB_PLATE_LABEL);
+  private plateFor(entity: { id: string; displayName: string }, label = MOB_PLATE_LABEL) {
+    const key = `${entity.displayName}|${label}`;
+    if (this.plates.has(key)) return this.plates.get(key) ?? null;
+    const picture = this.makePlate(entity.displayName, label);
     const plate =
       picture === null
         ? null
         : { texture: pixelTexture(this.batch.gl, 0, 0, picture.image), picture };
-    this.plates.set(entity.displayName, plate);
+    this.plates.set(key, plate);
     return plate;
   }
 
@@ -676,7 +713,7 @@ export class MobPass {
       distance: number;
     }[] = [];
     for (const snapshot of snapshots) {
-      const entity = field.entity(snapshot.type);
+      const entity = variantEntity(field.entity(snapshot.type), snapshot.variant);
       if (entity === undefined) {
         field.sayOnce(
           `mob-unknown:${snapshot.type}`,
@@ -763,7 +800,10 @@ export class MobPass {
         feet.z - frame.eye.z,
       );
       if (distance <= PLATE_RANGE) {
-        const plate = this.plateFor(entity ?? { id: snapshot.type, displayName: snapshot.type });
+        const plate = this.plateFor(
+          entity ?? { id: snapshot.type, displayName: snapshot.type },
+          mobPlateLabel(snapshot.held),
+        );
         if (plate !== null) {
           plates.push({
             centre: { x: feet.x, y: feet.y + height + 0.3 + plate.picture.height / 2, z: feet.z },

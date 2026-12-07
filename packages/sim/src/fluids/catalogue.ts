@@ -18,6 +18,7 @@
  */
 import type { Json, JsonObject, TargetFacts } from '@msm/plugin-api';
 import { type BlockCatalogue, type CatalogueBlock, readJsonFile } from '../blocks/catalogue.js';
+import { type FluidFogLook, fluidFogOf } from '../client/fog.js';
 import { plainEntityName } from '../entities/catalogue.js';
 import type { SimFiles, SimOrigin } from '../types.js';
 import { freezeState } from '../world/sim-world.js';
@@ -92,6 +93,11 @@ export interface FluidSpec {
   readonly cauldron?: FluidCauldronSpec;
   /** Its bottle, when it has one (B540). */
   readonly bottle?: FluidBottleSpec;
+  /**
+   * The fog with the camera inside it (ADR 0142 D5, B1011; always set by `readFluids`): the definition's own `fog`, its
+   * distances defaulting to the vanilla fluid it behaves like, else that fluid's fog.
+   */
+  readonly fog?: FluidFogLook;
   /** The texture ids of the liquid block's model, when the model names them. */
   readonly textures: {
     readonly still?: string;
@@ -289,6 +295,7 @@ export function readFluids(files: SimFiles, target: FluidsTarget): FluidCatalogu
         mixing: Object.freeze(mixing),
         ...(cauldron === undefined ? {} : { cauldron }),
         ...(bottle === undefined ? {} : { bottle }),
+        fog: fluidFogOf(definition.fog, behavesLike),
         textures: Object.freeze({
           ...(still === undefined ? {} : { still }),
           ...(flowing === undefined ? {} : { flowing }),

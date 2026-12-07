@@ -10,7 +10,8 @@
  *   and the `sit`, `fly`, `swim` and `shoot` animations in Appearance.
  * - Stats: `msm:health` and `msm:movement`; Movement: the mode and its fields (ADR 0070 D3).
  * - Ranged attack, Taming, Breeding, Riding, Variants and Boss bar sections (ADR 0070 D4,
- *   ADR 0071 D1–D5), each in its own file; Storage, Shoulder and the lazy Trader section with
+ *   ADR 0071 D1–D5), each in its own file; the lazy Held items and Particles sections (ADR 0142
+ *   D6, D8; B1011); Storage, Shoulder and the lazy Trader section with
  *   its trade editor (ADR 0098 D1, D3, D4; B480), and the Bucket and Habits sections (ADR 0109
  *   D1, D3, D4; B538).
  * - Sounds (ADR 0057 D6): ambient, hurt, death and step sound pickers over the sound event
@@ -94,6 +95,10 @@ import { VariantsSection } from './VariantsSection';
 const RulesSection = lazy(() => import('../rules/RulesSection'));
 /** The Trader section with its trade editor (ADR 0098 D1), a chunk of its own. */
 const TraderSection = lazy(() => import('./TraderSection'));
+/** **Particles** (ADR 0142 D8, B1011): lazy, as its preview runs the simulation's emitters. */
+const ParticlesSection = lazy(() => import('./ParticlesSection'));
+/** **Held items** (ADR 0142 D6, B1011): lazy, out of the first paint. */
+const HeldItemsSection = lazy(() => import('./HeldItemsSection'));
 
 type JsonObject = { [key: string]: Json };
 
@@ -965,6 +970,9 @@ export function EntityStudio(props: StudioProps) {
       {soundsSection}
       {attackSection}
       <RangedSection {...mobProps} projectileItems={target.entities?.projectileItems} />
+      <Suspense fallback={null}>
+        <HeldItemsSection {...mobProps} />
+      </Suspense>
       {behaviour}
       <HabitsSection {...mobProps} />
       <TamingSection {...mobProps} />
@@ -983,6 +991,9 @@ export function EntityStudio(props: StudioProps) {
         <TraderSection {...mobProps} target={target} />
       </Suspense>
       <VariantsSection {...mobProps} />
+      <Suspense fallback={null}>
+        <ParticlesSection {...mobProps} maxPerTick={target.client?.emitters.maxPerTick} />
+      </Suspense>
       <BossBarSection {...mobProps} />
       {spawning}
       {eggSection}

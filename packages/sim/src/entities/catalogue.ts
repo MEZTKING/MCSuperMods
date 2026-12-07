@@ -15,6 +15,7 @@
  */
 import type { Json, JsonObject, TargetFacts } from '@msm/plugin-api';
 import { readJsonFile } from '../blocks/catalogue.js';
+import { type EntityClientLook, readEntityClientLook } from '../client/looks.js';
 import type { SimFiles, SimLog, SimOrigin } from '../types.js';
 import { DEFAULT_FLYING_SPEED, DEFAULT_MOVEMENT_SPEED, DEFAULT_STEP_HEIGHT } from './constants.js';
 
@@ -98,6 +99,11 @@ export interface CatalogueEntity {
   readonly shoulder?: ShoulderSides;
   /** What the view draws it with; absent when the definition has no `msm:animated_model`. */
   readonly model?: EntityModel;
+  /**
+   * What the client batch adds to its look (ADR 0142 D6 to D8): variants with their own model and
+   * size, hand bones, items held at spawn and particles; absent when it has none of them.
+   */
+  readonly client?: EntityClientLook;
   /** The things the definition asks for that only the game does, in plain words. */
   readonly onlyInMinecraft: readonly string[];
   /** Where log lines about it point. */
@@ -145,7 +151,7 @@ const COMPONENT_WORDS: Readonly<Record<string, string>> = {
   'msm:tameable': 'taming',
   'msm:breedable': 'breeding and babies',
   'msm:rideable': 'riding',
-  'msm:variants': 'texture variants',
+  // `msm:variants` is drawn since ADR 0142 D7 (B1011): `client/looks.ts`.
   'msm:boss_bar': 'boss bar',
   // Batch 2 (ADR 0098 D3, D4; B483): said, not simulated.
   'msm:storage': 'storage (opened by sneaking and using it, or the inventory key while riding)',
@@ -171,6 +177,11 @@ const HANDLED_COMPONENTS = new Set([
   // Fish buckets and shoulders are `mobs2.ts`'s (B540).
   'msm:bucketable',
   'msm:shoulder_riding',
+  // The client batch's looks (ADR 0142 D6 to D8, B1011, `client/looks.ts`): variants, held
+  // items and particles are drawn; a held item's drop chance is said by the area.
+  'msm:variants',
+  'msm:held_items',
+  'msm:particles',
 ]);
 
 /** `ranged_attack` as `ranged attack`. */
@@ -353,6 +364,7 @@ export function buildEntityCatalogue(
     const hasEgg = egg === undefined || isRecord(egg);
     const eggPath = `${entityPath}_spawn_egg`;
     const model = modelOf(definition);
+    const client = readEntityClientLook(definition);
     const components = isRecord(definition.components) ? definition.components : {};
     const bucketable = components['msm:bucketable'];
     const bucketPath = `${entityPath}_bucket`;
@@ -404,6 +416,7 @@ export function buildEntityCatalogue(
         ...(bucket === undefined ? {} : { bucket }),
         ...(sides === undefined ? {} : { shoulder: sides }),
         ...(model === undefined ? {} : { model }),
+        ...(client === undefined ? {} : { client }),
         onlyInMinecraft: Object.freeze(unhandledFeatures(definition)),
         origin,
       }),

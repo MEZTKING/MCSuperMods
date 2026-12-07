@@ -33,7 +33,7 @@ import { IdField, NumberField } from '../structures/pickers';
 import type { StudioProps } from '../types';
 import { Section } from '../worldgen/parts';
 import { asObject, pathSetter, pointerOf } from './blocks-items-model';
-import { FluidPictures, fluidSpreadWords } from './FluidPicture';
+import { FluidPictures, fluidSpreadWords, UnderTheSurface } from './FluidPicture';
 import {
   FLOW_RANGES,
   FLUID_BEHAVIOUR_LABELS,
@@ -86,6 +86,7 @@ export default function FluidStudio(props: StudioProps) {
   const { project, element, problems, suggest, onChange, target } = props;
   const behaviourId = useId();
   const colourId = useId();
+  const fogColourId = useId();
   const data = asObject(element.data);
   const set = pathSetter(element.data, onChange);
   const at = (path: readonly (string | number)[]) => (
@@ -226,6 +227,69 @@ export default function FluidStudio(props: StudioProps) {
         onChange={(value) => set(['light'], value === 0 ? undefined : value, typingKey('/light'))}
       />
       {at(['light'])}
+    </Section>
+  );
+
+  const fog = asObject(data.fog);
+  const fogOn = typeof fog.colour === 'number';
+  const fogHex = `#${(typeof fog.colour === 'number' ? fog.colour : 0x050533).toString(16).padStart(6, '0')}`;
+  const underSurface = (
+    <Section title="Under the surface" testId="fluid-under-surface">
+      <UnderTheSurface element={element} />
+      <div className="flex flex-wrap items-end gap-2">
+        <CheckField
+          label="Its own fog"
+          checked={fogOn}
+          testId="fluid-fog-on"
+          onChange={(checked) =>
+            set(
+              ['fog'],
+              checked ? { colour: preview.behaviour === 'lava' ? 0x991a00 : 0x050533 } : undefined,
+            )
+          }
+        />
+        {fogOn && (
+          <>
+            <div className="flex min-w-0 flex-col gap-0.5 text-xs">
+              <label htmlFor={fogColourId} className="text-muted">
+                Fog colour
+              </label>
+              <input
+                id={fogColourId}
+                type="color"
+                data-testid="fluid-fog-colour"
+                value={fogHex}
+                onChange={(event) => {
+                  const colour = Number.parseInt(event.target.value.slice(1), 16);
+                  if (Number.isFinite(colour))
+                    set(['fog', 'colour'], colour, typingKey('/fog/colour'));
+                }}
+              />
+            </div>
+            <NumberField
+              label="Starts at (blocks)"
+              value={fog.start}
+              allowEmpty
+              testId="fluid-fog-start"
+              onCommit={(value) => set(['fog', 'start'], value, typingKey('/fog/start'))}
+            />
+            <NumberField
+              label="Full at (blocks)"
+              value={fog.end}
+              allowEmpty
+              testId="fluid-fog-end"
+              onCommit={(value) => set(['fog', 'end'], value, typingKey('/fog/end'))}
+            />
+          </>
+        )}
+      </div>
+      <p className="text-muted text-xs">
+        Empty distances use the fog of the liquid it behaves like. The fog needs the Fabric mod jar.
+      </p>
+      {at(['fog'])}
+      {at(['fog', 'colour'])}
+      {at(['fog', 'start'])}
+      {at(['fog', 'end'])}
     </Section>
   );
 
@@ -512,6 +576,7 @@ export default function FluidStudio(props: StudioProps) {
       <ProblemsAt problems={problems} pointer="" />
       {previewSection}
       {liquid}
+      {underSurface}
       {flowSection}
       {pictures}
       {inside}

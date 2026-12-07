@@ -12,6 +12,8 @@
  * | `launch` | pushes the player or the mob by its vector, with a chip |
  * | `show_hud`, `hide_hud`, `set_hud` | the player's HUD in the area (B429), drawn by the view |
  * | `run_function` | the project's function through the area's function engine (B613), as the event's player, else its mob, else the server, at the event's position; a function the project does not have is "Only in Minecraft" |
+ * | `set_variant` | the mob's variant changes (ADR 0142 D12, B1011): the named one, or a random one of its type |
+ * | `play_block_animation` | an effect for the view at the event's block (ADR 0142 D12, B1011) |
  * | `light_portal`, `open_dialog`, `explode` | "Only in Minecraft" |
  * | `run_script` | the handler in the area's scripts when they run (B400), else "Only in Minecraft" |
  *
@@ -56,6 +58,9 @@ export const SIM_ACTIONS: Readonly<Record<string, ActionHandling>> = Object.free
   show_hud: 'runs',
   hide_hud: 'runs',
   set_hud: 'runs',
+  // The client batch (ADR 0142 D12, B1011).
+  set_variant: 'runs',
+  play_block_animation: 'effect',
 });
 
 /** `trigger_event` chains nest at most this deep; the fired event is depth 1 (as the runtime). */
@@ -555,6 +560,51 @@ function runAction(
         origin,
       });
       return [add('action', `${host.names.mob(ctx.entity)} played animation "${animation}".`)];
+    }
+    case 'set_variant': {
+      const wanted = str(action.variant);
+      const mob = ctx.entity === undefined ? undefined : host.entities.entity(ctx.entity);
+      if (owner.kind !== 'entity' || ctx.entity === undefined || mob === undefined) {
+        return [
+          add(
+            'skipped',
+            `${owner.displayName}: "change how the mob looks" works only on mobs; the game drops it here.`,
+          ),
+        ];
+      }
+      const variants = mob.kind.client?.variants ?? [];
+      const next =
+        wanted === undefined
+          ? variants[Math.floor(host.random.next() * variants.length)]?.id
+          : variants.find((variant) => variant.id === wanted)?.id;
+      if (next === undefined) {
+        return [
+          add(
+            'skipped',
+            wanted === undefined
+              ? `${host.names.mob(ctx.entity)} has no variants to pick from.`
+              : `${host.names.mob(ctx.entity)} has no variant "${wanted}"; it looks the same.`,
+          ),
+        ];
+      }
+      mob.setVariant(next);
+      return [add('action', `${host.names.mob(ctx.entity)} now looks like variant "${next}".`)];
+    }
+    case 'play_block_animation': {
+      const animation = str(action.animation) ?? '';
+      const block = ctx.block ?? ctx.base;
+      host.effect({
+        kind: 'animation',
+        id: animation,
+        position: { x: block.x + 0.5, y: block.y + 0.5, z: block.z + 0.5 },
+        origin,
+      });
+      return [
+        add(
+          'action',
+          `The block at ${block.x}, ${block.y}, ${block.z} played its animation "${animation}" once.`,
+        ),
+      ];
     }
     case 'apply_effect':
     case 'damage':

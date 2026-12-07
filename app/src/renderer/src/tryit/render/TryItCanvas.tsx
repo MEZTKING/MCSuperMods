@@ -42,7 +42,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ResourceFolders, VanillaAssetReader } from '../../preview/model-chain';
 import { normaliseId } from '../../preview/model-chain';
 import { TRYIT_FALLBACK_MODELS } from '../blocks2/fallback-parents';
-import { type FluidLook, FluidPass } from '../fluids/fluid-pass';
+import { type FluidLook, FluidPass, viewFog } from '../fluids/fluid-pass';
 import { type PistonDrawSource, PistonPass } from '../redstone/piston-pass';
 import { type SignalLabel, SignalLayer } from '../redstone/SignalOverlay';
 import { type VehicleDrawSource, VehiclePass } from '../vehicles/vehicle-pass';
@@ -740,6 +740,8 @@ export default function TryItCanvas(props: TryItCanvasProps) {
   const active = props.active ?? true;
   const hostRef = useRef<HTMLDivElement>(null);
   const signalsRef = useRef<HTMLDivElement>(null);
+  /** The fog over the view with the eye in a project fluid (B1011). */
+  const fogRef = useRef<HTMLDivElement>(null);
   const signalLayerRef = useRef<SignalLayer | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const structureRef = useRef<WorldStructure | null>(null);
@@ -940,27 +942,34 @@ export default function TryItCanvas(props: TryItCanvasProps) {
         scene.renderer.setViewport(0, 0, pixelWidth, pixelHeight);
         const rebuildMs = rebuildDirty(scene, structure);
         scene.animationMs += elapsed;
-        const drawn = drawFrame(
-          scene,
-          structure,
-          read(current.camera),
-          read(current.picked ?? null),
-          {
-            grid: current.grid,
-            portalLooks: extrasRef.current.portalLooks,
-            isPortal: extrasRef.current.isPortal,
-            fluidLooks: extrasRef.current.fluidLooks,
-            isFluid: extrasRef.current.isFluid,
-            sky: read(current.sky ?? null),
-            particles: current.particles ?? null,
-            mobs: current.mobs ?? null,
-            vehicles: current.vehicles ?? null,
-            pistons: current.pistons ?? null,
-            partialTick: read(current.partialTick ?? 0),
-            elapsedMs: elapsed,
-            props: current,
-          },
-        );
+        const pose = read(current.camera);
+        const drawn = drawFrame(scene, structure, pose, read(current.picked ?? null), {
+          grid: current.grid,
+          portalLooks: extrasRef.current.portalLooks,
+          isPortal: extrasRef.current.isPortal,
+          fluidLooks: extrasRef.current.fluidLooks,
+          isFluid: extrasRef.current.isFluid,
+          sky: read(current.sky ?? null),
+          particles: current.particles ?? null,
+          mobs: current.mobs ?? null,
+          vehicles: current.vehicles ?? null,
+          pistons: current.pistons ?? null,
+          partialTick: read(current.partialTick ?? 0),
+          elapsedMs: elapsed,
+          props: current,
+        });
+        // A project fluid's own fog with the eye in it (ADR 0142 D5, B1011).
+        const fogLayer = fogRef.current;
+        if (fogLayer !== null) {
+          const fog = viewFog(
+            pose.eye,
+            (pos) => current.grid.get(pos),
+            extrasRef.current.fluidLooks,
+          );
+          fogLayer.style.opacity = fog === null ? '0' : String(fog.amount);
+          if (fog !== null) fogLayer.style.backgroundColor = fog.colour;
+          fogLayer.dataset.fog = fog === null ? '' : fog.colour;
+        }
         // Signal strength's labels over the picture (B904).
         let signals = 0;
         const host = signalsRef.current;
@@ -1013,6 +1022,13 @@ export default function TryItCanvas(props: TryItCanvasProps) {
         aria-label={props.label ?? 'The Try it test area'}
         className="size-full"
         style={smaller ? { imageRendering: 'pixelated' } : undefined}
+      />
+      <div
+        ref={fogRef}
+        aria-hidden
+        data-testid="tryit-fog-layer"
+        className="pointer-events-none absolute inset-0"
+        style={{ opacity: 0 }}
       />
       <div
         ref={signalsRef}

@@ -1161,6 +1161,11 @@ export class LocalWorldSource implements WorldSource {
   }
 
   /** The mob catalogue of the current files. */
+  /** The item in hand as the last click had it (B1011: Try it's particles in the hand). */
+  get heldItem(): string | undefined {
+    return this.heldNow;
+  }
+
   get mobs(): EntityCatalogue {
     return this.entityCatalogue;
   }

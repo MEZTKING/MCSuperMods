@@ -5,6 +5,8 @@
  * wander picks; swimmers stand. Mobs collide with blocks and the area's walls, not with each other
  * or the player (approximation, limit L3).
  */
+
+import { pickVariant } from '../client/looks.js';
 import {
   AREA_WALLS,
   type BlockLookup,
@@ -106,9 +108,13 @@ export class SimEntity {
   /** Where a perched pet sits now (B540), or `null` while it moves by itself. */
   private perch: (() => { position: Vec3; yaw: number } | null) | null = null;
 
+  /** The variant picked at spawn (ADR 0142 D7), by its own draw so the walk is unchanged. */
+  private variantId: string | undefined;
+
   constructor(id: number, kind: CatalogueEntity, position: Vec3, seed: number) {
     this.id = id;
     this.kindNow = kind;
+    this.variantId = kind.client === undefined ? undefined : pickVariant(kind.client, seed)?.id;
     this.pos = { ...position };
     this.prevPos = { ...position };
     const random = new SimRandom(seed);
@@ -302,6 +308,21 @@ export class SimEntity {
       yaw: this.yawDeg,
       pitch: 0,
       walking: this.walkingNow,
+      ...(this.variantId === undefined ? {} : { variant: this.variantId }),
+      ...(this.kindNow.client === undefined ||
+      (this.kindNow.client.held.main === undefined && this.kindNow.client.held.off === undefined)
+        ? {}
+        : { held: this.kindNow.client.held }),
     };
+  }
+
+  /** Its variant (ADR 0142 D7): picked when it spawned, or set by `set_variant`. */
+  get variant(): string | undefined {
+    return this.variantId;
+  }
+
+  /** Changes its variant (the `set_variant` action, ADR 0142 D12). */
+  setVariant(id: string): void {
+    this.variantId = id;
   }
 }

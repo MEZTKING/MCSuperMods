@@ -18,12 +18,13 @@
  * @packageDocumentation
  */
 
-import type { Element, Json } from '@msm/core';
+import type { Element, Json, Project } from '@msm/core';
 import type { Target } from '@msm/plugin-api';
 import { useId } from 'react';
 import { buttonClass } from '../../components/ui/Button';
 import { type FormProblem, inputClass } from '../../forms';
 import { typingKey } from '../../forms/context';
+import { projectElementsOfKind } from '../../preview/model-chain';
 import { usePlainWords } from '../plain-things';
 import { IdField, NumberField } from '../structures/pickers';
 import { Section } from '../worldgen/parts';
@@ -74,7 +75,10 @@ import {
   withResult,
   withRows,
 } from './inventory-model';
+import { MachineRecipePicture } from './MachineRecipePicture';
+import { isManyShape } from './machine-recipe-model';
 import { CheckField, EventSelect, ProblemsAt } from './parts';
+import { ScreenThumbnail } from './ScreenThumbnail';
 
 type Setter = (
   path: readonly (string | number)[],
@@ -92,6 +96,51 @@ export interface InventorySectionProps {
   set: Setter;
   /** Replaces the whole element data as one edit. */
   replace(data: Json): void;
+  /** The project, for its own screens (`msm:screen`, ADR 0142 D2); without it only vanilla's. */
+  project?: Project | undefined;
+}
+
+/** The kind of project screens. */
+const SCREEN_KIND = 'msm:screen';
+
+/**
+ * The screen picker (ADR 0142 D2, B1011): vanilla's screen or one of the project's own, with a
+ * small copy of the chosen one.
+ */
+function ScreenPicker(props: {
+  project: Project | undefined;
+  value: string;
+  testId: string;
+  onChange(value: string | undefined): void;
+}) {
+  const screens =
+    props.project === undefined
+      ? []
+      : [...projectElementsOfKind(props.project, SCREEN_KIND).values()];
+  const chosen = screens.find((element) => element.id === props.value);
+  const labels: Record<string, string> = { '': 'Vanilla’s screen' };
+  for (const element of screens) labels[element.id] = element.id;
+  return (
+    <div className="flex flex-wrap items-start gap-3" data-testid={props.testId}>
+      <ChoiceField
+        label="Opens"
+        value={props.value}
+        labels={labels}
+        order={['', ...screens.map((element) => element.id)]}
+        testId={`${props.testId}-picker`}
+        onChange={(value) => props.onChange(value === '' ? undefined : value)}
+      />
+      {chosen !== undefined ? (
+        <ScreenThumbnail id={chosen.id} data={chosen.data} testId={`${props.testId}-copy`} />
+      ) : props.value !== '' ? (
+        <p className="text-warning text-xs" data-testid={`${props.testId}-missing`}>
+          {props.value} is not a screen in this project.
+        </p>
+      ) : screens.length === 0 ? (
+        <p className="text-muted text-xs">Make a screen to give it a screen of its own.</p>
+      ) : null}
+    </div>
+  );
 }
 
 /** A select over labelled choices; a value outside them is kept as an option. */
@@ -193,6 +242,12 @@ export function InventorySection(props: InventorySectionProps) {
     return (
       <Section title="Inventory" testId="block-inventory">
         {holds}
+        <ScreenPicker
+          project={props.project}
+          value={str(fields.screen)}
+          testId="block-container-screen"
+          onChange={(value) => set([...CONTAINER_PATH, 'screen'], value)}
+        />
         <div className="flex flex-wrap items-end gap-2">
           <ChoiceField
             label="Layout"
@@ -350,9 +405,38 @@ export function InventorySection(props: InventorySectionProps) {
   const recipes = recipeEntries(data);
   const typeLabel = (type: string) =>
     type === element.id ? 'Its own recipes' : recipeTypeLabel(type);
+  const slots = asObject(fields.slots);
   return (
     <Section title="Inventory" testId="block-inventory">
       {holds}
+      <ScreenPicker
+        project={props.project}
+        value={str(fields.screen)}
+        testId="block-machine-screen"
+        onChange={(value) => set([...MACHINE_PATH, 'screen'], value)}
+      />
+      <div className="flex flex-wrap items-end gap-2" data-testid="block-machine-slots">
+        <NumberField
+          label="Input slots"
+          value={slots.inputs ?? 1}
+          integer
+          allowEmpty
+          testId="block-machine-inputs"
+          onCommit={(value) =>
+            set([...MACHINE_PATH, 'slots', 'inputs'], value === 1 ? undefined : value)
+          }
+        />
+        <NumberField
+          label="Output slots"
+          value={slots.outputs ?? 1}
+          integer
+          allowEmpty
+          testId="block-machine-outputs"
+          onCommit={(value) =>
+            set([...MACHINE_PATH, 'slots', 'outputs'], value === 1 ? undefined : value)
+          }
+        />
+      </div>
       <fieldset className="flex flex-col gap-1 text-sm" data-testid="block-machine-recipe-types">
         <legend className="text-muted text-xs">Recipes it uses</legend>
         {listed.map((type) => {
@@ -439,7 +523,10 @@ export function InventorySection(props: InventorySectionProps) {
         />
       </div>
       <p className="text-muted text-xs">
-        One input, one fuel and one output slot, as a furnace. Times are in seconds (20 ticks).
+        {slots.inputs === undefined && slots.outputs === undefined
+          ? 'One input, one fuel and one output slot, as a furnace.'
+          : 'A recipe’s inputs go in any input slot; its results fill the output slots.'}{' '}
+        Times are in seconds (20 ticks).
       </p>
       <CheckField
         label="Hoppers can use it"
@@ -482,53 +569,65 @@ export function InventorySection(props: InventorySectionProps) {
           const base = [...RECIPES_PATH, index];
           const field = (key: string) => [...base, key];
           const id = `block-machine-recipe-${index}`;
+          const many = isManyShape(entry);
           return (
             <div key={index} className="flex flex-col gap-1" data-testid={id}>
+              <MachineRecipePicture
+                entry={entry}
+                number={index + 1}
+                testId={id}
+                suggest={suggest}
+                onChange={(next) => set(base, next)}
+              />
               <div className="flex flex-wrap items-end gap-1">
-                <IdField
-                  label={`Recipe ${index + 1} ingredient`}
-                  value={ingredientText(entry.ingredient)}
-                  registry="item"
-                  suggest={suggest}
-                  testId={`${id}-ingredient`}
-                  onCommit={(text) => set(field('ingredient'), ingredientFromText(text))}
-                />
-                <NumberField
-                  label={`Recipe ${index + 1} count`}
-                  value={entry.count ?? 1}
-                  integer
-                  allowEmpty
-                  testId={`${id}-count`}
-                  onCommit={(value) =>
-                    set(
-                      field('count'),
-                      value === 1 ? undefined : value,
-                      typingKey(`/recipes/${index}/count`),
-                    )
-                  }
-                />
-                <IdField
-                  label={`Recipe ${index + 1} result`}
-                  value={resultIdOf(entry)}
-                  registry="item"
-                  suggest={suggest}
-                  testId={`${id}-result`}
-                  onCommit={(text) => set(field('result'), withResult(entry, { id: text }))}
-                />
-                <NumberField
-                  label={`Recipe ${index + 1} result count`}
-                  value={resultCountOf(entry)}
-                  integer
-                  allowEmpty
-                  testId={`${id}-result-count`}
-                  onCommit={(value) =>
-                    set(
-                      field('result'),
-                      withResult(entry, { count: value }),
-                      typingKey(`/recipes/${index}/result`),
-                    )
-                  }
-                />
+                {!many && (
+                  <>
+                    <IdField
+                      label={`Recipe ${index + 1} ingredient`}
+                      value={ingredientText(entry.ingredient)}
+                      registry="item"
+                      suggest={suggest}
+                      testId={`${id}-ingredient`}
+                      onCommit={(text) => set(field('ingredient'), ingredientFromText(text))}
+                    />
+                    <NumberField
+                      label={`Recipe ${index + 1} count`}
+                      value={entry.count ?? 1}
+                      integer
+                      allowEmpty
+                      testId={`${id}-count`}
+                      onCommit={(value) =>
+                        set(
+                          field('count'),
+                          value === 1 ? undefined : value,
+                          typingKey(`/recipes/${index}/count`),
+                        )
+                      }
+                    />
+                    <IdField
+                      label={`Recipe ${index + 1} result`}
+                      value={resultIdOf(entry)}
+                      registry="item"
+                      suggest={suggest}
+                      testId={`${id}-result`}
+                      onCommit={(text) => set(field('result'), withResult(entry, { id: text }))}
+                    />
+                    <NumberField
+                      label={`Recipe ${index + 1} result count`}
+                      value={resultCountOf(entry)}
+                      integer
+                      allowEmpty
+                      testId={`${id}-result-count`}
+                      onCommit={(value) =>
+                        set(
+                          field('result'),
+                          withResult(entry, { count: value }),
+                          typingKey(`/recipes/${index}/result`),
+                        )
+                      }
+                    />
+                  </>
+                )}
                 <SecondsField
                   label={`Recipe ${index + 1} time (seconds)`}
                   ticks={entry.time}

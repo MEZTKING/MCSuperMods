@@ -9,14 +9,20 @@
  * - `entity`: `components["msm:animated_model"]`: the referenced model, texture and animation
  *   set, the `idle` animation playing and `scale` applied. {@link GeoSceneOptions} pick a
  *   variant's texture (`msm:variants`) and the baby size (`msm:breedable.baby_scale`, B297,
- *   ADR 0073 D5); {@link entityPreviewChoices} lists what the switcher offers.
+ *   ADR 0073 D5); {@link entityPreviewChoices} lists what the switcher offers. A variant's own
+ *   geometry, animations and size (ADR 0142 D7) replace the base ones; **Aiming** turns the
+ *   `msm:animated_model.hands` bones to the target's `client.heldItems.aimPose` (ADR 0142 D6,
+ *   B1011), and the held items of `msm:held_items` are named under the view.
+ *
+ * A model given by its parts (a block's `msm:display` model) is `model-scene.ts`'s.
  *
  * Missing references give a `message` that the panel shows instead of the canvas. Pure.
  */
 
-import type { Project } from '@msm/plugin-api';
+import type { Project, TargetFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { normaliseId, projectElementsOfKind } from '../model-chain';
-import { boneNames, isObject } from './json';
+import { boneNames, firstGeometry, isObject } from './json';
 
 /** Kind id of GeckoLib geo models (`@msm/plugin-models-anim`). */
 export const GEO_MODEL_KIND = 'msm:geo_model';
@@ -46,6 +52,11 @@ export type GeoScene =
       /** Uniform render scale. */
       scale: number;
       notices: string[];
+      /**
+       * Rotations added to bones over the animation, in degrees (Bedrock orientation): the
+       * aiming pose (B1011). Absent for none.
+       */
+      poseOverrides?: Readonly<Record<string, readonly [number, number, number]>>;
     }
   | { ok: false; message: string };
 
@@ -72,6 +83,86 @@ export interface GeoSceneOptions {
   variant?: string | undefined;
   /** Draw a baby (scaled by `baby_scale`, 0.5 by default); only for `msm:breedable` mobs. */
   baby?: boolean | undefined;
+  /** Turn the hand bones to the aiming pose (ADR 0142 D6); only for mobs with `hands`. */
+  aiming?: boolean | undefined;
+  /** The aiming pose; the project's first target's `client.heldItems.aimPose` when absent. */
+  aimPose?: AimPose | undefined;
+}
+
+/** The aiming pose of `TargetFacts.client.heldItems.aimPose`. */
+export type AimPose = NonNullable<TargetFacts['client']>['heldItems']['aimPose'];
+
+/** A variant's size bounds (ADR 0142 D7). */
+export const VARIANT_SCALE_MIN = 0.25;
+export const VARIANT_SCALE_MAX = 4;
+
+/** The aiming pose of the project's first target, or `undefined` without client facts. */
+export function projectAimPose(project: Project): AimPose | undefined {
+  const id = project.targets?.[0];
+  return id === undefined ? undefined : targetById(id)?.target.client?.heldItems.aimPose;
+}
+
+/** A bone's rest rotation in a geometry, in degrees (Bedrock orientation). */
+function restRotation(model: unknown, bone: string): [number, number, number] {
+  const bones = firstGeometry(model)?.bones;
+  if (!Array.isArray(bones)) return [0, 0, 0];
+  for (const entry of bones) {
+    if (isObject(entry) && entry.name === bone && Array.isArray(entry.rotation)) {
+      const [x, y, z] = entry.rotation;
+      return [Number(x) || 0, Number(y) || 0, Number(z) || 0];
+    }
+  }
+  return [0, 0, 0];
+}
+
+const DEGREES = 180 / Math.PI;
+
+/**
+ * The bone rotations of the aiming pose (ADR 0142 D6): each hand bone turned to the target's
+ * arm angles, read as the game reads a GeckoLib bone (x and y turned round, radians to degrees),
+ * less the bone's rest rotation, with the head looking straight ahead.
+ */
+export function aimPoseOverrides(
+  model: unknown,
+  hands: { right?: string; left?: string },
+  pose: AimPose,
+): Record<string, [number, number, number]> {
+  const out: Record<string, [number, number, number]> = {};
+  for (const side of ['right', 'left'] as const) {
+    const bone = hands[side];
+    if (bone === undefined) continue;
+    const arm = pose[side];
+    const rest = restRotation(model, bone);
+    out[bone] = [-arm.x * DEGREES - rest[0], -arm.y * DEGREES - rest[1], arm.z * DEGREES - rest[2]];
+  }
+  return out;
+}
+
+/** The hand bones of `msm:animated_model.hands`. */
+export function handBonesOf(data: unknown): { right?: string; left?: string } {
+  const components = isObject(data) && isObject(data.components) ? data.components : {};
+  const animated = components['msm:animated_model'];
+  const hands = isObject(animated) && isObject(animated.hands) ? animated.hands : {};
+  return {
+    ...(typeof hands.right === 'string' && hands.right !== '' ? { right: hands.right } : {}),
+    ...(typeof hands.left === 'string' && hands.left !== '' ? { left: hands.left } : {}),
+  };
+}
+
+/** The item ids of `msm:held_items`, by hand. */
+export function heldItemsOf(data: unknown): { main?: string; off?: string } {
+  const components = isObject(data) && isObject(data.components) ? data.components : {};
+  const held = components['msm:held_items'];
+  if (!isObject(held)) return {};
+  const id = (stack: unknown): string | undefined =>
+    typeof stack === 'string' && stack !== ''
+      ? stack
+      : isObject(stack) && typeof stack.id === 'string' && stack.id !== ''
+        ? stack.id
+        : undefined;
+  const main = id(held.main_hand);
+  const off = id(held.off_hand);
+  return { ...(main === undefined ? {} : { main }), ...(off === undefined ? {} : { off }) };
 }
 
 /** A baby's size when `msm:breedable` has no `baby_scale` (ADR 0071 D2). */
@@ -83,6 +174,8 @@ export interface EntityPreviewChoices {
   variants: { id: string; texture: string }[];
   /** The baby size when the mob breeds, else `null` (no baby toggle). */
   babyScale: number | null;
+  /** Present when the mob has hand bones: the **Aiming** toggle (B1011). */
+  aims?: true;
 }
 
 /** The variants and baby size of an entity's data, for the preview's switcher. */
@@ -107,7 +200,12 @@ export function entityPreviewChoices(data: unknown): EntityPreviewChoices {
         breedable.baby_scale > 0
       ? breedable.baby_scale
       : DEFAULT_BABY_SCALE;
-  return { variants, babyScale };
+  const hands = handBonesOf(object);
+  return {
+    variants,
+    babyScale,
+    ...(hands.right === undefined && hands.left === undefined ? {} : { aims: true as const }),
+  };
 }
 
 /** Resolves the scene for a geo preview subject. */
@@ -173,7 +271,20 @@ export function resolveGeoScene(
   if (!isObject(animated)) {
     return { ok: false, message: 'This entity has no msm:animated_model component.' };
   }
-  const modelRef = typeof animated.model === 'string' ? animated.model.trim() : '';
+  const choices = entityPreviewChoices(data);
+  const variantData = variantEntry(components['msm:variants'], options.variant);
+  const variant =
+    options.variant === undefined
+      ? undefined
+      : choices.variants.find((entry) => entry.id === options.variant);
+  const variantGeometry =
+    typeof variantData?.geometry === 'string' ? variantData.geometry.trim() : '';
+  const modelRef =
+    variantGeometry !== ''
+      ? variantGeometry
+      : typeof animated.model === 'string'
+        ? animated.model.trim()
+        : '';
   if (modelRef === '') return { ok: false, message: 'Choose a geo model for this entity.' };
   const modelId = normaliseId(modelRef);
   const model = models.get(modelId);
@@ -181,11 +292,6 @@ export function resolveGeoScene(
     return { ok: false, message: `Geo model ${modelId} is not in the project.` };
   }
   const notices: string[] = [];
-  const choices = entityPreviewChoices(data);
-  const variant =
-    options.variant === undefined
-      ? undefined
-      : choices.variants.find((entry) => entry.id === options.variant);
   const ownTexture = typeof animated.texture === 'string' ? animated.texture.trim() : '';
   const textureRef = variant === undefined ? ownTexture : variant.texture;
   if (textureRef === '') {
@@ -197,7 +303,14 @@ export function resolveGeoScene(
   }
   let animations: unknown = null;
   let initialAnimation: string | null = null;
-  const animationsRef = typeof animated.animations === 'string' ? animated.animations.trim() : '';
+  const variantAnimations =
+    typeof variantData?.animations === 'string' ? variantData.animations.trim() : '';
+  const animationsRef =
+    variantAnimations !== ''
+      ? variantAnimations
+      : typeof animated.animations === 'string'
+        ? animated.animations.trim()
+        : '';
   if (animationsRef !== '') {
     const animationsId = normaliseId(animationsRef);
     const set = projectElementsOfKind(project, ANIMATION_KIND).get(animationsId);
@@ -215,14 +328,33 @@ export function resolveGeoScene(
       }
     }
   }
-  const adultScale =
+  const baseScale =
     typeof animated.scale === 'number' && Number.isFinite(animated.scale) && animated.scale > 0
       ? animated.scale
       : 1;
+  const variantScale =
+    typeof variantData?.scale === 'number' && Number.isFinite(variantData.scale)
+      ? Math.min(VARIANT_SCALE_MAX, Math.max(VARIANT_SCALE_MIN, variantData.scale))
+      : 1;
+  const adultScale = baseScale * variantScale;
   const scale =
     options.baby === true && choices.babyScale !== null
       ? adultScale * choices.babyScale
       : adultScale;
+  const held = heldItemsOf(data);
+  const hands = handBonesOf(data);
+  for (const [item, hand, bone] of [
+    [held.main, 'main', hands.right],
+    [held.off, 'off', hands.left],
+  ] as const) {
+    if (item !== undefined)
+      notices.push(`Holds ${item} in the ${hand} hand (bone ${bone ?? 'none'}).`);
+  }
+  const aimPose = options.aimPose ?? projectAimPose(project);
+  let poseOverrides: Record<string, [number, number, number]> | undefined;
+  if (options.aiming === true && (hands.right !== undefined || hands.left !== undefined)) {
+    if (aimPose !== undefined) poseOverrides = aimPoseOverrides(model.data, hands, aimPose);
+  }
   return {
     ok: true,
     modelId,
@@ -232,5 +364,17 @@ export function resolveGeoScene(
     initialAnimation,
     scale,
     notices,
+    ...(poseOverrides === undefined ? {} : { poseOverrides }),
   };
+}
+
+/** The `msm:variants` entry with id `id`, or `undefined`. */
+function variantEntry(
+  component: unknown,
+  id: string | undefined,
+): Record<string, unknown> | undefined {
+  if (id === undefined || !isObject(component) || !Array.isArray(component.variants))
+    return undefined;
+  for (const entry of component.variants) if (isObject(entry) && entry.id === id) return entry;
+  return undefined;
 }
