@@ -233,6 +233,7 @@ const bridge: MsmBridge = {
                 onlineMode: settings.localServers.onlineMode,
               },
             }),
+        ...(settings.looks === undefined ? {} : { looks: { size: settings.looks.size } }),
       }),
   },
   minecraft: {

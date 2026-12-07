@@ -13,6 +13,12 @@ Open **More → Settings…** on the toolbar (or **File → Settings…**) and s
 
 Each choice shows a strip of its colours. A choice applies at once, everywhere in the app, the text editor included; there is nothing to save or restart.
 
+## Size of everything
+
+Under **Size of everything** choose how big all text and pictures are: **Automatic**, **90 %**, **100 %**, **110 %**, **125 %** or **150 %**. **Automatic** is where MCSuperMods starts: 100 % on most windows, 110 % on a window at least 2,200 pixels wide and 125 % from 3,000, so a very wide window is not full of tiny text. The size changes at once and is kept for next time.
+
+The **View** menu does the same a step at a time: **Bigger** (Ctrl+= or Ctrl+Plus; Cmd on a Mac), **Smaller** (Ctrl+-) and **Normal size** (Ctrl+0, back to Automatic).
+
 ## Themes from plugins
 
 A plugin can bring colour themes (see [Plugins](plugins.md)). Each theme has a light and a dark set of colours, and **a theme follows your computer for light or dark**: on a computer set to dark it uses its dark colours. To have dark colours always, choose **Dark**.

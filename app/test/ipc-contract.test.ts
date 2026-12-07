@@ -1928,6 +1928,27 @@ describe('IPC contract', () => {
     );
   });
 
+  it('takes Size of everything in settings patches and views (ADR 0143 D11, B1051)', () => {
+    const set = ipcContract[InvokeChannels.settingsSet].request;
+    for (const size of ['auto', 90, 100, 110, 125, 150]) {
+      expect(set.safeParse({ looks: { size } }).success).toBe(true);
+    }
+    for (const size of [95, 0, 200, '110', 'automatic', null]) {
+      expect(set.safeParse({ looks: { size } }).success).toBe(false);
+    }
+    expect(set.safeParse({ looks: {} }).success).toBe(false);
+    expect(set.safeParse({ looks: { size: 'auto', colours: 'dark' } }).success).toBe(false);
+    const view = ipcContract[InvokeChannels.settingsGet].response;
+    expect(
+      view.safeParse({
+        minecraftDir: null,
+        updates: { autoCheck: true },
+        looks: { size: 125 },
+        detectedMinecraftDir: null,
+      }).success,
+    ).toBe(true);
+  });
+
   it('validates launcher settings and install targets', () => {
     const { request } = ipcContract[InvokeChannels.settingsSet];
     const ok = (patch: unknown) => request.safeParse(patch).success;

@@ -1,7 +1,7 @@
 /**
  * The main window: sandboxed renderer, typed preload, unsaved-changes prompt on close (after
  * the renderer reports held-back edits, `close-guard.ts`), and a page started again when it
- * stops (`crash-recovery.ts`, B870). In
+ * stops (`crash-recovery.ts`, B870), and its size of everything (`zoom.ts`, ADR 0143 D11). In
  * production the renderer is loaded from the privileged `msm-app://app/` scheme, not from
  * `file:` (ADR 0035 D1a); in development from electron-vite's dev server.
  *
@@ -20,6 +20,7 @@ import {
   createCloseRequests,
 } from './close-guard';
 import type { CrashRecovery } from './crash-recovery';
+import { watchZoom } from './zoom';
 
 /** The built renderer folder (`out/renderer/`, inside `app.asar` when packaged). */
 export const RENDERER_DIR = fileURLToPath(new URL('../renderer/', import.meta.url));
@@ -79,6 +80,8 @@ export function createMainWindow(options: MainWindowOptions = {}): BrowserWindow
   const contentsId = window.webContents.id;
 
   if (options.show !== false) window.once('ready-to-show', () => window.show());
+  // ADR 0143 D11: Size of everything, kept right on resize, a move and every page load.
+  watchZoom(window);
 
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) void shell.openExternal(url);

@@ -377,6 +377,28 @@ export interface AppSettings {
    * reason as {@link launchers}.
    */
   localServers?: LocalServerSettings;
+  /**
+   * Settings > Looks kept in main (ADR 0143 D11): **Size of everything**. Main always fills it
+   * in; optional for the same reason as {@link launchers}.
+   */
+  looks?: LooksSettings;
+}
+
+/** The sizes of **Size of everything** (ADR 0143 D11), in per cent, smallest first. */
+export const LOOKS_SIZE_STEPS = [90, 100, 110, 125, 150] as const;
+
+/** One step of {@link LOOKS_SIZE_STEPS}. */
+export type LooksSizeStep = (typeof LOOKS_SIZE_STEPS)[number];
+
+/**
+ * **Size of everything**: `auto` (**Automatic**, the default: 100 % under 2,200 px wide windows,
+ * 110 % from 2,200 and 125 % from 3,000) or a fixed size in per cent.
+ */
+export type LooksSize = 'auto' | LooksSizeStep;
+
+/** The looks settings main keeps (the colours stay in the renderer's own storage, B848). */
+export interface LooksSettings {
+  size: LooksSize;
 }
 
 /**
@@ -432,6 +454,8 @@ export interface AppSettingsPatch {
   instances?: InstanceSettings | undefined;
   /** Replaces the local server's settings. */
   localServers?: LocalServerSettings | undefined;
+  /** Replaces the looks settings main keeps (**Size of everything**). */
+  looks?: LooksSettings | undefined;
 }
 
 /** {@link AppSettings} plus what main detected. */

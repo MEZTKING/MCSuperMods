@@ -44,6 +44,7 @@ describe('settings store', () => {
       backups: { beforeInstall: true, keep: 5 },
       instances: { ask: 'first-time', madeByItself: [] },
       localServers: { whiteList: false, onlineMode: true },
+      looks: { size: 'auto' },
       detectedMinecraftDir: null,
     });
     expect(await store().minecraftDir()).toBeNull();
@@ -73,6 +74,49 @@ describe('settings store', () => {
     expect(await store().backupSettings()).toEqual({ beforeInstall: true, keep: 50 });
   });
 
+  it('keeps Size of everything, Automatic by default and left out of the file (ADR 0143 D11)', async () => {
+    const file = join(temp, 'msm', 'settings.json');
+    expect(await store().looksSettings()).toEqual({ size: 'auto' });
+    await store().set({ updates: { autoCheck: false } });
+    const plain = await readFile(file, 'utf8');
+    expect(plain).not.toContain('looks');
+    await store().set({ looks: { size: 125 } });
+    expect(await store().looksSettings()).toEqual({ size: 125 });
+    expect((await store().get()).looks).toEqual({ size: 125 });
+    expect(JSON.parse(await readFile(file, 'utf8')).looks).toEqual({ size: 125 });
+    // Other changes keep it; Automatic again leaves the file as it was.
+    await store().set({ updates: { autoCheck: false } });
+    expect(await store().looksSettings()).toEqual({ size: 125 });
+    await store().set({ looks: { size: 'auto' } });
+    expect(await readFile(file, 'utf8')).toBe(plain);
+    // A hand-edited size that is not a step is Automatic.
+    for (const size of [95, '110', 'big', null]) {
+      await writeFile(file, JSON.stringify({ looks: { size } }));
+      expect(await store().looksSettings()).toEqual({ size: 'auto' });
+    }
+    await writeFile(file, JSON.stringify({ looks: { size: 90 } }));
+    expect(await store().looksSettings()).toEqual({ size: 90 });
+  });
+
+  it('tells its listeners when Size of everything changes, and only then', async () => {
+    const settings = store();
+    const heard: unknown[] = [];
+    const stop = settings.onLooksChanged((looks) => heard.push(looks));
+    await settings.set({ looks: { size: 110 } });
+    await settings.set({ looks: { size: 110 } });
+    await settings.set({ updates: { autoCheck: false } });
+    await settings.set({ looks: { size: 'auto' } });
+    expect(heard).toEqual([{ size: 110 }, { size: 'auto' }]);
+    // A failing listener does not fail the write.
+    settings.onLooksChanged(() => {
+      throw new Error('gone');
+    });
+    await expect(settings.set({ looks: { size: 150 } })).resolves.toBeUndefined();
+    stop();
+    await settings.set({ looks: { size: 90 } });
+    expect(heard).toEqual([{ size: 110 }, { size: 'auto' }, { size: 150 }]);
+  });
+
   it('detects the default launcher folder', async () => {
     await mkdir(join(temp, 'home', '.minecraft'), { recursive: true });
     const detected = join(temp, 'home', '.minecraft');
@@ -85,6 +129,7 @@ describe('settings store', () => {
       backups: { beforeInstall: true, keep: 5 },
       instances: { ask: 'first-time', madeByItself: [] },
       localServers: { whiteList: false, onlineMode: true },
+      looks: { size: 'auto' },
       detectedMinecraftDir: detected,
     });
     expect(await store().minecraftDir()).toBe(detected);

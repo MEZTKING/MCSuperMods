@@ -545,6 +545,20 @@ const instanceSettings = z
 /** The local server's settings (ADR 0133 D7). */
 const localServerSettings = z.object({ whiteList: z.boolean(), onlineMode: z.boolean() }).strict();
 
+/** The looks settings main keeps (ADR 0143 D11: **Size of everything**). */
+const looksSettings = z
+  .object({
+    size: z.union([
+      z.literal('auto'),
+      z.literal(90),
+      z.literal(100),
+      z.literal(110),
+      z.literal(125),
+      z.literal(150),
+    ]),
+  })
+  .strict();
+
 /** A backup folder name under `<msmHome>/backups/`: one safe segment. */
 const backupSegment = worldDir;
 
@@ -2017,6 +2031,7 @@ export const ipcContract = {
         backups: worldBackupSettings.optional(),
         instances: instanceSettings.optional(),
         localServers: localServerSettings.optional(),
+        looks: looksSettings.optional(),
         detectedMinecraftDir: absolutePath.nullable(),
       })
       .strict(),
@@ -2033,6 +2048,7 @@ export const ipcContract = {
         backups: worldBackupSettings.optional(),
         instances: instanceSettings.optional(),
         localServers: localServerSettings.optional(),
+        looks: looksSettings.optional(),
       })
       .strict(),
     response: voidResponse,

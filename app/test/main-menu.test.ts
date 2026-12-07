@@ -18,9 +18,8 @@ vi.mock('electron', () => ({
   },
 }));
 
-const { installMenu, pluginExportItems, recentLabel, recentSubmenu, shortenPath } = await import(
-  '../src/main/menu'
-);
+const { installMenu, pluginExportItems, recentLabel, recentSubmenu, shortenPath, sizeItems } =
+  await import('../src/main/menu');
 const { isMenuPluginExports, isMenuPluginExport } = await import('../src/shared/ipc-channels');
 
 type MenuEntry = {
@@ -130,6 +129,11 @@ describe("The menu bar speaks the toolbar's words (ADR 0131 D1, B711)", () => {
       'Try it',
       'AI helper',
       '—',
+      'Bigger',
+      'Bigger',
+      'Smaller',
+      'Normal size',
+      '—',
       'Reload window',
       'Developer tools',
     ]);
@@ -177,7 +181,34 @@ describe("The menu bar speaks the toolbar's words (ADR 0131 D1, B711)", () => {
       'Try it F6': 'tryIt',
       'AI helper CmdOrCtrl+Shift+A': 'toggleAiHelper',
       'Reload window CmdOrCtrl+Shift+R': 'reload',
+      // ADR 0143 D11: run in main (`zoom.ts`), nothing is sent.
+      'Bigger CmdOrCtrl+=': null,
+      'Bigger CmdOrCtrl+Plus': null,
+      'Smaller CmdOrCtrl+-': null,
+      'Normal size CmdOrCtrl+0': null,
     });
+  });
+
+  it('has View > Bigger, Smaller and Normal size with their keys (ADR 0143 D11, B1051)', () => {
+    const changes: string[] = [];
+    const items = sizeItems((change) => changes.push(change)) as (MenuEntry & {
+      visible?: boolean;
+      acceleratorWorksWhenHidden?: boolean;
+    })[];
+    expect(items.map((item) => [item.label, item.accelerator, item.visible ?? true])).toEqual([
+      ['Bigger', 'CmdOrCtrl+=', true],
+      ['Bigger', 'CmdOrCtrl+Plus', false],
+      ['Smaller', 'CmdOrCtrl+-', true],
+      ['Normal size', 'CmdOrCtrl+0', true],
+    ]);
+    expect(items[1]?.acceleratorWorksWhenHidden).toBe(true);
+    for (const item of items) item.click?.();
+    expect(changes).toEqual(['bigger', 'bigger', 'smaller', 'normal']);
+    // No other entry takes the size keys.
+    const keys = everyEntry(latest()).map((entry) => entry.accelerator);
+    for (const key of ['CmdOrCtrl+=', 'CmdOrCtrl+Plus', 'CmdOrCtrl+-', 'CmdOrCtrl+0']) {
+      expect(keys.filter((one) => one === key)).toEqual([key]);
+    }
   });
 
   it("sends each entry's command, unchanged", () => {

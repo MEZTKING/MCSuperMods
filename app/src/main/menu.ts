@@ -16,6 +16,7 @@ import {
   type MenuPluginExportEntry,
 } from '../shared/ipc-channels';
 import type { RecentProject } from '../shared/platform';
+import { changeSize, type SizeChange } from './zoom';
 
 function targetWindow(): BrowserWindow | undefined {
   return BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
@@ -33,6 +34,30 @@ function sendOpenRecent(root: string): void {
 function sendPluginExport(id: string): void {
   const payload: MenuPluginExport = { id };
   targetWindow()?.webContents.send(EventChannels.menuPluginExport, payload);
+}
+
+/** Runs a View menu size command; a failure only leaves the size as it was. */
+function resize(change: SizeChange): void {
+  void changeSize(change).catch(() => {});
+}
+
+/**
+ * View > Bigger, Smaller and Normal size (ADR 0143 D11): **Size of everything** a step at a time.
+ * Bigger also answers Ctrl/Cmd+Plus (Shift+= on many keyboards), hidden.
+ */
+export function sizeItems(change: (change: SizeChange) => void): MenuItemConstructorOptions[] {
+  return [
+    { label: 'Bigger', accelerator: 'CmdOrCtrl+=', click: () => change('bigger') },
+    {
+      label: 'Bigger',
+      accelerator: 'CmdOrCtrl+Plus',
+      visible: false,
+      acceleratorWorksWhenHidden: true,
+      click: () => change('bigger'),
+    },
+    { label: 'Smaller', accelerator: 'CmdOrCtrl+-', click: () => change('smaller') },
+    { label: 'Normal size', accelerator: 'CmdOrCtrl+0', click: () => change('normal') },
+  ];
 }
 
 /** The menu's current recent projects and plugin exporters; each install keeps the other. */
@@ -250,6 +275,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
           accelerator: 'CmdOrCtrl+Shift+A',
           click: () => send('toggleAiHelper'),
         },
+        { type: 'separator' },
+        ...sizeItems(resize),
         { type: 'separator' },
         // Ctrl/Cmd+R is File > Reload in the game (ADR 0084 D6), so the window reload moves.
         { role: 'reload', label: 'Reload window', accelerator: 'CmdOrCtrl+Shift+R' },

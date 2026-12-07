@@ -17019,3 +17019,22 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 - The main session: run the clean-worktree verification, then CI on the tip, then the version bump and the release. After that, ask the user item 46.
 - Then the UI polish plan (`docs/PLAN-ui-polish.md`): fold B1050's audit, then wave U1. B1051 merges only after the release commit.
 - A small follow-up: point the two code comments at ADR 0139 "Close (B1044)".
+
+## 2026-12-07 — executor — B1051 Size of everything (UI polish U0)
+
+**What**
+- ADR 0143 D11: **Settings > Looks > Size of everything** (Automatic, 90 %, 100 %, 110 %, 125 %, 150 %) with the sentence "Makes all text and pictures bigger or smaller. Automatic makes them a little bigger on very wide windows.", stored as `looks.size` in `settings.json` (left out at Automatic) and applied in main by `webContents.setZoomFactor`.
+- New `app/src/main/zoom.ts`: `automaticSize`, `zoomFor` and `stepSize` (pure), `registerZoom` (reads the setting and follows every change through the store's new `onLooksChanged`), `watchZoom` (resize, move and every page load), `changeSize`. Automatic is 100 % under 2,200 content pixels wide, 110 % from 2,200 and 125 % from 3,000, read from `getContentBounds()` (device-independent pixels, no feedback from the zoom).
+- View > **Bigger** (CmdOrCtrl+=, and a hidden CmdOrCtrl+Plus), **Smaller** (CmdOrCtrl+-), **Normal size** (CmdOrCtrl+0, stores Automatic); Bigger and Smaller step from the size shown now and stop at 90 % and 150 %.
+- The settings type (`LooksSettings`, `LOOKS_SIZE_STEPS` in `shared/platform.ts`), the IPC schemas for `settings:get` and `settings:set`, the preload's field; the catalogue line `size-of-everything` (words zoom, scale, text size and more); guide `looks.md` section "Size of everything" and its README line.
+- Tests: `main-zoom.test.ts` (new), `main-menu.test.ts`, `main-settings.test.ts`, `ipc-contract.test.ts`, `components/themes/SizeOfEverything.test.tsx` (new). Screenshots of Home and Settings > Looks at 2,560 by 1,440 at Automatic and at 100 % in `docs/reference/ui-polish/B1051/`.
+- First paint 5,720,356 to 5,720,657 bytes (+301), from an empty `app/out`.
+
+**Decisions**
+- Main owns the size (not the renderer's storage like the colours), so the zoom is right before the page paints and the View menu works with Settings closed. The Looks section reads the size again on the window's `resize` event, which a zoom change fires, so it follows the menu while open; no new IPC channel.
+- `index.ts` gained one call (`registerZoom(platform.settings)`), the only file outside the brief's owner row.
+- Shortcut check: no clash with `shortcuts.ts` (Mod+Plus, Mod+Minus and Mod+0 were already reserved for zoom). Monaco binds Ctrl+K Ctrl+- / Ctrl+= / Ctrl+0 (fold chords) as second keys only; whether the menu takes them first inside an editor is unchecked.
+
+**Next**
+- B1050's shots at 2,560 wide will show 110 % once this merges; the orchestrator decides whether the audit pins 100 %.
+- Bigger and Smaller are not in the command palette (`commands/built-in-commands.ts` is outside this brief).

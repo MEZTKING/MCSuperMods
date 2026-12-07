@@ -124,6 +124,25 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     ],
   },
   {
+    id: 'size-of-everything',
+    title: 'Size of everything',
+    sentence:
+      'Makes all text and pictures bigger or smaller; Automatic makes them a little bigger on very wide windows.',
+    section: 'Looks',
+    words: [
+      'zoom',
+      'zoom in',
+      'zoom out',
+      'scale',
+      'ui scale',
+      'text size',
+      'font size',
+      'bigger text',
+      'smaller text',
+      'size',
+    ],
+  },
+  {
     id: 'showcase-clips',
     title: 'Play showcase clips',
     sentence: 'Play the moving pictures on Home and in New project; off shows still pictures.',

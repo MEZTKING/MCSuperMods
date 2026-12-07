@@ -32,11 +32,12 @@ import type {
   InstanceSettings,
   LauncherSettings,
   LocalServerSettings,
+  LooksSettings,
   ManagedKind,
   RecentProject,
   WorldBackupSettings,
 } from '../../shared/platform';
-import { MANAGED_KINDS } from '../../shared/platform';
+import { LOOKS_SIZE_STEPS, MANAGED_KINDS } from '../../shared/platform';
 
 /** The settings file name below the MSM home directory. */
 export const SETTINGS_FILE = 'settings.json';
@@ -77,6 +78,13 @@ export interface SettingsStore {
   rememberInstanceKind(kind: ManagedKind): Promise<void>;
   /** The local server's settings (ADR 0133 D7; white list off, online mode on by default). */
   localServerSettings(): Promise<LocalServerSettings>;
+  /** The looks settings main keeps (ADR 0143 D11; **Size of everything** Automatic by default). */
+  looksSettings(): Promise<LooksSettings>;
+  /**
+   * Calls `listener` after every write that changes the looks settings (from Settings or from
+   * View > Bigger, Smaller and Normal size). Returns the function that stops it.
+   */
+  onLooksChanged(listener: (looks: LooksSettings) => void): () => void;
   /** The recent projects, newest first (normalised absolute roots, deduplicated, capped). */
   recentProjects(): Promise<RecentProject[]>;
   /** The stored entry whose root matches `root` (normalised; case-folded on Windows/macOS). */
@@ -270,6 +278,23 @@ export function cleanLocalServerSettings(value: unknown): LocalServerSettings {
   return result;
 }
 
+/** The default looks settings (ADR 0143 D11): **Size of everything** at Automatic. */
+export function defaultLooksSettings(): LooksSettings {
+  return { size: 'auto' };
+}
+
+/** Cleans stored or sent looks settings: a size that is not one of the steps is Automatic. */
+export function cleanLooksSettings(value: unknown): LooksSettings {
+  const result = defaultLooksSettings();
+  const record = asRecord(value);
+  if (record === null) return result;
+  const size = record.size;
+  if ((LOOKS_SIZE_STEPS as readonly unknown[]).includes(size)) {
+    result.size = size as LooksSettings['size'];
+  }
+  return result;
+}
+
 /** The default world backup settings (ADR 0102 D1). */
 export function defaultBackupSettings(): WorldBackupSettings {
   return { beforeInstall: true, keep: WORLD_BACKUPS_KEEP_DEFAULT };
@@ -300,6 +325,7 @@ const defaults = (): StoredSettings => ({
   backups: defaultBackupSettings(),
   instances: defaultInstanceSettings(),
   localServers: defaultLocalServerSettings(),
+  looks: defaultLooksSettings(),
   launchers: emptyLaunchers(),
   installTarget: null,
   recentProjects: [],
@@ -490,6 +516,7 @@ export function createSettingsStore(deps: {
       backups: cleanBackupSettings(record.backups),
       instances: cleanInstanceSettings(record.instances),
       localServers: cleanLocalServerSettings(record.localServers),
+      looks: cleanLooksSettings(record.looks),
       recentProjects: cleanRecent(record.recentProjects, caseInsensitive),
       launcherPrograms: cleanPrograms(record.launcherPrograms),
       lastProjectParent: cleanProgram(record.lastProjectParent),
@@ -514,6 +541,7 @@ export function createSettingsStore(deps: {
       backups: nextBackups,
       instances: nextInstances,
       localServers: nextServers,
+      looks: nextLooks,
       ...base
     } = next;
     const programs = Object.fromEntries(
@@ -539,6 +567,7 @@ export function createSettingsStore(deps: {
       ...(sortedJson(nextServers) === sortedJson(defaultLocalServerSettings())
         ? {}
         : { localServers: nextServers }),
+      ...(nextLooks.size === defaultLooksSettings().size ? {} : { looks: nextLooks }),
       ...(nextRecent.length === 0 ? {} : { recentProjects: nextRecent }),
       ...(Object.keys(programs).length === 0 ? {} : { launcherPrograms: programs }),
       ...(nextParent === null ? {} : { lastProjectParent: nextParent }),
@@ -550,6 +579,17 @@ export function createSettingsStore(deps: {
     const temp = `${file}.tmp`;
     await writeFile(temp, text, 'utf8');
     await rename(temp, file);
+  };
+
+  const looksListeners = new Set<(looks: LooksSettings) => void>();
+  const looksChanged = (looks: LooksSettings): void => {
+    for (const listener of looksListeners) {
+      try {
+        listener({ ...looks });
+      } catch {
+        // A listener's failure (a window already gone) must not fail the settings write.
+      }
+    }
   };
 
   const detected = async (): Promise<string | null> => {
@@ -606,6 +646,7 @@ export function createSettingsStore(deps: {
           settings.localServers === undefined
             ? current.localServers
             : cleanLocalServerSettings(settings.localServers),
+        looks: settings.looks === undefined ? current.looks : cleanLooksSettings(settings.looks),
         recentProjects: current.recentProjects,
         launcherPrograms: current.launcherPrograms,
         lastProjectParent: current.lastProjectParent,
@@ -613,6 +654,7 @@ export function createSettingsStore(deps: {
         modpacks: current.modpacks,
       };
       await write(next);
+      if (next.looks.size !== current.looks.size) looksChanged(next.looks);
     },
     async minecraftDir() {
       return (await read()).minecraftDir ?? (await detected());
@@ -646,6 +688,15 @@ export function createSettingsStore(deps: {
     },
     async localServerSettings() {
       return (await read()).localServers;
+    },
+    async looksSettings() {
+      return (await read()).looks;
+    },
+    onLooksChanged(listener) {
+      looksListeners.add(listener);
+      return () => {
+        looksListeners.delete(listener);
+      };
     },
     async recentProjects() {
       return (await read()).recentProjects;

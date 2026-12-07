@@ -50,6 +50,7 @@ import { resolveMsmHome } from './platform/settings';
 import { createUpdateLog } from './update-log';
 import { type AutoUpdaterLike, createUpdater, updateDisabledReason } from './updater';
 import { createMainWindow } from './window';
+import { registerZoom } from './zoom';
 
 const smoke = process.env.MSM_SMOKE === '1';
 
@@ -452,6 +453,8 @@ void app.whenReady().then(() => {
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
   registerMenuIpc();
+  // ADR 0143 D11: Size of everything follows the stored setting in every window.
+  registerZoom(platform.settings);
   installMenu();
   platform.settings.recentProjects().then(
     (recent) => installMenu(recent),
