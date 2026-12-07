@@ -1300,7 +1300,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1002 Plugin API 1.39.0 and the client facts (wave C1; Opus, medium)
 - [x] B1013 The `ScriptServices` seam and scripts in the eject (wave C1; Opus, high; Gradle)
 - [ ] B1003 The screen menu and machines with more slots (wave C2; Opus, high; Gradle)
-- [ ] B1006 Held items, the aim pose and model variants in the runtime (wave C2; Opus, high; Gradle)
+- [x] B1006 Held items, the aim pose and model variants in the runtime (wave C2; Opus, high; Gradle)
 - [ ] B1009 App scaffold, lowering and validators (wave C2; Opus, medium)
 - [ ] B1004 Screens drawn on the client (wave C3; Opus, high; Gradle)
 - [ ] B1005 Block displays (wave C3; Opus, high; Gradle)
@@ -1314,4 +1314,5 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
 - [ ] B1017 Close (wave C7; main session)
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
+- [ ] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
 - Reserves: B1018 vehicles in the eject (only on the user's word), B1019 per-spawn options on project particle types.
