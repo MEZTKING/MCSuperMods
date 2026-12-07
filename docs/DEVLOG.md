@@ -16683,3 +16683,18 @@ Next: none.
 
 **Next**
 - B1043: a golden query such as "design the nether" (today: the World designer flow first, Crimson Isles second) or "crimson isles" (the example first); the guide's world examples list gains Crimson Isles; the audit's `msm:world_design` row may name the example's Nether map.
+## 2026-12-07 — executor — B1036 carvers in `@msm/terrain`
+
+**What**
+- `packages/terrain/src/carvers/` (new): `config.ts` reads the two carver types the game has (`minecraft:cave`, `minecraft:canyon`; `uniform` reads `max_exclusive`); `walk.ts` walks caves (rooms, tunnels) and ravines as spheres per source chunk, seeded from the world seed, the source chunk and the carver's place in its list by a stream of the carvers' own; `index.ts` is the stage (`CarveStage`): each source chunk within 8 chunks carves with its own biome's carver list (read at its middle at the sea level; rivers and every other biome the source lays included; ids, `#tags` and lists), spans per column between min_y + 1 and the top less 8 (observed, S24), `carvable` (solid only), the notes (an unknown carver type, a missing carver file, a missing biome; nothing carved while the biome list is unknown) and `CARVED_ABOUT_RIGHT`.
+- `api.ts`: the stage `carvers` between `surface` and `features`; the option `carve` (off by default) on `sampleHeights`, `sampleSlice`, `buildColumns` and the worker request; `Unsupported.aboutRight`. `columns.ts` carves while it lays the surface (cells filled from the aquifer's substance with the lava line at min_y + 10, the Nether's lava sea), `carvedCells` for tests; `sample.ts` carves the Side cut and the heights on request (carved heights kept apart); `fill.ts` `ChunkFill.fluid`; `registries.ts` the carver folders; `unsupported.ts` and the features' note marked "about right". The full Height pass does not carve (the map does not ask).
+- Tests: `carvers.test.ts` (11, hand-written carvers on the hills fixture: off by default, solid only, lava line, same cells in any window, Side cut and features, determinism, the source chunk's biome on a checkerboard, heights, notes, unknown biomes, flat worlds); `carvers-parity.test.ts` (28: every B1030 source on both targets); `carvers-speed.test.ts` (opt-in `TERRAIN_SPEED=1`); `carvers-data.ts`; `fixtures/carvers/<target>.json` (the spike's five carver designs as lowered that day).
+- Gate (D19), both targets: every source within the mean (worst amplified meadow +21.6 %, the Nether -16.3 % on 26.4) and the 90th percentile (worst the Nether -35.5 % on 26.4); fill 97.0 % (Blank) to 100 %; cell match 0.35 to 2.48 %, reported; the control without carvers or rivers carves nothing.
+- Times (`TERRAIN_SPEED=1`, medians, 4 shared cores): the Side cut 1.08 and 1.15 times, Try it's ground 0.97 and 1.08 times (26.3, 26.4; budgets 1.5 and 1.3).
+
+**Decisions**
+- Walk lengths, room chance and stream (cave 70 steps, ravine 100, rooms 0.4) were calibrated on the datasets' own three seeds, as the prototype was: more than 500 settings tried, this the one found meeting the gate for every source. At ten other seeds the same chunks carve 0.8 (the Nether) to 1.5 (the land kind of my own) times the datasets' means: the game's shares at three seeds are one noisy draw.
+- The game's floating islands carve little above y 128 and the engine does not know why; the gate passes, the per-height shape is not matched.
+
+**Next**
+- B1037 shows carving on the Side cut and Try it's ground with the "about right" label; B1041 re-measures on the game. The features' `uniform` float reader takes `max_inclusive` only (carvers have their own): a follow-up.

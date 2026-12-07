@@ -5,7 +5,12 @@
  * and conditions) and lists every type no parser knows, every field no parser reads and every
  * file that is missing, so the views can name them (never dropped silently). The known types and
  * fields are deepslate 0.27.3's (read from its MIT source) plus the engine's own and the
- * extensions' (`extensions/index.ts`).
+ * extensions' (`extensions/index.ts`). A type drawn only about right is noted with `aboutRight`.
+ *
+ * Carvers are not walked here: a world draws its land without them unless a request carves, so
+ * the carvers stage notes them per carving request (`carvers/index.ts`): `minecraft:cave` and
+ * `minecraft:canyon` drawn about right (`CARVED_ABOUT_RIGHT`, as the features' note), any other
+ * carver type and a missing carver file named (B1036).
  */
 
 import type { Unsupported } from './api';
@@ -234,7 +239,7 @@ export class Walker {
   private aboutRight(kind: Unsupported['kind'], type: string, where: string): void {
     const words = this.approximate.get(type);
     if (words !== undefined)
-      this.add({ kind, type: `minecraft:${type}`, where, drawnInstead: words });
+      this.add({ kind, type: `minecraft:${type}`, where, drawnInstead: words, aboutRight: true });
   }
 
   /** Adds one note (the same note twice is kept once). */

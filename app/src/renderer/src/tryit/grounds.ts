@@ -663,6 +663,7 @@ export const GENERATED_WORDS = {
 export const STAGE_WORDS = {
   terrain: 'Making the land…',
   surface: 'Laying the surface…',
+  carvers: 'Carving caves and ravines…',
   features: 'Placing trees, plants and ores…',
 } as const;
 

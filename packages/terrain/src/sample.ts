@@ -11,8 +11,9 @@
 
 import { BlockState, DensityFunction, type Identifier } from 'deepslate/worldgen';
 import type { MapRegion, PaletteGrid, SliceRegion } from './api';
+import { type CarveStage, carvable, carveStageOf, inSpans } from './carvers';
 import { AIR_NAME, Palette, SurfaceColumns } from './columns';
-import { HeightSearch, NoiseBinder, optimise } from './fill';
+import { ChunkFills, HeightSearch, NoiseBinder, optimise } from './fill';
 import { prepassDensityFunction } from './prepass';
 import type { EngineWorld } from './world';
 
@@ -68,11 +69,16 @@ export function biomeMap(world: EngineWorld, region: MapRegion): PaletteGrid {
   return { palette, cells };
 }
 
-/** Heights of the land (`surface` counts water, `ocean_floor` does not); see `HeightSearch`. */
+/**
+ * Heights of the land (`surface` counts water, `ocean_floor` does not); see `HeightSearch`. With
+ * `carve`, a column whose top is carved (a ravine breaking the surface) drops to what is left
+ * (B1036; the full Height pass never asks for it, ADR 0139 D20 as amended).
+ */
 export function heightMap(
   world: EngineWorld,
   region: MapRegion,
   kind: 'surface' | 'ocean_floor',
+  carve = false,
 ): Int16Array {
   const columns = samplesOf(region.width, region.step);
   const rows = samplesOf(region.depth, region.step);
@@ -85,10 +91,16 @@ export function heightMap(
   }
   let kept = heightsKept.get(world);
   if (!kept) {
-    kept = { search: new HeightSearch(parts), heights: new Map() };
+    kept = { search: new HeightSearch(parts), heights: new Map(), carved: new Map() };
     heightsKept.set(world, kept);
   }
-  const { search, heights } = kept;
+  const carver = carve ? carveStageOf(world) : undefined;
+  const { search } = kept;
+  // Carved heights are kept apart: the key already uses every bit a double holds exactly.
+  const heights = carver ? kept.carved : kept.heights;
+  if (carver) world.activate();
+  const fills = carver ? new ChunkFills(parts) : undefined;
+  const spans: number[] = [];
   const bit = kind === 'surface' ? 1 : 0;
   for (let row = 0; row < rows; row += 1) {
     const z = region.z0 + row * step;
@@ -98,6 +110,7 @@ export function heightMap(
       let h = heights.get(key);
       if (h === undefined) {
         h = search.height(x, z, kind);
+        if (carver && fills) h = carvedHeight(world, carver, fills, spans, x, z, h, kind);
         if (heights.size >= HEIGHTS_KEPT) heights.clear();
         heights.set(key, h);
       }
@@ -107,10 +120,36 @@ export function heightMap(
   return out;
 }
 
+/** The height of a column once carved: from `top` down past carved air (and water for the floor). */
+function carvedHeight(
+  world: EngineWorld,
+  carver: CarveStage,
+  fills: ChunkFills,
+  spans: number[],
+  x: number,
+  z: number,
+  top: number,
+  kind: 'surface' | 'ocean_floor',
+): number {
+  const count = carver.column(x, z, spans);
+  if (count === 0 || !inSpans(spans, count, top)) return top;
+  const fill = fills.at(x, z);
+  for (let y = top; y >= world.minY; y -= 1) {
+    const base = fill.state(x, y, z);
+    const s = inSpans(spans, count, y) && carvable(base) ? fill.fluid(x, y, z) : base;
+    if (s.isFluid() ? kind === 'surface' : !isAirState(s)) return y;
+  }
+  return world.minY - 1;
+}
+
+function isAirState(state: BlockState): boolean {
+  return state === BlockState.AIR || state.getName().path.endsWith('air');
+}
+
 /** Heights already found, per world (a panned or zoomed map asks for many of them again). */
 const heightsKept = new WeakMap<
   EngineWorld,
-  { search: HeightSearch; heights: Map<number, number> }
+  { search: HeightSearch; heights: Map<number, number>; carved: Map<number, number> }
 >();
 const HEIGHTS_KEPT = 1 << 20;
 
@@ -130,8 +169,8 @@ function flatTop(world: EngineWorld, kind: 'surface' | 'ocean_floor'): number {
   return world.minY - 1;
 }
 
-/** A side cut: the blocks of a vertical slice, with the surface rules. */
-export function sliceGrid(world: EngineWorld, region: SliceRegion): PaletteGrid {
+/** A side cut: the blocks of a vertical slice, with the surface rules (and carved, with `carve`). */
+export function sliceGrid(world: EngineWorld, region: SliceRegion, carve = false): PaletteGrid {
   const step = stepOf(region.step);
   const yStep = stepOf(region.yStep);
   const columns = samplesOf(region.to - region.from, step);
@@ -141,7 +180,8 @@ export function sliceGrid(world: EngineWorld, region: SliceRegion): PaletteGrid 
   const parts = world.noise;
   if (parts) {
     world.activate();
-    const surface = new SurfaceColumns(world, parts, true);
+    const carver = carve ? carveStageOf(world) : undefined;
+    const surface = new SurfaceColumns(world, parts, true, carver);
     for (let col = 0; col < columns; col += 1) {
       const along = region.from + col * step;
       const x = region.axis === 'x' ? along : region.at;

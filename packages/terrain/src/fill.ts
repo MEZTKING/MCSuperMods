@@ -272,6 +272,15 @@ export class ChunkFill {
     const density = this.density(x, y, z);
     return this.aquifer.computeSubstance(x, y, z, density) ?? this.world.settings.defaultBlock;
   }
+
+  /**
+   * What fills an opened cell (a carved one, `carvers/`): the aquifer's fluid there with no
+   * density to hold a barrier, so water, lava or air as the noise settings' fluid rules give it
+   * (B1030 S26), the global lava line included.
+   */
+  fluid(x: number, y: number, z: number): BlockState {
+    return this.aquifer.computeSubstance(x, y, z, Number.NEGATIVE_INFINITY) ?? BlockState.AIR;
+  }
 }
 
 /** A small cache of chunk fills (the aquifer is per chunk). */

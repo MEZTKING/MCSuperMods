@@ -42,6 +42,8 @@ const FOLDERS = new Set([
   'worldgen/flat_level_generator_preset',
   'dimension_type',
   'tags/worldgen/biome',
+  'worldgen/carver',
+  'tags/worldgen/carver',
 ]);
 
 const cache = new Map<string, WorldgenFileMap>();

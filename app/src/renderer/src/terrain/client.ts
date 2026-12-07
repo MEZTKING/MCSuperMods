@@ -62,6 +62,8 @@ export interface Unsupported {
   readonly type: string;
   readonly where: string;
   readonly drawnInstead: string;
+  /** Drawn, but only about right (features, carved caves): not left out. */
+  readonly aboutRight?: boolean;
 }
 
 /** A map region in blocks (the engine's `MapRegion`). */
@@ -94,8 +96,8 @@ export interface ColumnWindow {
   readonly sizeZ: number;
 }
 
-/** How far the ground is built (the engine's `ColumnStage`). */
-export type ColumnStage = 'terrain' | 'surface' | 'features';
+/** How far the ground is built (the engine's `ColumnStage`; `carvers` since B1036). */
+export type ColumnStage = 'terrain' | 'surface' | 'carvers' | 'features';
 
 /** A grid of palette indices (the engine's `PaletteGrid`). */
 export interface PaletteGrid {
@@ -142,6 +144,8 @@ export type TerrainRequest =
       readonly region: MapRegion | SliceRegion | ColumnWindow;
       readonly fn?: string | unknown;
       readonly stage?: ColumnStage;
+      /** Carve the heights, slice or columns (the engine's `carve`, B1036); off when left out. */
+      readonly carve?: boolean;
     }
   | { readonly type: 'cancel'; readonly token: number };
 

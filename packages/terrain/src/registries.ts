@@ -25,6 +25,8 @@ export const FOLDERS = Object.freeze({
   dimensionType: 'dimension_type',
   dimension: 'dimension',
   biomeTags: 'tags/worldgen/biome',
+  carver: 'worldgen/carver',
+  carverTags: 'tags/worldgen/carver',
 });
 
 /**

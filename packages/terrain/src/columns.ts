@@ -7,7 +7,9 @@
  *
  * A window fills only its own height, the column above it up to the first air (the depth above
  * needs it) and below it only as far as a ceiling condition could still be true (the rule front's
- * bound). The `features` stage hands the window to `features/index.ts`.
+ * bound). The `carvers` stage (B1036, ADR 0139 D19) cuts the carved caves into the surfaced
+ * column (`carvers/`); `features` carves first only with `carve` on, then hands the window to
+ * `features/index.ts`.
  */
 
 import {
@@ -19,6 +21,7 @@ import {
   type RuleEvaluator,
 } from 'deepslate/worldgen';
 import type { ColumnStage, ColumnWindow, Unsupported } from './api';
+import { type CarveStage, carvable, carveStageOf, carvingNotes, inSpans } from './carvers';
 import { placeFeatures } from './features';
 import { ChunkFills } from './fill';
 import type { EngineWorld, NoiseParts } from './world';
@@ -98,10 +101,13 @@ export class SurfaceColumns {
 
   private readonly parts: NoiseParts;
   private readonly surface: boolean;
+  private readonly carve: CarveStage | undefined;
+  private readonly spans: number[] = [];
 
-  constructor(world: EngineWorld, parts: NoiseParts, surface: boolean) {
+  constructor(world: EngineWorld, parts: NoiseParts, surface: boolean, carve?: CarveStage) {
     this.parts = parts;
     this.surface = surface;
+    this.carve = carve;
     this.minY = world.minY;
     this.maxY = world.minY + world.height - 1;
     this.states = new Array(world.height);
@@ -135,6 +141,43 @@ export class SurfaceColumns {
    * top down.
    */
   column(
+    x: number,
+    z: number,
+    yLo: number,
+    yHi: number,
+    out: (y: number, s: BlockState) => void,
+    carved?: (y: number, before: BlockState, after: BlockState) => void,
+  ): void {
+    const spans = this.spans;
+    const count = this.carve ? this.carve.column(x, z, spans) : 0;
+    if (count === 0) {
+      this.surfaced(x, z, yLo, yHi, out);
+      return;
+    }
+    // Carved after the surface, as the game orders it: a solid cell in a carved span takes what
+    // the fluid rules give there (B1030 S26).
+    const fill = this.fills.at(x, z);
+    this.surfaced(x, z, yLo, yHi, (y, s) => {
+      if (!inSpans(spans, count, y) || !carvable(s)) {
+        out(y, s);
+        return;
+      }
+      const after = fill.fluid(x, y, z);
+      carved?.(y, s, after);
+      out(y, after);
+    });
+  }
+
+  /** The lowest and highest carved y of column `(x, z)` (none: `undefined`). */
+  carvedRange(x: number, z: number): readonly [number, number] | undefined {
+    const spans = this.spans;
+    const count = this.carve ? this.carve.column(x, z, spans) : 0;
+    if (count === 0) return undefined;
+    return [spans[0] as number, spans[count - 1] as number];
+  }
+
+  /** The column's terrain and surface, before any carving. */
+  private surfaced(
     x: number,
     z: number,
     yLo: number,
@@ -205,6 +248,7 @@ export function buildWindow(
   world: EngineWorld,
   window: ColumnWindow,
   stage: ColumnStage,
+  carve = false,
 ): ColumnsResult {
   const sizeX = Math.max(0, Math.floor(window.sizeX));
   const sizeY = Math.max(0, Math.floor(window.sizeY));
@@ -214,10 +258,13 @@ export function buildWindow(
   const notes = [...world.unsupported()];
   const y1 = window.y0 + sizeY - 1;
   const parts = world.noise;
+  const carving = stage === 'carvers' || (stage === 'features' && carve);
   if (parts) {
     world.activate();
-    const columns = new SurfaceColumns(world, parts, stage !== 'terrain');
+    const carver = carving ? carveStageOf(world) : undefined;
+    const columns = new SurfaceColumns(world, parts, stage !== 'terrain', carver);
     // Chunk by chunk, so a chunk's aquifer and cell grid serve all its columns.
+    const cuts: ReturnType<CarveStage['chunk']>[] = [];
     const cx0 = window.x0 >> 4;
     const cz0 = window.z0 >> 4;
     const cx1 = (window.x0 + sizeX - 1) >> 4;
@@ -228,6 +275,7 @@ export function buildWindow(
         const xb = Math.min(window.x0 + sizeX - 1, cx * 16 + 15);
         const za = Math.max(window.z0, cz * 16);
         const zb = Math.min(window.z0 + sizeZ - 1, cz * 16 + 15);
+        if (carver && xa <= xb && za <= zb) cuts.push(carver.chunk(cx, cz));
         for (let x = xa; x <= xb; x += 1) {
           for (let z = za; z <= zb; z += 1) {
             const lx = x - window.x0;
@@ -240,6 +288,7 @@ export function buildWindow(
         }
       }
     }
+    if (carver) notes.push(...carvingNotes(cuts));
   } else if (world.flat) {
     const { layers, minY } = world.flat;
     for (let y = window.y0; y <= y1; y += 1) {
@@ -262,4 +311,33 @@ export function buildWindow(
   if (stage !== 'features') return result;
   const placed = placeFeatures({ ...result, palette: [...result.palette] }, { world, window });
   return { size: placed.size, palette: placed.palette, blocks: placed.blocks, notes: placed.notes };
+}
+
+/**
+ * Every carved cell of chunk `(cx, cz)`, through the views' own path (terrain, surface, then the
+ * carvers), from the top down column by column: `visit` gets the block before carving and what
+ * fills it. For scoring against the game's carved cells (the tests). Only the carved spans of a
+ * column and the land above them are filled, so a chunk costs a fraction of a whole one.
+ */
+export function carvedCells(
+  world: EngineWorld,
+  cx: number,
+  cz: number,
+  visit: (x: number, y: number, z: number, before: BlockState, after: BlockState) => void,
+): void {
+  const parts = world.noise;
+  const stage = carveStageOf(world);
+  if (!parts || !stage) return;
+  world.activate();
+  const columns = new SurfaceColumns(world, parts, true, stage);
+  const ignore = () => {};
+  for (let x = cx * 16; x < cx * 16 + 16; x += 1) {
+    for (let z = cz * 16; z < cz * 16 + 16; z += 1) {
+      const range = columns.carvedRange(x, z);
+      if (!range) continue;
+      columns.column(x, z, range[0], range[1], ignore, (y, before, after) =>
+        visit(x, y, z, before, after),
+      );
+    }
+  }
 }

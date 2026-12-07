@@ -1,7 +1,9 @@
 /**
  * The engine's public interface (ADR 0119 D3; spike B574 "Interface for B576"). A change to these
  * types is reported to the orchestrator, not made. The bodies are B578's: `world.ts`,
- * `sample.ts` (layouts in its module comment), `columns.ts` and `seed.ts`.
+ * `sample.ts` (layouts in its module comment), `columns.ts` and `seed.ts`. B1036 (ADR 0139 D19,
+ * authorised by `docs/PLAN-world-designer-2.md`) added the `carvers` stage and the `carve`
+ * option (`carvers/`), off by default, and the `aboutRight` flag on a note.
  */
 
 import { buildWindow } from './columns';
@@ -55,6 +57,8 @@ export interface Unsupported {
   readonly type: string; // e.g. 'minecraft:bandlands', or 'multi_noise.preset'
   readonly where: string; // the file id it was found in
   readonly drawnInstead: string; // plain words for the notes
+  /** Drawn, but only about right (features, carved caves, approximate types): not left out. */
+  readonly aboutRight?: boolean;
 }
 export interface TerrainWorld {
   readonly generator: 'noise' | 'flat' | 'debug';
@@ -83,12 +87,21 @@ export interface PaletteGrid {
 export function sampleBiomes(world: TerrainWorld, region: MapRegion): PaletteGrid {
   return biomeMap(engine(world), region);
 }
+/**
+ * Whether a request carves (ADR 0139 D19, D20): carved caves and ravines cut into the land after
+ * the surface, about right (`carvers/`). Off by default, so the parity gates and today's callers
+ * keep their meaning; the full Height pass and every coarse pass never carve (D20 as amended).
+ */
+export interface CarveOptions {
+  readonly carve?: boolean;
+}
 export function sampleHeights(
   world: TerrainWorld,
   region: MapRegion,
   kind: 'surface' | 'ocean_floor',
+  options: CarveOptions = {},
 ): Int16Array {
-  return heightMap(engine(world), region, kind);
+  return heightMap(engine(world), region, kind, options.carve === true);
 }
 export interface SliceRegion {
   readonly axis: 'x' | 'z';
@@ -98,8 +111,12 @@ export interface SliceRegion {
   readonly step: number;
   readonly yStep: number;
 }
-export function sampleSlice(world: TerrainWorld, region: SliceRegion): PaletteGrid {
-  return sliceGrid(engine(world), region);
+export function sampleSlice(
+  world: TerrainWorld,
+  region: SliceRegion,
+  options: CarveOptions = {},
+): PaletteGrid {
+  return sliceGrid(engine(world), region, options.carve === true);
 }
 export function sampleValues(
   world: TerrainWorld,
@@ -117,18 +134,23 @@ export interface ColumnWindow {
   readonly sizeY: number;
   readonly sizeZ: number;
 }
-export type ColumnStage = 'terrain' | 'surface' | 'features';
+/**
+ * The stages in the game's order. `carvers` is the surface with carved caves cut into it;
+ * `features` carves first only with `carve` on (off by default, as before B1036).
+ */
+export type ColumnStage = 'terrain' | 'surface' | 'carvers' | 'features';
 export function buildColumns(
   world: TerrainWorld,
   window: ColumnWindow,
   stage: ColumnStage,
+  options: CarveOptions = {},
 ): {
   readonly size: { x: number; y: number; z: number };
   readonly palette: readonly string[];
   readonly blocks: Uint16Array;
   readonly notes: readonly Unsupported[];
 } {
-  return buildWindow(engine(world), window, stage);
+  return buildWindow(engine(world), window, stage, options.carve === true);
 }
 /** The worker protocol: a newer token cancels older work; answers come coarse first. */
 export type TerrainRequest =
@@ -146,6 +168,8 @@ export type TerrainRequest =
       readonly region: MapRegion | SliceRegion | ColumnWindow;
       readonly fn?: string | unknown;
       readonly stage?: ColumnStage;
+      /** Carve the heights, slice or columns (`CarveOptions`); off when left out. */
+      readonly carve?: boolean;
     }
   | { readonly type: 'cancel'; readonly token: number };
 export interface TerrainAnswer {

@@ -48,6 +48,7 @@ export const ABOUT_RIGHT: Unsupported = Object.freeze({
   type: 'about_right',
   where: 'features',
   drawnInstead: 'Trees, plants and ores are about right here; the game places them exactly.',
+  aboutRight: true,
 });
 
 /** Heights of the chunk's biome samples, besides the window's middle (blocks apart). */
