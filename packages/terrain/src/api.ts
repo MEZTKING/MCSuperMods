@@ -2,7 +2,7 @@
  * The engine's public interface (ADR 0119 D3; spike B574 "Interface for B576"). A change to these
  * types is reported to the orchestrator, not made. The bodies are B578's: `world.ts`,
  * `sample.ts` (layouts in its module comment), `columns.ts` and `seed.ts`. B1036 (ADR 0139 D19,
- * authorised by `docs/PLAN-world-designer-2.md`) added the `carvers` stage and the `carve`
+ * authorised by ADR 0139 Part 2) added the `carvers` stage and the `carve`
  * option (`carvers/`), off by default, and the `aboutRight` flag on a note.
  */
 

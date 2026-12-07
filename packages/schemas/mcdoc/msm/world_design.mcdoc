@@ -6,7 +6,7 @@
 // dimension type when the height differs, biomes of its own, tag entries and the English name),
 // so the runtime never reads this format and the conformance corpus has no design files.
 // Part 2 (ADR 0139 D16, D17 and D24 as amended by the spike B1030; plan
-// `docs/PLAN-world-designer-2.md`, B1033) adds the Nether and the End (`nether`, `end`; absent:
+// ADR 0139 Part 2, B1033) adds the Nether and the End (`nether`, `end`; absent:
 // Minecraft's) and widens How tall are the mountains and How jagged; a design without them is
 // the same design as before.
 //
@@ -384,7 +384,7 @@ struct MoreOptions {
 
 // ---------------------------------------------------------------------------------------------
 // The Nether and the End (ADR 0139 D16, D17 as amended by the spike B1030; plan
-// `docs/PLAN-world-designer-2.md`, B1033). Absent: Minecraft's, as every design written before
+// ADR 0139 Part 2, B1033). Absent: Minecraft's, as every design written before
 // part 2 means, with no new file. The biome ids are vanilla's (the target's `designer.nether` and
 // `designer.end` facts name them); that a biome is one of the Nether's five or the End's four outer
 // biomes, that `the_end` is not asked as an outer biome, that the shares add up, that the roof

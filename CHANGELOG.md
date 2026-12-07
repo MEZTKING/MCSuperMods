@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.26.
+
+## [1.5.26] - 2026-12-07
+
 World designer part 2.
 
 ### Added
