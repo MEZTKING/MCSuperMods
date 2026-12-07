@@ -988,7 +988,7 @@ Not committed; each needs an ADR before work starts.
 - **Live views for everything else (from the user's rule of 2026-11-22, "Everything should be visible live")**: done as the add-on "Live views 2 to 4" (ADRs 0120–0122, all accepted with findings; the plan deleted at B645). Ideas it leaves open, each needing its own ADR: live views for third-party plugin kinds (the registry opened through the plugin API); an Advancement Studio that edits in the tree; other languages' text in previews; exact vanilla mob bodies for everyone (today only by reserve B646, from the user's own game); a full shader translation.
 - **Search everything (user, 2026-11-22: "Make an elite search bar so that whatever a user types it brings up the closest context or accurate search for what the user wants and can make it")**: built as the add-on "Search everything" above ([ADR 0124](adr/0124-search-everything.md), accepted with findings at B673). Ideas it leaves open, each needing its own ADR or a later plan's word: find in files (the text inside functions, scripts and every value of the mod's files); other languages than English; search by voice; results from a plugin marketplace; a search that learns from what the user picks beyond the small local history; behaviours that make more than one rule or thing from one sentence without the AI helper.
 - **AI assistant (user request, 2026-11-04)**: moved ahead of 1.0 on 2026-11-05 as the "AI helper" add-on of Phase 7 ([ADR 0041](adr/0041-ai-helper.md)). Later ideas for it: persisted conversations with their own retention rules, a base URL setting for proxies, server-side compaction for very long build runs, a stored generator version in Creator metadata.
-- **World designer and better block pictures (user, 2026-12-06: "add a world designer option and how can we improve the texture models, so far its not great")**: planned as the add-ons "World designer" ([ADR 0139](adr/0139-world-designer.md), accepted with findings at B930; plan deleted) and "Block picture quality" ([ADR 0140](adr/0140-block-picture-taste-loop-and-quality-report.md) and [ADR 0141](adr/0141-blockloom-is-the-only-drawer.md), both accepted with findings at B949; plan deleted) below. Ideas they leave open: designing the Nether and the End, a two-way designer that keeps detail edits, My style for item pictures and for the flows, and the Blockloom wishlist (`docs/reference/blockloom-upstream.md`).
+- **World designer and better block pictures (user, 2026-12-06: "add a world designer option and how can we improve the texture models, so far its not great")**: planned as the add-ons "World designer" ([ADR 0139](adr/0139-world-designer.md), accepted with findings at B930; plan deleted) and "Block picture quality" ([ADR 0140](adr/0140-block-picture-taste-loop-and-quality-report.md) and [ADR 0141](adr/0141-blockloom-is-the-only-drawer.md), both accepted with findings at B949; plan deleted) below. Ideas they leave open: designing the Nether and the End (planned as World designer part 2, 2026-12-07), a two-way designer that keeps detail edits, My style for item pictures and for the flows, and the Blockloom wishlist (`docs/reference/blockloom-upstream.md`).
 
 ## Milestone Log
 
@@ -1258,9 +1258,30 @@ One screen of plain controls (land and sea, continents, mountains, biome mix, ca
 - [x] B930 Close (wave W5; main session)
 - [x] B937 The designer's map without the Minecraft folder (reserve, run on the main session's word after the close; Opus, medium)
 - [x] B938 The stand-ins for Try it's My world generation and the preview panel too (`terrain/files.ts`), so Walk in it works on a design of its own without the Minecraft folder; ADR 0139's Close section brought up to date for B937 (Opus, medium)
-- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B939 free.
+- Reserves: B931 the Nether and the End in a design, B932 global structure spacing and vanilla ore changes (with a warning), B933 a Showcase card, B934 carvers on the map, B935 world types not made by the flows as designs; B939 free. B931, B933, B934 and B935 are planned as World designer part 2 (below).
 
 **Closed 2026-12-06 (B930):** ADR 0139 accepted with findings, the plan deleted (its notes, each decision's outcome, the spike's answers, limits L1 to L10, budgets and parity rates in the ADR); D2 amended (designs carry no cell cache, B936) and D3 amended (a design of its own names seven Minecraft ids, so its map needs the Minecraft folder). In 1.5.23. Open follow-ups (ADR 0139 "Reserves and open follow-ups"): wider ranges for Tallest mountains (+1.3 % h95) and How jagged (+5.4 % roughness); one map worker while a design is open; `WORLD_DESIGN_PROBLEM_CODES` exported; Minecraft's land's sea thresholds as target facts; the shore aquifer and beach border shortfalls; the user's in-game checks (HANDOFF item 44).
+
+### World designer part 2 (ADR 0139 "Part 2 (proposed)", `docs/PLAN-world-designer-2.md`, 2026-12-07; the reserves B931, B933, B934 and B935 on the user's standing word "do all the recommended")
+
+The Nether and the End in a design (three Nether choices; the End only where the spike proves the dragon fight safe), the map on all three dimensions, carvers drawn by the preview engine on the Side cut, the full Height pass and Try it's ground, a Showcase card for a design (after first paint room is won), and world types the flows did not make opened at the nearest preset. Folded in: wider ranges for the two weak controls, one map worker while a design is open, the problem codes exported, Minecraft's land's sea thresholds as facts. Not in it: B932 (the user's own word). Start with the spike B1030 beside B1031 and B1038.
+
+- [ ] B1030 Spike: the Nether, the End and carvers, measured on the game (wave V0; Opus, high; Gradle)
+- [ ] B1031 First paint room: the clips' scripts out of the first paint (wave V0; Opus, medium)
+- [ ] B1038 World types not made by the flows, at the nearest preset (wave V0; Opus, high)
+- [ ] B1032 Plugin API 1.40.0 and the facts (wave V1; Opus, medium)
+- [ ] B1033 Format: the Nether, the End and wider ranges (wave V1; Opus, medium)
+- [ ] B1036 Carvers in `@msm/terrain` (wave V1; Opus, high)
+- [ ] B1040 A Showcase card for a design (wave V1, after B1031; Opus, medium)
+- [ ] B1034 The lowering: the Nether, the End, wider ranges, codes exported (wave V2; Opus, high)
+- [ ] B1037 Carvers on the map and in Try it (wave V2; Opus, high)
+- [ ] B1035 The designer: the Nether and the End, the map's dimension (wave V3; Opus, high)
+- [ ] B1041 Parity on the game: the Nether and the End, carved cells, the new ranges (wave V3; Opus, high; Gradle)
+- [ ] B1042 Library: a world example with its own Nether (wave V3; Opus, medium)
+- [ ] B1039 One map worker while a design is open (wave V4; Opus, medium)
+- [ ] B1043 e2e, guide, search, AI helper lines, audit and changelog lines (wave V5; Opus and Sonnet)
+- [ ] B1044 Close (wave V6; main session)
+- Reserves: B1045 the End of a design's own (user's word), B1046 Nether land kinds of my own (user's word), B1047 the shore aquifer and beach border shortfalls, B1048 a map clip for the Showcase (user's word); B1049 free. B932 stays ADR 0139's reserve, only on the user's own word.
 
 ### Block picture quality (ADRs 0140 and 0141 accepted with findings at B949, 2026-12-06, plan deleted; user 2026-12-06: "how can we improve the texture models, so far its not great"; chosen: a pick-the-best loop and a quality report sheet)
 

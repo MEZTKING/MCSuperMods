@@ -1,6 +1,6 @@
 # ADR 0139: The World designer: one screen of plain controls over the live world map, lowered to a World Type
 
-Filed as Proposed with `docs/PLAN-world-designer.md` (briefs B920 to B930, reserves B931 to B939) on 2026-12-06. Amended the same day from the spike B920 (`docs/reference/spikes/b920/README.md`): D2 to D5, D8, D11, D13, D14, L2, L9 and a new risk, with the section "Amendment after the spike (B920)" below. **Accepted with findings at the close B930 (2026-12-06)**: D2 amended for option (a) (no cell cache, B936), D3 amended for the seven Minecraft ids a design of its own names; each decision's outcome, the spike's answers, the limits as found, the measured budgets, the parity rates, the findings and the plan's notes are in "Close (B930)" at the end; `docs/PLAN-world-designer.md` is deleted.
+Filed as Proposed with `docs/PLAN-world-designer.md` (briefs B920 to B930, reserves B931 to B939) on 2026-12-06. Amended the same day from the spike B920 (`docs/reference/spikes/b920/README.md`): D2 to D5, D8, D11, D13, D14, L2, L9 and a new risk, with the section "Amendment after the spike (B920)" below. **Accepted with findings at the close B930 (2026-12-06)**: D2 amended for option (a) (no cell cache, B936), D3 amended for the seven Minecraft ids a design of its own names; each decision's outcome, the spike's answers, the limits as found, the measured budgets, the parity rates, the findings and the plan's notes are in "Close (B930)" at the end; `docs/PLAN-world-designer.md` is deleted. **Part 2 proposed** on 2026-12-07 with `docs/PLAN-world-designer-2.md` (briefs B1030 to B1044): the Nether and the End in a design, carvers on the map, a Showcase card and other world types opened at the nearest preset, in "Part 2 (proposed)" before the Status.
 
 ## Context
 
@@ -276,7 +276,146 @@ Choices the orchestrator took (the user's standing word: take the recommended op
 - Run after the close: B937 MCSuperMods-made stand-ins for the seven Minecraft ids on the designer's map (F2); B938 the same stand-ins for the preview panel's world map and Try it's My world generation (D3's two amendment lines).
 - Follow-ups: wider ranges for Tallest mountains and How jagged (F3); one map worker while a design is open (F8); `WORLD_DESIGN_PROBLEM_CODES` exported; Minecraft's land's sea thresholds as target facts; the shore aquifer and beach border shortfalls (`BELOW_FLOOR`) with ADR 0119's WL18; the in-game checks of F4 on both targets.
 
+## Part 2 (proposed)
+
+2026-12-07, the orchestrator, with the plan `docs/PLAN-world-designer-2.md` (briefs B1030 to B1044, reserves B1045 to B1049). Scope: the reserves the user accepted by the standing word "do all the recommended" (2026-12-07): **B931** the Nether and the End in a design (L6), **B933** a Showcase card for a design, **B934** carvers drawn on the map, **B935** world types not made by the flows opened as designs, at the nearest preset; and the open findings that fit (D24). **B932** (global structure spacing and vanilla ore changes) is not in it: it changes every world that loads the mod and waits for the user's own word (D6). The decisions below are proposals; the spike **B1030** answers S13 to S29 on both targets before anything is built, and its answers amend this section, decision by decision, before wave V1 starts. No brief changes a decision here without a further amendment. The reserve ids B931 to B935 are kept as names (the plan says which new brief carries each); B939 stays free.
+
+What exists (checked 2026-12-07 at commit `395b137c`, 1.5.25): the design's world preset names the Nether and the End by id (`VANILLA_NETHER`, `VANILLA_END` in `packages/plugins/worldgen/src/design/context.ts`, written by `preset.ts`); `WorldDesignData` (`design/types.ts`) and `world_design.mcdoc` have no field for either; `WorldDesignerFacts` leaves out Nether ores and Nether and End structures (D11); the designer's map and the preview panel draw only the design's overworld (`terrain/hosts.ts` `DESIGN_DIMENSION`, `designHostKey`); `@msm/terrain` has the stages `terrain`, `surface` and `features` and no carvers (ADR 0119 WF5, WL4; its reserve B593 never ran), draws the Nether's land exactly but its cells at 96.8 % for want of its cave carver, and the End approximately (WL16); the Showcase list (`app/src/renderer/src/showcase/showcases.ts`, 13 cards) and the gallery's flow clips (`showcase/flow-clips.ts`) are in the first paint through `App.tsx`, and a generated ground's files carry no stand-ins (`clip-player.ts`, `standIns: []`); the recogniser (`packages/plugins/library/src/starters/world-recognise.ts`) and `planFlowWorld` (`studios/world-designer/flow-world.ts`) open a world only when its bytes equal a flow's. Numbers: plugin API 1.39.0; 130 kinds, 121 with a live view; first paint 5,764,575 bytes, 2,593 under the stop line 5,767,168 (B1016: plugin message strings and search words sit in first-paint plugin chunks); renderer 20.3 MB (stop line 20.8); the AI prompt 110,064 of 110,300 characters.
+
+### D16 The Nether in a design (B931)
+
+A design gains a group **The Nether** with one choice, **What the Nether is**:
+
+- **Minecraft's Nether** (the default, and what every design written before part 2 means): the stem by id, as today; no new file.
+- **Minecraft's Nether, my own biomes**: vanilla's `minecraft:nether` noise settings by id (its land unchanged) with a biome source of the design's own: `fixed` (one Nether biome everywhere) or `multi_noise` points from a Nether biome mix with shares, laid by MSM's allocator (D5) over the distribution of vanilla's Nether climate noises. That distribution is a property of vanilla's data, so it is a target fact (D23), measured by the spike (S16); if the spike finds the allocator cannot meet D5's accuracy over it, this choice offers only one biome everywhere.
+- **MCSuperMods Nether**: noise settings, noises and density functions of the design's own (fixed ids under `<ns>:<id>/nether/`, as D2), with plain controls: **How open** (cavern share), **The lava sea** (its level), **The roof** (how high the bedrock ceiling is, within the Nether's own height), **The rock** (netherrack by default), **How big are the biomes**, and the Nether biome mix; laid by MSM's allocator over MSM's own Nether climate noise (a table measured once by the spike, a constant of the recipe like D5's). Each control is kept only if the spike measures that it moves the real Nether in its stated direction on both targets (S15); one that does not is dropped, never left without effect.
+
+Rules for every choice: the stem keeps the key `minecraft:the_nether` and the dimension type `minecraft:the_nether` by id, so portals link at vanilla's coordinate scale and the Nether's rules (beds explode, water evaporates, piglins are safe) stay vanilla's. A Nether dimension type of the design's own (another height or roof) is offered only if the spike shows portals link and the rules hold with it (S14); otherwise the roof moves within the vanilla type's height and the limit says so. The Nether's biomes are vanilla's five and keep their own features and structures (fortresses and bastions start where vanilla's structure sets allow); there are no Nether land kinds of my own (L11, reserve B1046). The design's Nether files are its own (`<ns>:<id>/nether/...`); nothing replaces a vanilla file.
+
+### D17 The End in a design (B931)
+
+A design gains a group **The End** with one choice, **What the End is**; **Minecraft's End** is the default and today's meaning. What else is offered is the spike's to decide, because the dragon fight (the dragon's first spawn, the obsidian pillars, the exit portal at the middle and the gateways to the outer islands) must keep working in a designed End, and how much of it rests on the `the_end` biome source and the `end` noise settings is not known (S18 to S21). The proposals, each offered only on a "go":
+
+- **Minecraft's End, my own outer biomes**: the `end` noise settings by id, with the End biomes outside the middle island laid by the design (one or a mix of `end_highlands`, `end_midlands`, `small_end_islands`, `end_barrens`), the middle island `the_end` as vanilla's (S20: whether a biome source of data can keep the middle island's biome where the dragon fight needs it).
+- **Fewer, more or bigger outer islands**: a term of the design's own over vanilla's island density (S19), the middle island untouched.
+
+If neither is a go, the End stays Minecraft's in part 2, the group says so in one sentence, and reserve B1045 holds what the spike found. Leaving the Nether or the End out of a World Type is not offered (S21 records what the game does; a world type without a Nether would leave every portal dead).
+
+### D18 The map shows the design's three dimensions
+
+The designer's map gains **Overworld**, **The Nether** and **The End** above its tabs (**Biomes**, **Height**, **Side cut**). Choosing one opens that dimension's group in the control column and draws that stem of the design's World Type (host key `preset:<id>:minecraft:the_nether`, `…:minecraft:the_end`); moving a Nether or End control redraws as D7 and D14 say for the overworld. The preview panel's world map offers the same three. Try it's **My world generation** lists a design's Nether and End where they are the design's own, and **Walk in it** walks in the dimension the map shows. What needs the Minecraft folder: **Minecraft's Nether, my own biomes** and every End choice (vanilla's noise settings by id; the End drawn about right, WL16); **MCSuperMods Nether** draws without it if the spike finds it names no Minecraft id, else with B937's stand-ins extended to whatever ids it names (S22).
+
+### D19 Carvers in the preview engine (B934)
+
+`@msm/terrain` gains a carver stage after the surface, as the game orders it: the carver types `cave` and `canyon` (ADR 0119 WF6, both targets) read from each biome's configured carvers (the project's files over the user's jar), with the configured fields (probability, heights, radii, lava level, what may be replaced) as the data format gives them, and the interplay with the aquifer and lava below the lava level as the spike observes it (S26). Clean room: written from the data format and from observation of generated chunks (S24, S25); no Mojang method body is read. The stage is an option of the engine's requests (`carve`), off by default inside the package so ADR 0119's and D13's parity gates keep their meaning until B1041 adds carved scoring. This closes ADR 0119's reserve B593 and limit WL4 for the two types; any other carver type stays named by the walker.
+
+How exact it must be is the spike's (S25): if a carver written this way reaches the game's carved cells for at least 95 % of carved cells (cells carved in both over cells carved in either) on 26.3, carvers are drawn as exact and gated there; if not, they are drawn **about right**, labelled as ADR 0119 D6's features are, and gated on each chunk's carved share (within the spike's measured spread), with the cell match reported.
+
+### D20 Carvers on the map (B934)
+
+- **Side cut** draws carved caves and ravines (the same air, water and lava colours as noise caves; the notes say which caves are carved where the engine knows).
+- **Height** draws a ravine where it breaks the surface, on the full pass only; the coarse pass never carves (D14's drag budget holds). Whether the full Height pass can afford carving is S27's; if not, Height keeps today's picture and says so.
+- Try it's ground (**My world generation**, **Walk in it**) carves its window.
+- A switch **Carved caves** (on) under the map; the notes lose "Carved caves show only in the game" where carvers are drawn.
+- The live view this gives: a land kind of my own's carvers switch (D6) now changes the Side cut and the ground, and the kind `minecraft:worldgen/carver` gets a Side cut of a world that uses it in place of its one line (`docs/LIVE-VIEW-AUDIT.md`).
+
+### D21 A Showcase card for a design (B933)
+
+Card 14, **Design your own world**: a slow look round the land of the example Four Climes (the Blank preset; ADR 0139 D8) as the three world cards do (ADR 0118, B588), with the captions "Continents and seas from a few sliders" and "Drag a slider and the map draws it again"; **Make this** opens the Creator flow **World designer** (`world_designer`), whose default answers make exactly Four Climes, and then the designer; **See the example** as every card. The gallery's `world_designer` card reuses the clip. Without the Minecraft folder the clip's land is drawn with B937's stand-ins (`terrain/stand-ins.ts`, loaded only with the clip), which change only the bedrock, the ore veins and the underground water, none of which a look round from above shows; the card says nothing more. No new clip kind (a map that redraws while a slider moves is reserve B1048).
+
+**First paint first.** The card must add nothing eager. The showcase list and the gallery's flow clips are eager today, so a brief before the card (B1031) moves the clips' scripts (grounds, set-ups, steps, cameras, captions) into the showcase's lazy chunk and keeps only each card's index line eager (id, title, sentence, example, **Make this**, mod name); it must win at least 8 kB of first paint, with no visible change, before the card is added. If it cannot, the card waits and the orchestrator is told.
+
+### D22 World types not made by the flows open as designs (B935)
+
+A World Type in the project that the recogniser does not match byte for byte (hand-made, a flow's files edited since, or brought in from a data pack) shows on its banner **Open in the World designer (nearest)**. In a Web Worker, as the recogniser runs:
+
+1. **Read what can be read**: the land by its noise settings (vanilla's overworld settings and its large biomes and amplified forms by id: **Minecraft's land, reshaped** with that family; the overworld preset: **Like Minecraft**; settings of the project's own: **MCSuperMods land**), the sea level, the height from its dimension type, the biome source (`fixed`: one biome; `multi_noise` points: a mix whose shares are each biome's share of the old world's coarse biome map on the engine; vanilla's preset: Like Minecraft).
+2. **Pick the nearest preset**: of Blank, the five Make a world presets and Like Minecraft, each with what step 1 read laid over it, the one whose map is most like the old world's: the share of a coarse grid (the D14 coarse pass, three seeds) with the same biome and a surface within 4 blocks.
+3. **Show it before acting**: a card with the old world's map and the design's side by side (the live view; `CompareView`'s compare slot), "About N % of the map stays the same", what changes in plain words, and the elements the design replaces. **Open as a design** replaces those elements with one design as one undo step (core `commands.collapseIntoWorldDesign`, with the card's consent in place of `planFlowWorld`'s equal-bytes check); **Keep my files** changes nothing. Below 50 % the card says first "This will look quite different."
+
+Not offered, with a sentence on the banner: a flat or debug generator (no land of the designer's makes them), and a World Type whose Nether or End is not vanilla's by id (the nearest design would lose it). Without the Minecraft folder a world on vanilla's settings cannot be drawn: the nearest preset is picked from step 1 alone and the card says so.
+
+### D23 Facts: plugin API 1.40.0
+
+`WorldDesignerFacts` gains, every member `@experimental`: `nether?` (the Nether's noise settings and dimension type ids; its five biomes with plain names; the quantile table of vanilla's Nether climate noises for **Minecraft's Nether, my own biomes** if S16 says the allocator holds over it; the Nether's configured carver ids), `end?` (whatever the spike's "go" offers name: the `end` noise settings id, the End biomes, the middle island's biome; absent if D17 offers nothing), and `minecraftLand.seaThresholds` (the continentalness where vanilla's overworld lays deep ocean, ocean and coast: B920 S2's -0.455, -0.19 and -0.11 on 26.3, read again on both targets by S29; today constants of `land-minecraft.ts`). A target without `nether` offers only Minecraft's Nether; without `end`, only Minecraft's End. Every id resolves in that target's vendored registries (the existing test, extended). Upgrade project target moves the new groups without a migration unless an id changes.
+
+### D24 The open findings folded in, and those left out
+
+Folded in:
+
+- **F3, the two weak controls**: wider ranges for **How tall are the mountains** and **How jagged**, to values the spike measures (S28) so each moves its measure by at least 10 % end to end without reaching the build limit or breaking a parity floor; old values keep their bytes (the flows' 4,689 answers and the examples unchanged).
+- **F8, two map workers**: while a design is open, the preview panel's map is served by the designer's own worker, so one worker samples (B1039).
+- **F10**: `WORLD_DESIGN_PROBLEM_CODES` exported from `@msm/plugin-worldgen`'s index, with the new codes of D16 and D17.
+- **Minecraft's land's sea thresholds as target facts** (D23).
+
+Left out, with reasons:
+
+- **The shore aquifer and beach border shortfalls** (`BELOW_FLOOR`, ADR 0119 WL18): their cause is not found, they need their own root-cause work on the engine's aquifer, and carvers (D19) change the same readings; B1041 re-measures them after carving and they stay a follow-up (reserve B1047).
+- **F9, the designer's first open** (up to 3.3 s under `xvfb-run`): the lazy chunk loading, by design; not a defect.
+- **F4's in-game sky checks** and every other in-game check: the user's, carried into part 2's list.
+- **B932**: the user's own word (above).
+
+### D25 Live views (the "Everything visible live" rule)
+
+| What part 2 adds | Its live view |
+|---|---|
+| The Nether and The End groups of a design | The designer's map on **The Nether** or **The End**, redrawing while a control is dragged (D18); the preview panel's map with the same three choices; Try it's My world generation and **Walk in it** there |
+| Carvers | The Side cut, the full Height pass and Try it's ground (D20); a land kind's carvers switch; the carver kind's own Side cut |
+| A world type opened at the nearest preset | The card's two maps side by side (D22) |
+| The Showcase card | The clip itself (D21) |
+
+`docs/LIVE-VIEW-AUDIT.md`: `msm:world_design`'s row gains the Nether and the End; `minecraft:worldgen/carver` moves from "a line" to a drawn view; the count stays 130 kinds.
+
+### D26 Tests and parity
+
+- `fixtures/world-designer-parity/` gains the spike's Nether and End designs (a group of their own: each MCSuperMods Nether control at both ends, a Nether biome mix and one biome, each End "go") and, for every terrain design, the game's carved cells; `WorldDesignerParityTest` generates a World Type's Nether and End stems through the `WorldgenLevels` seam (S23) on both targets. `fixtures/worldgen-parity/` records carved cells too, so the engine's carvers are scored on vanilla's own biomes.
+- Vitest gates as D13 for the Nether designs on 26.3 (reported on 26.4); the End as WL16 says (reported); carvers as D19 decides; each Nether control's direction on the game on both targets.
+- A golden over every flow answer stays unchanged (`app/test/world-flows-design.test.ts`); designs written before part 2 lower to the same bytes (no `nether` or `end` field means Minecraft's).
+- CI: the parity step's time is measured and its `timeout-minutes` set from it (B928 measured 2.6 and 5.1 minutes); the cloud run is recorded in the fixture's README.
+- The in-game checks of the plan's section 7.
+
+### D27 Budgets
+
+- **First paint:** B1031 must lower it by at least 8 kB. The figure after B1031 is the batch's ceiling: no later brief may add more than 500 bytes, and the batch ends at or below the figure B1031 measured plus 1,000 bytes, never above the stop line. Every new screen part, worker code and the stand-ins stay lazy; plugin words (validator messages, search words) are measured, since they sit in first-paint plugin chunks.
+- **Renderer:** at most 0.3 MB more for the batch (the carvers in the terrain worker included); stop at 20.8 MB.
+- **`app.asar`:** at most 0.25 MB more.
+- **Drag and maps:** D14 holds on every dimension: the coarse map within 250 ms of the throttle and the full biome map within 2 s of release on **MCSuperMods Nether**; the Side cut with carvers within 1.5 times today's; Try it's ground with carvers within 1.3 times today's (the spike measures today's, S27).
+- **The AI prompt:** part 2's lines go in the worlds topic paid for by trims, or a raise line in ADR 0125 D7.
+
+### Limits (part 2)
+
+- L11 The Nether's biomes are vanilla's five, with their own features and structures; there are no Nether land kinds of my own (reserve B1046). The End's biomes are vanilla's.
+- L12 The End offers only what the spike proves keeps the dragon fight; the middle island, its pillars and the exit portal are always Minecraft's.
+- L13 Carvers are drawn exact or about right as S25 decides; the coarse pass never carves; Try it carves only its window.
+- L14 A world type the flows did not make opens at the nearest preset, not exactly; the card shows what changes. Flat and debug world types, and those with a Nether or End of their own, are not offered.
+- L15 The Showcase card's land without the Minecraft folder uses B937's stand-ins (bedrock, ore veins and underground water approximate, unseen from above).
+- L16 **Minecraft's Nether, my own biomes** and every End choice need the Minecraft folder to preview.
+
+### Risks (part 2)
+
+- **Portals and the dragon fight.** A Nether or End of the design's own could break portal linking or the dragon fight. Mitigation: the spike checks both on both targets before anything is offered (S13, S14, S18), the parity GameTest re-checks what it can, and the user checks a round trip and a dragon fight in game.
+- **Carvers that cannot be matched by observation.** Mitigation: D19's two outcomes, decided by S25; "about right" with a label is acceptable, silence is not.
+- **First paint** has 2,593 bytes left. Mitigation: B1031 wins room first (D27); a brief that would cross its ceiling stops and reports.
+- **Renderer size** (0.5 MB to its stop line) and **the AI prompt** (236 characters). Mitigation: D27.
+- **Parity time on CI** grows with the Nether and End designs and the carved cells. Mitigation: measured in B1041; fewer seeds for the Nether group if the step passes 25 minutes.
+- **26.4 moves on.** Facts per target, as before.
+
+### Vetoable defaults (part 2)
+
+Work goes ahead on the user's standing word; these are put to the user at the close:
+
+1. The Nether's three choices, with **Minecraft's Nether** the default; its biomes vanilla's, no Nether land kinds of my own (D16, L11).
+2. The End offers only what the spike proves safe for the dragon fight; otherwise it stays Minecraft's in part 2 (D17, L12).
+3. Leaving out the Nether or the End is not offered (D17).
+4. Carvers are drawn by default, with a **Carved caves** switch; "about right" with a label if they cannot be exact (D19, D20).
+5. The Showcase card is a look round Four Climes, and **Make this** opens the World designer flow at Blank (D21); no map-clip kind (reserve B1048).
+6. A world type not made by the flows opens at the nearest preset after a card with both maps and the share kept, replacing its elements as one undo step; not offered for flat, debug or own-Nether or own-End world types (D22).
+7. The wider ranges of **How tall are the mountains** and **How jagged** (D24).
+8. One map worker while a design is open: the designer's serves the preview panel (D24).
+
 ## Status
+
+**Part 2 proposed** (2026-12-07, the orchestrator): decisions D16 to D27, limits L11 to L16 and the part 2 risks and vetoable defaults above, with `docs/PLAN-world-designer-2.md` (briefs B1030 to B1044, reserves B1045 to B1049); the spike B1030 amends them before wave V1. D1 to D15 and the close below stand.
 
 **Accepted with findings** (B930, 2026-12-06, the orchestrator). Proposed the same day on the user's request and choice "sliders and a live map"; amended from the spike B920; amended at the close in D2 (no cell cache) and D3 (the seven Minecraft ids). Briefs B920 to B929 and the reserve B936 ran, and after the close the reserves B937 and B938 (D3's stand-ins); reserves B931 to B935 and B939 did not.
 

@@ -16449,3 +16449,19 @@ Next: none.
 **Next:** the bow and crossbow tests of `MsmHeldItemsGameTest` fail every time when the class runs alone (`-Dfabric-api.gametest.filter=msm_runtime_gametest:msm_held_items_game_test_*`, both versions) and pass in the full run: they lean on something an earlier batch leaves; worth a look. The guide's held items section could say that on 26.4 a worn-out item can drop nothing.
 
 - Orchestrator (same day): the `MobHeldItems` javadoc change is copied into the eject, so `sync-runtime-sources` was rerun and the sample client eject hash re-pinned (CI run 47806000145 failed on `sync-runtime-sources.test.ts` without it). After any edit under `engine-mod/src/main`, run `node tools/sync-runtime-sources/index.ts --check`.
+
+## 2026-12-07 — orchestrator — World designer part 2 planned (ADR 0139 Part 2, PLAN-world-designer-2.md)
+
+**What**
+- `docs/PLAN-world-designer-2.md`: briefs B1030 to B1044 in waves V0 to V6, reserves B1045 to B1049, owner files, in-game checks. It carries ADR 0139's reserves B931 (the Nether and the End), B933 (a Showcase card), B934 (carvers on the map) and B935 (world types the flows did not make, opened at the nearest preset), which the user accepted by the standing word "do all the recommended".
+- ADR 0139: a section "Part 2 (proposed)" with D16 to D27, limits L11 to L16, risks and eight vetoable defaults; the status and opening lines say so. DESIGN section 22 points to it; ROADMAP has the section "World designer part 2" with unticked lines; HANDOFF "Next" has its line.
+
+**Decisions**
+- A spike first (B1030, Gradle): S13 to S23 on a design's Nether and End (portal linking, the dragon fight, which controls move the real Nether, the Nether biome allocator), S24 to S27 on carvers (ground truth on both targets, whether a carver written from the data and observation can be exact, cost), S28 and S29 for the folded findings.
+- The Nether: Minecraft's (default), Minecraft's with my own biomes, or MCSuperMods Nether; the key and type `minecraft:the_nether` kept. The End: only what the spike proves safe for the dragon fight.
+- Carvers: an option of the engine's requests, off inside `@msm/terrain` so today's parity gates hold, on in the app; exact or "about right" by S25.
+- The Showcase card waits for B1031, which must win at least 8 kB of first paint (2,593 bytes left today) by moving the clips' scripts into the lazy chunk.
+- Folded findings: F3 (wider ranges), F8 (one map worker), F10 (codes exported), the sea thresholds as facts. Left out: the shore shortfalls (reserve B1047), F9 (by design), B932 (the user's word).
+
+**Next**
+- Start wave V0: B1030, B1031, B1038. Fold B1030's report into ADR 0139 Part 2 and the plan before V1.
