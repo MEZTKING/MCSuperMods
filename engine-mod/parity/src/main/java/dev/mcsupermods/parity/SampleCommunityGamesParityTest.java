@@ -503,6 +503,34 @@ public final class SampleCommunityGamesParityTest {
         });
     }
 
+    /**
+     * A step that waits until {@code game}'s lobby board is on the sidebar. The board is the lobby's, not a round's: the
+     * game's {@code second} shows it once, at the first second after the data pack loaded (20 of the game's ticks), and
+     * no round hands it back. A test that reads the world's shape before the round ({@link #stepsHandingBack}) waits for it
+     * in its first step, or on a server whose first test reaches its first joins within 20 ticks of the load (CI, where
+     * the batch's first tick can take seconds) it reads the sidebar empty and finds the board there after the round
+     * (Parkour's flake of the 1.5.25 run).
+     */
+    private static Step untilBoardShown(GameTestHelper helper, Game game) {
+        return within(helper, 40, game.path + "'s lobby board shown",
+                () -> Integer.valueOf(1).equals(game.holder(helper, "board_shown")));
+    }
+
+    /** A step that runs each of {@code parts} every tick until it is done, and is done when all of them are. */
+    private static Step allOf(Step... parts) {
+        boolean[] done = new boolean[parts.length];
+        return () -> {
+            boolean all = true;
+            for (int i = 0; i < parts.length; i++) {
+                if (!done[i]) {
+                    done[i] = parts[i].run();
+                }
+                all &= done[i];
+            }
+            return all;
+        };
+    }
+
     /** A step that waits until the game is in {@code state}. */
     private static Step untilState(GameTestHelper helper, Game game, int state, int ticks) {
         return within(helper, ticks, game.path + " in state " + state, () -> game.state(helper) == state);
@@ -1444,7 +1472,7 @@ public final class SampleCommunityGamesParityTest {
         String best = game.namespace + ".parkour.best";
         int[] first = {0};
         stepsHandingBack(helper, players, List.of(
-                untilJoined(helper, game, amy, ben),
+                allOf(untilJoined(helper, game, amy, ben), untilBoardShown(helper, game)),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
                 once(() -> {
@@ -1937,7 +1965,8 @@ public final class SampleCommunityGamesParityTest {
      * {@link #steps} with the world handed back checked (B891): the world's shape is read after {@code given}'s first
      * step (every player's first join, before any round), and once every step has run (the round over, or stopped) it
      * must be the same: a round of any of the games leaves the border, the turned game rules and the display slots as
-     * it found them. Most health is checked where a game changes it (Lifesteal).
+     * it found them. A game with a lobby board (Parkour) shows it at its first second, outside any round, so its first step
+     * also waits for the board ({@link #untilBoardShown}). Most health is checked where a game changes it (Lifesteal).
      */
     private static void stepsHandingBack(GameTestHelper helper, List<StandIn> players, List<Step> given) {
         WorldShape[] before = {null};

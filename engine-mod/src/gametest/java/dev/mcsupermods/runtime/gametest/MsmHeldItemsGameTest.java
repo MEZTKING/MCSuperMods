@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -97,10 +98,21 @@ public class MsmHeldItemsGameTest {
         helper.succeed();
     }
 
+    /**
+     * Chance 1 drops both hands' items and chance 0 none. Vanilla wears a dropped item that can wear out (a chance of 1
+     * or less, {@code Mob.dropCustomDeathLoot}): its damage is {@code max - nextInt(1 + nextInt(max - 3))}, which is the
+     * whole of it about one time in 40 for the iron sword and one in 50 for the shield. 26.3 drops such an item worn
+     * through, 26.4's {@code Entity.spawnAtLocation} drops nothing for a broken stack, so on 26.4 the sword or the shield
+     * was missing in about one run in 20 (B1006's flake: over 2000 seeded kills 54 swords and 45 shields, the same seeds
+     * on both versions, dropped worn through on 26.3 and not at all on 26.4). The test makes the two items unbreakable
+     * before the kill, so it checks the drop chance alone: vanilla's wear roll is not ours.
+     */
     @GameTest
     public void dropChanceOneDropsBothAndZeroDropsNone(GameTestHelper helper) {
         ServerPlayer[] player = {null};
         Mob holder = spawnFinalized(helper, "hi_holder", AT);
+        holder.getMainHandItem().set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+        holder.getOffhandItem().set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
         killByPlayer(helper, holder, player);
         helper.assertValueEqual(dropped(helper, holder, Items.IRON_SWORD).size(), 1, "dropped swords (chance 1)");
         helper.assertValueEqual(dropped(helper, holder, Items.SHIELD).size(), 1, "dropped shields (chance 1)");

@@ -24,7 +24,8 @@ import net.minecraft.world.item.ItemStack;
  * {@code MobDriver.finalizeSpawn} (a natural, egg, spawner or command spawn; never when a saved mob loads, which keeps
  * what it holds): each named item goes into vanilla's main-hand or off-hand equipment slot and both hands take the
  * component's {@code drop_chance} as vanilla's per-slot drop chance, so vanilla's death loot drops them (a chance of 1
- * always, 0 never). A mob with held items is right-handed (vanilla makes about one mob in twenty left-handed at spawn), so
+ * always, 0 never; vanilla wears an item that can wear out as it drops, and on 26.4, not 26.3, one worn all the way
+ * through, about one time in 40, drops nothing). A mob with held items is right-handed (vanilla makes about one mob in twenty left-handed at spawn), so
  * {@code hands.right} always shows the main-hand item, as the format says. {@code /item replace entity} keeps working.
  *
  * <p>Items are vanilla's item stack form ({@code id}, {@code count}, {@code components}) decoded with
