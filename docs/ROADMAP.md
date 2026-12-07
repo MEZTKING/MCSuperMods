@@ -1343,3 +1343,25 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
 - [x] B1014b The rest of the client eject (Opus, high; Gradle): screens, machine `slots`, `screen` and the recipe shapes, container `screen`, `slotRole`, held items, the GeckoLib aim pose, a variant's `scale` and `geometry`, emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`), and the HUD and keys in `ModScriptServices`, through B1014's `runtime-copies.ts`; the ejected `fixtures/sample-client` builds and passes its parity on 26.3.
 - Reserves: B1018 vehicles in the eject (only on the user's word), B1019 per-spawn options on project particle types.
+
+### UI polish (ADR 0143 Proposed, `docs/PLAN-ui-polish.md`, 2026-12-07; user 2026-12-07: "improve all the ui", with five screenshots of 1.5.25)
+
+One visual system for every screen: a page column snapped to whole cards, rows without sideways scrolling, a 12-pixel type floor and scale, WCAG 2.2 AA contrast with tokens derived from the theme colours, one card anatomy, a hero that plays the Featured clips, button sizes and badges, distinct card pictures (blocks as cubes), the Game and map Studio's picker on the same grid, Size of everything, visible focus and reduced motion; every brief measured by the same in-page checks and before and after screenshots. Starts with an audit of every main screen. Runs after World designer part 2 closes (B1044); B1050 and B1051 may run beside that close (B1051 merges after its release commit).
+
+- [ ] B1050 The audit: every main screen, screenshot and measured (wave U0; Opus, medium)
+- [ ] B1051 Size of everything (wave U0; Opus, medium)
+- [ ] The orchestrator folds the audit into ADR 0143 ("Audit findings") and the plan's U2 and U3 scopes
+- [ ] B1052 The type scale, tokens, contrast, buttons and focus (wave U1; Opus, medium)
+- [ ] B1053 Card pictures: distinct, blocks as cubes, the contact sheet (wave U1; Opus, medium)
+- [ ] B1054 The page column and the whole-card grid (wave U1; Opus, medium)
+- [ ] B1055 Home: the column, rows, cards and badges (wave U2; Opus, medium)
+- [ ] B1056 The Game and map Studio (wave U2; Opus, medium)
+- [ ] B1057 New project, Examples, the Creator and Add element (wave U2; Opus, medium)
+- [ ] B1058 Settings, dialogs, the Studios' shell and lists (wave U2; Opus, medium)
+- [ ] B1059 The hero's stage and the Learn row (wave U3, after B1055; Opus, medium)
+- [ ] B1060 The toolbar, the status bar, search and Try it's chrome (wave U3; Opus, medium)
+- [ ] B1061 The World designer, the Modpack Studio and the rest of the audit (wave U3; Opus, medium)
+- [ ] B1062 e2e sweep, guide, search words, README pictures, changelog lines (wave U4; Opus and Sonnet)
+- [ ] B1063 Close (wave U5; main session)
+- [ ] The user looks at ADR 0143's nine vetoable defaults and the plan's section 2 question
+- Reserves: B1064 the light look tuned, B1065 density for small windows, B1066 a theme gallery in Looks (user's word); B1067 to B1069 free.

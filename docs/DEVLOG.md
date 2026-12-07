@@ -16898,3 +16898,45 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 **Next**
 - The in-game check of Crimson Isles: fungi, huge fungi and soul fire should now grow (PLAN section 7, the fixture README's step 5).
 - `docs/guide/world-designer.md` still says a design's Nether and End are Minecraft's. That is B1043's guide. Wording for it is in B1047's report.
+
+## 2026-12-07 — orchestrator — UI polish: ADR 0143 and the plan
+
+**What**
+- The user asked "improve all the ui" with five screenshots of 1.5.25 on Windows (Home from the hero to More ideas, and the Game and map Studio's **Pick a game type**), taken at about 2,560 by 1,440 and 100 % scale.
+- Checked against the code at `c37aff6c`:
+  - Home's column is `max-w-[100rem]` (1,400 px, 55 % of that window); the Game and map Studio's grid makes twelve 196-pixel columns.
+  - Home's rails cut the sixth card behind a scrollbar on every row.
+  - Text is small: the 14-pixel root makes `text-xs` 10.5 px (1,762 uses) and the tags 10 px. The colour tokens pass AA (muted on panel 5.45:1, the accent button 7.56:1), but the border is 1.37:1.
+  - The hero is a flat drawn still; the Learn cards are line icons on gradients.
+  - Card pictures repeat (seven pairs listed in ADR 0143 C8).
+  - **Plays without mods** sits on 23 of 24 Catalogue cards.
+  - There is no zoom, and 26 class strings remove the outline.
+- New [ADR 0143](adr/0143-ui-polish.md) "UI polish" (Proposed), D1 to D15:
+  - the page column snapped to whole 242-pixel cards (2 to 10);
+  - whole-card rows with no sideways scrolling;
+  - a type scale of 12 to 28 px with a 12-pixel floor tested;
+  - AA targets, with tokens derived from the eight theme colours and four more theme pairs checked;
+  - one card anatomy, the kicker only where groups mix;
+  - the hero as a stage playing the Featured clips under ADR 0118's one-clip rule;
+  - button sizes 28, 32 and 40 and at most two badges on a picture;
+  - distinct card pictures (P1 to P6, blocks as cubes, a contact sheet and a test);
+  - the Game and map Studio's picker on the same grid;
+  - a 4-pixel rhythm;
+  - **Size of everything** with View > Bigger, Smaller and Normal size;
+  - focus, forced colours and reduced motion;
+  - the same in-page checks and before and after screenshots in every brief;
+  - an audit first.
+- New `docs/PLAN-ui-polish.md`: briefs B1050 to B1063 in waves U0 to U5, reserves B1064 to B1069, the owner of every shared file, and the exit criteria (the checks at zero, screenshots at 1,920 by 1,080 and 2,560 by 1,440 under xvfb with SwiftShader into `docs/reference/ui-polish/`, first paint at most +500 bytes a brief).
+- ROADMAP section "UI polish", DESIGN §8 "Visual system", HANDOFF "Next" item 0 and "Waiting on the user" item 45.
+
+**Decisions**
+- The card width stays 242 px, so drawn stills stay one still pixel per device pixel and More ideas' placing holds; the column snaps to whole cards instead of stretching them.
+- The type scale is set by redefining Tailwind's own size variables in `styles.css`, so every existing `text-xs` rises at once. The root stays 14 px.
+- New colours are derived in CSS from the eight theme tokens. The plugin API and `ThemeColours` do not change.
+- The audit B1050 and Size of everything B1051 may run beside World designer part 2's close, because they touch none of its files; B1051 merges after B1044's release commit. Everything else starts after B1044 and after the audit is folded into the ADR and the U2 and U3 scopes.
+- MSM never hand-draws card pictures: it chooses slots Blockloom draws. Better upstream item drawings (the user's coming training pictures) reach the cards through the stills' engine cache key.
+
+**Next**
+- Start B1050 and B1051.
+- Ask the user item 45: the nine vetoable defaults, and whether the display is at 100 % with Automatic as the default size.
+- After B1044, fold the audit and run U1.
