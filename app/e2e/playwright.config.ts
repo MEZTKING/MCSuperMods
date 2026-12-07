@@ -8,6 +8,8 @@ import { defineConfig } from 'playwright/test';
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
+  // The README's screenshots run only when asked for (`README_SHOTS`, see readme-shots.spec.ts).
+  testIgnore: process.env.README_SHOTS === undefined ? ['**/readme-shots.spec.ts'] : [],
   outputDir: 'output/test-results',
   // One Electron instance at a time: parallel launches from the same folder hung in B21.
   workers: 1,

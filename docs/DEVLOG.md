@@ -15869,3 +15869,20 @@ Next: none.
 
 **Next**
 - The markers could draw `dimension_origin` sets with deepslate's own placement now (HANDOFF's live world generation (g)); not in this brief.
+## 2026-12-06 — executor — README rewritten, screenshots
+
+**What**
+- `README.md` rewritten for a newcomer: a short intro, eight screenshots, What you can make (each part linked to its guide page), Download and install (Releases, SmartScreen), First steps, Supported Minecraft versions, Using Prism Launcher or the CurseForge app (kept short, the folder table kept), Known limitations (nine current ones, each checked against the guide), Run from source (the PowerShell steps as before), Documentation (with a short How it works), Development, Releasing (checked against `release.yml`: the tag or Run workflow, the CHANGELOG section, five assets, the 150 MB budget, Publish release), Contributing and Licence (the third-party notices as before, without ADR numbers). Gone: Pre-alpha, the phase history, Easy and Advanced, the old counts, the Roadmap and Comparison tables, the sample walkthroughs (now links to the fixtures' READMEs). Counts measured, not copied: 313 templates (`registeredTemplates`), 99 starters with 72 Creator flows and 309 examples (`@msm/plugin-library`), Blockloom 100 of 101 slots.
+- `docs/images/`: nine real screenshots (1440 by 900 at device scale 2, 2880 by 1800 PNGs, pngquant 65-90, 90 to 168 KB each): `home`, `creator` (Gear set, Sapphire), `world-designer` (Islands, the map), `game-types` (Pick a game type), `game-studio` (Two Beds), `draw` (eight drawings for "mossy cobblestone with cyan crystals"), `redstone-showroom`, `try-it` (the 2 by 2 piston door from the showroom), `mob-studio` (Ember Drake); all but `game-studio` are in the README. No Minecraft folder in the runs: every picture is MCSuperMods' own.
+- `app/e2e/readme-shots.spec.ts` takes them (one test per picture); `app/e2e/playwright.config.ts` ignores it unless `README_SHOTS` names the output folder, so the normal e2e run is unchanged.
+- The two links to the old `README.md#try-it` (`CONTRIBUTING.md`, `docs/guide/getting-started.md`) now point at `#run-from-source`. A small script checked every relative link and README anchor in the README, CONTRIBUTING and the guide pages that link into it (198 links, none broken).
+- Checked: `pnpm lint`, `pnpm typecheck`, `app/test/main/guide.test.ts`; the nine shots green under `xvfb-run`.
+
+**Decisions**
+- The Prism and CurseForge folder table and a short Known limitations stay in the README: no guide page has the table, and four guide pages link to both anchors.
+- Try it on a designed world is not pictured: without the Minecraft folder its view from the ground is mostly water and sky; the showroom's piston door on Try it's flat world is used instead.
+- The right-hand dock cannot be closed while a mod is open, so the shots keep it.
+
+**Next**
+- Retake the shots after a big look change: `pnpm --filter @msm/app build`, then `cd app && README_SHOTS="$PWD/../docs/images" xvfb-run -a pnpm exec playwright test -c e2e/playwright.config.ts readme-shots`, then pngquant.
+- `docs/guide/getting-started.md` line 19 still says starters come "with the first release after 0.2.1" (stale words, outside this brief).

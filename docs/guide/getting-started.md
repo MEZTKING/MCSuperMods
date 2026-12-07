@@ -16,7 +16,7 @@ MCSuperMods updates itself. A few seconds after start-up, and then every six hou
 
 **New mod…**, **Start from a ready-made mod…**, **Open a mod…** and the Examples gallery's **Open as new project…** open their folder picker where you last chose a project folder.
 
-Starters and the Examples gallery come with the first release after 0.2.1. To run the very latest code instead, see [Try it](https://github.com/MEZTKING/MCSuperMods/blob/main/README.md#try-it) in the README.
+Starters and the Examples gallery come with the first release after 0.2.1. To run the very latest code instead, see [Run from source](https://github.com/MEZTKING/MCSuperMods/blob/main/README.md#run-from-source) in the README.
 
 ## 2. First launch: tell MCSuperMods where Minecraft is
 

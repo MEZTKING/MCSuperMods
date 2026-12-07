@@ -4,7 +4,7 @@ Thank you for helping. MCSuperMods is a desktop mod maker for Minecraft Java; th
 
 ## Running from source
 
-Follow [Try it](README.md#try-it) in the README: Git, Node.js 24 or newer and pnpm 12, then `pnpm install` and `pnpm dev`. The runtime mod in `engine-mod/` needs JDK 25 (`cd engine-mod && ./gradlew build`).
+Follow [Run from source](README.md#run-from-source) in the README: Git, Node.js 24 or newer and pnpm 12, then `pnpm install` and `pnpm dev`. The runtime mod in `engine-mod/` needs JDK 25 (`cd engine-mod && ./gradlew build`).
 
 The commands you will use most:
 
