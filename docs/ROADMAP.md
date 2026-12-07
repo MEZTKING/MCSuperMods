@@ -1279,7 +1279,7 @@ The Nether and the End in a design (three Nether choices; the End as an End of m
 - [x] B1035 The designer: the Nether and the End, the map's dimension (wave V3; Opus, high)
 - [ ] B1041 Parity on the game: the Nether and the End, carved cells, the new ranges (wave V3; Opus, high; Gradle)
 - [x] B1042 Library: a world example with its own Nether (wave V3; Opus, medium)
-- [ ] B1039 One map worker while a design is open (wave V4; Opus, medium)
+- [x] B1039 One map worker while a design is open (wave V4; Opus, medium)
 - [ ] B1043 e2e, guide, search, AI helper lines, audit and changelog lines (wave V5; Opus and Sonnet)
 - [ ] B1044 Close (wave V6; main session)
 - Reserves: B1045 the cause of the own End's outer biome layout on 26.4 (user's word), B1046 Nether land kinds of my own (user's word), B1047 the shore aquifer and beach border shortfalls, B1048 a map clip for the Showcase (user's word); B1049 free. B932 stays ADR 0139's reserve, only on the user's own word.
