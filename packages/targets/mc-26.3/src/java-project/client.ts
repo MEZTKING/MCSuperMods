@@ -61,6 +61,7 @@ export function generateClient(
     particles.length > 0 ? 'the msm/<namespace>/particle/*.json definitions' : undefined,
     fluids ? 'the msm/<namespace>/fluid/*.json definitions' : undefined,
     boats ? 'the msm:boat components' : undefined,
+    context.clientInit.length > 0 ? 'the client features of the definitions' : undefined,
   ]);
   const file = new JavaFile(clientPackage, source);
   const initializer = file.use('net.fabricmc.api.ClientModInitializer');
@@ -126,9 +127,14 @@ export function generateClient(
     if (body.length > 0) body.push('');
     body.push(...particleProviderLines(context, file, particles));
   }
+  // The client batch (ADR 0142, B1014): the runtime's client classes copied under msm/.
+  for (const lines of context.clientInit) {
+    if (body.length > 0) body.push('');
+    body.push(...lines(file));
+  }
   const renders = entities.length > 0 || throwables || boats;
   const lines = [
-    `/** Client entrypoint: ${joined([throwables ? "vanilla's thrown item renderer" : undefined, entities.length > 0 ? 'a GeckoLib renderer per entity type' : undefined, leafTints.length > 0 ? 'leaf tints' : undefined, particles.length > 0 ? 'a particle provider per particle type' : undefined, boats ? "vanilla's boat renderers" : undefined])}. */`,
+    `/** Client entrypoint: ${joined([throwables ? "vanilla's thrown item renderer" : undefined, entities.length > 0 ? 'a GeckoLib renderer per entity type' : undefined, leafTints.length > 0 ? 'leaf tints' : undefined, particles.length > 0 ? 'a particle provider per particle type' : undefined, boats ? "vanilla's boat renderers" : undefined, context.clientInit.length > 0 ? "the client features copied from MCSuperMods' runtime" : undefined])}. */`,
     `public final class ${name} implements ${initializer} {`,
     ...(renders
       ? [

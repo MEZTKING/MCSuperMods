@@ -24,6 +24,7 @@ import {
   type UseParts,
 } from './containers';
 import { classPath, type GenerationContext, packageOf } from './context';
+import { copyDisplayServer } from './displays';
 import { identifierExpression, indent, JavaFile, javaFloat, javaInt } from './java';
 import type { Reader } from './read';
 import {
@@ -301,7 +302,10 @@ export function writeMachineFiles(context: GenerationContext): void {
     context.files.push({ path: classPath(context, 'recipe', name), contents });
   };
   block('MachineSpec', machineSpecJava(blockPackage));
-  block('MachineBlockEntity', machineBlockEntityJava(blockPackage, recipePackage));
+  block(
+    'MachineBlockEntity',
+    machineBlockEntityJava(blockPackage, recipePackage, copyDisplayServer(context)),
+  );
   block('MachineData', machineDataJava(blockPackage));
   block('MachineLayout', machineLayoutJava(blockPackage));
   block('MachineFurnaceMenu', machineFurnaceMenuJava(blockPackage));

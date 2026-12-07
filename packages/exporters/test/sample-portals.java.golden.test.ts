@@ -120,7 +120,13 @@ describe.each(
     expect(
       paths.filter((path) => path.startsWith(`${PKG}/block/`) && path.includes('Portal')).sort(),
     ).toEqual(PORTALS.map((name) => `${PKG}/block/${name}Block.java`));
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    // No definition folder; the runtime's code copied under the package's msm/ is the eject's own (B1014).
+    expect(
+      paths.some(
+        (path) =>
+          path.startsWith('msm/') || (path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),
+      ),
+    ).toBe(false);
     // A portal has no item model (no item unless `item` is written).
     expect(paths.some((path) => /\/items\/\w+_portal\.json$/.test(path))).toBe(false);
 

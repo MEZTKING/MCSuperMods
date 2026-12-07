@@ -5,6 +5,7 @@
  */
 
 import type { GeneratedFile, JavaProjectInput } from '@msm/plugin-api';
+import type { JavaFile } from './java';
 import type { EjectedScript } from './scripts';
 
 /** The generation of one ejected project. */
@@ -68,6 +69,13 @@ export interface GenerationContext {
    * package (`MobHabits`, `HabitGoal`, the habit goals, `PhaseChargeGoal`, `HoverMoveControl`, `DryBucketItem`).
    */
   readonly mobShared: Set<string>;
+  /**
+   * Lines of the client entrypoint's `onInitializeClient` from the client batch's features (B1014),
+   * in the order the runtime's `MsmRuntimeClient` inits them; any makes the client entrypoint.
+   */
+  readonly clientInit: ((file: JavaFile) => string[])[];
+  /** Simple names of the client-only Mixins (`<mod id>.client.mixins.json`, B1014). */
+  readonly clientMixins: string[];
 }
 
 /** The file path of a class in a sub-package (`''` for the mod package itself). */

@@ -24,6 +24,7 @@ import {
   noteActions,
   readEvents,
 } from './actions';
+import { type FluidFog, readFluidFog, writeFluidFogs } from './client-batch';
 import { classPath, type GenerationContext, packageOf } from './context';
 import { identifierExpression, indent, JavaFile, javaFloat, javaInt, javaString } from './java';
 import { className, constantName, NameTable, splitId } from './names';
@@ -86,6 +87,7 @@ export function generateFluids(
     'FluidCauldrons',
   );
   const entries: FluidEntry[] = [];
+  const fogs: FluidFog[] = [];
   let mixes = false;
   for (const fluid of fluids) {
     const reader = readDefinition(fluid);
@@ -102,6 +104,7 @@ export function generateFluids(
         'mixing',
         'cauldron',
         'bottle',
+        'fog',
       ],
       'top-level key',
     );
@@ -132,6 +135,9 @@ export function generateFluids(
     const tint = reader.has('tint') ? ranged(reader, 'tint', 0, 0, 0xffffff) : -1;
     const resistance = reader.number('explosion_resistance', 100);
     if (resistance < 0) reader.fail('explosion_resistance must be at least 0');
+    // A fog of its own (ADR 0142 D5): drawn by the copied client Mixin (client-batch.ts).
+    const fog = readFluidFog(reader, fluid.id);
+    if (fog !== undefined) fogs.push(fog);
     const events = readEvents(reader, 'step_block', true);
     const insideEvent = reader.optionalString('on_entity_inside');
     const inside = insideEvent === undefined ? undefined : eventMethod(reader, events, insideEvent);
@@ -260,6 +266,7 @@ export function generateFluids(
     path: classPath(context, 'client.fluid', 'FluidRenderers'),
     contents: fluidRenderersJava(packageOf(context, 'client.fluid'), fluidPackage, modId),
   });
+  writeFluidFogs(context, fogs);
   const after: string[] = [];
   if (mixes) after.push('fluid.FluidMixing');
   if (entries.some((entry) => entry.hasCompanions)) after.push('fluid.FluidCauldrons');

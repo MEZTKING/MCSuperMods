@@ -13,6 +13,7 @@
  */
 
 import { classPath, type GenerationContext, packageOf } from './context';
+import { copyDisplayServer } from './displays';
 import { identifierExpression, indent, JavaFile, javaInt, javaString } from './java';
 import type { Reader } from './read';
 import {
@@ -519,7 +520,7 @@ export function writeContainerFiles(context: GenerationContext): void {
     context.files.push({ path: classPath(context, 'block', name), contents });
   };
   add('ContainerSpec', containerSpecJava(blockPackage));
-  add('StorageBlockEntity', storageBlockEntityJava(blockPackage));
+  add('StorageBlockEntity', storageBlockEntityJava(blockPackage, copyDisplayServer(context)));
   add('ContainerMenus', containerMenusJava(blockPackage));
   add('ContainerOpeners', containerOpenersJava(blockPackage));
   add('HolderInteraction', holderInteractionJava(blockPackage));

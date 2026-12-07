@@ -3,11 +3,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  CLIENT_SEAMS,
+  CLIENT_SOURCES,
   generateModules,
   OUTPUTS,
   propertyOf,
   RUNTIME_JAVA,
   SCRIPT_MIXINS,
+  SEAMS_26_3,
   staleModules,
   templateLiteral,
 } from './index.ts';
@@ -65,12 +68,18 @@ describe('sync-runtime-sources', () => {
       );
       write(base, 'engine-mod/gradle.properties', 'mod_version=9.8.7\nrhino_version=1.9.2\n');
       write(base, 'LICENSE', 'MIT License\n');
+      for (const name of CLIENT_SOURCES)
+        write(base, `${RUNTIME_JAVA}/${name}`, `package c;\nclass C {}\n`);
+      for (const name of CLIENT_SEAMS)
+        write(base, `${SEAMS_26_3}/${name}`, `package s;\nclass S {}\n`);
       return base;
     };
 
     it('writes the sources sorted, the versions and the licence', () => {
       root = tree();
-      const [sources, facts] = generateModules(root);
+      const [sources, facts, client] = generateModules(root);
+      expect(client?.path).toBe(OUTPUTS.client);
+      expect(client?.text).toContain(`'${CLIENT_SEAMS[0]}': \`package s;`);
       expect(sources?.path).toBe(OUTPUTS.sources);
       expect(facts?.path).toBe(OUTPUTS.facts);
       const text = sources?.text ?? '';
@@ -80,7 +89,7 @@ describe('sync-runtime-sources', () => {
       expect(text).toContain(`\\${OPEN}a}\\\``);
       expect(facts?.text).toContain("export const RHINO_VERSION = '1.9.2';");
       expect(facts?.text).toContain('export const RUNTIME_LICENCE = `MIT License\n`;');
-      expect(staleModules(root)).toEqual([OUTPUTS.sources, OUTPUTS.facts]);
+      expect(staleModules(root)).toEqual([OUTPUTS.sources, OUTPUTS.facts, OUTPUTS.client]);
     });
 
     it('refuses a Mixin missing from the config', () => {

@@ -79,6 +79,15 @@ import {
 } from './containers';
 import { classPath, type GenerationContext, packageOf } from './context';
 import {
+  containerSlots,
+  type DisplayBlock,
+  type DisplaySpec,
+  MACHINE_SLOTS,
+  readDisplay,
+  wantsOwnDisplayEntity,
+  writeDisplayEntityClass,
+} from './displays';
+import {
   listedPlants,
   plant3Classes,
   plant3Companion,
@@ -114,6 +123,7 @@ import {
   portalSpecField,
   portalTravelMembers,
   writePortalFiles,
+  writePortalOverlays,
 } from './portals';
 import { blockItemId, checkFormat, type Reader, readDefinition } from './read';
 import {
@@ -198,6 +208,7 @@ const BLOCK_COMPONENTS = [
   'msm:strippable',
   'msm:container',
   'msm:machine',
+  'msm:display',
   'msm:ambient_particles',
   'msm:waterloggable',
   'msm:weathering',
@@ -268,6 +279,8 @@ interface BlockSpec {
   readonly container: ContainerInfo | undefined;
   /** `msm:machine` (ADR 0075 D11). */
   readonly machine: MachineInfo | undefined;
+  /** `msm:display` (ADR 0142 D4). */
+  readonly display: DisplaySpec | undefined;
   /** Method of a portal's `on_travel` event (ADR 0077 D6). */
   readonly onTravel: string | undefined;
   /** `msm:ambient_particles` (ADR 0080 D6). */
@@ -406,6 +419,12 @@ function readBlock(input: DefinitionInput): BlockSpec {
   };
   const containerComponent = components?.object('msm:container');
   const machineComponent = components?.object('msm:machine');
+  const displayComponent = components?.object('msm:display');
+  if (displayComponent !== undefined && !BLOCK_ENTITY_TYPES.includes(type.type)) {
+    components?.fail(
+      `msm:display is not allowed on type '${type.type}' (only ${BLOCK_ENTITY_TYPES.join(', ')})`,
+    );
+  }
   if (
     (containerComponent !== undefined || machineComponent !== undefined) &&
     !BLOCK_ENTITY_TYPES.includes(type.type)
@@ -524,6 +543,7 @@ function readBlock(input: DefinitionInput): BlockSpec {
             cooldown: insideCooldown,
           },
     container,
+    display: readDisplay(displayComponent),
     machine:
       machineComponent === undefined
         ? undefined
@@ -575,10 +595,20 @@ function needsClass(spec: BlockSpec): boolean {
     spec.onEntityInside !== undefined ||
     spec.container !== undefined ||
     spec.machine !== undefined ||
+    ownDisplay(spec) ||
     spec.ambient !== undefined ||
     spec.waterlogged ||
     spec.weathering !== undefined ||
     spec.onEat !== undefined
+  );
+}
+
+/** Whether the block gets a display block entity of its own (a display model alone, ADR 0142 D4). */
+function ownDisplay(spec: BlockSpec): boolean {
+  return (
+    spec.container === undefined &&
+    spec.machine === undefined &&
+    wantsOwnDisplayEntity(spec.display, spec.weathering !== undefined)
   );
 }
 
@@ -735,6 +765,8 @@ export interface GeneratedBlocks {
   readonly blockEntities: readonly BlockEntityEntry[];
   /** Machines in registration order, for `ModRecipes` (ADR 0075 D11). */
   readonly machines: readonly RecipeEntry[];
+  /** Blocks with `msm:display`, in registration order, for `ModDisplays` (ADR 0142 D4). */
+  readonly displays: readonly DisplayBlock[];
 }
 
 /**
@@ -752,6 +784,7 @@ export function generateBlocks(
   checkRecipeTypes(specs.flatMap((spec) => (spec.machine === undefined ? [] : [spec.machine])));
   const blockEntities: BlockEntityEntry[] = [];
   const machines: RecipeEntry[] = [];
+  const displays: DisplayBlock[] = [];
   const fields = new NameTable();
   const fieldOf = new Map<string, string>();
   const file = new JavaFile(
@@ -803,7 +836,8 @@ export function generateBlocks(
     let args: string[] = [];
     if (needsClass(spec)) {
       // A container or machine block's block entity class is its class name plus Entity (ADR 0074 D9).
-      const hasEntity = spec.container !== undefined || spec.machine !== undefined;
+      const hasEntity =
+        spec.container !== undefined || spec.machine !== undefined || ownDisplay(spec);
       // A class named as a vanilla block class (a block "chain") would hide it in its own imports.
       const plain = className(path, 'Block');
       const name = classNames.take(
@@ -822,6 +856,7 @@ export function generateBlocks(
         writeMachineEntityClass(context, `${name}Entity`, field, spec.machine);
         machines.push({ id: spec.input.id, field });
       }
+      if (ownDisplay(spec)) writeDisplayEntityClass(context, spec.input.id, `${name}Entity`, field);
       if (hasEntity)
         blockEntities.push({ blockId: spec.input.id, field, entityClass: `${name}Entity` });
     } else {
@@ -1128,6 +1163,8 @@ export function generateBlocks(
     file.use(`${packageOf(context, 'block')}.PlayerStores`);
   }
   if (specs.some((spec) => spec.type.portal !== undefined)) writePortalFiles(context);
+  if (specs.some((spec) => spec.type.portal?.ownOverlay !== undefined))
+    writePortalOverlays(context);
   if (machines.length > 0) writeMachineFiles(context);
   if (blockEntities.length > 0) writeBlockEventsFile(context);
   const strips = specs.some(
@@ -1355,7 +1392,32 @@ export function generateBlocks(
     '}',
   ];
   context.files.push({ path: classPath(context, '', 'ModBlocks'), contents: file.render(lines) });
-  return { className: 'ModBlocks', leafTints, blockEntities, machines };
+  for (const spec of specs) {
+    if (spec.display === undefined) continue;
+    const field = fieldOf.get(spec.input.id) as string;
+    const { container, machine } = spec;
+    displays.push({
+      blockId: spec.input.id,
+      field,
+      display: spec.display,
+      slots:
+        container !== undefined
+          ? container.perPlayer
+            ? 0
+            : containerSlots(container)
+          : machine !== undefined
+            ? MACHINE_SLOTS
+            : undefined,
+      perPlayer: container?.perPlayer === true,
+      shows:
+        container?.doubleChest === true
+          ? 'nothing-double-chest'
+          : container === undefined && machine === undefined && spec.weathering !== undefined
+            ? 'nothing-weathering'
+            : 'yes',
+    });
+  }
+  return { className: 'ModBlocks', leafTints, blockEntities, machines, displays };
 }
 
 /** The `Properties` calls of `MsmBlock.shapeProperties` (ADR 0059 D3). */
@@ -1802,6 +1864,13 @@ function writeBlockClass(
     entity = {
       interfaces: fired.length > 0 ? ['BlockEvents'] : [],
       members: [...newBlockEntityMembers(file, `${name}Entity`), ...fireEventMembers(file, fired)],
+    };
+    members.push(...entity.members);
+  } else if (ownDisplay(spec)) {
+    // A display model alone (ADR 0142 D4): a plain block entity the client draws the model for.
+    entity = {
+      interfaces: [file.use('net.minecraft.world.level.block.EntityBlock')],
+      members: newBlockEntityMembers(file, `${name}Entity`),
     };
     members.push(...entity.members);
   } else if (hasEntity) {

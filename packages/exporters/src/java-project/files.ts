@@ -30,7 +30,13 @@ export interface ProjectFacts {
    * its Mixins, B1013): the runtime version it comes from, the Rhino version to nest and the MIT
    * notice the copies carry.
    */
-  runtimeCode: { version: string; rhino: string; licence: string } | undefined;
+  /**
+   * Code copied from the runtime (ADR 0142 D10): `rhino` with the script engine (B1013), `client`
+   * with the client batch's classes (B1014).
+   */
+  runtimeCode:
+    | { version: string; rhino: string | undefined; licence: string; client: boolean }
+    | undefined;
   /** Whether the host supplied the Gradle wrapper. */
   wrapper: boolean;
 }
@@ -87,7 +93,7 @@ repositories {
     implementation(geckolib)
     include(geckolib)`;
   const rhino =
-    facts.runtimeCode === undefined
+    facts.runtimeCode?.rhino === undefined
       ? ''
       : `
     // Rhino, the JavaScript engine of the scripts (from Maven Central), nested in the built jar.
@@ -147,7 +153,8 @@ export function gradleProperties(facts: ProjectFacts): string {
       `geckolib_modrinth_version_id=${facts.geckolib.modrinthVersionId ?? facts.geckolib.version}`,
     );
   }
-  if (facts.runtimeCode !== undefined) lines.push(`rhino_version=${facts.runtimeCode.rhino}`);
+  if (facts.runtimeCode?.rhino !== undefined)
+    lines.push(`rhino_version=${facts.runtimeCode.rhino}`);
   lines.push(
     '',
     `mod_version=${propertyValue(facts.modVersion)}`,
@@ -238,20 +245,33 @@ export function readme(facts: ProjectFacts): string {
     `| \`src/main/java/${packagePath}/block/\`, \`item/\`, \`entity/\`, \`recipe/\` | Classes for content with behaviour (events, redstone, containers, machines, AI goals, animations) and the machine recipes |`,
     `| \`src/main/java/${packagePath}/Actions.java\` | The event actions (functions, particles, block states, items, sounds) |`,
     `| \`src/main/java/${packagePath}/client/\` | The client entrypoint and GeckoLib models (projects with entities) |`,
-    ...(facts.runtimeCode === undefined
+    ...(facts.runtimeCode?.rhino === undefined
       ? []
       : [
           `| \`src/main/java/${packagePath}/msm/\` | The script engine copied from the MCSuperMods runtime (\`scripting/\`, the Mixins of the script events in \`mixin/\`) and \`ModScriptServices.java\`, what the scripts reach in this mod |`,
           '| `src/main/resources/msm_scripts/` | The scripts, as the JavaScript the engine runs |',
           `| \`src/main/resources/${facts.modId}.mixins.json\` | The Mixins of the script events |`,
         ]),
+    ...(facts.runtimeCode?.client === true
+      ? [
+          `| \`src/main/java/${packagePath}/msm/client/\`, \`msm/registry/\`, \`msm/components/\` and the other \`msm/\` folders | Code copied from the MCSuperMods runtime for the client features the project uses: block displays, a fluid's own fog and a portal's own overlay |`,
+        ]
+      : []),
     '| `src/main/resources/fabric.mod.json` | Mod metadata |',
     '| `src/main/resources/assets/`, `data/` | Models, textures, language files, loot tables, functions and other pack files |',
     '| `msm.export.json` | Which MCSuperMods version and target produced this project |',
     '',
     'Files that did not exist for this project (for example `ModEntities.java` without entities) are not written.',
   );
-  if (facts.runtimeCode !== undefined) {
+  if (facts.runtimeCode?.client === true) {
+    sections.push(
+      '',
+      "## Code copied from MCSuperMods' runtime (MIT)",
+      '',
+      `The client features this project uses (and the server classes they share, such as the block displays' sync) are the MCSuperMods runtime's own classes (\`msm_runtime\` ${facts.runtimeCode.version}), copied into \`src/main/java/${packagePath}/msm/\` at their place in the runtime with their package names changed, the names of this project's own classes put in, and the runtime's id replaced by this mod's (\`${facts.modId}\`), so its payloads, menus and Mixin configs are its own. A copied class starts with a line saying so. They are MCSuperMods' code under the MIT licence (see \`LICENSE-NOTES.md\`).`,
+    );
+  }
+  if (facts.runtimeCode?.rhino !== undefined) {
     sections.push(
       '',
       '## Scripts',
@@ -301,7 +321,12 @@ export function licenceNotes(facts: ProjectFacts): string {
       `- GeckoLib ${facts.geckolib.version}: MIT licence (https://github.com/bernie-g/geckolib). Nested in the built jar.`,
     );
   }
-  if (facts.runtimeCode !== undefined) {
+  if (facts.runtimeCode?.client === true) {
+    lines.push(
+      `- The client classes in \`src/main/java/${facts.javaPackage.replaceAll('.', '/')}/msm/\` (all but \`scripting/\` and \`mixin/\`): copied from the MCSuperMods runtime (\`msm_runtime\` ${facts.runtimeCode.version}, https://github.com/MEZTKING/MCSuperMods) with their package names and this project's class names and mod id put in, under the MIT licence below, which must stay with them.`,
+    );
+  }
+  if (facts.runtimeCode?.rhino !== undefined) {
     lines.push(
       `- Rhino ${facts.runtimeCode.rhino}: Mozilla Public License 2.0 (https://github.com/mozilla/rhino). Nested in the built jar, unmodified; its source is at that address.`,
       `- The script engine in \`src/main/java/${facts.javaPackage.replaceAll('.', '/')}/msm/scripting/\` and the Mixins in \`msm/mixin/\`: copied from the MCSuperMods runtime (\`msm_runtime\` ${facts.runtimeCode.version}, https://github.com/MEZTKING/MCSuperMods) with only their package names changed, under the MIT licence below, which must stay with them.`,

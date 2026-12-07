@@ -64,7 +64,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** The entity {@code msm_test:gs_pony} (base animal), animated with GeckoLib. */
-public class GsPonyEntity extends TamableAnimal implements GeoEntity, PlayerRideableJumping {
+public class GsPonyEntity extends TamableAnimal implements GeoEntity, PlayerRideableJumping, VariantMob {
     private static final String OWNER = "msm_test:gs_pony";
 
     private static final Predicate<ItemStack> TAMING_FOOD = ofItems("minecraft:golden_carrot");
@@ -194,6 +194,17 @@ public class GsPonyEntity extends TamableAnimal implements GeoEntity, PlayerRide
     public void setVariant(int index) {
         getEntityData().set(DATA_VARIANT, index < 0 || index >= VARIANT_IDS.length ? 0 : index);
         variantChosen = true;
+    }
+
+    /** set_variant (ADR 0142 D12): the variant {@code id}, or one picked by weight over every variant when null. */
+    @Override
+    public boolean chooseVariant(String id) {
+        int index = id == null ? pickVariant(getRandom()) : java.util.Arrays.asList(VARIANT_IDS).indexOf(id);
+        if (index < 0) {
+            return false;
+        }
+        setVariant(index);
+        return true;
     }
 
     /** Sets the variant by id; an unknown id selects the first. */

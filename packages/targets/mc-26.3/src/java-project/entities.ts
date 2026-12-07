@@ -2258,6 +2258,10 @@ function writeEntityClass(
     interfaces.push(file.use('net.minecraft.world.item.trading.Merchant'), 'MobTrader.Trading');
   }
   if (spec.shoulder !== undefined) interfaces.push('MobShoulder.Pet');
+  if (spec.variants !== undefined) {
+    context.mobShared.add('VariantMob');
+    interfaces.push('VariantMob');
+  }
   mergeSaveAndSync(file, members, spec);
   const kind = { mob: '', animal: ' (base animal)', monster: ' (base monster)' }[spec.base];
   const lines = [
@@ -2609,6 +2613,19 @@ function variantMembers(file: JavaFile, variants: Variants): string[] {
     'public void setVariant(int index) {',
     '    getEntityData().set(DATA_VARIANT, index < 0 || index >= VARIANT_IDS.length ? 0 : index);',
     '    variantChosen = true;',
+    '}',
+    '',
+    '/** set_variant (ADR 0142 D12): the variant {@code id}, or one picked by weight over every variant when null. */',
+    '@Override',
+    'public boolean chooseVariant(String id) {',
+    variants.biome
+      ? '    int index = id == null ? pickVariant(null, getRandom()) : java.util.Arrays.asList(VARIANT_IDS).indexOf(id);'
+      : '    int index = id == null ? pickVariant(getRandom()) : java.util.Arrays.asList(VARIANT_IDS).indexOf(id);',
+    '    if (index < 0) {',
+    '        return false;',
+    '    }',
+    '    setVariant(index);',
+    '    return true;',
     '}',
     '',
     '/** Sets the variant by id; an unknown id selects the first. */',

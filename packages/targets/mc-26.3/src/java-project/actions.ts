@@ -38,6 +38,7 @@
  * @packageDocumentation
  */
 
+import { writeModelActions } from './client-batch';
 import type { GenerationContext } from './context';
 import {
   identifierExpression,
@@ -117,6 +118,8 @@ export const ACTION_TYPES = [
   'light_portal',
   'open_dialog',
   'run_script',
+  'set_variant',
+  'play_block_animation',
 ] as const;
 
 /** The default `play_animation` controller (the runtime's `TRIGGERED_CONTROLLER`). */
@@ -295,6 +298,7 @@ export function usesActions(events: Events): boolean {
  */
 export function noteActions(context: GenerationContext, file: JavaFile, events: Events): string {
   MOD_PACKAGES.set(file, context.input.javaPackage);
+  CONTEXTS.set(file, context);
   if (!usesActions(events)) return 'Actions';
   context.usesActions = true;
   if (events.appliesEffects) context.usesApplyEffect = true;
@@ -317,6 +321,9 @@ export function noteActions(context: GenerationContext, file: JavaFile, events: 
  * outside the `Actions` helper (`light_portal`).
  */
 const MOD_PACKAGES = new WeakMap<JavaFile, string>();
+
+/** The generation of each file whose events are written (for actions that write shared classes). */
+const CONTEXTS = new WeakMap<JavaFile, GenerationContext>();
 
 /** Every `play_animation` of the events as `[controller, animation]`, events in id order. */
 export function playAnimations(events: Events): [string, string][] {
@@ -577,6 +584,30 @@ function actionLines(
       // As the runtime's EventRunner.lightPortal: the event's block, else its base (both are base here).
       return [
         `${lighting}.byId(${identifierExpression(file, portal)}).ifPresent(portal -> ${lighting}.lightNear(level, portal, base));`,
+      ];
+    }
+    case 'set_variant': {
+      // ADR 0142 D12, as the runtime's EventRunner.setVariant: the event's entity.
+      action.onlyKeys(['type', 'variant'], 'set_variant field');
+      const variant = action.optionalString('variant');
+      if (variant === '') action.fail('variant must not be empty');
+      const context = CONTEXTS.get(file) ?? action.fail('set_variant: the events were not noted');
+      const helper = file.use(writeModelActions(context));
+      return [
+        `${helper}.setVariant(OWNER, entity, ${variant === undefined ? 'null' : javaString(variant)});`,
+      ];
+    }
+    case 'play_block_animation': {
+      // ADR 0142 D12, as the runtime's EventRunner.playBlockAnimation: the event's block (at: self).
+      action.onlyKeys(['type', 'animation', 'at'], 'play_block_animation field');
+      const animation = action.requiredString('animation');
+      if (animation === '') action.fail('animation must not be empty');
+      if (action.string('at', 'self') !== 'self') action.fail("at must be 'self'");
+      const context =
+        CONTEXTS.get(file) ?? action.fail('play_block_animation: the events were not noted');
+      const helper = file.use(writeModelActions(context));
+      return [
+        `${helper}.playBlockAnimation(OWNER, level, ${runScriptBlock(kind, events)}, ${javaString(animation)});`,
       ];
     }
     case 'run_script': {

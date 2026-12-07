@@ -2,6 +2,7 @@
 package msm_test.portal;
 
 import java.util.Optional;
+import msm_test.msm.components.ClientComponents;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -37,10 +38,17 @@ public record PortalSpec(IdOrTag frame, Optional<Identifier> frameBlockSetting, 
     /**
      * Travel: {@code scale} of the destination against {@code return_to} (empty: from the dimension types), the arrival,
      * the survival players' delay (empty: the gamerule), the cooldown after arrival (empty: vanilla's), whether only
-     * players travel, and whether the client shows vanilla's wobble and overlay.
+     * players travel, whether the client shows vanilla's wobble and overlay, and the portal's own overlay (ADR 0142 D9:
+     * an object {@code overlay}, drawn by {@code msm/client/portal/PortalClient}).
      */
     public record Travel(Optional<Double> scale, Arrival arrival, Optional<Integer> delayTicks, Optional<Integer> cooldownTicks,
-            boolean playersOnly, boolean overlay) {}
+            boolean playersOnly, boolean overlay, Optional<ClientComponents.PortalOverlay> ownOverlay) {
+        /** A travel setting without an overlay of its own. */
+        public Travel(Optional<Double> scale, Arrival arrival, Optional<Integer> delayTicks, Optional<Integer> cooldownTicks,
+                boolean playersOnly, boolean overlay) {
+            this(scale, arrival, delayTicks, cooldownTicks, playersOnly, overlay, Optional.empty());
+        }
+    }
 
     /** A sound setting: {@code off} for {@code false}; no {@code sound} means the default sound. */
     public record Sound(boolean off, Optional<Identifier> sound) {}

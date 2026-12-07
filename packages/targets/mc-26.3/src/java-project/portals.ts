@@ -25,7 +25,9 @@
 import type { DefinitionInput, JavaProjectInput } from '@msm/plugin-api';
 import { classPath, type GenerationContext, packageOf } from './context';
 import { identifierExpression, type JavaFile, javaInt } from './java';
+import { noteParticleSpecs } from './particles';
 import { type Reader, readDefinition } from './read';
+import { copyClientComponents, copyRuntime, writeRuntimeStandIn } from './runtime-copies';
 import { portalBlockJava, portalSpecJava } from './templates/portal-block-java';
 import { exitPortalsJava, portalFrameJava } from './templates/portal-frame-java';
 import { portalIndexAttachmentJava, portalIndexJava } from './templates/portal-index-java';
@@ -135,6 +137,8 @@ export interface PortalInfo {
   readonly cooldownTicks: number | undefined;
   readonly playersOnly: boolean;
   readonly overlay: boolean;
+  /** An object `overlay` (ADR 0142 D9): the portal's own picture or tint, sound and wobble. */
+  readonly ownOverlay: PortalOverlay | undefined;
   readonly ambient: PortalSound;
   readonly travelSound: PortalSound;
   readonly particleType: string | undefined;
@@ -144,6 +148,39 @@ export interface PortalInfo {
   readonly onTravel: string | undefined;
   /** Whether the definition has a `loot_table` (else the portal drops nothing: `noLootTable`). */
   readonly lootTable: boolean;
+}
+
+/** A portal's own overlay (`ClientComponents.PortalOverlay`). */
+export interface PortalOverlay {
+  readonly picture: string | undefined;
+  readonly tint: number | undefined;
+  readonly sound: string | undefined;
+  readonly wobble: boolean;
+}
+
+/** `travel.overlay`: a boolean, or the portal's own overlay object read with its closed Codec's rules. */
+function readOverlay(travel: Reader | undefined): { on: boolean; own: PortalOverlay | undefined } {
+  if (travel === undefined || !travel.has('overlay')) return { on: true, own: undefined };
+  const own = travel.value.overlay;
+  if (typeof own !== 'object' || own === null || Array.isArray(own)) {
+    return { on: travel.boolean('overlay', true), own: undefined };
+  }
+  const overlay = travel.object('overlay') as Reader;
+  overlay.onlyKeys(['picture', 'tint', 'sound', 'wobble'], 'overlay field');
+  const picture = overlay.optionalString('picture');
+  const sound = overlay.optionalString('sound');
+  const tint = overlay.has('tint') ? overlay.requiredInteger('tint') : undefined;
+  if (tint !== undefined && (tint < 0 || tint > 0xffffff))
+    overlay.fail('tint must be 0 to 16777215');
+  return {
+    on: true,
+    own: {
+      picture: picture === undefined ? undefined : id(overlay, 'picture', picture),
+      tint,
+      sound: sound === undefined ? undefined : id(overlay, 'sound', sound),
+      wobble: overlay.boolean('wobble', false),
+    },
+  };
 }
 
 /** Whether a block definition is a portal. */
@@ -257,6 +294,7 @@ export function readPortal(reader: Reader, components: Reader | undefined): Port
     );
   }
   const onTravel = reader.optionalString('on_travel');
+  const overlay = readOverlay(travel);
   return {
     frame,
     frameBlock,
@@ -268,7 +306,8 @@ export function readPortal(reader: Reader, components: Reader | undefined): Port
     delayTicks: travel === undefined ? undefined : ticks(travel, 'delay_ticks'),
     cooldownTicks: travel === undefined ? undefined : ticks(travel, 'cooldown_ticks'),
     playersOnly: travel?.boolean('players_only', false) ?? false,
-    overlay: travel?.boolean('overlay', true) ?? true,
+    overlay: overlay.on,
+    ownOverlay: overlay.own,
     ambient: sound(sounds, 'ambient'),
     travelSound: sound(sounds, 'travel'),
     particleType,
@@ -313,11 +352,29 @@ export function portalSpecField(
     `        ${optional(file, portal.igniter === undefined ? undefined : ref(portal.igniter))}, // igniter`,
     `        ${ident(portal.destination)}, ${ident(portal.returnTo)}, // destination, return_to`,
     `        new ${spec}.Travel(${optional(file, portal.scale === undefined ? undefined : javaDouble(portal.scale))}, ${spec}.Arrival.${portal.arrival.toUpperCase()}, ${maybeInt(portal.delayTicks)}, ${maybeInt(portal.cooldownTicks)},`,
-    `                ${portal.playersOnly}, ${portal.overlay}), // scale, arrival, delay_ticks, cooldown_ticks, players_only, overlay`,
+    ...(portal.ownOverlay === undefined
+      ? [
+          `                ${portal.playersOnly}, ${portal.overlay}), // scale, arrival, delay_ticks, cooldown_ticks, players_only, overlay`,
+        ]
+      : [
+          `                ${portal.playersOnly}, ${portal.overlay}, // scale, arrival, delay_ticks, cooldown_ticks, players_only, overlay`,
+          `                ${optional(file, overlayExpression(file, portal.ownOverlay, portalPackage))}), // its own overlay (ADR 0142 D9)`,
+        ]),
     `        new ${spec}.Sounds(${sound(portal.ambient)}, ${sound(portal.travelSound)}), // ambient, travel`,
     `        new ${spec}.Particles(${optional(file, portal.particleType === undefined ? undefined : ident(portal.particleType))}, ${maybeInt(portal.particleColor)}, ${javaInt(portal.particleCount)}), // type, color, count`,
     `        ${optional(file, portal.onTravel === undefined ? undefined : ident(portal.onTravel))}); // on_travel`,
   ];
+}
+
+/** `new ClientComponents.PortalOverlay(...)` of a portal's own overlay. */
+function overlayExpression(file: JavaFile, overlay: PortalOverlay, portalPackage: string): string {
+  const components = file.use(
+    `${portalPackage.slice(0, -'.portal'.length)}.msm.components.ClientComponents`,
+  );
+  const ident = (value: string | undefined): string =>
+    optional(file, value === undefined ? undefined : identifierExpression(file, value));
+  const tint = optional(file, overlay.tint === undefined ? undefined : javaInt(overlay.tint));
+  return `new ${components}.PortalOverlay(${ident(overlay.picture)}, ${tint}, ${ident(overlay.sound)}, ${overlay.wobble})`;
 }
 
 /**
@@ -361,14 +418,39 @@ export function writePortalFiles(context: GenerationContext): void {
   const add = (name: string, contents: string): void => {
     context.files.push({ path: classPath(context, 'portal', name), contents });
   };
-  add('PortalSpec', portalSpecJava(portalPackage));
+  // A portal's travel names its own overlay (ADR 0142 D9) in the copied ClientComponents.
+  const components = copyClientComponents(context, () => noteParticleSpecs(context));
+  add('PortalSpec', portalSpecJava(portalPackage, components));
   add('PortalBlock', portalBlockJava(portalPackage));
   add('PortalFrame', portalFrameJava(portalPackage));
   add('ExitPortals', exitPortalsJava(portalPackage));
   add('PortalIndex', portalIndexJava(portalPackage));
   add('PortalIndexAttachment', portalIndexAttachmentJava(portalPackage, modId));
   add('PortalLighting', portalLightingJava(portalPackage));
-  add('PortalTravel', portalTravelJava(portalPackage, modId));
+  add('PortalTravel', portalTravelJava(portalPackage, modId, components));
+}
+
+/**
+ * Portals with an overlay object (ADR 0142 D9 as amended after B1000 CS18, CS19): the copied
+ * `PortalClient` (the strength curve, the picture or tint over the HUD's camera overlays, the wobble
+ * and the entry sound) and its seam, inited at client start.
+ */
+export function writePortalOverlays(context: GenerationContext): void {
+  const pkg = context.input.javaPackage;
+  const runtime = 'dev.mcsupermods.runtime';
+  writeRuntimeStandIn(context);
+  copyRuntime(context, 'client/HudRegistration.java');
+  copyRuntime(context, 'client/portal/PortalCurve.java');
+  const client = copyRuntime(context, 'client/portal/PortalClient.java', {
+    classes: {
+      [`${runtime}.registry.portal.PortalTravel`]: `${pkg}.portal.PortalTravel`,
+      [`${runtime}.registry.types.MsmPortalBlock`]: `${pkg}.portal.PortalBlock`,
+    },
+  });
+  context.clientInit.push((file) => [
+    '// Portals with their own overlay (ADR 0142 D9): the picture or tint, the wobble and the entry sound.',
+    `${file.use(client)}.init();`,
+  ]);
 }
 
 /**

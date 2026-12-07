@@ -49,10 +49,12 @@
 import type { GeneratedFile, JavaProjectGenerator, JavaProjectInput } from '@msm/plugin-api';
 import { generateBlocks } from './blocks';
 import { generateClient } from './client';
+import { variantMobJava, writeClientMixinConfig } from './client-batch';
 import { generateCommands } from './commands';
 import { BLOCK_ENTITY_CLASS_NAMES, generateBlockEntities } from './containers';
 import { classPath, type GenerationContext, packageOf } from './context';
 import { generateCreativeTabs, projectTabIds } from './creative-tabs';
+import { generateDisplays } from './displays';
 import { generateEffects } from './effects';
 import { generateEntities } from './entities';
 import { generateFluids } from './fluids';
@@ -143,6 +145,8 @@ export function generateJavaProject(input: JavaProjectInput): {
     usesFollowGoal: false,
     usesBoats: false,
     mobShared: new Set(),
+    clientInit: [],
+    clientMixins: [],
   };
   const throwables = input.items.some((item) => {
     const components = item.definition.components;
@@ -221,6 +225,9 @@ export function generateJavaProject(input: JavaProjectInput): {
   // Block entity types after the blocks, then the machines' recipe types (ADR 0074 D9, ADR 0075 D11).
   const blockEntities = generateBlockEntities(context, blocks?.blockEntities ?? []);
   if (blockEntities !== undefined) registrations.push(blockEntities);
+  // Display blocks after their block entity types (ADR 0142 D4).
+  const displays = generateDisplays(context, blocks?.displays ?? []);
+  if (displays !== undefined) registrations.push(displays);
   const recipes = generateRecipes(context, blocks?.machines ?? []);
   if (recipes !== undefined) registrations.push(recipes);
   const items = generateItems(context, classNames);
@@ -284,7 +291,8 @@ export function generateJavaProject(input: JavaProjectInput): {
     leafTints.length === 0 &&
     particleTypes.length === 0 &&
     fluids === undefined &&
-    !context.usesBoats
+    !context.usesBoats &&
+    context.clientInit.length === 0
       ? undefined
       : generateClient(
           context,
@@ -295,6 +303,7 @@ export function generateJavaProject(input: JavaProjectInput): {
           fluids !== undefined,
           context.usesBoats,
         );
+  writeClientMixinConfig(context);
   writeParticleSpecFiles(context);
   if (context.usesActions) {
     context.files.push({
@@ -359,6 +368,8 @@ export function generateJavaProject(input: JavaProjectInput): {
     RestockAtWorkSiteGoal: () => restockAtWorkSiteGoalJava(entityPackage, input.modId),
     MobShoulder: () => mobShoulderJava(entityPackage, input.modId),
     PerchOnOwnerGoal: () => perchOnOwnerGoalJava(entityPackage),
+    // set_variant and the script API's setVariant (ADR 0142 D12; B1014).
+    VariantMob: () => variantMobJava(entityPackage),
   };
   for (const name of [...context.mobShared].sort()) {
     const make = mobShared[name];

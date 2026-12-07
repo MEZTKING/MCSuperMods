@@ -114,6 +114,7 @@ const RENAMES: readonly (readonly [string, string])[] = [
   ['BlockType.PortalParticles', 'PortalSpec.Particles'],
   ['BlockType.PortalArrival', 'PortalSpec.Arrival'],
   ['BlockType.IdOrTag', 'PortalSpec.IdOrTag'],
+  ['BlockType.PortalTravel', 'PortalSpec.Travel'],
   ['BlockType.Portal', 'PortalSpec'],
   ['MsmPortalBlock', 'PortalBlock'],
   ['block.driver().id()', 'block.id()'],

@@ -35,7 +35,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** The entity {@code msm_test:vb_biome}, animated with GeckoLib. */
-public class VbBiomeEntity extends PathfinderMob implements GeoEntity {
+public class VbBiomeEntity extends PathfinderMob implements GeoEntity, VariantMob {
     /** msm:variants, in definition order: ids (saved as Variant), textures and weights. */
     private static final String[] VARIANT_IDS = {"sand", "grass", "fallback"};
     private static final Identifier[] VARIANT_TEXTURES = {
@@ -108,6 +108,17 @@ public class VbBiomeEntity extends PathfinderMob implements GeoEntity {
     public void setVariant(int index) {
         getEntityData().set(DATA_VARIANT, index < 0 || index >= VARIANT_IDS.length ? 0 : index);
         variantChosen = true;
+    }
+
+    /** set_variant (ADR 0142 D12): the variant {@code id}, or one picked by weight over every variant when null. */
+    @Override
+    public boolean chooseVariant(String id) {
+        int index = id == null ? pickVariant(null, getRandom()) : java.util.Arrays.asList(VARIANT_IDS).indexOf(id);
+        if (index < 0) {
+            return false;
+        }
+        setVariant(index);
+        return true;
     }
 
     /** Sets the variant by id; an unknown id selects the first. */

@@ -16276,3 +16276,24 @@ Next: none.
 
 **Next**
 - B1016: e2e ids `tryit-screen-own-drawing` and `block-machine-screen-copy-drawing`; the LIVE-VIEW-AUDIT line for `msm:screen` can name Try it's drawing. A `pointer-events` or "still" prop on `ScreenDrawing` would drop the pointer cursor on items in copies (B1010's file).
+## 2026-12-07 — executor — B1014 client features in the eject (displays, fog, the portal overlay, two actions)
+
+**What**
+- CI fixed first: the seven failing `@msm/target-mc-26.3` tests. The storage and machine block entity templates carry B1005's display lines (`DisplaySync`, `setChanged`, the update tag and packet, the machine tick's `changed`); `PortalTravel` gains `localTransition` and `ownOverlay` and `PortalSpec.Travel` its `ownOverlay` (B1007); a fluid's `fog` ejects with the client fog parts; the portals test maps `BlockType.PortalTravel` to `PortalSpec.Travel`.
+- A new route for runtime code in the eject (`runtime-copies.ts`): runtime classes copied under `<package>/msm/` at their runtime path, byte for byte but for the package, a class map to the eject's own classes, exact-text edits and cuts that must match (a runtime change fails generation), and `msm_runtime` replaced by the mod id (payloads, menus, configs are the mod's own; no `msm_runtime:` id in any ejected file). Stand-ins: `msm/MsmRuntime` (id and logger), `msm/components/ItemComponents` (held hand, vanilla passthrough codec), `msm/ClientData` (a component kept as its JSON and decoded with the copied closed Codec at start). `tools/sync-runtime-sources` writes the copied sources and the 26.3 seams to `runtime-client-sources.generated.ts`.
+- Block displays (`displays.ts`): `BlockDisplays` (cut to take its entries from a generated `block/ModDisplays`), `DisplaySync`, `DisplayPose`, `BlockAnimPayload` (`<mod id>:block_anim_v1`), `MsmDisplayBlockEntity`; display-only blocks get `<Name>BlockEntity` and a block entity type; `ModDisplays` resolves the entries with the runtime's rules and logs the runtime's warnings at start. Client: `BlockEntityClient`, `MsmDisplayRenderer`, the Geo readers and bakers, the 26.3 renderer seam.
+- A fluid's own fog: `FluidFogTable` (built at client start from the fluids' `fog`), the `FluidFog` seam and `FogRendererMixin`, the one client Mixin, in `<mod id>.client.mixins.json` (`environment: client` in `fabric.mod.json`).
+- A portal's own overlay: `PortalClient`, `PortalCurve`, the `HudRegistration` seam; `PortalClient.init()` in the client entrypoint.
+- Actions `set_variant` and `play_block_animation` (`msm/ModelActions`, logged once per owner and reason as `EventRunner`); variant mobs implement `entity/VariantMob` (`chooseVariant`, `variantId`); `ModScriptServices.variant`, `setVariant` and `playBlockAnimation` answer when the project has variant mobs or display blocks.
+- Exporter: the client Mixin config entry, a README section "Code copied from MCSuperMods' runtime (MIT)" and a LICENSE-NOTES line when client copies exist; the Rhino lines only with the script engine.
+- Tests: `test/java-project/client-batch.test.ts` (the copy rules, a kitchen sink of the GameTest display, fog, overlay and variant definitions, no runtime id or package in any file). Goldens regenerated for real eject changes: target `expected/` containers, machines, particles, portals, mob-variants and mob-taming-riding; exporter tree hashes for sample creatures, machines, mobs and commands, particles, plants and storage, portals, rules, script and vanilla blocks.
+- Verified: a kitchen-sink project of those definitions builds with Gradle on 26.3 (with GeckoLib); the ejected sample machines, portals, creatures, plants and storage, mobs and commands, vanilla blocks, particles, rules and script build; ejected parity on a 26.3 server: sample machines 19 of 19, sample portals 13 of 13; `@msm/target-mc-26.3` (188) and `@msm/exporters` (2765) tests, `sync-runtime-sources --check`, `pnpm typecheck`, `pnpm lint`.
+
+**Decisions**
+- Container and machine projects always carry the display server classes (the copied block entities name `DisplaySync`), and with them `ClientComponents`, `MsmCodecs` and `ParticleSpecs`.
+- The eject resolves display entries when it ejects (no load report), with the runtime's warning texts logged at start.
+- `set_variant` logs "the event has no project mob with msm:variants" where the runtime tells a project mob without variants apart.
+
+**Next**
+- Not ejected yet (still refused by the generator): screens, machine slots and recipe shapes, `slotRole`; held items, the aim pose and a variant's `scale` and `geometry`; emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`); key binds and the HUD with their `ModScriptServices` members.
+- sample-vehicles does not eject: `explode` is an action the eject has never had (`battle_tank_shell`).

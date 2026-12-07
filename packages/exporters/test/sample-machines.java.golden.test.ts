@@ -128,7 +128,13 @@ describe.each(
     ]) {
       expect(paths, path).toContain(path);
     }
-    expect(paths.some((path) => path.startsWith('msm/') || path.includes('/msm/'))).toBe(false);
+    // No definition folder; the runtime's code copied under the package's msm/ is the eject's own (B1014).
+    expect(
+      paths.some(
+        (path) =>
+          path.startsWith('msm/') || (path.includes('/msm/') && !path.startsWith(`${PKG}/msm/`)),
+      ),
+    ).toBe(false);
     const java = (path: string): string => utf8.decode(files.get(`${PKG}/${path}`) as Uint8Array);
     // Every machine registers its own recipe type under its block id.
     const recipes = java('ModRecipes.java');

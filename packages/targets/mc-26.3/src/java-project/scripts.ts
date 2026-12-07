@@ -33,6 +33,7 @@ import { TRIGGERED_CONTROLLER } from './actions';
 import { classPath, type GenerationContext, packageOf } from './context';
 import { JavaFile, javaString } from './java';
 import { noteParticleSpecs } from './particles';
+import { copiedClass, isCopied } from './runtime-copies';
 import {
   RUNTIME_MIXIN_PACKAGE,
   RUNTIME_SCRIPTING_PACKAGE,
@@ -157,6 +158,73 @@ export function writeScripting(
       `${file.use(`${scripting}.ScriptDataAttachment`)}.register();`,
     ],
   };
+}
+
+/** `variant` and `setVariant` (Script API 1.9, ADR 0142 D12): the project mobs with `msm:variants`. */
+function variantServices(
+  context: GenerationContext,
+  file: JavaFile,
+  optional: string,
+  entity: string,
+): string[] {
+  if (!context.mobShared.has('VariantMob')) {
+    return [
+      '    /** No mob of this project has msm:variants. */',
+      '    @Override',
+      `    public ${optional}<String> variant(${entity} entity) {`,
+      `        return ${optional}.empty();`,
+      '    }',
+      '',
+      '    @Override',
+      `    public boolean setVariant(${entity} entity, String id) {`,
+      '        return false;',
+      '    }',
+      '',
+    ];
+  }
+  const variantMob = file.use(`${context.input.javaPackage}.entity.VariantMob`);
+  return [
+    '    /** The variant of a project mob with msm:variants (ADR 0142 D12). */',
+    '    @Override',
+    `    public ${optional}<String> variant(${entity} entity) {`,
+    `        return entity instanceof ${variantMob} mob ? ${optional}.of(mob.variantId()) : ${optional}.empty();`,
+    '    }',
+    '',
+    '    /** Sets it: the id, or one at random when null; false for another entity or an unknown id. */',
+    '    @Override',
+    `    public boolean setVariant(${entity} entity, String id) {`,
+    `        return entity instanceof ${variantMob} mob && mob.chooseVariant(id);`,
+    '    }',
+    '',
+  ];
+}
+
+/** `playBlockAnimation` (Script API 1.9, ADR 0142 D12): the copied `BlockDisplays`, when the project has it. */
+function blockAnimationService(
+  context: GenerationContext,
+  file: JavaFile,
+  serverLevel: string,
+  blockPos: string,
+): string[] {
+  if (!isCopied(context, 'registry/display/BlockDisplays.java')) {
+    return [
+      '    /** No block of this project shows a display model. */',
+      '    @Override',
+      `    public boolean playBlockAnimation(${serverLevel} level, ${blockPos} pos, String name) {`,
+      '        return false;',
+      '    }',
+      '',
+    ];
+  }
+  const displays = file.use(copiedClass(context, 'registry/display/BlockDisplays.java'));
+  return [
+    "    /** The display model's animation, once, for the players tracking the block (ADR 0142 D4, D12). */",
+    '    @Override',
+    `    public boolean playBlockAnimation(${serverLevel} level, ${blockPos} pos, String name) {`,
+    `        return ${displays}.playAnimation(level, pos, name);`,
+    '    }',
+    '',
+  ];
 }
 
 /** `msm/ModScriptServices.java`. */
@@ -338,23 +406,8 @@ function scriptServicesJava(context: GenerationContext): string {
     `        return ${tickLimiter}.tryFire(level);`,
     '    }',
     '',
-    '    /** Mob variants are not in the copied engine yet (B1014): no entity has one. */',
-    '    @Override',
-    `    public ${optional}<String> variant(${entity} entity) {`,
-    `        return ${optional}.empty();`,
-    '    }',
-    '',
-    '    @Override',
-    `    public boolean setVariant(${entity} entity, String id) {`,
-    '        return false;',
-    '    }',
-    '',
-    '    /** Block displays are not in this project yet (B1014): no block plays an animation. */',
-    '    @Override',
-    `    public boolean playBlockAnimation(${serverLevel} level, ${blockPos} pos, String name) {`,
-    '        return false;',
-    '    }',
-    '',
+    ...variantServices(context, file, optional, entity),
+    ...blockAnimationService(context, file, serverLevel, blockPos),
     "    /** This project's containers and machines answer by vanilla's slots until B1014 names their roles. */",
     '    @Override',
     `    public ${optional}<String> slotRole(${blockEntity} entity, int slot) {`,

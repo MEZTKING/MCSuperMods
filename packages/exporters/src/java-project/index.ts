@@ -720,6 +720,19 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
       const hasMixins = generated.some((file) => file.path === `src/main/resources/${mixinConfig}`);
       const mixins: Json[] = Array.isArray(modJson.mixins) ? [...modJson.mixins] : [];
       if (hasMixins && !mixins.includes(mixinConfig)) mixins.push(mixinConfig);
+      // The client-only Mixin config of the copied client classes (B1014: a fluid's own fog), which a
+      // dedicated server never loads.
+      const clientMixinConfig = `${modId}.client.mixins.json`;
+      if (generated.some((file) => file.path === `src/main/resources/${clientMixinConfig}`))
+        mixins.push({ config: clientMixinConfig, environment: 'client' });
+      // Client classes copied from the runtime (B1014): everything under msm/ but the script engine.
+      const hasClientCopies = generated.some(
+        (file) =>
+          file.path.startsWith(`${javaRoot}/msm/`) &&
+          !file.path.startsWith(`${javaRoot}/msm/scripting/`) &&
+          !file.path.startsWith(`${javaRoot}/msm/mixin/`) &&
+          file.path !== `${javaRoot}/msm/ModScriptServices.java`,
+      );
       const finalModJson: JsonObject = {
         ...modJson,
         depends,
@@ -743,9 +756,15 @@ export function createJavaProjectExporter(options: JavaProjectOptions = {}): Exp
         msmVersion: input.meta.msmVersion,
         scripts: ejected.length > 0 ? [] : scripts,
         ejectedScripts: ejected.length > 0 ? scripts : [],
-        runtimeCode: hasMixins
-          ? { version: RUNTIME_VERSION, rhino: RHINO_VERSION, licence: RUNTIME_LICENCE }
-          : undefined,
+        runtimeCode:
+          hasMixins || hasClientCopies
+            ? {
+                version: RUNTIME_VERSION,
+                rhino: hasMixins ? RHINO_VERSION : undefined,
+                licence: RUNTIME_LICENCE,
+                client: hasClientCopies,
+              }
+            : undefined,
         wrapper: wrapper !== undefined,
       };
 
