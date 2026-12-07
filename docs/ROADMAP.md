@@ -1311,7 +1311,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1012 Library: templates, flows and examples (wave C4; Opus, medium; art by Sonnet)
 - [x] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
 - [x] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
-- [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
+- [x] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
 - [ ] B1017 Close (wave C7; main session)
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
 - [x] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
