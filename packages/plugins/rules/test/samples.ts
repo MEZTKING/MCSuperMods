@@ -101,6 +101,10 @@ const TRIGGER_WHEN: Record<string, JsonObject> = {
 
 const when = (trigger: string): JsonObject => ({ ...TRIGGER_WHEN[trigger], trigger });
 
+/** A trigger's sample `when` with another subject (a mob with variants, a block with a model). */
+const whenFor = (trigger: string, subject?: string): JsonObject =>
+  subject === undefined ? when(trigger) : { ...when(trigger), subject };
+
 /** A command with arguments (ADR 0111 D1), for the readings of what was typed. */
 const GIFT_WHEN: JsonObject = { subject: 'demo:gift', trigger: 'command_used' };
 
@@ -122,7 +126,7 @@ const triggerSample = (trigger: string): Json[] => {
 };
 
 /** The trigger and steps of each step's sample. */
-const STEP_SAMPLES: Record<string, { trigger: string; steps: Json[] }> = {
+const STEP_SAMPLES: Record<string, { trigger: string; steps: Json[]; subject?: string }> = {
   give_item: { trigger: 'block_used', steps: [GIVE] },
   take_item: {
     trigger: 'block_used',
@@ -235,6 +239,16 @@ const STEP_SAMPLES: Record<string, { trigger: string; steps: Json[] }> = {
     ],
   },
   play_animation: { trigger: 'mob_used', steps: [{ animation: 'wave', step: 'play_animation' }] },
+  set_variant: {
+    trigger: 'mob_used',
+    subject: 'demo:painted',
+    steps: [{ step: 'set_variant', variant: 'mossy' }],
+  },
+  play_block_animation: {
+    trigger: 'block_used',
+    subject: 'demo:grinder',
+    steps: [{ animation: 'animation.grinder.open', step: 'play_block_animation' }],
+  },
   remove_mob: { trigger: 'mob_used', steps: [{ step: 'remove_mob' }] },
   set_on_fire: {
     trigger: 'mob_hurt',
@@ -397,7 +411,7 @@ const STEP_SAMPLES: Record<string, { trigger: string; steps: Json[] }> = {
 /** The trigger and condition of each condition's sample. */
 const CONDITION_SAMPLES: Record<
   string,
-  { trigger: string; condition: JsonObject; steps?: Json[] }
+  { trigger: string; condition: JsonObject; steps?: Json[]; subject?: string }
 > = {
   player_sneaking: { trigger: 'block_used', condition: {} },
   player_in_creative: { trigger: 'block_used', condition: { not: true } },
@@ -416,6 +430,12 @@ const CONDITION_SAMPLES: Record<
     condition: { block: 'minecraft:grass_block', where: { offset: [0, -1, 0], place: 'offset' } },
   },
   mob_is: { trigger: 'item_hit_mob', condition: { mob: 'minecraft:zombie' } },
+  mob_variant: {
+    trigger: 'mob_used',
+    subject: 'demo:painted',
+    condition: { variant: 'rusty' },
+    steps: [{ step: 'set_variant' }],
+  },
   is_riding: { trigger: 'player_every', condition: { mount: 'minecraft:horse' } },
   is_facing: { trigger: 'block_used', condition: { direction: 'north' } },
   caused_by: {
@@ -704,7 +724,7 @@ export const SAMPLES: readonly Sample[] = Object.freeze([
     const sample = need(STEP_SAMPLES, step.id);
     return {
       name: `step-${step.id}`,
-      rules: [rule(when(sample.trigger), sample.steps)],
+      rules: [rule(whenFor(sample.trigger, sample.subject), sample.steps)],
       counters: COUNTERS,
     };
   }),
@@ -713,7 +733,7 @@ export const SAMPLES: readonly Sample[] = Object.freeze([
     return {
       name: `condition-${condition.id}`,
       rules: [
-        rule(when(sample.trigger), sample.steps ?? [GIVE], {
+        rule(whenFor(sample.trigger, sample.subject), sample.steps ?? [GIVE], {
           conditions: [{ ...sample.condition, condition: condition.id }],
           match: 'all',
         }),

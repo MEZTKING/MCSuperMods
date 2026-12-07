@@ -87,6 +87,13 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'rules.no-such-phase': entry(
     (t) => `A rule in ${t} names a phase the one block does not have. Pick one of its phases.`,
   ),
+  'rules.unknown-variant': step(
+    (t) => `A step or check in ${t} names a look the mob does not have. Pick one of its variants.`,
+  ),
+  'rules.no-display-model': step(
+    (t) =>
+      `A step in ${t} plays an animation on a block that shows no animated model. Give the block a model first.`,
+  ),
   'rules.needs-plain': step(
     (t) => `"Light a portal" in ${t} only works in a rule without "if", "repeat" or counters.`,
   ),

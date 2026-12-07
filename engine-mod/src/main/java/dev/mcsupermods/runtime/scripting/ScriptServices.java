@@ -6,12 +6,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -88,6 +90,35 @@ public interface ScriptServices {
 
     /** The shared tick limiter (ADR 0061 D4): whether one more tick handler may run in {@code level} this tick. */
     boolean allowTick(ServerLevel level);
+
+    // ---- variants, block displays and slots (Script API 1.9, ADR 0142 D12) -------------------------------------
+
+    /**
+     * The id of the variant of a project mob with {@code msm:variants} ({@code Entity.variant}), or empty for any other
+     * entity.
+     */
+    Optional<String> variant(Entity entity);
+
+    /**
+     * Changes a project mob to its variant {@code id}, or to one picked at random by weight when {@code id} is null, with
+     * the variant's texture, model and size, as the {@code set_variant} action does ({@code Entity.setVariant}). False,
+     * changing nothing, for an entity without {@code msm:variants} or an id none of its variants has.
+     */
+    boolean setVariant(Entity entity, String id);
+
+    /**
+     * Plays the animation {@code name} of the display model of the block at {@code pos} once for the players tracking it,
+     * as the {@code play_block_animation} action does ({@code World.playBlockAnimation}). False, sending nothing, for a
+     * block without a display model or a name that is empty or too long.
+     */
+    boolean playBlockAnimation(ServerLevel level, BlockPos pos, String name);
+
+    /**
+     * What slot {@code slot} of one of the mod's own block entities is for ({@code Container.role}): {@code "storage"},
+     * {@code "input"}, {@code "fuel"} or {@code "output"}; empty for a block entity that is not the mod's own, which
+     * {@code scripting/} then answers by vanilla's slots.
+     */
+    Optional<String> slotRole(BlockEntity entity, int slot);
 
     // ---- HUD elements (Script API 1.5) ------------------------------------------------------------------------
 

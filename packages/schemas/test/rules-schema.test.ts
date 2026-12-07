@@ -211,6 +211,8 @@ const STEPS: Record<string, Json> = {
     step: 'spawn_particles',
   },
   play_animation: { animation: 'wave', step: 'play_animation' },
+  set_variant: { step: 'set_variant', variant: 'mossy' },
+  play_block_animation: { animation: 'open', step: 'play_block_animation', where: 'here' },
   remove_mob: { step: 'remove_mob' },
   set_on_fire: { seconds: 5, step: 'set_on_fire' },
   show_boss_bar: {
@@ -310,6 +312,7 @@ const CONDITIONS: Record<string, Json> = {
   is_thundering: { condition: 'is_thundering', not: true },
   block_is: { block: 'minecraft:grass_block', condition: 'block_is', where: 'above_here' },
   mob_is: { condition: 'mob_is', mob: 'minecraft:zombie' },
+  mob_variant: { condition: 'mob_variant', variant: 'mossy' },
   is_riding: { condition: 'is_riding', mount: 'minecraft:horse', who: 'player' },
   is_facing: { condition: 'is_facing', direction: 'up', of: 'here' },
   caused_by: { cause: 'block', condition: 'caused_by' },
@@ -627,6 +630,21 @@ describe('rule book steps (ADR 0082 D5)', () => {
     expect(errors(bookWith([{ item: 'mymod:ruby', step: 'give_item', else: [] }]))).toContain(
       '/rules/0/do/0/else schema.unknown-field',
     );
+  });
+
+  it('checks the looks steps and condition (ADR 0142 D12)', () => {
+    expect(check(bookWith([{ step: 'set_variant' }]))).toEqual([]);
+    expect(errors(bookWith([{ step: 'set_variant', variant: '' }]))).toContain(
+      '/rules/0/do/0/variant schema.invalid-length',
+    );
+    expect(errors(bookWith([{ step: 'play_block_animation' }]))).toContain(
+      '/rules/0/do/0/animation schema.missing-field',
+    );
+    expect(
+      errors(
+        bookWith([], { only_if: { conditions: [{ condition: 'mob_variant' }], match: 'all' } }),
+      ),
+    ).toContain('/rules/0/only_if/conditions/0/variant schema.missing-field');
   });
 
   it('checks the caps of repeat, for each player, wait and steps per list', () => {

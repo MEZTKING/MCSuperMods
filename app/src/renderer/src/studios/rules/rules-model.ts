@@ -248,7 +248,7 @@ const LITERAL_SLOTS = new Set([
 ]);
 
 /** Text slots stored as one plain string rather than a list of pieces. */
-const PLAIN_TEXT_SLOTS = new Set(['animation', 'controller', 'bar', 'message_contains']);
+const PLAIN_TEXT_SLOTS = new Set(['animation', 'controller', 'bar', 'message_contains', 'variant']);
 
 /** Whether a number slot of a step or condition may hold a reading (ADR 0082 D2). */
 export function acceptsReadings(owner: string, slot: string): boolean {

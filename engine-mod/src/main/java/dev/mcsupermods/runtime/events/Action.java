@@ -44,7 +44,9 @@ public sealed interface Action {
         SHOW_HUD("show_hud", ShowHud.CODEC),
         HIDE_HUD("hide_hud", HideHud.CODEC),
         SET_HUD("set_hud", SetHud.CODEC),
-        OPEN_DIALOG("open_dialog", OpenDialog.CODEC);
+        OPEN_DIALOG("open_dialog", OpenDialog.CODEC),
+        SET_VARIANT("set_variant", SetVariant.CODEC),
+        PLAY_BLOCK_ANIMATION("play_block_animation", PlayBlockAnimation.CODEC);
 
         public final String serialName;
         final MapCodec<? extends Action> codec;
@@ -426,6 +428,58 @@ public sealed interface Action {
         @Override
         public Type type() {
             return Type.OPEN_DIALOG;
+        }
+    }
+
+    /** A non-empty string (the variant id and the animation name of the two ADR 0142 D12 actions). */
+    private static Codec<String> nonEmpty(String what) {
+        return Codec.STRING.validate(t -> t.isEmpty() ? DataResult.error(() -> what + " is empty") : DataResult.success(t));
+    }
+
+    /**
+     * Changes the event's mob ({@link EventContext#entity()}) to one of its {@code msm:variants} (ADR 0142 D7, D12): the
+     * variant {@code variant}, or one picked at random by weight when absent, with its texture, model and size, saved
+     * with the mob. An event without a project mob with variants, or an id none of its variants has, does nothing and
+     * is logged once. Closed: an unknown key is an error.
+     */
+    record SetVariant(Optional<String> variant) implements Action {
+        static final MapCodec<SetVariant> CODEC = MsmCodecs.closedMap(RecordCodecBuilder.mapCodec(i -> i.group(
+                optional("variant", nonEmpty("variant")).forGetter(SetVariant::variant)).apply(i, SetVariant::new)),
+                List.of("type", "variant"));
+
+        @Override
+        public Type type() {
+            return Type.SET_VARIANT;
+        }
+    }
+
+    /** Where a {@code play_block_animation} action plays ({@code BlockAnimationAt}): only the event block. */
+    enum BlockAnimationAt {
+        /** The event's block ({@link EventContext#block()}). */
+        SELF;
+
+        public String serialName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        public static final Codec<BlockAnimationAt> CODEC = MsmCodecs.named("block animation position", values(),
+                BlockAnimationAt::serialName);
+    }
+
+    /**
+     * Plays the animation {@code animation} of the event block's {@code msm:display} model once (ADR 0142 D4, D12), for the
+     * players tracking the block ({@code BlockDisplays.playAnimation}). An event without a block, or a block without a
+     * display model, does nothing and is logged once. Closed: an unknown key is an error.
+     */
+    record PlayBlockAnimation(String animation, BlockAnimationAt at) implements Action {
+        static final MapCodec<PlayBlockAnimation> CODEC = MsmCodecs.closedMap(RecordCodecBuilder.mapCodec(i -> i.group(
+                required("animation", nonEmpty("animation")).forGetter(PlayBlockAnimation::animation),
+                optional("at", BlockAnimationAt.CODEC, BlockAnimationAt.SELF).forGetter(PlayBlockAnimation::at))
+                .apply(i, PlayBlockAnimation::new)), List.of("type", "animation", "at"));
+
+        @Override
+        public Type type() {
+            return Type.PLAY_BLOCK_ANIMATION;
         }
     }
 }

@@ -65,6 +65,8 @@ describe('@msm/plugin-rules', () => {
     expect(RULES_PROBLEM_CODES).toContain('rules.not-a-number');
     expect(RULES_PROBLEM_CODES).toContain('rules.no-command-form');
     expect(RULES_PROBLEM_CODES).toContain('rules.no-such-phase');
-    expect(RULES_PROBLEM_CODES).toHaveLength(27);
+    expect(RULES_PROBLEM_CODES).toContain('rules.unknown-variant');
+    expect(RULES_PROBLEM_CODES).toContain('rules.no-display-model');
+    expect(RULES_PROBLEM_CODES).toHaveLength(29);
   });
 });

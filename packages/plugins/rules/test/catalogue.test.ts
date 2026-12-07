@@ -48,14 +48,14 @@ describe('the catalogue', () => {
     expect(sorted(CATALOGUE_IDS.who)).toEqual(sorted([...enumValues('WhoName'), 'players_nearby']));
   });
 
-  it('counts 69 triggers, 68 steps, 26 conditions, 17 values and 7 places', () => {
+  it('counts 69 triggers, 70 steps, 27 conditions, 17 values and 7 places', () => {
     expect([
       TRIGGERS.length,
       STEPS.length,
       CONDITIONS.length,
       VALUES.length,
       PLACES.length,
-    ]).toEqual([69, 68, 26, 17, 7]);
+    ]).toEqual([69, 70, 27, 17, 7]);
   });
 
   const all: [string, readonly CatalogueEntry[]][] = [
@@ -157,6 +157,8 @@ describe('the catalogue', () => {
       play_sound: 'play_sound',
       spawn_particles: 'spawn_particle',
       play_animation: 'play_animation',
+      set_variant: 'set_variant',
+      play_block_animation: 'play_block_animation',
       show_hud: 'show_hud',
       hide_hud: 'hide_hud',
       set_hud: 'set_hud',

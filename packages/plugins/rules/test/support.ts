@@ -87,6 +87,31 @@ export const PROJECT: readonly Element[] = Object.freeze([
       'msm:attack': { damage: 3 },
     },
   }),
+  // A mob with variants and a block with an animated display model (ADR 0142 D12, B1008).
+  element('msm:entity', 'demo:painted', {
+    format: 1,
+    display_name: 'Painted Guard',
+    category: 'creature',
+    size: { width: 0.6, height: 1.95 },
+    components: {
+      'msm:animated_model': ANIMATED_MODEL,
+      'msm:variants': {
+        variants: [
+          { id: 'mossy', texture: 'demo:entity/guard' },
+          { id: 'rusty', texture: 'demo:entity/guard', weight: 2 },
+        ],
+      },
+    },
+  }),
+  element('msm:block', 'demo:grinder', {
+    format: 1,
+    display_name: 'Grinder',
+    components: {
+      'msm:display': {
+        model: { geometry: 'demo:grinder', texture: 'demo:entity/guard' },
+      },
+    },
+  }),
   element('msm:effect', 'demo:glow', {
     format: 1,
     display_name: 'Glow',
@@ -237,19 +262,27 @@ export const PROJECT: readonly Element[] = Object.freeze([
 
 /** Ids the registry index treats as project ids. */
 export const PROJECT_IDS: Readonly<Record<string, readonly string[]>> = {
-  block: ['demo:ruby_block', 'demo:plain_block', 'demo:crate', 'demo:press', 'demo:gate'],
+  block: [
+    'demo:ruby_block',
+    'demo:plain_block',
+    'demo:crate',
+    'demo:press',
+    'demo:gate',
+    'demo:grinder',
+  ],
   item: [
     'demo:ruby_block',
     'demo:plain_block',
     'demo:crate',
     'demo:press',
     'demo:gate',
+    'demo:grinder',
     'demo:wand',
     'demo:ruby',
     'demo:dart',
     'demo:helmet',
   ],
-  entity_type: ['demo:guard', 'demo:tank'],
+  entity_type: ['demo:guard', 'demo:tank', 'demo:painted'],
   mob_effect: ['demo:glow'],
   function: ['demo:reward'],
   model: ['demo:entity/guard'],

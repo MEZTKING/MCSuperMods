@@ -83,7 +83,8 @@
       "dev.mcsupermods.runtime.gametest.MsmHeldItemsGameTest",
       "dev.mcsupermods.runtime.gametest.MsmVariantModelGameTest",
       "dev.mcsupermods.runtime.gametest.MsmClientMixinServerGameTest",
-      "dev.mcsupermods.runtime.gametest.MsmDisplayGameTest"
+      "dev.mcsupermods.runtime.gametest.MsmDisplayGameTest",
+      "dev.mcsupermods.runtime.gametest.MsmScriptApi19GameTest"
     ],
     "fabric-client-gametest": [
       "dev.mcsupermods.runtime.gametest.MsmParticleClientGameTest",

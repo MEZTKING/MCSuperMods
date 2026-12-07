@@ -14,6 +14,11 @@ import dev.mcsupermods.runtime.events.TickLimiter;
 import dev.mcsupermods.runtime.hud.HudServer;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.VehicleDefinition;
+import dev.mcsupermods.runtime.registry.MsmMob;
+import dev.mcsupermods.runtime.registry.container.MsmStorageBlockEntity;
+import dev.mcsupermods.runtime.registry.display.BlockDisplays;
+import dev.mcsupermods.runtime.registry.machine.MachineLayout;
+import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import dev.mcsupermods.runtime.registry.vehicle.VehicleEvents;
 import dev.mcsupermods.runtime.scripting.ScriptServices;
@@ -25,12 +30,14 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -142,6 +149,34 @@ public final class RuntimeScriptServices implements ScriptServices {
     @Override
     public boolean allowTick(ServerLevel level) {
         return TickLimiter.tryFire(level);
+    }
+
+    @Override
+    public Optional<String> variant(Entity entity) {
+        return entity instanceof MsmMob mob ? mob.driver().variants().id() : Optional.empty();
+    }
+
+    @Override
+    public boolean setVariant(Entity entity, String id) {
+        return EventRunner.setVariant(entity, id);
+    }
+
+    @Override
+    public boolean playBlockAnimation(ServerLevel level, BlockPos pos, String name) {
+        return BlockDisplays.playAnimation(level, pos, name);
+    }
+
+    /** A machine's inputs, fuel and outputs by its {@link MachineLayout}; every slot of a container is storage. */
+    @Override
+    public Optional<String> slotRole(BlockEntity entity, int slot) {
+        if (entity instanceof MsmMachineBlockEntity machine) {
+            MachineLayout layout = machine.layout();
+            return layout.isInput(slot) ? Optional.of("input")
+                    : slot == layout.fuelSlot() ? Optional.of("fuel")
+                    : layout.isOutput(slot) ? Optional.of("output")
+                    : Optional.empty();
+        }
+        return entity instanceof MsmStorageBlockEntity ? Optional.of("storage") : Optional.empty();
     }
 
     @Override

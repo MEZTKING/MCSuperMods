@@ -241,6 +241,14 @@ interface Container {
    */
   get(slot: number): ItemRef | undefined;
   /**
+   * Returns what a slot is for: `"input"`, `"fuel"` or `"output"` in the mod's own machines (inputs first, then the fuel slot, then the outputs) and in furnaces, smokers and blast furnaces; `"storage"` in the mod's own containers, chests, barrels, shulker boxes, hoppers, dispensers and droppers; `undefined` for any other block's slots (a brewing stand, a crafter). A slot outside 0 to `size - 1` is a `RangeError`. For example `if (container.role(i) === "output") ...`.
+   *
+   * Since runtime 1.5.24.
+   *
+   * @param slot - The slot, 0 to `size - 1`.
+   */
+  role(slot: number): "storage" | "input" | "fuel" | "output" | undefined;
+  /**
    * Replaces the stack in a slot and returns `true`, or returns `false` and changes nothing when the container does not take that item in that slot (a furnace's result slot, a container item in a crate that keeps its contents); for example `container.set(0, { id: "minecraft:torch", count: 16 })`.
    *
    * Since runtime 1.5.1.
@@ -495,6 +503,14 @@ interface Entity {
    */
   setEquipment(slot: EquipmentSlot, item?: ItemSpec): void;
   /**
+   * Changes this mob to one of its variants, with the variant's texture, model and size, as the `set_variant` action does; the choice is saved with the mob. Returns `true` when it took, or `false`, changing nothing, for an entity without `msm:variants` or an id none of its variants has. Held items stay `equipment("mainhand")` and `setEquipment("mainhand", item)` on any mob. For example `e.entity.setVariant("mossy")`.
+   *
+   * Since runtime 1.5.24.
+   *
+   * @param id - A variant `id` of the mob's `msm:variants`; `undefined` picks one at random by weight.
+   */
+  setVariant(id?: string): boolean;
+  /**
    * Replaces the motion, so the game moves the entity smoothly, as a slime block or a wind charge does; each part is limited to 10. Players are pushed too.
    *
    * @param x - Blocks per tick along x.
@@ -517,6 +533,12 @@ interface Entity {
   readonly type: string;
   /** The entity's UUID as text. */
   readonly uuid: string;
+  /**
+   * The id of this mob's variant (`msm:variants`), or `undefined` for an entity without variants (vanilla mobs, players, project mobs with no variants); for example `if (mob.variant === "mossy") ...`.
+   *
+   * Since runtime 1.5.24.
+   */
+  readonly variant?: string;
   /**
    * What this entity rides, or `undefined` when it rides nothing: a project vehicle (then also a `Vehicle`, see `asVehicle()`), a boat, a minecart or a mount; for example `if (player.vehicle?.isVehicle) ...`.
    *
@@ -1834,6 +1856,15 @@ interface World {
    * @param radius - The radius in blocks.
    */
   itemsNear(pos: Pos, radius: number): DroppedItem[];
+  /**
+   * Plays an animation of the display model of the block at a position once (`msm:display`), as the `play_block_animation` action does, for the players near the block, on top of the animation its state plays. Returns `true` when it was sent, or `false` for a block without a display model or a name that is empty or longer than 256 characters; a name the model's animations lack plays nothing. For example `world.playBlockAnimation(e.pos, "animation.grinder.open")`.
+   *
+   * Since runtime 1.5.24.
+   *
+   * @param pos - The block position.
+   * @param name - An animation name of the block's `msm:display` model, for example `animation.grinder.open`.
+   */
+  playBlockAnimation(pos: Pos, name: string): boolean;
   /**
    * Plays a sound event at a position for nearby players. The id can be a vanilla sound event or a project sound key (for example `mymod:block.chime`) once the project declares it in `sounds.json`.
    *

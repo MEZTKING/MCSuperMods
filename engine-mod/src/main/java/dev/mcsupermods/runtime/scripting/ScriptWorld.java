@@ -39,7 +39,8 @@ import org.mozilla.javascript.Scriptable;
  * API 1.3, ADR 0080 D5); script API 1.4 (ADR 0082 D5) adds {@code dayTime}, {@code isRaining}, {@code isThundering},
  * {@code breakBlock}, {@code dropItem}, {@code explode} and {@code setWeather}; script API 1.6 (ADR 0096 D4) adds
  * {@code itemsNear} ({@link DroppedItemHandle}); script API 1.7 (ADR 0111 D5) adds {@code gameRule} and {@code setGameRule}
- * (the server's rules, any rule of the {@code game_rule} registry: vanilla's, a project's, another mod's). Weather is the server's
+ * (the server's rules, any rule of the {@code game_rule} registry: vanilla's, a project's, another mod's); script API 1.9
+ * (ADR 0142 D12) adds {@code playBlockAnimation} ({@link ScriptServices#playBlockAnimation}). Weather is the server's
  * ({@code MinecraftServer.getWeatherData()}), shown only in dimensions with an open sky. Commands and functions run as the server with permission
  * level 2 (as {@code run_function} actions do) and suppressed output, at the world spawn point with no {@code @s}, or
  * at the optional {@code at} position (ADR 0058 D2). {@code Entity.runCommand} and {@code Entity.runFunction} share
@@ -198,7 +199,10 @@ final class ScriptWorld {
             .method("setGameRule", 2, 2, ServerLevel.class, (api, l, args) -> {
                 setGameRule(l.getServer(), gameRule(args), args[1]);
                 return null;
-            });
+            })
+            // Script API 1.9 (ADR 0142 D12): a block's display model (msm:display) plays an animation once.
+            .method("playBlockAnimation", 2, 2, ServerLevel.class, (api, l, args) -> ScriptServices.get()
+                    .playBlockAnimation(l, ScriptPos.arg(args, 0, "pos").block(), ScriptValues.string(args, 1, "name")));
 
     /** The game rule a {@code gameRule} or {@code setGameRule} call names; an invalid or unknown id is a TypeError. */
     static GameRule<?> gameRule(Object[] args) {

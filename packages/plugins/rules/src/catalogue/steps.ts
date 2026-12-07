@@ -582,6 +582,25 @@ export const STEPS: readonly StepEntry[] = Object.freeze([
     action: 'play_animation',
     needsActor: 'mob',
   }),
+  // Looks and block animations (ADR 0142 D12, Script API 1.9): the mob's `msm:variants` and
+  // the block's `msm:display` model.
+  step({
+    id: 'set_variant',
+    label: 'Change how the mob looks',
+    sentence: 'change how the mob looks {variant}',
+    group: 'mobs',
+    slots: [{ name: 'variant', type: 'text', optional: true, prefix: 'to the variant' }],
+    action: 'set_variant',
+    needsActor: 'mob',
+  }),
+  step({
+    id: 'play_block_animation',
+    label: "Play the block's animation",
+    sentence: "play the block's animation {animation} {where}",
+    group: 'world',
+    slots: [{ name: 'animation', type: 'text' }, WHERE],
+    action: 'play_block_animation',
+  }),
   step({
     id: 'remove_mob',
     label: 'Remove the mob',

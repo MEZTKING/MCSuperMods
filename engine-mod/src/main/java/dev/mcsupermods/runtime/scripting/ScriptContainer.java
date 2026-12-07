@@ -1,11 +1,18 @@
 package dev.mcsupermods.runtime.scripting;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ScriptRuntime;
 
@@ -22,7 +29,8 @@ import org.mozilla.javascript.ScriptRuntime;
  * {@code HopperBlockEntity.addItem} with no side: slots in order, a non-empty slot takes a stack of the same item and
  * components, an empty slot takes up to the stack size; but the faces of a {@code WorldlyContainer} are ignored (a
  * container with {@code hoppers: false} still takes items from a script), and a stack over its maximum is split over
- * slots rather than cut (vanilla moves one item at a time).
+ * slots rather than cut (vanilla moves one item at a time). {@code role} (script API 1.9, ADR 0142 D12) says what a
+ * slot is for ({@link #role}).
  */
 record ScriptContainer(BlockEntity entity) {
     static final ScriptType TYPE = ScriptType.of("Container")
@@ -60,7 +68,36 @@ record ScriptContainer(BlockEntity entity) {
                 Container container = c.live();
                 ItemStack left = add(container, stack);
                 return api.itemOrUndefined(left);
+            })
+            // Script API 1.9 (ADR 0142 D12): what a slot is for.
+            .method("role", 1, 1, ScriptContainer.class, (api, c, args) -> {
+                c.live();
+                return c.role(c.slot(args, 0));
             });
+
+    /** {@code Container.role}'s answer for vanilla's furnace family: input, fuel, output ({@code AbstractFurnaceBlockEntity}). */
+    private static final String[] FURNACE_ROLES = {"input", "fuel", "output"};
+
+    /**
+     * What slot {@code slot} is for (script API 1.9): the mod's own block entities answer through
+     * {@link ScriptServices#slotRole}; else furnaces, smokers and blast furnaces by vanilla's slots (input 0, fuel 1,
+     * output 2), chests, barrels, shulker boxes, hoppers, dispensers and droppers {@code "storage"}, and anything else
+     * (a brewing stand, a crafter, another mod's block) null, {@code undefined} for the script.
+     */
+    String role(int slot) {
+        Optional<String> own = ScriptServices.get().slotRole(entity, slot);
+        if (own.isPresent()) {
+            return own.get();
+        }
+        if (entity instanceof AbstractFurnaceBlockEntity) {
+            return slot < FURNACE_ROLES.length ? FURNACE_ROLES[slot] : null;
+        }
+        if (entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity || entity instanceof ShulkerBoxBlockEntity
+                || entity instanceof HopperBlockEntity || entity instanceof DispenserBlockEntity) {
+            return "storage";
+        }
+        return null;
+    }
 
     /** The block entity with a container at {@code pos}, or null when there is none. */
     static ScriptContainer at(ServerLevel level, BlockPos pos) {

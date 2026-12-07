@@ -69,6 +69,16 @@ export interface CheckContext {
   readonly hasForm?: (name: RulesFormName) => boolean;
   /** Whether a project game has the `hearts` mechanic (B729); absent skips the check. */
   readonly gameHasHearts?: (id: string) => boolean;
+  /**
+   * The variant ids of the trigger's own mob (a mob trigger on a project mob; empty without
+   * `msm:variants`, ADR 0142 D12); absent skips the check.
+   */
+  readonly subjectVariants?: readonly string[];
+  /**
+   * Whether the trigger's own block (a block trigger on a project block) shows an
+   * `msm:display` model (ADR 0142 D12); absent skips the check.
+   */
+  readonly subjectHasDisplayModel?: boolean;
 }
 
 /** The project kinds the games slots name, with their words (ADR 0115). */
@@ -235,6 +245,8 @@ class RuleChecker {
     if (id === 'ride') this.single(step.mount, pointer(path, 'mount'));
     this.slots(entry.slots, step, path, scope, entry.defaultWho);
     if (HEARTS_STEPS.has(id)) this.heartsGame(step.game, pointer(path, 'game'));
+    if (id === 'set_variant') this.variant(step.variant, pointer(path, 'variant'));
+    if (id === 'play_block_animation') this.displayModel(step.where, path);
     if (id === 'if') {
       this.conditions(step, path, scope);
       this.steps(step, 'do', path, level + 1, scope);
@@ -292,7 +304,32 @@ class RuleChecker {
         return;
       }
     }
+    if (id === 'mob_variant') this.variant(condition.variant, pointer(path, 'variant'));
     this.slots(entry.slots, condition, path, scope, defaultWho);
+  }
+
+  /** A variant the trigger's mob has in `msm:variants` (ADR 0142 D12). */
+  private variant(value: Json | undefined, path: string): void {
+    const variants = this.context.subjectVariants;
+    if (variants === undefined || typeof value !== 'string' || variants.includes(value)) return;
+    this.reporter.error(
+      CODES.unknownVariant,
+      path,
+      variants.length === 0
+        ? `This mob has no variants, so it cannot look like "${value}"; add variants in its Looks section.`
+        : `This mob has no variant "${value}"; its variants are ${variants.map((id) => `"${id}"`).join(', ')}.`,
+    );
+  }
+
+  /** "Play the block's animation" here needs the block's `msm:display` model (ADR 0142 D12). */
+  private displayModel(where: Json | undefined, path: string): void {
+    if (this.context.subjectHasDisplayModel !== false) return;
+    if (where !== undefined && where !== 'here') return;
+    this.reporter.error(
+      CODES.noDisplayModel,
+      path,
+      'This block shows no animated model, so it has no animation to play; give it a model in its What it shows section.',
+    );
   }
 
   /** A step, condition or value whose command the target has no form for (ADR 0115 D1). */

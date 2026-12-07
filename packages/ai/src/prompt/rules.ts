@@ -125,6 +125,8 @@ export const RULES_PROMPT_IDS = Object.freeze({
     'play_sound',
     'spawn_particles',
     'play_animation',
+    'set_variant',
+    'play_block_animation',
     'remove_mob',
     'set_on_fire',
     'ride',
@@ -164,6 +166,7 @@ export const RULES_PROMPT_IDS = Object.freeze({
     'is_thundering',
     'block_is',
     'mob_is',
+    'mob_variant',
     'is_riding',
     'is_facing',
     'caused_by',
@@ -226,6 +229,8 @@ export const RULES_PROMPT_PLAIN_STEPS = Object.freeze([
   'play_sound',
   'spawn_particles',
   'play_animation',
+  'set_variant',
+  'play_block_animation',
 ]);
 
 /** The cancellable triggers, where `stop_normal_action` works. */

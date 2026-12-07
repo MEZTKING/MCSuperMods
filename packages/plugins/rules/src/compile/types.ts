@@ -99,6 +99,16 @@ export const RULES_COMPILE_CODES = Object.freeze({
   noCommandForm: 'rules.no-command-form',
   /** A one block's phase it does not have (ADR 0115 D4). */
   noSuchPhase: 'rules.no-such-phase',
+  /**
+   * "Change how the mob looks" or "The mob looks like" with a variant the trigger's mob does not
+   * have in `msm:variants`, or on a mob without variants (ADR 0142 D12).
+   */
+  unknownVariant: 'rules.unknown-variant',
+  /**
+   * "Play the block's animation" here on a block that shows no `msm:display` model
+   * (ADR 0142 D4, D12).
+   */
+  noDisplayModel: 'rules.no-display-model',
 });
 
 /** One of {@link RULES_COMPILE_CODES}. */

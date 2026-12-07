@@ -159,6 +159,15 @@ export const CONDITIONS: readonly ConditionEntry[] = Object.freeze([
       { name: 'mob', type: 'mob' },
     ],
   }),
+  // The mob's variant (ADR 0142 D12, Script API 1.9 `Entity.variant`).
+  condition({
+    id: 'mob_variant',
+    label: 'The mob looks like',
+    sentence: 'the mob looks like the variant {variant}',
+    notSentence: 'the mob does not look like the variant {variant}',
+    slots: [{ name: 'variant', type: 'text' }],
+    needsActor: 'mob',
+  }),
   // Riding and facing (ADR 0096 D5, Script API 1.6 `Entity.vehicle`).
   condition({
     id: 'is_riding',

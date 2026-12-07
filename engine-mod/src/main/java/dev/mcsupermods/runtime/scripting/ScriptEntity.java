@@ -31,7 +31,9 @@ import org.mozilla.javascript.Scriptable;
  * Script API 1.4 (ADR 0082 D5): {@code remove()} discards a non-player entity without drops or death events.
  * Script API 1.5 (ADR 0089 D8): {@code vehicle} (what the entity rides, any kind), {@code passengers} (in seat order),
  * {@code isVehicle} and {@code asVehicle()} (a project vehicle, {@link ScriptVehicle}). Script API 1.6 (ADR 0096 D4):
- * {@code ride(entity)} and {@code dismount()} ({@link #ride}).
+ * {@code ride(entity)} and {@code dismount()} ({@link #ride}). Script API 1.9 (ADR 0142 D12): {@code variant} and
+ * {@code setVariant(id?)}, a project mob's {@code msm:variants} through {@link ScriptServices#variant} and
+ * {@link ScriptServices#setVariant} ({@code undefined} on other entities, which never take a variant).
  */
 final class ScriptEntity {
     private ScriptEntity() {}
@@ -177,7 +179,11 @@ final class ScriptEntity {
                 }
                 e.stopRiding();
                 return true;
-            });
+            })
+            // Script API 1.9 (ADR 0142 D12): a project mob's variant (msm:variants); held items stay equipment().
+            .live("variant", Entity.class, (api, e) -> ScriptServices.get().variant(e).orElse(null))
+            .method("setVariant", 0, 1, Entity.class, (api, e, args) -> ScriptServices.get().setVariant(e,
+                    ScriptValues.present(args, 0) ? ScriptValues.string(args, 0, "id") : null));
 
     /**
      * {@code Entity.ride(vehicle)}: gets on as the entity itself would ({@code Entity.startRiding} without forcing), so a

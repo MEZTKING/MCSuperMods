@@ -28,6 +28,7 @@ import {
   SCRIPT_API_11,
   SCRIPT_API_14,
   SCRIPT_API_16,
+  SCRIPT_API_19,
   TRIGGERS,
 } from './scripts';
 import { SPEAKING } from './speaking';
@@ -107,6 +108,7 @@ const PARAGRAPHS = [
   SCRIPT_API_14,
   SCRIPT_API_15,
   SCRIPT_API_16,
+  SCRIPT_API_19,
   BLOCKS,
   CONTAINERS,
   PORTALS,

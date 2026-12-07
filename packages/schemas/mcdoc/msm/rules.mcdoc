@@ -810,6 +810,8 @@ enum(string) ConditionKind {
 	TimerRunning = "timer_running",
 	/// Only one player is still in a project game's round (B729).
 	OnlyOneLeft = "only_one_left",
+	/// The mob looks like one of its `msm:variants` (ADR 0142 D12).
+	MobVariant = "mob_variant",
 }
 
 /// One condition, selected by `condition`.
@@ -898,6 +900,12 @@ dispatch msm:rule_condition[is_facing] to struct IsFacingCondition {
 /// `minecraft:creeper`), or `block` for a bed, a respawn anchor or `World.explode`.
 dispatch msm:rule_condition[caused_by] to struct CausedByCondition {
 	cause: ("block" | #[id="entity_type"] string),
+}
+
+/// The mob looks like one of its `msm:variants` (ADR 0142 D12).
+dispatch msm:rule_condition[mob_variant] to struct MobVariantCondition {
+	/// A variant `id` of the mob's `msm:variants`.
+	variant: string @ 1..,
 }
 
 /// An entity is a kind of mob.
@@ -1054,6 +1062,10 @@ enum(string) PlainStepKind {
 	SpawnParticles = "spawn_particles",
 	/// Plays an animation of a project mob.
 	PlayAnimation = "play_animation",
+	/// Changes how the mob looks: one of its `msm:variants`, or a random one (ADR 0142 D12).
+	SetVariant = "set_variant",
+	/// Plays an animation of a block's `msm:display` model once (ADR 0142 D12).
+	PlayBlockAnimation = "play_block_animation",
 	/// Removes the mob.
 	RemoveMob = "remove_mob",
 	/// Sets a mob on fire for some seconds (ADR 0127 D1).
@@ -1198,6 +1210,10 @@ enum(string) StepKind {
 	SpawnParticles = "spawn_particles",
 	/// Plays an animation of a project mob.
 	PlayAnimation = "play_animation",
+	/// Changes how the mob looks: one of its `msm:variants`, or a random one (ADR 0142 D12).
+	SetVariant = "set_variant",
+	/// Plays an animation of a block's `msm:display` model once (ADR 0142 D12).
+	PlayBlockAnimation = "play_block_animation",
 	/// Removes the mob.
 	RemoveMob = "remove_mob",
 	/// Sets a mob on fire for some seconds (ADR 0127 D1).
@@ -1650,6 +1666,24 @@ dispatch msm:rule_step[play_animation] to struct PlayAnimationStep {
 	animation: string @ 1..,
 	/// The controller; defaults to `msm_triggered`.
 	controller?: string,
+}
+
+/// Changes how the mob looks (ADR 0142 D7, D12): its texture, model and size follow the variant,
+/// and the choice is saved with the mob. Lowers to the format action `set_variant`; a mob without
+/// the variant does nothing.
+dispatch msm:rule_step[set_variant] to struct SetVariantStep {
+	/// A variant `id` of the mob's `msm:variants`; absent picks one at random by weight.
+	variant?: string @ 1..,
+}
+
+/// Plays an animation of a block's `msm:display` model once (ADR 0142 D4, D12), for the players
+/// near it. Lowers to the format action `play_block_animation` when the place is the trigger's
+/// block.
+dispatch msm:rule_step[play_block_animation] to struct PlayBlockAnimationStep {
+	/// An animation name of the block's display model.
+	animation: string @ 1..,
+	/// Defaults to `here`.
+	where?: Place,
 }
 
 /// Removes a mob from the world without drops.

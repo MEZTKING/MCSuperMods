@@ -15,6 +15,8 @@
  * | `play_sound` | `play_sound` | `where` is here |
  * | `spawn_particles` | `spawn_particle` | `where` is here |
  * | `play_animation` | `play_animation` | the trigger has the mob (mob triggers) |
+ * | `set_variant` | `set_variant` | as `play_animation`; no `variant` picks one at random by weight |
+ * | `play_block_animation` | `play_block_animation` | the trigger's subject is a block and "here" is it; `where` is here |
  * | `explode` | `explode` | `where` is here; `power` a number; Rules' `break_blocks` (default true) is the action's `breaks_blocks` (default false), so it is always written (B409) |
  * | `show_hud`, `hide_hud` | `show_hud`, `hide_hud` | `who` is the player and the trigger has one (the action's viewer is the event's player) |
  * | `set_hud` | `set_hud` | as `show_hud`; `text` only plain strings, else `value` a number |
@@ -215,6 +217,18 @@ export function plainAction(step: JsonObject, trigger: TriggerEntry): JsonObject
         animation,
         ...(controller === undefined ? {} : { controller }),
       };
+    }
+    case 'set_variant': {
+      if (trigger.group !== 'mobs') return undefined;
+      const variant = str(step, 'variant');
+      if (step.variant !== undefined && variant === undefined) return undefined;
+      return { type: 'set_variant', ...(variant === undefined ? {} : { variant }) };
+    }
+    case 'play_block_animation': {
+      const animation = str(step, 'animation');
+      if (animation === undefined || !atHere(step)) return undefined;
+      if (trigger.subject !== 'block' || !trigger.hereIsBlock) return undefined;
+      return { type: 'play_block_animation', animation };
     }
     default:
       return undefined;

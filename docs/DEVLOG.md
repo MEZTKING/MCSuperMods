@@ -16234,3 +16234,25 @@ Next: none.
 
 **Next**
 - B1014's eject carries the GeckoLib aim with the rest of `GeoControllers`, `MsmGeoModel` and `GeckolibRenderers` (the ejected project draws every mob with GeckoLib, so this is the eject's only aim path).
+## 2026-12-07 — executor — B1008 Script API 1.9, actions and Rules
+
+**What**
+- Script API 1.9 (contract first, `script-api-v1.json`, "Since runtime 1.5.24"): `Entity.variant` (optional string), `Entity.setVariant(id?)` (no id picks by weight; false for an unknown id or a mob without `msm:variants`), `World.playBlockAnimation(pos, name)` (false without a display model) and `Container.role(slot)` (`"storage" | "input" | "fuel" | "output" | undefined`; a slot out of range is a RangeError). Snapshot of the 1.8 contract kept as `test/fixtures/previous/script-api-v1-1.12.0.json`; `script-api-1-9.test.ts`; the 1.2 and 1.8 tests pin their own snapshots.
+- Runtime: four new `ScriptServices` members (`variant`, `setVariant`, `playBlockAnimation`, `slotRole`), implemented in `RuntimeScriptServices` (`MobVariants`, `BlockDisplays.playAnimation`, `MachineLayout`, storage); `ScriptContainer.role` answers vanilla furnaces and storage blocks itself. The eject's `ModScriptServices` gets stubs (empty, false) for B1014; `runtime-sources.generated.ts` regenerated; five eject tree hashes re-recorded.
+- Actions `set_variant { variant? }` and `play_block_animation { animation, at? "self" }` in `Action.java` and `EventRunner` (a skip is logged once per owner and reason). `ConformanceCorpusTest.PENDING` is empty; the corpus prefix `action-client-` is mapped to the block, item, entity and effect parsers.
+- Rules: steps `set_variant` "Change how the mob looks" and `play_block_animation` "Play the block's animation", condition `mob_variant` "The mob looks like" (`rules.mcdoc`, `symbols.json`), with sentences ("to a random variant" without an id), plain lowering (mob triggers; the block trigger's own block, here), script lowering, and the checks `rules.unknown-variant` and `rules.no-display-model` against the trigger's own subject. Catalogue: 69 triggers, 70 steps, 27 conditions, 17 values. Goldens for the three new samples (the test project gains `demo:painted` and `demo:grinder`), `looks-steps.test.ts`.
+- App and AI: `variant` is a plain text slot in the Rule book; plain words for the two new codes; the AI prompt's Script API 1.9 paragraph, the new Rules ids and plain steps; prompt hash re-pinned.
+- GameTests: `MsmScriptApi19GameTest` (4) with `script/api19.js`; the script counts in `MsmScriptGameTest` are 28.
+- Verified: `./gradlew build` on 26.3 and 26.4 (914 GameTests each), `-PwithoutGeckolib`, `./gradlew -p parity build`; scripting, rules, ai, schemas, exporters and sim tests; app Rules, AI prompt, plain problems and search tests; `pnpm typecheck`; Biome on the changed files.
+
+**Decisions**
+- Held items: no new member. `Entity.equipment` and `setEquipment` already cover any mob, and `Player.heldItem` is a string property, so an `Entity.heldItem` method would clash ("keep one name").
+- `setVariant` takes an optional id so that a non-plain "Change how the mob looks to a random variant" compiles to script.
+- The default machine layout answers `input, fuel, output`, as its slots are.
+- The variant and display checks look only at the trigger's own project mob or block; other places and `any_` triggers are not checked.
+
+**Next**
+- B1014: eject `set_variant` and `play_block_animation` in `actions.ts` and fill the `ModScriptServices` stubs.
+- B1015: `api19.js` and the gametest's events can serve the fixture and parity.
+- B1016: guide words for the new steps; golden queries; the AI prompt hash at the merge.
+- B1011: the action shapes are `{ type: 'set_variant', variant? }` and `{ type: 'play_block_animation', animation, at?: 'self' }`.

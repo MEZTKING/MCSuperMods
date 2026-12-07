@@ -187,6 +187,8 @@ function scriptServicesJava(context: GenerationContext): string {
   const serverPlayer = file.use('net.minecraft.server.level.ServerPlayer');
   const entity = file.use('net.minecraft.world.entity.Entity');
   const blockState = file.use('net.minecraft.world.level.block.state.BlockState');
+  const blockPos = file.use('net.minecraft.core.BlockPos');
+  const blockEntity = file.use('net.minecraft.world.level.block.entity.BlockEntity');
   const vec3 = file.use('net.minecraft.world.phys.Vec3');
   const animated = [...new Set(context.input.entities.map((e) => e.id))].sort();
   const animation =
@@ -334,6 +336,29 @@ function scriptServicesJava(context: GenerationContext): string {
     '    @Override',
     `    public boolean allowTick(${serverLevel} level) {`,
     `        return ${tickLimiter}.tryFire(level);`,
+    '    }',
+    '',
+    '    /** Mob variants are not in the copied engine yet (B1014): no entity has one. */',
+    '    @Override',
+    `    public ${optional}<String> variant(${entity} entity) {`,
+    `        return ${optional}.empty();`,
+    '    }',
+    '',
+    '    @Override',
+    `    public boolean setVariant(${entity} entity, String id) {`,
+    '        return false;',
+    '    }',
+    '',
+    '    /** Block displays are not in this project yet (B1014): no block plays an animation. */',
+    '    @Override',
+    `    public boolean playBlockAnimation(${serverLevel} level, ${blockPos} pos, String name) {`,
+    '        return false;',
+    '    }',
+    '',
+    "    /** This project's containers and machines answer by vanilla's slots until B1014 names their roles. */",
+    '    @Override',
+    `    public ${optional}<String> slotRole(${blockEntity} entity, int slot) {`,
+    `        return ${optional}.empty();`,
     '    }',
     '',
     '    /** HUD elements are not in this project. */',

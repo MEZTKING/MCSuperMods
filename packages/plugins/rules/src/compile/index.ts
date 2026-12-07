@@ -483,6 +483,30 @@ export function compileRuleBooks(
   };
 }
 
+/**
+ * What the checks know of the trigger's own project mob or block (ADR 0142 D12): the mob's
+ * variant ids on a mob trigger, whether the block shows an `msm:display` model on a block trigger.
+ */
+function subjectLooks(
+  trigger: TriggerEntry,
+  subject: Element | undefined,
+): Pick<CheckContext, 'subjectVariants' | 'subjectHasDisplayModel'> {
+  if (subject === undefined || !trigger.subjectKinds.includes(subject.kind)) return {};
+  const components = asObject(asObject(subject.data)?.components);
+  if (trigger.group === 'mobs' && trigger.subject === 'mob') {
+    const variants = asArray(asObject(components?.['msm:variants'])?.variants)
+      .map((variant) => str(asObject(variant), 'id'))
+      .filter((id): id is string => id !== undefined);
+    return { subjectVariants: variants };
+  }
+  if (trigger.subject === 'block' && trigger.hereIsBlock) {
+    return {
+      subjectHasDisplayModel: asObject(asObject(components?.['msm:display'])?.model) !== undefined,
+    };
+  }
+  return {};
+}
+
 /** Sorts one book's enabled, checked rules into the shared and the script-only groups. */
 function collectRules(
   pass: BookPass,
@@ -508,9 +532,11 @@ function collectRules(
     }
     const subjectId = str(when, 'subject');
     const command = trigger.subject === 'command' ? byId.get(subjectId ?? '') : undefined;
+    const own = subjectId === undefined ? undefined : byId.get(subjectId);
     const context: CheckContext = {
       ...baseContext,
       ...(command?.kind === COMMAND_KIND ? { commandArguments: commandArguments(command) } : {}),
+      ...subjectLooks(trigger, own),
     };
     if (!checkRule(rule, base, trigger, reporter, context)) continue;
     const compiled: Compiled = { rule, index, key: str(rule, 'key') ?? '' };

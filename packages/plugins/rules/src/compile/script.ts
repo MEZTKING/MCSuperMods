@@ -1366,6 +1366,9 @@ class RuleWriter {
         const who = str(condition, 'who') ?? 'other';
         return `${this.use('isType')}(${who === 'player' || who === 'mob' ? who : 'other'}, ${literal(str(condition, 'mob') ?? '')})`;
       }
+      case 'mob_variant':
+        // Script API 1.9 `Entity.variant`: undefined for a mob without `msm:variants`.
+        return `mob !== undefined && mob.variant === ${literal(str(condition, 'variant') ?? '')}`;
       case 'is_riding': {
         const who = str(condition, 'who') ?? 'player';
         const mount = str(condition, 'mount');
@@ -1717,6 +1720,17 @@ class RuleWriter {
           `if (mob !== undefined) mob.playAnimation(${literal(str(step, 'animation') ?? '')}${tail});`,
         ];
       }
+      case 'set_variant': {
+        // Script API 1.9 `Entity.setVariant`: no id picks one at random by weight; a mob
+        // without `msm:variants` or an unknown id changes nothing.
+        const variant = str(step, 'variant');
+        return [
+          `if (mob !== undefined) mob.setVariant(${variant === undefined ? '' : literal(variant)});`,
+        ];
+      }
+      case 'play_block_animation':
+        // Script API 1.9 `World.playBlockAnimation`: a block without a display model shows nothing.
+        return [at(`world.playBlockAnimation(at, ${literal(str(step, 'animation') ?? '')})`)];
       case 'remove_mob':
         // Script API 1.4 `Entity.remove()`: gone without loot or death events; players are
         // skipped (removing a player is a TypeError).

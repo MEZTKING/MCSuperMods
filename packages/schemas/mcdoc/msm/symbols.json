@@ -30153,6 +30153,11 @@
           "desc": "Only one player is still in a project game's round (B729).",
           "identifier": "OnlyOneLeft",
           "value": "only_one_left"
+        },
+        {
+          "desc": "The mob looks like one of its `msm:variants` (ADR 0142 D12).",
+          "identifier": "MobVariant",
+          "value": "mob_variant"
         }
       ]
     },
@@ -31975,6 +31980,23 @@
       ],
       "kind": "struct"
     },
+    "::msm::rules::MobVariantCondition": {
+      "fields": [
+        {
+          "desc": "A variant `id` of the mob's `msm:variants`.",
+          "key": "variant",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::rules::Mount": {
       "enumKind": "string",
       "kind": "enum",
@@ -32758,6 +32780,16 @@
           "value": "play_animation"
         },
         {
+          "desc": "Changes how the mob looks: one of its `msm:variants`, or a random one (ADR 0142 D12).",
+          "identifier": "SetVariant",
+          "value": "set_variant"
+        },
+        {
+          "desc": "Plays an animation of a block's `msm:display` model once (ADR 0142 D12).",
+          "identifier": "PlayBlockAnimation",
+          "value": "play_block_animation"
+        },
+        {
           "desc": "Removes the mob.",
           "identifier": "RemoveMob",
           "value": "remove_mob"
@@ -33033,6 +33065,33 @@
           "optional": true,
           "type": {
             "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::rules::PlayBlockAnimationStep": {
+      "fields": [
+        {
+          "desc": "An animation name of the block's display model.",
+          "key": "animation",
+          "kind": "pair",
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        },
+        {
+          "desc": "Defaults to `here`.",
+          "key": "where",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "reference",
+            "path": "::msm::rules::Place"
           }
         }
       ],
@@ -33903,6 +33962,24 @@
       ],
       "kind": "struct"
     },
+    "::msm::rules::SetVariantStep": {
+      "fields": [
+        {
+          "desc": "A variant `id` of the mob's `msm:variants`; absent picks one at random by weight.",
+          "key": "variant",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "kind": "string",
+            "lengthRange": {
+              "kind": 0,
+              "min": 1
+            }
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::rules::SetWeatherStep": {
       "fields": [
         {
@@ -34492,6 +34569,16 @@
           "desc": "Plays an animation of a project mob.",
           "identifier": "PlayAnimation",
           "value": "play_animation"
+        },
+        {
+          "desc": "Changes how the mob looks: one of its `msm:variants`, or a random one (ADR 0142 D12).",
+          "identifier": "SetVariant",
+          "value": "set_variant"
+        },
+        {
+          "desc": "Plays an animation of a block's `msm:display` model once (ADR 0142 D12).",
+          "identifier": "PlayBlockAnimation",
+          "value": "play_block_animation"
         },
         {
           "desc": "Removes the mob.",
@@ -39874,6 +39961,10 @@
         "kind": "reference",
         "path": "::msm::rules::MobIsCondition"
       },
+      "mob_variant": {
+        "kind": "reference",
+        "path": "::msm::rules::MobVariantCondition"
+      },
       "on_team": {
         "kind": "reference",
         "path": "::msm::rules::OnTeamCondition"
@@ -40056,6 +40147,10 @@
         "kind": "reference",
         "path": "::msm::rules::PlayAnimationStep"
       },
+      "play_block_animation": {
+        "kind": "reference",
+        "path": "::msm::rules::PlayBlockAnimationStep"
+      },
       "play_sound": {
         "kind": "reference",
         "path": "::msm::rules::PlaySoundStep"
@@ -40119,6 +40214,10 @@
       "set_spawn_point": {
         "kind": "reference",
         "path": "::msm::rules::SetSpawnPointStep"
+      },
+      "set_variant": {
+        "kind": "reference",
+        "path": "::msm::rules::SetVariantStep"
       },
       "set_weather": {
         "kind": "reference",
@@ -40534,5 +40633,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:1c98076b9d8051c7d3e12124de7ac9c44706453aac510c9c250fb4a270e0b693"
+  "ref": "msm-mcdoc:sha256:b4607254350712a069ccb1a09aba50395f8e3049c3dd94925e4d6658f65c15dd"
 }

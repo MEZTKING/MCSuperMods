@@ -5,7 +5,9 @@
  * The description changes only by additions to the 1.7 one
  * (`test/fixtures/previous/script-api-v1-1.11.0.json`): exactly the member below, documented with
  * the Since line; scripts that use it type-check. The release that ships it is the next one
- * after 1.5.9, so the Since line names 1.5.10.
+ * after 1.5.9, so the Since line names 1.5.10. The 1.8 description as its Script API version had it
+ * is `test/fixtures/previous/script-api-v1-1.12.0.json`; later additions (1.9, B1008) are pinned
+ * in `script-api-1-9.test.ts`.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -21,6 +23,13 @@ import { typeCheck } from './support';
 const PREVIOUS: ScriptApi = parseScriptApi(
   JSON.parse(
     readFileSync(new URL('./fixtures/previous/script-api-v1-1.11.0.json', import.meta.url), 'utf8'),
+  ),
+);
+
+/** The 1.8 description as its Script API version had it, before the 1.9 additions. */
+const API_1_8: ScriptApi = parseScriptApi(
+  JSON.parse(
+    readFileSync(new URL('./fixtures/previous/script-api-v1-1.12.0.json', import.meta.url), 'utf8'),
   ),
 );
 
@@ -54,8 +63,8 @@ describe('script API 1.8 is additive', () => {
 
 describe('script API 1.8 members', () => {
   it('adds exactly the kill credit, no type and no event', () => {
-    expect(Object.keys(SCRIPT_API.types).filter((name) => !PREVIOUS.types[name])).toEqual([]);
-    const added = Object.entries(SCRIPT_API.types).flatMap(([name, type]) =>
+    expect(Object.keys(API_1_8.types).filter((name) => !PREVIOUS.types[name])).toEqual([]);
+    const added = Object.entries(API_1_8.types).flatMap(([name, type]) =>
       Object.keys(type.members)
         .filter((key) => PREVIOUS.types[name]?.members[key] === undefined)
         .map((key) => `${name}.${key}`),

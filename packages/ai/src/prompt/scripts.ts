@@ -174,6 +174,11 @@ export const SCRIPT_API_PROMPT_VERSIONS = Object.freeze({
     ],
   ),
   '1.8': version('1.5.10', ['EntityDeathEvent.killer'], []),
+  '1.9': version(
+    '1.5.24',
+    ['Entity.variant', 'Entity.setVariant', 'World.playBlockAnimation', 'Container.role'],
+    [],
+  ),
 } as const);
 
 const V = SCRIPT_API_PROMPT_VERSIONS;
@@ -188,3 +193,5 @@ export const SCRIPT_API_11 = `- Script API 1.1 adds, so do not use commands for 
 export const SCRIPT_API_14 = `- Script API 1.4 adds world.dayTime (0 sunrise, 6000 noon, 13000 nightfall, 18000 midnight), world.isRaining and world.isThundering (false in the Nether, the End and where there is no open sky; weather is server-wide), world.setWeather("clear" | "rain" | "thunder", seconds?), world.explode(pos, power 0 to 10, { fire?, breaksBlocks? }) with no causing entity, world.dropItem(pos, item), world.breakBlock(pos, { drops? }) (false for air) and Entity.remove(), which discards a mob with no loot, experience or death events (a player cannot be removed; kill() drops loot). Positions are exact, so add 0.5 to a block position for its centre. Prefer these to runCommand.`;
 
 export const SCRIPT_API_16 = `- Script API 1.6 adds the events ${list(V['1.6'].events)}: block.place before a player places a block from a block item (e.pos, e.block, e.item, e.player; e.cancel() places nothing and keeps the item; dispensers, endermen and commands do not fire it), world.explosion before anything explodes, world.explode too (e.pos, e.radius the power, e.source, e.cause a type id or "block"; e.cancel(), or e.keepBlocks() to break no block), and command after a project command's function and event (e.id, e.name, e.source, e.args by argument name). Also world.itemsNear(pos, radius), the DroppedItem objects on the ground (item, pos, age in ticks, owner, remove(), setItem(item)), Entity.ride(vehicle) and Entity.dismount() (false when refused, as /ride), and ItemRef.contents, what a bag, shulker box or bundle holds (read-only). Rules on "block_placed", "any_block_placed" and "explosion" (stop_placing, stop_explosion, keep_blocks_safe) need no hand-written script.`;
+
+export const SCRIPT_API_19 = `- Script API 1.9 adds Entity.variant (the id of a mob's "msm:variants" look, undefined for a mob without variants) and Entity.setVariant(id?) (no id picks one at random by weight; false for an unknown id or a mob without variants), world.playBlockAnimation(pos, name) (plays a block's "msm:display" model animation once for the players near it; false without a model) and Container.role(slot) ("storage", "input", "fuel", "output" or undefined, what a slot is for). Held items of any mob stay Entity.equipment and setEquipment. Rules "set_variant", "play_block_animation" and "mob_variant" need no hand-written script.`;

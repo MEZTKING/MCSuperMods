@@ -330,6 +330,9 @@ export function stepSentence(step: JsonObject, context: SentenceContext): string
     const where = radius === undefined ? 'in the world' : `within ${formatNumber(radius)} blocks`;
     return `for each player ${where}: ${grouped(stepsSentence(step, 'do', context), step, 'do')}`;
   }
+  if (id === 'set_variant' && step.variant === undefined) {
+    return 'change how the mob looks to a random variant';
+  }
   const slots = new Map(entry.slots.map((slot) => [slot.name, slot]));
   const defaults: Record<string, Json> = { count: 1, where: 'here' };
   if (entry.defaultWho !== undefined) defaults.who = entry.defaultWho;

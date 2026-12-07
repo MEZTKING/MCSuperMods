@@ -1,0 +1,39 @@
+{
+  "patches": [
+    {
+      "elementId": "demo:painted",
+      "origin": {
+        "elementId": "demo:rules",
+        "pointer": "/rules/0"
+      },
+      "path": [
+        "events"
+      ],
+      "value": {
+        "demo:painted_rules_mob_used": {
+          "actions": [
+            {
+              "type": "set_variant",
+              "variant": "mossy"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "elementId": "demo:painted",
+      "origin": {
+        "elementId": "demo:rules",
+        "pointer": "/rules/0"
+      },
+      "path": [
+        "components",
+        "msm:on_interact"
+      ],
+      "value": {
+        "event": "demo:painted_rules_mob_used"
+      }
+    }
+  ],
+  "problems": []
+}

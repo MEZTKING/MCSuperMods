@@ -3,7 +3,11 @@ package dev.mcsupermods.runtime.events;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.dev.EventOverlay;
+import dev.mcsupermods.runtime.components.EntityComponents;
 import dev.mcsupermods.runtime.hud.HudServer;
+import dev.mcsupermods.runtime.registry.MsmMob;
+import dev.mcsupermods.runtime.registry.display.BlockDisplays;
+import dev.mcsupermods.runtime.registry.mob.MobVariants;
 import dev.mcsupermods.runtime.registry.portal.PortalLighting;
 import dev.mcsupermods.runtime.scripting.ScriptHost;
 import java.util.List;
@@ -45,6 +49,8 @@ public final class EventRunner {
     private static final Map<String, Optional<BlockState>> STATES = new ConcurrentHashMap<>();
     /** Dialog ids {@code open_dialog} did not find, each logged once per run. */
     private static final Set<Identifier> UNKNOWN_DIALOGS = ConcurrentHashMap.newKeySet();
+    /** {@code set_variant} and {@code play_block_animation} actions that did nothing, each logged once per run (owner, what). */
+    private static final Set<String> SKIPPED = ConcurrentHashMap.newKeySet();
     private static volatile EventListener listener;
     private static final List<EventListener> LISTENERS = new CopyOnWriteArrayList<>();
 
@@ -123,6 +129,8 @@ public final class EventRunner {
                 case Action.HideHud a -> HudServer.action(owner, a, ctx);
                 case Action.SetHud a -> HudServer.action(owner, a, ctx);
                 case Action.OpenDialog a -> openDialog(owner, a, ctx);
+                case Action.SetVariant a -> setVariant(owner, a, ctx);
+                case Action.PlayBlockAnimation a -> playBlockAnimation(owner, a, ctx);
             }
         }
     }
@@ -320,5 +328,60 @@ public final class EventRunner {
             return;
         }
         player.openDialog(dialog.get());
+    }
+
+    /**
+     * {@code set_variant} (ADR 0142 D12): the event's entity ({@link EventContext#entity()}: the mob itself in its own
+     * events, a stepping or holding mob in block and item events) takes the variant, or one at random. Nothing happens,
+     * logged once per owner and reason, without a project mob with {@code msm:variants} or for an unknown id.
+     */
+    private static void setVariant(Identifier owner, Action.SetVariant a, EventContext ctx) {
+        if (!setVariant(ctx.entity(), a.variant().orElse(null))) {
+            String why = !(ctx.entity() instanceof MsmMob mob) ? "the event has no project mob"
+                    : mob.definition() == null || mob.definition().components().variants().isEmpty()
+                            ? mob.definitionId() + " has no msm:variants"
+                            : mob.definitionId() + " has no variant '" + a.variant().orElse("") + "'";
+            if (SKIPPED.add(owner + " set_variant " + why)) {
+                MsmRuntime.LOGGER.warn("[{}] {}: set_variant did nothing: {}", MsmRuntime.MOD_ID, owner, why);
+            }
+        }
+    }
+
+    /**
+     * Sets {@code entity}'s variant (the hook of the {@code set_variant} action and of the script API's
+     * {@code Entity.setVariant}, ADR 0142 D12): {@code id}, or when null one picked at random by weight
+     * ({@link MobVariants#pick} over every variant, as {@code choose: random}), through {@link MobVariants#set(MsmMob, String)}.
+     * False, changing nothing, for an entity that is not a project mob with {@code msm:variants} or an unknown id.
+     */
+    public static boolean setVariant(net.minecraft.world.entity.Entity entity, String id) {
+        if (!(entity instanceof MsmMob mob) || mob.definition() == null) {
+            return false;
+        }
+        Optional<EntityComponents.Variants> variants = mob.definition().components().variants();
+        if (variants.isEmpty()) {
+            return false;
+        }
+        String chosen = id != null ? id
+                : variants.get().variants().get(MobVariants.pick(variants.get(), null, mob.asMob().getRandom())).id();
+        return MobVariants.set(mob, chosen);
+    }
+
+    /**
+     * {@code play_block_animation} (ADR 0142 D12): the event's block ({@link EventContext#block()}, the only {@code at}) plays
+     * the animation once through {@link BlockDisplays#playAnimation}. Nothing happens, logged once per owner and reason,
+     * without a block in the event or a display model on it.
+     */
+    private static void playBlockAnimation(Identifier owner, Action.PlayBlockAnimation a, EventContext ctx) {
+        BlockPos block = ctx.block();
+        if (block == null || !BlockDisplays.playAnimation(ctx.level(), block, a.animation())) {
+            Block shown = block == null ? null : ctx.level().getBlockState(block).getBlock();
+            String why = shown == null ? "the event has no block"
+                    : BlockDisplays.of(shown).filter(d -> d.display().model().isPresent()).isEmpty()
+                            ? BuiltInRegistries.BLOCK.getKey(shown) + " shows no display model"
+                            : "the animation name is longer than the payload's limit";
+            if (SKIPPED.add(owner + " play_block_animation " + why)) {
+                MsmRuntime.LOGGER.warn("[{}] {}: play_block_animation did nothing: {}", MsmRuntime.MOD_ID, owner, why);
+            }
+        }
     }
 }

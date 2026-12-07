@@ -1644,12 +1644,19 @@ public final class ScriptBridges {
 `,
   'ScriptContainer.java': `package dev.mcsupermods.runtime.scripting;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ScriptRuntime;
 
@@ -1666,7 +1673,8 @@ import org.mozilla.javascript.ScriptRuntime;
  * {@code HopperBlockEntity.addItem} with no side: slots in order, a non-empty slot takes a stack of the same item and
  * components, an empty slot takes up to the stack size; but the faces of a {@code WorldlyContainer} are ignored (a
  * container with {@code hoppers: false} still takes items from a script), and a stack over its maximum is split over
- * slots rather than cut (vanilla moves one item at a time).
+ * slots rather than cut (vanilla moves one item at a time). {@code role} (script API 1.9, ADR 0142 D12) says what a
+ * slot is for ({@link #role}).
  */
 record ScriptContainer(BlockEntity entity) {
     static final ScriptType TYPE = ScriptType.of("Container")
@@ -1704,7 +1712,36 @@ record ScriptContainer(BlockEntity entity) {
                 Container container = c.live();
                 ItemStack left = add(container, stack);
                 return api.itemOrUndefined(left);
+            })
+            // Script API 1.9 (ADR 0142 D12): what a slot is for.
+            .method("role", 1, 1, ScriptContainer.class, (api, c, args) -> {
+                c.live();
+                return c.role(c.slot(args, 0));
             });
+
+    /** {@code Container.role}'s answer for vanilla's furnace family: input, fuel, output ({@code AbstractFurnaceBlockEntity}). */
+    private static final String[] FURNACE_ROLES = {"input", "fuel", "output"};
+
+    /**
+     * What slot {@code slot} is for (script API 1.9): the mod's own block entities answer through
+     * {@link ScriptServices#slotRole}; else furnaces, smokers and blast furnaces by vanilla's slots (input 0, fuel 1,
+     * output 2), chests, barrels, shulker boxes, hoppers, dispensers and droppers {@code "storage"}, and anything else
+     * (a brewing stand, a crafter, another mod's block) null, {@code undefined} for the script.
+     */
+    String role(int slot) {
+        Optional<String> own = ScriptServices.get().slotRole(entity, slot);
+        if (own.isPresent()) {
+            return own.get();
+        }
+        if (entity instanceof AbstractFurnaceBlockEntity) {
+            return slot < FURNACE_ROLES.length ? FURNACE_ROLES[slot] : null;
+        }
+        if (entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity || entity instanceof ShulkerBoxBlockEntity
+                || entity instanceof HopperBlockEntity || entity instanceof DispenserBlockEntity) {
+            return "storage";
+        }
+        return null;
+    }
 
     /** The block entity with a container at {@code pos}, or null when there is none. */
     static ScriptContainer at(ServerLevel level, BlockPos pos) {
@@ -2039,7 +2076,9 @@ import org.mozilla.javascript.Scriptable;
  * Script API 1.4 (ADR 0082 D5): {@code remove()} discards a non-player entity without drops or death events.
  * Script API 1.5 (ADR 0089 D8): {@code vehicle} (what the entity rides, any kind), {@code passengers} (in seat order),
  * {@code isVehicle} and {@code asVehicle()} (a project vehicle, {@link ScriptVehicle}). Script API 1.6 (ADR 0096 D4):
- * {@code ride(entity)} and {@code dismount()} ({@link #ride}).
+ * {@code ride(entity)} and {@code dismount()} ({@link #ride}). Script API 1.9 (ADR 0142 D12): {@code variant} and
+ * {@code setVariant(id?)}, a project mob's {@code msm:variants} through {@link ScriptServices#variant} and
+ * {@link ScriptServices#setVariant} ({@code undefined} on other entities, which never take a variant).
  */
 final class ScriptEntity {
     private ScriptEntity() {}
@@ -2185,7 +2224,11 @@ final class ScriptEntity {
                 }
                 e.stopRiding();
                 return true;
-            });
+            })
+            // Script API 1.9 (ADR 0142 D12): a project mob's variant (msm:variants); held items stay equipment().
+            .live("variant", Entity.class, (api, e) -> ScriptServices.get().variant(e).orElse(null))
+            .method("setVariant", 0, 1, Entity.class, (api, e, args) -> ScriptServices.get().setVariant(e,
+                    ScriptValues.present(args, 0) ? ScriptValues.string(args, 0, "id") : null));
 
     /**
      * {@code Entity.ride(vehicle)}: gets on as the entity itself would ({@code Entity.startRiding} without forcing), so a
@@ -4625,12 +4668,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -4707,6 +4752,35 @@ public interface ScriptServices {
 
     /** The shared tick limiter (ADR 0061 D4): whether one more tick handler may run in {@code level} this tick. */
     boolean allowTick(ServerLevel level);
+
+    // ---- variants, block displays and slots (Script API 1.9, ADR 0142 D12) -------------------------------------
+
+    /**
+     * The id of the variant of a project mob with {@code msm:variants} ({@code Entity.variant}), or empty for any other
+     * entity.
+     */
+    Optional<String> variant(Entity entity);
+
+    /**
+     * Changes a project mob to its variant {@code id}, or to one picked at random by weight when {@code id} is null, with
+     * the variant's texture, model and size, as the {@code set_variant} action does ({@code Entity.setVariant}). False,
+     * changing nothing, for an entity without {@code msm:variants} or an id none of its variants has.
+     */
+    boolean setVariant(Entity entity, String id);
+
+    /**
+     * Plays the animation {@code name} of the display model of the block at {@code pos} once for the players tracking it,
+     * as the {@code play_block_animation} action does ({@code World.playBlockAnimation}). False, sending nothing, for a
+     * block without a display model or a name that is empty or too long.
+     */
+    boolean playBlockAnimation(ServerLevel level, BlockPos pos, String name);
+
+    /**
+     * What slot {@code slot} of one of the mod's own block entities is for ({@code Container.role}): {@code "storage"},
+     * {@code "input"}, {@code "fuel"} or {@code "output"}; empty for a block entity that is not the mod's own, which
+     * {@code scripting/} then answers by vanilla's slots.
+     */
+    Optional<String> slotRole(BlockEntity entity, int slot);
 
     // ---- HUD elements (Script API 1.5) ------------------------------------------------------------------------
 
@@ -5276,7 +5350,8 @@ import org.mozilla.javascript.Scriptable;
  * API 1.3, ADR 0080 D5); script API 1.4 (ADR 0082 D5) adds {@code dayTime}, {@code isRaining}, {@code isThundering},
  * {@code breakBlock}, {@code dropItem}, {@code explode} and {@code setWeather}; script API 1.6 (ADR 0096 D4) adds
  * {@code itemsNear} ({@link DroppedItemHandle}); script API 1.7 (ADR 0111 D5) adds {@code gameRule} and {@code setGameRule}
- * (the server's rules, any rule of the {@code game_rule} registry: vanilla's, a project's, another mod's). Weather is the server's
+ * (the server's rules, any rule of the {@code game_rule} registry: vanilla's, a project's, another mod's); script API 1.9
+ * (ADR 0142 D12) adds {@code playBlockAnimation} ({@link ScriptServices#playBlockAnimation}). Weather is the server's
  * ({@code MinecraftServer.getWeatherData()}), shown only in dimensions with an open sky. Commands and functions run as the server with permission
  * level 2 (as {@code run_function} actions do) and suppressed output, at the world spawn point with no {@code @s}, or
  * at the optional {@code at} position (ADR 0058 D2). {@code Entity.runCommand} and {@code Entity.runFunction} share
@@ -5435,7 +5510,10 @@ final class ScriptWorld {
             .method("setGameRule", 2, 2, ServerLevel.class, (api, l, args) -> {
                 setGameRule(l.getServer(), gameRule(args), args[1]);
                 return null;
-            });
+            })
+            // Script API 1.9 (ADR 0142 D12): a block's display model (msm:display) plays an animation once.
+            .method("playBlockAnimation", 2, 2, ServerLevel.class, (api, l, args) -> ScriptServices.get()
+                    .playBlockAnimation(l, ScriptPos.arg(args, 0, "pos").block(), ScriptValues.string(args, 1, "name")));
 
     /** The game rule a {@code gameRule} or {@code setGameRule} call names; an invalid or unknown id is a TypeError. */
     static GameRule<?> gameRule(Object[] args) {

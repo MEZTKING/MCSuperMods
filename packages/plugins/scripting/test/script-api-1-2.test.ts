@@ -3,8 +3,8 @@
  * (`test/fixtures/previous/script-api-v1-1.6.0.json`) changes only by additions to the one of
  * the previous Script API version (`test/fixtures/previous/script-api-v1-1.5.0.json`); the current description adds
  * exactly `World.getContainer` and the `Container` type the runtime's `ScriptApi` installs (B317),
- * and scripts that use them type-check. Later changes (1.3, ADR 0080 D5; 1.4, ADR 0082 D5) are
- * pinned in their own test files.
+ * and scripts that use them type-check. Later changes (1.3, ADR 0080 D5; 1.4, ADR 0082 D5; 1.9's
+ * `Container.role`, ADR 0142 D12) are pinned in their own test files.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -78,7 +78,7 @@ describe('script API 1.2 members (the list B317 installs)', () => {
         : [],
     );
     expect(added).toEqual(['World.getContainer']);
-    expect(Object.keys(SCRIPT_API.types.Container?.members ?? {}).sort()).toEqual([
+    expect(Object.keys(API_1_2.types.Container?.members ?? {}).sort()).toEqual([
       'add',
       'count',
       'get',
@@ -98,7 +98,8 @@ describe('script API 1.2 members (the list B317 installs)', () => {
   });
 
   it('documents the type and every new member with the Since line', () => {
-    const container = SCRIPT_API.types.Container;
+    // The 1.2 members only: `Container.role` came with 1.9 (`script-api-1-9.test.ts`).
+    const container = API_1_2.types.Container;
     const docs: [string, string | undefined][] = [
       ['Container', container?.doc],
       ['World.getContainer', SCRIPT_API.types.World?.members.getContainer?.doc],
