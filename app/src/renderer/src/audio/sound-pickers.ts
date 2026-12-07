@@ -128,6 +128,11 @@ export const SOUND_PICKERS: readonly SoundPickerPlace[] = [
     via: 'SoundPlayButton',
   },
   {
+    file: 'studios/blocks-items/PortalOverlayPreview.tsx',
+    place: "Block Studio: the portal overlay's entry sound",
+    via: 'IdField',
+  },
+  {
     file: 'studios/blocks-items/blocks-items-model.ts',
     place: 'The Events editor: Play a sound',
     via: 'IdField',

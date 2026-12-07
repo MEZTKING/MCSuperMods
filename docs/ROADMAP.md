@@ -1308,7 +1308,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1011 The other live views (wave C3; Opus, high)
 - [x] B1007 Emitters, fluid fog and the portal overlay (wave C4; Opus, medium; Gradle)
 - [ ] B1008 Script API 1.9, actions and Rules (wave C4; Opus, medium; Gradle)
-- [ ] B1012 Library: templates, flows and examples (wave C4; Opus, medium; art by Sonnet)
+- [x] B1012 Library: templates, flows and examples (wave C4; Opus, medium; art by Sonnet)
 - [ ] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
 - [ ] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
 - [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
