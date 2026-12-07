@@ -37,6 +37,8 @@ const BEFORE: Readonly<Record<string, string>> = {
   'world-islands': 'ca762e5cddae44d2',
   'world-mountains': 'e8fcbeedce7422f8',
   'world-caves': 'bd92d204dcb07dee',
+  // B1040's card 14, added after the split (its gallery card reuses it).
+  'world-designer': 'e013d579e3de3bf3',
   'flow-custom_ore': '4ba1c031c51d5d48',
   'flow-gear-set': '0fcf308a05ac3f68',
   'flow-simple-block': 'ff3c652b1870cf91',

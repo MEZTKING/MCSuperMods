@@ -11,7 +11,7 @@
  *   the clip view and never by Home's first paint (B1031). The clips follow the showcase's
  *   format (`clip.ts`, ADR 0118 D4) and are checked by `validateClip` and played to their end on
  *   both targets by the app's tests; they are not showcase cards (`showcases.ts` keeps the
- *   thirteen featured ones, whose clips the wood set, crop, machine, portal and world cards here
+ *   fourteen featured ones, whose clips the wood set, crop, machine, portal and world cards here
  *   reuse).
  * - The pictures are looks drawn by the library's `artLookPng` (`@msm/plugin-library`): since
  *   ADR 0141 D8 Blockloom's drawing where it draws the look's recipe (block faces), else the
@@ -240,7 +240,12 @@ const CARDS: readonly FlowCard[] = [
     look('stone', '#5a4a4a'),
   ),
   card('world-empty-sky', 'example_world_cloud_realm', null, look('grass_side', '#78b048')),
-  card('world_designer', 'example_world_four_climes', null, look('grass_side', '#5a9a40')),
+  card(
+    'world_designer',
+    'example_world_four_climes',
+    showcase('world-designer'),
+    look('grass_side', '#5a9a40'),
+  ),
   card('portal', 'example_msm_sky_portal', showcase('portal'), look('portal', '#78a7ff')),
   card('villager-trade', 'example_flow_spyglass_trade', null, look('gem', '#3cb060')),
   card(

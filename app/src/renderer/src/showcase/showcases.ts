@@ -2,7 +2,8 @@
  * The showcase list (ADR 0118 D3, D12): the cards of **See what you can make**, in order, each a
  * clip drawn from a library example by id, with Home's own Make this actions. The list belongs
  * to the app, as Home's tiles do (`components/home/tiles.ts`); the examples stay in the library
- * unchanged (B566 card 1, B567 cards 2 to 10, B588 the world cards 11 to 13).
+ * unchanged (B566 card 1, B567 cards 2 to 10, B588 the world cards 11 to 13, B1040 card 14:
+ * a design of the World designer, ADR 0139 D21).
  *
  * These are the cards' index lines, in the first paint: words, example and **Make this**. Their
  * scripts are `scripts/showcase-scripts.ts`, loaded with the clip view and the land still
@@ -117,6 +118,14 @@ export const SHOWCASES: ShowcaseList = Object.freeze([
     make: { type: 'flows', flowIds: ['world-caves'] },
     world: true,
   },
+  {
+    id: 'world-designer',
+    title: 'Design your own world',
+    sentence: 'Your own world, drawn live as you move its sliders.',
+    exampleId: 'example_world_four_climes',
+    make: { type: 'flows', flowIds: ['world_designer'] },
+    world: true,
+  },
 ]);
 
 /**
@@ -153,6 +162,7 @@ const MOD_NAMES: Readonly<Record<string, string>> = {
   'world-islands': 'Island Mod',
   'world-mountains': 'Mountain Mod',
   'world-caves': 'Cave Mod',
+  'world-designer': 'Climes Mod',
 };
 
 /** The mod name a card's **Make this** prefills when no mod is open (B569). */

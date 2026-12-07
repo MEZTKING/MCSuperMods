@@ -16526,3 +16526,22 @@ Next: none.
 - `session/project-session.ts` `collapseIntoWorldDesign` should pass `change.nearest` to the core command, so the app's undo label says "at the nearest preset" (that file's owner).
 - Search words for the banner and card buttons (`OPEN_NEAREST_WORDS`, `NEAREST_CARD_WORDS`) belong in `words.ts` and the worldgen plugin's `search.ts` (B1035/B1043). Golden query: "open my hand-made world type in the world designer".
 - `docs/LIVE-VIEW-AUDIT.md`: the `msm:world_design` row gains "a World Type opened at the nearest preset: the card's two maps".
+
+## 2026-12-07 — executor — B1040 A Showcase card for a design
+
+**What**
+- Card 14, **Design your own world** (ADR 0139 D21): its index line in `showcase/showcases.ts` (sentence "Your own world, drawn live as you move its sliders.", example Four Climes, **Make this** the Creator flow `world_designer`, which opens the designer on the design it makes; `MOD_NAMES` "Climes Mod"; `world: true`) and its lazy script in `showcase/scripts/showcase-scripts.ts`: a slow look along a coast of Four Climes at the world cards' seed 12345 (centre X 904, Z -648, bottom 56), where desert sand and grassland come down to the sea, from over the water; the captions of D21. The place was picked from Four Climes' biome and height maps (a search of every chunk-aligned window within 1,024 blocks for sea, desert and a grass biome; the same land on both targets).
+- The gallery's `world_designer` card reuses the clip (`flow-clips.ts`).
+- `clip-player.ts`: `exampleTerrainFiles` is now asynchronous (a cached promise). Where the example's world files name any of the seven Minecraft ids a design of its own names, it hands on B937's stand-ins in vanilla's place (`standIns`, `vanillaKey` `stand-ins:<target>`), importing `terrain/stand-ins.ts` only then, after a cheap look for the ids' text. The land still (reduced motion, before the clip has played) goes through the same player, so it draws the same land.
+- `clip-player.ts`: a part the engine draws about right (its words start "About right", here the stand-ins' `ore_vein` rules, B581) no longer counts as land left out, so a design's clip plays; anything really left out still stops a clip.
+- Tests: `showcases.test.ts` (the card in the list, Make this, its words and mod name, its notes with the stand-ins' line and the ore veins' line, sand, grass and water seen at the still, played to its end on both targets, hidden when its example is missing or unsupported); `clip-scripts.test.ts` (`BEFORE` gains `world-designer` `e013d579e3de3bf3`); `generated-clip.test.tsx` (async files; the stand-ins for exactly the seven ids on both targets; the module imported only dynamically); `flow-clips.test.ts` (the gallery card reuses the clip). e2e `showcase-path`: `CARD_IDS` gains the card. Guide `showcase.md`: fourteen cards, the row, the mod name and a line on the stand-ins.
+
+**Checks:** first paint from an empty `app/out`: 5,743,312 bytes before (122 files), 5,743,567 after (122 files): +255, under the ceiling 5,743,669 (B1031's 5,743,169 plus 500). Renderer 21,505,333 bytes after. `test/components/showcase`, `test/components/home` and `test/search`: 49 files, 482 tests green. e2e `showcase-path` 3 of 3 under `xvfb-run -a`. `pnpm lint` and `pnpm typecheck` clean.
+
+**Decisions**
+- A coast where desert and grassland meet the sea, not plains and snowy plains: without the Minecraft folder snowy plains draw as grass (their snow is a vanilla feature), so only sand against grass shows two biomes.
+- The about-right tolerance is by the engine's words ("About right"), since `Unsupported` has no flag for it and `@msm/terrain` is not this brief's.
+
+**Next**
+- B1043: add `world-designer` to the e2e's `WORLD_IDS` walk; a golden query such as "design your own world showcase"; the other guide pages that say "thirteen" cards (`docs/guide/README.md`, `first-mod.md`, `more-options.md` twice) and the README's mod name list.
+- `docs/LIVE-VIEW-AUDIT.md`: the `msm:world_design` row gains "the Showcase card Design your own world (its clip)".

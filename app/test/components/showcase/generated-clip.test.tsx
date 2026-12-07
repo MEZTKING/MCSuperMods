@@ -4,10 +4,13 @@
  * worker reads them, with no vanilla file; nothing set up or stepped before the land is in, in
  * full and at the ground's `bottom`; a ground that cannot be made is a problem and never plays;
  * the land comes back on a loop's restart; and the view keeps the still over the picture until
- * the land is in. The showcase's terrain client is the real engine in a worker run in the test's
- * thread (`localWorker`).
+ * the land is in. A design of its own (the card **Design your own world**, B1040) gets
+ * MCSuperMods' stand-ins for the seven Minecraft ids it names, loaded only then. The showcase's
+ * terrain client is the real engine in a worker run in the test's thread (`localWorker`).
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
@@ -21,6 +24,8 @@ import {
 } from '../../../src/renderer/src/showcase/clip-player';
 import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import { clearStills, stillKey } from '../../../src/renderer/src/showcase/still-cache';
+import { hasVanillaFiles } from '../../../src/renderer/src/terrain/files';
+import { standInFiles, standInIds } from '../../../src/renderer/src/terrain/stand-ins';
 import type { TryItSceneProps } from '../../../src/renderer/src/tryit/render/TryItScene';
 import type { LocalWorker } from '../terrain/fake-engine';
 import { exampleById, filesOf, TARGETS, theRegistry } from './showcase-fixture';
@@ -96,9 +101,11 @@ function census(player: ClipPlayer): Record<string, number> {
 describe('the example’s world files', () => {
   it('are the lowered world files by folder and id, with no vanilla file, made once', async () => {
     const example = await filesOf(islands.exampleId, target);
-    const files = exampleTerrainFiles(example);
-    expect(exampleTerrainFiles(example)).toBe(files);
+    const files = await exampleTerrainFiles(example);
+    expect(await exampleTerrainFiles(example)).toBe(files);
     expect(files.vanilla).toBeNull();
+    expect(files.vanillaKey).toBeNull();
+    expect(files.standIns).toEqual([]);
     expect(Object.keys(files.project['worldgen/world_preset'] ?? {})).toEqual([
       'showcase:coral_isles',
     ]);
@@ -106,6 +113,28 @@ describe('the example’s world files', () => {
       'showcase:coral_isles/terrain',
     ]);
     expect(files.facts.dataFolders).toEqual(target.worldgen.terrainPreview?.dataFolders ?? []);
+  });
+
+  it('carry the stand-ins for exactly the ids a design of its own names (B1040)', async () => {
+    for (const each of TARGETS) {
+      const example = await filesOf('example_world_four_climes', each);
+      const files = await exampleTerrainFiles(example);
+      expect(files.standIns, each.id).toEqual(standInIds(each));
+      expect(files.standIns, each.id).toHaveLength(7);
+      expect(files.vanilla, each.id).toEqual(standInFiles(each));
+      expect(files.vanillaKey, each.id).toBe(`stand-ins:${each.id}`);
+      expect(hasVanillaFiles(files), each.id).toBe(false);
+      expect(files.needsSetUp, each.id).toBe(true);
+    }
+  });
+
+  it('load the stand-ins only when needed, never with the clip player', () => {
+    const source = readFileSync(
+      join(__dirname, '../../../src/renderer/src/showcase/clip-player.ts'),
+      'utf8',
+    );
+    expect(source).not.toMatch(/^import[^;]*stand-ins/m);
+    expect(source).toContain("await import('../terrain/stand-ins')");
   });
 });
 

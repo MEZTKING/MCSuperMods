@@ -131,6 +131,8 @@ export class ClipPlayer {
   private readonly readyChecks = new Set<() => void>();
   /** Why a generated ground could not be made, once it is known (ADR 0128 D3). */
   private landProblem: string | null = null;
+  /** Set by {@link dispose}: a generated ground whose files arrive later is not started. */
+  private disposed = false;
 
   constructor(options: ClipPlayerOptions) {
     this.clip = options.clip;
@@ -181,7 +183,8 @@ export class ClipPlayer {
 
   /**
    * Whether the clip's ground is in: always, but for a generated ground still arriving, or one
-   * the engine could make only in part (a clip never shows a world with parts left out).
+   * the engine could make only in part (a clip never shows a world with parts left out; a part
+   * drawn about right, {@link leftOut}, is drawn).
    */
   get groundIn(): boolean {
     const ground = this.clip.ground;
@@ -189,7 +192,7 @@ export class ClipPlayer {
     const state = this.area.generated?.state;
     return (
       state?.status === 'ready' &&
-      (state.summary?.unsupported.length ?? 0) === 0 &&
+      leftOut(state.summary?.unsupported ?? []).length === 0 &&
       (ground.bottom === undefined || this.moved)
     );
   }
@@ -367,6 +370,7 @@ export class ClipPlayer {
 
   /** Stops the area; the player is not used afterwards. */
   dispose(): void {
+    this.disposed = true;
     this.area.dispose();
   }
 
@@ -391,14 +395,12 @@ export class ClipPlayer {
     };
     const failed = (error: unknown): void => {
       if (this.area.generated === null) return;
-      this.landFailed(
-        `The land could not be made: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      this.landFailed(`The land could not be made: ${messageOf(error)}`);
     };
-    this.area.useGenerated(groundLink(example, client), spec).then(() => {
+    const landIn = (): void => {
       const controller = this.area.generated;
       const window = this.area.generatedWindow;
-      const left = controller?.state.summary?.unsupported ?? [];
+      const left = leftOut(controller?.state.summary?.unsupported ?? []);
       if (left.length > 0) {
         this.landFailed(
           `The land could not be made in full: ${left.map((part) => part.type).join(', ')}.`,
@@ -412,7 +414,15 @@ export class ClipPlayer {
       };
       if (window.y0 === ground.bottom) done();
       else void controller.move(ground.bottom - window.y0).then(done, failed);
-    }, failed);
+    };
+    exampleTerrainFiles(example)
+      .then((state) => {
+        if (this.disposed) return undefined;
+        return this.area.useGenerated(groundLink(state, client), spec).then(landIn, failed);
+      })
+      .catch((error: unknown) => {
+        if (!this.disposed) this.landFailed(`The land could not be made: ${messageOf(error)}`);
+      });
   }
 
   /** Notes that the generated ground cannot be made, and tells whoever waits for it. */
@@ -614,6 +624,15 @@ export class ClipPlayer {
   }
 }
 
+/**
+ * The parts of a world the engine left out: its notes but those it draws about right (an
+ * extension type with plain words of its own, which the engine's words start "About right":
+ * the ore veins a design of its own names, B581), since those are drawn and a clip may show them.
+ */
+function leftOut<T extends { readonly drawnInstead: string }>(notes: readonly T[]): T[] {
+  return notes.filter((note) => !note.drawnInstead.startsWith('About right'));
+}
+
 let sharedClient: TerrainClient | null = null;
 
 /**
@@ -626,16 +645,55 @@ export function showcaseTerrainClient(): TerrainClient {
   return sharedClient;
 }
 
-const terrainFiles = new WeakMap<ExampleFiles, TerrainFilesState>();
+const terrainFiles = new WeakMap<ExampleFiles, Promise<TerrainFilesState>>();
 
 /**
  * The example's world files as the terrain worker reads them (`terrain/files.ts`'s folders and
  * ids, from the lowered files), with no vanilla file: an example drawn by a clip draws without
- * the jar (ADR 0119 D10, D11). Made once per lowered example.
+ * the jar (ADR 0119 D10, D11). Where the files name any of the seven Minecraft ids a design of its
+ * own names (ADR 0139 D3 as amended by B937; the card **Design your own world**, D21), MCSuperMods'
+ * stand-ins for exactly those ids are handed on in vanilla's place, as `terrain/files.ts` does for
+ * the world map (`standIns`, key `stand-ins:<target>`); `terrain/stand-ins.ts` is loaded only
+ * then. Made once per lowered example.
  */
-export function exampleTerrainFiles(example: ExampleFiles): TerrainFilesState {
+export function exampleTerrainFiles(example: ExampleFiles): Promise<TerrainFilesState> {
   const known = terrainFiles.get(example);
   if (known !== undefined) return known;
+  const made = makeTerrainFiles(example);
+  terrainFiles.set(example, made);
+  made.catch(() => {
+    if (terrainFiles.get(example) === made) terrainFiles.delete(example);
+  });
+  return made;
+}
+
+/** Whether `files` hold a string equal to one of `ids` anywhere (a cheap first look). */
+function mentionsAny(files: WorldgenFileMap, ids: readonly string[]): boolean {
+  if (ids.length === 0) return false;
+  const text = JSON.stringify(files);
+  return ids.some((id) => text.includes(`"${id}"`));
+}
+
+/**
+ * The seven ids a design of its own may name, from the target's facts (`[]` without them; a
+ * hand-made target in a test may lack some), for a cheap look before the stand-ins load.
+ */
+function designerIds(example: ExampleFiles): string[] {
+  const designer = example.target.worldgen.designer;
+  if (designer === undefined) return [];
+  return [
+    designer.bedrockFloorRule,
+    ...(designer.oreVeinRules ?? []),
+    ...Object.values(designer.aquiferNoises ?? {}),
+  ].filter((id): id is string => typeof id === 'string');
+}
+
+/** An error's words. */
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function makeTerrainFiles(example: ExampleFiles): Promise<TerrainFilesState> {
   const facts = factsOf(example.target);
   const folders = [...new Set([...facts.dataFolders, 'dimension'])];
   const project: Record<string, Record<string, unknown>> = {};
@@ -651,24 +709,38 @@ export function exampleTerrainFiles(example: ExampleFiles): TerrainFilesState {
     }
   }
   const map: WorldgenFileMap = project;
-  const state: TerrainFilesState = {
+  let standIns: readonly string[] = [];
+  let vanilla: WorldgenFileMap | null = null;
+  if (facts.dataFolders.length > 0 && mentionsAny(map, designerIds(example))) {
+    const { standInFiles, standInsNamed } = await import('../terrain/stand-ins');
+    const ids = standInsNamed(map, example.target);
+    const files = ids.length === 0 ? null : standInFiles(example.target);
+    if (files !== null) {
+      standIns = ids;
+      vanilla = files;
+    }
+  }
+  const vanillaKey = standIns.length === 0 ? null : `stand-ins:${example.target.id}`;
+  return {
     target: example.target,
     facts,
     project: map,
-    vanilla: null,
-    vanillaKey: null,
+    vanilla,
+    vanillaKey,
     needsSetUp: facts.dataFolders.length > 0,
-    standIns: [],
-    filesHash: hashText(`showcase:${example.exampleId}|${stableKey(facts)}|${stableKey(map)}`),
+    standIns,
+    filesHash: hashText(
+      `showcase:${example.exampleId}|${vanillaKey ?? 'none'}|${stableKey(facts)}|${stableKey(map)}`,
+    ),
     problems: [],
   };
-  terrainFiles.set(example, state);
-  return state;
 }
 
-/** A generated ground's link over the example's files, which never change. */
-function groundLink(example: ExampleFiles, client: GroundTerrainLink['client']): GroundTerrainLink {
-  const state = exampleTerrainFiles(example);
+/** A generated ground's link over the example's world files, which never change. */
+function groundLink(
+  state: TerrainFilesState,
+  client: GroundTerrainLink['client'],
+): GroundTerrainLink {
   return {
     client,
     subscribe: () => () => undefined,

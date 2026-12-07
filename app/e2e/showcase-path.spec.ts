@@ -43,6 +43,7 @@ const CARD_IDS = [
   'world-islands',
   'world-mountains',
   'world-caves',
+  'world-designer',
 ] as const;
 
 const NO_MOVING_PICTURES = 'This computer cannot show moving pictures here.';

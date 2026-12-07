@@ -3,7 +3,7 @@
  * captions, still tick and length, by card id. The cards' words, examples and **Make this** are
  * `showcases.ts`' `SHOWCASES`, in the first paint; these scripts are loaded with the clip view
  * and the land still (`scripts/index.ts`), never by Home's first paint (B566 card 1, B567 cards
- * 2 to 10, B588 the world cards 11 to 13).
+ * 2 to 10, B588 the world cards 11 to 13, B1040 card 14).
  *
  * The clip scripts follow B565's measured action sequences
  * (`docs/reference/spikes/b565/README.md`, `clips.json`). Captions say what only happens in the
@@ -682,6 +682,44 @@ function caves(): ClipScript {
   };
 }
 
+/**
+ * Card 14 (ADR 0139 D21, B1040): a coast of the example Four Climes (the World designer flow's
+ * Blank preset), picked from its map at the world cards' seed: desert sand (the window's
+ * north-west) and grassland (its north-east) come down to the sea (its south). A slow look along
+ * the shore from over the water. A design of its own names seven Minecraft ids; without the
+ * Minecraft folder they are MCSuperMods' stand-ins (`terrain/stand-ins.ts`), which change only
+ * the bedrock, the ore veins and the underground water, none of it seen from above.
+ */
+function designer(): ClipScript {
+  return {
+    ground: {
+      kind: 'generated',
+      preset: './four_climes',
+      dimension: 'minecraft:overworld',
+      seed: WORLD_SEED,
+      centre: { x: 904, z: -648 },
+      bottom: 56,
+    },
+    player: v(mid(40), 16, mid(6)),
+    setup: [],
+    steps: [],
+    camera: {
+      type: 'keys',
+      keys: [
+        { tick: 0, eye: v(6, 17, 44), yaw: 210, pitch: 16 },
+        { tick: 110, eye: v(24, 17, 44), yaw: 180, pitch: 16 },
+        { tick: 200, eye: v(42, 17, 44), yaw: 150, pitch: 16 },
+      ],
+    },
+    captions: [
+      { start: 5, end: 100, text: 'Continents and seas from a few sliders' },
+      { start: 105, end: 195, text: 'Drag a slider and the map draws it again' },
+    ],
+    stillAt: 110,
+    length: 200,
+  };
+}
+
 /** The showcase cards' scripts, by card id. */
 export const SHOWCASE_SCRIPTS: Readonly<Record<string, ClipScript>> = Object.freeze({
   'wood-set': woodSet(),
@@ -697,4 +735,5 @@ export const SHOWCASE_SCRIPTS: Readonly<Record<string, ClipScript>> = Object.fre
   'world-islands': islands(),
   'world-mountains': mountains(),
   'world-caves': caves(),
+  'world-designer': designer(),
 });

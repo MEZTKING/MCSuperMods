@@ -11,6 +11,8 @@
  * the first tick; the ground's notes are the expected ones on each target; the camera never sits
  * inside the land; and at `stillAt` each block the card is about (sand, water and grass; snow;
  * lava and shroomlight) is the first thing a line from the eye meets somewhere in the view.
+ * The design's card (B1040, ADR 0139 D21) is drawn without the Minecraft folder with MCSuperMods'
+ * stand-ins for the seven ids a design of its own names, and says so in its notes.
  */
 
 import type { Target } from '@msm/plugin-api';
@@ -29,6 +31,7 @@ import type { ExampleFiles } from '../../../src/renderer/src/showcase/example-fi
 import { SHOWCASE_CLIPS } from '../../../src/renderer/src/showcase/scripts';
 import { showcaseModName, showcasesFor } from '../../../src/renderer/src/showcase/showcases';
 import { TerrainClient } from '../../../src/renderer/src/terrain/client';
+import { STAND_IN_NOTE } from '../../../src/renderer/src/terrain/stand-in-note';
 import { GENERATED_WORDS } from '../../../src/renderer/src/tryit/grounds';
 import {
   boxInFrustum,
@@ -58,17 +61,23 @@ const ONLY_IN_MINECRAFT: Readonly<Record<string, readonly string[]>> = {
   'world-islands': [],
   'world-mountains': [],
   'world-caves': [],
+  'world-designer': [],
 };
 
-/** The world cards (B588), in order. */
-const WORLD_CARDS = ['world-islands', 'world-mountains', 'world-caves'] as const;
+/** The world cards (B588; B1040 the design), in order. */
+const WORLD_CARDS = ['world-islands', 'world-mountains', 'world-caves', 'world-designer'] as const;
 
 /** What each world card is about: every one of these blocks is seen at `stillAt`. */
 const WORLD_SUBJECTS: Readonly<Record<string, readonly string[]>> = {
   'world-islands': ['minecraft:sand', 'minecraft:water', 'minecraft:grass_block'],
   'world-mountains': ['minecraft:snow_block', 'minecraft:stone'],
   'world-caves': ['minecraft:lava', 'minecraft:shroomlight', 'minecraft:deepslate'],
+  'world-designer': ['minecraft:sand', 'minecraft:grass_block', 'minecraft:water'],
 };
+
+/** The ore veins' line of a design of its own: drawn about right (B581), and said. */
+const ORE_VEINS =
+  'This world uses ore_vein (in minecraft:overworld/copper_ore_vein and 3 more places), which the preview cannot work out yet. About right: the veins are where the game has them, but which of their blocks are ore rather than filler is only about right.';
 
 /**
  * The generated ground's notes for each world card: the three lines every generated ground
@@ -84,6 +93,9 @@ function worldNotes(id: string, target: Target): string[] {
       return borders ? [...always, GENERATED_WORDS.borders] : always;
     case 'world-caves':
       return [...always, GENERATED_WORDS.cut];
+    case 'world-designer':
+      // A design of its own, drawn with MCSuperMods' stand-ins (ADR 0139 D3, D21).
+      return [STAND_IN_NOTE, ...always, ...(borders ? [GENERATED_WORDS.borders] : []), ORE_VEINS];
     default:
       return [];
   }
@@ -235,7 +247,7 @@ function subjectBox(
 }
 
 describe('the showcase list', () => {
-  it('has the ten cards of the plan, then the three world cards, in order', () => {
+  it('has the ten cards of the plan, then the three world cards and the design, in order', () => {
     expect(SHOWCASE_CLIPS.map((clip) => [clip.title, clip.exampleId])).toEqual([
       ['A set of wood', 'example_msm_wood_set'],
       ['A pet', 'example_msm_tameable_pet'],
@@ -250,6 +262,7 @@ describe('the showcase list', () => {
       ['A world of islands', 'example_world_coral_isles'],
       ['A world of tall mountains', 'example_world_frost_peaks'],
       ['A world of caves', 'example_world_ember_caverns'],
+      ['Design your own world', 'example_world_four_climes'],
     ]);
     expect(new Set(SHOWCASE_CLIPS.map((clip) => clip.id)).size).toBe(SHOWCASE_CLIPS.length);
   });
@@ -269,6 +282,7 @@ describe('the showcase list', () => {
       { type: 'flows', flowIds: ['world-islands'] },
       { type: 'flows', flowIds: ['world-mountains'] },
       { type: 'flows', flowIds: ['world-caves'] },
+      { type: 'flows', flowIds: ['world_designer'] },
     ]);
   });
 
@@ -279,6 +293,7 @@ describe('the showcase list', () => {
       ['Your own world: small sandy islands in a wide sea.', 'Island Mod'],
       ['Your own world: snowy peaks as tall as the sky allows.', 'Mountain Mod'],
       ['Your own world: caves under a roof of rock, with lava lakes.', 'Cave Mod'],
+      ['Your own world, drawn live as you move its sliders.', 'Climes Mod'],
     ]);
     for (const clip of worlds) {
       expect(clip.steps, clip.id).toEqual([]);
@@ -296,6 +311,24 @@ describe('the showcase list', () => {
       for (const text of words) expect(text, clip.id).not.toMatch(/[a-z0-9][:_][a-z0-9]/);
       expect(clip.sentence.endsWith('.'), clip.id).toBe(true);
     }
+  });
+
+  it('hides the design card where its example is not offered or not supported (B1040)', () => {
+    const target = TARGETS[0] as Target;
+    const withSupport = (supported: boolean) =>
+      libraryExamples.map((example) =>
+        example.id === 'example_world_four_climes'
+          ? { ...example, supports: () => supported }
+          : example,
+      );
+    expect(showcasesFor(target, withSupport(true)).map((clip) => clip.id)).toContain(
+      'world-designer',
+    );
+    expect(showcasesFor(target, withSupport(false)).map((clip) => clip.id)).not.toContain(
+      'world-designer',
+    );
+    const without = libraryExamples.filter((example) => example.id !== 'example_world_four_climes');
+    expect(showcasesFor(target, without).map((clip) => clip.id)).not.toContain('world-designer');
   });
 
   for (const target of TARGETS) {

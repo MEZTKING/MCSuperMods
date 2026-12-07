@@ -24,6 +24,7 @@ import { validateClip } from '../../../src/renderer/src/showcase/clip';
 import { ClipPlayer } from '../../../src/renderer/src/showcase/clip-player';
 import { FLOW_CARDS } from '../../../src/renderer/src/showcase/flow-clips';
 import { flowClips } from '../../../src/renderer/src/showcase/scripts';
+import { SHOWCASES } from '../../../src/renderer/src/showcase/showcases';
 import {
   boxInFrustum,
   type CameraPose,
@@ -90,6 +91,13 @@ describe('the flow cards', () => {
     for (const card of Object.values(FLOW_CARDS)) {
       if (card.exampleId !== null) expect(ids.has(card.exampleId), card.exampleId).toBe(true);
     }
+  });
+
+  it('reuses the showcase card Design your own world on the World designer flow (B1040)', () => {
+    const designer = SHOWCASES.find((clip) => clip.id === 'world-designer');
+    expect(designer).toBeDefined();
+    expect(FLOW_CARDS.world_designer?.clip).toBe(designer);
+    expect(designer?.make).toEqual({ type: 'flows', flowIds: ['world_designer'] });
   });
 
   it('opens the card own flow from its clip', () => {
