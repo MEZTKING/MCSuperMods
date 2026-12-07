@@ -10,6 +10,7 @@
 
 import type { Json, ResourceLocation } from '@msm/core';
 import { createContext, useContext } from 'react';
+import type { WorldgenSession } from '../../terrain/files';
 
 /** One element that takes the design's place. */
 export interface HandOffElement {
@@ -57,6 +58,12 @@ export interface WorldDesignerHost {
    * @throws Error If the session refuses (nothing changes then).
    */
   openFlowWorld?(change: FlowWorldChange): void;
+  /**
+   * The project session (B1048): the designer's map reads the project's own biome, carver and
+   * carver tag files the design reaches from it (`terrain/WorldMap.tsx` `terrainSessionFor`, the
+   * preview panel's files), so they are drawn as the game would use them.
+   */
+  readonly worldgenSession?: WorldgenSession;
 }
 
 /** Provided by `App`; `null` outside it. */

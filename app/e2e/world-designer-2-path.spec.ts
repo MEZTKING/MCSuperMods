@@ -9,15 +9,15 @@
  *    after release; a drag of the first Nether biome's share draws a different Biomes picture;
  *    the design's file holds the Nether. **Walk in it** opens Try it on
  *    **My world generation** with the design's own Nether chosen (its host key ends
- *    `:minecraft:the_nether`) and makes its land. Back in the designer, **The End** shows its
- *    own group with Minecraft's End chosen.
+ *    `:minecraft:the_nether`) and makes its land, with no stand-in note (B1048). Back in the
+ *    designer, **The End** shows its own group with Minecraft's End chosen.
  * 2. Four Climes given one land kind of its own everywhere with its carvers on, and the three
  *    carver files it names brought by the project (a cave carver that always carves; no
  *    Minecraft folder here): the **Side cut** draws carved caves (`data-carved`, the about-right
  *    line), **Carved caves** off redraws the cut without them and on again draws them back
- *    (D20 as amended). The designer's map draws a design over Minecraft's files (here the
- *    stand-ins, which bring no carver), so the pictures are read on the preview panel's cut,
- *    which draws the whole project; the switch is one setting shared by both cuts.
+ *    (D20 as amended). The designer's map lays the project's own carver files under the
+ *    design's (B1048), so its cut carves too and its line says so; the pictures are read on the
+ *    preview panel's cut, and the switch is one setting shared by both cuts.
  * 3. A hand-made world type: Coral Isles' files from before B924 with `noise/land`'s
  *    `base_octave` moved from -7 to -6 by hand, so the recogniser no longer matches it. Its banner
  *    offers **Open in the World designer (nearest)** (`flow-world-nearest-open`); the card finds
@@ -338,11 +338,9 @@ test('Blank: the Nether on the map, an MCSuperMods Nether dragged, Walk in it th
   const ground = window.getByTestId('tryit-generated-state');
   await expect(ground).toHaveAttribute('data-status', 'ready', { timeout: 60_000 });
   await expect(ground).toHaveAttribute('data-stage', 'features', { timeout: 60_000 });
-  // Not asserted: the ground's stand-in note follows the project's files, not the dimension, so
-  // the MCSuperMods Nether (which names no Minecraft id) still carries it here (B1043's report).
-  console.log(
-    `[world-designer-2-path] Walk in it in the Nether: stand-in note ${await ground.getAttribute('data-stand-ins')}`,
-  );
+  // The MCSuperMods Nether names no Minecraft id, so its ground carries no stand-in note though
+  // the design's overworld names them (B1048).
+  await expect(ground).toHaveAttribute('data-stand-ins', 'no');
 
   // Back to the designer: The End shows its own group, Minecraft's End at first. -------------
   await window.getByTestId(`element-row-${DESIGN_ID}`).click();
@@ -409,14 +407,22 @@ test('the Side cut with Carved caves on and off, on a design whose land kind of 
     'Carved caves are not drawn on this map: the Side cut and Try it draw them.',
   );
 
-  // The Side cut: carved, then Carved caves off and on again. The designer's map draws the
-  // design over Minecraft's files (here the stand-ins, which bring no carver), so the carving is
-  // read on the preview panel's map, which draws the whole project with its carver files; the
-  // switch is one setting of the view, shared by both cuts. -----------------------------------
+  // The Side cut: carved, then Carved caves off and on again, read on the preview panel's map;
+  // the switch is one setting of the view, shared by both cuts. -------------------------------
   await designer.getByTestId('designer-mode-side_cut').click();
   const designerCut = designer.getByTestId('terrain-side-cut');
   await expect(designerCut).toBeVisible({ timeout: 30_000 });
   await expect(designerCut).toHaveAttribute('data-carved', 'yes');
+  // The designer's map lays the project's own carver files under the design's (B1048), so its
+  // cut carves too and its line says so, not that nothing is carved.
+  await expect(designerCut.getByTestId('terrain-carved-note')).toHaveAttribute(
+    'data-nothing-carved',
+    'no',
+    { timeout: 30_000 },
+  );
+  await expect(designerCut.getByTestId('terrain-carved-note')).toContainText(
+    'Carved caves and ravines are about right here',
+  );
   const panel = window.getByRole('complementary', { name: 'Live preview' });
   const cut = panel.getByTestId('terrain-side-cut');
   await expect(cut).toBeVisible({ timeout: 30_000 });

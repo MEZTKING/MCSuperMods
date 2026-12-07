@@ -107,6 +107,7 @@ import type {
 import { SET_UP_WORDS } from '../terrain/controls';
 import type { TerrainFilesState, WorldgenSession } from '../terrain/files';
 import { type MarkerStart, markerStarts, structureMarkers } from '../terrain/markers';
+import { namesReached } from '../terrain/reach';
 import { STAND_IN_NOTE } from '../terrain/stand-in-note';
 import { AmbientParticles } from './ambient';
 import { TryItEmitters } from './client-emitters';
@@ -1326,8 +1327,12 @@ export class GeneratedGround {
       cutAtTop: this.#cutTop,
       problems: state.problems,
     });
-    // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B938).
-    const standIns = drawn && state.standIns.length > 0 ? [STAND_IN_NOTE] : [];
+    // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B938), when this dimension's
+    // own files name one of them (B1048: a design's MCSuperMods Nether names none).
+    const standIns =
+      drawn && namesReached(dimension, state.project, state.standIns).length > 0
+        ? [STAND_IN_NOTE]
+        : [];
     return [...new Set([...standIns, ...lines, ...this.#pieceNotes])];
   }
 

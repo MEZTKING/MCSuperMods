@@ -7,8 +7,10 @@
  * shows of the World Type (the world preset with the design's own id): its overworld, its Nether
  * or its End (ADR 0139 D18; B1035).
  *
- * Only the design's own files are drawn: a design names vanilla ids and its own files, nothing
- * else of the project. Without vanilla's files, the seven Minecraft ids a design of its own names
+ * The design's own files are drawn, with the project's own biome, carver and carver tag files
+ * the design reaches laid under them (B1048; `terrain/reach.ts` `projectFilesForDesign`): a
+ * Minecraft biome the project replaces, and the carvers its biomes name, as the game would read
+ * them; nothing else of the project. Without vanilla's files, the seven Minecraft ids a design of its own names
  * are read from MCSuperMods' stand-ins (`terrain/stand-ins.ts`, ADR 0139 D3 as amended by B937),
  * and the prepared design lists the ones used so the map can say so.
  */
@@ -25,6 +27,7 @@ import {
   vanillaWorldgen,
 } from '../../terrain/files';
 import { DESIGN_STEMS, type DesignDimension, withNamespace } from '../../terrain/hosts';
+import { layFiles, projectFilesForDesign } from '../../terrain/reach';
 import { standInFiles, standInsNamed } from '../../terrain/stand-ins';
 import { type DesignLand, landOf, netherKind } from './design-model';
 import type { PreparedWorld } from './map-requests';
@@ -96,6 +99,11 @@ export interface PrepareInput {
   readonly seed: string;
   /** The dimension drawn (the overworld when left out). */
   readonly dimension?: DesignDimension;
+  /**
+   * The project's lowered worldgen files (`terrain/files.ts`, the preview panel's): the biome,
+   * carver and carver tag files the design reaches are laid under its own (B1048).
+   */
+  readonly projectFiles?: WorldgenFileMap | null;
 }
 
 /**
@@ -126,11 +134,16 @@ export async function prepareDesign(input: PrepareInput): Promise<PreparedDesign
   const facts = factsOf(input.target);
   const element = { ...input.element, data: input.data } as Element;
   const lowered = await input.kind.lower(element, input.target);
-  const files = designFileMap(lowered, designFolders(facts));
+  const own = designFileMap(lowered, designFolders(facts));
   const id = withNamespace(input.element.id);
-  if (files['worldgen/world_preset']?.[id] === undefined) {
+  if (own['worldgen/world_preset']?.[id] === undefined) {
     throw new Error('The design made no world type to draw.');
   }
+  // The project's own biomes, carvers and carver tags the design reaches, under its files (B1048).
+  const files =
+    input.projectFiles == null
+      ? own
+      : layFiles(projectFilesForDesign(own, input.projectFiles, id), own);
   // Without vanilla's files, the stand-ins for the ids the design names (none for a flow preset).
   const standIns = input.vanilla.files === null ? standInsNamed(files, input.target) : [];
   const standInMap = standIns.length > 0 ? standInFiles(input.target) : null;

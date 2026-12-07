@@ -114,6 +114,7 @@ import {
   withNamespace,
 } from './hosts';
 import { MARKER_WORDS, markerNear, setName, structureMarkers } from './markers';
+import { carvingCheck, namesReached } from './reach';
 import Scatter, { BIOME_ADDITION_KIND } from './Scatter';
 import SideCut from './SideCut';
 import { STAND_IN_NOTE } from './stand-in-note';
@@ -698,8 +699,28 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   }, [client, state, currentHostKey, seed]);
 
   const banner = state?.needsSetUp === true && missesVanillaFile(world?.summary ?? null);
-  // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B938).
-  const standInsUsed = !banner && world !== null && (state?.standIns.length ?? 0) > 0;
+  // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B938), when the dimension drawn
+  // names one of them (B1048: a design's MCSuperMods Nether names none).
+  const standInsUsed = useMemo(
+    () =>
+      !banner &&
+      world !== null &&
+      state !== null &&
+      host !== undefined &&
+      namesReached(dimension, filesWithHost(state.project, host), state.standIns).length > 0,
+    [banner, world, state, host, dimension],
+  );
+  // The carvers the dimension's biomes name, for the Side cut's line (B1048).
+  const carving = useMemo(
+    () =>
+      state === null || host === undefined
+        ? null
+        : carvingCheck(dimension, {
+            project: filesWithHost(state.project, host),
+            vanilla: state.vanilla,
+          }),
+    [state, host, dimension],
+  );
   const modes: TerrainMode[] = isWorld
     ? ['biomes', 'height', 'side_cut', 'climate']
     : isCarver
@@ -1123,7 +1144,13 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
               {`The map could not be drawn: ${worldError}`}
             </p>
           ) : mode === 'side_cut' ? (
-            <SideCut client={client} world={world} view={view} onChange={setView} />
+            <SideCut
+              client={client}
+              world={world}
+              view={view}
+              onChange={setView}
+              carving={carving}
+            />
           ) : (
             <>
               <div className="relative aspect-square w-full overflow-hidden rounded border border-border">

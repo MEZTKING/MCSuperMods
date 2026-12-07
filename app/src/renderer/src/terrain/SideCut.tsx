@@ -9,6 +9,7 @@
  */
 
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import type { CarvingFound } from './carved-note';
 import {
   COARSE_FACTOR,
   type PaletteGrid,
@@ -102,10 +103,15 @@ export interface SideCutProps {
   world: { readonly hash: string; readonly summary: WorldSummary } | null;
   view: TerrainView;
   onChange(patch: Partial<TerrainView>): void;
+  /**
+   * The carvers the world's biomes name and the files it misses (`reach.ts` `carvingCheck`,
+   * B1048), so the line under the switch says why nothing is carved.
+   */
+  carving?: CarvingFound | null;
 }
 
 /** The side cut; see the module comment. */
-export default function SideCut({ client, world, view, onChange }: SideCutProps) {
+export default function SideCut({ client, world, view, onChange, carving }: SideCutProps) {
   const [axis, setAxis] = useState<'x' | 'z'>('x');
   const [layer, setLayer] = useState<CutLayer | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -245,7 +251,11 @@ export default function SideCut({ client, world, view, onChange }: SideCutProps)
               hoveredBlock === null ? '' : `: ${hoveredBlock}`
             }`}
       </p>
-      <CarvedCavesSwitch on={carve} onChange={(on) => onChange({ carvedCaves: on })} />
+      <CarvedCavesSwitch
+        on={carve}
+        onChange={(on) => onChange({ carvedCaves: on })}
+        carving={carving ?? null}
+      />
     </div>
   );
 }

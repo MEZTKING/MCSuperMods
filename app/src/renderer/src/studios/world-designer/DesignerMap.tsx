@@ -18,7 +18,11 @@
  * - **Honest:** the Preview tag; the notes say what the map leaves out (the live map's own lines,
  *   the target's approximate parts, the engine's unsupported parts) and the designer's own, and
  *   when a design of its own was drawn with MCSuperMods' stand-ins for the seven Minecraft ids it
- *   names because the Minecraft folder is not set up (`terrain/stand-ins.ts`, B937).
+ *   names because the Minecraft folder is not set up (`terrain/stand-ins.ts`, B937); the Side cut
+ *   says why nothing is carved when the carver files its biomes name are missing (B1048).
+ * - **The project's own carvers** (B1048): the project's lowered files (the preview panel's,
+ *   `terrainSessionFor` over the host's `worldgenSession`) give the biome, carver and carver tag
+ *   files the design reaches, laid under its own (`design-files.ts`); a change to them redraws.
  * - Seed, place and zoom are the project's view (`terrain/view-store.ts`), shared with the
  *   preview panel and Try it; a design's `more.preview_seed` replaces the seed when set.
  * - **Overworld, The Nether, The End** (ADR 0139 D18; B1035) above the tabs: the map draws that
@@ -39,6 +43,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type WheelEvent,
 } from 'react';
 import { Button } from '../../components/ui/Button';
@@ -68,7 +73,9 @@ import {
   type DesignDimension,
   designHostKey,
   ownDesignDimensions,
+  withNamespace,
 } from '../../terrain/hosts';
+import { carvingCheck, designReachableFolders } from '../../terrain/reach';
 import SideCut from '../../terrain/SideCut';
 import { STAND_IN_NOTE } from '../../terrain/stand-in-note';
 import { type TerrainView, useTerrainView } from '../../terrain/view-store';
@@ -78,6 +85,7 @@ import {
   type MapLayer,
   missesVanillaFile,
   notesFor,
+  terrainSessionFor,
   viewportOf,
 } from '../../terrain/WorldMap';
 import { viewKeyOf, walkIn } from '../../terrain/walk-in';
@@ -90,6 +98,7 @@ import {
   prepareDesign,
 } from './design-files';
 import { DIMENSION_LABELS, endKind, landOf, netherKind, valueAt } from './design-model';
+import { useWorldDesignerHost } from './host';
 import {
   type DesignerClock,
   type DesignerLayer,
@@ -125,7 +134,21 @@ export interface DesignerMapHooks {
   readonly readVanilla?: ReadVanillaWorldgen;
   /** The throttle's clock. */
   readonly clock?: DesignerClock;
+  /**
+   * The project's lowered worldgen files (default: the session's, `terrainSessionFor` over the
+   * World designer host's `worldgenSession`; none without a host).
+   */
+  readonly projectFiles?: ProjectFilesLink;
 }
+
+/** Where the map reads the project's lowered worldgen files (B1048). */
+export interface ProjectFilesLink {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): { readonly state: TerrainFilesState | null };
+}
+
+const NO_PROJECT_FILES = { state: null } as const;
+const noProjectFiles = (): (() => void) => () => undefined;
 
 /** Props of {@link DesignerMap}. */
 export interface DesignerMapProps {
@@ -247,10 +270,29 @@ export default function DesignerMap(props: DesignerMapProps) {
     };
   }, [target, readVanilla, vanillaReady]);
 
+  // The project's own lowered worldgen files (the preview panel's, B1048): the biomes, carvers and
+  // carver tags the design reaches are drawn under its files.
+  const host = useWorldDesignerHost();
+  const session = host?.worldgenSession;
+  const filesLink = useMemo<ProjectFilesLink | null>(
+    () => hooks?.projectFiles ?? (session === undefined ? null : terrainSessionFor(session)),
+    [hooks?.projectFiles, session],
+  );
+  const projectSnapshot = useSyncExternalStore(
+    filesLink?.subscribe ?? noProjectFiles,
+    filesLink?.getSnapshot ?? (() => NO_PROJECT_FILES),
+  );
+  const projectFiles = projectSnapshot.state?.project ?? null;
+  const designKey = withNamespace(element.id);
+  const projectKey = useMemo(
+    () => hashText(stableKey(designReachableFolders(projectFiles ?? {}, designKey))),
+    [projectFiles, designKey],
+  );
+
   // What the driver reads when it prepares a round.
   const viewSeed = stored?.seed ?? null;
-  const latest = useRef({ element, kind: props.kind, target, viewSeed });
-  latest.current = { element, kind: props.kind, target, viewSeed };
+  const latest = useRef({ element, kind: props.kind, target, viewSeed, projectFiles });
+  latest.current = { element, kind: props.kind, target, viewSeed, projectFiles };
   const [world, setWorld] = useState<DesignerWorld | null>(null);
   const [prepared, setPrepared] = useState<PreparedDesign | null>(null);
   const [raw, setRaw] = useState<readonly DesignerLayer[]>([]);
@@ -285,6 +327,7 @@ export default function DesignerMap(props: DesignerMapProps) {
               vanilla: answer,
               seed: drawSeed,
               dimension: shown,
+              projectFiles: now.projectFiles,
             });
             setPrepared(made);
             return made;
@@ -361,10 +404,11 @@ export default function DesignerMap(props: DesignerMapProps) {
   const vanillaKey = vanilla?.key ?? null;
   useEffect(() => {
     if (viewSeed === null) return;
-    const key = `${viewSeed}|${vanillaKey ?? ''}`;
+    // The project's biome, carver and carver tag files too (B1048).
+    const key = `${viewSeed}|${vanillaKey ?? ''}|${projectKey}`;
     if (drawnWith.current !== null && drawnWith.current !== key) driver.redraw();
     drawnWith.current = key;
-  }, [driver, viewSeed, vanillaKey]);
+  }, [driver, viewSeed, vanillaKey, projectKey]);
 
   // Painting.
   const colours = useMemo(() => biomeColoursOf(project), [project]);
@@ -470,6 +514,17 @@ export default function DesignerMap(props: DesignerMapProps) {
     ...(standInsUsed ? [STAND_IN_NOTE] : []),
     ...DESIGNER_NOTES,
   ];
+  // The carvers the shown dimension's biomes name, for the Side cut's line (B1048).
+  const carving = useMemo(
+    () =>
+      prepared === null
+        ? null
+        : carvingCheck(designDimension(prepared.files, element.id, dimension), {
+            project: prepared.files,
+            vanilla: prepared.spec.files.vanilla,
+          }),
+    [prepared, element.id, dimension],
+  );
   // Walk in it: the overworld, or a Nether or End of the design's own (Try it lists only those).
   const walkable = overworld || ownDesignDimensions(element.data).includes(dimension);
   const dragMedian = median(coarse.drags);
@@ -572,7 +627,13 @@ export default function DesignerMap(props: DesignerMapProps) {
               {`The map could not be drawn: ${error}`}
             </p>
           ) : mode === 'side_cut' ? (
-            <SideCut client={client} world={world} view={stored} onChange={setView} />
+            <SideCut
+              client={client}
+              world={world}
+              view={stored}
+              onChange={setView}
+              carving={carving}
+            />
           ) : (
             <>
               <div className="relative aspect-square w-full overflow-hidden rounded border border-border">

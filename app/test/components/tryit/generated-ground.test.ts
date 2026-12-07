@@ -274,7 +274,12 @@ describe('the generated ground (B584)', () => {
     expect(without.generated?.state.notes).not.toContain(STAND_IN_NOTE);
     without.dispose();
 
-    const { link: terrainLink, local } = link(hillsFiles(), true, ['minecraft:stand_in']);
+    // The world's own files name the stand-in id (here the meadow's file, reached from the
+    // dimension's biome source): the note shows (B1048 checks the dimension drawn).
+    const named = hillsFiles(undefined, {
+      'worldgen/biome': { 'msm:meadow': { named: 'minecraft:stand_in' } },
+    });
+    const { link: terrainLink, local } = link(named, true, ['minecraft:stand_in']);
     const area = newArea();
     void area.useGenerated(terrainLink, SPEC, { retryMs: 0 });
     await settle(local, () => area.generated);
@@ -282,6 +287,15 @@ describe('the generated ground (B584)', () => {
     expect(area.generated?.state.status).toBe('ready');
     expect(area.generated?.state.notes[0]).toBe(STAND_IN_NOTE);
     area.dispose();
+
+    // Stand-ins in the project's files that this dimension's files never name: no note (B1048).
+    const other = link(hillsFiles(), true, ['minecraft:stand_in']);
+    const unnamed = newArea();
+    void unnamed.useGenerated(other.link, SPEC, { retryMs: 0 });
+    await settle(other.local, () => unnamed.generated);
+    expect(unnamed.generated?.state.status).toBe('ready');
+    expect(unnamed.generated?.state.notes).not.toContain(STAND_IN_NOTE);
+    unnamed.dispose();
   });
 
   it('makes the land again after an edit, keeping the player standing and their blocks', async () => {

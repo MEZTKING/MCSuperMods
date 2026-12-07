@@ -9,7 +9,7 @@
 import { type KeyboardEvent, useEffect, useState } from 'react';
 import type { TryItWorldInfo, TryItWorldsPlatform } from '../../../shared/platform';
 import { Button } from '../components/ui/Button';
-import { CARVED_ABOUT_RIGHT_NOTE, CARVED_OFF_NOTE, CARVED_SWITCH } from './carved-note';
+import { CARVED_SWITCH, type CarvingFound, carvedNoteFor, missingCarverLines } from './carved-note';
 import { randomSeed, TERRAIN_ZOOMS, type TerrainView, type TerrainZoom } from './view-store';
 
 /** The words of the set-up banner (plan, "Very easy wording"). */
@@ -270,14 +270,22 @@ export interface CarvedCavesSwitchProps {
   /** Whether carved caves are drawn (the view's `carvedCaves`, on unless stored off). */
   on: boolean;
   onChange(on: boolean): void;
+  /**
+   * The carvers the cut's world names and the files it misses (`reach.ts` `carvingCheck`,
+   * B1048); without it the line says carved caves are about right whenever they are on.
+   */
+  carving?: CarvingFound | null;
 }
 
 /**
  * The **Carved caves** switch under the Side cut (B1037, ADR 0139 D20), with the line that says
  * how they are drawn: about right when on (the engine sends no notes for a cut, so the cut says
- * it itself), or that they are off.
+ * it itself), that they are off, or why nothing is carved (B1048), with the carver files named
+ * but missing.
  */
-export function CarvedCavesSwitch({ on, onChange }: CarvedCavesSwitchProps) {
+export function CarvedCavesSwitch({ on, onChange, carving }: CarvedCavesSwitchProps) {
+  const missing = on ? missingCarverLines(carving) : [];
+  const none = on && carving?.known === true && carving.carvers.length === 0;
   return (
     <div className="flex flex-col gap-1 text-sm">
       <label className="flex items-center gap-2">
@@ -289,9 +297,23 @@ export function CarvedCavesSwitch({ on, onChange }: CarvedCavesSwitchProps) {
         />
         {CARVED_SWITCH}
       </label>
-      <p className="text-xs text-muted" data-testid="terrain-carved-note">
-        {on ? CARVED_ABOUT_RIGHT_NOTE : CARVED_OFF_NOTE}
+      <p
+        className="text-xs text-muted"
+        data-testid="terrain-carved-note"
+        data-nothing-carved={none ? 'yes' : 'no'}
+      >
+        {carvedNoteFor(on, carving)}
       </p>
+      {missing.length > 0 ? (
+        <ul
+          className="flex flex-col gap-1 text-xs text-muted [overflow-wrap:anywhere]"
+          data-testid="terrain-carved-missing"
+        >
+          {missing.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

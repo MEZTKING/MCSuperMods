@@ -42,6 +42,8 @@ const FOLDERS = [
   'worldgen/noise',
   'worldgen/feature',
   'worldgen/placed_feature',
+  // The carvers, as the real targets list them (B1048: the Side cut's line checks their files).
+  'worldgen/carver',
   'worldgen/structure_set',
 ];
 
