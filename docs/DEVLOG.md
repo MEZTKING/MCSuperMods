@@ -16754,3 +16754,33 @@ Next: none.
   - the LIVE-VIEW-AUDIT line.
 - B1039: `DesignerMap` takes a dimension; a design's preview hosts are now up to three.
 - A target fact for L17 in place of the `biome_layout` proxy.
+
+## 2026-12-07 — executor — B1039 one map worker while a design is open
+
+**What**
+- While the World designer shows a design, the preview panel's map of that design (any dimension, any mode) asks on the designer's terrain worker; the panel's own worker is parked and starts again on the panel's next request after the designer closes (ADR 0139 D24's F8).
+- `terrain/client.ts`:
+  - `TerrainLink` is one worker and the clients on it: tokens shared, answers handed to every client, which keep only their own.
+  - `TerrainClient.share()` makes a client with its own lanes, cache and world on the same worker. `dispose()` leaves the link; the worker stops after the last client.
+  - `park()` stops a lone client's worker once nothing is awaited. The world is sent again (vanilla's files first) to the next worker.
+  - `lendMapWorker(designId, client)`, `mapClientFor(designId)` and `subscribeMapWorkers` hold the loan.
+  - Vanilla's files are kept by key, the last `VANILLA_KEPT` (2) keys, in the same order the worker keeps them.
+- `terrain/worker.ts`: one world a client (`owner` on the `world` message; `0` when left out). A new world drops only that client's world and its queued work. `release` drops a client's world. Two vanilla sets kept.
+- `DesignerMap.tsx` lends its client while mounted. `WorldMap.tsx` uses the lent client for a design and parks the session's client.
+- New `terrain/keys.ts` (`hashText`, `stableKey`, re-exported by `client.ts`), so the first paint, which needs only those (the live views' `live-data.ts`), no longer loads the client.
+- Tests:
+  - `app/test/world-designer/one-map-worker.test.tsx` counts the workers: one with the panel alone, one with the designer open beside it (the panel's parked, two worlds on the designer's), none of the designer's after it closes, and the panel's own again on its next request.
+  - Shared clients, park and the loan in `client.test.ts`; one world a client, release and the two vanilla sets in `worker.test.ts`.
+
+**Measures**
+- First paint went from 5,723,605 to 5,719,788 bytes (-3,817). The client's 6.4 kB chunk left the first paint.
+- Coarse drag median in `world-designer-path` (built app, `xvfb-run`): 90 ms before, then 80 ms and 83 ms after on two quiet runs. Runs made while other jobs ran read 108 and 147 ms.
+- Terrain workers with a design open in the designer and the panel: two before, one after (the test above).
+
+**Decisions**
+- The panel keeps its own world (the project's files) on the shared worker rather than adopting the designer's. Adopting would only cover the dimension the designer shows. Two worlds on one client each never cancel each other: a save after a release no longer cancels the designer's full pass.
+- This touched `terrain/worker.ts` and `terrain/WorldMap.tsx` (outside the brief's four files) and one new file, `terrain/keys.ts`.
+
+**Next**
+- B1043: no e2e or guide words change; a LIVE-VIEW-AUDIT line is not needed (the live view is unchanged).
+- ADR 0119 F9 now reads "one world a client" rather than "one world a worker" (a line for the orchestrator).

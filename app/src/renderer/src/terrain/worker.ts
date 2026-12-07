@@ -3,14 +3,19 @@
  * `client.ts` with `?worker` as Monaco's workers are. It is the only module of the app that
  * imports `@msm/terrain` (a test checks), so noise is never sampled on the renderer's main thread.
  *
- * - **One world at a time** (F9): a `world` message replaces the world; work queued for the
- *   world before it is dropped.
+ * - **One world a client** (F9; B1039): a `world` message replaces the world of the client that
+ *   sent it (its `owner`; one client a worker before B1039, so `0` when left out) and the work
+ *   queued for that client's world before; another client's world on the same worker stays. The
+ *   World designer's worker also answers the preview panel's map of the design (two clients, at
+ *   most two worlds); a request names its world by hash. `release` drops a client's world.
  * - **Jobs one by one, yielding between them**, so a `cancel` or a newer world arriving while a
  *   job runs is seen before the next job starts. A job already running finishes (sampling is
  *   synchronous); the client drops its answer. Worlds go first, then coarse passes, then fine.
  * - **Typed arrays are transferred** to the main thread, not copied: the engine must hand out
  *   fresh arrays (not ones it keeps in a cache), since a transferred buffer is emptied here.
- * - Vanilla's files arrive once per key (`vanilla`) and are kept; a world names them by key.
+ * - Vanilla's files arrive once per key (`vanilla`) and are kept, the last
+ *   {@link VANILLA_KEPT} keys (the client sends them in the same order and keeps the same count);
+ *   a world names them by key.
  */
 
 import * as terrain from '@msm/terrain';
@@ -63,6 +68,9 @@ export type TerrainEngine = Pick<
   | 'seedFromText'
 >;
 
+/** Vanilla file sets kept by key, oldest dropped first (`client.ts` keeps the same count). */
+export const VANILLA_KEPT = 2;
+
 type WorldJob = Extract<WorkerInbound, { type: 'world' }>;
 type SampleJob = Extract<TerrainRequest, { pass: 'coarse' | 'fine' }>;
 type Job = WorldJob | SampleJob;
@@ -114,10 +122,43 @@ export function createTerrainHost(
     setTimeout(run, 0);
   },
 ): TerrainHost {
-  let world: { hash: string; world: terrain.TerrainWorld } | null = null;
-  let vanilla: { key: string; files: WorldgenFileMap } | null = null;
+  // Each client's world, by its owner number (B1039).
+  const worlds = new Map<number, { hash: string; world: terrain.TerrainWorld }>();
+  const vanilla = new Map<string, WorldgenFileMap>();
   let queue: Job[] = [];
   let scheduled = false;
+
+  const ownerOf = (job: WorldJob): number => job.owner ?? 0;
+  const worldOf = (hash: string): terrain.TerrainWorld | null => {
+    for (const held of worlds.values()) if (held.hash === hash) return held.world;
+    return null;
+  };
+  /** The hashes other owners hold or have asked for: their queued work stays. */
+  const heldByOthers = (owner: number): Set<string> => {
+    const out = new Set<string>();
+    for (const [other, held] of worlds) if (other !== owner) out.add(held.hash);
+    for (const job of queue) {
+      if (job.type === 'world' && ownerOf(job) !== owner) out.add(job.filesHash);
+    }
+    return out;
+  };
+  /** Drops an owner's world and what was queued for it (or for a world of it still queued). */
+  const dropOwner = (owner: number, keep: string | null): void => {
+    const gone = new Set<string>();
+    const held = worlds.get(owner);
+    if (held !== undefined) gone.add(held.hash);
+    for (const job of queue) {
+      if (job.type === 'world' && ownerOf(job) === owner) gone.add(job.filesHash);
+    }
+    worlds.delete(owner);
+    const others = heldByOthers(owner);
+    if (keep !== null) others.add(keep);
+    queue = queue.filter((job) =>
+      job.type === 'world'
+        ? ownerOf(job) !== owner
+        : !gone.has(job.filesHash) || others.has(job.filesHash),
+    );
+  };
 
   const next = (): Job | undefined => {
     let index = queue.findIndex((job) => job.type === 'world');
@@ -128,15 +169,17 @@ export function createTerrainHost(
   };
 
   const makeWorld = (job: WorldJob): void => {
-    world = null;
+    const owner = ownerOf(job);
+    worlds.delete(owner);
     const started = performance.now();
     try {
       let files: WorldgenFileMap | null = null;
       if (job.vanillaKey !== null) {
-        if (vanilla === null || vanilla.key !== job.vanillaKey) {
+        const kept = vanilla.get(job.vanillaKey);
+        if (kept === undefined) {
           throw new Error('The vanilla files for this world were not sent.');
         }
-        files = vanilla.files;
+        files = kept;
       }
       const seed = engine.seedFromText(job.spec.seed);
       const made = engine.createTerrainWorld({
@@ -145,7 +188,7 @@ export function createTerrainHost(
         seed,
         facts: job.spec.facts,
       });
-      world = { hash: job.filesHash, world: made };
+      worlds.set(owner, { hash: job.filesHash, world: made });
       const summary: WorldSummary = {
         generator: made.generator,
         minY: made.minY,
@@ -172,8 +215,8 @@ export function createTerrainHost(
   };
 
   const sample = (job: SampleJob): void => {
-    const current = world;
-    if (current === null || current.hash !== job.filesHash) {
+    const current = worldOf(job.filesHash);
+    if (current === null) {
       post(
         {
           type: 'error',
@@ -194,25 +237,25 @@ export function createTerrainHost(
       let notes: readonly Unsupported[] = [];
       switch (job.type) {
         case 'biomes':
-          data = engine.sampleBiomes(current.world, job.region as MapRegion);
+          data = engine.sampleBiomes(current, job.region as MapRegion);
           break;
         case 'heights':
           data = engine.sampleHeights(
-            current.world,
+            current,
             job.region as MapRegion,
             job.fn === 'ocean_floor' ? 'ocean_floor' : 'surface',
             ...carve,
           );
           break;
         case 'slice':
-          data = engine.sampleSlice(current.world, job.region as SliceRegion, ...carve);
+          data = engine.sampleSlice(current, job.region as SliceRegion, ...carve);
           break;
         case 'values':
-          data = engine.sampleValues(current.world, job.fn, job.region as MapRegion | SliceRegion);
+          data = engine.sampleValues(current, job.fn, job.region as MapRegion | SliceRegion);
           break;
         case 'columns': {
           const columns = engine.buildColumns(
-            current.world,
+            current,
             job.region as ColumnWindow,
             job.stage ?? 'terrain',
             ...carve,
@@ -265,14 +308,20 @@ export function createTerrainHost(
     receive(message) {
       switch (message.type) {
         case 'vanilla':
-          vanilla = { key: message.key, files: message.files };
+          vanilla.delete(message.key);
+          vanilla.set(message.key, message.files);
+          while (vanilla.size > VANILLA_KEPT) vanilla.delete(vanilla.keys().next().value as string);
+          return;
+        case 'release':
+          dropOwner(message.owner, null);
           return;
         case 'cancel':
           queue = queue.filter((job) => job.token !== message.token);
           return;
         case 'world':
-          // The new world replaces the old: what was queued for any world before is dropped.
-          queue = [message];
+          // The new world replaces this client's old one: what was queued for it is dropped.
+          dropOwner(ownerOf(message), message.filesHash);
+          queue.push(message);
           break;
         default:
           queue.push(message);

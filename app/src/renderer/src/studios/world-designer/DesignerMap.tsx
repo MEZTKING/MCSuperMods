@@ -3,8 +3,11 @@
  * large beside the controls, redrawn as they move.
  *
  * - **Its own worker.** The designer lowers the design itself (its kind's `lower`) and makes the
- *   world in a terrain worker of its own (one world a worker, ADR 0119 F9), so a drag never
- *   waits for the project's 150 ms debounce and never pushes the preview panel's world out.
+ *   world in a terrain worker of its own, so a drag never waits for the project's 150 ms
+ *   debounce. While it is open it lends that worker to the preview panel's map of the design
+ *   (B1039, ADR 0139 D24's F8; `terrain/client.ts` `lendMapWorker`): the panel asks through a
+ *   client of its own there, with its own world (one world a client), so one worker samples for
+ *   both maps and the panel's world never pushes the designer's out.
  * - **Drag and release** (`map-requests.ts`): while a control is held, a coarse picture at most
  *   every 100 ms (the Height at step 32; on Minecraft's land the biomes only, shaded by the last
  *   full Height); on release the Height at step 16, then the full pass.
@@ -41,7 +44,13 @@ import {
 import { Button } from '../../components/ui/Button';
 import { useUiStore } from '../../store/ui-store';
 import CompareView, { compareClientFor } from '../../terrain/CompareView';
-import { hashText, stableKey, TerrainClient, type WorldSummary } from '../../terrain/client';
+import {
+  hashText,
+  lendMapWorker,
+  stableKey,
+  TerrainClient,
+  type WorldSummary,
+} from '../../terrain/client';
 import { biomeColoursOf } from '../../terrain/colours';
 import {
   mapKeyHandler,
@@ -217,6 +226,9 @@ export default function DesignerMap(props: DesignerMapProps) {
   const [own] = useState(() => (hooks?.client === undefined ? new TerrainClient() : null));
   const client = hooks?.client ?? (own as TerrainClient);
   useEffect(() => () => own?.dispose(), [own]);
+  // The preview panel's map of this design asks on this worker while the designer is open (B1039).
+  const designId = element.id;
+  useEffect(() => lendMapWorker(designId, client), [designId, client]);
   const compareClient = hooks?.compareClient ?? compareClientFor(client);
 
   // Vanilla's files, read once a version (and again once the Minecraft folder is set up).

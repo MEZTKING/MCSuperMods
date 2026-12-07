@@ -29,6 +29,8 @@
  *   uses it (`hosts.ts`: the project's, then a plain world of one biome carved by it alone), in
  *   place of the line ADR 0119's limit WL4 gave it.
  * - B926: a world design (`msm:world_design`) draws the overworld of the World Type it lowers to.
+ * - B1039: while the World designer shows the design, the map asks on the designer's worker
+ *   (`client.ts` `mapClientFor`, a client of its own there) and the session's worker is parked.
  * - B938: without the Minecraft folder, a world that names the seven Minecraft ids a design of its
  *   own uses is drawn with MCSuperMods' stand-ins (`files.ts`, `stand-ins.ts`), says so in a note
  *   (`stand-in-note.ts`) and on `data-stand-ins`; Compare with vanilla still asks for the folder.
@@ -59,7 +61,9 @@ import {
   COARSE_FACTOR,
   hashText,
   type MapRegion,
+  mapClientFor,
   type PaletteGrid,
+  subscribeMapWorkers,
   type TerrainAnswer,
   TerrainClient,
   type TerrainFacts,
@@ -600,7 +604,14 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   const veryEasy = usePlain();
   const hostLabel = (entry: TerrainHost) =>
     veryEasy ? plainWorldLabel(project, entry.label) : entry.label;
-  const client = terrain.client;
+  // A design open in the World designer is drawn on the designer's worker (B1039); the session's
+  // own worker is parked meanwhile and starts again on its next request.
+  const designId = isWorldDesignKind(element.kind) ? element.id : null;
+  const lent = useSyncExternalStore(subscribeMapWorkers, () => mapClientFor(designId));
+  const client = lent ?? terrain.client;
+  useEffect(() => {
+    if (lent !== null) terrain.client.park();
+  }, [lent, terrain]);
   const { state, error: filesError } = useSyncExternalStore(terrain.subscribe, terrain.getSnapshot);
 
   // The project's view: made by an effect (it writes the store), read while rendering.

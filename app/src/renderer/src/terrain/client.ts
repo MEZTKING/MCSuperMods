@@ -2,7 +2,7 @@
  * The live world generation client (ADR 0119 D5, D14; B580): the main thread's side of the
  * terrain worker (`worker.ts`, the only module that imports `@msm/terrain`).
  *
- * - **One world a worker** (F9): {@link TerrainClient.setWorld} sends the world (files, source,
+ * - **One world a client** (F9): {@link TerrainClient.setWorld} sends the world (files, source,
  *   seed text, the target's facts); a world with another hash replaces the one before and
  *   cancels every view's work on the old one. Vanilla's files (about 1.2 MB) are sent once per
  *   version and kept in the worker; a world names them by key, so an edit does not copy them.
@@ -12,6 +12,12 @@
  * - **Coarse, then fine.** Every kind but the ground's columns asks for a coarse pass first
  *   (every 4th column: the step times {@link COARSE_FACTOR}); each answer replaces the last.
  *   A request marked `once` is asked in one pass at its own step (the World designer, B926).
+ * - **Shared workers** (B1039, ADR 0139 D24's F8): a {@link TerrainLink} is one worker; a client
+ *   made by {@link TerrainClient.share} asks on another client's worker with lanes, a cache and a
+ *   world of its own (the worker keeps one world a client). While the World designer shows a
+ *   design it lends its worker ({@link lendMapWorker}) and the preview panel's map of that design
+ *   asks through it ({@link mapClientFor}); the panel's own worker is parked
+ *   ({@link TerrainClient.park}) and starts again on the panel's next request after the loan.
  * - **A small cache** keyed by the world's hash (the files' hash, the seed and the source), the
  *   kind and the region answers a repeated view without the worker.
  * - Typed arrays come back transferred, not copied. Views must not write into them: a cached
@@ -21,6 +27,12 @@
  * the types they use); `worker.ts` checks at compile time that both stay the same. Nothing here
  * imports the engine, so the renderer's main chunk never carries it.
  */
+
+import { hashText, stableKey } from './keys';
+
+// The key helpers live in `keys.ts`, so first-paint code that needs only them (the live views'
+// keys) does not load the client (B1039).
+export { hashText, stableKey };
 
 /** Registry folder key to id to JSON (the engine's `WorldgenFileMap`). */
 export type WorldgenFileMap = Readonly<Record<string, Readonly<Record<string, unknown>>>>;
@@ -199,7 +211,10 @@ export type WorkerInbound =
       };
       /** The key of the vanilla files sent before, or `null` for a world without them. */
       readonly vanillaKey: string | null;
+      /** The client on the worker whose world this replaces (B1039); `0` when left out. */
+      readonly owner?: number;
     }
+  | { readonly type: 'release'; readonly owner: number }
   | Exclude<TerrainRequest, { readonly type: 'world' }>;
 
 /** Messages from the worker. */
@@ -246,38 +261,6 @@ export function coarseRegion(
 ): MapRegion | SliceRegion | ColumnWindow {
   if ('step' in region) return { ...region, step: region.step * COARSE_FACTOR };
   return region;
-}
-
-/** A short hash of text (cyrb53, as hex); for cache keys, not for security. */
-export function hashText(text: string): string {
-  let h1 = 0xdeadbeef;
-  let h2 = 0x41c6ce57;
-  for (let i = 0; i < text.length; i += 1) {
-    const c = text.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 2654435761);
-    h2 = Math.imul(h2 ^ c, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
-}
-
-/**
- * Compact JSON with object keys sorted and `undefined` members left out, so equal values give
- * equal text (cache keys and hashes).
- */
-export function stableKey(value: unknown): string {
-  if (value === null || typeof value !== 'object') {
-    return typeof value === 'bigint' ? `${value}n` : (JSON.stringify(value) ?? 'null');
-  }
-  if (Array.isArray(value)) return `[${value.map((item) => stableKey(item)).join(',')}]`;
-  const record = value as Record<string, unknown>;
-  const parts: string[] = [];
-  for (const key of Object.keys(record).sort()) {
-    if (record[key] === undefined) continue;
-    parts.push(`${JSON.stringify(key)}:${stableKey(record[key])}`);
-  }
-  return `{${parts.join(',')}}`;
 }
 
 /** The world's hash: the files' hash, the source and the seed text. */
@@ -343,6 +326,11 @@ export interface TerrainClientOptions {
   createWorker?: () => WorkerLike | Promise<WorkerLike>;
   /** Answers kept; default {@link DEFAULT_CACHE_SIZE}. */
   cacheSize?: number;
+  /**
+   * The worker to share (B1039): another client's {@link TerrainLink}. Left out, the client has
+   * a link of its own (and `createWorker` makes its worker).
+   */
+  link?: TerrainLink;
 }
 
 /** The Vite module worker (its own chunk, as Monaco's workers are under `msm-app://`). */
@@ -351,30 +339,201 @@ export async function createTerrainWorker(): Promise<WorkerLike> {
   return new module.default({ name: 'msm-terrain' }) as unknown as WorkerLike;
 }
 
+/** Vanilla file sets a worker keeps, oldest dropped first (`worker.ts` `VANILLA_KEPT`). */
+export const VANILLA_KEPT = 2;
+
+/** What a client hands its link when it attaches. */
+interface LinkMember {
+  receive(message: WorkerOutbound): void;
+  fail(error: Error): void;
+}
+
+/**
+ * One terrain worker and the clients that share it (B1039, ADR 0139 D24's F8): the World
+ * designer's client and, while a design is open in it, the preview panel's map of that design
+ * ({@link TerrainClient.share}). Tokens are the link's, so the clients' answers never mix; each
+ * client keeps one world in the worker (its `owner` number). The worker starts on the first
+ * message and stops when the last client leaves ({@link TerrainClient.dispose}) or a client
+ * alone on it parks it ({@link TerrainClient.park}).
+ */
+export class TerrainLink {
+  readonly #createWorker: () => WorkerLike | Promise<WorkerLike>;
+  readonly #members = new Map<number, LinkMember>();
+  #worker: Promise<WorkerLike> | null = null;
+  #nextToken = 1;
+  #nextOwner = 0;
+  /** The vanilla keys sent to the current worker, oldest first (at most {@link VANILLA_KEPT}). */
+  #vanillaKeys: string[] = [];
+  /** Workers this link has started (the worker count of tests and the B1039 measure). */
+  started = 0;
+
+  constructor(createWorker: () => WorkerLike | Promise<WorkerLike> = createTerrainWorker) {
+    this.#createWorker = createWorker;
+  }
+
+  /** Whether a worker is running (or starting). */
+  get running(): boolean {
+    return this.#worker !== null;
+  }
+
+  /** Clients on the link. */
+  get clients(): number {
+    return this.#members.size;
+  }
+
+  /** A token no other client of the link uses. */
+  token(): number {
+    return this.#nextToken++;
+  }
+
+  /** Adds a client; returns its owner number (its world's slot in the worker). */
+  attach(member: LinkMember): number {
+    const owner = this.#nextOwner++;
+    this.#members.set(owner, member);
+    return owner;
+  }
+
+  /** Removes a client: its world is dropped, and the worker stops after the last one. */
+  detach(owner: number): void {
+    if (!this.#members.delete(owner)) return;
+    if (this.#members.size === 0) {
+      this.stop();
+      return;
+    }
+    if (this.#worker !== null)
+      void this.post((worker) => worker.postMessage({ type: 'release', owner }));
+  }
+
+  /** Stops the worker; the next message starts a new one (the clients send their worlds again). */
+  stop(): void {
+    const worker = this.#worker;
+    this.#worker = null;
+    this.#vanillaKeys = [];
+    void worker?.then((w) => w.terminate()).catch(() => undefined);
+  }
+
+  /** Sends vanilla's files under `key` unless the worker still keeps them. */
+  sendVanilla(worker: WorkerLike, key: string, files: WorldgenFileMap): void {
+    if (this.#vanillaKeys.includes(key)) return;
+    worker.postMessage({ type: 'vanilla', key, files });
+    this.#vanillaKeys.push(key);
+    while (this.#vanillaKeys.length > VANILLA_KEPT) this.#vanillaKeys.shift();
+  }
+
+  /** Runs `send` with the worker, starting it first if needed. */
+  async post(send: (worker: WorkerLike) => void): Promise<void> {
+    if (this.#members.size === 0) return;
+    let current = this.#worker;
+    if (current === null) {
+      this.started += 1;
+      current = Promise.resolve(this.#createWorker()).then((worker) => {
+        worker.onmessage = (event) => {
+          for (const member of [...this.#members.values()]) member.receive(event.data);
+        };
+        return worker;
+      });
+      this.#worker = current;
+    }
+    try {
+      const worker = await current;
+      // A worker stopped while it started is not used.
+      if (this.#worker === current) send(worker);
+    } catch (error) {
+      if (this.#worker !== current) return;
+      this.#worker = null;
+      this.#vanillaKeys = [];
+      const failure = error instanceof Error ? error : new Error(String(error));
+      for (const member of [...this.#members.values()]) member.fail(failure);
+    }
+  }
+}
+
+/** The world a client last made: sent again to a new worker (after {@link TerrainClient.park}). */
+interface ClientWorld {
+  readonly hash: string;
+  readonly spec: WorldSpec;
+  /** The vanilla key the world names, or `null`. */
+  readonly vanillaKey: string | null;
+  readonly token: number;
+}
+
 /** The main thread's side of the terrain worker; see the module comment. */
 export class TerrainClient {
-  readonly #createWorker: () => WorkerLike | Promise<WorkerLike>;
+  readonly #link: TerrainLink;
+  readonly #owner: number;
   readonly #cacheSize: number;
   readonly #cache = new Map<string, TerrainAnswer>();
   readonly #pending = new Map<number, Pending>();
   readonly #lanes = new Map<string, number>();
-  #worker: Promise<WorkerLike> | null = null;
-  #nextToken = 1;
   #world: { hash: string; summary: Promise<WorldSummary> } | null = null;
   #pendingWorld: PendingWorld | null = null;
-  #vanillaKey: string | null = null;
+  /** The world to send, and the worker it was last sent to. */
+  #made: ClientWorld | null = null;
+  #sentTo: WorkerLike | null = null;
   #disposed = false;
+  #parkWhenIdle = false;
   /** Requests posted to the worker, sample passes only (for tests and the status line). */
   posted = 0;
 
   constructor(options: TerrainClientOptions = {}) {
-    this.#createWorker = options.createWorker ?? createTerrainWorker;
+    this.#link = options.link ?? new TerrainLink(options.createWorker ?? createTerrainWorker);
     this.#cacheSize = options.cacheSize ?? DEFAULT_CACHE_SIZE;
+    this.#owner = this.#link.attach({
+      receive: (message) => this.#onMessage(message),
+      fail: (error) => this.#failAll(error),
+    });
+  }
+
+  /** The worker this client uses, shared with the clients made by {@link share}. */
+  get link(): TerrainLink {
+    return this.#link;
   }
 
   /** The hash of the world last sent, or `null` before the first. */
   get worldHash(): string | null {
     return this.#world?.hash ?? null;
+  }
+
+  /** Whether {@link dispose} was called. */
+  get disposed(): boolean {
+    return this.#disposed;
+  }
+
+  /**
+   * A client of its own (lanes, cache, world) on this client's worker (B1039): the World
+   * designer's worker answers the preview panel's map of the design through it. Dispose it when
+   * done; the worker stops when its last client is disposed.
+   */
+  share(options: Pick<TerrainClientOptions, 'cacheSize'> = {}): TerrainClient {
+    return new TerrainClient({ ...options, link: this.#link });
+  }
+
+  /**
+   * Stops the worker while nothing is asked of it and no other client shares it (B1039: the
+   * preview panel's own worker while the World designer's answers its map). The world, the
+   * lanes and the cache stay; the next request starts the worker again and sends the world
+   * first.
+   *
+   * While an answer is still awaited the worker stops once the last one comes, unless a new
+   * request comes first.
+   *
+   * @returns Whether the worker was stopped now.
+   */
+  park(): boolean {
+    this.#parkWhenIdle = false;
+    if (this.#disposed || !this.#link.running || this.#link.clients !== 1) return false;
+    if (this.#pending.size > 0 || this.#pendingWorld !== null) {
+      this.#parkWhenIdle = true;
+      return false;
+    }
+    this.#link.stop();
+    this.#sentTo = null;
+    return true;
+  }
+
+  /** Parks the worker asked to be parked once nothing is awaited. */
+  #parkIfAsked(): void {
+    if (this.#parkWhenIdle && this.#pending.size === 0 && this.#pendingWorld === null) this.park();
   }
 
   /**
@@ -389,8 +548,9 @@ export class TerrainClient {
   setWorld(spec: WorldSpec, filesHash: string, vanillaKey: string | null): Promise<WorldSummary> {
     const hash = worldHashOf(filesHash, spec.source, spec.seed);
     if (this.#world !== null && this.#world.hash === hash) return this.#world.summary;
+    this.#parkWhenIdle = false;
     this.#cancelAll();
-    const token = this.#nextToken++;
+    const token = this.#link.token();
     const summary = new Promise<WorldSummary>((resolve, reject) => {
       this.#pendingWorld?.reject(new Error('A newer world replaced this one.'));
       this.#pendingWorld = { token, hash, resolve, reject };
@@ -398,26 +558,10 @@ export class TerrainClient {
     // A rejected world is handled by whoever awaits it; keep it from being reported unhandled.
     summary.catch(() => undefined);
     this.#world = { hash, summary };
-    const vanilla = spec.files.vanilla;
-    const key = vanilla === null ? null : (vanillaKey ?? `anonymous:${hash}`);
-    void this.#post((worker) => {
-      if (vanilla !== null && key !== null && key !== this.#vanillaKey) {
-        worker.postMessage({ type: 'vanilla', key, files: vanilla });
-        this.#vanillaKey = key;
-      }
-      worker.postMessage({
-        type: 'world',
-        token,
-        filesHash: hash,
-        spec: {
-          project: spec.files.project,
-          source: spec.source,
-          seed: spec.seed,
-          facts: spec.facts,
-        },
-        vanillaKey: key,
-      });
-    });
+    const key = spec.files.vanilla === null ? null : (vanillaKey ?? `anonymous:${hash}`);
+    this.#made = { hash, spec, vanillaKey: key, token };
+    this.#sentTo = null;
+    void this.#post(() => undefined);
     return summary;
   }
 
@@ -433,6 +577,7 @@ export class TerrainClient {
     query: SampleQuery,
     onPass: (answer: TerrainAnswer) => void = () => undefined,
   ): Promise<TerrainAnswer | null> {
+    this.#parkWhenIdle = false;
     this.cancel(lane);
     const world = this.#world;
     if (world === null || this.#disposed) return Promise.resolve(null);
@@ -450,7 +595,7 @@ export class TerrainClient {
       if (cached !== undefined) onPass(cached);
       else toAsk.add(pass);
     }
-    const token = this.#nextToken++;
+    const token = this.#link.token();
     this.#lanes.set(lane, token);
     const result = new Promise<TerrainAnswer | null>((resolve, reject) => {
       this.#pending.set(token, {
@@ -488,17 +633,21 @@ export class TerrainClient {
     if (token === undefined) return;
     this.#lanes.delete(lane);
     this.#drop(token);
+    this.#parkIfAsked();
   }
 
-  /** Stops the worker; later requests answer `null`. */
+  /**
+   * Stops using the worker; later requests answer `null`. The worker stops when no other client
+   * shares it.
+   */
   dispose(): void {
-    this.#disposed = true;
+    if (this.#disposed) return;
     this.#cancelAll();
+    this.#disposed = true;
     this.#pendingWorld?.reject(new Error('The terrain client was closed.'));
     this.#pendingWorld = null;
-    const worker = this.#worker;
-    this.#worker = null;
-    void worker?.then((w) => w.terminate()).catch(() => undefined);
+    this.#made = null;
+    this.#link.detach(this.#owner);
   }
 
   #drop(token: number): void {
@@ -506,7 +655,10 @@ export class TerrainClient {
     if (pending === undefined) return;
     this.#pending.delete(token);
     pending.resolve(null);
-    void this.#post((worker) => worker.postMessage({ type: 'cancel', token }));
+    // A worker that is not running has nothing of this token to cancel.
+    if (this.#link.running) {
+      void this.#post((worker) => worker.postMessage({ type: 'cancel', token }));
+    }
   }
 
   #cancelAll(): void {
@@ -530,20 +682,34 @@ export class TerrainClient {
     }
   }
 
-  async #post(send: (worker: WorkerLike) => void): Promise<void> {
-    if (this.#disposed) return;
-    if (this.#worker === null) {
-      this.#worker = Promise.resolve(this.#createWorker()).then((worker) => {
-        worker.onmessage = (event) => this.#onMessage(event.data);
-        return worker;
-      });
-    }
-    try {
-      const worker = await this.#worker;
-      if (!this.#disposed) send(worker);
-    } catch (error) {
-      this.#failAll(error instanceof Error ? error : new Error(String(error)));
-    }
+  /** Sends the world first when this worker has not had it (a new world, or a new worker). */
+  #post(send: (worker: WorkerLike) => void): Promise<void> {
+    if (this.#disposed) return Promise.resolve();
+    return this.#link.post((worker) => {
+      if (this.#disposed) return;
+      const made = this.#made;
+      if (made !== null && this.#sentTo !== worker) {
+        const vanilla = made.spec.files.vanilla;
+        if (vanilla !== null && made.vanillaKey !== null) {
+          this.#link.sendVanilla(worker, made.vanillaKey, vanilla);
+        }
+        worker.postMessage({
+          type: 'world',
+          token: made.token,
+          filesHash: made.hash,
+          spec: {
+            project: made.spec.files.project,
+            source: made.spec.source,
+            seed: made.spec.seed,
+            facts: made.spec.facts,
+          },
+          vanillaKey: made.vanillaKey,
+          owner: this.#owner,
+        });
+        this.#sentTo = worker;
+      }
+      send(worker);
+    });
   }
 
   #failAll(error: Error): void {
@@ -555,12 +721,16 @@ export class TerrainClient {
     this.#pendingWorld?.reject(error);
     this.#pendingWorld = null;
     this.#world = null;
-    this.#worker = null;
-    // A new worker has none of the vanilla files sent to this one.
-    this.#vanillaKey = null;
+    this.#made = null;
+    this.#sentTo = null;
   }
 
   #onMessage(message: WorkerOutbound): void {
+    this.#receive(message);
+    this.#parkIfAsked();
+  }
+
+  #receive(message: WorkerOutbound): void {
     if (message.type === 'world') {
       const pending = this.#pendingWorld;
       if (pending === null || pending.token !== message.token) return;
@@ -573,7 +743,10 @@ export class TerrainClient {
         const pending = this.#pendingWorld;
         if (pending === null || pending.token !== message.token) return;
         this.#pendingWorld = null;
-        if (this.#world?.hash === pending.hash) this.#world = null;
+        if (this.#world?.hash === pending.hash) {
+          this.#world = null;
+          this.#made = null;
+        }
         pending.reject(new Error(message.message));
         return;
       }
@@ -598,4 +771,62 @@ export class TerrainClient {
       pending.resolve(answer);
     }
   }
+}
+
+// --- The World designer's worker, lent to the preview panel (B1039) --------------------------
+
+interface Lent {
+  readonly client: TerrainClient;
+  /** The panel's client on the lender's worker, made when the panel first asks. */
+  shared: TerrainClient | null;
+}
+
+const lent = new Map<string, Lent>();
+const lentListeners = new Set<() => void>();
+
+function lentChanged(): void {
+  for (const listener of [...lentListeners]) listener();
+}
+
+/**
+ * Lends `client`'s worker to the preview panel's map of the design `designId` while the World
+ * designer shows it (B1039, ADR 0139 D24's F8): the panel asks through a client of its own on
+ * that worker ({@link mapClientFor}), so one worker samples for both maps.
+ *
+ * @returns Ends the loan: the panel's client on it is disposed, and the panel goes back to its
+ *   own worker.
+ */
+export function lendMapWorker(designId: string, client: TerrainClient): () => void {
+  const entry: Lent = { client, shared: null };
+  const before = lent.get(designId);
+  lent.set(designId, entry);
+  before?.shared?.dispose();
+  lentChanged();
+  return () => {
+    if (lent.get(designId) !== entry) return;
+    lent.delete(designId);
+    entry.shared?.dispose();
+    entry.shared = null;
+    lentChanged();
+  };
+}
+
+/**
+ * The client the preview panel's map of `designId` asks through while the World designer lends
+ * its worker, or `null` (the panel's own). The same client on every call during one loan.
+ */
+export function mapClientFor(designId: string | null): TerrainClient | null {
+  if (designId === null) return null;
+  const entry = lent.get(designId);
+  if (entry === undefined || entry.client.disposed) return null;
+  entry.shared ??= entry.client.share();
+  return entry.shared;
+}
+
+/** Calls `listener` when a loan starts or ends (for `useSyncExternalStore`). */
+export function subscribeMapWorkers(listener: () => void): () => void {
+  lentListeners.add(listener);
+  return () => {
+    lentListeners.delete(listener);
+  };
 }

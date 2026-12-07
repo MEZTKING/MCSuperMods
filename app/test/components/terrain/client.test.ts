@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   COARSE_FACTOR,
   coarseRegion,
+  lendMapWorker,
   type MapRegion,
+  mapClientFor,
   stableKey,
   type TerrainAnswer,
   TerrainClient,
+  type WorkerLike,
   type WorldSpec,
 } from '../../../src/renderer/src/terrain/client';
 import { fakeEngine, localWorker } from './fake-engine';
@@ -283,5 +286,85 @@ describe('helpers', () => {
     expect(stableKey({ b: 1, a: [true, null], c: undefined, d: 5n })).toBe(
       '{"a":[true,null],"b":1,"d":5n}',
     );
+  });
+});
+
+describe('Shared workers (B1039)', () => {
+  function counting() {
+    const made: ReturnType<typeof localWorker>[] = [];
+    const create = (): WorkerLike => {
+      const local = localWorker(fakeEngine().engine);
+      made.push(local);
+      return local.worker;
+    };
+    return { made, create };
+  }
+
+  it('a shared client asks on the same worker with its own world and lanes', async () => {
+    const { made, create } = counting();
+    const designer = new TerrainClient({ createWorker: create });
+    const panel = designer.share();
+    void designer.setWorld(spec('1'), 'design', null);
+    void panel.setWorld(spec('2'), 'project', null);
+    // The same lane name in each client: neither cancels the other.
+    const a = designer.sample('map', { type: 'biomes', region: REGION });
+    const b = panel.sample('map', { type: 'biomes', region: REGION });
+    const local = made[0] as ReturnType<typeof localWorker>;
+    await local.flush();
+    expect(made).toHaveLength(1);
+    expect((await a)?.pass).toBe('fine');
+    expect((await b)?.pass).toBe('fine');
+    const worlds = local.sent.filter((m) => m.type === 'world');
+    expect(worlds.map((m) => (m as { owner?: number }).owner)).toEqual([0, 1]);
+    // The panel leaves: the worker stays for the designer, then stops after it.
+    panel.dispose();
+    await local.flush();
+    expect(local.sent.at(-1)).toEqual({ type: 'release', owner: 1 });
+    expect(local.terminated).toBe(false);
+    const c = designer.sample('map', { type: 'biomes', region: { ...REGION, x0: 512 } });
+    await local.flush();
+    expect((await c)?.pass).toBe('fine');
+    designer.dispose();
+    await local.flush();
+    expect(local.terminated).toBe(true);
+  });
+
+  it('park stops the worker; the next request starts one and sends the world and vanilla again', async () => {
+    const { made, create } = counting();
+    const client = new TerrainClient({ createWorker: create });
+    const vanilla = { 'worldgen/noise': { 'minecraft:a': {} } };
+    void client.setWorld(spec('3', vanilla), 'files', 'mc:26.3');
+    const first = client.sample('map', { type: 'biomes', region: REGION });
+    // Parking while an answer is awaited waits for it.
+    expect(client.park()).toBe(false);
+    await made[0]?.flush();
+    expect((await first)?.pass).toBe('fine');
+    expect(made[0]?.terminated).toBe(true);
+    // A cached answer needs no worker.
+    expect(await client.sample('map', { type: 'biomes', region: REGION })).not.toBeNull();
+    expect(made).toHaveLength(1);
+    const next = client.sample('map', { type: 'biomes', region: { ...REGION, x0: 256 } });
+    await Promise.resolve();
+    await made[1]?.flush();
+    expect(made).toHaveLength(2);
+    expect(made[1]?.sent.map((m) => m.type).slice(0, 3)).toEqual(['vanilla', 'world', 'biomes']);
+    expect((await next)?.pass).toBe('fine');
+    client.dispose();
+  });
+
+  it('a loan gives the panel a client on the lender’s worker until it ends', () => {
+    const { create } = counting();
+    const designer = new TerrainClient({ createWorker: create });
+    expect(mapClientFor('demo:world')).toBeNull();
+    const end = lendMapWorker('demo:world', designer);
+    const shared = mapClientFor('demo:world');
+    expect(shared).not.toBeNull();
+    expect(mapClientFor('demo:world')).toBe(shared);
+    expect(shared?.link).toBe(designer.link);
+    expect(mapClientFor('demo:other')).toBeNull();
+    end();
+    expect(mapClientFor('demo:world')).toBeNull();
+    expect(shared?.disposed).toBe(true);
+    designer.dispose();
   });
 });
