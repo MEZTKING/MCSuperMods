@@ -80,6 +80,8 @@ The middle island, its pillars and crystals, the dragon fight, the exit portal a
 
 What the map needs: **MCSuperMods Nether** draws without your Minecraft folder. **Minecraft's Nether**, **Minecraft's Nether, my own biomes** and every End need it, since they are made from Minecraft's own files. **Walk in it** on **The Nether** or **The End** walks in a Nether or End of the design's own; on Minecraft's own it is greyed out, with the line "Walk in it is for a Nether of this world type's own; this one is Minecraft's, the same in every world."
 
+An MCSuperMods Nether gives each biome its floor as Minecraft does: crimson or warped nylium in the forests, soul sand and soul soil in the soul sand valley, basalt and blackstone in the basalt deltas, and **The rock** in the nether wastes, with soul sand and gravel along the lava sea. **The rock** lies under every floor and makes up the walls.
+
 The example **Crimson Isles** (**Help → Examples…**, under Worlds) is the Islands world with an MCSuperMods Nether of crimson forest, soul sand valley and basalt deltas; its End is Minecraft's.
 
 ## Minecraft's land, reshaped
