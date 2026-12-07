@@ -224,10 +224,13 @@ public class MsmPortalBlock extends Block implements Portal, DrivenBlock {
         return PortalTravel.destination(this, level, entity, pos);
     }
 
-    /** {@code overlay} (default true): vanilla's wobble, overlay and entry sound on the client; else none (limit P2). */
+    /**
+     * {@code overlay} (default true): vanilla's wobble, overlay and entry sound on the client; {@code false} none (limit
+     * P2); an object none of vanilla's, the portal's own instead (ADR 0142 D9, {@link PortalTravel#localTransition}).
+     */
     @Override
     public Portal.Transition getLocalTransition() {
-        return portal.travel().overlay() ? Portal.Transition.CONFUSION : Portal.Transition.NONE;
+        return PortalTravel.localTransition(portal.travel());
     }
 
     /** Client: {@code count} particles in the block and, about once in {@value #AMBIENT_ONE_IN} ticks, the ambient sound. */

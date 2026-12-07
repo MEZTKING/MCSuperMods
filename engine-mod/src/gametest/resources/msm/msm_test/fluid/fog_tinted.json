@@ -1,0 +1,9 @@
+{
+  "behaves_like": "water",
+  "fog": {
+    "colour": 16711935,
+    "end": 3.0,
+    "start": 0.0
+  },
+  "format": 1
+}

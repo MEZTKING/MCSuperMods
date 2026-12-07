@@ -1,0 +1,26 @@
+{
+  "category": "creature",
+  "components": {
+    "msm:animated_model": {
+      "hands": {
+        "left": "left_arm",
+        "right": "right_arm"
+      },
+      "model": "msm_test:entity/hi_armed",
+      "renderer": "vanilla",
+      "texture": "msm_test:entity/hi_armed"
+    },
+    "msm:held_items": {
+      "drop_chance": 0.0,
+      "main_hand": {
+        "id": "msm_test:em_wand"
+      }
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.95,
+    "width": 0.6
+  },
+  "spawn_egg": false
+}

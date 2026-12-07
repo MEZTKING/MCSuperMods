@@ -1,0 +1,29 @@
+{
+  "components": {
+    "msm:light_emitter": {
+      "level": 15
+    }
+  },
+  "destination": "minecraft:the_end",
+  "format": 1,
+  "frame": "minecraft:crying_obsidian",
+  "igniter": false,
+  "particles": {
+    "color": 5636010,
+    "count": 2
+  },
+  "sounds": {
+    "ambient": false,
+    "travel": false
+  },
+  "travel": {
+    "delay_ticks": 32767,
+    "overlay": {
+      "picture": "msm_test:misc/em_portal_overlay",
+      "sound": "msm_test:chime",
+      "wobble": true
+    },
+    "players_only": true
+  },
+  "type": "portal"
+}

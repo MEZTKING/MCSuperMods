@@ -16113,3 +16113,22 @@ Next: none.
 **Next**
 - Swap `ScreenThumbnail.tsx` and Try it's stand-in screen for B1010's shared drawing (`ScreenDrawing`, `layoutScreen`, `screenGeometry`, `useScreenPictures`, `menuSlotsOf` in `studios/screen/`) now that it is merged.
 - Draw displays and held items in Try it's mob and block passes; put the new sections in the Studios' common lists if wanted.
+## 2026-12-07 — executor — B1007 emitters, fluid fog and the portal overlay
+
+**What**
+- Emitters (`client/emitter/`): `EmitterClient` spawns particles on the client tick for a mob's `msm:particles` (anchored at a bone's rest pivot from the geo model, gated by `when`), an item's `held_particles` in either hand of any living entity (players at the lead's hold position, mobs at the hand bone) and a throwable's `trail`. Rates are deterministic (`floor((t+1)r) - floor(t r)`, offset per entity and emitter); `EmitterMath.MAX_PER_TICK` caps the client at 250 a tick, nearest sources first. Removed and dying entities emit nothing.
+- Fluid fog: one client-only Mixin, `client/fog/FogRendererMixin` (RETURN of `FogRenderer.setupFog`, in `msm_runtime.client.mixins.json`), applies `client/fluid/FluidFogTable` (colour, start and end from a fluid's `msm:fog`) when the camera is below a runtime fluid's surface (`FluidFog.cameraFluid`, both versions). Water, lava and fluids without fog are untouched.
+- Portal overlay without a Mixin: a portal with its own `travel.overlay` returns `Portal.Transition.NONE` (`PortalTravel.localTransition`), and `client/portal/PortalClient` draws the picture or tint, plays the sound once on entry and writes the player's portal intensity for the wobble. Vanilla's purple is held back by wrapping `MISC_OVERLAYS` (`HudRegistration.wrapCameraOverlays`, both versions). `PortalCurve`: +0.0125 and -0.05 a tick to a maximum of 1.0, measured against the nether portal in the client GameTest.
+- `loader/NotYetApplied` no longer lists `msm:particles`, `held_particles`, `trail`, `travel.overlay` or fluid fog.
+- Tests: JUnit `EmitterMathTest`, `PortalCurveTest`, `FluidFogTableTest`; client GameTests `MsmEmitterClientGameTest` (the cap at 250, the head anchor, the trail, held items on the player and a mob), `MsmFogClientGameTest` (the Mixin config active, the tinted pool magenta, water and a plain runtime fluid untouched), `MsmPortalOverlayClientGameTest` (vanilla's maximum, the own overlay green with no purple, wobble, one sound, the tint without wobble); GameTest `MsmClientMixinServerGameTest` (the client Mixin config absent on a server). Fixtures `em_*`, `fog_tinted`, `portal_travel_own_overlay`, `portal_travel_own_tint` (named under `portal_travel_` so `MsmPortalBlockGameTest`'s list stays as it was) and a 16 by 16 green test picture; `MsmEntityGameTest` leaves `em_` out of its count.
+- Verified: `./gradlew build` on 26.3 (1509 JUnit, 888 GameTests), on 26.4 (888) and with `-PwithoutGeckolib` (888); `runClientGameTest` on both versions; `./gradlew -p parity build`.
+
+**Decisions**
+- The fog Mixin injects at RETURN and edits the returned `FogData`, so one class fits both versions; the only other version seam is `FluidFog`.
+- The portal overlay needs no Mixin: the transition is NONE and the runtime owns the drawing, sound and wobble.
+- Overlay alpha is linear in intensity over the maximum; bone anchors use the rest pose, not the animated one.
+
+**Next**
+- B1002's `client.portalOverlay.curve.max` should be 1.0, not 0.8 (measured here).
+- `BlockType.PortalTravel`'s Javadoc still says "until B1007".
+- B1014's eject copies `client/emitter/`, `client/portal/`, `client/fog/`, `client/fluid/FluidFogTable` and the two `HudRegistration` methods; B1015 can reuse `ClientBatchPixels` and these fixtures; the portal sound is an in-game check.

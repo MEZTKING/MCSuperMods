@@ -1,0 +1,13 @@
+{
+  "components": {
+    "msm:throwable": {
+      "damage": 0,
+      "trail": {
+        "particle": "minecraft:crit",
+        "rate": 3.0
+      }
+    }
+  },
+  "format": 1,
+  "max_stack_size": 16
+}

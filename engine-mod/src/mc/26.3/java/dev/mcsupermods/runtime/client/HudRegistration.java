@@ -31,4 +31,30 @@ public final class HudRegistration {
     public static void spriteLeft(GuiGraphicsExtractor graphics, Identifier sprite, int fullWidth, int height, int x, int y, int width) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, fullWidth, height, 0, 0, x, y, width, height);
     }
+
+    /**
+     * Wraps vanilla's camera overlays ({@code VanillaHudElements.MISC_OVERLAYS}: the vignette, the spyglass, nausea and
+     * the portal's purple) for a project portal's own overlay (ADR 0142 D9 as amended after B1000 CS18): {@code before}
+     * runs before vanilla's, {@code after} after it (even when it throws), then {@code draw} draws over it in the same
+     * place in the HUD's order. Called once at client init.
+     */
+    public static void wrapCameraOverlays(Runnable before, Runnable after, Consumer<GuiGraphicsExtractor> draw) {
+        HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (graphics, delta) -> {
+            before.run();
+            try {
+                vanilla.extractRenderState(graphics, delta);
+            } finally {
+                after.run();
+            }
+            draw.accept(graphics);
+        });
+    }
+
+    /**
+     * Draws the whole picture {@code texture} (the full texture id, {@code textures/...png}) stretched to {@code width}
+     * by {@code height} at {@code x}, {@code y}, multiplied by the ARGB colour {@code argb}.
+     */
+    public static void texture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height, int argb) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, width, height, argb);
+    }
 }

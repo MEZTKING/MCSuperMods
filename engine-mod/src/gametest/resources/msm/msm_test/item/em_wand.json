@@ -1,0 +1,19 @@
+{
+  "components": {
+    "msm:held_particles": {
+      "emitters": [
+        {
+          "particle": {
+            "color": [0.2, 1.0, 0.2],
+            "scale": 1.0,
+            "type": "minecraft:dust"
+          },
+          "rate": 2.0
+        }
+      ],
+      "hand": "main"
+    }
+  },
+  "format": 1,
+  "max_stack_size": 1
+}

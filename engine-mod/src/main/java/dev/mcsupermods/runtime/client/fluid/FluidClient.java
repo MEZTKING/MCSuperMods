@@ -47,8 +47,12 @@ public final class FluidClient {
         return Map.copyOf(PICTURES);
     }
 
-    /** Registers the renderers of the project fluids; called from the client entrypoint after the registrar ran. */
+    /**
+     * Registers the renderers of the project fluids and builds their fogs ({@link FluidFogTable}, ADR 0142 D5); called
+     * from the client entrypoint after the registrar ran.
+     */
     public static void init() {
+        FluidFogTable.build(MsmFluids.registered());
         for (MsmFluids.Entry entry : MsmFluids.registered()) {
             try {
                 Pictures pictures = pictures(entry);

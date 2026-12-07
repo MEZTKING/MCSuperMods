@@ -1,0 +1,40 @@
+{
+  "category": "creature",
+  "components": {
+    "msm:animated_model": {
+      "model": "msm_test:entity/hi_armed",
+      "renderer": "vanilla",
+      "texture": "msm_test:entity/hi_armed"
+    },
+    "msm:particles": {
+      "bone": "head",
+      "emitters": [
+        {
+          "motion": [0.0, 0.02, 0.0],
+          "particle": "minecraft:end_rod",
+          "rate": 20.0,
+          "spread": [0.1, 0.1, 0.1]
+        },
+        {
+          "particle": "minecraft:end_rod",
+          "rate": 20.0
+        },
+        {
+          "particle": "minecraft:end_rod",
+          "rate": 20.0
+        },
+        {
+          "particle": "minecraft:end_rod",
+          "rate": 20.0,
+          "when": "moving"
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.95,
+    "width": 0.6
+  },
+  "spawn_egg": false
+}

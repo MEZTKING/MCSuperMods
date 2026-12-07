@@ -3,7 +3,9 @@
   "minVersion": "0.8",
   "package": "dev.mcsupermods.runtime.client.fog",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "FogRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -1,6 +1,7 @@
 package dev.mcsupermods.runtime.registry.portal;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.loader.BlockType;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.portal.PortalShape;
@@ -55,6 +57,21 @@ public final class PortalTravel {
     private static final Set<String> WARNED = Collections.synchronizedSet(new LinkedHashSet<>());
 
     private PortalTravel() {}
+
+    /**
+     * The client's transition for a portal with {@code travel} (ADR 0077 limit P2, ADR 0142 D9 as amended after B1000
+     * CS18 and CS19): {@code overlay: true} keeps vanilla's CONFUSION (its purple, wobble and whoosh); {@code false} and
+     * an overlay object are NONE, so vanilla raises no intensity, draws nothing and plays nothing, and for an object the
+     * client draws, wobbles and sounds the portal's own ({@code client.portal.PortalClient}).
+     */
+    public static Portal.Transition localTransition(BlockType.PortalTravel travel) {
+        return travel.overlay() && travel.ownOverlay().isEmpty() ? Portal.Transition.CONFUSION : Portal.Transition.NONE;
+    }
+
+    /** The portal's own overlay at {@code state}: present for a project portal whose {@code travel.overlay} is an object. */
+    public static Optional<ClientComponents.PortalOverlay> ownOverlay(BlockState state) {
+        return state.getBlock() instanceof MsmPortalBlock portal ? portal.portal().travel().ownOverlay() : Optional.empty();
+    }
 
     /** How a traveller arrives, as decided before any block is built (for tests and logs). */
     public enum Arrival {

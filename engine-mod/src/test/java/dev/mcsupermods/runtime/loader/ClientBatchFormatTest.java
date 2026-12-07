@@ -86,11 +86,15 @@ class ClientBatchFormatTest {
                 + " \"msm:machine\": {\"screen\": \"mymod:grinder\", \"slots\": {\"inputs\": 2, \"outputs\": 2}}}}").getAsJsonObject();
         assertEquals(List.of("components.msm:display"), NotYetApplied.fields("block", block)); // screens and slots: applied (B1003)
         JsonObject portal = JsonParser.parseString("{\"type\": \"portal\", \"travel\": {\"overlay\": {\"wobble\": false}}}").getAsJsonObject();
-        assertEquals(List.of("travel.overlay"), NotYetApplied.fields("block", portal));
+        assertEquals(List.of(), NotYetApplied.fields("block", portal)); // B1007 applies the overlay object
         JsonObject vanillaOverlay = JsonParser.parseString("{\"type\": \"portal\", \"travel\": {\"overlay\": true}}").getAsJsonObject();
         assertEquals(List.of(), NotYetApplied.fields("block", vanillaOverlay));
         JsonObject fluid = JsonParser.parseString("{\"format\": 1, \"fog\": {\"colour\": 1}}").getAsJsonObject();
-        assertEquals(List.of("fog"), NotYetApplied.fields("fluid", fluid));
+        assertEquals(List.of(), NotYetApplied.fields("fluid", fluid)); // B1007 applies the fog
+        JsonObject emitters = JsonParser.parseString("{\"components\": {\"msm:particles\": {}, \"msm:held_particles\": {},"
+                + " \"msm:throwable\": {\"trail\": {}}}}").getAsJsonObject();
+        assertEquals(List.of(), NotYetApplied.fields("entity", emitters)); // B1007 applies the emitters
+        assertEquals(List.of(), NotYetApplied.fields("item", emitters));
         assertEquals(List.of(), NotYetApplied.fields("effect", fluid));
     }
 }

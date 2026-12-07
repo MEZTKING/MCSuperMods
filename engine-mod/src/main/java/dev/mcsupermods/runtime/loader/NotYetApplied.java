@@ -12,16 +12,15 @@ import java.util.Optional;
  * {@code MsmRegistrar} logs one debug line per definition. Each later brief removes the entries it applies: B1003 and
  * B1004 the screens and machine slots, B1005 the displays, B1006 the hands, held items and variant models, B1007 the
  * fog, emitters and the portal overlay (B1006 done: an entity's {@code hands}, {@code msm:held_items} and the variants'
- * {@code geometry}, {@code animations} and {@code scale} are applied).
+ * {@code geometry}, {@code animations} and {@code scale} are applied; B1007 done: {@code msm:particles},
+ * {@code msm:held_particles}, a throwable's {@code trail}, a fluid's {@code fog} and the portal's overlay object).
  */
 public final class NotYetApplied {
     private NotYetApplied() {}
 
     /** Component keys per definition kind whose presence is not applied yet. */
     private static final Map<String, List<String>> COMPONENTS = Map.of(
-            "block", List.of("msm:display"),
-            "item", List.of("msm:held_particles"),
-            "entity", List.of("msm:particles")); // B1006 applies msm:held_items
+            "block", List.of("msm:display")); // B1006 applies msm:held_items, B1007 msm:held_particles and msm:particles
 
     /**
      * The new fields {@code json} of {@code kind} uses that are not applied yet, as paths such as
@@ -36,17 +35,8 @@ public final class NotYetApplied {
             }
         }
         switch (kind) {
-            case "block" -> {
-                object(json, "travel").filter(t -> t.get("overlay") instanceof JsonObject).ifPresent(t -> out.add("travel.overlay"));
-            }
-            case "item" -> components.flatMap(c -> object(c, "msm:throwable")).filter(t -> t.has("trail"))
-                    .ifPresent(t -> out.add("components.msm:throwable.trail"));
-            // B1006 applies the entity's hands, held items and variant models; only its emitters wait (B1007).
-            case "fluid" -> {
-                if (json.has("fog")) {
-                    out.add("fog");
-                }
-            }
+            // B1003 applies screens and machine slots, B1006 the entity's hands, held items and variant models, B1007 the
+            // emitters, trails, the fluid's fog and the portal overlay.
             default -> {
                 // Other kinds have no client batch fields.
             }
