@@ -13,6 +13,10 @@
  *   overworld's, and its own `attributes` (the bed rule, the sky and fog colour, the cloud height)
  *   as the overworld's do.
  *
+ * - {@link netherDimensionType}: MCSuperMods Nether with a roof above 256 (ADR 0139 D16 as
+ *   amended, B1030 S14): a Nether type of the design's own, taller than vanilla's, which states
+ *   every Nether rule as an attribute of its own because a type cannot inherit them by id.
+ *
  * Attributes the target's `environmentAttributes` does not list are left out, sorted by id.
  */
 import type { Json, TargetFacts } from '@msm/plugin-api';
@@ -138,4 +142,57 @@ export function heightDimensionType(target: TargetFacts, minY: number, height: n
     target,
   );
   return overworldLike(false, true, minY, height, structuredClone(attributes));
+}
+
+/**
+ * The height of MCSuperMods Nether's own dimension type, and its logical height (how high a
+ * portal may be made), as the spike B1030 S14 tried them on the game on both targets.
+ */
+export const NETHER_TYPE_HEIGHT = 320;
+export const NETHER_TYPE_LOGICAL_HEIGHT = 192;
+
+/** The Nether's bed rules: no sleeping, no spawn point, the bed is destroyed on use. */
+const NETHER_BED: JsonObject = { can_set_spawn: 'never', can_sleep: 'never', destroy_on_use: true };
+
+/**
+ * A Nether dimension type of the design's own (B1030 S14's `NETHER_TYPE`): height 320, logical
+ * height 192, coordinate scale 8, a ceiling, no sky light, the Nether's light and timelines
+ * (`#minecraft:in_nether`) and every Nether rule as an attribute: water evaporates, beds are
+ * destroyed on use, piglins do not zombify, respawn anchors work, lava is fast, no raids, snow
+ * golems melt, the sky light level 4. Portals link at the coordinate scale and up to the logical
+ * height (the spike's portal was made at y 146).
+ */
+export function netherDimensionType(target: TargetFacts): JsonObject {
+  const attributes = knownAttributes(
+    {
+      [ATTRIBUTE.bedRule]: NETHER_BED,
+      'minecraft:gameplay/can_start_raid': false,
+      'minecraft:gameplay/fast_lava': true,
+      'minecraft:gameplay/piglins_zombify': false,
+      'minecraft:gameplay/respawn_anchor_works': true,
+      'minecraft:gameplay/sky_light_level': 4,
+      'minecraft:gameplay/snow_golem_melts': true,
+      [ATTRIBUTE.strawBedRule]: NETHER_BED,
+      'minecraft:gameplay/water_evaporates': true,
+    },
+    target,
+  );
+  return {
+    ambient_light: 0.1,
+    attributes: structuredClone(attributes),
+    cardinal_light: 'nether',
+    coordinate_scale: 8,
+    has_ceiling: true,
+    has_ender_dragon_fight: false,
+    has_fixed_time: true,
+    has_skylight: false,
+    height: NETHER_TYPE_HEIGHT,
+    infiniburn: '#minecraft:infiniburn_nether',
+    logical_height: NETHER_TYPE_LOGICAL_HEIGHT,
+    min_y: 0,
+    monster_spawn_block_light_limit: 15,
+    monster_spawn_light_level: 7,
+    skybox: 'none',
+    timelines: '#minecraft:in_nether',
+  };
 }

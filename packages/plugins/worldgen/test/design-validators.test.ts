@@ -1,12 +1,14 @@
 /**
  * The world design validator `msm.worldgen.world-design` (ADR 0139; B923): the checks the schema
- * cannot make, each code once with a design that has the problem and Blank without it.
+ * cannot make, each code once with a design that has the problem and Blank without it; the
+ * Nether's and the End's codes and the peaks warning (B1034) on both targets.
  */
 import type { Element, Json, Problem, Target, ValidationInput } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
-import { WORLD_DESIGN_BLANK, WORLD_DESIGN_KIND_ID } from '../src/index';
-import { WORLD_DESIGN_PROBLEM_CODES, worldgenValidators } from '../src/validators';
+import * as plugin from '../src/index';
+import { WORLD_DESIGN_BLANK, WORLD_DESIGN_KIND_ID, WORLD_DESIGN_MSM_NETHER } from '../src/index';
+import { isSolidBlockId, WORLD_DESIGN_PROBLEM_CODES, worldgenValidators } from '../src/validators';
 
 type Data = Record<string, Json>;
 
@@ -50,7 +52,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
     it('reads world designs and biomes, and finds nothing wrong with Blank', () => {
       expect(validator?.kinds).toEqual([WORLD_DESIGN_KIND_ID, 'minecraft:worldgen/biome']);
       expect(run([design(blank())], target)).toEqual([]);
-      expect(WORLD_DESIGN_PROBLEM_CODES).toHaveLength(12);
+      expect(WORLD_DESIGN_PROBLEM_CODES).toHaveLength(21);
+      // Exported from the plugin's index (ADR 0139 D24, F10).
+      expect(plugin.WORLD_DESIGN_PROBLEM_CODES).toBe(WORLD_DESIGN_PROBLEM_CODES);
     });
 
     it('says the target offers no World designer', () => {
@@ -205,6 +209,187 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         "Minecraft's land does not honour How much land and How big are the continents; it is left out of the World Type.",
       );
       expect(problems.every((problem) => problem.severity === 'warning')).toBe(true);
+    });
+
+    it('warns that the peaks may reach the build limit with much land and tall mountains', () => {
+      const peaks = (land: number, top: number, height?: Data): string[] =>
+        check((d) => {
+          group(group(d, 'land_and_sea'), 'continents').how_much_land = land;
+          group(d, 'hills_and_mountains').mountain_top = top;
+          if (height !== undefined) d.height = height;
+        });
+      expect(peaks(0.35, 290)).toEqual([
+        '/hills_and_mountains/mountain_top worldgen.design-peaks-limit',
+      ]);
+      expect(peaks(0.25, 201)).toEqual([
+        '/hills_and_mountains/mountain_top worldgen.design-peaks-limit',
+      ]);
+      // B1030 S28: Blank's land (0) at 290 and a mountain world at 200 stay under the limit.
+      expect(peaks(0, 290)).toEqual([]);
+      expect(peaks(0.35, 200)).toEqual([]);
+      // A taller world has the room.
+      expect(peaks(0.35, 290, { min_y: -64, height: 512 })).toEqual([]);
+      const problems = run(
+        [
+          design(
+            (() => {
+              const d = blank();
+              group(group(d, 'land_and_sea'), 'continents').how_much_land = 0.35;
+              group(d, 'hills_and_mountains').mountain_top = 290;
+              return d;
+            })(),
+          ),
+        ],
+        target,
+      );
+      expect(problems[0]?.severity).toBe('warning');
+    });
+
+    it("checks a Nether of the design's own against the target's five biomes", () => {
+      const nether = (value: Json): string[] => check((d) => (d.nether = value));
+      expect(nether(structuredClone(WORLD_DESIGN_MSM_NETHER) as unknown as Json)).toEqual([]);
+      expect(nether({ kind: 'minecraft' })).toEqual([]);
+      expect(
+        nether({
+          kind: 'minecraft_biomes',
+          biomes: {
+            layout: 'mix',
+            list: [
+              { biome: 'minecraft:nether_wastes', share: 50 },
+              { biome: 'minecraft:plains', share: 25 },
+              { biome: 'minecraft:nether_wastes', share: 25 },
+              { biome: 'minecraft:warped_forest', share: 25 },
+            ],
+          },
+        }),
+      ).toEqual([
+        '/nether/biomes/list/1/biome worldgen.design-nether-biome',
+        '/nether/biomes/list/2/biome worldgen.design-nether-biome',
+        '/nether/biomes/list worldgen.design-shares',
+      ]);
+      expect(nether({ kind: 'msm' })).toEqual(['/nether/biomes worldgen.design-nether-no-biome']);
+      expect(
+        nether({
+          kind: 'minecraft_biomes',
+          biomes: { layout: 'fixed', list: [{ biome: 'minecraft:the_end', share: 1 }] },
+        }),
+      ).toEqual([
+        '/nether/biomes/list/0/biome worldgen.design-nether-biome',
+        '/nether/biomes worldgen.design-nether-no-biome',
+      ]);
+    });
+
+    it("checks MCSuperMods Nether's roof and rock", () => {
+      const msm = (change: (nether: Data) => void): string[] =>
+        check((d) => {
+          const nether = structuredClone(WORLD_DESIGN_MSM_NETHER) as unknown as Data;
+          change(nether);
+          d.nether = nether;
+        });
+      expect(msm((n) => (n.roof = 200))).toEqual(['/nether/roof worldgen.design-nether-roof']);
+      expect(msm((n) => (n.roof = 320))).toEqual([]);
+      expect(msm((n) => (n.rock = 'minecraft:blackstone_slab'))).toEqual([
+        '/nether/rock worldgen.design-nether-rock',
+      ]);
+      expect(msm((n) => (n.rock = 'minecraft:lava'))).toEqual([
+        '/nether/rock worldgen.design-nether-rock',
+      ]);
+      expect(msm((n) => (n.rock = 'minecraft:basalt'))).toEqual([]);
+      // Fields the kind does not read are ignored, with a warning.
+      expect(
+        check(
+          (d) =>
+            (d.nether = {
+              kind: 'minecraft_biomes',
+              roof: 192,
+              biomes: structuredClone(WORLD_DESIGN_MSM_NETHER.biomes) as unknown as Json,
+            }),
+        ),
+      ).toEqual(['/nether/roof worldgen.design-control-ignored']);
+      expect(check((d) => (d.nether = { kind: 'minecraft', open: 0.1 }))).toEqual([
+        '/nether/open worldgen.design-control-ignored',
+      ]);
+    });
+
+    it('tells solid blocks from others by their ids', () => {
+      for (const id of [
+        'minecraft:netherrack',
+        'minecraft:blackstone',
+        'minecraft:basalt',
+        'minecraft:magma_block',
+        'minecraft:soul_sand',
+        'minecraft:end_stone',
+        'minecraft:grass_block',
+        'minecraft:snow_block',
+        'demo:ash',
+      ]) {
+        expect(isSolidBlockId(id), id).toBe(true);
+      }
+      for (const id of [
+        'minecraft:air',
+        'minecraft:cave_air',
+        'minecraft:water',
+        'minecraft:lava',
+        'minecraft:stone_slab',
+        'minecraft:blackstone_stairs',
+        'minecraft:nether_brick_fence',
+        'minecraft:glass_pane',
+        'minecraft:torch',
+        'minecraft:short_grass',
+        'minecraft:powder_snow',
+      ]) {
+        expect(isSolidBlockId(id), id).toBe(false);
+      }
+    });
+
+    it('checks an End of my own against the four outer biomes and keeps the middle', () => {
+      const end = (value: Json): string[] => check((d) => (d.end = value));
+      expect(end({ kind: 'own', outer_islands: 0 })).toEqual([]);
+      expect(
+        end({
+          kind: 'own',
+          outer_biomes: {
+            layout: 'mix',
+            list: [
+              { biome: 'minecraft:end_highlands', share: 60 },
+              { biome: 'minecraft:the_end', share: 10 },
+              { biome: 'minecraft:nether_wastes', share: 10 },
+              { biome: 'minecraft:end_highlands', share: 10 },
+              { biome: 'minecraft:end_barrens', share: 40 },
+            ],
+          },
+        }),
+      ).toEqual([
+        '/end/outer_biomes/list/1/biome worldgen.design-end-middle',
+        '/end/outer_biomes/list/2/biome worldgen.design-end-biome',
+        '/end/outer_biomes/list/3/biome worldgen.design-end-biome',
+        '/end/outer_biomes/list worldgen.design-shares',
+      ]);
+      expect(end({ kind: 'minecraft', outer_islands: 0.1 })).toEqual([
+        '/end/outer_islands worldgen.design-control-ignored',
+      ]);
+    });
+
+    it("says the target offers no Nether or End of a design's own", () => {
+      const designer = target.worldgen.designer;
+      if (designer === undefined) throw new Error('no designer');
+      const { nether: _n, end: _e, ...rest } = designer;
+      const without = {
+        ...target,
+        worldgen: { ...target.worldgen, designer: rest },
+      } as unknown as Target;
+      const data = blank();
+      data.nether = structuredClone(WORLD_DESIGN_MSM_NETHER) as unknown as Json;
+      data.end = { kind: 'own' };
+      expect(codes(run([design(data)], without))).toEqual([
+        '/nether/kind worldgen.design-no-nether',
+        '/end/kind worldgen.design-no-end',
+      ]);
+      // Minecraft's Nether and End need no facts.
+      const plain = blank();
+      plain.nether = { kind: 'minecraft' };
+      plain.end = { kind: 'minecraft' };
+      expect(run([design(plain)], without)).toEqual([]);
     });
 
     it('reports a feature order cycle between a land kind of my own and a project biome', () => {

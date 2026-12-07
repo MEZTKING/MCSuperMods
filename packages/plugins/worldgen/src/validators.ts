@@ -68,6 +68,31 @@
  * - `worldgen.design-feature-order` (error or warning): the land kinds of my own, as lowered,
  *   joined with the project's biomes and vanilla's order (`vanillaFeatureOrder`), form a feature
  *   order cycle (the checks of `worldgen.feature-order` and `worldgen.vanilla-feature-order`).
+ * - `worldgen.design-peaks-limit` (warning): How much land is high and How tall are the mountains
+ *   is within 119 blocks of the world's top (above 200 on the overworld's height), so the peaks
+ *   may reach the build limit (B1030 S28; a suggestion, not measured further).
+ *
+ * The Nether and the End of a design (ADR 0139 D16, D17; B1034), from the target's
+ * `designer.nether` and `designer.end` facts; `worldgen.design-shares` also notes their mixes:
+ *
+ * - `worldgen.design-no-nether` (error): a Nether of the design's own on a target whose designer
+ *   has no `nether` (it is lowered as Minecraft's Nether).
+ * - `worldgen.design-no-end` (error): an End of my own on a target whose designer has no `end`.
+ * - `worldgen.design-nether-biome` (error): a Nether biome that is not one of the Nether's five,
+ *   or one listed twice.
+ * - `worldgen.design-nether-no-biome` (error): a Nether of the design's own with no usable biome
+ *   (it gets all five in equal shares).
+ * - `worldgen.design-nether-roof` (error): a roof that is not a whole multiple of 16 (the
+ *   noise settings' height, and above 256 the own dimension type's, must be).
+ * - `worldgen.design-nether-rock` (error): a rock that is not a solid block (air, a fluid, or a
+ *   block whose name says it is not a full solid block: a slab, stairs, a pane, a plant...).
+ * - `worldgen.design-end-biome` (error): an outer End biome that is not one of the four, or one
+ *   listed twice.
+ * - `worldgen.design-end-middle` (error): the middle island's biome (`the_end`) asked as an outer
+ *   biome; the middle keeps it whatever the outer biomes are.
+ *
+ * `worldgen.design-control-ignored` also covers a Nether or End field the chosen kind does not
+ * read (Minecraft's Nether reads none; Minecraft's land with own biomes reads only `biomes`).
  */
 import type {
   Element,
@@ -85,7 +110,12 @@ import {
   OVERWORLD_MIN_Y,
 } from './design/context';
 import { landBiomes } from './design/lands';
-import { WORLD_DESIGN_KIND_ID, type WorldDesignData } from './design/types';
+import {
+  WORLD_DESIGN_KIND_ID,
+  WORLD_DESIGN_RANGES,
+  type WorldDesignData,
+  type WorldDesignDimensionBiomes,
+} from './design/types';
 
 const BIOME = 'minecraft:worldgen/biome';
 const PLACED_FEATURE = 'minecraft:worldgen/placed_feature';
@@ -893,6 +923,22 @@ function worldDesignProblems(element: Element, target: TargetFacts): Problem[] {
         `The mountains' top (${top}) is not above the land's base height (${base}), so the mountains sink into the ground. Raise it.`,
       );
     }
+    // Peaks that may reach the build limit (B1030 S28: on the overworld's height, a top above
+    // 200 with much land reached y 319 at one seed of three).
+    const continentsLand = design.land_and_sea?.continents?.how_much_land;
+    if (
+      typeof top === 'number' &&
+      typeof continentsLand === 'number' &&
+      continentsLand >= PEAKS_LAND &&
+      top > minY + height - 1 - PEAKS_ROOM
+    ) {
+      report(
+        'warning',
+        'worldgen.design-peaks-limit',
+        '/hills_and_mountains/mountain_top',
+        `With this much land, mountains ${top} blocks tall may reach the top of the world (y ${minY + height - 1}) and be cut flat there. Lower How tall are the mountains or How much land.`,
+      );
+    }
     // The spawn's climate range must hold land.
     const continents = design.land_and_sea?.continents;
     if (continents !== undefined && typeof continents.how_much_land === 'number') {
@@ -908,6 +954,8 @@ function worldDesignProblems(element: Element, target: TargetFacts): Problem[] {
     }
   }
 
+  problems.push(...netherAndEndProblems(element, design, designer));
+
   // Controls the kind of land leaves alone.
   for (const [pointer, name] of HIDDEN_CONTROLS[land] ?? []) {
     if (isSet(at(element.data, pointer))) {
@@ -917,6 +965,224 @@ function worldDesignProblems(element: Element, target: TargetFacts): Problem[] {
         pointer,
         `${LAND_NAMES[land] ?? land} does not honour ${name}; it is left out of the World Type.`,
       );
+    }
+  }
+  return problems;
+}
+
+/**
+ * Peaks may reach the build limit (B1030 S28) when How much land is at least this and the top of
+ * the mountains is within {@link PEAKS_ROOM} blocks of the world's top block.
+ */
+const PEAKS_LAND = 0.25;
+const PEAKS_ROOM = 119;
+
+/** Words in a block's id that say it is not a full solid block (the Nether's rock). */
+const NOT_SOLID =
+  /(^|_)(air|water|lava|slab|stairs|wall|fence|gate|door|trapdoor|button|pressure_plate|sign|banner|torch|carpet|pane|bars|rail|sapling|bed|candle|ladder|vine|vines|chain|lantern|head|skull|pot|scaffolding|cobweb|fire|portal|flower|grass|fern|bush|sprouts|fungus|coral|kelp|seagrass|snow|rod|lever|tripwire|hook|plate|sensor|shelf)$/;
+
+/** Whether `id` names a full solid block, as far as its name tells (an id with a namespace). */
+export function isSolidBlockId(id: string): boolean {
+  const path = id.includes(':') ? id.slice(id.indexOf(':') + 1) : id;
+  return path.length > 0 && !NOT_SOLID.test(path);
+}
+
+/** The fields of a Nether each kind reads, and their plain names. */
+const NETHER_FIELDS: readonly (readonly [string, string])[] = [
+  ['biomes', 'its biomes'],
+  ['open', 'How open'],
+  ['lava_sea', 'The lava sea'],
+  ['roof', 'The roof'],
+  ['rock', 'The rock'],
+  ['biome_size', 'How big are the biomes'],
+];
+const NETHER_READS: Readonly<Record<string, readonly string[]>> = {
+  minecraft: [],
+  minecraft_biomes: ['biomes'],
+  msm: ['biomes', 'open', 'lava_sea', 'roof', 'rock', 'biome_size'],
+};
+const NETHER_NAMES: Readonly<Record<string, string>> = {
+  minecraft: "Minecraft's Nether",
+  minecraft_biomes: "Minecraft's Nether with my own biomes",
+  msm: 'MCSuperMods Nether',
+};
+const END_FIELDS: readonly (readonly [string, string])[] = [
+  ['outer_islands', 'How much outer island land'],
+  ['outer_biomes', 'The outer biomes'],
+];
+
+/** The checks of a design's Nether and End (ADR 0139 D16, D17; B1034). */
+function netherAndEndProblems(
+  element: Element,
+  design: WorldDesignData,
+  designer: NonNullable<TargetFacts['worldgen']['designer']>,
+): Problem[] {
+  const problems: Problem[] = [];
+  const report = (
+    severity: Problem['severity'],
+    code: string,
+    path: string,
+    message: string,
+  ): void => {
+    problems.push({ severity, code, elementId: element.id, path, message });
+  };
+  /** A biome list's checks: each from `known` once, the shares, something usable. */
+  const checkList = (
+    biomes: WorldDesignDimensionBiomes | undefined,
+    path: string,
+    known: ReadonlySet<string>,
+    code: string,
+    what: string,
+    extra?: (biome: string, at: string) => boolean,
+  ): number => {
+    const list = Array.isArray(biomes?.list) ? biomes.list : [];
+    const seen = new Set<string>();
+    let usable = 0;
+    list.forEach((entry, i) => {
+      const biome = entry?.biome;
+      if (typeof biome !== 'string') return;
+      const at = `${path}/list/${i}/biome`;
+      if (extra?.(biome, at) === true) return;
+      if (!known.has(biome)) {
+        report('error', code, at, `"${biome}" is not ${what}.`);
+      } else if (seen.has(biome)) {
+        report('error', code, at, `"${biome}" is listed twice. Keep it once.`);
+      } else {
+        usable += 1;
+      }
+      seen.add(biome);
+    });
+    if (biomes?.layout === 'mix' && usable > 1) {
+      const total = list.reduce(
+        (sum, entry) =>
+          sum + (typeof entry?.share === 'number' && entry.share > 0 ? entry.share : 0),
+        0,
+      );
+      if (total === 0) {
+        report(
+          'info',
+          'worldgen.design-shares',
+          `${path}/list`,
+          'Every biome has a share of 0, so each gets the same share.',
+        );
+      } else if (Math.abs(total - 100) > 0.05) {
+        report(
+          'info',
+          'worldgen.design-shares',
+          `${path}/list`,
+          `The shares add up to ${Math.round(total * 10) / 10} %, so they are scaled to make 100 %.`,
+        );
+      }
+    }
+    return usable;
+  };
+
+  const nether = design.nether;
+  if (isRecord(nether as unknown as Json) && typeof nether?.kind === 'string') {
+    const kind = nether.kind;
+    const reads = NETHER_READS[kind] ?? [];
+    for (const [field, name] of NETHER_FIELDS) {
+      if (!reads.includes(field) && isSet((nether as unknown as Record<string, Json>)[field])) {
+        report(
+          'warning',
+          'worldgen.design-control-ignored',
+          `/nether/${field}`,
+          `${NETHER_NAMES[kind] ?? kind} does not honour ${name}; it is left out of the World Type.`,
+        );
+      }
+    }
+    if (kind === 'minecraft_biomes' || kind === 'msm') {
+      const facts = designer.nether;
+      if (facts === undefined) {
+        report(
+          'error',
+          'worldgen.design-no-nether',
+          '/nether/kind',
+          "This Minecraft version offers no Nether of a design's own, so the World Type keeps Minecraft's Nether.",
+        );
+      } else {
+        const names = facts.biomes.map((biome) => biome.name.toLowerCase()).join(', ');
+        const usable = checkList(
+          nether.biomes,
+          '/nether/biomes',
+          new Set(facts.biomes.map((biome) => biome.id)),
+          'worldgen.design-nether-biome',
+          `one of the Nether's biomes (${names})`,
+        );
+        if (usable === 0) {
+          report(
+            'error',
+            'worldgen.design-nether-no-biome',
+            '/nether/biomes',
+            'This Nether has no biome. Add at least one (until then it has all five, in equal shares).',
+          );
+        }
+      }
+      if (kind === 'msm') {
+        const roof = nether.roof;
+        if (typeof roof === 'number' && roof % 16 !== 0) {
+          report(
+            'error',
+            'worldgen.design-nether-roof',
+            '/nether/roof',
+            `The roof (${roof}) must be a whole multiple of 16, from ${WORLD_DESIGN_RANGES.netherRoof.min} to ${WORLD_DESIGN_RANGES.netherRoof.max}.`,
+          );
+        }
+        const rock = nether.rock;
+        if (typeof rock === 'string' && !isSolidBlockId(rock)) {
+          report(
+            'error',
+            'worldgen.design-nether-rock',
+            '/nether/rock',
+            `"${rock}" is not a solid block, so the Nether cannot be made of it. Pick a solid block such as netherrack, blackstone or basalt.`,
+          );
+        }
+      }
+    }
+  }
+
+  const end = design.end;
+  if (isRecord(end as unknown as Json) && typeof end?.kind === 'string') {
+    if (end.kind !== 'own') {
+      for (const [field, name] of END_FIELDS) {
+        if (isSet((end as unknown as Record<string, Json>)[field])) {
+          report(
+            'warning',
+            'worldgen.design-control-ignored',
+            `/end/${field}`,
+            `Minecraft's End does not honour ${name}; it is left out of the World Type.`,
+          );
+        }
+      }
+    } else {
+      const facts = designer.end;
+      if (facts === undefined) {
+        report(
+          'error',
+          'worldgen.design-no-end',
+          '/end/kind',
+          "This Minecraft version offers no End of a design's own, so the World Type keeps Minecraft's End.",
+        );
+      } else {
+        const names = facts.outerBiomes.map((biome) => biome.name.toLowerCase()).join(', ');
+        checkList(
+          end.outer_biomes,
+          '/end/outer_biomes',
+          new Set(facts.outerBiomes.map((biome) => biome.id)),
+          'worldgen.design-end-biome',
+          `one of the outer End biomes (${names})`,
+          (biome, at) => {
+            if (biome !== facts.middleBiome) return false;
+            report(
+              'error',
+              'worldgen.design-end-middle',
+              at,
+              'The middle island keeps its own biome whatever the outer biomes are; it cannot be an outer biome. Pick one of the four outer biomes.',
+            );
+            return true;
+          },
+        );
+      }
     }
   }
   return problems;
@@ -1027,7 +1293,10 @@ export const worldgenValidators: readonly ProjectValidator[] = Object.freeze([
   },
 ] satisfies ProjectValidator[]);
 
-/** The problem codes of the world design validator (ADR 0139; B923). */
+/**
+ * The problem codes of the world design validator (ADR 0139; B923; the Nether, the End and the
+ * peaks warning B1034), exported from the plugin's index (ADR 0139 D24, F10).
+ */
 export const WORLD_DESIGN_PROBLEM_CODES = Object.freeze([
   'worldgen.design-no-designer',
   'worldgen.design-no-biome',
@@ -1041,6 +1310,15 @@ export const WORLD_DESIGN_PROBLEM_CODES = Object.freeze([
   'worldgen.design-mountain-top',
   'worldgen.design-control-ignored',
   'worldgen.design-feature-order',
+  'worldgen.design-peaks-limit',
+  'worldgen.design-no-nether',
+  'worldgen.design-no-end',
+  'worldgen.design-nether-biome',
+  'worldgen.design-nether-no-biome',
+  'worldgen.design-nether-roof',
+  'worldgen.design-nether-rock',
+  'worldgen.design-end-biome',
+  'worldgen.design-end-middle',
 ] as const);
 
 /** The problem codes the validators report. */

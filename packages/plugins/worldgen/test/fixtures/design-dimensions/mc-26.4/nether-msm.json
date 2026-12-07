@@ -1,0 +1,394 @@
+[
+  {
+    "contents": {
+      "default_fluid": "minecraft:air",
+      "disable_mob_generation": false,
+      "legacy_random_source": false,
+      "material_rule": {
+        "result_state": "minecraft:stone",
+        "type": "minecraft:block"
+      },
+      "noise": {
+        "height": 384,
+        "min_y": -64
+      },
+      "noise_router": {
+        "chunk_surface_level": 0,
+        "continents": 0,
+        "depth": 0,
+        "erosion": 0,
+        "final_density": "demo:nether_msm/final_density",
+        "ridges": 0,
+        "temperature": 0,
+        "vegetation": 0
+      },
+      "sea_level": -64,
+      "spawn_target": []
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise_settings/nether_msm/terrain.json",
+    "schema": "resource:worldgen/noise_settings"
+  },
+  {
+    "contents": -1,
+    "layer": "datapack",
+    "path": "data/demo/worldgen/density_function/nether_msm/final_density.json",
+    "schema": "resource:worldgen/density_function"
+  },
+  {
+    "contents": {
+      "default_fluid": "minecraft:lava",
+      "disable_mob_generation": false,
+      "legacy_random_source": false,
+      "material_rule": {
+        "sequence": [
+          {
+            "if_true": {
+              "false_at_and_above": {
+                "above_bottom": 5
+              },
+              "random_name": "demo:nether_msm/nether/bedrock_floor",
+              "true_at_and_below": {
+                "above_bottom": 0
+              },
+              "type": "minecraft:vertical_gradient"
+            },
+            "then_run": {
+              "result_state": "minecraft:bedrock",
+              "type": "minecraft:block"
+            },
+            "type": "minecraft:condition"
+          },
+          {
+            "if_true": {
+              "invert": {
+                "false_at_and_above": {
+                  "below_top": 0
+                },
+                "random_name": "demo:nether_msm/nether/bedrock_roof",
+                "true_at_and_below": {
+                  "below_top": 5
+                },
+                "type": "minecraft:vertical_gradient"
+              },
+              "type": "minecraft:not"
+            },
+            "then_run": {
+              "result_state": "minecraft:bedrock",
+              "type": "minecraft:block"
+            },
+            "type": "minecraft:condition"
+          },
+          {
+            "result_state": "minecraft:netherrack",
+            "type": "minecraft:block"
+          }
+        ],
+        "type": "minecraft:sequence"
+      },
+      "noise": {
+        "height": 128,
+        "min_y": 0
+      },
+      "noise_router": {
+        "chunk_surface_level": 0,
+        "continents": 0,
+        "depth": 0,
+        "erosion": 0,
+        "final_density": "demo:nether_msm/nether/final_density",
+        "ridges": 0,
+        "temperature": {
+          "noise": "demo:nether_msm/nether/noise/temperature",
+          "type": "minecraft:noise",
+          "xz_scale": 1,
+          "y_scale": 0
+        },
+        "vegetation": {
+          "noise": "demo:nether_msm/nether/noise/humidity",
+          "type": "minecraft:noise",
+          "xz_scale": 1,
+          "y_scale": 0
+        }
+      },
+      "sea_level": 32,
+      "spawn_target": []
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise_settings/nether_msm/nether/terrain.json",
+    "schema": "resource:worldgen/noise_settings"
+  },
+  {
+    "contents": {
+      "left": {
+        "left": {
+          "axis": "y",
+          "from_coordinate": 0,
+          "from_value": 1.5,
+          "to_coordinate": 20,
+          "to_value": -1.5,
+          "type": "minecraft:gradient"
+        },
+        "right": {
+          "axis": "y",
+          "from_coordinate": 104,
+          "from_value": -1.5,
+          "to_coordinate": 128,
+          "to_value": 1.5,
+          "type": "minecraft:gradient"
+        },
+        "type": "minecraft:max"
+      },
+      "right": {
+        "left": 0,
+        "right": {
+          "noise": "demo:nether_msm/nether/noise/caverns",
+          "type": "minecraft:noise",
+          "xz_scale": 1,
+          "y_scale": 0.5
+        },
+        "type": "minecraft:add"
+      },
+      "type": "minecraft:max"
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/density_function/nether_msm/nether/final_density.json",
+    "schema": "resource:worldgen/density_function"
+  },
+  {
+    "contents": {
+      "amplitude_modifiers": [
+        1,
+        0.5,
+        0.25
+      ],
+      "base_octave": -6,
+      "octave_count": 3
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise/nether_msm/nether/noise/caverns.json",
+    "schema": "resource:worldgen/noise"
+  },
+  {
+    "contents": {
+      "amplitude_modifiers": [
+        1,
+        0.5
+      ],
+      "base_octave": -9,
+      "octave_count": 2
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise/nether_msm/nether/noise/temperature.json",
+    "schema": "resource:worldgen/noise"
+  },
+  {
+    "contents": {
+      "amplitude_modifiers": [
+        1,
+        0.5
+      ],
+      "base_octave": -9,
+      "octave_count": 2
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise/nether_msm/nether/noise/humidity.json",
+    "schema": "resource:worldgen/noise"
+  },
+  {
+    "contents": {
+      "dimensions": {
+        "minecraft:overworld": {
+          "generator": {
+            "biome_source": {
+              "biome": "minecraft:plains",
+              "type": "minecraft:fixed"
+            },
+            "settings": "demo:nether_msm/terrain",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:overworld"
+        },
+        "minecraft:the_end": {
+          "generator": {
+            "biome_source": {
+              "type": "minecraft:the_end"
+            },
+            "settings": "minecraft:end",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:the_end"
+        },
+        "minecraft:the_nether": {
+          "generator": {
+            "biome_source": {
+              "biomes": [
+                {
+                  "biome": "minecraft:nether_wastes",
+                  "parameters": {
+                    "continentalness": [
+                      -2,
+                      2
+                    ],
+                    "depth": 0,
+                    "erosion": [
+                      -2,
+                      2
+                    ],
+                    "humidity": [
+                      -2,
+                      -0.1183
+                    ],
+                    "offset": 0,
+                    "temperature": [
+                      -2,
+                      0.0639
+                    ],
+                    "weirdness": [
+                      -2,
+                      2
+                    ]
+                  }
+                },
+                {
+                  "biome": "minecraft:soul_sand_valley",
+                  "parameters": {
+                    "continentalness": [
+                      -2,
+                      2
+                    ],
+                    "depth": 0,
+                    "erosion": [
+                      -2,
+                      2
+                    ],
+                    "humidity": [
+                      -0.1183,
+                      0.1381
+                    ],
+                    "offset": 0,
+                    "temperature": [
+                      -2,
+                      0.0639
+                    ],
+                    "weirdness": [
+                      -2,
+                      2
+                    ]
+                  }
+                },
+                {
+                  "biome": "minecraft:crimson_forest",
+                  "parameters": {
+                    "continentalness": [
+                      -2,
+                      2
+                    ],
+                    "depth": 0,
+                    "erosion": [
+                      -2,
+                      2
+                    ],
+                    "humidity": [
+                      0.1381,
+                      2
+                    ],
+                    "offset": 0,
+                    "temperature": [
+                      -2,
+                      0.0639
+                    ],
+                    "weirdness": [
+                      -2,
+                      2
+                    ]
+                  }
+                },
+                {
+                  "biome": "minecraft:warped_forest",
+                  "parameters": {
+                    "continentalness": [
+                      -2,
+                      2
+                    ],
+                    "depth": 0,
+                    "erosion": [
+                      -2,
+                      2
+                    ],
+                    "humidity": [
+                      -2,
+                      0.0092
+                    ],
+                    "offset": 0,
+                    "temperature": [
+                      0.0639,
+                      2
+                    ],
+                    "weirdness": [
+                      -2,
+                      2
+                    ]
+                  }
+                },
+                {
+                  "biome": "minecraft:basalt_deltas",
+                  "parameters": {
+                    "continentalness": [
+                      -2,
+                      2
+                    ],
+                    "depth": 0,
+                    "erosion": [
+                      -2,
+                      2
+                    ],
+                    "humidity": [
+                      0.0092,
+                      2
+                    ],
+                    "offset": 0,
+                    "temperature": [
+                      0.0639,
+                      2
+                    ],
+                    "weirdness": [
+                      -2,
+                      2
+                    ]
+                  }
+                }
+              ],
+              "type": "minecraft:multi_noise"
+            },
+            "settings": "demo:nether_msm/nether/terrain",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:the_nether"
+        }
+      }
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/world_preset/nether_msm.json",
+    "schema": "resource:worldgen/world_preset"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:nether_msm"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/worldgen/world_preset/normal.json",
+    "schema": "tag:worldgen/world_preset"
+  },
+  {
+    "contents": {
+      "generator.demo.nether_msm": "Sky Islands"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json",
+    "schema": "::java::assets::lang::Lang"
+  }
+]

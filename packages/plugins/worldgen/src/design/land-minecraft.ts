@@ -12,7 +12,8 @@
  *   its own, shifted as the overworld's are;
  * - warmer or colder, wetter or drier: added to the temperature and the vegetation;
  * - the biomes: vanilla's own layout by id (Like Minecraft), one biome, or the list in bands or
- *   by the allocator over the land's continentalness with the sea biomes around it.
+ *   by the allocator over the land's continentalness with the sea biomes around it, at the
+ *   target's sea thresholds (`minecraftLand.seaThresholds`).
  *
  * A design that changes none of the land's own settings names the target's overworld noise
  * settings by id (`minecraftLand.noiseSettings`) and writes no settings of its own; its biome
@@ -38,13 +39,6 @@ import {
   round,
   router,
 } from './context';
-
-/**
- * Where Minecraft's own land turns from deep ocean to ocean, ocean to beach and beach to land on
- * its continentalness (B920 S2's stand-in biomes, measured on the game there). A property of the
- * overworld's continents; a candidate fact for `designer.minecraftLand` (B923's report).
- */
-const SEA = { deepOcean: -0.455, ocean: -0.19, beach: -0.11 } as const;
 
 const nonZero = (value: number | undefined): value is number =>
   typeof value === 'number' && value !== 0;
@@ -74,14 +68,17 @@ function biomeSource(ctx: DesignContext): JsonObject {
     };
   }
   if (design.biomes?.layout === 'fixed') return { type: 'minecraft:fixed', biome: firstBiome(ctx) };
-  // Minecraft's land always has its oceans: the sea biomes are always around the land.
-  const region: LandRegion = { continentalness: [SEA.beach, 2], weirdness: [-2, 2] };
+  // Minecraft's land always has its oceans: the sea biomes are always around the land, where
+  // vanilla's overworld turns from deep ocean to ocean, ocean to coast and coast to land on its
+  // continentalness (the target's `minecraftLand.seaThresholds`, B1030 S29; ADR 0139 D23).
+  const sea = ctx.designer.minecraftLand.seaThresholds;
+  const region: LandRegion = { continentalness: [sea.coast, 2], weirdness: [-2, 2] };
   return {
     type: 'minecraft:multi_noise',
     biomes: [
-      biomeEntry('minecraft:deep_ocean', { continentalness: [-2, SEA.deepOcean] }),
-      biomeEntry('minecraft:ocean', { continentalness: [SEA.deepOcean, SEA.ocean] }),
-      biomeEntry('minecraft:beach', { continentalness: [SEA.ocean, SEA.beach] }),
+      biomeEntry('minecraft:deep_ocean', { continentalness: [-2, sea.deepOcean] }),
+      biomeEntry('minecraft:ocean', { continentalness: [sea.deepOcean, sea.ocean] }),
+      biomeEntry('minecraft:beach', { continentalness: [sea.ocean, sea.coast] }),
       ...landEntries(ctx, region),
     ],
   };

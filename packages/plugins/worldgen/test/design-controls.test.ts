@@ -8,6 +8,11 @@
  * Also the parts of each recipe: the inland mask only for a design of its own,
  * the river biome on its weirdness band, the land kinds' features in vanilla's order, the
  * look presets' features known to both targets.
+ *
+ * Part 2 (B1034): How tall are the mountains and How jagged at their wider ends
+ * (`WORLD_DESIGN_RANGES`), every control of the Nether and the End at both ends of its range
+ * (their noises under `<ns>:<path>/nether/noise/` and `<ns>:<path>/end/noise/`), and a Nether or
+ * End control never touches the overworld's files.
  */
 import type { Element, Json, OutputFile, TargetFacts } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
@@ -17,6 +22,8 @@ import {
   ownDesignTerms,
   WORLD_DESIGN_BLANK,
   WORLD_DESIGN_KIND_ID,
+  WORLD_DESIGN_MSM_NETHER,
+  WORLD_DESIGN_RANGES,
   type WorldDesignData,
   worldDesignKind,
 } from '../src/index';
@@ -107,9 +114,16 @@ const CONTROLS: readonly Control[] = [
   }),
   onBlank('coastline', (d, e) => (group(d, 'land_and_sea').coastline = pick(e, 0.05, 0.4))),
   onBlank('mountain top', (d, e) => {
-    group(d, 'hills_and_mountains').mountain_top = pick(e, 110, 290);
+    const range = WORLD_DESIGN_RANGES.mountainTop;
+    group(d, 'hills_and_mountains').mountain_top = pick(e, range.min, range.max);
   }),
-  onBlank('jagged', (d, e) => (group(d, 'hills_and_mountains').jagged = pick(e, 0.1, 3))),
+  onBlank('jagged', (d, e) => {
+    const range = WORLD_DESIGN_RANGES.jagged;
+    group(d, 'hills_and_mountains').jagged = pick(e, range.min, range.max);
+  }),
+  onBlank('jagged above its old end', (d, e) => {
+    group(d, 'hills_and_mountains').jagged = pick(e, 3.1, WORLD_DESIGN_RANGES.jagged.max);
+  }),
   onBlank('lowland hills', (d, e) => {
     group(d, 'hills_and_mountains').lowland_hills = pick(e, 1, 40);
   }),
@@ -244,7 +258,148 @@ const CONTROLS: readonly Control[] = [
     data.land = pick(e, 'msm', 'empty');
     return data;
   }),
+  // The Nether (ADR 0139 D16).
+  onBlank('what the Nether is', (d, e) => {
+    d.nether = pick<Json>(e, { kind: 'minecraft' }, msmNether());
+  }),
+  onBlank("what the Nether is, Minecraft's land", (d, e) => {
+    d.nether = pick<Json>(e, { kind: 'minecraft' }, netherBiomes('minecraft_biomes', 'mix'));
+  }),
+  onBlank("Minecraft's Nether biome layout", (d, e) => {
+    d.nether = netherBiomes('minecraft_biomes', pick(e, 'mix', 'fixed'));
+  }),
+  onBlank("Minecraft's Nether biome shares", (d, e) => {
+    const nether = netherBiomes('minecraft_biomes', 'mix');
+    ((nether.biomes as Data).list as Data[])[0] = {
+      biome: 'minecraft:nether_wastes',
+      share: pick(e, 5, 70),
+    };
+    d.nether = nether;
+  }),
+  onBlank("Minecraft's Nether one biome", (d, e) => {
+    d.nether = {
+      kind: 'minecraft_biomes',
+      biomes: {
+        layout: 'fixed',
+        list: [{ biome: pick(e, 'minecraft:crimson_forest', 'minecraft:basalt_deltas'), share: 1 }],
+      },
+    };
+  }),
+  onBlank('MCSuperMods Nether biome layout', (d, e) => {
+    d.nether = msmNether((n) => ((n.biomes as Data).layout = pick(e, 'mix', 'fixed')));
+  }),
+  onBlank('MCSuperMods Nether biome shares', (d, e) => {
+    d.nether = msmNether((n) => {
+      (((n.biomes as Data).list as Data[])[0] as Data).share = pick(e, 5, 70);
+    });
+  }),
+  onBlank('MCSuperMods Nether biome list', (d, e) => {
+    d.nether = msmNether((n) => {
+      (((n.biomes as Data).list as Data[])[0] as Data).biome = pick(
+        e,
+        'minecraft:nether_wastes',
+        'minecraft:crimson_forest',
+      );
+      (((n.biomes as Data).list as Data[])[2] as Data).biome = pick(
+        e,
+        'minecraft:crimson_forest',
+        'minecraft:nether_wastes',
+      );
+    });
+  }),
+  onBlank('how open', (d, e) => {
+    const range = WORLD_DESIGN_RANGES.netherOpen;
+    d.nether = msmNether((n) => (n.open = pick(e, range.min, range.max)));
+  }),
+  onBlank('the lava sea', (d, e) => {
+    const range = WORLD_DESIGN_RANGES.netherLavaSea;
+    d.nether = msmNether((n) => (n.lava_sea = pick(e, range.min, range.max)));
+  }),
+  onBlank('the roof', (d, e) => {
+    const range = WORLD_DESIGN_RANGES.netherRoof;
+    d.nether = msmNether((n) => (n.roof = pick(e, range.min, range.max)));
+  }),
+  onBlank('the roof in vanilla type', (d, e) => {
+    d.nether = msmNether((n) => (n.roof = pick(e, 96, 256)));
+  }),
+  onBlank('the roof in its own type', (d, e) => {
+    d.nether = msmNether((n) => (n.roof = pick(e, 272, 320)));
+  }),
+  onBlank('the Nether rock', (d, e) => {
+    d.nether = msmNether((n) => (n.rock = pick(e, 'minecraft:netherrack', 'minecraft:basalt')));
+  }),
+  onBlank('how big are the Nether biomes', (d, e) => {
+    const range = WORLD_DESIGN_RANGES.netherBiomeSize;
+    d.nether = msmNether((n) => (n.biome_size = pick(e, range.max, range.min)));
+  }),
+  // The End (ADR 0139 D17).
+  onBlank('what the End is', (d, e) => {
+    d.end = pick<Json>(e, { kind: 'minecraft' }, { kind: 'own' });
+  }),
+  onBlank('how much outer island land', (d, e) => {
+    const range = WORLD_DESIGN_RANGES.endOuterIslands;
+    d.end = { kind: 'own', outer_islands: pick(e, range.min, range.max) };
+  }),
+  onBlank('how much outer island land from none', (d, e) => {
+    d.end = { kind: 'own', outer_islands: pick(e, 0, 0.05) };
+  }),
+  onBlank('the outer biomes', (d, e) => {
+    d.end = pick<Json>(e, { kind: 'own' }, outerBiomes('fixed'));
+  }),
+  onBlank('one outer biome', (d, e) => {
+    d.end = {
+      kind: 'own',
+      outer_biomes: {
+        layout: 'fixed',
+        list: [{ biome: pick(e, 'minecraft:end_highlands', 'minecraft:end_barrens'), share: 1 }],
+      },
+    };
+  }),
+  onBlank('the outer biome layout', (d, e) => {
+    d.end = outerBiomes(pick(e, 'fixed', 'mix'));
+  }),
+  onBlank('the outer biome shares', (d, e) => {
+    const end = outerBiomes('mix');
+    (((end.outer_biomes as Data).list as Data[])[0] as Data).share = pick(e, 5, 70);
+    d.end = end;
+  }),
 ];
+
+/** MCSuperMods Nether at its base, `change` applied. */
+function msmNether(change: (nether: Data) => void = () => {}): Data {
+  const nether = structuredClone(WORLD_DESIGN_MSM_NETHER) as unknown as Data;
+  change(nether);
+  return nether;
+}
+
+/** A Nether of `kind` with three biomes in `layout`. */
+function netherBiomes(kind: string, layout: string): Data {
+  return {
+    kind,
+    biomes: {
+      layout,
+      list: [
+        { biome: 'minecraft:nether_wastes', share: 50 },
+        { biome: 'minecraft:warped_forest', share: 30 },
+        { biome: 'minecraft:basalt_deltas', share: 20 },
+      ],
+    },
+  };
+}
+
+/** An End of my own with two outer biomes in `layout`. */
+function outerBiomes(layout: string): Data {
+  return {
+    kind: 'own',
+    outer_biomes: {
+      layout,
+      list: [
+        { biome: 'minecraft:end_midlands', share: 60 },
+        { biome: 'minecraft:small_end_islands', share: 40 },
+      ],
+    },
+  };
+}
 
 /** The ids of the noises the files write. */
 const noiseIds = (files: readonly OutputFile[]): string[] =>
@@ -254,24 +409,49 @@ const noiseIds = (files: readonly OutputFile[]): string[] =>
     .map(([, namespace, path]) => `${namespace}:${path}`)
     .sort();
 
-/** Controls that turn a term on or off rather than move it. */
-const SWITCHES = new Set(['caves roof']);
+/** The files of the overworld alone: neither the Nether's nor the End's, nor the preset. */
+const overworldFiles = (files: readonly OutputFile[]): OutputFile[] =>
+  files.filter(
+    (file) => !/\/moved\/(nether|end)\//.test(file.path) && !file.path.includes('/world_preset/'),
+  );
 
-/** Every noise a design may write, by name: fixed whatever the controls say. */
+/** The world preset's overworld stem. */
+const overworldStem = (files: readonly OutputFile[]): Json | undefined =>
+  (
+    files.find((file) => file.path.includes('/world_preset/'))?.contents as
+      | { dimensions: Record<string, Json> }
+      | undefined
+  )?.dimensions['minecraft:overworld'];
+
+/**
+ * Controls that turn a term on or off rather than move it: the caves' roof, How jagged from 0
+ * (its ridges), MCSuperMods Nether (its noises), an outer biome mix (its climate noises).
+ */
+const SWITCHES = new Set(['caves roof', 'jagged', 'what the Nether is', 'the outer biome layout']);
+
+/**
+ * Every noise a design may write, by its id under the design's folder: fixed whatever the
+ * controls say (the overworld's under `noise/`, the Nether's under `nether/noise/`, the outer
+ * End biomes' under `end/noise/`).
+ */
 const NOISE_NAMES = new Set([
-  'land',
-  'coast',
-  'temperature',
-  'humidity',
-  'mountains',
-  'ridges',
-  'hills',
-  'detail',
-  'river',
-  'caverns',
-  'tunnels_a',
-  'tunnels_b',
-  'glow',
+  ...[
+    'land',
+    'coast',
+    'temperature',
+    'humidity',
+    'mountains',
+    'ridges',
+    'hills',
+    'detail',
+    'river',
+    'caverns',
+    'tunnels_a',
+    'tunnels_b',
+    'glow',
+  ].map((name) => `noise/${name}`),
+  ...['caverns', 'temperature', 'humidity'].map((name) => `nether/noise/${name}`),
+  ...['temperature', 'humidity'].map((name) => `end/noise/${name}`),
 ]);
 
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
@@ -287,8 +467,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         const b = lower(high);
         expect(JSON.stringify(a)).not.toBe(JSON.stringify(b));
         for (const id of [...noiseIds(a), ...noiseIds(b)]) {
-          expect(id.startsWith('demo:moved/noise/'), id).toBe(true);
-          expect(NOISE_NAMES.has(id.slice('demo:moved/noise/'.length)), id).toBe(true);
+          expect(id.startsWith('demo:moved/'), id).toBe(true);
+          expect(NOISE_NAMES.has(id.slice('demo:moved/'.length)), id).toBe(true);
         }
         // A control moved within its range writes the same noises at both ends; a switch that
         // turns a term on (the caves' open top, its hills) adds that term's noise only.
@@ -297,6 +477,24 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         }
       },
     );
+
+    it.each(
+      CONTROLS.filter(([, low, high]) => low.nether !== high.nether || low.end !== high.end).map(
+        ([name, low, high]) => [name, low, high] as const,
+      ),
+    )('%s leaves the overworld alone', (_name, low, high) => {
+      const a = lower(low);
+      const b = lower(high);
+      expect(overworldFiles(a)).toEqual(overworldFiles(b));
+      expect(overworldStem(a)).toEqual(overworldStem(b));
+    });
+
+    it("lowers Minecraft's Nether and End, named or absent, to the same bytes", () => {
+      const named = blank();
+      named.nether = { kind: 'minecraft' };
+      named.end = { kind: 'minecraft' };
+      expect(lower(named)).toEqual(lower(blank()));
+    });
 
     it('the preview seed is read only by the preview', () => {
       const a = blank();

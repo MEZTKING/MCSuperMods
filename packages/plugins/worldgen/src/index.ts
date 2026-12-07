@@ -13,7 +13,11 @@ export * from './design/index';
 export * from './kinds';
 export * from './lowering';
 export { worldgenTemplates } from './templates';
-export { WORLDGEN_PROBLEM_CODES, worldgenValidators } from './validators';
+export {
+  WORLD_DESIGN_PROBLEM_CODES,
+  WORLDGEN_PROBLEM_CODES,
+  worldgenValidators,
+} from './validators';
 
 export default definePlugin({
   id: 'msm.worldgen',

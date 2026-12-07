@@ -16600,3 +16600,47 @@ Next: none.
 
 **Next**
 - B1034 lowers `nether` and `end` and maps the wider ranges; B1035 builds the groups from `WORLD_DESIGN_RANGES`.
+
+## 2026-12-07 — executor — B1034 the lowering: the Nether, the End, wider ranges, codes exported
+
+**What**
+- `msm:world_design` now lowers its Nether and its End (ADR 0139 D16, D17 as amended by B1030), in vanilla data only, on both targets; every new id comes from `designer.nether`, `designer.end` and `designer.minecraftLand.seaThresholds`.
+- New `design/nether.ts`, with three choices:
+  - Minecraft's Nether: the stem by id, today's bytes.
+  - Minecraft's Nether with own biomes: vanilla's settings and type by id, with `multi_noise` points laid by MSM's allocator over the fact `nether.climate`, or `fixed`.
+  - MCSuperMods Nether: the spike's `msm_nether` recipe under `<ns>:<path>/nether/`: caverns and climate noises, a final density, bedrock floor and roof `vertical_gradient` rules, a lava sea and MSM's own measured Nether climate (`MSM_NETHER_CLIMATE`, a recipe constant). It names no Minecraft data id but blocks, biomes and the type. A roof up to 256 keeps `minecraft:the_nether` by id; above 256 the design writes its own type (`netherDimensionType` in `dimension-type.ts`: height 320, logical height 192, coordinate scale 8, every Nether rule as an attribute).
+- New `design/end.ts`, an End of my own:
+  - `<ns>:<path>/end/terrain`, naming the facts' island density, sloped cheese and material rule by id.
+  - `continents` as the distance mask from `middleRadius`, so `the_end` stays over the middle.
+  - How much outer island land as a term masked from `outerFrom` to `outerFull`.
+  - The final density in the target's cell cache type, as vanilla's End.
+  - Outer biomes by `erosion` at 0.25, -0.0625 and -0.21875 (`OUTER_BANDS`); one biome everywhere outside the middle; or a mix by MSM's allocator over two End climate noises of its own.
+  - Vanilla's `end` settings with a data biome source are never written.
+- `preset.ts` writes the stems through `netherOf` and `endOf`.
+- `biomes.ts`' allocator takes climate tables (MSM's overworld table by default).
+- `land-minecraft.ts` reads the sea thresholds from the facts (the same bytes).
+- `validators.ts` gains nine codes:
+  - `design-no-nether` and `design-no-end`;
+  - `design-nether-biome`, `design-nether-no-biome`, `design-nether-roof` and `design-nether-rock`;
+  - `design-end-biome` and `design-end-middle`;
+  - the peaks warning `design-peaks-limit`.
+- `validators.ts` also gives an info for shares that do not add up, control-ignored warnings for Nether and End fields a choice does not read, and an exported `isSolidBlockId`.
+- `WORLD_DESIGN_PROBLEM_CODES` (21) is exported from `src/index.ts`.
+- Tests:
+  - goldens for seven new choices on both targets in `test/fixtures/design-dimensions/` (written with `UPDATE_GOLDENS=1`; every existing golden unchanged);
+  - the "no dead control" test widened to the new range ends and to every Nether and End control;
+  - validator tests for each code.
+- Played through `@msm/terrain`: MCSuperMods Nether draws with no Minecraft folder; an own End with no outer term matches vanilla's End block for block (the middle island unchanged with the term).
+- Checked: worldgen plugin 605, library 1196, exporters 2778 (69 skipped), `app/test/world-flows-design.test.ts` and `test/world-designer` 120, terrain `design.test.ts` 30; `pnpm lint` and `pnpm typecheck` clean.
+- First paint (empty `app/out`, the files `index.html` names): 5,754,082 before, 5,765,654 after (+11,572), 1,514 under the stop line 5,767,168. This is over D27's 500 bytes: the lowering is in the worldgen plugin's first-paint chunk. Reported to the orchestrator.
+
+**Decisions**
+- The part 2 goldens live in `fixtures/design-dimensions/`: terrain's `design.test.ts` plays every file in `fixtures/design/` and counts seven.
+- A mix of outer End biomes uses two climate noises of the End's own (no erosion table exists to honour shares).
+- "A solid block" is a name check (`isSolidBlockId`); no fact says which blocks are full and solid.
+- `land-msm.ts` is unchanged: its mapping already carries the wider ranges, and old values keep their bytes.
+- `MSM_NETHER_CLIMATE` is written as shares in ten-thousandths on the fixed 0.05 step (about 500 bytes less; the same numbers).
+
+**Next**
+- The orchestrator decides on first paint (a lazy design lowering would need `lowerWorldDesign` callers in the app to await it).
+- B1035 builds the designer's Nether and End groups; B1041 plays the new goldens on the game; B1042 makes the library example.

@@ -209,7 +209,10 @@ const ROUTER_ORDER = [
   'final_density',
 ];
 
-/** The vanilla Nether and End of every World Type a design makes (ADR 0139 L6). */
+/**
+ * Minecraft's Nether and End by id: the stems of every World Type a design made before part 2,
+ * and of a design whose `nether` or `end` is absent or Minecraft's (ADR 0139 D16, D17).
+ */
 export const VANILLA_NETHER: JsonObject = {
   type: 'minecraft:the_nether',
   generator: {

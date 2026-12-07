@@ -1,0 +1,100 @@
+[
+  {
+    "contents": {
+      "default_block": "minecraft:stone",
+      "default_fluid": "minecraft:air",
+      "disable_mob_generation": false,
+      "legacy_random_source": false,
+      "material_rule": {
+        "result_state": "minecraft:stone",
+        "type": "minecraft:block"
+      },
+      "noise": {
+        "height": 384,
+        "min_y": -64
+      },
+      "noise_router": {
+        "chunk_surface_level": 0,
+        "continents": 0,
+        "depth": 0,
+        "erosion": 0,
+        "final_density": "demo:nether_one_biome/final_density",
+        "ridges": 0,
+        "temperature": 0,
+        "vegetation": 0
+      },
+      "sea_level": -64,
+      "spawn_target": []
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/noise_settings/nether_one_biome/terrain.json",
+    "schema": "resource:worldgen/noise_settings"
+  },
+  {
+    "contents": -1,
+    "layer": "datapack",
+    "path": "data/demo/worldgen/density_function/nether_one_biome/final_density.json",
+    "schema": "resource:worldgen/density_function"
+  },
+  {
+    "contents": {
+      "dimensions": {
+        "minecraft:overworld": {
+          "generator": {
+            "biome_source": {
+              "biome": "minecraft:plains",
+              "type": "minecraft:fixed"
+            },
+            "settings": "demo:nether_one_biome/terrain",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:overworld"
+        },
+        "minecraft:the_end": {
+          "generator": {
+            "biome_source": {
+              "type": "minecraft:the_end"
+            },
+            "settings": "minecraft:end",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:the_end"
+        },
+        "minecraft:the_nether": {
+          "generator": {
+            "biome_source": {
+              "biome": "minecraft:warped_forest",
+              "type": "minecraft:fixed"
+            },
+            "settings": "minecraft:nether",
+            "type": "minecraft:noise"
+          },
+          "type": "minecraft:the_nether"
+        }
+      }
+    },
+    "layer": "datapack",
+    "path": "data/demo/worldgen/world_preset/nether_one_biome.json",
+    "schema": "resource:worldgen/world_preset"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:nether_one_biome"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/worldgen/world_preset/normal.json",
+    "schema": "tag:worldgen/world_preset"
+  },
+  {
+    "contents": {
+      "generator.demo.nether_one_biome": "Sky Islands"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json",
+    "schema": "::java::assets::lang::Lang"
+  }
+]

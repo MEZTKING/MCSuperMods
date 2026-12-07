@@ -7,6 +7,8 @@
  *   (`land-minecraft.ts`), Caves only and Empty (`land-special.ts`);
  * - the biomes and their layout (`biomes.ts`), land kinds of my own (`lands.ts`);
  * - the height and the dimension types (`height.ts`, `dimension-type.ts`);
+ * - the Nether and the End (`nether.ts`, `end.ts`; ADR 0139 D16, D17): Minecraft's by id unless
+ *   the design makes its own;
  * - the world preset, its tag entry and its name (`preset.ts`).
  *
  * Every file is MSM's own; vanilla content is named by id only (no vanilla file is ever copied).
@@ -15,15 +17,19 @@
 import type { Element, OutputFile, TargetFacts } from '@msm/plugin-api';
 import { WorldgenLoweringError } from '../lowering/paths';
 import { type DesignContext, designContext, type LandFiles } from './context';
+import { endOf } from './end';
 import { minecraftLand } from './land-minecraft';
 import { msmLand } from './land-msm';
 import { cavesLand, emptyLand } from './land-special';
 import { landFiles } from './lands';
+import { netherOf } from './nether';
 import { presetNameFile, presetTagFile, worldPresetFile } from './preset';
 import type { WorldDesignData } from './types';
 
+export { OUTER_BANDS } from './end';
 export { reshapesMinecraftLand } from './land-minecraft';
 export { isFlowPreset, ownDesignTerms } from './land-msm';
+export { MSM_NETHER_CLIMATE } from './nether';
 export * from './types';
 
 /** The display name of a design's data, or the element id when the data has none. */
@@ -68,8 +74,10 @@ function landOf(ctx: DesignContext): LandFiles {
 /**
  * Lowers a world design to the files of its World Type: the land's files (noise settings, density
  * functions, noises, a dimension type of its own), the land kinds of my own (biomes, placed
- * features, `has_structure` tag entries) on MCSuperMods and Minecraft's land, the world preset,
- * its `#minecraft:normal` tag entry and its English name, in that fixed order.
+ * features, `has_structure` tag entries) on MCSuperMods and Minecraft's land, the Nether's and
+ * the End's own files (none when they are Minecraft's), the world preset, its
+ * `#minecraft:normal` tag entry and its English name, in that fixed order. A design with no
+ * `nether` or `end` (or `{ kind: 'minecraft' }`) lowers to the same bytes as before part 2.
  *
  * Lowering never fails on a design the schema accepts but that makes little sense (no biome, an
  * unknown land kind named in the list): it falls back (plains) and the validators say what is
@@ -91,10 +99,14 @@ export function lowerWorldDesign(element: Element, target: TargetFacts): OutputF
   const ctx = designContext(element.id, designOf(element), target, designer);
   const land = landOf(ctx);
   const own = ctx.design.land === 'msm' || ctx.design.land === 'minecraft' ? landFiles(ctx) : [];
+  const nether = netherOf(ctx);
+  const end = endOf(ctx);
   return [
     ...land.files,
     ...own,
-    worldPresetFile(ctx, land.overworld),
+    ...nether.files,
+    ...end.files,
+    worldPresetFile(ctx, land.overworld, nether.stem, end.stem),
     presetTagFile(ctx),
     presetNameFile(ctx, displayNameOf(element)),
   ];

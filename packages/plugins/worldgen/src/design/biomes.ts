@@ -69,6 +69,33 @@ const CLIMATE_CDF: readonly (readonly [number, number])[] = [
   [1, 1],
 ];
 
+/**
+ * A climate table: the share of the world below each value, as `[value, share]` pairs rising
+ * from -1 to 1 (the form of {@link CLIMATE_CDF} and of the target's `designer.nether.climate`).
+ */
+export type ClimateTable = readonly (readonly [number, number])[];
+
+/** The two climate axes' tables the allocator lays its rows (temperature) and cells over. */
+export interface ClimateTables {
+  readonly temperature: ClimateTable;
+  readonly humidity: ClimateTable;
+}
+
+/** MSM's own climate noise on both axes: the overworld's allocator (B920 S3). */
+export const MSM_CLIMATE: ClimateTables = { temperature: CLIMATE_CDF, humidity: CLIMATE_CDF };
+
+/** The value below which a share `p` of the world lies by `table` (linear between its rows). */
+export function tableQuantile(table: ClimateTable, p: number): number {
+  for (let i = 0; i + 1 < table.length; i += 1) {
+    const [a, pa] = table[i] as readonly [number, number];
+    const [b, pb] = table[i + 1] as readonly [number, number];
+    if (pa <= p && p <= pb) return pb === pa ? a : a + ((b - a) * (p - pa)) / (pb - pa);
+  }
+  const first = table[0] as readonly [number, number];
+  const last = table[table.length - 1] as readonly [number, number];
+  return p < first[1] ? first[0] : last[0];
+}
+
 /** The share of the world whose climate value is at most `x` (the table, linear between). */
 export function climateShare(x: number): number {
   for (let i = 0; i + 1 < CLIMATE_CDF.length; i += 1) {
@@ -81,14 +108,7 @@ export function climateShare(x: number): number {
 
 /** The climate value below which a share `p` of the world lies (the table, linear between). */
 export function climateQuantile(p: number): number {
-  for (let i = 0; i + 1 < CLIMATE_CDF.length; i += 1) {
-    const [a, pa] = CLIMATE_CDF[i] as readonly [number, number];
-    const [b, pb] = CLIMATE_CDF[i + 1] as readonly [number, number];
-    if (pa <= p && p <= pb) return pb === pa ? a : a + ((b - a) * (p - pa)) / (pb - pa);
-  }
-  const first = CLIMATE_CDF[0] as readonly [number, number];
-  const last = CLIMATE_CDF[CLIMATE_CDF.length - 1] as readonly [number, number];
-  return p < first[1] ? first[0] : last[0];
+  return tableQuantile(CLIMATE_CDF, p);
 }
 
 /** Where on the climate a layout lays its land biomes (the sea and rivers take the rest). */
@@ -103,7 +123,13 @@ export const WHOLE_REGION: LandRegion = { continentalness: WHOLE, weirdness: WHO
 /** A multi-noise entry over the given ranges and the whole of the rest of the climate. */
 export function biomeEntry(
   biome: string,
-  ranges: { temperature?: Range; humidity?: Range; continentalness?: Range; weirdness?: Range },
+  ranges: {
+    temperature?: Range;
+    humidity?: Range;
+    continentalness?: Range;
+    erosion?: Range;
+    weirdness?: Range;
+  },
 ): JsonObject {
   const range = (value: Range | undefined): Json => [...(value ?? WHOLE)].map(round);
   return {
@@ -112,7 +138,7 @@ export function biomeEntry(
       temperature: range(ranges.temperature),
       humidity: range(ranges.humidity),
       continentalness: range(ranges.continentalness),
-      erosion: [-2, 2],
+      erosion: range(ranges.erosion),
       weirdness: range(ranges.weirdness),
       depth: 0,
       offset: 0,
@@ -132,21 +158,25 @@ export function bands(list: readonly string[], region: LandRegion): JsonObject[]
   );
 }
 
-/** A quantile boundary of the allocator: the open ends are -2 and 2. */
-function boundary(p: number): number {
+/** A quantile boundary of the allocator over `table`: the open ends are -2 and 2. */
+function boundary(table: ClimateTable, p: number): number {
   if (p <= 1e-9) return -2;
   if (p >= 1 - 1e-9) return 2;
-  return round(climateQuantile(p));
+  return round(tableQuantile(table, p));
 }
 
 /**
  * The allocator (B920 S3): `items` in climate order (coldest first and, within a climate, driest
  * first), each with a share; returns their points over `region`. Shares of 0 are left out; shares
- * are scaled to add up to 1.
+ * are scaled to add up to 1. The boundaries are quantiles of `tables` (rows by temperature, cells
+ * by humidity): MSM's own climate noise by default, the target's `designer.nether.climate` for
+ * Minecraft's Nether with the design's own biomes, MSM's own Nether climate for MCSuperMods
+ * Nether (ADR 0139 D16 as amended, B1030 S16).
  */
 export function allocate(
   items: readonly { biome: string; share: number }[],
   region: LandRegion,
+  tables: ClimateTables = MSM_CLIMATE,
 ): JsonObject[] {
   const kept = items.filter((item) => item.share > 0);
   const listed = kept.length > 0 ? kept : items.map((item) => ({ ...item, share: 1 }));
@@ -174,14 +204,17 @@ export function allocate(
   for (const group of groups) {
     const groupShare = group.reduce((acc, item) => acc + item.share, 0);
     const tHigh = tLow + groupShare;
-    const temperature: Range = [boundary(tLow), boundary(tHigh)];
+    const temperature: Range = [
+      boundary(tables.temperature, tLow),
+      boundary(tables.temperature, tHigh),
+    ];
     let hLow = 0;
     for (const item of group) {
       const hHigh = hLow + item.share / groupShare;
       entries.push(
         biomeEntry(item.biome, {
           temperature,
-          humidity: [boundary(hLow), boundary(hHigh)],
+          humidity: [boundary(tables.humidity, hLow), boundary(tables.humidity, hHigh)],
           continentalness: region.continentalness,
           weirdness: region.weirdness,
         }),
