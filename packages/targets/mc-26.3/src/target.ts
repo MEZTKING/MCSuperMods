@@ -2115,6 +2115,52 @@ export const target: Target = {
   // redstone (ADR 0138 D3; plugin API 1.35.0, B901): the B900 spike's facts for this version
   // (`./redstone.ts`).
   redstone: redstoneFacts,
+  // client (ADR 0142 D11 as amended; plugin API 1.39.0, B1002): the B1000 spike's "ClientFacts
+  // numbers" (`docs/reference/spikes/b1000/README.md`), the same on both built-in targets; tied to
+  // the spike's CS16 readings and the vendored mcdoc by `packages/targets/all/test/client.test.ts`.
+  client: {
+    // screens (ADR 0142 D2; B1000 CS2, CS3, CS6): the player's slots at (8, 84) and (8, 142) in a
+    // 176 by 166 screen drew correctly in the spike's own menu on this version (vanilla's furnace
+    // and chest places: verify at implementation by reading a live menu's slots, B1003 or B1004);
+    // container data is a signed short on the wire (CS6). The largest size and the most slots are
+    // MSM's own limits (D2).
+    screens: {
+      maxSize: { width: 256, height: 256 },
+      defaultSize: { width: 176, height: 166 },
+      slotSize: 18,
+      playerInventory: { columns: 9, rows: 3, x: 8, y: 84 },
+      hotbar: { columns: 9, rows: 1, x: 8, y: 142 },
+      barSources: ['progress', 'fuel'],
+      maxSlots: 54,
+      dataValues: { min: -32768, max: 32767 },
+    },
+    // displays (ADR 0142 D4; B1000 CS9): MSM's limit of 9 items a block and the Studio's warning
+    // at 200 shown items in view, from the measured cost of each shown item.
+    displays: { maxItems: 9, warnItemsInView: 200 },
+    // fluidFog (ADR 0142 D5; B1000 CS10 to CS12, CS22): drawn by the runtime's one client Mixin.
+    fluidFog: 'own',
+    // heldItems (ADR 0142 D6; B1000 CS14, CS16, CF21): vanilla's bow-and-arrow arms observed on
+    // the skeleton, as offsets on the head's pitch (x) and yaw (y); the item properties as the
+    // vendored mcdoc names them (the same ids as `items.rangedPull`).
+    heldItems: {
+      aimPose: {
+        right: { x: -Math.PI / 2, y: -0.1, z: 0.1 },
+        left: { x: -Math.PI / 2, y: 0.5, z: -0.1 },
+      },
+      itemProperties: ['minecraft:using_item', 'minecraft:use_duration', 'minecraft:crossbow/pull'],
+    },
+    // emitters (ADR 0142 D8; B1000 CS20): MSM's cap, D8's 500 halved after the measurement.
+    emitters: { maxPerTick: 250 },
+    // portalOverlay (ADR 0142 D9; B1000 CS18, CS19): replaced through the NONE transition; the
+    // curve as measured (the maximum: verify at implementation, the last reading before leaving
+    // was 0.7875 after 60 ticks).
+    portalOverlay: {
+      picture: true,
+      sound: true,
+      wobble: true,
+      curve: { risePerTick: 0.0125, fallPerTick: 0.05, max: 0.8 },
+    },
+  },
   fabric: {
     loader: '0.20.1',
     api: '0.165.2+26.3',

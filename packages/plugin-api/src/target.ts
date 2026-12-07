@@ -2569,6 +2569,198 @@ export interface JavaProjectGenerator {
 }
 
 /**
+ * A source a screen's progress bar reads (ADR 0142 D2): `progress`, the work done on the current
+ * recipe out of the work it needs; `fuel`, the burn time left out of the fuel's burn time. Both
+ * reach the client as container data. Since 1.39.0.
+ *
+ * @experimental
+ */
+export type ClientScreenBarSource = 'progress' | 'fuel';
+
+/**
+ * A width and a height in GUI pixels (ADR 0142 D2). Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientScreenSize {
+  /** Width in GUI pixels. */
+  readonly width: number;
+  /** Height in GUI pixels. */
+  readonly height: number;
+}
+
+/**
+ * A grid of slots and the place of its top-left slot, in GUI pixels from the screen's top-left
+ * corner (ADR 0142 D2). A slot's place is the top-left of its 16 by 16 item area. Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientSlotGridFacts {
+  /** Slots in a row. */
+  readonly columns: number;
+  /** Rows of slots. */
+  readonly rows: number;
+  /** Left edge of the first slot. */
+  readonly x: number;
+  /** Top edge of the first slot. */
+  readonly y: number;
+}
+
+/**
+ * What a project screen may be and where the player's own slots go by default (ADR 0142 D2, D11;
+ * plan brief B1002, from the B1000 spike). The same on both built-in targets. Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientScreenFacts {
+  /** The largest background a screen may have (256 by 256). */
+  readonly maxSize: ClientScreenSize;
+  /** The default screen size the player inventory places below assume (176 by 166). */
+  readonly defaultSize: ClientScreenSize;
+  /** The distance between two slots' places in a row or a column, in GUI pixels (18). */
+  readonly slotSize: number;
+  /** The player's 27 inventory slots: 9 by 3 at (8, 84) in the default size. */
+  readonly playerInventory: ClientSlotGridFacts;
+  /** The player's 9 hotbar slots: 9 by 1 at (8, 142) in the default size. */
+  readonly hotbar: ClientSlotGridFacts;
+  /** The sources a progress bar may read. */
+  readonly barSources: readonly ClientScreenBarSource[];
+  /** The most slots of the block's own a screen may have, the player's not counted (54). */
+  readonly maxSlots: number;
+  /**
+   * The range of one container data value on the wire: the game sends each as a signed 16-bit
+   * number (B1000 CS6: 70000 arrived as 4464), so a bar's value and its maximum stay inside it.
+   */
+  readonly dataValues: { readonly min: number; readonly max: number };
+}
+
+/**
+ * What a block may show on itself (ADR 0142 D4; the `msm:display` component). Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientDisplayFacts {
+  /** The most items one block shows (9). */
+  readonly maxItems: number;
+  /**
+   * Shown items in view past which the Studio warns (200; B1000 CS9 measured each shown item at
+   * 0.03 to 0.06 ms a frame on software GL). A warning only: how many blocks are in view is not
+   * in the project's files.
+   */
+  readonly warnItemsInView: number;
+}
+
+/**
+ * Whether a target draws a project fluid's own fog (ADR 0142 D5): `own`, the fluid's colour and
+ * distances, by the runtime's one client Mixin; `none`, the fog of the vanilla fluid it behaves
+ * like. Since 1.39.0.
+ *
+ * @experimental
+ */
+export type ClientFluidFog = 'own' | 'none';
+
+/**
+ * An arm's rotation in radians about x, y and z (ADR 0142 D6). Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientArmRotation {
+  /** Added to the head's pitch, in radians. */
+  readonly x: number;
+  /** Added to the head's yaw, in radians. */
+  readonly y: number;
+  /** Used as it is, in radians (the idle sway at age 0). */
+  readonly z: number;
+}
+
+/**
+ * Items in mobs' hands (ADR 0142 D6; B1000 CS13 to CS16). Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientHeldItemFacts {
+  /**
+   * The fixed aiming pose a mob takes while it charges a bow or crossbow and has no `aim`
+   * animation: vanilla's bow-and-arrow arms as observed on the skeleton (B1000 CS16), the same
+   * aggressive or not. Each arm's x is the head's pitch plus `x`, its y the head's yaw plus `y`,
+   * its z `z`.
+   */
+  readonly aimPose: { readonly right: ClientArmRotation; readonly left: ClientArmRotation };
+  /**
+   * The item model properties that follow a mob using an item, so a pulled bow and a charging
+   * crossbow draw by themselves (B1000 CS14, CF21): ids as item definitions name them.
+   */
+  readonly itemProperties: readonly string[];
+}
+
+/**
+ * Particle emitters on the client (ADR 0142 D8). Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientEmitterFacts {
+  /**
+   * The most particles all emitters together spawn on one client in a tick (250; B1000 CS20:
+   * vanilla holds about 16,000 live particles and 500 a tick took three quarters of them).
+   */
+  readonly maxPerTick: number;
+}
+
+/**
+ * The strength curve of the portal overlay as vanilla draws it (B1000 CS18). Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientPortalCurve {
+  /** What the strength gains each tick the player stands in the portal (0.0125). */
+  readonly risePerTick: number;
+  /** What the strength loses each tick after the player leaves (0.05). */
+  readonly fallPerTick: number;
+  /** The highest strength (0.8 as measured; verify at implementation). */
+  readonly max: number;
+}
+
+/**
+ * What a project portal's `travel.overlay` object may replace (ADR 0142 D9; B1000 CS18, CS19).
+ * Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientPortalOverlayFacts {
+  /** Whether the overlay's picture can be the project's own. */
+  readonly picture: boolean;
+  /** Whether the entry sound can be the project's own. */
+  readonly sound: boolean;
+  /** Whether the screen's wobble can be turned off. */
+  readonly wobble: boolean;
+  /** The strength curve the runtime draws the picture by. */
+  readonly curve: ClientPortalCurve;
+}
+
+/**
+ * Client facts of a target (ADR 0142 D11; plan brief B1002): what the client batch's screens,
+ * block displays, fluid fog, held items, particle emitters and portal overlay read, as the B1000
+ * spike measured them on this version's client (`docs/reference/spikes/b1000/README.md`,
+ * "ClientFacts numbers"), plus MSM's own limits. Since 1.39.0.
+ *
+ * @experimental
+ */
+export interface ClientFacts {
+  /** Project screens (ADR 0142 D2). */
+  readonly screens: ClientScreenFacts;
+  /** What a block shows (ADR 0142 D4). */
+  readonly displays: ClientDisplayFacts;
+  /** Whether a project fluid's own fog is drawn (ADR 0142 D5). */
+  readonly fluidFog: ClientFluidFog;
+  /** Items in mobs' hands and the aiming pose (ADR 0142 D6). */
+  readonly heldItems: ClientHeldItemFacts;
+  /** Particle emitters (ADR 0142 D8). */
+  readonly emitters: ClientEmitterFacts;
+  /** A portal's own overlay and entry sound (ADR 0142 D9). */
+  readonly portalOverlay: ClientPortalOverlayFacts;
+}
+
+/**
  * Whether a target describes a released game version or a snapshot. Snapshot targets are shown
  * with a badge and are never the default for new projects. Since 1.0.0.
  */
@@ -2764,6 +2956,16 @@ export interface TargetFacts {
    * @experimental
    */
   redstone?: RedstoneFacts;
+  /**
+   * Client facts (ADR 0142 D11): what project screens, block displays, a fluid's own fog, items
+   * in mobs' hands, particle emitters and a portal's own overlay may do, as the B1000 spike
+   * measured them on this version's client. Optional: a target without them leaves the client
+   * batch's views and checks that need them out, and an external plugin reading them must handle
+   * their absence. Since 1.39.0.
+   *
+   * @experimental
+   */
+  client?: ClientFacts;
 }
 
 /**

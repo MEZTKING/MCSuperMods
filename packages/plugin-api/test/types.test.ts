@@ -1,6 +1,11 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type {
   BlockFacts,
+  ClientArmRotation,
+  ClientFacts,
+  ClientFluidFog,
+  ClientPortalCurve,
+  ClientScreenBarSource,
   CommandArgumentFacts,
   CommandFacts,
   CommandFormName,
@@ -1478,5 +1483,19 @@ describe('1.38.0 additions', () => {
       'coal' | 'iron' | 'copper' | 'gold' | 'redstone' | 'lapis' | 'diamond' | 'emerald'
     >();
     expectTypeOf<keyof WorldDesignerFacts['ores']>().toEqualTypeOf<DesignerOre>();
+  });
+});
+
+describe('1.39.0 additions', () => {
+  it('types the client facts and keeps them optional', () => {
+    expectTypeOf<TargetFacts['client']>().toEqualTypeOf<ClientFacts | undefined>();
+    expectTypeOf<keyof ClientFacts>().toEqualTypeOf<
+      'screens' | 'displays' | 'fluidFog' | 'heldItems' | 'emitters' | 'portalOverlay'
+    >();
+    expectTypeOf<ClientFluidFog>().toEqualTypeOf<'own' | 'none'>();
+    expectTypeOf<ClientScreenBarSource>().toEqualTypeOf<'progress' | 'fuel'>();
+    expectTypeOf<keyof ClientArmRotation>().toEqualTypeOf<'x' | 'y' | 'z'>();
+    expectTypeOf<keyof ClientFacts['heldItems']['aimPose']>().toEqualTypeOf<'right' | 'left'>();
+    expectTypeOf<keyof ClientPortalCurve>().toEqualTypeOf<'risePerTick' | 'fallPerTick' | 'max'>();
   });
 });

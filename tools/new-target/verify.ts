@@ -72,6 +72,15 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'blocks.soundTypes': 'H',
   'blocks.stemTags': 'D+H',
   'blocks.vanillaPairs': 'H',
+  // The client facts (B1002, from the B1000 spike): measured on the client where `H`; the most
+  // display items, the display warning and the emitter cap are MSM's own limits from the
+  // spike's costs.
+  'client.displays': 'M',
+  'client.emitters': 'M',
+  'client.fluidFog': 'H',
+  'client.heldItems': 'H',
+  'client.portalOverlay': 'H',
+  'client.screens': 'H',
   'commands.argumentTypes': 'D+H',
   'commands.forms': 'H',
   'commands.fragments': 'H',
@@ -166,6 +175,7 @@ const GROUPS = new Set([
   'stats',
   'packFormats',
   'dataForms',
+  'client',
 ]);
 
 /** Every fact path of a target's plain facts, one level deep and two in the groups. */

@@ -15940,3 +15940,18 @@ Next: none.
 **Next**
 - Start wave C1 once 1.5.23 is released: B1001 (Opus, high), B1002 (Opus, medium), B1013 (Opus, high).
 - Verify at implementation: the portal curve's maximum (B1007), GeckoLib's default hand bone names (B1006), the `SlotMaker` form (B1001, B1003), vanilla's furnace and chest slot places (B1002).
+
+## 2026-12-07 — executor — B1002 plugin API 1.39.0 and the client facts
+
+**What**
+- Plugin API 1.39.0 (additive, every new declaration `@experimental`): `TargetFacts.client?: ClientFacts` with `screens` (`ClientScreenFacts`, `ClientScreenSize`, `ClientSlotGridFacts`, `ClientScreenBarSource`), `displays` (`ClientDisplayFacts`), `fluidFog` (`ClientFluidFog`), `heldItems` (`ClientHeldItemFacts`, `ClientArmRotation`), `emitters` (`ClientEmitterFacts`) and `portalOverlay` (`ClientPortalOverlayFacts`, `ClientPortalCurve`), each naming ADR 0142; version, package, CHANGELOG, `index.ts`, the stability tables (`@msm/plugin-kit`'s regenerated, the app's copy) and the two tests that pin the version.
+- Both targets filled alike from B1000's "ClientFacts numbers": screens 256 by 256 at most, 176 by 166 by default, slot size 18, the player's 27 at (8, 84), the hotbar at (8, 142), bars `progress` and `fuel`, 54 slots, data values -32768 to 32767; displays 9 items, warning at 200 in view; fog `own`; the aim pose (right -π/2, -0.1, 0.1; left -π/2, 0.5, -0.1 on the head's pitch and yaw); emitters 250 a tick; portal overlay picture, sound and wobble, curve +0.0125, -0.05, maximum 0.8. A row in each target's `CHANGES.md`; `client.*` classified in `tools/new-target/verify.ts`.
+- `packages/targets/all/test/client.test.ts`: both targets have the facts and agree, values in range, `fluidFog` `own`, the pose against the spike's `cs16-aim.jsonl` bow-and-arrow rows within 1e-4 on each version, the item properties known to the vendored mcdoc and equal to `items.rangedPull`'s ids.
+
+**Decisions**
+- The item properties are the ids item definitions use, `minecraft:using_item`, `minecraft:use_duration`, `minecraft:crossbow/pull` (the brief's `crossbow_pull` is the spike's class name `CrossbowPull`; the vendored mcdoc and `items.rangedPull` say `crossbow/pull`).
+- `hotbar` is a grid like the inventory (`rows: 1`), so a consumer lays out both the same way.
+- Vanilla's furnace and chest slot places were not read (no Gradle in this brief): left "(verify at implementation)" in the target comments and `CHANGES.md` for B1003 or B1004.
+
+**Next**
+- B1009 and B1011 read `client.displays.warnItemsInView` and `client.heldItems.aimPose`; B1010 the screen facts; B1007 the portal curve (its maximum to verify).

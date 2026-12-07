@@ -2,6 +2,18 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.39.0 — 2026-12-07
+
+The client facts (ADR 0142 D11 as amended after the spike; plan brief B1002, from the B1000 spike's "ClientFacts numbers"). `API_VERSION` is `1.39.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Numbers only, no vanilla file; filled alike on both built-in targets.
+
+- `TargetFacts.client?: ClientFacts` with `screens`, `displays`, `fluidFog`, `heldItems`, `emitters` and `portalOverlay`.
+- `ClientScreenFacts`: `maxSize` (256 by 256), `defaultSize` (176 by 166), `slotSize` 18, `playerInventory` (9 by 3 at (8, 84)) and `hotbar` (9 by 1 at (8, 142)) as `ClientSlotGridFacts`, `barSources` (`ClientScreenBarSource`: `progress`, `fuel`), `maxSlots` 54, `dataValues` (signed 16-bit, -32768 to 32767); `ClientScreenSize`.
+- `ClientDisplayFacts`: `maxItems` 9 a block, `warnItemsInView` 200 (a Studio warning, not a limit).
+- `ClientFluidFog`: `own` or `none`; `own` on both built-in targets.
+- `ClientHeldItemFacts`: `aimPose` (`right` and `left` as `ClientArmRotation`, offsets in radians on the head's pitch and yaw: right x -π/2, y -0.1, z 0.1; left x -π/2, y 0.5, z -0.1) and `itemProperties` (`minecraft:using_item`, `minecraft:use_duration`, `minecraft:crossbow/pull`).
+- `ClientEmitterFacts`: `maxPerTick` 250.
+- `ClientPortalOverlayFacts`: `picture`, `sound` and `wobble` replaceable, and `curve` (`ClientPortalCurve`: up 0.0125 a tick, down 0.05 a tick, maximum 0.8).
+
 ## 1.38.0 — 2026-12-06
 
 The World designer's facts (ADR 0139 D11; plan brief B921, from the B920 spike's S12). `API_VERSION` is `1.38.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids, classes and booleans only, no vanilla file; every id is found in each target's vendored registries by its test.
