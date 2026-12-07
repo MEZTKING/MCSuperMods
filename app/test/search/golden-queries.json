@@ -3166,6 +3166,181 @@
       "mode": "easy",
       "expect": "guide:world-designer#see-the-files-and-making-them-your-own",
       "reason": "B929 (ADR 0139 D10, the World designer): its questions find a door that opens the designer, the control's door, or the guide's section."
+    },
+    {
+      "q": "custom gui",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "flow:storage-crate",
+      "same": [
+        "flow:machine",
+        "kind:msm:screen",
+        "template:msm_screen_crate",
+        "template:msm_screen_alloy_furnace"
+      ],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "give my crate its own gui",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "flow:storage-crate",
+      "same": ["example:example_msm_screen", "template:msm_screen_crate"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "furnace with two inputs",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_block_alloy_furnace",
+      "same": ["template:msm_screen_alloy_furnace"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "byproduct",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "template:msm_block_crusher",
+      "same": ["example:example_msm_workshop"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "crusher with a byproduct",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_block_crusher",
+      "same": ["template:msm_screen_crusher"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "msm:screen",
+      "class": "id",
+      "mode": "advanced",
+      "expect": "kind:msm:screen",
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "screen studio",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:screens-and-displays#the-screen-studio",
+      "same": ["kind:msm:screen"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "try my screen",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:screens-and-displays#run-it",
+      "same": ["guide:screens-and-displays#in-try-it"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "item on a pedestal",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_block_pedestal",
+      "same": ["example:example_msm_workshop"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "pedistal",
+      "class": "misspelt",
+      "mode": "easy",
+      "expect": "template:msm_block_pedestal",
+      "same": ["example:example_msm_workshop"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "chest lid that opens",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "template:msm_block_lid_chest",
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "mob holding a sword",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "guide:mob-behaviours#held-items-and-aiming",
+      "same": ["template:msm_entity_bow_archer", "example:example_msm_archers_camp"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "skeleton bow pose",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "template:msm_entity_bow_archer",
+      "same": ["guide:mob-behaviours#held-items-and-aiming"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "mob with different models",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_entity_model_variants",
+      "same": ["guide:mob-behaviours#variants"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "particles in hand",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_item_sparkling_wand",
+      "same": ["guide:particles#particles-on-mobs-items-and-throws"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "particles on a mob",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:particles#particles-on-mobs-items-and-throws",
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "thrown item trail",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_item_trail_throwable",
+      "same": ["guide:particles#particles-on-mobs-items-and-throws"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "fog under the liquid",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_fluid_foggy",
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "fog color for my fluid",
+      "class": "american",
+      "mode": "easy",
+      "expect": "template:msm_fluid_foggy",
+      "same": ["flow:fluid"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "portal swirl",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "template:msm_block_portal_own_overlay",
+      "same": ["guide:portals#overlay"],
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "change how the mob looks",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "rule:step:set_variant",
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
+    },
+    {
+      "q": "play the block animation",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "rule:step:play_block_animation",
+      "reason": "B1016 (ADR 0142, the client batch): every new kind, Studio section, template and guide section of the batch has one query; candidates from B1009 and B1012's notes."
     }
   ]
 }

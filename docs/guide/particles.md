@@ -90,6 +90,18 @@ The Block Studio's **Ambient particles** section (every block type except portal
 
 Ambient particles are drawn on each player's own game, about once per game tick near the player, so a very low chance is cheap. They send no packets and the server never sees them. They are in the game only with the mod jar on the client.
 
+### Particles on mobs, items and throws
+
+Three sections give things particles of their own, drawn on each player's own game as **Ambient particles** are. Each holds one or more emitters: a **Particle** (a project particle or a vanilla one with its options), how many **A tick (0.05 to 20)** (0.05 is one a second), and **Offset**, **Spread** and **Motion**, each an x, y and z in blocks. The preview beside them spawns the particles live.
+
+- A mob's **Particles** section in the Entity Studio: one to four emitters, from the middle of its body or from a bone of its model (**Follows the bone**), each with **When**: **Always**, **While it moves**, **While it stands still**, **While it is angry**, **While it is in water** or **While it burns**. A blaze's smoke, an allay's sparkles.
+- An item's **Particles in the hand** in the Item Studio: tick **Gives off particles while held** for one or two emitters at the hand of whoever holds it, players in first and third person and mobs with hand bones, **Held in** **Either hand**, **The main hand** or **The off hand**. A sparkling wand.
+- An item's **Trail**, for a [throwable](effects-and-throwables.md#throwables-in-the-item-studio): tick **Leaves a trail when thrown** for particles behind it while it flies, as an arrow leaves crits.
+
+The templates **Sparkling wand** and **Thrown item with a trail** are ready to use. All the emitters of a player's game together spawn at most 250 particles a tick, the nearest first, so a crowd of glowing mobs cannot freeze the game; past that, the farthest go quiet. In [Try it](try-it.md), mobs' and held items' particles show; thrown items do not fly there, so trails do not.
+
+**Problems** says when an emitter's particle needs options it does not have (`entities.emitter-needs-options`) or does not exist (`entities.emitter-unknown-particle`), when a mob's particles follow a bone its model lacks (`entities.particles-bone-unknown`, they come from the middle) and when an item's emitter has a **When**, which only mobs use (`blocks-items.emitter-when-ignored`).
+
 ### Elsewhere
 
 - **Status effects**: the Effect Studio's **Particle (instead of the swirl)** and the Behaviour **Shows particles** take a project particle ([Status effects and throwables](effects-and-throwables.md)).
@@ -132,8 +144,8 @@ Project particles do not exist in the vanilla packs, and the app says so where i
 - **The behaviour of a particle is fixed.** A project particle has no per-spawn options, only position, velocity and count. For a different colour or size each time, use vanilla's dust, block or item particles, or make another particle element.
 - **Distance and the Particles setting apply.** The game does not draw particles beyond 32 blocks, and draws fewer under **Particles: Minimal**. Use **Show from far away** on the particle, or on a single spawn, when that matters.
 - **Changes need a restart.** New particles and changed lifetime or size settings load when the game starts (the registry freezes). Pictures and the description reload with the resource packs (F3+T).
-- **Single flat quads that face the camera.** No trails, ribbons, models, shading or light cast on blocks.
-- **Items and mobs show particles through triggers.** There is no held-item shimmer or thrown trail drawn on the client. Use `while_held`, `on_use` or `msm:on_tick` with **Spawn particle**.
+- **Single flat quads that face the camera.** No ribbons, models, shading or light cast on blocks; a thrown item's **Trail** is particles spawned behind it.
+- **Particles on mobs, held items and trails are drawn on each player's game only.** A dedicated server sees none of them, a recording made on the server has none, and the vanilla packs leave them out. A player's game spawns at most 250 of them a tick ([above](#particles-on-mobs-items-and-throws)).
 - **A particle without pictures shows nothing.** The game logs one warning, `particle <id> has no sprites`; the app warns earlier about a frame without its picture.
 - **Many particles with motion cost bandwidth.** Each one sends its own packet to each player in range. The count is capped at 1000 per action; use **Spread** for big bursts.
 - **Ejected projects are 26.3 only.** The Java project export writes particles for the 26.3 target ([Eject to a Java project](eject.md)).

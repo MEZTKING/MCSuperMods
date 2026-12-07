@@ -16353,3 +16353,50 @@ Next: none.
 **Next**
 - B1015: `sample-client` ejects with only `key_bind` and `hud` refused, so its golden test's waiting list can shrink to those two.
 - B1016: a generated bridge for key events and the HUD, if keys and the HUD are to eject.
+## 2026-12-07 — executor — B1016 client batch: e2e, guide, search, AI prompt, plain words, export wiring
+
+**What**
+- e2e `app/e2e/client-batch-path.spec.ts` (two tests). The first:
+  - the Machine flow with **Give it its own screen**, and the screen's small copy in the Inventory section;
+  - the Screen Studio and the preview panel's screen view;
+  - a slot chosen, removed, put back with **Add a row of slots** and moved by keyboard;
+  - **Run it** with the sample items shift-clicked in, until the machine has made something;
+  - a pedestal's **What it shows**;
+  - a Custom mob given a hand bone and a bow, with **Aiming** in the preview;
+  - the Fabric jar, with the screen, the display and the held items;
+  - the vanilla data pack, with one `screen-needs-jar`, `display-needs-jar` and `client-needs-jar` line each.
+- The second walks each remaining live view of ADR 0142 D14 once:
+  - the crusher's byproduct in the recipe picture, and the lid chest's **Open**;
+  - a variant's own model in the preview and its size;
+  - a mob's **Particles**, a fluid's **Under the surface**, **Particles in the hand** and **Trail**;
+  - a portal's **Overlay**.
+- Guide:
+  - a new `docs/guide/screens-and-displays.md`;
+  - lines in containers and machines, entities and models, mob behaviours, particles, effects and throwables, fluids, portals, scripting (Script API 1.9), eject, and commands and tabs;
+  - the guide index and the docs site's sidebar.
+- Search: 22 golden queries, one or more for every new thing (first hit 97.7 % of 434 on mc-26.4, top three 99.5 %, no new misses).
+- AI prompt:
+  - the B1009b placeholder sentences rewritten in `containers.ts`, `particles.ts`, `portals.ts` and `villagers-fluids.ts` (`mobs.ts` already right since B1020);
+  - 110,064 characters of 110,300, so no ADR 0125 D7 line;
+  - pinned again.
+- Plain words for every code of the client batch.
+- The vanilla packs now carry the three client needs-jar infos (`session/client-needs-jar.ts`).
+- The Java project eject gets `transpileScript`, so scripts and the rules that need one are ejected. `rules.not-in-eject` is now listed only without a scripting service, and the eject dialog's words say scripts go in.
+- `docs/LIVE-VIEW-AUDIT.md`: `msm:screen` (130 kinds, has one 121) and notes for the B1011 views on the block, item, fluid and mob rows. The stale "so B1010 fills them" comment in `studios/blocks-items/studios.tsx` is fixed.
+
+**Decisions**
+- First paint:
+  - The base measured 5,766,088 bytes, not the brief's 5,756,488, which left 1,080 to the stop line.
+  - The needs-jar wiring alone costs about 1,460 bytes: the plugins' message strings sit in first-paint plugin chunks, and a lazy import does not move them.
+  - So the plain words of the whole client side now live in a chunk of their own, `session/plain-problems-client.ts`. That is the client batch's new words plus the existing vehicles, key binds and HUD groups. `clientPlainProblemsLoaded` merges the chunk into `PLAIN_PROBLEMS` at start-up.
+  - First paint is now 5,764,575.
+- The new client sections (What it shows, Under the surface, Overlay, Held items, Particles, Particles in the hand, Trail) stay off `plain.ts`'s common lists:
+  - they work only in the Fabric mod jar, and the main area is for what every export carries;
+  - each has its one-line why from B1011, so the collapsed section still reads plainly.
+- Try it's side of the D14 views is left to B1011's unit tests (it needs a WebGL world).
+
+**Next**
+- The close:
+  - CHANGELOG 1.5.24 lines (proposed in the report);
+  - `eject.md` and `screens-and-displays.md` to update when B1014b ejects screens, machine slots, held items, the aim pose, variant models and emitters;
+  - a Script API 1.8 section is missing from `scripting.md`.

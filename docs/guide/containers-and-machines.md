@@ -1,6 +1,6 @@
 # Containers and machines
 
-MCSuperMods makes blocks that hold items and blocks that work on them. A **container** is a block with slots, like a chest, a barrel, a hopper, a dispenser or a shulker box: a crate for loot, a storage box, a holder for one item. A **machine** is a block with an input, a fuel and an output slot that turns items into other items by recipes of your own, like a furnace: a grinder, a crusher, a faster furnace. Both are ordinary blocks with a Studio section, a Creator flow and templates, and both players and hoppers use them as they use vanilla blocks.
+MCSuperMods makes blocks that hold items and blocks that work on them. A **container** is a block with slots, like a chest, a barrel, a hopper, a dispenser or a shulker box: a crate for loot, a storage box, a holder for one item. A **machine** is a block with an input, a fuel and an output slot that turns items into other items by recipes of your own, like a furnace: a grinder, a crusher, a faster furnace. With a screen of its own, a machine takes up to four inputs and gives up to four results, and a container or machine can open a window drawn as you like ([Screens and displays](screens-and-displays.md)). Both are ordinary blocks with a Studio section, a Creator flow and templates, and both players and hoppers use them as they use vanilla blocks.
 
 Containers and machines are part of the Fabric mod: export the **Fabric mod jar** ([Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar)) or use **Test in Minecraft**. They need the runtime that ships with this release; an older runtime ignores them. The vanilla data and resource pack exports leave out what a vanilla game cannot read (see [Vanilla packs](#vanilla-packs)).
 
@@ -17,6 +17,7 @@ Open the Creator and choose **Storage crate** under **Blocks**. The defaults mak
 - **Crate**: **Crate name**, **Size** (**Small (1 row, 9 slots)**, **Medium (3 rows, 27 slots, as a chest)** or **Large (6 rows, 54 slots, as a double chest)**), **Keep contents when broken** (offered for the medium size only, see [Keep the contents](#keep-the-contents)), **Double chest** (two crates side by side join into one chest of six rows; it makes the crate medium, facing four ways, without the open front picture; see [Double chests](#double-chests)), **Different for every player** (each player sees their own items, as an ender chest; see [A chest for every player](#a-chest-for-every-player)), **Look** (**Wood (mined with an axe, as a barrel)** or **Stone (needs a pickaxe)**) and **Colour** for the drawn pictures. **Keep contents when broken**, **Double chest** and **Different for every player** cannot be combined: picking one turns the others off.
 - **Recipe**: **Crafted from**, with **No recipe (creative menu only)** as the last choice.
 - **Pictures**: **Front** and **Front when open**, or leave them empty for pictures drawn in the colour.
+- **Give it its own screen** (off by default) gives the crate a screen of its own in MCSuperMods' grey look instead of the chest window ([Screens and displays](screens-and-displays.md)). A double chest or a chest for every player keeps the chest window.
 
 ## Make a machine in the Creator
 
@@ -26,6 +27,7 @@ Choose **Machine** under **Blocks**. The defaults make a grinder: it burns fuel,
 - **Recipes**: **Also takes vanilla recipes** (**Smelting**, **Blasting**, **Smoking**, **Campfire cooking**) and **First recipe**, **Second recipe** and **Third recipe**, each chosen from a list such as **Cobblestone into gravel**, **Raw iron into two iron ingots** or **No recipe**. Open the result in the Block Studio to write more.
 - **Crafting**: **Crafted from**.
 - **Pictures**: **Front**, **Front when working**, **Sides and back** and **Top and bottom**.
+- **Give it its own screen** (off by default) gives the machine a screen of its own with its slots and the arrow and flame bars ([Screens and displays](screens-and-displays.md)).
 
 ## The Inventory section
 
@@ -34,6 +36,7 @@ Selecting a `block`, `pillar`, `horizontal` or `directional` block shows **Inven
 ### Storage
 
 - **Layout**: **Chest** (**Rows (1 to 6)** of nine slots), **Hopper (5 slots)**, **Dispenser (3 by 3)** or **No screen (holder)** (**Slots (1 to 9)**, no window: see [Holders](#holders)).
+- **Opens**: **Vanilla's screen** (the window of the layout) or one of your screens, shown as a small copy beside it ([Screens and displays](screens-and-displays.md#make-a-screen)).
 - **Keep contents when broken**, offered only for a **Chest** of 3 rows.
 - **Double chest (two side by side join into one chest of six rows)**, offered only for a **Chest** of 3 rows: see [Double chests](#double-chests).
 - **Different for every player (each player has their own contents, like an ender chest)**, offered for any **Chest**: see [A chest for every player](#a-chest-for-every-player). Each of these three options turns the other two off, and Undo takes it back.
@@ -42,20 +45,23 @@ Selecting a `block`, `pillar`, `horizontal` or `directional` block shows **Inven
 
 ### Machine
 
+- **Opens** (vanilla's furnace window or one of your screens, as for storage), **Input slots** and **Output slots** (1 to 4 each; more than one needs a screen of its own: see [Machines with more slots](screens-and-displays.md#machines-with-more-slots)).
 - **Recipes it uses**: **Its own recipes**, plus any of **Smelting**, **Blasting**, **Smoking** and **Campfire cooking**.
 - **Power**: **Fuel** burns fuel as a furnace does, **Redstone signal** works while the block is powered and **Always** works whenever it has an input.
 - **Speed** (a multiplier: 2 is twice as fast) and **Default time (seconds)** for a recipe that does not give its own.
-- **Screen**: **Furnace**, **Blast furnace** or **Smoker**, which only changes the look of the window.
+- **Screen**: **Furnace**, **Blast furnace** or **Smoker**, which only changes the look of the vanilla window.
 - **Comparator**: **Contents**, **Progress** or **Nothing**; **Hoppers can use it**; **Light while working**; and the events **On start** and **On finish**.
-- **Recipes**: a table with an ingredient (an item, a tag such as `#minecraft:wool` or a list of items), a count, the result and its count, a time in seconds and the experience paid out. Each row added or removed is one undo step.
+- **Recipes**: a table with an ingredient (an item, a tag such as `#minecraft:wool` or a list of items), a count, the result and its count, a time in seconds and the experience paid out. Each row added or removed is one undo step. A machine with more slots draws each recipe as a picture with every input and result, and **Add an input** and **Add a result** ([Machines with more slots](screens-and-displays.md#machines-with-more-slots)).
 
 The **Type** section of a container or machine offers **Holds water (placed underwater, it fills with water and keeps its contents)**: see [Holding water](#holding-water). **Ages like copper (over time)** in the same Studio works on containers too: see [Containers that age](#containers-that-age).
+
+**What it shows**, in the same Studio, draws the items of chosen slots or an animated model on the block: a pedestal with its item, a lid that opens ([Screens and displays](screens-and-displays.md#what-a-block-shows)).
 
 The **Textures** section gains **Front when open** (containers) and **Front when working** (machines) for blocks that face the player, and the **Models** section gains `open` and `lit` slots. They show while a player has the container open and while the machine works.
 
 ## What the player sees
 
-- A container opens the vanilla window of its layout: the chest screen, the hopper screen, the dispenser screen. A machine opens the furnace, blast furnace or smoker screen. Dragging, shift-clicking and the arrow and flame work as in vanilla.
+- A container opens the vanilla window of its layout: the chest screen, the hopper screen, the dispenser screen. A machine opens the furnace, blast furnace or smoker screen. Dragging, shift-clicking and the arrow and flame work as in vanilla. A block that **Opens** a screen of yours opens that one instead ([Screens and displays](screens-and-displays.md)).
 - The window's title is the block's **Display name**, or the name given with an anvil.
 - Hoppers put items into a container from above and take from it below. A machine takes its input from a hopper above, its fuel from hoppers at the sides (only with **Fuel** power) and gives its output to a hopper below. Turn **Hoppers can use it** off to keep hoppers away; commands and scripts still reach it.
 - A comparator beside a container reads how full it is, as for a barrel; beside a machine it reads **Contents** or **Progress** as you chose.
@@ -64,7 +70,7 @@ The **Textures** section gains **Front when open** (containers) and **Front when
 
 ### Holders
 
-A holder (**No screen (holder)**) has no window. Using it with an item in the hand puts the item in; using it with an empty hand takes the last stack out. It does not draw the item it holds (see [Limits](#limits)). It is useful for a pedestal or an altar whose events react to being used: **On open** runs on each use.
+A holder (**No screen (holder)**) has no window. Using it with an item in the hand puts the item in; using it with an empty hand takes the last stack out. It draws the item it holds only with **What it shows** ([a pedestal](screens-and-displays.md#what-a-block-shows)). It is useful for a pedestal or an altar whose events react to being used: **On open** runs on each use.
 
 ### Keep the contents
 
@@ -94,7 +100,7 @@ A container fills from a loot table on its first opening, as a vanilla chest doe
 
 ## Machine recipes
 
-A machine recipe is a data file at `data/<namespace>/recipe/<machine>/<name>.json` with the machine's id as its `type`. You write them in the **Recipes** table; MCSuperMods writes the files. A recipe has an ingredient, a count (how many of the ingredient it uses), a result with a count from 1 to 99, a time and the experience. The recipe's name defaults to the result's name, with `_2` and `_3` added when two recipes give the same result. A machine takes one recipe at a time and shows the furnace arrow while it works.
+A machine recipe is a data file at `data/<namespace>/recipe/<machine>/<name>.json` with the machine's id as its `type`. You write them in the **Recipes** table; MCSuperMods writes the files. A recipe has an ingredient, a count (how many of the ingredient it uses), a result with a count from 1 to 99, a time and the experience. The recipe's name defaults to the result's name, with `_2` and `_3` added when two recipes give the same result. A machine takes one recipe at a time and shows the furnace arrow while it works. A machine with more slots takes recipes of several inputs and results, byproducts with a chance included ([Machines with more slots](screens-and-displays.md#machines-with-more-slots)).
 
 A machine can also take the vanilla recipe types you tick under **Recipes it uses**: a **Fast furnace** that smelts at twice the speed is a machine that uses **Smelting** with **Speed** 2 and no recipes of its own.
 
@@ -130,14 +136,16 @@ A machine recipe names a type that only the mod knows. A vanilla game cannot loa
 | `blocks-items.per-player-hoppers` | Info | Hoppers or comparators turned on for a chest for every player; they reach nothing. |
 | `blocks-items.ageing-container-mismatch` | Warning | A container ages into, or is waxed into, a block that is not a container with the same slots; items that do not fit are lost. |
 
+Screens of your own, machines with more slots and what a block shows report problems of their own: see [Screens and displays](screens-and-displays.md#problems-it-reports).
+
 ## Limits
 
-- **Vanilla windows only.** A container or machine opens one of the vanilla windows with vanilla textures. You cannot change the layout, the background or the progress bar; the title is the block's name. Windows of your own need client code that the project cannot check yet; it is on the backlog.
-- **Three slots per machine.** One input, one fuel and one output. A recipe has one ingredient and one result: no byproducts, several inputs or several outputs.
+- **A window of your own holds slots, pictures, words and bars.** Without one, a container or machine opens a vanilla window with vanilla textures. A screen of your own has no buttons or text boxes, at most 54 slots and four bars ([Screens and displays](screens-and-displays.md#limits)).
+- **Three slots per machine without a screen of its own.** One input, one fuel and one output, and a recipe has one ingredient and one result. With its own screen a machine has up to four inputs and four outputs; a byproduct with no room is lost.
 - **Times and fuel stop at 32767 ticks** (about 27 minutes). The window sends 16-bit numbers, so a longer time or burn time would draw a wrong arrow or flame. The format caps a recipe time at 32767, and **Problems** warns about a **Default time (seconds)** or a recipe time above it. A fuel item that burns longer shows the wrong flame, as it does in vanilla.
-- **Nothing is drawn on the block.** A holder does not show the item it holds, a chest lid does not swing, and a crate has no 3D parts of its own. Only the `open` and `lit` pictures change the look, with **Front when open** and **Front when working**.
+- **What a block shows is items and a model.** With **What it shows** a block draws the items of its slots and an animated model (a lid that swings); without it, only the `open` and `lit` pictures change the look, with **Front when open** and **Front when working**. No text, maps or mobs on a block.
 - **The window may flicker.** The game predicts a machine's window with the furnace's rules and the server corrects it, so shift-clicking an item or putting fuel in can briefly show the wrong result before it settles.
-- **The recipe book shows vanilla recipes.** The book button in a machine's window lists the furnace's recipes. Your machine recipes are not in the book or in recipe viewers such as JEI or REI; tell players the recipes some other way.
+- **The recipe book shows vanilla recipes.** The book button in a machine's vanilla window lists the furnace's recipes, and a screen of your own has no book button. Your machine recipes are not in the book or in recipe viewers such as JEI or REI; tell players the recipes some other way.
 - **Keep contents needs 27 slots.** Only a 3-row chest can keep its contents (see [Keep the contents](#keep-the-contents)).
 - **Double chests are 3-row chests only**, as two vanilla chests make six rows. Other layouts stay single.
 - **A chest for every player is one store per block id**, as vanilla's ender chest has one store for all ender chests: two blocks of the same id share a player's store, and its contents follow the player, not the block.

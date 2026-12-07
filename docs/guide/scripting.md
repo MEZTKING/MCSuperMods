@@ -2,7 +2,7 @@
 
 Components and events (see [Blocks and items](blocks-and-items.md#events-and-actions)) cover the common cases without code. When you need more, such as a check before something happens, a reaction to any block or mob in the game, or an effect that plays out over time, write a **script**: a small TypeScript file (`msm:script`) that the `msm_runtime` mod runs inside the game. Scripts call a small MCSuperMods API (`msm`), never Minecraft's own code.
 
-Like blocks and items, scripts reach the game only through the **Fabric mod jar** export. The vanilla pack exports leave them out, and so does the [Java project export](eject.md).
+Like blocks and items, scripts reach the game only through the **Fabric mod jar** export. The vanilla pack exports leave them out; the [Java project export](eject.md) carries them with a copy of the script engine.
 
 The quickest start is the **Scripted ore** starter (**Start from a ready-made mod…**): the Custom ore content plus three scripts. Sneak-using ruby ore gives a bonus ruby, standing on a block of ruby heals you through a `run_script` action, and joining players are greeted. The examples **Script: block interaction**, **Script: scheduled effects** and **Script: action handler** in **Help → Examples…** show one idea each (see [Templates, starters and examples](templates-and-examples.md)).
 
@@ -231,7 +231,7 @@ msm.events.on("world.explosion", (e) => {
 });
 ```
 
-Limits: `block.place` sees players only, so a dispenser, an enderman or a command placing a block is not seen, and it can fire for a placing that then fails. A cancelled explosion may still show its smoke and sound. `ride` follows the boarding cooldown and nothing rides a player. `DroppedItem.owner` is `undefined` once the thrower is not loaded. `ItemRef.contents` is read-only. A script that listens for `block.place` or `world.explosion` is not in the [Java project](eject.md): the export says `export.not-in-eject`.
+Limits: `block.place` sees players only, so a dispenser, an enderman or a command placing a block is not seen, and it can fire for a placing that then fails. A cancelled explosion may still show its smoke and sound. `ride` follows the boarding cooldown and nothing rides a player. `DroppedItem.owner` is `undefined` once the thrower is not loaded. `ItemRef.contents` is read-only. A script that listens for `block.place` or `world.explosion` goes into the [Java project](eject.md) with the small hooks that fire them.
 
 ## Script API 1.7
 
@@ -254,7 +254,22 @@ msm.events.on("player.slept", (e) => {
 });
 ```
 
-Limits: the six events come from small hooks the runtime adds to the game, so they are not in the [Java project export](eject.md) (scripts never are). Try it does not fire them: **What happened** says they are only in Minecraft ([Try it](try-it.md)).
+Limits: the six events come from small hooks the runtime adds to the game; the [Java project export](eject.md) copies those hooks with the scripts. Try it does not fire them: **What happened** says they are only in Minecraft ([Try it](try-it.md)).
+
+## Script API 1.9
+
+Script API 1.9 (runtime 1.5.24 or later; each member says "Since runtime 1.5.24") is additive. It reaches the looks of mobs and blocks and the slots of machines:
+
+- **Variants.** `entity.variant` is the id of a mob's variant (`msm:variants`), or `undefined` for a mob without variants. `entity.setVariant(id)` changes it to that variant, with the variant's picture, model and size, and saves the choice with the mob; without an id it picks one at random by weight. It returns `false`, changing nothing, for a mob without variants or an id none of its variants has. The Rules step **Change how the mob looks** and the condition **The mob looks like** do the same without code.
+- **Block animations.** `world.playBlockAnimation(pos, name)` plays an animation of the block's moving model (**What it shows**, [Screens and displays](screens-and-displays.md#what-a-block-shows)) once, for the players near it, on top of what its state plays. It returns `false` for a block without a model. The Rules step **Play the block's animation** does the same.
+- **Slot roles.** `container.role(slot)` says what a slot of a container or machine is for: `"storage"`, `"input"`, `"fuel"`, `"output"`, or `undefined`; a slot out of range is a `RangeError`. It answers vanilla furnaces and chests too.
+- **Held items.** A mob's held items stay `entity.equipment("mainhand")` and `entity.setEquipment("mainhand", item)`, which work on any mob ([Held items and aiming](mob-behaviours.md#held-items-and-aiming)).
+
+```ts
+msm.events.on("entity.hurt", (e) => {
+  if (e.entity.variant === "calm") e.entity.setVariant("angry");
+});
+```
 
 ## Saved data
 
@@ -324,7 +339,7 @@ What that means in practice:
 - **2 second budget.** A single handler call (or the script's top level when it loads) that runs for more than 2 seconds is stopped and logged; the game carries on. This protects the server from endless loops, not the frame rate: a handler that takes 50 ms on every `server.tick` still makes the game stutter.
 - **Server side only.** Scripts run on the server (in single player, the built-in server). They cannot draw on screen, read keys or change client settings.
 - **Saved data is small.** Variables are reset by `/reload` and by restarting the world; keep what must last in `msm.storage` or `entity.data`, within 64-character keys, 16 KiB per entity and 1 MiB per world for each namespace (see [Saved data](#saved-data)).
-- **Fabric mod jar only.** The Java project export leaves scripts and `run_script` actions out (see [Eject to a Java project](eject.md)).
+- **Fabric mod jar or Java project.** The vanilla packs leave scripts out; the Java project export carries them with a copy of the script engine, where a few things differ (see [Eject to a Java project](eject.md#what-it-covers)).
 - **Script API limits.** At most 32 boss bars per namespace (creating one more is a script error); a ray reaches at most 128 blocks (a longer one is a `RangeError`); `player.tick` runs at most every 5 ticks for each player, and an item component value read or written in one call is at most 64 KiB.
 
 ### Not possible yet

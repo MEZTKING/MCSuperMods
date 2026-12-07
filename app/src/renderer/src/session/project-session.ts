@@ -129,6 +129,7 @@ import {
   type WishlistEntry,
 } from '../wishlist/wishlist';
 import { assetImportError } from './asset-files';
+import { withClientNeedsJar } from './client-needs-jar';
 import {
   assertElementIdAllowed,
   defaultElementData,
@@ -1120,8 +1121,18 @@ export class ProjectSession {
           }),
     });
     // ADR 0033 D2: main serves the Gradle wrapper (packaged resources or `engine-mod/`).
+    // ADR 0142 D10 (B1013, wired by B1016): scripts go into the Java project too, transpiled
+    // as for the mod jar; without a scripting service they are left out with
+    // `export.scripts-not-ejected`, as before.
     this.#javaProjectExporter = createJavaProjectExporter({
       loadGradleWrapper: async () => (await platform.exports.gradleWrapper()) ?? undefined,
+      ...(options.scripting === undefined
+        ? {}
+        : {
+            transpileScript: scriptTranspiler(options.scripting, (file) =>
+              this.#ruleScripts.get(file),
+            ),
+          }),
     });
   }
 
@@ -3355,7 +3366,9 @@ export class ProjectSession {
    * the packs; nothing is asked or written then. `folder` is used when given (a folder picked
    * in this session), else the user picks one. A root folder that already holds files is the
    * blocking problem `export.folder-not-empty`. `location` is the written project folder.
-   * Rules that need a script are listed as `rules.not-in-eject` warnings (ADR 0082 D10).
+   * Scripts, and the rules that need one, are ejected when the session has a scripting service
+   * (ADR 0142 D10); without one, rules that need a script are listed as `rules.not-in-eject`
+   * warnings (ADR 0082 D10).
    *
    * @param folder - A folder already picked in this session.
    * @throws Error If no project is open, or main refuses the tree.
@@ -3364,8 +3377,11 @@ export class ProjectSession {
     const sink = createMemorySink();
     const piped = await this.#runPipeline(this.#javaProjectExporter, sink);
     const { project, target } = piped;
-    // ADR 0082 D10: rules that need a script are not in the eject; plain ones are events.
-    const notInEject = rulesNotInEjectProblems(project, piped.expansion);
+    // ADR 0082 D10: plain rules are events. Rules that need a script go in with the scripts
+    // (ADR 0142 D10, B1013; wired by B1016) when a scripting service transpiles them; without
+    // one, scripts are left out and so are those rules.
+    const notInEject =
+      this.#scripting === undefined ? rulesNotInEjectProblems(project, piped.expansion) : [];
     const report: ExportReport = {
       ...piped.report,
       problems: [...piped.report.problems, ...notInEject],
@@ -3613,8 +3629,11 @@ export class ProjectSession {
       pack === 'data' ? withPotionNeedsJar(report, project) : report,
       project,
     );
-    const noted = withCommandsNeedJar(
-      withVehicleNeedsJar(withControlsNeedJar(warned, project), project),
+    const noted = withClientNeedsJar(
+      withCommandsNeedJar(
+        withVehicleNeedsJar(withControlsNeedJar(warned, project), project),
+        project,
+      ),
       project,
     );
     if (!noted.ok) return { report: noted, fileName, project, target };

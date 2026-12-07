@@ -6,7 +6,7 @@
 
 Keep working in MCSuperMods while it can express what you want: the Fabric mod jar export is simpler to share, and the project stays editable in the Studios. Eject when you outgrow it:
 
-- you want behaviour that neither components, events nor [scripts](scripting.md) can express, and are ready to write Java;
+- you want behaviour that neither components, events nor [scripts](scripting.md) can express, and are ready to write Java (your scripts come along and keep running);
 - you want to publish a mod that depends only on Fabric API (and GeckoLib for mobs), not on `msm_runtime`;
 - you want to learn how Fabric mods work, starting from code that already works.
 
@@ -16,7 +16,7 @@ Ejecting is **one-way**. The Java project is yours: edits you make there never c
 
 1. Open the project. Fix any errors in **Problems** first: errors block this export, as they block the Fabric mod jar.
 2. Open **More → Export** on the toolbar and choose **Fabric Java project (eject)…**, or use **File → Export → Fabric Java project (eject)…**, or "Export Java project…" in the command palette (Ctrl+Shift+P).
-3. The **Export Java project** dialog says what the export writes: "Writes a standalone Fabric Gradle project with generated Java into a new folder. It does not depend on msm_runtime. Edits you make there do not come back into MCSuperMods. Scripts are not included." When the project has scripts, it lists them ("This script is not included in the Java project: <id>.").
+3. The **Export Java project** dialog says what the export writes: "Writes a standalone Fabric Gradle project with generated Java into a new folder. It does not depend on msm_runtime. Edits you make there do not come back into MCSuperMods. Scripts go in with a copy of MCSuperMods' script engine (MIT) and Rhino." When the project has scripts, it counts them ("1 script goes in too, with a copy of MCSuperMods' script engine to run it.") and, under **More options**, names them ("This script goes into the Java project: <id>."). Rules that need a script are listed too: they go in as their scripts.
 4. Choose **Choose folder…** and pick a folder (the folder picker is titled "Export Java project: choose a folder"). MCSuperMods writes the project into a new folder named after the mod id inside it, for example `<picked folder>/ruby_ore/`.
 5. When it is done, the status bar says "Java project written to <path>"; **Reveal** opens the folder.
 
@@ -31,7 +31,9 @@ The mod id's folder must not exist yet, or must be empty. Otherwise nothing is w
 | `src/main/java/<mod id>/` | The generated Java: the mod class, `ModBlocks.java`, `ModItems.java`, `ModEntities.java` and `ModEffects.java` (one constant per block, item, entity type and status effect), `ModPotions.java` (one constant per [potion](potions.md) and its longer and stronger versions, registered after the status effects they name), `ModSounds.java` (one registered sound event per key of the project's `sounds.json`), classes for content with behaviour under `block/`, `item/`, `entity/` and `effect/`, one `ThrownItemEntity.java` that every throwable uses, the event actions in `Actions.java`, `ModWorldgen.java` and `ModLoot.java` for [additions to vanilla](adding-to-vanilla.md) (world additions through Fabric's biome modifications, extra drops in a loot table listener), `TickLimiter.java` and `CooldownMap.java` for the repeating [triggers](blocks-and-items.md#triggers), and for mobs or throwables the client entrypoint (GeckoLib models under `client/` only with mobs) |
 | `src/main/resources/fabric.mod.json` | The mod metadata from the `msm:mod` element, depending on Fabric Loader, Fabric API, Minecraft and, with mobs, GeckoLib (not on `msm_runtime`) |
 | `src/main/resources/assets/`, `data/` | The project's models, textures, language files, loot tables, recipes, functions and other pack files, unchanged |
-| `README.md` | How to build the project, its layout, and what was left out |
+| `src/main/java/<mod id>/msm/` | Code copied from the MCSuperMods runtime with only its package names changed: the script engine and its hooks, and the client parts of what blocks show, a fluid's own fog and a portal's own overlay (below) |
+| `src/main/resources/msm_scripts/` | Your scripts, and the scripts your rules compile to, as the JavaScript the script engine runs |
+| `README.md` | How to build the project, its layout, the copied code ("Code copied from MCSuperMods' runtime (MIT)"), the scripts, and what was left out |
 | `LICENSE-NOTES.md` | The licences of the libraries and tools the project uses |
 | `msm.export.json` | Which MCSuperMods version and target produced the project |
 
@@ -58,16 +60,16 @@ Besides blocks, items, mobs, effects, potions, particles and the additions to va
 - [traders](villagers-and-traders.md) with their levels, restocks, reputation, demand, work sites and **On trade** event, village jobs with their job site blocks, villager looks, your beds as villager homes, mob storage and shoulder pets;
 - [fluids](fluids.md) with their buckets, mixing, cauldrons and bottles;
 - fish buckets, hovering and phasing flight, the six habits and the dash ([Mob behaviours](mob-behaviours.md));
-- [boats](boats.md) and chest boats, with their renderers.
+- [boats](boats.md) and chest boats, with their renderers;
+- [scripts](scripting.md), with every `run_script` action, the events of the game's hooks (a block placed, an explosion, crafting, picking up, eating, sleeping, waking, advancements) and the [rules](rules.md) that compile to a script. The script engine (Rhino) is nested in the jar, and the README's **Scripts** section lists them. In the Java project a script's key, vehicle and screen-display calls do nothing, an item's **On use on a block** gives the script no block, and a command's event belongs to the mod;
+- what [blocks show](screens-and-displays.md#what-a-block-shows) (items and moving models), a [fluid's own fog](fluids.md#the-fluid-studio), a [portal's own overlay](portals.md#overlay), and the actions that change how a mob looks and play a block's animation.
 
-A 26.4 project has no Java project export yet.
+A 26.4 project has no Java project export yet, and the Java project is one-way (above).
 
 ## What is not included
 
-- **Scripts.** `msm:script` elements and every `run_script` action are left out, so the behaviour they add is missing from the ejected mod. The export reports one warning per script ("Script <id> is not ejected; the Java project does without it (see its README)."), and the project's `README.md` lists them under **Scripts**. Port them to Java by hand if you need them.
-- **Rules that need a script.** [Rules](rules.md) without logic (no **Only if**, plain numbers, steps such as Give an item, Play a sound or Spawn particles) are in the Java project as events. A rule with logic compiles to a script, and scripts are left out, so it does nothing there. The Export Java project dialog lists those rules (**Problems** has `rules.not-in-eject`: "The rule \"<name>\" needs a script, and scripts are not in the Java project, so it does nothing there. Rules without logic are in it as events."). Port them to Java by hand if you need them; the generated script is shown under **What this becomes** in the rule book's **More options**, and **Copy as my own script** there makes it a script of your own (see [Rules](rules.md#copy-as-my-own-script)).
-- **Key binds, on-screen elements and vehicles.** They need the runtime's own client and vehicle code; the export warns once for each (`export.not-in-eject`).
-- **Scripts on the game's hooks.** A script that listens for a block being placed or an explosion is left out with `export.not-in-eject`, and rules on crafting, picking up, eating, sleeping, waking and advancements are rules with logic, so they are left out as above.
+- **Key binds, on-screen elements and vehicles.** They need the runtime's own client and vehicle code; the export warns once for each (`export.not-in-eject`). Vehicles wait for a later decision.
+- **Screens of your own, machines with more slots, held items, the aiming pose, a variant's own model and size, and particles on mobs, held items and throws** ([Screens and displays](screens-and-displays.md), [Mob behaviours](mob-behaviours.md#held-items-and-aiming), [Particles](particles.md#particles-on-mobs-items-and-throws)). The export refuses them by name for now; they are planned for a later update of the export.
 - **Two poses.** An ejected mob is drawn by GeckoLib and keeps its normal pose while it roosts or plays dead.
 - **The MCSuperMods project itself.** The `msm/` definitions do not appear in the output; the Java code replaces them.
 

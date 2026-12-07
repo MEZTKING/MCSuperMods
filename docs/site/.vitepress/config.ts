@@ -61,6 +61,7 @@ export default defineConfig({
           { text: 'Block types and plants', link: '/block-types-and-plants' },
           { text: 'Commands and creative tabs', link: '/commands-and-tabs' },
           { text: 'Containers and machines', link: '/containers-and-machines' },
+          { text: 'Screens and displays', link: '/screens-and-displays' },
           { text: 'Block sounds', link: '/sounds' },
           { text: 'Portals', link: '/portals' },
           { text: 'Particles', link: '/particles' },

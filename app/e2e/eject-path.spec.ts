@@ -1,8 +1,8 @@
 /**
  * The eject path (Phase 6, ADR 0033), driven through the command palette and the "Export Java
  * project" dialog: `fixtures/sample-mod`, copied to a temporary folder, is opened and given
- * one script from the "Block interaction script" template (scripts are not ejected, so the
- * dialog and the README say so). "Export Java project…" writes a standalone Fabric Gradle
+ * one script from the "Block interaction script" template (scripts go into the Java project with
+ * a copy of the script engine since ADR 0142 D10, so the dialog and the README say so). "Export Java project…" writes a standalone Fabric Gradle
  * project into `<picked folder>/msm_sample_mod/` (the export folder picker returns
  * `MSM_E2E_OUT_DIR`); the test checks the Gradle files (versions read from `@msm/targets`),
  * the executable `gradlew`, the generated Java naming `ruby_ore`, `fabric.mod.json` without
@@ -141,7 +141,7 @@ test('eject: sample mod to a Fabric Java project, tree checked, second export bl
   await toolbarMenu(window, 'toolbar-open-project');
   await expect(window.getByTestId(`element-row-${MOD_ID}:ruby_ore`)).toBeVisible();
 
-  // One script, which the Java project leaves out. ------------------------------------------
+  // One script, which goes into the Java project (ADR 0142 D10). ---------------------------
   await openAddDialog(window);
   const newElement = window.getByTestId('new-element-dialog');
   await expect(newElement).toBeVisible();
@@ -168,7 +168,7 @@ test('eject: sample mod to a Fabric Java project, tree checked, second export bl
     'It does not depend on msm_runtime.',
   );
   await expect(dialog.getByTestId('java-project-scripts-note')).toHaveText(
-    `This script is not included in the Java project: ${SCRIPT_ID}.`,
+    `This script goes into the Java project: ${SCRIPT_ID}.`,
   );
   const submit = dialog.getByTestId('java-project-dialog-submit');
   await expect(submit).toHaveText('Choose folder…');
@@ -237,7 +237,10 @@ test('eject: sample mod to a Fabric Java project, tree checked, second export bl
   expect(readme).toContain('./gradlew build');
   expect(readme).toContain('JDK 25');
   expect(readme).toContain('## Scripts');
-  expect(readme).toContain('Scripts are not ejected');
+  expect(readme).toContain("The project's 1 script(s) run in this mod");
+  expect(existsSync(join(root, 'src/main/resources/msm_scripts', MOD_ID, 'script/glow.js'))).toBe(
+    true,
+  );
   expect(readme).toContain(`- \`${SCRIPT_ID}\``);
 
   await window.screenshot({ path: join(outputDir, 'eject-path.png') });

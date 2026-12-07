@@ -15,17 +15,26 @@ import {
   BOAT_PROBLEM_CODES,
   CONTAINER_PROBLEM_CODES,
   CREATIVE_TAB_PROBLEM_CODES,
+  DISPLAY_NEEDS_JAR_CODE,
+  DISPLAY_PROBLEM_CODES,
+  EMITTER_PROBLEM_CODES,
+  FLUID_FOG_PROBLEM_CODES,
   FLUID_MIXING_PROBLEM_CODES,
   FLUID_PROBLEM_CODES,
   FURNITURE_PROBLEM_CODES,
   INVENTORY_PROBLEM_CODES,
   PARTICLE_PROBLEM_CODES,
   PLANT2_PROBLEM_CODES,
+  PORTAL_OVERLAY_PROBLEM_CODES,
   PORTAL_PROBLEM_CODES,
+  SCREEN_NEEDS_JAR_CODE,
+  SCREEN_PROBLEM_CODES,
   WEATHERING_PROBLEM_CODES,
 } from '@msm/plugin-blocks-items';
 import { CONTROLS_PROBLEM_CODES } from '@msm/plugin-controls';
 import {
+  ENTITIES_CLIENT_NEEDS_JAR_CODE,
+  ENTITIES_CLIENT_PROBLEM_CODES,
   ENTITIES_MOB2_PROBLEM_CODES,
   ENTITIES_PROBLEM_CODES,
   ENTITIES_VILLAGER_PROBLEM_CODES,
@@ -34,9 +43,10 @@ import {
 import { RULES_PROBLEM_CODES } from '@msm/plugin-rules';
 import { COMMAND_PROBLEM_CODES, GAME_RULE_PROBLEM_CODES } from '@msm/plugin-scripting';
 import { COMMAND_BLOCK_PROBLEM_CODES } from '@msm/plugin-structures/validators-command-blocks';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { HUD_PICTURE_MISSING_CODE } from '../src/renderer/src/session/hud-pictures';
 import {
+  clientPlainProblemsLoaded,
   missingPictureOf,
   PLAIN_FIX_LABELS,
   PLAIN_PROBLEMS,
@@ -82,6 +92,16 @@ const BEGINNER_CODES: readonly string[] = [
   ...CONTROLS_PROBLEM_CODES,
   // Command blocks in buildings (B743; worded by B749).
   ...COMMAND_BLOCK_PROBLEM_CODES,
+  // The client batch (ADR 0142; B1009's codes, worded by B1016).
+  ...SCREEN_PROBLEM_CODES,
+  ...DISPLAY_PROBLEM_CODES,
+  ...FLUID_FOG_PROBLEM_CODES,
+  ...EMITTER_PROBLEM_CODES,
+  ...PORTAL_OVERLAY_PROBLEM_CODES,
+  ...ENTITIES_CLIENT_PROBLEM_CODES,
+  SCREEN_NEEDS_JAR_CODE,
+  DISPLAY_NEEDS_JAR_CODE,
+  ENTITIES_CLIENT_NEEDS_JAR_CODE,
   CONTROLS_NEEDS_JAR_CODE,
   VEHICLES_NEEDS_JAR_CODE,
   ExportProblemCodes.notInEject,
@@ -120,6 +140,11 @@ const problem = (code: string, extra: Partial<Problem> = {}): Problem => ({
 });
 
 describe('plain-language problems', () => {
+  // The client batch's words come from a chunk of their own (B1016).
+  beforeAll(async () => {
+    await clientPlainProblemsLoaded;
+  });
+
   it('has plain words for every code a beginner can meet (from the plugins’ code lists)', () => {
     expect(BEGINNER_CODES.length).toBeGreaterThan(100);
     const missing = BEGINNER_CODES.filter((code) => PLAIN_PROBLEMS[code] === undefined);

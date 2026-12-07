@@ -1243,7 +1243,7 @@ describe('App Java project export', () => {
     await act(() => harness.session.flushValidation());
     const dialog = await openFromPalette(harness);
     expect(within(dialog).getByTestId('java-project-scripts-note').textContent).toBe(
-      'This script is not included in the Java project: demo:glow.',
+      'This script goes into the Java project: demo:glow.',
     );
   });
 

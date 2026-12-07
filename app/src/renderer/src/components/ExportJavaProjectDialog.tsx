@@ -1,7 +1,8 @@
 /**
- * The "Export Java project" dialog (ADR 0033): says what the eject writes and what it leaves
- * out (scripts, listed by id when the project has any, and the rules that need a script, ADR 0082
- * D10), then hands over to the host, which
+ * The "Export Java project" dialog (ADR 0033): says what the eject writes, with the scripts
+ * (listed by id when the project has any) and the rules that need a script going in with a copy of
+ * MCSuperMods' script engine (ADR 0142 D10, B1013; worded by B1016), then hands over to the
+ * host, which
  * asks for a folder and runs `session.exportJavaProject()`. Presentational: the host owns the
  * session and the export.
  *
@@ -17,24 +18,24 @@ import { CheckOtherVersionsLine } from './upgrade/CheckOtherVersionsLine';
 export const JAVA_PROJECT_DIALOG_INTRO =
   'Turns your mod into Java code in a new folder, for a programmer to keep working on. It is one way: changes made there do not come back into MCSuperMods.';
 
-/** The plain line when the mod has scripts: how many the Java code leaves out (names below). */
+/** The plain line when the mod has scripts: how many go in with the script engine (names below). */
 export function javaProjectScriptsCount(count: number): string {
   return count === 1
-    ? '1 script is left out: the Java code does not run scripts.'
-    : `${count} scripts are left out: the Java code does not run scripts.`;
+    ? '1 script goes in too, with a copy of MCSuperMods’ script engine to run it.'
+    : `${count} scripts go in too, with a copy of MCSuperMods’ script engine to run them.`;
 }
 
 /** What the eject writes and that it is one-way. */
 export const JAVA_PROJECT_DIALOG_NOTE =
-  'Writes a standalone Fabric Gradle project with generated Java into a new folder. It does not depend on msm_runtime. Edits you make there do not come back into MCSuperMods. Scripts are not included.';
+  'Writes a standalone Fabric Gradle project with generated Java into a new folder. It does not depend on msm_runtime. Edits you make there do not come back into MCSuperMods. Scripts go in with a copy of MCSuperMods’ script engine (MIT) and Rhino.';
 
-/** The second note, when the project has scripts: which ones the Java project leaves out. */
+/** The second note, when the project has scripts: which ones go into the Java project. */
 export function javaProjectScriptsNote(scripts: readonly string[]): string {
-  const noun = scripts.length === 1 ? 'This script is' : 'These scripts are';
-  return `${noun} not included in the Java project: ${scripts.join(', ')}.`;
+  const noun = scripts.length === 1 ? 'This script goes' : 'These scripts go';
+  return `${noun} into the Java project: ${scripts.join(', ')}.`;
 }
 
-/** A rule the Java project leaves out because it needs a script (`rules.not-in-eject`). */
+/** A rule that needs a script, which goes into the Java project as that script. */
 export interface RuleNotInEject {
   bookId: string;
   /** The rule's key. */
@@ -44,8 +45,8 @@ export interface RuleNotInEject {
 }
 
 /**
- * The enabled rules that run in a generated script, book by book (books in id order): the eject
- * leaves them out, while plain rules go in as events (ADR 0082 D10).
+ * The enabled rules that run in a generated script, book by book (books in id order): they go
+ * into the eject as their scripts, while plain rules go in as events (ADR 0082 D10, ADR 0142 D10).
  */
 export function rulesNotInEject(view: RulesView): RuleNotInEject[] {
   const books = [...view.books].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -58,11 +59,11 @@ export function rulesNotInEject(view: RulesView): RuleNotInEject[] {
   });
 }
 
-/** The note above the list of rules the Java project leaves out. */
+/** The note above the list of rules that go into the Java project as their scripts. */
 export function javaProjectRulesNote(count: number): string {
   return count === 1
-    ? 'This rule needs a script, so it does nothing in the Java project. Rules without logic are in it as events; "Copy as my own script" in the rule book gives you the code to port by hand.'
-    : 'These rules need a script, so they do nothing in the Java project. Rules without logic are in it as events; "Copy as my own script" in the rule book gives you the code to port by hand.';
+    ? 'This rule needs a script, which goes into the Java project with your scripts. Rules without logic are in it as events.'
+    : 'These rules need a script, which goes into the Java project with your scripts. Rules without logic are in it as events.';
 }
 
 /** The toast after a successful export. */
@@ -77,9 +78,9 @@ export const JAVA_PROJECT_REVEAL_LABEL = 'Reveal';
 export const FOLDER_NOT_EMPTY_CODE = 'export.folder-not-empty';
 
 export interface ExportJavaProjectDialogProps {
-  /** The ids of the project's scripts, which the Java project leaves out. */
+  /** The ids of the project's scripts, which go into the Java project. */
   scripts: readonly string[];
-  /** The rules left out because they need a script ({@link rulesNotInEject}). */
+  /** The rules that go in as their scripts ({@link rulesNotInEject}). */
   rules?: readonly RuleNotInEject[];
   /** Asks for the folder and runs the export. */
   onExport(): void;

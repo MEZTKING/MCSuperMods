@@ -1001,7 +1001,9 @@ describe('the prompt in topic files (B681)', () => {
   // B1020 moved it for the mobs topic: a GeckoLib mob aims too (the aim animation or the fixed pose).
   // B1008 moved it for Script API 1.9 (variants, block animations, slot roles) and the Rules
   // steps set_variant and play_block_animation and the condition mob_variant.
-  const PINNED = '84b666e69630c1b7dce4fdeb00bc852aaf8f6a3348aea1ef4e3301a115bb9bc8';
+  // B1016 moved it for the client batch as it runs: displays, screens with Run it, emitters, a
+  // fluid's own fog and a portal's own overlay said as real, needing the Fabric mod jar.
+  const PINNED = 'f2d9d1d1d19608df10e6355df31214154b553e199af95cf4048322c095c4b374';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

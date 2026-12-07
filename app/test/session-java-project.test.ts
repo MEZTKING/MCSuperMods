@@ -2,6 +2,7 @@ import { createMemoryFileSystem } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
 import { SCRIPT_KIND } from '@msm/plugin-scripting';
 import { describe, expect, it } from 'vitest';
+import type { ScriptingChecker } from '../src/renderer/src/session/scripting-problems';
 import type { ExportTreeFile, GradleWrapperFiles, WriteTreeResult } from '../src/shared/platform';
 import { newSession } from './session-fixture';
 
@@ -16,10 +17,15 @@ async function openSession(
     pick?: string | null;
     writeResult?: (folder: string, files: ExportTreeFile[]) => WriteTreeResult;
     gradle?: GradleWrapperFiles | null;
+    scripting?: ScriptingChecker;
   } = {},
 ) {
   const fs = createMemoryFileSystem();
-  const { session, platform } = newSession(fs);
+  const { session, platform } = newSession(
+    fs,
+    {},
+    options.scripting === undefined ? {} : { scripting: options.scripting },
+  );
   const picks: string[] = [];
   const trees: { folder: string; files: ExportTreeFile[] }[] = [];
   let wrapperReads = 0;
@@ -146,7 +152,7 @@ describe('ProjectSession.exportJavaProject (ADR 0033)', () => {
     expect(trees[0]?.files.some((file) => file.path.endsWith('/gradlew'))).toBe(false);
   });
 
-  it('leaves scripts out with a warning', async () => {
+  it('leaves scripts out with a warning without a scripting service', async () => {
     const { session, trees } = await openSession();
     session.addElement({
       id: 'demo:glow',
@@ -159,5 +165,33 @@ describe('ProjectSession.exportJavaProject (ADR 0033)', () => {
       ExportProblemCodes.scriptsNotEjected,
     );
     expect(trees[0]?.files.some((file) => file.path.includes('/script/'))).toBe(false);
+  });
+
+  it('ejects scripts transpiled by the scripting service (ADR 0142 D10; B1016)', async () => {
+    const sources: string[] = [];
+    const scripting: ScriptingChecker = {
+      transpile: async (source, name) => {
+        sources.push(name);
+        return { js: `"use strict";\n// ${name}\n${source}` };
+      },
+      check: async () => [],
+    };
+    const { session, trees } = await openSession({ scripting });
+    session.addElement({
+      id: 'demo:glow',
+      kind: SCRIPT_KIND,
+      data: { lines: ['msm.log.info("x");'] },
+    });
+    const result = await session.exportJavaProject();
+    expect(result.ok, JSON.stringify(result.problems)).toBe(true);
+    expect(result.problems.map((problem) => problem.code)).not.toContain(
+      ExportProblemCodes.scriptsNotEjected,
+    );
+    expect(sources).toContain('msm/demo/script/glow.ts');
+    const files = trees[0]?.files ?? [];
+    const script = files.find((file) =>
+      file.path.endsWith('/src/main/resources/msm_scripts/demo/script/glow.js'),
+    );
+    expect(decode(script?.data)).toContain('msm.log.info("x");');
   });
 });

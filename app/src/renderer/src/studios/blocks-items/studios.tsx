@@ -159,7 +159,7 @@ export const VANILLA_BLOCK_RULES_COMMON_SECTIONS: readonly string[] = [
 ];
 
 /**
- * The Screen Studio's sections in the main area (ADR 0142 D14), named here so B1010 fills them;
+ * The Screen Studio's sections in the main area (ADR 0142 D14), as `studios/screen/` (B1010) names them;
  * More options holds the ids and exact numbers.
  */
 export const SCREEN_COMMON_SECTIONS: readonly string[] = [

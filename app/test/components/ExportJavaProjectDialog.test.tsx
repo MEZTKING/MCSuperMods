@@ -19,9 +19,9 @@ describe('ExportJavaProjectDialog', () => {
     const dialog = screen.getByTestId('java-project-dialog');
     expect(within(dialog).getByRole('heading', { name: 'Export Java project' })).toBeTruthy();
     expect(within(dialog).getByTestId('java-project-note').textContent).toBe(
-      'Writes a standalone Fabric Gradle project with generated Java into a new folder. It does not depend on msm_runtime. Edits you make there do not come back into MCSuperMods. Scripts are not included.',
+      'Writes a standalone Fabric Gradle project with generated Java into a new folder. It does not depend on msm_runtime. Edits you make there do not come back into MCSuperMods. Scripts go in with a copy of MCSuperMods’ script engine (MIT) and Rhino.',
     );
-    expect(JAVA_PROJECT_DIALOG_NOTE).toContain('Scripts are not included.');
+    expect(JAVA_PROJECT_DIALOG_NOTE).toContain('Scripts go in with a copy');
     expect(within(dialog).queryByTestId('java-project-scripts-note')).toBeNull();
     const submit = within(dialog).getByTestId('java-project-dialog-submit');
     expect(submit.textContent).toBe('Choose folder…');
@@ -30,7 +30,7 @@ describe('ExportJavaProjectDialog', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('lists the scripts the Java project leaves out', () => {
+  it('lists the scripts that go into the Java project', () => {
     render(
       <ExportJavaProjectDialog
         scripts={['demo:glow', 'demo:chime']}
@@ -39,10 +39,10 @@ describe('ExportJavaProjectDialog', () => {
       />,
     );
     expect(screen.getByTestId('java-project-scripts-note').textContent).toBe(
-      'These scripts are not included in the Java project: demo:glow, demo:chime.',
+      'These scripts go into the Java project: demo:glow, demo:chime.',
     );
     expect(javaProjectScriptsNote(['demo:glow'])).toBe(
-      'This script is not included in the Java project: demo:glow.',
+      'This script goes into the Java project: demo:glow.',
     );
   });
 

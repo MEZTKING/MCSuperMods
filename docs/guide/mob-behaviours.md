@@ -68,7 +68,15 @@ Tick **Shoots projectiles** in **Ranged attack**. **Projectile** lists arrows, s
 
 Shooting needs the **Ranged attack** goal: choose **Add a ranged attack goal** below the section, or add it in **Behaviour**. Without the goal the mob never shoots, and without the component the goal does nothing; **Problems** warns about both. **Circles its target** makes it strafe like a skeleton. Its targets and **Fights back when hurt** work as for the melee goal.
 
-The mob does not hold a bow or any weapon in its hand: the shot just appears, and the model's `shoot` animation (see [Animations for states](#animations-for-states)) is what shows it.
+A mob with hand bones can hold its bow or crossbow (see [Held items and aiming](#held-items-and-aiming)): while it aims for **Aiming ticks** it draws the bow back, as a skeleton does, and lets the arrow go at the end. Without held items the shot just appears, and the model's `shoot` animation (see [Animations for states](#animations-for-states)) is what shows it.
+
+## Held items and aiming
+
+The **Held items** section gives a mob items in its hands. Pick the bones of its model that are its hands, **Right hand bone** and **Left hand bone** (a vanilla-shaped arm, pivoting at the shoulder), then what it holds when it appears: **Main hand** and **Off hand**, and **Drop chance (0 to 1)** (vanilla's is 0.085). Like vanilla's mobs, it drops its held items only when a player kills it. Players can also give it items with `/item replace entity`.
+
+A bow or crossbow pulls by itself while the mob uses it. While it aims, the mob plays its `aim` animation when the animation set has one; without one, its arms take vanilla's bow-and-arrow pose, following its head, on both Minecraft versions and with GeckoLib too. A crossbow uses the same pose. Turn on **Aiming** in the preview to see it. The template **Archer with a bow** and the example **The archers' camp** are ready to use.
+
+**Problems** warns about a hand bone the model does not have (`entities.hand-bone-unknown`) and held items with no hand bones (`entities.held-items-without-hands`), and, for variants, a model or animation set that is not in the project (`entities.variant-unknown-model`, `entities.variant-unknown-animations`), an animation the mob uses that a variant's animations lack (`entities.variant-animation-missing`) and bones those animations move that a variant's model lacks (`entities.variant-bone-missing`).
 
 ## Taming
 
@@ -96,7 +104,7 @@ A walking mob is steered like a horse, a flying mob like a happy ghast (where yo
 
 ## Variants
 
-Tick **Has texture variants** in **Variants** to give a mob several skins. **Picked** is **At random (by weight)** or **By biome**; each **Variant n** has an id, a texture, a weight and (by biome) biomes. **Add a variant** adds one; **Remove Variant n** removes it. The variant is chosen when the mob spawns and saved with it, so a snowy fox stays snowy. The preview's **Variant** switcher (first entry **(base texture)**) and **Show as a baby** check each look.
+Tick **Has texture variants** in **Variants** to give a mob several skins. **Picked** is **At random (by weight)** or **By biome**; each **Variant n** has an id, a texture, a weight and (by biome) biomes. A variant can also have a **model** of its own, its own **animations** and a **size (0.25 to 4)**: a small and a big golem, a captain with a slimmer body. The size changes the mob's hitbox, eye height and riders as well as its look. The template **Mob with three models** shows it. **Add a variant** adds one; **Remove Variant n** removes it. The variant is chosen when the mob spawns and saved with it, so a snowy fox stays snowy. The preview's **Variant** switcher (first entry **(base texture)**) and **Show as a baby** check each look.
 
 ## Boss bar
 
@@ -125,11 +133,12 @@ Three more sections of the Entity Studio give a mob something to do with the pla
 ## Limits
 
 - **Riding moves on the rider's game.** In Minecraft a ridden mob follows what the rider's client says, so steering, speed and jumping run the rider's copy of the mob. Server and player must have the same version of the mod. Launching, teleporting or knocking back a ridden mob may be lost or jitter.
-- **Update client and server together.** Each side reads the mob's definition itself, so a server with a newer jar than the player shows wrong skins, animations or steering.
+- **Update client and server together.** Each side reads the mob's definition itself, so a server with a newer jar than the player shows wrong skins, animations or steering. Held items, a variant's own model and the particles a mob gives off are drawn by the player's game, so they need the Fabric mod jar there too; the vanilla packs leave them out (`entities.client-needs-jar`).
 - **The built-in renderer is a subset of GeckoLib** (see above), and drawing is checked in the game only, so report anything that looks wrong.
 - **Some vanilla behaviours are out of reach.** A warden's senses, a frog's tongue, a piglin's brain and sculk reactions are the game's own code, not offered. Fetching, digging, bartering, playing dead, swooping, roosting, hovering, flying through walls and the dash are goals of MCSuperMods with vanilla's numbers, checked in the game by the tests.
 - **Fish buckets are for swimmers only.** A mob that does not swim cannot be caught.
-- **No held bow pose.** A shooter fires without a weapon in its hand, and there is no crossbow-charging pose.
+- **Held items need hand bones.** A mob without them can hold items but nothing is drawn; **Problems** warns. A mob summoned with `/summon` and data of its own gets no held items.
+- **A crossbow uses the bow's pose** unless the mob has an `aim` animation.
 - **Two animations in one tick.** With the built-in renderer, two animations triggered in the same tick play only the second.
 - **Spawn caps are shared.** A custom creature counts against the same limit as vanilla animals (or monsters, or fish), so many of them thin the vanilla ones out.
 - **Boss music only in the End**, and a boss bar only for players within range.

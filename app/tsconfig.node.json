@@ -25,6 +25,8 @@
     "src/renderer/src/session/scripting-problems.ts",
     "src/renderer/src/session/rules-view.ts",
     "src/renderer/src/session/plain-problems.ts",
+    "src/renderer/src/session/plain-problems-client.ts",
+    "src/renderer/src/session/client-needs-jar.ts",
     "src/renderer/src/session/texture-layers.ts",
     "src/renderer/src/session/sign-gui-pictures.ts",
     "src/renderer/src/session/pending-edits.ts",

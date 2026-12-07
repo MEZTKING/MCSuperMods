@@ -48,6 +48,10 @@ Selecting a block shows **Type** in the Block Studio; choose **Portal** there an
 - **Ambient sound** and **Travel sound**, each with a **None** choice.
 - **Textures** has a single slot, **Portal surface**. The portal's two models are made from it. Leave it empty for the Nether portal's own picture. A colour tint needs a PNG of its own.
 
+### Overlay
+
+**Overlay** says what a player sees and hears while standing in the portal: **While a player stands in it** is **The Nether portal's** (vanilla's purple swirl, wobble and whoosh), **None** or **Its own**. **Its own** takes a **Picture** drawn over the screen, **Tinted** with a colour (or a plain colour without a picture), an **Entry sound** played once as the player steps in and **Wobble**, the swaying view. Nothing of the Nether's plays with it. The preview draws the overlay over a test picture and fades it in and out as the game does, about four seconds to full strength and a second back; **Play** stands in the portal for 5 seconds, then steps out, with the sound. **Wobble and overlay** under **Travel** turns the overlay off altogether. The template **Portal with its own overlay** has one, and **Problems** warns about an overlay of its own with nothing in it (`blocks-items.portal-overlay-empty`).
+
 ## Build and light a portal
 
 A frame is an upright rectangle of frame blocks with an opening **2 to 21 blocks wide and 3 to 21 high**, facing east-west or north-south. The four corners are not needed. The opening may hold only air, fire or the portal itself.
@@ -99,7 +103,7 @@ Keep your own frame block out of the dimension's flat layers and features: a van
 ## What it cannot do
 
 - **Portals need the Fabric mod jar.** Vanilla data and resource packs cannot add a block, so they carry the dimension and the travel function, not the portal.
-- **The entry effect is the Nether's.** Standing in any portal with **Wobble and overlay** on draws the Nether portal's purple swirl and plays its sound. Switch it off for none; a swirl of your own colour is not possible yet.
+- **The overlay is the Nether's, none or your own.** An overlay of your own needs the Fabric mod jar on the player's game, and works the same on both Minecraft versions. Its entry sound is best checked in the game.
 - **Particles of your own work.** The portal's **Particle type** lists the project's particles first; the Portal flow's **Particles** answer stays at the two choices.
 - **Coloured particles are dust.** A **Colour** makes coloured dust; the sparkling portal particle stays purple.
 - **Upright rectangles only**, 2 to 21 wide and 3 to 21 high. There are no floor portals like the End's.

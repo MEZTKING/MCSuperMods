@@ -80,6 +80,8 @@ The Item Studio's **Throwable** section turns any item into a throwable: tick **
 - **Throw sound** and **Dispensers throw it** (on by default; a dispenser always uses up one item, whatever **After the throw** says).
 - **On hit entity** and **On hit block** run one of the item's events where it hits. In these events "self" is the thrower and "other" is the mob or player hit, so **Apply effect**, **Hurt** and **Launch (push)** with **Target** `other` act on the one hit.
 
+**Trail**, in the same Studio, leaves particles behind the item while it flies ([Particles](particles.md#particles-on-mobs-items-and-throws)); the template **Thrown item with a trail** has one.
+
 A throwable cannot also be armour, a ranged weapon, a shield, a consumable, food or a mace, because they all use right-click: the section says so, and **Problems** reports it as an error (`blocks-items.component-conflict`). It works with tools of other types, durability and **On use** (the use event runs, then the item is thrown). The **Throwable item** template under **Items** is a ready snowball-like example.
 
 ## Sounds

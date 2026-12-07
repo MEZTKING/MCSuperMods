@@ -52,13 +52,20 @@ function book(rules: Json[] = RULES): JsonObject {
 }
 
 async function openSession(
-  options: { scripting?: ScriptingChecker; rules?: Json[]; handMade?: boolean } = {},
+  options: {
+    scripting?: ScriptingChecker;
+    noScripting?: boolean;
+    rules?: Json[];
+    handMade?: boolean;
+  } = {},
 ) {
   const fs = createMemoryFileSystem();
   const { session, platform, calls } = newSession(
     fs,
     {},
-    { scripting: options.scripting ?? realScripting, validationDelay: 0 },
+    options.noScripting === true
+      ? { validationDelay: 0 }
+      : { scripting: options.scripting ?? realScripting, validationDelay: 0 },
   );
   const trees: { folder: string; files: ExportTreeFile[] }[] = [];
   const written: { folder: string; files: { name: string; data: Uint8Array }[] }[] = [];
@@ -299,8 +306,21 @@ describe('vanilla packs and the Java eject (ADR 0082 D10)', () => {
     expect(codes(jar.report.problems)).not.toContain(RulesSessionProblemCodes.needsJar);
   });
 
-  it('ejects plain rules as events and lists the others as rules.not-in-eject', async () => {
+  it('ejects plain rules as events and rules with logic as their scripts (B1016)', async () => {
     const { session, trees } = await openSession();
+    const result = await session.exportJavaProject();
+    expect(result.ok, JSON.stringify(result.problems)).toBe(true);
+    expect(codes(result.problems)).not.toContain(RulesSessionProblemCodes.notInEject);
+    const files = trees[0]?.files ?? [];
+    const sources = files.map((file) => decode(file.data)).join('\n');
+    expect(sources).toContain(BLOCK_EVENT);
+    expect(
+      files.some((file) => file.path.endsWith('/resources/msm_scripts/demo/script/rules/rules.js')),
+    ).toBe(true);
+  });
+
+  it('lists the rules with logic as rules.not-in-eject without a scripting service', async () => {
+    const { session, trees } = await openSession({ noScripting: true });
     const result = await session.exportJavaProject();
     expect(result.ok, JSON.stringify(result.problems)).toBe(true);
     const notInEject = result.problems.filter(

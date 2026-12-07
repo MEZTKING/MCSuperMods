@@ -40,6 +40,8 @@ Selecting an entity opens the Entity Studio. Empty fields use the defaults. **Ev
 - **Stats**: **Health** (default 20), **Speed** (default 0.25; a zombie has 0.23, so small changes matter), **Follow range** (how far it notices targets, default 16), **Knockback resistance** (0 to 1), **Swims** (floats up in water instead of sinking; on by default) and **Fire immune**.
 - **Attack**: **Attacks in melee** with **Damage** and **Knockback**, and **On attack**, an event that runs after each hit. Without it, a melee goal does nothing.
 - **Movement**, **Ranged attack**, **Taming**, **Breeding**, **Riding**, **Variants** and **Boss bar**: see [Mob behaviours](mob-behaviours.md).
+- **Held items**: the bones that are the mob's hands (**Right hand bone**, **Left hand bone**) and what it holds when it appears (**Main hand**, **Off hand**, **Drop chance (0 to 1)**); see [Mob behaviours](mob-behaviours.md#held-items-and-aiming).
+- **Particles**: one to four kinds of particles the mob gives off, from a bone of its model (**Follows the bone**); see [Particles](particles.md#particles-on-mobs-items-and-throws).
 - **Trader**, **Storage** and **Shoulder**: a mob that trades through the villager trading screen (**Trades with players**), a mob that carries a chest's worth of things (**Carries things, like a donkey with a chest**) and a tamed pet that sits on its owner's shoulder (**Rides on its owner's shoulder**). They have a page of their own: [Villagers, traders and pets that carry things](villagers-and-traders.md). A new job for villagers is its own element, edited in the Profession Studio (same page).
 - **Behaviour**: the goals (see below).
 - **Sounds**: the sounds the mob makes (see [Mob sounds](#mob-sounds)).
@@ -100,6 +102,8 @@ Entities also have an eighth action, `play_animation` (after the seven that bloc
 ## The preview
 
 Select an entity, a geo model or an animation set and open the **Preview** tab on the right. An entity shows its model with its texture at its scale, playing its idle animation; a geo model shows the model alone; an animation set plays on the model it belongs to. Drag (or use the arrow keys) to turn the model, use the wheel (or plus and minus) to zoom, and **Reset view** to go back.
+
+A mob with variants shows each variant's own model and size in the **Variant** switcher, a mob with hand bones names its held items, and **Aiming** raises its arms as it does while it draws a bow (its `aim` animation when it has one).
 
 Below the model, the animation list starts with **No animation (rest pose)** and lists every animation of the set. **Play animation** and **Pause animation** start and stop it, **Animation time** scrubs through it, and the line under it shows the time and whether the animation loops, plays once or holds its last frame.
 

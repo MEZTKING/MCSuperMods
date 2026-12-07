@@ -32,6 +32,7 @@ Selecting a fluid opens the Fluid Studio. In My things a fluid's card is a **Liq
 - **Flow**: **Speed** (blocks a second), **How far it spreads**, **Looks for a way down** and **Two sources side by side make a new source**. A line says what water or lava does, and **Use the defaults** clears your numbers.
 - **Pictures**: **Still surface**, **Flowing surface**, **Overlay, beside glass (optional)** and **Bucket**. A picture with an animation file beside it moves, as water does.
 - **Something inside**: **While a mob or player is in it** picks an event.
+- **Under the surface**: **Its own fog** gives the view inside the liquid a colour of its own, starting at **Starts at (blocks)** and hiding everything at **Full at (blocks)** (empty: water's or lava's distances). The picture beside it is what a player sees with their eyes in the liquid: posts fading into the fog. The template **Fluid with its own fog** has one.
 - **Mixing**: one row a rule, **Mixes with** (water, lava or a liquid), **Source becomes** and **Flowing becomes**; **Add a mixing rule** adds one. With no rules it does not mix (a lava-like liquid keeps the game's own lava behaviour, which differs between the Minecraft versions).
 - **Cauldron and bottle**: **Has a cauldron**, with **Fills in levels (a bottle takes or adds one, as water does)** and **Cauldron name** (a lava-like liquid's cauldron is always full: a bucket fills or empties it); **Has a bottle**, with **Bottle name**, **Bottle picture (empty: a potion bottle in its colour)**, **Fills hunger when drunk** (**Hunger restored**, **Saturation**) and **When drunk** (an event). Effects to give are in **Every setting**, at the bottom.
 
@@ -83,7 +84,7 @@ You make a fluid the same way on both. What differs:
 - **26.4** has one fluid that knows both forms. Swimming uses a new tag, and a fluid that behaves like neither has no fog there: Problems says players see through it as through air, so choose water or lava if you want it to look like a liquid.
 - **A small hook into the game on 26.4.** The game has no setting for "this fluid counts as water", so on 26.4 the runtime adds one small hook (a Mixin) that makes a water-like fluid count as water and a lava-like one as lava for swimming, drowning and burning. Tests check it is applied.
 - **Where fluids meet.** Without mixing rules, what the game itself does where water or lava touches your fluid differs between the two versions: on 26.3 a lava-like fluid mixes with water as lava does, on 26.4 only Minecraft's own lava does. Give the fluid mixing rules to make both versions alike.
-- **Fog.** On 26.3 a water-like fluid shows water's fog colour under its surface; a colour of its own waits for a later client update.
+- **Fog.** Without **Its own fog**, a fluid's fog under its surface is water's or lava's. With it, the fog has your colour and distances on both versions alike, and on 26.4 a fluid that behaves like neither gets fog too.
 
 ## Problems
 
@@ -95,7 +96,7 @@ A fluid is not in the resource or data pack exports: it needs the runtime. Its f
 
 ## Check it in Try it
 
-[Try it](try-it.md) lists your buckets in the picker. A bucket pours one source block of the fluid, drawn with its still picture on top, its flowing picture on the sides and its colour. **The fluid does not flow in the preview**: it stays where you pour it, and **What happened** says how it flows in the game in words. Standing in it runs **While a mob or player is in it** at most every 10 ticks. Cauldrons fill and empty by bucket and bottle as in the game, a glass bottle fills from a source you look at, a bottle is drunk at once with its **When drunk**, and mixing runs after every action, as a line in **What happened** with the block it made. Boats float on water-like liquids. How you swim, drown or burn, the light, and the bucket filling again are said, not shown.
+[Try it](try-it.md) lists your buckets in the picker. A bucket pours one source block of the fluid, drawn with its still picture on top, its flowing picture on the sides and its colour. **The fluid does not flow in the preview**: it stays where you pour it, and **What happened** says how it flows in the game in words. Standing in it runs **While a mob or player is in it** at most every 10 ticks, and with your eyes in it the view shows its own fog. Cauldrons fill and empty by bucket and bottle as in the game, a glass bottle fills from a source you look at, a bottle is drunk at once with its **When drunk**, and mixing runs after every action, as a line in **What happened** with the block it made. Boats float on water-like liquids. How you swim, drown or burn, the light, and the bucket filling again are said, not shown.
 
 ## The in-game check
 
@@ -121,7 +122,8 @@ The sample project `fixtures/sample-villagers-and-fluids` has a checklist for 26
 - **A resource pack repaints, but cannot re-point, its pictures** (above).
 - **New fluids, cauldrons and bottles need a restart.** They are registered when the game starts; Play restarts it for you.
 - **Try it does not flow** and shows no swimming, light or bucket refilling; mixing is a line in **What happened** ([Try it](try-it.md)).
-- **Looks are in-game checks.** Colour, overlay and the look of a flowing fluid are best checked in the game.
+- **Its own fog is inside the liquid only.** It colours the view while the player's eyes are in the fluid; fog over a whole world belongs to its [dimension type](worldgen.md#a-sky-and-rules-of-your-own-dimension-types). The fog needs the Fabric mod jar on the player's game.
+- **Looks are in-game checks.** Colour, overlay, the fog and the look of a flowing fluid are best checked in the game.
 
 ## Where next
 
