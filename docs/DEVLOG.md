@@ -16447,3 +16447,5 @@ Next: none.
 **Decisions:** both causes are in the tests: the runtime follows vanilla's drop rule, and the lobby board is the lobby's, not a round's. No goldens or lowered output change.
 
 **Next:** the bow and crossbow tests of `MsmHeldItemsGameTest` fail every time when the class runs alone (`-Dfabric-api.gametest.filter=msm_runtime_gametest:msm_held_items_game_test_*`, both versions) and pass in the full run: they lean on something an earlier batch leaves; worth a look. The guide's held items section could say that on 26.4 a worn-out item can drop nothing.
+
+- Orchestrator (same day): the `MobHeldItems` javadoc change is copied into the eject, so `sync-runtime-sources` was rerun and the sample client eject hash re-pinned (CI run 47806000145 failed on `sync-runtime-sources.test.ts` without it). After any edit under `engine-mod/src/main`, run `node tools/sync-runtime-sources/index.ts --check`.
