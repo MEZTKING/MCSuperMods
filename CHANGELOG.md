@@ -6,9 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.24.
+Nothing yet since 1.5.25.
 
-## [1.5.24] - 2026-12-07
+## [1.5.25] - 2026-12-07
+
+The client batch. 1.5.24 has a tag but no release: its Windows build stopped on a test that read source files with Windows line endings; 1.5.25 is the same with that test fixed.
 
 ### Added
 

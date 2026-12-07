@@ -55,7 +55,7 @@ class ScriptingClosureTest {
         assertTrue(sources.size() > 30, "the scripting sources are found: " + sources.size());
         List<String> found = new ArrayList<>();
         for (Path source : sources) {
-            String text = Files.readString(source, StandardCharsets.UTF_8);
+            String text = Files.readString(source, StandardCharsets.UTF_8).replace("\r\n", "\n"); // a Windows checkout has CRLF
             assertTrue(text.startsWith("package dev.mcsupermods.runtime.scripting;\n"), source + " starts with its package line");
             for (String name : outside(text, List.of("dev.mcsupermods.runtime.scripting"))) {
                 found.add(source.getFileName() + ": " + name);
@@ -69,7 +69,7 @@ class ScriptingClosureTest {
         List<String> found = new ArrayList<>();
         for (String mixin : SCRIPT_MIXINS) {
             Path source = MIXIN.resolve(mixin + ".java");
-            String text = Files.readString(source, StandardCharsets.UTF_8);
+            String text = Files.readString(source, StandardCharsets.UTF_8).replace("\r\n", "\n"); // a Windows checkout has CRLF
             assertTrue(text.startsWith("package dev.mcsupermods.runtime.mixin;\n"), source + " starts with its package line");
             for (String name : outside(text, List.of("dev.mcsupermods.runtime.scripting", "dev.mcsupermods.runtime.mixin"))) {
                 found.add(mixin + ": " + name);
@@ -80,7 +80,8 @@ class ScriptingClosureTest {
 
     @Test
     void theScriptMixinsAreTheRuntimeConfigsLeadingMixins() throws IOException {
-        String config = Files.readString(Path.of("src/main/resources/msm_runtime.mixins.json"), StandardCharsets.UTF_8);
+        String config = Files.readString(Path.of("src/main/resources/msm_runtime.mixins.json"), StandardCharsets.UTF_8)
+                .replace("\r\n", "\n");
         for (String mixin : SCRIPT_MIXINS) {
             assertTrue(config.contains("\"" + mixin + "\""), mixin + " is in msm_runtime.mixins.json");
         }

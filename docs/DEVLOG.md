@@ -16426,3 +16426,11 @@ Next: none.
 **Decisions:** key binds and the HUD stay out of the eject (ADR 0142 D10 as amended); the next batches as told to the user: World designer part 2 (B931–B935), redstone part 2 (B913), Rules on Paper (B793, spike first), Try it follow-ups.
 
 **Next:** CI on the close commit, then release 1.5.24; put ADR 0142's "For the user" list and the in-game checks to the user.
+
+## 2026-12-07 — main session — 1.5.25 (1.5.24 has a tag, no release)
+
+**What:** the 1.5.24 release run 47787608947 failed twice on Windows in `engine-mod`'s `ScriptingClosureTest` (B1013): a Windows checkout gives the Java sources CRLF line endings, so `startsWith("package …;\n")` failed. The test now normalises `\r\n` before reading. The v1.5.24 tag on 102df8f5 stays (tags are never moved) with no release; app, `engine-mod` and `engine-paper` go to 1.5.25, the runtime copies are regenerated and the eject goldens and hashes re-pinned; CHANGELOG `[1.5.25] - 2026-12-07` carries the batch with a line on 1.5.24.
+
+**Checks:** the closure test locally; `@msm/target-mc-26.3` 194, `@msm/exporters` 2,778, What's New and runtime version tests.
+
+**Next:** CI on this commit, then release 1.5.25. Script API 1.9 members still say "Since runtime 1.5.24", which 1.5.25 satisfies.
