@@ -103,10 +103,10 @@ import {
   hostDimension,
   hostsFor,
   isEndDimension,
+  isWorldDesignKind,
   LIT_BLOCK,
   type TerrainHost,
   usesClimate,
-  WORLD_DESIGN_FOLDER,
   withNamespace,
 } from './hosts';
 import { MARKER_WORDS, markerNear, setName, structureMarkers } from './markers';
@@ -634,8 +634,8 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
   // Where the element is seen.
   const folder = folderOfKind(element.kind);
   const isWorld = folder === 'dimension' || folder === 'worldgen/world_preset';
-  // A world design draws its World Type's overworld (B926): one world, no picker, no climate tab.
-  const isDesign = folder === WORLD_DESIGN_FOLDER;
+  // A world design draws its World Type's overworld, Nether and End (B926, B1035): no climate tab.
+  const isDesign = isWorldDesignKind(element.kind);
   // A carver is seen only in a cut through the ground (B1037).
   const isCarver = folder === CARVER_FOLDER;
   const hosts = useMemo(
@@ -1064,7 +1064,7 @@ function WorldMapView(props: WorldMapProps & { terrain: TerrainSessionHandle }) 
       </div>
       {hosts.length > 1 || (!isWorld && !isDesign) ? (
         <label className="flex items-center gap-2 text-sm">
-          {folder === 'worldgen/world_preset' ? 'Dimension' : 'Seen in'}
+          {folder === 'worldgen/world_preset' || isDesign ? 'Dimension' : 'Seen in'}
           <select
             data-testid="terrain-host"
             className="max-w-full rounded border border-border bg-bg px-1"

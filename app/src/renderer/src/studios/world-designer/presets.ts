@@ -194,17 +194,25 @@ export const PRESET_OF_LAND: Readonly<Record<'msm' | 'minecraft' | 'caves' | 'em
   empty: 'empty_sky',
 };
 
-/** `current` with a preset applied: every control from the preset, the name kept. */
+/**
+ * `current` with a preset applied: every control of the overworld from the preset, the name, the
+ * Nether and the End kept (a preset shapes the overworld; every preset's Nether and End are
+ * Minecraft's, ADR 0139 D18, B1035).
+ */
 export function applyPreset(current: Json, preset: DesignerPreset): Json {
-  const name =
-    typeof current === 'object' && current !== null && !Array.isArray(current)
-      ? current.display_name
-      : undefined;
+  const own = typeof current === 'object' && current !== null && !Array.isArray(current);
+  const name = own ? current.display_name : undefined;
   const data = structuredClone(preset.data) as { [key: string]: Json };
-  return { display_name: typeof name === 'string' ? name : 'My World', ...data };
+  const out: { [key: string]: Json } = {
+    display_name: typeof name === 'string' ? name : 'My World',
+    ...data,
+  };
+  if (own && current.nether !== undefined) out.nether = structuredClone(current.nether);
+  if (own && current.end !== undefined) out.end = structuredClone(current.end);
+  return out;
 }
 
-/** The preset whose controls `data` has exactly (its name aside), or `null`. */
+/** The preset whose overworld controls `data` has exactly (its name, Nether and End aside), or `null`. */
 export function presetOf(data: Json): DesignerPreset | null {
   const own = JSON.stringify(sorted(withoutName(data)));
   return PRESETS.find((preset) => JSON.stringify(sorted(preset.data)) === own) ?? null;
@@ -212,7 +220,7 @@ export function presetOf(data: Json): DesignerPreset | null {
 
 function withoutName(data: Json): Json {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return data;
-  const { display_name: _name, ...rest } = data;
+  const { display_name: _name, nether: _nether, end: _end, ...rest } = data;
   return rest;
 }
 

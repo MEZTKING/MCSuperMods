@@ -3,8 +3,9 @@
  * its kind (the worldgen plugin's `lower`, a stub until B923), its files are sorted into the
  * engine's map of folder to id to JSON as the live map does it (`terrain/files.ts`
  * `folderAndId`), vanilla's files are read once a version (only Minecraft's land, Like
- * Minecraft and Compare with vanilla need them), and the world drawn is the overworld of the
- * World Type (the world preset with the design's own id).
+ * Minecraft and Compare with vanilla need them), and the world drawn is the dimension the map
+ * shows of the World Type (the world preset with the design's own id): its overworld, its Nether
+ * or its End (ADR 0139 D18; B1035).
  *
  * Only the design's own files are drawn: a design names vanilla ids and its own files, nothing
  * else of the project. Without vanilla's files, the seven Minecraft ids a design of its own names
@@ -23,9 +24,9 @@ import {
   type ReadVanillaWorldgen,
   vanillaWorldgen,
 } from '../../terrain/files';
-import { DESIGN_DIMENSION, withNamespace } from '../../terrain/hosts';
+import { DESIGN_STEMS, type DesignDimension, withNamespace } from '../../terrain/hosts';
 import { standInFiles, standInsNamed } from '../../terrain/stand-ins';
-import { landOf } from './design-model';
+import { type DesignLand, landOf, netherKind } from './design-model';
 import type { PreparedWorld } from './map-requests';
 
 /** The part of the kind the designer lowers with. */
@@ -93,6 +94,19 @@ export interface PrepareInput {
   readonly target: Target;
   readonly vanilla: DesignerVanilla;
   readonly seed: string;
+  /** The dimension drawn (the overworld when left out). */
+  readonly dimension?: DesignDimension;
+}
+
+/**
+ * How a round asks for a dimension (`map-requests.ts` `planFor`): the overworld by its land; a
+ * MCSuperMods Nether as MCSuperMods land (the Height while dragging); a Nether or End on
+ * Minecraft's own land as Minecraft's land (the biomes only while dragging).
+ */
+export function planLandOf(data: unknown, dimension: DesignDimension): DesignLand {
+  if (dimension === 'overworld') return landOf(data);
+  if (dimension === 'nether' && netherKind(data) === 'msm') return 'msm';
+  return 'minecraft';
 }
 
 /** A design's world, ready for the worker, and the files it was made of. */
@@ -106,8 +120,9 @@ export interface PreparedDesign extends PreparedWorld {
   readonly standIns: readonly string[];
 }
 
-/** Lowers the design with `data` and makes its world's spec (the World Type's overworld). */
+/** Lowers the design with `data` and makes its world's spec (the dimension asked of its World Type). */
 export async function prepareDesign(input: PrepareInput): Promise<PreparedDesign> {
+  const dimension = input.dimension ?? 'overworld';
   const facts = factsOf(input.target);
   const element = { ...input.element, data: input.data } as Element;
   const lowered = await input.kind.lower(element, input.target);
@@ -126,28 +141,29 @@ export async function prepareDesign(input: PrepareInput): Promise<PreparedDesign
   return {
     spec: {
       files: { vanilla: vanillaFiles, project: files },
-      source: { preset: id, dimension: DESIGN_DIMENSION },
+      source: { preset: id, dimension: DESIGN_STEMS[dimension] },
       seed: input.seed,
       facts,
     },
     filesHash,
     vanillaKey,
-    land: landOf(input.data),
+    land: planLandOf(input.data, dimension),
     files,
     facts,
     standIns,
   };
 }
 
-/** The overworld's dimension JSON of the design's World Type, or `null`. */
+/** A dimension's JSON of the design's World Type (the overworld by default), or `null`. */
 export function designDimension(
   files: WorldgenFileMap,
   id: string,
+  dimension: DesignDimension = 'overworld',
 ): Record<string, unknown> | null {
   const preset = files['worldgen/world_preset']?.[withNamespace(id)] as
     | { dimensions?: Record<string, unknown> }
     | undefined;
-  const json = preset?.dimensions?.[DESIGN_DIMENSION];
+  const json = preset?.dimensions?.[DESIGN_STEMS[dimension]];
   return typeof json === 'object' && json !== null && !Array.isArray(json)
     ? (json as Record<string, unknown>)
     : null;

@@ -86,15 +86,16 @@ describe("The preview panel's map of a world design (B926)", () => {
     files.dispose();
   });
 
-  it("a design's host is its world type's overworld, keyed for Walk in it", () => {
+  it("a design's hosts are its world type's overworld first, then its Nether (B1035), keyed for Walk in it", () => {
     const hosts = hostsFor(
       { kind: 'msm:world_design', id: 'demo:sky', data: {} },
       { 'worldgen/world_preset': { 'demo:sky': PRESET } },
       null,
     );
-    expect(hosts).toHaveLength(1);
+    expect(hosts).toHaveLength(2);
     expect(hosts[0]?.source).toEqual({ preset: 'demo:sky', dimension: 'minecraft:overworld' });
     expect(hosts[0]?.key).toBe(designHostKey('demo:sky'));
+    expect(hosts[1]?.key).toBe(designHostKey('demo:sky', 'minecraft:the_nether'));
     expect(hostsFor({ kind: 'msm:world_design', id: 'demo:none', data: {} }, {}, null)).toEqual([]);
   });
 });

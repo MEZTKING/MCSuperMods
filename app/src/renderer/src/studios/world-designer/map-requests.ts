@@ -17,6 +17,12 @@
  *   its noises' random states by id between rounds (ADR 0119 WS14); a design's noise ids are
  *   fixed (ADR 0139 D2), so they stay valid while dragging.
  *
+ * - **Per dimension** (ADR 0139 D18; B1035): the view names the dimension of the World Type the
+ *   map shows (the overworld, the Nether or the End); a round makes that dimension's world, a
+ *   new dimension draws the last values again there, and its land decides the drag plan (a
+ *   Nether or End on Minecraft's own land as Minecraft's land). Throttling and cancelling are the
+ *   same on each.
+ *
  * No React here; the clock is injected so tests can drive the throttle.
  */
 
@@ -28,6 +34,7 @@ import {
   type WorldSpec,
   type WorldSummary,
 } from '../../terrain/client';
+import type { DesignDimension } from '../../terrain/hosts';
 import type { TerrainZoom } from '../../terrain/view-store';
 import { biomeStep, HEIGHT_BANDS, heightSteps, mapRegion } from '../../terrain/WorldMap';
 import type { DesignLand } from './design-model';
@@ -154,8 +161,8 @@ export interface DesignerLayer {
 export interface DesignerMapOptions {
   readonly client: TerrainClient;
   readonly clock?: DesignerClock;
-  /** Lowers a design and makes its world's spec; rejects when it cannot be drawn. */
-  prepare(data: unknown): Promise<PreparedWorld>;
+  /** Lowers a design and makes the world of `dimension`; rejects when it cannot be drawn. */
+  prepare(data: unknown, dimension: DesignDimension): Promise<PreparedWorld>;
   /** Whether a world can be drawn (false while it needs Minecraft's files that are missing). */
   canDraw?(summary: WorldSummary): boolean;
   onWorld(world: DesignerWorld): void;
@@ -172,6 +179,8 @@ export interface DesignerView {
   readonly z: number;
   readonly zoom: TerrainZoom;
   readonly mode: DesignerMode;
+  /** The dimension of the World Type shown (the overworld when left out). */
+  readonly dimension?: DesignDimension;
 }
 
 const messageOf = (error: unknown): string =>
@@ -231,13 +240,14 @@ export class DesignerMapDriver {
     }
   }
 
-  /** A new place, zoom or mode: the last values are drawn again there. */
+  /** A new place, zoom, mode or dimension: the last values are drawn again there. */
   setView(view: DesignerView): void {
     const same =
       view.x === this.#view.x &&
       view.z === this.#view.z &&
       view.zoom === this.#view.zoom &&
-      view.mode === this.#view.mode;
+      view.mode === this.#view.mode &&
+      (view.dimension ?? 'overworld') === (this.#view.dimension ?? 'overworld');
     this.#view = view;
     if (!same) this.redraw();
   }
@@ -271,8 +281,10 @@ export class DesignerMapDriver {
     const { client } = this.#options;
     const live = (): boolean => !this.#disposed && round === this.#round;
     let prepared: PreparedWorld;
+    // The dimension asked for is the view's when the round starts; a newer view starts a newer round.
+    const dimension = this.#view.dimension ?? 'overworld';
     try {
-      prepared = await this.#options.prepare(data);
+      prepared = await this.#options.prepare(data, dimension);
     } catch (error) {
       if (live()) {
         this.#options.onError(messageOf(error));

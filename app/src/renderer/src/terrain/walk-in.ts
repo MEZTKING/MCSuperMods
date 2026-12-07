@@ -3,7 +3,9 @@
  * ground My world generation. The seed and place are the project's view (`view-store.ts`), which
  * the ground picker reads; the element is left (as the Try it button does), and Try it opens
  * with its ground picker on My world generation, on the world given (`dimension:<id>` or
- * `preset:<id>:<dimension>`, the keys of `tryit/grounds.ts` `generatedSources`). Leaving the
+ * `preset:<id>:<dimension>`, the keys of `tryit/GroundPicker.tsx` `groundSources`; the World
+ * designer passes the dimension its map shows, `hosts.ts` `designHostKey(id, stem)`, and Try it
+ * lists a design's Nether and End where they are its own, ADR 0139 D18). Leaving the
  * element also closes the preview panel's map, so the map and the ground never ask the shared
  * worker for two worlds at once.
  */

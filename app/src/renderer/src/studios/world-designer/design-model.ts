@@ -5,10 +5,23 @@
  * written, the kind of land changed (with the fields the new land does not honour taken out, so
  * no control is ever left without effect, ADR 0139 D3), the controls each land shows and hides.
  *
+ * Part 2 (ADR 0139 D16 to D18; B1035): the groups **The Nether** and **The End**, each of one
+ * dimension of the World Type (the map's **Overworld**, **The Nether** and **The End** open their
+ * groups), their controls shown by what the Nether or the End is (`when`), the wider ranges of
+ * How tall are the mountains and How jagged (D24), and the switches of What the Nether is and
+ * What the End is, which start a Nether or an End from the format's starting values and drop the
+ * other kind's fields (so no control is left without effect).
+ *
  * Pure: no React, no app state. Values are plain JSON; every edit returns new data.
  */
 
 import type { Json } from '@msm/plugin-api';
+import {
+  WORLD_DESIGN_MSM_NETHER,
+  WORLD_DESIGN_OWN_END,
+  WORLD_DESIGN_RANGES,
+} from '@msm/plugin-worldgen';
+import type { DesignDimension } from '../../terrain/hosts';
 
 /** What the land is made of (ADR 0139 D3; the kind's `land`). */
 export type DesignLand = 'msm' | 'minecraft' | 'caves' | 'empty';
@@ -24,6 +37,15 @@ export const LAND_LABELS: Readonly<Record<DesignLand, string>> = {
   empty: 'Empty',
 };
 
+export type { DesignDimension } from '../../terrain/hosts';
+
+/** The plain name of each dimension of the World Type (the map's choices, ADR 0139 D18). */
+export const DIMENSION_LABELS: Readonly<Record<DesignDimension, string>> = {
+  overworld: 'Overworld',
+  nether: 'The Nether',
+  end: 'The End',
+};
+
 /** The screen's groups, in order. */
 export type GroupId =
   | 'land_and_sea'
@@ -33,19 +55,86 @@ export type GroupId =
   | 'caves'
   | 'surface'
   | 'height'
-  | 'world';
+  | 'world'
+  | 'nether'
+  | 'end';
+
+/** A group of the control column: its title, its one-line why and the dimension it shapes. */
+export interface DesignerGroup {
+  readonly id: GroupId;
+  readonly title: string;
+  readonly why: string;
+  readonly dimension: DesignDimension;
+}
 
 /** Each group's title and its one-line why. */
-export const GROUPS: readonly { id: GroupId; title: string; why: string }[] = [
-  { id: 'land_and_sea', title: 'Land and sea', why: 'Where the land is, and how much sea.' },
-  { id: 'hills', title: 'Hills and mountains', why: 'How high and rough the land rises.' },
-  { id: 'biomes', title: 'Biomes', why: 'Which biomes, how big they are and the climate.' },
-  { id: 'underground', title: 'Underground', why: 'Caves, water and lava, ore veins, deepslate.' },
-  { id: 'caves', title: 'The caves', why: 'The roof, the lakes and what glows.' },
-  { id: 'surface', title: 'Surface', why: 'The rock the world is made of.' },
-  { id: 'height', title: 'World height', why: 'The lowest and the highest block.' },
-  { id: 'world', title: 'The world type', why: 'The rarer settings of the whole world type.' },
+export const GROUPS: readonly DesignerGroup[] = [
+  {
+    id: 'land_and_sea',
+    title: 'Land and sea',
+    why: 'Where the land is, and how much sea.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'hills',
+    title: 'Hills and mountains',
+    why: 'How high and rough the land rises.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'biomes',
+    title: 'Biomes',
+    why: 'Which biomes, how big they are and the climate.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'underground',
+    title: 'Underground',
+    why: 'Caves, water and lava, ore veins, deepslate.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'caves',
+    title: 'The caves',
+    why: 'The roof, the lakes and what glows.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'surface',
+    title: 'Surface',
+    why: 'The rock the world is made of.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'height',
+    title: 'World height',
+    why: 'The lowest and the highest block.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'world',
+    title: 'The world type',
+    why: 'The rarer settings of the whole world type.',
+    dimension: 'overworld',
+  },
+  {
+    id: 'nether',
+    title: 'The Nether',
+    why: "What this world type's Nether is: Minecraft's, or one with its own biomes or land.",
+    dimension: 'nether',
+  },
+  {
+    id: 'end',
+    title: 'The End',
+    why: "What this world type's End is: Minecraft's, or an End of its own with other outer islands.",
+    dimension: 'end',
+  },
 ];
+
+/** The groups of a dimension, in order. */
+export function groupsOf(dimension: DesignDimension): DesignerGroup[] {
+  return GROUPS.filter((group) => group.dimension === dimension);
+}
 
 type JsonObject = { [key: string]: Json };
 
@@ -72,6 +161,16 @@ interface ControlBase {
   readonly path: readonly string[];
   /** **Where it goes**: the file and field it changes, `<id>` standing for the design's path. */
   readonly where: string;
+  /**
+   * Shown only while the value at `path` is one of `is` (absent reads `minecraft`): the Nether's
+   * and the End's controls by what the Nether or the End is.
+   */
+  readonly when?: { readonly path: readonly string[]; readonly is: readonly string[] };
+  /**
+   * The step above a value (How jagged: 0.05 up to 3, then 0.1, ADR 0139 D24); the slider's own
+   * `step` below it.
+   */
+  readonly coarseAbove?: { readonly from: number; readonly step: number };
 }
 
 /** A slider (with its number beside it). */
@@ -121,6 +220,19 @@ export interface EditorControl extends ControlBase {
   readonly type: 'biome_mix' | 'biome_one' | 'lands' | 'noises';
 }
 
+/**
+ * The biomes of the Nether or of the End's outer islands (ADR 0139 D16, D17): a mix with shares
+ * or one biome everywhere, from the target's own list (`facts`); with `optional`, left out means
+ * where Minecraft lays them.
+ */
+export interface DimensionBiomesControl extends ControlBase {
+  readonly type: 'dimension_biomes';
+  /** Which of the target's lists the biomes come from. */
+  readonly facts: 'nether' | 'end';
+  /** The words of the choice that leaves the field out (the End's outer biomes). */
+  readonly optional?: string;
+}
+
 /** One control of the designer. */
 export type DesignerControl =
   | SliderControl
@@ -128,10 +240,25 @@ export type DesignerControl =
   | SwitchControl
   | NumberControl
   | BlockControl
-  | EditorControl;
+  | EditorControl
+  | DimensionBiomesControl;
 
 const MSM: readonly DesignLand[] = ['msm'];
 const MSM_MC: readonly DesignLand[] = ['msm', 'minecraft'];
+/** Every kind of land: the Nether and the End are the same whatever the overworld is. */
+const EVERY_LAND: readonly DesignLand[] = ['msm', 'minecraft', 'caves', 'empty'];
+
+/** The Nether's and the End's controls show by `kind` (absent reads `minecraft`). */
+const NETHER_MSM = { path: ['nether', 'kind'], is: ['msm'] } as const;
+const NETHER_OWN_BIOMES = { path: ['nether', 'kind'], is: ['minecraft_biomes', 'msm'] } as const;
+const END_OWN = { path: ['end', 'kind'], is: ['own'] } as const;
+
+/** The rocks offered for MCSuperMods Nether (ADR 0139 D16 as amended: netherrack first). */
+export const NETHER_ROCKS: readonly StepOption[] = [
+  { value: 'minecraft:netherrack', label: 'Netherrack' },
+  { value: 'minecraft:blackstone', label: 'Blackstone' },
+  { value: 'minecraft:basalt', label: 'Basalt' },
+];
 
 /** The rocks offered for the surface (the caves flow's own list). */
 export const ROCKS: readonly StepOption[] = [
@@ -292,8 +419,8 @@ export const CONTROLS: readonly DesignerControl[] = [
     lands: MSM,
     path: ['hills_and_mountains', 'mountain_top'],
     where: "density_function/<id>/land: the peaks term's weight from the top asked",
-    min: 110,
-    max: 290,
+    min: WORLD_DESIGN_RANGES.mountainTop.min,
+    max: WORLD_DESIGN_RANGES.mountainTop.max,
     step: 5,
     low: 'Hills',
     high: 'Very tall',
@@ -309,9 +436,10 @@ export const CONTROLS: readonly DesignerControl[] = [
     lands: MSM,
     path: ['hills_and_mountains', 'jagged'],
     where: 'density_function/<id>/land: the weight of the ridges on the peaks',
-    min: 0,
-    max: 3,
+    min: WORLD_DESIGN_RANGES.jagged.min,
+    max: WORLD_DESIGN_RANGES.jagged.max,
     step: 0.05,
+    coarseAbove: { from: 3, step: 0.1 },
     low: 'Smooth',
     high: 'Jagged',
   },
@@ -710,6 +838,162 @@ export const CONTROLS: readonly DesignerControl[] = [
     max: Number.MAX_SAFE_INTEGER,
     integer: true,
   },
+  // --- The Nether (ADR 0139 D16 as amended; B1030 S15) ---
+  {
+    id: 'nether_kind',
+    type: 'steps',
+    group: 'nether',
+    label: 'What the Nether is',
+    more: false,
+    lands: EVERY_LAND,
+    path: ['nether', 'kind'],
+    where:
+      "world_preset/<id>: the_nether's generator (Minecraft's by id, or noise_settings/<id>/nether/terrain)",
+    options: [
+      { value: null, label: "Minecraft's Nether" },
+      { value: 'minecraft_biomes', label: "Minecraft's Nether, my own biomes" },
+      { value: 'msm', label: 'MCSuperMods Nether' },
+    ],
+  },
+  {
+    id: 'nether_open',
+    type: 'slider',
+    group: 'nether',
+    label: 'How open',
+    more: false,
+    lands: EVERY_LAND,
+    when: NETHER_MSM,
+    path: ['nether', 'open'],
+    where: 'density_function/<id>/nether/final_density: an offset on the cavern noise',
+    min: WORLD_DESIGN_RANGES.netherOpen.min,
+    max: WORLD_DESIGN_RANGES.netherOpen.max,
+    step: 0.01,
+    low: 'More rock',
+    high: 'More open',
+  },
+  {
+    id: 'nether_lava_sea',
+    type: 'slider',
+    group: 'nether',
+    label: 'The lava sea',
+    more: false,
+    lands: EVERY_LAND,
+    when: NETHER_MSM,
+    path: ['nether', 'lava_sea'],
+    where: 'noise_settings/<id>/nether/terrain: sea_level (the lava sea)',
+    min: WORLD_DESIGN_RANGES.netherLavaSea.min,
+    max: WORLD_DESIGN_RANGES.netherLavaSea.max,
+    step: 1,
+    low: 'Low',
+    high: 'High',
+    unit: 'y',
+  },
+  {
+    id: 'nether_roof',
+    type: 'slider',
+    group: 'nether',
+    label: 'The roof',
+    more: false,
+    lands: EVERY_LAND,
+    when: NETHER_MSM,
+    path: ['nether', 'roof'],
+    where:
+      'noise_settings/<id>/nether/terrain: noise height; above 256 also dimension_type/<id>/nether/type',
+    min: WORLD_DESIGN_RANGES.netherRoof.min,
+    max: WORLD_DESIGN_RANGES.netherRoof.max,
+    step: 16,
+    low: 'Low',
+    high: 'High',
+    unit: 'y',
+  },
+  {
+    id: 'nether_rock',
+    type: 'block',
+    group: 'nether',
+    label: 'The rock',
+    more: false,
+    lands: EVERY_LAND,
+    when: NETHER_MSM,
+    path: ['nether', 'rock'],
+    where: 'noise_settings/<id>/nether/terrain: default_block and the surface rule',
+    options: NETHER_ROCKS,
+  },
+  {
+    id: 'nether_biome_size',
+    type: 'steps',
+    group: 'nether',
+    label: 'How big are the biomes',
+    more: false,
+    lands: EVERY_LAND,
+    when: NETHER_MSM,
+    path: ['nether', 'biome_size'],
+    where: 'noise/<id>/nether/noise/temperature and humidity: firstOctave',
+    options: [
+      { value: -7, label: 'Small' },
+      { value: -8, label: 'Medium' },
+      { value: -9, label: 'Large' },
+      { value: -10, label: 'Very large' },
+      { value: -11, label: 'Huge' },
+    ],
+  },
+  {
+    id: 'nether_biomes',
+    type: 'dimension_biomes',
+    facts: 'nether',
+    group: 'nether',
+    label: 'Which Nether biomes and how much of each',
+    more: false,
+    lands: EVERY_LAND,
+    when: NETHER_OWN_BIOMES,
+    path: ['nether', 'biomes'],
+    where: "world_preset/<id>: the_nether's biome source (multi_noise points, or one biome)",
+  },
+  // --- The End (ADR 0139 D17 as amended; B1030 S18 to S20) ---
+  {
+    id: 'end_kind',
+    type: 'steps',
+    group: 'end',
+    label: 'What the End is',
+    more: false,
+    lands: EVERY_LAND,
+    path: ['end', 'kind'],
+    where:
+      "world_preset/<id>: the_end's generator (Minecraft's by id, or noise_settings/<id>/end/terrain)",
+    options: [
+      { value: null, label: "Minecraft's End" },
+      { value: 'own', label: 'An End of my own' },
+    ],
+  },
+  {
+    id: 'end_outer_islands',
+    type: 'slider',
+    group: 'end',
+    label: 'How much outer island land',
+    more: false,
+    lands: EVERY_LAND,
+    when: END_OWN,
+    path: ['end', 'outer_islands'],
+    where:
+      'noise_settings/<id>/end/terrain: a term on the outer islands, none near the middle island',
+    min: WORLD_DESIGN_RANGES.endOuterIslands.min,
+    max: WORLD_DESIGN_RANGES.endOuterIslands.max,
+    step: 0.01,
+    low: 'Less land',
+    high: 'More land',
+  },
+  {
+    id: 'end_outer_biomes',
+    type: 'dimension_biomes',
+    facts: 'end',
+    optional: "Where Minecraft's End lays them",
+    group: 'end',
+    label: 'The outer biomes',
+    more: false,
+    lands: EVERY_LAND,
+    when: END_OWN,
+    path: ['end', 'outer_biomes'],
+    where: "world_preset/<id>: the_end's biome source outside the middle island",
+  },
 ];
 
 /** The control with `id`. */
@@ -730,6 +1014,10 @@ const PARENT_DEFAULTS: Readonly<Record<string, JsonObject>> = {
   minecraft: { family: 'normal' },
   caves: { roof: true, lakes: 'water' },
   surface: { rock: 'minecraft:stone' },
+  nether: { kind: 'msm' },
+  'nether/biomes': { layout: 'mix', list: [] },
+  end: { kind: 'own' },
+  'end/outer_biomes': { layout: 'mix', list: [] },
 };
 
 /** Parents that may be left out when nothing is in them. */
@@ -788,6 +1076,33 @@ export function shows(control: DesignerControl, land: DesignLand): boolean {
   return control.lands.includes(land);
 }
 
+/**
+ * Whether a control shows on a design: on its kind of land, and for the Nether's and the End's
+ * controls while the Nether or the End is of the kind they shape.
+ */
+export function showsOn(control: DesignerControl, land: DesignLand, data: unknown): boolean {
+  if (!shows(control, land)) return false;
+  if (control.when === undefined) return true;
+  const kind = valueAt(data, control.when.path);
+  return control.when.is.includes(typeof kind === 'string' ? kind : 'minecraft');
+}
+
+/** The dimension a control shapes (its group's). */
+export function dimensionOf(control: DesignerControl): DesignDimension {
+  return GROUPS.find((group) => group.id === control.group)?.dimension ?? 'overworld';
+}
+
+/** What the Nether of a design is (`minecraft` when absent). */
+export function netherKind(data: unknown): 'minecraft' | 'minecraft_biomes' | 'msm' {
+  const kind = valueAt(data, ['nether', 'kind']);
+  return kind === 'minecraft_biomes' || kind === 'msm' ? kind : 'minecraft';
+}
+
+/** What the End of a design is (`minecraft` when absent). */
+export function endKind(data: unknown): 'minecraft' | 'own' {
+  return valueAt(data, ['end', 'kind']) === 'own' ? 'own' : 'minecraft';
+}
+
 /** The controls a kind of land shows: the plain ones, or with `more` those of More options. */
 export function controlsFor(land: DesignLand, options: { more?: boolean } = {}): DesignerControl[] {
   return CONTROLS.filter(
@@ -797,13 +1112,19 @@ export function controlsFor(land: DesignLand, options: { more?: boolean } = {}):
 
 /**
  * The plain controls of MCSuperMods land that `land` hides, by label once each (ADR 0139 L9: the
- * screen says why; `words.ts` `HIDDEN_WHY`).
+ * screen says why; `words.ts` `HIDDEN_WHY`). Only the overworld's: the Nether and the End are the
+ * same on every land.
  */
 export function hiddenFor(land: DesignLand): string[] {
   if (land === 'msm') return [];
-  const shown = new Set(controlsFor(land).map((control) => control.label));
+  const ofOverworld = (control: DesignerControl): boolean => dimensionOf(control) === 'overworld';
+  const shown = new Set(
+    controlsFor(land)
+      .filter(ofOverworld)
+      .map((control) => control.label),
+  );
   const out: string[] = [];
-  for (const control of controlsFor('msm')) {
+  for (const control of controlsFor('msm').filter(ofOverworld)) {
     if (shown.has(control.label) || out.includes(control.label)) continue;
     out.push(control.label);
   }
@@ -815,16 +1136,63 @@ export function rangeOf(control: SliderControl, land: DesignLand): { min: number
   return control.rangeFor?.[land] ?? { min: control.min, max: control.max };
 }
 
-/** Rounds a slider's value to its step (and to 6 decimals, so 0.1 + 0.2 reads 0.3). */
+/**
+ * Rounds a slider's value to its step (and to 6 decimals, so 0.1 + 0.2 reads 0.3); above
+ * `coarseAbove.from` to that coarser step.
+ */
 export function snap(control: SliderControl, value: number, land: DesignLand): number {
   const { min, max } = rangeOf(control, land);
-  const stepped = Math.round((value - min) / control.step) * control.step + min;
+  const coarse = control.coarseAbove;
+  const stepped =
+    coarse !== undefined && value > coarse.from
+      ? Math.round((value - coarse.from) / coarse.step) * coarse.step + coarse.from
+      : Math.round((value - min) / control.step) * control.step + min;
   return Math.round(Math.min(max, Math.max(min, stepped)) * 1e6) / 1e6;
+}
+
+/** The biomes block a Nether of its own starts with (the format's starting mix). */
+function startingNetherBiomes(): Json {
+  return structuredClone(WORLD_DESIGN_MSM_NETHER.biomes) as unknown as Json;
+}
+
+/**
+ * `data` with What the Nether is set to `kind` (`undefined`: Minecraft's, the field left out, so
+ * the design lowers to the bytes it had before part 2). MCSuperMods Nether starts from
+ * `WORLD_DESIGN_MSM_NETHER`; Minecraft's Nether with my own biomes from its biomes. The biomes
+ * already chosen are kept; every field the new kind does not read is dropped.
+ */
+export function withNetherKind(data: Json, kind: Json | undefined): Json {
+  if (kind !== 'msm' && kind !== 'minecraft_biomes')
+    return withValueAt(data, ['nether'], undefined);
+  if (netherKind(data) === kind) return data;
+  const biomes = valueAt(data, ['nether', 'biomes']) ?? startingNetherBiomes();
+  const next: JsonObject =
+    kind === 'msm'
+      ? (structuredClone(WORLD_DESIGN_MSM_NETHER) as unknown as JsonObject)
+      : { kind: 'minecraft_biomes' };
+  next.biomes = structuredClone(biomes);
+  return withValueAt(data, ['nether'], next);
+}
+
+/**
+ * `data` with What the End is set to `kind` (`undefined`: Minecraft's, the field left out); An
+ * End of my own starts from `WORLD_DESIGN_OWN_END`.
+ */
+export function withEndKind(data: Json, kind: Json | undefined): Json {
+  if (kind !== 'own') return withValueAt(data, ['end'], undefined);
+  if (endKind(data) === 'own') return data;
+  return withValueAt(data, ['end'], structuredClone(WORLD_DESIGN_OWN_END) as unknown as Json);
 }
 
 /** A control's value: the field it writes (the highest block for `top_y`). */
 export function readControl(data: unknown, control: DesignerControl): Json | undefined {
   if (control.id === 'continents_on') return valueAt(data, control.path) !== undefined;
+  // Minecraft's Nether or End written out reads as left out (the first step).
+  if (control.id === 'nether_kind') {
+    const kind = netherKind(data);
+    return kind === 'minecraft' ? undefined : kind;
+  }
+  if (control.id === 'end_kind') return endKind(data) === 'own' ? 'own' : undefined;
   if (control.id === 'top_y') {
     const min = valueAt(data, ['height', 'min_y']);
     const height = valueAt(data, ['height', 'height']);
@@ -840,6 +1208,8 @@ export function readControl(data: unknown, control: DesignerControl): Json | und
  * lowest; the lowest keeps the highest where it was.
  */
 export function writeControl(data: Json, control: DesignerControl, value: Json | undefined): Json {
+  if (control.id === 'nether_kind') return withNetherKind(data, value);
+  if (control.id === 'end_kind') return withEndKind(data, value);
   if (control.id === 'continents_on') {
     if (value === true) {
       if (valueAt(data, control.path) !== undefined) return data;
@@ -874,7 +1244,15 @@ export function writeControl(data: Json, control: DesignerControl, value: Json |
  * file, where the validator would say the land does not honour it).
  */
 export function keptPaths(land: DesignLand): string[][] {
-  const out: string[][] = [['display_name'], ['land'], ['biomes', 'layout'], ['biomes', 'list']];
+  // The Nether and the End are kept whatever the overworld's land is (ADR 0139 D16, D17).
+  const out: string[][] = [
+    ['display_name'],
+    ['land'],
+    ['biomes', 'layout'],
+    ['biomes', 'list'],
+    ['nether'],
+    ['end'],
+  ];
   for (const control of CONTROLS) {
     if (!shows(control, land)) continue;
     if (control.id === 'top_y' || control.id === 'min_y') out.push(['height']);

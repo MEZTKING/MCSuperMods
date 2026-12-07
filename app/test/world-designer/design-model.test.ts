@@ -7,6 +7,7 @@ import {
   controlsFor,
   type DesignerControl,
   type DesignLand,
+  dimensionOf,
   GROUPS,
   hiddenFor,
   LANDS,
@@ -70,8 +71,16 @@ function sampleValue(control: DesignerControl, land: DesignLand): Json {
       ];
     case 'noises':
       return { land: { first_octave: -8, amplitudes: [1, 1] } };
+    case 'dimension_biomes':
+      return control.facts === 'nether'
+        ? { layout: 'fixed', list: [{ biome: 'minecraft:basalt_deltas', share: 100 }] }
+        : { layout: 'mix', list: [{ biome: 'minecraft:end_barrens', share: 100 }] };
   }
 }
+
+/** The controls of the overworld (the Nether's and the End's show on every land). */
+const overworld = (controls: readonly DesignerControl[]): DesignerControl[] =>
+  controls.filter((control) => dimensionOf(control) === 'overworld');
 
 describe('World designer model (B926)', () => {
   it('has unique control ids in known groups', () => {
@@ -117,7 +126,7 @@ describe('World designer model (B926)', () => {
 
   it("Minecraft's land shows exactly the family, sea level, fewer caves, biome size, warmer or colder, wetter or drier and the mix", () => {
     expect(
-      controlsFor('minecraft')
+      overworld(controlsFor('minecraft'))
         .map((control) => control.id)
         .sort(),
     ).toEqual(
@@ -168,12 +177,15 @@ describe('World designer model (B926)', () => {
 
   it('Caves only and Empty show only their own controls', () => {
     expect(
-      controlsFor('caves')
+      overworld(controlsFor('caves'))
         .map((control) => control.id)
         .sort(),
     ).toEqual(['biome_one', 'caves_glow', 'caves_lakes', 'caves_roof', 'rock'].sort());
-    expect(controlsFor('empty').map((control) => control.id)).toEqual(['biome_one']);
-    for (const control of [...controlsFor('caves'), ...controlsFor('empty')]) {
+    expect(overworld(controlsFor('empty')).map((control) => control.id)).toEqual(['biome_one']);
+    for (const control of [
+      ...overworld(controlsFor('caves')),
+      ...overworld(controlsFor('empty')),
+    ]) {
       expect(control.lands.includes('msm') && control.lands.includes('minecraft')).toBe(false);
     }
   });

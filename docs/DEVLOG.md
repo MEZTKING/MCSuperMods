@@ -16717,3 +16717,40 @@ Next: none.
 
 **Next**
 - B1035: the ground picker can pass `carve: view.carvedCaves !== false`; search words for the switch. B1043: the AI prompt's lines on carved caves, `showcase.md`, a golden query. The orchestrator: the Side cut's time with carving against D27.
+
+## 2026-12-07 — executor — B1035 the designer: the Nether and the End, the map's dimension
+
+**What**
+- The World designer's map has **Overworld**, **The Nether** and **The End** above its tabs; choosing one opens that dimension's group in the control column (the dimension is screen state, not saved).
+- The Nether group: **What the Nether is** (Minecraft's Nether; Minecraft's Nether, my own biomes; MCSuperMods Nether). For the MCSuperMods Nether: **How open**, **The lava sea**, **The roof**, **The rock**, **How big are the biomes**, from `WORLD_DESIGN_RANGES`, starting from a copy of `WORLD_DESIGN_MSM_NETHER`. A switch drops the other kind's fields. **Which Nether biomes and how much of each** shows for both own kinds.
+- The End group: **What the End is** (Minecraft's End, or **An End of my own** from `WORLD_DESIGN_OWN_END`), **How much outer island land**, **The outer biomes** (or "Where Minecraft's End lays them"), and a sentence that the middle island and the dragon fight stay Minecraft's.
+- Every new control has **Where it goes**, and its rarer settings sit under **More options**. `mountain_top` and `jagged` now take their range from `WORLD_DESIGN_RANGES`, with `jagged` stepping 0.1 above 3.
+- The map's requests and host keys are per dimension (`map-requests.ts`, `design-files.ts` `planLandOf`, `terrain/hosts.ts` `designHostKey`, `ownDesignDimensions`, `isWorldDesignKind`).
+  - The preview panel's map offers the design's three dimensions under **Dimension**.
+  - Try it's My world generation lists the design's own Nether and End (`groundSources`). GroundPicker passes `carve: view.carvedCaves !== false`.
+  - **Walk in it** walks in the dimension shown, and is off on Minecraft's Nether or End.
+  - Compare with vanilla on the Nether compares with Minecraft's Nether.
+- Notes under the map:
+  - the End is about right (WL16);
+  - on 26.4 an own End's outer biomes are about 80 % like vanilla's (L17);
+  - where the Minecraft folder is needed.
+- The MCSuperMods Nether draws without the folder. An End of my own and Minecraft's Nether with own biomes show the set-up banner without it (L16). The stand-ins are unchanged.
+- Search words for every new control, the tabs and **Carved caves**, in `words.ts` and the plugin's `search.ts`.
+- Presets are unchanged and keep the design's Nether and End.
+
+**Decisions**
+- `hostsFor` and `WorldMap` never took the design branch, because `folderOfKind('msm:world_design')` keeps the full id. Both now use `isWorldDesignKind`; this touched `terrain/WorldMap.tsx`.
+- L17 is shown when the target's terrain preview lists `biome_layout` as approximate (no closer fact exists).
+- Drags on a Nether or End built on Minecraft's land redraw the biomes only.
+- Measured in the built app under SwiftShader:
+  - MCSuperMods Nether drags (How open, The lava sea, The roof): coarse median 23 to 25 ms over 32 pictures, no banner (D14: 250 ms).
+  - First paint went from 5,723,266 to 5,723,605 bytes (+339).
+
+**Next**
+- B1043:
+  - `docs/guide/world-designer.md`: the Nether and End groups and the dimension tabs; drop the stale "The Nether and the End are Minecraft's" (the list and the limits table);
+  - golden queries;
+  - the AI prompt;
+  - the LIVE-VIEW-AUDIT line.
+- B1039: `DesignerMap` takes a dimension; a design's preview hosts are now up to three.
+- A target fact for L17 in place of the `biome_layout` proxy.

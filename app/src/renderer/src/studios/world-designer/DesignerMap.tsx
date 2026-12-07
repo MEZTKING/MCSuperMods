@@ -18,6 +18,12 @@
  *   names because the Minecraft folder is not set up (`terrain/stand-ins.ts`, B937).
  * - Seed, place and zoom are the project's view (`terrain/view-store.ts`), shared with the
  *   preview panel and Try it; a design's `more.preview_seed` replaces the seed when set.
+ * - **Overworld, The Nether, The End** (ADR 0139 D18; B1035) above the tabs: the map draws that
+ *   dimension of the World Type (the screen opens its group in the control column), redrawing
+ *   as its controls are dragged as on the overworld; Compare with vanilla puts vanilla's
+ *   Nether or End beside it, and **Walk in it** walks in it when it is the design's own (Try it
+ *   lists only those). The MCSuperMods Nether draws without the Minecraft folder; Minecraft's
+ *   Nether (with or without own biomes) and the End need it, and the set-up banner says so.
  */
 
 import type { Element, Json, Project, Target } from '@msm/plugin-api';
@@ -47,7 +53,13 @@ import {
   TerrainNotes,
 } from '../../terrain/controls';
 import { factsOf, type ReadVanillaWorldgen, type TerrainFilesState } from '../../terrain/files';
-import { designHostKey } from '../../terrain/hosts';
+import {
+  DESIGN_DIMENSIONS,
+  DESIGN_STEMS,
+  type DesignDimension,
+  designHostKey,
+  ownDesignDimensions,
+} from '../../terrain/hosts';
 import SideCut from '../../terrain/SideCut';
 import { STAND_IN_NOTE } from '../../terrain/stand-in-note';
 import { type TerrainView, useTerrainView } from '../../terrain/view-store';
@@ -68,7 +80,7 @@ import {
   type PreparedDesign,
   prepareDesign,
 } from './design-files';
-import { landOf, valueAt } from './design-model';
+import { DIMENSION_LABELS, endKind, landOf, netherKind, valueAt } from './design-model';
 import {
   type DesignerClock,
   type DesignerLayer,
@@ -80,7 +92,13 @@ import {
   keepLayers,
 } from './map-requests';
 import { mapLayerOf, paintDesigner } from './paint';
-import { BUTTON_WORDS, DESIGNER_NOTES, MINECRAFT_DRAG_NOTE } from './words';
+import {
+  BUTTON_WORDS,
+  DESIGNER_NOTES,
+  DIMENSION_NOTES,
+  DIMENSION_WORDS,
+  MINECRAFT_DRAG_NOTE,
+} from './words';
 
 /** What the screen calls on the map. */
 export interface DesignerMapApi {
@@ -111,6 +129,10 @@ export interface DesignerMapProps {
   readonly held: boolean;
   readonly apiRef: RefObject<DesignerMapApi | null>;
   readonly hooks?: DesignerMapHooks;
+  /** The dimension of the World Type shown (the overworld when left out). */
+  readonly dimension?: DesignDimension;
+  /** The map's Overworld, The Nether and The End (the screen opens that dimension's group). */
+  readonly onDimension?: (dimension: DesignDimension) => void;
 }
 
 const MODE_LABELS: Readonly<Record<DesignerMode, string>> = {
@@ -126,6 +148,39 @@ function designerMode(mode: TerrainView['mode'] | undefined): DesignerMode {
   return mode === 'height' || mode === 'side_cut' ? mode : 'biomes';
 }
 
+/**
+ * The dimension JSON Compare with vanilla reads: the shown one, but for the Nether vanilla's
+ * Nether land by id, so a Nether of its own is compared with vanilla's Nether (not its overworld).
+ */
+export function compareDimensionOf(
+  dimension: DesignDimension,
+  json: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (dimension !== 'nether') return json;
+  return { generator: { type: 'minecraft:noise', settings: 'minecraft:nether' } };
+}
+
+/**
+ * The notes the designer adds for the dimension shown (ADR 0139 D18, L11, L12, L16, L17): what
+ * Minecraft's own Nether or End is, the Nether's biomes, the End's middle and, on a version
+ * whose biome layout is about right, the End's outer biomes.
+ */
+export function dimensionNotes(
+  dimension: DesignDimension,
+  data: unknown,
+  approximate: readonly string[],
+): string[] {
+  if (dimension === 'nether') {
+    if (netherKind(data) === 'minecraft') return [DIMENSION_NOTES.minecraft.nether];
+    return [];
+  }
+  if (dimension === 'end') {
+    if (endKind(data) === 'minecraft') return [DIMENSION_NOTES.minecraft.end];
+    return approximate.includes('biome_layout') ? [DIMENSION_NOTES.endOuterAboutRight] : [];
+  }
+  return [];
+}
+
 /** The median of a list of numbers, or `null`. */
 export function median(values: readonly number[]): number | null {
   if (values.length === 0) return null;
@@ -139,6 +194,7 @@ export function median(values: readonly number[]): number | null {
 /** The design's map; see the module comment. */
 export default function DesignerMap(props: DesignerMapProps) {
   const { project, element, target, hooks } = props;
+  const dimension = props.dimension ?? 'overworld';
   const root = useUiStore((state) => state.snapshot?.root ?? null);
   const vanillaReady = useUiStore((state) => state.minecraft.status?.cache != null);
   const viewKey = viewKeyOf(root, project);
@@ -201,7 +257,7 @@ export default function DesignerMap(props: DesignerMapProps) {
         {
           client,
           ...(hooks?.clock === undefined ? {} : { clock: hooks.clock }),
-          async prepare(data) {
+          async prepare(data, shown) {
             const now = latest.current;
             // The values being drawn name their own seed (More options), else the project view's.
             const own = valueAt(data, ['more', 'preview_seed']);
@@ -216,6 +272,7 @@ export default function DesignerMap(props: DesignerMapProps) {
               target: now.target,
               vanilla: answer,
               seed: drawSeed,
+              dimension: shown,
             });
             setPrepared(made);
             return made;
@@ -242,6 +299,7 @@ export default function DesignerMap(props: DesignerMapProps) {
           z: stored?.z ?? 0,
           zoom: stored?.zoom ?? 4,
           mode,
+          dimension,
         },
       ),
   );
@@ -277,8 +335,16 @@ export default function DesignerMap(props: DesignerMapProps) {
   const viewZ = stored?.z ?? 0;
   const zoom = stored?.zoom ?? 4;
   useEffect(() => {
-    driver.setView({ x: viewX, z: viewZ, zoom, mode });
-  }, [driver, viewX, viewZ, zoom, mode]);
+    driver.setView({ x: viewX, z: viewZ, zoom, mode, dimension });
+  }, [driver, viewX, viewZ, zoom, mode, dimension]);
+  // Another dimension: its own picture, never the last one's under its name.
+  const shownDimension = useRef(dimension);
+  useEffect(() => {
+    if (shownDimension.current === dimension) return;
+    shownDimension.current = dimension;
+    setRaw([]);
+    setWorld(null);
+  }, [dimension]);
   const drawnWith = useRef<string | null>(null);
   const vanillaKey = vanilla?.key ?? null;
   useEffect(() => {
@@ -360,35 +426,68 @@ export default function DesignerMap(props: DesignerMapProps) {
           },
     [vanilla, target],
   );
-  const dimension = useMemo(
-    () => (prepared === null ? null : designDimension(prepared.files, element.id)),
-    [prepared, element.id],
+  const compareDimension = useMemo(
+    () =>
+      prepared === null
+        ? null
+        : compareDimensionOf(dimension, designDimension(prepared.files, element.id, dimension)),
+    [prepared, element.id, dimension],
   );
 
   const land = landOf(element.data);
   const facts = factsOf(target);
-  const standInsUsed = !banner && (prepared?.standIns.length ?? 0) > 0;
+  const overworld = dimension === 'overworld';
+  // The stand-ins are for the overworld's land files (B937); the Nether and End name none.
+  const standInsUsed = overworld && !banner && (prepared?.standIns.length ?? 0) > 0;
+  const vanillaLand = !overworld && prepared?.land === 'minecraft';
   const notes = [
     ...notesFor({
       facts,
       summary,
-      end: false,
-      climate: true,
+      end: dimension === 'end',
+      climate: dimension !== 'end',
       mode,
       heightStep: mode === 'height' ? fullHeightStep(zoom) : null,
       problems: [],
       litCondition: false,
     }),
-    ...(land === 'minecraft' ? [MINECRAFT_DRAG_NOTE] : []),
+    ...(overworld && land === 'minecraft' ? [MINECRAFT_DRAG_NOTE] : []),
+    ...(vanillaLand ? [DIMENSION_NOTES.drag] : []),
+    ...dimensionNotes(dimension, element.data, facts.approximate),
     // Drawn with MCSuperMods' stand-ins for Minecraft's own files (B937).
     ...(standInsUsed ? [STAND_IN_NOTE] : []),
     ...DESIGNER_NOTES,
   ];
+  // Walk in it: the overworld, or a Nether or End of the design's own (Try it lists only those).
+  const walkable = overworld || ownDesignDimensions(element.data).includes(dimension);
   const dragMedian = median(coarse.drags);
 
   if (target.worldgen.designer === undefined) return null;
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="designer-map">
+      <div
+        role="tablist"
+        aria-label="Dimension"
+        className="flex flex-wrap gap-1"
+        data-testid="designer-dimensions"
+      >
+        {DESIGN_DIMENSIONS.map((entry) => (
+          <button
+            key={entry}
+            type="button"
+            role="tab"
+            aria-selected={entry === dimension}
+            data-testid={`designer-dimension-${entry}`}
+            title={DIMENSION_WORDS[entry].words.join(', ')}
+            className={`rounded border px-2 py-0.5 font-medium text-sm ${
+              entry === dimension ? 'border-accent text-text' : 'border-border text-muted'
+            }`}
+            onClick={() => props.onDimension?.(entry)}
+          >
+            {DIMENSION_LABELS[entry]}
+          </button>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <div role="tablist" aria-label="Map" className="flex flex-wrap gap-1">
           {MODES.map((entry) => (
@@ -430,12 +529,21 @@ export default function DesignerMap(props: DesignerMapProps) {
             <Button
               data-testid="designer-walk-in"
               title={BUTTON_WORDS.walk_in?.words.join(', ')}
-              onClick={() => walkIn(root, project, designHostKey(element.id))}
+              disabled={!walkable}
+              onClick={() =>
+                walkIn(root, project, designHostKey(element.id, DESIGN_STEMS[dimension]))
+              }
             >
               {BUTTON_WORDS.walk_in?.label ?? 'Walk in it'}
             </Button>
-            <span className="text-muted text-xs">
-              Opens Try it on this world type, at this seed and place (as saved).
+            <span className="text-muted text-xs" data-testid="designer-walk-in-line">
+              {walkable
+                ? `Opens Try it on ${
+                    overworld
+                      ? 'this world type'
+                      : `${DIMENSION_LABELS[dimension]} of this world type`
+                  }, at this seed and place (as saved).`
+                : DIMENSION_NOTES.walkOwnOnly[dimension === 'end' ? 'end' : 'nether']}
             </span>
           </div>
           {banner ? (
@@ -463,7 +571,11 @@ export default function DesignerMap(props: DesignerMapProps) {
                   height={MAP_PIXELS}
                   tabIndex={0}
                   role="img"
-                  aria-label={`${MODE_LABELS[mode]} map of this world type around X ${stored.x}, Z ${stored.z}, ${stored.zoom} blocks a pixel. Drag or use the arrow keys to move, + and - to zoom.`}
+                  aria-label={`${MODE_LABELS[mode]} map of ${
+                    overworld
+                      ? 'this world type'
+                      : `${DIMENSION_LABELS[dimension]} of this world type`
+                  } around X ${stored.x}, Z ${stored.z}, ${stored.zoom} blocks a pixel. Drag or use the arrow keys to move, + and - to zoom.`}
                   className="block size-full cursor-grab touch-none [image-rendering:pixelated] focus-visible:outline focus-visible:outline-accent"
                   onKeyDown={mapKeyHandler(stored, setView)}
                   onPointerDown={(event: PointerEvent<HTMLCanvasElement>) => {
@@ -529,8 +641,8 @@ export default function DesignerMap(props: DesignerMapProps) {
                 <CompareView
                   client={compareClient}
                   state={compareState}
-                  dimension={dimension}
-                  end={false}
+                  dimension={compareDimension}
+                  end={dimension === 'end'}
                   mode={mode === 'height' ? 'height' : 'biomes'}
                   view={{ ...stored, seed: seed ?? stored.seed }}
                   colours={colours}
@@ -548,13 +660,14 @@ export default function DesignerMap(props: DesignerMapProps) {
         data-drawing={drawing ? 'yes' : 'no'}
         data-banner={banner ? 'yes' : 'no'}
         data-stand-ins={standInsUsed ? 'yes' : 'no'}
+        data-dimension={dimension}
         data-phase={lastPhase}
         data-coarse-ms={coarse.last ?? ''}
         data-coarse-drag-median={dragMedian === null ? '' : Math.round(dragMedian)}
         data-coarse-drags={coarse.drags.length}
         data-layers={raw.map((layer) => `${layer.kind}:${layer.region.step}`).join(',')}
       >
-        {`${MODE_LABELS[mode]}; ${drawing ? 'drawing' : 'drawn'}`}
+        {`${DIMENSION_LABELS[dimension]}, ${MODE_LABELS[mode]}; ${drawing ? 'drawing' : 'drawn'}`}
       </output>
     </div>
   );

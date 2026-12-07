@@ -10,6 +10,10 @@
  * - **Dragging**: a held control changes a draft only, handed to the map at most every 100 ms;
  *   on release the draft is saved as one undo step (the changed top-level fields, coalesced).
  *   Any other change (a step, a switch, a preset) is saved at once.
+ * - **Overworld, The Nether, The End** (ADR 0139 D18; B1035): the map's choice of dimension
+ *   opens that dimension's groups in the control column (the overworld's eight, **The Nether**
+ *   or **The End**); the Nether's and the End's controls show by what each is, and on a version
+ *   without a Nether or End of a design's own the group says so in one sentence.
  * - **Hand off** (B925) sits under the controls; the entry points (B927) live elsewhere.
  * - A target without `worldgen.designer` has no World designer and says so.
  */
@@ -25,20 +29,35 @@ import DesignerMap, { type DesignerMapApi, type DesignerMapHooks } from './Desig
 import {
   CONTROLS,
   changedKeys,
+  type DesignDimension,
   type DesignerControl,
+  type DesignerGroup,
   type DesignLand,
-  GROUPS,
+  endKind,
+  groupsOf,
   hiddenFor,
   LAND_LABELS,
   LANDS,
   landOf,
-  shows,
+  netherKind,
+  showsOn,
   withLand,
 } from './design-model';
 import { HandOff } from './HandOff';
 import type { DesignerPhase } from './map-requests';
 import { applyPreset, PRESET_OF_LAND, PRESETS, presetById, presetOf } from './presets';
-import { BUTTON_WORDS, CONTROL_WORDS, HIDDEN_WHY, LAND_WORDS, PRESET_WORDS } from './words';
+import {
+  BUTTON_WORDS,
+  CONTROL_WORDS,
+  END_MIDDLE_LINE,
+  END_WORDS,
+  HIDDEN_WHY,
+  LAND_WORDS,
+  NETHER_BIOMES_LINE,
+  NETHER_WORDS,
+  NO_DIMENSION_LINE,
+  PRESET_WORDS,
+} from './words';
 
 /** The coalesce key of the designer's saves (`studios.tsx` lists it). */
 export const DESIGNER_COALESCE = 'world-designer';
@@ -48,14 +67,42 @@ function pointerOf(key: string): string {
   return `/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
 }
 
-/** The controls a search finds on a kind of land (plain and More options alike). */
-export function controlsMatching(query: string, land: DesignLand): DesignerControl[] {
+/**
+ * The controls a search finds on a design (plain and More options alike, of every dimension):
+ * those its kind of land, its Nether and its End show.
+ */
+export function controlsMatching(
+  query: string,
+  land: DesignLand,
+  data?: unknown,
+): DesignerControl[] {
   if (query.trim() === '') return [];
   return CONTROLS.filter(
     (control) =>
-      shows(control, land) &&
+      showsOn(control, land, data) &&
       matchesLocally(query, [control.label, ...(CONTROL_WORDS[control.id] ?? [])]),
   );
+}
+
+/**
+ * The lines a Nether or End group starts with (ADR 0139 D16 to D18, L11, L12, L16): what the
+ * choice is and whether its map needs the Minecraft folder, the Nether's biomes, the End's middle.
+ */
+function dimensionLines(group: DesignerGroup, data: unknown): readonly [string, string][] {
+  if (group.id === 'nether') {
+    const kind = netherKind(data);
+    return [
+      ['kind', NETHER_WORDS[kind]],
+      ...(kind === 'minecraft' ? [] : [['biomes', NETHER_BIOMES_LINE] as [string, string]]),
+    ];
+  }
+  if (group.id === 'end') {
+    return [
+      ['kind', END_WORDS[endKind(data)]],
+      ['middle', END_MIDDLE_LINE],
+    ];
+  }
+  return [];
 }
 
 /** Props of {@link WorldDesigner}: a Studio's, plus the map's test hooks. */
@@ -126,9 +173,10 @@ export default function WorldDesigner(props: WorldDesignerProps) {
   );
 
   const [query, setQuery] = useState('');
+  const [dimension, setDimension] = useState<DesignDimension>('overworld');
   const land = landOf(draft);
   const current = presetOf(draft);
-  const found = useMemo(() => controlsMatching(query, land), [query, land]);
+  const found = useMemo(() => controlsMatching(query, land, draft), [query, land, draft]);
   const hidden = land === 'msm' ? [] : hiddenFor(land);
   const name =
     typeof draft === 'object' && draft !== null && !Array.isArray(draft)
@@ -257,14 +305,24 @@ export default function WorldDesigner(props: WorldDesignerProps) {
               )}
             </section>
           ) : (
-            GROUPS.map((group) => {
-              const plain = CONTROLS.filter(
-                (control) => control.group === group.id && !control.more && shows(control, land),
-              );
-              const more = CONTROLS.filter(
-                (control) => control.group === group.id && control.more && shows(control, land),
-              );
-              if (plain.length === 0 && more.length === 0) return null;
+            groupsOf(dimension).map((group) => {
+              // A version without a Nether or End of a design's own: one sentence, no control.
+              const offered =
+                group.dimension === 'overworld' ||
+                target.worldgen.designer?.[group.dimension] !== undefined;
+              const plain = offered
+                ? CONTROLS.filter(
+                    (control) =>
+                      control.group === group.id && !control.more && showsOn(control, land, draft),
+                  )
+                : [];
+              const more = offered
+                ? CONTROLS.filter(
+                    (control) =>
+                      control.group === group.id && control.more && showsOn(control, land, draft),
+                  )
+                : [];
+              if (offered && plain.length === 0 && more.length === 0) return null;
               return (
                 <section
                   key={group.id}
@@ -274,6 +332,21 @@ export default function WorldDesigner(props: WorldDesignerProps) {
                 >
                   <h3 className="font-medium text-sm">{group.title}</h3>
                   <p className="text-muted text-xs">{group.why}</p>
+                  {!offered ? (
+                    <p className="text-sm" data-testid={`designer-${group.id}-none`}>
+                      {NO_DIMENSION_LINE[group.dimension]}
+                    </p>
+                  ) : (
+                    dimensionLines(group, draft).map(([key, line]) => (
+                      <p
+                        key={key}
+                        className="text-muted text-xs"
+                        data-testid={`designer-${group.id}-${key}-line`}
+                      >
+                        {line}
+                      </p>
+                    ))
+                  )}
                   {plain.map((control) => (
                     <DesignerControlView key={control.id} control={control} {...controlProps} />
                   ))}
@@ -297,6 +370,8 @@ export default function WorldDesigner(props: WorldDesignerProps) {
           target={target}
           held={held}
           apiRef={mapRef}
+          dimension={dimension}
+          onDimension={setDimension}
           {...(props.mapHooks === undefined ? {} : { hooks: props.mapHooks })}
         />
       </div>

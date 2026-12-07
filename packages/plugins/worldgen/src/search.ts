@@ -91,6 +91,46 @@ export const DESIGNER_CONTROL_WORDS: Readonly<Record<string, readonly string[]>>
   legacy_random_source: ['legacy random', 'old random', 'random source'],
   preview_seed: ['preview seed', 'seed', 'map seed'],
   noises: ['noise', 'octaves', 'amplitudes', 'noise shape'],
+  // The Nether and the End (ADR 0139 D16, D17; B1035).
+  nether_kind: [
+    'design the nether',
+    'my own nether',
+    'what the nether is',
+    'mcsupermods nether',
+    'custom nether',
+    'nether world type',
+  ],
+  nether_open: ['how open', 'open nether', 'nether caverns', 'more open nether', 'solid nether'],
+  nether_lava_sea: ['lava sea', 'lava ocean', 'lava level', 'nether sea level'],
+  nether_roof: ['nether roof', 'bedrock roof', 'nether ceiling', 'nether height', 'taller nether'],
+  nether_rock: ['nether rock', 'netherrack', 'blackstone nether', 'basalt nether'],
+  nether_biome_size: ['nether biome size', 'bigger nether biomes', 'smaller nether biomes'],
+  nether_biomes: [
+    'nether biomes',
+    'nether biome mix',
+    'crimson forest',
+    'warped forest',
+    'soul sand valley',
+    'basalt deltas',
+    'nether wastes',
+    'one nether biome',
+  ],
+  end_kind: ['design the end', 'my own end', 'what the end is', 'custom end', 'end world type'],
+  end_outer_islands: [
+    'outer islands',
+    'outer end islands',
+    'more end islands',
+    'fewer end islands',
+    'end island land',
+  ],
+  end_outer_biomes: [
+    'outer end biomes',
+    'end biomes',
+    'end highlands',
+    'end midlands',
+    'end barrens',
+    'small end islands',
+  ],
 };
 
 /**
@@ -181,6 +221,28 @@ export const DESIGNER_GROUPS: readonly {
     sentence:
       "The rarer settings of the whole world type: the noises, the random source, the map's seed.",
     controls: ['noises', 'legacy_random_source', 'preview_seed'],
+  },
+  {
+    id: 'nether',
+    title: 'The Nether',
+    sentence:
+      "The world type's Nether: Minecraft's, Minecraft's with my own biomes, or MCSuperMods Nether with its openness, lava sea, roof, rock and biomes.",
+    controls: [
+      'nether_kind',
+      'nether_open',
+      'nether_lava_sea',
+      'nether_roof',
+      'nether_rock',
+      'nether_biome_size',
+      'nether_biomes',
+    ],
+  },
+  {
+    id: 'end',
+    title: 'The End',
+    sentence:
+      "The world type's End: Minecraft's, or an End of my own with more or less outer island land and its outer biomes.",
+    controls: ['end_kind', 'end_outer_islands', 'end_outer_biomes'],
   },
 ];
 
@@ -286,6 +348,12 @@ export const DESIGNER_QUESTIONS: readonly {
     id: 'world-height',
     title: 'Taller or deeper world',
     sentence: 'The lowest and the highest block of the world.',
+  },
+  {
+    id: 'carved-caves',
+    title: 'Carved caves on the map',
+    sentence:
+      "Caves and ravines carved into the land, drawn about right on the map's Side cut and in Try it; the Carved caves switch turns them off.",
   },
 ];
 

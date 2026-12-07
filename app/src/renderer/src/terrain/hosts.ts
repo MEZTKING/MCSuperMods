@@ -3,9 +3,9 @@
  *
  * - A **dimension** is a world by itself; a **world preset** gives one choice per dimension it
  *   names (the picker reads "Dimension" then).
- * - A **world design** (`msm:world_design`, ADR 0139 D12; B926) is drawn as the overworld of the
- *   World Type it lowers to (the world preset with the design's own id); its Nether and End are
- *   vanilla's, so they are not offered.
+ * - A **world design** (`msm:world_design`, ADR 0139 D12, D18; B926, B1035) is drawn as the
+ *   World Type it lowers to (the world preset with the design's own id): its overworld first,
+ *   then its Nether and its End (Minecraft's by id unless the design makes its own).
  * - Every other kind the map draws (noise settings, a biome, a parameter list, a flat preset, a
  *   surface rule or condition) is shown inside a world that uses it: each project dimension, and
  *   each dimension of a project world preset, whose files lead to the element's id (a reference
@@ -108,12 +108,53 @@ const PLAINS = 'minecraft:plains';
 /** The kind folder of `msm:world_design` (`files.ts` lowers it with the worldgen kinds). */
 export const WORLD_DESIGN_FOLDER = 'world_design';
 
-/** The dimension a world design draws: the overworld of its World Type. */
-export const DESIGN_DIMENSION = 'minecraft:overworld';
+/** The world design's kind id (ADR 0139 D1). */
+const WORLD_DESIGN_KIND_ID = 'msm:world_design';
 
-/** The map's key of a world design's World Type (`preset:<id>:minecraft:overworld`). */
-export function designHostKey(id: string): string {
-  return `preset:${withNamespace(id)}:${DESIGN_DIMENSION}`;
+/**
+ * Whether a kind is the world design: by its id (`msm:world_design`, the element's own kind) or
+ * its folder (B1035: the kind id is not a `minecraft:` id, so `folderOfKind` keeps it whole).
+ */
+export function isWorldDesignKind(kind: string): boolean {
+  return kind === WORLD_DESIGN_KIND_ID || folderOfKind(kind) === WORLD_DESIGN_FOLDER;
+}
+
+/** The three dimensions of a design's World Type the map shows (ADR 0139 D18; B1035). */
+export type DesignDimension = 'overworld' | 'nether' | 'end';
+
+/** The three, in the order the map offers them. */
+export const DESIGN_DIMENSIONS: readonly DesignDimension[] = ['overworld', 'nether', 'end'];
+
+/** The World Type's stem of each dimension. */
+export const DESIGN_STEMS: Readonly<Record<DesignDimension, string>> = {
+  overworld: 'minecraft:overworld',
+  nether: 'minecraft:the_nether',
+  end: 'minecraft:the_end',
+};
+
+/** The dimension a world design draws first: the overworld of its World Type. */
+export const DESIGN_DIMENSION = DESIGN_STEMS.overworld;
+
+/**
+ * The map's key of a dimension of a world design's World Type (`preset:<id>:<stem>`, the
+ * overworld unless another stem is given).
+ */
+export function designHostKey(id: string, stem: string = DESIGN_DIMENSION): string {
+  return `preset:${withNamespace(id)}:${withNamespace(stem)}`;
+}
+
+/**
+ * The dimensions a design makes of its own (ADR 0139 D16, D17): the Nether when it is
+ * **Minecraft's Nether, my own biomes** or **MCSuperMods Nether**, the End when it is **An End
+ * of my own**. Try it lists these beside the design's overworld (D18).
+ */
+export function ownDesignDimensions(data: unknown): DesignDimension[] {
+  const out: DesignDimension[] = [];
+  const nether = isObject(data) && isObject(data.nether) ? data.nether.kind : undefined;
+  if (nether === 'minecraft_biomes' || nether === 'msm') out.push('nether');
+  const end = isObject(data) && isObject(data.end) ? data.end.kind : undefined;
+  if (end === 'own') out.push('end');
+  return out;
 }
 
 /** The dimensions a world preset names, in its order. */
@@ -245,16 +286,22 @@ export function hostsFor(
       plain: false,
     }));
   }
-  if (folder === WORLD_DESIGN_FOLDER) {
+  if (isWorldDesignKind(element.kind)) {
+    // The overworld, the Nether and the End in the map's order, then any other stem.
     const dimensions = presetDimensions(project['worldgen/world_preset']?.[id]);
-    const overworld = dimensions.filter((name) => withNamespace(name) === DESIGN_DIMENSION);
-    return (overworld.length > 0 ? overworld : dimensions).map((dimension) => ({
-      key: `preset:${id}:${dimension}`,
-      label: `${withNamespace(dimension)} of ${id}`,
-      source: { preset: id, dimension },
-      extra: {},
-      plain: false,
-    }));
+    const rank = (name: string): number => {
+      const at = Object.values(DESIGN_STEMS).indexOf(withNamespace(name));
+      return at < 0 ? DESIGN_DIMENSIONS.length : at;
+    };
+    return [...dimensions]
+      .sort((a, b) => rank(a) - rank(b))
+      .map((dimension) => ({
+        key: `preset:${id}:${dimension}`,
+        label: `${withNamespace(dimension)} of ${id}`,
+        source: { preset: id, dimension },
+        extra: {},
+        plain: false,
+      }));
   }
   const hosts: TerrainHost[] = [];
   for (const [dimensionId, json] of Object.entries(project.dimension ?? {})) {

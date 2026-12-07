@@ -1,8 +1,8 @@
 /**
  * The World designer's controls (ADR 0139 D4, D15; B926): one component per kind of control of
  * `design-model.ts` (slider, steps, switch, number, block) and the editors of the biome mix, the
- * one biome, the land kinds of my own and the noises. Each says **Where it goes** (the file and
- * field it changes) under its label.
+ * one biome, the land kinds of my own, the noises and the Nether's and the End's biomes (B1035).
+ * Each says **Where it goes** (the file and field it changes) under its label.
  *
  * A slider tells the screen whether it is held: changes while the pointer is down are `drag`
  * changes (the map draws a coarse picture at most every 100 ms and nothing is saved yet), and
@@ -21,6 +21,7 @@ import {
   biomeList,
   type DesignerControl,
   type DesignLand,
+  type DimensionBiomesControl,
   LOOKS,
   landIdFor,
   makeOwnLand,
@@ -643,6 +644,196 @@ function BiomeOneField(props: ControlProps) {
   );
 }
 
+// --- The Nether's and the End's biomes (B1035) ---------------------------------------------------
+
+/** One biome of a Nether or End list. */
+interface DimensionBiome {
+  readonly biome: string;
+  readonly share: number;
+}
+
+/** The biomes of a Nether or End list as the editor reads them. */
+function dimensionBiomes(value: Json | undefined): {
+  layout: 'mix' | 'fixed';
+  list: DimensionBiome[];
+} | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const list = Array.isArray(value.list) ? value.list : [];
+  return {
+    layout: value.layout === 'fixed' ? 'fixed' : 'mix',
+    list: list.flatMap((entry) =>
+      typeof entry === 'object' &&
+      entry !== null &&
+      !Array.isArray(entry) &&
+      typeof entry.biome === 'string'
+        ? [{ biome: entry.biome, share: typeof entry.share === 'number' ? entry.share : 0 }]
+        : [],
+    ),
+  };
+}
+
+type DimensionLayout = 'mix' | 'fixed' | 'minecraft';
+
+/**
+ * The Nether's biomes or the End's outer biomes (ADR 0139 D16, D17): mixed with shares (each
+ * about its share) or one biome everywhere, from the target's own list; the End's may be left
+ * where Minecraft's End lays them.
+ */
+function DimensionBiomesField(props: ControlProps & { control: DimensionBiomesControl }) {
+  const { control, data, target, api } = props;
+  const facts =
+    control.facts === 'nether'
+      ? (target.worldgen.designer?.nether?.biomes ?? [])
+      : (target.worldgen.designer?.end?.outerBiomes ?? []);
+  const nameOf = (id: string): string => facts.find((biome) => biome.id === id)?.name ?? idName(id);
+  const current = dimensionBiomes(readControl(data, control));
+  const layout: DimensionLayout = current === null ? 'minecraft' : current.layout;
+  const list = current?.list ?? [];
+  const choices: DimensionLayout[] =
+    control.optional === undefined ? ['mix', 'fixed'] : ['minecraft', 'mix', 'fixed'];
+  const labels: Readonly<Record<DimensionLayout, string>> = {
+    mix: 'Mixed: each about its share',
+    fixed: 'One biome everywhere',
+    minecraft: control.optional ?? '',
+  };
+  const percents = sharePercents(list);
+  const layoutId = useId();
+  const prefix = `designer-${control.id}`;
+  const write = (
+    next: { layout: 'mix' | 'fixed'; list: DimensionBiome[] } | null,
+    phase: DesignerPhase = 'release',
+  ): void =>
+    api.edit(
+      writeControl(data, control, next === null ? undefined : (next as unknown as Json)),
+      phase,
+    );
+  const setLayout = (next: DimensionLayout): void => {
+    if (next === 'minecraft') {
+      write(null);
+      return;
+    }
+    const start = list.length > 0 ? list : facts.map((biome) => ({ biome: biome.id, share: 1 }));
+    write({
+      layout: next,
+      list: next === 'fixed' ? start.slice(0, 1).map((entry) => ({ ...entry, share: 100 })) : start,
+    });
+  };
+  const used = new Set(list.map((entry) => entry.biome));
+  const free = facts.filter((biome) => !used.has(biome.id));
+  const shown = layout === 'fixed' ? list.slice(0, 1) : list;
+  return (
+    <Field control={control} designId={props.designId}>
+      <label className="flex flex-col gap-1 text-xs" htmlFor={layoutId}>
+        How they are laid out
+        <select
+          id={layoutId}
+          data-testid={`${prefix}-layout`}
+          className={inputClass}
+          value={layout}
+          onChange={(event) => setLayout(event.target.value as DimensionLayout)}
+        >
+          {choices.map((entry) => (
+            <option key={entry} value={entry}>
+              {labels[entry]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {layout === 'minecraft' ? null : (
+        <ul className="flex flex-col gap-2" data-testid={`${prefix}-list`}>
+          {shown.map((entry, index) => {
+            const name = nameOf(entry.biome);
+            return (
+              <li
+                // Entries are edited in place; their order is their key.
+                key={index}
+                className="flex flex-col gap-1 rounded border border-border p-1.5"
+                data-testid={`${prefix}-${index}`}
+              >
+                <div className="flex items-center gap-1">
+                  <select
+                    aria-label={`${control.facts === 'nether' ? 'Nether' : 'Outer'} biome ${index + 1}`}
+                    data-testid={`${prefix}-${index}-pick`}
+                    className={inputClass}
+                    value={entry.biome}
+                    onChange={(event) =>
+                      write({
+                        layout,
+                        list: list.map((item, i) =>
+                          i === index ? { biome: event.target.value, share: item.share } : item,
+                        ),
+                      })
+                    }
+                  >
+                    {facts.some((biome) => biome.id === entry.biome) ? null : (
+                      <option value={entry.biome}>{name}</option>
+                    )}
+                    {facts
+                      .filter((biome) => biome.id === entry.biome || !used.has(biome.id))
+                      .map((biome) => (
+                        <option key={biome.id} value={biome.id}>
+                          {biome.name}
+                        </option>
+                      ))}
+                  </select>
+                  {layout === 'mix' && (
+                    <button
+                      type="button"
+                      className={iconButtonClass}
+                      aria-label={`Remove ${name}`}
+                      data-testid={`${prefix}-${index}-remove`}
+                      disabled={list.length <= 1}
+                      onClick={() => write({ layout, list: list.filter((_, i) => i !== index) })}
+                    >
+                      <X size={14} aria-hidden />
+                    </button>
+                  )}
+                </div>
+                {layout === 'mix' && (
+                  <ShareSlider
+                    value={Math.round(entry.share)}
+                    percent={percents[index] ?? 0}
+                    label={`How much ${name}`}
+                    testId={`${prefix}-${index}-share`}
+                    api={api}
+                    onShare={(share, phase) =>
+                      write(
+                        {
+                          layout,
+                          list: list.map((item, i) => (i === index ? { ...item, share } : item)),
+                        },
+                        phase,
+                      )
+                    }
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {layout === 'mix' && (
+        <div>
+          <Button
+            data-testid={`${prefix}-add`}
+            disabled={free.length === 0}
+            onClick={() => {
+              const next = free[0];
+              if (next === undefined) return;
+              write({
+                layout,
+                list: [...list, { biome: next.id, share: Math.round(100 / (list.length + 1)) }],
+              });
+            }}
+          >
+            Add a biome
+          </Button>
+        </div>
+      )}
+    </Field>
+  );
+}
+
 // --- Land kinds of my own ------------------------------------------------------------------------
 
 const TOP_BLOCKS: readonly StepOption[] = [
@@ -1000,5 +1191,7 @@ export function DesignerControlView(props: ControlProps) {
       return <LandsField {...props} />;
     case 'noises':
       return <NoisesField {...props} />;
+    case 'dimension_biomes':
+      return <DimensionBiomesField {...props} control={control} />;
   }
 }

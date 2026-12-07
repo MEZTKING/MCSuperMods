@@ -45,6 +45,13 @@ import { Button, iconButtonClass } from '../components/ui/Button';
 import { useUiStore } from '../store/ui-store';
 import { PreviewTag, SeedControls, SetUpBanner } from '../terrain/controls';
 import type { WorldgenSession } from '../terrain/files';
+import {
+  DESIGN_STEMS,
+  type DesignDimension,
+  designHostKey,
+  ownDesignDimensions,
+  withNamespace,
+} from '../terrain/hosts';
 import { STAND_IN_NOTE } from '../terrain/stand-in-note';
 import { useTerrainView } from '../terrain/view-store';
 import { terrainSessionFor } from '../terrain/WorldMap';
@@ -71,6 +78,7 @@ import {
   unreadableReason,
   useGroundPresets,
   voidGroundWords,
+  WORLD_DESIGN_KIND,
 } from './grounds';
 import {
   assembleForGround,
@@ -1082,6 +1090,54 @@ export function GeneratedGroundPanel({
   );
 }
 
+/** The words of a design's own Nether and End in the picker (ADR 0139 D18). */
+const DESIGN_DIMENSION_WORDS: Readonly<Record<Exclude<DesignDimension, 'overworld'>, string>> = {
+  nether: 'The Nether',
+  end: 'The End',
+};
+
+/**
+ * The picker's worlds (B1035, ADR 0139 D18): the project's worlds (`grounds.ts`
+ * `generatedSources`), with each world design's own Nether and End (**Minecraft's Nether, my
+ * own biomes**, **MCSuperMods Nether**, **An End of my own**) right after its overworld, under
+ * the map's keys (`designHostKey`, so **Walk in it** on the designer's Nether opens it). Minecraft's
+ * own Nether and End are not listed: they are the game's, the same in every world. A world
+ * preset of the same key is left out, as for the overworld.
+ */
+export function groundSources(project: Project | null): GeneratedSourceChoice[] {
+  const sources = generatedSources(project);
+  const own = new Map<string, readonly DesignDimension[]>();
+  for (const namespace of project?.namespaces ?? []) {
+    for (const element of namespace.elements ?? []) {
+      if (element.kind !== WORLD_DESIGN_KIND) continue;
+      const dimensions = ownDesignDimensions(element.data);
+      if (dimensions.length > 0) own.set(designHostKey(element.id), dimensions);
+    }
+  }
+  if (own.size === 0) return sources;
+  const added = new Set<string>();
+  const out: GeneratedSourceChoice[] = [];
+  for (const source of sources) {
+    if (added.has(source.key)) continue;
+    out.push(source);
+    for (const dimension of own.get(source.key) ?? []) {
+      if (dimension === 'overworld') continue;
+      const id = withNamespace(source.elementId);
+      const stem = DESIGN_STEMS[dimension];
+      const key = designHostKey(id, stem);
+      added.add(key);
+      out.push({
+        key,
+        label: `${DESIGN_DIMENSION_WORDS[dimension]} of ${source.label}`,
+        ids: `${stem} of ${id}`,
+        elementId: source.elementId,
+        source: { preset: id, dimension: stem },
+      });
+    }
+  }
+  return out;
+}
+
 /** What {@link useGeneratedGround} reads from the view. */
 export interface GeneratedGroundInput {
   readonly session: LoweringSession;
@@ -1135,7 +1191,7 @@ export function useGeneratedGround(input: GeneratedGroundInput): GeneratedGround
   useEffect(() => {
     useTerrainView.getState().viewFor(viewKey);
   }, [viewKey]);
-  const sources = useMemo(() => generatedSources(project), [project]);
+  const sources = useMemo(() => groundSources(project), [project]);
   const selectedId = useUiStore((state) => state.selectedId);
   const openId = selectedId ?? lastOpenElementId();
   const controller = area?.ground === 'generated' ? area.generated : null;
@@ -1193,6 +1249,8 @@ export function useGeneratedGround(input: GeneratedGroundInput): GeneratedGround
         centre: choice.centre,
         label: choice.world.label,
         elementId: choice.world.elementId,
+        // The Side cut's **Carved caves** switch decides for Try it too (B1037).
+        carve: useTerrainView.getState().views.get(viewKey)?.carvedCaves !== false,
       },
       { beforeFill: input.beforeFill, ...(structures === null ? {} : { structures }) },
     );

@@ -82,6 +82,64 @@ export const CONTROL_WORDS: Readonly<Record<string, readonly string[]>> = {
   legacy_random_source: ['legacy random', 'old random', 'random source'],
   preview_seed: ['preview seed', 'seed', 'map seed'],
   noises: ['noise', 'octaves', 'amplitudes', 'noise shape'],
+  // The Nether and the End (ADR 0139 D16, D17; B1035).
+  nether_kind: [
+    'design the nether',
+    'my own nether',
+    'what the nether is',
+    'mcsupermods nether',
+    'custom nether',
+    'nether world type',
+  ],
+  nether_open: ['how open', 'open nether', 'nether caverns', 'more open nether', 'solid nether'],
+  nether_lava_sea: ['lava sea', 'lava ocean', 'lava level', 'nether sea level'],
+  nether_roof: ['nether roof', 'bedrock roof', 'nether ceiling', 'nether height', 'taller nether'],
+  nether_rock: ['nether rock', 'netherrack', 'blackstone nether', 'basalt nether'],
+  nether_biome_size: ['nether biome size', 'bigger nether biomes', 'smaller nether biomes'],
+  nether_biomes: [
+    'nether biomes',
+    'nether biome mix',
+    'crimson forest',
+    'warped forest',
+    'soul sand valley',
+    'basalt deltas',
+    'nether wastes',
+    'one nether biome',
+  ],
+  end_kind: ['design the end', 'my own end', 'what the end is', 'custom end', 'end world type'],
+  end_outer_islands: [
+    'outer islands',
+    'outer end islands',
+    'more end islands',
+    'fewer end islands',
+    'end island land',
+  ],
+  end_outer_biomes: [
+    'outer end biomes',
+    'end biomes',
+    'end highlands',
+    'end midlands',
+    'end barrens',
+    'small end islands',
+  ],
+};
+
+/**
+ * The map's dimension choices (ADR 0139 D18; B1035): **Overworld**, **The Nether** and **The
+ * End** above the map's tabs, each with its search words.
+ */
+export const DIMENSION_WORDS: Readonly<
+  Record<'overworld' | 'nether' | 'end', { label: string; words: readonly string[] }>
+> = {
+  overworld: { label: 'Overworld', words: ['overworld', 'the overworld', 'surface world'] },
+  nether: {
+    label: 'The Nether',
+    words: ['the nether', 'nether map', 'see the nether', 'nether of my world type'],
+  },
+  end: {
+    label: 'The End',
+    words: ['the end', 'end map', 'see the end', 'end of my world type'],
+  },
 };
 
 /** Search words of each button of the screen, by its id. */
@@ -135,6 +193,11 @@ export const BUTTON_WORDS: Readonly<Record<string, { label: string; words: reado
     label: 'Open the World designer',
     words: ['open the world designer', 'world designer', 'edit the design', 'back to the designer'],
   },
+  // The Side cut's switch (B1037; `terrain/controls.tsx` `CarvedCavesSwitch`).
+  carved_caves: {
+    label: 'Carved caves',
+    words: ['carved caves', 'carvers', 'ravines', 'canyons', 'cave carvers on the side cut'],
+  },
 };
 
 /** Search words of each preset of the strip, by preset id (`presets.ts`). */
@@ -173,13 +236,63 @@ export const LAND_WORDS: Readonly<Record<'msm' | 'minecraft' | 'caves' | 'empty'
   empty: 'Empty: air everywhere, for a sky island game.',
 };
 
-/** The lines the designer adds to the map's notes (ADR 0139 L1, L3, L5, L6). */
+/** What each choice of What the Nether is means, in a line (ADR 0139 D16, D18, L11, L16). */
+export const NETHER_WORDS: Readonly<Record<'minecraft' | 'minecraft_biomes' | 'msm', string>> = {
+  minecraft:
+    "Minecraft's Nether: the game's own Nether, as in every world. Its map needs your Minecraft folder.",
+  minecraft_biomes:
+    "Minecraft's Nether, my own biomes: the game's own Nether land with your choice of its five biomes. Its map needs your Minecraft folder.",
+  msm: 'MCSuperMods Nether: a Nether of its own, from these controls. Its map draws without your Minecraft folder.',
+};
+
+/** What each choice of What the End is means, in a line (ADR 0139 D17, D18, L12, L16). */
+export const END_WORDS: Readonly<Record<'minecraft' | 'own', string>> = {
+  minecraft: "Minecraft's End: the game's own End, as in every world.",
+  own: "An End of my own: Minecraft's islands with your outer island land and outer biomes. Its map needs your Minecraft folder.",
+};
+
+/** The End's one sentence: what stays Minecraft's whatever is chosen (ADR 0139 L12). */
+export const END_MIDDLE_LINE =
+  "The middle island, its pillars and crystals, the dragon fight, the exit portal and the gateways stay Minecraft's.";
+
+/** The Nether's biomes keep their own things (ADR 0139 L11). */
+export const NETHER_BIOMES_LINE =
+  "The Nether's biomes keep their own plants, fortresses and bastions; a world type cannot change them.";
+
+/** The group's one sentence on a version that offers no Nether or End of a design's own. */
+export const NO_DIMENSION_LINE: Readonly<Record<'nether' | 'end', string>> = {
+  nether:
+    "This Minecraft version offers no Nether of a world type's own: the Nether stays Minecraft's.",
+  end: "This Minecraft version offers no End of a world type's own: the End stays Minecraft's.",
+};
+
+/** The lines the designer adds to the map's notes (ADR 0139 L1, L3, L5). */
 export const DESIGNER_NOTES: readonly string[] = [
   'While you drag a control the map draws a coarse picture; the full map follows when you let go.',
   'Vanilla biomes keep their own ores and structures; a land kind of my own changes them in this world type only.',
   'A world type applies to new worlds only: a world made before keeps its land.',
-  "The Nether and the End of this world type are Minecraft's own.",
 ];
+
+/** The notes of the map on the Nether and the End (ADR 0139 D18, L11, L12, L16, L17). */
+export const DIMENSION_NOTES = {
+  /** On the Nether or the End drawn from Minecraft's own land, while a control is held. */
+  drag: "On Minecraft's own Nether or End land the map draws the biomes while you drag and the height when you let go.",
+  /** Minecraft's Nether or End, as the game has it. */
+  minecraft: {
+    nether:
+      "The Nether of this world type is Minecraft's own. Its map needs your Minecraft folder.",
+    end: "The End of this world type is Minecraft's own. Its map needs your Minecraft folder.",
+  },
+  /** An End of my own on a version whose biome layout is about right (L17). */
+  endOuterAboutRight:
+    "On this Minecraft version the outer islands' biomes lie only about 80 % where the map draws them; the land is the same.",
+  /** Walk in it on Minecraft's Nether or End: Try it lists only a world type's own. */
+  walkOwnOnly: {
+    nether:
+      "Walk in it is for a Nether of this world type's own; this one is Minecraft's, the same in every world.",
+    end: "Walk in it is for an End of this world type's own; this one is Minecraft's, the same in every world.",
+  },
+} as const;
 
 /** The line on Minecraft's land while dragging (ADR 0139 D14). */
 export const MINECRAFT_DRAG_NOTE =
