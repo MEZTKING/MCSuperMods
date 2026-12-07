@@ -34,6 +34,7 @@ Every full-page view (Home with and without a mod, the Game and map Studio's tab
 - **Width.** The column is as wide as a whole number of cards fits: `n = floor((window - 2 * gutter + gap) / (card + gap))`, with the card 242 px and the gap 12 px (today's sizes, so drawn stills stay one still pixel per device pixel and More ideas' placing in `ideas/idea-seeds.ts` holds), `n` between 2 and **10**, and the column `n * card + (n - 1) * gap` wide, centred. At 1,280 px that is 4 cards (1,004 px), at 1,920 px 7 (1,766 px), at 2,560 px 9 (2,274 px); from a window of about 2,580 px the column holds 10 cards (2,528 px), stops growing and centres.
 - Everything on the page aligns to the column's edges: the search bar, the hero, Learn, every row and grid. Paragraphs are capped at 72 characters (`max-w-[72ch]`) inside it.
 - Studios with a form and a preview keep their split layout (form, preview panel) at full width; the column applies to pages of cards and lists.
+- **Added at the fold (audit K1):** "window" in the formula is the width of the box the column sits in: the window on Home, the editor panel between the element list and the dock in a Studio (the Game and map Studio's picker shows 7 cards a row in a 2,560-pixel window with both open, not 9). Dialogs take their width from D17.
 
 ### D2 Rows show whole cards; no sideways scrollbars on Home
 
@@ -62,10 +63,11 @@ No text in the app is smaller than **12 px** at 100 %: the arbitrary `text-[9px]
 - Text over a picture (Preview tag, captions, Play) sits on an opaque scrim of at least 4.5:1, never on the picture itself.
 - New tokens are **derived** from the eight in CSS (`color-mix()` in OKLab), not added to the theme format: `--color-border-strong` (border mixed toward text until 3:1 on panel), `--color-surface-raised` (panel a step toward text, for hovered rows), `--color-on-accent` (the panel colour, the accent button's text), `--color-scrim` (bg at 85 %), `--color-focus` (the accent). Exact mixes are tuned by B1052 to pass both built-in looks; a plugin theme still sets only the eight colours of `ThemeColours` (plugin API unchanged) and inherits the rest.
 - `themes/contrast.ts` checks four more pairs for every theme, light and dark: muted on bg and on panel (4.5:1), on-accent on accent (4.5:1), border-strong on panel (3:1, computed from the derived mix). A theme that fails is refused with the pair named, as today.
+- **Added at the fold (audit S3):** a tinted note (New here?, and every other note that today uses the accent at 10 % over the background) takes its fill from one more derived token, `--color-note` (the accent mixed into bg; the share tuned by B1052, at most 10 %), and a fifth pair is checked for every theme, light and dark: **muted on note, 4.5:1** (computed from the same mix). Today's light look fails it: **Got it** is `#6a6a66` on `#e2e8e3`, 4.36:1, the only contrast failure the audit measured (19 hits, all this pair). No class in `components/`, `studios/`, `gamehub/` or `redstone/` writes `bg-accent/10` after B1052; notes use `bg-note`.
 
 ### D5 Card anatomy
 
-Every card in the app (Home's gallery and Learn, the Showcase cards, More ideas, the Catalogue, New project's starters, Examples) has, top to bottom:
+Every card in the app (Home's gallery and Learn, the Showcase cards, More ideas, the Catalogue, New project's starters, Examples, and, added at the fold for audit C1 and M1, the Creator's flow cards and Home with a mod's Make tiles, D25) has, top to bottom:
 
 1. **Picture**, 16:10 (240 by 150 inside a 242-pixel card), drawn pixel for pixel; at most one badge row on it (D7).
 2. **Kicker**, only where cards from several groups share one heading (Featured, Show all of Featured, search results, New project's All): the card's own group in sentence case, `text-xs` muted ("Blocks", "Mobs"). Never the heading it sits under: no "Featured" in Featured, no "Gear" in Gear.
@@ -95,7 +97,7 @@ Home's hero (no mod open) is one band across the column: on the left the product
 Blockloom draws every card picture it can (ADR 0141); MSM chooses what each card shows. The rules:
 
 - **P1 Shows what the flow makes.** A card's look names the slot of the thing the flow makes (a potion bottle for Potion; the effect's icon on a small figure for Status effect; a pack icon for Resource pack and a pack icon with a data book for Resource and data pack). A look may compose up to three slots side by side (lead and two companions), as today.
-- **P2 Distinct on one screen.** On one screen (Home as a whole, the Catalogue as a whole, New project, Examples) no two cards share a lead slot with the same colours, no two cards in one row share a lead slot at all, and no two cards' stills are byte-identical. A card that would show its example's own pictures falls back to its look when another card on the screen already shows the same pictures (`card-picture.ts`).
+- **P2 Distinct on one screen.** On one screen (Home as a whole, the Catalogue as a whole, New project, Examples, and, added at the fold, the Creator's flow picker and Home with a mod's tiles; audit H7 adds the Mobs row's four grey spawn eggs, the three blue bottles and the Worlds row's flat squares to C8's list) no two cards share a lead slot with the same colours, no two cards in one row share a lead slot at all, and no two cards' stills are byte-identical. A card that would show its example's own pictures falls back to its look when another card on the screen already shows the same pictures (`card-picture.ts`).
 - **P3 Not near-identical.** Two stills on one screen differ in at least 25 % of their pixels or by a mean colour difference of at least 0.08 in OKLab; the test (`app/test/ui/card-pictures-unique.test.ts`) draws every card's still in node with the library's `artLookPng` and the stills codec the existing card picture tests use (verify at implementation), and checks P2 and P3 for Home, the Catalogue and New project.
 - **P4 Blocks as blocks.** A card whose lead is a block face draws it as a small cube (three faces, the top and two sides shaded at 100, 80 and 64 %) by the stills composer, so a block card never reads as a flat colour square; items stay flat sprites.
 - **P5 No placeholders on cards.** Every card's lead slot is one Blockloom draws (`artRecipeInfo(id).drawn`); the test fails on one that is not.
@@ -125,11 +127,79 @@ The visual system is colours from the eight theme tokens plus derived tokens (D4
 
 ### D14 Measured, not judged
 
-Every brief of the batch proves its screens with the same in-page checks (`app/e2e/ui-checks.ts`, B1050) run on the built app under xvfb with SwiftShader: no visible text under 12 px; text contrast at least 4.5:1 (3:1 large) against the nearest opaque background; every Tab stop shows a visible focus outline; no horizontal overflow of the page; every button and link target at least 24 by 24 px; on Home, no card cut by its row. Before and after screenshots at 1,920 by 1,080 and 2,560 by 1,440 (device scale 1, dark; light where a brief changes colours) go into `docs/reference/ui-polish/B<nnn>/`. First paint may grow at most 500 bytes a brief (stop line 5,767,168; 5,720,189 at B1048).
+Every brief of the batch proves its screens with the same in-page checks (`app/e2e/ui-checks.ts`, B1050) run on the built app under xvfb with SwiftShader: no visible text under 12 px; text contrast at least 4.5:1 (3:1 large) against the nearest opaque background; every Tab stop shows a visible focus outline; no horizontal overflow of the page; every button and link target at least 24 by 24 px; on Home, no card cut by its row. Before and after screenshots at 1,920 by 1,080 and 2,560 by 1,440 (device scale 1, dark; light where a brief changes colours) go into `docs/reference/ui-polish/B<nnn>/`. First paint may grow at most 500 bytes a brief (stop line 5,767,168; 5,720,189 at B1048, 5,720,657 after B1051).
+
+**Added at the fold:**
+
+- The checks and the pictures run with **Size of everything at 100 %** (D11's Automatic would zoom the 2,560-pixel window to 110 % and the pictures could not be compared with the audit's `before/` set); one extra picture of `home-top` at Automatic is kept by the brief that owns Home.
+- A brief's exit criteria are **counts in `checks.json` per screen id** of `app/e2e/ui-shots.spec.ts` (`-g <id>`), at 1,920 by 1,080 and 2,560 by 1,440 in both looks, against the audit's `checks-before.json`: `smallText` 0 (outside D3's allow-list), `lowContrast` 0, `overPicture` 0, `pageOverflowX` 0, `sidewaysScroll` 0 and `cutCards` 0 (outside code editors and Try it's log), `smallTargets` 0, the focus walk's `noFocus` 0 and `truncated` false (D24).
+- Two checks are added to `ui-checks.ts` by B1052: `idText` (visible text that reads as an id, `namespace:path` or a bare `snake_case` path with a slash, outside an open **More options**, a code or raw text editor and an element marked `data-ids-ok`; D16) and `truncatedUntitled` (text cut with an ellipsis that has no `title` or tooltip; D23). Both must be 0 on a screen its brief owns.
 
 ### D15 The audit comes first
 
 "All the UI" means every main screen, not only the two in the screenshots. The first brief (B1050) screenshots Home (with and without a mod), New project, Examples, the Creator, the most used Studios (Block, Item, Mob, Recipe, Rules, Function editor, Structure), Try it, Settings (every page), the Game and map Studio (every tab), the World designer, the Modpack Studio, search, the AI helper panel and Things to fix, in both looks, at 1,366 by 768, 1,920 by 1,080 and 2,560 by 1,440, runs D14's checks on each, and lists every concrete problem with the decision of this ADR it breaks and the brief that fixes it. The orchestrator folds the list into the plan before wave U1, as a spike is folded.
+
+### Decisions added at the fold of the audit (2026-12-07)
+
+The audit (`docs/reference/ui-polish/AUDIT.md`, B1050) listed fourteen kinds of problem no decision above covers. Each decision below names the audit's problem numbers it answers; the brief that carries it is in the plan.
+
+### D16 No id in the default view (audit S8, P1, E1, C5, T2, T3, T4, T7, W2)
+
+ADR 0130's plain words hold on every screen of this batch: the default view never shows a `namespace:path` id, a file path, a kind's id or a raw enum value. A thing is named by its name (the project's display name, Minecraft's own name for a vanilla thing through the app's plain-name helpers, a kind's plain word); its id is behind **More options**, in **Edit as raw text**, or in the name's tooltip. This covers Problems' rows (the thing's name, then the sentence), the Examples list, Add element's template names (no `block/` prefix, no namespace), the Recipe Studio's inputs and crafting preview, the Mob Studio's Category, the Structure Studio's palette and Notes, the Item Studio's Rarity ("Common (the usual)", not "(default: common)") and the World designer's **Where it goes** lines, which move under **More options** as in every other Studio. Checked by `idText` (D14) and the existing plain-words sweep (`app/test/components/plain-sweep.ts`).
+
+### D17 Three dialog widths, capped at large windows (audit N1, E2, Q2, Y1)
+
+A dialog is one of three widths, set by shared classes in `components/ui/layout.ts`: **small** `min(90vw, 440px)` (questions and confirmations), **medium** `min(94vw, 640px)` (forms), **large** `min(94vw, 1200px)` (anything that shows cards, a list with a detail pane, or pages: New project, Examples, Add element, Settings, the guide, search). A large dialog lays its cards on the whole-card grid of D2 inside its own width (four 242-pixel cards at 1,200 px) and is never taller than 90 % of the window. No dialog sets its own pixel width. A picker over a scene (Try it's block picker) is a medium dialog or a side sheet, never a cover of the scene (D26).
+
+### D18 Settings is a list of pages (audit G1, G2, G3)
+
+Settings is a large dialog (D17) with the pages listed down its left side (200 px, the eleven pages and plugins' pages by name, the current one marked, arrow keys move, one Tab stop) and one page shown at a time on the right, its text capped at 72 characters and its controls at the default size (D7). Opening Settings at a page (the catalogue's links, search, Settings > Looks) selects that page. Below 800 px of window the list becomes a select above the page. Paths are shown at `text-sm` and wrap; they are never cut.
+
+### D19 Studio columns at large windows (audit S10, T5, T6, W5, C2, K5)
+
+With a mod open the main area is the element list (200 to 280 px), the editor, and the dock (260 to 360 px; up to 440 px from a 2,200-pixel window). Inside the editor the **form is 480 to 880 px** wide and the preview takes the rest; when the preview has nothing to show it shrinks to a 320-pixel empty state (D22) and the form keeps its 880 px, the pair centred. A form's nested parts (the Rules Studio's steps) use the form's whole width. An editor that is the Studio's main part (the Function editor, Edit as raw text) fills the height left to it. A preview is sized to its panel, never to a fixed pixel size, and text drawn inside it follows the 12-pixel floor at the size shown (the Game tab's round preview, the recipe grid). The Creator's question column follows the same rule (480 to 880 px beside its preview), and the World designer's controls column is at least 360 px so no **Where it goes** line is wider than its control.
+
+### D20 One count of things to fix (audit S6)
+
+A thing to fix is a problem of severity error or warning (the status bar's rule today); tips are counted apart and never added to it. One function (`components/fix-count.ts`, B1066) gives both numbers, and the status bar, the Things to fix band and the dock's Problems tab all read it: "4 things to fix" everywhere, and "Problems (4)" with "Tips (2)" beside it. With nothing to fix the band over the status bar is not drawn; the status bar says "Nothing to fix" in its place.
+
+### D21 One control for one thing (audit S7, W1, W4)
+
+Nothing is offered twice on one screen. The live preview has one home, beside the form (ADR 0047 D4): while that pane is shown the dock has no Preview tab, and the Studio header's toggle is the one switch, worded **Hide preview** and **Show preview**; with the pane hidden the dock's Preview tab is there as today. The header's **Ask AI** stays (it asks about this thing, which the dock's tab does not) and is worded **Ask about this**. The World designer draws its map once (its own; no preview pane beside it) and asks the name once (the shared Name section; the designer's own Name field goes). Test ids stay; the changed labels go to the guide brief.
+
+### D22 Empty states (audit S11, M4, T6, W3)
+
+A section with nothing in it and nothing to add in the default view is not drawn (an empty Notes). A panel or page with nothing to show says so in one `text-base` sentence, centred in a block at most 320 px wide, with the one action that fills it where there is one ("No problems. Your mod is ready to play.", "Pick something with a picture to see it here.", the Modpack Studio's **Make a modpack** as a large button). An empty panel never keeps more width than that block needs (D19).
+
+### D23 Long names and long text (audit M3, C4, H6, S9)
+
+Titles follow D5 (two lines, not cut). In lists (the element list, asset lists, pickers) a name is one line, cut with an ellipsis only when it carries the full name as its `title` (the app's `Tip`), and the row shows the full name on keyboard focus too. Sentences wrap; text never runs under a panel's edge (Problems' **Last export** lines). A card's sentence is written to fit its two lines at the card's width; a test holds the library's card sentences to that length. Checked by `truncatedUntitled` (D14).
+
+### D24 Tab order (audit S13, with S4 and K3)
+
+A list or grid of like things is one Tab stop with a roving focus: arrow keys move inside it, Home and End jump, Tab leaves it. This holds for the element list, a row or grid of cards (`CardGrid`: Tab then reaches the current card's actions only), Settings' page list, tab lists and tab panels. A project screen starts with a link **Skip to the editor**, shown on focus. No screen's Tab walk is longer than 150 stops (the audit's eleven truncated walks), and every stop shows the focus ring of D12.
+
+### D25 Home with a mod's tiles carry pictures (audit M1, M2)
+
+Home with a mod open uses the page column (D1) and the card anatomy (D5): each Make tile is a card with the picture of what it makes (the still of its first flow's look, under D8's rules), its title and its sentence; tiles are grouped under sentence-case headings and laid on the whole-card grid, a group with one tile sharing its row with the next group rather than leaving the row empty. Outline icons are kept for tool-like tiles only (Surprise me, Ask the AI helper), drawn on the picture box at 48 px.
+
+### D26 Try it's picker and side panel (audit Y1, Y2, Y5)
+
+Try it's block picker is a side sheet 360 px wide over the scene's left edge (D17), with rows and a close button of at least 28 px, so the scene stays visible behind it. The side panel (Keys, What happened) is 280 px (240 px below 1,400 px of window), its lines wrap at words and nothing in it scrolls sideways. The scene, the HUD and behaviour do not change.
+
+### D27 A search result's preview shows that result (audit Q3, Q2)
+
+The preview beside a result draws the thing the line names: a template or flow line shows that template's or flow's own card still (D8), never another example's picture; a line with no picture of its own shows its kind's icon on the picture box. The search panel is a large dialog (D17) with result lines at `text-base`, kind labels and scope chips at the compact size (D7).
+
+## Audit findings (B1050, folded 2026-12-07)
+
+The audit shot 47 screen ids at 1,366, 1,920 and 2,560 px wide in both looks and ran D14's checks on each (`docs/reference/ui-polish/AUDIT.md`, `checks-before.json`, 202 pictures in `before/`). Its problem numbers (S1 to S13 the shared shell, H Home, M Home with a mod, N New project, E Examples, Q search, C the Creator and Add element, T the Studios, P Problems and the helper, Y Try it, G Settings, K the Game and map Studio, W the World designer and the Modpack Studio) are the numbers used in this ADR and in the plan.
+
+- **Totals before** (dark / light): text under 12 px 1,971 / 1,970 at 1,920 and 2,465 / 2,466 at 2,560; targets under 24 px 1,308 and 1,581; low contrast 0 / 19 (all **Got it**, D4); sideways scrolls 16; cut cards 15; page overflow 0; Tab stops with no visible focus 29; Tab walks cut at 150 stops on 11 of 30 screens.
+- **Confirmed:** C1 to C12 of the Context as measured (C6: the colours pass, the sizes do not).
+- **Covered by D1 to D13:** S1, S2, S4, S5, S12, H1 to H5, H7 to H10, N2, E3, Q1, C3, T1, T8, P2, P3, Y3, Y4, K1 to K4, W3 (its sizes).
+- **Covered by the fold:** S3 (D4, amended); C1 (D5, amended); S8, P1, E1, C5, T2, T3, T4, T7, W2 (D16); N1, E2, Q2, Y1 (D17); G1 to G3 (D18); S10, T5, T6, W5, C2, K5 (D19); S6 (D20); S7, W1, W4 (D21); S11, M4, T6, W3 (D22); M3, C4, H6, S9 (D23); S13 (D24); M1, M2 (D25); Y1, Y2, Y5 (D26); Q3 (D27).
+- Every problem number has a brief in the plan's section 4 ("Every audit problem and its brief"). The checks after each wave are recorded here at the close (B1063).
 
 ## Consequences
 
@@ -139,6 +209,8 @@ Every brief of the batch proves its screens with the same in-page checks (`app/e
 - The theme contrast check is stricter; built-in looks pass; a third-party theme made before this may be refused with the pair named (no catalogue themes exist yet).
 - First paint: CSS counts. The scale and derived tokens are a few hundred bytes; the hero's stage and the zoom setting are lazy; each brief measures from an empty `app/out`.
 - The guide pages that name Home's parts (`showcase.md`, `first-mod.md`, `game-studio.md`, `looks.md`, `more-options.md`) and the search words for **Size of everything** and the View menu items are updated by the guide brief.
+- The fold adds layout and wording changes the first draft did not have: Settings becomes pages (D18), three labels change (**Hide preview**, **Show preview**, **Ask about this**, D21), the dock's Preview tab is hidden while the preview pane is shown, the World designer loses its second map and second Name field, and ids leave seven default views (D16). Test ids stay; e2e specs that read those labels are updated by the brief that changes them.
+- The theme check gains a fifth pair (muted on note); the built-in light look is retuned to pass it.
 - No new dependency, no plugin API change, no change to a project file or the format.
 
 ## Vetoable defaults (for the user)
@@ -152,7 +224,11 @@ Every brief of the batch proves its screens with the same in-page checks (`app/e
 7. Blocks drawn as small cubes on cards (D8 P4).
 8. **Size of everything** at Automatic by default: 110 % from 2,200 px wide windows, 125 % from 3,000 (D11). Alternative: 100 % unless the user changes it.
 9. The stricter theme contrast check (D4).
+10. Settings as a list of pages in a wide dialog (D18). Alternative: today's one scrolling dialog, only wider.
+11. One preview at a time: the dock's Preview tab hidden while the preview beside the form is shown, and the header's buttons worded **Hide preview**, **Show preview** and **Ask about this** (D21).
+12. Home with a mod's Make tiles as picture cards (D25). Alternative: keep the outline icons.
+13. Try it's block picker as a side sheet instead of a dialog over the scene (D26).
 
 ## Status
 
-Proposed (2026-12-07, the orchestrator, on the user's request "improve all the ui"). The plan is `docs/PLAN-ui-polish.md` (briefs B1050 to B1063, reserves B1064 to B1069). The audit B1050 runs first; its findings are folded into this ADR ("Audit findings", to be added) and into the plan before wave U1. The defaults above are put to the user; work goes ahead on them unless vetoed, and a veto after a wave has merged becomes a follow-up brief.
+Proposed (2026-12-07, the orchestrator, on the user's request "improve all the ui"). The plan is `docs/PLAN-ui-polish.md` (briefs B1050 to B1066, reserves B1067 to B1069 and B1073 to B1075; B1070 to B1072 belong to World designer part 2). The audit B1050 ran first and **its numbers are folded in** (2026-12-07): D1, D4, D5, D8 and D14 amended, D16 to D27 added, "Audit findings" above, thirteen vetoable defaults. The ADR stays Proposed until the batch closes (B1063), when it becomes accepted with findings. The defaults above are put to the user; work goes ahead on them unless vetoed, and a veto after a wave has merged becomes a follow-up brief.

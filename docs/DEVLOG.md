@@ -17056,3 +17056,25 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 **Next**
 - The orchestrator folds `AUDIT.md` into ADR 0143 and the plan before U1, deciding the "no decision covers it" list (ids in default views, Settings' layout, dialog widths, the status area's counts, duplicated controls).
 - B1060 adds a `tryit-scene` shot with the picker closed.
+
+## 2026-12-07 — orchestrator — UI audit folded into ADR 0143
+
+**What**
+- Docs only. Folded B1050's audit (`docs/reference/ui-polish/AUDIT.md`: 47 screen ids, problems S1 to S13, H1 to H10, M1 to M4, N, E, Q, C, T, P, Y, G, K, W) into ADR 0143 and `docs/PLAN-ui-polish.md`, so wave U1 can start.
+- ADR 0143 (still Proposed; accepted at the close B1063): D1, D4, D5, D8 and D14 amended and **D16 to D27** added, each naming the audit numbers it answers; a section "Audit findings" with the totals before and which decision covers each problem; four more vetoable defaults (thirteen in all).
+- The plan: a table giving every audit problem its decision and brief; three new briefs (**B1064** the Studios' plain names and small controls, **B1065** Settings as a list of pages, **B1066** the element list, the dock, Problems and one count of things to fix); exit criteria as counts per screen id of `app/e2e/ui-shots.spec.ts` in `checks.json`; the briefs of wave U1 (B1052, B1053, B1054) written in full with complete file lists checked against `app/src/renderer/src/` at `8337b006`.
+- ROADMAP "UI polish", HANDOFF item 45 (and the batch's line under it), DESIGN §8 "Visual system".
+
+**Decisions**
+- D16 no id in the default view of the batch's screens (ADR 0130's plain words; a new check `idText`). D17 three dialog widths, the largest `min(94vw, 1200px)` (the plan's 1,200-pixel cap is now a decision). D18 Settings as a list of pages in a large dialog. D19 a Studio's form 480 to 880 px, the preview the rest, an empty preview 320 px, the dock up to 440 px from 2,200 px of window. D20 one count of things to fix (errors and warnings; tips apart) from one function, no band when it is zero. D21 one control for one thing: the dock's Preview tab hidden while the preview pane shows, the header's buttons worded **Hide preview**, **Show preview** and **Ask about this**, the World designer's one map and one Name. D22 empty states. D23 long names keep their full name as a `title`; text wraps (a new check `truncatedUntitled`). D24 lists and card grids are one Tab stop with a roving focus, and **Skip to the editor**. D25 Home with a mod's Make tiles as picture cards. D26 Try it's picker as a 360-pixel side sheet and its side panel 280 px. D27 a search result's preview shows that result's own picture.
+- D4 gains a fifth pair, muted on note (the derived `--color-note`), because **Got it** on New here? is 4.36:1 in the light look, the audit's only contrast failure; B1052 carries it in `themes/contrast.ts`.
+- D14: the checks and pictures run with Size of everything at 100 % (B1051's Automatic would zoom the 2,560-pixel window to 110 %); B1052 pins it in `ui-shots.spec.ts`, and until it merges B1053 takes its pictures at 1,920 by 1,080 only.
+- D1: the page column is counted from the box it sits in (the editor panel in a Studio), so the Game and map Studio's picker shows fewer cards a row than Home at the same window.
+- B1062 (the sweep) and B1063 (the close) keep their numbers, which ROADMAP, HANDOFF and DESIGN already name; the new briefs are B1064 to B1066, the old reserves B1064 to B1066 become B1067 to B1069, and the free reserves are B1073 to B1075. B1070 to B1072 are World designer part 2's and are not used.
+- B1058 was too large after the fold: it keeps the Studio shell; the element list, dock and count went to B1066 (U2) and Settings to B1065 (U3), which keeps each wave at five executors or fewer.
+- In U1, B1052 owns `ui-checks.ts`, `ui-shots.spec.ts`, `card-style.ts` and (for a measured card height only) `home-gallery-path.spec.ts` and `home-ideas-path.spec.ts`; B1053 owns the looks, `card-picture.ts`, `drawn-still.ts` and the picture tests; B1054 makes new files only. No file is in two of the three lists.
+
+**Next**
+- Hand B1052, B1053 and B1054 to three Opus executors at medium effort, each in its own worktree from the commit that carries this fold; merge order B1054, B1053, B1052.
+- B1052's first paint is the tight one (the type scale, six derived tokens and two media blocks in CSS against +500 bytes): it stops and reports if it cannot fit.
+- The user: ADR 0143's thirteen vetoable defaults and the plan's section 2 question (HANDOFF item 45).

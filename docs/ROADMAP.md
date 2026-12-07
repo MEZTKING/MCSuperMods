@@ -1349,22 +1349,25 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 
 ### UI polish (ADR 0143 Proposed, `docs/PLAN-ui-polish.md`, 2026-12-07; user 2026-12-07: "improve all the ui", with five screenshots of 1.5.25)
 
-One visual system for every screen: a page column snapped to whole cards, rows without sideways scrolling, a 12-pixel type floor and scale, WCAG 2.2 AA contrast with tokens derived from the theme colours, one card anatomy, a hero that plays the Featured clips, button sizes and badges, distinct card pictures (blocks as cubes), the Game and map Studio's picker on the same grid, Size of everything, visible focus and reduced motion; every brief measured by the same in-page checks and before and after screenshots. Starts with an audit of every main screen. Runs after World designer part 2 closes (B1044); B1050 and B1051 may run beside that close (B1051 merges after its release commit).
+One visual system for every screen: a page column snapped to whole cards, rows without sideways scrolling, a 12-pixel type floor and scale, WCAG 2.2 AA contrast with tokens derived from the theme colours, one card anatomy, a hero that plays the Featured clips, button sizes and badges, distinct card pictures (blocks as cubes), the Game and map Studio's picker on the same grid, Size of everything, visible focus and reduced motion; every brief measured by the same in-page checks and before and after screenshots. Started with an audit of every main screen (B1050), folded into the ADR as D16 to D27 on 2026-12-07: no ids in the default view, three dialog widths, Settings as pages, Studio columns at large windows, one count of things to fix, one control for one thing, empty states, long names, Tab order, Make tiles with pictures, Try it's picker and side panel, the search preview. Wave U1 is next.
 
-- [ ] B1050 The audit: every main screen, screenshot and measured (wave U0; Opus, medium)
-- [ ] B1051 Size of everything (wave U0; Opus, medium)
-- [ ] The orchestrator folds the audit into ADR 0143 ("Audit findings") and the plan's U2 and U3 scopes
-- [ ] B1052 The type scale, tokens, contrast, buttons and focus (wave U1; Opus, medium)
-- [ ] B1053 Card pictures: distinct, blocks as cubes, the contact sheet (wave U1; Opus, medium)
-- [ ] B1054 The page column and the whole-card grid (wave U1; Opus, medium)
-- [ ] B1055 Home: the column, rows, cards and badges (wave U2; Opus, medium)
+- [x] B1050 The audit: every main screen, screenshot and measured (wave U0; `8337b006`): 47 screen ids, `docs/reference/ui-polish/AUDIT.md`
+- [x] B1051 Size of everything (wave U0; `c17f5cd7`)
+- [x] The orchestrator folds the audit into ADR 0143 and the plan (2026-12-07): D4, D5, D8 and D14 amended, D16 to D27 added, every audit problem given a brief, three new briefs (B1064 to B1066), the U1 briefs written in full
+- [ ] B1052 The type scale, tokens, contrast (with muted on note), buttons, focus and the checks (wave U1; Opus, medium)
+- [ ] B1053 Card pictures: distinct, blocks as cubes, the contact sheet, a look for every Creator flow and Make tile (wave U1; Opus, medium)
+- [ ] B1054 The page column, the whole-card grid and the dialog widths (wave U1; Opus, medium; new files only)
+- [ ] B1055 Home: the column, rows, cards, badges and tiles (wave U2; Opus, medium)
 - [ ] B1056 The Game and map Studio (wave U2; Opus, medium)
 - [ ] B1057 New project, Examples, the Creator and Add element (wave U2; Opus, medium)
-- [ ] B1058 Settings, dialogs, the Studios' shell and lists (wave U2; Opus, medium)
+- [ ] B1058 The Studio shell: header, sections, columns and the preview's frame (wave U2; Opus, medium)
+- [ ] B1066 The element list, the dock, Problems and one count of things to fix (wave U2; Opus, medium; new at the fold)
 - [ ] B1059 The hero's stage and the Learn row (wave U3, after B1055; Opus, medium)
 - [ ] B1060 The toolbar, the status bar, search and Try it's chrome (wave U3; Opus, medium)
-- [ ] B1061 The World designer, the Modpack Studio and the rest of the audit (wave U3; Opus, medium)
+- [ ] B1061 The World designer, the Modpack Studio, the AI helper panel and the small dialogs (wave U3; Opus, medium)
+- [ ] B1064 The Studios: plain names, not ids, and small controls (wave U3; Opus, medium; new at the fold)
+- [ ] B1065 Settings as a list of pages (wave U3, after B1058; Opus, medium; new at the fold)
 - [ ] B1062 e2e sweep, guide, search words, README pictures, changelog lines (wave U4; Opus and Sonnet)
 - [ ] B1063 Close (wave U5; main session)
-- [ ] The user looks at ADR 0143's nine vetoable defaults and the plan's section 2 question
-- Reserves: B1064 the light look tuned, B1065 density for small windows, B1066 a theme gallery in Looks (user's word); B1067 to B1069 free.
+- [ ] The user looks at ADR 0143's thirteen vetoable defaults and the plan's section 2 question
+- Reserves: B1067 the light look tuned, B1068 density for small windows, B1069 a theme gallery in Looks (user's word); B1073 to B1075 free (B1070 to B1072 are World designer part 2's).
