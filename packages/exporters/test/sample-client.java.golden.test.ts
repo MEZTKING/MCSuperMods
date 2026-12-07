@@ -3,17 +3,17 @@
  * of the fixture as a Java project (the targets that have one), whose jar `SampleClientParityTest` runs on in CI.
  *
  * - The export has no error and no warning but project ids the vanilla registries do not know, apart from those of
- *   {@link WAITING_FOR_B1014}: the client features B1014 and B1014b bring to the eject. The test passes while any of them is still reported; the close (B1017) removes the
- *   list, so from then on nothing of the fixture may be left out.
+ *   {@link WAITING_FOR_B1014}: the key bind and the HUD line, which the eject still refuses by name (ADR 0142 D10 as
+ *   amended at the close). Nothing else of the fixture may be left out.
  * - The scripts are ejected (B1013): `msm_scripts/<namespace>/script/workshop.js`, no `msm/` definitions.
  * - With `MSM_SAMPLE_CLIENT_JAVA_OUT` (a folder), the project is written there with the real wrapper from
  *   `engine-mod/` for `./gradlew build` (CI's ejected build).
  *
- * No tree hash is pinned yet: the eject of the client features (B1014, B1014b) still changes the tree; the close pins
- * it.
- * CI's ejected build of this fixture waits for the same work (`SAMPLE_CLIENT_EJECT` in `.github/workflows/ci.yml`).
+ * The tree hash is pinned in `test/fixtures/<target id>/sample-client-java.sha256` (the close, B1017; `UPDATE_GOLDENS=1`
+ * rewrites it). CI builds the ejected project and runs its parity on 26.3 (`SAMPLE_CLIENT_EJECT` in `ci.yml`).
  */
-import { join } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { ElementKindRegistry, registerPlugin } from '@msm/core';
 import type { Plugin, Problem } from '@msm/plugin-api';
 import blocksItemsPlugin from '@msm/plugin-blocks-items';
@@ -30,6 +30,7 @@ import {
   exportJavaProject,
   repoRoot,
   STUB_WRAPPER,
+  treeHash,
   writeTree,
 } from './sample-java';
 import { selectedTarget } from './selected-target';
@@ -62,6 +63,20 @@ const meta = {
   ],
 };
 const NAMESPACE = 'msm_sample_client';
+const update = process.env.UPDATE_GOLDENS === '1';
+const fixturesRoot = join(repoRoot, 'packages', 'exporters', 'test', 'fixtures');
+const TIME_ZONES = ['Pacific/Kiritimati', 'America/Los_Angeles'] as const;
+
+async function inTimeZone<T>(zone: string, body: () => Promise<T>): Promise<T> {
+  const previous = process.env.TZ;
+  process.env.TZ = zone;
+  try {
+    return await body();
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+}
 const RESOURCES = 'src/main/resources';
 const unexpected = (problem: Problem): boolean =>
   problem.severity === 'error' ||
@@ -101,6 +116,23 @@ describe.each(
     expect(
       paths.some((path) => path.startsWith('msm/') || path.startsWith(`${RESOURCES}/msm/`)),
     ).toBe(false);
+  });
+
+  it('has the recorded tree SHA-256 in two time zones', async () => {
+    const hashes: string[] = [];
+    for (const zone of TIME_ZONES) {
+      await inTimeZone(zone, async () => {
+        hashes.push(treeHash((await run()).files));
+      });
+    }
+    expect(new Set(hashes).size).toBe(1);
+    const hashFile = join(fixturesRoot, bundle.target.id, 'sample-client-java.sha256');
+    const actual = hashes[0] as string;
+    if (update) {
+      await mkdir(dirname(hashFile), { recursive: true });
+      await writeFile(hashFile, `${actual}\n`);
+    }
+    expect(actual).toBe((await readFile(hashFile, 'utf8')).trim());
   });
 
   const outDir = process.env.MSM_SAMPLE_CLIENT_JAVA_OUT;

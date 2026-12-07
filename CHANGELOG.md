@@ -6,7 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.23.
+Nothing yet since 1.5.24.
+
+## [1.5.24] - 2026-12-07
+
+### Added
+
+- **Screens of your own.** Containers and machines can open a screen you design: the new Screen Studio draws it, and you place the slots, bars and words on it. **Run it** tries the screen with sample items, shift-clicks included, and the preview panel shows it as you edit. Storage crate and Machine flows ask **Give it its own screen**.
+- **Bigger machines.** A machine can have up to four inputs and four outputs, recipes with several ingredients, and byproducts with a chance, all drawn in the recipe picture.
+- **What it shows.** A block can show the items in its slots, or an animated model of its own, such as a chest whose lid opens. Try **Open**, **Working** and **Powered** in the preview.
+- **Held items.** Mobs hold items at their hand bones, archers raise their bow or charge their crossbow, and the preview has **Aiming**. This works with GeckoLib mobs too.
+- **Variants with their own look.** A mob's variant can have its own model, animations and size; rules and scripts can change it.
+- **Particles everywhere.** Particles on mobs, at the hand of whoever holds an item, and as a thrown item's trail.
+- **A liquid's own fog.** Choose the colour and distance of the fog under your liquid's surface (**Under the surface**).
+- **A portal's own overlay.** Your portal's picture, tint, sound and wobble when a player stands in it, with **Play** in the preview.
+- **Scripts in the Java project.** Scripts, and the rules that need one, now go into **Export Java project**, together with screens, displays, held items, variants, emitters, fog and the portal overlay. Key binds and the HUD are still left out, and the export says so.
+- **Script API 1.9:** `Entity.variant`, `Entity.setVariant`, `World.playBlockAnimation` and `Container.role`, and new Rules steps **Change how the mob looks** and **Play the block's animation** with the condition **The mob looks like**.
+- **A guide page, Screens and displays,** and new lines in the pages on containers, mobs, particles, liquids, portals, scripting and the Java project.
+- Search finds the new things ("custom gui", "furnace with two inputs", "item on a pedestal", "mob holding a sword", "fog under the liquid" and more), and the AI helper knows about them.
+
+### Changed
+
+- A data pack export says which screens, displays and mob looks need the Fabric mod jar.
 
 ## [1.5.23] - 2026-12-06
 
