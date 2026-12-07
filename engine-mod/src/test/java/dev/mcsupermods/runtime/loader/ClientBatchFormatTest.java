@@ -84,7 +84,7 @@ class ClientBatchFormatTest {
     void newFieldsAreNamedForTheDebugLine() {
         JsonObject block = JsonParser.parseString("{\"type\": \"block\", \"components\": {\"msm:display\": {},"
                 + " \"msm:machine\": {\"screen\": \"mymod:grinder\", \"slots\": {\"inputs\": 2, \"outputs\": 2}}}}").getAsJsonObject();
-        assertEquals(List.of("components.msm:display"), NotYetApplied.fields("block", block)); // screens and slots: applied (B1003)
+        assertEquals(List.of(), NotYetApplied.fields("block", block)); // screens and slots: applied (B1003), the display (B1005)
         JsonObject portal = JsonParser.parseString("{\"type\": \"portal\", \"travel\": {\"overlay\": {\"wobble\": false}}}").getAsJsonObject();
         assertEquals(List.of(), NotYetApplied.fields("block", portal)); // B1007 applies the overlay object
         JsonObject vanillaOverlay = JsonParser.parseString("{\"type\": \"portal\", \"travel\": {\"overlay\": true}}").getAsJsonObject();

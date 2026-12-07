@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 /**
  * Version seam (ADR 0142 D4, B1000's "Seams"): registers a block entity renderer provider for a type. 26.3: vanilla's
  * private {@code BlockEntityRenderers.register(type, provider)}, made accessible by
- * fabric-transitive-access-wideners-v1. Nothing calls it yet (B1001); B1005 does from {@code BlockEntityClient}.
+ * fabric-transitive-access-wideners-v1. {@code BlockEntityClient} calls it for each display block (B1005).
  */
 public final class BlockEntityRendererRegistration {
     private BlockEntityRendererRegistration() {}

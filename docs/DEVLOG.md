@@ -16195,3 +16195,24 @@ Next: none.
 - B1016: search golden queries for the new things (listed in the B1012 report).
 - B1015: the workshop and the archers' camp can serve as the client batch's fixture.
 - A Blockloom GUI wishlist line, if wanted.
+## 2026-12-07 — executor — B1005 block displays
+
+**What**
+- Server half (`registry/display/`): `BlockDisplays` resolves every block's `msm:display` after the screens (one warning each for a slot past the block's slots, items without `msm:container` or `msm:machine`, a per-player chest's items, a double chest, a weathering block without a container), registers the clientbound payload `msm_runtime:block_anim_v1` (`BlockAnimPayload`: the block position and the animation's name) and offers `BlockDisplays.playAnimation(ServerLevel, BlockPos, String)` for B1008, sent to the players tracking the chunk. `DisplaySync` is the update tag of a container's or machine's block entity: the shown slots only, in the `Items` shape; a change to a shown slot (another item, components, filled or emptied) calls `sendBlockUpdated`, which vanilla sends once a tick. `MsmStorageBlockEntity` and `MsmMachineBlockEntity` override `setChanged`, `getUpdateTag` and `getUpdatePacket` only when their block shows items (a machine also checks at the end of its tick). A model without either component gets a plain `MsmDisplayBlockEntity` with the block's id (`BlockEntityHooks` builds such a block as an `MsmContainerBlock`). `DisplayPose` holds the matrices (turn with `facing` or `axis` as `msm:shape` boxes, offset, spin in turns a second, rotation, `flat` face up, scale; the model as a mob's).
+- Client half (`client/blockentity/`): one shared `MsmDisplayRenderer` per display block, registered through the B1001 seam on both versions. Items through `ItemModelResolver.updateForTopItem` and `ItemStackRenderState.submit` (`item` and `flat` in the `fixed` context, `block` in `none`), lit where each item is; the model baked by `GeoModelBaker`, drawn with `submitModel`, lit from above a solid block, with one state animation by priority open, lit, powered, idle (restarted when the choice changes; a block first seen is long under way) and a triggered one on top for its length. `BlockEntityClient` registers the renderers and the payload receiver.
+- `loader/NotYetApplied` lists nothing now (`ClientBatchFormatTest` follows).
+- Tests: JUnit `DisplayPoseTest` (7; the turns checked against `MsmBlock.facingTurn` and `pillarTurn` after a bootstrap); GameTest `MsmDisplayGameTest` (6: only the shown slots in the update tag, one packet a tick to two tracking players, nothing for a count change or a slot not shown, an emptied slot, the machine, a model alone, `playAnimation` to the tracking players only, the load warnings); client GameTest `MsmDisplayClientGameTest` (the pedestal's red gem appears, 0 then 3604 pixels; the shelf's client copy holds slots 0 and 2 only; the lid's yellow 714 closed and 3598 open with `open`; `wave` reaches the client and ends; the cost check). Fixtures `display_*` blocks, the `display_gem` item with its item model, the lid's geometry and animations and two one-colour test pictures.
+- Verified: `./gradlew build` on 26.3 (1541 JUnit, 910 GameTests), on 26.4 (910) and with `-PwithoutGeckolib` (910); `runClientGameTest` on both versions, every client GameTest green; `./gradlew -p parity build`.
+- CS9 with the real renderer (200 displays in view, frames over 100 ticks, llvmpipe beside another Gradle build; recorded, not gated): 26.3 none 150 frames (33.3 ms), 200 empty 150 (33.4 ms), 200 spinning items 150 (33.3 ms), at the frame cap; an earlier 26.3 run under more load 38.7, 38.2 and 45.8 ms; 26.4 none 33.4 ms, 200 empty 34.3 ms, 200 spinning items 35.0 ms.
+
+**Decisions**
+- The payload carries the animation's name, not an index: a dedicated server never reads the client's animation files and a script may name any animation of the file.
+- `idle` plays only when no other state animation is chosen (Try it's and the Block Studio's rule, B1011); the mcdoc's "looped always, under the others" says otherwise and should follow.
+- A display-only block with `msm:weathering` keeps its weathering and shows nothing, with a warning (`Weathering`'s classes carry a block entity only for a container).
+- The client copy of a container or machine holds the shown slots only; other slots are empty there, which nothing on the client reads.
+
+**Next**
+- B1008: `BlockDisplays.playAnimation` returns false for a block without a model or a bad name; route the `play_block_animation` action and `World.playBlockAnimation` through it (a `ScriptServices` member).
+- B1014: the eject copies `registry/display/`, `client/blockentity/`, the seam's 26.3 implementation and the overrides in the two block entities.
+- B1015: the pedestal and lid fixtures, the red and yellow pixel predicates and the HUD frame counter can be reused.
+- The mcdoc's `idle` wording; the Studio's 200-items warning stays a warning.

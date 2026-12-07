@@ -1,0 +1,19 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "none",
+      "size": 1
+    },
+    "msm:display": {
+      "model": {
+        "geometry": "msm_test:block/display_lid",
+        "play": {
+          "idle": "idle",
+          "open": "open"
+        },
+        "texture": "msm_test:block/display_lid"
+      }
+    }
+  },
+  "format": 1
+}

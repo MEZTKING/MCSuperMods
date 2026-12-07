@@ -4,6 +4,8 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.registry.display.BlockDisplays;
+import dev.mcsupermods.runtime.registry.display.MsmDisplayBlockEntity;
 import dev.mcsupermods.runtime.registry.machine.MachineRecipes;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import java.util.List;
@@ -25,7 +27,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
  * {@link MsmContainerBlockItem}. Machines (B316): a definition with {@code msm:machine} is an {@link MsmContainerBlock}
  * with vanilla's {@code lit} property, one {@link BlockEntityType} of {@link MsmMachineBlockEntity} and one recipe type
  * and serialiser ({@link MachineRecipes}), all with the block's own id. Double chests (B513, ADR 0104 D4): an
- * {@link MsmDoubleChestBlock} gets one {@link BlockEntityType} of {@link MsmDoubleChestBlockEntity} with its id.
+ * {@link MsmDoubleChestBlock} gets one {@link BlockEntityType} of {@link MsmDoubleChestBlockEntity} with its id. Displays
+ * (B1005, ADR 0142 D4): a definition whose {@code msm:display} has a model and that has neither component
+ * ({@link BlockDisplays#wantsOwnEntity}) is an {@link MsmContainerBlock} too, with one {@link BlockEntityType} of
+ * {@link MsmDisplayBlockEntity} with its id.
  */
 public final class BlockEntityHooks {
     private static int blockEntityTypes;
@@ -33,9 +38,13 @@ public final class BlockEntityHooks {
 
     private BlockEntityHooks() {}
 
-    /** Whether {@code definition} is built as a {@link MsmContainerBlock}: {@code msm:container} or {@code msm:machine}. */
+    /**
+     * Whether {@code definition} is built as a {@link MsmContainerBlock}: {@code msm:container}, {@code msm:machine} or a
+     * display model without either ({@link BlockDisplays#wantsOwnEntity}).
+     */
     public static boolean wantsBlockEntity(BlockDefinition definition) {
-        return definition.components().container().isPresent() || definition.components().machine().isPresent();
+        return definition.components().container().isPresent() || definition.components().machine().isPresent()
+                || BlockDisplays.wantsOwnEntity(definition);
     }
 
     /** Whether the block gets vanilla's {@code open} property (ADR 0074 D3: every container, whatever its layout). */
@@ -62,6 +71,9 @@ public final class BlockEntityHooks {
         }
         if (block instanceof MsmDoubleChestBlock chest) {
             registerDoubleChest(raw, chest, errors);
+        }
+        if (block instanceof MsmContainerBlock displayBlock && BlockDisplays.wantsOwnEntity(definition)) {
+            BlockDisplays.registerOwnEntity(raw, displayBlock, errors);
         }
     }
 

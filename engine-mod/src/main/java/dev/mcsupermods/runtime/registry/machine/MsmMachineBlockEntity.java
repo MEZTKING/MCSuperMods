@@ -6,15 +6,21 @@ import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmBlock;
 import dev.mcsupermods.runtime.registry.container.MsmContainerBlock;
+import dev.mcsupermods.runtime.registry.display.DisplaySync;
 import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,6 +75,9 @@ import net.minecraft.world.phys.Vec3;
  *       the outputs and an empty bucket in the fuel slot; none with {@code hoppers: false}.
  *   <li>Experience (D6) is paid to a player taking from the menu's output slot ({@link MsmMachineResultSlot}) or dropped
  *       as orbs when the block is removed, with the contents.
+ *   <li>Displays (ADR 0142 D4): when the block's {@code msm:display} shows items, the update tag carries the shown slots
+ *       and nothing else, and a change to a shown slot (from a menu, a hopper or the tick) sends it ({@link DisplaySync});
+ *       otherwise nothing is sent, as before.
  * </ul>
  */
 public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
@@ -99,6 +108,8 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
 
     // The furnace's lookup rule: only when the input or the recipe manager changed.
     private List<MachineRecipes.Lookup> lookups;
+    /** The shown slots' sync (ADR 0142 D4), or {@code null} when the block shows no items. */
+    private final DisplaySync display;
     private RecipeManager lastManager;
     private List<ItemStack> lastInputs = List.of();
     private Optional<MachineRecipes.Match> current = Optional.empty();
@@ -113,6 +124,7 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         this.slotsUp = layout.inputSlots();
         this.slotsDown = IntStream.concat(IntStream.of(layout.outputSlots()), IntStream.of(layout.fuelSlot()).filter(i -> i >= 0)).toArray();
         this.slotsSides = layout.fuel() ? new int[] {layout.fuelSlot()} : NO_SLOTS;
+        this.display = DisplaySync.of(state);
     }
 
     /** The machine settings of the block. */
@@ -196,6 +208,26 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
     @Override
     public int getContainerSize() {
         return layout.size();
+    }
+
+    // Displays (ADR 0142 D4): the shown slots reach the players near the block.
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (display != null) {
+            display.changed(this, this);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return display == null ? super.getUpdateTag(registries) : display.updateTag(this, registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return display == null ? super.getUpdatePacket() : ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
@@ -525,6 +557,9 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
             }
         }
         lastSignal = comparatorSignal();
+        if (display != null) {
+            display.changed(this, this); // the tick changes slots directly (fuel burnt, inputs used, results put out)
+        }
     }
 
     /**

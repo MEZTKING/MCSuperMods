@@ -7,6 +7,7 @@ import dev.mcsupermods.runtime.hud.HudServer;
 import dev.mcsupermods.runtime.loader.DefinitionScanner;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.net.MsmNetworking;
+import dev.mcsupermods.runtime.registry.display.BlockDisplays;
 import dev.mcsupermods.runtime.registry.BlockExtras;
 import dev.mcsupermods.runtime.registry.MsmCreativeTabs;
 import dev.mcsupermods.runtime.registry.MsmGameRules;
@@ -85,6 +86,8 @@ public final class MsmRuntime implements ModInitializer {
         LOGGER.info("[{}] registered {} statistic(s)", MOD_ID, report.stats().size());
         // Screens of a block's own (ADR 0142 D2, D3): the menu type msm_runtime:screen and the blocks' screen checks.
         report = MsmScreens.register(report);
+        // Block displays (ADR 0142 D4): the payload msm_runtime:block_anim_v1 and the display checks.
+        report = BlockDisplays.register(report);
         // Creative tabs, items, block states, functions, biomes and entity types of other mods and data packs
         // exist only once the server runs.
         ServerLifecycleEvents.SERVER_STARTED.register(server -> report = report.withWarnings(MsmRegistrar.checkAfterStart(server)));

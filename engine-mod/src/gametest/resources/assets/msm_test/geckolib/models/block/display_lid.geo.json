@@ -1,0 +1,47 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "bones": [
+        {
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                20,
+                -7
+              ],
+              "size": [
+                14,
+                1,
+                14
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ],
+          "name": "lid",
+          "pivot": [
+            0,
+            20.5,
+            0
+          ]
+        }
+      ],
+      "description": {
+        "identifier": "geometry.msm_test.display_lid",
+        "texture_height": 16,
+        "texture_width": 16,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ],
+        "visible_bounds_width": 2
+      }
+    }
+  ]
+}

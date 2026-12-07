@@ -13,14 +13,15 @@ import java.util.Optional;
  * B1004 the screens and machine slots, B1005 the displays, B1006 the hands, held items and variant models, B1007 the
  * fog, emitters and the portal overlay (B1006 done: an entity's {@code hands}, {@code msm:held_items} and the variants'
  * {@code geometry}, {@code animations} and {@code scale} are applied; B1007 done: {@code msm:particles},
- * {@code msm:held_particles}, a throwable's {@code trail}, a fluid's {@code fog} and the portal's overlay object).
+ * {@code msm:held_particles}, a throwable's {@code trail}, a fluid's {@code fog} and the portal's overlay object; B1005
+ * done: a block's {@code msm:display}). Nothing is left; the class stays as the seam for a later batch.
  */
 public final class NotYetApplied {
     private NotYetApplied() {}
 
     /** Component keys per definition kind whose presence is not applied yet. */
-    private static final Map<String, List<String>> COMPONENTS = Map.of(
-            "block", List.of("msm:display")); // B1006 applies msm:held_items, B1007 msm:held_particles and msm:particles
+    private static final Map<String, List<String>> COMPONENTS = Map.of(); // B1005 applies msm:display, B1006
+    // msm:held_items, B1007 msm:held_particles and msm:particles: every client batch component is applied
 
     /**
      * The new fields {@code json} of {@code kind} uses that are not applied yet, as paths such as

@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:display": {
+      "model": {
+        "geometry": "msm_test:block/display_lid",
+        "play": {
+          "powered": "open"
+        },
+        "texture": "msm_test:block/display_lid"
+      }
+    }
+  },
+  "format": 1,
+  "type": "horizontal"
+}

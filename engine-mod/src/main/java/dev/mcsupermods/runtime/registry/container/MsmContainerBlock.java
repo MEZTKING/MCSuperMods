@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.container;
 import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.registry.MsmBlock;
+import dev.mcsupermods.runtime.registry.display.BlockDisplays;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -40,6 +41,9 @@ import net.minecraft.world.phys.BlockHitResult;
  * opens it too, through vanilla's empty-hand fallback); the server-only ticker runs {@link MsmMachineBlockEntity#serverTick};
  * comparators read {@code comparator}; the light is {@code lit_light} while {@code lit} and the block's
  * {@code msm:light_emitter} level otherwise.
+ *
+ * <p>Displays (B1005, ADR 0142 D4): a block whose {@code msm:display} has a model and that has neither component gets the
+ * plain block entity of {@link BlockDisplays}, which the client draws the model for; it has no menu and never ticks.
  */
 public class MsmContainerBlock extends MsmBlock implements EntityBlock {
     private final Optional<BlockComponents.Container> container;
@@ -109,7 +113,7 @@ public class MsmContainerBlock extends MsmBlock implements EntityBlock {
         if (machineType != null && machine.isPresent()) {
             return new MsmMachineBlockEntity(machineType, pos, state, id(), machine.get());
         }
-        return null;
+        return BlockDisplays.newOwnEntity(this, pos, state); // a display model alone (B1005), else none
     }
 
     /** Machines tick on the server only (ADR 0075 D3); containers do not tick (the opener recheck is a scheduled tick). */

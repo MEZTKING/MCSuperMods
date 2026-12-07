@@ -1,0 +1,41 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "none",
+      "size": 3
+    },
+    "msm:display": {
+      "items": [
+        {
+          "offset": [
+            0.25,
+            0.5,
+            0.1
+          ],
+          "scale": 0.4,
+          "slot": 0
+        },
+        {
+          "how": "flat",
+          "offset": [
+            0.75,
+            0.5,
+            0.1
+          ],
+          "scale": 0.4,
+          "slot": 2
+        },
+        {
+          "offset": [
+            0.5,
+            0.5,
+            0.1
+          ],
+          "slot": 7
+        }
+      ]
+    }
+  },
+  "format": 1,
+  "type": "horizontal"
+}
