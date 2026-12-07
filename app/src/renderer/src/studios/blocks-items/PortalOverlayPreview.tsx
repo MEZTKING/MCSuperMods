@@ -24,7 +24,7 @@ import { CheckField, ProblemsAt } from './parts';
 type JsonObject = { [key: string]: Json };
 
 /** The curve without a target's facts (B1000: both targets). */
-const FALLBACK_CURVE = { risePerTick: 0.0125, fallPerTick: 0.05, max: 0.8 } as const;
+const FALLBACK_CURVE = { risePerTick: 0.0125, fallPerTick: 0.05, max: 1 } as const;
 /** Ticks the preview stands in the portal before it steps out. */
 export const PREVIEW_TICKS_INSIDE = 100;
 /** Ticks the preview runs after stepping out. */

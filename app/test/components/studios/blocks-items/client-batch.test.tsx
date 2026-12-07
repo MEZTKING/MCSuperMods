@@ -305,11 +305,11 @@ describe('portal overlay', () => {
       run(1);
       expect(strength()).toBeCloseTo(0.025);
       run(98);
-      expect(strength()).toBeCloseTo(0.8);
+      expect(strength()).toBeCloseTo(1);
       run(1);
-      expect(strength()).toBeCloseTo(0.75);
+      expect(strength()).toBeCloseTo(0.95);
       run(3);
-      expect(strength()).toBeCloseTo(0.6);
+      expect(strength()).toBeCloseTo(0.8);
       run(40);
       expect(screen.getByTestId('portal-overlay-play').textContent).toBe('Play');
       expectPlain(screen.getByTestId('portal-overlay'));

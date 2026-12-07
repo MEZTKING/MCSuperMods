@@ -112,10 +112,10 @@ describe('TargetFacts.client', () => {
       expect(portalOverlay.picture).toBe(true);
       expect(portalOverlay.sound).toBe(true);
       expect(portalOverlay.wobble).toBe(true);
-      expect(portalOverlay.curve).toEqual({ risePerTick: 0.0125, fallPerTick: 0.05, max: 0.8 });
-      // Rises from nothing to the maximum in 64 ticks and falls back in 16.
-      expect(portalOverlay.curve.max / portalOverlay.curve.risePerTick).toBeCloseTo(64, 9);
-      expect(portalOverlay.curve.max / portalOverlay.curve.fallPerTick).toBeCloseTo(16, 9);
+      expect(portalOverlay.curve).toEqual({ risePerTick: 0.0125, fallPerTick: 0.05, max: 1 });
+      // Rises from nothing to the maximum in 80 ticks and falls back in 20 (the maximum 1 measured by B1007).
+      expect(portalOverlay.curve.max / portalOverlay.curve.risePerTick).toBeCloseTo(80, 9);
+      expect(portalOverlay.curve.max / portalOverlay.curve.fallPerTick).toBeCloseTo(20, 9);
     });
 
     it("gives the aim pose the spike read on vanilla's skeleton (CS16) within 1e-4", async () => {

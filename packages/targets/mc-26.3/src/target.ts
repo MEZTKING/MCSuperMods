@@ -2152,13 +2152,13 @@ export const target: Target = {
     // emitters (ADR 0142 D8; B1000 CS20): MSM's cap, D8's 500 halved after the measurement.
     emitters: { maxPerTick: 250 },
     // portalOverlay (ADR 0142 D9; B1000 CS18, CS19): replaced through the NONE transition; the
-    // curve as measured (the maximum: verify at implementation, the last reading before leaving
-    // was 0.7875 after 60 ticks).
+    // curve as measured (the maximum 1, read against vanilla's nether portal by B1007's
+    // MsmPortalOverlayClientGameTest; B1000's last reading before leaving was 0.7875 after 60 ticks).
     portalOverlay: {
       picture: true,
       sound: true,
       wobble: true,
-      curve: { risePerTick: 0.0125, fallPerTick: 0.05, max: 0.8 },
+      curve: { risePerTick: 0.0125, fallPerTick: 0.05, max: 1 },
     },
   },
   fabric: {

@@ -35,7 +35,7 @@ import { FAKE_TARGET, testFiles, testLog } from '../blocks/helpers.js';
 import { mobFiles, onFloor } from '../entities/helpers.js';
 import { evSource, floorAt, UP } from '../events/helpers.js';
 
-const CURVE = { risePerTick: 0.0125, fallPerTick: 0.05, max: 0.8 };
+const CURVE = { risePerTick: 0.0125, fallPerTick: 0.05, max: 1 };
 
 describe('emitters', () => {
   it('reads an emitter with defaults and clamps the rate', () => {
@@ -293,13 +293,13 @@ describe('fluid fog', () => {
 });
 
 describe('portal overlay', () => {
-  it('rises 0.0125 a tick to 0.8 and falls 0.05 a tick', () => {
-    expect(ticksToFull(CURVE)).toBe(64);
+  it('rises 0.0125 a tick to 1 and falls 0.05 a tick', () => {
+    expect(ticksToFull(CURVE)).toBe(80);
     const strengths = overlayStrengths(CURVE, 80, 20);
     expect(strengths[0]).toBeCloseTo(0.0125);
     expect(strengths[63]).toBeCloseTo(0.8);
-    expect(strengths[79]).toBeCloseTo(0.8);
-    expect(strengths[80]).toBeCloseTo(0.75);
+    expect(strengths[79]).toBeCloseTo(1);
+    expect(strengths[80]).toBeCloseTo(0.95);
     expect(strengths[99]).toBe(0);
     expect(stepOverlayStrength(0, false, CURVE)).toBe(0);
   });
