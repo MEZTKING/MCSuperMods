@@ -1298,7 +1298,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1000 Spike: what the client APIs allow, on both targets (wave C0; Opus, high; Gradle)
 - [ ] B1001 Format, Codecs and the runtime scaffold (wave C1; Opus, high; Gradle)
 - [x] B1002 Plugin API 1.39.0 and the client facts (wave C1; Opus, medium)
-- [ ] B1013 The `ScriptServices` seam and scripts in the eject (wave C1; Opus, high; Gradle)
+- [x] B1013 The `ScriptServices` seam and scripts in the eject (wave C1; Opus, high; Gradle)
 - [ ] B1003 The screen menu and machines with more slots (wave C2; Opus, high; Gradle)
 - [ ] B1006 Held items, the aim pose and model variants in the runtime (wave C2; Opus, high; Gradle)
 - [ ] B1009 App scaffold, lowering and validators (wave C2; Opus, medium)
