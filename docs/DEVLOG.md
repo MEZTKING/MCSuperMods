@@ -16558,3 +16558,19 @@ Next: none.
 
 **Next**
 - The orchestrator folds the README's amendments into ADR 0139 Part 2 and the plan (B1032 to B1037, B1041, B1042 change) before wave V1.
+
+## 2026-12-07 — orchestrator — B1030 folded into ADR 0139 and the plan
+
+**What**
+- ADR 0139 Part 2 amended from the spike B1030 (`docs/reference/spikes/b1030/README.md`): an **As amended (B1030)** paragraph under D16 (all three Nether choices; MCSuperMods Nether's five controls with S15's ranges, no Minecraft data id; Minecraft's Nether with own biomes as a mix over the fact `nether.climate`; an own Nether dimension type, restating every Nether rule, only for a roof above 256, the roof at 320 at most), D17 (**An End of my own** only: own settings naming vanilla's `end/islands`, `end/sloped_cheese` and the `end` material rule by id, a distance mask keeping `the_end` in the middle, the target's cell cache type; **How much outer island land** -0.1 to 0.1 and the outer biomes; vanilla's `end` settings with a data biome source never written; "more islands" dropped), D18 (which choices need the Minecraft folder), D19 (about right; the gate: per-chunk carved share mean within 25 %, 90th percentile within 40 %, fill agreement at least 85 %, cell match reported; seeding per source chunk within 8 chunks by its biome; fill from the aquifer; one stage for both targets), D20 (the full Height pass does not carve), D23 (the drafted facts), D24 (How tall are the mountains 60 to 290, How jagged 0 to 16; the build-limit warning; F3 was the fixture's sampling); D25's carvers row; L12 and L13 rewritten; new **L17** (the own End's outer biomes about 80 % like vanilla's on 26.4-snapshot-7, cause unknown); a "Spike answers (B1030)" table S13 to S29; the portals risk, vetoable defaults 1, 2, 4 and 7, the opening line and the Status.
+- `docs/PLAN-world-designer-2.md`: B1030 done in the wave table; section 2's questions 1 and 2 restated for what was built; briefs B1032 (the facts' exact shape and values), B1033 (the `nether` and `end` fields and ranges), B1034 (`nether.ts`, `end.ts`, the own type, the validator codes and the build-limit warning), B1035 (the two groups, no stand-in change, L17's note), B1036 (about right, source-chunk seeding, the fill, the share gate), B1037 (no carving on Height, "about right" labels), B1041 (the Nether and End groups, the fight checks, the twin method, the mountains on B920's grid, the spike's job times) and B1042 (the example's Nether draws without the folder, its End stays Minecraft's); reserve B1045 now the 26.4 End layout cause; section 7 gains the portal round trip, the roof above 256 and the dragon fight in an End of my own; section 9 gains B1030's note and the B1038 sentence.
+- DESIGN section 22 "Part 2 (proposed)" and ROADMAP "World designer part 2" reworded to match.
+
+**Decisions**
+- The End is offered in part 2 as An End of my own on both targets; the 26.4 outer layout (80 %) is a limit, reported, not gated.
+- An End of my own uses the target's cell cache type as vanilla's End does; D2's "no cell cache" stays the overworld land's rule.
+- The roof above 256 is built with its own dimension type (height 320, logical height 192) in part 2; the user may veto it at the close (plan section 2, question 1).
+- Reading back an own MCSuperMods Nether at the nearest preset is not in part 2 (B1038 refuses it, which D22 allows).
+
+**Next**
+- Wave V1: B1032, B1033 and B1036 (B1040 is done; B1038 done). HANDOFF's "Next" line still says to fold B1030 first: the main session updates it.
