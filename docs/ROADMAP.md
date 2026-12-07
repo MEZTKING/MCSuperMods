@@ -1310,7 +1310,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1008 Script API 1.9, actions and Rules (wave C4; Opus, medium; Gradle)
 - [x] B1012 Library: templates, flows and examples (wave C4; Opus, medium; art by Sonnet)
 - [~] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
-- [ ] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
+- [x] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
 - [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
 - [ ] B1017 Close (wave C7; main session)
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
