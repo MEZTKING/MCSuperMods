@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "msm_parity_tests",
+  "version": "${version}",
+  "name": "MSM B1030 spike",
+  "description": "Throwaway B1030 spike: measures the Nether, the End and carvers of the spike's World Types.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.mcsupermods.parity.B1030SpikeTest"],
+    "main": ["dev.mcsupermods.parity.B1030Probe"]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "${minecraft}",
+    "fabric-api": "*"
+  }
+}

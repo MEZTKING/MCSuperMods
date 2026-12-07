@@ -1,0 +1,30 @@
+{
+ "about": "Minecraft's overworld biome list swept along continentalness (step 0.0005) at 2,268 points of the other parameters (temperature 6, humidity 6, erosion 9, weirdness 7, depth 0); each edge is the first continentalness where the biome changes kind. Read as B920 S2 did, from the game.",
+ "edges": {
+  "coast|land": {
+   "firstNewMax": -0.1095,
+   "firstNewMin": -0.1095,
+   "rows": 538,
+   "threshold": -0.11
+  },
+  "deep|ocean": {
+   "firstNewMax": -0.4545,
+   "firstNewMin": -0.4545,
+   "rows": 1890,
+   "threshold": -0.455
+  },
+  "mushroom|deep": {
+   "firstNewMax": -1.0495,
+   "firstNewMin": -1.0495,
+   "rows": 1890,
+   "threshold": -1.05
+  },
+  "ocean|land": {
+   "firstNewMax": -0.1895,
+   "firstNewMin": -0.1895,
+   "rows": 2268,
+   "threshold": -0.19
+  }
+ },
+ "rows": 2268
+}

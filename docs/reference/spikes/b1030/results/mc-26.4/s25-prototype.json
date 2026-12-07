@@ -1,0 +1,150 @@
+{
+ "about": "S25: the throwaway prototype (spike-src/carver-proto/) scored against S24's cells by score.ts: cellMatch is cells carved in both over cells carved in either; fillAgreementOfShared the share of cells both carve that both fill alike (lava, water, air); the per-chunk carved share of the game and of the prototype (mean, median, 90th percentile) and their correlation chunk by chunk; 54 chunks a source (three seeds, the first 18 chunks of each). The walk lengths were calibrated on the shares (--calibrate); lavaAbove is the observed lava fill (S26): 9 blocks above the bottom in the overworld, y 31 in the Nether.",
+ "nether": {
+  "calibrated": {
+   "canyonSteps": 60,
+   "caveSteps": 120,
+   "err": 0.42426832207340326
+  },
+  "d:worldgen_vanilla:nether_wastes": {
+   "cellMatch": 0.00488,
+   "chunks": 54,
+   "fillAgreementOfShared": 1,
+   "gameShare": {
+    "mean": 0.01778,
+    "p50": 0.00603,
+    "p90": 0.06119
+   },
+   "protoMsPerChunk": 0.62,
+   "protoShare": {
+    "mean": 0.0166,
+    "p50": 0.0101,
+    "p90": 0.03929
+   },
+   "shareCorrelation": -0.02676
+  },
+  "p:b1030:n_vanilla#minecraft:the_nether": {
+   "cellMatch": 0.00488,
+   "chunks": 54,
+   "fillAgreementOfShared": 1,
+   "gameShare": {
+    "mean": 0.01778,
+    "p50": 0.00603,
+    "p90": 0.06119
+   },
+   "protoMsPerChunk": 0.65,
+   "protoShare": {
+    "mean": 0.0166,
+    "p50": 0.0101,
+    "p90": 0.03929
+   },
+   "shareCorrelation": -0.02676
+  },
+  "tuning": {
+   "canyonSteps": 60,
+   "caveSteps": 120,
+   "lavaAbove": 31,
+   "radius": 8,
+   "roomChance": 0.25
+  }
+ },
+ "overworld": {
+  "calibrated": {
+   "canyonSteps": 120,
+   "caveSteps": 40,
+   "err": 0.06397916690566599
+  },
+  "d:worldgen_vanilla:overworld_climate": {
+   "cellMatch": 0.0241,
+   "chunks": 54,
+   "fillAgreementOfShared": 0.87848,
+   "gameShare": {
+    "mean": 0.00698,
+    "p50": 0.00414,
+    "p90": 0.01701
+   },
+   "protoMsPerChunk": 0.41,
+   "protoShare": {
+    "mean": 0.00626,
+    "p50": 0.00544,
+    "p90": 0.01486
+   },
+   "shareCorrelation": -0.08732
+  },
+  "d:worldgen_vanilla:overworld_plains": {
+   "cellMatch": 0.0241,
+   "chunks": 54,
+   "fillAgreementOfShared": 0.87848,
+   "gameShare": {
+    "mean": 0.00698,
+    "p50": 0.00414,
+    "p90": 0.01701
+   },
+   "protoMsPerChunk": 0.4,
+   "protoShare": {
+    "mean": 0.00626,
+    "p50": 0.00544,
+    "p90": 0.01486
+   },
+   "shareCorrelation": -0.08741
+  },
+  "p:b1030ow:c_blank#minecraft:overworld": {
+   "cellMatch": 0.02088,
+   "chunks": 54,
+   "fillAgreementOfShared": 0.97631,
+   "gameShare": {
+    "mean": 0.00723,
+    "p50": 0.00481,
+    "p90": 0.01761
+   },
+   "protoMsPerChunk": 0.57,
+   "protoShare": {
+    "mean": 0.00716,
+    "p50": 0.00613,
+    "p90": 0.01492
+   },
+   "shareCorrelation": -0.11637
+  },
+  "p:b1030ow:c_caves#minecraft:overworld": {
+   "cellMatch": 0.01882,
+   "chunks": 54,
+   "fillAgreementOfShared": 0.95428,
+   "gameShare": {
+    "mean": 0.00591,
+    "p50": 0.00359,
+    "p90": 0.01116
+   },
+   "protoMsPerChunk": 0.46,
+   "protoShare": {
+    "mean": 0.00636,
+    "p50": 0.00567,
+    "p90": 0.01468
+   },
+   "shareCorrelation": -0.01988
+  },
+  "p:b1030ow:c_own_on#minecraft:overworld": {
+   "cellMatch": 0.01135,
+   "chunks": 54,
+   "fillAgreementOfShared": 1,
+   "gameShare": {
+    "mean": 0.00646,
+    "p50": 0.00573,
+    "p90": 0.01362
+   },
+   "protoMsPerChunk": 0.42,
+   "protoShare": {
+    "mean": 0.00805,
+    "p50": 0.00707,
+    "p90": 0.01894
+   },
+   "shareCorrelation": 0.10672
+  },
+  "tuning": {
+   "canyonSteps": 120,
+   "caveSteps": 40,
+   "lavaAbove": 9,
+   "radius": 8,
+   "roomChance": 0.25
+  }
+ }
+}

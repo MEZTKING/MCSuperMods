@@ -1,0 +1,1066 @@
+{
+ "b1030ow_j_0": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 213.04999999999995,
+   "hMax": 257,
+   "landColumns": 0.8762,
+   "landRoughness": 2.086,
+   "roughness": 1.83
+  },
+  "0": {
+   "atBuildLimit": 51,
+   "h50": 81.0,
+   "h95": 264.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.455,
+   "roughness": 2.101
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 204.0,
+   "hMax": 307,
+   "landColumns": 0.8675,
+   "landRoughness": 2.046,
+   "roughness": 2.279
+  },
+  "mean": {
+   "atBuildLimit": 17,
+   "h50": 85.667,
+   "h95": 227.017,
+   "hMax": 294.333,
+   "landColumns": 0.859,
+   "landRoughness": 2.196,
+   "roughness": 2.07
+  }
+ },
+ "b1030ow_j_0p6": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 215.0,
+   "hMax": 257,
+   "landColumns": 0.8762,
+   "landRoughness": 2.106,
+   "roughness": 1.835
+  },
+  "0": {
+   "atBuildLimit": 60,
+   "h50": 81.0,
+   "h95": 265.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.444,
+   "roughness": 2.09
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 205.04999999999995,
+   "hMax": 308,
+   "landColumns": 0.8675,
+   "landRoughness": 2.048,
+   "roughness": 2.292
+  },
+  "mean": {
+   "atBuildLimit": 20,
+   "h50": 85.667,
+   "h95": 228.35,
+   "hMax": 294.667,
+   "landColumns": 0.859,
+   "landRoughness": 2.199,
+   "roughness": 2.072
+  }
+ },
+ "b1030ow_j_10": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 237.04999999999995,
+   "hMax": 280,
+   "landColumns": 0.8762,
+   "landRoughness": 2.444,
+   "roughness": 2.097
+  },
+  "0": {
+   "atBuildLimit": 64,
+   "h50": 82.0,
+   "h95": 278.0999999999999,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.909,
+   "roughness": 2.336
+  },
+  "12345": {
+   "atBuildLimit": 5,
+   "h50": 87.0,
+   "h95": 229.0,
+   "hMax": 319,
+   "landColumns": 0.8675,
+   "landRoughness": 2.028,
+   "roughness": 2.417
+  },
+  "mean": {
+   "atBuildLimit": 23,
+   "h50": 86.0,
+   "h95": 248.05,
+   "hMax": 306,
+   "landColumns": 0.859,
+   "landRoughness": 2.46,
+   "roughness": 2.283
+  }
+ },
+ "b1030ow_j_16": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 250.0,
+   "hMax": 299,
+   "landColumns": 0.8762,
+   "landRoughness": 2.73,
+   "roughness": 2.355
+  },
+  "0": {
+   "atBuildLimit": 64,
+   "h50": 82.0,
+   "h95": 288.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 3.302,
+   "roughness": 2.578
+  },
+  "12345": {
+   "atBuildLimit": 17,
+   "h50": 87.0,
+   "h95": 251.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.8675,
+   "landRoughness": 2.133,
+   "roughness": 2.51
+  },
+  "mean": {
+   "atBuildLimit": 27,
+   "h50": 86.0,
+   "h95": 263.033,
+   "hMax": 312.333,
+   "landColumns": 0.859,
+   "landRoughness": 2.722,
+   "roughness": 2.481
+  }
+ },
+ "b1030ow_j_3": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 220.04999999999995,
+   "hMax": 260,
+   "landColumns": 0.8762,
+   "landRoughness": 2.167,
+   "roughness": 1.864
+  },
+  "0": {
+   "atBuildLimit": 64,
+   "h50": 81.0,
+   "h95": 268.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.532,
+   "roughness": 2.122
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 212.04999999999995,
+   "hMax": 310,
+   "landColumns": 0.8675,
+   "landRoughness": 2.027,
+   "roughness": 2.316
+  },
+  "mean": {
+   "atBuildLimit": 21.333,
+   "h50": 85.667,
+   "h95": 233.367,
+   "hMax": 296.333,
+   "landColumns": 0.859,
+   "landRoughness": 2.242,
+   "roughness": 2.101
+  }
+ },
+ "b1030ow_j_6": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 226.04999999999995,
+   "hMax": 269,
+   "landColumns": 0.8762,
+   "landRoughness": 2.26,
+   "roughness": 1.951
+  },
+  "0": {
+   "atBuildLimit": 64,
+   "h50": 81.0,
+   "h95": 272.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.686,
+   "roughness": 2.21
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 219.0,
+   "hMax": 314,
+   "landColumns": 0.8675,
+   "landRoughness": 2.014,
+   "roughness": 2.353
+  },
+  "mean": {
+   "atBuildLimit": 21.333,
+   "h50": 85.667,
+   "h95": 239.033,
+   "hMax": 300.667,
+   "landColumns": 0.859,
+   "landRoughness": 2.32,
+   "roughness": 2.171
+  }
+ },
+ "b1030ow_jb_0": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 137.0,
+   "hMax": 161,
+   "landColumns": 0.6256,
+   "landRoughness": 1.233,
+   "roughness": 1.012
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 160.34999999999968,
+   "hMax": 194,
+   "landColumns": 0.3356,
+   "landRoughness": 1.839,
+   "roughness": 0.867
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 97.04999999999995,
+   "hMax": 121,
+   "landColumns": 0.5425,
+   "landRoughness": 1.063,
+   "roughness": 1.144
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 131.467,
+   "hMax": 158.667,
+   "landColumns": 0.501,
+   "landRoughness": 1.378,
+   "roughness": 1.008
+  }
+ },
+ "b1030ow_jb_0p6": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 138.0,
+   "hMax": 162,
+   "landColumns": 0.6256,
+   "landRoughness": 1.241,
+   "roughness": 1.011
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 161.29999999999973,
+   "hMax": 195,
+   "landColumns": 0.3356,
+   "landRoughness": 1.819,
+   "roughness": 0.868
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 98.0,
+   "hMax": 121,
+   "landColumns": 0.5425,
+   "landRoughness": 1.076,
+   "roughness": 1.149
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 132.433,
+   "hMax": 159.333,
+   "landColumns": 0.501,
+   "landRoughness": 1.379,
+   "roughness": 1.009
+  }
+ },
+ "b1030ow_jb_10": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 151.0,
+   "hMax": 175,
+   "landColumns": 0.6256,
+   "landRoughness": 1.438,
+   "roughness": 1.088
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 167.04999999999995,
+   "hMax": 210,
+   "landColumns": 0.3356,
+   "landRoughness": 1.899,
+   "roughness": 0.926
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 104.0,
+   "hMax": 128,
+   "landColumns": 0.5425,
+   "landRoughness": 1.203,
+   "roughness": 1.206
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 140.683,
+   "hMax": 171,
+   "landColumns": 0.501,
+   "landRoughness": 1.513,
+   "roughness": 1.073
+  }
+ },
+ "b1030ow_jb_16": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 159.0,
+   "hMax": 184,
+   "landColumns": 0.6256,
+   "landRoughness": 1.635,
+   "roughness": 1.203
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 170.04999999999995,
+   "hMax": 222,
+   "landColumns": 0.3356,
+   "landRoughness": 2.155,
+   "roughness": 1.023
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 106.0,
+   "hMax": 132,
+   "landColumns": 0.5425,
+   "landRoughness": 1.315,
+   "roughness": 1.265
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 145.017,
+   "hMax": 179.333,
+   "landColumns": 0.501,
+   "landRoughness": 1.702,
+   "roughness": 1.164
+  }
+ },
+ "b1030ow_jb_3": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 142.0,
+   "hMax": 165,
+   "landColumns": 0.6256,
+   "landRoughness": 1.279,
+   "roughness": 1.019
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 162.29999999999973,
+   "hMax": 199,
+   "landColumns": 0.3356,
+   "landRoughness": 1.796,
+   "roughness": 0.869
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 99.0,
+   "hMax": 123,
+   "landColumns": 0.5425,
+   "landRoughness": 1.112,
+   "roughness": 1.164
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 134.433,
+   "hMax": 162.333,
+   "landColumns": 0.501,
+   "landRoughness": 1.396,
+   "roughness": 1.017
+  }
+ },
+ "b1030ow_jb_6": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 146.0,
+   "hMax": 169,
+   "landColumns": 0.6256,
+   "landRoughness": 1.339,
+   "roughness": 1.037
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 165.14999999999986,
+   "hMax": 204,
+   "landColumns": 0.3356,
+   "landRoughness": 1.819,
+   "roughness": 0.89
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 101.0,
+   "hMax": 125,
+   "landColumns": 0.5425,
+   "landRoughness": 1.152,
+   "roughness": 1.184
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 137.383,
+   "hMax": 166,
+   "landColumns": 0.501,
+   "landRoughness": 1.437,
+   "roughness": 1.037
+  }
+ },
+ "b1030ow_m_b_110": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 97.0,
+   "hMax": 108,
+   "landColumns": 0.6256,
+   "landRoughness": 1.066,
+   "roughness": 0.885
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 101.19999999999982,
+   "hMax": 131,
+   "landColumns": 0.3356,
+   "landRoughness": 0.885,
+   "roughness": 0.66
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 86.0,
+   "hMax": 93,
+   "landColumns": 0.5425,
+   "landRoughness": 0.75,
+   "roughness": 1.001
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 94.733,
+   "hMax": 110.667,
+   "landColumns": 0.501,
+   "landRoughness": 0.9,
+   "roughness": 0.849
+  }
+ },
+ "b1030ow_m_b_200": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 138.0,
+   "hMax": 162,
+   "landColumns": 0.6256,
+   "landRoughness": 1.241,
+   "roughness": 1.011
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 161.29999999999973,
+   "hMax": 195,
+   "landColumns": 0.3356,
+   "landRoughness": 1.819,
+   "roughness": 0.868
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 98.0,
+   "hMax": 121,
+   "landColumns": 0.5425,
+   "landRoughness": 1.076,
+   "roughness": 1.149
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 132.433,
+   "hMax": 159.333,
+   "landColumns": 0.501,
+   "landRoughness": 1.379,
+   "roughness": 1.009
+  }
+ },
+ "b1030ow_m_b_290": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 183.0,
+   "hMax": 216,
+   "landColumns": 0.6256,
+   "landRoughness": 1.51,
+   "roughness": 1.186
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 218.04999999999995,
+   "hMax": 278,
+   "landColumns": 0.3356,
+   "landRoughness": 2.899,
+   "roughness": 1.1
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 112.0,
+   "hMax": 150,
+   "landColumns": 0.5425,
+   "landRoughness": 1.399,
+   "roughness": 1.287
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 63.333,
+   "h95": 171.017,
+   "hMax": 214.667,
+   "landColumns": 0.501,
+   "landRoughness": 1.936,
+   "roughness": 1.191
+  }
+ },
+ "b1030ow_m_b_350": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 212.04999999999995,
+   "hMax": 252,
+   "landColumns": 0.6256,
+   "landRoughness": 1.703,
+   "roughness": 1.292
+  },
+  "0": {
+   "atBuildLimit": 4,
+   "h50": 59.0,
+   "h95": 255.0,
+   "hMax": 319,
+   "landColumns": 0.3356,
+   "landRoughness": 3.457,
+   "roughness": 1.224
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 122.0,
+   "hMax": 171,
+   "landColumns": 0.5425,
+   "landRoughness": 1.612,
+   "roughness": 1.383
+  },
+  "mean": {
+   "atBuildLimit": 1.333,
+   "h50": 63.333,
+   "h95": 196.35,
+   "hMax": 247.333,
+   "landColumns": 0.501,
+   "landRoughness": 2.257,
+   "roughness": 1.3
+  }
+ },
+ "b1030ow_m_b_400": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 67.0,
+   "h95": 237.04999999999995,
+   "hMax": 281,
+   "landColumns": 0.6256,
+   "landRoughness": 1.865,
+   "roughness": 1.405
+  },
+  "0": {
+   "atBuildLimit": 30,
+   "h50": 59.0,
+   "h95": 283.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.3356,
+   "landRoughness": 3.172,
+   "roughness": 1.182
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 129.0,
+   "hMax": 186,
+   "landColumns": 0.5425,
+   "landRoughness": 1.783,
+   "roughness": 1.458
+  },
+  "mean": {
+   "atBuildLimit": 10,
+   "h50": 63.333,
+   "h95": 216.367,
+   "hMax": 262,
+   "landColumns": 0.501,
+   "landRoughness": 2.273,
+   "roughness": 1.348
+  }
+ },
+ "b1030ow_m_b_520": {
+  "-7046235981325167892": {
+   "atBuildLimit": 20,
+   "h50": 67.0,
+   "h95": 298.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.6256,
+   "landRoughness": 2.286,
+   "roughness": 1.634
+  },
+  "0": {
+   "atBuildLimit": 89,
+   "h50": 59.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.3356,
+   "landRoughness": 2.003,
+   "roughness": 0.928
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 148.04999999999995,
+   "hMax": 223,
+   "landColumns": 0.5425,
+   "landRoughness": 2.203,
+   "roughness": 1.641
+  },
+  "mean": {
+   "atBuildLimit": 36.333,
+   "h50": 63.333,
+   "h95": 255.033,
+   "hMax": 287,
+   "landColumns": 0.501,
+   "landRoughness": 2.164,
+   "roughness": 1.401
+  }
+ },
+ "b1030ow_m_b_60": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 65.0,
+   "h95": 80.0,
+   "hMax": 86,
+   "landColumns": 0.5825,
+   "landRoughness": 0.569,
+   "roughness": 0.81
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 59.0,
+   "h95": 80.0,
+   "hMax": 103,
+   "landColumns": 0.3356,
+   "landRoughness": 0.374,
+   "roughness": 0.584
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 84.0,
+   "hMax": 89,
+   "landColumns": 0.5375,
+   "landRoughness": 0.5,
+   "roughness": 0.93
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 62.667,
+   "h95": 81.333,
+   "hMax": 92.667,
+   "landColumns": 0.485,
+   "landRoughness": 0.481,
+   "roughness": 0.775
+  }
+ },
+ "b1030ow_m_b_640": {
+  "-7046235981325167892": {
+   "atBuildLimit": 148,
+   "h50": 67.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.6256,
+   "landRoughness": 1.874,
+   "roughness": 1.356
+  },
+  "0": {
+   "atBuildLimit": 106,
+   "h50": 59.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.3356,
+   "landRoughness": 1.779,
+   "roughness": 0.906
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 64.0,
+   "h95": 168.04999999999995,
+   "hMax": 262,
+   "landColumns": 0.5425,
+   "landRoughness": 2.656,
+   "roughness": 1.841
+  },
+  "mean": {
+   "atBuildLimit": 84.667,
+   "h50": 63.333,
+   "h95": 268.683,
+   "hMax": 300,
+   "landColumns": 0.501,
+   "landRoughness": 2.103,
+   "roughness": 1.368
+  }
+ },
+ "b1030ow_m_m_110": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 86.0,
+   "h95": 119.0,
+   "hMax": 127,
+   "landColumns": 0.87,
+   "landRoughness": 1.067,
+   "roughness": 1.091
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 77.0,
+   "h95": 139.0,
+   "hMax": 147,
+   "landColumns": 0.8337,
+   "landRoughness": 1.093,
+   "roughness": 1.284
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 85.0,
+   "h95": 114.0,
+   "hMax": 128,
+   "landColumns": 0.8669,
+   "landRoughness": 1.133,
+   "roughness": 1.667
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 82.667,
+   "h95": 124.0,
+   "hMax": 134,
+   "landColumns": 0.857,
+   "landRoughness": 1.098,
+   "roughness": 1.347
+  }
+ },
+ "b1030ow_m_m_200": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 167.0,
+   "hMax": 190,
+   "landColumns": 0.8738,
+   "landRoughness": 1.553,
+   "roughness": 1.435
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 80.0,
+   "h95": 205.0,
+   "hMax": 238,
+   "landColumns": 0.8344,
+   "landRoughness": 1.84,
+   "roughness": 1.707
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 158.0,
+   "hMax": 217,
+   "landColumns": 0.8675,
+   "landRoughness": 1.6,
+   "roughness": 1.98
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 84.667,
+   "h95": 176.667,
+   "hMax": 215,
+   "landColumns": 0.859,
+   "landRoughness": 1.664,
+   "roughness": 1.707
+  }
+ },
+ "b1030ow_m_m_290": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 215.0,
+   "hMax": 257,
+   "landColumns": 0.8762,
+   "landRoughness": 2.106,
+   "roughness": 1.835
+  },
+  "0": {
+   "atBuildLimit": 60,
+   "h50": 81.0,
+   "h95": 265.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.444,
+   "roughness": 2.09
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 87.0,
+   "h95": 205.04999999999995,
+   "hMax": 308,
+   "landColumns": 0.8675,
+   "landRoughness": 2.048,
+   "roughness": 2.292
+  },
+  "mean": {
+   "atBuildLimit": 20,
+   "h50": 85.667,
+   "h95": 228.35,
+   "hMax": 294.667,
+   "landColumns": 0.859,
+   "landRoughness": 2.199,
+   "roughness": 2.072
+  }
+ },
+ "b1030ow_m_m_350": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 89.0,
+   "h95": 249.0,
+   "hMax": 303,
+   "landColumns": 0.8762,
+   "landRoughness": 2.467,
+   "roughness": 2.092
+  },
+  "0": {
+   "atBuildLimit": 64,
+   "h50": 82.0,
+   "h95": 305.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 2.907,
+   "roughness": 2.389
+  },
+  "12345": {
+   "atBuildLimit": 53,
+   "h50": 87.0,
+   "h95": 239.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.8675,
+   "landRoughness": 2.051,
+   "roughness": 2.365
+  },
+  "mean": {
+   "atBuildLimit": 39,
+   "h50": 86.0,
+   "h95": 264.367,
+   "hMax": 313.667,
+   "landColumns": 0.859,
+   "landRoughness": 2.475,
+   "roughness": 2.282
+  }
+ },
+ "b1030ow_m_m_400": {
+  "-7046235981325167892": {
+   "atBuildLimit": 37,
+   "h50": 89.0,
+   "h95": 277.0,
+   "hMax": 319,
+   "landColumns": 0.8762,
+   "landRoughness": 2.655,
+   "roughness": 2.232
+  },
+  "0": {
+   "atBuildLimit": 102,
+   "h50": 84.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 3.298,
+   "roughness": 2.57
+  },
+  "12345": {
+   "atBuildLimit": 60,
+   "h50": 87.0,
+   "h95": 267.04999999999995,
+   "hMax": 319,
+   "landColumns": 0.8675,
+   "landRoughness": 2.212,
+   "roughness": 2.498
+  },
+  "mean": {
+   "atBuildLimit": 66.333,
+   "h50": 86.667,
+   "h95": 287.683,
+   "hMax": 319,
+   "landColumns": 0.859,
+   "landRoughness": 2.722,
+   "roughness": 2.433
+  }
+ },
+ "b1030ow_m_m_520": {
+  "-7046235981325167892": {
+   "atBuildLimit": 153,
+   "h50": 90.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8769,
+   "landRoughness": 2.968,
+   "roughness": 2.468
+  },
+  "0": {
+   "atBuildLimit": 138,
+   "h50": 86.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 4.154,
+   "roughness": 3.027
+  },
+  "12345": {
+   "atBuildLimit": 85,
+   "h50": 87.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8675,
+   "landRoughness": 2.398,
+   "roughness": 2.697
+  },
+  "mean": {
+   "atBuildLimit": 125.333,
+   "h50": 87.667,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.86,
+   "landRoughness": 3.173,
+   "roughness": 2.731
+  }
+ },
+ "b1030ow_m_m_60": {
+  "-7046235981325167892": {
+   "atBuildLimit": 0,
+   "h50": 82.0,
+   "h95": 97.0,
+   "hMax": 103,
+   "landColumns": 0.8606,
+   "landRoughness": 0.793,
+   "roughness": 0.978
+  },
+  "0": {
+   "atBuildLimit": 0,
+   "h50": 74.0,
+   "h95": 96.04999999999995,
+   "hMax": 119,
+   "landColumns": 0.8031,
+   "landRoughness": 0.554,
+   "roughness": 1.148
+  },
+  "12345": {
+   "atBuildLimit": 0,
+   "h50": 79.0,
+   "h95": 100.0,
+   "hMax": 105,
+   "landColumns": 0.8519,
+   "landRoughness": 0.832,
+   "roughness": 1.53
+  },
+  "mean": {
+   "atBuildLimit": 0,
+   "h50": 78.333,
+   "h95": 97.683,
+   "hMax": 109,
+   "landColumns": 0.839,
+   "landRoughness": 0.726,
+   "roughness": 1.219
+  }
+ },
+ "b1030ow_m_m_640": {
+  "-7046235981325167892": {
+   "atBuildLimit": 314,
+   "h50": 90.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8769,
+   "landRoughness": 2.543,
+   "roughness": 2.2
+  },
+  "0": {
+   "atBuildLimit": 207,
+   "h50": 87.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8344,
+   "landRoughness": 4.187,
+   "roughness": 3.157
+  },
+  "12345": {
+   "atBuildLimit": 159,
+   "h50": 87.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.8675,
+   "landRoughness": 2.256,
+   "roughness": 2.579
+  },
+  "mean": {
+   "atBuildLimit": 226.667,
+   "h50": 88.0,
+   "h95": 319.0,
+   "hMax": 319,
+   "landColumns": 0.86,
+   "landRoughness": 2.995,
+   "roughness": 2.645
+  }
+ }
+}

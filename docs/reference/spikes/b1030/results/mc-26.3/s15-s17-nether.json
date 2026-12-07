@@ -1,0 +1,1822 @@
+{
+ "b1030_n_msm": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 19.8
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 20.06
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 18.23
+   }
+  },
+  "source": "p:b1030:n_msm#minecraft:the_nether"
+ },
+ "b1030_n_msm_lava_high": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 19008,
+     "lava": 13915,
+     "water": 0
+    },
+    "cavernAirShare": 0.534,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.4184,
+    "lavaShare": 0.291,
+    "lavaSurfaceMedian": 47.0,
+    "lavaSurfaceP90": 47.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 21.17
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8190,
+     "lava": 3360,
+     "water": 0
+    },
+    "cavernAirShare": 0.6129,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5451,
+    "lavaShare": 0.3235,
+    "lavaSurfaceMedian": 47.0,
+    "lavaSurfaceP90": 47.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 20.93
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 9294,
+     "lava": 9147,
+     "water": 0
+    },
+    "cavernAirShare": 0.6662,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6424,
+    "lavaShare": 0.3021,
+    "lavaSurfaceMedian": 47.0,
+    "lavaSurfaceP90": 47.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 22.32
+   }
+  },
+  "source": "p:b1030:n_msm_lava_high#minecraft:the_nether"
+ },
+ "b1030_n_msm_lava_low": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 29545,
+     "lava": 3378,
+     "water": 0
+    },
+    "cavernAirShare": 0.7708,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5938,
+    "lavaShare": 0.0542,
+    "lavaSurfaceMedian": 15.0,
+    "lavaSurfaceP90": 15.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 18.33
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 10363,
+     "lava": 1187,
+     "water": 0
+    },
+    "cavernAirShare": 0.8792,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.599,
+    "lavaShare": 0.0572,
+    "lavaSurfaceMedian": 15.0,
+    "lavaSurfaceP90": 15.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 19.67
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 15644,
+     "lava": 2797,
+     "water": 0
+    },
+    "cavernAirShare": 0.9302,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.4653,
+    "lavaShare": 0.038,
+    "lavaSurfaceMedian": 15.0,
+    "lavaSurfaceP90": 15.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 22.21
+   }
+  },
+  "source": "p:b1030:n_msm_lava_low#minecraft:the_nether"
+ },
+ "b1030_n_msm_mix1": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:crimson_forest": 1.0
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 20.18
+   },
+   "0": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:crimson_forest": 1.0
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 21.31
+   },
+   "12345": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:crimson_forest": 1.0
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 19.37
+   }
+  },
+  "source": "p:b1030:n_msm_mix1#minecraft:the_nether"
+ },
+ "b1030_n_msm_mix3": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 1.716,
+    "biomeShares": {
+     "minecraft:crimson_forest": 0.2891,
+     "minecraft:nether_wastes": 0.5039,
+     "minecraft:soul_sand_valley": 0.207
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 19.62
+   },
+   "0": {
+    "biomeChangesPerKm": 2.328,
+    "biomeShares": {
+     "minecraft:crimson_forest": 0.3118,
+     "minecraft:nether_wastes": 0.5063,
+     "minecraft:soul_sand_valley": 0.1819
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 20.6
+   },
+   "12345": {
+    "biomeChangesPerKm": 2.328,
+    "biomeShares": {
+     "minecraft:crimson_forest": 0.2954,
+     "minecraft:nether_wastes": 0.5137,
+     "minecraft:soul_sand_valley": 0.1909
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 19.15
+   }
+  },
+  "source": "p:b1030:n_msm_mix3#minecraft:the_nether"
+ },
+ "b1030_n_msm_mix5": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 3.186,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.105,
+     "minecraft:crimson_forest": 0.2664,
+     "minecraft:nether_wastes": 0.385,
+     "minecraft:soul_sand_valley": 0.0972,
+     "minecraft:warped_forest": 0.1465
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 19.79
+   },
+   "0": {
+    "biomeChangesPerKm": 2.696,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.0994,
+     "minecraft:crimson_forest": 0.2332,
+     "minecraft:nether_wastes": 0.4158,
+     "minecraft:soul_sand_valley": 0.0969,
+     "minecraft:warped_forest": 0.1548
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 20.18
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.167,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.0972,
+     "minecraft:crimson_forest": 0.2454,
+     "minecraft:nether_wastes": 0.4219,
+     "minecraft:soul_sand_valley": 0.0962,
+     "minecraft:warped_forest": 0.1394
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 19.5
+   }
+  },
+  "source": "p:b1030:n_msm_mix5#minecraft:the_nether"
+ },
+ "b1030_n_msm_open_high": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.0041,
+    "carvedTo": {
+     "air": 4654,
+     "lava": 5019,
+     "water": 0
+    },
+    "cavernAirShare": 0.7482,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.849,
+    "lavaShare": 0.1954,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.001,
+     "minecraft:netherrack": 0.999
+    },
+    "terrainChunkMs": 19.19
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.0011,
+    "carvedTo": {
+     "air": 1644,
+     "lava": 963,
+     "water": 0
+    },
+    "cavernAirShare": 0.7929,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.8142,
+    "lavaShare": 0.1804,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0027,
+     "minecraft:netherrack": 0.9973
+    },
+    "terrainChunkMs": 19.0
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00325,
+    "carvedTo": {
+     "air": 4389,
+     "lava": 3284,
+     "water": 0
+    },
+    "cavernAirShare": 0.8036,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.8385,
+    "lavaShare": 0.1821,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0036,
+     "minecraft:netherrack": 0.9964
+    },
+    "terrainChunkMs": 19.62
+   }
+  },
+  "source": "p:b1030:n_msm_open_high#minecraft:the_nether"
+ },
+ "b1030_n_msm_open_low": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.03698,
+    "carvedTo": {
+     "air": 66138,
+     "lava": 21100,
+     "water": 0
+    },
+    "cavernAirShare": 0.5136,
+    "ceilingMedian": 61.5,
+    "floorMedian": 82.5,
+    "lavaColumns": 0.1562,
+    "lavaShare": 0.1479,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0005,
+     "minecraft:netherrack": 0.9995
+    },
+    "terrainChunkMs": 22.33
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.00884,
+    "carvedTo": {
+     "air": 17055,
+     "lava": 3793,
+     "water": 0
+    },
+    "cavernAirShare": 0.6772,
+    "ceilingMedian": 93.5,
+    "floorMedian": 66.0,
+    "lavaColumns": 0.2274,
+    "lavaShare": 0.1543,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0012,
+     "minecraft:netherrack": 0.9988
+    },
+    "terrainChunkMs": 22.22
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.01951,
+    "carvedTo": {
+     "air": 33122,
+     "lava": 12901,
+     "water": 0
+    },
+    "cavernAirShare": 0.7681,
+    "ceilingMedian": 76.0,
+    "floorMedian": 91.0,
+    "lavaColumns": 0.2292,
+    "lavaShare": 0.1043,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0014,
+     "minecraft:netherrack": 0.9986
+    },
+    "terrainChunkMs": 21.69
+   }
+  },
+  "source": "p:b1030:n_msm_open_low#minecraft:the_nether"
+ },
+ "b1030_n_msm_rock_high": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:blackstone": 0.9996
+    },
+    "terrainChunkMs": 25.05
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:blackstone": 0.9983
+    },
+    "terrainChunkMs": 19.0
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:blackstone": 0.9978
+    },
+    "terrainChunkMs": 18.91
+   }
+  },
+  "source": "p:b1030:n_msm_rock_high#minecraft:the_nether"
+ },
+ "b1030_n_msm_roof_high": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01455,
+    "carvedTo": {
+     "air": 31668,
+     "lava": 2655,
+     "water": 0
+    },
+    "cavernAirShare": 0.7163,
+    "ceilingMedian": 174.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5174,
+    "lavaShare": 0.103,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 191.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0002,
+     "minecraft:netherrack": 0.9998
+    },
+    "terrainChunkMs": 21.9
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.00354,
+    "carvedTo": {
+     "air": 7825,
+     "lava": 528,
+     "water": 0
+    },
+    "cavernAirShare": 0.7942,
+    "ceilingMedian": 168.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.121,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 191.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 23.55
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.0076,
+    "carvedTo": {
+     "air": 16614,
+     "lava": 1321,
+     "water": 0
+    },
+    "cavernAirShare": 0.8046,
+    "ceilingMedian": 181.0,
+    "floorMedian": 19.0,
+    "lavaColumns": 0.6076,
+    "lavaShare": 0.089,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 191.0,
+    "solidInBand": {
+     "minecraft:netherrack": 1.0
+    },
+    "terrainChunkMs": 15.41
+   }
+  },
+  "source": "p:b1030:n_msm_roof_high#minecraft:the_nether"
+ },
+ "b1030_n_msm_roof_low": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01457,
+    "carvedTo": {
+     "air": 15649,
+     "lava": 18735,
+     "water": 0
+    },
+    "cavernAirShare": 0.5529,
+    "ceilingMedian": 85.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.3199,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 95.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0065,
+     "minecraft:netherrack": 0.9935
+    },
+    "terrainChunkMs": 13.67
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.00203,
+    "carvedTo": {
+     "air": 2882,
+     "lava": 1919,
+     "water": 0
+    },
+    "cavernAirShare": 0.6775,
+    "ceilingMedian": 85.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.2822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 95.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0019,
+     "minecraft:netherrack": 0.9981
+    },
+    "terrainChunkMs": 15.91
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00763,
+    "carvedTo": {
+     "air": 8626,
+     "lava": 9375,
+     "water": 0
+    },
+    "cavernAirShare": 0.7202,
+    "ceilingMedian": 85.0,
+    "floorMedian": 15.0,
+    "lavaColumns": 0.6233,
+    "lavaShare": 0.2403,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 95.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0009,
+     "minecraft:netherrack": 0.9991
+    },
+    "terrainChunkMs": 15.42
+   }
+  },
+  "source": "p:b1030:n_msm_roof_low#minecraft:the_nether"
+ },
+ "b1030_n_msm_size_high": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 0.858,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.2119,
+     "minecraft:crimson_forest": 0.2524,
+     "minecraft:nether_wastes": 0.1409,
+     "minecraft:soul_sand_valley": 0.198,
+     "minecraft:warped_forest": 0.1968
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 18.96
+   },
+   "0": {
+    "biomeChangesPerKm": 1.103,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1726,
+     "minecraft:crimson_forest": 0.1531,
+     "minecraft:nether_wastes": 0.1538,
+     "minecraft:soul_sand_valley": 0.2185,
+     "minecraft:warped_forest": 0.302
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 16.06
+   },
+   "12345": {
+    "biomeChangesPerKm": 1.471,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1919,
+     "minecraft:crimson_forest": 0.1782,
+     "minecraft:nether_wastes": 0.1035,
+     "minecraft:soul_sand_valley": 0.2102,
+     "minecraft:warped_forest": 0.3162
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 18.86
+   }
+  },
+  "source": "p:b1030:n_msm_size_high#minecraft:the_nether"
+ },
+ "b1030_n_msm_size_low": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 17.647,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.2031,
+     "minecraft:crimson_forest": 0.1589,
+     "minecraft:nether_wastes": 0.1597,
+     "minecraft:soul_sand_valley": 0.2666,
+     "minecraft:warped_forest": 0.2117
+    },
+    "carvedShare": 0.01395,
+    "carvedTo": {
+     "air": 24513,
+     "lava": 8410,
+     "water": 0
+    },
+    "cavernAirShare": 0.6428,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.1822,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 20.81
+   },
+   "0": {
+    "biomeChangesPerKm": 17.892,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1716,
+     "minecraft:crimson_forest": 0.2344,
+     "minecraft:nether_wastes": 0.2197,
+     "minecraft:soul_sand_valley": 0.2051,
+     "minecraft:warped_forest": 0.1692
+    },
+    "carvedShare": 0.0049,
+    "carvedTo": {
+     "air": 8979,
+     "lava": 2571,
+     "water": 0
+    },
+    "cavernAirShare": 0.7422,
+    "ceilingMedian": 117.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.5347,
+    "lavaShare": 0.1942,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0017,
+     "minecraft:netherrack": 0.9983
+    },
+    "terrainChunkMs": 17.94
+   },
+   "12345": {
+    "biomeChangesPerKm": 15.931,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1958,
+     "minecraft:crimson_forest": 0.1855,
+     "minecraft:nether_wastes": 0.1863,
+     "minecraft:soul_sand_valley": 0.2371,
+     "minecraft:warped_forest": 0.1953
+    },
+    "carvedShare": 0.00782,
+    "carvedTo": {
+     "air": 11677,
+     "lava": 6764,
+     "water": 0
+    },
+    "cavernAirShare": 0.8077,
+    "ceilingMedian": 117.0,
+    "floorMedian": 16.0,
+    "lavaColumns": 0.6354,
+    "lavaShare": 0.1605,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0022,
+     "minecraft:netherrack": 0.9978
+    },
+    "terrainChunkMs": 19.13
+   }
+  },
+  "source": "p:b1030:n_msm_size_low#minecraft:the_nether"
+ },
+ "b1030_n_msm_tall": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1965,
+     "minecraft:crimson_forest": 0.2214,
+     "minecraft:nether_wastes": 0.2007,
+     "minecraft:soul_sand_valley": 0.1824,
+     "minecraft:warped_forest": 0.199
+    },
+    "carvedShare": 0.01148,
+    "carvedTo": {
+     "air": 33751,
+     "lava": 112,
+     "water": 0
+    },
+    "cavernAirShare": 0.6945,
+    "ceilingMedian": 237.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.4931,
+    "lavaShare": 0.0733,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 255.0,
+    "solidInBand": {
+     "minecraft:netherrack": 1.0
+    },
+    "terrainChunkMs": 25.11
+   },
+   "0": {
+    "biomeChangesPerKm": 3.431,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.189,
+     "minecraft:crimson_forest": 0.1919,
+     "minecraft:nether_wastes": 0.2202,
+     "minecraft:soul_sand_valley": 0.1895,
+     "minecraft:warped_forest": 0.2095
+    },
+    "carvedShare": 0.00525,
+    "carvedTo": {
+     "air": 14865,
+     "lava": 624,
+     "water": 0
+    },
+    "cavernAirShare": 0.618,
+    "ceilingMedian": 245.0,
+    "floorMedian": 9.0,
+    "lavaColumns": 0.526,
+    "lavaShare": 0.0719,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 255.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0001,
+     "minecraft:netherrack": 0.9999
+    },
+    "terrainChunkMs": 24.66
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1904,
+     "minecraft:crimson_forest": 0.1985,
+     "minecraft:nether_wastes": 0.2122,
+     "minecraft:soul_sand_valley": 0.2048,
+     "minecraft:warped_forest": 0.1941
+    },
+    "carvedShare": 0.00574,
+    "carvedTo": {
+     "air": 12721,
+     "lava": 4212,
+     "water": 0
+    },
+    "cavernAirShare": 0.7533,
+    "ceilingMedian": 245.0,
+    "floorMedian": 16.5,
+    "lavaColumns": 0.6111,
+    "lavaShare": 0.0598,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 255.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9996
+    },
+    "terrainChunkMs": 22.87
+   }
+  },
+  "source": "p:b1030:n_msm_tall#minecraft:the_nether"
+ },
+ "b1030_n_vanilla": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 3.309,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1594,
+     "minecraft:crimson_forest": 0.2185,
+     "minecraft:nether_wastes": 0.3865,
+     "minecraft:soul_sand_valley": 0.1604,
+     "minecraft:warped_forest": 0.0752
+    },
+    "carvedShare": 0.03242,
+    "carvedTo": {
+     "air": 56443,
+     "lava": 20047,
+     "water": 0
+    },
+    "cavernAirShare": 0.6449,
+    "ceilingMedian": 106.0,
+    "floorMedian": 27.0,
+    "lavaColumns": 0.4236,
+    "lavaShare": 0.0784,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.041,
+     "minecraft:blackstone": 0.0098,
+     "minecraft:netherrack": 0.937,
+     "minecraft:warped_nylium": 0.0077
+    },
+    "terrainChunkMs": 24.43
+   },
+   "0": {
+    "biomeChangesPerKm": 4.412,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1609,
+     "minecraft:crimson_forest": 0.2087,
+     "minecraft:nether_wastes": 0.3784,
+     "minecraft:soul_sand_valley": 0.1663,
+     "minecraft:warped_forest": 0.0857
+    },
+    "carvedShare": 0.00841,
+    "carvedTo": {
+     "air": 16990,
+     "lava": 2860,
+     "water": 0
+    },
+    "cavernAirShare": 0.6819,
+    "ceilingMedian": 109.0,
+    "floorMedian": 21.0,
+    "lavaColumns": 0.7934,
+    "lavaShare": 0.123,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.1186,
+     "minecraft:blackstone": 0.0261,
+     "minecraft:netherrack": 0.8382,
+     "minecraft:soul_soil": 0.0125
+    },
+    "terrainChunkMs": 25.85
+   },
+   "12345": {
+    "biomeChangesPerKm": 3.799,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.137,
+     "minecraft:crimson_forest": 0.229,
+     "minecraft:nether_wastes": 0.3284,
+     "minecraft:soul_sand_valley": 0.1721,
+     "minecraft:warped_forest": 0.1335
+    },
+    "carvedShare": 0.01338,
+    "carvedTo": {
+     "air": 23504,
+     "lava": 8070,
+     "water": 0
+    },
+    "cavernAirShare": 0.6512,
+    "ceilingMedian": 110.0,
+    "floorMedian": 23.0,
+    "lavaColumns": 0.3021,
+    "lavaShare": 0.073,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.0523,
+     "minecraft:blackstone": 0.0129,
+     "minecraft:crimson_nylium": 0.0135,
+     "minecraft:netherrack": 0.9192
+    },
+    "terrainChunkMs": 20.02
+   }
+  },
+  "source": "p:b1030:n_vanilla#minecraft:the_nether"
+ },
+ "b1030_n_vset_fixed": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:warped_forest": 1.0
+    },
+    "carvedShare": 0.03242,
+    "carvedTo": {
+     "air": 56443,
+     "lava": 20047,
+     "water": 0
+    },
+    "cavernAirShare": 0.6449,
+    "ceilingMedian": 106.0,
+    "floorMedian": 27.0,
+    "lavaColumns": 0.4236,
+    "lavaShare": 0.0784,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0001,
+     "minecraft:netherrack": 0.9565,
+     "minecraft:warped_nylium": 0.0434
+    },
+    "terrainChunkMs": 19.43
+   },
+   "0": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:warped_forest": 1.0
+    },
+    "carvedShare": 0.00841,
+    "carvedTo": {
+     "air": 16990,
+     "lava": 2860,
+     "water": 0
+    },
+    "cavernAirShare": 0.6818,
+    "ceilingMedian": 109.0,
+    "floorMedian": 21.0,
+    "lavaColumns": 0.7934,
+    "lavaShare": 0.1232,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0005,
+     "minecraft:netherrack": 0.9493,
+     "minecraft:warped_nylium": 0.0502
+    },
+    "terrainChunkMs": 19.11
+   },
+   "12345": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:warped_forest": 1.0
+    },
+    "carvedShare": 0.01338,
+    "carvedTo": {
+     "air": 23504,
+     "lava": 8070,
+     "water": 0
+    },
+    "cavernAirShare": 0.6512,
+    "ceilingMedian": 110.0,
+    "floorMedian": 23.0,
+    "lavaColumns": 0.3021,
+    "lavaShare": 0.073,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:netherrack": 0.9622,
+     "minecraft:warped_nylium": 0.0374
+    },
+    "terrainChunkMs": 19.04
+   }
+  },
+  "source": "p:b1030:n_vset_fixed#minecraft:the_nether"
+ },
+ "b1030_n_vset_mix1": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:crimson_forest": 1.0
+    },
+    "carvedShare": 0.03242,
+    "carvedTo": {
+     "air": 56443,
+     "lava": 20047,
+     "water": 0
+    },
+    "cavernAirShare": 0.6449,
+    "ceilingMedian": 106.0,
+    "floorMedian": 27.0,
+    "lavaColumns": 0.4236,
+    "lavaShare": 0.0784,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0001,
+     "minecraft:crimson_nylium": 0.0434,
+     "minecraft:netherrack": 0.9565
+    },
+    "terrainChunkMs": 18.86
+   },
+   "0": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:crimson_forest": 1.0
+    },
+    "carvedShare": 0.00841,
+    "carvedTo": {
+     "air": 16990,
+     "lava": 2860,
+     "water": 0
+    },
+    "cavernAirShare": 0.6818,
+    "ceilingMedian": 109.0,
+    "floorMedian": 21.0,
+    "lavaColumns": 0.7934,
+    "lavaShare": 0.1232,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0005,
+     "minecraft:crimson_nylium": 0.0502,
+     "minecraft:netherrack": 0.9493
+    },
+    "terrainChunkMs": 18.27
+   },
+   "12345": {
+    "biomeChangesPerKm": 0.0,
+    "biomeShares": {
+     "minecraft:crimson_forest": 1.0
+    },
+    "carvedShare": 0.01338,
+    "carvedTo": {
+     "air": 23504,
+     "lava": 8070,
+     "water": 0
+    },
+    "cavernAirShare": 0.6512,
+    "ceilingMedian": 110.0,
+    "floorMedian": 23.0,
+    "lavaColumns": 0.3021,
+    "lavaShare": 0.073,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0004,
+     "minecraft:crimson_nylium": 0.0374,
+     "minecraft:netherrack": 0.9622
+    },
+    "terrainChunkMs": 18.43
+   }
+  },
+  "source": "p:b1030:n_vset_mix1#minecraft:the_nether"
+ },
+ "b1030_n_vset_mix3": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 3.064,
+    "biomeShares": {
+     "minecraft:crimson_forest": 0.2712,
+     "minecraft:nether_wastes": 0.52,
+     "minecraft:soul_sand_valley": 0.2087
+    },
+    "carvedShare": 0.03242,
+    "carvedTo": {
+     "air": 56443,
+     "lava": 20047,
+     "water": 0
+    },
+    "cavernAirShare": 0.6449,
+    "ceilingMedian": 106.0,
+    "floorMedian": 27.0,
+    "lavaColumns": 0.4236,
+    "lavaShare": 0.0784,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:crimson_nylium": 0.003,
+     "minecraft:netherrack": 0.9377,
+     "minecraft:soul_sand": 0.0291,
+     "minecraft:soul_soil": 0.03
+    },
+    "terrainChunkMs": 22.39
+   },
+   "0": {
+    "biomeChangesPerKm": 2.819,
+    "biomeShares": {
+     "minecraft:crimson_forest": 0.2903,
+     "minecraft:nether_wastes": 0.521,
+     "minecraft:soul_sand_valley": 0.1887
+    },
+    "carvedShare": 0.00841,
+    "carvedTo": {
+     "air": 16990,
+     "lava": 2860,
+     "water": 0
+    },
+    "cavernAirShare": 0.6818,
+    "ceilingMedian": 109.0,
+    "floorMedian": 21.0,
+    "lavaColumns": 0.7934,
+    "lavaShare": 0.1232,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0005,
+     "minecraft:crimson_nylium": 0.0008,
+     "minecraft:netherrack": 0.9979,
+     "minecraft:soul_sand": 0.0008
+    },
+    "terrainChunkMs": 19.34
+   },
+   "12345": {
+    "biomeChangesPerKm": 3.064,
+    "biomeShares": {
+     "minecraft:crimson_forest": 0.3,
+     "minecraft:nether_wastes": 0.4731,
+     "minecraft:soul_sand_valley": 0.2268
+    },
+    "carvedShare": 0.01338,
+    "carvedTo": {
+     "air": 23504,
+     "lava": 8070,
+     "water": 0
+    },
+    "cavernAirShare": 0.6512,
+    "ceilingMedian": 110.0,
+    "floorMedian": 23.0,
+    "lavaColumns": 0.3021,
+    "lavaShare": 0.073,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:crimson_nylium": 0.0012,
+     "minecraft:netherrack": 0.919,
+     "minecraft:soul_sand": 0.0279,
+     "minecraft:soul_soil": 0.0515
+    },
+    "terrainChunkMs": 20.9
+   }
+  },
+  "source": "p:b1030:n_vset_mix3#minecraft:the_nether"
+ },
+ "b1030_n_vset_mix5": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 4.044,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1018,
+     "minecraft:crimson_forest": 0.2441,
+     "minecraft:nether_wastes": 0.4236,
+     "minecraft:soul_sand_valley": 0.104,
+     "minecraft:warped_forest": 0.1265
+    },
+    "carvedShare": 0.03242,
+    "carvedTo": {
+     "air": 56443,
+     "lava": 20047,
+     "water": 0
+    },
+    "cavernAirShare": 0.6449,
+    "ceilingMedian": 106.0,
+    "floorMedian": 27.0,
+    "lavaColumns": 0.4236,
+    "lavaShare": 0.0784,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.0346,
+     "minecraft:blackstone": 0.0107,
+     "minecraft:crimson_nylium": 0.0018,
+     "minecraft:netherrack": 0.9528
+    },
+    "terrainChunkMs": 24.75
+   },
+   "0": {
+    "biomeChangesPerKm": 4.412,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.0938,
+     "minecraft:crimson_forest": 0.2612,
+     "minecraft:nether_wastes": 0.406,
+     "minecraft:soul_sand_valley": 0.0947,
+     "minecraft:warped_forest": 0.1443
+    },
+    "carvedShare": 0.00841,
+    "carvedTo": {
+     "air": 16990,
+     "lava": 2860,
+     "water": 0
+    },
+    "cavernAirShare": 0.6818,
+    "ceilingMedian": 109.0,
+    "floorMedian": 21.0,
+    "lavaColumns": 0.7934,
+    "lavaShare": 0.1232,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0005,
+     "minecraft:crimson_nylium": 0.0267,
+     "minecraft:netherrack": 0.9715,
+     "minecraft:soul_sand": 0.0008
+    },
+    "terrainChunkMs": 19.86
+   },
+   "12345": {
+    "biomeChangesPerKm": 4.779,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1189,
+     "minecraft:crimson_forest": 0.2671,
+     "minecraft:nether_wastes": 0.366,
+     "minecraft:soul_sand_valley": 0.0964,
+     "minecraft:warped_forest": 0.1516
+    },
+    "carvedShare": 0.01338,
+    "carvedTo": {
+     "air": 23504,
+     "lava": 8070,
+     "water": 0
+    },
+    "cavernAirShare": 0.6512,
+    "ceilingMedian": 110.0,
+    "floorMedian": 23.0,
+    "lavaColumns": 0.3021,
+    "lavaShare": 0.073,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.0197,
+     "minecraft:netherrack": 0.9132,
+     "minecraft:soul_sand": 0.0148,
+     "minecraft:soul_soil": 0.0403
+    },
+    "terrainChunkMs": 22.09
+   }
+  },
+  "source": "p:b1030:n_vset_mix5#minecraft:the_nether"
+ },
+ "b1030_n_vset_mix5_msmtable": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeChangesPerKm": 3.799,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1147,
+     "minecraft:crimson_forest": 0.2446,
+     "minecraft:nether_wastes": 0.4031,
+     "minecraft:soul_sand_valley": 0.0994,
+     "minecraft:warped_forest": 0.1382
+    },
+    "carvedShare": 0.03242,
+    "carvedTo": {
+     "air": 56443,
+     "lava": 20047,
+     "water": 0
+    },
+    "cavernAirShare": 0.6449,
+    "ceilingMedian": 106.0,
+    "floorMedian": 27.0,
+    "lavaColumns": 0.4236,
+    "lavaShare": 0.0784,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.0366,
+     "minecraft:blackstone": 0.0109,
+     "minecraft:crimson_nylium": 0.0016,
+     "minecraft:netherrack": 0.9508
+    },
+    "terrainChunkMs": 25.4
+   },
+   "0": {
+    "biomeChangesPerKm": 4.534,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1104,
+     "minecraft:crimson_forest": 0.259,
+     "minecraft:nether_wastes": 0.3853,
+     "minecraft:soul_sand_valley": 0.0894,
+     "minecraft:warped_forest": 0.156
+    },
+    "carvedShare": 0.00841,
+    "carvedTo": {
+     "air": 16990,
+     "lava": 2860,
+     "water": 0
+    },
+    "cavernAirShare": 0.6818,
+    "ceilingMedian": 109.0,
+    "floorMedian": 21.0,
+    "lavaColumns": 0.7934,
+    "lavaShare": 0.1232,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:bedrock": 0.0005,
+     "minecraft:crimson_nylium": 0.0273,
+     "minecraft:netherrack": 0.9709,
+     "minecraft:soul_sand": 0.0008
+    },
+    "terrainChunkMs": 19.54
+   },
+   "12345": {
+    "biomeChangesPerKm": 5.025,
+    "biomeShares": {
+     "minecraft:basalt_deltas": 0.1345,
+     "minecraft:crimson_forest": 0.2646,
+     "minecraft:nether_wastes": 0.3506,
+     "minecraft:soul_sand_valley": 0.0891,
+     "minecraft:warped_forest": 0.1611
+    },
+    "carvedShare": 0.01338,
+    "carvedTo": {
+     "air": 23504,
+     "lava": 8070,
+     "water": 0
+    },
+    "cavernAirShare": 0.6512,
+    "ceilingMedian": 110.0,
+    "floorMedian": 23.0,
+    "lavaColumns": 0.3021,
+    "lavaShare": 0.073,
+    "lavaSurfaceMedian": 31.0,
+    "lavaSurfaceP90": 31.0,
+    "roofTopMedian": 127.0,
+    "solidInBand": {
+     "minecraft:basalt": 0.0325,
+     "minecraft:blackstone": 0.0116,
+     "minecraft:netherrack": 0.912,
+     "minecraft:soul_soil": 0.03
+    },
+    "terrainChunkMs": 21.96
+   }
+  },
+  "source": "p:b1030:n_vset_mix5_msmtable#minecraft:the_nether"
+ }
+}

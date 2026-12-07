@@ -1,0 +1,748 @@
+{
+ "b1030_e_outer_mix": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1155,
+     "minecraft:end_highlands": 0.1814,
+     "minecraft:end_midlands": 0.2488,
+     "minecraft:small_end_islands": 0.4543
+    },
+    "fight": {
+     "crystalsInProtoChunks": 0,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 0
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 2,
+     "minecraft:end_midlands": 3,
+     "minecraft:small_end_islands": 76
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4423,
+     "meanThickness": 35.38,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1125,
+     "minecraft:end_highlands": 0.1575,
+     "minecraft:end_midlands": 0.2407,
+     "minecraft:small_end_islands": 0.4893
+    },
+    "fight": {
+     "crystalsInProtoChunks": 0,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 0
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 3,
+     "minecraft:end_midlands": 2,
+     "minecraft:small_end_islands": 76
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4406,
+     "meanThickness": 33.96,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.114,
+     "minecraft:end_highlands": 0.1633,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4822
+    },
+    "fight": {
+     "crystalsInProtoChunks": 0,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 0
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:end_barrens": 1,
+     "minecraft:end_highlands": 1,
+     "minecraft:small_end_islands": 79
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4349,
+     "meanThickness": 34.61,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   }
+  },
+  "source": "p:b1030:e_outer_mix#minecraft:the_end"
+ },
+ "b1030_e_own": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1155,
+     "minecraft:end_highlands": 0.1812,
+     "minecraft:end_midlands": 0.2488,
+     "minecraft:small_end_islands": 0.4431,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:end_midlands": 2,
+     "minecraft:small_end_islands": 1,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4423,
+     "meanThickness": 35.38,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1125,
+     "minecraft:end_highlands": 0.1572,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4783,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:small_end_islands": 3,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4406,
+     "meanThickness": 33.96,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.114,
+     "minecraft:end_highlands": 0.1631,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4709,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:small_end_islands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4349,
+     "meanThickness": 34.61,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   }
+  },
+  "source": "p:b1030:e_own#minecraft:the_end"
+ },
+ "b1030_e_own_bigger": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1155,
+     "minecraft:end_highlands": 0.1812,
+     "minecraft:end_midlands": 0.2488,
+     "minecraft:small_end_islands": 0.4431,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:end_midlands": 2,
+     "minecraft:small_end_islands": 1,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.5169,
+     "meanThickness": 37.55,
+     "p90Thickness": 51.0
+    },
+    "outerChangedVsVanilla": 0.5124
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1125,
+     "minecraft:end_highlands": 0.1572,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4783,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:small_end_islands": 3,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.5112,
+     "meanThickness": 36.18,
+     "p90Thickness": 51.0
+    },
+    "outerChangedVsVanilla": 0.5074
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.114,
+     "minecraft:end_highlands": 0.1631,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4709,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:small_end_islands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.5121,
+     "meanThickness": 36.44,
+     "p90Thickness": 51.0
+    },
+    "outerChangedVsVanilla": 0.5087
+   }
+  },
+  "source": "p:b1030:e_own_bigger#minecraft:the_end"
+ },
+ "b1030_e_own_fewer": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1155,
+     "minecraft:end_highlands": 0.1812,
+     "minecraft:end_midlands": 0.2488,
+     "minecraft:small_end_islands": 0.4431,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:end_midlands": 2,
+     "minecraft:small_end_islands": 1,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.3648,
+     "meanThickness": 33.24,
+     "p90Thickness": 48.0
+    },
+    "outerChangedVsVanilla": 0.439
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1125,
+     "minecraft:end_highlands": 0.1572,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4783,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:small_end_islands": 3,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.3629,
+     "meanThickness": 31.85,
+     "p90Thickness": 47.0
+    },
+    "outerChangedVsVanilla": 0.4374
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.114,
+     "minecraft:end_highlands": 0.1631,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4709,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:small_end_islands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.36,
+     "meanThickness": 32.43,
+     "p90Thickness": 47.0
+    },
+    "outerChangedVsVanilla": 0.4316
+   }
+  },
+  "source": "p:b1030:e_own_fewer#minecraft:the_end"
+ },
+ "b1030_e_own_highlands": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_highlands": 0.9885,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4423,
+     "meanThickness": 35.38,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_highlands": 0.9885,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4406,
+     "meanThickness": 33.96,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_highlands": 0.9885,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4349,
+     "meanThickness": 34.61,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   }
+  },
+  "source": "p:b1030:e_own_highlands#minecraft:the_end"
+ },
+ "b1030_e_own_more": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1155,
+     "minecraft:end_highlands": 0.1812,
+     "minecraft:end_midlands": 0.2488,
+     "minecraft:small_end_islands": 0.4431,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:end_midlands": 2,
+     "minecraft:small_end_islands": 1,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4682,
+     "meanThickness": 36.35,
+     "p90Thickness": 50.0
+    },
+    "outerChangedVsVanilla": 0.082
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1125,
+     "minecraft:end_highlands": 0.1572,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4783,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:small_end_islands": 3,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4637,
+     "meanThickness": 34.93,
+     "p90Thickness": 50.0
+    },
+    "outerChangedVsVanilla": 0.0816
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.114,
+     "minecraft:end_highlands": 0.1631,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4709,
+     "minecraft:the_end": 0.0115
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:small_end_islands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4661,
+     "meanThickness": 35.95,
+     "p90Thickness": 50.0
+    },
+    "outerChangedVsVanilla": 0.0956
+   }
+  },
+  "source": "p:b1030:e_own_more#minecraft:the_end"
+ },
+ "b1030_e_vanilla": {
+  "seeds": {
+   "-7046235981325167892": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1155,
+     "minecraft:end_highlands": 0.1812,
+     "minecraft:end_midlands": 0.2485,
+     "minecraft:small_end_islands": 0.4429,
+     "minecraft:the_end": 0.012
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1056,
+     "meanThickness": 34.58,
+     "p90Thickness": 47.0
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:end_midlands": 2,
+     "minecraft:small_end_islands": 1,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4423,
+     "meanThickness": 35.38,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "0": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.1125,
+     "minecraft:end_highlands": 0.1572,
+     "minecraft:end_midlands": 0.2405,
+     "minecraft:small_end_islands": 0.4778,
+     "minecraft:the_end": 0.012
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1488,
+     "meanThickness": 35.44,
+     "p90Thickness": 50.900000000000006
+    },
+    "middleBiomes": {
+     "minecraft:end_highlands": 1,
+     "minecraft:small_end_islands": 3,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4406,
+     "meanThickness": 33.96,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   },
+   "12345": {
+    "biomeShares": {
+     "minecraft:end_barrens": 0.114,
+     "minecraft:end_highlands": 0.1631,
+     "minecraft:end_midlands": 0.2402,
+     "minecraft:small_end_islands": 0.4707,
+     "minecraft:the_end": 0.012
+    },
+    "fight": {
+     "crystalsInProtoChunks": 10,
+     "dragonFight": true,
+     "spikes": 10,
+     "spikesWithObsidian": 10
+    },
+    "mid": {
+     "columns": 1089,
+     "landShare": 0.1469,
+     "meanThickness": 34.66,
+     "p90Thickness": 51.0
+    },
+    "middleBiomes": {
+     "minecraft:small_end_islands": 4,
+     "minecraft:the_end": 77
+    },
+    "middleSameAsVanilla": 1.0,
+    "outer": {
+     "columns": 15708,
+     "landShare": 0.4349,
+     "meanThickness": 34.61,
+     "p90Thickness": 49.0
+    },
+    "outerChangedVsVanilla": 0.0
+   }
+  },
+  "source": "p:b1030:e_vanilla#minecraft:the_end"
+ },
+ "biomeGridSameAsVanilla": {
+  "about": "Share of the 64 x 64 biome grid (256 blocks apart, three seeds) with the same biome as e_vanilla.",
+  "designs": {
+   "e_outer_mix": 0.988,
+   "e_own": 0.9995,
+   "e_own_bigger": 0.9995,
+   "e_own_fewer": 0.9995,
+   "e_own_highlands": 0.1786,
+   "e_own_more": 0.9995,
+   "e_vanilla": 1.0
+  }
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "about": "S24: the game's carved cells on 26.4-snapshot-7 against 26.3, the same sources, seeds and chunks (the 54 chunks a source whose cells were kept).",
+ "sources": {
+  "d:worldgen_vanilla:amplified_meadow": {
+   "cellMatch": 0.99939,
+   "cellsCarvedInBoth": 36193,
+   "cellsCarvedInEither": 36215,
+   "sameFillOfShared": 1.0
+  },
+  "d:worldgen_vanilla:caves_plains": {
+   "cellMatch": 0.97341,
+   "cellsCarvedInBoth": 27310,
+   "cellsCarvedInEither": 28056,
+   "sameFillOfShared": 1.0
+  },
+  "d:worldgen_vanilla:floating_islands_plains": {
+   "cellMatch": 0.99966,
+   "cellsCarvedInBoth": 29377,
+   "cellsCarvedInEither": 29387,
+   "sameFillOfShared": 1.0
+  },
+  "d:worldgen_vanilla:large_biomes_forest": {
+   "cellMatch": 0.9994,
+   "cellsCarvedInBoth": 34849,
+   "cellsCarvedInEither": 34870,
+   "sameFillOfShared": 1.0
+  },
+  "d:worldgen_vanilla:nether_wastes": {
+   "cellMatch": 0.96137,
+   "cellsCarvedInBoth": 60520,
+   "cellsCarvedInEither": 62952,
+   "sameFillOfShared": 1.0
+  },
+  "d:worldgen_vanilla:overworld_climate": {
+   "cellMatch": 0.99943,
+   "cellsCarvedInBoth": 37026,
+   "cellsCarvedInEither": 37047,
+   "sameFillOfShared": 1.0
+  },
+  "d:worldgen_vanilla:overworld_plains": {
+   "cellMatch": 0.99943,
+   "cellsCarvedInBoth": 37022,
+   "cellsCarvedInEither": 37043,
+   "sameFillOfShared": 1.0
+  },
+  "p:b1030:n_vanilla#minecraft:the_nether": {
+   "cellMatch": 0.96137,
+   "cellsCarvedInBoth": 60520,
+   "cellsCarvedInEither": 62952,
+   "sameFillOfShared": 1.0
+  },
+  "p:b1030ow:c_blank#minecraft:overworld": {
+   "cellMatch": 0.99932,
+   "cellsCarvedInBoth": 38347,
+   "cellsCarvedInEither": 38373,
+   "sameFillOfShared": 1.0
+  },
+  "p:b1030ow:c_caves#minecraft:overworld": {
+   "cellMatch": 0.9992,
+   "cellsCarvedInBoth": 31371,
+   "cellsCarvedInEither": 31396,
+   "sameFillOfShared": 1.0
+  },
+  "p:b1030ow:c_own_off#minecraft:overworld": {
+   "cellMatch": 0.99917,
+   "cellsCarvedInBoth": 6006,
+   "cellsCarvedInEither": 6011,
+   "sameFillOfShared": 1.0
+  },
+  "p:b1030ow:c_own_off_dry#minecraft:overworld": {
+   "cellMatch": null,
+   "cellsCarvedInBoth": 0,
+   "cellsCarvedInEither": 0,
+   "sameFillOfShared": null
+  },
+  "p:b1030ow:c_own_on#minecraft:overworld": {
+   "cellMatch": 0.99918,
+   "cellsCarvedInBoth": 34270,
+   "cellsCarvedInEither": 34298,
+   "sameFillOfShared": 1.0
+  }
+ }
+}

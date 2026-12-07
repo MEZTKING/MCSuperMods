@@ -1,0 +1,158 @@
+{
+ "about": "S15: each MCSuperMods Nether control at its low end, the base design and its high end, per seed (0, 12345, -7046235981325167892). cavernAirShare is the air share of the band between the floor's top and the ceiling; lavaSurfaceMedian the median top of the lava sea; roofTopMedian the median top of the solid roof; biomeChangesPerKm the biome changes a km along two transects.",
+ "controls": [
+  {
+   "control": "How open",
+   "direction": "up",
+   "endToEndEverySeed": true,
+   "measure": "cavernAirShare",
+   "perSeed": {
+    "-7046235981325167892": [
+     0.5136,
+     0.6428,
+     0.7482
+    ],
+    "0": [
+     0.6772,
+     0.7422,
+     0.7929
+    ],
+    "12345": [
+     0.7681,
+     0.8077,
+     0.8036
+    ]
+   },
+   "values": [
+    -0.25,
+    0.0,
+    0.25
+   ],
+   "where": "noise_settings <id>/nether/terrain: final_density, the caverns threshold (an offset added to the cavern noise)"
+  },
+  {
+   "control": "The lava sea",
+   "direction": "up",
+   "endToEndEverySeed": true,
+   "measure": "lavaSurfaceMedian",
+   "perSeed": {
+    "-7046235981325167892": [
+     15.0,
+     31.0,
+     47.0
+    ],
+    "0": [
+     15.0,
+     31.0,
+     47.0
+    ],
+    "12345": [
+     15.0,
+     31.0,
+     47.0
+    ]
+   },
+   "values": [
+    16,
+    32,
+    48
+   ],
+   "where": "noise_settings <id>/nether/terrain: sea_level (default_fluid lava, no aquifers)"
+  },
+  {
+   "control": "The roof",
+   "direction": "up",
+   "endToEndEverySeed": true,
+   "measure": "roofTopMedian",
+   "perSeed": {
+    "-7046235981325167892": [
+     95.0,
+     127.0,
+     191.0
+    ],
+    "0": [
+     95.0,
+     127.0,
+     191.0
+    ],
+    "12345": [
+     95.0,
+     127.0,
+     191.0
+    ]
+   },
+   "values": [
+    96,
+    128,
+    192
+   ],
+   "where": "noise_settings <id>/nether/terrain: noise.height (the bedrock roof rule is below_top, so it follows)"
+  },
+  {
+   "control": "How big are the biomes",
+   "direction": "down",
+   "endToEndEverySeed": true,
+   "measure": "biomeChangesPerKm",
+   "perSeed": {
+    "-7046235981325167892": [
+     17.647,
+     4.044,
+     0.858
+    ],
+    "0": [
+     17.892,
+     3.431,
+     1.103
+    ],
+    "12345": [
+     15.931,
+     4.044,
+     1.471
+    ]
+   },
+   "values": [
+    -7,
+    -9,
+    -11
+   ],
+   "where": "noise <id>/nether/temperature and humidity: firstOctave"
+  },
+  {
+   "control": "The rock",
+   "endToEndEverySeed": true,
+   "measure": "share of the solid band that is the chosen rock (netherrack, then blackstone)",
+   "perSeed": {
+    "-7046235981325167892": [
+     0.9996,
+     0.9996
+    ],
+    "0": [
+     0.9983,
+     0.9983
+    ],
+    "12345": [
+     0.9978,
+     0.9978
+    ]
+   },
+   "values": [
+    "minecraft:netherrack",
+    "minecraft:blackstone"
+   ],
+   "where": "noise_settings <id>/nether/terrain: default_block (26.3) and the material rule's last block"
+  }
+ ],
+ "ownType": {
+  "ceilingMedian": [
+   237.0,
+   245.0,
+   245.0
+  ],
+  "design": "n_msm_tall (roof 256 in an own dimension type, height 320, logical 192)",
+  "roofTopMedian": [
+   255.0,
+   255.0,
+   255.0
+  ]
+ }
+}

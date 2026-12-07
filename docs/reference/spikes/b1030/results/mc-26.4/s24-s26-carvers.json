@@ -1,0 +1,1888 @@
+{
+ "b1030_n_vanilla": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.1395,
+    "carvedShareMean": 0.03281,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00854,
+    "carvedShareP90": 0.08456,
+    "chunks": 36,
+    "chunksWithNone": 5,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1491,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 2,
+      "lava": 256,
+      "water": 0
+     },
+     "other": {
+      "air": 57351,
+      "lava": 18305,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     2,
+     31
+    ],
+    "terrainChunkMs": 19.1,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 57353,
+     "solidToLava": 20052,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.06564,
+    "carvedShareMean": 0.00906,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00271,
+    "carvedShareP90": 0.02436,
+    "chunks": 36,
+    "chunksWithNone": 7,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 393,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 145,
+      "water": 0
+     },
+     "other": {
+      "air": 18517,
+      "lava": 2326,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     2,
+     31
+    ],
+    "terrainChunkMs": 17.6,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 18517,
+     "solidToLava": 2864,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.07864,
+    "carvedShareMean": 0.01459,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00406,
+    "carvedShareP90": 0.04634,
+    "chunks": 36,
+    "chunksWithNone": 10,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1166,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 55,
+      "lava": 951,
+      "water": 0
+     },
+     "other": {
+      "air": 26301,
+      "lava": 5955,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     2,
+     31
+    ],
+    "terrainChunkMs": 17.7,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 26356,
+     "solidToLava": 8072,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "p:b1030:n_vanilla#minecraft:the_nether"
+ },
+ "b1030ow_c_blank": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -51,
+     75
+    ],
+    "carvedShareMax": 0.02521,
+    "carvedShareMean": 0.0093,
+    "carvedShareP10": 0.00162,
+    "carvedShareP50": 0.00863,
+    "carvedShareP90": 0.02071,
+    "chunks": 36,
+    "chunksWithNone": 2,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 160
+     },
+     "other": {
+      "air": 15840,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 15865,
+      "lava": 0,
+      "water": 1060
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 57.7,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 31705,
+     "solidToLava": 0,
+     "solidToWater": 1220,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     156
+    ],
+    "carvedShareMax": 0.02781,
+    "carvedShareMean": 0.00496,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00311,
+    "carvedShareP90": 0.01235,
+    "chunks": 36,
+    "chunksWithNone": 5,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1491,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 2,
+      "water": 35
+     },
+     "other": {
+      "air": 14378,
+      "lava": 299,
+      "water": 127
+     },
+     "underSea": {
+      "air": 545,
+      "lava": 0,
+      "water": 659
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 59.0,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 14923,
+     "solidToLava": 1792,
+     "solidToWater": 821,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -52,
+     75
+    ],
+    "carvedShareMax": 0.04374,
+    "carvedShareMean": 0.00827,
+    "carvedShareP10": 0.00103,
+    "carvedShareP50": 0.00473,
+    "carvedShareP90": 0.01966,
+    "chunks": 36,
+    "chunksWithNone": 3,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 1,
+      "lava": 0,
+      "water": 64
+     },
+     "other": {
+      "air": 11977,
+      "lava": 45,
+      "water": 1404
+     },
+     "underSea": {
+      "air": 12779,
+      "lava": 0,
+      "water": 3010
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -34
+    ],
+    "terrainChunkMs": 58.4,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 24757,
+     "solidToLava": 46,
+     "solidToWater": 4478,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "p:b1030ow:c_blank#minecraft:overworld"
+ },
+ "b1030ow_c_caves": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -51,
+     69
+    ],
+    "carvedShareMax": 0.03434,
+    "carvedShareMean": 0.00965,
+    "carvedShareP10": 0.00155,
+    "carvedShareP50": 0.00723,
+    "carvedShareP90": 0.02075,
+    "chunks": 36,
+    "chunksWithNone": 2,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 55
+     },
+     "other": {
+      "air": 25798,
+      "lava": 0,
+      "water": 7
+     },
+     "underSea": {
+      "air": 7763,
+      "lava": 0,
+      "water": 539
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 59.2,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 33561,
+     "solidToLava": 0,
+     "solidToWater": 601,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     61
+    ],
+    "carvedShareMax": 0.0257,
+    "carvedShareMean": 0.00448,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00238,
+    "carvedShareP90": 0.01057,
+    "chunks": 36,
+    "chunksWithNone": 8,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1359,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 12,
+      "lava": 5,
+      "water": 172
+     },
+     "other": {
+      "air": 4614,
+      "lava": 56,
+      "water": 0
+     },
+     "underSea": {
+      "air": 8105,
+      "lava": 230,
+      "water": 1301
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 56.4,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 12731,
+     "solidToLava": 1650,
+     "solidToWater": 1473,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -52,
+     125
+    ],
+    "carvedShareMax": 0.04419,
+    "carvedShareMean": 0.00555,
+    "carvedShareP10": 0.00011,
+    "carvedShareP50": 0.00307,
+    "carvedShareP90": 0.01286,
+    "chunks": 36,
+    "chunksWithNone": 4,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 1,
+      "lava": 0,
+      "water": 196
+     },
+     "other": {
+      "air": 17155,
+      "lava": 45,
+      "water": 179
+     },
+     "underSea": {
+      "air": 194,
+      "lava": 0,
+      "water": 1863
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -34
+    ],
+    "terrainChunkMs": 60.4,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 17350,
+     "solidToLava": 46,
+     "solidToWater": 2238,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "p:b1030ow:c_caves#minecraft:overworld"
+ },
+ "b1030ow_c_own_off": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": null,
+    "carvedShareMax": 0.0,
+    "carvedShareMean": 0.0,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0,
+    "carvedShareP90": 0.0,
+    "chunks": 36,
+    "chunksWithNone": 36,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 53.1,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 0,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     120
+    ],
+    "carvedShareMax": 0.01273,
+    "carvedShareMean": 0.00115,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0,
+    "carvedShareP90": 0.00297,
+    "chunks": 36,
+    "chunksWithNone": 25,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 209,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 3816,
+      "lava": 56,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     -60,
+     -55
+    ],
+    "terrainChunkMs": 55.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 3816,
+     "solidToLava": 265,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     11,
+     29
+    ],
+    "carvedShareMax": 0.00702,
+    "carvedShareMean": 0.00054,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0,
+    "carvedShareP90": 0.00187,
+    "chunks": 36,
+    "chunksWithNone": 27,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 36
+     },
+     "other": {
+      "air": 434,
+      "lava": 0,
+      "water": 1400
+     },
+     "underSea": {
+      "air": 1,
+      "lava": 0,
+      "water": 57
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 53.3,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 435,
+     "solidToLava": 0,
+     "solidToWater": 1493,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "p:b1030ow:c_own_off#minecraft:overworld"
+ },
+ "b1030ow_c_own_off_dry": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": null,
+    "carvedShareMax": 0.0,
+    "carvedShareMean": 0.0,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0,
+    "carvedShareP90": 0.0,
+    "chunks": 36,
+    "chunksWithNone": 36,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 48.9,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 0,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": null,
+    "carvedShareMax": 0.0,
+    "carvedShareMean": 0.0,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0,
+    "carvedShareP90": 0.0,
+    "chunks": 36,
+    "chunksWithNone": 36,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 51.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 0,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": null,
+    "carvedShareMax": 0.0,
+    "carvedShareMean": 0.0,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0,
+    "carvedShareP90": 0.0,
+    "chunks": 36,
+    "chunksWithNone": 36,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 50.3,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 0,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "p:b1030ow:c_own_off_dry#minecraft:overworld"
+ },
+ "b1030ow_c_own_on": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -54,
+     100
+    ],
+    "carvedShareMax": 0.01999,
+    "carvedShareMean": 0.00746,
+    "carvedShareP10": 0.00224,
+    "carvedShareP50": 0.00576,
+    "carvedShareP90": 0.01396,
+    "chunks": 36,
+    "chunksWithNone": 0,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 25925,
+      "lava": 27,
+      "water": 40
+     },
+     "underSea": {
+      "air": 413,
+      "lava": 0,
+      "water": 4
+     }
+    },
+    "lavaFillYRange": [
+     -55,
+     -55
+    ],
+    "terrainChunkMs": 55.0,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 26338,
+     "solidToLava": 27,
+     "solidToWater": 44,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     115
+    ],
+    "carvedShareMax": 0.04096,
+    "carvedShareMean": 0.01023,
+    "carvedShareP10": 0.00307,
+    "carvedShareP50": 0.0081,
+    "carvedShareP90": 0.01934,
+    "chunks": 36,
+    "chunksWithNone": 0,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 31,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 251
+     },
+     "other": {
+      "air": 30984,
+      "lava": 0,
+      "water": 1423
+     },
+     "underSea": {
+      "air": 2933,
+      "lava": 0,
+      "water": 588
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -58
+    ],
+    "terrainChunkMs": 54.9,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 33917,
+     "solidToLava": 31,
+     "solidToWater": 2262,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -54,
+     140
+    ],
+    "carvedShareMax": 0.03231,
+    "carvedShareMean": 0.00563,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00287,
+    "carvedShareP90": 0.01374,
+    "chunks": 36,
+    "chunksWithNone": 7,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 63,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 8,
+      "lava": 0,
+      "water": 102
+     },
+     "other": {
+      "air": 17571,
+      "lava": 21,
+      "water": 2087
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 70
+     }
+    },
+    "lavaFillYRange": [
+     -60,
+     -55
+    ],
+    "terrainChunkMs": 54.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 17579,
+     "solidToLava": 84,
+     "solidToWater": 2259,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "p:b1030ow:c_own_on#minecraft:overworld"
+ },
+ "worldgen_vanilla_amplified_meadow": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -51,
+     89
+    ],
+    "carvedShareMax": 0.03267,
+    "carvedShareMean": 0.00953,
+    "carvedShareP10": 0.00126,
+    "carvedShareP50": 0.0077,
+    "carvedShareP90": 0.0206,
+    "chunks": 36,
+    "chunksWithNone": 2,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 1,
+      "lava": 40,
+      "water": 468
+     },
+     "other": {
+      "air": 1938,
+      "lava": 1029,
+      "water": 13288
+     },
+     "underSea": {
+      "air": 6431,
+      "lava": 1390,
+      "water": 9134
+     }
+    },
+    "lavaFillYRange": [
+     -39,
+     -21
+    ],
+    "terrainChunkMs": 23.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 8370,
+     "solidToLava": 2459,
+     "solidToWater": 22890,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     163
+    ],
+    "carvedShareMax": 0.02635,
+    "carvedShareMean": 0.00443,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0026,
+    "carvedShareP90": 0.01055,
+    "chunks": 36,
+    "chunksWithNone": 5,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1492,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 260
+     },
+     "other": {
+      "air": 340,
+      "lava": 30,
+      "water": 1633
+     },
+     "underSea": {
+      "air": 7408,
+      "lava": 271,
+      "water": 4259
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 22.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 7748,
+     "solidToLava": 1793,
+     "solidToWater": 6152,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -52,
+     203
+    ],
+    "carvedShareMax": 0.03745,
+    "carvedShareMean": 0.00813,
+    "carvedShareP10": 0.00159,
+    "carvedShareP50": 0.00443,
+    "carvedShareP90": 0.01925,
+    "chunks": 36,
+    "chunksWithNone": 0,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 875
+     },
+     "other": {
+      "air": 10089,
+      "lava": 70,
+      "water": 8925
+     },
+     "underSea": {
+      "air": 1430,
+      "lava": 0,
+      "water": 7384
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -24
+    ],
+    "terrainChunkMs": 25.0,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 11519,
+     "solidToLava": 71,
+     "solidToWater": 17184,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:amplified_meadow"
+ },
+ "worldgen_vanilla_caves_plains": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     32,
+     109
+    ],
+    "carvedShareMax": 0.03142,
+    "carvedShareMean": 0.00802,
+    "carvedShareP10": 0.00016,
+    "carvedShareP50": 0.00648,
+    "carvedShareP90": 0.01842,
+    "chunks": 36,
+    "chunksWithNone": 3,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 1018
+     },
+     "other": {
+      "air": 7169,
+      "lava": 0,
+      "water": 16917
+     },
+     "underSea": {
+      "air": 357,
+      "lava": 0,
+      "water": 2920
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 22.1,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 7526,
+     "solidToLava": 0,
+     "solidToWater": 20855,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.02603,
+    "carvedShareMean": 0.00378,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00189,
+    "carvedShareP90": 0.00991,
+    "chunks": 36,
+    "chunksWithNone": 10,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1510,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 211
+     },
+     "other": {
+      "air": 1627,
+      "lava": 0,
+      "water": 929
+     },
+     "underSea": {
+      "air": 2934,
+      "lava": 301,
+      "water": 5858
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 21.2,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 4561,
+     "solidToLava": 1811,
+     "solidToWater": 6998,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.02982,
+    "carvedShareMean": 0.00524,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00126,
+    "carvedShareP90": 0.01534,
+    "chunks": 36,
+    "chunksWithNone": 13,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 7,
+      "lava": 0,
+      "water": 1037
+     },
+     "other": {
+      "air": 2987,
+      "lava": 0,
+      "water": 14101
+     },
+     "underSea": {
+      "air": 11,
+      "lava": 0,
+      "water": 400
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 20.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 3005,
+     "solidToLava": 0,
+     "solidToWater": 15538,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:caves_plains"
+ },
+ "worldgen_vanilla_floating_islands_plains": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     17,
+     180
+    ],
+    "carvedShareMax": 0.04295,
+    "carvedShareMean": 0.00747,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00502,
+    "carvedShareP90": 0.01843,
+    "chunks": 36,
+    "chunksWithNone": 8,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 26449,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 19.9,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 26449,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     22,
+     162
+    ],
+    "carvedShareMax": 0.01114,
+    "carvedShareMean": 0.00168,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 8e-05,
+    "carvedShareP90": 0.00604,
+    "chunks": 36,
+    "chunksWithNone": 17,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 5943,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 16.5,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 5943,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     22,
+     174
+    ],
+    "carvedShareMax": 0.02187,
+    "carvedShareMean": 0.00297,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00051,
+    "carvedShareP90": 0.00799,
+    "chunks": 36,
+    "chunksWithNone": 12,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "other": {
+      "air": 10528,
+      "lava": 0,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 18.6,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 10528,
+     "solidToLava": 0,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:floating_islands_plains"
+ },
+ "worldgen_vanilla_large_biomes_forest": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -51,
+     67
+    ],
+    "carvedShareMax": 0.03419,
+    "carvedShareMean": 0.00952,
+    "carvedShareP10": 0.00126,
+    "carvedShareP50": 0.00763,
+    "carvedShareP90": 0.02048,
+    "chunks": 36,
+    "chunksWithNone": 2,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 228
+     },
+     "other": {
+      "air": 9426,
+      "lava": 0,
+      "water": 7340
+     },
+     "underSea": {
+      "air": 9090,
+      "lava": 0,
+      "water": 7624
+     }
+    },
+    "lavaFillYRange": null,
+    "terrainChunkMs": 22.0,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 18516,
+     "solidToLava": 0,
+     "solidToWater": 15192,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     30
+    ],
+    "carvedShareMax": 0.0263,
+    "carvedShareMean": 0.00453,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0026,
+    "carvedShareP90": 0.01105,
+    "chunks": 36,
+    "chunksWithNone": 7,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1492,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 287
+     },
+     "other": {
+      "air": 341,
+      "lava": 0,
+      "water": 374
+     },
+     "underSea": {
+      "air": 7599,
+      "lava": 301,
+      "water": 5622
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 20.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 7940,
+     "solidToLava": 1793,
+     "solidToWater": 6283,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -52,
+     29
+    ],
+    "carvedShareMax": 0.02628,
+    "carvedShareMean": 0.00645,
+    "carvedShareP10": 0.00103,
+    "carvedShareP50": 0.00414,
+    "carvedShareP90": 0.01483,
+    "chunks": 36,
+    "chunksWithNone": 3,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 4,
+      "lava": 0,
+      "water": 530
+     },
+     "other": {
+      "air": 1079,
+      "lava": 0,
+      "water": 1561
+     },
+     "underSea": {
+      "air": 13617,
+      "lava": 70,
+      "water": 5956
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -24
+    ],
+    "terrainChunkMs": 20.5,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 14700,
+     "solidToLava": 71,
+     "solidToWater": 8047,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:large_biomes_forest"
+ },
+ "worldgen_vanilla_nether_wastes": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.1395,
+    "carvedShareMean": 0.03281,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00854,
+    "carvedShareP90": 0.08456,
+    "chunks": 36,
+    "chunksWithNone": 5,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1491,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 2,
+      "lava": 256,
+      "water": 0
+     },
+     "other": {
+      "air": 57351,
+      "lava": 18305,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     2,
+     31
+    ],
+    "terrainChunkMs": 18.3,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 57353,
+     "solidToLava": 20052,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.06564,
+    "carvedShareMean": 0.00906,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00271,
+    "carvedShareP90": 0.02436,
+    "chunks": 36,
+    "chunksWithNone": 7,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 393,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 145,
+      "water": 0
+     },
+     "other": {
+      "air": 18517,
+      "lava": 2326,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     2,
+     31
+    ],
+    "terrainChunkMs": 17.5,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 18517,
+     "solidToLava": 2864,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     32,
+     126
+    ],
+    "carvedShareMax": 0.07864,
+    "carvedShareMean": 0.01459,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.00406,
+    "carvedShareP90": 0.04634,
+    "chunks": 36,
+    "chunksWithNone": 10,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1166,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 55,
+      "lava": 951,
+      "water": 0
+     },
+     "other": {
+      "air": 26301,
+      "lava": 5955,
+      "water": 0
+     },
+     "underSea": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     }
+    },
+    "lavaFillYRange": [
+     2,
+     31
+    ],
+    "terrainChunkMs": 17.4,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 26356,
+     "solidToLava": 8072,
+     "solidToWater": 0,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:nether_wastes"
+ },
+ "worldgen_vanilla_overworld_climate": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -51,
+     68
+    ],
+    "carvedShareMax": 0.03435,
+    "carvedShareMean": 0.00997,
+    "carvedShareP10": 0.00179,
+    "carvedShareP50": 0.00785,
+    "carvedShareP90": 0.02061,
+    "chunks": 36,
+    "chunksWithNone": 2,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 94
+     },
+     "other": {
+      "air": 21850,
+      "lava": 347,
+      "water": 3594
+     },
+     "underSea": {
+      "air": 4108,
+      "lava": 462,
+      "water": 4836
+     }
+    },
+    "lavaFillYRange": [
+     -44,
+     -21
+    ],
+    "terrainChunkMs": 33.5,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 25958,
+     "solidToLava": 809,
+     "solidToWater": 8524,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     50
+    ],
+    "carvedShareMax": 0.0263,
+    "carvedShareMean": 0.00438,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0026,
+    "carvedShareP90": 0.01055,
+    "chunks": 36,
+    "chunksWithNone": 5,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1492,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 260
+     },
+     "other": {
+      "air": 1494,
+      "lava": 30,
+      "water": 326
+     },
+     "underSea": {
+      "air": 7375,
+      "lava": 271,
+      "water": 4259
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 31.2,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 8869,
+     "solidToLava": 1793,
+     "solidToWater": 4845,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -52,
+     79
+    ],
+    "carvedShareMax": 0.03401,
+    "carvedShareMean": 0.00779,
+    "carvedShareP10": 0.0013,
+    "carvedShareP50": 0.00415,
+    "carvedShareP90": 0.01988,
+    "chunks": 36,
+    "chunksWithNone": 1,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 4,
+      "lava": 0,
+      "water": 349
+     },
+     "other": {
+      "air": 13683,
+      "lava": 45,
+      "water": 2578
+     },
+     "underSea": {
+      "air": 6998,
+      "lava": 0,
+      "water": 3899
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -34
+    ],
+    "terrainChunkMs": 33.8,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 20685,
+     "solidToLava": 46,
+     "solidToWater": 6826,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:overworld_climate"
+ },
+ "worldgen_vanilla_overworld_plains": {
+  "seeds": {
+   "-7046235981325167892": {
+    "airFillYRange": [
+     -51,
+     68
+    ],
+    "carvedShareMax": 0.03435,
+    "carvedShareMean": 0.00995,
+    "carvedShareP10": 0.00162,
+    "carvedShareP50": 0.00785,
+    "carvedShareP90": 0.02059,
+    "chunks": 36,
+    "chunksWithNone": 2,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 0,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 85
+     },
+     "other": {
+      "air": 21850,
+      "lava": 347,
+      "water": 3508
+     },
+     "underSea": {
+      "air": 4108,
+      "lava": 462,
+      "water": 4836
+     }
+    },
+    "lavaFillYRange": [
+     -44,
+     -21
+    ],
+    "terrainChunkMs": 25.1,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 25958,
+     "solidToLava": 809,
+     "solidToWater": 8429,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "0": {
+    "airFillYRange": [
+     -54,
+     50
+    ],
+    "carvedShareMax": 0.0263,
+    "carvedShareMean": 0.00438,
+    "carvedShareP10": 0.0,
+    "carvedShareP50": 0.0026,
+    "carvedShareP90": 0.01055,
+    "chunks": 36,
+    "chunksWithNone": 5,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1492,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 0,
+      "lava": 0,
+      "water": 260
+     },
+     "other": {
+      "air": 1494,
+      "lava": 30,
+      "water": 326
+     },
+     "underSea": {
+      "air": 7375,
+      "lava": 271,
+      "water": 4259
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -55
+    ],
+    "terrainChunkMs": 23.0,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 8869,
+     "solidToLava": 1793,
+     "solidToWater": 4845,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   },
+   "12345": {
+    "airFillYRange": [
+     -52,
+     79
+    ],
+    "carvedShareMax": 0.03401,
+    "carvedShareMean": 0.00779,
+    "carvedShareP10": 0.0013,
+    "carvedShareP50": 0.00415,
+    "carvedShareP90": 0.01988,
+    "chunks": 36,
+    "chunksWithNone": 1,
+    "fillByPlace": {
+     "atOrBelowMinYPlus8": {
+      "air": 0,
+      "lava": 1,
+      "water": 0
+     },
+     "besideFluidBefore": {
+      "air": 4,
+      "lava": 0,
+      "water": 349
+     },
+     "other": {
+      "air": 13683,
+      "lava": 45,
+      "water": 2574
+     },
+     "underSea": {
+      "air": 6998,
+      "lava": 0,
+      "water": 3899
+     }
+    },
+    "lavaFillYRange": [
+     -62,
+     -34
+    ],
+    "terrainChunkMs": 24.5,
+    "transitions": {
+     "lavaToAir": 0,
+     "solidToAir": 20685,
+     "solidToLava": 46,
+     "solidToWater": 6822,
+     "waterToAir": 0,
+     "waterToLava": 0
+    }
+   }
+  },
+  "source": "d:worldgen_vanilla:overworld_plains"
+ }
+}

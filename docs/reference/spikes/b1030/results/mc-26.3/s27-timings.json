@@ -1,0 +1,43 @@
+{
+ "about": "S27 in an Electron worker (B920 S9's harness, spike-src/s27/): today's Side cut (256 columns at zoom 4, 1,088 blocks, y step 2), the full Height pass (step 8 over 1,088 x 1,088) and Try it's ground of 3 x 3 chunks (surface, then features) on the Blank design (c_blank, fresh world per measure), and the carver prototype's cost on each: the chunks a Side cut crosses (cold and warm), the ground's window and the Height pass's 4,624 chunks. The prototype ran at its default tuning (cave walks of 90 steps); the calibrated 40 steps cost less. Milliseconds; the machine was shared with other workers.",
+ "runs": [
+  {
+   "chrome": "156.0.8078.80",
+   "electron": "45.2.2",
+   "groundFeaturesMs": 209.7,
+   "groundSurfaceMs": 200.7,
+   "heightFineMs": 561.5,
+   "protoCutChunks": 68,
+   "protoCutMs": 54.3,
+   "protoCutPlaneMs": 36.2,
+   "protoCutPlaneWarmMs": 14.5,
+   "protoGroundMs": 8.7,
+   "protoGroundWindowMs": 6,
+   "protoHeightPassChunks": 4624,
+   "protoHeightPassMs": 1263.7,
+   "protoHeightPassMsEstimate": 1634,
+   "protoMsPerChunk": 0.35,
+   "sideCutMs": 296.2,
+   "worldMs": 25
+  },
+  {
+   "chrome": "156.0.8078.80",
+   "electron": "45.2.2",
+   "groundFeaturesMs": 202.2,
+   "groundSurfaceMs": 219.7,
+   "heightFineMs": 560.2,
+   "protoCutChunks": 68,
+   "protoCutMs": 51.8,
+   "protoCutPlaneMs": 33.2,
+   "protoCutPlaneWarmMs": 14.4,
+   "protoGroundMs": 9,
+   "protoGroundWindowMs": 5.4,
+   "protoHeightPassChunks": 4624,
+   "protoHeightPassMs": 1221.4,
+   "protoHeightPassMsEstimate": 1736,
+   "protoMsPerChunk": 0.38,
+   "sideCutMs": 319.1,
+   "worldMs": 21
+  }
+ ]
+}

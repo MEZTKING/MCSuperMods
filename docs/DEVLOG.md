@@ -16545,3 +16545,16 @@ Next: none.
 **Next**
 - B1043: add `world-designer` to the e2e's `WORLD_IDS` walk; a golden query such as "design your own world showcase"; the other guide pages that say "thirteen" cards (`docs/guide/README.md`, `first-mod.md`, `more-options.md` twice) and the README's mod name list.
 - `docs/LIVE-VIEW-AUDIT.md`: the `msm:world_design` row gains "the Showcase card Design your own world (its clip)".
+## 2026-12-07 — executor — B1030 spike: the Nether, the End and carvers, measured on the game
+
+**What**
+- `docs/reference/spikes/b1030/`: README with S13 to S29 answered on 26.3 and 26.4-snapshot-7, the drafted facts (D23), "What this changes in each brief" (B1031 to B1042) and the amendments for ADR 0139 Part 2 and the plan; `results/<target>/` (numbers, ids and observed carved cells, no vanilla file); `spike-src/` (hand-written designs, the overworld designs through the plugin's own `lowerWorldDesign`, a throwaway GameTest and play probe built against a scratch copy of `engine-mod/parity`, a TypeScript carver prototype, the S27 Electron harness). 70 GameTest jobs a target, six dedicated-server World Types a target, nothing else in the repository changed.
+
+**Decisions**
+- The Nether: go for all three choices. MCSuperMods Nether's five controls move their measures on both targets at every seed and it names no Minecraft data id (previews without the Minecraft folder); vanilla's Nether climate table is a target fact (the same on both targets; the wrong table misses by 5 points); an own dimension type works when it states the Nether's rules as attributes, so offer it only for a roof above 256.
+- The End: go with a change. Vanilla's `end` settings with a data biome source lose `the_end` in the middle and with it the pillars and crystals; an End of the design's own (vanilla's island density functions by id, a distance mask in `continents`) keeps the whole fight. How much outer island land (-0.1 to 0.1) and the outer biomes are sound; "more islands" (+6 %) is not.
+- Carvers: about right, not exact (the prototype matches the carved share but 1 to 2 % of the cells); the game carves the same cells on both targets; fills come from the aquifer and the lava line; the full Height pass cannot afford carving (+220 %), the Side cut (+11 %) and Try it's ground (+1.5 %) can.
+- F3 was the parity fixture's sampling for How tall are the mountains (today's range moves h95 +81 % on B920's grid); ranges 60 to 290 and How jagged 0 to 16. Sea thresholds -0.455, -0.19, -0.11 on both targets.
+
+**Next**
+- The orchestrator folds the README's amendments into ADR 0139 Part 2 and the plan (B1032 to B1037, B1041, B1042 change) before wave V1.
