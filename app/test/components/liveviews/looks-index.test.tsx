@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 import type { Element, Project } from '@msm/plugin-api';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { webAudioOut, webAudioPlayer } from '../../../src/renderer/src/audio/player';
 import { pickEntry, resolveSoundEvent } from '../../../src/renderer/src/audio/resolve';
 import { SoundPlayButton } from '../../../src/renderer/src/audio/SoundPlayButton';
@@ -16,6 +16,7 @@ import {
 import { bodyFor } from '../../../src/renderer/src/liveviews/looks/bodies';
 import { spriteIndex } from '../../../src/renderer/src/liveviews/looks/waypoint/sprites';
 import {
+  CLIENT_VIEWS,
   hasLiveView,
   LIVE_VIEWS,
   type LiveViewProps,
@@ -23,8 +24,15 @@ import {
 } from '../../../src/renderer/src/liveviews/registry';
 import { STRUCTURES_VIEWS } from '../../../src/renderer/src/liveviews/structures';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
+import { LAZY_CHUNK_TIMEOUT_MS, PRELOAD_TIMEOUT_MS, preloadChunks } from '../lazy-chunks';
 
 afterEach(cleanup);
+
+// The song view is a lazy chunk: load it before the first render, so its cold import (about a
+// second alone) is not measured by `findBy`'s one-second default.
+beforeAll(async () => {
+  await preloadChunks(LOOKS_VIEWS['minecraft:jukebox_song'] as () => Promise<unknown>);
+}, PRELOAD_TIMEOUT_MS);
 
 /** The 30 rows of the audit that wait for Live views 3. */
 const THIRTY = [
@@ -41,6 +49,7 @@ describe('the looks index (B620)', () => {
       existing: EXISTING_VIEWS,
       looks: LOOKS_VIEWS,
       structures: STRUCTURES_VIEWS,
+      client: CLIENT_VIEWS,
     };
     const seen = new Map<string, string>();
     for (const [name, index] of Object.entries(indexes)) {
@@ -99,7 +108,7 @@ describe('the looks index (B620)', () => {
     } satisfies LiveViewProps;
     const Stub = View as NonNullable<typeof View>;
     render(<Stub {...props} />);
-    await waitFor(() => expect(screen.getByTestId('live-view')).toBeTruthy());
+    await screen.findByTestId('live-view', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
     expect(screen.queryByTestId('live-view-not-yet')).toBeNull();
     // The six variants keep B615's flat pictures; the potion, effect and job keep theirs.
     const loaded = await Promise.all(

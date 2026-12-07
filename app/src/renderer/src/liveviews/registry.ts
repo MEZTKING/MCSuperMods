@@ -64,6 +64,14 @@ export interface LiveViewProps {
 /** One entry: loads the module whose default export is the view. */
 export type LiveViewLoader = () => Promise<{ default: ComponentType<LiveViewProps> }>;
 
+/**
+ * The client batch's views (ADR 0142 D14), one index like the others (a kind is in one index
+ * only; a test checks): a block's screen, the Screen Studio's drawing without dragging (B1010).
+ */
+export const CLIENT_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freeze({
+  'msm:screen': () => import('../studios/screen/ScreenLiveView'),
+});
+
 /** Every live view by element kind id. */
 export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freeze({
   ...DATA_VIEWS,
@@ -74,6 +82,8 @@ export const LIVE_VIEWS: Readonly<Record<string, LiveViewLoader>> = Object.freez
   ...LOOKS_VIEWS,
   // B635: batch 4's assembled structures (ADR 0122).
   ...STRUCTURES_VIEWS,
+  // B1010: the client batch's views (ADR 0142 D14).
+  ...CLIENT_VIEWS,
 });
 
 /** The views of plugin kinds by mode; `none` and an unusable entry say why there is none. */

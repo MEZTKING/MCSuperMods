@@ -81,12 +81,7 @@ describe('the live view stubs (B601)', () => {
     const existing = Object.keys(EXISTING_VIEWS);
     expect(existing.filter((kind) => declared.includes(kind))).toEqual([]);
     // The studios' kinds of batch 3 have a view without a panel one (looks/index.ts).
-    // `msm:screen` declares its view (B1009) before B1010 registers the screen view; B1010
-    // removes this exception with its registry line.
-    const registered = declared.filter((kind) => kind !== 'msm:screen');
-    expect([...registered, ...existing, ...LOOKS_STUDIO_KINDS].sort()).toEqual([
-      ...liveViewKinds(),
-    ]);
+    expect([...declared, ...existing, ...LOOKS_STUDIO_KINDS].sort()).toEqual([...liveViewKinds()]);
     // The merchant trade tag has the merchant screen (B615), not the tag members.
     expect(hasLiveView('minecraft:tag/villager_trade')).toBe(true);
   });

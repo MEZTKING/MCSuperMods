@@ -29,6 +29,8 @@ const TIPS: Readonly<Record<string, string>> = Object.freeze({
   'msm:key_bind': 'A key needs a name and the key it starts on. Rules say what it does.',
   'msm:hud':
     'Something on screen needs what it shows and where. The preview shows the game screen.',
+  'msm:screen':
+    'A screen needs a picture and a slot for each of the block’s slots. Drag them into place, then press Fill with sample items under Run it.',
   'msm:creative_tab': 'A creative tab needs a name, a picture and what is in it.',
   'msm:villager_profession':
     'A village job needs a work block and its trades. Villagers near the block take the job.',
