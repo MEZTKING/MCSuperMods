@@ -1304,7 +1304,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1009 App scaffold, lowering and validators (wave C2; Opus, medium)
 - [ ] B1004 Screens drawn on the client (wave C3; Opus, high; Gradle)
 - [ ] B1005 Block displays (wave C3; Opus, high; Gradle)
-- [ ] B1010 The Screen Studio (wave C3; Opus, high)
+- [x] B1010 The Screen Studio (wave C3; Opus, high)
 - [ ] B1011 The other live views (wave C3; Opus, high)
 - [ ] B1007 Emitters, fluid fog and the portal overlay (wave C4; Opus, medium; Gradle)
 - [ ] B1008 Script API 1.9, actions and Rules (wave C4; Opus, medium; Gradle)
