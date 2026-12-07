@@ -1314,5 +1314,5 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
 - [ ] B1017 Close (wave C7; main session)
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
-- [ ] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
+- [x] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
 - Reserves: B1018 vehicles in the eject (only on the user's word), B1019 per-spawn options on project particle types.
