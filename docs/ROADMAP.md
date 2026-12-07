@@ -1278,7 +1278,7 @@ The Nether and the End in a design (three Nether choices; the End as an End of m
 - [ ] B1037 Carvers on the map and in Try it (wave V2; Opus, high)
 - [ ] B1035 The designer: the Nether and the End, the map's dimension (wave V3; Opus, high)
 - [ ] B1041 Parity on the game: the Nether and the End, carved cells, the new ranges (wave V3; Opus, high; Gradle)
-- [ ] B1042 Library: a world example with its own Nether (wave V3; Opus, medium)
+- [x] B1042 Library: a world example with its own Nether (wave V3; Opus, medium)
 - [ ] B1039 One map worker while a design is open (wave V4; Opus, medium)
 - [ ] B1043 e2e, guide, search, AI helper lines, audit and changelog lines (wave V5; Opus and Sonnet)
 - [ ] B1044 Close (wave V6; main session)
