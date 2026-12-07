@@ -1309,10 +1309,11 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1007 Emitters, fluid fog and the portal overlay (wave C4; Opus, medium; Gradle)
 - [x] B1008 Script API 1.9, actions and Rules (wave C4; Opus, medium; Gradle)
 - [x] B1012 Library: templates, flows and examples (wave C4; Opus, medium; art by Sonnet)
-- [ ] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
+- [~] B1014 Client features in the eject (wave C5; Opus, high; Gradle)
 - [ ] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
 - [ ] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
 - [ ] B1017 Close (wave C7; main session)
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
 - [x] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
+- [ ] B1014b The rest of the client eject (Opus, high; Gradle): screens, machine `slots`, `screen` and the recipe shapes, container `screen`, `slotRole`, held items, the GeckoLib aim pose, a variant's `scale` and `geometry`, emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`), and the HUD and keys in `ModScriptServices`, through B1014's `runtime-copies.ts`; the ejected `fixtures/sample-client` builds and passes its parity on 26.3.
 - Reserves: B1018 vehicles in the eject (only on the user's word), B1019 per-spawn options on project particle types.
