@@ -1269,7 +1269,7 @@ The Nether and the End in a design (three Nether choices; the End as an End of m
 - [x] B1030 Spike: the Nether, the End and carvers, measured on the game (wave V0; Opus, high; Gradle)
 - [x] B1031 First paint room: the clips' scripts out of the first paint (wave V0; Opus, medium)
 - [x] B1038 World types not made by the flows, at the nearest preset (wave V0; Opus, high)
-- [ ] B1032 Plugin API 1.40.0 and the facts (wave V1; Opus, medium)
+- [x] B1032 Plugin API 1.40.0 and the facts (wave V1; Opus, medium)
 - [ ] B1033 Format: the Nether, the End and wider ranges (wave V1; Opus, medium)
 - [ ] B1036 Carvers in `@msm/terrain` (wave V1; Opus, high)
 - [x] B1040 A Showcase card for a design (wave V1, after B1031; Opus, medium)
