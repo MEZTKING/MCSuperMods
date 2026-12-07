@@ -143,40 +143,91 @@ const RENAMES: readonly (readonly [string, string])[] = [
 /**
  * The deliberate differences of a copy beyond the renames, as replacements of the runtime's text
  * (each must match): the recipe's codec is written out because `MachineRecipeFormat` is not
- * ejected, and `MachineRecipes` logs through its own logger.
+ * ejected, `MachineRecipes` logs through its own logger, and screens of a block's own
+ * (`MsmScreens`, ADR 0142 D2) are not ejected.
  */
 const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  // The first recipe shape only, written out (ADR 0142 D3's second shape is not ejected yet).
   MachineRecipe: [
     [
-      'implements Recipe<MachineInput>, MachineRecipeFormat.Fields<Ingredient, ItemStackTemplate> {',
-      'implements Recipe<MachineInput> {\n    public static final int MAX_TIME = 32767;\n',
+      `public final class MachineRecipe implements Recipe<MachineInput> {
+`,
+      `public final class MachineRecipe implements Recipe<MachineInput> {
+    public static final int MAX_TIME = 32767;
+
+`,
     ],
     [
-      `        return MachineRecipeFormat.mapCodec(Ingredient.CODEC, ItemStackTemplate.MAP_CODEC.codec(),
-                (ingredient, count, result, time, experience) -> new MachineRecipe(kind, ingredient, count, result, time, experience));`,
+      `        return MachineRecipeFormat.fullMapCodec(Ingredient.CODEC, ItemStackTemplate.MAP_CODEC.codec()).xmap(
+                full -> new MachineRecipe(kind,
+                        full.inputs().stream().map(i -> new Input(i.ingredient(), i.count())).toList(),
+                        full.outputs().stream().map(o -> new Output(o.item(), o.chance())).toList(),
+                        full.time(), full.experience()),
+                recipe -> new MachineRecipeFormat.Full<>(
+                        recipe.inputs().stream().map(i -> new MachineRecipeFormat.Input<>(i.ingredient(), i.count())).toList(),
+                        recipe.outputs().stream().map(o -> new MachineRecipeFormat.Output<>(o.item(), o.chance())).toList(),
+                        recipe.time(), recipe.experience()));`,
       `        return RecordCodecBuilder.mapCodec(i -> i.group(
                 Ingredient.CODEC.fieldOf("ingredient").forGetter(MachineRecipe::ingredient),
                 Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(MachineRecipe::count),
                 ItemStackTemplate.MAP_CODEC.codec().fieldOf("result").forGetter(MachineRecipe::result),
                 Codec.intRange(1, MAX_TIME).optionalFieldOf("time").forGetter(MachineRecipe::time),
                 Codec.floatRange(0.0f, Float.MAX_VALUE).optionalFieldOf("experience", 0.0f).forGetter(MachineRecipe::experience))
-                .apply(i, (ingredient, count, result, time, experience) -> new MachineRecipe(kind, ingredient, count, result, time, experience)));`,
+                .apply(i, (ingredient, count, result, time, experience) -> new MachineRecipe(kind,
+                        List.of(new Input(ingredient, count)), List.of(new Output(result, 1.0f)), time, experience)));`,
     ],
-    // No Fields interface: the accessors override nothing.
-    ['    @Override\n    public Ingredient ingredient()', '    public Ingredient ingredient()'],
-    ['    @Override\n    public int count()', '    public int count()'],
+  ],
+  // Screens of a block's own (ADR 0142 D2, B1003) are not ejected: the furnace's slots and menu.
+  MachineBlockEntity: [
     [
-      '    @Override\n    public ItemStackTemplate result()',
-      '    public ItemStackTemplate result()',
+      `        this.layout = MsmScreens.machineLayout(spec);
+`,
+      `        this.layout = MachineLayout.FURNACE;
+`,
     ],
-    ['    @Override\n    public Optional<Integer> time()', '    public Optional<Integer> time()'],
-    ['    @Override\n    public float experience()', '    public float experience()'],
+    [
+      `        return MsmScreens.machineMenu(this, containerId, inventory)
+                .orElseGet(() -> MachineFurnaceMenu.create(spec.menu(), containerId, inventory, this, data));`,
+      '        return MachineFurnaceMenu.create(spec.menu(), containerId, inventory, this, data);',
+    ],
+    [
+      `    /** What the block opens: this block entity, or with a screen of its own a provider that also sends the screen. */
+    public MenuProvider menuProvider() {
+        return MsmScreens.provider(this);
+    }
+
+`,
+      '',
+    ],
+  ],
+  StorageBlockEntity: [
+    [
+      `        return MsmScreens.containerMenu(this, containerId, inventory, this)
+                .orElseGet(() -> ContainerMenus.create(spec, containerId, inventory, this));`,
+      '        return ContainerMenus.create(spec, containerId, inventory, this);',
+    ],
+    [
+      `    /** What the block opens: this block entity, or with a screen of its own (ADR 0142 D2) a provider that also sends the screen. */
+    public MenuProvider menuProvider() {
+        return MsmScreens.provider(this);
+    }
+
+`,
+      '',
+    ],
   ],
   // The attachment and logger are the mod's own (B517).
   PlayerStores: [
     [
       'public final class PlayerStores {\n',
       'public final class PlayerStores {\n    private static final String MOD_ID = "msm_test";\n    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);\n',
+    ],
+    [
+      `        MenuProvider vanilla = new SimpleMenuProvider((id, inventory, p) -> ContainerMenus.create(storage.spec(), id, inventory, store),
+                storage.getDisplayName());
+        player.openMenu(MsmScreens.storeProvider(storage, store, vanilla));`,
+      `        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ContainerMenus.create(storage.spec(), id, inventory, store),
+                storage.getDisplayName()));`,
     ],
   ],
   MachineRecipes: [
@@ -220,6 +271,8 @@ const COPIES: readonly (readonly [string, string])[] = [
   ['machine/MsmMachineRecipe.java', 'recipe/MachineRecipe.java'],
   ['machine/MachineInput.java', 'recipe/MachineInput.java'],
   ['machine/MachineRecipes.java', 'recipe/MachineRecipes.java'],
+  ['machine/MachineLayout.java', 'block/MachineLayout.java'],
+  ['machine/MachineMatching.java', 'recipe/MachineMatching.java'],
 ];
 
 describe('Java generator: containers and machines (mc-26.3)', () => {
@@ -404,7 +457,7 @@ describe('Java generator: containers and machines (mc-26.3)', () => {
     const rename = (line: string): string =>
       line
         .replaceAll('StorageBlockEntity', 'MsmStorageBlockEntity')
-        .replace('player.openMenu(machine);', 'player.openMenu(machineEntity);');
+        .replace('player.openMenu(machine);', 'player.openMenu(machineEntity.menuProvider());');
     // A line matches when a line of the class ends with it (the generator may declare and set at once).
     const has = (lines: string[], line: string): boolean => lines.some((l) => l.endsWith(line));
     for (const line of [...shared, ...crateLines, ...machineLines]) {

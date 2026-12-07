@@ -1,0 +1,14 @@
+{
+  "components": {
+    "msm:machine": {
+      "default_time": 10,
+      "screen": "msm_test:sorter",
+      "slots": {
+        "inputs": 2,
+        "outputs": 2
+      }
+    }
+  },
+  "format": 1,
+  "type": "horizontal"
+}

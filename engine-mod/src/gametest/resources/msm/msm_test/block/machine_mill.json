@@ -1,0 +1,14 @@
+{
+  "components": {
+    "msm:machine": {
+      "default_time": 2,
+      "power": "always",
+      "screen": "msm_test:mill",
+      "slots": {
+        "inputs": 2,
+        "outputs": 2
+      }
+    }
+  },
+  "format": 1
+}

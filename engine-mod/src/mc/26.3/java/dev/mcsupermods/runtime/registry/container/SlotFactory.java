@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.Slot;
  * Version seam (ADR 0142, B1000's "Seams"): makes a menu slot for a {@link SlotRole}. 26.3's {@code Slot} has no role
  * ({@code Slot(Container, int, int, int)}), so the role is dropped here; 26.4's twin passes vanilla's
  * {@code Slot.Section}. Shared slot subclasses extend {@link VersionedSlot} and are made through {@link SlotMaker}.
- * Nothing calls it yet (B1001); B1003's screen menu does.
+ * {@code registry.screen.MsmScreenMenu} makes its slots here (B1003).
  */
 public final class SlotFactory {
     private SlotFactory() {}

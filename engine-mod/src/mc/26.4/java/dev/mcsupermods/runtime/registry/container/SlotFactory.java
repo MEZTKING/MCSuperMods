@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.Slot;
  * {@code Slot.Section} ({@code Slot(Container, int, int, int, Slot.Section)}), which drives its quick-move and hover
  * rules: storage {@code CONTAINER}, every input {@code INPUT}, fuel {@code FUEL}, output {@code RESULT}, the player's
  * {@code INVENTORY} and {@code HOTBAR} (ADR 0142 as amended). Shared slot subclasses extend {@link VersionedSlot} and
- * are made through {@link SlotMaker}. Nothing calls it yet (B1001); B1003's screen menu does.
+ * are made through {@link SlotMaker}. {@code registry.screen.MsmScreenMenu} makes its slots here (B1003).
  */
 public final class SlotFactory {
     private SlotFactory() {}

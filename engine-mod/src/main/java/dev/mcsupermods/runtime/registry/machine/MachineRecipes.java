@@ -90,17 +90,29 @@ public final class MachineRecipes {
     }
 
     /**
-     * A recipe found for the input: the holder, the inputs it uses, the assembled result, its own time (absent: the
-     * machine's {@code default_time}) and its experience.
+     * A recipe found for the inputs: the holder, the inputs it uses (an input slot, counted in the machine's inputs, and
+     * how many), its results with their chances (the first the main result), its own time (absent: the machine's
+     * {@code default_time}) and its experience.
      */
-    public record Match(RecipeHolder<?> recipe, int count, ItemStack result, Optional<Integer> time, float experience) {}
+    public record Match(RecipeHolder<?> recipe, List<Use> uses, List<Product> products, Optional<Integer> time, float experience) {
+        /** The main result. */
+        public ItemStack result() {
+            return products.getFirst().stack();
+        }
+    }
+
+    /** {@code count} items used from the input slot {@code input} (0 is the machine's first input). */
+    public record Use(int input, int count) {}
+
+    /** A result made with {@code chance} (0 to 1). */
+    public record Product(ItemStack stack, float chance) {}
 
     /** The recipes of one accepted type, with the furnace's cached check (one per block entity). */
     public interface Lookup {
-        /** The first recipe of this type for {@code input}, through {@link RecipeManager#createCheck}. */
-        Optional<Match> find(ItemStack input, ServerLevel level);
+        /** The first recipe of this type for the input slots' stacks, through {@link RecipeManager#createCheck}. */
+        Optional<Match> find(List<ItemStack> inputs, ServerLevel level);
 
-        /** Whether any recipe of this type takes {@code stack} (its count ignored): shift-click into the input slot. */
+        /** Whether any recipe of this type takes {@code stack} (its count ignored): shift-click into an input slot. */
         boolean accepts(ItemStack stack, ServerLevel level);
     }
 
@@ -128,10 +140,16 @@ public final class MachineRecipes {
         RecipeManager.CachedCheck<MachineInput, MsmMachineRecipe> check = RecipeManager.createCheck(type);
         return new Lookup() {
             @Override
-            public Optional<Match> find(ItemStack input, ServerLevel level) {
-                MachineInput in = new MachineInput(input);
-                return check.getRecipeFor(in, level).map(h -> new Match(h, h.value().count(), h.value().assemble(in),
-                        h.value().time(), h.value().experience()));
+            public Optional<Match> find(List<ItemStack> inputs, ServerLevel level) {
+                MachineInput in = new MachineInput(inputs);
+                return check.getRecipeFor(in, level).flatMap(h -> h.value().assign(in).map(slots -> {
+                    List<Use> uses = new ArrayList<>();
+                    for (int i = 0; i < slots.length; i++) {
+                        uses.add(new Use(slots[i], h.value().inputs().get(i).count()));
+                    }
+                    List<Product> products = h.value().outputs().stream().map(o -> new Product(o.item().create(), o.chance())).toList();
+                    return new Match(h, List.copyOf(uses), products, h.value().time(), h.value().experience());
+                }));
             }
 
             @Override
@@ -141,16 +159,30 @@ public final class MachineRecipes {
         };
     }
 
+    /** A vanilla cooking type: one input, so it matches only when exactly one input slot holds anything. */
     @SuppressWarnings("unchecked")
     private static Lookup cookingLookup(RecipeType<?> raw) {
         RecipeType<AbstractCookingRecipe> type = (RecipeType<AbstractCookingRecipe>) raw; // one of the four cooking types
         RecipeManager.CachedCheck<SingleRecipeInput, AbstractCookingRecipe> check = RecipeManager.createCheck(type);
         return new Lookup() {
             @Override
-            public Optional<Match> find(ItemStack input, ServerLevel level) {
-                SingleRecipeInput in = new SingleRecipeInput(input);
-                return check.getRecipeFor(in, level).map(h -> new Match(h, 1, h.value().assemble(in),
-                        Optional.of(h.value().cookingTime()), h.value().experience()));
+            public Optional<Match> find(List<ItemStack> inputs, ServerLevel level) {
+                int slot = -1;
+                for (int i = 0; i < inputs.size(); i++) {
+                    if (!inputs.get(i).isEmpty()) {
+                        if (slot >= 0) {
+                            return Optional.empty();
+                        }
+                        slot = i;
+                    }
+                }
+                if (slot < 0) {
+                    return Optional.empty();
+                }
+                int used = slot;
+                SingleRecipeInput in = new SingleRecipeInput(inputs.get(slot));
+                return check.getRecipeFor(in, level).map(h -> new Match(h, List.of(new Use(used, 1)),
+                        List.of(new Product(h.value().assemble(in), 1.0f)), Optional.of(h.value().cookingTime()), h.value().experience()));
             }
 
             @Override

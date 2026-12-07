@@ -1,0 +1,10 @@
+{
+  "components": {
+    "msm:container": {
+      "per_player": true,
+      "rows": 1,
+      "screen": "msm_test:row"
+    }
+  },
+  "format": 1
+}

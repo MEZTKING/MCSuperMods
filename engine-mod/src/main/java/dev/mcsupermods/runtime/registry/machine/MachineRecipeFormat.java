@@ -22,14 +22,10 @@ import java.util.Optional;
  * <p>{@code type} is consumed by vanilla's recipe dispatch, which hands the whole map to the recipe's codec, so it is an
  * allowed key here but not a field.
  *
- * <p>ADR 0142 D3 adds a second shape: {@code ingredients} (one to four inputs, matched shapeless) instead of
- * {@code ingredient} and {@code count}, and {@code results} (one to four outputs with chances) instead of {@code result}.
- * {@link #fullMapCodec} reads both shapes (B1001, for the corpus); the runtime's {@link #mapCodec} still reads only the
- * first, so a recipe file of the second shape is refused until B1003 moves the runtime onto {@link #fullMapCodec}.
+ * <p>Two shapes (ADR 0142 D3): {@code ingredient} (with {@code count}) and {@code result}, or {@code ingredients} (one to
+ * four inputs, matched shapeless) and {@code results} (one to four outputs with chances), read by {@link #fullMapCodec}.
  */
 public final class MachineRecipeFormat {
-    /** Every key of a recipe file of the first shape, {@code type} included. */
-    public static final List<String> KEYS = List.of("type", "ingredient", "count", "result", "time", "experience");
     /** Every key of a recipe file of either shape (ADR 0142 D3), {@code type} included. */
     public static final List<String> FULL_KEYS = List.of("type", "ingredient", "count", "ingredients", "result", "results", "time",
             "experience");
@@ -39,41 +35,6 @@ public final class MachineRecipeFormat {
     public static final int MAX_TIME = 32767;
 
     private MachineRecipeFormat() {}
-
-    /** The decoded fields of a recipe. */
-    public interface Fields<I, R> {
-        /** What the input slot must hold. */
-        I ingredient();
-
-        /** Inputs used per output, 1 to 64; default 1. */
-        int count();
-
-        /** The output. */
-        R result();
-
-        /** Ticks at speed 1, 1 to 32767; absent means the machine's {@code default_time}. */
-        Optional<Integer> time();
-
-        /** Experience stored per output, at least 0; default 0. */
-        float experience();
-    }
-
-    /** Builds a recipe from its decoded fields. */
-    @FunctionalInterface
-    public interface Factory<I, R, X> {
-        X create(I ingredient, int count, R result, Optional<Integer> time, float experience);
-    }
-
-    /** The recipe's map codec: {@code ingredient} and {@code result} required, the rest optional, unknown keys errors. */
-    public static <I, R, X extends Fields<I, R>> MapCodec<X> mapCodec(Codec<I> ingredient, Codec<R> result, Factory<I, R, X> factory) {
-        return MsmCodecs.closedMap(RecordCodecBuilder.mapCodec(i -> i.group(
-                required("ingredient", ingredient).forGetter((X x) -> x.ingredient()),
-                optional("count", intRange(1, 64), 1).forGetter((X x) -> x.count()),
-                required("result", result).forGetter((X x) -> x.result()),
-                optional("time", intRange(1, MAX_TIME)).forGetter((X x) -> x.time()),
-                optional("experience", floatAtLeast(0), 0f).forGetter((X x) -> x.experience()))
-                .apply(i, factory::create)), KEYS);
-    }
 
     /**
      * One input of {@code ingredients} ({@code ::msm::recipe::MachineRecipeInput}, ADR 0142 D3), or the first shape's

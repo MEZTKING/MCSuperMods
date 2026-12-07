@@ -70,6 +70,7 @@ export const BLOCK_ENTITY_CLASS_NAMES: readonly string[] = [
   'block.MachineBlockEntity',
   'block.MachineData',
   'block.MachineFurnaceMenu',
+  'block.MachineLayout',
   'block.MachineResultSlot',
   'block.MachineSpec',
   'block.PlayerStores',

@@ -29,11 +29,13 @@ import type { Reader } from './read';
 import {
   machineBlockEntityJava,
   machineDataJava,
+  machineLayoutJava,
   machineSpecJava,
 } from './templates/machine-block-entity-java';
 import { machineFurnaceMenuJava, machineResultSlotJava } from './templates/machine-menu-java';
 import {
   machineInputJava,
+  machineMatchingJava,
   machineRecipeJava,
   machineRecipesJava,
 } from './templates/machine-recipe-java';
@@ -301,10 +303,12 @@ export function writeMachineFiles(context: GenerationContext): void {
   block('MachineSpec', machineSpecJava(blockPackage));
   block('MachineBlockEntity', machineBlockEntityJava(blockPackage, recipePackage));
   block('MachineData', machineDataJava(blockPackage));
+  block('MachineLayout', machineLayoutJava(blockPackage));
   block('MachineFurnaceMenu', machineFurnaceMenuJava(blockPackage));
   block('MachineResultSlot', machineResultSlotJava(blockPackage));
   recipe('MachineRecipe', machineRecipeJava(recipePackage));
   recipe('MachineInput', machineInputJava(recipePackage));
+  recipe('MachineMatching', machineMatchingJava(recipePackage));
   recipe('MachineRecipes', machineRecipesJava(recipePackage, blockPackage, context.input.modId));
 }
 

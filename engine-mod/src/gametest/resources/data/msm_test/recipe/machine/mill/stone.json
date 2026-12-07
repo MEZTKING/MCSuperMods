@@ -1,0 +1,31 @@
+{
+  "ingredients": [
+    {
+      "ingredient": "minecraft:cobblestone"
+    },
+    {
+      "count": 2,
+      "ingredient": "minecraft:gravel"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:stone"
+      }
+    },
+    {
+      "chance": 1.0,
+      "item": {
+        "id": "minecraft:flint"
+      }
+    },
+    {
+      "chance": 0.0,
+      "item": {
+        "id": "minecraft:sand"
+      }
+    }
+  ],
+  "type": "msm_test:machine_mill"
+}

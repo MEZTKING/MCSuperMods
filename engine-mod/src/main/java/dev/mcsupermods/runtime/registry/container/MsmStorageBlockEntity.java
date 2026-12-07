@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.container;
 import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
+import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.LivingEntity;
@@ -107,7 +109,13 @@ public class MsmStorageBlockEntity extends RandomizableContainerBlockEntity impl
 
     @Override
     protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-        return ContainerMenus.create(spec, containerId, inventory, this);
+        return MsmScreens.containerMenu(this, containerId, inventory, this)
+                .orElseGet(() -> ContainerMenus.create(spec, containerId, inventory, this));
+    }
+
+    /** What the block opens: this block entity, or with a screen of its own (ADR 0142 D2) a provider that also sends the screen. */
+    public MenuProvider menuProvider() {
+        return MsmScreens.provider(this);
     }
 
     // Hoppers, comparators-through-contents and keep-contents (D4, D6)

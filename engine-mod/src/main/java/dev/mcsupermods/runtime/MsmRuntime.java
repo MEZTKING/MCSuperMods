@@ -20,6 +20,7 @@ import dev.mcsupermods.runtime.registry.mob.MobHabits;
 import dev.mcsupermods.runtime.registry.mob.VillagerTypes;
 import dev.mcsupermods.runtime.registry.portal.PortalIndexAttachment;
 import dev.mcsupermods.runtime.registry.portal.PortalLighting;
+import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import dev.mcsupermods.runtime.registry.vehicle.MsmVehicles;
 import dev.mcsupermods.runtime.registry.weathering.Lightning;
 import dev.mcsupermods.runtime.scripting.MoreEvents;
@@ -82,6 +83,8 @@ public final class MsmRuntime implements ModInitializer {
         LOGGER.info("[{}] registered {} boat type(s)", MOD_ID, report.boats().size());
         LOGGER.info("[{}] registered {} game rule(s)", MOD_ID, report.gameRules().size());
         LOGGER.info("[{}] registered {} statistic(s)", MOD_ID, report.stats().size());
+        // Screens of a block's own (ADR 0142 D2, D3): the menu type msm_runtime:screen and the blocks' screen checks.
+        report = MsmScreens.register(report);
         // Creative tabs, items, block states, functions, biomes and entity types of other mods and data packs
         // exist only once the server runs.
         ServerLifecycleEvents.SERVER_STARTED.register(server -> report = report.withWarnings(MsmRegistrar.checkAfterStart(server)));

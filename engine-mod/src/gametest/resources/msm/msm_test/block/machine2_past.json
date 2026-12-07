@@ -1,0 +1,12 @@
+{
+  "components": {
+    "msm:machine": {
+      "default_time": 40,
+      "recipe_types": [
+        "msm_test:machine_grinder"
+      ],
+      "screen": "msm_test:sorter"
+    }
+  },
+  "format": 1
+}

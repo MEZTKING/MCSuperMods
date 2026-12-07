@@ -1,0 +1,41 @@
+{
+  "background": "msm_test:gui/container/bare",
+  "format": 1,
+  "player_inventory": false,
+  "size": {
+    "height": 64,
+    "width": 120
+  },
+  "slots": [
+    {
+      "index": 0,
+      "role": "storage",
+      "x": 8,
+      "y": 20
+    },
+    {
+      "index": 1,
+      "role": "storage",
+      "x": 26,
+      "y": 20
+    },
+    {
+      "index": 2,
+      "role": "storage",
+      "x": 44,
+      "y": 20
+    },
+    {
+      "index": 3,
+      "role": "storage",
+      "x": 62,
+      "y": 20
+    },
+    {
+      "index": 4,
+      "role": "storage",
+      "x": 80,
+      "y": 20
+    }
+  ]
+}

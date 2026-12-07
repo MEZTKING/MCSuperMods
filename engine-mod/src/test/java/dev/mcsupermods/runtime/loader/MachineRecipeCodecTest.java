@@ -43,9 +43,8 @@ import org.junit.jupiter.api.TestFactory;
  * rejections (an empty list, a result count of 100, a result without an id, a bare-string result) are checked by
  * {@code MsmMachineRecipeGameTest}. {@code type} is the recipe dispatch's key, so it is decoded here beside the fields.
  *
- * <p>The corpus holds both shapes of ADR 0142 D3 ({@code ingredients}, {@code results}), so the files are decoded with
- * {@link MachineRecipeFormat#fullMapCodec}; the runtime's {@link MachineRecipeFormat#mapCodec} still refuses the second
- * shape until B1003 ({@link #theRuntimeStillRefusesTheSecondShape}).
+ * <p>The corpus holds both shapes of ADR 0142 D3 ({@code ingredients}, {@code results}), decoded with
+ * {@link MachineRecipeFormat#fullMapCodec}, the runtime's codec since B1003.
  */
 class MachineRecipeCodecTest {
     private static final Path CORPUS = Path.of(System.getProperty("msm.conformance.definition",
@@ -70,21 +69,12 @@ class MachineRecipeCodecTest {
                         .forGetter(Result::components)).apply(i, Result::new)), List.of("id", "count", "components"));
     }
 
-    private record Body(Object ingredient, int count, Result result, Optional<Integer> time, float experience)
-            implements MachineRecipeFormat.Fields<Object, Result> {}
-
     private record Recipe(Identifier type, MachineRecipeFormat.Full<Object, Result> body) {}
-
-    private record FirstShape(Identifier type, Body body) {}
 
     private static final MapCodec<MachineRecipeFormat.Full<Object, Result>> BODY = MachineRecipeFormat.fullMapCodec(INGREDIENT, Result.CODEC);
     private static final Codec<Recipe> RECIPE = RecordCodecBuilder.create(i -> i.group(
             required("type", ID).forGetter(Recipe::type),
             BODY.forGetter(Recipe::body)).apply(i, Recipe::new));
-    /** The runtime's codec today: the first shape only. */
-    private static final Codec<FirstShape> FIRST_SHAPE = RecordCodecBuilder.create(i -> i.group(
-            required("type", ID).forGetter(FirstShape::type),
-            MachineRecipeFormat.mapCodec(INGREDIENT, Result.CODEC, Body::new).forGetter(FirstShape::body)).apply(i, FirstShape::new));
 
     private static List<Path> files(String group) throws IOException {
         try (Stream<Path> s = Files.list(CORPUS.resolve(group))) {
@@ -133,18 +123,6 @@ class MachineRecipeCodecTest {
         assertEquals(0.1f, recipe.body().outputs().get(1).chance());
         Recipe many = decode(CORPUS.resolve("valid/machine-recipe-many-inputs.json")).getOrThrow();
         assertEquals(List.of(2, 1, 64, 1), many.body().inputs().stream().map(MachineRecipeFormat.Input::count).toList());
-    }
-
-    /** ADR 0142 D3: until B1003 the runtime reads only the first shape, so a second-shape file fails naming its field. */
-    @Test
-    void theRuntimeStillRefusesTheSecondShape() throws IOException {
-        assertTrue(FIRST_SHAPE.parse(StrictJsonOps.INSTANCE, read(CORPUS.resolve("valid/machine-recipe-item.json"))).isSuccess());
-        for (String name : List.of("machine-recipe-many-inputs.json", "machine-recipe-many-results.json", "machine-recipe-full.json")) {
-            DataResult<FirstShape> result = FIRST_SHAPE.parse(StrictJsonOps.INSTANCE, read(CORPUS.resolve("valid/" + name)));
-            assertTrue(result.error().isPresent(), name);
-            assertTrue(result.error().get().message().contains("ingredients") || result.error().get().message().contains("results"),
-                    result.error().get().message());
-        }
     }
 
     @TestFactory

@@ -22,37 +22,52 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.level.Level;
 
 /**
- * A machine recipe (ADR 0075 D2): {@code count} of {@code ingredient} from the input slot make {@code result} after
- * {@code time} ticks at speed 1 (absent: the machine's {@code default_time}), storing {@code experience}. Its type and
- * serialiser are the machine's ({@link MachineRecipes.Kind}). Not shown in the recipe book: {@link #display()} is empty
- * (limit C11), the category {@code FURNACE_MISC}, no unlock notification.
+ * A machine recipe (ADR 0075 D2, ADR 0142 D3): its inputs ({@code count} of an {@code ingredient} each, one to four,
+ * matched shapeless over the input slots) make its results (one to four, the first the main result, each with a chance)
+ * after {@code time} ticks at speed 1 (absent: the machine's {@code default_time}), storing {@code experience}. An ejected
+ * project reads the first shape only ({@code ingredient}, {@code count}, {@code result}: one input and one certain
+ * result). Its type and serialiser
+ * are the machine's ({@link MachineRecipes.Kind}). Not shown in the recipe book: {@link #display()} is empty (limit C11),
+ * the category {@code FURNACE_MISC}, no unlock notification.
  */
 public final class MachineRecipe implements Recipe<MachineInput> {
-    /** The highest {@code time}: menu data is 16-bit (limit C5). */
     public static final int MAX_TIME = 32767;
 
     private final MachineRecipes.Kind kind;
-    private final Ingredient ingredient;
-    private final int count;
-    private final ItemStackTemplate result;
+    private final List<Input> inputs;
+    private final List<Output> outputs;
     private final Optional<Integer> time;
     private final float experience;
     private PlacementInfo placementInfo;
 
-    public MachineRecipe(MachineRecipes.Kind kind, Ingredient ingredient, int count, ItemStackTemplate result,
-            Optional<Integer> time, float experience) {
+    /** One input: {@code count} of {@code ingredient} from one input slot. */
+    public record Input(Ingredient ingredient, int count) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Input> STREAM_CODEC = StreamCodec.composite(
+                Ingredient.CONTENTS_STREAM_CODEC, Input::ingredient,
+                ByteBufCodecs.VAR_INT, Input::count,
+                Input::new);
+    }
+
+    /** One result: {@code item}, made with {@code chance} (0 to 1) each time; the first is the main result. */
+    public record Output(ItemStackTemplate item, float chance) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Output> STREAM_CODEC = StreamCodec.composite(
+                ItemStackTemplate.STREAM_CODEC, Output::item,
+                ByteBufCodecs.FLOAT, Output::chance,
+                Output::new);
+    }
+
+    public MachineRecipe(MachineRecipes.Kind kind, List<Input> inputs, List<Output> outputs, Optional<Integer> time, float experience) {
         this.kind = kind;
-        this.ingredient = ingredient;
-        this.count = count;
-        this.result = result;
+        this.inputs = List.copyOf(inputs);
+        this.outputs = List.copyOf(outputs);
         this.time = time;
         this.experience = experience;
     }
 
     /**
-     * The data pack codec of {@code kind}'s recipes: vanilla's ingredient and result shapes, {@code count} 1 to 64
-     * (default 1), {@code time} 1 to 32767 (absent: the machine's {@code default_time}), {@code experience} at least 0
-     * (default 0). {@code type} is read by vanilla's recipe dispatch.
+     * The data pack codec of {@code kind}'s recipes, the first shape: vanilla's ingredient and result shapes,
+     * {@code count} 1 to 64 (default 1), {@code time} 1 to 32767 (absent: the machine's {@code default_time}),
+     * {@code experience} at least 0 (default 0). {@code type} is read by vanilla's recipe dispatch.
      */
     static MapCodec<MachineRecipe> codec(MachineRecipes.Kind kind) {
         return RecordCodecBuilder.mapCodec(i -> i.group(
@@ -61,30 +76,43 @@ public final class MachineRecipe implements Recipe<MachineInput> {
                 ItemStackTemplate.MAP_CODEC.codec().fieldOf("result").forGetter(MachineRecipe::result),
                 Codec.intRange(1, MAX_TIME).optionalFieldOf("time").forGetter(MachineRecipe::time),
                 Codec.floatRange(0.0f, Float.MAX_VALUE).optionalFieldOf("experience", 0.0f).forGetter(MachineRecipe::experience))
-                .apply(i, (ingredient, count, result, time, experience) -> new MachineRecipe(kind, ingredient, count, result, time, experience)));
+                .apply(i, (ingredient, count, result, time, experience) -> new MachineRecipe(kind,
+                        List.of(new Input(ingredient, count)), List.of(new Output(result, 1.0f)), time, experience)));
     }
 
     /** The network codec of {@code kind}'s recipes (registry sync completeness; 26.x sends recipes to no client). */
     static StreamCodec<RegistryFriendlyByteBuf, MachineRecipe> streamCodec(MachineRecipes.Kind kind) {
         return StreamCodec.composite(
-                Ingredient.CONTENTS_STREAM_CODEC, MachineRecipe::ingredient,
-                ByteBufCodecs.VAR_INT, MachineRecipe::count,
-                ItemStackTemplate.STREAM_CODEC, MachineRecipe::result,
+                Input.STREAM_CODEC.apply(ByteBufCodecs.list()), MachineRecipe::inputs,
+                Output.STREAM_CODEC.apply(ByteBufCodecs.list()), MachineRecipe::outputs,
                 ByteBufCodecs.optional(ByteBufCodecs.VAR_INT), MachineRecipe::time,
                 ByteBufCodecs.FLOAT, MachineRecipe::experience,
-                (ingredient, count, result, time, experience) -> new MachineRecipe(kind, ingredient, count, result, time, experience));
+                (inputs, outputs, time, experience) -> new MachineRecipe(kind, inputs, outputs, time, experience));
     }
 
+    /** The inputs, one to four. */
+    public List<Input> inputs() {
+        return inputs;
+    }
+
+    /** The results, one to four; the first is the main result. */
+    public List<Output> outputs() {
+        return outputs;
+    }
+
+    /** The first input's ingredient. */
     public Ingredient ingredient() {
-        return ingredient;
+        return inputs.getFirst().ingredient();
     }
 
+    /** The first input's count. */
     public int count() {
-        return count;
+        return inputs.getFirst().count();
     }
 
+    /** The main result. */
     public ItemStackTemplate result() {
-        return result;
+        return outputs.getFirst().item();
     }
 
     public Optional<Integer> time() {
@@ -100,16 +128,24 @@ public final class MachineRecipe implements Recipe<MachineInput> {
         return kind;
     }
 
-    /** The input slot holds at least {@code count} of the ingredient. */
-    @Override
-    public boolean matches(MachineInput input, Level level) {
-        ItemStack stack = input.item();
-        return !stack.isEmpty() && stack.getCount() >= count && ingredient.test(stack);
+    /**
+     * The input slot of each input, in the order of {@link #inputs}: shapeless, each input from a different slot holding
+     * at least its count, and every slot that holds anything used ({@link MachineMatching#assign}).
+     */
+    public Optional<int[]> assign(MachineInput input) {
+        return MachineMatching.assign(inputs, input.items(),
+                (need, stack) -> stack.getCount() >= need.count() && need.ingredient().test(stack), ItemStack::isEmpty);
     }
 
     @Override
+    public boolean matches(MachineInput input, Level level) {
+        return assign(input).isPresent();
+    }
+
+    /** The main result. */
+    @Override
     public ItemStack assemble(MachineInput input) {
-        return result.create();
+        return result().create();
     }
 
     @Override
@@ -135,7 +171,7 @@ public final class MachineRecipe implements Recipe<MachineInput> {
     @Override
     public PlacementInfo placementInfo() {
         if (placementInfo == null) {
-            placementInfo = PlacementInfo.create(ingredient);
+            placementInfo = PlacementInfo.create(inputs.stream().map(Input::ingredient).toList());
         }
         return placementInfo;
     }

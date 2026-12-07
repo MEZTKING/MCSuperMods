@@ -6,8 +6,10 @@ import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmBlock;
 import dev.mcsupermods.runtime.registry.container.MsmContainerBlock;
+import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -20,6 +22,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,42 +44,50 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableIn
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The block entity of an {@code msm:machine} block (ADR 0075 D3): three slots (input 0, fuel 1, output 2) in
- * {@link ContainerHelper}'s {@code Items} shape, a server-only ticker ({@link #serverTick}), the furnace's four menu
- * values ({@link MachineData}) and a vanilla furnace, blast furnace or smoker screen ({@link MsmFurnaceMenu}). Written for
- * MSM after the furnace's rules; it does not extend {@code AbstractFurnaceBlockEntity}.
+ * The block entity of an {@code msm:machine} block (ADR 0075 D3, ADR 0142 D3): the slots of its {@link MachineLayout}
+ * (without a screen of its own the furnace's three, input 0, fuel 1, output 2; with one, up to four inputs, the fuel slot
+ * with {@code power: fuel} and up to four outputs) in {@link ContainerHelper}'s {@code Items} shape, a server-only ticker
+ * ({@link #serverTick}), the furnace's four menu values ({@link MachineData}) and a vanilla furnace, blast furnace or
+ * smoker screen ({@link MsmFurnaceMenu}) or the machine's own screen ({@code registry.screen.MsmScreens}). Written for MSM
+ * after the furnace's rules; it does not extend {@code AbstractFurnaceBlockEntity}.
  *
  * <ul>
  *   <li>Recipes: the machine's {@code recipe_types} in order ({@link MachineRecipes#lookups}); a lookup runs only when
- *       the input stack (item, components or count) or the server's recipe manager (a {@code /reload}) changed, through
- *       vanilla's cached check.
+ *       an input stack (item, components or count) or the server's recipe manager (a {@code /reload}) changed, through
+ *       vanilla's cached check. Matching is shapeless over the input slots ({@link MsmMachineRecipe#assign}).
  *   <li>Power: {@code fuel} burns {@code minecraft:cooking_fuel} items as a furnace (burn time and the fuel's speed
  *       multiplier); {@code redstone} works while {@code level.hasNeighborSignal(pos)}; {@code always} whenever it has a
  *       matching input. A recipe takes {@code ceil(time / (speed x fuel speed))} ticks; progress cools down by 2 a tick
  *       while unpowered, as a furnace's.
- *   <li>Output waits when it does not fit. Each output stores its experience (saved), {@code on_finish} fires once per
- *       output and {@code on_start} when a recipe starts, at the block with no actor.
+ *   <li>A result goes into the first output slot that holds it, else the first empty one. The machine waits when the main
+ *       result does not fit; a byproduct (a later result) that does not fit is lost (ADR 0142 D3). Chances are rolled with
+ *       the level's random. Each output stores its experience (saved), {@code on_finish} fires once per output and
+ *       {@code on_start} when a recipe starts, at the block with no actor.
  *   <li>{@code lit} (fuel: burning; otherwise: working) is set only when it changes; the light follows it
  *       ({@code lit_light}, set up by {@code MsmContainerBlock}).
- *   <li>Hoppers (D5): the top reaches the input, the sides the fuel (only with {@code power: fuel}), the bottom the
- *       output and an empty bucket in the fuel slot; none with {@code hoppers: false}.
+ *   <li>Hoppers (D5): the top reaches the inputs in order, the sides the fuel (only with {@code power: fuel}), the bottom
+ *       the outputs and an empty bucket in the fuel slot; none with {@code hoppers: false}.
  *   <li>Experience (D6) is paid to a player taking from the menu's output slot ({@link MsmMachineResultSlot}) or dropped
  *       as orbs when the block is removed, with the contents.
  * </ul>
  */
 public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+    /** The input slot of a machine without a screen of its own (the furnace's layout). */
     public static final int INPUT = 0;
+    /** The fuel slot of a machine without a screen of its own. */
     public static final int FUEL = 1;
+    /** The output slot of a machine without a screen of its own. */
     public static final int OUTPUT = 2;
-    private static final int[] SLOTS_UP = {INPUT};
-    private static final int[] SLOTS_DOWN = {OUTPUT, FUEL};
-    private static final int[] SLOTS_SIDES = {FUEL};
     private static final int[] NO_SLOTS = {};
 
     private final Identifier machineId;
     private final BlockComponents.Machine spec;
+    private final MachineLayout layout;
+    private final int[] slotsUp;
+    private final int[] slotsDown;
+    private final int[] slotsSides;
     private final ContainerData data = new MachineData(this);
-    private NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
+    private NonNullList<ItemStack> items;
     private int litTime;
     private int litDuration;
     private float fuelSpeed = 1.0f;
@@ -89,7 +100,7 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
     // The furnace's lookup rule: only when the input or the recipe manager changed.
     private List<MachineRecipes.Lookup> lookups;
     private RecipeManager lastManager;
-    private ItemStack lastInput = ItemStack.EMPTY;
+    private List<ItemStack> lastInputs = List.of();
     private Optional<MachineRecipes.Match> current = Optional.empty();
 
     public MsmMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Identifier machineId,
@@ -97,11 +108,26 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         super(type, pos, state);
         this.machineId = machineId;
         this.spec = spec;
+        this.layout = MsmScreens.machineLayout(spec);
+        this.items = NonNullList.withSize(layout.size(), ItemStack.EMPTY);
+        this.slotsUp = layout.inputSlots();
+        this.slotsDown = IntStream.concat(IntStream.of(layout.outputSlots()), IntStream.of(layout.fuelSlot()).filter(i -> i >= 0)).toArray();
+        this.slotsSides = layout.fuel() ? new int[] {layout.fuelSlot()} : NO_SLOTS;
     }
 
     /** The machine settings of the block. */
     public BlockComponents.Machine spec() {
         return spec;
+    }
+
+    /** The machine's slots. */
+    public MachineLayout layout() {
+        return layout;
+    }
+
+    /** The menu values (the furnace's four), for a menu of the machine. */
+    public ContainerData menuData() {
+        return data;
     }
 
     /** Ticks of the current recipe done; 0 while idle. */
@@ -169,7 +195,7 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
 
     @Override
     public int getContainerSize() {
-        return 3;
+        return layout.size();
     }
 
     @Override
@@ -182,12 +208,13 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         this.items = items;
     }
 
-    /** A different item in the input slot restarts the recipe, as in a furnace. */
+    /** A different item in an input slot restarts the recipe, as in a furnace. */
     @Override
     public void setItem(int slot, ItemStack stack) {
-        boolean sameInput = slot == INPUT && !stack.isEmpty() && ItemStack.isSameItemSameComponents(items.get(INPUT), stack);
+        boolean input = layout.isInput(slot);
+        boolean sameInput = input && !stack.isEmpty() && ItemStack.isSameItemSameComponents(items.get(slot), stack);
         super.setItem(slot, stack);
-        if (slot == INPUT && !sameInput && progress != 0) {
+        if (input && !sameInput && progress != 0) {
             progress = 0;
             setChanged();
         }
@@ -200,7 +227,13 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
 
     @Override
     protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-        return MsmFurnaceMenu.create(spec.menu(machineId), containerId, inventory, this, data);
+        return MsmScreens.machineMenu(this, containerId, inventory)
+                .orElseGet(() -> MsmFurnaceMenu.create(spec.menu(machineId), containerId, inventory, this, data));
+    }
+
+    /** What the block opens: this block entity, or with a screen of its own a provider that also sends the screen. */
+    public MenuProvider menuProvider() {
+        return MsmScreens.provider(this);
     }
 
     /** Whether the fuel slot takes {@code stack}: a {@code cooking_fuel} item, and only with {@code power: fuel}. */
@@ -208,7 +241,7 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         return spec.power() == MachinePower.FUEL && stack.has(DataComponents.COOKING_FUEL);
     }
 
-    /** Whether any recipe of the machine's types takes {@code stack} (shift-click into the input slot); server only. */
+    /** Whether any recipe of the machine's types takes {@code stack} (shift-click into an input slot); server only. */
     public boolean canProcess(ItemStack stack) {
         if (!(getLevel() instanceof ServerLevel server) || stack.isEmpty()) {
             return false;
@@ -225,12 +258,13 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return switch (slot) {
-            case OUTPUT -> false;
-            case FUEL -> spec.power() == MachinePower.FUEL
-                    && (isFuel(stack) || stack.is(Items.BUCKET) && !items.get(FUEL).is(Items.BUCKET));
-            default -> true;
-        };
+        if (layout.isOutput(slot)) {
+            return false;
+        }
+        if (slot == layout.fuelSlot()) {
+            return spec.power() == MachinePower.FUEL && (isFuel(stack) || stack.is(Items.BUCKET) && !items.get(slot).is(Items.BUCKET));
+        }
+        return true;
     }
 
     @Override
@@ -239,9 +273,9 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
             return NO_SLOTS;
         }
         return switch (side) {
-            case UP -> SLOTS_UP;
-            case DOWN -> SLOTS_DOWN;
-            default -> spec.power() == MachinePower.FUEL ? SLOTS_SIDES : NO_SLOTS;
+            case UP -> slotsUp;
+            case DOWN -> slotsDown;
+            default -> spec.power() == MachinePower.FUEL ? slotsSides : NO_SLOTS;
         };
     }
 
@@ -255,7 +289,7 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         if (!spec.hoppers()) {
             return false;
         }
-        return side != Direction.DOWN || slot != FUEL || stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET);
+        return side != Direction.DOWN || slot != layout.fuelSlot() || stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET);
     }
 
     // Comparators (D5)
@@ -315,17 +349,22 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         return lookups;
     }
 
-    /** The recipe for the input slot, looked up only when the input or the recipe manager changed. */
+    /** The input slots' stacks in order. */
+    private List<ItemStack> inputs() {
+        return IntStream.of(layout.inputSlots()).mapToObj(items::get).toList();
+    }
+
+    /** The recipe for the input slots, looked up only when an input or the recipe manager changed. */
     private Optional<MachineRecipes.Match> match(ServerLevel level) {
-        ItemStack input = items.get(INPUT);
+        List<ItemStack> inputs = inputs();
         RecipeManager manager = level.recipeAccess();
-        if (manager != lastManager || !ItemStack.matches(input, lastInput)) {
+        if (manager != lastManager || !sameStacks(inputs, lastInputs)) {
             lastManager = manager;
-            lastInput = input.copy();
+            lastInputs = inputs.stream().map(ItemStack::copy).toList();
             current = Optional.empty();
-            if (!input.isEmpty()) {
+            if (inputs.stream().anyMatch(stack -> !stack.isEmpty())) {
                 for (MachineRecipes.Lookup lookup : lookups()) {
-                    current = lookup.find(input, level);
+                    current = lookup.find(inputs, level);
                     if (current.isPresent()) {
                         break;
                     }
@@ -335,17 +374,60 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         return current;
     }
 
-    /** Whether {@code result} fits into the output slot. */
-    private boolean fits(ItemStack result) {
-        if (result.isEmpty()) {
+    /** Whether every stack of {@code a} matches the one at the same place in {@code b} (item, components and count). */
+    private static boolean sameStacks(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) {
             return false;
         }
-        ItemStack out = items.get(OUTPUT);
-        if (out.isEmpty()) {
-            return true;
+        for (int i = 0; i < a.size(); i++) {
+            if (!ItemStack.matches(a.get(i), b.get(i))) {
+                return false;
+            }
         }
-        return ItemStack.isSameItemSameComponents(out, result)
-                && out.getCount() + result.getCount() <= Math.min(getMaxStackSize(), out.getMaxStackSize());
+        return true;
+    }
+
+    /**
+     * The output slot {@code result} goes into whole: the first that holds it with room, else the first empty one; -1
+     * when it fits nowhere.
+     */
+    private int outputFor(ItemStack result) {
+        if (result.isEmpty()) {
+            return -1;
+        }
+        int[] outputs = layout.outputSlots();
+        for (int slot : outputs) {
+            ItemStack out = items.get(slot);
+            if (!out.isEmpty() && ItemStack.isSameItemSameComponents(out, result)
+                    && out.getCount() + result.getCount() <= Math.min(getMaxStackSize(), out.getMaxStackSize())) {
+                return slot;
+            }
+        }
+        for (int slot : outputs) {
+            if (items.get(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    /** Whether {@code result} fits into an output slot. */
+    private boolean fits(ItemStack result) {
+        return outputFor(result) >= 0;
+    }
+
+    /** Puts {@code result} into its output slot; a result that fits nowhere is lost. */
+    private void putOut(ItemStack result) {
+        int slot = outputFor(result);
+        if (slot < 0) {
+            return;
+        }
+        ItemStack out = items.get(slot);
+        if (out.isEmpty()) {
+            items.set(slot, result.copy());
+        } else {
+            out.grow(result.getCount());
+        }
     }
 
     /** Ticks {@code match} takes here: its time (or {@code default_time}) over the machine's and the fuel's speed. */
@@ -357,7 +439,11 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
 
     /** Burns one fuel item: true when the fuel slot held a fuel. Its crafting remainder replaces it or is dropped. */
     private boolean burnFuel(ServerLevel level, BlockPos pos) {
-        ItemStack fuel = items.get(FUEL);
+        int fuelSlot = layout.fuelSlot();
+        if (fuelSlot < 0) {
+            return false;
+        }
+        ItemStack fuel = items.get(fuelSlot);
         if (fuel.isEmpty()) {
             return false;
         }
@@ -374,7 +460,7 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         fuel.shrink(1);
         if (remainder != null) {
             if (fuel.isEmpty()) {
-                items.set(FUEL, remainder.create());
+                items.set(fuelSlot, remainder.create());
             } else {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder.create());
             }
@@ -441,16 +527,21 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         lastSignal = comparatorSignal();
     }
 
-    /** Moves the result into the output slot, uses the inputs, stores the experience and fires {@code on_finish}. */
+    /**
+     * Puts the results into the output slots (each with its chance; a byproduct that does not fit is lost), uses the
+     * inputs, stores the experience and fires {@code on_finish}.
+     */
     private void finish(ServerLevel level, BlockPos pos, MachineRecipes.Match match) {
-        ItemStack result = match.result();
-        ItemStack out = items.get(OUTPUT);
-        if (out.isEmpty()) {
-            items.set(OUTPUT, result.copy());
-        } else {
-            out.grow(result.getCount());
+        List<Boolean> made = MachineMatching.rolls(match.products().stream().map(MachineRecipes.Product::chance).toList(), level.getRandom());
+        for (int i = 0; i < made.size(); i++) {
+            if (made.get(i)) {
+                putOut(match.products().get(i).stack());
+            }
         }
-        items.get(INPUT).shrink(match.count());
+        int[] inputs = layout.inputSlots();
+        for (MachineRecipes.Use use : match.uses()) {
+            items.get(inputs[use.input()]).shrink(use.count());
+        }
         experience += match.experience();
         fire(level, pos, spec.onFinish());
     }

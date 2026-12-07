@@ -1,0 +1,25 @@
+{
+  "ingredients": [
+    {
+      "count": 2,
+      "ingredient": "minecraft:wheat"
+    },
+    {
+      "ingredient": "minecraft:bone_meal"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:bread"
+      }
+    },
+    {
+      "chance": 0.5,
+      "item": {
+        "id": "minecraft:wheat_seeds"
+      }
+    }
+  ],
+  "type": "msm_test:machine_mill"
+}

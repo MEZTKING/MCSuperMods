@@ -16034,3 +16034,27 @@ Next: none.
 - B1010 fills `studios/screen/`, registers the `screen` live view and removes the exception in `live-views-stubs.test.tsx`.
 - The app wires the three needs-jar functions into the vanilla pack export (`project-session.ts`) and the plain wording of the new codes (`plain-problems.ts`).
 - The AI prompt's topic files still say custom screens, more machine slots and variant models are missing (`ai-prompt-truth`); the `msm:entity` kind schema summary is past its budget (`ai-schema-summary`).
+
+## 2026-12-07 — executor — B1003 The screen menu and machines with more slots
+
+**What**
+- The menu type `msm_runtime:screen` (Fabric's extended menu type; the opening data `ScreenOpening` is the screen's id and the block's slot count), registered by `registry/screen/MsmScreens.register` from `MsmRuntime` after the definitions load. A container or machine block whose `screen` fits it opens `MsmScreenMenu` through an `ExtendedMenuProvider`; every other block opens the same vanilla menu as before (`MsmContainerBlock`, `PlayerStores` and the two block entities choose the provider).
+- `MsmScreenMenu`: the screen's slots in the order written, then the player's 27 and 9 unless `player_inventory` is `false`, each made through `SlotFactory` with its role (`ScreenSlot`, `ScreenResultSlot` for outputs, which pays the machine's experience); the furnace's four data values; `stillValid` is the block entity's. The client builds the same slots from the screen it loaded, or one row of storage slots with a warning when it has none of that id.
+- `ScreenLayout` (pure): the menu's slots and the checks against the block (an index past its slots, two slots on one index, an output on a container, a machine slot whose role is not its index's role; bars on a container are a warning). An error names the screen's block file and opens the vanilla menu instead.
+- `QuickMoveOrder` (pure): B1000's CS5 table. Outputs and storage go to the hotbar from its end, then the inventory from its end (a vanilla chest's storage lands in hotbar 8, measured); inputs and fuel to the inventory, then the hotbar; from the player to the inputs when a recipe takes the item, then the fuel when it burns, else between the inventory and the hotbar.
+- Machines of up to 4 inputs and 4 outputs (`MachineLayout`: inputs, then the fuel slot with power `fuel`, then outputs; `slots` needs a screen it can use, else the furnace layout and an error), hoppers on each face (top the inputs, sides the fuel, bottom the outputs and the fuel slot's bucket). Recipes read all four shapes (`MachineRecipeFormat.fullMapCodec`): `ingredients` matched shapeless with a count each (`MachineMatching.assign`, every filled input used), `results` made where their item already is, else in the first empty output; chances rolled with the level's random; the main result stalls when it fits nowhere, a byproduct that fits nowhere is lost. Without `screen` and `slots` a machine is the furnace-shaped machine of before.
+- `NotYetApplied` no longer lists `container.screen`, `machine.screen` and `machine.slots`.
+- The 26.3 eject's machine templates follow the runtime line for line (the first recipe shape and the furnace layout only, `MachineLayout` and `MachineMatching` copied); goldens and the sample machines' sha256 updated.
+- Tests: JUnit `ScreenLayoutTest`, `QuickMoveOrderTest` (every CS5 row), `MachineMatchingTest`, `MachineRecipeCodecTest` (1517 in all); GameTests `MsmScreenGameTest` (8) and `MsmMachine2GameTest` (8). Verified: `./gradlew build runGameTest` on 26.3, on 26.4 and with `-PwithoutGeckolib` (893 GameTests each); the sample machines' parity 19 of 19 on the 26.3 and 26.4 content jars and on the 26.3 ejected jar (whose Gradle build passes); targets mc-26.3 (185) and exporters (2751) tests, `pnpm typecheck`, `pnpm lint`.
+
+**Decisions**
+- The provider is chosen per block (Fabric refuses an extended provider with a plain menu type and the reverse), so the call sites ask the block entity's `menuProvider()`.
+- Measured on live vanilla menus: the furnace's inventory at 8, 84 and hotbar at 8, 142; a three-row chest's at 8, 85 and 8, 143 (its background is 168 high).
+- A machine slot's role must be its index's role; a container of layout `none` with a screen is an error, and a double chest with a screen a warning (the vanilla menu opens).
+- The cooking lookup (vanilla furnace recipes) matches only when exactly one input is filled.
+- The registration lives in `registry/screen/`, beside the menu, not in `net/`.
+
+**Next**
+- B1004 draws the screen: `MsmScreens.menuType()`, the menu's `screenId()`, `screen()`, `roles()`, `progress()`, `fuel()` and `value(i)`.
+- B1010 mirrors `ScreenLayout` and `QuickMoveOrder` in the Screen Studio's Run it.
+- The eject still has no screens and reads the first recipe shape only (B1014).

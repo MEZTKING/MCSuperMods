@@ -140,7 +140,7 @@ public class MsmContainerBlock extends MsmBlock implements EntityBlock {
         MsmMachineBlockEntity machineEntity = machineEntity(level, pos);
         if (machineEntity != null) {
             if (level instanceof ServerLevel) {
-                player.openMenu(machineEntity); // a locked machine sends its own message and opens nothing
+                player.openMenu(machineEntity.menuProvider()); // a locked machine sends its own message and opens nothing
             }
             super.useWithoutItem(state, level, pos, player, hit); // msm:on_interact
             return InteractionResult.SUCCESS;
@@ -164,7 +164,7 @@ public class MsmContainerBlock extends MsmBlock implements EntityBlock {
             if (level instanceof ServerLevel && storage.spec().perPlayer()) {
                 PlayerStores.open(storage, player); // the player's own store (ADR 0104 D5)
             } else if (level instanceof ServerLevel) {
-                player.openMenu(storage); // a locked container sends its own message and opens nothing
+                player.openMenu(storage.menuProvider()); // a locked container sends its own message and opens nothing
             }
             used = true;
         }

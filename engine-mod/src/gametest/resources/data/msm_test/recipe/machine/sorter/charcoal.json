@@ -1,0 +1,7 @@
+{
+  "ingredient": "minecraft:oak_log",
+  "result": {
+    "id": "minecraft:charcoal"
+  },
+  "type": "msm_test:machine_sorter"
+}

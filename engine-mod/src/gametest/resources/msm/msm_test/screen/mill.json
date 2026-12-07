@@ -1,0 +1,38 @@
+{
+  "background": "msm_test:gui/container/mill",
+  "bars": [
+    {
+      "picture": "msm_test:gui/sprites/arrow",
+      "source": "progress",
+      "x": 79,
+      "y": 34
+    }
+  ],
+  "format": 1,
+  "slots": [
+    {
+      "index": 0,
+      "role": "input",
+      "x": 38,
+      "y": 35
+    },
+    {
+      "index": 1,
+      "role": "input",
+      "x": 56,
+      "y": 35
+    },
+    {
+      "index": 2,
+      "role": "output",
+      "x": 116,
+      "y": 35
+    },
+    {
+      "index": 3,
+      "role": "output",
+      "x": 134,
+      "y": 35
+    }
+  ]
+}

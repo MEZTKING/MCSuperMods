@@ -1,0 +1,9 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "hopper",
+      "screen": "msm_test:bare"
+    }
+  },
+  "format": 1
+}

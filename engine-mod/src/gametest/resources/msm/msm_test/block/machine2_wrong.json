@@ -1,0 +1,9 @@
+{
+  "components": {
+    "msm:machine": {
+      "power": "always",
+      "screen": "msm_test:wrong"
+    }
+  },
+  "format": 1
+}

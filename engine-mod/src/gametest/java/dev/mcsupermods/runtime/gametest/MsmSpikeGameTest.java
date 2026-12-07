@@ -46,7 +46,8 @@ public class MsmSpikeGameTest {
                         || e.contains("villager_profession/pf_zcopy.json") // MsmProfessionGameTest (B474)
                         || e.contains("game_rule/b533_broken.json") || e.contains("game rule minecraft:keep_inventory:")
                         || e.contains("statistic minecraft:jump:") // MsmGameRuleStatGameTest (B533)
-                        || e.contains("block/unknown_sound_type.json")), // MsmOwnSoundsGameTest
+                        || e.contains("block/unknown_sound_type.json") // MsmOwnSoundsGameTest
+                        || e.contains("block/screen_") || e.contains("block/machine2_")), // MsmScreenGameTest (B1003)
                 "load errors: " + MsmRuntime.report().errors());
         helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(ORE), "block " + ORE + " not registered");
         Block block = BuiltInRegistries.BLOCK.getValue(ORE);

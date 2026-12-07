@@ -1,0 +1,19 @@
+{
+  "experience": 1.0,
+  "ingredients": [
+    {
+      "ingredient": "minecraft:sand"
+    },
+    {
+      "ingredient": "minecraft:clay_ball"
+    }
+  ],
+  "results": [
+    {
+      "item": {
+        "id": "minecraft:brick"
+      }
+    }
+  ],
+  "type": "msm_test:machine_sorter"
+}

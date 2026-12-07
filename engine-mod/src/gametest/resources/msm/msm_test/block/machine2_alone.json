@@ -1,0 +1,12 @@
+{
+  "components": {
+    "msm:machine": {
+      "power": "always",
+      "slots": {
+        "inputs": 2,
+        "outputs": 1
+      }
+    }
+  },
+  "format": 1
+}

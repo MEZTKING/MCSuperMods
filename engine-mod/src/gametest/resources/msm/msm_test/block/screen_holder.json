@@ -1,0 +1,10 @@
+{
+  "components": {
+    "msm:container": {
+      "layout": "none",
+      "screen": "msm_test:row",
+      "size": 2
+    }
+  },
+  "format": 1
+}

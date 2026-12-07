@@ -1,0 +1,9 @@
+{
+  "components": {
+    "msm:container": {
+      "rows": 1,
+      "screen": "msm_test:no_such_screen"
+    }
+  },
+  "format": 1
+}

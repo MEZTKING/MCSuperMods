@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.registry.container;
 
 import com.mojang.serialization.Codec;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import dev.mcsupermods.runtime.registry.weathering.Weathering;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ContainerUser;
@@ -65,8 +67,10 @@ public final class PlayerStores {
             return;
         }
         Store store = new Store(storage, player, key(storage.getBlockState().getBlock()));
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ContainerMenus.create(storage.spec(), id, inventory, store),
-                storage.getDisplayName()));
+        // The block's own screen (ADR 0142 D2) over the store, or the layout's vanilla menu.
+        MenuProvider vanilla = new SimpleMenuProvider((id, inventory, p) -> ContainerMenus.create(storage.spec(), id, inventory, store),
+                storage.getDisplayName());
+        player.openMenu(MsmScreens.storeProvider(storage, store, vanilla));
     }
 
     /** The store of one player seen through one block: loaded from the attachment, written back on every change and on close. */

@@ -70,9 +70,11 @@ const SHARED = [
   'block/MachineData',
   'block/MachineFurnaceMenu',
   'block/MachineResultSlot',
+  'block/MachineLayout',
   'recipe/MachineRecipe',
   'recipe/MachineInput',
   'recipe/MachineRecipes',
+  'recipe/MachineMatching',
 ] as const;
 const GRINDER_RECIPES = ['bone_meal', 'flint', 'gravel', 'string_from_wool'] as const;
 const notIdWarningOrInfo = (problem: Problem): boolean =>

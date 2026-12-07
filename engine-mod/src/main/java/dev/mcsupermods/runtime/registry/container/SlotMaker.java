@@ -6,8 +6,8 @@ import net.minecraft.world.inventory.Slot;
 /**
  * Makes a slot of a shared subclass (ADR 0142, the {@code SlotFactory} seam's second form): shared code names a
  * subclass of {@code SlotFactory.VersionedSlot}, whose constructor takes a {@link SlotRole} on both versions, as
- * {@code MySlot::new}, and {@code SlotFactory.create(maker, ...)} calls it. Nothing uses it yet (B1001); the machine
- * screens of B1004 do.
+ * {@code MySlot::new}, and {@code SlotFactory.create(maker, ...)} calls it. {@code registry.screen.MsmScreenMenu} makes
+ * its {@code ScreenSlot} and {@code ScreenResultSlot} this way (B1003).
  *
  * @param <S> the slot class made
  */

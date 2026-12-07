@@ -37,16 +37,6 @@ public final class NotYetApplied {
         }
         switch (kind) {
             case "block" -> {
-                components.flatMap(c -> object(c, "msm:container")).filter(c -> c.has("screen"))
-                        .ifPresent(c -> out.add("components.msm:container.screen"));
-                components.flatMap(c -> object(c, "msm:machine")).ifPresent(m -> {
-                    if (m.has("screen")) {
-                        out.add("components.msm:machine.screen");
-                    }
-                    if (m.has("slots")) {
-                        out.add("components.msm:machine.slots");
-                    }
-                });
                 object(json, "travel").filter(t -> t.get("overlay") instanceof JsonObject).ifPresent(t -> out.add("travel.overlay"));
             }
             case "item" -> components.flatMap(c -> object(c, "msm:throwable")).filter(t -> t.has("trail"))
