@@ -17038,3 +17038,21 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 **Next**
 - B1050's shots at 2,560 wide will show 110 % once this merges; the orchestrator decides whether the audit pins 100 %.
 - Bigger and Smaller are not in the command palette (`commands/built-in-commands.ts` is outside this brief).
+
+## 2026-12-07 — executor — B1050 the UI audit: every main screen, screenshot and measured
+
+**What**
+- `app/e2e/ui-checks.ts`: the in-page checks of ADR 0143 D14 (`runUiChecks`: text under 12 px, contrast against the composited background, text over a picture, page overflow, sideways scrolls, cut cards, truncated text, targets under 24 px; `runFocusChecks`: a Tab walk that classifies each stop's focus as visible, missing or background only). Scoped to the top open dialog when there is one; counts plus up to 20 examples each.
+- `app/e2e/ui-shots.spec.ts`: 45 tests, 47 screen ids (Home with and without a mod and its rows, Show all, New project, Examples, search, the Modpack Studio, the eleven Settings pages, seven Studios, Add element, the Creator, Problems, Things to fix, the AI helper, Play with friends, Try it, the Game and map Studio's picker and nine tabs, the Paper dialog, the World designer), at 1,366, 1,920 and 2,560 wide in both looks. Runs only with `UI_SHOTS` set (`playwright.config.ts` ignore line and a `test.skip`); 18.6 minutes under xvfb.
+- `docs/reference/ui-polish/`: `before/` (202 pictures at 1,920 and 2,560, pngquant, 17.4 MB; the 1,366 set kept out of git), `checks-before.json`, and `AUDIT.md` (per-screen problem tables with picture, measure, decision, severity and brief; totals per screen; the ten worst; problems no decision covers; owner files for B1058, B1060 and B1061).
+- Measured: contrast fails only on New here?'s **Got it** in light (4.36:1); about 1,970 texts under 12 px and 1,308 targets under 24 px at 1,920; 13 sideways rails and 13 cut cards on Home; no page overflow; 29 Tab stops without a visible focus (the element list's search box, the Game and map Studio's tabs and panels).
+
+**Decisions**
+- PNG through pngquant, not WebP: the same size at the same look, and every viewer opens PNG.
+- The X screen is 2,600 by 1,500 so a 2,560 by 1,440 window with its frame fits; the content size is set and checked.
+- Dialog screens are checked inside the dialog only, so Home behind a dialog is not counted twice; Try it's shot (picker open) therefore reads only the picker, and its overlay lines quote a first whole-page run.
+- Play with friends is reached only in its failure state here (no runtime jar); the audit says so.
+
+**Next**
+- The orchestrator folds `AUDIT.md` into ADR 0143 and the plan before U1, deciding the "no decision covers it" list (ids in default views, Settings' layout, dialog widths, the status area's counts, duplicated controls).
+- B1060 adds a `tryit-scene` shot with the picker closed.
