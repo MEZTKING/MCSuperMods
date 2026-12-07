@@ -1313,6 +1313,7 @@ The client-only gaps every batch since 2026-11-22 left for "the next client batc
 - [x] B1015 Fixture, parity, client GameTests and CI (wave C5; Opus, high; Gradle)
 - [x] B1016 e2e, guide, search, AI helper lines and changelog (wave C6; Opus and Sonnet)
 - [x] B1017 Close (wave C7; main session)
+- [ ] Follow-up (2026-12-07): `MsmHeldItemsGameTest`'s bow and crossbow tests fail every time when that class runs alone (filter `msm_runtime_gametest:msm_held_items_game_test_*`) but pass in the full run; find what an earlier test leaves behind.
 - [ ] The user checks in game (`fixtures/sample-client/README.md`) and looks at ADR 0142's vetoable defaults and the plan's section 2 questions.
 - [x] B1020 The GeckoLib aim pose and `aim` animation (wave C6 beside B1016; Opus, medium; Gradle): a controller in `registry/GeoControllers.java` so a GeckoLib mob drawing a bow or crossbow takes `client/mob/AimPose` or plays its `aim` clip, as the runtime's own renderer does since B1006; client GameTest on 26.3; the eject (B1014) carries it.
 - [x] B1014b The rest of the client eject (Opus, high; Gradle): screens, machine `slots`, `screen` and the recipe shapes, container `screen`, `slotRole`, held items, the GeckoLib aim pose, a variant's `scale` and `geometry`, emitters (`msm:particles`, `msm:held_particles`, a throwable's `trail`), and the HUD and keys in `ModScriptServices`, through B1014's `runtime-copies.ts`; the ejected `fixtures/sample-client` builds and passes its parity on 26.3.

@@ -72,7 +72,7 @@ A mob with hand bones can hold its bow or crossbow (see [Held items and aiming](
 
 ## Held items and aiming
 
-The **Held items** section gives a mob items in its hands. Pick the bones of its model that are its hands, **Right hand bone** and **Left hand bone** (a vanilla-shaped arm, pivoting at the shoulder), then what it holds when it appears: **Main hand** and **Off hand**, and **Drop chance (0 to 1)** (vanilla's is 0.085). Like vanilla's mobs, it drops its held items only when a player kills it. Players can also give it items with `/item replace entity`.
+The **Held items** section gives a mob items in its hands. Pick the bones of its model that are its hands, **Right hand bone** and **Left hand bone** (a vanilla-shaped arm, pivoting at the shoulder), then what it holds when it appears: **Main hand** and **Off hand**, and **Drop chance (0 to 1)** (vanilla's is 0.085). Like vanilla's mobs, it drops its held items only when a player kills it. As in vanilla, a dropped tool or shield comes out a little worn; on the 26.4 snapshot one worn all the way through is lost instead of dropped (about one in forty), unless it is unbreakable. Players can also give it items with `/item replace entity`.
 
 A bow or crossbow pulls by itself while the mob uses it. While it aims, the mob plays its `aim` animation when the animation set has one; without one, its arms take vanilla's bow-and-arrow pose, following its head, on both Minecraft versions and with GeckoLib too. A crossbow uses the same pose. Turn on **Aiming** in the preview to see it. The template **Archer with a bow** and the example **The archers' camp** are ready to use.
 
