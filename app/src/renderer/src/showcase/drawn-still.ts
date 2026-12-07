@@ -21,6 +21,7 @@ import {
   imageDataUrl,
 } from '../components/texture-editor/png-canvas';
 import { SHOWCASE_NAMESPACE } from './namespace';
+import type { StillLikeness } from './still-likeness';
 
 /**
  * The size of a still where the card's size is not known (tests, search's preview): the clips'
@@ -61,6 +62,10 @@ export function stillSizeFor(width: number, height: number, devicePixelRatio: nu
 export const STILL_PICTURES = 3;
 /** The space round and between the pictures in a still of {@link STILL_WIDTH}. */
 const GAP = 16;
+
+/** The space between and around a still's pictures: it grows with the still. */
+export const stillGap = (width: number): number =>
+  Math.max(4, Math.round((GAP * width) / STILL_WIDTH));
 /** The tint when the example has no pictures. */
 const PLAIN_TINT: readonly [number, number, number] = [58, 66, 74];
 
@@ -180,18 +185,15 @@ export function stillTint(first: RgbaImage | undefined): [number, number, number
   ];
 }
 
-/**
- * Composes a still: the pictures (first frames) side by side, each scaled by the largest whole
- * number that fits its share of the width (at least 1), centred, on {@link stillTint}. Pure.
- */
 export function composeStill(
   pictures: readonly RgbaImage[],
   width = STILL_WIDTH,
   height = STILL_HEIGHT,
+  tintOf?: RgbaImage,
 ): RgbaImage {
   const shown = pictures.slice(0, STILL_PICTURES).map(firstFrame);
   const data = new Uint8ClampedArray(width * height * 4);
-  const [tr, tg, tb] = stillTint(shown[0]);
+  const [tr, tg, tb] = stillTint(tintOf ?? shown[0]);
   for (let at = 0; at < data.length; at += 4) {
     data[at] = tr;
     data[at + 1] = tg;
@@ -200,7 +202,7 @@ export function composeStill(
   }
   if (shown.length === 0) return { width, height, data };
   // The space grows with the still, so a still twice the size looks the same, only sharper.
-  const gap = Math.max(4, Math.round((GAP * width) / STILL_WIDTH));
+  const gap = stillGap(width);
   const cellWidth = Math.floor((width - gap * (shown.length + 1)) / shown.length);
   const cellHeight = height - gap * 2;
   const scales = shown.map((image) =>
@@ -253,17 +255,23 @@ export const CANVAS_CODEC: StillCodec = {
   encode: encodePicture,
 };
 
-/** A drawn still and how many of the example's own pictures it shows. */
+export type { StillLikeness } from './still-likeness';
+
+/** A drawn still, how many of the example's own pictures it shows, and its likeness. */
 interface Drawn {
   readonly url: string;
   readonly pictures: number;
+  readonly likeness: StillLikeness;
 }
+
+/** The likeness module (ADR 0143 D8 P3, P4), loaded with the first still (not first paint). */
+const likenessModule = () => import('./still-likeness');
 
 const cache = new Map<string, Promise<Drawn>>();
 /** The URL promise of each drawn still, so a caller gets the same promise each time. */
 const urls = new WeakMap<Promise<Drawn>, Promise<string>>();
 
-/** Forgets every drawn still (tests). */
+/** Forgets every drawn still (tests; `still-likeness.ts`' `clearShownStills` forgets what was shown). */
 export function clearDrawnStills(): void {
   cache.clear();
 }
@@ -288,17 +296,22 @@ function drawn(
       values: {},
     });
     const decoded: RgbaImage[] = [];
+    let leadPath: string | undefined;
     for (const asset of stillPictures(bundle)) {
       try {
         decoded.push(await codec.decode(asset.bytes));
+        leadPath ??= asset.path;
       } catch {
         // A picture that cannot be read is left out.
       }
     }
-    return {
-      url: imageDataUrl(codec.encode(composeStill(decoded, size.width, size.height))),
-      pictures: decoded.length,
-    };
+    // A block picture leads as a cube (ADR 0143 D8 P4).
+    const [image, likeness] = (await likenessModule()).composeDrawn(
+      decoded,
+      size,
+      leadPath?.startsWith('textures/block/') === true,
+    );
+    return { url: imageDataUrl(codec.encode(image)), pictures: decoded.length, likeness };
   })();
   cache.set(key, made);
   made.catch(() => {
@@ -309,8 +322,10 @@ function drawn(
 
 /**
  * The drawn still of `example` on `target`, as a PNG `data:` URL `size` pixels big (each picture
- * scaled by a whole number): built once per session and size (a failed build is not kept). A
- * picture that cannot be decoded is left out.
+ * scaled by a whole number; a block picture first drawn as a cube): built once per session and
+ * size (a failed build is not kept). A picture that cannot be decoded is left out. The still is
+ * recorded as shown (`still:<example id>`), so a gallery card does not show the same pictures
+ * again (`card-picture.ts`).
  */
 export function drawnStill(
   example: ExampleProject,
@@ -321,22 +336,34 @@ export function drawnStill(
   const made = drawn(example, target, codec, size);
   const hit = urls.get(made);
   if (hit !== undefined) return hit;
-  const url = made.then((one) => one.url);
+  const url = made.then(async (one) => {
+    if (one.pictures > 0) {
+      (await likenessModule()).markStillShown(`still:${example.id}`, size, one.likeness);
+    }
+    return one.url;
+  });
   urls.set(made, url);
   return url;
 }
 
+/** An example's own still and its likeness. */
+export interface OwnStill {
+  readonly url: string;
+  readonly likeness: StillLikeness;
+}
+
 /**
- * {@link drawnStill}, or `null` when the example has no pictures of its own (data, rules,
- * commands, most worlds and games), so the caller can show something better than a plain tint
- * (Home's gallery shows the card's drawn picture, ADR 0129 D2).
+ * {@link drawnStill} with its likeness, or `null` when the example has no pictures of its own
+ * (data, rules, commands, most worlds and games), so the caller can show something better than a
+ * plain tint (Home's gallery shows the card's drawn picture, ADR 0129 D2). Not recorded as shown:
+ * the caller decides whether it shows it.
  */
-export async function drawnStillIfPictures(
+export async function ownStill(
   example: ExampleProject,
   target: Target,
   codec: StillCodec = CANVAS_CODEC,
   size: StillSize = DEFAULT_STILL_SIZE,
-): Promise<string | null> {
+): Promise<OwnStill | null> {
   const made = await drawn(example, target, codec, size);
-  return made.pictures === 0 ? null : made.url;
+  return made.pictures === 0 ? null : { url: made.url, likeness: made.likeness };
 }

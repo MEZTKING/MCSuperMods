@@ -17104,3 +17104,22 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 **Next**
 - New cuts from the larger type: the play chip "Prism Launcher not found" in the toolbar (B1060), element list rows on home-with-mod (B1066), the Examples groups' code lines (B1057, also `truncatedUntitled`). `idText` baseline: Problems rows and Studio notes (B1066/B1064), the Recipe Studio's grid (B1064), the World designer's Where it goes lines (B1061).
 - `BlockTypeSection.tsx` uses `hover:bg-hover`, which is no token (B1064). Six JavaScript `behavior: 'smooth'` scrolls ignore the reduced-motion block (their owners).
+## 2026-12-07 — executor — B1053 card pictures: distinct, blocks as cubes, the contact sheet
+
+**What**
+- `tools/card-sheet/` (`node tools/card-sheet/index.ts --out <file>`): draws every card still at 240 by 150 on the five screens (Home's gallery with Learn and the first five Featured, the Catalogue, New project, the Creator, Home with a mod's Make tiles) into one labelled contact sheet and prints the P2, P3 and P5 breaches (ADR 0143 D8). Before: `docs/reference/ui-polish/card-pictures-before.png`, 204 breaches (86 P2, 116 P3, 2 P5); after: `card-pictures-after.png`, none.
+- 79 of the 99 looks in `FLOW_CARDS` changed (recipes and colours, Blockloom-drawn slots only; `lucky_block`'s placeholder no longer used), and the eighteen `GAME_TYPES` looks in `catalogue-model.ts` now match their flow cards.
+- P4: a block-face lead is drawn as a small cube (top 100 %, sides 80 % and 64 %, whole pixels), both for an example's still and for a look whose recipe is a block. P2's run-time fallback: a flow card shows its look when its clip is a Showcase card's, or when its example's still is alike to one already shown (Featured or another card).
+- The cube, the likeness (48 by 30 OKLab points) and the record of shown stills live in a new lazy module `app/src/renderer/src/showcase/still-likeness.ts`, so first paint grows by 494 bytes (5,720,657 to 5,721,151).
+- Tests: `app/test/components/ui/card-pictures-unique.test.ts` (with its model `card-pictures-model.ts`, shared with the tool) checks all five screens for P2, P3 and P5, that a look exists for every Creator flow and every Make tile's first flow, and the run-time fallback; it fails when two looks are made equal (checked by hand).
+
+**Decisions**
+- P3's "pixel differs" is an OKLab distance of at least 0.02 (the brief gives the share and mean, not the per-pixel step).
+- Every look candidate must differ from every other card's candidates (look or example still) on a screen, so the order stills are drawn in cannot make a breach.
+- Tests sit under `app/test/components/ui/` (the web tsconfig does not include `app/test/ui/`).
+- `lead-game-hub` shows Lifesteal's picture by design in `gallery-model.ts` (B1055's file) and is left out of the check until B1055 gives it its own look.
+
+**Next**
+- B1055: a look of its own for the Game and map Studio's lead card, then drop `KNOWN_SAME_PICTURE`.
+- `B1053/after/checks.json`: home-rows p1, p2 and p5 count a few more small texts and targets than `checks-before.json` because Featured showed other Showcase cards in this run (wood-set, crop, pet, machine against fluid, rules, the islands), each card with the same small buttons; nothing in this brief changes text or buttons. B1052's type scale owns those counts.
+- Cards Blockloom cannot draw well yet: an ore with scripts, a pet, lights, a farm animal and the arena game had to take a gem, wolf armour, an orb, seeds and leggings in unusual colours to stay distinct.

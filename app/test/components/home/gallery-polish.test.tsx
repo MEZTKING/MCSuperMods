@@ -50,13 +50,25 @@ import {
 import type { LiveClipEnvironment } from '../../../src/renderer/src/showcase/live-clip';
 import { ShowcaseGallery } from '../../../src/renderer/src/showcase/ShowcaseGallery';
 import { showcasesFor } from '../../../src/renderer/src/showcase/showcases';
+import { clearShownStills } from '../../../src/renderer/src/showcase/still-likeness';
 import { TARGETS, theRegistry } from '../showcase/showcase-fixture';
 
 const TARGET = TARGETS[0] as Target;
 const deps = { registry: theRegistry(), plugins: builtInPlugins };
 
+/** A colour of the picture's bytes, so different pictures make different stills (ADR 0143 D8). */
+function colourOf(bytes: Uint8Array): [number, number, number] {
+  let h = 0x811c9dc5;
+  for (const byte of bytes) h = Math.imul(h ^ byte, 0x01000193) >>> 0;
+  return [h & 255, (h >>> 8) & 255, (h >>> 16) & 255];
+}
+
 const codec: StillCodec = {
-  decode: async () => ({ width: 1, height: 1, data: new Uint8ClampedArray([9, 9, 9, 255]) }),
+  decode: async (bytes) => ({
+    width: 1,
+    height: 1,
+    data: new Uint8ClampedArray([...colourOf(bytes), 255]),
+  }),
   encode: () => new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
 };
 
@@ -112,6 +124,7 @@ afterEach(() => {
   cleanup();
   mounted.clear();
   clearDrawnStills();
+  clearShownStills();
   clearLookStills();
   clearIdeas();
 });
@@ -172,7 +185,11 @@ describe('the cards read FLOW_CARDS', () => {
       },
       { timeout: 30_000 },
     );
-    expect(drawLook).toHaveBeenCalledWith(FLOW_CARDS['game-rule']?.picture);
+    // The look is drawn once the example is found to have no pictures (ADR 0143 D8's checks
+    // come first), so it may follow the picture's mark.
+    await waitFor(() => expect(drawLook).toHaveBeenCalledWith(FLOW_CARDS['game-rule']?.picture), {
+      timeout: 30_000,
+    });
     const still = screen.getByTestId(`gallery-still-${plain.id}`);
     expect(still.className).toContain('[image-rendering:pixelated]');
   }, 60_000);

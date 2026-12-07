@@ -19,6 +19,7 @@ import {
   stillPictures,
 } from '../../../src/renderer/src/showcase/drawn-still';
 import { FLOW_CARDS } from '../../../src/renderer/src/showcase/flow-clips';
+import { clearShownStills } from '../../../src/renderer/src/showcase/still-likeness';
 import { TARGETS } from './showcase-fixture';
 
 afterEach(clearDrawnStills);
@@ -131,6 +132,9 @@ describe('a drawn still leaves out skin sheets', () => {
       for (const one of shown)
         expect(isSkin(bundle, one.path), `${card.id} ${one.path}`).toBe(false);
       decoded.length = 0;
+      // Every picture decodes alike here, so each card is drawn with nothing shown before it
+      // (the run-time fallback of ADR 0143 D8 P3 would show its look).
+      clearShownStills();
       const still = await cardStill({
         flowCard,
         example: examples.get(exampleId),

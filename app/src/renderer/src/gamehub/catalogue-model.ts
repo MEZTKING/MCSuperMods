@@ -126,7 +126,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'survival',
     [2, 100],
     'Kill a player to take a heart; lose them all and you are out (or banned for a while).',
-    look('gem', '#d02040'),
+    look('effect_icon', '#b3174d'),
     ['lose hearts', 'take hearts', 'steal hearts', 'hearts'],
   ),
   type(
@@ -135,7 +135,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'chase',
     [2, 10],
     'One runner beats the game while hunters track them with a compass.',
-    look('spear', '#9a8a70'),
+    look('axe', '#dfaec4'),
     ['hunters', 'runner', 'tracking compass', 'chase'],
   ),
   type(
@@ -153,7 +153,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'battle',
     [2, 12],
     'Start on your own sky island with loot chests; last one standing wins.',
-    look('sword', '#c0c8d0'),
+    look('sword', '#b7228d'),
     ['sky islands fight', 'island battle', 'last one standing'],
   ),
   type(
@@ -162,7 +162,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'minigame',
     [2, 16],
     'Break the floor under the others with your shovel; last one up wins.',
-    look('shovel', '#5ad0e0'),
+    look('shovel', '#9574e3'),
     ['break the floor', 'snow floor', 'shovel', 'last one standing'],
   ),
   type(
@@ -171,7 +171,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'minigame',
     [2, 16],
     'The floor disappears behind you as you run; do not stop.',
-    look('sand', '#d8c890'),
+    look('gravel', '#cec0ad'),
     ['floor disappears', 'run', 'falling floor'],
   ),
   type(
@@ -180,7 +180,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'party',
     [3, 20],
     'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
-    look('spawn_egg', '#7aa0d0'),
+    look('leaves', '#538663'),
     // Plays without mods (B740's K22 and K31; B748): its starter is a data pack, so its pill is
     // computed as every other's; MSM's mod would add only a true disguise, named in its Studio.
     ['hide', 'seek', 'disguise', 'blend in', 'disguise as a block', 'hiders and seekers'],
@@ -191,7 +191,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'party',
     [4, 16],
     'One murderer, one detective with a bow, everyone else survives the round.',
-    look('knife', '#9aa4ae'),
+    look('knife', '#7a2a2a'),
     ['murderer', 'detective', 'secret roles'],
   ),
   type(
@@ -200,7 +200,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'creative',
     [2, 16],
     'Build to a theme against the clock, then everyone votes.',
-    look('bricks', '#b05a3a'),
+    look('bricks', '#c4480c'),
     ['build to a theme', 'vote', 'building contest', 'vote on builds', 'build plots'],
   ),
   type(
@@ -209,7 +209,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'course',
     [1, 50],
     'Checkpoints, a timer and a leaderboard on your own course.',
-    look('boots', '#5a8ad0'),
+    look('boots', '#5c7bcd'),
     ['checkpoints', 'jumping course', 'best times'],
   ),
   type(
@@ -218,7 +218,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'battle',
     [4, 24],
     'Loot chests in an arena, a shrinking border, last one standing.',
-    look('bow', '#a87850'),
+    look('bow', '#899f36'),
     ['loot chests', 'shrinking border', 'arena fight'],
   ),
   type(
@@ -227,7 +227,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'survival',
     [2, 50],
     'No natural healing, a shrinking border, golden apples only.',
-    look('fruit', '#e8c040'),
+    look('effect_icon', '#e0b020'),
     ['no natural healing', 'golden apples', 'hard survival'],
   ),
   type(
@@ -236,7 +236,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'team',
     [4, 20],
     'Take the other team’s banner to your base.',
-    look('flag', '#3060d0'),
+    look('flag', '#c03030'),
     ['flag', 'banner', 'capture', 'ctf', 'steal the flag', 'team bases'],
   ),
   type(
@@ -245,7 +245,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'team',
     [2, 20],
     'Hold the hill to score; first to the target wins.',
-    look('helmet', '#e8c040'),
+    look('helmet', '#d1ca49'),
     ['hold the hill', 'hill', 'score', 'koth', 'control point'],
   ),
   type(
@@ -254,7 +254,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'battle',
     [2, 2],
     'One on one with a kit you choose, best of three.',
-    look('shield', '#8c5a2e'),
+    look('shield', '#9b9d36'),
     ['one on one', 'duel', 'best of three', '1v1', 'choose a kit'],
   ),
   type(
@@ -263,7 +263,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'survival',
     [1, 8],
     'Start on a tiny island in the void and grow it.',
-    look('grass_top', '#78b048'),
+    look('grass_side', '#83b98a'),
     ['island in the void', 'sky island survival', 'an island each', 'skyblock'],
   ),
   type(
@@ -272,7 +272,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'survival',
     [1, 8],
     'One block that refills with something new each time.',
-    look('grass_side', '#78b048'),
+    look('dirt', '#8f5906'),
     ['single block', 'refilling block', 'one block', 'magic block', 'oneblock'],
   ),
   type(
@@ -281,7 +281,7 @@ export const GAME_TYPES: readonly GameTypeEntry[] = Object.freeze([
     'economy',
     [1, 50],
     'Mine ranks, sell blocks, rank up to get out.',
-    look('pickaxe', '#9aa4ae'),
+    look('pickaxe', '#8e98a2'),
     ['mine', 'sell blocks', 'rank up', 'money', 'mines that refill', 'ranks'],
   ),
 ]);

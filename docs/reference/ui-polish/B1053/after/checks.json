@@ -1,0 +1,3733 @@
+{
+  "game-picker": {
+    "1920x1080-dark": {
+      "picture": "game-picker-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 147,
+      "smallText": {
+        "count": 108,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 10.5
+          },
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "group-toggle-arena_nights-more span",
+            "text": "More things (1)",
+            "size": 10.5
+          },
+          {
+            "where": "main-area h3",
+            "text": "Pictures and sounds",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-all",
+            "text": "All",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-survival",
+            "text": "Survival",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-battle",
+            "text": "Battle",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-team",
+            "text": "Team",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-minigame",
+            "text": "Minigame",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-party",
+            "text": "Party",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-chase",
+            "text": "Chase",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-creative",
+            "text": "Creative",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-course",
+            "text": "Course",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-economy",
+            "text": "Economy",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-kind-lifesteal",
+            "text": "Survival",
+            "size": 10
+          },
+          {
+            "where": "catalogue-players-lifesteal",
+            "text": "2-100 players",
+            "size": 10
+          },
+          {
+            "where": "catalogue-mark-lifesteal",
+            "text": "Plays without mods",
+            "size": 10
+          },
+          {
+            "where": "catalogue-card-lifesteal p",
+            "text": "Kill a player to take a heart; lose them all and you are out",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-make-lifesteal",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-try-lifesteal",
+            "text": "Try it",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 39,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [154.7, 19.5]
+          },
+          {
+            "where": "group-toggle-arena_nights-more",
+            "text": "More things (1)",
+            "box": [265, 14]
+          },
+          {
+            "where": "assets-picture-arena_nights",
+            "text": "Turn a photo into a picture",
+            "box": [21, 21]
+          },
+          {
+            "where": "assets-new-texture-arena_nights",
+            "text": "New picture",
+            "box": [21, 21]
+          },
+          {
+            "where": "assets-import-arena_nights",
+            "text": "Bring in pictures or sounds",
+            "box": [21, 21]
+          },
+          {
+            "where": "catalogue-chip-all",
+            "text": "All",
+            "box": [35.8, 23]
+          },
+          {
+            "where": "catalogue-chip-survival",
+            "text": "Survival",
+            "box": [63.6, 23]
+          },
+          {
+            "where": "catalogue-chip-battle",
+            "text": "Battle",
+            "box": [51.5, 23]
+          },
+          {
+            "where": "catalogue-chip-team",
+            "text": "Team",
+            "box": [50.6, 23]
+          },
+          {
+            "where": "catalogue-chip-minigame",
+            "text": "Minigame",
+            "box": [72.2, 23]
+          },
+          {
+            "where": "catalogue-chip-party",
+            "text": "Party",
+            "box": [49.7, 23]
+          },
+          {
+            "where": "catalogue-chip-chase",
+            "text": "Chase",
+            "box": [54.8, 23]
+          },
+          {
+            "where": "catalogue-chip-creative",
+            "text": "Creative",
+            "box": [65, 23]
+          },
+          {
+            "where": "catalogue-chip-course",
+            "text": "Course",
+            "box": [59.3, 23]
+          },
+          {
+            "where": "catalogue-chip-economy",
+            "text": "Economy",
+            "box": [69.6, 23]
+          },
+          {
+            "where": "catalogue-make-lifesteal",
+            "text": "Make this: Lifesteal",
+            "box": [85.7, 23]
+          },
+          {
+            "where": "catalogue-try-lifesteal",
+            "text": "Try it: Lifesteal",
+            "box": [61.9, 23]
+          },
+          {
+            "where": "catalogue-make-manhunt",
+            "text": "Make this: Manhunt",
+            "box": [85.7, 23]
+          },
+          {
+            "where": "catalogue-try-manhunt",
+            "text": "Try it: Manhunt",
+            "box": [61.9, 23]
+          },
+          {
+            "where": "catalogue-make-bed-wars",
+            "text": "Make this: Bed Wars-style",
+            "box": [85.7, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "10": 54,
+        "14": 2,
+        "12.3": 35,
+        "10.5": 54,
+        "15.8": 2
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-picker-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 147,
+      "smallText": {
+        "count": 108,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 10.5
+          },
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "group-toggle-arena_nights-more span",
+            "text": "More things (1)",
+            "size": 10.5
+          },
+          {
+            "where": "main-area h3",
+            "text": "Pictures and sounds",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-all",
+            "text": "All",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-survival",
+            "text": "Survival",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-battle",
+            "text": "Battle",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-team",
+            "text": "Team",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-minigame",
+            "text": "Minigame",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-party",
+            "text": "Party",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-chase",
+            "text": "Chase",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-creative",
+            "text": "Creative",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-course",
+            "text": "Course",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-chip-economy",
+            "text": "Economy",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-kind-lifesteal",
+            "text": "Survival",
+            "size": 10
+          },
+          {
+            "where": "catalogue-players-lifesteal",
+            "text": "2-100 players",
+            "size": 10
+          },
+          {
+            "where": "catalogue-mark-lifesteal",
+            "text": "Plays without mods",
+            "size": 10
+          },
+          {
+            "where": "catalogue-card-lifesteal p",
+            "text": "Kill a player to take a heart; lose them all and you are out",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-make-lifesteal",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "catalogue-try-lifesteal",
+            "text": "Try it",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 39,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [154.7, 19.5]
+          },
+          {
+            "where": "group-toggle-arena_nights-more",
+            "text": "More things (1)",
+            "box": [265, 14]
+          },
+          {
+            "where": "assets-picture-arena_nights",
+            "text": "Turn a photo into a picture",
+            "box": [21, 21]
+          },
+          {
+            "where": "assets-new-texture-arena_nights",
+            "text": "New picture",
+            "box": [21, 21]
+          },
+          {
+            "where": "assets-import-arena_nights",
+            "text": "Bring in pictures or sounds",
+            "box": [21, 21]
+          },
+          {
+            "where": "catalogue-chip-all",
+            "text": "All",
+            "box": [35.8, 23]
+          },
+          {
+            "where": "catalogue-chip-survival",
+            "text": "Survival",
+            "box": [63.6, 23]
+          },
+          {
+            "where": "catalogue-chip-battle",
+            "text": "Battle",
+            "box": [51.5, 23]
+          },
+          {
+            "where": "catalogue-chip-team",
+            "text": "Team",
+            "box": [50.6, 23]
+          },
+          {
+            "where": "catalogue-chip-minigame",
+            "text": "Minigame",
+            "box": [72.2, 23]
+          },
+          {
+            "where": "catalogue-chip-party",
+            "text": "Party",
+            "box": [49.7, 23]
+          },
+          {
+            "where": "catalogue-chip-chase",
+            "text": "Chase",
+            "box": [54.8, 23]
+          },
+          {
+            "where": "catalogue-chip-creative",
+            "text": "Creative",
+            "box": [65, 23]
+          },
+          {
+            "where": "catalogue-chip-course",
+            "text": "Course",
+            "box": [59.3, 23]
+          },
+          {
+            "where": "catalogue-chip-economy",
+            "text": "Economy",
+            "box": [69.6, 23]
+          },
+          {
+            "where": "catalogue-make-lifesteal",
+            "text": "Make this: Lifesteal",
+            "box": [85.7, 23]
+          },
+          {
+            "where": "catalogue-try-lifesteal",
+            "text": "Try it: Lifesteal",
+            "box": [61.9, 23]
+          },
+          {
+            "where": "catalogue-make-manhunt",
+            "text": "Make this: Manhunt",
+            "box": [85.7, 23]
+          },
+          {
+            "where": "catalogue-try-manhunt",
+            "text": "Try it: Manhunt",
+            "box": [61.9, 23]
+          },
+          {
+            "where": "catalogue-make-bed-wars",
+            "text": "Make this: Bed Wars-style",
+            "box": [85.7, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "10": 54,
+        "14": 2,
+        "12.3": 35,
+        "10.5": 54,
+        "15.8": 2
+      }
+    },
+    "focus": {
+      "stops": 66,
+      "truncated": false,
+      "noFocus": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "game-hub-panel-game",
+            "text": "Pick a game typeEach starts as a working game you can play i",
+            "box": [1237, 845]
+          },
+          {
+            "where": "sidebar-search",
+            "text": "",
+            "box": [232, 21]
+          }
+        ]
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "home-rows": {
+    "p1 1920x1080-dark": {
+      "picture": "home-rows-p1-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 125,
+      "smallText": {
+        "count": 92,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-captions span",
+            "text": "Build with your own planks and slabs",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-picture-wood-set span",
+            "text": "Preview",
+            "size": 10
+          },
+          {
+            "where": "showcase-picture-wood-set span",
+            "text": "Pause",
+            "size": 10
+          },
+          {
+            "where": "showcase-card-wood-set span",
+            "text": "Featured",
+            "size": 10
+          },
+          {
+            "where": "showcase-card-wood-set p",
+            "text": "Logs, planks, stairs, a door and a tree of your own.",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-make-wood-set",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-example-wood-set",
+            "text": "See the example",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "showcase-rail",
+            "text": "Featured",
+            "box": [1400, 3544],
+            "note": "content 3544 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-gear",
+            "text": "Gear",
+            "box": [1400, 2274],
+            "note": "content 2274 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-blocks",
+            "text": "Blocks",
+            "box": [1400, 4814],
+            "note": "content 4814 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 39,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-show-all-featured",
+            "text": "Show all 14: Featured",
+            "box": [73, 17.5]
+          },
+          {
+            "where": "showcase-make-wood-set",
+            "text": "Make this: A set of wood",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "showcase-example-wood-set",
+            "text": "See the example: A set of wood",
+            "box": [102, 23]
+          },
+          {
+            "where": "showcase-make-pet",
+            "text": "Make this: A pet",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "showcase-example-pet",
+            "text": "See the example: A pet",
+            "box": [102, 23]
+          },
+          {
+            "where": "showcase-make-crop",
+            "text": "Make this: Plants that grow",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "showcase-example-crop",
+            "text": "See the example: Plants that grow",
+            "box": [102, 23]
+          },
+          {
+            "where": "showcase-make-machine",
+            "text": "Make this: A machine",
+            "box": [68.5, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "showcase-card-portal",
+            "text": "PreviewPlayFeaturedA portalA doorway to a new world of your ",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-flow-enchantment",
+            "text": "GearEnchantmentAn enchantment with one effect that grows wit",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-flow-tree",
+            "text": "PlayBlocksTreeA sapling and the tree it grows, with new or v",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 35,
+        "14": 3,
+        "12.3": 30,
+        "10.5": 57
+      }
+    },
+    "p2 1920x1080-dark": {
+      "picture": "home-rows-p2-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 112,
+      "smallText": {
+        "count": 83,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-custom_ore span",
+            "text": "Blocks",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-custom_ore p",
+            "text": "An ore that drops gems, the gem item and a storage block, wi",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-custom_ore",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-flow-custom_ore",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-simple-block span",
+            "text": "Blocks",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-simple-block p",
+            "text": "One block: how hard it is, what mines it, whether it glows a",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-simple-block",
+            "text": "Make this",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "gallery-row-blocks",
+            "text": "Blocks",
+            "box": [1400, 4814],
+            "note": "content 4814 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-mobs",
+            "text": "Mobs",
+            "box": [1400, 2274],
+            "note": "content 2274 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 45,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-flow-custom_ore",
+            "text": "Make this: Custom ore",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-custom_ore",
+            "text": "See the example: Custom ore",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-simple-block",
+            "text": "Make this: Simple block",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-simple-block",
+            "text": "See the example: Simple block",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-wood-set",
+            "text": "Make this: Wood set",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-wood-set",
+            "text": "See the example: Wood set",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-stone-set",
+            "text": "Make this: Stone set",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-stone-set",
+            "text": "See the example: Stone set",
+            "box": [102, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "gallery-card-flow-tree",
+            "text": "PlayBlocksTreeA sapling and the tree it grows, with new or v",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-flow-wandering-merchant",
+            "text": "PlayMobsWandering merchantA mob that trades with you.Make th",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 24,
+        "14": 3,
+        "12.3": 26,
+        "10.5": 59
+      }
+    },
+    "p3 1920x1080-dark": {
+      "picture": "home-rows-p3-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 88,
+      "smallText": {
+        "count": 63,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-vehicle-car span",
+            "text": "Vehicles",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-vehicle-car p",
+            "text": "A car to drive, with seats, a horn and a boot.",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-vehicle-car",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-flow-vehicle-car",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-vehicle-tank span",
+            "text": "Vehicles",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-vehicle-tank p",
+            "text": "A tank with a turret and a cannon that fires shells.",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-vehicle-tank",
+            "text": "Make this",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "gallery-row-worlds",
+            "text": "Worlds",
+            "box": [1400, 3290],
+            "note": "content 3290 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 37,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-car",
+            "text": "Make this: Car",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-car",
+            "text": "See the example: Car",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-tank",
+            "text": "Make this: Tank",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-tank",
+            "text": "See the example: Tank",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-plane",
+            "text": "Make this: Plane",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-plane",
+            "text": "See the example: Plane",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-boat",
+            "text": "Make this: Boat",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-boat",
+            "text": "See the example: Boat",
+            "box": [102, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "gallery-card-flow-world-empty-sky",
+            "text": "WorldsEmpty sky with a start islandAn empty world of sky; th",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 16,
+        "14": 3,
+        "12.3": 22,
+        "10.5": 47
+      }
+    },
+    "p4 1920x1080-dark": {
+      "picture": "home-rows-p4-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 117,
+      "smallText": {
+        "count": 84,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-dimension span",
+            "text": "Worlds",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-dimension p",
+            "text": "A world of its own, with the terrain, biome and sky you pick",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-dimension",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-flow-dimension",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-world-islands span",
+            "text": "Worlds",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-world-islands p",
+            "text": "A world of islands in the sea, with the biomes you pick.",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-world-islands",
+            "text": "Make this",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "gallery-row-worlds",
+            "text": "Worlds",
+            "box": [1400, 3290],
+            "note": "content 3290 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-games",
+            "text": "Games and maps",
+            "box": [1400, 6338],
+            "note": "content 6338 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-starters",
+            "text": "Whole mods and packs",
+            "box": [1400, 2782],
+            "note": "content 2782 px in 1400 px"
+          },
+          {
+            "where": "ideas-list",
+            "text": "",
+            "box": [1400, 3036],
+            "note": "content 3036 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 49,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-flow-dimension",
+            "text": "Make this: Dimension",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-dimension",
+            "text": "See the example: Dimension",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-world-islands",
+            "text": "Make this: Islands",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-world-islands",
+            "text": "See the example: Islands",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-world-mountains",
+            "text": "Make this: Tall mountains",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-world-mountains",
+            "text": "See the example: Tall mountains",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-world-one-biome",
+            "text": "Make this: One biome everywhere",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-world-one-biome",
+            "text": "See the example: One biome everywhere",
+            "box": [102, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "gallery-card-flow-world-empty-sky",
+            "text": "WorldsEmpty sky with a start islandAn empty world of sky; th",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-starter-spleef",
+            "text": "Games and mapsSpleefBreak the floor under the others with yo",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-starter-recipe_pack",
+            "text": "Whole mods and packsRecipe packRecipes of every sort: crafti",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "idea-card-5",
+            "text": "PlayIdeaCoral ArenaAn arena game for teams, with a stone wit",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 18,
+        "14": 3,
+        "12.3": 30,
+        "10.5": 66
+      }
+    },
+    "p5 1920x1080-dark": {
+      "picture": "home-rows-p5-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 110,
+      "smallText": {
+        "count": 80,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-lead-game-hub span",
+            "text": "Games and maps",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-lead-game-hub p",
+            "text": "Make a whole game in one place: pick a game type, then chang",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-lead-game-hub",
+            "text": "Open the Game and map Studio",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-starter-lifesteal span",
+            "text": "Games and maps",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-starter-lifesteal p",
+            "text": "Kill a player to take a heart; lose them all and you are out",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-starter-lifesteal",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-starter-lifesteal",
+            "text": "See the example",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "gallery-row-games",
+            "text": "Games and maps",
+            "box": [1400, 6338],
+            "note": "content 6338 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-starters",
+            "text": "Whole mods and packs",
+            "box": [1400, 2782],
+            "note": "content 2782 px in 1400 px"
+          },
+          {
+            "where": "ideas-list",
+            "text": "",
+            "box": [1400, 3036],
+            "note": "content 3036 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 42,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-lead-game-hub",
+            "text": "Open the Game and map Studio",
+            "box": [179.6, 23]
+          },
+          {
+            "where": "gallery-make-starter-lifesteal",
+            "text": "Make this: Lifesteal",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-starter-lifesteal",
+            "text": "See the example: Lifesteal",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-starter-manhunt",
+            "text": "Make this: Manhunt",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-starter-manhunt",
+            "text": "See the example: Manhunt",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-starter-bed-wars",
+            "text": "Make this: Bed Wars-style",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-starter-bed-wars",
+            "text": "See the example: Bed Wars-style",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-starter-sky-battles",
+            "text": "Make this: Sky battles",
+            "box": [68.5, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "gallery-card-starter-spleef",
+            "text": "Games and mapsSpleefBreak the floor under the others with yo",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-starter-recipe_pack",
+            "text": "Whole mods and packsRecipe packRecipes of every sort: crafti",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "idea-card-5",
+            "text": "PlayIdeaCoral ArenaAn arena game for teams, with a stone wit",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 20,
+        "14": 2,
+        "12.3": 28,
+        "10.5": 60
+      }
+    },
+    "p1 1920x1080-light": {
+      "picture": "home-rows-p1-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 124,
+      "smallText": {
+        "count": 91,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-picture-wood-set span",
+            "text": "Preview",
+            "size": 10
+          },
+          {
+            "where": "showcase-picture-wood-set span",
+            "text": "Pause",
+            "size": 10
+          },
+          {
+            "where": "showcase-card-wood-set span",
+            "text": "Featured",
+            "size": 10
+          },
+          {
+            "where": "showcase-card-wood-set p",
+            "text": "Logs, planks, stairs, a door and a tree of your own.",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-make-wood-set",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-example-wood-set",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "showcase-picture-pet span",
+            "text": "Preview",
+            "size": 10
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "showcase-rail",
+            "text": "Featured",
+            "box": [1400, 3544],
+            "note": "content 3544 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-gear",
+            "text": "Gear",
+            "box": [1400, 2274],
+            "note": "content 2274 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-blocks",
+            "text": "Blocks",
+            "box": [1400, 4814],
+            "note": "content 4814 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 39,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-show-all-featured",
+            "text": "Show all 14: Featured",
+            "box": [73, 17.5]
+          },
+          {
+            "where": "showcase-make-wood-set",
+            "text": "Make this: A set of wood",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "showcase-example-wood-set",
+            "text": "See the example: A set of wood",
+            "box": [102, 23]
+          },
+          {
+            "where": "showcase-make-pet",
+            "text": "Make this: A pet",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "showcase-example-pet",
+            "text": "See the example: A pet",
+            "box": [102, 23]
+          },
+          {
+            "where": "showcase-make-crop",
+            "text": "Make this: Plants that grow",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "showcase-example-crop",
+            "text": "See the example: Plants that grow",
+            "box": [102, 23]
+          },
+          {
+            "where": "showcase-make-machine",
+            "text": "Make this: A machine",
+            "box": [68.5, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "showcase-card-portal",
+            "text": "PreviewPlayFeaturedA portalA doorway to a new world of your ",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-flow-enchantment",
+            "text": "GearEnchantmentAn enchantment with one effect that grows wit",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-flow-tree",
+            "text": "PlayBlocksTreeA sapling and the tree it grows, with new or v",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 35,
+        "14": 3,
+        "12.3": 30,
+        "10.5": 56
+      }
+    },
+    "p2 1920x1080-light": {
+      "picture": "home-rows-p2-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 112,
+      "smallText": {
+        "count": 83,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-custom_ore span",
+            "text": "Blocks",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-custom_ore p",
+            "text": "An ore that drops gems, the gem item and a storage block, wi",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-custom_ore",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-flow-custom_ore",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-simple-block span",
+            "text": "Blocks",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-simple-block p",
+            "text": "One block: how hard it is, what mines it, whether it glows a",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-simple-block",
+            "text": "Make this",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "gallery-row-blocks",
+            "text": "Blocks",
+            "box": [1400, 4814],
+            "note": "content 4814 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-mobs",
+            "text": "Mobs",
+            "box": [1400, 2274],
+            "note": "content 2274 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 45,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-flow-custom_ore",
+            "text": "Make this: Custom ore",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-custom_ore",
+            "text": "See the example: Custom ore",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-simple-block",
+            "text": "Make this: Simple block",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-simple-block",
+            "text": "See the example: Simple block",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-wood-set",
+            "text": "Make this: Wood set",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-wood-set",
+            "text": "See the example: Wood set",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-stone-set",
+            "text": "Make this: Stone set",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-stone-set",
+            "text": "See the example: Stone set",
+            "box": [102, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "gallery-card-flow-tree",
+            "text": "PlayBlocksTreeA sapling and the tree it grows, with new or v",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-flow-wandering-merchant",
+            "text": "PlayMobsWandering merchantA mob that trades with you.Make th",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 24,
+        "14": 3,
+        "12.3": 26,
+        "10.5": 59
+      }
+    },
+    "p3 1920x1080-light": {
+      "picture": "home-rows-p3-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 88,
+      "smallText": {
+        "count": 63,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-vehicle-car span",
+            "text": "Vehicles",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-vehicle-car p",
+            "text": "A car to drive, with seats, a horn and a boot.",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-vehicle-car",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-flow-vehicle-car",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-vehicle-tank span",
+            "text": "Vehicles",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-vehicle-tank p",
+            "text": "A tank with a turret and a cannon that fires shells.",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-vehicle-tank",
+            "text": "Make this",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "gallery-row-worlds",
+            "text": "Worlds",
+            "box": [1400, 3290],
+            "note": "content 3290 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 37,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-car",
+            "text": "Make this: Car",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-car",
+            "text": "See the example: Car",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-tank",
+            "text": "Make this: Tank",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-tank",
+            "text": "See the example: Tank",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-plane",
+            "text": "Make this: Plane",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-plane",
+            "text": "See the example: Plane",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-vehicle-boat",
+            "text": "Make this: Boat",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-vehicle-boat",
+            "text": "See the example: Boat",
+            "box": [102, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "gallery-card-flow-world-empty-sky",
+            "text": "WorldsEmpty sky with a start islandAn empty world of sky; th",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 16,
+        "14": 3,
+        "12.3": 22,
+        "10.5": 47
+      }
+    },
+    "p4 1920x1080-light": {
+      "picture": "home-rows-p4-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 117,
+      "smallText": {
+        "count": 84,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-dimension span",
+            "text": "Worlds",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-dimension p",
+            "text": "A world of its own, with the terrain, biome and sky you pick",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-dimension",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-flow-dimension",
+            "text": "See the example",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-flow-world-islands span",
+            "text": "Worlds",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-flow-world-islands p",
+            "text": "A world of islands in the sea, with the biomes you pick.",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-flow-world-islands",
+            "text": "Make this",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "gallery-row-worlds",
+            "text": "Worlds",
+            "box": [1400, 3290],
+            "note": "content 3290 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-games",
+            "text": "Games and maps",
+            "box": [1400, 6338],
+            "note": "content 6338 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-starters",
+            "text": "Whole mods and packs",
+            "box": [1400, 2782],
+            "note": "content 2782 px in 1400 px"
+          },
+          {
+            "where": "ideas-list",
+            "text": "",
+            "box": [1400, 3036],
+            "note": "content 3036 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 49,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-flow-dimension",
+            "text": "Make this: Dimension",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-dimension",
+            "text": "See the example: Dimension",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-world-islands",
+            "text": "Make this: Islands",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-world-islands",
+            "text": "See the example: Islands",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-world-mountains",
+            "text": "Make this: Tall mountains",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-world-mountains",
+            "text": "See the example: Tall mountains",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-flow-world-one-biome",
+            "text": "Make this: One biome everywhere",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-flow-world-one-biome",
+            "text": "See the example: One biome everywhere",
+            "box": [102, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "gallery-card-flow-world-empty-sky",
+            "text": "WorldsEmpty sky with a start islandAn empty world of sky; th",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-starter-spleef",
+            "text": "Games and mapsSpleefBreak the floor under the others with yo",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-starter-recipe_pack",
+            "text": "Whole mods and packsRecipe packRecipes of every sort: crafti",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "idea-card-5",
+            "text": "PlayIdeaCoral ArenaAn arena game for teams, with a stone wit",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 18,
+        "14": 3,
+        "12.3": 30,
+        "10.5": 66
+      }
+    },
+    "p5 1920x1080-light": {
+      "picture": "home-rows-p5-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 110,
+      "smallText": {
+        "count": 80,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-lead-game-hub span",
+            "text": "Games and maps",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-lead-game-hub p",
+            "text": "Make a whole game in one place: pick a game type, then chang",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-lead-game-hub",
+            "text": "Open the Game and map Studio",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-card-starter-lifesteal span",
+            "text": "Games and maps",
+            "size": 10
+          },
+          {
+            "where": "gallery-card-starter-lifesteal p",
+            "text": "Kill a player to take a heart; lose them all and you are out",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-make-starter-lifesteal",
+            "text": "Make this",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-example-starter-lifesteal",
+            "text": "See the example",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "gallery-row-games",
+            "text": "Games and maps",
+            "box": [1400, 6338],
+            "note": "content 6338 px in 1400 px"
+          },
+          {
+            "where": "gallery-row-starters",
+            "text": "Whole mods and packs",
+            "box": [1400, 2782],
+            "note": "content 2782 px in 1400 px"
+          },
+          {
+            "where": "ideas-list",
+            "text": "",
+            "box": [1400, 3036],
+            "note": "content 3036 px in 1400 px"
+          }
+        ]
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 42,
+        "examples": [
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-make-lead-game-hub",
+            "text": "Open the Game and map Studio",
+            "box": [179.6, 23]
+          },
+          {
+            "where": "gallery-make-starter-lifesteal",
+            "text": "Make this: Lifesteal",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-starter-lifesteal",
+            "text": "See the example: Lifesteal",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-starter-manhunt",
+            "text": "Make this: Manhunt",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-starter-manhunt",
+            "text": "See the example: Manhunt",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-starter-bed-wars",
+            "text": "Make this: Bed Wars-style",
+            "box": [68.5, 23]
+          },
+          {
+            "where": "gallery-example-starter-bed-wars",
+            "text": "See the example: Bed Wars-style",
+            "box": [102, 23]
+          },
+          {
+            "where": "gallery-make-starter-sky-battles",
+            "text": "Make this: Sky battles",
+            "box": [68.5, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "gallery-card-starter-spleef",
+            "text": "Games and mapsSpleefBreak the floor under the others with yo",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "gallery-card-starter-recipe_pack",
+            "text": "Whole mods and packsRecipe packRecipes of every sort: crafti",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          },
+          {
+            "where": "idea-card-5",
+            "text": "PlayIdeaCoral ArenaAn arena game for teams, with a stone wit",
+            "box": [242, 272],
+            "note": "130 of 242 px shown"
+          }
+        ]
+      },
+      "fontSizes": {
+        "10": 20,
+        "14": 2,
+        "12.3": 28,
+        "10.5": 60
+      }
+    }
+  },
+  "home-show-all": {
+    "1920x1080-dark": {
+      "picture": "home-show-all-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 44,
+      "smallText": {
+        "count": 29,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "home-search-field kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "home-hero span",
+            "text": "MCSuperMods",
+            "size": 10
+          },
+          {
+            "where": "home-learn-showroom span",
+            "text": "Redstone",
+            "size": 10
+          },
+          {
+            "where": "home-learn-showroom p",
+            "text": "Levers, doors, clocks, logic and traps that run: press their",
+            "size": 10.5
+          },
+          {
+            "where": "home-learn-showroom-open",
+            "text": "Open the showroom",
+            "size": 10.5
+          },
+          {
+            "where": "home-learn-first-mod span",
+            "text": "Guide",
+            "size": 10
+          },
+          {
+            "where": "home-learn-first-mod p",
+            "text": "Make your first mod in about fifteen minutes, step by step, ",
+            "size": 10.5
+          },
+          {
+            "where": "home-learn-first-mod-open",
+            "text": "Start the guide",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 15,
+        "examples": [
+          {
+            "where": "home-learn-showroom-open",
+            "text": "Open the showroom",
+            "box": [121.8, 23]
+          },
+          {
+            "where": "home-learn-first-mod-open",
+            "text": "Start the guide",
+            "box": [94.3, 23]
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-back",
+            "text": "Back",
+            "box": [63.3, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "10": 9,
+        "14": 2,
+        "21": 1,
+        "12.3": 11,
+        "10.5": 20,
+        "15.8": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "home-show-all-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 44,
+      "smallText": {
+        "count": 29,
+        "examples": [
+          {
+            "where": "toolbar-search kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "home-search-field kbd",
+            "text": "Ctrl+K",
+            "size": 10.5
+          },
+          {
+            "where": "home-hero span",
+            "text": "MCSuperMods",
+            "size": 10
+          },
+          {
+            "where": "home-learn-showroom span",
+            "text": "Redstone",
+            "size": 10
+          },
+          {
+            "where": "home-learn-showroom p",
+            "text": "Levers, doors, clocks, logic and traps that run: press their",
+            "size": 10.5
+          },
+          {
+            "where": "home-learn-showroom-open",
+            "text": "Open the showroom",
+            "size": 10.5
+          },
+          {
+            "where": "home-learn-first-mod span",
+            "text": "Guide",
+            "size": 10
+          },
+          {
+            "where": "home-learn-first-mod p",
+            "text": "Make your first mod in about fifteen minutes, step by step, ",
+            "size": 10.5
+          },
+          {
+            "where": "home-learn-first-mod-open",
+            "text": "Start the guide",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "size": 10.5
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "size": 10.5
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 15,
+        "examples": [
+          {
+            "where": "home-learn-showroom-open",
+            "text": "Open the showroom",
+            "box": [121.8, 23]
+          },
+          {
+            "where": "home-learn-first-mod-open",
+            "text": "Start the guide",
+            "box": [94.3, 23]
+          },
+          {
+            "where": "gallery-chip-featured",
+            "text": "Featured",
+            "box": [67.5, 23]
+          },
+          {
+            "where": "gallery-chip-gear",
+            "text": "Gear",
+            "box": [47.2, 23]
+          },
+          {
+            "where": "gallery-chip-blocks",
+            "text": "Blocks",
+            "box": [56.5, 23]
+          },
+          {
+            "where": "gallery-chip-food",
+            "text": "Food",
+            "box": [48, 23]
+          },
+          {
+            "where": "gallery-chip-mobs",
+            "text": "Mobs",
+            "box": [51.1, 23]
+          },
+          {
+            "where": "gallery-chip-vehicles",
+            "text": "Vehicles",
+            "box": [65.5, 23]
+          },
+          {
+            "where": "gallery-chip-magic",
+            "text": "Magic",
+            "box": [53.8, 23]
+          },
+          {
+            "where": "gallery-chip-scripts",
+            "text": "Scripts",
+            "box": [58.3, 23]
+          },
+          {
+            "where": "gallery-chip-worlds",
+            "text": "Worlds",
+            "box": [58.4, 23]
+          },
+          {
+            "where": "gallery-chip-games",
+            "text": "Games and maps",
+            "box": [109.8, 23]
+          },
+          {
+            "where": "gallery-chip-starters",
+            "text": "Whole mods and packs",
+            "box": [140.1, 23]
+          },
+          {
+            "where": "gallery-chip-ideas",
+            "text": "More ideas",
+            "box": [78.8, 23]
+          },
+          {
+            "where": "gallery-back",
+            "text": "Back",
+            "box": [63.3, 23]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "10": 9,
+        "14": 2,
+        "21": 1,
+        "12.3": 11,
+        "10.5": 20,
+        "15.8": 1
+      }
+    },
+    "focus": {
+      "stops": 67,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}
