@@ -7,10 +7,10 @@
  * Part 2 (B1034): each Nether and End choice on Empty sky's land (the smallest), under
  * `fixtures/design-dimensions/<target>/` (the terrain package plays `fixtures/design/` and counts
  * its seven); a design that names Minecraft's Nether and End keeps today's bytes; MCSuperMods Nether
- * names no Minecraft data id but blocks, biomes and the Nether's dimension type (B1030 S22); an
- * End of my own names vanilla's island density and material rule by id, never vanilla's `end`
- * settings, keeps the middle biome inside the middle radius and wraps its final density in the
- * target's cell cache.
+ * names no Minecraft data id but blocks (its floors' too, B1047), biomes and the Nether's
+ * dimension type (B1030 S22); an End of my own names vanilla's island density and material rule
+ * by id, never vanilla's `end` settings, keeps the middle biome inside the middle radius and wraps
+ * its final density in the target's cell cache.
  *
  * Also: no overworld carries a cell cache (ADR 0139 D2, option (a) since B936: B928 measured that
  * the target's cache changes the land on the game), a tall world's own dimension type carries the
@@ -433,7 +433,21 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         };
         for (const file of own) walk(file.contents as Json, '');
         walk(stem.generator, '');
-        const blocks = ['bedrock', 'lava', 'netherrack', 'blackstone'].map((b) => `minecraft:${b}`);
+        // The rock, bedrock, the lava sea and the five biomes' floors (B1047).
+        const blocks = [
+          'bedrock',
+          'lava',
+          'netherrack',
+          'blackstone',
+          'basalt',
+          'crimson_nylium',
+          'warped_nylium',
+          'nether_wart_block',
+          'warped_wart_block',
+          'soul_sand',
+          'soul_soil',
+          'gravel',
+        ].map((b) => `minecraft:${b}`);
         const biomes = nether.biomes.map((biome) => biome.id);
         expect(
           [...named].filter((id) => !blocks.includes(id) && !biomes.includes(id)),

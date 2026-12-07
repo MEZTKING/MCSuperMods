@@ -202,7 +202,7 @@ export const worldExamples: readonly ExampleProject[] = Object.freeze([
         trees: 'few',
       }),
       CRIMSON_ISLES_NETHER,
-      "Its Nether is an MCSuperMods Nether of its own: more open caverns than Minecraft's, a lava sea at 24, the roof at 128 and big biomes of crimson forest (40 %), soul sand valley and basalt deltas (30 % each), with Minecraft's Nether rules, mobs and structures and portals that link as usual. Its End is the vanilla one.",
+      "Its Nether is an MCSuperMods Nether of its own: more open caverns than Minecraft's, a lava sea at 24, the roof at 128 and big biomes of crimson forest (40 %), soul sand valley and basalt deltas (30 % each), each with its floor as in Minecraft (crimson nylium in the forest, soul sand and soul soil in the valley, basalt and blackstone in the deltas, netherrack under them), with Minecraft's Nether rules, mobs and structures and portals that link as usual. Its End is the vanilla one.",
     ),
   }),
 ]);

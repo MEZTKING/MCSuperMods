@@ -450,7 +450,9 @@ const NOISE_NAMES = new Set([
     'tunnels_b',
     'glow',
   ].map((name) => `noise/${name}`),
-  ...['caverns', 'temperature', 'humidity'].map((name) => `nether/noise/${name}`),
+  ...['caverns', 'temperature', 'humidity', 'mix', 'bare', 'shore'].map(
+    (name) => `nether/noise/${name}`,
+  ),
   ...['temperature', 'humidity'].map((name) => `end/noise/${name}`),
 ]);
 

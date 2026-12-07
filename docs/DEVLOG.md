@@ -16862,3 +16862,39 @@ Next: none.
 
 **Next**
 - `docs/guide/world-designer.md` line 97 ("without it the designer's cut draws none") and `docs/guide/live-world.md` (the Side cut's lines) could say that the project's own carver files are drawn on the designer's cut and that the cut says why nothing is carved; outside this brief's files.
+## 2026-12-07 — executor — B1047 the MCSuperMods Nether's biome floors
+
+**What**
+- `packages/plugins/worldgen/src/design/nether.ts`: the MCSuperMods Nether's material rule gains MSM's own floors (`floorRules`), written from how the Nether's floors look and what its biomes' features grow on (clean room: block and biome ids only, no Minecraft data id, so S22 holds and the preview needs no Minecraft folder). After the bedrock floor and roof rules, in order:
+  - the roof's top five layers stay The rock (the world's top counts as a floor);
+  - basalt deltas: basalt under ceilings; under floors gravel along the lava sea, else basalt or blackstone by a noise;
+  - soul sand valley: soul sand or soul soil under ceilings and floors, gravel along the lava sea;
+  - crimson and warped forests: on floors from the lava sea's top up, crimson or warped nylium, with The rock in patches and nether or warped wart blocks here and there;
+  - nether wastes: soul sand under the floor and gravel on it along the lava sea (from 2 below its level to 3 above), else The rock;
+  - The rock last, as before, and under every floor.
+- Three noises of MSM's own under `<ns>:<path>/nether/noise/`: `mix` (-4; 1, 0.5), `bare` (-3; 1, 0.5) and `shore` (-7; 1, 0.5, 0.25). Thresholds are constants of the recipe (`BARE_ROCK` 0.4, `BARE_WART` -0.55, `SHORE_SOUL_SAND` 0, `SHORE_GRAVEL` -0.2).
+- Worldgen tests: `design-controls.test.ts` knows the three noise names; `design-goldens.test.ts`'s S22 check allows the floors' blocks; the goldens `nether-msm` and `nether-msm-tall` re-pinned on both targets (the other Nether and End goldens are unchanged).
+- Library: Crimson Isles' notes say what its floors are; the `examples/` mirror re-pinned (the notes only). The app's `test/fixtures/world-flows-design/*.json` hash of Crimson Isles changes on both targets (no flow's bytes change).
+- `fixtures/world-designer-parity/`: regenerated with `make_fixture.ts`; `expectations.json` rewritten by `worldDesignerParity -PupdateWorldDesignerParity` on 26.3 and 26.4. Only the twelve MCSuperMods Nether designs change, and only in `blocks`, `columns` and `solids`: biomes, heights, base columns and carved cells are as before. The README states the floors and the Crimson Isles in-game step expects them.
+- Checks:
+  - `worldDesignerParity` passed on 26.3 and 26.4 with the update flag and without it (9.6 / 10.0 minutes on 26.3, 12.0 / 12.5 on 26.4).
+  - The worldgen, library and exporters tests pass; so do the app's `world-example-nether.test.ts` and `world-flows-design.test.ts`.
+  - `pnpm lint` and `pnpm typecheck` are clean.
+
+**In the game** (floors the surface rule lays, read from the centre chunks' whole columns; floors the carvers opened are bare rock and left out; every MCSuperMods Nether design together, the same on 26.3 and 26.4):
+- crimson forest: 94.6 % crimson nylium;
+- warped forest: 94.0 % warped nylium;
+- soul sand valley: 71.6 % soul soil and 28.4 % soul sand;
+- basalt deltas: 51.7 % basalt and 48.3 % blackstone;
+- nether wastes: The rock, with soul sand (3.7 %) and gravel (0.7 %) along the lava sea.
+
+The preview engine lays the same block on 97.5 to 100 % of those floors. Over a wider sample through the engine (nether_msm, 3 seeds), crimson forest has 92.8 % nylium, 5.2 % rock and 2.1 % wart blocks, and warped forest 90.4 / 5.2 / 4.4.
+
+**Decisions**
+- The nether wastes' floor is The rock (netherrack by default), so The rock control still means what it says. It is the filler under every floor and the wastes' ground.
+- No lava holes on the forests' floors and no `hole` condition, so the base columns' classes stay as they were and the parity's cells keep their meaning.
+- The rules sit in every MCSuperMods Nether whatever its biome mix: the bytes do not depend on which biomes are listed.
+
+**Next**
+- The in-game check of Crimson Isles: fungi, huge fungi and soul fire should now grow (PLAN section 7, the fixture README's step 5).
+- `docs/guide/world-designer.md` still says a design's Nether and End are Minecraft's. That is B1043's guide. Wording for it is in B1047's report.
