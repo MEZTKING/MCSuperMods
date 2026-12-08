@@ -20,7 +20,13 @@
  * nearest drop (a cell with room below it) within its search, or every way when none is near.
  * Each cell it fills gets the level worked out there. Water and lava fill air and replace the
  * blocks on `washesAway` (and the other blocks of those blocks' redstone part families); the
- * blocks on `stops` (and their families) and every other block hold them.
+ * blocks on `stops` (and their families) and every other block hold them, saying so only for a
+ * block no list names that has no body to stand on (B1093, {@link standsAsBlock}).
+ *
+ * **Land is not a change.** A ground loaded, or a generated ground's later stage put in cell by
+ * cell (`LocalWorldSource.loadQuietly`, the engine's `loaded`), wakes no fluid: in the game a
+ * world that is loaded or generated gives its settled water and lava no fluid tick, so a still
+ * sea costs nothing a tick until something real changes beside it (B1093).
  *
  * Every number and list comes from `TargetFacts.redstone.fluidFlow` but how far a fluid looks for
  * a drop, which the facts do not carry yet ({@link holeSearch}). Where water and lava would meet,
@@ -60,6 +66,57 @@ export interface FluidCell {
  * (a drop four blocks along is found, one six along is not); lava's 2 (verify at implementation).
  */
 const HOLE_SEARCH_UNTIL_FACT: Readonly<Record<FlowingFluid, number>> = { water: 4, lava: 2 };
+
+/**
+ * Blocks that are no full cube but stand as a block (a player walks on them or bumps into them,
+ * and in the game water and lava never take their place): farmland beside the water that keeps
+ * it wet, stairs, panes, fences, chests and the like, by the words of their id as `facts.ts`
+ * reads full blocks (B1093). They hold a fluid without a line; a block neither `fluidFlow` list
+ * names that has no such body (a flower, a sapling, a carpet) still holds it and is said. Not
+ * measured by B1076, whose lists are read first and win (verify at implementation).
+ */
+const STANDS_AS_BLOCK_WORDS: readonly RegExp[] = [
+  /^farmland$/,
+  /^dirt_path$/,
+  /^soul_sand$/,
+  /^mud$/,
+  /_stairs$/,
+  /_pane$/,
+  /_fence$/,
+  /_fence_gate$/,
+  /_wall$/,
+  /_bars$/,
+  /chain$/,
+  /lantern$/,
+  /_bed$/,
+  /chest$/,
+  /shulker_box$/,
+  /anvil$/,
+  /^grindstone$/,
+  /^enchanting_table$/,
+  /^beacon$/,
+  /^conduit$/,
+  /^cactus$/,
+  /^decorated_pot$/,
+  /^composter$/,
+  /cauldron$/,
+  /campfire$/,
+  /^dragon_egg$/,
+  /^heavy_core$/,
+];
+
+/** The answers of {@link standsAsBlock} so far, by id. */
+const STANDS_AS_BLOCK = new Map<string, boolean>();
+
+/** Whether a block id names a block that stands as a block ({@link STANDS_AS_BLOCK_WORDS}). */
+function standsAsBlock(id: string): boolean {
+  let stands = STANDS_AS_BLOCK.get(id);
+  if (stands === undefined) {
+    stands = STANDS_AS_BLOCK_WORDS.some((word) => word.test(id));
+    STANDS_AS_BLOCK.set(id, stands);
+  }
+  return stands;
+}
 
 /** More than any search finds. */
 const FAR = 1000;
@@ -348,6 +405,7 @@ export class RedstoneFlow {
     }
     if (washes) return this.besideOther(ctx, flow, pos, fluid) ? 'other' : 'wash';
     const kind = ctx.facts.blockKind(state);
+    if (kind === 'other' && standsAsBlock(id)) return 'wall';
     return kind === 'part' || kind === 'other' ? 'held' : 'wall';
   }
 

@@ -857,18 +857,21 @@ export class TryItArea {
     let changed = 0;
     this.loadingGround = true;
     try {
-      for (let y = 0; y < Math.min(size.y, world.sizeY); y += 1) {
-        for (let z = 0; z < Math.min(size.z, world.sizeZ); z += 1) {
-          for (let x = 0; x < Math.min(size.x, world.sizeX); x += 1) {
-            const slot = ground.blocks[(y * size.z + z) * size.x + x] ?? 0;
-            const pos = { x, y, z };
-            const have = world.get(pos);
-            if ((have === null ? '' : stateKey(have)) === keys[slot]) continue;
-            world.set(pos, states[slot] ?? null);
-            changed += 1;
+      // Land, not changes: its water and lava stay still (B1093).
+      this.source.loadQuietly(() => {
+        for (let y = 0; y < Math.min(size.y, world.sizeY); y += 1) {
+          for (let z = 0; z < Math.min(size.z, world.sizeZ); z += 1) {
+            for (let x = 0; x < Math.min(size.x, world.sizeX); x += 1) {
+              const slot = ground.blocks[(y * size.z + z) * size.x + x] ?? 0;
+              const pos = { x, y, z };
+              const have = world.get(pos);
+              if ((have === null ? '' : stateKey(have)) === keys[slot]) continue;
+              world.set(pos, states[slot] ?? null);
+              changed += 1;
+            }
           }
         }
-      }
+      });
     } finally {
       this.loadingGround = false;
     }

@@ -514,6 +514,8 @@ export class LocalWorldSource implements WorldSource {
   private changeCause: RedstoneChangeCause | undefined;
   /** True while `place template` puts its blocks: they wake nothing (R35, `placedQuietly`). */
   private placingQuietly = false;
+  /** The cells come in as land while {@link loadQuietly} runs (B1093), else `null`. */
+  private landLoaded: BlockPos[] | null = null;
   /** The structure templates' files by id, for the item frames among their entities (R35). */
   private templateFiles: ReadonlyMap<string, unknown> = new Map();
 
@@ -578,7 +580,14 @@ export class LocalWorldSource implements WorldSource {
     this.unsubscribeWorld = this.world.onChange((change: WorldChange) => {
       // A change the engine did not make wakes the parts around it (B902).
       if (this.redstoneBusy === 0 && !this.filling && this.redstoneNow !== undefined) {
-        if (this.placingQuietly) {
+        if (this.landLoaded !== null) {
+          this.redstoneNow.loaded?.(
+            change.pos,
+            change.previous ?? undefined,
+            change.state ?? undefined,
+          );
+          this.landLoaded.push(change.pos);
+        } else if (this.placingQuietly) {
           this.redstoneNow.placedQuietly?.(
             change.pos,
             change.previous ?? undefined,
@@ -1025,6 +1034,25 @@ export class LocalWorldSource implements WorldSource {
       this.redstoneProject.emit?.(state) !== undefined ||
       this.redstoneProject.listens?.(state) === true
     );
+  }
+
+  /**
+   * Sets blocks as land coming in, not as changes (B1093): `fill` sets them (a generated
+   * ground's later stage, put in cell by cell so the mobs and everything else stay). The redstone
+   * engine notes each block and wakes nothing, so the water and lava of the land stay still as in
+   * a world the game loads or generates; the parts among the cells settle once at the end, as a
+   * ground's do. Only a real change (a player, a command, a piston, a bucket) makes them flow.
+   */
+  loadQuietly<T>(fill: () => T): T {
+    if (this.landLoaded !== null) return fill();
+    const loaded: BlockPos[] = [];
+    this.landLoaded = loaded;
+    try {
+      return fill();
+    } finally {
+      this.landLoaded = null;
+      if (loaded.length > 0) this.withRedstone((engine) => engine.settle?.(loaded));
+    }
   }
 
   /** Settles the redstone parts of the whole area at once (a ground or template placed). */

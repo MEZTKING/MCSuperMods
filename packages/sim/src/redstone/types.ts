@@ -279,6 +279,15 @@ export interface RedstoneEngine {
     after: BlockState | undefined,
   ): void;
   /**
+   * A block came in as land, not as a change (B1093: a generated ground's later stage, put in
+   * cell by cell): the engine notes the block (its part) and wakes nothing, not even the water
+   * and lava beside it, for a world that is loaded or generated gives settled water no fluid
+   * tick in the game; only a real change does (a player, a command, a piston, a bucket, a block
+   * breaking). The host settles the cells once afterwards ({@link settle}). Nothing goes into the
+   * trace.
+   */
+  loaded?(pos: BlockPos, before: BlockState | undefined, after: BlockState | undefined): void;
+  /**
    * Hangs an item frame, or changes the one on the same face of the same cell (its item, its
    * rotation) (ADR 0138 D11). Unless `quiet`, the comparators reading through the block it hangs
    * on look again (a step's frame is read one tick later, R35).

@@ -371,6 +371,18 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     this.flow.changed(this, pos);
   }
 
+  loaded(pos: BlockPos, before: BlockState | undefined, after: BlockState | undefined): void {
+    if (!this.world.inBounds(pos)) return;
+    const key = this.key(pos);
+    if (before !== undefined && (after === undefined || before.name !== after.name)) {
+      this.forced.delete(key);
+      this.ticks.drop(key);
+      this.moves.delete(key);
+    }
+    // Land wakes nothing: no fluid tick, no observer, no vibration, no trace line (B1093).
+    this.index(key, after ?? null);
+  }
+
   hangFrame(frame: RedstoneItemFrame, options: HangFrameOptions = {}): void {
     if (!this.world.inBounds(frame.pos)) return;
     this.flush();
