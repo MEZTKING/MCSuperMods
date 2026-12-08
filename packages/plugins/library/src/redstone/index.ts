@@ -86,6 +86,7 @@ export const REDSTONE_CONTRAPTION_IDS: readonly string[] = Object.freeze([
   'redstone_powered_from_above',
   'redstone_piston_door_2x2',
   'redstone_sticky_piston',
+  'redstone_flying_machine',
   'redstone_slime_door',
   'redstone_twelve_and_no_more',
   'redstone_hopper_meter',

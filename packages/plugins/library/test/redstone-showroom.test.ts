@@ -1,5 +1,5 @@
 /**
- * The Redstone showroom's contraptions (plan briefs B905 and B1081): 28 examples of a structure
+ * The Redstone showroom's contraptions (plan briefs B905, B1081 and B1092): 29 examples of a structure
  * template built from vanilla blocks, in the seven groups' order, each with its showroom entry
  * (B1081's from the B1076 spike's R32, each the last of its group). Every
  * block is a vanilla block whose redstone properties are the target's facts (B901), every part,
@@ -27,11 +27,8 @@ import { REDSTONE_CONTRAPTION_KEYWORDS } from '../src/search/keywords';
 /** Try it's area (`AREA_SIZE_X`, `_Y`, `_Z` in `@msm/sim`, which the library may not import). */
 const AREA = [48, 32, 48] as const;
 
-/**
- * The listed contraptions and the flying machine, which is checked here though not listed until
- * the engine plays it (B1081, after B1092).
- */
-const CHECKED = [...redstoneExamples, flyingMachine.example];
+/** The listed contraptions (the flying machine among them since B1092). */
+const CHECKED = [...redstoneExamples];
 
 /** B1081's contraptions (the B1076 spike's R32). */
 const B1081_IDS = [
@@ -83,9 +80,9 @@ const inside = (template: Template, pos: ShowroomPos): boolean =>
   pos.every((value, axis) => value >= 0 && value < (template.size[axis] as number));
 
 describe("the Redstone showroom's contraptions (B905)", () => {
-  it('are 28 structure templates in the groups order, with search words of their own', () => {
+  it('are 29 structure templates in the groups order, with search words of their own', () => {
     expect(redstoneExamples.map((one) => one.id)).toEqual(REDSTONE_CONTRAPTION_IDS);
-    expect(REDSTONE_CONTRAPTION_IDS).toHaveLength(28);
+    expect(REDSTONE_CONTRAPTION_IDS).toHaveLength(29);
     const groups = REDSTONE_SHOWROOM_GROUPS.map((group) => group.id);
     const order = redstoneExamples.map((one) => groups.indexOf(one.showroom?.group ?? 'basics'));
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -127,7 +124,7 @@ describe("the Redstone showroom's contraptions (B905)", () => {
     }
     expect(Object.keys(REDSTONE_CONTRAPTION_SOURCES)).toEqual(REDSTONE_CONTRAPTION_IDS);
     expect(REDSTONE_PLACE_SENSITIVE_IDS).toEqual(['redstone_daylight_lamp']);
-    expect(REDSTONE_CONTRAPTIONS).toHaveLength(28);
+    expect(REDSTONE_CONTRAPTIONS).toHaveLength(29);
     // B1081's are the last of their groups, from the B1076 spike's cases.
     const ids = REDSTONE_CONTRAPTION_IDS;
     const lastOf = (group: string): string | undefined =>
@@ -136,9 +133,9 @@ describe("the Redstone showroom's contraptions (B905)", () => {
     expect(lastOf('movement')).toBe('redstone_twelve_and_no_more');
     expect(
       ids.slice(ids.indexOf('redstone_sticky_piston') + 1, ids.indexOf('redstone_hopper_meter')),
-    ).toEqual(['redstone_slime_door', 'redstone_twelve_and_no_more']);
-    // The flying machine is defined but waits for B1092 (the engine does not play it yet).
-    expect(ids).not.toContain(flyingMachine.example.id);
+    ).toEqual(['redstone_flying_machine', 'redstone_slime_door', 'redstone_twelve_and_no_more']);
+    // The flying machine is listed after the sticky piston once the engine plays it (B1092).
+    expect(ids).toContain(flyingMachine.example.id);
     expect(flyingMachine.source.spikeCase).toBe('contraption_flying_machine_a');
     for (const id of B1081_IDS) {
       expect(REDSTONE_CONTRAPTION_SOURCES[id]?.spikeCase, id).toMatch(/^contraption_/);
@@ -259,9 +256,7 @@ describe("the Redstone showroom's contraptions (B905)", () => {
     expect(pkg.imports['#contraption-blocks']?.browser).toBe('./src/redstone/blocks-lazy.ts');
     expect(readFileSync(new URL('blocks-lazy.ts', folder), 'utf8')).not.toMatch(/from '\.\/blocks/);
     expect(Object.keys(CONTRAPTION_BLOCKS).sort()).toEqual(
-      [...REDSTONE_CONTRAPTION_IDS, flyingMachine.example.id]
-        .map((id) => id.replace(/^redstone_/, ''))
-        .sort(),
+      REDSTONE_CONTRAPTION_IDS.map((id) => id.replace(/^redstone_/, '')).sort(),
     );
   });
 

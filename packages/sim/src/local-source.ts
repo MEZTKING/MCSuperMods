@@ -168,9 +168,15 @@ import { entityConditionMatches, PracticePlayers } from './players/practice.js';
 import { type EvalContext, type Situation, testPredicate } from './predicates/api.js';
 import { unsupportedWords } from './predicates/words.js';
 import { partProperties } from './redstone/defaults.js';
+import { framesFromTemplate } from './redstone/frames.js';
 import { createRedstoneEngine } from './redstone/index.js';
 import { projectRedstoneBlocks } from './redstone/project-blocks.js';
-import type { RedstoneEngine, RedstoneEntity, RedstoneProjectBlocks } from './redstone/types.js';
+import type {
+  RedstoneChangeCause,
+  RedstoneEngine,
+  RedstoneEntity,
+  RedstoneProjectBlocks,
+} from './redstone/types.js';
 import type { ScriptApiDescription } from './script/api.js';
 import {
   ScriptBridge as Bridge,
@@ -476,6 +482,12 @@ export class LocalWorldSource implements WorldSource {
   private redstoneBusy = 0;
   /** True while a ground fills the area: the engine settles it once afterwards. */
   private filling = false;
+  /** What is changing blocks now, told to the engine with each change (R39). */
+  private changeCause: RedstoneChangeCause | undefined;
+  /** True while `place template` puts its blocks: they wake nothing (R35, `placedQuietly`). */
+  private placingQuietly = false;
+  /** The structure templates' files by id, for the item frames among their entities (R35). */
+  private templateFiles: ReadonlyMap<string, unknown> = new Map();
 
   /** The log every part of the simulation writes to; lines go out as `log` events. */
   readonly log: SimLog = {
@@ -538,11 +550,20 @@ export class LocalWorldSource implements WorldSource {
     this.unsubscribeWorld = this.world.onChange((change: WorldChange) => {
       // A change the engine did not make wakes the parts around it (B902).
       if (this.redstoneBusy === 0 && !this.filling && this.redstoneNow !== undefined) {
-        this.redstoneNow.onBlockChanged(
-          change.pos,
-          change.previous ?? undefined,
-          change.state ?? undefined,
-        );
+        if (this.placingQuietly) {
+          this.redstoneNow.placedQuietly?.(
+            change.pos,
+            change.previous ?? undefined,
+            change.state ?? undefined,
+          );
+        } else {
+          this.redstoneNow.onBlockChanged(
+            change.pos,
+            change.previous ?? undefined,
+            change.state ?? undefined,
+            this.changeCause,
+          );
+        }
       }
       this.emit({ type: 'blockChanged', pos: change.pos, state: change.state });
     });
@@ -801,6 +822,17 @@ export class LocalWorldSource implements WorldSource {
     return this.redstoneNow;
   }
 
+  /** Runs `then` with the block changes it makes told to the engine as made by `cause` (R39). */
+  private causedBy<T>(cause: RedstoneChangeCause, then: () => T): T {
+    const was = this.changeCause;
+    this.changeCause = cause;
+    try {
+      return then();
+    } finally {
+      this.changeCause = was;
+    }
+  }
+
   /** Runs `then` on the engine without telling the engine of its own changes. */
   private withRedstone<T>(then: (engine: RedstoneEngine) => T): T {
     this.redstoneBusy += 1;
@@ -914,7 +946,9 @@ export class LocalWorldSource implements WorldSource {
    * with macro arguments when it has macro lines.
    */
   runFunction(id: string, args?: Readonly<Record<string, Json>>): FunctionRun {
-    return this.functions.runFunction(id, args === undefined ? {} : { args: { ...args } });
+    return this.causedBy('command', () =>
+      this.functions.runFunction(id, args === undefined ? {} : { args: { ...args } }),
+    );
   }
 
   /**
@@ -1225,6 +1259,7 @@ export class LocalWorldSource implements WorldSource {
    * where `place template` and the games' templates put them.
    */
   setTemplateData(templates: ReadonlyMap<string, unknown>): void {
+    this.templateFiles = templates;
     this.templateEntities = new Map();
     for (const [id, data] of templates) {
       const entities = readTemplateBlockEntities(data, parseSnbt);
@@ -1239,8 +1274,27 @@ export class LocalWorldSource implements WorldSource {
     origin: SimOrigin | undefined,
     options: PlaceOptions = {},
   ): number | undefined {
-    const placed = this.games.placeTemplate(id, corner, origin, options);
+    // A template's blocks and item frames wake nothing (R35): a comparator reads a frame only
+    // after a neighbour update reaches it.
+    const quiet = this.placingQuietly;
+    this.placingQuietly = true;
+    let placed: number | undefined;
+    try {
+      placed = this.games.placeTemplate(id, corner, origin, options);
+    } finally {
+      this.placingQuietly = quiet;
+    }
     if (placed === undefined) return placed;
+    // The frames hang where the template's own layout puts them; a turned or mirrored template's
+    // frames are left out (verify at implementation).
+    const turnedOrMirrored =
+      (options.rotation !== undefined && options.rotation !== 'none') ||
+      (options.mirror !== undefined && options.mirror !== 'none');
+    if (!turnedOrMirrored) {
+      for (const frame of framesFromTemplate(this.templateFiles.get(id), corner)) {
+        this.withRedstone((engine) => engine.hangFrame?.(frame, { quiet: true }));
+      }
+    }
     for (const one of this.templateEntities.get(id) ?? []) {
       const shift = turned(one.pos, options.rotation, options.mirror);
       const pos = { x: corner.x + shift.x, y: corner.y + shift.y, z: corner.z + shift.z };
@@ -1526,12 +1580,12 @@ export class LocalWorldSource implements WorldSource {
     this.ticks += 1;
     // Redstone (B902): the facts' phases in the game's order around the area's own work (R1).
     this.redstonePhase('player_actions');
-    this.functions.tick();
+    this.causedBy('command', () => this.functions.tick());
     this.redstonePhase('server_functions_tick');
     this.redstonePhase('world_time');
     // B744 (K29): command blocks run after the tick function, before the redstone engine's
     // scheduled ticks (R19); then things fall.
-    this.commandBlocksNow.tick();
+    this.causedBy('command', () => this.commandBlocksNow.tick());
     this.redstonePhase('scheduled_block_ticks');
     this.redstonePhase('fluid_ticks');
     this.redstonePhase('random_ticks_and_chunks');
@@ -1575,7 +1629,7 @@ export class LocalWorldSource implements WorldSource {
 
   /** Runs a line typed in the chat box (B463). */
   chat(line: string): ChatLine {
-    return this.parity2.chat(line);
+    return this.causedBy('command', () => this.parity2.chat(line));
   }
 
   /**
@@ -2157,15 +2211,17 @@ export class LocalWorldSource implements WorldSource {
     );
     let result: ReturnType<typeof placeBlock>;
     try {
-      result = placeBlock(this.world, this.blockCatalogue, {
-        pos,
-        face,
-        hit,
-        block,
-        yaw: this.player.yaw,
-        pitch: this.player.pitch,
-        sneak: this.player.sneaking,
-      });
+      result = this.causedBy('player', () =>
+        placeBlock(this.world, this.blockCatalogue, {
+          pos,
+          face,
+          hit,
+          block,
+          yaw: this.player.yaw,
+          pitch: this.player.pitch,
+          sneak: this.player.sneaking,
+        }),
+      );
     } finally {
       stop();
     }
@@ -2204,7 +2260,7 @@ export class LocalWorldSource implements WorldSource {
       this.triggers.blockBreaking(pos);
       this.parity3.breaking(pos);
     }
-    breakBlock(this.world, this.blockCatalogue, pos);
+    this.causedBy('block_destroy', () => breakBlock(this.world, this.blockCatalogue, pos));
   }
 
   /** A `run_script` firing as the `ActionEvent` scripts get (ADR 0032 D4). */

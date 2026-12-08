@@ -352,11 +352,13 @@ export class RedstoneFactsIndex {
 
   /**
    * The priority a diode's tick is scheduled with by `priorities.rules` (R34): the first rule for
-   * the part (or for every part) whose condition holds. `undefined` on a target without rules.
+   * the part (or for every part) whose condition holds. `undefined` on a target without rules, and,
+   * `otherwise` false, where only an `otherwise` rule matches.
    */
   priorityFor(
     part: RedstonePartFamily,
     when: { readonly facingDiode: boolean; readonly turningOn: boolean },
+    otherwise = true,
   ): number | undefined {
     const rules = this.facts.priorities.rules;
     if (rules === undefined) return undefined;
@@ -364,6 +366,7 @@ export class RedstoneFactsIndex {
       if (rule.part !== undefined && rule.part !== part) continue;
       if (rule.when === 'facing_diode' && !when.facingDiode) continue;
       if (rule.when === 'turning_on' && !when.turningOn) continue;
+      if (!otherwise && rule.when === 'otherwise') return undefined;
       return rule.priority;
     }
     return undefined;

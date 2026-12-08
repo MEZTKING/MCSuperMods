@@ -13,7 +13,11 @@
  * behind unless `immovableNeighbourStopsPush` says it stops the push, and a touching block the
  * piston would break is left where it is. What a sticky block takes joins the structure like any
  * block, so a structure grows block by block. The whole structure counts toward
- * `pistons.pushLimit` (R8: 12 move, a 13th stops the push). A block that would leave the area
+ * `pistons.pushLimit` (R8: 12 move, a 13th stops the push; R28: the blocks it breaks do not
+ * count). A sticky block leaves a touching block the sweep says it does not drag
+ * (`slimePullTreats`, R30: glazed terracotta) and an extended piston (it will not move), and takes a
+ * retracted one (R29). A pull starts only with a block the sweep says is pulled (`pullTreats`).
+ * Project blocks answer by their type through `project` (`projectOutcome`, D9). A that would leave the area
  * stops the push there (RL14: in Minecraft it may keep going). Without the sticking facts sticky
  * blocks move like any block and their pulling is said.
  *
@@ -28,14 +32,23 @@
  * @packageDocumentation
  */
 
-import type { RedstoneAttachedFace, RedstonePartFamily } from '@msm/plugin-api';
+import type {
+  RedstoneAttachedCarrier,
+  RedstoneAttachedFace,
+  RedstoneAttachedKind,
+  RedstoneAttachedOutcome,
+  RedstoneAttachedPlace,
+  RedstonePartFamily,
+} from '@msm/plugin-api';
 import type { BlockPos, BlockState } from '../../types.js';
-import type { RedstoneFactsIndex } from '../facts.js';
+import type { ProjectPushAnswers, RedstoneFactsIndex } from '../facts.js';
 import { DIRS, type Dir, dirOf, opposite, step } from './part.js';
 
 /** What the resolver reads of the world. */
 export interface StructureWorld {
   readonly facts: RedstoneFactsIndex;
+  /** The project's own blocks, for what a piston does to them (`pistons.sweep.project`, D9). */
+  readonly project?: ProjectPushAnswers | undefined;
   get(pos: BlockPos): BlockState | null;
   inBounds(pos: BlockPos): boolean;
 }
@@ -61,7 +74,12 @@ export type StructurePlan =
       /** Whether a sticky block took a neighbour with it. */
       readonly stuck: boolean;
     }
-  | { readonly ok: false; readonly why: StructureStop };
+  | {
+      readonly ok: false;
+      readonly why: StructureStop;
+      /** The block that will not move, where one stopped the push. */
+      readonly at?: BlockPos;
+    };
 
 const keyOf = (pos: BlockPos): string => `${pos.x},${pos.y},${pos.z}`;
 const same = (a: BlockPos, b: BlockPos): boolean => a.x === b.x && a.y === b.y && a.z === b.z;
@@ -89,10 +107,15 @@ export function resolveStructure(
   if (!world.inBounds(start)) return extending ? { ok: false, why: 'edge' } : empty;
   const first = world.get(start);
   if (first === null) return empty;
-  const firstTreat = facts.pistonTreats(first);
+  const { project } = world;
+  if (!extending) {
+    // A pull takes the block the head holds only where the sweep says it is pulled (R30).
+    if (facts.pullTreats(first, project) !== 'moves') return empty;
+  }
+  const firstTreat = facts.pistonTreats(first, project);
   if (firstTreat !== 'moves') {
     if (!extending) return empty;
-    if (firstTreat === 'stays') return { ok: false, why: 'will_not_move' };
+    if (firstTreat === 'stays') return { ok: false, why: 'will_not_move', at: start };
     return { ok: true, moves: [], breaks: [start], stuck: false };
   }
 
@@ -116,8 +139,15 @@ export function resolveStructure(
       if (!world.inBounds(front)) return { ok: false, why: 'edge' };
       const ahead = world.get(front);
       if (ahead !== null) {
-        const treat = facts.pistonTreats(ahead);
-        if (treat === 'stays') return { ok: false, why: 'will_not_move' };
+        // A part on the face the block is pushed into breaks or stops the push (R31).
+        const onFront = attachedOutcomeOf(world, pos, state, front, ahead, travel, travel);
+        const treat =
+          onFront === 'stops_push'
+            ? 'stays'
+            : onFront === 'breaks' || onFront === 'drops'
+              ? 'breaks'
+              : facts.pistonTreats(ahead, project);
+        if (treat === 'stays') return { ok: false, why: 'will_not_move', at: front };
         if (treat === 'breaks') breaks.set(keyOf(front), front);
         else join(front, ahead);
       }
@@ -132,13 +162,26 @@ export function resolveStructure(
       if (structure.has(key) || breaks.has(key) || own(next) || !world.inBounds(next)) continue;
       const other = world.get(next);
       if (other === null || !facts.sticksTo(state, other)) continue;
-      const treat = facts.pistonTreats(other);
+      // A part on the sticky block does what R31 measured: it rides it (`moves`) or is left to
+      // `droppingOff` (drops or stays).
+      const riding = attachedOutcomeOf(world, pos, state, next, other, d, travel);
+      if (riding !== undefined) {
+        if (riding === 'moves') {
+          stuck = true;
+          join(next, other);
+        }
+        continue;
+      }
+      const treat = facts.pistonTreats(other, project);
       if (treat === 'stays') {
         if (sticking?.immovableNeighbourStopsPush === true)
-          return { ok: false, why: 'will_not_move' };
+          return { ok: false, why: 'will_not_move', at: next };
         continue;
       }
       if (treat === 'breaks') continue;
+      // A block the sweep names as not dragged by a sticky block stays (R30: glazed terracotta);
+      // another sticky block is held back only by `notTogether`, asked above.
+      if (!facts.isSticky(other) && facts.slimePullTreats(other, project) !== 'moves') continue;
       stuck = true;
       join(next, other);
     }
@@ -194,6 +237,91 @@ export function supportOf(
   }
 }
 
+/** The moved block a part is on, as R31 names it (`attached.outcomes`' carriers). */
+export function carrierOf(state: BlockState): RedstoneAttachedCarrier {
+  const id = state.name.replace(/^minecraft:/, '');
+  return id === 'slime_block' || id === 'honey_block' ? id : 'block';
+}
+
+/**
+ * Where a part `d` from a block moving toward `travel` is (R31's places): on the face it is
+ * pushed into (`front`), on top, below (`bottom`) or at a side; `undefined` at its back (the
+ * piston's side).
+ */
+export function attachedPlaceOf(d: Dir, travel: Dir): RedstoneAttachedPlace | undefined {
+  if (d === travel) return 'front';
+  if (d === opposite(travel)) return undefined;
+  return d === 1 ? 'top' : d === 0 ? 'bottom' : 'side';
+}
+
+/**
+ * The block an attached part of R31's kind stands on or hangs from, by its state's own properties
+ * (`face` and `facing` for levers and buttons, `facing` for wall torches, wall signs, ladders and
+ * hooks, `hanging` for lanterns, above a hanging sign, below the rest), or `undefined` for the
+ * upper half of a door.
+ */
+export function supportOfKind(
+  kind: RedstoneAttachedKind,
+  state: BlockState,
+  pos: BlockPos,
+): BlockPos | undefined {
+  const facing = dirOf(state.properties.facing);
+  switch (kind) {
+    case 'lever':
+    case 'button':
+      return supportOf('lever', state, pos);
+    case 'redstone_torch':
+    case 'sign':
+      return facing === undefined ? step(pos, 0) : step(pos, opposite(facing));
+    case 'ladder':
+    case 'tripwire_hook':
+      return facing === undefined ? undefined : step(pos, opposite(facing));
+    case 'hanging_sign':
+      return step(pos, 1);
+    case 'lantern':
+      return state.properties.hanging === 'true' ? step(pos, 1) : step(pos, 0);
+    case 'door':
+      return state.properties.half === 'upper' ? undefined : step(pos, 0);
+    default:
+      return step(pos, 0);
+  }
+}
+
+/**
+ * What the part `part` at `at`, `d` from the moved block `moved` (moving toward `travel`), does
+ * by R31's table (`attached.outcomes`): `undefined` when it is no part of the table, not on that
+ * block, or the table has no answer for that place and carrier. Below a block a part hangs
+ * (`bottom`, or `hanging_below` for lanterns and hanging signs). A part that cannot stand on the
+ * carrier (honey where `honeyHoldsParts` is false) drops.
+ */
+export function attachedOutcomeOf(
+  world: StructureWorld,
+  moved: BlockPos,
+  movedState: BlockState,
+  at: BlockPos,
+  part: BlockState,
+  d: Dir,
+  travel: Dir,
+): RedstoneAttachedOutcome | undefined {
+  const { facts } = world;
+  const kind = facts.attachedKindOf(part);
+  if (kind === undefined) return undefined;
+  const support = supportOfKind(kind, part, at);
+  if (support === undefined || !same(support, moved)) return undefined;
+  const place = attachedPlaceOf(d, travel);
+  if (place === undefined) return undefined;
+  const carrier = carrierOf(movedState);
+  const answer =
+    facts.attachedOutcome(part, place, carrier) ??
+    (place === 'bottom' ? facts.attachedOutcome(part, 'hanging_below', carrier) : undefined);
+  if (answer !== undefined) return answer;
+  // Measured on a plain block but not on this carrier: it cannot stand there, so it drops.
+  const plain =
+    facts.attachedOutcome(part, place, 'block') ??
+    (place === 'bottom' ? facts.attachedOutcome(part, 'hanging_below', 'block') : undefined);
+  return plain === undefined ? undefined : 'drops';
+}
+
 /** A part that drops off a moved block. */
 export interface Dropping {
   readonly pos: BlockPos;
@@ -205,21 +333,44 @@ export interface Dropping {
 /**
  * The parts on the faces of the block at `moved` that drop when it moves away (see the file's
  * comment). `faces` limits the faces of the moved block that count (an extending base: all but
- * its back); `keep` skips cells that move or break themselves.
+ * its back); `keep` skips cells that move or break themselves. Given `travel`, a part R31
+ * measured (`attached.outcomes`) does what the table says for its place and the moved block: it
+ * drops in the tick the move starts, or stays; the rest follow `attached.parts`.
  */
 export function droppingOff(
   world: StructureWorld,
   moved: BlockPos,
   keep: (pos: BlockPos) => boolean,
   faces?: (d: Dir) => boolean,
+  travel?: Dir,
 ): Dropping[] {
   const out: Dropping[] = [];
+  const movedState = travel === undefined ? null : world.get(moved);
   for (const d of DIRS) {
     if (faces !== undefined && !faces(d)) continue;
     const at = step(moved, d);
     if (!world.inBounds(at) || keep(at)) continue;
     const state = world.get(at);
     if (state === null) continue;
+    if (travel !== undefined && movedState !== null) {
+      const outcome = attachedOutcomeOf(world, moved, movedState, at, state, d, travel);
+      if (outcome !== undefined) {
+        if (outcome === 'drops' || outcome === 'breaks') {
+          out.push({ pos: at, state, after: 0 });
+          // A door's upper half goes with its lower half.
+          const above = step(at, 1);
+          const upper = world.inBounds(above) ? world.get(above) : null;
+          if (
+            state.properties.half === 'lower' &&
+            upper !== null &&
+            upper.name === state.name &&
+            upper.properties.half === 'upper'
+          )
+            out.push({ pos: above, state: upper, after: 0 });
+        }
+        continue;
+      }
+    }
     const family = world.facts.familyOf(state.name);
     if (family === undefined) continue;
     const rule = world.facts.attachedRule(family);

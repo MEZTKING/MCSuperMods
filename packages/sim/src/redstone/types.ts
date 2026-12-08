@@ -7,7 +7,13 @@
  * @packageDocumentation
  */
 
-import type { Json, JsonObject, RedstoneFacts, RedstonePhaseName } from '@msm/plugin-api';
+import type {
+  RedstoneChangeCause as ApiRedstoneChangeCause,
+  Json,
+  JsonObject,
+  RedstoneFacts,
+  RedstonePhaseName,
+} from '@msm/plugin-api';
 import type { Actor } from '../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
 
@@ -54,6 +60,14 @@ export interface RedstoneEntity {
  * project's lowered block definitions. Every member is optional; a block it does not answer for
  * is a plain block.
  */
+/**
+ * What changed a block, as the host tells {@link RedstoneEngine.onBlockChanged} and the engine
+ * tells the vibrations (R38, R39): the plugin API's `RedstoneChangeCause` names, among them
+ * `player` (a player used or placed it), `command` (`setblock` or `fill`), `set_without_event` (a
+ * block set with no game event: a build, a tool), `block_destroy` and `piston`.
+ */
+export type RedstoneChangeCause = ApiRedstoneChangeCause;
+
 export interface RedstoneProjectBlocks {
   /** `msm:redstone` `emit`: the weak signal the block gives on all six sides, or `undefined`. */
   emit?(state: BlockState): number | undefined;
@@ -69,6 +83,12 @@ export interface RedstoneProjectBlocks {
   containerSlots?(state: BlockState): number | undefined;
   /** Whether the block conducts (a full, solid block); `undefined` leaves it to the engine. */
   conducts?(state: BlockState): boolean | undefined;
+  /**
+   * The block's runtime type as `pistons.sweep.project` names it (such as `slab` or
+   * `torch_wall`), for what a piston does to it (ADR 0138 D9); `undefined` leaves it to
+   * {@link containerSlots} and {@link machine}, and a block none of them names moves.
+   */
+  blockType?(state: BlockState): string | undefined;
   /** The block's power changed in this tick (the host fires `on_powered` or `on_unpowered`). */
   powerChanged?(pos: BlockPos, on: boolean): void;
 }
@@ -159,12 +179,16 @@ export interface RedstoneEngine {
   tick(phase: RedstonePhaseName): void;
   /**
    * Tells the engine a block changed by something other than the engine (placed, broken, set by
-   * a command or a tool), so it can wake the parts around it.
+   * a command or a tool), so it can wake the parts around it. `cause` says what changed it (R39):
+   * a block set by a command (`command`) updates only its own neighbours (and a diode the
+   * neighbours of the block in front), not those of the block it is attached to; without a cause
+   * the engine wakes everything near it, as for a player.
    */
   onBlockChanged(
     pos: BlockPos,
     before: BlockState | undefined,
     after: BlockState | undefined,
+    cause?: RedstoneChangeCause,
   ): void;
   /** The strongest signal reaching the block at `pos` (0 to 15): what powers it. */
   signalAt(pos: BlockPos): number;

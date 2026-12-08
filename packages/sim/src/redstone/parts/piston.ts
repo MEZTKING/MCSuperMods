@@ -82,6 +82,16 @@ function planPush(ctx: PartContext, pos: BlockPos, facing: Dir): StructurePlan {
   return plan;
 }
 
+/**
+ * Whether a block moving into the way stopped the push and the facts say the piston does not try
+ * again when it lands (`sticking.blockedByMovingBlockRetries` false, R29: `structures_meet`).
+ */
+function blockedByMoving(ctx: PartContext, plan: StructurePlan): boolean {
+  if (plan.ok || plan.at === undefined) return false;
+  if (ctx.facts.facts.pistons.sticking?.blockedByMovingBlockRetries !== false) return false;
+  return ctx.get(plan.at)?.name === 'minecraft:moving_piston';
+}
+
 function movingState(facing: Dir, sticky: boolean): BlockState {
   const props: Record<string, string> = {
     facing: DIR_NAMES[facing],
@@ -103,8 +113,9 @@ function dropParts(
   moved: BlockPos,
   keep: (pos: BlockPos) => boolean,
   faces?: (d: Dir) => boolean,
+  travel?: Dir,
 ): void {
-  for (const one of droppingOff(ctx, moved, keep, faces)) {
+  for (const one of droppingOff(ctx, moved, keep, faces, travel)) {
     if (one.after > 0) {
       ctx.piston.dropLater(one.pos, one.state, one.after);
       continue;
@@ -143,11 +154,12 @@ function extend(ctx: PartContext, pos: BlockPos, state: BlockState): void {
   const breaking = new Set(plan.breaks.map(keyOf));
   const keep = (at: BlockPos) => moving.has(keyOf(at)) || breaking.has(keyOf(at));
   // Parts on the blocks that move away drop off (D10).
-  for (const one of plan.moves) dropParts(ctx, one.from, keep);
+  for (const one of plan.moves) dropParts(ctx, one.from, keep, undefined, facing);
   for (const at of plan.breaks) ctx.set(at, null);
   const base = ctx.with(state, { extended: 'true' });
   ctx.set(pos, base);
-  // The extended base is whole only at its back: the parts on its other faces drop too.
+  // The extended base is whole only at its back: the parts on its other faces drop too (B1079's
+  // rule, not in R31's table; verify at implementation).
   dropParts(ctx, pos, keep, (d) => d !== opposite(facing) && d !== facing);
   const head = step(pos, facing);
   startMoving(ctx, plan.moves, facing, head);
@@ -199,7 +211,7 @@ function retract(ctx: PartContext, pos: BlockPos, state: BlockState, drop: boole
   const breaking = new Set(breaks.map(keyOf));
   const keep = (at: BlockPos) =>
     moving.has(keyOf(at)) || breaking.has(keyOf(at)) || keyOf(at) === keyOf(head);
-  for (const one of blocks) dropParts(ctx, one.from, keep);
+  for (const one of blocks) dropParts(ctx, one.from, keep, undefined, opposite(facing));
   for (const at of breaks) ctx.set(at, null);
   ctx.set(pos, movingState(facing, sticky));
   if (blocks.length > 0) {
@@ -232,8 +244,11 @@ export const pistonPart: Part = {
     if (!BASES.has(state.name)) return;
     const extended = on(state, 'extended');
     const { powered } = quasiPower(ctx, pos, 'piston', directPower(ctx, pos, state), extended);
+    ctx.piston.stall(pos, false);
     if (powered && !extended) {
-      if (planPush(ctx, pos, facingOf(state)).ok) ctx.event(pos, 'extend');
+      const plan = planPush(ctx, pos, facingOf(state));
+      if (plan.ok) ctx.event(pos, 'extend');
+      else if (blockedByMoving(ctx, plan)) ctx.piston.stall(pos, true);
     } else if (!powered && extended) {
       // A push that moved blocks and has not finished ends at once (the short pulse of R8).
       const move = ctx.piston.moveOf(pos);
@@ -252,6 +267,7 @@ export const pistonPart: Part = {
     retract(ctx, pos, state, type === 'drop');
   },
   removed(ctx, pos) {
+    ctx.piston.stall(pos, false);
     forgetQuasi(ctx, pos);
   },
 };

@@ -261,6 +261,7 @@ export const REDSTONE_CONTRAPTION_KEYWORDS: Readonly<Record<string, readonly str
   ],
   piston_door_2x2: ['piston door', '2x2 door', 'hidden door', 'secret door', 'sticky piston'],
   sticky_piston: ['sticky piston', 'piston', 'push', 'pull'],
+  flying_machine: ['flying machine', 'slime', 'slime block', 'observer', 'moving machine'],
   slime_door: ['slime door', 'slime', 'honey', 'slime block', 'sticky'],
   twelve_and_no_more: ['push limit', '12 blocks', 'twelve blocks', 'how many blocks', 'piston'],
   hopper_meter: ['hopper', 'fill meter', 'comparator', 'chest', 'item counter'],

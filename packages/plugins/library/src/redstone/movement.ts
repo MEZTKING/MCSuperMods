@@ -121,15 +121,10 @@ export const stickyPiston = defineContraption({
  * block every 10 ticks, carrying the note block, and stops at the obsidian wall (last change at
  * tick 99), so it never leaves its template.
  *
- * Not listed yet (B1081). For B1092: the signal engine does not play it as the game does. On
- * both targets the first differing tick is -17, in the settle, at template positions (15,2,2),
- * (16,2,2) and (16,4,2): the observer carried to (16,4,2) arrives powered and the back sticky
- * piston carried to (16,2,2) extends on arrival, where in the game neither fires (R27, R29; the
- * game's trace is `traces-contraptions.json` `contraption_flying_machine_a`). Once the engine
- * plays it, listing it is: this constant in {@link MOVEMENT_CONTRAPTIONS} after `stickyPiston`,
- * its id in `index.ts`, its words in `REDSTONE_CONTRAPTION_KEYWORDS` (flying machine, slime,
- * slime block, observer, moving machine), the counts to 29 and 317, the cards to 29 in the app's
- * showroom test, and the goldens; its block list is already in `blocks/movement.ts`.
+ * Defined by B1081 and listed by B1092, once the signal engine played the game's trace
+ * (`traces-contraptions.json` `contraption_flying_machine_a`) tick for tick on both targets: a
+ * carried observer lands unpowered (one that arrives powered turns off at once, one that arrives
+ * unpowered fires after its delay), and a placed observer does not wake itself.
  */
 export const flyingMachine = defineContraption({
   name: 'flying_machine',
@@ -312,6 +307,7 @@ export const twelveAndNoMore = defineContraption({
 export const MOVEMENT_CONTRAPTIONS = Object.freeze([
   pistonDoor,
   stickyPiston,
+  flyingMachine,
   slimeDoor,
   twelveAndNoMore,
 ]);

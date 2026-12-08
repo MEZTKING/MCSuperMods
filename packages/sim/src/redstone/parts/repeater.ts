@@ -40,6 +40,24 @@ export function intoDiode(ctx: PartContext, pos: BlockPos, state: BlockState): b
   return dirOf(front.properties.facing) !== out;
 }
 
+/**
+ * The priority a diode's tick is scheduled with: by `priorities.rules` (R34: a repeater facing a
+ * repeater or comparator -3, a repeater turning on -1, a comparator facing a diode -1, else 0;
+ * equal priorities run in the order they were scheduled). Where only the rules' `otherwise`
+ * matches, B900's values (`diodePriority`): R34 did not measure a repeater turning off, and B900
+ * saw it at -2 (the spike's README, R34; its traces `repeater_short_pulse`, `clock_repeater_loop`
+ * and `repeater_delay_line` need it). On a target without the rules, B900's values throughout.
+ */
+export function diodeTickPriority(
+  ctx: PartContext,
+  family: 'repeater' | 'comparator',
+  facingDiode: boolean,
+  turningOn: boolean,
+): number {
+  const ruled = ctx.facts.priorityFor(family, { facingDiode, turningOn }, false);
+  return ruled ?? ctx.facts.diodePriority(family, facingDiode, !turningOn);
+}
+
 /** The signal at a diode's back. */
 export function backSignal(ctx: PartContext, pos: BlockPos, state: BlockState): number {
   const side = inputSide(state);
@@ -83,7 +101,7 @@ export const repeaterPart: Part = {
       ctx.schedule(
         pos,
         delayOf(ctx, now),
-        ctx.facts.diodePriority('repeater', intoDiode(ctx, pos, now), powered),
+        diodeTickPriority(ctx, 'repeater', intoDiode(ctx, pos, now), !powered),
       );
     }
   },
@@ -100,7 +118,7 @@ export const repeaterPart: Part = {
         ctx.schedule(
           pos,
           delayOf(ctx, next),
-          ctx.facts.diodePriority('repeater', intoDiode(ctx, pos, next), true),
+          diodeTickPriority(ctx, 'repeater', intoDiode(ctx, pos, next), false),
         );
     }
   },

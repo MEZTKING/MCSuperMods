@@ -36,5 +36,10 @@ export const observerPart: Part = {
     if (on(state, 'powered') || ctx.scheduled(pos)) return;
     ctx.schedule(pos, ctx.facts.facts.timing.observerDelay, ctx.facts.facts.priorities.observer);
   },
+  landed(ctx, pos, state) {
+    if (on(state, 'powered')) ctx.set(pos, ctx.with(state, { powered: 'false' }));
+    else if (!ctx.scheduled(pos))
+      ctx.schedule(pos, ctx.facts.facts.timing.observerDelay, ctx.facts.facts.priorities.observer);
+  },
   strength: (ctx, _pos, state) => (on(state, 'powered') ? ctx.facts.facts.dust.max : 0),
 };

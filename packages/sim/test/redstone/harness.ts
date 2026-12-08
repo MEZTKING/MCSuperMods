@@ -30,6 +30,7 @@ import { createRedstoneEngine } from '../../src/redstone/index.js';
 import { DIR_NAMES, dirOf, step as stepTo } from '../../src/redstone/parts/part.js';
 import { parseTraceState, traceState } from '../../src/redstone/trace.js';
 import type {
+  RedstoneChangeCause,
   RedstoneEngine,
   RedstoneEntity,
   RedstoneFrameFacing,
@@ -345,10 +346,16 @@ export function playCase(
     return undefined;
   };
 
-  const setBlock = (pos: BlockPos, state: BlockState | null): void => {
+  // What changed a block, as the spike's steps made it (R39): a player's use, a command, a block
+  // set with no event (`place`, the build) or broken (`break`).
+  const setBlock = (
+    pos: BlockPos,
+    state: BlockState | null,
+    cause: RedstoneChangeCause = 'set_without_event',
+  ): void => {
     const before = world.get(pos);
     if (!world.set(pos, state)) return;
-    engine.onBlockChanged(pos, before ?? undefined, state ?? undefined);
+    engine.onBlockChanged(pos, before ?? undefined, state ?? undefined, cause);
   };
 
   // What the stand-in player holds (`item replace entity Pat weapon.mainhand`): using a face of a
@@ -541,7 +548,7 @@ export function playCase(
         world.setBlockEntity(pos, data);
         if (state?.name === 'minecraft:structure_block') structures.set(keyOf(pos), data);
       }
-      setBlock(pos, state);
+      setBlock(pos, state, 'command');
       structureBlocks();
       return;
     }
@@ -565,7 +572,7 @@ export function playCase(
           ) {
             const pos = toArea([x, y, z]);
             const state = commandState(m[7] as string, keyOf(pos), at);
-            if (traceState(world.get(pos)) !== traceState(state)) setBlock(pos, state);
+            if (traceState(world.get(pos)) !== traceState(state)) setBlock(pos, state, 'command');
           }
         }
       }
@@ -613,10 +620,14 @@ export function playCase(
         if (world.get(at) === null) {
           // The spike's player holds redstone dust: using where a block dropped places dust (a
           // cross, as a player places it).
-          setBlock(at, {
-            name: 'minecraft:redstone_wire',
-            properties: { east: 'side', north: 'side', power: '0', south: 'side', west: 'side' },
-          });
+          setBlock(
+            at,
+            {
+              name: 'minecraft:redstone_wire',
+              properties: { east: 'side', north: 'side', power: '0', south: 'side', west: 'side' },
+            },
+            'player',
+          );
           break;
         }
         if (engine.use(at, PLAYER)) {
@@ -628,7 +639,7 @@ export function playCase(
         if (held !== undefined && face !== undefined) {
           const into = stepTo(at, face);
           if (world.get(into) === null) {
-            setBlock(into, completeState(held, laterState(keyOf(into), one.at)));
+            setBlock(into, completeState(held, laterState(keyOf(into), one.at)), 'player');
           }
         }
         break;
@@ -639,7 +650,7 @@ export function playCase(
         break;
       }
       case 'break':
-        setBlock(toArea(one.pos as number[]), null);
+        setBlock(toArea(one.pos as number[]), null, 'block_destroy');
         break;
       case 'step_on': {
         const at = toArea(one.pos as number[]);

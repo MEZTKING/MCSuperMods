@@ -82,6 +82,8 @@ export interface PartContext {
   schedule(pos: BlockPos, delay: number, priority: number): void;
   /** Whether the part has a tick waiting. */
   scheduled(pos: BlockPos): boolean;
+  /** Drops the part's waiting tick, if any. */
+  unschedule(pos: BlockPos): void;
   /** Queues a block event for the block-events phase. */
   event(pos: BlockPos, type: string): void;
   blockEntity(pos: BlockPos): Record<string, Json> | undefined;
@@ -149,6 +151,12 @@ export interface PistonHost {
    * it becomes air then, unless something else stands there by then.
    */
   dropLater(pos: BlockPos, state: BlockState, ticks: number): void;
+  /**
+   * Marks a piston whose push a block moving into its way stopped (R29): where
+   * `sticking.blockedByMovingBlockRetries` is false, that block landing does not wake it to try
+   * again. `false` clears the mark.
+   */
+  stall(piston: BlockPos, stalled: boolean): void;
 }
 
 /** One piston move (see `MovingPiston`). */
@@ -191,6 +199,11 @@ export interface Part {
   strength?(ctx: PartContext, pos: BlockPos, state: BlockState): number;
   /** A build holding it was placed at once (observers fire once, RL13). */
   settle?(ctx: PartContext, pos: BlockPos, state: BlockState): void;
+  /**
+   * It has just landed where a piston moved it (the move's end, after every block of the move
+   * landed).
+   */
+  landed?(ctx: PartContext, pos: BlockPos, state: BlockState): void;
   /** It is gone (broken, replaced): forget what the part kept about it. */
   removed?(ctx: PartContext, pos: BlockPos, before: BlockState): void;
 }

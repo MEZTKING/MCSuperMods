@@ -61,12 +61,15 @@ import {
   type PistonMove,
   step,
 } from './parts/part.js';
+import { quasiWoken } from './parts/quasi.js';
+import { outputSide } from './parts/repeater.js';
 import { BlockEvents, TickSchedule } from './schedule.js';
 import { RedstoneThings } from './things.js';
 import { TraceRecorder } from './trace.js';
 import type {
   HangFrameOptions,
   MovingPiston,
+  RedstoneChangeCause,
   RedstoneEngine,
   RedstoneEngineOptions,
   RedstoneEntity,
@@ -86,8 +89,11 @@ export const DEFAULT_TRACE_LIMIT = 20_000;
 
 /**
  * Offsets within two steps of a block (25 cells: itself, six neighbours and theirs); the first
- * {@link NEXT_TO} are the block itself and its six neighbours.
+ * seven are the block itself and its six neighbours.
  */
+/** How many of {@link NEAR}'s first cells are the block itself and its six neighbours. */
+const NEXT_TO = 7;
+
 const NEAR: readonly (readonly [number, number, number])[] = (() => {
   const seen = new Set<string>();
   const out: [number, number, number][] = [];
@@ -111,13 +117,34 @@ const NEAR: readonly (readonly [number, number, number])[] = (() => {
   return out;
 })();
 
-/** How many of {@link NEAR}'s offsets are the block itself and the blocks right next to it. */
-const NEXT_TO = 7;
-
 interface Change {
   readonly key: number;
   /** Only a dust's power changed by settling (its network is already settled). */
   readonly dustOnly: boolean;
+  /** The block now, or the one that went (what the neighbour update it sends depends on, D7). */
+  readonly state: BlockState | null;
+  /** Whether a block was placed, broken or replaced, not only a property changed. */
+  readonly replaced: boolean;
+  /** A block landing where a piston moved it. */
+  readonly landing?: boolean;
+  /** What changed it, where the host said (R39: a command updates only its own neighbours). */
+  readonly cause?: RedstoneChangeCause | undefined;
+}
+
+/** `piston` when a change is a piston's move: a block landing, or a moving block or head. */
+function pistonMoved(
+  before: BlockState | null,
+  after: BlockState | null,
+  landing: boolean,
+): RedstoneChangeCause | undefined {
+  const moving = (state: BlockState | null) =>
+    state?.name === 'minecraft:moving_piston' || state?.name === 'minecraft:piston_head';
+  return landing || moving(before) || moving(after) ? 'piston' : undefined;
+}
+
+/** Whether a change from `before` to `after` replaced the block (not only its properties). */
+function replacedBy(before: BlockState | null | undefined, after: BlockState | null | undefined) {
+  return (before?.name ?? null) !== (after?.name ?? null);
 }
 
 /** The engine (see the file's comment). */
@@ -143,6 +170,38 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   /** Cells holding a part, by key, with the part. */
   private readonly parts = new Map<number, Part>();
   private readonly moves = new Map<number, PistonMove>();
+  /**
+   * Beyond a commanded block's own neighbours, the cells its change reaches (R39): for a repeater
+   * or comparator, the neighbours of the block in front of it; else none.
+   */
+  private commandReach(change: Change): (x: number, y: number, z: number) => boolean {
+    const state = change.state;
+    const family = state === null ? undefined : this.facts.familyOf(state.name);
+    if (state === null || (family !== 'repeater' && family !== 'comparator')) return () => false;
+    const front = step(this.posOf(change.key), outputSide(state));
+    return (x, y, z) => Math.abs(x - front.x) + Math.abs(y - front.y) + Math.abs(z - front.z) <= 1;
+  }
+
+  /**
+   * Whether a change is a part that gives no signal changing only its state (a lamp lighting):
+   * it updates only its six neighbours (R39's `command_lever`: the lamp beside the dust lighting
+   * does not reach the lamp diagonal to it).
+   */
+  private givesNoSignal(change: Change): boolean {
+    if (change.replaced || change.dustOnly || change.state === null) return false;
+    const part = this.partAt(change.state);
+    return (
+      part !== undefined &&
+      part.family !== 'project' &&
+      part.weak === undefined &&
+      part.strong === undefined
+    );
+  }
+
+  /** Pistons whose push a block moving into the way stopped (R29), not woken by its landing. */
+  private readonly stalled = new Set<number>();
+  /** Whether {@link setBlock} is landing a moved block. */
+  private landing = false;
   private readonly said = new Set<string>();
   private readonly partCache = new WeakMap<BlockState, Part | null>();
   private readonly conductCache = new WeakMap<BlockState, boolean>();
@@ -201,6 +260,10 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       dropLater: (pos: BlockPos, state: BlockState, ticks: number) => {
         this.drops.push({ key: this.key(pos), due: this.time + ticks, name: state.name });
       },
+      stall: (pos: BlockPos, stalled: boolean) => {
+        if (stalled) this.stalled.add(this.key(pos));
+        else this.stalled.delete(this.key(pos));
+      },
     };
   }
 
@@ -248,6 +311,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     pos: BlockPos,
     before: BlockState | undefined,
     after: BlockState | undefined,
+    cause?: RedstoneChangeCause,
   ): void {
     if (!this.world.inBounds(pos)) return;
     const key = this.key(pos);
@@ -259,11 +323,23 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     }
     this.index(key, after ?? null);
     this.recorder.note(this.stamp, pos, after ?? null);
-    this.changes.push({ key, dustOnly: false });
+    this.changes.push({
+      key,
+      dustOnly: false,
+      state: after ?? before ?? null,
+      replaced: replacedBy(before, after),
+      cause,
+    });
     this.observe(pos);
-    this.vibrations.heard(this, pos, before, after);
-    // A part placed or changed by hand looks at its own power too.
-    this.woken.add(key);
+    this.flow.changed(this, pos);
+    this.vibrations.heard(this, pos, before, after, cause);
+    // A part placed or changed by hand looks at its own power too; one set by a command does
+    // not (R39: a repeater set powered with no input turns off only when an update reaches it).
+    if (
+      cause !== 'command' &&
+      (after === undefined || this.facts.familyOf(after.name) !== 'observer')
+    )
+      this.woken.add(key);
     if (after !== undefined && isDust(this, after)) this.dirtyDust.add(key);
     // Settled at the next phase or question, so a build told block by block settles once.
   }
@@ -282,6 +358,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     }
     this.index(key, after ?? null);
     this.recorder.note(this.stamp, pos, after ?? null);
+    this.flow.changed(this, pos);
   }
 
   hangFrame(frame: RedstoneItemFrame, options: HangFrameOptions = {}): void {
@@ -389,7 +466,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     if (on) this.forced.add(key);
     else this.forced.delete(key);
     this.woken.add(key);
-    this.changes.push({ key, dustOnly: false });
+    this.changes.push({ key, dustOnly: false, state, replaced: false });
     if (isDust(this, state)) this.dirtyDust.add(key);
     this.flush();
     return on;
@@ -410,7 +487,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     // The chest's signal changed: its neighbours hear of it, as when it opened (B904).
     const key = this.key(pos);
     this.woken.add(key);
-    this.changes.push({ key, dustOnly: false });
+    this.changes.push({ key, dustOnly: false, state, replaced: false });
     this.flush();
   }
 
@@ -438,6 +515,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     this.ticks.clear();
     this.events.clear();
     this.moves.clear();
+    this.stalled.clear();
     this.changes.length = 0;
     this.woken.clear();
     this.dirtyDust.clear();
@@ -483,6 +561,10 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
 
   scheduled(pos: BlockPos): boolean {
     return this.ticks.has(this.key(pos));
+  }
+
+  unschedule(pos: BlockPos): void {
+    if (this.world.inBounds(pos)) this.ticks.drop(this.key(pos));
   }
 
   event(pos: BlockPos, type: string): void {
@@ -567,7 +649,12 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
 
   notify(pos: BlockPos): void {
     if (!this.world.inBounds(pos)) return;
-    this.changes.push({ key: this.key(pos), dustOnly: false });
+    this.changes.push({
+      key: this.key(pos),
+      dustOnly: false,
+      state: this.world.get(pos),
+      replaced: false,
+    });
     this.flush();
   }
 
@@ -719,9 +806,17 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     }
     this.index(key, state);
     this.recorder.note(this.stamp, pos, state);
-    this.changes.push({ key, dustOnly });
+    this.changes.push({
+      key,
+      dustOnly,
+      state: state ?? before,
+      replaced: replacedBy(before, state),
+      landing: this.landing,
+    });
     this.observe(pos);
-    this.vibrations.heard(this, pos, before, state);
+    this.flow.changed(this, pos);
+    // A piston's move (its moving blocks, its head, what lands) is heard as `piston` (R38).
+    this.vibrations.heard(this, pos, before, state, pistonMoved(before, state, this.landing));
     if (!dustOnly && state !== null && isDust(this, state)) this.dirtyDust.add(key);
     if (this.options.log !== undefined && !dustOnly) {
       const line = plainLine(before, state);
@@ -811,11 +906,22 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   private spread(change: Change): void {
     const pos = this.posOf(change.key);
     const { sizeX, sizeY, sizeZ } = this.world;
+    // A block set by a command updates only its own neighbours (R39), and a diode also those of
+    // the block in front of it.
+    const reach =
+      change.cause === 'command'
+        ? this.commandReach(change)
+        : this.givesNoSignal(change)
+          ? () => false
+          : undefined;
     for (let i = 0; i < NEAR.length; i++) {
       const [dx, dy, dz] = NEAR[i] as readonly [number, number, number];
       const x = pos.x + dx;
       const y = pos.y + dy;
       const z = pos.z + dz;
+      if (reach !== undefined && i >= NEXT_TO && !reach(x, y, z)) continue;
+      // A block set by a command does not update itself (R39).
+      if (i === 0 && change.cause === 'command') continue;
       if (x < 0 || y < 0 || z < 0 || x >= sizeX || y >= sizeY || z >= sizeZ) continue;
       const key = (y * sizeZ + z) * sizeX + x;
       // Dust's power changing (the network is settled) wakes only the other parts near it.
@@ -825,8 +931,13 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       if (part.family === 'dust') {
         if (!change.dustOnly) this.dirtyDust.add(key);
       } else if (part.family !== 'observer') {
+        // A push a moving block stopped is not tried again when that block lands (R29).
+        if (change.landing === true && this.stalled.has(key)) continue;
         this.woken.add(key);
-        if (i < NEXT_TO) this.bumpNextTo(key, part);
+        // A quasi-connected part hears the change only if it gave it a neighbour update (D7, R25).
+        if (part.family !== 'project' && this.facts.quasiConnected(part.family)) {
+          if (quasiWoken(this.facts, { x, y, z }, { ...change, pos })) this.bumpNextTo(key, part);
+        }
       }
     }
   }
@@ -838,7 +949,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
    */
   private bumpNextTo(key: number, part: Part): void {
     this.bumped.add(key);
-    if (part.family !== 'piston') return;
+    if (part.family !== 'piston' || !this.facts.quasiHeadPassesUpdates) return;
     const pos = this.posOf(key);
     const state = this.world.get(pos);
     if (state === null || state.name !== 'minecraft:piston_head') return;
@@ -1020,8 +1131,18 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     if (move === undefined) return;
     this.moves.delete(key);
     const moving = (pos: BlockPos) => this.world.get(pos)?.name === 'minecraft:moving_piston';
+    const landed: BlockPos[] = [];
     for (const block of move.blocks) {
-      if (moving(block.to)) this.setBlock(block.to, block.state, false);
+      if (moving(block.to)) {
+        this.landing = true;
+        this.setBlock(block.to, block.state, false);
+        this.landing = false;
+        landed.push(block.to);
+      }
+    }
+    for (const pos of landed) {
+      const state = this.world.get(pos);
+      if (state !== null) this.partAt(state)?.landed?.(this, pos, state);
     }
     if (move.head !== undefined && moving(move.head.pos)) {
       this.setBlock(move.head.pos, move.head.state, false);

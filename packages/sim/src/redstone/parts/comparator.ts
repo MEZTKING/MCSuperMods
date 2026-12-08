@@ -17,7 +17,7 @@
 import type { JsonObject } from '@msm/plugin-api';
 import type { BlockPos, BlockState } from '../../types.js';
 import { type Part, type PartContext, sidesOf, step } from './part.js';
-import { inputSide, intoDiode, outputSide } from './repeater.js';
+import { diodeTickPriority, inputSide, intoDiode, outputSide } from './repeater.js';
 
 /** A comparator's kept output. */
 export function outputOf(ctx: PartContext, pos: BlockPos): number {
@@ -77,7 +77,7 @@ export const comparatorPart: Part = {
       ctx.schedule(
         pos,
         ctx.facts.facts.timing.comparator,
-        ctx.facts.diodePriority('comparator', intoDiode(ctx, pos, state), false),
+        diodeTickPriority(ctx, 'comparator', intoDiode(ctx, pos, state), wanted > 0),
       );
     }
   },

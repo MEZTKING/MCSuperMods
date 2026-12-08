@@ -2,7 +2,11 @@
  * Pistons in the redstone engine, part 2 (plan brief B1079; ADR 0138 D7, D8, D10): slime and honey
  * moving what they stick to, the push limit counted over the whole structure, quasi-connectivity
  * acting only on a neighbour update, parts dropping off a moved block, and the stubs the later
- * briefs fill called in their phases. The game's own traces of these rules are played by
+ * briefs fill called in their phases; and, after the B1076 spike (plan brief B1092), which changes
+ * wake a quasi-connected part (R25, R26), what sticks and what stops a push (R28 to R30), parts by
+ * `attached.outcomes` (R31), the torch's burnout and relight (R33), the priority rules (R34), a
+ * block set by a command (R39), a carried observer landing, and the hooks for B1082 and B1084.
+ * The game's own traces of these rules are played by
  * `spike-traces.test.ts` and `../redstone-parity.test.ts`; these tests pin each rule alone, on both
  * targets' facts.
  */
@@ -18,6 +22,8 @@ import {
   resolveStructure,
   Vibrations,
 } from '../../src/redstone/index.js';
+import { diodeTickPriority } from '../../src/redstone/parts/repeater.js';
+import type { RedstoneChangeCause } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
 import { builtInTargets } from '../lower-fixture.js';
@@ -48,11 +54,16 @@ function area(facts: RedstoneFacts, size: readonly [number, number, number] = [2
     world,
     log: { info: (text) => lines.push(text), onlyInMinecraft: (what) => said.push(what) },
   });
-  const put = (pos: BlockPos, name: string, properties: Record<string, string> = {}): void => {
+  const put = (
+    pos: BlockPos,
+    name: string,
+    properties: Record<string, string> = {},
+    cause?: RedstoneChangeCause,
+  ): void => {
     const state: BlockState = { name: `minecraft:${name}`, properties };
     const before = world.get(pos);
     world.set(pos, state);
-    engine.onBlockChanged(pos, before ?? undefined, state);
+    engine.onBlockChanged(pos, before ?? undefined, state, cause);
   };
   const remove = (pos: BlockPos): void => {
     const before = world.get(pos);
@@ -155,7 +166,7 @@ describe('slime and honey sticking with the push limit (D8)', () => {
       expect(plan.ok && plan.breaks.length, id).toBe(1);
       a.put(at(3, 2, 2), 'obsidian');
       plan = resolveStructure(a.engine, at(1, 2, 2), 5, true);
-      expect(plan, id).toEqual({ ok: false, why: 'will_not_move' });
+      expect(plan, id).toEqual({ ok: false, why: 'will_not_move', at: at(3, 2, 2) });
       a.remove(at(3, 2, 2));
       for (let x = 3; x < 8; x++) a.put(at(x, 2, 2), 'stone');
       plan = resolveStructure(a.engine, at(1, 2, 2), 5, true);
@@ -366,5 +377,295 @@ describe('the shelf read by a comparator (B909, `comparator.shelf`)', () => {
         id,
       ).toEqual([1, 3, 7]);
     }
+  });
+});
+
+describe('quasi-connectivity woken by what R25 names (B1092)', () => {
+  it('wakes on a block placed beside, not on a lamp beside lighting or a diagonal block', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      a.put(at(5, 1, 5), 'piston', piston('east'));
+      a.put(at(6, 1, 5), 'stone');
+      // A lamp beside the piston, lit by a lever on its far side.
+      a.put(at(5, 1, 4), 'redstone_lamp', { lit: 'false' });
+      a.put(at(5, 1, 3), 'lever', { face: 'floor', facing: 'north', powered: 'false' });
+      a.run(1);
+      a.put(at(5, 3, 5), 'redstone_block');
+      a.run(3);
+      a.engine.use(at(5, 1, 3), PLAYER);
+      a.run(3);
+      expect(a.prop(at(5, 1, 4), 'lit'), id).toBe('true');
+      expect(a.prop(at(5, 1, 5), 'extended'), `${id} lamp_beside`).toBe('false');
+      a.put(at(4, 2, 4), 'stone');
+      a.run(3);
+      expect(a.prop(at(5, 1, 5), 'extended'), `${id} diagonal_block`).toBe('false');
+      a.put(at(4, 1, 5), 'stone');
+      a.run(3);
+      expect(a.prop(at(5, 1, 5), 'extended'), `${id} beside`).toBe('true');
+    }
+  });
+});
+
+describe('sticking and structures after the spike (R28 to R30, B1092)', () => {
+  it('leaves glazed terracotta and an extended piston beside slime, and carries a retracted one', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      a.put(at(2, 2, 5), 'sticky_piston', piston('east'));
+      a.put(at(3, 2, 5), 'slime_block');
+      a.put(at(3, 3, 5), 'white_glazed_terracotta', { facing: 'north' });
+      a.put(at(3, 2, 6), 'piston', piston('south'));
+      a.put(at(3, 2, 4), 'piston', { extended: 'true', facing: 'up' });
+      a.put(at(3, 3, 4), 'piston_head', { facing: 'up', short: 'false', type: 'normal' });
+      a.run(1);
+      const plan = resolveStructure(a.engine, at(2, 2, 5), 5, true);
+      expect(plan.ok, id).toBe(true);
+      const moved = plan.ok ? plan.moves.map((one) => a.name(one.from)).sort() : [];
+      expect(moved, id).toEqual(['piston', 'slime_block']);
+    }
+  });
+
+  it('does not push into a block moving there, nor try again when it lands', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      // A piston pushes stone south into (4, 2, 6) while another pushes a slime block east into it.
+      a.put(at(4, 2, 4), 'piston', piston('south'));
+      a.put(at(4, 2, 5), 'stone');
+      a.put(at(2, 2, 6), 'sticky_piston', piston('east'));
+      a.put(at(3, 2, 6), 'slime_block');
+      a.run(1);
+      a.put(at(4, 3, 4), 'redstone_block');
+      a.run(1);
+      expect(a.name(at(4, 2, 6)), id).toBe('moving_piston');
+      a.put(at(1, 2, 6), 'redstone_block');
+      a.run(5);
+      expect(a.name(at(4, 2, 6)), id).toBe('stone');
+      expect(a.prop(at(2, 2, 6), 'extended'), id).toBe('false');
+      // The next update that reaches it does.
+      a.put(at(2, 2, 7), 'stone');
+      a.run(3);
+      expect(a.prop(at(2, 2, 6), 'extended'), id).toBe('true');
+    }
+  });
+
+  it('takes a project block by its type, through the project’s `blockType`', () => {
+    for (const { id, facts } of targets) {
+      const sweep = facts.pistons.sweep?.project;
+      if (sweep === undefined) continue;
+      const stays = Object.entries(sweep).find(([, one]) => one.push === 'stays')?.[0];
+      expect(stays, id).toBeDefined();
+      const world = new SimWorld(8, 6, 8);
+      const engine = new RedstoneEngineImpl({
+        facts,
+        world,
+        project: { blockType: (state) => (state.name === 'demo:block' ? stays : undefined) },
+      });
+      world.set(at(2, 2, 2), { name: 'minecraft:piston', properties: piston('east') });
+      world.set(at(3, 2, 2), { name: 'demo:block', properties: {} });
+      expect(resolveStructure(engine, at(2, 2, 2), 5, true), id).toMatchObject({
+        ok: false,
+        why: 'will_not_move',
+      });
+    }
+  });
+});
+
+describe('parts on a moved block by `attached.outcomes` (R31, B1092)', () => {
+  it('drops a ceiling lever and a hanging lantern at once, keeps a sign and a carpet on top', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      a.put(at(2, 3, 5), 'piston', piston('east'));
+      a.put(at(3, 3, 5), 'stone');
+      a.put(at(3, 2, 5), 'lever', { face: 'ceiling', facing: 'north', powered: 'false' });
+      a.put(at(2, 3, 2), 'piston', piston('east'));
+      a.put(at(3, 3, 2), 'stone');
+      a.put(at(3, 2, 2), 'lantern', { hanging: 'true', waterlogged: 'false' });
+      a.put(at(2, 3, 8), 'piston', piston('east'));
+      a.put(at(3, 3, 8), 'stone');
+      a.put(at(3, 4, 8), 'oak_sign', { rotation: '0', waterlogged: 'false' });
+      a.put(at(2, 3, 10), 'piston', piston('east'));
+      a.put(at(3, 3, 10), 'stone');
+      a.put(at(3, 4, 10), 'white_carpet');
+      a.run(1);
+      for (const z of [5, 2, 8, 10]) a.put(at(1, 3, z), 'redstone_block');
+      a.run(1);
+      expect(a.name(at(3, 2, 5)), id).toBe('air');
+      expect(a.name(at(3, 2, 2)), id).toBe('air');
+      a.run(2);
+      expect(a.name(at(4, 3, 8)), id).toBe('stone');
+      expect(a.name(at(3, 4, 8)), id).toBe('oak_sign');
+      expect(a.name(at(3, 4, 10)), id).toBe('white_carpet');
+    }
+  });
+
+  it('stops the push at a sign on the pushed face, and lets a rail ride slime', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      a.put(at(2, 3, 5), 'piston', piston('east'));
+      a.put(at(3, 3, 5), 'stone');
+      a.put(at(4, 3, 5), 'oak_wall_sign', { facing: 'east', waterlogged: 'false' });
+      expect(resolveStructure(a.engine, at(2, 3, 5), 5, true), id).toMatchObject({ ok: false });
+      a.put(at(2, 3, 2), 'sticky_piston', piston('east'));
+      a.put(at(3, 3, 2), 'slime_block');
+      a.put(at(3, 4, 2), 'rail', { shape: 'north_south', waterlogged: 'false' });
+      const plan = resolveStructure(a.engine, at(2, 3, 2), 5, true);
+      expect(plan.ok && plan.moves.map((one) => a.name(one.from)).sort(), id).toEqual([
+        'rail',
+        'slime_block',
+      ]);
+    }
+  });
+});
+
+describe('the torch burning out (R33, B1092)', () => {
+  it('burns out on the 8th off within the window and lights again by itself after the relight time', () => {
+    for (const { id, facts } of targets) {
+      const relight = facts.torchBurnout.relightCheckAfter;
+      if (facts.torchBurnout.windowTicks === undefined || relight === undefined) continue;
+      const a = area(facts);
+      a.put(at(5, 0, 5), 'stone');
+      a.put(at(5, 1, 5), 'redstone_torch', { lit: 'true' });
+      a.run(3);
+      let lastOff = 0;
+      let tick = 0;
+      for (let i = 0; i < facts.torchBurnout.offsBeforeBurnout; i++) {
+        a.put(at(5, 0, 5), 'redstone_block');
+        a.run(3);
+        tick += 3;
+        lastOff = tick;
+        a.put(at(5, 0, 5), 'stone');
+        a.run(3);
+        tick += 3;
+      }
+      expect(a.prop(at(5, 1, 5), 'lit'), id).toBe('false');
+      expect(
+        a.lines.some((line) => line.includes('burns out')),
+        id,
+      ).toBe(true);
+      expect(
+        a.said.some((line) => line === 'a burnt-out redstone torch smoking is only in Minecraft'),
+        id,
+      ).toBe(true);
+      // A neighbour changing does not light it sooner.
+      a.put(at(6, 1, 5), 'stone');
+      a.run(relight - (tick - lastOff) - 10);
+      expect(a.prop(at(5, 1, 5), 'lit'), id).toBe('false');
+      a.run(12);
+      expect(a.prop(at(5, 1, 5), 'lit'), id).toBe('true');
+    }
+  });
+});
+
+describe('the priority rules (R34, B1092)', () => {
+  it('gives a repeater facing a diode -3, one turning on -1, a comparator facing a diode -1', () => {
+    for (const { id, facts } of targets) {
+      const rules = facts.priorities.rules;
+      if (rules === undefined) continue;
+      const a = area(facts);
+      const of = (part: 'repeater' | 'comparator', when: string) =>
+        rules.find((rule) => (rule.part === part || rule.part === undefined) && rule.when === when)
+          ?.priority;
+      expect(diodeTickPriority(a.engine, 'repeater', true, true), id).toBe(
+        of('repeater', 'facing_diode'),
+      );
+      expect(diodeTickPriority(a.engine, 'repeater', false, true), id).toBe(
+        of('repeater', 'turning_on'),
+      );
+      expect(diodeTickPriority(a.engine, 'comparator', true, false), id).toBe(
+        of('comparator', 'facing_diode'),
+      );
+      expect(diodeTickPriority(a.engine, 'comparator', false, true), id).toBe(
+        of('comparator', 'otherwise'),
+      );
+      // R34 did not measure a repeater turning off: B900's value.
+      expect(diodeTickPriority(a.engine, 'repeater', false, false), id).toBe(
+        a.engine.facts.diodePriority('repeater', false, true),
+      );
+    }
+  });
+});
+
+describe('a block set by a command (R39, B1092)', () => {
+  it('updates only a lever’s own neighbours, not those of the block it is on', () => {
+    for (const { id, facts } of targets) {
+      for (const cause of ['command', 'player'] as const) {
+        const a = area(facts);
+        a.put(at(5, 1, 5), 'stone');
+        a.put(at(6, 1, 5), 'redstone_lamp', { lit: 'false' });
+        a.run(2);
+        a.put(at(4, 1, 5), 'lever', { face: 'wall', facing: 'west', powered: 'true' }, cause);
+        a.run(1);
+        expect(a.prop(at(6, 1, 5), 'lit'), `${id} ${cause}`).toBe(String(cause === 'player'));
+        // The next update that reaches the lamp lights it.
+        a.put(at(6, 1, 4), 'stone');
+        a.run(1);
+        expect(a.prop(at(6, 1, 5), 'lit'), `${id} ${cause}`).toBe('true');
+      }
+    }
+  });
+
+  it('lights a lamp beside a redstone block, and a repeater set powered updates the block in front', () => {
+    for (const { id, facts } of targets) {
+      const a = area(facts);
+      a.put(at(5, 1, 5), 'redstone_lamp', { lit: 'false' });
+      a.put(at(5, 1, 7), 'stone');
+      a.put(at(5, 2, 7), 'redstone_torch', { lit: 'true' });
+      a.run(2);
+      a.put(at(4, 1, 5), 'redstone_block', {}, 'command');
+      a.put(
+        at(4, 1, 7),
+        'repeater',
+        { delay: '1', facing: 'west', locked: 'false', powered: 'true' },
+        'command',
+      );
+      a.run(1);
+      expect(a.prop(at(5, 1, 5), 'lit'), id).toBe('true');
+      a.run(2);
+      expect(a.prop(at(5, 2, 7), 'lit'), id).toBe('false');
+    }
+  });
+});
+
+describe('a carried observer landing (B1092)', () => {
+  it('lands unpowered: a powered one turns off at once, an unpowered one fires after its delay', () => {
+    for (const { id, facts } of targets) {
+      const delay = facts.timing.observerDelay;
+      const a = area(facts);
+      a.put(at(2, 2, 5), 'sticky_piston', piston('east'));
+      a.put(at(3, 2, 5), 'slime_block');
+      a.put(at(3, 3, 5), 'observer', { facing: 'up', powered: 'true' });
+      a.put(at(2, 2, 3), 'sticky_piston', piston('east'));
+      a.put(at(3, 2, 3), 'slime_block');
+      a.put(at(3, 3, 3), 'observer', { facing: 'up', powered: 'false' });
+      a.run(1);
+      a.put(at(1, 2, 5), 'redstone_block');
+      a.put(at(1, 2, 3), 'redstone_block');
+      a.run(1 + facts.timing.pistonMove);
+      expect(a.name(at(4, 3, 5)), id).toBe('observer');
+      expect(a.prop(at(4, 3, 5), 'powered'), id).toBe('false');
+      expect(a.prop(at(4, 3, 3), 'powered'), id).toBe('false');
+      a.run(delay);
+      expect(a.prop(at(4, 3, 3), 'powered'), id).toBe('true');
+    }
+  });
+});
+
+describe('the hooks for water and vibrations (B1092)', () => {
+  it('tells the flow of every block change and the vibrations of each with its cause', () => {
+    const { facts } = targets[0] as { facts: RedstoneFacts };
+    const a = area(facts);
+    const changed = vi.spyOn(RedstoneFlow.prototype, 'changed');
+    const heard = vi.spyOn(Vibrations.prototype, 'heard');
+    a.put(at(5, 1, 5), 'stone', {}, 'command');
+    expect(changed).toHaveBeenCalledWith(a.engine, at(5, 1, 5));
+    expect(heard.mock.calls.at(-1)?.[4]).toBe('command');
+    a.put(at(2, 1, 2), 'piston', piston('east'));
+    a.put(at(3, 1, 2), 'stone');
+    a.run(1);
+    heard.mockClear();
+    a.put(at(1, 1, 2), 'redstone_block', {}, 'player');
+    a.run(3);
+    const causes = heard.mock.calls.map((call) => call[4]);
+    expect(causes).toContain('player');
+    expect(causes).toContain('piston');
   });
 });
