@@ -16,6 +16,12 @@
  */
 
 import type { JsonObject } from '@msm/plugin-api';
+import {
+  FALLING_LEVEL,
+  fluidHeight,
+  LEVELLED_FLUIDS,
+  MAX_FLUID_LEVEL,
+} from '../fluids/flowing-look';
 import { FALLBACK_NAMESPACE, fallbackLook, fallbackTextureId, type Rgba } from './fallback-colours';
 
 /** A redstone part's own look: its state definition and the models it names. */
@@ -55,6 +61,13 @@ const COLOUR = {
   railOn: rgb(0xd8b24a),
   copper: rgb(0xc06c50),
   chest: rgb(0x9a6a2e),
+  slime: rgb(0x7cc86a),
+  honey: rgb(0xf0a830),
+  sculkBase: rgb(0x0f3b45),
+  sculkQuiet: rgb(0x1f6f7a),
+  sculkActive: rgb(0x5ce8f0),
+  sculkCooling: rgb(0x2f9aa4),
+  calibrated: rgb(0x6a4f8a),
 } as const;
 
 type Box = readonly [number, number, number, number, number, number];
@@ -67,6 +80,8 @@ interface Part {
   readonly colour: Rgba;
   readonly faces?: Partial<Record<FaceName, Rgba>>;
   readonly tint?: boolean;
+  /** The faces culled against a neighbour (`cullface`), as a full block's are. */
+  readonly cull?: readonly FaceName[];
 }
 
 /** A model from boxes, each face a plain-coloured picture. */
@@ -83,7 +98,11 @@ function model(parts: readonly Part[]): JsonObject {
     const faces: Record<string, JsonObject> = {};
     for (const face of FACES) {
       const key = keyOf(part.faces?.[face] ?? part.colour);
-      faces[face] = { texture: `#${key}`, ...(part.tint === true ? { tintindex: 0 } : {}) };
+      faces[face] = {
+        texture: `#${key}`,
+        ...(part.tint === true ? { tintindex: 0 } : {}),
+        ...(part.cull?.includes(face) === true ? { cullface: face } : {}),
+      };
     }
     return { from: [x0, y0, z0], to: [x1, y1, z1], faces };
   });
@@ -163,11 +182,90 @@ function attached(id: string, up: JsonObject, down: JsonObject, property: 'power
   return look(id, { off: up, on: down }, variants);
 }
 
+/** A colour no pixel of which is drawn (deepslate discards it): the fluids' whole-block cube. */
+const UNSEEN: Rgba = [0, 0, 0, 0];
+
+/**
+ * Water or lava by level (B1085, `fluids/flowing-look.ts`): a box of the level's height in the
+ * fluid's own MSM colour, a model for each level. A source and a falling column are a whole cube,
+ * as the plain fallback draws them, so a sea looks as before; a flowing level also holds an unseen
+ * whole cube, so every model of the block counts as a whole block and deepslate still culls the
+ * faces between two cells of the same fluid (its flags are by block, not by state).
+ */
+function levelledFluid(id: string): RedstoneLook {
+  const colour = fallbackLook(id).side;
+  const models: Record<string, JsonObject> = {};
+  const variants: [string, string][] = [];
+  const whole: Box = [0, 0, 0, 16, 16, 16];
+  for (let level = 0; level <= MAX_FLUID_LEVEL; level++) {
+    const key = level === 0 ? 'source' : level >= FALLING_LEVEL ? 'falling' : `level_${level}`;
+    if (models[key] === undefined) {
+      const height = level === 0 ? 16 : fluidHeight(level);
+      models[key] =
+        height >= 16
+          ? model([{ box: whole, colour, cull: FACES }])
+          : model([
+              { box: whole, colour: UNSEEN, cull: FACES },
+              {
+                box: [0, 0, 0, 16, height, 16],
+                colour,
+                cull: ['down', 'north', 'south', 'west', 'east'],
+              },
+            ]);
+    }
+    variants.push([`level=${level}`, key]);
+  }
+  variants.push(['', 'source']);
+  return look(id, models, variants);
+}
+
+/**
+ * A sculk sensor by its phase (B1085, ADR 0138 D14): dark and still while it listens, bright while
+ * it is on after a vibration, half lit while it cools down; a calibrated one has a purple base.
+ */
+function sculkSensor(id: string, calibrated: boolean): RedstoneLook {
+  const base = calibrated ? COLOUR.calibrated : COLOUR.sculkBase;
+  const sensor = (tendrils: Rgba): JsonObject =>
+    model([
+      { box: [0, 0, 0, 16, 8, 16], colour: base },
+      { box: [3, 8, 3, 5, 16, 5], colour: tendrils },
+      { box: [11, 8, 3, 13, 16, 5], colour: tendrils },
+      { box: [3, 8, 11, 5, 16, 13], colour: tendrils },
+      { box: [11, 8, 11, 13, 16, 13], colour: tendrils },
+    ]);
+  return look(
+    id,
+    {
+      inactive: sensor(COLOUR.sculkQuiet),
+      active: sensor(COLOUR.sculkActive),
+      cooldown: sensor(COLOUR.sculkCooling),
+    },
+    [
+      ['sculk_sensor_phase=active', 'active'],
+      ['sculk_sensor_phase=cooldown', 'cooldown'],
+      ['', 'inactive'],
+    ],
+  );
+}
+
 /** Every redstone look, by block path (see the file's comment). */
 function redstoneLookOf(id: string): RedstoneLook | null {
   const path = id.slice(id.indexOf(':') + 1);
+  if (LEVELLED_FLUIDS.has(id)) return levelledFluid(id);
   const plain = fallbackLook(id).side;
   switch (path) {
+    case 'sculk_sensor':
+      return sculkSensor(id, false);
+    case 'calibrated_sculk_sensor':
+      return sculkSensor(id, true);
+    case 'slime_block':
+      return look(id, { cube: model([{ box: [0, 0, 0, 16, 16, 16], colour: COLOUR.slime }]) }, [
+        ['', 'cube'],
+      ]);
+    case 'honey_block':
+      return look(id, { cube: model([{ box: [0, 0, 0, 16, 16, 16], colour: COLOUR.honey }]) }, [
+        ['', 'cube'],
+      ]);
     case 'moving_piston':
       return {
         ...look(id, { none: { textures: {}, elements: [] } }, [['', 'none']]),

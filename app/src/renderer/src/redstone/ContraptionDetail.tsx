@@ -24,7 +24,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { formatBlockState } from '../preview/structure';
-import { type Pos, posKey } from '../studios/structures/redstone-model';
+import { type Pos, posKey, saidLine } from '../studios/structures/redstone-model';
 import { PLACE_SENSITIVE_LABEL, PLACE_SENSITIVE_SENTENCE } from './ContraptionCard';
 import { ContraptionPicture } from './ContraptionPicture';
 import { blockName, type ContraptionRun, type UsablePart } from './contraption-run';
@@ -273,7 +273,7 @@ export function ContraptionDetail(props: ContraptionDetailProps) {
                 {run.said.length > 0 && (
                   <ul data-testid="redstone-detail-said" className="flex flex-col text-muted">
                     {run.said.map((what) => (
-                      <li key={what}>Only in Minecraft: {what.replace(/\s*\([^)]*\)/g, '')}.</li>
+                      <li key={what}>{saidLine(what)}</li>
                     ))}
                   </ul>
                 )}

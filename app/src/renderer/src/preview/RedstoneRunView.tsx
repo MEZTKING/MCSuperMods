@@ -18,6 +18,10 @@
  * (`drawColoredStructure`) and reading the pixel under the pointer, and draws numbers and lines
  * on a 2D canvas over it.
  *
+ * Since redstone part 2 (B1085) the template's item frames hang in the run (quietly, as `place
+ * template` hangs them) and are drawn over the view, and a push or a flow that reaches the run's
+ * edge says "Keeps going in Minecraft" (RL14). {@link RunScene} is exported for the showroom.
+ *
  * Test ids: `structure-run-redstone` (the button, `aria-pressed`), `structure-run-too-big`,
  * `structure-run` (the run), `structure-run-view` (the view, clickable), `structure-run-tick`,
  * `structure-run-play`, `structure-run-step`, `structure-run-restart`, `structure-run-links`,
@@ -53,6 +57,7 @@ import {
   posKey,
   posWords,
   RedstoneRun,
+  saidLine,
   templateBlocksOf,
   tooBigSentence,
   whatPowersWhat,
@@ -296,7 +301,7 @@ function RunPanel(props: RedstoneRunViewProps) {
           {run.said.length > 0 && (
             <ul data-testid="structure-run-said" className="flex flex-col text-muted">
               {run.said.map((what) => (
-                <li key={what}>Only in Minecraft: {what.replace(/\s*\([^)]*\)/g, '')}.</li>
+                <li key={what}>{saidLine(what)}</li>
               ))}
             </ul>
           )}
@@ -309,14 +314,26 @@ function RunPanel(props: RedstoneRunViewProps) {
   );
 }
 
+/** Each item frame facing's direction (out of the block it hangs on). */
+const FRAME_NORMALS: Readonly<Record<string, readonly [number, number, number]>> = {
+  down: [0, -1, 0],
+  up: [0, 1, 0],
+  north: [0, 0, -1],
+  south: [0, 0, 1],
+  west: [-1, 0, 0],
+  east: [1, 0, 0],
+};
+
 interface View {
   yaw: number;
   pitch: number;
   distance: number;
 }
 
-interface SceneProps extends RedstoneRunViewProps {
+/** Props of {@link RunScene}: the view's own and the run it draws. */
+export interface RunSceneProps extends RedstoneRunViewProps {
   run: RedstoneRun;
+  /** Changes on every tick and use: the scene draws again. */
   version: number;
   links: readonly PowerLink[];
   onUse(pos: Pos): void;
@@ -362,7 +379,11 @@ interface Scene {
   renderer: StructureRenderer;
 }
 
-function RunScene(props: SceneProps) {
+/**
+ * The run drawn with deepslate's structure renderer, numbers, lines from each source to what it
+ * reaches and the item frames over it (B906; exported for the showroom to share, B1085).
+ */
+export function RunScene(props: RunSceneProps) {
   const { run, version, links, element, project, folders, vanilla, webgl } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -451,6 +472,22 @@ function RunScene(props: SceneProps) {
         line(from, to, 4, 'rgba(0, 0, 0, 0.6)');
         line(from, to, 2, '#ffc940');
       }
+    }
+    // Item frames (B1085, read from the template, `RedstoneEngine.frames`): a wooden square on
+    // the face they hang on, the item's turn written in it.
+    for (const frame of current.engine.frames?.() ?? []) {
+      const n = FRAME_NORMALS[frame.facing] ?? [0, 0, 0];
+      const p = toScreen(
+        frame.pos.x + 0.5 - n[0] * 0.45,
+        frame.pos.y + 0.5 - n[1] * 0.45,
+        frame.pos.z + 0.5 - n[2] * 0.45,
+      );
+      if (p === null) continue;
+      const size = 7 * ratio;
+      ctx.fillStyle = '#8a6a44';
+      ctx.fillRect(p[0] - size, p[1] - size, size * 2, size * 2);
+      ctx.fillStyle = frame.item === undefined ? '#3a2a1a' : '#f0d070';
+      ctx.fillRect(p[0] - size / 2, p[1] - size / 2, size, size);
     }
     // The signal strength over each piece of dust (dust is drawn flat; the number sits just above).
     ctx.font = `bold ${11 * ratio}px sans-serif`;

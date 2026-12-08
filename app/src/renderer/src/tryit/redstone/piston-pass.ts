@@ -1,5 +1,6 @@
 /**
- * Moving pistons in Try it's view (plan brief B904, the B900 spike's R24): while a piston moves,
+ * Moving pistons in Try it's view (plan brief B904, the B900 spike's R24; B1085 adds item frames
+ * and the engine's things through `things-pass.ts`): while a piston moves,
  * the game holds `moving_piston` where its blocks go, and that block has no model; the game
  * draws the moving blocks by code. Here the engine's `movingPistons()` (where each block comes
  * from and goes, and how far it is at the end of the tick) is drawn as MSM's own boxes in each
@@ -10,9 +11,17 @@
  * the lazy `TryItCanvas` chunk.
  */
 
-import type { BlockPos, BlockState, MovingPiston, Vec3 } from '@msm/sim';
+import type {
+  BlockPos,
+  BlockState,
+  MovingPiston,
+  RedstoneItemFrame,
+  RedstoneThingView,
+  Vec3,
+} from '@msm/sim';
 import { fallbackLook } from '../render/fallback-colours';
 import { FLOATS_PER_VERTEX, type QuadBatch } from '../render/particles';
+import { sceneBoxes } from './things-pass';
 
 /** One box to draw: its corners in blocks and its colour (0..1). */
 export interface PistonBox {
@@ -29,6 +38,10 @@ export interface PistonDrawSource {
   get(pos: BlockPos): BlockState | null;
   /** How many game ticks a piston takes to move (`timing.pistonMove`). */
   readonly ticks: number;
+  /** The item frames to draw (`RedstoneEngine.frames`, B1085); absent: none. */
+  frames?(): readonly RedstoneItemFrame[];
+  /** The things the engine runs (`RedstoneEngine.thingViews`, B1085); absent: none. */
+  things?(): readonly RedstoneThingView[];
 }
 
 const DIRS: Readonly<Record<string, Vec3>> = {
@@ -62,7 +75,19 @@ export function framedProgress(piston: MovingPiston, alpha: number, ticks: numbe
   return Math.min(1, Math.max(0, piston.progress - (1 - a) / Math.max(1, ticks)));
 }
 
+/**
+ * MSM's own colours of the blocks the plain fallback does not name and a moving structure is
+ * often made of (B1085: slime and honey slide as one, a flying machine stops at obsidian).
+ */
+export const MOVING_COLOURS: Readonly<Record<string, readonly [number, number, number, number]>> = {
+  'minecraft:slime_block': [0x7c / 255, 0xc8 / 255, 0x6a / 255, 1],
+  'minecraft:honey_block': [0xf0 / 255, 0xa8 / 255, 0x30 / 255, 1],
+  'minecraft:obsidian': [0x2a / 255, 0x1f / 255, 0x3d / 255, 1],
+};
+
 function colourOf(state: BlockState): readonly [number, number, number, number] {
+  const own = MOVING_COLOURS[state.name];
+  if (own !== undefined) return own;
   const side = fallbackLook(state.name).side;
   return [side[0] / 255, side[1] / 255, side[2] / 255, 1];
 }
@@ -166,11 +191,13 @@ export class PistonPass {
     this.batch = batch;
   }
 
-  /** Draws every moving piston; returns how many boxes. */
+  /** Draws every moving piston, item frame and thing; returns how many boxes. */
   draw(source: PistonDrawSource, clip: ArrayLike<number>, alpha: number): number {
     const moving = source.pistons();
-    if (moving.length === 0) return 0;
-    const boxes: PistonBox[] = [];
+    const frames = source.frames?.() ?? [];
+    const things = source.things?.() ?? [];
+    if (moving.length === 0 && frames.length === 0 && things.length === 0) return 0;
+    const boxes: PistonBox[] = sceneBoxes(frames, things);
     for (const piston of moving) {
       const p = framedProgress(piston, alpha, source.ticks);
       boxes.push(...pistonBoxes(piston, p, source.get(piston.piston)?.properties.facing));

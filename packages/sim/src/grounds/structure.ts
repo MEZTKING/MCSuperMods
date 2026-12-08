@@ -11,6 +11,8 @@
  * Pure and deterministic.
  */
 
+import { framesFromTemplate } from '../redstone/frames.js';
+import type { RedstoneItemFrame } from '../redstone/types.js';
 import type { BlockPos } from '../types.js';
 import { GROUND_AIR, GROUND_SIZE, type GroundBlocks, GroundBuilder } from './ground.js';
 
@@ -22,6 +24,11 @@ export interface StructureTemplateBlocks {
   readonly palette: readonly string[];
   /** `[x, y, z, paletteIndex]`; a position left out is structure void (nothing is placed). */
   readonly blocks: readonly (readonly [number, number, number, number])[];
+  /**
+   * The template's entities as the element holds them (`blockPos`, `pos`, `nbt`), kept for its
+   * item frames (B1085); absent when it has none.
+   */
+  readonly entities?: readonly unknown[];
 }
 
 /** A games ground: its blocks and where the area's corner stands in the world. */
@@ -33,6 +40,11 @@ export interface GamesGround {
   readonly placedAt: BlockPos | null;
   /** True when part of the template lies outside the area (limit M14). */
   readonly cut: boolean;
+  /**
+   * The template's item frames in area coordinates (B1085, ADR 0138 D11): the area hangs them
+   * quietly with the ground, as `place template` does (R35). Frames outside the area are left out.
+   */
+  readonly frames?: readonly RedstoneItemFrame[];
 }
 
 /** Reads a template from element data; `undefined` when it is not one. */
@@ -46,7 +58,10 @@ export function readTemplate(data: unknown): StructureTemplateBlocks | undefined
     return undefined;
   }
   if (!Array.isArray(palette) || !Array.isArray(blocks)) return undefined;
+  const entities =
+    Array.isArray(object.entities) && object.entities.length > 0 ? object.entities : undefined;
   return {
+    ...(entities === undefined ? {} : { entities }),
     size: [size[0], size[1], size[2]] as [number, number, number],
     palette: palette.map((entry) => (typeof entry === 'string' ? entry : GROUND_AIR)),
     blocks: blocks.filter(
@@ -85,6 +100,26 @@ export function placeInto(
   return cut;
 }
 
+/**
+ * A template's item frames placed at `corner` (B1085): `@msm/sim`'s `framesFromTemplate` over its
+ * entities, keeping the frames inside the area.
+ */
+export function templateFrames(
+  template: StructureTemplateBlocks,
+  corner: BlockPos,
+): RedstoneItemFrame[] {
+  if (template.entities === undefined) return [];
+  return framesFromTemplate({ entities: template.entities }, corner).filter(
+    ({ pos }) =>
+      pos.x >= 0 &&
+      pos.y >= 0 &&
+      pos.z >= 0 &&
+      pos.x < GROUND_SIZE.x &&
+      pos.y < GROUND_SIZE.y &&
+      pos.z < GROUND_SIZE.z,
+  );
+}
+
 /** Where a template of `size` goes to be centred in x and z at height `y`. */
 export function centredCorner(size: readonly [number, number, number], y: number): BlockPos {
   return {
@@ -109,7 +144,9 @@ export function structureGround(
   const placedAt = centredCorner(template.size, 0);
   const cut = placeInto(builder, template, placedAt);
   keepInPalette(builder, keep);
+  const frames = templateFrames(template, placedAt);
   return {
+    ...(frames.length === 0 ? {} : { frames }),
     ground: builder.build(),
     corner: {
       x: worldCorner.x - placedAt.x,

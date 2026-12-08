@@ -40,6 +40,7 @@ import {
   type BlockPos,
   type BlockState,
   createRedstoneEngine,
+  framesFromTemplate,
   type MovingPiston,
   PLAYER,
   parseSnbt,
@@ -159,6 +160,7 @@ export class ContraptionRun {
   private dayTime = START_TIME;
   private readonly placing: { pos: BlockPos; state: BlockState }[] = [];
   private readonly placingEntities: { pos: BlockPos; nbt: JsonObject }[] = [];
+  private readonly placingFrames: ReturnType<typeof framesFromTemplate>;
   private placed = false;
   private tookOver = false;
 
@@ -204,6 +206,8 @@ export class ContraptionRun {
         // A block entity that does not read is left out of the run.
       }
     }
+    // The template's item frames (B1085), hung quietly once the build is placed (R35).
+    this.placingFrames = framesFromTemplate(options.data, this.toArea([0, 0, 0]));
     let now = 0;
     if (options.playSteps !== false) {
       for (const step of options.entry.steps) {
@@ -392,6 +396,9 @@ export class ContraptionRun {
       if (state !== null) this.engine.onBlockChanged(pos, state, state);
     }
     this.engine.settle?.(positions);
+    for (const frame of this.placingFrames) {
+      if (this.world.inBounds(frame.pos)) this.engine.hangFrame?.(frame, { quiet: true });
+    }
   }
 
   private act(step: ShowroomStep): void {

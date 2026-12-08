@@ -3,7 +3,9 @@
  * parts the signal engine runs, with or without the client jar, F7), each part's state in plain
  * words for the readout and the side panel ("Repeater, set to 2, waits 4 game ticks, locked"),
  * and the "Only in Minecraft" lines of the B900 spike's "say it" parts, said once when such a part
- * first stands in the area.
+ * first stands in the area. Redstone part 2 (B1085) adds obsidian and honey to the group, the
+ * words for a part powered from the block above it and for a piston's push, and trims the "Only
+ * in Minecraft" lines to what the engine still does not run.
  *
  * Which blocks are parts and which family each is come from the target's `TargetFacts.redstone`
  * (the golden rule: version facts only in `packages/targets`); this file holds only the order
@@ -48,6 +50,8 @@ export const REDSTONE_PICKER_ORDER: readonly string[] = [
   'piston',
   'sticky_piston',
   'slime_block',
+  'honey_block',
+  'obsidian',
   'redstone_lamp',
   'copper_bulb',
   'iron_door',
@@ -69,6 +73,13 @@ export const REDSTONE_PICKER_ORDER: readonly string[] = [
   'tnt',
   'bell',
 ];
+
+/**
+ * Blocks the picker offers beside the parts though no part family names them: what the
+ * showroom's contraptions are built of (B1085: obsidian, the wall a flying machine stops at). They
+ * are offered whenever the target has redstone facts.
+ */
+export const REDSTONE_PICKER_BLOCKS: ReadonlySet<string> = new Set(['obsidian']);
 
 /** Names that are not the id in words (the game's own item names). */
 const NAMES: Readonly<Record<string, string>> = {
@@ -121,12 +132,17 @@ export function partName(id: string): string {
     .join(' ');
 }
 
+const familiesByFacts = new WeakMap<RedstoneFacts, ReadonlyMap<string, RedstonePartFamily>>();
+
 /** The family of every block the facts list, by full id. */
 export function familiesOf(
   facts: RedstoneFacts | undefined,
 ): ReadonlyMap<string, RedstonePartFamily> {
+  if (facts === undefined) return new Map();
+  const known = familiesByFacts.get(facts);
+  if (known !== undefined) return known;
   const out = new Map<string, RedstonePartFamily>();
-  if (facts === undefined) return out;
+  familiesByFacts.set(facts, out);
   for (const [family, part] of Object.entries(facts.parts) as [
     RedstonePartFamily,
     RedstoneFacts['parts'][RedstonePartFamily],
@@ -147,21 +163,40 @@ export function redstoneThing(id: string): TryItThing {
   };
 }
 
+/** Whether the picker offers `path` (an id without `minecraft:`) for these facts. */
+function offered(facts: RedstoneFacts | undefined, path: string): boolean {
+  if (facts === undefined) return false;
+  return REDSTONE_PICKER_BLOCKS.has(path) || familiesOf(facts).has(`minecraft:${path}`);
+}
+
 /** The picker's Redstone group: the parts the target's facts list, in the picker's order. */
 export function redstoneThings(facts: RedstoneFacts | undefined): TryItThing[] {
-  const families = familiesOf(facts);
-  return REDSTONE_PICKER_ORDER.map((path) => `minecraft:${path}`)
-    .filter((id) => families.has(id))
+  return REDSTONE_PICKER_ORDER.filter((path) => offered(facts, path))
+    .map((path) => `minecraft:${path}`)
     .map(redstoneThing);
 }
 
 /** Whether an id is offered in the Redstone group. */
 export function isRedstoneThing(facts: RedstoneFacts | undefined, id: string): boolean {
   if (!id.startsWith('minecraft:')) return false;
-  return REDSTONE_PICKER_ORDER.includes(id.slice('minecraft:'.length)) && familiesOf(facts).has(id);
+  const path = id.slice('minecraft:'.length);
+  return REDSTONE_PICKER_ORDER.includes(path) && offered(facts, path);
 }
 
 // ---- Words -------------------------------------------------------------------------------------
+
+/** What a piston's push would do now (B1085): the blocks it carries, or why it cannot move. */
+export type PushReading =
+  | { readonly carries: number }
+  | { readonly stopped: 'too_many'; readonly limit: number }
+  | { readonly stopped: 'edge' }
+  | {
+      readonly stopped: 'will_not_move';
+      /** The block in the way, in words ("Obsidian", "Oak Sign"). */
+      readonly by?: string;
+      /** True when that block stands on the face the push moves into (a sign, a part). */
+      readonly onFace?: boolean;
+    };
 
 /** What the readout and the side panel need to say a part. */
 export interface PartReading {
@@ -169,6 +204,38 @@ export interface PartReading {
   readonly strength: number;
   /** The strongest signal reaching it. */
   readonly signal: number;
+  /**
+   * True for a piston, dropper or dispenser that gets no signal itself but would from the block
+   * above it (quasi-connectivity, ADR 0138 D7): what it acts on at its next update.
+   */
+  readonly fromAbove?: boolean;
+  /** A retracted piston's push now (B1085). */
+  readonly push?: PushReading;
+}
+
+/** "Powered from the block above it", the readout's words for quasi-connectivity (D7). */
+export const FROM_ABOVE_WORDS = 'powered from the block above it';
+
+/** The words the area's edge stops a push or a flow with (RL14). */
+export const KEEPS_GOING_WORDS = 'Keeps going in Minecraft';
+
+/** A push in words ("carries 7 blocks", "a sign on the face it pushes stops it"). */
+export function pushWords(push: PushReading): string | undefined {
+  if ('carries' in push) {
+    if (push.carries === 0) return undefined;
+    return `carries ${push.carries} block${push.carries === 1 ? '' : 's'}`;
+  }
+  switch (push.stopped) {
+    case 'too_many':
+      return `cannot move: more than ${push.limit} blocks to push`;
+    case 'edge':
+      return `stops at the edge of the area (${KEEPS_GOING_WORDS})`;
+    default:
+      if (push.by === undefined) return 'cannot move: a block in the way will not move';
+      return push.onFace === true
+        ? `cannot move: the ${push.by.toLowerCase()} on the face it pushes stops it`
+        : `cannot move: the ${push.by.toLowerCase()} in the way will not move`;
+  }
 }
 
 const yes = (state: BlockState, property: string): boolean => state.properties[property] === 'true';
@@ -193,7 +260,12 @@ export function partWords(
   const name = partName(state.name);
   const words: string[] = [name];
   const p = state.properties;
-  const signal = reading.signal > 0 ? `gets a signal of ${reading.signal}` : 'gets no signal';
+  const signal =
+    reading.signal > 0
+      ? `gets a signal of ${reading.signal}`
+      : reading.fromAbove === true
+        ? FROM_ABOVE_WORDS
+        : 'gets no signal';
   switch (family) {
     case 'dust':
       words.push(`signal ${reading.strength}`);
@@ -233,7 +305,12 @@ export function partWords(
       else if (state.name !== 'minecraft:piston_head') {
         words.push(yes(state, 'extended') ? 'pushed out' : 'pulled in');
         words.push(signal);
+        const push = reading.push === undefined ? undefined : pushWords(reading.push);
+        if (push !== undefined && !yes(state, 'extended')) words.push(push);
       }
+      break;
+    case 'sticky':
+      words.push('takes the blocks touching it along when a piston moves it');
       break;
     case 'lamp':
     case 'copper_bulb':
@@ -284,22 +361,24 @@ export function partWords(
 // ---- Only in Minecraft --------------------------------------------------------------------------
 
 /**
- * The spike's "say it" parts (B900): what each does only in Minecraft, said once when a part of
- * the family first stands in the area. Where the engine says the same thing when the part acts,
- * the words are the engine's own, so What happened shows it once.
+ * What each part family does only in Minecraft, said once when a part of the family first stands
+ * in the area by the player's hand. Since redstone part 2 (ADR 0138 D13, D14; B1084) items,
+ * arrows, minecarts, lit TNT, lightning and vibrations run here, so only what the engine still
+ * says is left: the lines follow its own (`PART_COVERAGE`), in plain words.
  */
 export const ONLY_IN_MINECRAFT_LINES: Readonly<Partial<Record<RedstonePartFamily, string>>> = {
   plate:
-    'items and arrows lying on a pressure plate press it only in Minecraft (they are things, not blocks)',
+    "things thrown sideways or pushed onto a pressure plate, and a mob's drops, press it only in Minecraft (items, arrows and bodies falling onto it press it here)",
   button:
-    'an arrow holding a wooden button down happens only in Minecraft (it is a thing, not a block)',
-  target: 'a target block hit by an arrow or a thrown thing gives its signal only in Minecraft',
-  lightning_rod: 'lightning striking a lightning rod happens only in Minecraft',
-  rail: 'a minecart on a detector rail happens only in Minecraft',
+    'an arrow flying sideways into a button happens only in Minecraft (an arrow falling into a wooden button holds it down here)',
+  target:
+    'arrows flying sideways and thrown things hitting a target block happen only in Minecraft',
+  lightning_rod:
+    'lightning from a storm happens only in Minecraft (a bolt summoned over a lightning rod powers it here)',
+  rail: 'a minecart rolling along its rails happens only in Minecraft (one standing on a detector rail powers it here)',
   crafter: "a crafter's crafting happens only in Minecraft",
   bell: 'a bell rung by a signal is heard only in Minecraft; the preview says it rings',
-  tnt: 'lit TNT and its explosion happen only in Minecraft',
-  sculk_sensor: 'a sculk sensor hearing a vibration happens only in Minecraft',
-  torch:
-    'a burnt-out redstone torch smoking and the exact time it stays dark are only in Minecraft (the preview keeps it dark until something next to it changes)',
+  tnt: 'the blocks lit TNT breaks and the things it throws happen only in Minecraft (it is lit and explodes here)',
+  sculk_sensor:
+    'vibrations of players, mobs and things happen only in Minecraft (blocks placed, broken and used are heard here)',
 };

@@ -197,6 +197,9 @@ export function lookOf(
     bell: 0xe8c84a,
     slime_block: 0x7cc86a,
     honey_block: 0xf0a830,
+    // B1085: the wall a flying machine stops at, lighter than the game's so it reads on the dark
+    // background.
+    obsidian: 0x3a2a5a,
   };
   const known = table[id];
   const colour = known === undefined ? hashColour(id) : hex(known);

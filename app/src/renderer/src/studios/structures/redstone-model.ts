@@ -15,6 +15,11 @@
  * - {@link whatPowersWhat} finds what each source reaches by running the build twice, with the
  *   source and without it, and comparing the parts that act (lamps, doors, pistons...).
  *
+ * - Since redstone part 2 (B1085): a part's missing properties take `@msm/sim`'s own defaults
+ *   (`partProperties`), the template's item frames hang in the run, {@link whatPowersWhat} names
+ *   a part powered from the block above it, {@link stickyCarries} lists what a slime or honey
+ *   block carries, and {@link saidLine} says the area's edge as "Keeps going in Minecraft".
+ *
  * Every number and block state property comes from the target's facts; nothing here is a
  * redstone constant. This module imports `@msm/sim`, so only lazy chunks import it (the section
  * and the run view), never the Studio's first-paint code.
@@ -31,12 +36,16 @@ import {
   type BlockPos,
   type BlockState,
   createRedstoneEngine,
+  framesFromTemplate,
   PART_COVERAGE,
   PLAYER,
   parseSnbt,
+  partProperties,
   type RedstoneEngine,
   type RedstoneEntity,
+  RedstoneFactsIndex,
   type RedstoneProjectBlocks,
+  resolveStructure,
   SimWorld,
 } from '@msm/sim';
 import { formatBlockState, type ParsedBlockState, parseBlockState } from '../../preview/structure';
@@ -348,9 +357,31 @@ export function settingsOf(part: RedstonePart, facts: RedstoneFacts): PartSettin
   return out;
 }
 
-/** A sentence on what a part does, for its row ("Waits, then passes the signal on"). */
-export function partSentence(part: RedstonePart): string {
+/** What a part powered from above also does (quasi-connectivity, ADR 0138 D7). */
+export const FROM_ABOVE_SENTENCE =
+  'It is also powered from the block above it, once a block next to it changes.';
+
+/**
+ * A sentence on what a part does, for its row ("Waits, then passes the signal on"); with the
+ * facts, a piston, dropper or dispenser also says it is powered from the block above it (D7).
+ */
+export function partSentence(part: RedstonePart, facts?: RedstoneFacts): string {
+  const own = familySentence(part);
+  return facts !== undefined && quasiFamilies(facts).includes(part.family)
+    ? `${own} ${FROM_ABOVE_SENTENCE}`
+    : own;
+}
+
+/** The families powered from the block above them on this target (as `RedstoneFactsIndex` reads). */
+export function quasiFamilies(facts: RedstoneFacts): readonly RedstonePartFamily[] {
+  const quasi = facts.quasiConnectivity;
+  return quasi.pistonsPoweredFromAbove ? (quasi.parts ?? []) : [];
+}
+
+function familySentence(part: RedstonePart): string {
   switch (part.family) {
+    case 'sticky':
+      return 'Takes the blocks touching it along when a piston moves it.';
     case 'dust':
       return 'Carries a signal, one weaker with each block.';
     case 'torch':
@@ -464,6 +495,20 @@ export function onlyInMinecraftLines(parts: readonly RedstonePart[]): string[] {
   return out;
 }
 
+/** The heading of a line about the area's edge (RL14): what reaches it keeps going in the game. */
+export const KEEPS_GOING = 'Keeps going in Minecraft';
+
+/**
+ * One of the engine's "only in Minecraft" notes as the run shows it: a note about the area's edge
+ * (a push or a flow that reaches it, RL14) reads "Keeps going in Minecraft: …", any other
+ * "Only in Minecraft: …"; the references in brackets go.
+ */
+export function saidLine(what: string): string {
+  const text = withoutRefs(what);
+  const heading = /edge of the area/i.test(text) ? KEEPS_GOING : 'Only in Minecraft';
+  return `${heading}: ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
+}
+
 /**
  * F2's sentence when the build works differently by place in Minecraft (the spike's R22: the
  * daylight detector follows the game's clock; which string of a tripwire shows its signal
@@ -482,43 +527,6 @@ export function placeSentence(parts: readonly RedstonePart[]): string | undefine
 // -----------------------------------------------------------------------------------------------
 // The run.
 
-/** The game's default of a property where a template names none (as `@msm/sim`'s `defaults.ts`). */
-const BLOCK_PROPERTIES: Readonly<Record<string, readonly string[]>> = {
-  redstone_torch: ['lit'],
-  redstone_wall_torch: ['facing', 'lit'],
-  piston: ['extended', 'facing'],
-  sticky_piston: ['extended', 'facing'],
-  piston_head: ['facing', 'short', 'type'],
-  moving_piston: ['facing', 'type'],
-  light_weighted_pressure_plate: ['power'],
-  heavy_weighted_pressure_plate: ['power'],
-  tripwire_hook: ['attached', 'facing', 'powered'],
-  tripwire: ['attached', 'disarmed', 'east', 'north', 'powered', 'south', 'west'],
-  sculk_sensor: ['power', 'sculk_sensor_phase'],
-};
-
-function gameDefault(
-  family: RedstonePartFamily,
-  id: string,
-  property: string,
-  values: readonly string[],
-): string {
-  if (property === 'lit' && family === 'torch') return 'true';
-  if (property === 'enabled') return 'true';
-  if (family === 'dust' && values.includes('none')) return 'none';
-  if (property === 'face') return 'wall';
-  if (property === 'half') return values.includes('lower') ? 'lower' : 'bottom';
-  if (property === 'facing') {
-    if (family === 'observer') return 'south';
-    if (family === 'hopper') return 'down';
-    if (family === 'lightning_rod') return 'up';
-  }
-  if (property === 'type' && id === 'piston_head') return 'normal';
-  if (property === 'orientation') return 'north_up';
-  if (values.includes('false') && values.includes('true')) return 'false';
-  return values[0] as string;
-}
-
 /**
  * A part's state with the properties the template leaves out set to the game's defaults (a
  * structure saved by the game names every property; one written by hand may not).
@@ -528,13 +536,12 @@ export function completeState(
   family: RedstonePartFamily | undefined,
   facts: RedstoneFacts,
 ): BlockState {
-  if (family === undefined) return { name: state.name, properties: { ...state.properties } };
-  const bare = state.name.slice(state.name.indexOf(':') + 1);
-  const own = BLOCK_PROPERTIES[bare];
+  // The defaults are `@msm/sim`'s own (`partProperties`, B1085), the ones Try it places with.
+  const known = family === undefined ? undefined : partProperties(facts, state.name);
+  if (known === undefined) return { name: state.name, properties: { ...state.properties } };
   const properties: Record<string, string> = {};
-  for (const [name, values] of Object.entries(facts.parts[family].properties)) {
-    if (own !== undefined && !own.includes(name)) continue;
-    properties[name] = state.properties[name] ?? gameDefault(family, bare, name, values);
+  for (const [name, value] of Object.entries(known.defaults)) {
+    properties[name] = state.properties[name] ?? value;
   }
   for (const [name, value] of Object.entries(state.properties)) properties[name] ??= value;
   return { name: state.name, properties };
@@ -667,6 +674,11 @@ export class RedstoneRun {
       project,
     });
     this.engine.settle?.(placed);
+    // The template's item frames hang as `place template` hangs them: quietly, read by a
+    // comparator only once a neighbour update reaches it (R35, B1080).
+    for (const frame of framesFromTemplate(options.data, this.offset)) {
+      if (this.world.inBounds(frame.pos)) this.engine.hangFrame?.(frame, { quiet: true });
+    }
     for (const [key, kept] of options.keep ?? []) this.restore(key, kept);
   }
 
@@ -810,6 +822,11 @@ const SOURCES: ReadonlySet<RedstonePartFamily> = new Set([
 export interface PowerLink {
   readonly source: RedstonePart;
   readonly reaches: readonly RedstonePart[];
+  /**
+   * The reached parts (by `"x,y,z"`) that the source powers from the block above them
+   * (quasi-connectivity, D7): they got no signal themselves while the block above them did.
+   */
+  readonly fromAbove?: ReadonlySet<string>;
 }
 
 /** How long each run of {@link whatPowersWhat} lasts, in ticks. */
@@ -833,10 +850,22 @@ export function whatPowersWhat(
   const sources = parts.filter((part) => SOURCES.has(part.family)).slice(0, LINK_SOURCES);
   if (actors.length === 0 || sources.length === 0)
     return sources.map((source) => ({ source, reaches: [] }));
-  const record = (run: RedstoneRun): string[] => {
+  const quasi = new Set(quasiFamilies(facts));
+  const record = (run: RedstoneRun, above?: Set<string>): string[] => {
     const out: string[] = [];
     for (let tick = 0; tick < LINK_TICKS; tick++) {
       run.step();
+      if (above !== undefined) {
+        for (const part of actors) {
+          if (!quasi.has(part.family)) continue;
+          const at = run.toArea(part.pos);
+          const up = { x: at.x, y: at.y + 1, z: at.z };
+          if (!run.world.inBounds(up)) continue;
+          if (run.engine.signalAt(at) === 0 && run.engine.signalAt(up) > 0) {
+            above.add(posKey(part.pos));
+          }
+        }
+      }
       out.push(
         actors
           .map((part) => {
@@ -858,19 +887,115 @@ export function whatPowersWhat(
       run = new RedstoneRun(base);
       run.use(source.pos);
     }
-    const seen = record(run);
+    const above = new Set<string>();
+    const seen = record(run, above);
     const reaches = actors.filter((_, i) =>
       seen.some((line, tick) => line.split('|')[i] !== plain[tick]?.split('|')[i]),
     );
-    return { source, reaches };
+    const fromAbove = new Set(
+      reaches.map((part) => posKey(part.pos)).filter((key) => above.has(key)),
+    );
+    return { source, reaches, ...(fromAbove.size > 0 ? { fromAbove } : {}) };
   });
+}
+
+/** One block a slime or honey block carries, in template coordinates. */
+export interface CarriedBlock {
+  readonly pos: Pos;
+  readonly name: string;
+}
+
+/** What a slime or honey block of a building carries when a piston pushes it. */
+export interface StickyCarry {
+  readonly sticky: RedstonePart;
+  /** The piston that pushes it, or `undefined` when no piston of the building moves it. */
+  readonly piston?: RedstonePart;
+  /** The blocks touching it that move with it (itself left out). */
+  readonly carries: readonly CarriedBlock[];
+}
+
+const NEIGHBOURS: readonly Pos[] = [
+  [0, -1, 0],
+  [0, 1, 0],
+  [0, 0, -1],
+  [0, 0, 1],
+  [-1, 0, 0],
+  [1, 0, 0],
+];
+const FACINGS = ['down', 'up', 'north', 'south', 'west', 'east'] as const;
+
+/**
+ * What each slime or honey block of a building carries (ADR 0138 D17): the building is placed as
+ * **Run its redstone** places it, each retracted piston's push is worked out by the engine's own
+ * resolver (`resolveStructure`, the measured sticking rules), and a sticky block in a push lists
+ * the blocks touching it that move with it. A sticky block no piston moves carries nothing yet.
+ */
+export function stickyCarries(data: unknown, facts: RedstoneFacts): StickyCarry[] {
+  const parts = redstonePartsOf(data, facts);
+  const stickies = parts.filter((part) => part.family === 'sticky');
+  if (stickies.length === 0 || !fitsTheArea(templateBlocksOf(data).size)) {
+    return stickies.map((sticky) => ({ sticky, carries: [] }));
+  }
+  const run = new RedstoneRun({ facts, data });
+  const index = new RedstoneFactsIndex(facts);
+  const world = {
+    facts: index,
+    get: (at: BlockPos) => (run.world.inBounds(at) ? run.world.get(at) : null),
+    inBounds: (at: BlockPos) => run.world.inBounds(at),
+  };
+  const found = new Map<string, StickyCarry>();
+  for (const piston of parts) {
+    if (piston.family !== 'piston') continue;
+    const state = run.stateAt(piston.pos);
+    if (state === null || state.properties.extended === 'true') continue;
+    const facing = FACINGS.indexOf(state.properties.facing as (typeof FACINGS)[number]);
+    if (facing < 0) continue;
+    const plan = resolveStructure(
+      world,
+      run.toArea(piston.pos),
+      facing as Parameters<typeof resolveStructure>[2],
+      true,
+    );
+    if (!plan.ok) continue;
+    const moved = new Map(plan.moves.map((one) => [posKey(run.toTemplate(one.from)), one]));
+    for (const sticky of stickies) {
+      const key = posKey(sticky.pos);
+      if (!moved.has(key) || found.has(key)) continue;
+      const carries: CarriedBlock[] = [];
+      for (const d of NEIGHBOURS) {
+        const next: Pos = [sticky.pos[0] + d[0], sticky.pos[1] + d[1], sticky.pos[2] + d[2]];
+        const one = moved.get(posKey(next));
+        if (one !== undefined) carries.push({ pos: next, name: blockWords(one.state.name) });
+      }
+      found.set(key, { sticky, piston, carries });
+    }
+  }
+  return stickies.map((sticky) => found.get(posKey(sticky.pos)) ?? { sticky, carries: [] });
+}
+
+/** "Carries the observer at 1, 2, 0 and the stone at 2, 1, 0 when the piston at 0, 1, 0 pushes it." */
+export function carrySentence(carry: StickyCarry): string {
+  if (carry.piston === undefined) {
+    return 'No piston of this building moves it yet: it carries nothing here.';
+  }
+  const by = `when the ${carry.piston.words} at ${posWords(carry.piston.pos)} pushes it`;
+  if (carry.carries.length === 0) return `Carries nothing else ${by}.`;
+  const names = carry.carries.map((one) => `the ${one.name} at ${posWords(one.pos)}`);
+  const list =
+    names.length === 1
+      ? names[0]
+      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `Carries ${list} ${by}.`;
 }
 
 /** "The lever at 1, 0, 2 reaches the redstone lamp at 4, 0, 2." */
 export function linkSentence(link: PowerLink): string {
   const from = `The ${link.source.words} at ${posWords(link.source.pos)}`;
   if (link.reaches.length === 0) return `${from} reaches nothing that acts on a signal yet.`;
-  const names = link.reaches.map((part) => `the ${part.words} at ${posWords(part.pos)}`);
+  const names = link.reaches.map(
+    (part) =>
+      `the ${part.words} at ${posWords(part.pos)}${link.fromAbove?.has(posKey(part.pos)) === true ? ' (powered from the block above it)' : ''}`,
+  );
   const list =
     names.length === 1
       ? names[0]

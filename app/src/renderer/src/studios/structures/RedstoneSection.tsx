@@ -14,8 +14,13 @@
  * Live view: the structure preview's **Run its redstone** (`preview/RedstoneRunView.tsx`), which
  * follows every edit.
  *
+ * Since redstone part 2 (B1085, ADR 0138 D17) a piston, dropper or dispenser says it is also
+ * powered from the block above it, **What powers what** names a part a source powers from above,
+ * and a slime or honey block lists the blocks it carries when a piston of the building pushes it.
+ *
  * Test ids: `structure-redstone`, `structure-redstone-parts`, `structure-redstone-dust`,
- * `structure-redstone-part-<x>-<y>-<z>` and its pickers `-<property>`, `structure-redstone-links`,
+ * `structure-redstone-part-<x>-<y>-<z>` and its pickers `-<property>` (a slime or honey block's
+ * `-carries`), `structure-redstone-links`,
  * `structure-redstone-said`, `structure-redstone-place`, `structure-redstone-too-big`,
  * `structure-redstone-more` (More options: each part's block state).
  *
@@ -29,6 +34,7 @@ import { inputClass } from '../../forms';
 import { formatBlockState } from '../../preview/structure';
 import type { StudioProps } from '../types';
 import {
+  carrySentence,
   fitsTheArea,
   hasRedstone,
   linkSentence,
@@ -41,6 +47,7 @@ import {
   type RedstonePart,
   redstonePartsOf,
   settingsOf,
+  stickyCarries,
   templateBlocksOf,
   tooBigSentence,
   whatPowersWhat,
@@ -70,6 +77,15 @@ export default function RedstoneSection({ studio }: RedstoneSectionProps) {
   const shown = useMemo(() => hasRedstone(element.data, facts), [element.data, facts]);
   const size = useMemo(() => templateBlocksOf(element.data).size, [element.data]);
   const [links, setLinks] = useState<PowerLink[] | null>(null);
+  // What each slime or honey block carries when a piston of the building pushes it (B1085).
+  const carries = useMemo(() => {
+    const out = new Map<string, string>();
+    if (facts === undefined || !parts.some((part) => part.family === 'sticky')) return out;
+    for (const carry of stickyCarries(element.data, facts)) {
+      out.set(carry.sticky.pos.join(','), carrySentence(carry));
+    }
+    return out;
+  }, [element.data, facts, parts]);
 
   useEffect(() => {
     if (facts === undefined || !shown) return;
@@ -126,6 +142,8 @@ export default function RedstoneSection({ studio }: RedstoneSectionProps) {
           <PartRow
             key={part.pos.join(',')}
             part={part}
+            sentence={partSentence(part, facts)}
+            carries={carries.get(part.pos.join(','))}
             settings={settingsOf(part, facts)}
             onSet={(property, value) => write(part, property, value)}
           />
@@ -182,11 +200,15 @@ export default function RedstoneSection({ studio }: RedstoneSectionProps) {
 
 interface PartRowProps {
   part: RedstonePart;
+  /** What the part does (`partSentence`). */
+  sentence: string;
+  /** What a slime or honey block carries (`carrySentence`). */
+  carries?: string | undefined;
   settings: readonly PartSetting[];
   onSet(property: string, value: string): void;
 }
 
-function PartRow({ part, settings, onSet }: PartRowProps) {
+function PartRow({ part, sentence, carries, settings, onSet }: PartRowProps) {
   const testId = `structure-redstone-part-${part.pos.join('-')}`;
   const words = withArticle(part.words);
   return (
@@ -202,7 +224,12 @@ function PartRow({ part, settings, onSet }: PartRowProps) {
         </span>{' '}
         <span className="text-muted">at {posWords(part.pos)}</span>
       </div>
-      <p className="text-muted">{partSentence(part)}</p>
+      <p className="text-muted">{sentence}</p>
+      {carries !== undefined && (
+        <p className="text-muted" data-testid={`${testId}-carries`}>
+          {carries}
+        </p>
+      )}
       {settings.length > 0 && (
         <div className="flex flex-wrap items-end gap-2">
           {settings.map((setting) => (
