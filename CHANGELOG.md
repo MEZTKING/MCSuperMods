@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.27.
+
+## [1.5.27] - 2026-12-08
+
 A tidier, easier-to-read app.
 
 ### Added
@@ -19,6 +23,9 @@ A tidier, easier-to-read app.
 ### Changed
 
 - **Home's rows show whole cards.** Every row shows as many whole cards as fit the window and never scrolls sideways; **Show all** at the end of the row's heading shows the rest. The Make tiles are picture cards, and every card's sentence fits on two lines.
+- **Card pictures tell things apart.** No two cards on one screen show the same picture any more, and blocks are drawn as small cubes rather than flat squares, on Home, in New project, in the Creator and in the game type picker.
+- **New project, Examples and Add element** open as large windows with rows of whole cards; Examples and Add element name things in words and keep ids and file paths under **More options**.
+- **The Creator** shows each kind of thing to make as a card with a picture, and its questions sit in a wider column beside the preview.
 - **Settings is a list of pages.** Game locations, Vanilla assets, Updates, Looks, Showcase, Pictures, Search, World backups, the AI helper, AI pictures and Plugins are listed down the left; one page shows at a time.
 - **One count of things to fix.** The status bar, **Things to fix** and the **Problems** tab count the same things, errors and warnings, with tips counted apart as **Tips (n)**. With nothing to fix the status bar says **Nothing to fix** and the band at the bottom goes away.
 - **The editor's header.** The buttons read **Hide preview**, **Show preview** and **Ask about this**. While the preview is beside the form there is no second **Preview** tab on the right. The form is at most about 880 pixels wide and the preview takes the rest; a preview with nothing to show stays narrow.
@@ -28,7 +35,7 @@ A tidier, easier-to-read app.
 - **Search** opens as a large window with a picture on every line, and a result for a flow shows that flow's own picture.
 - **Try it's block picker** is a sheet along the left of the scene, and the side panel is wider.
 - **The Modpack Studio** with no modpack offers one large **Make a modpack** button.
-- **Easier to read everywhere.** Text is at least 12 pixels, small buttons are bigger, colours have more contrast, dialogs come in three sizes, and long names wrap instead of being cut.
+- **Easier to read everywhere.** Text is at least 12 pixels, small buttons are bigger, colours have more contrast (in the light look too), dialogs come in three sizes, long names wrap instead of being cut, and the keyboard always shows where it is with a clear outline. With **reduce motion** turned on in your system, nothing slides or moves.
 
 ## [1.5.26] - 2026-12-07
 
