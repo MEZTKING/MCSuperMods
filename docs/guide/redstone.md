@@ -17,7 +17,7 @@ The showroom takes the place of the editor, like the Modpack Studio. You do not 
 
 - choose **Help → Redstone showroom…** on the toolbar;
 - on Home, use **Open the showroom** on the **Redstone showroom** card in the row **Learn**;
-- type "Redstone showroom" in the command palette (Ctrl+Shift+P), or search for "redstone", "piston door", "t flip flop" or the name of any contraption.
+- type "Redstone showroom" in the command palette (Ctrl+Shift+P), or search for "redstone", "piston door", "t flip flop", "flying machine", "push limit", "quasi connectivity" or the name of any contraption.
 
 The close button at the top right goes back to what you had open.
 
@@ -25,7 +25,7 @@ The first time, a **New here?** note says what redstone is. **Got it** hides it.
 
 ### The contraptions
 
-The contraptions are grouped: **Basics**, **Timing**, **Logic**, **Movement**, **Items**, **Sound and light** and **Map makers' parts**. Each card shows a short clip of the contraption working and one sentence on what it does. One clip plays at a time: the one you point at, or the first one on screen. **Pause clips** stops them. If your computer is set to reduce motion, a clip plays only when you press its card. The setting **Play showcase clips** turns the clips off everywhere.
+The 29 contraptions are grouped: **Basics**, **Timing**, **Logic**, **Movement**, **Items**, **Sound and light** and **Map makers' parts**. Each card shows a short clip of the contraption working and one sentence on what it does. One clip plays at a time: the one you point at, or the first one on screen. **Pause clips** stops them. If your computer is set to reduce motion, a clip plays only when you press its card. The setting **Play showcase clips** turns the clips off everywhere.
 
 Each card has two buttons:
 
@@ -43,6 +43,13 @@ The contraption runs by itself first, as if someone pressed its parts. Point at 
 - **Signal strength** shows the strength on each piece of dust.
 - **What happened** lists what each part did, and **Only in Minecraft** lists what the app does not show.
 - **All contraptions** goes back to the cards.
+
+Four of them show how pistons work with slime and power (see [Sticky pistons and slime blocks](#sticky-pistons-and-slime-blocks)):
+
+- **Flying machine** (Movement): two sticky pistons, two slime blocks and two observers push and pull each other along. Play its note block and it flies, carrying the note block, until it meets the obsidian wall.
+- **Slime door** (Movement): a sticky piston pushes slime blocks, and the planks stuck to them close the doorway; pull the lever again and the whole wall comes back.
+- **Twelve and no more** (Movement): one lever powers two pistons; the row of 12 blocks moves, the row of 13 does not.
+- **Powered from above** (Logic): a piston powered only through the space above it stays in until a block next to it changes.
 
 One contraption, the lamp with a daylight detector, carries the words "Works differently by place in Minecraft". In the game, a daylight detector reads the time only once a second, and which tick that is depends on the world's clock, so the lamp can switch a little earlier or later than in the app.
 
@@ -69,19 +76,41 @@ In a contraption's large view, with a mod open:
 
 ## Redstone in Try it
 
-[Try it](try-it.md) has a **Redstone** group in its picker: levers, buttons, pressure plates, dust, torches, repeaters, comparators, observers, pistons, lamps, doors, hoppers, droppers, chests, detectors, tripwire hooks, rails, TNT and the bell, by their names in the game.
+[Try it](try-it.md) has a **Redstone** group in its picker: levers, buttons, pressure plates, dust, torches, repeaters, comparators, observers, pistons, slime and honey blocks, obsidian, lamps, doors, hoppers, droppers, chests, detectors, tripwire hooks, rails, TNT, lightning rods, sculk sensors and the bell, by their names in the game.
 
 Parts go down as they do in the game: a repeater or comparator faces away from you, a piston or observer points the way you look, a lever or button sits on the face you click, a torch on a wall becomes a wall torch, and dust joins up by itself. Dust, plates, rails, torches, repeaters and comparators need a block under them.
 
 The side panel's **Redstone** box:
 
 - **Signal strength** (on at first) shows each piece of dust's number, 15 to 1, and a red mark on each block that gets a signal.
-- Point at a part to read it in words, for example "Redstone Repeater, set to 2, waits 4 game ticks, locked, on".
+- Point at a part to read it in words, for example "Redstone Repeater, set to 2, waits 4 game ticks, locked, on". A piston says what its push would move ("carries 3 blocks") or why it cannot move ("cannot move: more than 12 blocks to push"), and a piston, dropper or dispenser that only the space above it powers says "powered from the block above it".
 - **Step one tick**, beside **Pause** in the time controls, moves time on by one tick while it is paused.
 
 A trapped chest you open by hand opens Try it's own **Trapped Chest** screen and gives its signal while it is open.
 
-Some parts only work fully in Minecraft. The first time you put one down (a pressure plate, a button, a target, a lightning rod, a rail, a crafter, a bell, TNT or a sculk sensor), **What happened** says once what Try it leaves out.
+Some parts only work fully in Minecraft. The first time you put one down (a pressure plate, a button, a target, a lightning rod, a rail, a crafter, a bell, TNT or a sculk sensor), **What happened** says once what Try it leaves out, for example "the blocks lit TNT breaks and the things it throws happen only in Minecraft (it is lit and explodes here)".
+
+## Sticky pistons and slime blocks
+
+In the app, a piston moves blocks as it does in the game:
+
+- **Sticky pistons** pull the block in front of them back when they lose their signal.
+- **Slime and honey blocks** take the blocks touching them along when a piston moves them. Slime and honey do not stick to each other, so a wall of one next to the other can come apart.
+- **The push limit**: a piston pushes at most 12 blocks, the blocks stuck to slime and honey included. With more, it does not move at all ("cannot move: more than 12 blocks to push").
+- **Blocks that will not move**: obsidian, bedrock and other blocks the game will not push stop the push ("cannot move: the obsidian in the way will not move"). A sign, banner or other part on the face the piston pushes stops it too ("cannot move: the oak sign on the face it pushes stops it").
+- **Parts drop off**: a lever, button, torch or dust on a block that moves away drops off, as in the game. Blocks that break when pushed (flowers, torches) break.
+- **Honey and parts**: on Minecraft 26.4-snapshot-7 a lever, button or other part can stand on a honey block and rides along with it. On 26.3 it cannot: Try it says "Lever cannot stand on a honey block in this version of Minecraft: it drops off there."
+- **Power from above** (quasi-connectivity): a piston, dropper or dispenser also counts as powered when the space above it would be powered, for example by a redstone block two blocks above. It acts on that only when a block next to it changes, so a build can wait with a piston "powered from the block above it" until something nearby moves. The showroom's **Powered from above** shows it.
+
+## Water, lava, things and sculk sensors
+
+- **Water and lava flow**, poured in Try it from Minecraft's buckets or standing in a building under **Run its redstone**: water spreads up to 7 blocks and lava 3, at the game's speed, falls, and goes again when its source goes. Two water sources a block apart make a third. Dust, torches, rails and other parts in the way are washed away (or burnt, by lava), with a line in **What happened**. Seas and lakes of a ground stay still, as loaded land does in the game.
+- **Things**: items and arrows fall onto pressure plates and press them, an arrow in a wooden button holds it down and one on a target block gives a signal by how near the middle it lands, a minecart on a detector rail powers it, lit TNT explodes when its fuse runs out, a lightning bolt (the **Lightning** tool, or one summoned) powers a lightning rod, and a killed mob's body presses a plate for a moment. Try it draws them.
+- **Sculk sensors** hear blocks placed and broken, levers, pistons starting, note blocks, doors and trapdoors, with the game's delay for the distance. Wool between them and the sound stops it. A calibrated sensor's input at its back picks what it listens for.
+
+## Where it stops: the edge of the area
+
+Try it's area and **Run its redstone** end at their edges. A push or a flow that would go past the edge stops there, and **What happened** says so as "Keeps going in Minecraft: …", because in the game the world goes on.
 
 ## Run its redstone
 
@@ -91,7 +120,7 @@ A building that holds a redstone part has **Run its redstone** in its preview. P
 - Click a lever, button or plate in the picture to use it, or use **Things you can use** with the keyboard.
 - The signal strength is written over each piece of dust and each comparator.
 - **Show what powers what** draws a line from each source to what it reaches.
-- **What happened** and **Only in Minecraft** show under the picture.
+- **What happened** and **Only in Minecraft** show under the picture, with "Keeps going in Minecraft" for a push or flow that reaches the edge.
 
 After you change the building, the run starts again with your change. Levers you switched and plates you stood on stay as they were where the same block still stands.
 
@@ -107,6 +136,8 @@ In the [Structure Studio](structures.md), a building that holds redstone has the
 - a daylight detector works by day or at night;
 - a note block plays a note from 1 to 25;
 - observers, pistons, droppers, dispensers and hoppers face a way you choose.
+
+A piston, dropper or dispenser also says when the block above it powers it, and a slime or honey block says which of the building's blocks it carries. **What powers what** marks a link through the space above a part "(powered from the block above it)".
 
 Each change is one step that **Undo** takes back. **What powers what** says, in sentences, which part powers which. Under **More options** you can see each part's block state.
 
@@ -136,13 +167,17 @@ The **Map** tab has **Redstone in your map**: how many of your buildings hold a 
 
 The app's redstone follows one fixed order of updates. Minecraft's own order can depend on where a build stands and which way it faces, so a few builds behave a little differently in the game. The showroom leaves out contraptions where that matters, and marks the daylight lamp "Works differently by place in Minecraft".
 
-Other limits you may meet:
+Other limits you may meet (each is said in **What happened** as "Only in Minecraft"):
 
-- Items and arrows (drops, arrows from a dispenser, items on a plate) do not move tick for tick as in the game.
+- The blocks lit TNT breaks and the things it throws, and the items a killed mob drops: these are random in the game.
+- Things thrown or flying sideways (arrows from a dispenser, items pushed onto a plate): only falling things move here.
+- Sculk sensors hear blocks, levers, pistons, note blocks and doors, not players, mobs and things.
+- Where water meets lava, the game makes stone, cobblestone or obsidian; here the two stop a block apart. Lava setting fire to things is only in the game.
+- A note block's instrument comes from the block under it in the game; here it plays its note only.
+- A comparator reading an item frame through a block: the app does not yet read the frames saved in your buildings, so check it in Minecraft.
+- On 26.4-snapshot-7, a rail standing on a honey block drops off as soon as a piston moves it here; in the game it rides along first.
 - A daylight detector updates once a second by the world's clock, so its timing depends on the time of day.
 - Which pieces of tripwire string show as pressed depends on the player's size; the hooks' signal does not.
-- Slime and honey blocks do not stick blocks to pistons yet, so there are no flying machines, and the quasi-connectivity of pistons, droppers and dispensers is not copied.
-- A redstone torch that switches too fast burns out after 8 changes; how long it stays out is not measured.
 - An observer fires once when a build is placed all at once, so a build can start with a pulse nobody pressed for.
 - Sounds, particles and how things look in the game are checked in Minecraft only.
 

@@ -2852,6 +2852,7 @@
       "class": "plain",
       "mode": "easy",
       "expect": "example:redstone_and_gate",
+      "notes": "With fixtures/sample-mod open it is third (B1087, ADR 0138 follow-up): \"and\" is a word the engine drops, so the query is \"gate\", and the mod's maple fence gate and its recipe, named by that word, rank above the contraption. Ranking a contraption's name as a phrase with its stop words is the search engine's work (packages/search), not this list's.",
       "reason": "B911 (ADR 0138, batch 4 redstone; the notes of B901 to B908): the showroom's contraptions, the showroom itself and the guide's redstone page are found by the words people use."
     },
     {
@@ -3511,6 +3512,56 @@
       "mode": "easy",
       "expect": "command:sizeNormal",
       "reason": "B1062 (ADR 0143 D11, UI polish): Settings > Looks > Size of everything and View > Bigger, Smaller and Normal size, the three now also in the command palette."
+    },
+    {
+      "q": "flying machine",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "example:redstone_flying_machine",
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "slime door",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_slime_door",
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "push limit",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "example:redstone_twelve_and_no_more",
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "twelve and no more",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "example:redstone_twelve_and_no_more",
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "quasi connectivity",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "example:redstone_powered_from_above",
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "powered from above",
+      "class": "behaviour",
+      "mode": "easy",
+      "expect": "example:redstone_powered_from_above",
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
+    },
+    {
+      "q": "slime block",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "vanilla:thing:slime_block",
+      "top3": ["example:redstone_slime_door"],
+      "reason": "B1087 (ADR 0138 Part 2, redstone part 2; the notes of B1081 and B1085): the four new contraptions, quasi-connectivity, the push limit and slime blocks are found by the words people use."
     }
   ]
 }

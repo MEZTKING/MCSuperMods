@@ -1194,4 +1194,26 @@ describe('the redstone line (B911, ADR 0138)', () => {
     expect(line).toContain('search_library');
     expect(line).toContain(`"${R.put}"`);
   });
+
+  it('quotes Try it’s words for power from above and the push limit of both targets (B1087)', () => {
+    const R = TRY_IT_PROMPT_REDSTONE;
+    expect(
+      exportedLiteral(
+        readRepoFile('app/src/renderer/src/tryit/redstone/redstone-things.ts'),
+        'FROM_ABOVE_WORDS',
+      ),
+    ).toBe(R.fromAbove);
+    const targets = truthSources().targets;
+    expect(targets.length).toBeGreaterThan(1);
+    for (const target of targets) {
+      expect(target.redstone?.pistons.pushLimit, target.mcVersion).toBe(R.pushLimit);
+    }
+    const text = systemPrompt();
+    const at = text.indexOf('- Redstone runs');
+    const line = text.slice(at, text.indexOf('\n', at));
+    expect(line).toContain(`"${R.fromAbove}"`);
+    expect(line).toContain(`${R.pushLimit}-block push limit`);
+    // Water and lava flow in Try it since B1082: the paragraph no longer says they do not.
+    expect(text).not.toContain('flowing liquids');
+  });
 });

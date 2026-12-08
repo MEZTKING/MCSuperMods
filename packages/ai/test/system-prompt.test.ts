@@ -1010,7 +1010,11 @@ describe('the prompt in topic files (B681)', () => {
   // the Side cut and in Try it, paid for by trims in the same topic.
   // B1062 moved it for the worlds topic's live map: a worldgen element shows live beside its form
   // (or the Preview tab, which shows only while the preview is hidden, ADR 0143 D21).
-  const PINNED = '9fadc2175f14b9a4d5c7e5915093760ac747f200b40c8c3825919c55e368d3be';
+  // B1087 moved it for redstone part 2 in the try-it topic (sticky pistons, the push limit, parts
+  // powered from the block above them, item frames, flowing water and lava, items, minecarts, TNT
+  // and sculk sensors; the Lightning tool powers a lightning rod; flowing liquids no longer "not
+  // there"), paid for by trims in the same topic's Try it paragraph.
+  const PINNED = 'c54b07fc73f4204124b2faacc707bd63cfa90c00c91af7d608357e69f5a4e6ae';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

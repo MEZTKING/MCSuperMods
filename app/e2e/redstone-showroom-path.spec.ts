@@ -3,7 +3,7 @@
  * 6d, B910, after B907 and B911). Try it runs under SwiftShader WebGL.
  *
  * 1. A mod with a small building (a stone floor with a lamp on it) is open. Help > **Redstone
- *    showroom…** shows the showroom over the editor: its seven groups and 25 cards, one clip
+ *    showroom…** shows the showroom over the editor: its seven groups and 29 cards, one clip
  *    playing at a time; a card's picture pressed plays that card's clip (the picture changes as
  *    it runs).
  * 2. **See how it works** on Lever and lamp: the detail runs the contraption; **Switch the lever**
@@ -47,7 +47,7 @@ const LEVER_AND_LAMP = 'redstone_lever_and_lamp';
 const DOORBELL = 'redstone_doorbell';
 /** The showroom's seven groups, in order (`REDSTONE_SHOWROOM_GROUPS`). */
 const GROUP_COUNT = 7;
-const CARD_COUNT = 25;
+const CARD_COUNT = 29;
 
 /** A building of the mod: a 3 by 2 by 3 stone floor with a lamp on it (as B907's unit test). */
 const CASTLE = {
