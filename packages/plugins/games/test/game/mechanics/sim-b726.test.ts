@@ -115,6 +115,10 @@ describe('B726’s mechanics in Try it', () => {
 
   it('generators: an iron generator fills its pile to the cap and stops', async () => {
     const { source, ticks } = await play('beds', BEDS_CORNER);
+    // The map's floor under the generator (it stands beside the bed, at the bed's height): the
+    // test area is empty, and a dropped item falls as in the game (B1084), so without the floor
+    // each one falls away and no pile forms.
+    source.chat('/setblock 43 63 40 minecraft:stone');
     source.chat('/function demo:msm_games/game/beds/start');
     source.chat('/team join demo.red @s');
     ticks(60 * 20);

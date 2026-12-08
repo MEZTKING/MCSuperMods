@@ -270,6 +270,41 @@ describe('redstone in Try it', () => {
     }
   });
 
+  it('piles dropped items on a floor and lets them fall over air (B1084, the B726 generator)', () => {
+    for (const target of targets) {
+      const area = source(target.redstone);
+      area.world.set(at(5, 3, 5), state('minecraft:stone'));
+      area.tick();
+      const items = () =>
+        [...area.functions.state.games.things.values()].filter(
+          (one) => one.type === 'minecraft:item',
+        );
+      const drop = (x: number) =>
+        area.chat(`/summon minecraft:item ${x}.5 4 5.5 {Item:{id:"minecraft:stone",count:1}}`);
+      // On the floor: each drop lies where it was summoned and the next one joins its pile.
+      for (let i = 0; i < 3; i++) {
+        drop(5);
+        ticks(area, 20);
+      }
+      const pile = items().filter((one) => one.pos.x === 5.5);
+      expect(
+        pile.map((one) => [one.pos.y, one.data.Item]),
+        target.id,
+      ).toEqual([[4, { id: 'minecraft:stone', count: 3 }]]);
+      // Over air: each drop falls away before the next, so none piles where it was summoned.
+      for (let i = 0; i < 3; i++) {
+        drop(9);
+        ticks(area, 20);
+      }
+      const fallen = items().filter((one) => one.pos.x === 9.5);
+      expect(fallen.length, target.id).toBe(3);
+      expect(
+        fallen.every((one) => one.pos.y < 3),
+        target.id,
+      ).toBe(true);
+    }
+  });
+
   it('pours a vanilla source from a bucket with its line (B1082 pour)', () => {
     const target = targets[0] as { redstone: RedstoneFacts };
     const area = source(target.redstone);
