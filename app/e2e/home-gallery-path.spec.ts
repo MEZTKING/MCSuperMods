@@ -54,12 +54,46 @@ function setEnv(key: string, value: string): void {
   process.env[key] = value;
 }
 
-/** The window at `width` CSS pixels wide (900 high). */
+/**
+ * The window at `width` CSS pixels wide (900 high), once the page has taken the new size and its
+ * layout has settled: under load the resize, the page column's measure and the rows' render land
+ * over several frames, and a fixed pause read the column at one width and the rows at another.
+ */
 async function sizeWindow(launched: LaunchedApp, width: number): Promise<void> {
-  await launched.app.evaluate(({ BrowserWindow }, w) => {
-    BrowserWindow.getAllWindows()[0]?.setSize(w, 900);
+  const content = await launched.app.evaluate(({ BrowserWindow }, w) => {
+    const one = BrowserWindow.getAllWindows()[0];
+    one?.setSize(w, 900);
+    // CSS pixels: the content's width at the page's zoom (Size of everything).
+    return one === undefined ? w : (one.getContentSize()[0] ?? w) / one.webContents.getZoomFactor();
   }, width);
-  await launched.window.waitForTimeout(400);
+  const window = launched.window;
+  await expect
+    .poll(async () => Math.abs((await window.evaluate<number>('window.innerWidth')) - content), {
+      timeout: 30_000,
+    })
+    .toBeLessThanOrEqual(1);
+  // The layout is settled when Home's column and rows read the same over a quarter second.
+  const layout = () =>
+    window.evaluate<string>(`(() => {
+      const box = document.querySelector('[data-testid="home"] [data-page-cards]');
+      const rows = [...document.querySelectorAll('[data-testid^="gallery-row-"]')]
+        .filter((list) => list.tagName === 'UL')
+        .map((list) => [...list.children].map((card) => Math.round(card.getBoundingClientRect().left)));
+      return JSON.stringify([box?.getAttribute('data-page-cards'), box?.getBoundingClientRect().width, rows]);
+    })()`);
+  let last = await layout();
+  await expect
+    .poll(
+      async () => {
+        await window.waitForTimeout(250);
+        const now = await layout();
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 }
 
 /** The group ids in the chips' order. */

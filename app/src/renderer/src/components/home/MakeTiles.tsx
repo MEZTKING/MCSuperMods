@@ -141,7 +141,9 @@ function TilePicture(props: {
   return (
     <span
       aria-hidden
-      className={`${storePictureClass} flex items-center justify-center`}
+      // No pointer: the icon is swapped for the still while the tiles draw, and a press on a node
+      // swapped out before its release is no click (LookPicture, B1062a).
+      className={`${storePictureClass} pointer-events-none flex items-center justify-center`}
       data-testid={`home-tile-picture-${tile.id}`}
       data-loaded={url === null ? 'false' : 'true'}
     >

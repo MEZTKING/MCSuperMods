@@ -22,8 +22,8 @@ export function StatusToast() {
             if (!open && useUiStore.getState().message === message) setMessage(null);
           }}
           className={
-            // Width-limited and wrapping, so long text never runs past the window edge.
-            'flex w-full max-w-[min(420px,90vw)] items-start gap-2 break-words rounded-md border bg-panel p-3 shadow-lg ' +
+            // Wrapping within the viewport's width, so long text never runs past the window edge.
+            'flex items-start gap-2 break-words rounded-md border bg-panel p-3 shadow-lg ' +
             (message.kind === 'error' ? 'border-error' : 'border-border')
           }
         >
@@ -48,7 +48,8 @@ export function StatusToast() {
           </Toast.Close>
         </Toast.Root>
       )}
-      <Toast.Viewport className="fixed right-0 bottom-8 z-50 m-0 flex w-[min(452px,100vw)] max-w-[100vw] list-none flex-col gap-2 p-4" />
+      {/* Placed by its offsets, not padding: empty, it has no box to take a click from the dock. */}
+      <Toast.Viewport className="fixed right-4 bottom-12 z-50 flex w-full max-w-[min(420px,90vw)] flex-col gap-2" />
     </>
   );
 }

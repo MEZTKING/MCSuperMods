@@ -167,7 +167,7 @@ export function RightDock(props: RightDockProps) {
       {hasAssistant && (
         <Tabs.Content
           value="assistant"
-          className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
+          className="flex min-h-0 flex-1 flex-col overflow-auto data-[state=inactive]:hidden"
         >
           {assistant}
         </Tabs.Content>

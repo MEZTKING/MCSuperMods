@@ -58,8 +58,15 @@ export default function LookPicture(props: LookPictureProps) {
       live = false;
     };
   }, [near, look]);
+  // The picture takes no pointer: the skeleton is swapped for the still while the cards draw,
+  // and a press that lands on a node swapped out before its release is no click in Chromium, so
+  // the card's own box takes the press and a click during the drawing is never lost (B1062a).
   return (
-    <span ref={box} className="block size-full" data-testid={`look-picture-${props.flowId}`}>
+    <span
+      ref={box}
+      className="pointer-events-none block size-full"
+      data-testid={`look-picture-${props.flowId}`}
+    >
       {url === null ? (
         look !== undefined && (
           <span

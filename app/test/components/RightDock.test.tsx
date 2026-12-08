@@ -32,6 +32,9 @@ describe('RightDock', () => {
       />,
     );
     expect(screen.getByTestId('assistant-content')).toBeTruthy();
+    // Content taller than a short dock (the AI key card) scrolls; it never runs under the status
+    // bar, where its last button could not be reached (B1062a).
+    expect(screen.getByRole('tabpanel').className).toContain('overflow-auto');
   });
 
   it('has no AI helper tab without the assistant and falls back to Problems', () => {

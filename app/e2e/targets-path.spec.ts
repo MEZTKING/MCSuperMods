@@ -90,7 +90,7 @@ test('targets: Custom ore wizard on the default target, upgrade to the snapshot,
   await toolbarMenu(window, 'toolbar-new-from-starter');
   const dialog = window.getByTestId('new-project-dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByTestId('starter-custom_ore-wizard')).toHaveText('Wizard');
+  await expect(dialog.getByTestId('starter-custom_ore-wizard')).toHaveText('Asks a few questions');
   await dialog.getByTestId('starter-picker').getByTestId('starter-custom_ore').check();
   await expect(dialog.getByTestId('wizard-progress')).toHaveText('Step 1 of 5');
   await dialog.getByTestId('wizard-next').click();
