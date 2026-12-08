@@ -3,20 +3,23 @@
  * `triggered` and fire `timing.dropperDispenser` ticks later: a dropper puts one item into the
  * container it faces; a dispenser shoots an arrow. The game picks a random filled slot; the
  * preview takes the first. Items thrown out and the arrow's flight are things (RL1), said; every
- * other dispenser behaviour is said.
+ * other dispenser behaviour is said. Where `quasiConnectivity.parts` names the family, power from
+ * the block above counts too, on a neighbour update (ADR 0138 D7; not measured yet, R26).
  *
  * @packageDocumentation
  */
 
 import { fillSignal, insertOne, itemsAt, slotsAt, takeOne } from './hopper.js';
 import { dirOf, on, type Part, step } from './part.js';
+import { forgetQuasi, quasiPower } from './quasi.js';
 
 function makePart(family: 'dropper' | 'dispenser'): Part {
   return {
     family,
     update(ctx, pos, state) {
-      const powered = ctx.bestSignal(pos) > 0;
       const triggered = on(state, 'triggered');
+      // Power from above counts where the facts name the family (ADR 0138 D7, `quasi.ts`).
+      const { powered } = quasiPower(ctx, pos, family, ctx.bestSignal(pos) > 0, triggered);
       if (powered && !triggered) {
         ctx.schedule(pos, ctx.facts.facts.timing.dropperDispenser, 0);
         ctx.set(pos, ctx.with(state, { triggered: 'true' }));
@@ -65,6 +68,9 @@ function makePart(family: 'dropper' | 'dispenser'): Part {
     analog(ctx, pos, state) {
       const slots = slotsAt(ctx, state);
       return slots === undefined ? undefined : fillSignal(ctx, pos, slots);
+    },
+    removed(ctx, pos) {
+      forgetQuasi(ctx, pos);
     },
   };
 }

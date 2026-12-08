@@ -7,8 +7,9 @@
  * of every tick, blocks only (RL1) and not the order inside a tick (RL5). A case that lists
  * `compareOnly` (the tripwire trap's hooks and dispenser, RL4) is compared at those blocks only.
  *
- * The cases the engine does not play the same are named in {@link NOT_MATCHED} with the cause;
- * any other difference fails, and so does a named case that starts to match (so the list stays
+ * The cases the engine does not play the same are named with the cause in
+ * `redstone/not-matched/`, one file a subject (shared with `spike-traces.test.ts`); any other
+ * difference fails, and so does a named case that starts to match (so the list stays
  * true). The counts are printed for the batch's report.
  */
 
@@ -17,6 +18,7 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { builtInTargets, REPO_ROOT } from './lower-fixture.js';
 import { type PlayResult, playCase, type SpikeCase, type SpikeStep } from './redstone/harness.js';
+import { NOT_MATCHED, NOT_MATCHED_ON } from './redstone/not-matched/index.js';
 
 type Pos3 = readonly [number, number, number];
 
@@ -43,34 +45,8 @@ function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(`${FIXTURE}${path}`, 'utf8')) as T;
 }
 
-/**
- * The cases the engine does not play the same as the game, with the cause (the RL lines of ADR
- * 0138 and `packages/sim/CLAUDE.md`), the same on both targets unless {@link NOT_MATCHED_ON}
- * says otherwise.
- */
-const NOT_MATCHED: Readonly<Record<string, string>> = {
-  order_bud: 'a piston powered from the block above its top (quasi-connectivity, B913)',
-  piston_qc: 'quasi-connectivity (B913)',
-  piston_sticking: 'slime and honey blocks pulling their neighbours (B913)',
-  piston_sticking_air: 'slime and honey blocks pulling their neighbours (B913)',
-  conductors_lever:
-    'a lever on the side of a piston drops when the piston moves; the preview keeps it',
-  comparator_reads: 'a sculk sensor hears the comparators switch (vibrations are things, RL1)',
-  item_frame_reading:
-    'an item frame is a thing (RL1): the preview has no frame for a comparator to read through the stone',
-  piston_movers: 'a sculk sensor hears the piston move (RL1)',
-  buttons: 'an arrow holding a wooden button down is a thing (RL1)',
-  plates_pig: "a killed pig's body and its drop stay on the plate for a while (RL1)",
-  plates_item: 'thrown items fall onto the plate (RL1)',
-  plates_arrow: 'arrows are things (RL1)',
-  sources: 'arrows, lightning and vibrations are things or weather (RL1, RL2)',
-  tnt: 'lit TNT and its explosion (RL1)',
-  others: 'a minecart on a detector rail (RL1)',
-  fluid_tick_phase: 'flowing water is not played (fluids are not in the engine)',
-};
-
-/** Cases that differ on one target only, by target id. */
-const NOT_MATCHED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
+/** The game's floor round a case: grass under its box and one block round it (`prepare()`). */
+const CLEARED = { floor: 'cleared' } as const;
 
 /** A fixture case with the game's recorded trace for one target, in the harness's shape. */
 function asSpikeCase(one: FixtureCase, key: string, recorded: Recorded): SpikeCase {
@@ -94,9 +70,9 @@ function asSpikeCase(one: FixtureCase, key: string, recorded: Recorded): SpikeCa
  */
 function play(one: FixtureCase, key: string, recorded: Recorded, facts: RedstoneFacts): PlayResult {
   const spike = asSpikeCase(one, key, recorded);
-  if (one.compareOnly === undefined) return playCase(spike, key, facts);
+  if (one.compareOnly === undefined) return playCase(spike, key, facts, CLEARED);
   const only = new Set(one.compareOnly.map((pos) => pos.join(',')));
-  const own = JSON.parse(playCase(spike, key, facts).trace) as Record<
+  const own = JSON.parse(playCase(spike, key, facts, CLEARED).trace) as Record<
     string,
     Record<string, string>
   >;
@@ -114,7 +90,7 @@ function play(one: FixtureCase, key: string, recorded: Recorded, facts: Redstone
     if (Number(tick) === (one.settle === 0 ? 0 : -20)) Object.assign(merged, recorded.trace[tick]);
     trace[tick] = merged;
   }
-  return playCase(asSpikeCase(one, key, { end: recorded.end, trace }), key, facts);
+  return playCase(asSpikeCase(one, key, { end: recorded.end, trace }), key, facts, CLEARED);
 }
 
 describe('the redstone parity fixture through the signal engine (B909)', () => {
@@ -171,6 +147,13 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
     console.log(
       `redstone parity: ${matched} of ${played} recorded runs match tick for tick (${cases.length} cases on ${targets.length} targets; ${namedOff} named with their cause)`,
     );
+    const names = new Set(cases.map((one) => one.name));
+    for (const name of [
+      ...Object.keys(NOT_MATCHED),
+      ...Object.values(NOT_MATCHED_ON).flatMap((one) => Object.keys(one)),
+    ]) {
+      if (!names.has(name)) report.push(`${name} is named but is no case of the fixture`);
+    }
     expect(report).toEqual([]);
     expect(matched).toBe(played - namedOff);
   });

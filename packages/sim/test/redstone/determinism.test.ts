@@ -8,7 +8,7 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { builtInTargets } from '../lower-fixture.js';
 import { loadSpikeCases, playCase, turnCase } from './harness.js';
-import { NOT_MATCHED } from './not-matched.js';
+import { NOT_MATCHED } from './not-matched/index.js';
 
 describe('redstone engine determinism', () => {
   let target: Target;

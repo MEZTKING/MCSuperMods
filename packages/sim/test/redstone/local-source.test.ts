@@ -7,8 +7,8 @@
  */
 
 import type { Json, RedstoneFacts, Target } from '@msm/plugin-api';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { LocalWorldSource } from '../../src/index.js';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { LocalWorldSource, RedstoneFlow, RedstoneThings, Vibrations } from '../../src/index.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { FAKE_TARGET } from '../blocks/helpers.js';
 import { EV, evFiles } from '../events/helpers.js';
@@ -207,6 +207,25 @@ describe('redstone in Try it', () => {
       expect(area.redstone.trace()).toEqual([]);
       ticks(area, 5);
       expect([...area.world.blocks()]).toEqual([]);
+    }
+  });
+
+  it('reaches the stubs of the later engine work in the fluid tick and entities phases (B1079)', () => {
+    const target = targets[0] as { redstone: RedstoneFacts };
+    const area = source(target.redstone);
+    const flow = vi.spyOn(RedstoneFlow.prototype, 'tick');
+    const things = vi.spyOn(RedstoneThings.prototype, 'tick');
+    const heard = vi.spyOn(Vibrations.prototype, 'heard');
+    try {
+      leverLine(area);
+      ticks(area, 3);
+      expect(flow).toHaveBeenCalledTimes(3);
+      expect(things).toHaveBeenCalledTimes(3);
+      area.act({ type: 'use', pos: at(2, 0, 4), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
+      area.tick();
+      expect(heard).toHaveBeenCalled();
+    } finally {
+      vi.restoreAllMocks();
     }
   });
 });

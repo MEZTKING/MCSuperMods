@@ -122,6 +122,18 @@ export interface PartContext {
   notify(pos: BlockPos): void;
   /** What the piston part needs of the engine. */
   readonly piston: PistonHost;
+  /**
+   * Whether the part at `pos` is looking at its power because a block next to it changed (or it
+   * changed itself, or, for a piston, a block next to its head): the game's neighbour update, which
+   * a quasi-connected part needs before it acts on power from above (ADR 0138 D7). False when
+   * only a change two blocks away woke it.
+   */
+  neighbourUpdated(pos: BlockPos): boolean;
+  /**
+   * What a comparator reads from an item frame hanging in the empty cell `pos`, read from the side
+   * `towards` (ADR 0138 D11), or `undefined` when there is none (`frames.ts`).
+   */
+  frameReading(pos: BlockPos, towards: Dir | undefined): number | undefined;
 }
 
 /** What the piston part needs of the engine beyond the context. */
@@ -132,6 +144,11 @@ export interface PistonHost {
   moveOf(piston: BlockPos): PistonMove | undefined;
   /** Ends a move at once (its blocks land where they were going). */
   finish(piston: BlockPos): void;
+  /**
+   * A part that drops off a moved block `ticks` after the move starts (`attached`, ADR 0138 D10):
+   * it becomes air then, unless something else stands there by then.
+   */
+  dropLater(pos: BlockPos, state: BlockState, ticks: number): void;
 }
 
 /** One piston move (see `MovingPiston`). */

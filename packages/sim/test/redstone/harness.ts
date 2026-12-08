@@ -4,7 +4,10 @@
  * changes inside a tick is not compared).
  *
  * The case's area stands on the spike's floor: its `y = -1` layer is grass (a conductor) over the
- * drawn floor. The build is placed in its first tick from the states the game's trace shows for
+ * drawn floor, everywhere (the spike's flat world) or, for B909's parity fixture, only under the
+ * case's box and one block round it, as `RedstoneParityTest` clears it (`Placement.floor`; a
+ * slime block pulling the grass under it pulls a line that ends there, `piston_sticking`). Only
+ * the case's box is compared (the game's trace covers nothing else). The build is placed in its first tick from the states the game's trace shows for
  * that tick (so dust shapes and properties the case leaves out are the game's), its setup
  * commands fill containers, then each step runs at the start of its tick, as the spike's tracer
  * ran it.
@@ -102,6 +105,11 @@ export interface Placement {
   readonly phase?: number;
   /** Compare only these blocks (`x,y,z` in case coordinates; RL4's random arrow landing). */
   readonly compareOnly?: readonly string[];
+  /**
+   * The grass floor: `flat` everywhere (the B900 spike's flat world, the default) or `cleared`
+   * under the box and one block round it only, air beyond (B909's `RedstoneParityTest`).
+   */
+  readonly floor?: 'flat' | 'cleared';
 }
 
 const STACK_16 = new Set([
@@ -254,9 +262,31 @@ export function playCase(
   });
   const keyOf = (p: BlockPos): string => `${p.x + origin.x},${p.y + origin.y},${p.z + origin.z}`;
   const grass: BlockState = { name: 'minecraft:grass_block', properties: { snowy: 'false' } };
+  const cleared = placement.floor === 'cleared';
   for (let x = 0; x < world.sizeX; x++) {
-    for (let z = 0; z < world.sizeZ; z++) world.set({ x, y: shift.y, z }, grass);
+    for (let z = 0; z < world.sizeZ; z++) {
+      const cx = x + origin.x;
+      const cz = z + origin.z;
+      const under =
+        !cleared ||
+        (cx >= spike.lo[0] - 1 &&
+          cx <= spike.hi[0] + 1 &&
+          cz >= spike.lo[2] - 1 &&
+          cz <= spike.hi[2] + 1);
+      if (under) world.set({ x, y: shift.y, z }, grass);
+    }
   }
+  const inBox = (key: string): boolean => {
+    const [x, y, z] = key.split(',').map(Number) as [number, number, number];
+    return (
+      x >= spike.lo[0] &&
+      x <= spike.hi[0] &&
+      y >= spike.lo[1] &&
+      y <= spike.hi[1] &&
+      z >= spike.lo[2] &&
+      z <= spike.hi[2]
+    );
+  };
   const entities: RedstoneEntity[] = [];
   const mobs: { type: string; entity: RedstoneEntity }[] = [];
   let player: RedstoneEntity | undefined;
@@ -503,6 +533,7 @@ export function playCase(
     if (mismatches.length > 0) continue;
     for (const key of touched) {
       if (compareOnly !== undefined && !compareOnly.has(key)) continue;
+      if (!inBox(key)) continue;
       const [x, y, z] = key.split(',').map(Number) as [number, number, number];
       const pos = toArea([x, y, z]);
       const engineState = world.inBounds(pos) ? traceState(world.get(pos)) : '(outside)';

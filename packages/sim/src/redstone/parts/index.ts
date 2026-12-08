@@ -105,7 +105,7 @@ export const PART_COVERAGE: Readonly<Record<RedstonePartFamily, PartCoverage>> =
   piston: {
     runs: ['extended', 'facing', 'type', 'short'],
     kept: [],
-    said: 'quasi-connectivity and slime and honey pulling their neighbours (B913)',
+    said: 'blocks moved past the edge of the area, which may keep going (RL14), and things a piston pushes (RL15)',
   },
   lever: { runs: ['face', 'facing', 'powered'], kept: [] },
   button: {
@@ -155,7 +155,11 @@ export const PART_COVERAGE: Readonly<Record<RedstonePartFamily, PartCoverage>> =
     kept: ['conditional', 'facing'],
     said: 'run by the command block engine',
   },
-  sticky: { runs: [], kept: [], said: 'slime and honey pulling their neighbours (B913)' },
+  sticky: {
+    runs: [],
+    kept: [],
+    said: 'players and mobs a moving slime or honey block carries (RL15)',
+  },
   jukebox: { runs: [], kept: ['has_record', 'playlist_mode'] },
   shelf: {
     runs: ['powered'],

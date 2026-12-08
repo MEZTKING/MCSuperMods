@@ -2,7 +2,9 @@
  * What the redstone engine costs (plan brief B902's bars): a showroom contraption (the spike's
  * showroom builds, group R21) at most 0.2 ms a tick at the median; a stress build of 48 by 48
  * dust switched every 10 ticks at most 2 ms a tick at the median, and its switching ticks at
- * most 1 ms at the median. The figures are printed for the report. Each is measured after a
+ * most 1 ms at the median; a sticky piston pushing and pulling back a structure of 12 blocks
+ * through slime (ADR 0138 D18, plan brief B1079) at most 0.5 ms for the tick of each move at the
+ * median. The figures are printed for the report. Each is measured after a
  * warm-up run, and the bars read the best median of three runs, so a shared runner's load does
  * not count as the engine's cost.
  */
@@ -11,7 +13,7 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PLAYER } from '../../src/events/actions.js';
 import { createRedstoneEngine } from '../../src/redstone/index.js';
-import type { BlockState } from '../../src/types.js';
+import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
 import { builtInTargets } from '../lower-fixture.js';
 import { loadSpikeCases, playCase } from './harness.js';
@@ -76,6 +78,67 @@ describe('redstone engine cost', () => {
     }
     console.log(`showroom medians (ms a tick): worst ${worst.toFixed(4)}\n${medians.join('\n')}`);
     expect(worst).toBeLessThanOrEqual(0.2);
+  });
+
+  it('pushes and pulls back a 12-block slime structure within 0.5 ms a move at the median', () => {
+    const limit = facts.pistons.pushLimit;
+    const run = () => {
+      const world = new SimWorld(32, 8, 8);
+      const engine = createRedstoneEngine({ facts, world });
+      const put = (pos: BlockPos, state: BlockState | null): void => {
+        const before = world.get(pos);
+        world.set(pos, state);
+        engine.onBlockChanged(pos, before ?? undefined, state ?? undefined);
+      };
+      const block = (name: string): BlockState => ({ name: `minecraft:${name}`, properties: {} });
+      put(
+        { x: 2, y: 2, z: 3 },
+        { name: 'minecraft:sticky_piston', properties: { extended: 'false', facing: 'east' } },
+      );
+      // A slime block carrying a stone on each side and above, and a line in front: 12 in all.
+      put({ x: 3, y: 2, z: 3 }, block('slime_block'));
+      put({ x: 3, y: 3, z: 3 }, block('stone'));
+      put({ x: 3, y: 2, z: 2 }, block('stone'));
+      put({ x: 3, y: 2, z: 4 }, block('stone'));
+      for (let x = 4; x < 4 + limit - 4; x++) put({ x, y: 2, z: 3 }, block('stone'));
+      const moves: number[] = [];
+      let pushed = 0;
+      const power = { x: 1, y: 2, z: 3 };
+      for (let cycle = 0; cycle < 40; cycle++) {
+        for (let tick = 0; tick < 8; tick++) {
+          const started = performance.now();
+          for (const phase of facts.phases) {
+            engine.tick(phase);
+            if (phase !== 'player_actions') continue;
+            if (tick === 0) put(power, block('redstone_block'));
+            if (tick === 4) put(power, null);
+          }
+          if (tick === 0 || tick === 4) moves.push(performance.now() - started);
+          if (
+            tick === 3 &&
+            world.get({ x: 4 + limit - 4, y: 2, z: 3 })?.name === 'minecraft:stone'
+          ) {
+            pushed += 1;
+          }
+        }
+      }
+      return { moves, world, pushed };
+    };
+    run();
+    const scale = Math.max(1, calibrate() / CALIBRATION_REFERENCE_MS);
+    const runs = [run(), run(), run()];
+    for (const { world, pushed } of runs) {
+      // Every push moved the whole structure (its last stone one block on), and the pull brought
+      // it back: after the last cycle it stands where it started.
+      expect(pushed).toBe(40);
+      expect(world.get({ x: 3, y: 2, z: 3 })?.name).toBe('minecraft:slime_block');
+      expect(world.get({ x: 3 + limit - 4, y: 2, z: 3 })?.name).toBe('minecraft:stone');
+    }
+    const moveMedian = Math.min(...runs.map((one) => median(one.moves)));
+    console.log(
+      `12-block structure: median ${moveMedian.toFixed(4)} ms a move; bar scaled by ${scale.toFixed(2)} for this machine`,
+    );
+    expect(moveMedian).toBeLessThanOrEqual(0.5 * scale);
   });
 
   it('runs 48 by 48 dust switched every 10 ticks within the bars', () => {

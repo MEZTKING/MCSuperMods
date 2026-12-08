@@ -9,13 +9,25 @@
 import { RedstoneEngineImpl } from './engine.js';
 import type { RedstoneEngine, RedstoneEngineOptions, RedstoneWorld } from './types.js';
 
+export { partProperties } from './defaults.js';
 export { RedstoneEngineImpl } from './engine.js';
 export { RedstoneFactsIndex } from './facts.js';
+export { RedstoneFlow } from './flow.js';
+export { ItemFrames } from './frames.js';
 export { PART_COVERAGE, PARTS } from './parts/index.js';
+export {
+  type MovedBlock,
+  resolveStructure,
+  type StructurePlan,
+  type StructureStop,
+  type StructureWorld,
+} from './parts/piston-structure.js';
 export { daylightSignal } from './parts/sources.js';
 export { type PartPlacement, partFamilyOf, partPlacement } from './placement.js';
+export { RedstoneThings } from './things.js';
 export { asSpikeTrace, netChanges, parseTraceState, type SpikeTrace, traceState } from './trace.js';
 export * from './types.js';
+export { Vibrations } from './vibrations.js';
 
 /** An engine that does nothing: every signal is 0, no use is taken, the trace stays empty. */
 function idleEngine(): RedstoneEngine {

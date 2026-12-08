@@ -21,6 +21,14 @@
  * says which). A block that conducts passes on the strongest strong signal it gets; dust's signal
  * into a block counts for parts but not for other dust (dust's signal is "weak", R2).
  *
+ * **Neighbour updates (D7, B1079).** A part woken by a change right next to it (or of itself, or,
+ * for a piston, next to its head) is told so (`neighbourUpdated`): a quasi-connected part acts on
+ * power from above only then.
+ *
+ * **Later work (ADR 0138 "Stubs first").** Item frames a comparator reads (`frames.ts`), water and
+ * lava in the fluid tick phase (`flow.ts`), things in the entities phase (`things.ts`) and the
+ * vibrations a block change makes (`vibrations.ts`) are called in their phases and do nothing yet.
+ *
  * Every number comes from `TargetFacts.redstone` (D3) through {@link RedstoneFactsIndex}; the
  * engine holds none. What it does not model is said once (ADR 0085 D5) through the log.
  *
@@ -31,6 +39,8 @@ import type { Json, JsonObject, RedstonePhaseName } from '@msm/plugin-api';
 import type { Actor } from '../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
 import { factId, RedstoneFactsIndex } from './facts.js';
+import { RedstoneFlow } from './flow.js';
+import { ItemFrames } from './frames.js';
 import { type DustLink, dustLinks, dustShape, isDust } from './parts/dust.js';
 import { fillSignal, itemsAt, slotsAt } from './parts/hopper.js';
 import { PARTS, projectPart } from './parts/index.js';
@@ -46,6 +56,7 @@ import {
   step,
 } from './parts/part.js';
 import { BlockEvents, TickSchedule } from './schedule.js';
+import { RedstoneThings } from './things.js';
 import { TraceRecorder } from './trace.js';
 import type {
   MovingPiston,
@@ -55,6 +66,7 @@ import type {
   RedstoneTraceEntry,
   RedstoneWorld,
 } from './types.js';
+import { Vibrations } from './vibrations.js';
 import { partName, plainLine } from './words.js';
 
 /** Dust powers as block states write them. */
@@ -63,7 +75,10 @@ const POWER_TEXT: readonly string[] = Array.from({ length: 16 }, (_, i) => Strin
 /** The default number of trace entries kept. */
 export const DEFAULT_TRACE_LIMIT = 20_000;
 
-/** Offsets within two steps of a block (25 cells: itself, six neighbours and theirs). */
+/**
+ * Offsets within two steps of a block (25 cells: itself, six neighbours and theirs); the first
+ * {@link NEXT_TO} are the block itself and its six neighbours.
+ */
 const NEAR: readonly (readonly [number, number, number])[] = (() => {
   const seen = new Set<string>();
   const out: [number, number, number][] = [];
@@ -86,6 +101,9 @@ const NEAR: readonly (readonly [number, number, number])[] = (() => {
   for (const a of unit) for (const b of unit) add(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
   return out;
 })();
+
+/** How many of {@link NEAR}'s offsets are the block itself and the blocks right next to it. */
+const NEXT_TO = 7;
 
 interface Change {
   readonly key: number;
@@ -123,6 +141,20 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   private readonly otherParts: Uint8Array;
   /** The tick each block last had a line in What happened (a clock says it once a second). */
   private readonly told = new Map<number, number>();
+  /** Parts a block right next to them changed for (the game's neighbour update, D7). */
+  private bumped = new Set<number>();
+  /** The part whose `update` runs now because of a neighbour update, or -1. */
+  private updatingBumped = -1;
+  /** Parts that drop off a moved block later than the move's start (D10), by due tick. */
+  private readonly drops: { key: number; due: number; name: string }[] = [];
+  /** Item frames (D11; a stub until B1080). */
+  readonly frames = new ItemFrames();
+  /** Water and lava flowing (D12; a stub until B1082). */
+  readonly flow = new RedstoneFlow();
+  /** Things (D13; a stub until B1084). */
+  readonly things = new RedstoneThings();
+  /** Vibrations (D14; a stub until B1084). */
+  readonly vibrations = new Vibrations();
 
   constructor(options: RedstoneEngineOptions & { readonly world: RedstoneWorld }) {
     if (options.facts === undefined) throw new Error('The redstone engine needs facts.');
@@ -157,6 +189,9 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       start: (move: PistonMove) => this.moves.set(this.key(move.piston), move),
       moveOf: (pos: BlockPos) => this.moves.get(this.key(pos)),
       finish: (pos: BlockPos) => this.finishMove(this.key(pos), false),
+      dropLater: (pos: BlockPos, state: BlockState, ticks: number) => {
+        this.drops.push({ key: this.key(pos), due: this.time + ticks, name: state.name });
+      },
     };
   }
 
@@ -175,10 +210,17 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       case 'scheduled_block_ticks':
         this.runScheduled();
         break;
+      case 'fluid_ticks':
+        this.flow.tick(this);
+        this.flush();
+        break;
       case 'block_events':
+        this.runDrops();
         this.runEvents();
         break;
       case 'entities':
+        this.things.tick(this);
+        this.flush();
         this.runEach('entities');
         break;
       case 'block_entities':
@@ -210,6 +252,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     this.recorder.note(this.stamp, pos, after ?? null);
     this.changes.push({ key, dustOnly: false });
     this.observe(pos);
+    this.vibrations.heard(this, pos, before, after);
     // A part placed or changed by hand looks at its own power too.
     this.woken.add(key);
     if (after !== undefined && isDust(this, after)) this.dirtyDust.add(key);
@@ -317,6 +360,12 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     this.recorder.clear();
     this.told.clear();
     this.forced.clear();
+    this.bumped.clear();
+    this.drops.length = 0;
+    this.frames.clear();
+    this.flow.clear();
+    this.things.clear();
+    this.vibrations.clear();
     this.rescan();
   }
 
@@ -477,6 +526,15 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     return this.options.maxStackOf?.(item) ?? 64;
   }
 
+  neighbourUpdated(pos: BlockPos): boolean {
+    return this.updatingBumped >= 0 && this.updatingBumped === this.key(pos);
+  }
+
+  frameReading(pos: BlockPos, towards: Dir | undefined): number | undefined {
+    if (!this.world.inBounds(pos)) return undefined;
+    return this.frames.reading(this, pos, towards);
+  }
+
   // ---------------------------------------------------------------------------------------------
   // Signals.
 
@@ -579,6 +637,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     this.recorder.note(this.stamp, pos, state);
     this.changes.push({ key, dustOnly });
     this.observe(pos);
+    this.vibrations.heard(this, pos, before, state);
     if (!dustOnly && state !== null && isDust(this, state)) this.dirtyDust.add(key);
     if (this.options.log !== undefined && !dustOnly) {
       const line = plainLine(before, state);
@@ -625,13 +684,20 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
         if (this.woken.size > 0) {
           const list = [...this.woken];
           this.woken.clear();
+          const bumped = this.bumped;
+          this.bumped = new Set();
           for (const key of list) {
             const pos = this.posOf(key);
             const state = this.world.get(pos);
             if (state === null) continue;
             const part = this.partAt(state);
             if (part === undefined || isDust(this, state)) continue;
-            part.update?.(this, pos, state);
+            this.updatingBumped = bumped.has(key) ? key : -1;
+            try {
+              part.update?.(this, pos, state);
+            } finally {
+              this.updatingBumped = -1;
+            }
           }
           continue;
         }
@@ -661,7 +727,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   private spread(change: Change): void {
     const pos = this.posOf(change.key);
     const { sizeX, sizeY, sizeZ } = this.world;
-    for (const [dx, dy, dz] of NEAR) {
+    for (let i = 0; i < NEAR.length; i++) {
+      const [dx, dy, dz] = NEAR[i] as readonly [number, number, number];
       const x = pos.x + dx;
       const y = pos.y + dy;
       const z = pos.z + dz;
@@ -673,8 +740,31 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       if (part === undefined) continue;
       if (part.family === 'dust') {
         if (!change.dustOnly) this.dirtyDust.add(key);
-      } else if (part.family !== 'observer') this.woken.add(key);
+      } else if (part.family !== 'observer') {
+        this.woken.add(key);
+        if (i < NEXT_TO) this.bumpNextTo(key, part);
+      }
     }
+  }
+
+  /**
+   * A block right next to the part at `key` changed: the game's neighbour update (D7). A piston's
+   * head passes it on to its base (B900's `order_bud`: power going beside the head of a
+   * quasi-connected piston pulls it back).
+   */
+  private bumpNextTo(key: number, part: Part): void {
+    this.bumped.add(key);
+    if (part.family !== 'piston') return;
+    const pos = this.posOf(key);
+    const state = this.world.get(pos);
+    if (state === null || state.name !== 'minecraft:piston_head') return;
+    const facing = dirOf(state.properties.facing);
+    if (facing === undefined) return;
+    const base = step(pos, opposite(facing));
+    if (!this.world.inBounds(base)) return;
+    const baseKey = this.key(base);
+    this.bumped.add(baseKey);
+    this.woken.add(baseKey);
   }
 
   /**
@@ -813,6 +903,24 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       const state = this.world.get(pos);
       if (state === null) continue;
       part[hook]?.(this, pos, state);
+      this.flush();
+    }
+  }
+
+  /** Parts due to drop off a moved block (D10) become air, if still there. */
+  private runDrops(): void {
+    if (this.drops.length === 0) return;
+    const due = this.drops.filter((one) => one.due <= this.time);
+    if (due.length === 0) return;
+    const left = this.drops.filter((one) => one.due > this.time);
+    this.drops.length = 0;
+    this.drops.push(...left);
+    for (const one of due) {
+      const pos = this.posOf(one.key);
+      const state = this.world.get(pos);
+      if (state === null || state.name !== one.name) continue;
+      this.setBlock(pos, null, false);
+      this.line(`${partName(one.name).replace(/^t/, 'T')} drops off the block it was on.`);
       this.flush();
     }
   }

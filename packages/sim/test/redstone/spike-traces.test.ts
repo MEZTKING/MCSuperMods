@@ -16,7 +16,7 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { builtInTargets, REPO_ROOT } from '../lower-fixture.js';
 import { loadSpikeCases, type Placement, playCase, type SpikeCase } from './harness.js';
-import { NOT_MATCHED, NOT_MATCHED_ON } from './not-matched.js';
+import { NOT_MATCHED, NOT_MATCHED_ON } from './not-matched/index.js';
 
 /** Cases whose world clock phase is read from the tick this block first changes after the build. */
 const PHASED: Readonly<Record<string, string>> = { daylight_lamp: '0,0,0' };
@@ -76,6 +76,7 @@ describe('the B900 spike traces through the redstone engine', () => {
     const report: string[] = [];
     let matched = 0;
     let played = 0;
+    let namedOff = 0;
     for (const target of targets) {
       const facts = target.redstone as RedstoneFacts;
       const key = target.id.slice(3);
@@ -87,6 +88,7 @@ describe('the B900 spike traces through the redstone engine', () => {
         const expectedOff = NOT_MATCHED[one.name] ?? NOT_MATCHED_ON[key]?.[one.name];
         const same = result.mismatches.length === 0;
         if (same) matched += 1;
+        if (expectedOff !== undefined) namedOff += 1;
         if (same && expectedOff !== undefined)
           report.push(`${key} ${one.name}: now matches; take it off the list`);
         if (!same && expectedOff === undefined) {
@@ -97,12 +99,11 @@ describe('the B900 spike traces through the redstone engine', () => {
         }
       }
     }
+    console.log(
+      `redstone spike traces: ${matched} of ${played} runs match tick for tick (${namedOff} named with their cause)`,
+    );
     expect(report).toEqual([]);
     expect(played).toBe(172);
-    expect(matched).toBe(
-      played -
-        2 * Object.keys(NOT_MATCHED).length -
-        Object.values(NOT_MATCHED_ON).reduce((n, one) => n + Object.keys(one).length, 0),
-    );
+    expect(matched).toBe(played - namedOff);
   });
 });

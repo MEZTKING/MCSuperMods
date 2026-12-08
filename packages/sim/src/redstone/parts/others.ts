@@ -13,6 +13,7 @@
 import type { BlockPos, BlockState } from '../../types.js';
 import { itemsAt } from './hopper.js';
 import { type Dir, dirOf, num, on, opposite, type Part, type PartContext, step } from './part.js';
+import { forgetQuasi, quasiPower } from './quasi.js';
 
 export const tntPart: Part = {
   family: 'tnt',
@@ -87,8 +88,9 @@ export const sculkSensorPart: Part = {
 export const crafterPart: Part = {
   family: 'crafter',
   update(ctx, pos, state) {
-    const powered = ctx.bestSignal(pos) > 0;
     const triggered = on(state, 'triggered');
+    // Power from above counts where the facts name the family (ADR 0138 D7, `quasi.ts`; R26).
+    const { powered } = quasiPower(ctx, pos, 'crafter', ctx.bestSignal(pos) > 0, triggered);
     if (powered && !triggered) {
       ctx.schedule(pos, ctx.facts.facts.timing.crafter, 0);
       ctx.set(pos, ctx.with(state, { triggered: 'true' }));
@@ -96,6 +98,9 @@ export const crafterPart: Part = {
   },
   tick(ctx) {
     ctx.say('crafter.craft', "a crafter's crafting happens only in Minecraft");
+  },
+  removed(ctx, pos) {
+    forgetQuasi(ctx, pos);
   },
 };
 

@@ -16,7 +16,7 @@
  * @packageDocumentation
  */
 
-import type { RedstoneFacts, RedstonePartFamily } from '@msm/plugin-api';
+import type { RedstoneAttachedPartFacts, RedstoneFacts, RedstonePartFamily } from '@msm/plugin-api';
 import type { BlockState } from '../types.js';
 
 /** A block id without `minecraft:` (the facts' form), or the full id for another namespace. */
@@ -146,6 +146,12 @@ export class RedstoneFactsIndex {
   private readonly byName = new Map<string, RedstonePartFamily | null>();
   /** Kinds by state (Try it's states are shared objects, so this is one lookup). */
   private readonly stateKinds = new WeakMap<BlockState, BlockKind>();
+  /** The sticky blocks of `pistons.sticking.blocks` (none without the facts). */
+  private readonly stickyIds: ReadonlySet<string>;
+  /** The pairs of `pistons.sticking.notTogether`, written `a|b` sorted. */
+  private readonly apart: ReadonlySet<string>;
+  /** The families of `quasiConnectivity.parts` (none without the facts). */
+  private readonly quasiFamilies: ReadonlySet<RedstonePartFamily>;
 
   constructor(facts: RedstoneFacts) {
     this.facts = facts;
@@ -164,6 +170,57 @@ export class RedstoneFactsIndex {
     for (const one of facts.comparator.fillMeasured) {
       this.containerSlots.set(one.container, one.slots);
     }
+    const sticking = facts.pistons.sticking;
+    this.stickyIds = new Set(sticking?.blocks ?? []);
+    this.apart = new Set((sticking?.notTogether ?? []).map((pair) => [...pair].sort().join('|')));
+    const quasi = facts.quasiConnectivity;
+    this.quasiFamilies = new Set(quasi.pistonsPoweredFromAbove ? (quasi.parts ?? []) : []);
+  }
+
+  /**
+   * Whether the block is one of the sticky blocks of `pistons.sticking` (ADR 0138 D8): it moves
+   * the blocks touching it with it. False on a target without the sticking facts.
+   */
+  isSticky(state: BlockState): boolean {
+    return this.stickyIds.has(factId(state.name));
+  }
+
+  /** Whether the facts say how blocks stick (`pistons.sticking`, plugin API 1.41.0). */
+  get hasSticking(): boolean {
+    return this.stickyIds.size > 0;
+  }
+
+  /**
+   * Whether a sticky block takes a touching block with it: every block but those it is named not
+   * to stick to (`pistons.sticking.notTogether`); whether the piston can move that block is
+   * {@link pistonTreats}' question.
+   */
+  sticksTo(sticky: BlockState, other: BlockState): boolean {
+    const pair = [factId(sticky.name), factId(other.name)].sort().join('|');
+    return !this.apart.has(pair);
+  }
+
+  /**
+   * Whether a part family is quasi-connected on this target (ADR 0138 D7,
+   * `quasiConnectivity.parts`): also powered by what would power a part in the block above it.
+   */
+  quasiConnected(family: RedstonePartFamily): boolean {
+    return this.quasiFamilies.has(family);
+  }
+
+  /**
+   * Whether a quasi-connected part acts on power from above only when it gets a neighbour update
+   * (`quasiConnectivity.actsOnlyOnANeighbourUpdate`, woken by what `wakesOn` names).
+   */
+  get quasiWaitsForUpdate(): boolean {
+    const quasi = this.facts.quasiConnectivity;
+    const wakes = quasi.wakesOn ?? ['neighbour_update'];
+    return quasi.actsOnlyOnANeighbourUpdate && wakes.includes('neighbour_update');
+  }
+
+  /** What a part of this family does when the block it is on moves (`attached`, D10), if said. */
+  attachedRule(family: RedstonePartFamily): RedstoneAttachedPartFacts | undefined {
+    return this.facts.attached?.parts[family];
   }
 
   /** The part family of a block, or `undefined` for a block that is no redstone part. */
