@@ -20,6 +20,7 @@ Redstone that behaves more like Minecraft's: pistons that carry slime and honey,
 - **Sculk sensors** hear blocks placed and broken, levers, pistons, note blocks, doors and trapdoors, with the game's delay for the distance; wool stops the sound, and a calibrated sensor listens for what its back input picks.
 - **Item frames and comparators.** A comparator reads an item frame through the block it hangs on, by how far its item is turned, in Try it and under **Run its redstone**. Frames in Minecraft's buildings and in your mod's own buildings are hung and read, turned or mirrored with the building too, and Try it draws them.
 - **Plugin API 1.42.0**: the facts behind all of this (which blocks a piston pushes, breaks or cannot move, what sticks, power from above for droppers and dispensers, the water, lava, things and sculk numbers), measured on both versions of Minecraft.
+- **Plugin API 1.43.0**: thirteen more command forms on both versions, the groundwork for rules that run on a Paper server. Mods on Fabric run their rules as before.
 
 ### Changed
 
