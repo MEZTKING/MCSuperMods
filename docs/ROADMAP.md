@@ -1377,3 +1377,23 @@ One visual system for every screen: a page column snapped to whole cards, rows w
 **Closed 2026-12-08 (B1063):** ADR 0143 accepted with findings, the plan deleted (what shipped brief by brief, the checks before and after, the exit criteria not met, findings F1 to F14 and the plan's notes in the ADR's "Close (B1063)"). Over every screen at 1,920 and 2,560 in both looks: text under 12 px 1,971 / 2,465 to 0, low contrast 19 to 0, sideways scrolls 16 to 0, cut cards 15 to 0, small targets 1,308 / 1,581 to 11 / 17, focus stops without a ring 29 to 0; ids in the default view 5 and untitled cut text 4 / 7 left (B1073), Try it's cross-hair over the scene by design, the Game tab's and the Mob Studio's Tab walks still at 150 stops. First paint 5,720,657 to 5,698,145 bytes; renderer 20.7 MB of 21. Released as 1.5.27. Awaiting the user's look and HANDOFF "Waiting on the user" item 45. Open follow-ups: the game types' sentences in three places, Bigger and Smaller from Automatic unchecked in the real app, `Modal` without a medium size, a sword look for Weapon, Set up Minecraft folder opening at Vanilla assets, "Loading the test area…" without a ground, What happened's ids (ADR 0143 F1 to F14).
 
 **Next batches, in order:** redstone part 2 (reserve B913: quasi-connectivity and slime or honey sticking, then the flying machine; ADR 0138), Rules on Paper (reserve B793; ADR 0134), then the Try it follow-ups ("Add-on after 1.0 — Try it, the in-app test area" above and ADR 0085's findings).
+
+### Redstone part 2 (ADR 0138 "Part 2", proposed 2026-12-08, `docs/PLAN-redstone-2.md`; reserve B913)
+
+Quasi-connectivity, slime and honey sticking counted against the push limit, what a piston does to every block measured over each target's registry, parts dropping off a moved block, item frames read by comparators, and, where the spike finds them the same at every place, flowing water and lava, simple things and vibrations; four new showroom contraptions (Flying machine, Slime door, Twelve and no more, Powered from above); plugin API 1.41.0; the 16 named mismatches of `fixtures/redstone-parity` closed or renamed with a sharper cause. New renderer code lazy (first paint 5,698,145 of 5,767,168 bytes; renderer 20.7 of 20.8 MB).
+
+- [ ] B1076 Spike: what the game does, measured (wave R0; Opus, high; Gradle)
+- [ ] B1077 Room in the first paint and the renderer (wave R0; Opus, medium)
+- [ ] B1078 Plugin API 1.41.0, part 1: the sticking and quasi-connectivity facts B900 measured (wave R0; Opus, medium)
+- [ ] B1079 The engine: quasi-connectivity, sticking with the push limit, parts dropping off a moved block (wave R1; Opus, high)
+- [ ] The orchestrator folds B1076's answers into ADR 0138 Part 2 and the plan (before R2)
+- [ ] B1080 Item frames in the engine (wave R2; Opus, medium)
+- [ ] B1081 Four new showroom contraptions (wave R2; Opus, medium)
+- [ ] B1083 Plugin API 1.41.0, part 2: the sweep and the spike's numbers (wave R2; Opus, medium)
+- [ ] B1082 Water and lava flowing in the area (wave R3; Opus, high; only if D12 is a go)
+- [ ] B1084 Things and vibrations (wave R3; Opus, high)
+- [ ] B1085 The live views: Try it, Run its redstone, Redstone in this building, the showroom (wave R4; Opus, medium)
+- [ ] B1086 Parity on the game: the fixture grows, the push sweep GameTest, the counts (wave R4; Opus, high; Gradle)
+- [ ] B1087 e2e, guide, search, AI helper lines, changelog lines (wave R5; Opus and Sonnet)
+- [ ] B1088 Close (wave R6; main session)
+- Reserves: B1089 vibrations in full, B1090 a bigger area for flying machines, B1091 item frames hung by hand in Try it (all on the user's word).

@@ -17398,3 +17398,19 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 - The main session pushes, runs CI on the release commit and publishes 1.5.27 on the standing word; then asks the user HANDOFF item 45.
 - Redstone part 2 (reserve B913: quasi-connectivity, slime and honey sticking, then the flying machine), then Rules on Paper (B793), then the Try it follow-ups.
 - B1073 on the main session's word.
+
+## 2026-12-08 — orchestrator — redstone part 2 plan
+
+**What**
+- `docs/adr/0138-redstone-signal-engine.md`: a section "Part 2 (proposed, 2026-12-08)" before the Status, taking reserve B913: the context checked at `8aa6ddca` (the 16 named mismatches of `fixtures/redstone-parity` by cause, the guess by name in `facts.ts` `pistonTreats`, the budgets), decisions D7 to D18, the spike's questions R25 to R40, limits RL14 to RL17, alternatives and five vetoable defaults; a pointer in the header and the Status.
+- `docs/PLAN-redstone-2.md`: briefs B1076 to B1088 in waves R0 to R6 (the spike B1076, the room brief B1077, plugin API 1.41.0 in two parts B1078 and B1083, the engine core B1079, item frames B1080, four showroom contraptions B1081, water and lava B1082, things and vibrations B1084, the live views B1085, parity on the game with a registry push sweep GameTest B1086, e2e, guide, search and AI lines B1087, the close B1088), reserves B1089 to B1091, the owner of every shared file by wave, the rules (lazy renderer code, first paint ceiling after B1077 plus 8 KB, the not-matched lists split by subject).
+- ADR 0132: a line "D13 amended (proposed)" for the four new contraptions. DESIGN §20: a Part 2 line. ROADMAP: a section "Redstone part 2" with every brief unticked. HANDOFF: Next item 0 and the state line point to the plan. `docs/CLAUDE.md`: the open plans list.
+
+**Decisions**
+- An amendment of ADR 0138 rather than a new ADR (the engine is the same subsystem; World designer part 2 set the pattern).
+- The engine core (B1079) starts before the spike ends: the four B913 cases and `conductors_lever` already have the game's traces in the fixture. The spike measures the rest, above all the push outcome of every block of each registry (D9), which replaces the guess by name and is checked again on every CI run by a new parity GameTest.
+- Water and lava (D12), simple things (D13) and vibrations (D14) are a go only if the spike finds them the same at every place and turn; otherwise their cases stay named with a sharper cause and reserves keep them.
+- B1077 makes room first (at least 16 KB of first paint, 100 KB of the renderer total) because the renderer total, not first paint, is the tight budget.
+
+**Next**
+- The main session launches wave R0 (B1076, B1077, B1078), then B1079 after B1078; the orchestrator folds B1076's answers into ADR 0138 Part 2 and the plan before R2.

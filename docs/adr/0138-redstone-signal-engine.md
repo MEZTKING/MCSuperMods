@@ -1,6 +1,6 @@
 # ADR 0138: Redstone in the preview: a signal engine in `@msm/sim`, measured against the game
 
-Filed as Proposed with batch 4 of `docs/PLAN-game-studio.md` (section 6d, briefs B900 to B912) on 2026-12-06; amended from the spike B900's report before wave D1; accepted with findings at the close B912 (2026-12-06). The spike's answers R1 to R24, the limits RL1 to RL13 as found, what each brief delivered and the open follow-ups are below; the evidence is in `docs/reference/spikes/b900/` and `fixtures/redstone-parity/`.
+Filed as Proposed with batch 4 of `docs/PLAN-game-studio.md` (section 6d, briefs B900 to B912) on 2026-12-06; amended from the spike B900's report before wave D1; accepted with findings at the close B912 (2026-12-06). The spike's answers R1 to R24, the limits RL1 to RL13 as found, what each brief delivered and the open follow-ups are below; the evidence is in `docs/reference/spikes/b900/` and `fixtures/redstone-parity/`. Part 2 (D7 to D18, proposed 2026-12-08, reserve B913: quasi-connectivity, sticking, the measured push sweep and the named mismatches) is below, before the Status; its plan is `docs/PLAN-redstone-2.md`.
 
 ## Context
 
@@ -131,6 +131,88 @@ Further limits found while building (in `packages/sim/CLAUDE.md`): a lever on a 
 - Fixed at the close: the `search-path` case "Ctrl+K with > and @" (a setting among the `>` command rows: the words' learn intent weighed settings and commands alike, and the showroom's examples tipped the word statistics; the commands scope now always leans to commands, `packages/search/src/rank/signals.ts`).
 - The fixture's in-game checks (sounds, dust's colour and particles, pistons moving smoothly, the on and off looks, the R18 blocks' pictures and names) wait for the user.
 
+## Part 2 (proposed, 2026-12-08): pistons that stick, quasi-connectivity and the named mismatches
+
+Drafted by the orchestrator on 2026-12-08 at commit `8aa6ddca` (1.5.27) for reserve **B913**, the named follow-up of this record (RL6), with its plan `docs/PLAN-redstone-2.md` (briefs **B1076 to B1088**, reserves **B1089 to B1091**). It adds D7 to D18 below; D1 to D6 are unchanged. The spike B1076 answers R25 to R40 on both targets before the engine work that needs them; the orchestrator folds its answers into this section and the plan, and an answer may turn a decision marked "go after the spike" into a no-go (the case then stays named with its cause and a reserve takes it).
+
+### Context (part 2)
+
+Checked on 2026-12-08 at `8aa6ddca`:
+
+- `packages/sim/src/redstone/parts/piston.ts` pushes a straight line only: slime and honey are moved like any block and say "only in Minecraft" (`piston.sticky`); a piston powered from the block above its top says `piston.qc` and does not move. `facts.ts` `pistonTreats` decides what moves, breaks or stays from the facts' three lists (blocks the spike tried) and, for every other block, from its part family and a guess by name (`/flower|tulip|sapling|.../`). That guess is the opposite of "measured, not guessed" (D2).
+- `TargetFacts.redstone.pistons.sticky` holds B900's sticking measurements as words, and `quasiConnectivity` holds three booleans; dropper and dispenser quasi-connectivity, the torch burnout window (RL8), the priorities by case (RL7) and the full list of what a piston does to each block (RL9) were never measured.
+- `fixtures/redstone-parity/` plays 114 cases a version, green on the game; the preview matches 98. The 16 named mismatches (`packages/sim/test/redstone-parity.test.ts` `NOT_MATCHED`) by cause:
+
+| Cause | Cases | Part 2 |
+|---|---|---|
+| Quasi-connectivity (RL6) | `order_bud`, `piston_qc` | D7: run |
+| Slime and honey sticking (RL6) | `piston_sticking`, `piston_sticking_air` | D8: run |
+| A lever on a moved block stays in the preview | `conductors_lever` | D10: run |
+| An item frame is a thing (RL1) | `item_frame_reading` | D11: run |
+| Flowing water is not played | `fluid_tick_phase` | D12: go after the spike |
+| Arrows, items, a pig's body, a minecart, lit TNT, lightning (RL1, RL2) | `buttons`, `plates_pig`, `plates_item`, `plates_arrow`, `tnt`, `others`, part of `sources` | D13: go after the spike, case by case |
+| Vibrations a sculk sensor hears (RL1) | `comparator_reads`, `piston_movers`, part of `sources` | D14: go after the spike |
+
+- The showroom has 25 contraptions; Movement has two (the 2 by 2 piston door and the sticky piston block swap). The flying machine was dropped at B900 for want of sticking (R21).
+- Budgets at `8aa6ddca` (B1063): first paint 5,698,145 bytes of the stop line 5,767,168 (69,023 to spare); the renderer 21,653,721 bytes, about 0.15 MB under its 20.8 MB stop line. The targets' redstone facts sit in the first-paint chunk (B901: +44 KB). The AI prompt is at 110,296 of 110,300 characters.
+
+### Decisions (part 2)
+
+- *D7 Quasi-connectivity is run.* A piston is also powered by power that would power a piston standing in the block above it (the block above its top), and it acts on that power only when it gets a neighbour update; it then stays as it is until the next update, as the game does (R8, `piston_qc`, `order_bud`). Droppers and dispensers do the same if R26 says so (verify at implementation; their QC was never measured). Every number and rule comes from `TargetFacts.redstone.quasiConnectivity` (D16). The part's words say why it moved: "Powered from the block above it (quasi-connectivity)".
+- *D8 Sticking is run, with the push limit.* Slime and honey blocks move every touching block that sticks to them (the sweep's lists, D9), but not each other; what they move moves too if it is slime or honey, so a structure grows block by block; the whole structure, not one line, counts toward `pistons.pushLimit` (12); a block that will not move stops the push when it is in the way, and is left behind when it only touches the side of a slime or honey block (B900: "not pulled and do not stop the push"); blocks that break in the way break. A sticky piston pulls a structure back the same way. Every moved block moves one block in the piston's direction over `timing.pistonMove` ticks and is drawn sliding (R24). The rules are R8's measured words made structured facts (D16) and R27 to R29.
+- *D9 What a piston does to each block is measured for every block.* The spike pushes and pulls the default state of every block in each target's registry (R30) and records whether it moves, breaks or stays, whether a sticky piston pulls it, and whether slime and honey hold it. The facts carry it as lists of the exceptions to "moves, is pulled and sticks" (compact, D18), and `facts.ts` reads them in place of the guess by name. A parity GameTest pushes the whole registry again on every CI run and fails on any block whose behaviour differs from the facts (B1086), so a new target's facts are checked, not trusted. Project blocks: a container, a machine and the block types the runtime builds over vanilla blocks with block entities stay; plants and the types the spike finds breaking break; the rest move (R30's last part, measured through the R18 content jar).
+- *D10 Parts drop off a moved block.* A lever, button, torch, dust, repeater, comparator, rail, plate, carpet, door, ladder, tripwire hook or sign that stands on or hangs from a block that a piston moves away drops (becomes air in the trace) at the time R31 measures; a part on a slime or honey block that moves does what R31 measures. This closes `conductors_lever` and the limit "a lever on a piston's side stays".
+- *D11 Item frames are fixed things of the area.* An item frame (its face, item and rotation) is held by the engine beside the blocks, read from a structure template's entities, from the parity fixture's `frame` steps and from Try it's buildings; a comparator reads it through a block by `comparator.itemFrame` (plugin API 1.36.0). Frames are drawn in Try it and Run its redstone as a flat frame with the item's picture where the jar gives one (lazy; no WebGL model of their own). Hanging or turning a frame by hand in Try it is "Only in Minecraft" for now (reserve B1091). Closes `item_frame_reading`.
+- *D12 Water and lava flow in the redstone area (go after the spike, R36).* Vanilla water and lava placed in the area spread, fall and recede at the measured delays and levels, wash away the parts R36 lists, and run in the fluid tick phase after the scheduled block ticks (RL9 as found). Only vanilla water and lava: a project fluid still does not flow (limit Q29 of ADR 0099 stays), and nothing swims or is pushed. Closes `fluid_tick_phase` if R36 is a go.
+- *D13 Simple things, each a go only if it is the same at every place and turn (R37).* Things that fall straight down (an item or arrow dropped or summoned above a plate or button, with no sideways speed), a killed mob's body for its measured death time and the drops it leaves, a minecart standing on a detector rail, lit TNT and its fuse, the blocks its explosion breaks where R37 finds them the same in every run, and a lightning bolt summoned onto a lightning rod. Each closes its case only if it plays tick for tick on both targets; the others stay "Only in Minecraft" (RL1 as narrowed). Flight sideways, a thing pushed by a piston and players or mobs riding a moving block stay said.
+- *D14 Vibrations (go after the spike, R38).* A sculk sensor and a calibrated sculk sensor hear the block changes the engine makes, by the measured rule (which changes are heard, the delay by distance, wool between, the cooldown). If R38 finds no rule that plays `comparator_reads` and `piston_movers` tick for tick, vibrations stay said and reserve **B1089** keeps them.
+- *D15 New showroom contraptions, and the area's edge.* The showroom gains four contraptions, each built from R32's measured blocks and kept only if it plays tick for tick on both targets: **Flying machine** (Movement: observers, slime and two pistons carry it until it meets an obsidian wall), **Slime door** (Movement: a door whose pistons pull a slime-backed wall), **Twelve and no more** (Movement: 12 blocks move, a 13th stops the push) and **Powered from above** (Logic: a piston that moves only when the block beside it changes). 29 contraptions, 317 examples. A structure that would leave the preview's area stops at its edge, with the line "Keeps going in Minecraft" (RL14); a flying machine in the showroom stops at its own wall long before that. The groups and their order are unchanged (ADR 0132 D13 amended by this line).
+- *D16 Facts: plugin API 1.41.0, every new member `@experimental` and optional.* `RedstonePistonFacts.sticking` (the sticky blocks, the pairs that do not stick together, whether a block that will not move stops the push), `RedstonePistonFacts.sweep` (the complete exception lists of D9 and the number of blocks tried), `RedstoneFacts.attached` (D10, by part family and face), `RedstoneQuasiConnectivityFacts` gaining which parts have it and what wakes them, `RedstoneTorchBurnoutFacts.windowTicks` (RL8, R33), the priorities assigned to parts where R34 finds a case that depends on them (RL7), and, for the decisions that are a go, `RedstoneFacts.fluidFlow`, `things` and `vibrations`. `pistons.sticky` (words) stays, marked deprecated in its JSDoc. Both targets' values from the spike's evidence; ids from the targets' vendored registries.
+- *D17 Everything visible live.* No kind is added (130 stay) and the live view audit does not change, but every new behaviour is seen where redstone is seen: **Try it** (structures of slime and honey drawn sliding, obsidian in the Redstone group, a quasi-connected piston's readout and What happened lines, frames drawn, water and lava flowing if D12 is a go, things on plates if D13 is), the structure preview's **Run its redstone** (the same engine, frames read from the template), the Structure Studio's **Redstone in this building** (**What powers what** names power from above; a slime or honey block lists what it carries), and the **Redstone showroom** (the four new contraptions with their clips, pictures and part lines). "Only in Minecraft" loses each line the batch runs and keeps the rest.
+- *D18 Budgets and parity bars.* First paint: B1077 makes room first (at least 16 KB, with no visible change); after it the batch may add at most 8 KB in all, at most 500 bytes an app brief, and stops above the stop line 5,767,168. The renderer total stays under its 20.8 MB stop line with at least 50 KB to spare at the close; all new renderer code is lazy. The facts grow by exception lists only. Cost: the bars of D5 stay, plus a flying machine's tick at most 0.2 ms median and a 12-block structure's push at most 0.5 ms median (Node). Parity: the four B913 cases and `conductors_lever` and `item_frame_reading` match on both targets; every other named case is closed or renamed with a sharper cause; every kept new contraption and every new case the spike keeps plays tick for tick on the game (twice, no difference) and in the preview.
+
+### Questions for the spike B1076 (R25 to R40)
+
+Measured on dedicated servers or GameTests of 26.3 and 26.4-snapshot-7, by observation only, at two places and four turns as B900 did (R22's method), with B900's tracer (`docs/reference/spikes/b900/spike-src/`) or the parity mod's record path.
+
+- **R25 Quasi-connectivity of pistons:** which sources power the space above (a lever on it, dust into it, a repeater into it, a redstone block beside it, a torch under it, power two blocks up); which updates wake such a piston (a block placed or broken beside it, beside the block above, dust changing strength, an observer, a note block); its delay; retracting the same way.
+- **R26** The same for droppers, dispensers and the crafter.
+- **R27 Sticking:** slime and honey in every direction from the piston; slime against honey; blocks that are moved but do not stick (the registry sweep's third list); a slime or honey block against the ground under it.
+- **R28 The push limit with sticking:** 12 and 13 blocks counted across a structure; a block that will not move in the way and at the side; breakable blocks in the way and at the side; a structure pulled back by a sticky piston (its limit too).
+- **R29** Pistons inside a moved structure (extended, retracted), two structures meeting, a structure moving into a moving block; whether any of these is place-sensitive (label as D4 does).
+- **R30 The registry sweep:** every block's default state of each target's registry pushed, pulled by a sticky piston and pulled by a slime block; moves, breaks or stays; counts; the project block types through the R18 content jar (container, machine, each block type).
+- **R31 Attached parts:** each part family of D10 on the top, side and bottom of a moved block, on a moved slime and honey block, and the tick it drops.
+- **R32 The new contraptions:** the four of D15 built in the showroom's way (a smooth stone floor, labelled parts, steps), traced; at least two flying machine designs, keep the one that plays the same at every place and turn.
+- **R33** The torch burnout window (RL8): changes counted over which ticks, and the recovery.
+- **R34** The priorities (RL7): a case where a repeater's or comparator's priority changes the tick-level trace, or the finding that none does.
+- **R35 Item frames:** a frame inside a structure template placed by `place template` and by the parity fixture's steps, read by a comparator after placing; whether the read waits for a neighbour update.
+- **R36 Water and lava:** spread delay and levels on flat ground, falling, receding, two sources making a third, the fluid tick phase, which parts each washes away or breaks, waterlogged parts; the go or no-go of D12.
+- **R37 Things:** the fall of an item and an arrow dropped straight down onto plates, a button and a target; a killed mob's body time and its drops on a plate; a minecart on a detector rail; lit TNT's fuse and the blocks its explosion breaks in the `tnt` case over eight runs; a summoned lightning bolt on a rod; each a go or no-go for D13.
+- **R38 Vibrations:** which engine changes a sculk sensor hears (a block placed, broken or changing state, a piston moving, a lever, a note block), the delay by distance, wool between, the cooldown, the calibrated sensor's frequencies; the go or no-go of D14.
+- **R39** A part set by a command (`setblock` a powered lever): which neighbours update (the known limit in `packages/sim/CLAUDE.md`).
+- **R40** Anything that differs between the two targets in R25 to R39 (honey holding parts, RL10, is known).
+
+### Limits (part 2, proposed)
+
+- **RL14** A structure that would move out of the preview's area (48 by 48 by 32 in Try it, the template's box plus a margin in Run its redstone) stops at its edge, said as "Keeps going in Minecraft".
+- **RL15** Things flying sideways, things pushed by a piston, and players or mobs carried by a moving block are not run (RL1 narrowed to these).
+- **RL16** A project fluid does not flow (ADR 0099 Q29); only vanilla water and lava do, and only if D12 is a go.
+- **RL17** Two pistons moving the same blocks in one tick follow the engine's one order (RL5); a build whose outcome depends on it is labelled "Works differently by place in Minecraft" (D4).
+- Hanging or turning an item frame by hand in Try it is not run (reserve B1091).
+
+### Alternatives considered (part 2)
+
+- **Keep the facts' guess by name for blocks not tried:** refused (D2): the guess is wrong for some blocks and cannot be checked; the sweep is cheap on the game.
+- **Imitate the game's update order to run order-sensitive slime builds:** refused, as in D4 (R3 still holds; label the builds instead).
+- **Record the flying machine as a clip:** refused, as for the first showroom: the user's own builds must run.
+- **Model every entity:** refused; RL1 stays for sideways flight and pushed things, which differ by place (R22).
+
+### Vetoable defaults (part 2)
+
+The four new contraptions and their names; quasi-connectivity run for droppers and dispensers if the spike finds it; frames read but not hung by hand in Try it; water and lava flowing only for vanilla fluids; structures stopping at the area's edge.
+
 ## Status
 
 Accepted with findings (2026-12-06, close B912; briefs B900 to B911; reserves B913 to B919 not run, B913 kept as a named follow-up). D1 to D6 stay vetoable defaults, and so do the plan's F1 to F15 (`docs/PLAN-game-studio.md` section 6d), above all: the showroom's list of 25, F2's labelling of place-dependent builds rather than imitating them, and F8's **Run its redstone** off by default. The in-game and in-app checks are in `docs/HANDOFF.md` "Waiting on the user", item 41.
+
+Part 2 (D7 to D18) proposed on 2026-12-08 with `docs/PLAN-redstone-2.md` (briefs B1076 to B1088, reserves B1089 to B1091): it takes reserve B913.
