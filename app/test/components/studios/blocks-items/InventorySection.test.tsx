@@ -21,6 +21,9 @@ let schema: SchemaContextState;
 
 beforeAll(async () => {
   schema = schemaState(bundle, await schemaIndex());
+  // The section is lazy: its first transform can take longer than findBy's one second when the
+  // machine is busy, so load it once here and every test only waits for the render.
+  await import('../../../../src/renderer/src/studios/blocks-items/InventorySection');
 });
 afterEach(cleanup);
 

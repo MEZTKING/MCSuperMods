@@ -1004,10 +1004,11 @@ describe('the prompt in topic files (B681)', () => {
   // steps set_variant and play_block_animation and the condition mob_variant.
   // B1016 moved it for the client batch as it runs: displays, screens with Run it, emitters, a
   // fluid's own fog and a portal's own overlay said as real, needing the Fabric mod jar.
+  // B1058 moved it for the Studio header's new labels (Hide preview, Ask about this).
   // B1043 moved it for World designer part 2 in the worlds topic: a design's own Nether and End,
   // the nearest preset's banner, the example Crimson Isles and carved caves drawn about right on
   // the Side cut and in Try it, paid for by trims in the same topic.
-  const PINNED = '0d765817438e1790f1859b65f72575603f320013755021b52f6dae89b9cb255f';
+  const PINNED = '230fa4f79a9fbc0e3b9e954ada26aad00ee379e907de8b582fe781d87a9c9ce7';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
