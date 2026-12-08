@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createSchemaIndex, parseVanillaMcdocSymbols } from '@msm/schemas';
 import { describe, expect, it } from 'vitest';
 import { target } from '../src/index';
+import { redstoneFacts } from '../src/redstone';
 
 async function readJson(relative: string): Promise<Record<string, unknown>> {
   const text = await readFile(new URL(relative, import.meta.url), 'utf8');
@@ -1187,5 +1188,71 @@ describe('target mc-26.3 World designer facts (ADR 0139 D11; plugin API 1.38.0)'
       placed: 'minecraft:ore_diamond',
       feature: 'minecraft:ore_diamond_small',
     });
+  });
+});
+
+describe('redstone facts of mc-26.3, plugin API 1.41.0 part 1 (B1078)', () => {
+  it('holds the sticking facts, every id a sticky block of the vendored block list', async () => {
+    const registries = (await readJson('../vendor/mcmeta/registries.json')) as Record<
+      string,
+      string[]
+    >;
+    const sticking = redstoneFacts.pistons.sticking;
+    if (sticking === undefined) throw new Error('no sticking facts');
+    expect(sticking).toEqual({
+      blocks: ['honey_block', 'slime_block'],
+      notTogether: [['honey_block', 'slime_block']],
+      immovableNeighbourStopsPush: false,
+      pullsGroundBelow: true,
+    });
+    expect(sticking.blocks).toEqual(redstoneFacts.parts.sticky.blocks);
+    for (const pair of sticking.notTogether) {
+      expect([...pair].sort()).toEqual(pair);
+      for (const id of pair) expect(sticking.blocks).toContain(id);
+    }
+    for (const id of sticking.blocks) expect(registries.block, id).toContain(id);
+    // No sticky block is in the lists of blocks that break or will not move.
+    for (const id of sticking.blocks) {
+      expect(redstoneFacts.pistons.breaks).not.toContain(id);
+      expect(redstoneFacts.pistons.willNotMove).not.toContain(id);
+    }
+  });
+
+  it('names the quasi-connected parts and what wakes them', () => {
+    const qc = redstoneFacts.quasiConnectivity;
+    expect(qc.parts).toEqual(['piston']);
+    expect(qc.wakesOn).toEqual(['neighbour_update']);
+    for (const family of qc.parts ?? []) expect(redstoneFacts.parts[family]).toBeDefined();
+  });
+
+  it('drops the parts the conductors_lever trace shows dropping off a moved piston', async () => {
+    const attached = redstoneFacts.attached;
+    if (attached === undefined) throw new Error('no attached facts');
+    expect(attached.parts).toEqual({
+      dust: { faces: ['top'], drops: true, dropsAfterTicks: 0 },
+      lever: { faces: ['side'], drops: true, dropsAfterTicks: 0 },
+    });
+    // The trace: a lever on the piston's west side (0,0,33) and dust on its top (1,1,33) turn
+    // to air in the tick the piston (1,0,33) turns into a moving piston.
+    const expectations = (await readJson(
+      '../../../../fixtures/redstone-parity/expectations.json',
+    )) as {
+      targets: Record<string, Record<string, { trace: Record<string, Record<string, string>> }>>;
+    };
+    const trace = expectations.targets['mc-26.3']?.conductors_lever?.trace;
+    if (trace === undefined) throw new Error('no conductors_lever trace');
+    const moved = Object.keys(trace)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .find((tick) => trace[String(tick)]?.['1,0,33']?.startsWith('moving_piston'));
+    expect(moved).toBeDefined();
+    const after = attached.parts.lever?.dropsAfterTicks ?? -1;
+    expect(trace[String((moved ?? 0) + after)]?.['0,0,33']).toBe('air');
+    expect(
+      trace[String((moved ?? 0) + (attached.parts.dust?.dropsAfterTicks ?? -1))]?.['1,1,33'],
+    ).toBe('air');
+    for (const family of Object.keys(attached.parts)) {
+      expect(redstoneFacts.parts[family as keyof typeof redstoneFacts.parts]).toBeDefined();
+    }
   });
 });

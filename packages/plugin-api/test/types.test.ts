@@ -65,6 +65,15 @@ import type {
   ProjectExpander,
   ProjectStarter,
   ProjectValidator,
+  RedstoneAttachedFace,
+  RedstoneAttachedFacts,
+  RedstoneAttachedPartFacts,
+  RedstoneFacts,
+  RedstonePartFamily,
+  RedstonePistonFacts,
+  RedstoneQuasiConnectivityFacts,
+  RedstoneQuasiConnectivityWake,
+  RedstoneStickingFacts,
   ResourceFolderKey,
   RuntimeKeyFacts,
   ScoreboardFacts,
@@ -1538,5 +1547,34 @@ describe('1.40.0 additions', () => {
     >();
     expectTypeOf<EndDesignerFacts['outerBiomes']>().toEqualTypeOf<readonly DesignerNamedBiome[]>();
     expectTypeOf<keyof DesignerNamedBiome>().toEqualTypeOf<'id' | 'name'>();
+  });
+});
+
+describe('1.41.0 additions', () => {
+  it('types the sticking, quasi-connectivity and attached facts and keeps them optional', () => {
+    expectTypeOf<RedstonePistonFacts['sticking']>().toEqualTypeOf<
+      RedstoneStickingFacts | undefined
+    >();
+    expectTypeOf<keyof RedstoneStickingFacts>().toEqualTypeOf<
+      'blocks' | 'notTogether' | 'immovableNeighbourStopsPush' | 'pullsGroundBelow'
+    >();
+    expectTypeOf<RedstoneStickingFacts['notTogether']>().toEqualTypeOf<
+      readonly (readonly [string, string])[]
+    >();
+    expectTypeOf<RedstoneQuasiConnectivityFacts['parts']>().toEqualTypeOf<
+      readonly RedstonePartFamily[] | undefined
+    >();
+    expectTypeOf<RedstoneQuasiConnectivityFacts['wakesOn']>().toEqualTypeOf<
+      readonly RedstoneQuasiConnectivityWake[] | undefined
+    >();
+    expectTypeOf<RedstoneQuasiConnectivityWake>().toEqualTypeOf<'neighbour_update'>();
+    expectTypeOf<RedstoneFacts['attached']>().toEqualTypeOf<RedstoneAttachedFacts | undefined>();
+    expectTypeOf<RedstoneAttachedFace>().toEqualTypeOf<'top' | 'side' | 'bottom'>();
+    expectTypeOf<keyof RedstoneAttachedPartFacts>().toEqualTypeOf<
+      'faces' | 'drops' | 'dropsAfterTicks'
+    >();
+    expectTypeOf<RedstoneAttachedFacts['parts']['lever']>().toEqualTypeOf<
+      RedstoneAttachedPartFacts | undefined
+    >();
   });
 });

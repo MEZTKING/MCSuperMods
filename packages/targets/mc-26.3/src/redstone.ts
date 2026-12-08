@@ -178,11 +178,21 @@ export const redstoneFacts: RedstoneFacts = {
       honey_block: 'pulls every touching movable block but slime_block',
       immovableNeighbours: 'not pulled and do not stop the push',
     },
+    // Plugin API 1.41.0 (B1078): R8's words above as structured facts.
+    sticking: {
+      blocks: ['honey_block', 'slime_block'],
+      notTogether: [['honey_block', 'slime_block']],
+      immovableNeighbourStopsPush: false,
+      pullsGroundBelow: true,
+    },
   },
   quasiConnectivity: {
     measured: true,
     pistonsPoweredFromAbove: true,
     actsOnlyOnANeighbourUpdate: true,
+    // Plugin API 1.41.0 (B1078): pistons only until droppers and dispensers are measured.
+    parts: ['piston'],
+    wakesOn: ['neighbour_update'],
   },
   comparator: {
     fillRule: 'floor(1 + 14 * sum(count / maxStack) / slots), 0 when empty',
@@ -897,4 +907,11 @@ export const redstoneFacts: RedstoneFacts = {
     },
   },
   honeySupports: false,
+  // Plugin API 1.41.0 (B1078): `conductors_lever` in fixtures/redstone-parity, both targets.
+  attached: {
+    parts: {
+      dust: { faces: ['top'], drops: true, dropsAfterTicks: 0 },
+      lever: { faces: ['side'], drops: true, dropsAfterTicks: 0 },
+    },
+  },
 };

@@ -44,7 +44,7 @@ function measuredOnly(spike: JsonObject): JsonObject {
   delete copy.conductors;
   delete copy.strongPower.notMeasured;
   for (const reading of copy.comparator.fillMeasured) delete reading.z;
-  return withB909(copy);
+  return withB1078(withB909(copy));
 }
 
 /**
@@ -98,6 +98,45 @@ function withB909(copy: JsonObject): JsonObject {
   comparator.notRead = comparator.notRead.filter((line) => !words.includes(line));
   comparator.shelf = structuredClone(B909.shelf) as unknown as JsonObject;
   comparator.itemFrame = structuredClone(B909.itemFrame) as unknown as JsonObject;
+  return copy;
+}
+
+/**
+ * Plugin API 1.41.0, part 1 (B1078): R8's sticking and quasi-connectivity words as structured
+ * facts, and the parts the `conductors_lever` case of `fixtures/redstone-parity/expectations.json`
+ * shows dropping off a moved piston on both versions (a lever on its side, dust on its top, in
+ * the tick it turns into a moving piston). The spike's words stay as they were written.
+ */
+const B1078 = {
+  sticking: {
+    blocks: ['honey_block', 'slime_block'],
+    notTogether: [['honey_block', 'slime_block']],
+    immovableNeighbourStopsPush: false,
+    pullsGroundBelow: true,
+  },
+  quasiConnectivity: { parts: ['piston'], wakesOn: ['neighbour_update'] },
+  attached: {
+    parts: {
+      dust: { faces: ['top'], drops: true, dropsAfterTicks: 0 },
+      lever: { faces: ['side'], drops: true, dropsAfterTicks: 0 },
+    },
+  },
+} as const;
+
+/** The spike's facts with B1078's structured facts (see {@link B1078}). */
+function withB1078(copy: JsonObject): JsonObject {
+  const facts = copy as JsonObject & {
+    pistons: JsonObject & { sticky: Record<string, string> };
+    quasiConnectivity: JsonObject;
+  };
+  // The words the structured facts come from.
+  expect(facts.pistons.sticky.slime_block).toContain('but honey_block');
+  expect(facts.pistons.sticky.honey_block).toContain('but slime_block');
+  expect(facts.pistons.sticky.immovableNeighbours).toBe('not pulled and do not stop the push');
+  expect(facts.quasiConnectivity.actsOnlyOnANeighbourUpdate).toBe(true);
+  facts.pistons.sticking = structuredClone(B1078.sticking) as unknown as JsonObject;
+  Object.assign(facts.quasiConnectivity, structuredClone(B1078.quasiConnectivity));
+  facts.attached = structuredClone(B1078.attached) as unknown as JsonObject;
   return copy;
 }
 

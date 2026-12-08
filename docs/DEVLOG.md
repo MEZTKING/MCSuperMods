@@ -17414,3 +17414,18 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 
 **Next**
 - The main session launches wave R0 (B1076, B1077, B1078), then B1079 after B1078; the orchestrator folds B1076's answers into ADR 0138 Part 2 and the plan before R2.
+
+## 2026-12-08 — executor — b1078 plugin API 1.41.0, part 1: sticking and quasi-connectivity facts
+
+**What**
+- `@msm/plugin-api` 1.41.0 (`API_VERSION`, `package.json`, CHANGELOG), additive and `@experimental`: `RedstonePistonFacts.sticking?` (`RedstoneStickingFacts`: `blocks`, `notTogether`, `immovableNeighbourStopsPush`, `pullsGroundBelow`), `RedstoneQuasiConnectivityFacts.parts?` and `wakesOn?` (`RedstoneQuasiConnectivityWake`), `RedstoneFacts.attached?` (`RedstoneAttachedFacts`, `RedstoneAttachedPartFacts`, `RedstoneAttachedFace`); `pistons.sticky` marked `@deprecated` in its JSDoc ("use `sticking`"). Exported from `index.ts`; the plugin kit's stability table rewritten (`UPDATE_API_STABILITY=1`) and copied into the app's `api-stability.ts`.
+- Both targets' `redstone.ts`, the same values: sticking from R8's words, QC `parts: ['piston']`, `wakesOn: ['neighbour_update']`, `attached` with lever (side) and dust (top) dropping 0 ticks after the piston turns into a moving piston, as `conductors_lever` in `fixtures/redstone-parity/expectations.json` shows on both versions.
+- Tests: `types.test.ts` "1.41.0 additions"; each target's `target.test.ts` reads every new member (ids in the vendored block registry, the attached facts checked against the `conductors_lever` trace); `packages/targets/all/test/redstone.test.ts` adds the B1078 facts to the spike comparison the way B909's corrections are added; the version asserted in `define-plugin.test.ts` and `packages/core/test/registry.test.ts`.
+- First paint 5,698,145 to 5,698,757 bytes (+612); renderer total 21,654,488 to 21,655,311 bytes (+823), both from an empty `app/out`.
+
+**Decisions**
+- No `RedstoneFacts` member names droppers, dispensers or the crafter as quasi-connected, and `attached` holds only the two families the fixture's trace shows; the rest waits for B1076 (R26, R31) and B1083.
+- `packages/sim/test/redstone/schema-walk.test.ts` (B1079's) fails on the new leaves until it lists them; not edited here, the patch is handed to the orchestrator.
+
+**Next**
+- B1079 adds the schema walk's lines (or reads the facts) and runs quasi-connectivity, sticking and attached parts from them; B1083 adds the sweep and the spike's numbers.

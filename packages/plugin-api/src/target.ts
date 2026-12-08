@@ -1718,9 +1718,55 @@ export interface RedstonePistonFacts {
   /**
    * How slime and honey blocks pull their neighbours, in words, by block (`slime_block`,
    * `honey_block`) and `immovableNeighbours`. Measured, but left to a later brief (B913).
+   *
+   * @deprecated use `sticking`.
    */
   sticky: Readonly<Record<string, string>>;
+  /**
+   * Slime and honey sticking as structured facts (ADR 0138 D8, D16), from the B900 spike's R8
+   * (`piston_sticking`, `piston_sticking_air`). Since 1.41.0.
+   *
+   * @experimental
+   */
+  sticking?: RedstoneStickingFacts;
 }
+
+/**
+ * How sticky blocks move their neighbours with them (ADR 0138 D8; the B900 spike's R8): a sticky
+ * block moved by a piston moves every touching block that will move, but a block it does not stick
+ * to; a moved sticky block moves its own neighbours the same way, and the whole structure counts
+ * toward `RedstonePistonFacts.pushLimit`. Block ids are without `minecraft:`. Since 1.41.0.
+ *
+ * @experimental
+ */
+export interface RedstoneStickingFacts {
+  /** The sticky blocks, sorted: `honey_block` and `slime_block`. */
+  blocks: readonly string[];
+  /**
+   * The pairs of sticky blocks that do not stick to each other, each pair sorted:
+   * `['honey_block', 'slime_block']` (slime pulls every touching movable block but honey, honey
+   * every one but slime).
+   */
+  notTogether: readonly (readonly [string, string])[];
+  /**
+   * Whether a block that will not move, touching a moved sticky block's side, stops the push:
+   * no (it is neither pulled nor stops the push; it is left behind).
+   */
+  immovableNeighbourStopsPush: boolean;
+  /**
+   * Whether a sticky block resting on the ground pulls the ground block under it too: yes (slime
+   * and honey on grass pulled the ground, which stopped the push in `piston_sticking`).
+   */
+  pullsGroundBelow: boolean;
+}
+
+/**
+ * What wakes a quasi-connected part to act on its power: `neighbour_update`, a block next to it
+ * changing (B900's `piston_qc` and `order_bud`). Since 1.41.0.
+ *
+ * @experimental
+ */
+export type RedstoneQuasiConnectivityWake = 'neighbour_update';
 
 /**
  * Quasi-connectivity (the B900 spike's R8): a piston powered from the block above its top acts
@@ -1736,6 +1782,60 @@ export interface RedstoneQuasiConnectivityFacts {
   pistonsPoweredFromAbove: boolean;
   /** Whether such a piston acts only on a neighbour's change: yes. */
   actsOnlyOnANeighbourUpdate: boolean;
+  /**
+   * The part families that are also powered by what would power a part in the block above them,
+   * sorted: `piston` (B900). Droppers, dispensers and the crafter are left out until they are
+   * measured (verify at implementation). Since 1.41.0.
+   *
+   * @experimental
+   */
+  parts?: readonly RedstonePartFamily[];
+  /**
+   * What makes such a part act on that power; it then stays as it is until the next one (B900's
+   * `piston_qc`, `order_bud`): a neighbour update. Since 1.41.0.
+   *
+   * @experimental
+   */
+  wakesOn?: readonly RedstoneQuasiConnectivityWake[];
+}
+
+/**
+ * The face of a moved block a part stands on or hangs from: `top` (the part stands on it), `side`
+ * (it hangs from a side) or `bottom` (it hangs under it). Since 1.41.0.
+ *
+ * @experimental
+ */
+export type RedstoneAttachedFace = 'top' | 'side' | 'bottom';
+
+/**
+ * What one part family does when the block it is attached to moves (ADR 0138 D10). Since 1.41.0.
+ *
+ * @experimental
+ */
+export interface RedstoneAttachedPartFacts {
+  /** The faces of the moved block this was measured on. */
+  faces: readonly RedstoneAttachedFace[];
+  /** Whether the part drops (becomes air): yes for every family measured so far. */
+  drops: boolean;
+  /**
+   * The ticks after the block starts moving (turns into a moving piston) that the part drops: 0,
+   * in the same tick.
+   */
+  dropsAfterTicks: number;
+}
+
+/**
+ * Parts attached to a block a piston moves (ADR 0138 D10, D16), by part family. Part 1 (B1078)
+ * declares the families the `conductors_lever` trace of `fixtures/redstone-parity/` shows on both
+ * targets: a lever on the side of a piston and dust on its top drop in the tick the piston starts
+ * moving. The other families and faces, and parts on a moved slime or honey block, come from the
+ * B1076 spike's R31 (verify at implementation). Since 1.41.0.
+ *
+ * @experimental
+ */
+export interface RedstoneAttachedFacts {
+  /** The families measured; a family left out was not measured. */
+  parts: Readonly<Partial<Record<RedstonePartFamily, RedstoneAttachedPartFacts>>>;
 }
 
 /**
@@ -1947,6 +2047,12 @@ export interface RedstoneFacts {
    * drop off where not). Slime blocks hold them on every built-in target.
    */
   honeySupports: boolean;
+  /**
+   * Parts attached to a block a piston moves (ADR 0138 D10). Since 1.41.0.
+   *
+   * @experimental
+   */
+  attached?: RedstoneAttachedFacts;
 }
 
 /**

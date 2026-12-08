@@ -2,6 +2,15 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.41.0 — 2026-12-08
+
+Redstone part 2, the facts part 1: the sticking and quasi-connectivity facts the B900 spike measured, as structured facts for the engine (ADR 0138 Part 2 D7, D8, D10 and D16; plan brief B1078 of `docs/PLAN-redstone-2.md`). `API_VERSION` is `1.41.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; the same on both built-in targets (B900 found no difference here). Part 2 (B1083) adds the B1076 spike's sweep and numbers.
+
+- `RedstonePistonFacts.sticking?: RedstoneStickingFacts`: `blocks` (`honey_block`, `slime_block`), `notTogether` (`[['honey_block', 'slime_block']]`), `immovableNeighbourStopsPush` (false) and `pullsGroundBelow` (true), R8's words (`piston_sticking`, `piston_sticking_air`) made structured.
+- `RedstonePistonFacts.sticky` (the words) stays, marked `@deprecated` in its JSDoc: use `sticking`.
+- `RedstoneQuasiConnectivityFacts.parts?` (the part families that have it: `piston`; droppers, dispensers and the crafter left out until measured) and `wakesOn?` (`RedstoneQuasiConnectivityWake`: `neighbour_update`, from the `piston_qc` and `order_bud` traces).
+- `RedstoneFacts.attached?: RedstoneAttachedFacts` (`parts`, by part family a `RedstoneAttachedPartFacts`: `faces` as `RedstoneAttachedFace` `top`, `side` or `bottom`, `drops`, `dropsAfterTicks`), declared with what the `conductors_lever` trace of `fixtures/redstone-parity/` shows on both targets: a lever on a piston's side and dust on its top drop in the tick the piston starts moving (0 ticks). The other families come with the B1076 spike's R31.
+
 ## 1.40.0 — 2026-12-07
 
 The World designer's Nether, End and sea facts (ADR 0139 D23 as amended after the spike; plan brief B1032, from the B1030 spike's "The drafted facts"). `API_VERSION` is `1.40.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured numbers only, no vanilla file; every id is found in each target's vendored registries by its test; the values are the same on both built-in targets.
