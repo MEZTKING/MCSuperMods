@@ -25,9 +25,14 @@
  * for a piston, next to its head) is told so (`neighbourUpdated`): a quasi-connected part acts on
  * power from above only then.
  *
- * **Later work (ADR 0138 "Stubs first").** Item frames a comparator reads (`frames.ts`), water and
- * lava in the fluid tick phase (`flow.ts`), things in the entities phase (`things.ts`) and the
- * vibrations a block change makes (`vibrations.ts`) are called in their phases and do nothing yet.
+ * **Item frames (D11, B1080).** Frames are held beside the blocks (`frames.ts`); a comparator
+ * reads one through the block behind it. A frame hung or changed wakes the comparators by the
+ * block it hangs on; one placed with a template (`placedQuietly`, `hangFrame` with `quiet`) wakes
+ * nothing (B1076 R35).
+ *
+ * **Later work (ADR 0138 "Stubs first").** Water and lava in the fluid tick phase (`flow.ts`),
+ * things in the entities phase (`things.ts`) and the vibrations a block change makes
+ * (`vibrations.ts`) are called in their phases and do nothing yet.
  *
  * Every number comes from `TargetFacts.redstone` (D3) through {@link RedstoneFactsIndex}; the
  * engine holds none. What it does not model is said once (ADR 0085 D5) through the log.
@@ -40,7 +45,7 @@ import type { Actor } from '../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../types.js';
 import { factId, RedstoneFactsIndex } from './facts.js';
 import { RedstoneFlow } from './flow.js';
-import { ItemFrames } from './frames.js';
+import { frameSupport, ItemFrames } from './frames.js';
 import { type DustLink, dustLinks, dustShape, isDust } from './parts/dust.js';
 import { fillSignal, itemsAt, slotsAt } from './parts/hopper.js';
 import { PARTS, projectPart } from './parts/index.js';
@@ -49,6 +54,7 @@ import {
   DIRS,
   type Dir,
   dirOf,
+  HORIZONTAL,
   opposite,
   type Part,
   type PartContext,
@@ -59,10 +65,13 @@ import { BlockEvents, TickSchedule } from './schedule.js';
 import { RedstoneThings } from './things.js';
 import { TraceRecorder } from './trace.js';
 import type {
+  HangFrameOptions,
   MovingPiston,
   RedstoneEngine,
   RedstoneEngineOptions,
   RedstoneEntity,
+  RedstoneFrameFacing,
+  RedstoneItemFrame,
   RedstoneTraceEntry,
   RedstoneWorld,
 } from './types.js';
@@ -147,8 +156,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   private updatingBumped = -1;
   /** Parts that drop off a moved block later than the move's start (D10), by due tick. */
   private readonly drops: { key: number; due: number; name: string }[] = [];
-  /** Item frames (D11; a stub until B1080). */
-  readonly frames = new ItemFrames();
+  /** Item frames (D11, B1080). */
+  readonly itemFrames = new ItemFrames();
   /** Water and lava flowing (D12; a stub until B1082). */
   readonly flow = new RedstoneFlow();
   /** Things (D13; a stub until B1084). */
@@ -259,6 +268,81 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     // Settled at the next phase or question, so a build told block by block settles once.
   }
 
+  placedQuietly(
+    pos: BlockPos,
+    before: BlockState | undefined,
+    after: BlockState | undefined,
+  ): void {
+    if (!this.world.inBounds(pos)) return;
+    const key = this.key(pos);
+    if (before !== undefined && (after === undefined || before.name !== after.name)) {
+      this.forced.delete(key);
+      this.ticks.drop(key);
+      if (this.moves.has(key)) this.moves.delete(key);
+    }
+    this.index(key, after ?? null);
+    this.recorder.note(this.stamp, pos, after ?? null);
+  }
+
+  hangFrame(frame: RedstoneItemFrame, options: HangFrameOptions = {}): void {
+    if (!this.world.inBounds(frame.pos)) return;
+    this.flush();
+    const before = this.itemFrames.at(frame.pos, frame.facing);
+    this.itemFrames.put(frame);
+    if (options.quiet === true) return;
+    if (this.options.log !== undefined) {
+      const line =
+        before === undefined
+          ? 'An item frame is hung up.'
+          : before.item !== frame.item
+            ? frame.item === undefined
+              ? 'The item frame is emptied.'
+              : 'Something is put in the item frame.'
+            : before.rotation !== frame.rotation
+              ? 'The item in the item frame is turned.'
+              : undefined;
+      if (line !== undefined) this.line(line);
+    }
+    this.frameChanged(frame);
+  }
+
+  takeFrame(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined {
+    this.flush();
+    const frame = this.itemFrames.take(pos, facing);
+    if (frame !== undefined) {
+      this.line('An item frame is taken down.');
+      this.frameChanged(frame);
+    }
+    return frame;
+  }
+
+  frames(): readonly RedstoneItemFrame[] {
+    return this.itemFrames.list();
+  }
+
+  /**
+   * A frame changed: the comparators reading through the block it hangs on look again (the
+   * game tells the comparators beside that block, and the ones a block further through a
+   * conductor, B1076 R35). Nothing else is woken.
+   */
+  private frameChanged(frame: RedstoneItemFrame): void {
+    const support = frameSupport(frame);
+    for (const d of HORIZONTAL) {
+      let at = step(support, d);
+      if (!this.world.inBounds(at)) continue;
+      let state = this.world.get(at);
+      if (state !== null && this.conducts(at)) {
+        at = step(at, d);
+        if (!this.world.inBounds(at)) continue;
+        state = this.world.get(at);
+      }
+      if (state !== null && this.facts.familyOf(state.name) === 'comparator') {
+        this.woken.add(this.key(at));
+      }
+    }
+    this.flush();
+  }
+
   settle(positions: readonly BlockPos[]): void {
     for (const pos of positions) {
       const state = this.world.get(pos);
@@ -362,7 +446,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     this.forced.clear();
     this.bumped.clear();
     this.drops.length = 0;
-    this.frames.clear();
+    this.itemFrames.clear();
     this.flow.clear();
     this.things.clear();
     this.vibrations.clear();
@@ -532,7 +616,7 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
 
   frameReading(pos: BlockPos, towards: Dir | undefined): number | undefined {
     if (!this.world.inBounds(pos)) return undefined;
-    return this.frames.reading(this, pos, towards);
+    return this.itemFrames.reading(this, pos, towards);
   }
 
   // ---------------------------------------------------------------------------------------------

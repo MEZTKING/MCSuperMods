@@ -92,6 +92,33 @@ export interface MovingPiston {
   readonly progress: number;
 }
 
+/** The way an item frame faces: away from the block it hangs on (a block state's direction). */
+export type RedstoneFrameFacing = 'down' | 'up' | 'north' | 'south' | 'west' | 'east';
+
+/**
+ * An item frame in the area (ADR 0138 D11, B1080): a fixed thing the engine holds beside the
+ * blocks, read by a comparator through the block it hangs on (`comparator.itemFrame`).
+ */
+export interface RedstoneItemFrame {
+  /** The cell the frame hangs in (an empty cell next to the block it hangs on). */
+  readonly pos: BlockPos;
+  /** The way it faces, away from the block it hangs on. */
+  readonly facing: RedstoneFrameFacing;
+  /** The item in it (`minecraft:stone`), or `undefined` for an empty frame. */
+  readonly item?: string;
+  /** The item's rotation, 0 to 7. */
+  readonly rotation: number;
+}
+
+/** How a frame is hung or changed (see {@link RedstoneEngine.hangFrame}). */
+export interface HangFrameOptions {
+  /**
+   * Placed with its block by a template (`place template`, B1076 R35): no comparator is told,
+   * so the frame is read only when a neighbour update next reaches the comparator.
+   */
+  readonly quiet?: boolean;
+}
+
 /** What a {@link RedstoneEngine} is made from. */
 export interface RedstoneEngineOptions {
   /**
@@ -178,6 +205,27 @@ export interface RedstoneEngine {
   closed?(pos: BlockPos): void;
   /** How many parts the area holds (the view shows **Signal strength** while there are any). */
   partCount?(): number;
+  /**
+   * A block was set without a neighbour update (a template placed by `place template`, B1076
+   * R35): the engine notes the block (its part, the trace) and wakes nothing, so a comparator in
+   * the template keeps the output its saved data holds and a comparator beside it does not look
+   * until something else updates it.
+   */
+  placedQuietly?(
+    pos: BlockPos,
+    before: BlockState | undefined,
+    after: BlockState | undefined,
+  ): void;
+  /**
+   * Hangs an item frame, or changes the one on the same face of the same cell (its item, its
+   * rotation) (ADR 0138 D11). Unless `quiet`, the comparators reading through the block it hangs
+   * on look again (a step's frame is read one tick later, R35).
+   */
+  hangFrame?(frame: RedstoneItemFrame, options?: HangFrameOptions): void;
+  /** Takes the frame in `pos` down (the one facing `facing`, or the first there). */
+  takeFrame?(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
+  /** The item frames in the area, for the view to draw (B1085). */
+  frames?(): readonly RedstoneItemFrame[];
   /** Forgets everything waiting (the area was cleared or a ground loaded); the trace too. */
   reset?(): void;
 }

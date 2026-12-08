@@ -6,11 +6,10 @@
  * conducting block; the sides take only parts (dust, a redstone block, a diode pointing in).
  * A solid block itself gives no reading (B909's RL9 case `comparator_item_frame`: the game reads
  * nothing through stone with nothing beyond it). Through a solid block the game also reads an
- * item frame facing the comparator's own way (rotation 0 to 7 gives 1 to 8, an empty frame 0);
- * the engine asks its item frames (`frames.ts`, ADR 0138 D11), which hold none yet (B1080), so
- * that reading is said to be only in Minecraft. A shelf
- * is read from its back only (`shelfPart`). Using it switches the mode at once. The output is kept as the game keeps it, in the block's
- * data (`OutputSignal`).
+ * item frame facing the comparator's own way, by `comparator.itemFrame` (rotation 0 to 7 gives 1
+ * to 8, an empty frame 0): the engine asks its item frames (`frames.ts`, ADR 0138 D11, B1080).
+ * A shelf is read from its back only (`shelfPart`). Using it switches the mode at once. The
+ * output is kept as the game keeps it, in the block's data (`OutputSignal`).
  *
  * @packageDocumentation
  */
@@ -37,14 +36,10 @@ function back(ctx: PartContext, pos: BlockPos, state: BlockState): number {
   const max = ctx.facts.facts.dust.max;
   if (signal < max && ctx.facts.facts.comparator.readsThroughConductor && ctx.conducts(behind)) {
     const beyond = step(behind, side);
-    const further = ctx.analog(beyond, towards) ?? ctx.frameReading(beyond, towards);
+    const further =
+      ctx.analog(beyond, towards) ??
+      (ctx.get(beyond) === null ? ctx.frameReading(beyond, towards) : undefined);
     if (further !== undefined) signal = Math.max(signal, further);
-    else if (ctx.get(beyond) === null) {
-      ctx.say(
-        'comparator.item_frame',
-        'a comparator reading an item frame through a block happens only in Minecraft',
-      );
-    }
   }
   return signal;
 }

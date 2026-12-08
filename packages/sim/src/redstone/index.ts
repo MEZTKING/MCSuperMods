@@ -13,7 +13,12 @@ export { partProperties } from './defaults.js';
 export { RedstoneEngineImpl } from './engine.js';
 export { RedstoneFactsIndex } from './facts.js';
 export { RedstoneFlow } from './flow.js';
-export { ItemFrames } from './frames.js';
+export {
+  frameSignal,
+  frameSupport,
+  framesFromTemplate,
+  ItemFrames,
+} from './frames.js';
 export { PART_COVERAGE, PARTS } from './parts/index.js';
 export {
   type MovedBlock,

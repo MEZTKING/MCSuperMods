@@ -17492,3 +17492,27 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 
 **Next**
 - The main session launches R2 (B1080, B1081, B1083), then B1092, then B1082 and B1084; B1085 and B1086 in R4.
+
+## 2026-12-08 — executor — b1080 item frames in the engine
+
+**What**
+- `packages/sim/src/redstone/frames.ts`: `ItemFrames` holds frames (cell, facing, item, rotation; one a face of a cell) and answers a comparator by `comparator.itemFrame` (only a frame facing the comparator's way, through a block; `byRotation[rotation]`, `empty` without an item); `frameSignal`, `frameSupport` and `framesFromTemplate` (pure: a template's `item_frame` and `glow_item_frame` entities at a corner), exported from `@msm/sim`.
+- `types.ts` and `engine.ts`: `RedstoneItemFrame`, `RedstoneFrameFacing`, `HangFrameOptions`; `RedstoneEngine.hangFrame` (a hung, filled, emptied or turned frame wakes the comparators beside the block it hangs on, or one block further through a conductor, so it is read one tick later, R35; with `quiet` nobody is told), `takeFrame`, `frames()` (for B1085's drawing) and `placedQuietly` (a template's block noted with no neighbour update: a comparator in it keeps its saved output, one beside it does not look until something else updates it). What happened says a frame is hung, filled, emptied, turned or taken down. The engine's field is now `itemFrames`.
+- `parts/comparator.ts`: the frame's "Only in Minecraft" line is gone (said only for a target without `comparator.itemFrame`); a frame is asked only for an empty cell beyond the block.
+- `test/redstone/harness.ts`: plays every step kind of B900, B909 and B1076 (`frame`, `wait`, `use` with a face and a held block from `item replace entity Pat weapon.mainhand`), and `setblock` (with block data), `fill`, `summon item_frame`, a save-mode structure block saving its region (blocks, data, frames) when a redstone block powers it, `place template` (blocks quiet, frames quiet); `turnCase(case, { commands: true })` turns those commands, frame facings and faces. Arrows, minecarts and lightning stay unplayable (B1084).
+- New `test/redstone/b1076.ts` (the shared reader: `B1076_SUBJECTS`, `B1076_TARGETS` from the results' folders, `loadB1076Cases`, `loadAllB1076Cases`, `playB1076Case`) and `test/redstone/frames.test.ts` (the one-tick read, facing and through-a-block rules, the quiet template frame read after an update, a template comparator's saved output, `framesFromTemplate`, B1076's two frames cases as recorded, moved and turned 90, the reader's 50 cases a target and every step kind played).
+- `not-matched/frames.ts` is empty: `item_frame_reading` closed.
+
+**Measured**
+- Redstone parity: 206 of 228 before, **208 of 228** after (104 of 114 a version; `item_frame_reading` on both targets; `comparator_item_frame` still matches, its frames now summoned and not read).
+- B900 spike traces: 154 of 172 before and after.
+- B1076 traces through the new harness: 20 of 100 with the engine before, **24 of 100** after (`frames_template` and `frames_turned` on both targets).
+- `pnpm --filter @msm/sim test` 85 files, 1519 tests green; `pnpm lint` (with check-deps) and `pnpm typecheck` clean.
+
+**Decisions**
+- A frame change wakes only comparators (beside the block it hangs on, or one further through a conductor), not every part within two blocks, so a quasi-connected piston beside a frame is not bumped.
+- `placedQuietly` notes the part and the trace only: no observer sees it and no vibration is heard (the game's template placing sends no neighbour update, R35). The function engine's `place template` in `LocalWorldSource` still tells block by block (not this brief's file).
+- `frames_template`'s `variants` are [place, turn] = [0, 0] and [1, 0] (turn 0 at both places), not 0 and 90 as the README's prose says; the test plays it as recorded, at another place and turned 90 by the harness (the game's trace turned).
+
+**Next**
+- B1085 wires `framesFromTemplate` and `hangFrame(…, { quiet: true })` into Run its redstone, the showroom and Try it's building ground, and draws `frames()`. B1083 (or the orchestrator) can change `schema-walk.test.ts`'s `comparator.itemFrame` from "said" to `{ read: 'itemFrame' }`. `packages/sim/CLAUDE.md`'s redstone line ("item frames are no things in the sim, RL1") needs the orchestrator's update.

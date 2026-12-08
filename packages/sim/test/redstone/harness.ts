@@ -11,6 +11,15 @@
  * that tick (so dust shapes and properties the case leaves out are the game's), its setup
  * commands fill containers, then each step runs at the start of its tick, as the spike's tracer
  * ran it.
+ *
+ * Every step kind the B900 and B1076 spikes and B909's fixture use is played here (`use`, with a
+ * `face` and a held block placing it there; `place`, `break`, `cmd`, `items`, `frame`, `step_on`,
+ * `step_off`, `close`, `probe`, `wait`), and the commands they run: containers filled, `time set`,
+ * `summon` of a pig, an armour stand, an item or an item frame, `kill`, `data merge block`,
+ * `setblock` and `fill` (with neighbour updates, as the game's), a structure block saving its
+ * region when a redstone block powers it, and `place template` (blocks set with no neighbour
+ * update and frames hung quietly, B1076 R35). A command left (a summoned arrow, minecart or
+ * lightning bolt) is `unplayable`: the case cannot match until things run (B1084).
  */
 
 import { readFileSync } from 'node:fs';
@@ -18,10 +27,13 @@ import type { JsonObject, RedstoneFacts } from '@msm/plugin-api';
 import { parseSnbt } from '../../src/commands/vanilla.js';
 import { PLAYER } from '../../src/events/actions.js';
 import { createRedstoneEngine } from '../../src/redstone/index.js';
+import { DIR_NAMES, dirOf, step as stepTo } from '../../src/redstone/parts/part.js';
 import { parseTraceState, traceState } from '../../src/redstone/trace.js';
 import type {
   RedstoneEngine,
   RedstoneEntity,
+  RedstoneFrameFacing,
+  RedstoneItemFrame,
   RedstoneProjectBlocks,
 } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
@@ -37,6 +49,10 @@ export interface SpikeStep {
   readonly cmd?: string;
   readonly n?: number;
   readonly face?: string;
+  /** A `frame` step's facing (when it hangs a new frame), item and rotation. */
+  readonly facing?: string;
+  readonly item?: string;
+  readonly rotation?: number;
 }
 
 export interface SpikeTarget {
@@ -335,6 +351,90 @@ export function playCase(
     engine.onBlockChanged(pos, before ?? undefined, state ?? undefined);
   };
 
+  // What the stand-in player holds (`item replace entity Pat weapon.mainhand`): using a face of a
+  // block with a block in hand places it there.
+  let held: string | undefined;
+  // Structure blocks in save mode (their data by position) and the templates they saved.
+  const structures = new Map<string, JsonObject>();
+  const poweredStructures = new Set<string>();
+  interface SavedTemplate {
+    readonly cells: readonly {
+      readonly at: BlockPos;
+      readonly state: BlockState | null;
+      readonly data: JsonObject | undefined;
+    }[];
+    readonly frames: readonly RedstoneItemFrame[];
+  }
+  const templates = new Map<string, SavedTemplate>();
+
+  /** A command's block state, completed with the properties the game wrote for it later. */
+  const commandState = (text: string, key: string, at: number): BlockState | null =>
+    completeState(text, laterState(key, at));
+
+  /**
+   * A save-mode structure block saves its region when power first reaches it (a redstone block
+   * set beside it): blocks with their data, and the item frames in it unless it ignores entities.
+   */
+  const structureBlocks = (): void => {
+    for (const [key, data] of structures) {
+      const [x, y, z] = key.split(',').map(Number) as [number, number, number];
+      const pos = toArea([x, y, z]);
+      if (world.get(pos)?.name !== 'minecraft:structure_block') {
+        structures.delete(key);
+        continue;
+      }
+      const powered = [0, 1, 2, 3, 4, 5].some(
+        (d) => world.get(stepTo(pos, d as 0))?.name === 'minecraft:redstone_block',
+      );
+      if (!powered) {
+        poweredStructures.delete(key);
+        continue;
+      }
+      if (poweredStructures.has(key)) continue;
+      poweredStructures.add(key);
+      if (String(data.mode).toUpperCase() !== 'SAVE' || typeof data.name !== 'string') continue;
+      const num = (name: string, fallback: number) =>
+        typeof data[name] === 'number' ? (data[name] as number) : fallback;
+      const from = {
+        x: pos.x + num('posX', 0),
+        y: pos.y + num('posY', 1),
+        z: pos.z + num('posZ', 0),
+      };
+      const size = { x: num('sizeX', 0), y: num('sizeY', 0), z: num('sizeZ', 0) };
+      const cells: SavedTemplate['cells'][number][] = [];
+      for (let dy = 0; dy < size.y; dy++) {
+        for (let dz = 0; dz < size.z; dz++) {
+          for (let dx = 0; dx < size.x; dx++) {
+            const at = { x: from.x + dx, y: from.y + dy, z: from.z + dz };
+            const kept = world.blockEntity(at) as JsonObject | undefined;
+            cells.push({
+              at: { x: dx, y: dy, z: dz },
+              state: world.get(at),
+              data: kept === undefined ? undefined : structuredClone(kept),
+            });
+          }
+        }
+      }
+      const inside = (p: BlockPos) =>
+        p.x >= from.x &&
+        p.y >= from.y &&
+        p.z >= from.z &&
+        p.x < from.x + size.x &&
+        p.y < from.y + size.y &&
+        p.z < from.z + size.z;
+      const frames =
+        data.ignoreEntities === 1 || data.ignoreEntities === true
+          ? []
+          : (engine.frames?.() ?? [])
+              .filter((frame) => inside(frame.pos))
+              .map((frame) => ({
+                ...frame,
+                pos: { x: frame.pos.x - from.x, y: frame.pos.y - from.y, z: frame.pos.z - from.z },
+              }));
+      templates.set(data.name, { cells, frames });
+    }
+  };
+
   const containerCommand = (text: string): boolean => {
     const m =
       /^item replace block \$\((-?\d+),(-?\d+),(-?\d+)\) container\.(\d+) with (\S+?)(?:\[[^\]]*\])?(?: (\d+))?$/.exec(
@@ -362,7 +462,7 @@ export function playCase(
     h: number,
   ): RedstoneEntity['box'] => [x - w / 2, y, z - w / 2, x + w / 2, y + h, z + w / 2];
 
-  const command = (text: string): void => {
+  const command = (text: string, at: number): void => {
     if (containerCommand(text)) return;
     let m = /^time set (\d+)$/.exec(text);
     if (m !== null) {
@@ -408,6 +508,101 @@ export function playCase(
       if (state !== null) engine.onBlockChanged(pos, state, state);
       return;
     }
+    m = /^item replace entity Pat weapon\.mainhand with (\S+?)(?: \d+)?$/.exec(text);
+    if (m !== null) {
+      held = m[1] as string;
+      return;
+    }
+    m =
+      /^summon (?:minecraft:)?(?:glow_)?item_frame \$\((-?\d+),(-?\d+),(-?\d+)\)(?: (\{.*\}))?$/.exec(
+        text,
+      );
+    if (m !== null) {
+      const nbt = m[4] ?? '';
+      const facing = DIR_NAMES[
+        Number(/Facing:(\d)b?/.exec(nbt)?.[1] ?? '2')
+      ] as RedstoneFrameFacing;
+      const item = /Item:\{[^}]*id:"?([\w:]+)"?/.exec(nbt)?.[1];
+      const rotation = Number(/ItemRotation:(\d)b?/.exec(nbt)?.[1] ?? '0');
+      engine.hangFrame?.({
+        pos: toArea([Number(m[1]), Number(m[2]), Number(m[3])]),
+        facing,
+        ...(item === undefined ? {} : { item }),
+        rotation,
+      });
+      return;
+    }
+    m = /^setblock \$\((-?\d+),(-?\d+),(-?\d+)\) (\S+?)(\{.*\})?$/.exec(text);
+    if (m !== null) {
+      const pos = toArea([Number(m[1]), Number(m[2]), Number(m[3])]);
+      const state = commandState(m[4] as string, keyOf(pos), at);
+      if (m[5] !== undefined) {
+        const data = parseSnbt(m[5]) as JsonObject;
+        world.setBlockEntity(pos, data);
+        if (state?.name === 'minecraft:structure_block') structures.set(keyOf(pos), data);
+      }
+      setBlock(pos, state);
+      structureBlocks();
+      return;
+    }
+    m = /^fill \$\((-?\d+),(-?\d+),(-?\d+)\) \$\((-?\d+),(-?\d+),(-?\d+)\) (\S+)$/.exec(text);
+    if (m !== null) {
+      const n = m.slice(1, 7).map(Number) as number[];
+      for (
+        let x = Math.min(n[0] as number, n[3] as number);
+        x <= Math.max(n[0] as number, n[3] as number);
+        x++
+      ) {
+        for (
+          let y = Math.min(n[1] as number, n[4] as number);
+          y <= Math.max(n[1] as number, n[4] as number);
+          y++
+        ) {
+          for (
+            let z = Math.min(n[2] as number, n[5] as number);
+            z <= Math.max(n[2] as number, n[5] as number);
+            z++
+          ) {
+            const pos = toArea([x, y, z]);
+            const state = commandState(m[7] as string, keyOf(pos), at);
+            if (traceState(world.get(pos)) !== traceState(state)) setBlock(pos, state);
+          }
+        }
+      }
+      structureBlocks();
+      return;
+    }
+    m = /^place template (\S+) \$\((-?\d+),(-?\d+),(-?\d+)\)$/.exec(text);
+    if (m !== null) {
+      const template = templates.get(m[1] as string);
+      if (template === undefined) {
+        unplayable.push(text);
+        return;
+      }
+      const corner = toArea([Number(m[2]), Number(m[3]), Number(m[4])]);
+      for (const cell of template.cells) {
+        const pos = { x: corner.x + cell.at.x, y: corner.y + cell.at.y, z: corner.z + cell.at.z };
+        if (!world.inBounds(pos)) continue;
+        const before = world.get(pos);
+        const changed = world.set(pos, cell.state);
+        world.setBlockEntity(pos, cell.data === undefined ? undefined : structuredClone(cell.data));
+        if (changed) engine.placedQuietly?.(pos, before ?? undefined, cell.state ?? undefined);
+      }
+      for (const frame of template.frames) {
+        engine.hangFrame?.(
+          {
+            ...frame,
+            pos: {
+              x: corner.x + frame.pos.x,
+              y: corner.y + frame.pos.y,
+              z: corner.z + frame.pos.z,
+            },
+          },
+          { quiet: true },
+        );
+      }
+      return;
+    }
     unplayable.push(text);
   };
 
@@ -424,8 +619,18 @@ export function playCase(
           });
           break;
         }
-        if (engine.use(at, PLAYER) && world.get(at)?.name === 'minecraft:trapped_chest')
-          opened.push(at);
+        if (engine.use(at, PLAYER)) {
+          if (world.get(at)?.name === 'minecraft:trapped_chest') opened.push(at);
+          break;
+        }
+        // A face used with a block in hand places it against that face.
+        const face = dirOf(one.face);
+        if (held !== undefined && face !== undefined) {
+          const into = stepTo(at, face);
+          if (world.get(into) === null) {
+            setBlock(into, completeState(held, laterState(keyOf(into), one.at)));
+          }
+        }
         break;
       }
       case 'place': {
@@ -467,12 +672,32 @@ export function playCase(
         break;
       }
       case 'cmd':
-        command(one.cmd as string);
+        command(one.cmd as string, one.at);
         break;
       case 'close':
         for (const at of opened.splice(0)) engine.closed?.(at);
         break;
+      case 'frame': {
+        const pos = toArea(one.pos as number[]);
+        const was = engine
+          .frames?.()
+          .find((frame) => frame.pos.x === pos.x && frame.pos.y === pos.y && frame.pos.z === pos.z);
+        const facing = (one.facing ?? was?.facing) as RedstoneFrameFacing | undefined;
+        if (facing === undefined || engine.hangFrame === undefined) {
+          unplayable.push('frame');
+          break;
+        }
+        const item = one.item ?? was?.item;
+        engine.hangFrame({
+          pos,
+          facing,
+          ...(item === undefined ? {} : { item }),
+          rotation: one.rotation ?? was?.rotation ?? 0,
+        });
+        break;
+      }
       case 'probe':
+      case 'wait':
         break;
       default:
         unplayable.push(one.do);
@@ -510,7 +735,7 @@ export function playCase(
           setBlock(pos, state);
           placed.push(pos);
         }
-        for (const text of spike.setup ?? []) command(text);
+        for (const text of spike.setup ?? []) command(text, buildTick);
         engine.settle?.(placed);
       }
       for (const one of spike.steps) if (one.at === tick) step(one);
@@ -590,12 +815,45 @@ function turnPos(p: readonly number[]): [number, number, number] {
   return [-(p[2] as number), p[1] as number, p[0] as number];
 }
 
+/** A command turned a quarter clockwise (see {@link turnCase}'s `commands`). */
+function turnCommand(line: string, zSizes: ReadonlyMap<string, number>): string {
+  const at = (x: string, y: string, z: string) =>
+    turnPos([Number(x), Number(y), Number(z)]).join(',');
+  // A structure block's region turns about the block: its offsets and sizes swap.
+  let out = line.replace(
+    /posX:(-?\d+),posY:(-?\d+),posZ:(-?\d+),sizeX:(\d+),sizeY:(\d+),sizeZ:(\d+)/,
+    (_all, px, py, pz, sx, sy, sz) =>
+      `posX:${-(Number(pz) + Number(sz) - 1)},posY:${py},posZ:${px},sizeX:${sz},sizeY:${sy},sizeZ:${sx}`,
+  );
+  // A template's corner moves to its turned region's corner.
+  const place = /^place template (\S+) \$\((-?\d+),(-?\d+),(-?\d+)\)$/.exec(out);
+  if (place !== null) {
+    const [x, y, z] = turnPos([Number(place[2]), Number(place[3]), Number(place[4])]);
+    const back = (zSizes.get(place[1] as string) ?? 1) - 1;
+    return `place template ${place[1]} $(${x - back},${y},${z})`;
+  }
+  out = out.replace(/Facing:(\d)b/, (_all, n) => `Facing:${FACING_TURN[Number(n)] ?? n}b`);
+  out = out.replace(/ (minecraft:[\w]+\[[^\]]*\])/g, (_all, state) => ` ${turnStateText(state)}`);
+  return out.replace(/\$\((-?\d+),(-?\d+),(-?\d+)\)/g, (_all, x, y, z) => `$(${at(x, y, z)})`);
+}
+
+/** A hanging thing's `Facing` byte turned a quarter clockwise. */
+const FACING_TURN: readonly number[] = [0, 1, 5, 4, 2, 3];
+
 /**
- * A case turned a quarter clockwise, with its game traces turned the same way (only for cases
- * whose steps name blocks, not points or commands): the determinism check plays it there.
+ * A case turned a quarter clockwise, with its game traces turned the same way: the determinism
+ * check plays it there. Only cases whose steps name blocks, not points or commands; with
+ * `commands`, also the commands the harness plays (`setblock`, `fill`, `summon` of an item
+ * frame, a structure block's region and `place template`; B1076's `frames_template`).
  */
-export function turnCase(spike: SpikeCase): SpikeCase | undefined {
-  if (spike.steps.some((one) => one.do === 'cmd' || one.do === 'items')) return undefined;
+export function turnCase(
+  spike: SpikeCase,
+  options: { readonly commands?: boolean } = {},
+): SpikeCase | undefined {
+  const commands = options.commands === true;
+  if (spike.steps.some((one) => (one.do === 'cmd' && !commands) || one.do === 'items')) {
+    return undefined;
+  }
   if ((spike.setup ?? []).some((line) => !line.startsWith('item replace'))) return undefined;
   const build = spike.build.map(([p, text]) => [turnPos(p), turnStateText(text)] as const);
   const xs = build.map(([p]) => p[0]);
@@ -613,12 +871,28 @@ export function turnCase(spike: SpikeCase): SpikeCase | undefined {
     }
     targets[key] = { ...target, trace };
   }
+  // The templates' sizes along z (before turning), by name, for `place template`.
+  const zSizes = new Map<string, number>();
+  for (const one of spike.steps) {
+    const m = /name:"([^"]+)".*sizeZ:(\d+)/.exec(one.cmd ?? '');
+    if (m !== null) zSizes.set(m[1] as string, Number(m[2]));
+  }
+  const turnName = (name: string | undefined) =>
+    name === undefined ? undefined : (TURN[name] ?? name);
   return {
     ...spike,
     build,
-    steps: spike.steps.map((one) =>
-      one.pos === undefined ? one : { ...one, pos: turnPos(one.pos) },
-    ),
+    steps: spike.steps.map((one) => {
+      const facing = turnName(one.facing);
+      const face = turnName(one.face);
+      return {
+        ...one,
+        ...(one.pos === undefined ? {} : { pos: turnPos(one.pos) }),
+        ...(facing === undefined ? {} : { facing }),
+        ...(face === undefined ? {} : { face }),
+        ...(one.cmd === undefined ? {} : { cmd: turnCommand(one.cmd, zSizes) }),
+      };
+    }),
     ...(spike.setup === undefined
       ? {}
       : {
@@ -629,8 +903,13 @@ export function turnCase(spike: SpikeCase): SpikeCase | undefined {
             ),
           ),
         }),
-    lo: [Math.min(...xs) - 2, spike.lo[1], Math.min(...zs) - 2],
-    hi: [Math.max(...xs) + 2, spike.hi[1], Math.max(...zs) + 2],
+    // With commands the whole box turns (they reach past the build); else the build's box.
+    lo: commands
+      ? [-spike.hi[2], spike.lo[1], spike.lo[0]]
+      : [Math.min(...xs) - 2, spike.lo[1], Math.min(...zs) - 2],
+    hi: commands
+      ? [-spike.lo[2], spike.hi[1], spike.hi[0]]
+      : [Math.max(...xs) + 2, spike.hi[1], Math.max(...zs) + 2],
     targets,
   };
 }
