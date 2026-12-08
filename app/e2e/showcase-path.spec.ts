@@ -243,6 +243,40 @@ test('showcase: the cards on Home, one clip at a time, reduced motion, the setti
   for (const [index, id] of CARD_IDS.slice(0, inRow).entries()) {
     await expect(cards.nth(index)).toHaveAttribute('data-testid', `showcase-card-${id}`);
   }
+  // The hero's stage (ADR 0143 D6): it plays the first Featured clip by itself, the one clip on
+  // Home; a hovered card takes the clip and the stage stills; let go, the stage plays again. ----
+  const stage = home.getByTestId('home-stage');
+  await expect(stage).toHaveAttribute('data-live', 'true');
+  await expect(stage.getByTestId('home-stage-title')).toHaveText('A set of wood');
+  await expect(stage.getByRole('tab')).toHaveCount(5);
+  await expect(stage.locator('canvas')).toHaveCount(1, { timeout: 30_000 });
+  await expect(home.locator('canvas')).toHaveCount(1);
+  await expect.poll(() => pictureColours(stage), { timeout: 20_000 }).toBeGreaterThan(1);
+  const firstInRow = cards.nth(1);
+  await firstInRow.locator('[data-testid^="showcase-picture-"]').hover();
+  await expect(stage).toHaveAttribute('data-live', 'false');
+  await expect(stage.locator('canvas')).toHaveCount(0);
+  await expect(stage.getByTestId('home-stage-still')).toBeVisible();
+  await expect(firstInRow.locator('canvas')).toHaveCount(1);
+  await expect(home.locator('canvas')).toHaveCount(1);
+  await home.getByTestId('home-hero').locator('h1').hover();
+  await expect(stage).toHaveAttribute('data-live', 'true');
+  await expect(stage.locator('canvas')).toHaveCount(1);
+  await expect(home.locator('canvas')).toHaveCount(1);
+  // A thumbnail switches the clip; the arrow keys move along the five.
+  await stage.getByRole('tab').nth(1).click();
+  await expect(stage).toHaveAttribute('data-clip', 'pet');
+  await window.keyboard.press('ArrowRight');
+  await expect(stage).toHaveAttribute('data-clip', 'crop');
+  await expect(stage.getByRole('tab').nth(2)).toBeFocused();
+  // Reduced motion: the stage's still, no clip and no turn.
+  await window.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveAttribute('data-live', 'false');
+  await expect(home.locator('canvas')).toHaveCount(0);
+  await expect(stage.getByTestId('home-stage-still')).toBeVisible();
+  await window.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(stage).toHaveAttribute('data-live', 'true');
+
   // ... and its Show all has every card.
   await showAllFeatured(showcase);
   await expect(cards).toHaveCount(CARD_IDS.length);
@@ -378,6 +412,11 @@ test('showcase without WebGL: drawn stills, sentences, the line, and Make this s
   const { window } = launched;
   const home = await veryEasyHome(window);
 
+  // The hero's stage shows its clip's drawn still, never a canvas.
+  const stage = home.getByTestId('home-stage');
+  await expect(stage).toHaveAttribute('data-live', 'false');
+  await expect(stage.getByTestId('home-stage-still')).toBeVisible();
+  await expect(stage.locator('canvas')).toHaveCount(0);
   const showcase = home.getByTestId('home-showcase');
   await expect(showcase).toBeVisible();
   const cards = cardsIn(showcase);

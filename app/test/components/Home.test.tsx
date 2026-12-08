@@ -672,3 +672,24 @@ describe('the search bar (ADR 0124 D10, B667)', () => {
     expect(screen.queryByTestId('home-search')).toBeNull();
   });
 });
+
+describe("Home's hero (ADR 0143 D6, B1059)", () => {
+  it('has the headline at Display size, three large actions and the stage at its right', () => {
+    render(
+      <Home
+        {...homeProps({ project: null, heroPicture: <span data-testid="the-stage" /> })}
+        onSurprise={() => {}}
+      />,
+    );
+    const hero = screen.getByTestId('home-hero');
+    expect(hero.querySelector('h1')?.className).toContain('text-3xl');
+    for (const id of ['home-new', 'home-open', 'home-surprise']) {
+      expect(screen.getByTestId(id).className).toContain('min-h-[40px]');
+    }
+    // The stage is never hidden: below 1,000 pixels it goes under the words.
+    const slot = screen.getByTestId('home-hero-picture');
+    expect(slot.contains(screen.getByTestId('the-stage'))).toBe(true);
+    expect(slot.className).not.toContain('hidden');
+    expect(hero.className).toContain('max-[1000px]:[grid-template-columns:minmax(0,1fr)]');
+  });
+});

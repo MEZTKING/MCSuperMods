@@ -12,8 +12,9 @@
  * The search's large bar (ADR 0124 D10; B667), built by the host, heads Home with and without a
  * mod (`home-search`).
  *
- * Without a mod (ADR 0128 D5, ADR 0129 D5, the user's layout A): the hero (the product name, a
- * headline, the start actions and a picture), **Your mods** as cards when there are any
+ * Without a mod (ADR 0128 D5, ADR 0129 D5, the user's layout A): the hero (ADR 0143 D6, B1059:
+ * the product name, the headline at Display size, the sentence and the three start actions as
+ * large buttons on the left, the stage with a Featured clip on the right half), **Your mods** as cards when there are any
  * (`YourMods.tsx`), **Your modpacks** under it (`YourModpacks.tsx`, B750), the gallery of everything that can be made in the showcase's place
  * (`gallery/HomeGallery.tsx`, built by the host, Featured first and **More ideas** as its last
  * row, layout A). Test ids add `home-hero`, `home-hero-picture`.
@@ -42,10 +43,9 @@ import type {
   RecentProjectView,
 } from '../../../../shared/platform';
 import type { ThingPictures } from '../thing-picker/ThingPicker';
-import { Button } from '../ui/Button';
+import { largeButtonClass } from '../ui/Button';
 import { PageColumn } from '../ui/PageColumn';
-import { storeTagClass } from './gallery/card-style';
-import { LearnRow } from './gallery/LearnRow';
+import { type LearnPictures, LearnRow } from './gallery/LearnRow';
 import { MakeTiles, type TileStill } from './MakeTiles';
 import { MyThings, type ThingPluginItem } from './MyThings';
 import { type PluginHomeCard, usePluginHomeRows } from './plugin-rows-store';
@@ -99,7 +99,10 @@ export interface HomeProps {
   onShowcaseOpenChange?(open: boolean): void;
   /** The search's large bar ("What do you want to make?"); absent shows none. */
   search?: ReactNode;
-  /** The hero's picture at its right without a mod (ADR 0129 D5); absent shows none. */
+  /**
+   * The hero's stage at its right without a mod (ADR 0143 D6: `gallery/HeroStage.tsx`, lazy,
+   * built by the host); under the words below 1,000 pixels; absent shows none.
+   */
   heroPicture?: ReactNode;
   /** Opens a card of a plugin's row (B849); absent: the plugins' cards cannot be used. */
   onPluginCard?(card: PluginHomeCard): void;
@@ -107,6 +110,8 @@ export interface HomeProps {
   onOpenShowroom?(): void;
   /** The row **Learn**'s **Your first mod** (the Welcome dialog). */
   onFirstMod?(): void;
+  /** The row **Learn**'s pictures (`gallery/LearnPicture.tsx`, built by the host). */
+  learnPictures?: LearnPictures;
   /** Test hook: how a Make tile's picture is drawn. */
   tileStill?: TileStill;
 }
@@ -118,6 +123,7 @@ function Learn(props: HomeProps) {
     <LearnRow
       onOpenShowroom={props.onOpenShowroom}
       {...(props.onFirstMod === undefined ? {} : { onFirstMod: props.onFirstMod })}
+      {...(props.learnPictures === undefined ? {} : { pictures: props.learnPictures })}
     />
   );
 }
@@ -144,10 +150,10 @@ export const HERO_HEADLINE = 'Make anything Minecraft can do, without code.';
 export const HERO_SENTENCE =
   'A mod is a set of new things for Minecraft: blocks, items, mobs and what they do. Start a new one, or pick something below and press Make this. Everything here is a real example you can open and change.';
 
+/** The hero's main action: a large primary (ADR 0143 D7, 40 pixels, `text-base`). */
 const heroPrimaryClass =
-  'inline-flex cursor-pointer items-center gap-1.5 rounded border border-accent bg-accent px-3 py-1.5 ' +
-  'font-semibold text-panel text-sm hover:opacity-90 focus-visible:outline-2 focus-visible:outline-accent ' +
-  'focus-visible:outline-offset-2';
+  'inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-control border border-accent ' +
+  'bg-accent px-4 font-semibold text-base text-on-accent hover:border-text';
 
 /** The link that opens the folded showcase (ADR 0118 D1). */
 export const SHOW_SHOWCASE = 'Show what you can make';
@@ -207,42 +213,48 @@ export function Home(props: HomeProps) {
             </div>
           )}
           <header
-            className="mb-4 grid items-center gap-6 rounded-xl border border-border bg-panel p-6 [grid-template-columns:minmax(0,1.2fr)_minmax(0,1fr)] max-[1000px]:[grid-template-columns:minmax(0,1fr)]"
+            className="mb-4 grid items-center gap-6 rounded-hero border border-border bg-panel p-6 [grid-template-columns:minmax(0,1fr)_minmax(0,1fr)] max-[1000px]:[grid-template-columns:minmax(0,1fr)]"
             data-testid="home-hero"
           >
             <div className="flex min-w-0 flex-col gap-3">
-              <span className={storeTagClass}>{PRODUCT_NAME}</span>
-              <h1 className="font-semibold text-2xl leading-tight">{HERO_HEADLINE}</h1>
-              <p className="max-w-prose text-muted text-sm">{HERO_SENTENCE}</p>
-              <div className="flex flex-wrap gap-2">
+              <span className="text-muted text-xs">{PRODUCT_NAME}</span>
+              <h1 className="font-semibold text-3xl">{HERO_HEADLINE}</h1>
+              <p className="max-w-[72ch] text-base text-muted">{HERO_SENTENCE}</p>
+              <div className="flex flex-wrap gap-2 pt-1">
                 <button
                   type="button"
                   className={heroPrimaryClass}
                   data-testid="home-new"
                   onClick={props.onNewProject}
                 >
-                  <FilePlus size={16} aria-hidden />
+                  <FilePlus size={18} aria-hidden />
                   Start a new mod
                 </button>
-                <Button data-testid="home-open" className="py-1.5" onClick={props.onOpenProject}>
-                  <FolderOpen size={16} aria-hidden />
+                <button
+                  type="button"
+                  className={largeButtonClass}
+                  data-testid="home-open"
+                  onClick={props.onOpenProject}
+                >
+                  <FolderOpen size={18} aria-hidden />
                   Open a mod
-                </Button>
+                </button>
                 {props.onSurprise !== undefined && (
-                  <Button
+                  <button
+                    type="button"
+                    className={largeButtonClass}
                     data-testid="home-surprise"
-                    className="py-1.5"
                     title="Makes a random mod to start from"
                     onClick={props.onSurprise}
                   >
-                    <Dices size={16} aria-hidden />
+                    <Dices size={18} aria-hidden />
                     Surprise me
-                  </Button>
+                  </button>
                 )}
               </div>
             </div>
             {props.heroPicture !== undefined && props.heroPicture !== null && (
-              <div className="min-w-0 max-[1000px]:hidden" data-testid="home-hero-picture">
+              <div className="min-w-0" data-testid="home-hero-picture">
                 {props.heroPicture}
               </div>
             )}

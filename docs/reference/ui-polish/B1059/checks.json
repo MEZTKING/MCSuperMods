@@ -1,0 +1,226 @@
+{
+  "after": {
+    "1366x768-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "1366x768-light": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "1920x1080-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "1920x1080-light": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "2560x1440-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "2560x1440-light": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "focus": {
+      "backgroundOnly": 0,
+      "noFocus": 0,
+      "stops": 53,
+      "truncated": false
+    }
+  },
+  "after-reduced-motion": {
+    "1920x1080-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "2560x1440-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "focus": {
+      "backgroundOnly": 0,
+      "noFocus": 0,
+      "stops": 53,
+      "truncated": false
+    }
+  },
+  "before": {
+    "1366x768-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "1366x768-light": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "1920x1080-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "1920x1080-light": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "2560x1440-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "2560x1440-light": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "focus": {
+      "backgroundOnly": 0,
+      "noFocus": 0,
+      "stops": 51,
+      "truncated": false
+    }
+  },
+  "before-reduced-motion": {
+    "1920x1080-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "2560x1440-dark": {
+      "cutCards": 0,
+      "idText": 0,
+      "lowContrast": 0,
+      "overPicture": 0,
+      "pageOverflowX": 0,
+      "sidewaysScroll": 0,
+      "smallTargets": 0,
+      "smallText": 0,
+      "truncatedText": 0,
+      "truncatedUntitled": 0
+    },
+    "focus": {
+      "backgroundOnly": 0,
+      "noFocus": 0,
+      "stops": 51,
+      "truncated": false
+    }
+  }
+}

@@ -118,8 +118,11 @@ import {
   galleryGroups,
   galleryModName,
 } from './components/home/gallery/gallery-model';
-import { HeroPicture } from './components/home/gallery/HeroPicture';
 import { HomeGallery } from './components/home/gallery/HomeGallery';
+import {
+  LEARN_FIRST_MOD_EXAMPLE,
+  LEARN_SHOWROOM_EXAMPLE,
+} from './components/home/gallery/learn-cards';
 import { Home } from './components/home/Home';
 import { type MakeChoice, MakeChooser } from './components/home/MakeChooser';
 import { MoreIdeas } from './components/home/MoreIdeas';
@@ -318,6 +321,9 @@ export function joinProjectPath(root: string, relative: string): string {
 
 /** The bar that says plugins are off (ADR 0137 D8; B845), loaded only when they are. */
 const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
+/** Home's hero stage and the Learn row's pictures (ADR 0143 D6, B1059), lazy chunks. */
+const HeroStage = lazy(() => import('./components/home/gallery/HeroStage'));
+const LearnPicture = lazy(() => import('./components/home/gallery/LearnPicture'));
 /** The question before install for a plugin file dropped on the window (ADR 0137 D4; B845). */
 const InstallQuestion = lazy(() => import('./components/plugins/InstallQuestion'));
 /** "This mod uses the plugin X. Get it" (B858), loaded only when the mod names a plugin. */
@@ -2994,13 +3000,11 @@ export function App({
     [session, target, externalPlugins],
   );
 
-  /** The first Showcase card's example, for the hero's picture. */
-  const heroExample = useMemo(() => {
-    const first = showcaseList[0];
-    if (first === undefined) return null;
-    const example = session.library.examples.find((entry) => entry.id === first.exampleId);
-    return example === undefined ? null : { example, label: first.title };
-  }, [showcaseList, session]);
+  /** The Learn row's examples (B1059): a showroom contraption and the guide's first mod. */
+  const learnExamples = useMemo(() => {
+    const find = (id: string) => session.library.examples.find((entry) => entry.id === id);
+    return { showroom: find(LEARN_SHOWROOM_EXAMPLE), firstMod: find(LEARN_FIRST_MOD_EXAMPLE) };
+  }, [session]);
   /**
    * Home's gallery: Featured (the Showcase) first, then every group, then More ideas as the last
    * row when `ideasVisible` is given (Home without a mod), or nothing.
@@ -4919,16 +4923,60 @@ export function App({
             testVersions={testVersions}
             search={startSearchBar('home-search-field')}
             showcase={homeGallery(homeClipsVisible, homeClipsVisible)}
-            {...(heroExample === null || target === null
+            {...(target === null || showcaseList.length === 0
               ? {}
               : {
                   heroPicture: (
-                    <HeroPicture
-                      example={heroExample.example}
-                      target={target}
-                      label={heroExample.label}
-                    />
+                    <Suspense
+                      fallback={
+                        <div className="aspect-video w-full rounded-lg border border-border bg-bg" />
+                      }
+                    >
+                      <HeroStage
+                        clips={showcaseList}
+                        examples={session.library.examples}
+                        target={target}
+                        deps={showcaseDeps}
+                        vanilla={vanilla}
+                        playClips={showcaseClips}
+                        visible={homeClipsVisible}
+                        onMake={makeShowcase}
+                        onSeeExample={seeShowcaseExample}
+                      />
+                    </Suspense>
                   ),
+                })}
+            {...(target === null
+              ? {}
+              : {
+                  learnPictures: {
+                    ...(learnExamples.showroom === undefined
+                      ? {}
+                      : {
+                          showroom: (
+                            <Suspense fallback={null}>
+                              <LearnPicture
+                                kind="contraption"
+                                example={learnExamples.showroom}
+                                target={target}
+                              />
+                            </Suspense>
+                          ),
+                        }),
+                    ...(learnExamples.firstMod === undefined
+                      ? {}
+                      : {
+                          firstMod: (
+                            <Suspense fallback={null}>
+                              <LearnPicture
+                                kind="still"
+                                example={learnExamples.firstMod}
+                                target={target}
+                              />
+                            </Suspense>
+                          ),
+                        }),
+                  },
                 })}
             showcaseOpen={showcaseOpen}
             onShowcaseOpenChange={(open) => usePreferences.getState().setShowcaseOpen(open)}

@@ -6,10 +6,17 @@
  *
  * - a card the user asked for (under the pointer, with keyboard focus, or its play button
  *   pressed) wins over a card that plays by itself (Featured's first card in view);
- * - between two such asks, the newer one wins (a card hovered after another was focused).
+ * - between two such asks, the newer one wins (a card hovered after another was focused);
+ * - the hero's stage (ADR 0143 D6, B1059) is the lowest of the spots that play by themselves on
+ *   purpose: any card the user asks for takes the clip from it, and the stage then shows that
+ *   clip's still. Featured's card that would play only for being in view yields to the stage,
+ *   since the stage plays the same Featured clips; scrolled away, the stage claims nothing and
+ *   Featured plays as before.
  *
  * The gallery makes one {@link HomeLive} and hands it down through {@link HomeLiveContext};
- * outside it (New project, the Examples gallery) a place always plays its own choice.
+ * outside it (New project, the Examples gallery) a place always plays its own choice. The stage
+ * sits above the gallery, outside its context: it joins the shared choice that is in use now
+ * ({@link useActiveHomeLive}: the newest one something subscribed to).
  *
  * @packageDocumentation
  */
@@ -19,14 +26,20 @@ import { createContext, useContext, useEffect, useId, useSyncExternalStore } fro
 /** What a place wants to play: a card id, and whether the user asked for it. */
 export interface HomeLiveClaim {
   readonly id: string;
-  /** `user`: hovered, focused or its play button pressed; `self`: by itself in view. */
-  readonly by: 'user' | 'self';
+  /**
+   * `user`: hovered, focused or its play button pressed; `stage`: the hero's stage playing by
+   * itself; `self`: by itself in view.
+   */
+  readonly by: 'user' | 'stage' | 'self';
 }
 
 /** A claim with when it was made (a counter, newer is larger). */
 export interface DatedClaim extends HomeLiveClaim {
   readonly at: number;
 }
+
+/** How strong each kind of claim is: the user's ask over the stage over a card in view. */
+const RANK: Readonly<Record<HomeLiveClaim['by'], number>> = { user: 2, stage: 1, self: 0 };
 
 /** The place that may play, from every place's claim: pure. */
 export function homeLiveOwner(claims: ReadonlyMap<string, DatedClaim>): string | null {
@@ -38,7 +51,7 @@ export function homeLiveOwner(claims: ReadonlyMap<string, DatedClaim>): string |
       continue;
     }
     const [, held] = best;
-    const rank = (one: DatedClaim): number => (one.by === 'user' ? 1 : 0);
+    const rank = (one: DatedClaim): number => RANK[one.by];
     if (rank(claim) > rank(held) || (rank(claim) === rank(held) && claim.at > held.at)) {
       best = entry;
     }
@@ -61,7 +74,7 @@ export function createHomeLive(): HomeLive {
   const listeners = new Set<() => void>();
   let counter = 0;
   let owner: string | null = null;
-  return {
+  const made: HomeLive = {
     report(place, claim) {
       const held = claims.get(place);
       if (claim === null) {
@@ -80,9 +93,39 @@ export function createHomeLive(): HomeLive {
     owner: () => owner,
     subscribe(listener) {
       listeners.add(listener);
-      return () => listeners.delete(listener);
+      setActive(made);
+      return () => {
+        listeners.delete(listener);
+        if (listeners.size === 0 && active === made) setActive(null);
+      };
     },
   };
+  return made;
+}
+
+/** The shared choice something subscribed to last (Home's gallery's), or `null`. */
+let active: HomeLive | null = null;
+const activeListeners = new Set<() => void>();
+
+function setActive(next: HomeLive | null): void {
+  if (active === next) return;
+  active = next;
+  for (const listener of [...activeListeners]) listener();
+}
+
+function subscribeActive(listener: () => void): () => void {
+  activeListeners.add(listener);
+  return () => activeListeners.delete(listener);
+}
+
+const activeNow = (): HomeLive | null => active;
+
+/**
+ * The shared choice in use now (Home's gallery's, once it has mounted), for a place outside the
+ * gallery's context (the hero's stage); `null` while there is none.
+ */
+export function useActiveHomeLive(): HomeLive | null {
+  return useSyncExternalStore(subscribeActive, activeNow, activeNow);
 }
 
 /** Home's shared choice, for the places inside the gallery. */
