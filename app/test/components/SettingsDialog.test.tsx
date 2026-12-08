@@ -364,7 +364,7 @@ describe('SettingsDialog override inside an instance', () => {
 });
 
 describe('Settings as a list of pages (ADR 0143 D18)', () => {
-  const VIEW: AppSettingsView = { minecraftDir: null, updates: { autoCheck: true } };
+  const VIEW: AppSettingsView = { minecraftDir: null, detectedMinecraftDir: null, updates: { autoCheck: true } };
   const shown = (slug: string): boolean => {
     const tab = screen.getByTestId(`settings-page-${slug}`);
     const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
