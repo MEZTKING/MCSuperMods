@@ -354,6 +354,10 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     // Settled at the next phase or question, so a build told block by block settles once.
   }
 
+  commandDone(): void {
+    this.flush();
+  }
+
   placedQuietly(
     pos: BlockPos,
     before: BlockState | undefined,

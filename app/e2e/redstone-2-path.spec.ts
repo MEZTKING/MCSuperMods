@@ -10,9 +10,13 @@
  * 2. Try it: a piston with a redstone block two above it is "powered from the block above it"
  *    and stays in (quasi-connectivity); a block put down beside it is a neighbour change, and the
  *    piston pushes the block in front of it.
- * 3. The showroom's **Flying machine**: **See how it works** plays it; it flies west, carrying its
+ * 3. The Structure Studio's **Run its redstone** on a building of the mod's own holding an item
+ *    frame (kept as the structures plugin keeps entities: `block_pos` and SNBT, B1095): a
+ *    comparator reading it through a block gives the frame's rotation + 1 once the lever beside
+ *    it is switched.
+ * 4. The showroom's **Flying machine**: **See how it works** plays it; it flies west, carrying its
  *    note block, until the obsidian wall stops it, and stays there.
- * 4. A Spleef example mod in the Game and map Studio: the **Map** tab's **Redstone in your map**
+ * 5. A Spleef example mod in the Game and map Studio: the **Map** tab's **Redstone in your map**
  *    says no building holds redstone; the **Lobby** tab's **A button that starts the round** makes
  *    a lobby building with the button; **Try the button** runs it and a signal reaches the command
  *    block; the Map tab then counts that building, and **Open it** opens it in its Studio, with
@@ -22,7 +26,7 @@
  * never on a clock. Blocks are read with `/execute if block`, which answers "Test passed".
  */
 
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, type Locator, type Page, test } from 'playwright/test';
@@ -46,8 +50,13 @@ test.afterEach(async () => {
   base = undefined;
 });
 
-/** Opens a copy of `from` as the mod. */
-async function openCopy(from: string, rowId: string, webgl: boolean): Promise<LaunchedApp> {
+/** Opens a copy of `from` as the mod (`prepare` may add files to the copy first). */
+async function openCopy(
+  from: string,
+  rowId: string,
+  webgl: boolean,
+  prepare?: (projectDir: string) => void,
+): Promise<LaunchedApp> {
   base = mkdtempSync(join(tmpdir(), 'msm-redstone-2-'));
   const folders = {
     projectDir: join(base, 'mod'),
@@ -55,6 +64,7 @@ async function openCopy(from: string, rowId: string, webgl: boolean): Promise<La
     msmHome: join(base, 'msm-home'),
   };
   cpSync(from, folders.projectDir, { recursive: true });
+  prepare?.(folders.projectDir);
   const launched = await launchApp({ reuse: folders, ...(webgl ? { args: WEBGL_ARGS } : {}) });
   launches.push(launched);
   await launched.window.waitForLoadState('domcontentloaded');
@@ -210,8 +220,8 @@ test('Try it: a piston powered from the block above it moves on a neighbour chan
   let chat = await openChat(window, canvas);
   await chat.run(`/setblock ${cell(0, 0, 1)} minecraft:piston[facing=south]`);
   await chat.run(`/setblock ${cell(0, 0, 2)} minecraft:stone`);
-  // A tick on, as a player typing them would be (the engine reads a tick's changes together).
-  await ticksPass(state, 2);
+  // In the same tick or the next: each command's neighbour updates go out before the next
+  // command's (B1095), so the stone's update finds the piston unpowered.
   await chat.run(`/setblock ${cell(0, 2, 1)} minecraft:redstone_block`);
   await chat.close();
   // It stays in, tick after tick.
@@ -230,6 +240,88 @@ test('Try it: a piston powered from the block above it moves on a neighbour chan
   await chat.holds(`${cell(0, 0, 3)} minecraft:stone`);
   await chat.holds(`${cell(0, 0, 2)} minecraft:piston_head`);
   await chat.close();
+});
+
+/** A building of the mod's own: a lever, a comparator reading east through stone, a frame. */
+const FRAMED_ID = `${NAMESPACE}:redstone/framed`;
+/** The item's rotation in the frame (the comparator gives this + 1). */
+const FRAME_ROTATION = 3;
+
+/** Writes the framed building into the mod as a structure element, as the app saves one. */
+function addFramedBuilding(projectDir: string): void {
+  const palette = [
+    'minecraft:smooth_stone',
+    'minecraft:lever[face=floor,facing=east,powered=false]',
+    // A diode's `facing` names its input side: it reads the stone and the frame to the east.
+    'minecraft:comparator[facing=east,mode=compare,powered=false]',
+    'minecraft:stone',
+  ];
+  const element = {
+    data: {
+      blocks: [
+        [0, 0, 0, 0],
+        [1, 0, 0, 0],
+        [2, 0, 0, 0],
+        [3, 0, 0, 0],
+        [0, 1, 0, 1],
+        [1, 1, 0, 2],
+        [2, 1, 0, 3],
+      ],
+      entities: [
+        {
+          block_pos: [3, 1, 0],
+          nbt: `{Facing:5b,Item:{count:1,id:"minecraft:stone"},ItemRotation:${FRAME_ROTATION}b,id:"minecraft:item_frame"}`,
+          pos: [3.03125, 1.5, 0.5],
+        },
+      ],
+      palette,
+      size: [4, 2, 1],
+    },
+    formatVersion: 1,
+    id: FRAMED_ID,
+    kind: 'minecraft:structure_template',
+    meta: { createdAt: '2026-12-08T00:00:00.000Z', tags: ['redstone'] },
+  };
+  const file = join(projectDir, 'content', NAMESPACE, 'structure', 'redstone', 'framed.json');
+  writeFileSync(file, `${JSON.stringify(element, null, 2)}\n`);
+}
+
+/** The structure run's readout (`structure-run-state`): its tick and the parts' strengths. */
+async function runState(
+  preview: Locator,
+): Promise<{ tick: number; strengths: Record<string, number> }> {
+  const text = await preview.getByTestId('structure-run-state').textContent();
+  const state = JSON.parse(text ?? '{}') as { tick?: number; strengths?: Record<string, number> };
+  return { tick: state.tick ?? 0, strengths: state.strengths ?? {} };
+}
+
+test('Run its redstone: a comparator reads an item frame in a building of the mod’s own', async () => {
+  const { window } = await openCopy(WIRE_STRENGTH, WIRE_ID, true, addFramedBuilding);
+  const row = window.getByTestId(`element-row-${FRAMED_ID}`);
+  await expect(async () => {
+    await row.click();
+    await expect(row).toHaveAttribute('aria-current', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  const preview = window.getByTestId('editor-preview');
+  const button = preview.getByTestId('structure-run-redstone');
+  await expect(button).toHaveText('Run its redstone', { timeout: 30_000 });
+  await button.click();
+  const run = preview.getByTestId('structure-run');
+  await expect(run).toBeVisible();
+  await expect
+    .poll(async () => (await runState(preview)).tick, { timeout: 15_000 })
+    .toBeGreaterThan(2);
+  // Hung quietly with the building (R35): the comparator has not looked yet.
+  expect((await runState(preview)).strengths['1,1,0'] ?? 0).toBe(0);
+  // The lever at its front is a neighbour update: the comparator reads the frame.
+  const lever = run.getByTestId('structure-run-use-0-1-0');
+  await expect(lever).toHaveText('Switch the lever at 0, 1, 0 (off)');
+  await lever.click();
+  await expect
+    .poll(async () => (await runState(preview)).strengths['1,1,0'] ?? 0, { timeout: 15_000 })
+    .toBe(FRAME_ROTATION + 1);
+  mkdirSync(outputDir, { recursive: true });
+  await preview.screenshot({ path: join(outputDir, 'redstone-2-path-frame.png') });
 });
 
 /** The showroom detail's readout (`redstone-detail-state`). */

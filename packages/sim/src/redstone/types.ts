@@ -228,6 +228,13 @@ export interface RedstoneEngine {
     after: BlockState | undefined,
     cause?: RedstoneChangeCause,
   ): void;
+  /**
+   * One command has run (B1095): the changes it told the engine settle now, with the neighbour
+   * updates they send, before the next command's changes come in, as the game updates neighbours
+   * at each `setblock` and `fill`. Without it a tick's commands are read together at the next
+   * phase. Optional: the B901 stub has none.
+   */
+  commandDone?(): void;
   /** The strongest signal reaching the block at `pos` (0 to 15): what powers it. */
   signalAt(pos: BlockPos): number;
   /**

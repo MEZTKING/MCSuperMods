@@ -804,6 +804,10 @@ export class LocalWorldSource implements WorldSource {
         // B728: deaths are settled by the practice players' controller after the action or tick.
         playerDied: (victim, killer) => this.practice.died(victim, killer),
         afterRun: () => this.practice?.settle(),
+        // B1095: each command's block changes and the neighbour updates they send go through the
+        // engine before the next command's, as the game updates neighbours at each command (a
+        // piston set and then a redstone block set two above it stays in, R25).
+        commandRan: () => this.commandRan(),
       },
       this.files,
       this.target,
@@ -878,6 +882,13 @@ export class LocalWorldSource implements WorldSource {
     } finally {
       this.changeCause = was;
     }
+  }
+
+  /** One command has run (B1095): the engine settles its changes before the next command. */
+  private commandRan(): void {
+    const engine = this.redstoneNow as RedstoneEngine | undefined;
+    if (engine === undefined || this.redstoneBusy > 0) return;
+    this.withRedstone(() => engine.commandDone?.());
   }
 
   /** Runs `then` on the engine without telling the engine of its own changes. */

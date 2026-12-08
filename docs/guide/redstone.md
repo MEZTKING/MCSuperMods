@@ -106,6 +106,7 @@ In the app, a piston moves blocks as it does in the game:
 
 - **Water and lava flow**, poured in Try it from Minecraft's buckets or standing in a building under **Run its redstone**: water spreads up to 7 blocks and lava 3, at the game's speed, falls, and goes again when its source goes. Two water sources a block apart make a third. Dust, torches, rails and other parts in the way are washed away (or burnt, by lava), with a line in **What happened**. Seas and lakes of a ground stay still, as loaded land does in the game.
 - **Things**: items and arrows fall onto pressure plates and press them, an arrow in a wooden button holds it down and one on a target block gives a signal by how near the middle it lands, a minecart on a detector rail powers it, lit TNT explodes when its fuse runs out, a lightning bolt (the **Lightning** tool, or one summoned) powers a lightning rod, and a killed mob's body presses a plate for a moment. Try it draws them.
+- **Item frames** saved in your buildings hang where the building goes, in **Run its redstone**, on Try it's building ground and with `/place template`. A comparator reading one through a block gives the item's turn plus one (1 to 8), and nothing for an empty frame. As in the game, a frame placed with its building tells nobody: the comparator reads it once something next to it changes, such as a lever beside it switched.
 - **Sculk sensors** hear blocks placed and broken, levers, pistons starting, note blocks, doors and trapdoors, with the game's delay for the distance. Wool between them and the sound stops it. A calibrated sensor's input at its back picks what it listens for.
 
 ## Where it stops: the edge of the area
@@ -174,7 +175,6 @@ Other limits you may meet (each is said in **What happened** as "Only in Minecra
 - Sculk sensors hear blocks, levers, pistons, note blocks and doors, not players, mobs and things.
 - Where water meets lava, the game makes stone, cobblestone or obsidian; here the two stop a block apart. Lava setting fire to things is only in the game.
 - A note block's instrument comes from the block under it in the game; here it plays its note only.
-- A comparator reading an item frame through a block: the app does not yet read the frames saved in your buildings, so check it in Minecraft.
 - On 26.4-snapshot-7, a rail standing on a honey block drops off as soon as a piston moves it here; in the game it rides along first.
 - A daylight detector updates once a second by the world's clock, so its timing depends on the time of day.
 - Which pieces of tripwire string show as pressed depends on the player's size; the hooks' signal does not.

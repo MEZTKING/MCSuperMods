@@ -21,6 +21,7 @@
 
 import type { RedstoneFacts } from '@msm/plugin-api';
 import type { TemplateMirror, TemplateRotation } from '../commands/placing.js';
+import { parseSnbt } from '../commands/vanilla.js';
 import type { BlockPos } from '../types.js';
 import { DIR_NAMES, type Dir, dirOf, opposite, type PartContext, step } from './parts/part.js';
 import type { RedstoneFrameFacing, RedstoneItemFrame } from './types.js';
@@ -161,6 +162,24 @@ function itemOf(value: unknown): string | undefined {
 }
 
 /**
+ * An entity's NBT as an object: the game's template layout holds an object, a mod's structure
+ * element (`EntityData` of the structures plugin) an SNBT string (B1095). `undefined` when it
+ * is neither, or the string does not read.
+ */
+function entityNbt(value: unknown): Record<string, unknown> | undefined {
+  let nbt: unknown = value;
+  if (typeof value === 'string') {
+    try {
+      nbt = parseSnbt(value);
+    } catch {
+      return undefined;
+    }
+  }
+  if (typeof nbt !== 'object' || nbt === null || Array.isArray(nbt)) return undefined;
+  return nbt as Record<string, unknown>;
+}
+
+/**
  * How a template is turned and mirrored where it is placed (`place template`'s rotation and
  * mirror): the mirror first, then the turn about the template's own 0, 0, 0, as its blocks.
  */
@@ -219,7 +238,8 @@ function turnedFacing(facing: RedstoneFrameFacing, place: FramePlacing): Redston
 
 /**
  * The item frames among a structure template's entities (the game's template layout: each entity
- * with `blockPos` and `nbt`, `nbt.id` `minecraft:item_frame` or `minecraft:glow_item_frame`,
+ * with `blockPos` and an object `nbt`; a mod's structure element: `block_pos` and `nbt` as an
+ * SNBT string), `nbt.id` `minecraft:item_frame` or `minecraft:glow_item_frame`,
  * `Facing`, `Item` and `ItemRotation`), placed at `corner` (the template's own 0, 0, 0 in the
  * area) and turned and mirrored by `place` as the template's blocks are. Pure: anything that is not a frame, or a frame without a readable cell or facing, is
  * left out. The frames are read by a comparator only after a neighbour update reaches it (R35):
@@ -237,13 +257,13 @@ export function framesFromTemplate(
   for (const entity of entities) {
     if (typeof entity !== 'object' || entity === null || Array.isArray(entity)) continue;
     const one = entity as Record<string, unknown>;
-    const nbt = one.nbt;
-    if (typeof nbt !== 'object' || nbt === null || Array.isArray(nbt)) continue;
-    const data = nbt as Record<string, unknown>;
+    const data = entityNbt(one.nbt);
+    if (data === undefined) continue;
     const id = typeof data.id === 'string' ? data.id.replace(/^minecraft:/, '') : '';
     if (id !== 'item_frame' && id !== 'glow_item_frame') continue;
     const cell =
       triple(one.blockPos) ??
+      triple(one.block_pos) ??
       triple((one.pos as unknown[] | undefined)?.map((n) => Math.floor(Number(n))));
     const facingByte = numberOf(data.Facing);
     const facing = facingByte === undefined ? undefined : FACING_BYTE[facingByte];

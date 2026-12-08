@@ -294,6 +294,11 @@ export interface FunctionHost extends VanillaHost {
    * (B728: the practice players' deaths are settled then, before anything else runs).
    */
   afterRun?(): void;
+  /**
+   * Called after each command has run, before the next one (B1095): the host lets the redstone
+   * engine settle that command's block changes, as the game updates neighbours at each command.
+   */
+  commandRan?(): void;
 }
 
 /** How {@link FunctionEngine.runFunction} runs a function. */
@@ -550,6 +555,7 @@ export class FunctionEngine {
               ...(options.at === undefined ? {} : { at: options.at }),
             });
       outcome = runCompiled(compiled.run, this.context(mode), source);
+      this.host.commandRan?.();
       if (outcome.calls !== undefined) this.drain(this.framesFor(outcome.calls, null, mode), mode);
     }
     this.flush(mode);
@@ -885,6 +891,7 @@ export class FunctionEngine {
       }
       const source: Source = { ...frame.call.source, origin };
       const outcome = runCompiled(compiled.run, rc, source);
+      this.host.commandRan?.();
       const children =
         outcome.calls === undefined || outcome.calls.length === 0
           ? []
