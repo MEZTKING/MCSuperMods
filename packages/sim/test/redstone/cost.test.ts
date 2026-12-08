@@ -4,7 +4,10 @@
  * dust switched every 10 ticks at most 2 ms a tick at the median, and its switching ticks at
  * most 1 ms at the median; a sticky piston pushing and pulling back a structure of 12 blocks
  * through slime (ADR 0138 D18, plan brief B1079) at most 0.5 ms for the tick of each move at the
- * median. The figures are printed for the report. Each is measured after a
+ * median; the B1076 spike's flying machine (`contraption_flying_machine_a`, plan brief B1082) at
+ * most 0.2 ms a tick at the median; and a 48 by 48 floor flooding from one water source (plan
+ * brief B1082) at most 2 ms a tick at the median while it floods. The figures are printed for the
+ * report. Each is measured after a
  * warm-up run, and the bars read the best median of three runs, so a shared runner's load does
  * not count as the engine's cost.
  */
@@ -16,6 +19,7 @@ import { createRedstoneEngine } from '../../src/redstone/index.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
 import { builtInTargets } from '../lower-fixture.js';
+import { loadB1076Cases, playB1076Case } from './b1076.js';
 import { loadSpikeCases, playCase } from './harness.js';
 
 /**
@@ -58,10 +62,12 @@ function median(values: readonly number[]): number {
 describe('redstone engine cost', () => {
   let facts: RedstoneFacts;
   let key: string;
+  let targetId: string;
   beforeAll(async () => {
     const target = (await builtInTargets())[0] as Target;
     facts = target.redstone as RedstoneFacts;
     key = target.id.slice(3);
+    targetId = target.id;
   });
 
   it('runs a showroom contraption within 0.2 ms a tick at the median', () => {
@@ -193,5 +199,78 @@ describe('redstone engine cost', () => {
     );
     expect(allMedian).toBeLessThanOrEqual(2 * scale);
     expect(switchMedian).toBeLessThanOrEqual(1 * scale);
+  });
+
+  it("runs the B1076 spike's flying machine within 0.2 ms a tick at the median", () => {
+    const machine = loadB1076Cases(targetId, 'contraptions').find(
+      (one) => one.name === 'contraption_flying_machine_a',
+    );
+    expect(machine).toBeDefined();
+    if (machine === undefined) return;
+    playB1076Case(machine, targetId, facts, { timed: true });
+    const scale = Math.max(1, calibrate() / CALIBRATION_REFERENCE_MS);
+    const runs = [0, 1, 2].map(() => playB1076Case(machine, targetId, facts, { timed: true }));
+    const tickMedian = Math.min(...runs.map((one) => median(one.tickTimes)));
+    console.log(
+      `flying machine: median ${tickMedian.toFixed(4)} ms a tick; bar scaled by ${scale.toFixed(2)} for this machine`,
+    );
+    expect(tickMedian).toBeLessThanOrEqual(0.2 * scale);
+  });
+
+  it('floods a 48 by 48 floor from one water source within 2 ms a tick at the median', () => {
+    const size = 48;
+    const flow = facts.fluidFlow;
+    expect(flow).toBeDefined();
+    if (flow === undefined) return;
+    const run = () => {
+      // A stone floor with a rim one block high, so the water spreads over all of it and stays.
+      const world = new SimWorld(size + 2, 4, size + 2);
+      const engine = createRedstoneEngine({ facts, world });
+      const stone: BlockState = { name: 'minecraft:stone', properties: {} };
+      for (let x = 0; x < size + 2; x++) {
+        for (let z = 0; z < size + 2; z++) {
+          world.set({ x, y: 0, z }, stone);
+          if (x === 0 || z === 0 || x === size + 1 || z === size + 1)
+            world.set({ x, y: 1, z }, stone);
+        }
+      }
+      engine.reset?.();
+      const source: BlockPos = { x: 1 + size / 2, y: 1, z: 1 + size / 2 };
+      const water: BlockState = { name: 'minecraft:water', properties: { level: '0' } };
+      world.set(source, water);
+      engine.onBlockChanged(source, undefined, water, 'player');
+      const ticks: number[] = [];
+      const fluidTicks: number[] = [];
+      // The flood: reach blocks out, a fluid tick each `delay`, and a little over.
+      const flooding = (flow.water.reach + 2) * flow.water.delay;
+      for (let tick = 0; tick < flooding; tick++) {
+        const started = performance.now();
+        for (const phase of facts.phases) engine.tick(phase);
+        const took = performance.now() - started;
+        ticks.push(took);
+        if (tick % flow.water.delay === flow.water.delay - 1) fluidTicks.push(took);
+      }
+      return { ticks, fluidTicks, world };
+    };
+    run();
+    const scale = Math.max(1, calibrate() / CALIBRATION_REFERENCE_MS);
+    const runs = [run(), run(), run()];
+    for (const { world } of runs) {
+      // The water reached its full reach east of the source, and no further.
+      const reach = flow.water.reach;
+      const z = 1 + size / 2;
+      expect(world.get({ x: 1 + size / 2 + reach, y: 1, z })?.properties.level).toBe(
+        String(reach * flow.water.levelStep),
+      );
+      expect(world.get({ x: 1 + size / 2 + reach + 1, y: 1, z })).toBeNull();
+    }
+    const tickMedian = Math.min(...runs.map((one) => median(one.ticks)));
+    // The ticks the water moves on (every `delay`th) are the flood's own cost; they read the bar too.
+    const fluidMedian = Math.min(...runs.map((one) => median(one.fluidTicks)));
+    console.log(
+      `48x48 flood: median ${tickMedian.toFixed(4)} ms a tick, ticks the water moves ${fluidMedian.toFixed(4)} ms; bar scaled by ${scale.toFixed(2)} for this machine`,
+    );
+    expect(tickMedian).toBeLessThanOrEqual(2 * scale);
+    expect(fluidMedian).toBeLessThanOrEqual(2 * scale);
   });
 });
