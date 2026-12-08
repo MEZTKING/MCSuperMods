@@ -7,9 +7,13 @@ import {
   minecraftSummary,
   overrideInstance,
   pathKey,
+  SETTINGS_CSS,
+  SETTINGS_PAGES,
   SettingsDialog,
   type SettingsDialogProps,
+  startPage,
 } from '../../src/renderer/src/components/SettingsDialog';
+import { SETTINGS_CATALOGUE } from '../../src/renderer/src/components/settings-catalogue';
 import type { AppSettingsPatch, AppSettingsView } from '../../src/shared/platform';
 
 afterEach(cleanup);
@@ -299,6 +303,7 @@ describe('SettingsDialog layout', () => {
     expect(path.className).toContain('break-all');
     expect(path.className).toContain('[overflow-wrap:anywhere]');
     expect(path.className).not.toContain('truncate');
+    expect(path.className).toContain('text-sm');
     const input = screen.getByTestId('settings-minecraft-folder');
     expect(input.className).toContain('min-w-0');
     expect(input.className).toContain('flex-1');
@@ -355,5 +360,116 @@ describe('SettingsDialog override inside an instance', () => {
     await waitFor(() => expect(toggle().disabled).toBe(false));
     expect(screen.queryByTestId('settings-override-hint')).toBeNull();
     expect(screen.queryByTestId('location-override-hint')).toBeNull();
+  });
+});
+
+describe('Settings as a list of pages (ADR 0143 D18)', () => {
+  const VIEW: AppSettingsView = { minecraftDir: null, updates: { autoCheck: true } };
+  const shown = (slug: string): boolean => {
+    const tab = screen.getByTestId(`settings-page-${slug}`);
+    const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+    return tab.getAttribute('aria-selected') === 'true' && panel?.className !== 'hidden';
+  };
+
+  it('is a large dialog with a page list of one Tab stop, the first page shown', () => {
+    renderDialog(VIEW);
+    const dialog = screen.getByTestId('settings-dialog');
+    expect(dialog.className).toContain('w-[min(94vw,1200px)]');
+    expect(dialog.className).toContain('max-h-[90vh]');
+    const list = screen.getByRole('tablist', { name: 'Settings pages' });
+    expect(list.getAttribute('aria-orientation')).toBe('vertical');
+    expect(list.style.width).toBe('200px');
+    const tabs = screen.getAllByRole('tab');
+    // Without the optional services: no Pictures, World backups, AI helper or AI pictures.
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      'Game locations',
+      'Vanilla assets',
+      'Updates',
+      'Looks',
+      'Showcase',
+      'Search',
+      'Plugins',
+    ]);
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toHaveLength(1);
+    expect(shown('game-locations')).toBe(true);
+    expect(shown('updates')).toBe(false);
+    // Every page stays mounted (its lazy parts load as before), hidden but the current one.
+    const panels = dialog.querySelectorAll('[role="tabpanel"]');
+    expect(panels).toHaveLength(7);
+    expect([...panels].filter((panel) => panel.className !== 'hidden')).toHaveLength(1);
+  });
+
+  it('moves with the arrow keys, Home and End, and shows the page clicked', async () => {
+    renderDialog(VIEW);
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('settings-page-updates'));
+    expect(shown('updates')).toBe(true);
+    expect(shown('game-locations')).toBe(false);
+    expect(document.activeElement).toBe(screen.getByTestId('settings-page-updates'));
+    await user.keyboard('{ArrowDown}');
+    expect(shown('looks')).toBe(true);
+    expect(document.activeElement).toBe(screen.getByTestId('settings-page-looks'));
+    await user.keyboard('{End}');
+    expect(shown('plugins')).toBe(true);
+    await user.keyboard('{ArrowDown}');
+    expect(shown('game-locations')).toBe(true);
+    await user.keyboard('{ArrowUp}');
+    expect(shown('plugins')).toBe(true);
+    await user.keyboard('{Home}');
+    expect(shown('game-locations')).toBe(true);
+    expect(screen.getByTestId('settings-page-game-locations').tabIndex).toBe(0);
+    expect(screen.getByTestId('settings-page-plugins').tabIndex).toBe(-1);
+  });
+
+  it('has the same pages in a select for narrow windows', async () => {
+    renderDialog(VIEW);
+    const select = screen.getByTestId('settings-page-select') as HTMLSelectElement;
+    expect(select.parentElement?.hasAttribute('data-settings-narrow')).toBe(true);
+    expect(screen.getByTestId('settings-pages').hasAttribute('data-settings-pages')).toBe(true);
+    expect(SETTINGS_CSS).toContain(
+      '@media (width>=800px){[data-settings-body]{flex-direction:row}[data-settings-narrow]{display:none}[data-settings-pages]{display:flex}}',
+    );
+    await userEvent.setup().selectOptions(select, 'search');
+    expect(shown('search')).toBe(true);
+  });
+
+  it('opens at the page of a catalogue line, or the AI helper', () => {
+    expect(startPage(undefined, undefined)).toBe('game-locations');
+    expect(startPage('ai', undefined)).toBe('ai-helper');
+    expect(startPage(undefined, 'unknown-line')).toBe('game-locations');
+    // Every catalogue line's section is a page.
+    for (const line of SETTINGS_CATALOGUE) {
+      const page = SETTINGS_PAGES.find((entry) => entry.slug === startPage(undefined, line.id));
+      expect(page?.label, line.id).toBe(line.section);
+    }
+    Element.prototype.scrollIntoView = () => {};
+    render(
+      <SettingsDialog
+        mcVersion="1.0-test"
+        status={null}
+        progress={null}
+        load={async () => VIEW}
+        save={vi.fn(async () => {})}
+        browse={async () => null}
+        extract={async () => null}
+        onClose={vi.fn()}
+        focusSetting="remember-searches"
+      />,
+    );
+    expect(shown('search')).toBe(true);
+    expect(document.activeElement).toBe(screen.getByTestId('settings-remember-searches'));
+  });
+
+  it('gives checkboxes and radios at least 24 pixels and caps page text at 72 characters', () => {
+    renderDialog(VIEW);
+    const dialog = screen.getByTestId('settings-dialog');
+    expect(dialog.hasAttribute('data-settings')).toBe(true);
+    expect(dialog.querySelector('style')?.textContent).toBe(SETTINGS_CSS);
+    expect(SETTINGS_CSS).toContain(
+      '[data-settings] input:is([type=checkbox],[type=radio]){width:24px;height:24px;',
+    );
+    expect(SETTINGS_CSS).toContain('[data-settings-page] p{max-width:72ch}');
+    const panel = dialog.querySelector('[role="tabpanel"]:not(.hidden)');
+    expect(panel?.hasAttribute('data-settings-page')).toBe(true);
   });
 });

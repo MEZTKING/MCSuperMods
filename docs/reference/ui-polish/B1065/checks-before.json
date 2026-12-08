@@ -1,0 +1,3502 @@
+{
+  "settings-ai-helper": {
+    "1920x1080-dark": {
+      "picture": "settings-ai-helper-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 33,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 12,
+        "14": 6
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-ai-helper-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 33,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 12,
+        "14": 6
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-ai-helper-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 43,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 17,
+        "14": 9
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-ai-helper-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 43,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 17,
+        "14": 9
+      }
+    }
+  },
+  "settings-ai-pictures": {
+    "1920x1080-dark": {
+      "picture": "settings-ai-pictures-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 9,
+        "13": 13,
+        "14": 9
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-ai-pictures-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 9,
+        "13": 13,
+        "14": 9
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-ai-pictures-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 46,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 19,
+        "13": 17,
+        "14": 10
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-ai-pictures-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 46,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 19,
+        "13": 17,
+        "14": 10
+      }
+    }
+  },
+  "settings-game-locations": {
+    "1920x1080-dark": {
+      "picture": "settings-game-locations-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 16,
+        "14": 8
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-game-locations-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 16,
+        "14": 8
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-game-locations-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 47,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 12,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 12,
+        "13": 17,
+        "14": 18
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-game-locations-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 47,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 12,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 12,
+        "13": 17,
+        "14": 18
+      }
+    },
+    "focus": {
+      "stops": 52,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "settings-looks": {
+    "1920x1080-dark": {
+      "picture": "settings-looks-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 39,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 12,
+        "examples": [
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 12,
+        "13": 10,
+        "14": 17
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-looks-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 39,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 12,
+        "examples": [
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 12,
+        "13": 10,
+        "14": 17
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-looks-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 46,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 13,
+        "13": 13,
+        "14": 20
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-looks-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 46,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 13,
+        "13": 13,
+        "14": 20
+      }
+    }
+  },
+  "settings-pictures": {
+    "1920x1080-dark": {
+      "picture": "settings-pictures-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 29,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 14,
+        "14": 8
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-pictures-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 29,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 14,
+        "14": 8
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-pictures-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 45,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 20,
+        "14": 8
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-pictures-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 45,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 20,
+        "14": 8
+      }
+    }
+  },
+  "settings-plugins": {
+    "1920x1080-dark": {
+      "picture": "settings-plugins-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 9,
+        "13": 13,
+        "14": 9
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-plugins-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 31,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 9,
+        "13": 13,
+        "14": 9
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-plugins-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 46,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 19,
+        "13": 17,
+        "14": 10
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-plugins-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 46,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-all-off",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "plugins-look-for-updates",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 19,
+        "13": 17,
+        "14": 10
+      }
+    }
+  },
+  "settings-search": {
+    "1920x1080-dark": {
+      "picture": "settings-search-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 15,
+        "14": 6
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-search-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 15,
+        "14": 6
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-search-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 45,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 18,
+        "13": 16,
+        "14": 11
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-search-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 45,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 18,
+        "13": 16,
+        "14": 11
+      }
+    }
+  },
+  "settings-showcase": {
+    "1920x1080-dark": {
+      "picture": "settings-showcase-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 29,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 12,
+        "14": 10
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-showcase-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 29,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 12,
+        "14": 10
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-showcase-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 43,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 13,
+        "13": 20,
+        "14": 10
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-showcase-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 43,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 13,
+        "13": 20,
+        "14": 10
+      }
+    }
+  },
+  "settings-updates": {
+    "1920x1080-dark": {
+      "picture": "settings-updates-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 11,
+        "13": 7,
+        "14": 18
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-updates-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 11,
+        "13": 7,
+        "14": 18
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-updates-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 47,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 15,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 10,
+        "14": 22
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-updates-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 47,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 15,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 10,
+        "14": 22
+      }
+    }
+  },
+  "settings-vanilla-assets": {
+    "1920x1080-dark": {
+      "picture": "settings-vanilla-assets-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 37,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 11,
+        "13": 8,
+        "14": 18
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-vanilla-assets-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 37,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 11,
+        "13": 8,
+        "14": 18
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-vanilla-assets-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 48,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 12,
+        "14": 21
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-vanilla-assets-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 48,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "settings-auto-update",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-test-versions",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-system",
+            "text": "Follow my computer",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-light",
+            "text": "Light",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-looks-dark",
+            "text": "Dark",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-auto",
+            "text": "Automatic",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-90",
+            "text": "90 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-100",
+            "text": "100 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-110",
+            "text": "110 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-125",
+            "text": "125 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-size-150",
+            "text": "150 %",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-showcase-clips",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-my-style-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-remember-searches",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 12,
+        "14": 21
+      }
+    }
+  },
+  "settings-world-backups": {
+    "1920x1080-dark": {
+      "picture": "settings-world-backups-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 35,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 14,
+        "13": 14,
+        "14": 7
+      }
+    },
+    "1920x1080-light": {
+      "picture": "settings-world-backups-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 35,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 14,
+        "13": 14,
+        "14": 7
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "settings-world-backups-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 44,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 19,
+        "13": 15,
+        "14": 10
+      }
+    },
+    "2560x1440-light": {
+      "picture": "settings-world-backups-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "settings-dialog",
+      "textElements": 44,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "settings-backups-before-install",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "settings-ai-fallbacks",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 19,
+        "13": 15,
+        "14": 10
+      }
+    }
+  }
+}

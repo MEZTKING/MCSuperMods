@@ -54,7 +54,7 @@ function Option(props: {
   return (
     <label
       className={
-        'flex cursor-pointer items-center gap-2 rounded border px-2 py-1 ' +
+        'flex min-h-[40px] cursor-pointer items-center gap-2 rounded-control border px-2.5 py-1.5 ' +
         (checked ? 'border-accent bg-bg' : 'border-border')
       }
     >
@@ -69,7 +69,7 @@ function Option(props: {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="[overflow-wrap:anywhere]">{props.label}</span>
         {props.detail !== undefined && (
-          <span className="text-xs text-muted [overflow-wrap:anywhere]">{props.detail}</span>
+          <span className="text-sm text-muted [overflow-wrap:anywhere]">{props.detail}</span>
         )}
       </span>
       <Strip colours={props.colours} testId={`${props.testId}-strip`} />
@@ -129,19 +129,19 @@ export function SizeOfEverything(props: { settings?: SizeSettings | null }) {
   };
   return (
     <fieldset
-      className="m-0 mt-2 flex min-w-0 flex-col gap-1 border-0 p-0"
+      className="m-0 mt-3 flex min-w-0 flex-col gap-1.5 border-0 p-0"
       data-setting="size-of-everything"
       data-testid="settings-size"
     >
       <legend className="mb-1 text-sm" data-setting-label>
         Size of everything
       </legend>
-      <div className="flex flex-wrap gap-1" role="presentation">
+      <div className="flex flex-wrap gap-1.5" role="presentation">
         {SIZE_CHOICES.map((choice) => (
           <label
             key={choice.size}
             className={
-              'flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 ' +
+              'flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-control border px-2.5 py-1 ' +
               (choice.size === size ? 'border-accent bg-bg' : 'border-border')
             }
           >
@@ -157,7 +157,7 @@ export function SizeOfEverything(props: { settings?: SizeSettings | null }) {
           </label>
         ))}
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-sm text-muted">
         Makes all text and pictures bigger or smaller. Automatic makes them a little bigger on very
         wide windows.
       </p>

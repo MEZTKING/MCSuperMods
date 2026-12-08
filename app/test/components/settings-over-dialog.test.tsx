@@ -275,7 +275,7 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     const start = within(painter).getByTestId('texture-start-minecraft');
     fireEvent.click(start);
     fireEvent.click(await screen.findByTestId('mc-texture-set-up', {}, LAZY));
-    const settings = await screen.findByTestId('settings-dialog');
+    const settings = await screen.findByTestId('settings-dialog', {}, LAZY);
     // Settings is above: mounted after the painter, which is still there.
     expect(painter.isConnected).toBe(true);
     expect(
@@ -307,7 +307,7 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     fireEvent.click(within(newTexture).getByTestId('new-texture-start-minecraft'));
     fireEvent.click(within(newTexture).getByTestId('new-texture-dialog-submit'));
     fireEvent.click(await screen.findByTestId('mc-texture-set-up', {}, LAZY));
-    await screen.findByTestId('settings-dialog');
+    await screen.findByTestId('settings-dialog', {}, LAZY);
     await closeSettings();
     expect(screen.getByTestId('new-texture-dialog')).toBe(newTexture);
     expect((within(newTexture).getByTestId('new-texture-name') as HTMLInputElement).value).toBe(
@@ -329,7 +329,7 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     await within(picker).findByTestId('mc-texture-block-stone', {}, LAZY);
     fireEvent.change(search, { target: { value: 'stone' } });
     await harness.menu('settings');
-    await screen.findByTestId('settings-dialog');
+    await screen.findByTestId('settings-dialog', {}, LAZY);
     expect(screen.getByTestId('mc-texture-picker')).toBe(picker);
     await closeSettings();
     expect(screen.getByTestId('mc-texture-picker')).toBe(picker);
@@ -346,7 +346,7 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     const painter = await screen.findByTestId('texture-editor');
     fireEvent.click(await within(painter).findByTestId('texture-start-minecraft'));
     fireEvent.click(await screen.findByTestId('mc-texture-set-up', {}, LAZY));
-    await screen.findByTestId('settings-dialog');
+    await screen.findByTestId('settings-dialog', {}, LAZY);
     await finishSetUp(harness);
     await closeSettings();
     fireEvent.click(within(painter).getByTestId('texture-start-minecraft'));
@@ -371,7 +371,7 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     await user.click(await within(creator).findByTestId('creator-tab-live', {}, LAZY));
     const setUp = await within(creator).findByTestId('sound-setup', {}, LAZY);
     fireEvent.click(setUp);
-    await screen.findByTestId('settings-dialog');
+    await screen.findByTestId('settings-dialog', {}, LAZY);
     expect(screen.getByTestId('creator-dialog')).toBe(creator);
     await closeSettings();
     expect(screen.getByTestId('creator-dialog')).toBe(creator);
@@ -382,7 +382,7 @@ describe('Settings over the open dialog (ADR 0131 D5)', () => {
     const harness = await renderApp({ ready: true });
     const newTexture = await openNewTexture();
     await harness.menu('settings');
-    await screen.findByTestId('settings-dialog');
+    await screen.findByTestId('settings-dialog', {}, LAZY);
     await userEvent.setup().keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByTestId('settings-dialog')).toBeNull());
     expect(newTexture.isConnected).toBe(true);

@@ -228,6 +228,8 @@ describe('the settings catalogue (B662)', () => {
         if (control.getAttribute('data-testid') === 'settings-close') continue;
         // A More options toggle opens lines; it is not a setting itself (ADR 0130).
         if (control.getAttribute('data-testid')?.startsWith('more-options-') === true) continue;
+        // The page list and its narrow-window select show a page; they are not settings (D18).
+        if (control.getAttribute('data-testid')?.startsWith('settings-page-') === true) continue;
         expect(
           control.closest('[data-setting]'),
           `${control.outerHTML.slice(0, 120)} is in a settings line`,

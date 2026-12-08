@@ -141,12 +141,12 @@ export function WorldBackupsSection(props: WorldBackupsSectionProps) {
 
   return (
     <section
-      className="flex flex-col gap-1.5"
+      className="flex flex-col gap-2"
       data-testid="settings-world-backups"
       aria-label="World backups"
     >
-      <h3 className="mt-3 font-semibold">World backups</h3>
-      <p className="text-xs text-muted">
+      <h3 className="m-0 text-lg font-semibold">World backups</h3>
+      <p className="text-sm text-muted">
         Before MCSuperMods installs a data pack into one of your worlds, it saves a copy of the
         whole world as a zip. Backups stay on this computer.
       </p>
@@ -155,7 +155,7 @@ export function WorldBackupsSection(props: WorldBackupsSectionProps) {
           Backups folder
         </span>
         <span
-          className="min-w-0 flex-1 break-all font-mono text-xs [overflow-wrap:anywhere]"
+          className="min-w-0 flex-1 break-all font-mono text-sm [overflow-wrap:anywhere]"
           data-testid="settings-backups-folder"
         >
           {list?.folder ?? '…'}
@@ -168,7 +168,7 @@ export function WorldBackupsSection(props: WorldBackupsSectionProps) {
           Open folder
         </Button>
       </div>
-      <div className="flex items-center gap-1.5" data-setting="backups-before-install">
+      <div className="flex items-center gap-2" data-setting="backups-before-install">
         <input
           id={beforeId}
           type="checkbox"
@@ -205,7 +205,7 @@ export function WorldBackupsSection(props: WorldBackupsSectionProps) {
           }}
         />
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-sm text-muted">
         The oldest backups of a world are deleted once a new one is made. Restore unpacks a backup
         beside the world as a new world folder; it never replaces the world itself.
       </p>
@@ -216,7 +216,7 @@ export function WorldBackupsSection(props: WorldBackupsSectionProps) {
       )}
       {list !== null && list.groups.length > 0 && (
         <div className="flex flex-col gap-1.5" data-setting="backups-restore">
-          <h4 className="mt-1 text-sm font-semibold" data-setting-label>
+          <h4 className="mt-2 text-base font-semibold" data-setting-label>
             Restore a backup
           </h4>
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0" aria-label="World backups list">

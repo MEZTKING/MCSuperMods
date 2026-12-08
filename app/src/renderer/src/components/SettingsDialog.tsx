@@ -1,6 +1,15 @@
 import { type AiModelId, type AiSettings, DEFAULT_AI_SETTINGS } from '@msm/ai';
 import { Dialog } from 'radix-ui';
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import type { AiPicturesPlatform } from '../../../shared/ai-pictures';
 import type { MinecraftProgress } from '../../../shared/ipc-channels';
 import type {
@@ -28,6 +37,7 @@ import {
 import { InstanceList } from './instances/InstanceList';
 import { fieldClass } from './NewElementDialog';
 import type { PluginRegistryLike } from './plugins/plugin-actions';
+import { SETTINGS_CATALOGUE } from './settings-catalogue';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { WorldBackupsSection } from './WorldBackupsSection';
@@ -162,8 +172,71 @@ const badgeClass =
 const errorText = (problem: unknown): string =>
   problem instanceof Error ? problem.message : String(problem);
 
-/** Lets long paths wrap at any character instead of widening the dialog. */
-const pathClass = 'break-all font-mono text-xs [overflow-wrap:anywhere]';
+/**
+ * Lets long paths wrap at any character instead of widening the dialog; shown whole, at
+ * `text-sm` (ADR 0143 D18), never cut.
+ */
+const pathClass = 'break-all font-mono text-sm [overflow-wrap:anywhere]';
+
+/** Settings' pages (ADR 0143 D18), in the order of the page list; `label` is the page's heading. */
+export const SETTINGS_PAGES = [
+  { slug: 'game-locations', label: 'Game locations' },
+  { slug: 'vanilla-assets', label: 'Vanilla assets' },
+  { slug: 'updates', label: 'Updates' },
+  { slug: 'looks', label: 'Looks' },
+  { slug: 'showcase', label: 'Showcase' },
+  { slug: 'pictures', label: 'Pictures' },
+  { slug: 'search', label: 'Search' },
+  { slug: 'world-backups', label: 'World backups' },
+  { slug: 'ai-helper', label: 'AI helper' },
+  { slug: 'ai-pictures', label: 'AI pictures' },
+  { slug: 'plugins', label: 'Plugins' },
+] as const;
+
+/** One page's slug (`settings-page-<slug>` is its entry in the page list). */
+export type SettingsPageSlug = (typeof SETTINGS_PAGES)[number]['slug'];
+
+/**
+ * The page Settings opens at: the AI helper's when opened from the helper, the page of the
+ * catalogue line `focusSetting` names (its section), else the first.
+ */
+export function startPage(
+  focus: 'ai' | undefined,
+  focusSetting: string | undefined,
+): SettingsPageSlug {
+  if (focus === 'ai') return 'ai-helper';
+  const section = SETTINGS_CATALOGUE.find((line) => line.id === focusSetting)?.section;
+  return SETTINGS_PAGES.find((page) => page.label === section)?.slug ?? 'game-locations';
+}
+
+/**
+ * Settings' own rules (ADR 0143 D18, D7), scoped to the dialog and kept in this lazy chunk
+ * rather than the first paint's stylesheet: checkboxes and radios 24 pixels (the smallest
+ * target), a page's text at most 72 characters a line, a section's own heading as a dialog
+ * section title (`text-lg` semibold, D3), and below 800 pixels of window the page list as a
+ * select above the page.
+ */
+export const SETTINGS_CSS = [
+  '[data-settings] input:is([type=checkbox],[type=radio]){width:24px;height:24px;flex-shrink:0}',
+  '[data-settings-page] p{max-width:72ch}',
+  '[data-settings-page]>section>h3{margin:0;font-size:var(--text-lg);line-height:var(--text-lg--line-height);font-weight:600}',
+  '[data-settings-pages]{display:none}',
+  '@media (width>=800px){[data-settings-body]{flex-direction:row}[data-settings-narrow]{display:none}[data-settings-pages]{display:flex}}',
+].join('');
+
+/** A shown page: a column of lines, no wider than 880 pixels. */
+const pageClass = 'flex min-w-0 flex-col gap-2';
+const pageStyle = { maxWidth: 880 } as const;
+
+/** A page's own heading (`text-lg` semibold, D3's dialog section title). */
+const pageHeadingClass = 'm-0 text-lg font-semibold';
+
+/** An entry of the page list: 32 px high (D7), the current page marked by fill and an edge. */
+const pageTabClass =
+  'flex min-h-[32px] w-full cursor-pointer items-center rounded-control border-l-2 px-3 text-left text-base ';
+const pageTabCurrent = 'border-accent bg-surface-raised font-semibold text-text';
+const pageTabOther =
+  'border-transparent text-muted hover:enabled:bg-surface-raised hover:enabled:text-text';
 
 /**
  * A comparison key for a folder path: forward slashes, no trailing slash, and lower case for
@@ -214,7 +287,7 @@ function OverrideHint(props: {
 }) {
   const { instance } = props;
   return (
-    <span className="flex flex-col items-start gap-1 text-xs" data-testid={props.testId}>
+    <span className="flex flex-col items-start gap-1 text-sm" data-testid={props.testId}>
       <span>
         This folder belongs to the {launcherLabel(instance.launcher)} instance '
         {instance.displayName}'. Select that instance above instead, and click Use detected here.
@@ -316,12 +389,12 @@ function LocationList(props: {
                   {location.gameDir}
                 </span>
                 {location.problems.map((problem) => (
-                  <span key={problem} className="text-xs text-error">
+                  <span key={problem} className="text-sm text-error">
                     {problem}
                   </span>
                 ))}
                 {location.warnings.map((warning) => (
-                  <span key={warning} className="text-xs">
+                  <span key={warning} className="text-sm">
                     {warning}
                   </span>
                 ))}
@@ -409,6 +482,11 @@ export function SettingsDialog(props: SettingsDialogProps) {
     pinAi.current = false;
     pinSetting.current = false;
   };
+  // The page shown (ADR 0143 D18): the one opened at, then the one picked in the list.
+  const [page, setPage] = useState<SettingsPageSlug>(() =>
+    startPage(props.ai === undefined ? undefined : props.focus, props.focusSetting),
+  );
+  const pagesId = useId();
   // The portal mounts the content after the first render: held in state so the effect runs then.
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   const rememberSearches = usePreferences((state) => state.rememberSearches);
@@ -443,6 +521,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
     const find = (): void => {
       const line = content.querySelector(selector);
       if (line === null) return;
+      // A line the catalogue does not place (or not yet shown) opens its own page.
+      const lineSlug = line.closest('[data-settings-page]')?.getAttribute('data-settings-page');
+      if (line !== marked && lineSlug != null) setPage(lineSlug as SettingsPageSlug);
       if (line !== marked) {
         if (marked !== null) unmark(marked);
         marked = line;
@@ -469,7 +550,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
         const control = firstControl(line);
         if (control !== null) {
           control.focus({ preventScroll: true });
-          focused = true;
+          // A control on a page not shown yet takes no focus: tried again once it shows.
+          focused = control.ownerDocument.activeElement === control;
         }
       }
     };
@@ -581,6 +663,56 @@ export function SettingsDialog(props: SettingsDialogProps) {
     props.myStyle !== undefined ||
     (globalThis as { msm?: { artStyle?: unknown } }).msm?.artStyle !== undefined;
 
+  const shownPages = SETTINGS_PAGES.filter(
+    (entry) =>
+      (entry.slug !== 'pictures' || hasMyStyle) &&
+      (entry.slug !== 'world-backups' || props.worldBackups !== undefined) &&
+      (entry.slug !== 'ai-helper' || props.ai !== undefined) &&
+      (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined),
+  );
+  const current = shownPages.some((entry) => entry.slug === page) ? page : 'game-locations';
+  const pageBox = useRef<HTMLDivElement>(null);
+  const pick = (slug: SettingsPageSlug): void => {
+    if (slug === current) return;
+    setPage(slug);
+    if (pageBox.current !== null) pageBox.current.scrollTop = 0;
+  };
+  // The page list is one Tab stop (ADR 0143 D24): the arrows, Home and End move and show a page.
+  const pagesKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const index = shownPages.findIndex((entry) => entry.slug === current);
+    const last = shownPages.length - 1;
+    const next =
+      event.key === 'ArrowDown'
+        ? index === last
+          ? 0
+          : index + 1
+        : event.key === 'ArrowUp'
+          ? index === 0
+            ? last
+            : index - 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : -1;
+    const target = shownPages[next];
+    if (target === undefined) return;
+    event.preventDefault();
+    pick(target.slug);
+    event.currentTarget
+      .querySelector<HTMLElement>(`[data-settings-tab="${target.slug}"]`)
+      ?.focus({ preventScroll: true });
+  };
+  /** The attributes of a page: shown when current, else out of the layout (but kept mounted). */
+  const pageProps = (slug: SettingsPageSlug) => ({
+    role: 'tabpanel',
+    id: `${pagesId}-panel-${slug}`,
+    'aria-labelledby': `${pagesId}-tab-${slug}`,
+    'data-settings-page': slug,
+    className: slug === current ? pageClass : 'hidden',
+    ...(slug === current ? { style: pageStyle } : {}),
+  });
+
   return (
     <DialogRoot
       open
@@ -595,6 +727,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
           aria-describedby={undefined}
           data-testid="settings-dialog"
           ref={setContent}
+          size="large"
           {...(props.onCloseAutoFocus === undefined
             ? {}
             : { onCloseAutoFocus: props.onCloseAutoFocus })}
@@ -606,363 +739,467 @@ export function SettingsDialog(props: SettingsDialogProps) {
           onWheel={unpin}
           onPointerDown={unpin}
           onKeyDown={unpin}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[min(94vw,520px)] overflow-x-hidden overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          data-settings=""
+          style={{ height: 'min(90vh, 880px)' }}
+          className="fixed top-1/2 left-1/2 z-50 flex flex-col overflow-hidden overflow-x-hidden -translate-x-1/2 -translate-y-1/2 rounded-md border border-border bg-panel text-text shadow-lg"
         >
-          <Dialog.Title className="mb-2 text-base font-semibold">Settings</Dialog.Title>
+          <style>{SETTINGS_CSS}</style>
+          <Dialog.Title className="m-0 border-b border-border px-4 py-3 text-xl font-semibold">
+            Settings
+          </Dialog.Title>
           <form
-            className="flex min-w-0 flex-col gap-1.5"
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               void save();
             }}
           >
-            <h3 className="font-semibold">Game locations</h3>
-            {props.targetMissing === true && (
-              <p className="text-sm text-error" role="alert" data-testid="settings-target-missing">
-                The chosen instance was not found; using the official launcher folder.
-              </p>
-            )}
-            {props.locations !== undefined && (
-              <LocationList
-                locations={props.locations}
-                selectedId={props.selectedId ?? null}
-                onSelect={props.onSelectTarget}
-                overrideInstance={heldBy}
-              />
-            )}
-            <div className="flex min-w-0 flex-col gap-1.5" data-setting="minecraft-folder">
-              <h4 className="mt-1 text-sm font-semibold" data-setting-label>
-                Official launcher folder
-              </h4>
-              <p
-                className="text-sm text-muted [overflow-wrap:anywhere]"
-                data-testid="settings-detected"
-              >
-                Detected:{' '}
-                {view === null ? '…' : (view.detectedMinecraftDir ?? 'no launcher folder found')}
-              </p>
-              <label htmlFor={folderId}>
-                Use this folder instead (leave empty for the detected one)
-              </label>
-              <div className="flex min-w-0 gap-1.5">
-                <input
-                  id={folderId}
-                  data-testid="settings-minecraft-folder"
-                  className={`${fieldClass} min-w-0 flex-1`}
-                  value={folder}
-                  spellCheck={false}
-                  placeholder={view?.detectedMinecraftDir ?? '/path/to/.minecraft'}
-                  onChange={(event) => setFolder(event.target.value)}
-                />
-                <Button
-                  className="shrink-0"
-                  onClick={() =>
-                    void props.browse().then((path) => {
-                      if (path !== null) setFolder(path);
-                    })
-                  }
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-settings-body="">
+              {/* Below 800 px of window the page list is a select above the page (D18). */}
+              <div className="border-b border-border px-4 py-2" data-settings-narrow="">
+                <select
+                  className={`${fieldClass} w-full`}
+                  aria-label="Settings page"
+                  data-testid="settings-page-select"
+                  value={current}
+                  onChange={(event) => pick(event.target.value as SettingsPageSlug)}
                 >
-                  Browse…
-                </Button>
-                <Button className="shrink-0" onClick={() => setFolder('')} disabled={folder === ''}>
-                  Use detected
-                </Button>
+                  {shownPages.map((entry) => (
+                    <option key={entry.slug} value={entry.slug}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-              {heldBy !== null && (
-                <OverrideHint
-                  instance={heldBy}
-                  onSelect={props.onSelectTarget}
-                  testId="settings-override-hint"
-                />
-              )}
-              <div className="flex gap-1.5">
-                <Button type="submit" disabled={busy} data-testid="settings-save">
-                  Save folder
-                </Button>
-              </div>
-            </div>
-            {(props.onAddLauncherRoot !== undefined || manualRoots.length > 0) && (
-              <div className="flex min-w-0 flex-col gap-1.5" data-setting="launcher-folders">
-                <h4 className="mt-1 text-sm font-semibold" data-setting-label>
-                  Other launchers
-                </h4>
-                {props.onAddLauncherRoot !== undefined && (
-                  <>
-                    <p className="text-xs text-muted">
-                      Prism Launcher and the CurseForge app are found in their usual folders. Add a
-                      folder here if yours lives somewhere else, or for MultiMC and PolyMC.
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {ADD_ROOT_BUTTONS.map((entry) => (
-                        <Button
-                          key={entry.kind}
-                          data-testid={`settings-add-${entry.kind}`}
-                          disabled={busy}
-                          onClick={() => void addRoot(entry.kind)}
-                        >
-                          {entry.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </>
-                )}
-                {manualRoots.length > 0 && (
-                  <ul
-                    className="m-0 flex list-none flex-col gap-1 p-0"
-                    aria-label="Added launcher folders"
+              <div
+                role="tablist"
+                aria-orientation="vertical"
+                aria-label="Settings pages"
+                data-testid="settings-pages"
+                data-settings-pages=""
+                style={{ width: 200 }}
+                className="shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
+                onKeyDown={pagesKeyDown}
+              >
+                {shownPages.map((entry) => (
+                  <button
+                    key={entry.slug}
+                    type="button"
+                    role="tab"
+                    id={`${pagesId}-tab-${entry.slug}`}
+                    aria-controls={`${pagesId}-panel-${entry.slug}`}
+                    aria-selected={entry.slug === current}
+                    tabIndex={entry.slug === current ? 0 : -1}
+                    data-settings-tab={entry.slug}
+                    data-testid={`settings-page-${entry.slug}`}
+                    className={
+                      pageTabClass + (entry.slug === current ? pageTabCurrent : pageTabOther)
+                    }
+                    onClick={() => pick(entry.slug)}
                   >
-                    {manualRoots.map((root, index) => (
-                      <li
-                        key={`${root.kind}:${root.path}`}
-                        data-testid={`settings-root-${index}`}
-                        className="flex items-center gap-1.5"
-                      >
-                        <span className={badgeClass}>{launcherLabel(root.kind)}</span>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className={pathClass} title={root.path}>
-                            {root.path}
-                          </span>
-                          {root.found === 0 && (
-                            <span className="text-xs text-muted">
-                              No instances found in this folder.
-                            </span>
-                          )}
-                        </span>
-                        <Button
-                          data-testid={`settings-remove-root-${index}`}
-                          aria-label={`Remove ${launcherLabel(root.kind)} folder ${root.path}`}
-                          disabled={props.onRemoveLauncherRoot === undefined}
-                          onClick={() => void removeRoot(root)}
-                        >
-                          Remove
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                    {entry.label}
+                  </button>
+                ))}
               </div>
-            )}
-
-            {instances !== undefined && (
-              <InstanceList instances={instances} load={load} save={saveSettings} />
-            )}
-
-            <div className="flex min-w-0 flex-col gap-1.5" data-setting="vanilla-assets">
-              <h3 className="mt-3 font-semibold" data-setting-label>
-                Vanilla assets
-              </h3>
-              <p className="text-sm" role="status" data-testid="settings-status">
-                {minecraftSummary(props.mcVersion, status, jarSource)}
-              </p>
-              <p className="text-xs text-muted">
-                The preview uses models and textures from your own Minecraft client. MSM copies them
-                into its cache on this computer and never puts them into exports.
-              </p>
-              {progress !== null && (
-                <div className="flex flex-col gap-0.5">
-                  <label htmlFor={progressId} className="text-sm">
-                    {PHASE_LABELS[progress.phase]}
-                    {progress.total > 1 ? ` (${progress.done} of ${progress.total})` : '…'}
-                  </label>
-                  <progress
-                    id={progressId}
-                    data-testid="settings-extract-progress"
-                    max={Math.max(progress.total, 1)}
-                    value={progress.done}
-                    className="w-full"
-                  />
-                </div>
-              )}
-              <div className="flex gap-1.5">
-                <Button
-                  data-testid="settings-extract"
-                  disabled={!canExtract}
-                  onClick={() => void extract()}
-                >
-                  {status?.cache != null ? 'Extract again' : 'Extract vanilla assets'}
-                </Button>
-              </div>
-            </div>
-
-            <h3 className="mt-3 font-semibold">Updates</h3>
-            <div className="flex items-center gap-1.5" data-setting="auto-update">
-              <input
-                id={autoCheckId}
-                type="checkbox"
-                data-testid="settings-auto-update"
-                checked={autoCheck}
-                disabled={view === null}
-                onChange={(event) => void saveAutoCheck(event.target.checked)}
-              />
-              <label htmlFor={autoCheckId}>Check for updates automatically</label>
-            </div>
-            <p className="text-xs text-muted">
-              The installed Windows app looks for a new release shortly after it starts and
-              downloads it in the background. It installs only when you choose Restart to update.
-              Help, Check for Updates works either way.
-            </p>
-
-            <div className="mt-2 flex items-center gap-1.5" data-setting="test-versions">
-              <input
-                id={testVersionsId}
-                type="checkbox"
-                data-testid="settings-test-versions"
-                checked={testVersions}
-                onChange={(event) =>
-                  usePreferences.getState().setTestVersions(event.target.checked)
-                }
-              />
-              <label htmlFor={testVersionsId}>Tell me about test versions of Minecraft</label>
-            </div>
-            <p className="text-xs text-muted">
-              When a newer Minecraft is ready for your mod, MCSuperMods tells you. Off, it tells you
-              only about real releases; on, also about test versions, which can change every week.
-              You can always choose any version yourself.
-            </p>
-
-            <section
-              className="flex flex-col gap-1.5"
-              data-testid="settings-looks"
-              aria-label="Looks"
-            >
-              <h3 className="mt-3 font-semibold">Looks</h3>
-              <Suspense
-                fallback={
-                  <p className="text-sm text-muted" data-testid="settings-looks-loading">
-                    Loading…
-                  </p>
-                }
+              <div
+                ref={pageBox}
+                className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-3"
               >
-                <LooksSection />
-              </Suspense>
-              <p className="text-xs text-muted">
-                Changes at once. Plugins can bring more looks; MCSuperMods checks that their text is
-                easy to read before offering them.
-              </p>
-            </section>
-
-            <h3 className="mt-3 font-semibold">Showcase</h3>
-            <div className="flex items-center gap-1.5" data-setting="showcase-clips">
-              <input
-                id={showcaseClipsId}
-                type="checkbox"
-                data-testid="settings-showcase-clips"
-                checked={showcaseClips}
-                onChange={(event) =>
-                  usePreferences.getState().setShowcaseClips(event.target.checked)
-                }
-              />
-              <label htmlFor={showcaseClipsId}>Play showcase clips</label>
-            </div>
-            <p className="text-xs text-muted">
-              Moving pictures on Home and in New project. Off shows still pictures.
-            </p>
-
-            {hasMyStyle && (
-              <>
-                <h3 className="mt-3 font-semibold">Pictures</h3>
-                <Suspense
-                  fallback={
-                    <p className="text-sm text-muted" data-testid="settings-my-style-loading">
-                      Loading…
+                <div {...pageProps('game-locations')}>
+                  <h3 className={pageHeadingClass}>Game locations</h3>
+                  {props.targetMissing === true && (
+                    <p
+                      className="text-sm text-error"
+                      role="alert"
+                      data-testid="settings-target-missing"
+                    >
+                      The chosen instance was not found; using the official launcher folder.
                     </p>
-                  }
-                >
-                  <MyStyleSection store={props.myStyle} />
-                </Suspense>
-              </>
-            )}
+                  )}
+                  {props.locations !== undefined && (
+                    <LocationList
+                      locations={props.locations}
+                      selectedId={props.selectedId ?? null}
+                      onSelect={props.onSelectTarget}
+                      overrideInstance={heldBy}
+                    />
+                  )}
+                  <div className="flex min-w-0 flex-col gap-1.5" data-setting="minecraft-folder">
+                    <h4 className="mt-2 text-base font-semibold" data-setting-label>
+                      Official launcher folder
+                    </h4>
+                    <p
+                      className="text-sm text-muted [overflow-wrap:anywhere]"
+                      data-testid="settings-detected"
+                    >
+                      Detected:{' '}
+                      {view === null
+                        ? '…'
+                        : (view.detectedMinecraftDir ?? 'no launcher folder found')}
+                    </p>
+                    <label htmlFor={folderId}>
+                      Use this folder instead (leave empty for the detected one)
+                    </label>
+                    <div className="flex min-w-0 gap-1.5">
+                      <input
+                        id={folderId}
+                        data-testid="settings-minecraft-folder"
+                        className={`${fieldClass} min-w-0 flex-1`}
+                        value={folder}
+                        spellCheck={false}
+                        placeholder={view?.detectedMinecraftDir ?? '/path/to/.minecraft'}
+                        onChange={(event) => setFolder(event.target.value)}
+                      />
+                      <Button
+                        className="shrink-0"
+                        onClick={() =>
+                          void props.browse().then((path) => {
+                            if (path !== null) setFolder(path);
+                          })
+                        }
+                      >
+                        Browse…
+                      </Button>
+                      <Button
+                        className="shrink-0"
+                        onClick={() => setFolder('')}
+                        disabled={folder === ''}
+                      >
+                        Use detected
+                      </Button>
+                    </div>
+                    {heldBy !== null && (
+                      <OverrideHint
+                        instance={heldBy}
+                        onSelect={props.onSelectTarget}
+                        testId="settings-override-hint"
+                      />
+                    )}
+                    <div className="flex gap-1.5">
+                      <Button type="submit" disabled={busy} data-testid="settings-save">
+                        Save folder
+                      </Button>
+                    </div>
+                  </div>
+                  {(props.onAddLauncherRoot !== undefined || manualRoots.length > 0) && (
+                    <div className="flex min-w-0 flex-col gap-1.5" data-setting="launcher-folders">
+                      <h4 className="mt-2 text-base font-semibold" data-setting-label>
+                        Other launchers
+                      </h4>
+                      {props.onAddLauncherRoot !== undefined && (
+                        <>
+                          <p className="text-sm text-muted">
+                            Prism Launcher and the CurseForge app are found in their usual folders.
+                            Add a folder here if yours lives somewhere else, or for MultiMC and
+                            PolyMC.
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {ADD_ROOT_BUTTONS.map((entry) => (
+                              <Button
+                                key={entry.kind}
+                                data-testid={`settings-add-${entry.kind}`}
+                                disabled={busy}
+                                onClick={() => void addRoot(entry.kind)}
+                              >
+                                {entry.label}
+                              </Button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                      {manualRoots.length > 0 && (
+                        <ul
+                          className="m-0 flex list-none flex-col gap-1 p-0"
+                          aria-label="Added launcher folders"
+                        >
+                          {manualRoots.map((root, index) => (
+                            <li
+                              key={`${root.kind}:${root.path}`}
+                              data-testid={`settings-root-${index}`}
+                              className="flex items-center gap-1.5"
+                            >
+                              <span className={badgeClass}>{launcherLabel(root.kind)}</span>
+                              <span className="flex min-w-0 flex-1 flex-col">
+                                <span className={pathClass} title={root.path}>
+                                  {root.path}
+                                </span>
+                                {root.found === 0 && (
+                                  <span className="text-sm text-muted">
+                                    No instances found in this folder.
+                                  </span>
+                                )}
+                              </span>
+                              <Button
+                                data-testid={`settings-remove-root-${index}`}
+                                aria-label={`Remove ${launcherLabel(root.kind)} folder ${root.path}`}
+                                disabled={props.onRemoveLauncherRoot === undefined}
+                                onClick={() => void removeRoot(root)}
+                              >
+                                Remove
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
 
-            <h3 className="mt-3 font-semibold">Search</h3>
-            <div className="flex items-center gap-1.5" data-setting="remember-searches">
-              <input
-                id={rememberSearchesId}
-                type="checkbox"
-                data-testid="settings-remember-searches"
-                checked={rememberSearches}
-                onChange={(event) => {
-                  usePreferences.getState().setRememberSearches(event.target.checked);
-                  setSearchesCleared(false);
-                }}
-              />
-              <label htmlFor={rememberSearchesId}>Remember my searches</label>
-            </div>
-            <p className="text-xs text-muted">
-              Your recent searches and the results you chose come first next time. They stay on this
-              computer. Off forgets them.
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5" data-setting="clear-searches">
-              <Button
-                data-setting-label
-                data-testid="settings-clear-searches"
-                disabled={searchHistory.chosen.length === 0 && searchHistory.searches.length === 0}
-                onClick={() => {
-                  usePreferences.getState().clearSearchHistory();
-                  setSearchesCleared(true);
-                }}
-              >
-                Clear my searches
-              </Button>
-              {searchesCleared && (
-                <span className="text-sm" role="status" data-testid="settings-searches-cleared">
-                  Your searches are forgotten.
-                </span>
-              )}
-            </div>
+                  {instances !== undefined && (
+                    <InstanceList instances={instances} load={load} save={saveSettings} />
+                  )}
+                </div>
 
-            {props.worldBackups !== undefined && (
-              <WorldBackupsSection backups={props.worldBackups} load={load} save={saveSettings} />
-            )}
+                <div {...pageProps('vanilla-assets')}>
+                  <div className="flex min-w-0 flex-col gap-2" data-setting="vanilla-assets">
+                    <h3 className={pageHeadingClass} data-setting-label>
+                      Vanilla assets
+                    </h3>
+                    <p className="text-sm" role="status" data-testid="settings-status">
+                      {minecraftSummary(props.mcVersion, status, jarSource)}
+                    </p>
+                    <p className="text-sm text-muted">
+                      The preview uses models and textures from your own Minecraft client. MSM
+                      copies them into its cache on this computer and never puts them into exports.
+                    </p>
+                    {progress !== null && (
+                      <div className="flex flex-col gap-0.5">
+                        <label htmlFor={progressId} className="text-sm">
+                          {PHASE_LABELS[progress.phase]}
+                          {progress.total > 1 ? ` (${progress.done} of ${progress.total})` : '…'}
+                        </label>
+                        <progress
+                          id={progressId}
+                          data-testid="settings-extract-progress"
+                          max={Math.max(progress.total, 1)}
+                          value={progress.done}
+                          className="w-full"
+                        />
+                      </div>
+                    )}
+                    <div className="flex gap-1.5">
+                      <Button
+                        data-testid="settings-extract"
+                        disabled={!canExtract}
+                        onClick={() => void extract()}
+                      >
+                        {status?.cache != null ? 'Extract again' : 'Extract vanilla assets'}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
 
-            {props.ai !== undefined && (
-              <AiSettingsSection
-                ref={aiSection}
-                focusKey={props.focus === 'ai'}
-                ai={props.ai}
-                load={loadAi}
-                save={saveAi}
-                onChanged={props.onAiChanged}
-                conversationModel={props.aiConversationModel ?? null}
-              />
-            )}
-
-            {props.aiPictures !== undefined && (
-              <AiPicturesSettingsSection
-                aiPictures={props.aiPictures}
-                onChanged={props.onAiPicturesChanged}
-              />
-            )}
-
-            <section
-              className="flex flex-col gap-1.5"
-              data-testid="settings-plugins"
-              aria-label="Plugins"
-            >
-              <h3 className="mt-3 font-semibold">Plugins</h3>
-              <Suspense
-                fallback={
-                  <p className="text-sm text-muted" data-testid="settings-plugins-loading">
-                    Loading…
+                <div {...pageProps('updates')}>
+                  <h3 className={pageHeadingClass}>Updates</h3>
+                  <div className="flex items-center gap-2" data-setting="auto-update">
+                    <input
+                      id={autoCheckId}
+                      type="checkbox"
+                      data-testid="settings-auto-update"
+                      checked={autoCheck}
+                      disabled={view === null}
+                      onChange={(event) => void saveAutoCheck(event.target.checked)}
+                    />
+                    <label htmlFor={autoCheckId}>Check for updates automatically</label>
+                  </div>
+                  <p className="text-sm text-muted">
+                    The installed Windows app looks for a new release shortly after it starts and
+                    downloads it in the background. It installs only when you choose Restart to
+                    update. Help, Check for Updates works either way.
                   </p>
-                }
-              >
-                <PluginsPage
-                  platform={props.pluginsPlatform}
-                  registry={props.pluginRegistry}
-                  states={props.plugins ?? []}
-                  projectRoot={props.projectRoot ?? null}
-                  onOpenFolder={props.onOpenPluginsFolder}
-                />
-              </Suspense>
-            </section>
 
-            {error !== null && (
-              <p role="alert" className="whitespace-pre-line text-error">
-                {error}
-              </p>
-            )}
-            {notice !== null && <p className="text-sm">{notice}</p>}
-            <div className="mt-2 flex justify-end">
+                  <div className="mt-2 flex items-center gap-2" data-setting="test-versions">
+                    <input
+                      id={testVersionsId}
+                      type="checkbox"
+                      data-testid="settings-test-versions"
+                      checked={testVersions}
+                      onChange={(event) =>
+                        usePreferences.getState().setTestVersions(event.target.checked)
+                      }
+                    />
+                    <label htmlFor={testVersionsId}>Tell me about test versions of Minecraft</label>
+                  </div>
+                  <p className="text-sm text-muted">
+                    When a newer Minecraft is ready for your mod, MCSuperMods tells you. Off, it
+                    tells you only about real releases; on, also about test versions, which can
+                    change every week. You can always choose any version yourself.
+                  </p>
+                </div>
+
+                <div {...pageProps('looks')}>
+                  <section
+                    className="flex flex-col gap-2"
+                    data-testid="settings-looks"
+                    aria-label="Looks"
+                  >
+                    <h3>Looks</h3>
+                    <Suspense
+                      fallback={
+                        <p className="text-sm text-muted" data-testid="settings-looks-loading">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <LooksSection />
+                    </Suspense>
+                    <p className="text-sm text-muted">
+                      Changes at once. Plugins can bring more looks; MCSuperMods checks that their
+                      text is easy to read before offering them.
+                    </p>
+                  </section>
+                </div>
+
+                <div {...pageProps('showcase')}>
+                  <h3 className={pageHeadingClass}>Showcase</h3>
+                  <div className="flex items-center gap-2" data-setting="showcase-clips">
+                    <input
+                      id={showcaseClipsId}
+                      type="checkbox"
+                      data-testid="settings-showcase-clips"
+                      checked={showcaseClips}
+                      onChange={(event) =>
+                        usePreferences.getState().setShowcaseClips(event.target.checked)
+                      }
+                    />
+                    <label htmlFor={showcaseClipsId}>Play showcase clips</label>
+                  </div>
+                  <p className="text-sm text-muted">
+                    Moving pictures on Home and in New project. Off shows still pictures.
+                  </p>
+                </div>
+
+                {hasMyStyle && (
+                  <div {...pageProps('pictures')}>
+                    <h3 className={pageHeadingClass}>Pictures</h3>
+                    <Suspense
+                      fallback={
+                        <p className="text-sm text-muted" data-testid="settings-my-style-loading">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <MyStyleSection store={props.myStyle} />
+                    </Suspense>
+                  </div>
+                )}
+
+                <div {...pageProps('search')}>
+                  <h3 className={pageHeadingClass}>Search</h3>
+                  <div className="flex items-center gap-2" data-setting="remember-searches">
+                    <input
+                      id={rememberSearchesId}
+                      type="checkbox"
+                      data-testid="settings-remember-searches"
+                      checked={rememberSearches}
+                      onChange={(event) => {
+                        usePreferences.getState().setRememberSearches(event.target.checked);
+                        setSearchesCleared(false);
+                      }}
+                    />
+                    <label htmlFor={rememberSearchesId}>Remember my searches</label>
+                  </div>
+                  <p className="text-sm text-muted">
+                    Your recent searches and the results you chose come first next time. They stay
+                    on this computer. Off forgets them.
+                  </p>
+                  <div
+                    className="flex flex-wrap items-center gap-1.5"
+                    data-setting="clear-searches"
+                  >
+                    <Button
+                      data-setting-label
+                      data-testid="settings-clear-searches"
+                      disabled={
+                        searchHistory.chosen.length === 0 && searchHistory.searches.length === 0
+                      }
+                      onClick={() => {
+                        usePreferences.getState().clearSearchHistory();
+                        setSearchesCleared(true);
+                      }}
+                    >
+                      Clear my searches
+                    </Button>
+                    {searchesCleared && (
+                      <span
+                        className="text-sm"
+                        role="status"
+                        data-testid="settings-searches-cleared"
+                      >
+                        Your searches are forgotten.
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {props.worldBackups !== undefined && (
+                  <div {...pageProps('world-backups')}>
+                    <WorldBackupsSection
+                      backups={props.worldBackups}
+                      load={load}
+                      save={saveSettings}
+                    />
+                  </div>
+                )}
+
+                {props.ai !== undefined && (
+                  <div {...pageProps('ai-helper')}>
+                    <AiSettingsSection
+                      ref={aiSection}
+                      focusKey={props.focus === 'ai'}
+                      ai={props.ai}
+                      load={loadAi}
+                      save={saveAi}
+                      onChanged={props.onAiChanged}
+                      conversationModel={props.aiConversationModel ?? null}
+                    />
+                  </div>
+                )}
+
+                {props.aiPictures !== undefined && (
+                  <div {...pageProps('ai-pictures')}>
+                    <AiPicturesSettingsSection
+                      aiPictures={props.aiPictures}
+                      onChanged={props.onAiPicturesChanged}
+                    />
+                  </div>
+                )}
+
+                <div {...pageProps('plugins')}>
+                  <section
+                    className="flex flex-col gap-2"
+                    data-testid="settings-plugins"
+                    aria-label="Plugins"
+                  >
+                    <h3>Plugins</h3>
+                    <Suspense
+                      fallback={
+                        <p className="text-sm text-muted" data-testid="settings-plugins-loading">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <PluginsPage
+                        platform={props.pluginsPlatform}
+                        registry={props.pluginRegistry}
+                        states={props.plugins ?? []}
+                        projectRoot={props.projectRoot ?? null}
+                        onOpenFolder={props.onOpenPluginsFolder}
+                      />
+                    </Suspense>
+                  </section>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex min-w-0 items-center gap-3 border-t border-border px-4 py-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                {error !== null && (
+                  <p role="alert" className="whitespace-pre-line text-error">
+                    {error}
+                  </p>
+                )}
+                {notice !== null && <p className="text-sm">{notice}</p>}
+              </div>
               <Dialog.Close asChild>
                 <Button data-testid="settings-close">Close</Button>
               </Dialog.Close>

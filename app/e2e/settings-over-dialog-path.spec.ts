@@ -128,6 +128,8 @@ test('settings over the painter: set up Minecraft while painting keeps the paint
       await window.screenshot({ path: join(SHOTS, `settings-over-painter-${width}.png`) });
     }
   }
+  // Settings is a list of pages (ADR 0143 D18): Vanilla assets is a page of its own.
+  await settings.getByTestId('settings-page-vanilla-assets').click();
   await settings.getByTestId('settings-extract').click();
   await expect(settings.getByTestId('settings-status')).toContainText(
     `Vanilla assets for Minecraft ${version} are extracted`,

@@ -99,7 +99,7 @@ function LimitsRow(props: {
         />
         <label htmlFor={paceId}>{labels.pace}</label>
       </span>
-      <p className="text-xs text-muted" data-testid={`settings-ai-limit-cost-${size}`}>
+      <p className="text-sm text-muted" data-testid={`settings-ai-limit-cost-${size}`}>
         {worstCaseSentence(settings.model, size, limits)}
       </p>
     </div>
@@ -198,9 +198,9 @@ export const AiSettingsSection = forwardRef<
       data-testid="settings-ai"
       aria-label={SETUP_WORDS.sectionHeading}
     >
-      <h3 className="mt-3 font-semibold">{SETUP_WORDS.sectionHeading}</h3>
+      <h3 className="m-0 text-lg font-semibold">{SETUP_WORDS.sectionHeading}</h3>
       <div className="flex flex-col gap-1.5" data-setting="ai-key">
-        <h4 className="mt-1 text-sm font-semibold" data-setting-label>
+        <h4 className="mt-2 text-base font-semibold" data-setting-label>
           {KEY_HEADING}
         </h4>
         <AiKeySetup
@@ -232,7 +232,7 @@ export const AiSettingsSection = forwardRef<
           ))}
         </select>
         {props.conversationModel != null && props.conversationModel !== current.model && (
-          <p className="text-xs text-muted" data-testid="settings-ai-model-notice">
+          <p className="text-sm text-muted" data-testid="settings-ai-model-notice">
             {modelChangeNotice(current.model)}
           </p>
         )}
@@ -241,7 +241,7 @@ export const AiSettingsSection = forwardRef<
         {effortSelect('chat', chatId, SETUP_WORDS.effortSmall)}
         {effortSelect('build', buildId, SETUP_WORDS.effortBuild)}
       </div>
-      <p className="text-xs text-muted">{SETUP_WORDS.effortHint}</p>
+      <p className="text-sm text-muted">{SETUP_WORDS.effortHint}</p>
       <span className="flex items-start gap-1.5" data-setting="ai-fallbacks">
         <input
           id={fallbackId}
@@ -255,7 +255,7 @@ export const AiSettingsSection = forwardRef<
         <label htmlFor={fallbackId}>{AI_FALLBACK_LABEL}</label>
       </span>
       {!model.supportsFallbacks && (
-        <p className="text-xs text-muted">{noFallback(current.model)}</p>
+        <p className="text-sm text-muted">{noFallback(current.model)}</p>
       )}
       <MoreOptions storageKey="settings-ai">
         <div
@@ -263,10 +263,10 @@ export const AiSettingsSection = forwardRef<
           data-testid="settings-ai-limits"
           data-setting="ai-limits"
         >
-          <h4 className="mt-1 text-sm font-semibold" data-setting-label>
+          <h4 className="mt-2 text-base font-semibold" data-setting-label>
             {LIMITS_HEADING}
           </h4>
-          <p className="text-xs text-muted">{LIMITS_INTRO}</p>
+          <p className="text-sm text-muted">{LIMITS_INTRO}</p>
           {(['chat', 'build'] as const).map((size) => (
             <LimitsRow
               key={size}
@@ -276,7 +276,7 @@ export const AiSettingsSection = forwardRef<
               onChange={(next) => void change(next)}
             />
           ))}
-          <p className="text-xs text-muted" data-testid="settings-ai-model-details">
+          <p className="text-sm text-muted" data-testid="settings-ai-model-details">
             {modelOptionAdvanced(current.model)}
           </p>
         </div>
@@ -286,7 +286,7 @@ export const AiSettingsSection = forwardRef<
           {error}
         </p>
       )}
-      <p className="text-xs text-muted">
+      <p className="text-sm text-muted">
         {pricesChecked(model.pricing.checkedOn)}{' '}
         <a
           href={AI_GUIDE_URL}
