@@ -17731,3 +17731,22 @@ Next: the orchestrator's lines: `packages/sim/CLAUDE.md` could name `commandDone
 **Next**
 - Launch wave P0 (B1096, B1097, B1098); fold B1096's answers into ADR 0144 and the briefs before wave P1.
 - Questions for the user at the close: hand-written scripts on Paper (B1109), more triggers in the data pack alone (B1110), refusal or warning for a rule that cannot run on Paper.
+
+## 2026-12-08 — executor — b1098 plugin API 1.43.0: the command forms of the Rules' function route
+
+**What**
+- Plugin API 1.43.0 (additive, `@experimental`): `CommandFormName` gains thirteen forms, named together as the new exported `FunctionRouteCommandFormName`: `damage`, `xp_add_points`, `xp_add_levels`, `weather`, `weather_for`, `playsound`, `particle`, `ride_mount`, `ride_dismount` (ADR 0144 D12's nine), and `setblock_destroy` (`remove_block` with drops), `if_block_run` (`block_is` in the running dimension), `if_predicate_run` and `unless_predicate_run` (inline chance, weather and time predicates with no entity running the function, and a condition's "not"). Every other entry of D2's function table uses an earlier form.
+- Both targets' `commands.forms` filled with the same text (the two vendored command trees agree on every command used); `version.ts`, `package.json`, CHANGELOG, the stability tables of `@msm/plugin-kit` and the app, `registry.test.ts`, `define-plugin.test.ts` and a 1.43.0 block in `types.test.ts`.
+- `packages/targets/all/test/games.test.ts`: the forms walk each tree (as every form does) and a new test fills each as a rule would, checked by the offline function checker with no problem at all, on both targets. Target tests count 154 forms.
+- The user's word of 2026-12-08 ("for now use paper for whatever fabric cant do"): these are facts only; nothing lowers them yet, Fabric keeps today's event route; noted in the CHANGELOG and beside the forms.
+
+**Decisions**
+- On both targets an inline predicate is keyed by `type` (not `condition`) and `minecraft:time_check` must name its world clock (`clock: "minecraft:overworld"`); the checker refuses the line otherwise. B1099 needs both when it writes `is_day`, `is_night`, `chance` and the weather conditions.
+- `damage` and `ride` take a single entity: several go through `as_run` with `@s`.
+
+**Measured**
+- First paint from an empty `app/out`: 5,674,364 before, 5,675,782 after (+1,418 bytes, 129 files, no new chunk; the forms sit in `src-*.js` with both targets' facts). Above this brief's 1,000-byte share, under the batch ceiling 5,676,364 (582 left) and the stop line. Renderer 21,623,661 to 21,625,126.
+
+**Next**
+- The orchestrator decides on the 418 bytes over the share (drop the four extra forms, about 400 bytes, or accept).
+- `@msm/plugin-games` `test/game/mechanics/sim-b726.test.ts` "generators: an iron generator fills its pile to the cap and stops" fails on this worktree's base commit 20d1e358 too (expected 1 to be 48); not caused here.

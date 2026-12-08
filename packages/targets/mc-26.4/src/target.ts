@@ -1786,6 +1786,27 @@ export const target: Target = {
       as_unless_items_run:
         'execute as <entities> unless items entity @s <item_slot> <item_predicate> run <command>',
       storage_remove: 'data remove storage <storage> <nbt_path>',
+      // The Rules' function route (ADR 0144 D2 and D12; plugin API 1.43.0, B1098): the steps and
+      // conditions of a rule on a games trigger that no earlier form carried, each walked down
+      // this version's vendored command tree and checked by the offline function checker
+      // (`packages/targets/all/test/games.test.ts`); not yet run on a server (verify at
+      // implementation, the B1096 spike and B1105's parity). `xp` goes through its redirect to
+      // `experience`; `damage` and `ride` take one entity; the timed weather writes seconds with
+      // `s` (a bare number would be ticks). For the Paper host and vanilla-only exports; Fabric
+      // keeps the Rules' event route (user, 2026-12-08).
+      damage: 'damage <entity> <damage>',
+      xp_add_points: 'xp add <players> <amount> points',
+      xp_add_levels: 'xp add <players> <amount> levels',
+      weather: 'weather <weather>',
+      weather_for: 'weather <weather> <seconds>s',
+      playsound: 'playsound <sound> <source> <players> <x> <y> <z> [volume] [pitch]',
+      particle: 'particle <particle> <x> <y> <z> <dx> <dy> <dz> <speed> <count>',
+      ride_mount: 'ride <entity> mount <vehicle>',
+      ride_dismount: 'ride <entity> dismount',
+      setblock_destroy: 'setblock <x> <y> <z> <block> destroy',
+      if_block_run: 'execute if block <x> <y> <z> <block_predicate> run <command>',
+      if_predicate_run: 'execute if predicate <predicate> run <command>',
+      unless_predicate_run: 'execute unless predicate <predicate> run <command>',
     },
     // The pieces the game types put into a form's placeholder (plugin API 1.27.0), as B720 ran
     // them: a trader's offers (K13: shown on the merchant screen with their components) and the

@@ -313,6 +313,7 @@ export type {
   FabricFacts,
   FixedPlacementShapeFacts,
   FluidTagFacts,
+  FunctionRouteCommandFormName,
   GameRuleFacts,
   GameRuleKindName,
   GeckolibFacts,

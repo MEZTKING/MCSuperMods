@@ -34,6 +34,7 @@ import type {
   FabricFacts,
   FixedPlacementShapeFacts,
   FluidTagFacts,
+  FunctionRouteCommandFormName,
   GameCategory,
   GameRuleFacts,
   GameRuleKindName,
@@ -1645,5 +1646,31 @@ describe('1.42.0 additions', () => {
     expectTypeOf<RedstoneFacts['things']>().toEqualTypeOf<RedstoneThingFacts | undefined>();
     expectTypeOf<RedstoneFacts['vibrations']>().toEqualTypeOf<RedstoneVibrationFacts | undefined>();
     expectTypeOf<RedstoneVibrationFacts['heard']>().toEqualTypeOf<readonly RedstoneChangeCause[]>();
+  });
+});
+
+describe('1.43.0 additions', () => {
+  it("adds the Rules function route's command forms to the form names", () => {
+    const forms: FunctionRouteCommandFormName[] = [
+      'damage',
+      'xp_add_points',
+      'xp_add_levels',
+      'weather',
+      'weather_for',
+      'playsound',
+      'particle',
+      'ride_mount',
+      'ride_dismount',
+      'setblock_destroy',
+      'if_block_run',
+      'if_predicate_run',
+      'unless_predicate_run',
+    ];
+    expect(forms).toHaveLength(13);
+    expectTypeOf<FunctionRouteCommandFormName>().toMatchTypeOf<CommandFormName>();
+    // `forms` stays optional: a target without it cannot lower the game kits or the route.
+    expectTypeOf<CommandFacts['forms']>().toEqualTypeOf<
+      Readonly<Record<CommandFormName, string>> | undefined
+    >();
   });
 });

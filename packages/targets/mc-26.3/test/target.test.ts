@@ -900,8 +900,10 @@ describe('target mc-26.3', () => {
     const forms = target.commands?.forms;
     // 49 game kit forms of 1.22.0, then the five Rules forms and 26 game kit lines of 1.26.0,
     // then the 37 lines of the community game types of 1.27.0, the 15 of batch 2 (1.33.0) and the
-    // nine of batch 3 (1.34.0).
-    expect(Object.keys(forms ?? {})).toHaveLength(141);
+    // nine of batch 3 (1.34.0), then the 13 of the Rules' function route (1.43.0, B1098).
+    expect(Object.keys(forms ?? {})).toHaveLength(154);
+    expect(forms?.xp_add_levels).toBe('xp add <players> <amount> levels');
+    expect(forms?.weather_for).toBe('weather <weather> <seconds>s');
     expect(forms?.set_fire).toBe('data merge entity <entities> {Fire:<ticks>s}');
     expect(forms?.teleport).toBe('tp <entities> <x> <y> <z>');
     expect(forms?.place_template).toBe(

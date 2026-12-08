@@ -141,6 +141,18 @@ const SAMPLES: Readonly<Record<string, string>> = {
   command_string: '"say hi"',
   auto: '1b',
   block_entity: '{id:"minecraft:command_block",Command:"say hi",auto:1b}',
+  // The Rules' function route (plugin API 1.43.0, B1098).
+  weather: 'rain',
+  sound: 'minecraft:entity.experience_orb.pickup',
+  source: 'master',
+  volume: '1',
+  pitch: '1',
+  particle: 'minecraft:happy_villager',
+  dx: '0.5',
+  dy: '0.5',
+  dz: '0.5',
+  speed: '0',
+  vehicle: '@n[type=minecraft:pig]',
 };
 
 /** The command forms of batch 2 (plugin API 1.33.0, the B740 spike). */
@@ -323,6 +335,107 @@ const BATCH_3_LINES: readonly (readonly [
     'storage_remove',
     { storage: 'msm:tmp', nbt_path: 'list[0]' },
     'data remove storage msm:tmp list[0]',
+  ],
+];
+
+/** The command forms of the Rules' function route (plugin API 1.43.0, ADR 0144 D12, B1098). */
+const FUNCTION_ROUTE_FORMS: readonly CommandFormName[] = [
+  'damage',
+  'xp_add_points',
+  'xp_add_levels',
+  'weather',
+  'weather_for',
+  'playsound',
+  'particle',
+  'ride_mount',
+  'ride_dismount',
+  'setblock_destroy',
+  'if_block_run',
+  'if_predicate_run',
+  'unless_predicate_run',
+];
+
+/**
+ * The function route's forms filled as a rule's steps and conditions would be (ADR 0144 D2), and
+ * the line each must make. The predicates are inline, as the route writes a condition with no
+ * project file: a chance, the weather, the time of day.
+ */
+const FUNCTION_ROUTE_LINES: readonly (readonly [
+  CommandFormName,
+  Readonly<Record<string, string>>,
+  string,
+])[] = [
+  ['damage', { entity: '@s', damage: '4' }, 'damage @s 4'],
+  ['xp_add_points', { players: '@s', amount: '10' }, 'xp add @s 10 points'],
+  ['xp_add_levels', { players: '@a', amount: '-2' }, 'xp add @a -2 levels'],
+  ['weather', { weather: 'clear' }, 'weather clear'],
+  ['weather_for', { weather: 'thunder', seconds: '30' }, 'weather thunder 30s'],
+  [
+    'playsound',
+    {
+      sound: 'minecraft:entity.experience_orb.pickup',
+      source: 'master',
+      players: '@a[distance=..16]',
+      x: '~',
+      y: '~1',
+      z: '~',
+      volume: '1',
+      pitch: '1.5',
+    },
+    'playsound minecraft:entity.experience_orb.pickup master @a[distance=..16] ~ ~1 ~ 1 1.5',
+  ],
+  [
+    'particle',
+    {
+      particle: 'minecraft:happy_villager',
+      x: '~',
+      y: '~1',
+      z: '~',
+      dx: '0.5',
+      dy: '0.5',
+      dz: '0.5',
+      speed: '0',
+      count: '20',
+    },
+    'particle minecraft:happy_villager ~ ~1 ~ 0.5 0.5 0.5 0 20',
+  ],
+  [
+    'ride_mount',
+    { entity: '@s', vehicle: '@n[type=minecraft:pig,distance=..8]' },
+    'ride @s mount @n[type=minecraft:pig,distance=..8]',
+  ],
+  ['ride_dismount', { entity: '@s' }, 'ride @s dismount'],
+  [
+    'setblock_destroy',
+    { x: '~', y: '~-1', z: '~', block: 'minecraft:air' },
+    'setblock ~ ~-1 ~ minecraft:air destroy',
+  ],
+  [
+    'if_block_run',
+    {
+      x: '~',
+      y: '~-1',
+      z: '~',
+      block_predicate: 'minecraft:gold_block',
+      command: 'tellraw @s {"text":"Gold"}',
+    },
+    'execute if block ~ ~-1 ~ minecraft:gold_block run tellraw @s {"text":"Gold"}',
+  ],
+  [
+    'if_predicate_run',
+    {
+      predicate: '{type:"minecraft:random_chance",chance:0.25}',
+      command: 'give @s minecraft:diamond 1',
+    },
+    'execute if predicate {type:"minecraft:random_chance",chance:0.25} run give @s minecraft:diamond 1',
+  ],
+  [
+    'unless_predicate_run',
+    {
+      predicate: '{type:"minecraft:weather_check",raining:true}',
+      command: 'weather rain',
+    },
+    'execute unless predicate {type:"minecraft:weather_check",raining:true} run weather rain',
   ],
 ];
 
@@ -815,6 +928,65 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         expect(await service.check(line, { uri, projectIds }), line).toEqual([]);
       }
       expect(target.gameRules?.forGames).toContain('max_block_modifications');
+    }, 120_000);
+
+    it("writes the Rules function route's forms the checker accepts (1.43.0, B1098)", async () => {
+      const [commands, blocks, registries, mcdocSymbols] = await Promise.all([
+        readVendoredJson(bundle, 'mcmetaCommands', nodeReadFile),
+        readVendoredJson(bundle, 'mcmetaBlocks', nodeReadFile),
+        readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile),
+        readVendoredJson(bundle, 'vanillaMcdocSymbols', nodeReadFile),
+      ]);
+      const service = await createMcfunctionService(
+        { commands, blocks, registries: registries as Record<string, string[]> },
+        { mcVersion: target.mcVersion, mcdocSymbols },
+      );
+      const uri = defaultFunctionUri('msm', 'rules', target.folders.data.function);
+      const projectIds = { objective: ['msm.msm_rules'] };
+      const forms = (target.commands?.forms ?? {}) as Readonly<Record<CommandFormName, string>>;
+      expect(FUNCTION_ROUTE_LINES.map(([name]) => name)).toEqual(FUNCTION_ROUTE_FORMS);
+      const lines: string[] = [];
+      for (const [name, values, line] of FUNCTION_ROUTE_LINES) {
+        expect(fillWith(forms[name], values), name).toBe(line);
+        lines.push(line);
+      }
+      // Volume and pitch are optional: without them the sound plays at full volume and pitch.
+      lines.push(
+        fillWith(forms.playsound.replace(' [volume] [pitch]', ''), {
+          sound: 'minecraft:block.note_block.bell',
+          source: 'block',
+          players: '@a',
+          x: '0',
+          y: '64',
+          z: '0',
+        }),
+      );
+      // Several entities hurt or set riding through `as_run` with `@s` (each form takes one),
+      // and a condition's other inline predicates: the time of day and an entity's flags, which
+      // `as_at_if_predicate_run` carries when a player runs the function. A time check names
+      // its world clock on both targets (`minecraft:overworld`; without it the checker refuses
+      // the line), and every inline predicate is keyed by `type`, not `condition`.
+      lines.push(
+        fillWith(forms.as_run, {
+          entities: '@a[distance=..8]',
+          command: fillWith(forms.damage, { entity: '@s', damage: '2' }),
+        }),
+        fillWith(forms.if_predicate_run, {
+          predicate:
+            '{type:"minecraft:time_check",clock:"minecraft:overworld",value:{min:0,max:12000},period:24000}',
+          command: fillWith(forms.weather_for, { weather: 'clear', seconds: '600' }),
+        }),
+        fillWith(forms.as_at_if_predicate_run, {
+          entities: '@s',
+          anchor: '@s',
+          predicate:
+            '{type:"minecraft:entity_properties",entity:"this",predicate:{flags:{is_sneaking:true}}}',
+          command: fillWith(forms.xp_add_levels, { players: '@s', amount: '1' }),
+        }),
+      );
+      for (const line of lines) {
+        expect(await service.check(line, { uri, projectIds }), line).toEqual([]);
+      }
     }, 120_000);
 
     it('lists the criteria, statistics and game rules B720 measured', async () => {

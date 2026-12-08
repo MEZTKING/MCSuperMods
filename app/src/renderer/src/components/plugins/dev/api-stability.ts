@@ -75,6 +75,7 @@ export const API_STABILITY: Readonly<Record<string, ApiStability>> = Object.free
   ExportStepInput: { experimental: true },
   ExportStepResult: { experimental: true },
   FixContribution: { experimental: true },
+  FunctionRouteCommandFormName: { experimental: true },
   HOST_CALL_PERMISSIONS: { experimental: true },
   HeadingNode: { experimental: true },
   HeartbeatPing: { experimental: true },

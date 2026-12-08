@@ -1430,7 +1430,43 @@ export type CommandFormName =
   | 'forceload_add_chunk'
   | 'forceload_remove_chunk'
   | 'as_unless_items_run'
-  | 'storage_remove';
+  | 'storage_remove'
+  | FunctionRouteCommandFormName;
+
+/**
+ * The command forms the Rules' function route writes (ADR 0144 D2 and D12; plan brief B1098),
+ * part of {@link CommandFormName} since 1.43.0: the steps and conditions of a rule on a games
+ * trigger made of commands only, which no earlier form carried. `damage` (one entity hurt by a
+ * number of half hearts; `<entity>` is a single entity, so several are hurt through `as_run`
+ * with `@s`), `xp_add_points` and `xp_add_levels` (a negative amount takes away),
+ * `weather` and `weather_for` (`<weather>` is `clear`, `rain` or `thunder`; the timed form writes
+ * seconds with `s`), `playsound` (`<source>` a sound category such as `master`; volume and pitch
+ * optional), `particle` (`<dx> <dy> <dz>` the spread, then speed and count), `ride_mount` and
+ * `ride_dismount` (`<entity>` and `<vehicle>` single entities), `setblock_destroy` (a block
+ * removed with its drops, `<block>` usually `minecraft:air`), `if_block_run` (a block check in
+ * the running dimension; `in_if_block_run` names one), and `if_predicate_run` and
+ * `unless_predicate_run` (a predicate checked without an entity, such as an inline
+ * `minecraft:random_chance`, `minecraft:weather_check` or `minecraft:time_check`, which
+ * `as_at_if_predicate_run` cannot do when no entity runs the function, and with `unless` for a
+ * condition's "not"). Each is filled on both built-in targets and tied to each target's
+ * vendored command tree and the offline function checker. Since 1.43.0.
+ *
+ * @experimental
+ */
+export type FunctionRouteCommandFormName =
+  | 'damage'
+  | 'xp_add_points'
+  | 'xp_add_levels'
+  | 'weather'
+  | 'weather_for'
+  | 'playsound'
+  | 'particle'
+  | 'ride_mount'
+  | 'ride_dismount'
+  | 'setblock_destroy'
+  | 'if_block_run'
+  | 'if_predicate_run'
+  | 'unless_predicate_run';
 
 /**
  * The phases of one game tick, in the order the game runs them (ADR 0138; the B900 spike's R1,
