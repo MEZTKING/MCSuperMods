@@ -128,6 +128,9 @@ const LOOK_DROP = 2;
 type Look = typeof LOOK_WALL | typeof LOOK_ON | typeof LOOK_DROP;
 type SearchCache = Map<number, Look>;
 
+/** The sides of a cell and the cell under it (a still body's neighbours, `goesOnPastEdge`). */
+const BESIDE_OR_UNDER: readonly Dir[] = [...HORIZONTAL, 0];
+
 /** The order a change tells its neighbours in: west, east, down, up, north, south. */
 const NEIGHBOUR_ORDER: readonly Dir[] = [4, 5, 0, 1, 2, 3];
 
@@ -503,7 +506,7 @@ export class RedstoneFlow {
     if (below === 'same' && !cell.source) return;
     const from = cell.source || cell.falling ? 0 : cell.level;
     if (from + spec.levelStep > spec.reach * spec.levelStep) return;
-    for (const d of this.directions(ctx, flow, pos, fluid)) {
+    for (const d of this.directions(ctx, flow, pos, cell)) {
       const to = step(pos, d);
       const there = this.opening(ctx, flow, to, fluid);
       if (there !== 'open' && there !== 'wash') continue;
@@ -515,15 +518,17 @@ export class RedstoneFlow {
   /**
    * The sides `fluid` at `pos` spreads to: those whose way to the nearest drop within the search
    * is shortest, or every open side when no drop is near (a side holding flowing fluid of its own
-   * counts for the distance but is not filled). The area's edge, the other fluid and a block
-   * that holds the fluid without being named are said.
+   * counts for the distance but is not filled). The area's edge (where the fluid flows out over
+   * it, {@link goesOnPastEdge}), the other fluid and a block that holds the fluid without being
+   * named are said.
    */
   private directions(
     ctx: PartContext,
     flow: RedstoneFluidFlowFacts,
     pos: BlockPos,
-    fluid: FlowingFluid,
+    cell: FluidCell,
   ): Dir[] {
+    const { fluid } = cell;
     const search = holeSearch(fluid);
     // What each cell is for the search, worked out once a call (the game keeps the same caches).
     const seen: SearchCache = new Map();
@@ -533,10 +538,12 @@ export class RedstoneFlow {
       const side = step(pos, d);
       const there = this.opening(ctx, flow, side, fluid);
       if (there === 'edge') {
-        ctx.say(
-          'flow.edge',
-          'Water and lava that reach the edge of the area keep flowing in Minecraft',
-        );
+        if (!this.goesOnPastEdge(ctx, flow, pos, cell)) {
+          ctx.say(
+            'flow.edge',
+            'Water and lava that reach the edge of the area keep flowing in Minecraft',
+          );
+        }
         continue;
       }
       if (there === 'other') {
@@ -560,6 +567,29 @@ export class RedstoneFlow {
       }
     }
     return out;
+  }
+
+  /**
+   * Whether the still body `cell` belongs to goes on past the area's edge (B1094): a source with a
+   * source of the same fluid beside it in the area or under it is part of a sea or a lake, whose
+   * water beyond the edge is the same body (the game's land goes on), so nothing flows out over
+   * the edge and nothing is said. Flowing water and a source standing alone (poured at the edge)
+   * do flow out over it.
+   */
+  private goesOnPastEdge(
+    ctx: PartContext,
+    flow: RedstoneFluidFlowFacts,
+    pos: BlockPos,
+    cell: FluidCell,
+  ): boolean {
+    if (!cell.source) return false;
+    for (const d of BESIDE_OR_UNDER) {
+      const next = step(pos, d);
+      if (!ctx.inBounds(next)) continue;
+      const there = fluidCellOf(flow, ctx.get(next));
+      if (there !== undefined && there.fluid === cell.fluid && there.source) return true;
+    }
+    return false;
   }
 
   /** The steps from `pos` to the nearest drop, not going back `from`, within `search`. */

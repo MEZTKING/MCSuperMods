@@ -33,6 +33,7 @@ import {
   type GamesProject,
   type GroundBlocks,
   type GroundKind,
+  type GroundWithFrames,
   idWords,
   KIT_KIND,
   normaliseQuickOptions,
@@ -300,10 +301,13 @@ export function gamesGroundFor(
   games: GamesProject,
 ): GamesGroundMade | string {
   if (choice.kind === 'void') return voidGamesGround(games);
-  return (
-    structureGamesGround(games, choice.structure) ??
-    'That building is no longer in your project. Choose another.'
-  );
+  const made = structureGamesGround(games, choice.structure);
+  if (made === undefined) return 'That building is no longer in your project. Choose another.';
+  // The template's item frames ride on the ground's blocks, so the area hangs them (B1094).
+  const frames = made.ground.frames;
+  if (frames === undefined || frames.length === 0) return made;
+  const ground: GroundWithFrames = { ...made.ground.ground, frames };
+  return { ...made, ground: { ...made.ground, ground } };
 }
 
 // ---- Assembled structures (B642) ---------------------------------------------------------------

@@ -6,6 +6,7 @@
  */
 
 import type { BlockState, GroundKind, SimLogLine, Vec3 } from '@msm/sim';
+import { onlyLineText } from './WhatHappened';
 
 /** What the readout shows. */
 export interface TryItReadout {
@@ -54,7 +55,7 @@ export function StateReadout({ readout }: { readout: TryItReadout }) {
   const where = `${round(position.x)} ${round(position.y)} ${round(position.z)}`;
   const line = readout.lastLine;
   const lineText =
-    line === undefined ? '' : line.onlyInMinecraft ? `Only in Minecraft: ${line.text}` : line.text;
+    line === undefined ? '' : line.onlyInMinecraft ? onlyLineText(line.text) : line.text;
   return (
     <output
       data-testid="tryit-state"

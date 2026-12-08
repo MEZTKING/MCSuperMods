@@ -14,6 +14,7 @@ export { RedstoneEngineImpl } from './engine.js';
 export { RedstoneFactsIndex } from './facts.js';
 export { RedstoneFlow } from './flow.js';
 export {
+  type FramePlacing,
   frameSignal,
   frameSupport,
   framesFromTemplate,

@@ -5,7 +5,7 @@
 import type { BlockCatalogue } from '../blocks/catalogue.js';
 import { EXPLODE_TOOL, WATER_TOOL, waterBlock } from '../blocks/types2/tools.js';
 import { LIGHTNING_TOOL, strikeLightning } from '../blocks/types3/lightning.js';
-import type { BlockPos, SimLog } from '../types.js';
+import type { BlockPos, SimLog, Vec3 } from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import { GROW_TOOL, growBlock, type ToolResult } from './growth.js';
 import { POWER_TOOL, powerBlock } from './power.js';
@@ -23,7 +23,9 @@ export const SIM_TOOLS: readonly { readonly id: string; readonly label: string }
 
 /**
  * Uses a tool on the block at a position; an unknown id writes a log line and does nothing.
- * `random` draws what the game leaves to chance (bone meal counts, the bolt's walks).
+ * `random` draws what the game leaves to chance (bone meal counts, the bolt's walks). `bolt`, when
+ * given, takes the Lightning tool's bolt to the redstone engine (B1094): it stands on top of the
+ * struck block, so a lightning rod there is powered as by a summoned bolt (R37).
  */
 export function applyTool(
   world: SimWorld,
@@ -32,6 +34,7 @@ export function applyTool(
   tool: string,
   pos: BlockPos,
   random: () => number = () => 0,
+  bolt?: (at: Vec3) => void,
 ): ToolResult {
   switch (tool) {
     case GROW_TOOL:
@@ -54,6 +57,7 @@ export function applyTool(
       log.onlyInMinecraft(
         "a bolt's fire, damage, thunder and what it does to mobs and vanilla copper (the preview shows only how it scrapes blocks that age)",
       );
+      bolt?.({ x: pos.x + 0.5, y: pos.y + 1, z: pos.z + 0.5 });
       return { changed: result.changes.length > 0, changes: result.changes };
     }
     case POWER_TOOL:

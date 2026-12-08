@@ -175,6 +175,7 @@ import type {
   RedstoneChangeCause,
   RedstoneEngine,
   RedstoneEntity,
+  RedstoneItemFrame,
   RedstoneProjectBlocks,
   RedstoneThingSummon,
 } from './redstone/types.js';
@@ -332,6 +333,15 @@ export interface OpenScreen {
   readonly origin: SimOrigin;
 }
 
+/**
+ * A ground with the item frames that hang in it (B1094): a building ground's template frames
+ * (`structureGround`'s `frames`), in area coordinates. The area hangs them quietly each time the
+ * ground is filled in (R35).
+ */
+export type GroundWithFrames = GroundBlocks & {
+  readonly frames?: readonly RedstoneItemFrame[];
+};
+
 /** What {@link LocalWorldSource.loadGround} did. */
 export interface GroundLoadResult {
   /** Cells filled. */
@@ -484,7 +494,7 @@ export class LocalWorldSource implements WorldSource {
   private readonly toolRandom: SimRandom;
   private readonly unsubscribeWorld: () => void;
   private groundKind: GroundKind = 'grid';
-  private groundBlocks: GroundBlocks = emptyGround();
+  private groundBlocks: GroundWithFrames = emptyGround();
   /** Vanilla ids of the loaded ground: summed up in one line, not one line each. */
   private groundIds = new Set<string>();
   private vanillaData: DataLookup | undefined;
@@ -1055,12 +1065,16 @@ export class LocalWorldSource implements WorldSource {
     }
   }
 
-  /** Settles the redstone parts of the whole area at once (a ground or template placed). */
-  private settleRedstone(): void {
+  /**
+   * Settles the redstone parts of the whole area at once (a ground or template placed). A
+   * ground's item frames hang quietly first (R35), so the parts settle with them in place.
+   */
+  private settleRedstone(frames: readonly RedstoneItemFrame[] = []): void {
     const parts: BlockPos[] = [];
     for (const { pos } of this.world.blocks()) parts.push(pos);
     this.withRedstone((engine) => {
       engine.reset?.();
+      for (const frame of frames) engine.hangFrame?.(frame, { quiet: true });
       engine.settle?.(parts);
     });
   }
@@ -1194,7 +1208,7 @@ export class LocalWorldSource implements WorldSource {
    * dropped, missing ones set to their defaults); blocks neither the project nor Minecraft has
    * (another mod's) are left out with a line. "Clear the area" later brings this ground back.
    */
-  loadGround(kind: GroundKind, ground: GroundBlocks = emptyGround()): GroundLoadResult {
+  loadGround(kind: GroundKind, ground: GroundWithFrames = emptyGround()): GroundLoadResult {
     this.groundKind = kind;
     // A games ground (B558) takes the plan `games.prepare` gave it: its corner in the world.
     this.games.groundLoaded(kind);
@@ -1235,7 +1249,7 @@ export class LocalWorldSource implements WorldSource {
     } finally {
       this.filling = false;
     }
-    this.settleRedstone();
+    this.settleRedstone(this.groundBlocks.frames ?? []);
     return result;
   }
 
@@ -1407,15 +1421,13 @@ export class LocalWorldSource implements WorldSource {
       this.placingQuietly = quiet;
     }
     if (placed === undefined) return placed;
-    // The frames hang where the template's own layout puts them; a turned or mirrored template's
-    // frames are left out (verify at implementation).
-    const turnedOrMirrored =
-      (options.rotation !== undefined && options.rotation !== 'none') ||
-      (options.mirror !== undefined && options.mirror !== 'none');
-    if (!turnedOrMirrored) {
-      for (const frame of framesFromTemplate(this.templateFiles.get(id), corner)) {
-        this.withRedstone((engine) => engine.hangFrame?.(frame, { quiet: true }));
-      }
+    // The frames hang where the template's own layout puts them, turned and mirrored with it.
+    const place = {
+      ...(options.rotation === undefined ? {} : { rotation: options.rotation }),
+      ...(options.mirror === undefined ? {} : { mirror: options.mirror }),
+    };
+    for (const frame of framesFromTemplate(this.templateFiles.get(id), corner, place)) {
+      this.withRedstone((engine) => engine.hangFrame?.(frame, { quiet: true }));
     }
     for (const one of this.templateEntities.get(id) ?? []) {
       const shift = turned(one.pos, options.rotation, options.mirror);
@@ -1667,8 +1679,18 @@ export class LocalWorldSource implements WorldSource {
           return;
         }
         const before = this.world.get(action.pos);
-        applyTool(this.world, this.blockCatalogue, this.log, action.tool, action.pos, () =>
-          this.toolRandom.next(),
+        applyTool(
+          this.world,
+          this.blockCatalogue,
+          this.log,
+          action.tool,
+          action.pos,
+          () => this.toolRandom.next(),
+          // The Lightning tool's bolt goes to the engine, which powers a lightning rod (B1094).
+          this.runsThings()
+            ? (at) =>
+                this.withRedstone((engine) => engine.summon?.({ kind: 'lightning_bolt', pos: at }))
+            : undefined,
         );
         this.triggers.powerChanged(action.pos, before, this.world.get(action.pos));
         return;

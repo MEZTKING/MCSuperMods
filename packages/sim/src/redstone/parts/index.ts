@@ -94,11 +94,8 @@ export interface PartCoverage {
 /** What the engine does with each family (see the file's comment). */
 export const PART_COVERAGE: Readonly<Record<RedstonePartFamily, PartCoverage>> = {
   dust: { runs: ['east', 'north', 'power', 'south', 'west'], kept: [] },
-  torch: {
-    runs: ['facing', 'lit'],
-    kept: [],
-    said: 'a torch burning out stays out until it is updated, only in Minecraft (RL8)',
-  },
+  // Burning out runs by R33's facts since B1092; its smoke is said when it happens (`torch.ts`).
+  torch: { runs: ['facing', 'lit'], kept: [] },
   repeater: { runs: ['delay', 'facing', 'locked', 'powered'], kept: [] },
   comparator: { runs: ['facing', 'mode', 'powered'], kept: [] },
   observer: { runs: ['facing', 'powered'], kept: [] },

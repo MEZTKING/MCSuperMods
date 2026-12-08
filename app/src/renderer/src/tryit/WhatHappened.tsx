@@ -18,6 +18,7 @@
 
 import type { Element, JsonObject, Project } from '@msm/core';
 import type { SimOrigin } from '@msm/sim';
+import { KEEPS_GOING, saidLine } from '../studios/structures/redstone-model';
 import type { WhatHappenedEntry } from './session-source';
 
 /** The panel's heading. */
@@ -39,9 +40,19 @@ export interface WhatHappenedLink {
   readonly pointer: string | null;
 }
 
+/**
+ * An "Only in Minecraft" line in words: a line about the area's edge (a push or a flow that
+ * reaches it, RL14) reads "Keeps going in Minecraft: …" as in Run its redstone (`saidLine`,
+ * B1094); any other keeps its "Only in Minecraft:".
+ */
+export function onlyLineText(text: string): string {
+  const said = saidLine(text);
+  return said.startsWith(KEEPS_GOING) ? said : `${ONLY_IN_MINECRAFT} ${text}`;
+}
+
 /** One line in words, as the panel shows it. */
 export function entryText(entry: Pick<WhatHappenedEntry, 'kind' | 'text'>): string {
-  return entry.kind === 'onlyInMinecraft' ? `${ONLY_IN_MINECRAFT} ${entry.text}` : entry.text;
+  return entry.kind === 'onlyInMinecraft' ? onlyLineText(entry.text) : entry.text;
 }
 
 const isObject = (value: unknown): value is JsonObject =>

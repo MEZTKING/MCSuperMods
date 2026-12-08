@@ -20,6 +20,7 @@
  */
 
 import type { RedstoneFacts } from '@msm/plugin-api';
+import type { TemplateMirror, TemplateRotation } from '../commands/placing.js';
 import type { BlockPos } from '../types.js';
 import { DIR_NAMES, type Dir, dirOf, opposite, type PartContext, step } from './parts/part.js';
 import type { RedstoneFrameFacing, RedstoneItemFrame } from './types.js';
@@ -160,16 +161,74 @@ function itemOf(value: unknown): string | undefined {
 }
 
 /**
+ * How a template is turned and mirrored where it is placed (`place template`'s rotation and
+ * mirror): the mirror first, then the turn about the template's own 0, 0, 0, as its blocks.
+ */
+export interface FramePlacing {
+  readonly rotation?: TemplateRotation;
+  readonly mirror?: TemplateMirror;
+}
+
+/** A template cell turned and mirrored as `place template` turns its blocks. */
+function turnedCell(cell: readonly [number, number, number], place: FramePlacing): BlockPos {
+  let x = cell[0];
+  let z = cell[2];
+  if (place.mirror === 'left_right') z = -z;
+  else if (place.mirror === 'front_back') x = -x;
+  switch (place.rotation) {
+    case 'clockwise_90':
+      return { x: -z, y: cell[1], z: x };
+    case 'counterclockwise_90':
+      return { x: z, y: cell[1], z: -x };
+    case '180':
+      return { x: -x, y: cell[1], z: -z };
+    default:
+      return { x, y: cell[1], z };
+  }
+}
+
+const CLOCKWISE: Readonly<Record<string, RedstoneFrameFacing>> = {
+  north: 'east',
+  east: 'south',
+  south: 'west',
+  west: 'north',
+};
+
+/**
+ * A frame's facing turned and mirrored with its template; up and down stay. The item's own
+ * rotation in the frame is kept (verify at implementation).
+ */
+function turnedFacing(facing: RedstoneFrameFacing, place: FramePlacing): RedstoneFrameFacing {
+  let out = facing;
+  if (place.mirror === 'left_right') {
+    out = out === 'north' ? 'south' : out === 'south' ? 'north' : out;
+  } else if (place.mirror === 'front_back') {
+    out = out === 'east' ? 'west' : out === 'west' ? 'east' : out;
+  }
+  const turns =
+    place.rotation === 'clockwise_90'
+      ? 1
+      : place.rotation === '180'
+        ? 2
+        : place.rotation === 'counterclockwise_90'
+          ? 3
+          : 0;
+  for (let i = 0; i < turns; i += 1) out = CLOCKWISE[out] ?? out;
+  return out;
+}
+
+/**
  * The item frames among a structure template's entities (the game's template layout: each entity
  * with `blockPos` and `nbt`, `nbt.id` `minecraft:item_frame` or `minecraft:glow_item_frame`,
  * `Facing`, `Item` and `ItemRotation`), placed at `corner` (the template's own 0, 0, 0 in the
- * area). Pure: anything that is not a frame, or a frame without a readable cell or facing, is
+ * area) and turned and mirrored by `place` as the template's blocks are. Pure: anything that is not a frame, or a frame without a readable cell or facing, is
  * left out. The frames are read by a comparator only after a neighbour update reaches it (R35):
  * a host hangs them with {@link RedstoneEngine.hangFrame} and `quiet`.
  */
 export function framesFromTemplate(
   template: unknown,
   corner: BlockPos = { x: 0, y: 0, z: 0 },
+  place: FramePlacing = {},
 ): RedstoneItemFrame[] {
   if (typeof template !== 'object' || template === null || Array.isArray(template)) return [];
   const entities = (template as Record<string, unknown>).entities;
@@ -191,9 +250,10 @@ export function framesFromTemplate(
     if (cell === undefined || facing === undefined) continue;
     const item = itemOf(data.Item);
     const rotation = numberOf(data.ItemRotation) ?? 0;
+    const shift = turnedCell(cell, place);
     out.push({
-      pos: { x: corner.x + cell[0], y: corner.y + cell[1], z: corner.z + cell[2] },
-      facing,
+      pos: { x: corner.x + shift.x, y: corner.y + shift.y, z: corner.z + shift.z },
+      facing: turnedFacing(facing, place),
       ...(item === undefined ? {} : { item }),
       rotation,
     });

@@ -1297,6 +1297,8 @@ export default function TryItView(props: TryItViewProps) {
                         pistons: () => area.source.redstone.movingPistons?.() ?? [],
                         get: (pos) => area.source.world.get(pos),
                         ticks: area.target.redstone.timing.pistonMove,
+                        frames: () => area.source.redstone.frames?.() ?? [],
+                        things: () => area.source.redstone.thingViews?.() ?? [],
                       }
                 }
                 signals={
