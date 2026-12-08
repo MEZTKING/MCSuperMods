@@ -414,7 +414,7 @@ describe('Things to fix', () => {
     },
   ];
 
-  it('shows errors in plain words with Show me, Fix it and details, and folds tips', async () => {
+  it('shows errors and warnings in plain words with Show me, Fix it and details, in one count (ADR 0143 D20)', async () => {
     const onShow = vi.fn();
     const onFix = vi.fn();
     render(
@@ -426,7 +426,7 @@ describe('Things to fix', () => {
       />,
     );
     const user = userEvent.setup();
-    expect(screen.getByTestId('things-to-fix').textContent).toContain('Things to fix (3)');
+    expect(screen.getByTestId('things-to-fix').textContent).toContain('Things to fix (4)');
     expect(screen.getByTestId('things-to-fix-0-text').textContent).toBe(
       'Lamp has no shape picture (model) to show. Pick a picture for it.',
     );
@@ -442,21 +442,20 @@ describe('Things to fix', () => {
     expect(screen.queryByTestId('things-to-fix-2-message')).toBeNull();
     await user.click(screen.getByTestId('things-to-fix-2-details'));
     expect(screen.getByTestId('things-to-fix-2-message').textContent).toBe('The original words.');
-    const tips = screen.getByTestId('things-to-fix-tips');
-    expect(tips.textContent).toContain('Tips (1)');
-    expect((tips as HTMLDetailsElement).open).toBe(false);
+    // A warning is a thing to fix too (ADR 0143 D20): a row of the band, not a folded tip.
+    expect(screen.getByTestId('things-to-fix-3')).toBeTruthy();
+    expect(screen.queryByTestId('things-to-fix-tips')).toBeNull();
   });
 
-  it('offers Ask the helper on every row, errors and tips, only with the helper (B689)', async () => {
+  it('offers Ask the helper on every row, errors and warnings, only with the helper (B689)', async () => {
     const onAsk = vi.fn();
     const first = render(
       <ThingsToFix project={SAMPLE} problems={problems} onShow={vi.fn()} onAsk={onAsk} />,
     );
     const user = userEvent.setup();
-    for (const index of [0, 1, 2]) {
+    for (const index of [0, 1, 2, 3]) {
       expect(screen.getByTestId(`things-to-fix-${index}-ask`).textContent).toBe(ASK_THE_HELPER);
     }
-    expect(screen.getByTestId('things-to-fix-tip-0-ask').textContent).toBe('Ask the helper');
     await user.click(screen.getByTestId('things-to-fix-1-ask'));
     expect(onAsk).toHaveBeenCalledExactlyOnceWith(problems[1]);
     first.unmount();

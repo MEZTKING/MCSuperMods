@@ -166,9 +166,8 @@ test('new project, block model, texture, export zip, reopen', async () => {
   await expectStatusAgrees(window);
 
   // Preview screenshot (WebGL may be unavailable under xvfb; the panel itself is captured).
-  // The live preview is beside the form (ADR 0047 D4); the dock's tab points there.
-  await openDockTab(window, 'preview');
-  await expect(window.getByTestId('dock-preview-in-centre')).toBeVisible();
+  // The live preview is beside the form (ADR 0047 D4), so the dock has no Preview tab (ADR 0143 D21).
+  await expect(window.getByTestId('dock-tab-preview')).toHaveCount(0);
   const previewPanel = window.getByTestId('editor-preview');
   await expect(previewPanel).toBeVisible();
   await previewPanel.screenshot({ path: join(outputDir, 'golden-path-preview.png') });

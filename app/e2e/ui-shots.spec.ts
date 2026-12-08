@@ -723,7 +723,6 @@ test.describe('all kinds', () => {
     await openDockTab(window, 'problems');
     await expect(window.getByTestId('problems-panel')).toBeVisible();
     await capture(launched, 'problems', async (shoot) => shoot(), { focus: false });
-    await openDockTab(window, 'preview');
   });
 
   test('ai-panel', async () => {

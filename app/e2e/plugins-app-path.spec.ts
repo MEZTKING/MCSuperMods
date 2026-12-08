@@ -159,14 +159,12 @@ test('app plugin: add from a file, command, Studio, sections, live view, fix, th
   await colour.selectOption({ label: 'Aqua' });
   await expect(colour.locator('option:checked')).toHaveText('Aqua');
 
-  // 5. Its fix: no title, then the plugin's own sentence and button in Things to fix (a tip).
+  // 5. Its fix: no title, then the plugin's own sentence and button in Things to fix (a row: warnings count, ADR 0143 D20).
   await title.fill('');
   const fix = window.getByTestId('things-to-fix');
   const problem = fix.locator('[data-code="sample.welcome.no-title"]');
   await expect(problem).toHaveCount(1, { timeout: 30_000 });
   await expect(problem).toContainText('This welcome has no title. (from Welcome kit)');
-  // A warning is a tip, under Tips.
-  await fix.getByTestId('things-to-fix-tips').locator('summary').click();
   const fixIt = problem.locator('[data-plugin-fix="true"]');
   await expect(fixIt).toHaveText('Fix it: Call it Welcome!');
   await fixIt.click();
