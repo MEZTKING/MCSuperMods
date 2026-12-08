@@ -7,10 +7,12 @@
  * the start button's command block runs the function its example brings.
  */
 
+import { readdirSync, readFileSync } from 'node:fs';
 import type { ContentBundle, JsonObject, RedstoneFacts, ShowroomPos } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { redstoneExamples } from '../src/examples/redstone';
+import { CONTRAPTION_BLOCKS } from '../src/redstone/blocks/index';
 import {
   REDSTONE_CATEGORY,
   REDSTONE_CONTRAPTION_IDS,
@@ -236,5 +238,54 @@ describe("the Redstone showroom's contraptions (B905)", () => {
     expect(REDSTONE_CONTRAPTION_SOURCES.redstone_daylight_lamp?.notCompared).toMatch(/RL2/);
     const xor = redstoneExamples.find((one) => one.id === 'redstone_xor_switch');
     expect(xor?.showroom?.sentence).toMatch(/starts lit/);
+  });
+
+  it('loads the block lists only when a contraption is built, one list a contraption (B1081)', () => {
+    // Only `contraption.ts` reaches `blocks/`, and only by a dynamic import, so the lists stay
+    // out of the app's first paint.
+    const folder = new URL('../src/redstone/', import.meta.url);
+    // `blocks-eager.ts` is the Node target of `#contraption-blocks`; the browser gets
+    // `blocks-lazy.ts`.
+    const files = readdirSync(folder).filter((name) => name.endsWith('.ts'));
+    for (const file of files.filter((name) => name !== 'blocks-eager.ts')) {
+      const source = readFileSync(new URL(file, folder), 'utf8');
+      expect(source, file).not.toMatch(/from '\.\/blocks/);
+    }
+    const contraption = readFileSync(new URL('contraption.ts', folder), 'utf8');
+    expect(contraption).toContain("import('./blocks/index')");
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      imports: Record<string, Record<string, string>>;
+    };
+    expect(pkg.imports['#contraption-blocks']?.browser).toBe('./src/redstone/blocks-lazy.ts');
+    expect(readFileSync(new URL('blocks-lazy.ts', folder), 'utf8')).not.toMatch(/from '\.\/blocks/);
+    expect(Object.keys(CONTRAPTION_BLOCKS).sort()).toEqual(
+      [...REDSTONE_CONTRAPTION_IDS, flyingMachine.example.id]
+        .map((id) => id.replace(/^redstone_/, ''))
+        .sort(),
+    );
+  });
+
+  it('builds in the browser after loading the block lists, the same template as in Node (B1081)', async () => {
+    const target = builtInTargets[0]?.target;
+    if (target === undefined) throw new Error('no target');
+    const context = { namespace: 'msm_examples', projectName: 'Test', target, values: {} };
+    const eager = await built('redstone_slime_door');
+    vi.resetModules();
+    vi.doMock('#contraption-blocks', () => import('../src/redstone/blocks-lazy'));
+    try {
+      const { slimeDoor } = await import('../src/redstone/movement');
+      const first = slimeDoor.example.build(context);
+      expect(first).toBeInstanceOf(Promise);
+      expect(templateOf(await first)).toEqual(templateOf(eager));
+      // Loaded once, later builds answer at once.
+      const second = slimeDoor.example.build(context);
+      expect(second).not.toBeInstanceOf(Promise);
+      expect(slimeDoor.example.requiresKinds).toEqual(
+        redstoneExamples.find((one) => one.id === 'redstone_slime_door')?.requiresKinds,
+      );
+    } finally {
+      vi.doUnmock('#contraption-blocks');
+      vi.resetModules();
+    }
   });
 });

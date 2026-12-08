@@ -113,7 +113,8 @@ describe('the Redstone showroom (B907)', () => {
         ),
       );
     }
-    expect(screen.getAllByTestId(/^redstone-card-/)).toHaveLength(25);
+    // B905's 25 and B1081's three (the slime door, Twelve and no more, Powered from above).
+    expect(screen.getAllByTestId(/^redstone-card-/)).toHaveLength(28);
     // Each card's still is drawn once the contraption is built.
     await screen.findByTestId('redstone-still-redstone_lever_and_lamp');
     // The daylight lamp, and only it, carries the place label (F2, RL2).

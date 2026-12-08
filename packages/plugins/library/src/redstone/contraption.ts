@@ -30,6 +30,7 @@ import type {
   ShowroomPos,
   ShowroomStep,
 } from '@msm/plugin-api';
+import { eagerContraptionBlocks } from '#contraption-blocks';
 import { element, KINDS, rl } from '../content/bundle';
 import { BoxBuilder, type Pos } from '../content/structures';
 import { defineExample } from '../examples/define';
@@ -85,8 +86,6 @@ export interface ContraptionInput {
   readonly sentence: string;
   /** The template's size. */
   readonly size: Pos;
-  /** The build above the floor and the parts set into it; the rest is floor and air. */
-  readonly blocks: readonly ContraptionBlock[];
   readonly containers?: readonly ContraptionContainer[];
   /** A command block's command, given the namespace; the example brings what it runs. */
   readonly commandBlock?: {
@@ -130,13 +129,46 @@ function commandBlockSnbt(command: string, context: BundleContext): string | und
   return fragment.replace('<command_string>', snbtString(command)).replace('<auto>', '0b');
 }
 
+/**
+ * Every contraption's block list by name (`blocks/`), once loaded: in the browser the lists are
+ * imported only when a contraption is first built, so they stay out of the app's first paint;
+ * elsewhere (`#contraption-blocks`, as `#blockloom-core` does for the art) they are there from
+ * the start and every build answers at once (B1081).
+ */
+let loadedBlocks: Readonly<Record<string, readonly ContraptionBlock[]>> | null =
+  eagerContraptionBlocks;
+let loadingBlocks: Promise<void> | null = null;
+
+/** Loads the block lists (once). */
+function loadBlocks(): Promise<void> {
+  loadingBlocks ??= import('./blocks/index').then((module) => {
+    loadedBlocks = module.CONTRAPTION_BLOCKS;
+  });
+  return loadingBlocks;
+}
+
+/** A contraption's block list; it must be loaded, but for the definition's probe. */
+function blocksOf(name: string, probe: boolean): readonly ContraptionBlock[] {
+  if (loadedBlocks === null) {
+    if (probe) return [];
+    throw new Error(`The block list of the contraption ${name} is not loaded.`);
+  }
+  const blocks = loadedBlocks[name];
+  if (blocks === undefined) throw new Error(`The contraption ${name} has no block list.`);
+  return blocks;
+}
+
 /** The template's element data. */
-function templateData(input: ContraptionInput, context: BundleContext): Json {
+function templateData(
+  input: ContraptionInput,
+  blocks: readonly ContraptionBlock[],
+  context: BundleContext,
+): Json {
   const [sx, sy, sz] = input.size;
   const builder = new BoxBuilder([sx, sy, sz]);
   builder.fill([0, 0, 0], [sx - 1, 0, sz - 1], REDSTONE_FLOOR);
   if (sy > 1) builder.fill([0, 1, 0], [sx - 1, sy - 1, sz - 1], 'minecraft:air');
-  for (const [x, y, z, state] of input.blocks) builder.set([x, y, z], state);
+  for (const [x, y, z, state] of blocks) builder.set([x, y, z], state);
   const data = builder.build() as { [key: string]: Json };
   const entities: { pos: Json; nbt: string }[] = (input.containers ?? []).map((container) => ({
     pos: [...container.pos],
@@ -158,10 +190,15 @@ function templateData(input: ContraptionInput, context: BundleContext): Json {
   return data;
 }
 
-/** Builds one contraption's example (id `redstone_<name>`, category Redstone). */
+/**
+ * Builds one contraption's example (id `redstone_<name>`, category Redstone). Its block list is in
+ * `blocks/` under the contraption's name, loaded by the example's `build()` on first use; the
+ * definition's own probe (which only reads the kinds) builds without it.
+ */
 export function defineContraption(input: ContraptionInput): Contraption {
   const words = REDSTONE_CONTRAPTION_KEYWORDS[input.name] ?? [];
-  const example = defineExample({
+  let probe = true;
+  const defined = defineExample({
     id: `redstone_${input.name}`,
     title: input.title,
     description: input.sentence,
@@ -175,7 +212,7 @@ export function defineContraption(input: ContraptionInput): Contraption {
           element(
             id,
             KINDS.structureTemplate,
-            templateData(input, context),
+            templateData(input, blocksOf(input.name, probe), context),
             `${input.title}, a contraption of the Redstone showroom built from vanilla blocks on a smooth stone floor: ${input.sentence} Place it with /place template ${id} ~ ~ ~ and use its levers, buttons and plates; in Try it it runs in the preview.`,
           ),
           ...(input.extra?.(context) ?? []),
@@ -184,6 +221,15 @@ export function defineContraption(input: ContraptionInput): Contraption {
       };
     },
   });
+  probe = false;
+  const example: ExampleProject = {
+    ...defined,
+    // At once when the lists are loaded (as `withArt` does for the art), else after loading them.
+    build: (context) =>
+      loadedBlocks !== null
+        ? defined.build(context)
+        : loadBlocks().then(() => defined.build(context)),
+  };
   const showroom: ShowroomEntry = {
     group: input.group,
     sentence: input.sentence,

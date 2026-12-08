@@ -15,17 +15,6 @@ export const repeaterDelayLine = defineContraption({
   sentence:
     'Each repeater waits before it passes the signal on, from 1 to 4 redstone ticks, so the lamps light one after another.',
   size: [9, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:repeater[delay=1,facing=west,locked=false,powered=false]'],
-    [2, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [3, 1, 0, 'minecraft:repeater[delay=2,facing=west,locked=false,powered=false]'],
-    [4, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [5, 1, 0, 'minecraft:repeater[delay=3,facing=west,locked=false,powered=false]'],
-    [6, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [7, 1, 0, 'minecraft:repeater[delay=4,facing=west,locked=false,powered=false]'],
-    [8, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -100,12 +89,6 @@ export const observerClock = defineContraption({
   sentence:
     "Two observers face each other: each one's flash is a change the other sees, so they flash for ever and keep both lamps lit.",
   size: [4, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [1, 1, 0, 'minecraft:observer[facing=east,powered=false]'],
-    [2, 1, 0, 'minecraft:observer[facing=west,powered=false]'],
-    [3, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [1, 1, 0],
@@ -151,14 +134,6 @@ export const comparatorClock = defineContraption({
   sentence:
     'A comparator set to subtract feeds its own output back into its side, so the signal switches itself off and on again, very fast, while the lever is on.',
   size: [3, 2, 2],
-  blocks: [
-    [2, 0, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:comparator[facing=west,mode=subtract,powered=false]'],
-    [2, 1, 0, 'minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]'],
-    [1, 1, 1, 'minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]'],
-    [2, 1, 1, 'minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -215,23 +190,6 @@ export const pulseLengthener = defineContraption({
   sentence:
     "The button's short signal also goes the long way round through two slow repeaters, so the lamp stays on almost twice as long.",
   size: [5, 2, 5],
-  blocks: [
-    [0, 1, 0, 'minecraft:stone_button[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=side]'],
-    [2, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [4, 1, 0, 'minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]'],
-    [1, 1, 1, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [4, 1, 1, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [1, 1, 2, 'minecraft:repeater[delay=4,facing=north,locked=false,powered=false]'],
-    [4, 1, 2, 'minecraft:redstone_lamp[lit=false]'],
-    [1, 1, 3, 'minecraft:repeater[delay=4,facing=north,locked=false,powered=false]'],
-    [4, 1, 3, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [1, 1, 4, 'minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]'],
-    [2, 1, 4, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 1, 4, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [4, 1, 4, 'minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -276,16 +234,6 @@ export const risingEdge = defineContraption({
   group: 'timing',
   sentence: 'Turning the lever on gives the lamp one short flash; turning it off gives none.',
   size: [4, 2, 3],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=side]'],
-    [2, 1, 0, 'minecraft:comparator[facing=west,mode=subtract,powered=false]'],
-    [3, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [1, 1, 1, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [2, 1, 1, 'minecraft:repeater[delay=2,facing=south,locked=false,powered=false]'],
-    [1, 1, 2, 'minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=none]'],
-    [2, 1, 2, 'minecraft:redstone_wire[east=none,north=side,power=0,south=none,west=side]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],

@@ -15,23 +15,6 @@ export const combinationLock = defineContraption({
   group: 'map_parts',
   sentence: 'Three levers: the lamp lights only for on, off, on.',
   size: [5, 3, 4],
-  blocks: [
-    [1, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [1, 1, 1, 'minecraft:redstone_wall_torch[facing=north,lit=true]'],
-    [0, 1, 2, 'minecraft:stone'],
-    [1, 1, 2, 'minecraft:stone'],
-    [2, 1, 2, 'minecraft:stone'],
-    [3, 1, 2, 'minecraft:stone'],
-    [4, 1, 2, 'minecraft:stone'],
-    [0, 1, 3, 'minecraft:lever[face=wall,facing=south,powered=false]'],
-    [2, 1, 3, 'minecraft:lever[face=wall,facing=south,powered=false]'],
-    [4, 1, 3, 'minecraft:lever[face=wall,facing=south,powered=false]'],
-    [0, 2, 2, 'minecraft:redstone_torch[lit=true]'],
-    [1, 2, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [2, 2, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 2, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [4, 2, 2, 'minecraft:redstone_torch[lit=true]'],
-  ],
   parts: [
     {
       pos: [0, 1, 3],
@@ -92,31 +75,6 @@ export const tripwireArrowTrap = defineContraption({
   group: 'map_parts',
   sentence: "Walk through the string and the dispenser beside the hook's block shoots an arrow.",
   size: [7, 2, 2],
-  blocks: [
-    [0, 1, 0, 'minecraft:stone'],
-    [1, 1, 0, 'minecraft:tripwire_hook[attached=false,facing=east,powered=false]'],
-    [
-      2,
-      1,
-      0,
-      'minecraft:tripwire[attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true]',
-    ],
-    [
-      3,
-      1,
-      0,
-      'minecraft:tripwire[attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true]',
-    ],
-    [
-      4,
-      1,
-      0,
-      'minecraft:tripwire[attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true]',
-    ],
-    [5, 1, 0, 'minecraft:tripwire_hook[attached=false,facing=west,powered=false]'],
-    [6, 1, 0, 'minecraft:stone'],
-    [0, 1, 1, 'minecraft:dispenser[facing=east,triggered=false]'],
-  ],
   containers: [
     {
       pos: [0, 1, 1],
@@ -192,12 +150,6 @@ export const startButton = defineContraption({
   sentence:
     'A button sends a signal down the wire to a command block, which runs the function that starts the round.',
   size: [4, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:stone_button[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [2, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 1, 0, 'minecraft:command_block[conditional=false,facing=east]'],
-  ],
   commandBlock: { pos: [3, 1, 0], command: startCommand },
   extra: startFunction,
   parts: [

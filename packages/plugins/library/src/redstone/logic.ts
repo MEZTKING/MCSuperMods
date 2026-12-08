@@ -16,18 +16,6 @@ export const andGate = defineContraption({
   group: 'logic',
   sentence: 'The lamp lights only when both levers are on.',
   size: [4, 3, 3],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=wall,facing=west,powered=false]'],
-    [1, 1, 0, 'minecraft:stone'],
-    [1, 1, 1, 'minecraft:stone'],
-    [2, 1, 1, 'minecraft:redstone_wall_torch[facing=east,lit=true]'],
-    [3, 1, 1, 'minecraft:redstone_lamp[lit=false]'],
-    [0, 1, 2, 'minecraft:lever[face=wall,facing=west,powered=false]'],
-    [1, 1, 2, 'minecraft:stone'],
-    [1, 2, 0, 'minecraft:redstone_torch[lit=true]'],
-    [1, 2, 1, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [1, 2, 2, 'minecraft:redstone_torch[lit=true]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -90,13 +78,6 @@ export const orGate = defineContraption({
   group: 'logic',
   sentence: 'Either lever lights the lamp: two wires meet at it.',
   size: [3, 2, 3],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [2, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [2, 1, 1, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [2, 1, 2, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -146,13 +127,6 @@ export const xorSwitch = defineContraption({
   sentence:
     'The two-way light switch: flipping either lever changes the light. The bulb starts lit, because observers flash once when they are built.',
   size: [5, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:observer[facing=west,powered=false]'],
-    [2, 1, 0, 'minecraft:copper_bulb[lit=false,powered=false]'],
-    [3, 1, 0, 'minecraft:observer[facing=east,powered=false]'],
-    [4, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -213,13 +187,6 @@ export const memoryLatch = defineContraption({
   sentence:
     'While the side repeater is on, the front repeater is locked and keeps what it had, whatever its lever does.',
   size: [3, 2, 3],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:repeater[delay=1,facing=west,locked=false,powered=false]'],
-    [2, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [1, 1, 1, 'minecraft:repeater[delay=1,facing=south,locked=false,powered=false]'],
-    [1, 1, 2, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -288,12 +255,6 @@ export const toggle = defineContraption({
   sentence:
     'Each press of the button switches the copper bulb on or off, and it stays as it is between presses; a comparator reads the bulb to light the lamp.',
   size: [4, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:stone_button[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:copper_bulb[lit=false,powered=false]'],
-    [2, 1, 0, 'minecraft:comparator[facing=west,mode=compare,powered=false]'],
-    [3, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -357,14 +318,6 @@ export const poweredFromAbove = defineContraption({
   sentence:
     'The lever is beside the space above the piston, not beside the piston, yet it powers it: a piston feels power one block up. It only notices when something next to it changes, such as the note block.',
   size: [9, 5, 6],
-  blocks: [
-    [2, 1, 2, 'minecraft:stone'],
-    [2, 2, 2, 'minecraft:stone'],
-    [3, 2, 2, 'minecraft:lever[face=wall,facing=east,powered=false]'],
-    [4, 1, 2, 'minecraft:piston[extended=false,facing=east]'],
-    [5, 1, 2, 'minecraft:gold_block'],
-    [4, 1, 3, 'minecraft:note_block[instrument=basedrum,note=0,powered=false]'],
-  ],
   parts: [
     {
       pos: [3, 2, 2],

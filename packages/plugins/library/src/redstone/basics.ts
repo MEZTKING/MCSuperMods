@@ -15,10 +15,6 @@ export const leverAndLamp = defineContraption({
   sentence:
     'A lever is on or off: the lamp beside it lights at once and goes out a moment after the lever is turned off.',
   size: [2, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -58,43 +54,6 @@ export const wireStrength = defineContraption({
   sentence:
     'Each block of wire carries the signal one step weaker: the lamp after 15 wires still lights, the one after 16 does not.',
   size: [18, 2, 3],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [2, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [4, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [5, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [6, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [7, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [8, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [9, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [10, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [11, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [12, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [13, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [14, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [15, 1, 0, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [16, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-    [0, 1, 2, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [2, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [4, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [5, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [6, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [7, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [8, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [9, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [10, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [11, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [12, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [13, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [14, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [15, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [16, 1, 2, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [17, 1, 2, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -159,11 +118,6 @@ export const buttonIronDoor = defineContraption({
   sentence:
     'A button gives a short signal: the iron door opens, then shuts by itself a second later.',
   size: [2, 3, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:stone_button[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]'],
-    [1, 2, 0, 'minecraft:iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -197,12 +151,6 @@ export const pressurePlateDoor = defineContraption({
   group: 'basics',
   sentence: 'Step on the plate and the door opens; step off and it shuts again a moment later.',
   size: [3, 3, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:stone_pressure_plate[powered=false]'],
-    [1, 1, 0, 'minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]'],
-    [2, 1, 0, 'minecraft:stone_pressure_plate[powered=false]'],
-    [1, 2, 0, 'minecraft:oak_door[facing=east,half=upper,hinge=left,open=false,powered=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -243,12 +191,6 @@ export const torchInverter = defineContraption({
   sentence:
     'A redstone torch is on unless its block is powered: the lever powers the stone, the torch goes out and the lamp with it.',
   size: [4, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=wall,facing=west,powered=false]'],
-    [1, 1, 0, 'minecraft:stone'],
-    [2, 1, 0, 'minecraft:redstone_wall_torch[facing=east,lit=true]'],
-    [3, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],

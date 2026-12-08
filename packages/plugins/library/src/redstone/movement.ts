@@ -17,35 +17,6 @@ export const pistonDoor = defineContraption({
   sentence:
     'Torches keep four sticky pistons pushed out, closing the doorway; the lever turns the torches off and the pistons pull the door open.',
   size: [10, 3, 4],
-  blocks: [
-    [4, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [0, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]'],
-    [1, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [2, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [3, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [4, 1, 1, 'minecraft:redstone_wire[east=side,north=side,power=0,south=none,west=side]'],
-    [5, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [6, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [7, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [8, 1, 1, 'minecraft:redstone_wire[east=side,north=none,power=0,south=none,west=side]'],
-    [9, 1, 1, 'minecraft:redstone_wire[east=none,north=none,power=0,south=side,west=side]'],
-    [0, 1, 2, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [9, 1, 2, 'minecraft:redstone_wire[east=none,north=side,power=0,south=side,west=none]'],
-    [0, 1, 3, 'minecraft:stone'],
-    [1, 1, 3, 'minecraft:redstone_wall_torch[facing=east,lit=true]'],
-    [2, 1, 3, 'minecraft:sticky_piston[extended=false,facing=east]'],
-    [3, 1, 3, 'minecraft:stone'],
-    [6, 1, 3, 'minecraft:stone'],
-    [7, 1, 3, 'minecraft:sticky_piston[extended=false,facing=west]'],
-    [8, 1, 3, 'minecraft:redstone_wall_torch[facing=west,lit=true]'],
-    [9, 1, 3, 'minecraft:stone'],
-    [1, 2, 3, 'minecraft:stone'],
-    [2, 2, 3, 'minecraft:sticky_piston[extended=false,facing=east]'],
-    [3, 2, 3, 'minecraft:stone'],
-    [6, 2, 3, 'minecraft:stone'],
-    [7, 2, 3, 'minecraft:sticky_piston[extended=false,facing=west]'],
-    [8, 2, 3, 'minecraft:stone'],
-  ],
   parts: [
     {
       pos: [4, 1, 0],
@@ -109,11 +80,6 @@ export const stickyPiston = defineContraption({
   group: 'movement',
   sentence: 'A sticky piston pushes its block out and pulls it back again.',
   size: [4, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:sticky_piston[extended=false,facing=east]'],
-    [2, 1, 0, 'minecraft:gold_block'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -155,10 +121,15 @@ export const stickyPiston = defineContraption({
  * block every 10 ticks, carrying the note block, and stops at the obsidian wall (last change at
  * tick 99), so it never leaves its template.
  *
- * Not listed yet (B1081): the signal engine does not play it as the game does. On both targets
- * the first differing tick is -17, in the settle: the carried observer arrives powered and the
- * carried back piston extends on arrival, where in the game neither fires (R27, R29). It joins
- * {@link MOVEMENT_CONTRAPTIONS} after B1092, which runs R29's structure rules.
+ * Not listed yet (B1081). For B1092: the signal engine does not play it as the game does. On
+ * both targets the first differing tick is -17, in the settle, at template positions (15,2,2),
+ * (16,2,2) and (16,4,2): the observer carried to (16,4,2) arrives powered and the back sticky
+ * piston carried to (16,2,2) extends on arrival, where in the game neither fires (R27, R29; the
+ * game's trace is `traces-contraptions.json` `contraption_flying_machine_a`). Once the engine
+ * plays it, listing it is: this constant in {@link MOVEMENT_CONTRAPTIONS} after `stickyPiston`,
+ * its id in `index.ts`, its words in `REDSTONE_CONTRAPTION_KEYWORDS` (flying machine, slime,
+ * slime block, observer, moving machine), the counts to 29 and 317, the cards to 29 in the app's
+ * showroom test, and the goldens; its block list is already in `blocks/movement.ts`.
  */
 export const flyingMachine = defineContraption({
   name: 'flying_machine',
@@ -167,24 +138,6 @@ export const flyingMachine = defineContraption({
   sentence:
     'Two sticky pistons and two slime blocks push and pull each other along, and the observers start the next push each time. Play the note block and the machine flies, carrying the note block in front of it, until it meets the obsidian wall, which a piston cannot move.',
   size: [19, 7, 7],
-  blocks: [
-    [14, 3, 2, 'minecraft:sticky_piston[extended=false,facing=east]'],
-    [15, 3, 2, 'minecraft:slime_block'],
-    [14, 2, 2, 'minecraft:slime_block'],
-    [15, 2, 2, 'minecraft:sticky_piston[extended=false,facing=west]'],
-    [15, 4, 2, 'minecraft:observer[facing=up,powered=false]'],
-    [13, 2, 2, 'minecraft:observer[facing=west,powered=false]'],
-    [12, 2, 2, 'minecraft:note_block[instrument=harp,note=0,powered=false]'],
-    [2, 2, 1, 'minecraft:obsidian'],
-    [2, 2, 2, 'minecraft:obsidian'],
-    [2, 2, 3, 'minecraft:obsidian'],
-    [2, 3, 1, 'minecraft:obsidian'],
-    [2, 3, 2, 'minecraft:obsidian'],
-    [2, 3, 3, 'minecraft:obsidian'],
-    [2, 4, 1, 'minecraft:obsidian'],
-    [2, 4, 2, 'minecraft:obsidian'],
-    [2, 4, 3, 'minecraft:obsidian'],
-  ],
   parts: [
     {
       pos: [14, 3, 2],
@@ -262,23 +215,6 @@ export const slimeDoor = defineContraption({
   sentence:
     'A sticky piston pushes two slime blocks, and the planks stuck to them close the doorway. Pull the lever again and the piston pulls the whole wall back.',
   size: [9, 6, 7],
-  blocks: [
-    [2, 1, 3, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [3, 1, 3, 'minecraft:sticky_piston[extended=false,facing=east]'],
-    [4, 1, 3, 'minecraft:slime_block'],
-    [4, 2, 3, 'minecraft:slime_block'],
-    [5, 1, 3, 'minecraft:oak_planks'],
-    [5, 2, 3, 'minecraft:oak_planks'],
-    [6, 1, 2, 'minecraft:stone_bricks'],
-    [6, 1, 4, 'minecraft:stone_bricks'],
-    [6, 2, 2, 'minecraft:stone_bricks'],
-    [6, 2, 4, 'minecraft:stone_bricks'],
-    [6, 3, 2, 'minecraft:stone_bricks'],
-    [6, 3, 4, 'minecraft:stone_bricks'],
-    [6, 3, 3, 'minecraft:stone_bricks'],
-    [4, 0, 3, 'minecraft:obsidian'],
-    [5, 0, 3, 'minecraft:obsidian'],
-  ],
   parts: [
     {
       pos: [2, 1, 3],
@@ -336,36 +272,6 @@ export const twelveAndNoMore = defineContraption({
   sentence:
     'A piston can push 12 blocks. One lever powers two pistons: the row of 12 moves, the row of 13 does not.',
   size: [19, 4, 5],
-  blocks: [
-    [2, 1, 1, 'minecraft:piston[extended=false,facing=east]'],
-    [2, 1, 3, 'minecraft:piston[extended=false,facing=east]'],
-    [2, 1, 2, 'minecraft:lever[face=floor,facing=north,powered=false]'],
-    [3, 1, 1, 'minecraft:orange_concrete'],
-    [4, 1, 1, 'minecraft:yellow_concrete'],
-    [5, 1, 1, 'minecraft:orange_concrete'],
-    [6, 1, 1, 'minecraft:yellow_concrete'],
-    [7, 1, 1, 'minecraft:orange_concrete'],
-    [8, 1, 1, 'minecraft:yellow_concrete'],
-    [9, 1, 1, 'minecraft:orange_concrete'],
-    [10, 1, 1, 'minecraft:yellow_concrete'],
-    [11, 1, 1, 'minecraft:orange_concrete'],
-    [12, 1, 1, 'minecraft:yellow_concrete'],
-    [13, 1, 1, 'minecraft:orange_concrete'],
-    [14, 1, 1, 'minecraft:yellow_concrete'],
-    [3, 1, 3, 'minecraft:blue_concrete'],
-    [4, 1, 3, 'minecraft:light_blue_concrete'],
-    [5, 1, 3, 'minecraft:blue_concrete'],
-    [6, 1, 3, 'minecraft:light_blue_concrete'],
-    [7, 1, 3, 'minecraft:blue_concrete'],
-    [8, 1, 3, 'minecraft:light_blue_concrete'],
-    [9, 1, 3, 'minecraft:blue_concrete'],
-    [10, 1, 3, 'minecraft:light_blue_concrete'],
-    [11, 1, 3, 'minecraft:blue_concrete'],
-    [12, 1, 3, 'minecraft:light_blue_concrete'],
-    [13, 1, 3, 'minecraft:blue_concrete'],
-    [14, 1, 3, 'minecraft:light_blue_concrete'],
-    [15, 1, 3, 'minecraft:blue_concrete'],
-  ],
   parts: [
     {
       pos: [2, 1, 2],

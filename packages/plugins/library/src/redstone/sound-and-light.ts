@@ -15,11 +15,6 @@ export const doorbell = defineContraption({
   sentence:
     'A button on a note block: one note each press, and the gold block under it makes it a bell.',
   size: [2, 2, 1],
-  blocks: [
-    [1, 0, 0, 'minecraft:gold_block'],
-    [0, 1, 0, 'minecraft:stone_button[face=floor,facing=north,powered=false]'],
-    [1, 1, 0, 'minecraft:note_block[instrument=bell,note=0,powered=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],
@@ -65,10 +60,6 @@ export const daylightLamp = defineContraption({
   sentence:
     'An inverted daylight detector turns the lamp on at night and off in the day. It follows the clock: in Minecraft it looks at the sky once a second, so there the lamp can switch up to a second later.',
   size: [2, 2, 1],
-  blocks: [
-    [0, 1, 0, 'minecraft:daylight_detector[inverted=true,power=0]'],
-    [1, 1, 0, 'minecraft:redstone_lamp[lit=false]'],
-  ],
   parts: [
     {
       pos: [0, 1, 0],

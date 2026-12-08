@@ -5,7 +5,8 @@
  * back with the structures plugin's NBT reader, placed on a floor in a `@msm/sim` area and
  * settled as the game settles a placed build, and its steps are played from tick 0 after
  * `REDSTONE_SETTLE_TICKS` ticks. On both targets every expectation holds, and where the B900
- * spike recorded a trace (`packages/sim/test/fixtures/redstone-spike-cases.json`) the area's
+ * spike recorded a trace (`packages/sim/test/fixtures/redstone-spike-cases.json`, and for B1081's
+ * contraptions the B1076 spike's `cases-contraptions.json` and `traces-contraptions.json`) the area's
  * blocks match it at the end of every tick (RL5: not the order inside a tick). The start button's
  * command block runs the function its example brings in Try it's own area.
  */
@@ -66,7 +67,7 @@ function theRegistry(): ElementKindRegistry {
   return registry;
 }
 
-/** The B900 spike's cases with both targets' traces (B902's fixture). */
+/** A spike's case with both targets' traces (B900's from B902's fixture, B1076's contraptions). */
 interface SpikeCase {
   readonly name: string;
   readonly build: readonly (readonly [readonly [number, number, number], string])[];
@@ -80,15 +81,44 @@ interface SpikeCase {
     >
   >;
 }
+/** B900's cases (B902's fixture), with both targets' traces. */
+const B900_CASES: readonly SpikeCase[] = (
+  JSON.parse(
+    readFileSync(
+      new URL('../../../packages/sim/test/fixtures/redstone-spike-cases.json', import.meta.url),
+      'utf8',
+    ),
+  ) as { cases: SpikeCase[] }
+).cases;
+
+/**
+ * The B1076 spike's contraption cases (R32: B1081's contraptions), with both targets' traces from
+ * `traces-contraptions.json` (keyed `mc-26.3` and `mc-26.4` there, `26.3` and `26.4` here).
+ */
+function b1076Cases(): SpikeCase[] {
+  const base = new URL('../../../docs/reference/spikes/b1076/results/', import.meta.url);
+  const read = (path: string): unknown => JSON.parse(readFileSync(new URL(path, base), 'utf8'));
+  type Traces = { targets: Record<string, Record<string, SpikeCase['targets'][string]>> };
+  const traces = new Map<string, Record<string, SpikeCase['targets'][string]>>();
+  for (const version of ['26.3', '26.4']) {
+    const file = read(`mc-${version}/traces-contraptions.json`) as Traces;
+    traces.set(version, file.targets[`mc-${version}`] ?? {});
+  }
+  const cases = (read('mc-26.3/cases-contraptions.json') as { cases: SpikeCase[] }).cases;
+  return cases.map((one) => ({
+    name: one.name,
+    build: one.build,
+    targets: Object.fromEntries(
+      [...traces].flatMap(([version, byCase]) => {
+        const trace = byCase[one.name];
+        return trace === undefined ? [] : [[version, trace]];
+      }),
+    ),
+  }));
+}
+
 const SPIKE: ReadonlyMap<string, SpikeCase> = new Map(
-  (
-    JSON.parse(
-      readFileSync(
-        new URL('../../../packages/sim/test/fixtures/redstone-spike-cases.json', import.meta.url),
-        'utf8',
-      ),
-    ) as { cases: SpikeCase[] }
-  ).cases.map((one) => [one.name, one]),
+  [...B900_CASES, ...b1076Cases()].map((one) => [one.name, one]),
 );
 
 /**

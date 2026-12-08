@@ -23,6 +23,11 @@
       "types": "./src/art/blockloom/core-eager.ts",
       "browser": "./src/art/blockloom/core-lazy.ts",
       "default": "./src/art/blockloom/core-eager.ts"
+    },
+    "#contraption-blocks": {
+      "types": "./src/redstone/blocks-eager.ts",
+      "browser": "./src/redstone/blocks-lazy.ts",
+      "default": "./src/redstone/blocks-eager.ts"
     }
   },
   "scripts": {
