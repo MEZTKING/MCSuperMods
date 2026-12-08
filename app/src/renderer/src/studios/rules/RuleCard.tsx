@@ -199,6 +199,7 @@ function RuleCardBody(props: { index: number; fixedSubject: RuleCardProps['fixed
           <input
             id={onId}
             type="checkbox"
+            className="size-[24px] shrink-0"
             data-testid="rule-enabled"
             checked={enabled}
             onChange={(event) => change(setRuleEnabled(book, index, event.target.checked))}

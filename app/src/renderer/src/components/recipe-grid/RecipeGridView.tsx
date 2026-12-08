@@ -3,7 +3,8 @@
  * grid for shaped recipes (read with the Recipe Studio's `gridFromRecipe`), the ingredient list
  * of a shapeless recipe, the input of a cooking or stonecutting recipe and the three slots of a
  * smithing recipe, then an arrow and the result. Each slot shows an icon when the host has one
- * for the id, else the id as text.
+ * for the id, else the thing's name in words (ADR 0143 D16), at 12 px or more and broken only
+ * between words (D19); the label is said in words too.
  *
  * @packageDocumentation
  */
@@ -11,6 +12,7 @@
 import type { Json } from '@msm/core';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { plainIdWords } from '../../studios/plain-things';
 import { type GridCell, gridFromRecipe, ingredientText, isFilled } from '../../studios/recipe-grid';
 
 type JsonObject = { [key: string]: Json };
@@ -40,18 +42,24 @@ function Slot(props: {
   const text = filled ? ingredientText(props.cell) : '';
   const id = typeof props.cell === 'string' ? props.cell : undefined;
   const src = id === undefined ? undefined : props.icon?.(id);
-  const title = id === undefined ? text : (props.name?.(id) ?? id);
+  // One item, a #tag or several ids: each in words ("Stick or Bone").
+  const words = text
+    .split(',')
+    .filter((part) => part.trim() !== '')
+    .map((part) => plainIdWords(null, part))
+    .join(' or ');
+  const title = id === undefined ? words : (props.name?.(id) ?? words);
   return (
     <span
       role="img"
       aria-label={filled ? title : 'Empty slot'}
       title={filled ? title : undefined}
-      className="flex size-12 items-center justify-center overflow-hidden rounded border border-border bg-bg text-center text-xs leading-tight [overflow-wrap:anywhere]"
+      className="flex size-16 items-center justify-center overflow-hidden rounded border border-border bg-bg p-0.5 text-center text-xs leading-tight [overflow-wrap:normal] [word-break:normal]"
     >
       {src !== undefined ? (
         <img alt="" src={src} className="size-10 [image-rendering:pixelated]" />
       ) : filled ? (
-        text.replace(/^minecraft:/, '')
+        title
       ) : null}
     </span>
   );
@@ -120,8 +128,8 @@ export function RecipeGridView(props: RecipeGridViewProps) {
       aria-label={props.label}
       className="m-0 flex flex-col gap-1 rounded border border-border p-2"
     >
-      <figcaption className="text-xs text-muted">
-        <code className="font-mono">{props.label}</code> ({station})
+      <figcaption className="text-sm text-muted">
+        {plainIdWords(null, props.label)} ({station})
       </figcaption>
       <span className="flex items-center gap-2">
         {input}

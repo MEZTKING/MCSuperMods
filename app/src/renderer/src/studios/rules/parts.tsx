@@ -13,7 +13,7 @@ import { useRulesEnv } from './env';
 /** The class of a chip: a blank in a sentence. */
 export function chipClass(state: { empty?: boolean; invalid?: boolean; muted?: boolean }): string {
   const base =
-    'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm cursor-pointer ' +
+    'inline-flex min-h-[28px] min-w-[28px] items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-sm cursor-pointer ' +
     'hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
   if (state.invalid === true) return `${base} border-error text-error`;
   if (state.empty === true) return `${base} border-dashed border-accent text-accent`;

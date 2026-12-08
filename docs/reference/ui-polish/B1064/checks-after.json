@@ -1,0 +1,3088 @@
+{
+  "studio-function": {
+    "1920x1080-dark": {
+      "picture": "studio-function-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 125,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 53,
+        "13": 40,
+        "14": 31,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 38,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "live-view-notes li",
+                "text": "Run in Try it in the function’s editor runs it at you; /func",
+                "note": "msm_examples:check_sky"
+              }
+            ]
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 28,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-function-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 124,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 53,
+        "13": 39,
+        "14": 31,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 37,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "live-view-notes li",
+                "text": "Run in Try it in the function’s editor runs it at you; /func",
+                "note": "msm_examples:check_sky"
+              }
+            ]
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 27,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-function-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 141,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 63,
+        "13": 40,
+        "14": 37,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 38,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "live-view-notes li",
+                "text": "Run in Try it in the function’s editor runs it at you; /func",
+                "note": "msm_examples:check_sky"
+              }
+            ]
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 28,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-function-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 140,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 63,
+        "13": 39,
+        "14": 37,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 37,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "live-view-notes li",
+                "text": "Run in Try it in the function’s editor runs it at you; /func",
+                "note": "msm_examples:check_sky"
+              }
+            ]
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 27,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "focus": {
+      "stops": 12,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-item": {
+    "1920x1080-dark": {
+      "picture": "studio-item-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 128,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 35,
+        "14": 32,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 40,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 16,
+            "13": 23,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-item-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 128,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 35,
+        "14": 32,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 40,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 16,
+            "13": 23,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-item-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 155,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 43,
+        "14": 39,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 52,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 20,
+            "13": 31,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-item-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 155,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 72,
+        "13": 43,
+        "14": 39,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 52,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 20,
+            "13": 31,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "focus": {
+      "stops": 75,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-mob": {
+    "1920x1080-dark": {
+      "picture": "studio-mob-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 120,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "entity-boss-bar-enabled",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "preview-geo-animation",
+            "text": "No animation (rest pose)idlewalk",
+            "box": [378, 22.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 58,
+        "13": 30,
+        "14": 31,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 33,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 2,
+            "examples": [
+              {
+                "where": "entity-boss-bar-enabled",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "preview-geo-animation",
+                "text": "No animation (rest pose)idlewalk",
+                "box": [378, 22.5]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 14,
+            "13": 18,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-mob-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 120,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "entity-boss-bar-enabled",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "preview-geo-animation",
+            "text": "No animation (rest pose)idlewalk",
+            "box": [378, 22.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 58,
+        "13": 30,
+        "14": 31,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 33,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 2,
+            "examples": [
+              {
+                "where": "entity-boss-bar-enabled",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "preview-geo-animation",
+                "text": "No animation (rest pose)idlewalk",
+                "box": [378, 22.5]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 14,
+            "13": 18,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-mob-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 148,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "entity-shoulder-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "entity-bucket-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "entity-trader-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "entity-boss-bar-enabled",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "preview-geo-animation",
+            "text": "No animation (rest pose)idlewalk",
+            "box": [938, 22.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 74,
+        "13": 37,
+        "14": 36,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 46,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 5,
+            "examples": [
+              {
+                "where": "entity-shoulder-on",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "entity-bucket-on",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "entity-trader-on",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "entity-boss-bar-enabled",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "preview-geo-animation",
+                "text": "No animation (rest pose)idlewalk",
+                "box": [938, 22.5]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 20,
+            "13": 25,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-mob-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 148,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "entity-shoulder-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "entity-bucket-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "entity-trader-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "entity-boss-bar-enabled",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "preview-geo-animation",
+            "text": "No animation (rest pose)idlewalk",
+            "box": [938, 22.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 74,
+        "13": 37,
+        "14": 36,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 46,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 5,
+            "examples": [
+              {
+                "where": "entity-shoulder-on",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "entity-bucket-on",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "entity-trader-on",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "entity-boss-bar-enabled",
+                "text": "",
+                "box": [13, 13]
+              },
+              {
+                "where": "preview-geo-animation",
+                "text": "No animation (rest pose)idlewalk",
+                "box": [938, 22.5]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 20,
+            "13": 25,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "focus": {
+      "stops": 115,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-recipe": {
+    "1920x1080-dark": {
+      "picture": "studio-recipe-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 137,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 57,
+        "13": 50,
+        "14": 29,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 48,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 38,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-recipe-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 137,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 57,
+        "13": 50,
+        "14": 29,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 48,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 38,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-recipe-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 155,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 67,
+        "13": 51,
+        "14": 36,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 49,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 39,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-recipe-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 155,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 67,
+        "13": 51,
+        "14": 36,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 49,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 9,
+            "13": 39,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "focus": {
+      "stops": 64,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-rules": {
+    "1920x1080-dark": {
+      "picture": "studio-rules-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 130,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 50,
+        "13": 38,
+        "14": 41,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 40,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 2,
+            "13": 26,
+            "14": 11,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 320,
+        "dock": 360
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-rules-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 130,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 50,
+        "13": 38,
+        "14": 41,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 40,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 2,
+            "13": 26,
+            "14": 11,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 320,
+        "dock": 360
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-rules-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 173,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "rules-chip-sound-play",
+            "text": "Play the sound",
+            "box": [21, 21]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 63,
+        "13": 54,
+        "14": 55,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 68,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "rules-chip-sound-play",
+                "text": "Play the sound",
+                "box": [21, 21]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 5,
+            "13": 42,
+            "14": 20,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 320,
+        "dock": 440
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-rules-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 173,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "rules-chip-sound-play",
+            "text": "Play the sound",
+            "box": [21, 21]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 63,
+        "13": 54,
+        "14": 55,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 68,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "rules-chip-sound-play",
+                "text": "Play the sound",
+                "box": [21, 21]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 5,
+            "13": 42,
+            "14": 20,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 320,
+        "dock": 440
+      }
+    },
+    "focus": {
+      "stops": 144,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "studio-structure": {
+    "1920x1080-dark": {
+      "picture": "studio-structure-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 131,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 45,
+        "13": 52,
+        "14": 33,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 43,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 2,
+            "13": 40,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "1920x1080-light": {
+      "picture": "studio-structure-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 131,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 45,
+        "13": 52,
+        "14": 33,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 43,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 2,
+            "13": 40,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "studio-structure-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 152,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 56,
+        "14": 40,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 49,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 4,
+            "13": 44,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "2560x1440-light": {
+      "picture": "studio-structure-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 152,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 55,
+        "13": 56,
+        "14": 40,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [2560, 1440],
+          "scope": "main-area section",
+          "textElements": 49,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 0,
+            "examples": []
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 4,
+            "13": 44,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1840,
+        "form": 880,
+        "preview": 960,
+        "dock": 440
+      }
+    },
+    "focus": {
+      "stops": 56,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}

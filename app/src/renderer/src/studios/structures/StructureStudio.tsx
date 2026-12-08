@@ -17,14 +17,16 @@
  * @packageDocumentation
  */
 
-import type { Json } from '@msm/core';
+import type { Json, Project } from '@msm/core';
 import { Download, FileUp } from 'lucide-react';
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { Button } from '../../components/ui/Button';
+import { MoreOptions } from '../../components/ui/MoreOptions';
 import { type FormProblem, isWithin, ProblemList } from '../../forms';
 import { createVanillaDataReader, NOT_SET_UP_VANILLA_DATA } from '../../liveviews/vanilla-data';
 import { holdsRedstoneBlock } from '../../preview/PreviewPanel';
 import { useUiStore } from '../../store/ui-store';
+import { plainIdWords } from '../plain-things';
 import type { StudioProps } from '../types';
 import { ContainersSection } from './ContainersSection';
 import { poolStatus, TEMPLATE_POOL_KIND, vanillaIdSet } from './connections';
@@ -81,6 +83,27 @@ export function templateSummary(data: Json): {
   }
   const jigsaws = Array.isArray(template.jigsaws) ? template.jigsaws.length : 0;
   return { size, blocks: blocks.length, palette, jigsaws };
+}
+
+/**
+ * A palette entry in words (ADR 0143 D16): the block's name, then its state in words
+ * ("minecraft:water[level=0]" reads "Water (level 0)"); the id stays in More options.
+ */
+export function paletteWords(project: Project | null | undefined, state: string): string {
+  const open = state.indexOf('[');
+  const block = open === -1 ? state : state.slice(0, open);
+  const name = plainIdWords(project, block, 'block');
+  if (open === -1) return name;
+  const props = state
+    .slice(open + 1, state.lastIndexOf(']') === -1 ? undefined : state.lastIndexOf(']'))
+    .split(',')
+    .map((pair) => pair.trim())
+    .filter((pair) => pair !== '')
+    .map((pair) => {
+      const [key, value] = pair.split('=');
+      return `${(key ?? '').replace(/_/g, ' ')} ${(value ?? '').replace(/_/g, ' ')}`.trim();
+    });
+  return props.length === 0 ? name : `${name} (${props.join(', ')})`;
 }
 
 const POOL_REGISTRY = 'worldgen/template_pool';
@@ -181,7 +204,6 @@ export function StructureStudio(props: StudioProps) {
     >
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          className="text-xs"
           data-testid="structure-replace"
           disabled={host === null}
           onClick={() => host?.replaceFromFile(element.id)}
@@ -190,7 +212,6 @@ export function StructureStudio(props: StudioProps) {
           Replace from file…
         </Button>
         <Button
-          className="text-xs"
           data-testid="structure-export-nbt"
           disabled={host === null}
           onClick={() => host?.exportStructures('nbt')}
@@ -199,7 +220,6 @@ export function StructureStudio(props: StudioProps) {
           Export structures (.nbt)…
         </Button>
         <Button
-          className="text-xs"
           data-testid="structure-export-schem"
           disabled={host === null}
           onClick={() => host?.exportStructures('schem')}
@@ -210,6 +230,7 @@ export function StructureStudio(props: StudioProps) {
         <label className="ml-auto flex items-center gap-1.5 text-sm">
           <input
             type="checkbox"
+            className="size-[24px] shrink-0"
             data-testid="structure-advanced-toggle"
             checked={advanced}
             onChange={(event) => setAdvanced(event.target.checked)}
@@ -239,17 +260,38 @@ export function StructureStudio(props: StudioProps) {
           <ol
             aria-label="Palette"
             data-testid="structure-palette"
-            className="flex flex-col text-xs"
+            className="flex flex-col gap-0.5 text-sm"
           >
-            {summary.palette.map((entry, index) => (
-              <li key={index} className="flex gap-2">
-                <code className="min-w-0 flex-1 truncate font-mono">{entry.state}</code>
-                <span className="text-muted">{entry.count}</span>
-              </li>
-            ))}
+            {summary.palette.map((entry, index) => {
+              const words = paletteWords(project, entry.state);
+              return (
+                <li key={index} className="flex gap-2">
+                  <span className="min-w-0 flex-1 truncate" title={words}>
+                    {words}
+                  </span>
+                  <span className="text-muted">{entry.count}</span>
+                </li>
+              );
+            })}
           </ol>
           {summary.palette.length === 0 && <p className="text-muted text-sm">No blocks.</p>}
           <ProblemList problems={within(problems, '/palette')} />
+          {summary.palette.length > 0 && (
+            <MoreOptions storageKey="structure-palette">
+              <ol
+                aria-label="Palette ids"
+                data-testid="structure-palette-ids"
+                className="flex flex-col gap-0.5 text-sm"
+              >
+                {summary.palette.map((entry, index) => (
+                  <li key={index} className="flex gap-2">
+                    <code className="min-w-0 flex-1 break-all font-mono">{entry.state}</code>
+                    <span className="text-muted">{entry.count}</span>
+                  </li>
+                ))}
+              </ol>
+            </MoreOptions>
+          )}
           <h3 className="font-semibold text-sm">Jigsaw blocks</h3>
           {jigsaws.length === 0 ? (
             <p className="text-muted text-sm">

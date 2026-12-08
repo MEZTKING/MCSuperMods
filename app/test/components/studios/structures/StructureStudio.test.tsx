@@ -2,7 +2,10 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { templateSummary } from '../../../../src/renderer/src/studios/structures/StructureStudio';
+import {
+  paletteWords,
+  templateSummary,
+} from '../../../../src/renderer/src/studios/structures/StructureStudio';
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { element } from '../../fixtures';
 import { fakeHost, projectOf, readySchema, renderStudio } from './harness';
@@ -60,6 +63,14 @@ describe('templateSummary', () => {
     });
     expect(templateSummary(null)).toEqual({ size: [], blocks: 0, palette: [], jigsaws: 0 });
   });
+
+  it('says a palette entry in words, its state too', () => {
+    expect(paletteWords(null, 'minecraft:cobblestone')).toBe('Cobblestone');
+    expect(paletteWords(null, 'minecraft:water[level=0]')).toBe('Water (level 0)');
+    expect(paletteWords(null, 'minecraft:oak_stairs[facing=north,half=bottom]')).toBe(
+      'Oak stairs (facing north, half bottom)',
+    );
+  });
 });
 
 describe('Structure Studio', () => {
@@ -69,7 +80,14 @@ describe('Structure Studio', () => {
     const summary = screen.getByTestId('structure-summary');
     expect(summary.textContent).toContain('3 × 2 × 1');
     expect(summary.textContent).toContain('Blocks3');
+    // The palette by name (ADR 0143 D16); the ids under More options.
     expect(within(studio).getByRole('list', { name: 'Palette' }).textContent).toContain(
+      'Oak planks1',
+    );
+    expect(within(studio).getByRole('list', { name: 'Palette' }).textContent).not.toContain(
+      'minecraft:',
+    );
+    expect(screen.getByTestId('structure-palette-ids').textContent).toContain(
       'minecraft:oak_planks1',
     );
     const first = screen.getByTestId('structure-jigsaw-0');

@@ -56,6 +56,7 @@ import { projectHandlers } from '../scripting/script-model';
 import { useStructureStudioHost } from '../structures/host';
 import { IdField, NumberField, SelectField } from '../structures/pickers';
 import type { StudioProps } from '../types';
+import { WordsSelect } from '../words-select';
 import { IdList, Section } from '../worldgen/parts';
 import { BossBarSection } from './BossBarSection';
 import { BreedingSection } from './BreedingSection';
@@ -77,6 +78,7 @@ import { HabitsSection } from './HabitsSection';
 import { ChoiceField, MobKindSection } from './MobKindSection';
 import { MovementSection } from './MovementSection';
 import {
+  MOB_CATEGORY_WORDS,
   type MobSectionProps,
   matchingKinds,
   RENDERER_LABELS,
@@ -325,10 +327,11 @@ export function EntityStudio(props: StudioProps) {
       />
       {at(['display_name'])}
       <div className="flex flex-wrap gap-2">
-        <SelectField
+        <WordsSelect
           label="Category"
           value={typeof data.category === 'string' ? data.category : undefined}
           choices={choices(['category'])}
+          words={MOB_CATEGORY_WORDS}
           testId="entity-category"
           onChange={(value) => {
             if (value !== undefined) set(['category'], value);

@@ -2,7 +2,7 @@
 import type { Json } from '@msm/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { CompletionSource } from '../../src/renderer/src/forms';
 import {
   RECIPE_GRID_COALESCE,
@@ -10,6 +10,11 @@ import {
   recipeLayout,
 } from '../../src/renderer/src/studios/RecipeStudio';
 
+import { LAZY_CHUNK_TIMEOUT_MS, PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
+
+beforeAll(async () => {
+  await preloadChunks(() => import('../../src/renderer/src/studios/RecipeStudioBody'));
+}, PRELOAD_TIMEOUT_MS);
 afterEach(cleanup);
 
 const completions: CompletionSource = {
@@ -23,7 +28,8 @@ const completions: CompletionSource = {
   projectIds: () => [],
 };
 
-function renderStudio(data: Json, extra: { children?: React.ReactNode } = {}) {
+/** Renders the Studio and waits for its fields, a lazy chunk (ADR 0143 first paint). */
+async function renderStudio(data: Json, extra: { children?: React.ReactNode } = {}) {
   const onChange = vi.fn();
   render(
     <RecipeStudio
@@ -35,6 +41,10 @@ function renderStudio(data: Json, extra: { children?: React.ReactNode } = {}) {
       {extra.children}
     </RecipeStudio>,
   );
+  const type = typeof data === 'object' && data !== null && !Array.isArray(data) ? data.type : null;
+  if (recipeLayout(type) !== undefined) {
+    await screen.findByTestId('recipe-body', {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
+  }
   return onChange;
 }
 
@@ -46,7 +56,7 @@ const shaped = {
 };
 
 describe('recipeLayout', () => {
-  it('maps the supported types with or without a namespace', () => {
+  it('maps the supported types with or without a namespace', async () => {
     expect(recipeLayout('minecraft:crafting_shaped')).toBe('shaped');
     expect(recipeLayout('crafting_shapeless')).toBe('shapeless');
     expect(recipeLayout('minecraft:campfire_cooking')).toBe('cooking');
@@ -56,8 +66,8 @@ describe('recipeLayout', () => {
 });
 
 describe('RecipeStudio', () => {
-  it('shows a shaped recipe in the grid with its result and grid problems', () => {
-    renderStudio(shaped);
+  it('shows a shaped recipe in the grid with its result and grid problems', async () => {
+    await renderStudio(shaped);
     expect((screen.getByTestId('recipe-cell-0-0') as HTMLInputElement).value).toBe(
       'minecraft:diamond',
     );
@@ -72,7 +82,7 @@ describe('RecipeStudio', () => {
   });
 
   it('emits pattern then key in one coalesced step for a cell edit', async () => {
-    const onChange = renderStudio(shaped);
+    const onChange = await renderStudio(shaped);
     const user = userEvent.setup();
     const cell = screen.getByTestId('recipe-cell-1-1');
     await user.type(cell, 'minecraft:stick{Enter}');
@@ -87,7 +97,7 @@ describe('RecipeStudio', () => {
   });
 
   it('clears a cell and trims the pattern', async () => {
-    const onChange = renderStudio(shaped);
+    const onChange = await renderStudio(shaped);
     const user = userEvent.setup();
     await user.clear(screen.getByTestId('recipe-cell-2-0'));
     await user.tab();
@@ -105,7 +115,7 @@ describe('RecipeStudio', () => {
   });
 
   it('offers item and #tag suggestions in the cells', async () => {
-    renderStudio(shaped);
+    await renderStudio(shaped);
     const user = userEvent.setup();
     const cell = screen.getByTestId('recipe-cell-0-2');
     await user.type(cell, '#');
@@ -117,7 +127,7 @@ describe('RecipeStudio', () => {
   });
 
   it('edits the result id and count', async () => {
-    const onChange = renderStudio(shaped);
+    const onChange = await renderStudio(shaped);
     const user = userEvent.setup();
     const result = screen.getByTestId('recipe-result');
     await user.clear(result);
@@ -130,7 +140,7 @@ describe('RecipeStudio', () => {
   });
 
   it('edits shapeless ingredients', async () => {
-    const onChange = renderStudio({
+    const onChange = await renderStudio({
       type: 'minecraft:crafting_shapeless',
       ingredients: ['minecraft:diamond', '#minecraft:logs'],
       result: { id: 'minecraft:emerald' },
@@ -152,7 +162,7 @@ describe('RecipeStudio', () => {
   });
 
   it('edits the cooking fields', async () => {
-    const onChange = renderStudio({
+    const onChange = await renderStudio({
       type: 'minecraft:smelting',
       ingredient: 'minecraft:raw_iron',
       result: { id: 'minecraft:iron_ingot' },
@@ -173,8 +183,8 @@ describe('RecipeStudio', () => {
     });
   });
 
-  it('gives the cooking result item field a fixed width', () => {
-    renderStudio({
+  it('gives the cooking result item field a fixed width', async () => {
+    await renderStudio({
       type: 'minecraft:blasting',
       ingredient: 'minecraft:raw_iron',
       result: { id: 'minecraft:iron_ingot' },
@@ -188,15 +198,15 @@ describe('RecipeStudio', () => {
     expect(wrapper.className.split(' ')).toEqual(expect.arrayContaining(['w-72', 'max-w-full']));
   });
 
-  it('shows only a notice for other recipe types', () => {
-    renderStudio({ type: 'minecraft:stonecutting' }, { children: <p>Schema form</p> });
+  it('shows only a notice for other recipe types', async () => {
+    await renderStudio({ type: 'minecraft:stonecutting' }, { children: <p>Schema form</p> });
     expect(screen.getByRole('status').textContent).toContain('minecraft:stonecutting');
     expect(screen.queryByText('Schema form')).toBeNull();
     expect(screen.queryByTestId('recipe-advanced-toggle')).toBeNull();
   });
 
   it('shows the host schema form when Advanced is on', async () => {
-    renderStudio(shaped, { children: <p>Schema form</p> });
+    await renderStudio(shaped, { children: <p>Schema form</p> });
     expect(screen.queryByText('Schema form')).toBeNull();
     await userEvent.setup().click(screen.getByTestId('recipe-advanced-toggle'));
     expect(screen.getByText('Schema form')).toBeTruthy();

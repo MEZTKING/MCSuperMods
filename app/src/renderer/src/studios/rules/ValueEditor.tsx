@@ -212,6 +212,7 @@ function ReadingFields(props: { pointer: string; kind: string; scope: RuleScope 
             <input
               id={wholeId}
               type="checkbox"
+              className="size-[24px] shrink-0"
               checked={whole}
               onChange={(event) =>
                 change(setAt(book, at('whole'), event.target.checked ? undefined : false))

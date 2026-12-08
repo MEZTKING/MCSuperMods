@@ -188,6 +188,7 @@ function ConditionRow(props: {
             <input
               id={notId}
               type="checkbox"
+              className="size-[24px] shrink-0"
               data-testid="rules-condition-not"
               checked={negated}
               onChange={(event) =>

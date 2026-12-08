@@ -23,6 +23,7 @@ import { RulesSlot } from '../RulesSlot';
 import { projectHandlers } from '../scripting/script-model';
 import { IdField, NumberField, SelectField } from '../structures/pickers';
 import type { StudioProps } from '../types';
+import { WordsSelect } from '../words-select';
 import { Section } from '../worldgen/parts';
 import { AdventureSection, adventureTooltipLines } from './AdventureSection';
 import { BoatSection } from './BoatSection';
@@ -134,11 +135,11 @@ export function ItemStudio(props: StudioProps) {
             onCommit={(value) => set(['max_stack_size'], value, typingKey('/max_stack_size'))}
           />
         )}
-        <SelectField
+        <WordsSelect
           label="Rarity"
           value={typeof data.rarity === 'string' ? data.rarity : undefined}
           choices={choices(['rarity'])}
-          emptyLabel="(default: common)"
+          emptyLabel="Common (the usual)"
           testId="item-rarity"
           onChange={(value) => set(['rarity'], value)}
         />

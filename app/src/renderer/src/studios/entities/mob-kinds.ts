@@ -82,6 +82,21 @@ export const MOVEMENT_MODE_LABELS: Readonly<Record<MovementMode, string>> = Obje
 /** The modes that fly: `fly` and the two flight modes of ADR 0109 D3. */
 export const FLYING_MODES: readonly MovementMode[] = Object.freeze(['fly', 'hover', 'phase']);
 
+/**
+ * A mob's spawn category in words (ADR 0143 D16): the Category select shows these and writes
+ * Minecraft's value.
+ */
+export const MOB_CATEGORY_WORDS: Readonly<Record<string, string>> = Object.freeze({
+  creature: 'Animal (peaceful)',
+  monster: 'Monster',
+  ambient: 'Ambient (like bats)',
+  axolotls: 'Axolotls',
+  underground_water_creature: 'Underground water animal',
+  water_creature: 'Water animal',
+  water_ambient: 'Fish',
+  misc: 'Other',
+});
+
 /** One entry of the "Kind of mob" picker: the five values it writes together. */
 export interface MobKind {
   id: string;

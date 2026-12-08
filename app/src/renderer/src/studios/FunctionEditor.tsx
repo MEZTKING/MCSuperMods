@@ -9,6 +9,8 @@
  * `<textarea>`) and under the editor, 150 ms after the last keystroke; **Run in Try it** opens Try
  * it and runs the function at the player.
  *
+ * The editor fills the height left to it in the Studio (ADR 0143 D19).
+ *
  * @packageDocumentation
  */
 
@@ -101,7 +103,9 @@ export function FunctionEditor({
     <section
       aria-label="Function"
       data-testid="function-editor"
-      className="flex min-h-0 flex-1 flex-col gap-1 px-2"
+      // Fills the height left to it (ADR 0143 D19): the Studio's column gives no height down
+      // to here, so the window's height less the shell's rows around it stands in.
+      className="flex min-h-[max(16rem,calc(100vh-44rem))] flex-1 flex-col gap-1 px-2"
     >
       <SourceEditor
         id={editorId}

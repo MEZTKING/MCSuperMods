@@ -17308,3 +17308,28 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 - For B1062: the search's "Weapon" line previews its look and sentence, no "Makes …" line; guide words for the search preview may name that. No label changed.
 - For B1053's owner: a sword look for the Weapon flow if the plan wants "Weapon shows a sword".
 - What happened could say the game's storage and objective feedback in plain words (an id-free line); the crosshair could take a dark outline (Try it's scene).
+## 2026-12-07 — executor — b1064 the Studios: plain names, not ids, and small controls
+
+**What**
+- Recipe Studio: the crafting grid, the shapeless ingredients, the cooking ingredient and the result are named by their things ("Gold nugget", "Any planks", "Stick or Bone") as chips that open the ThingPicker (new `studios/recipe-things.tsx`); the id fields (`recipe-cell-<r>-<c>`, `recipe-ingredient-*`, `recipe-result`) sit under each part's **More options**; Category is a select in words ("Other things" for `misc`, the id field under More options); the hint says "Pick what goes in each square". The fields moved into a lazy chunk (new `studios/RecipeStudioBody.tsx`); `RecipeStudio.tsx` keeps the shell, the Every setting toggle and its exports.
+- The crafting preview (`components/recipe-grid/RecipeGridView.tsx`): slots 64 px with the thing's name at 12 px, broken only between words; the caption in words ("Lucky lantern (Crafting table)").
+- Mob Studio: Category in words (`MOB_CATEGORY_WORDS` in `mob-kinds.ts`: "Animal (peaceful)", "Monster", "Fish"...). Item Studio: Rarity reads "Common (the usual)", "Uncommon", "Rare", "Epic". Both through new `studios/words-select.tsx` (raw value written, words shown).
+- Structure Studio: the palette by name with its state in words ("Water (level 0)", `paletteWords`), the ids under **More options** (`structure-palette-ids`); the three file buttons at `text-sm`.
+- Function editor: fills the height left to it (`min-h-[max(16rem,calc(100vh-44rem))]`): `ElementForm` gives no height down to it (B1058's note), so the window's height less the shell's rows stands in.
+- Rules Studio: every chip at least 28 by 28 px (`chipClass`), the On, Not and Whole numbers checkboxes 24 px.
+- Shared, by the coordinator's word (target sizes only): `forms/scalars.tsx` `inputClass` `min-h-7` (24.5 px; every select and text field of the Studios), `studios/blocks-items/parts.tsx` `CheckField` 24 px. `SelectField` and `PlainIdField` take it from `inputClass` and were not edited.
+- Tests: new `app/test/components/studios/studios-plain-b1064.test.tsx` (the plain-words sweep over the six audited Studios through `ElementForm` with More options closed, the recipe grid and preview in words, Category and Rarity in words, the chip size); `RecipeStudio.test.tsx` waits for the lazy fields; `StructureStudio.test.tsx` reads the palette in words and the ids under More options; `ElementForm.test.tsx` finds a grid cell with `findByTestId` (coordinator's word).
+- Pictures and counts: `docs/reference/ui-polish/B1064/` (the six Studios at 2,560 by 1,440 dark before and after, Structure light and Recipe dark at 1,920; `checks-before.json`, `checks-after.json`).
+
+**Decisions**
+- Counts (small targets / ids / small text, 1,920 dark): Recipe 2/6/0 to 1/0/0, Mob 7/0/0 to 3/0/0 (2,560: 10 to 6), Structure 2/0/0 to 1/0/0, Function 1/1/0 to 1/1/0, Rules 15/0/0 to 1/0/0 (2,560: 26 to 2), Item 4/0/0 to 1/0/0 (2,560: 8 to 1); the same in light. What is left lies in other files: the Prism play chip on every screen (B1060), the function live view's note naming `/function msm_examples:check_sky` (`liveviews/`), the Rules sound chip's compact Play button (`audio/SoundPlayButton.tsx`, `size-6` is 21 px at the 14-pixel root), the Mob Studio's Boss bar, Shoulder, Bucket and Trader checkboxes (their own section files) and the geo preview's animation select (`preview/`).
+- `size-6` and `min-h-7` are rem classes: at the 14-pixel root they are 21 and 24.5 px; the 24-pixel checkboxes and 28-pixel chips use pixel classes.
+- The palette rows' `title` carries the words, not the id: the plain-words sweep reads `title` and would fail on an id there; the ids are under More options.
+- First paint 5,700,532 to 5,697,046 bytes (−3,486): the lazy Recipe fields pay for the words tables, the palette words and the new classes.
+
+**Next**
+- The Structure example's Notes ("palette index") are the library's note through `EditorArea`'s `plainNotes` (B1061 or the library).
+- The four entity section checkboxes, the compact sound Play button and the preview's animation select want 24 px (one class each).
+- e2e in this run: rules, entities, datapack, mobs, worldgen, library, golden, one-mode, smoke, showcase and search-keyboard green; `particles-path` and `portals-path` fail on a Creator flow card that does not open its questions, and `home-gallery-path` on its 2,560 layout check: neither touches this brief's files (B1057's Creator cards, B1055/B1059's Home).
+- The full app unit run: 6,956 passed, one failed (`creator-gear-preview.test.tsx`'s Painting test by its one-second wait, as B1057 saw; 12 of 12 alone).
+- B1062: labels changed: Rarity's empty choice "Common (the usual)", Category's words, the recipe hint "Pick what goes in each square"; ids moved under More options in the Recipe and Structure Studios.

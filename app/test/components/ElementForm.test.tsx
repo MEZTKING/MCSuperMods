@@ -17,6 +17,7 @@ import {
 import type { SchemaContextState } from '../../src/renderer/src/studios/use-schema-context';
 import { element, sampleProject } from './fixtures';
 import { schemaIndex } from './forms/schemas';
+import { LAZY_CHUNK_TIMEOUT_MS } from './lazy-chunks';
 
 afterEach(cleanup);
 
@@ -150,7 +151,8 @@ describe('ElementForm Studio routing', () => {
     const props = renderForm(shaped, { kind: kindOf('minecraft:recipe') });
     const user = userEvent.setup();
     for (const cell of ['recipe-cell-0-1', 'recipe-cell-0-2']) {
-      const input = screen.getByTestId(cell);
+      // The Recipe Studio's fields are a lazy chunk (B1064).
+      const input = await screen.findByTestId(cell, {}, { timeout: LAZY_CHUNK_TIMEOUT_MS });
       await user.click(input);
       await user.type(input, 'minecraft:emerald{Enter}');
     }

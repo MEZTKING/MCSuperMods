@@ -15,7 +15,7 @@ import { isFractional, stripMinecraft } from './schema-utils';
 const MAX_SUGGESTIONS = 50;
 
 export const inputClass =
-  'w-full min-w-0 rounded border border-border bg-bg px-1.5 py-0.5 text-sm aria-[invalid=true]:border-error';
+  'w-full min-w-0 min-h-7 rounded border border-border bg-bg px-1.5 py-0.5 text-sm aria-[invalid=true]:border-error';
 
 interface ScalarProps {
   pointer: string;
