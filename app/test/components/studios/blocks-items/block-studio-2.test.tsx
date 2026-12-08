@@ -52,6 +52,7 @@ import {
   withRangeBound,
   withTiltTicks,
 } from '../../../../src/renderer/src/studios/blocks-items/plant-model';
+import { loadPlantSection } from '../../../../src/renderer/src/studios/blocks-items/plant-section-lazy';
 import {
   setTypeBase,
   withBlockSound,
@@ -89,6 +90,7 @@ beforeAll(async () => {
   await preloadChunks(
     () => import('../../../../src/renderer/src/studios/blocks-items/InventorySection'),
     () => import('../../../../src/renderer/src/studios/blocks-items/SoundsSection'),
+    loadPlantSection,
   );
 }, PRELOAD_TIMEOUT_MS);
 afterEach(() => {

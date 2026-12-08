@@ -274,9 +274,19 @@ interface WorkerScope {
 // Wired only inside a worker; tests import the module and call `createAssemblyHost`.
 if (typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !== 'undefined') {
   const scope = globalThis as unknown as WorkerScope;
-  const host = createAssemblyHost(terrain, (answer) => scope.postMessage(answer));
+  // B1077: the engine's functions by name, never the namespace object, so the bundler keeps only
+  // the assembler and the processors (handing `terrain` itself kept every export of the package,
+  // a second copy of the terrain worker's generation code in this chunk).
+  const engine = {
+    assembleSteps: terrain.assembleSteps,
+    pieceJigsaws: terrain.pieceJigsaws,
+    pieceOrigin: terrain.pieceOrigin,
+    rotateVec: terrain.rotateVec,
+    processTemplate: terrain.processTemplate,
+  } satisfies AssemblyEngine;
+  const host = createAssemblyHost(engine, (answer) => scope.postMessage(answer));
   // B641: the processor view's messages go to the processors host.
-  const processors = createProcessorHost(terrain, (answer) => scope.postMessage(answer));
+  const processors = createProcessorHost(engine, (answer) => scope.postMessage(answer));
   scope.onmessage = (event) => {
     const message: unknown = event.data;
     if (isProcessorRequest(message)) processors.receive(message);

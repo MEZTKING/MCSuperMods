@@ -41,6 +41,7 @@ import {
   withCakeFood,
   withHarvest,
 } from '../../../../src/renderer/src/studios/blocks-items/PlantSection';
+import { loadPlantSection } from '../../../../src/renderer/src/studios/blocks-items/plant-section-lazy';
 import { signPictureChange } from '../../../../src/renderer/src/studios/blocks-items/TexturesSection';
 import {
   waterloggingState,
@@ -50,13 +51,15 @@ import { BLOCK_COMMON_SECTIONS } from '../../../../src/renderer/src/studios/plai
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { element } from '../../fixtures';
 import { schemaIndex } from '../../forms/schemas';
+import { PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
 import { projectOf, renderOnStack, schemaState } from './harness';
 
 const bundle = builtInTargets[0] as (typeof builtInTargets)[number];
 let schema: SchemaContextState;
 beforeAll(async () => {
   schema = schemaState(bundle, await schemaIndex());
-});
+  await preloadChunks(loadPlantSection);
+}, PRELOAD_TIMEOUT_MS);
 afterEach(cleanup);
 
 const ID = 'demo:thing' as ResourceLocation;

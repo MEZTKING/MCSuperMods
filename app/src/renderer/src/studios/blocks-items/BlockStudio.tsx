@@ -3,7 +3,8 @@
  *
  * - Type (B268, ADR 0069 D5): the Type picker (one undoable change that drops the old type's
  *   fields) and the building types' own fields (`BlockTypeSection`); the plant types' Crop,
- *   Sapling and Leaves sections (`PlantSection`, B272).
+ *   Sapling and Leaves sections (`PlantSection`, B272; a chunk of its own since B1077,
+ *   `plant-section-lazy.tsx`).
  * - Appearance: model (suggestions, "Go to model"; for the types that take one) and display
  *   name; for the other types the Textures section (`TexturesSection`): texture slots in words,
  *   the models lowering makes for them, and the user's own models per slot; a 3D Preview of
@@ -78,9 +79,9 @@ import {
 import { EventsEditor } from './EventsEditor';
 import { useBlocksItemsStudioHost } from './host';
 import { takesInventory } from './inventory-model';
-import { PlantSection } from './PlantSection';
 import { projectParticles } from './particle-model';
 import { CheckField, EventSelect, ModelField, ProblemsAt, ShapePreview, TextField } from './parts';
+import { LazyPlantSection } from './plant-section-lazy';
 import { projectPortals } from './portal-model';
 import { TexturesSection } from './TexturesSection';
 import { FuelCompostFields, TriggersSection } from './triggers';
@@ -866,7 +867,7 @@ export function BlockStudio(props: StudioProps) {
     <section aria-label="Block Studio" data-testid="block-studio" className="flex flex-col gap-4">
       <ProblemsAt problems={problems} pointer="" />
       {typeSection}
-      <PlantSection
+      <LazyPlantSection
         project={project}
         element={element}
         problems={problems}

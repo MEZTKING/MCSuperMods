@@ -17429,3 +17429,16 @@ The preview engine lays the same block on 97.5 to 100 % of those floors. Over a 
 
 **Next**
 - B1079 adds the schema walk's lines (or reads the facts) and runs quasi-connectivity, sticking and attached parts from them; B1083 adds the sweep and the spike's numbers.
+## 2026-12-08 — executor — b1077 room in the first paint and the renderer
+
+**What**
+- Measured from an empty `app/out` at `cabe01dc` (before) and after, with `tools/check-size`'s first-paint set: first paint **5,698,145 to 5,667,097 bytes** (31,048 less, 100,071 under the stop line 5,767,168); renderer total **21,654,488 to 21,541,936 bytes** (112,552 less, about 258 KB under the 20.8 MB stop line).
+- The structures worker (`liveviews/structures/assembly/worker.ts`) handed the whole `@msm/terrain` namespace object to its hosts, so the bundler kept every export of the package: a second copy of the terrain worker's generation code (features, carvers, the fill). It now hands an object of the five functions it calls (`assembleSteps`, `pieceJigsaws`, `pieceOrigin`, `rotateVec`, `processTemplate`): that worker chunk went from 244,569 to 132,371 bytes; the terrain worker is unchanged.
+- The Block Studio's plant sections (`PlantSection.tsx`, about 32 kB) are a chunk of their own (`PlantSection-*.js`, 33,414 bytes), loaded by the new `studios/blocks-items/plant-section-lazy.tsx` only for the 15 plant types. Unlike `React.lazy` it renders at once when the module is already loaded, so only the first plant block opened shows the line "Loading the plant section…" for a moment. The three component test files that render plant blocks load it in `beforeAll`; a new `plant-section-lazy.test.tsx` checks the type list against `PlantSection` for every block type, that a non-plant loads nothing, and the loading line then the same section.
+
+**Decisions**
+- The targets' redstone facts (about 41.6 kB of first paint for both targets) stay where they are: they are read synchronously by `@msm/sim` (`local-source.ts`, `blocks/catalogue.ts`, `placement.ts`), by the structures plugin's command block clock and by the targets' plain clones (`targetFacts`) handed to plugins, so moving them out would need an async gate in files other briefs own or a change to `TargetFacts`' shape. The two moves above win more room with no fact moved and no change to any fact's value.
+- No change to `electron.vite.config.ts`: a worker tree-shaking rule for `@msm/terrain` was tried and did nothing (the namespace object was the cause).
+
+**Next**
+- The batch's first-paint ceiling is now 5,667,097 plus 8 KB (D18). The other large first-paint candidates measured: `ai/tool-executor.ts` (about 21.7 kB, only used once a helper run starts), the targets' `controls` (about 35 kB) and `designer` (about 28 kB) facts, the 26.4 change set's vanilla files list (about 63 kB) and addition counts (about 32 kB); the duplicated `@msm/sim` commands in the Try it chunk and the live views worker (about 100 kB) in the renderer total.
