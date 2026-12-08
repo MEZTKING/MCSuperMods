@@ -407,8 +407,7 @@ test('the Side cut with Carved caves on and off, on a design whose land kind of 
     'Carved caves are not drawn on this map: the Side cut and Try it draw them.',
   );
 
-  // The Side cut: carved, then Carved caves off and on again, read on the preview panel's map;
-  // the switch is one setting of the view, shared by both cuts. -------------------------------
+  // The Side cut: carved, then Carved caves off and on again, on the designer's own map. ------
   await designer.getByTestId('designer-mode-side_cut').click();
   const designerCut = designer.getByTestId('terrain-side-cut');
   await expect(designerCut).toBeVisible({ timeout: 30_000 });
@@ -423,22 +422,17 @@ test('the Side cut with Carved caves on and off, on a design whose land kind of 
   await expect(designerCut.getByTestId('terrain-carved-note')).toContainText(
     'Carved caves and ravines are about right here',
   );
-  const panel = window.getByRole('complementary', { name: 'Live preview' });
-  const cut = panel.getByTestId('terrain-side-cut');
-  await expect(cut).toBeVisible({ timeout: 30_000 });
+  // The designer draws the one map (ADR 0143 D21): no preview panel beside it.
+  await expect(window.getByRole('complementary', { name: 'Live preview' })).toHaveCount(0);
+  const cut = designerCut;
   const carved = cut.getByTestId('terrain-carved-caves');
   await expect(carved).toBeChecked();
-  await expect(cut).toHaveAttribute('data-carved', 'yes');
-  await expect(cut.getByTestId('terrain-carved-note')).toContainText(
-    'Carved caves and ravines are about right here',
-  );
   await cutDrawn(cut);
   const cutCanvas = cut.getByTestId('terrain-cut');
   await expect.poll(async () => (await canvasPrint(cutCanvas)).colours).toBeGreaterThan(1);
   const carvedPrint = (await canvasPrint(cutCanvas)).print;
   await carved.uncheck();
   await expect(cut).toHaveAttribute('data-carved', 'no');
-  await expect(designerCut).toHaveAttribute('data-carved', 'no');
   await expect(cut.getByTestId('terrain-carved-note')).toContainText(
     'Carved caves are switched off',
   );
@@ -448,7 +442,6 @@ test('the Side cut with Carved caves on and off, on a design whose land kind of 
     .not.toBe(carvedPrint);
   await carved.check();
   await expect(cut).toHaveAttribute('data-carved', 'yes');
-  await expect(designerCut).toHaveAttribute('data-carved', 'yes');
   await cutDrawn(cut);
   await expect
     .poll(async () => (await canvasPrint(cutCanvas)).print, { timeout: 30_000 })
@@ -524,7 +517,7 @@ test('a hand-made world type: Open in the World designer (nearest), the card and
   await expect(window.getByTestId('nearest-world-problem')).toHaveCount(0);
   const designer = window.getByTestId('world-designer');
   await expect(designer).toBeVisible({ timeout: 30_000 });
-  await expect(designer.getByTestId('designer-name')).toHaveValue('Coral Isles');
+  await expect(window.getByTestId('thing-name-text')).toHaveText('Coral Isles');
   await designerDrawn(window);
   await expect(window.getByTestId(`element-row-${OLD_SETTINGS_ID}`)).toHaveCount(0);
   await saveMod(window);

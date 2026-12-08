@@ -322,7 +322,8 @@ export function GuideDialog({ guide, page, anchor, onClose }: GuideDialogProps) 
           aria-describedby={undefined}
           data-testid="guide-dialog"
           onKeyDown={onKeyDown}
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(96vw,960px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-hidden rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size="large"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-hidden rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <div className="flex flex-wrap items-center gap-2">
             <Dialog.Title className="min-w-0 flex-1 text-base font-semibold break-words">

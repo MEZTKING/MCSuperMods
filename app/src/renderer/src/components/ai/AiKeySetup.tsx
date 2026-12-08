@@ -11,7 +11,7 @@ import type { AiModelId } from '@msm/ai';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { AiKeyStatus, AiPlatform } from '../../../../shared/platform';
 import { fieldClass } from '../NewElementDialog';
-import { Button, buttonClass } from '../ui/Button';
+import { Button, buttonClass, primaryButtonClass } from '../ui/Button';
 import {
   ANTHROPIC_KEYS_URL,
   introSentence,
@@ -30,7 +30,7 @@ export function keyStatusText(status: AiKeyStatus | null): string {
 /** What is sent and what never is, as two short lists. */
 export function AiWhatIsSent(props: { testId?: string }) {
   return (
-    <div className="flex flex-col gap-1 text-xs text-muted" data-testid={props.testId}>
+    <div className="flex flex-col gap-1 text-muted text-sm" data-testid={props.testId}>
       <p className="font-medium text-text">{SETUP_WORDS.whatIsSent}</p>
       <p>{SETUP_WORDS.sentHeading}</p>
       <ul className="m-0 list-disc pl-4">
@@ -190,7 +190,7 @@ export function AiKeySetup(props: AiKeySetupProps) {
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         <li className="flex flex-col items-start gap-1">
           <span className="font-medium">{SETUP_WORDS.stepGet}</span>
-          <span className="text-xs text-muted">{SETUP_WORDS.stepGetHint}</span>
+          <span className="text-muted text-sm">{SETUP_WORDS.stepGetHint}</span>
           <a
             href={ANTHROPIC_KEYS_URL}
             target="_blank"
@@ -226,15 +226,17 @@ export function AiKeySetup(props: AiKeySetupProps) {
             }}
           />
         </li>
-        <li className="flex items-center gap-1.5">
+        <li className="flex items-center gap-2">
           <span className="font-medium">{SETUP_WORDS.stepSave}</span>
-          <Button
+          <button
+            type="button"
+            className={primaryButtonClass}
             data-testid="ai-setup-save"
             disabled={!canSave}
             onClick={() => void saveAndCheck()}
           >
             {SETUP_WORDS.saveAndCheck}
-          </Button>
+          </button>
         </li>
       </ol>
       {!encryption && (

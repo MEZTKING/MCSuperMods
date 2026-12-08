@@ -24,7 +24,7 @@ import { MoreOptions } from '../../components/ui/MoreOptions';
 import { matchesLocally } from '../../search/local-match';
 import { stableKey } from '../../terrain/client';
 import type { StudioProps } from '../types';
-import { DesignerControlView, type EditApi } from './controls';
+import { DesignerControlView, type EditApi, WhereLines } from './controls';
 import DesignerMap, { type DesignerMapApi, type DesignerMapHooks } from './DesignerMap';
 import {
   CONTROLS,
@@ -178,10 +178,6 @@ export default function WorldDesigner(props: WorldDesignerProps) {
   const current = presetOf(draft);
   const found = useMemo(() => controlsMatching(query, land, draft), [query, land, draft]);
   const hidden = land === 'msm' ? [] : hiddenFor(land);
-  const name =
-    typeof draft === 'object' && draft !== null && !Array.isArray(draft)
-      ? draft.display_name
-      : undefined;
 
   if (target.worldgen.designer === undefined) {
     return (
@@ -200,82 +196,68 @@ export default function WorldDesigner(props: WorldDesignerProps) {
     api,
   };
   return (
-    <div className="flex min-w-0 flex-col gap-3" data-testid="world-designer">
-      <div className="flex flex-col gap-1">
-        <label className="text-sm" htmlFor="designer-name">
-          Name
-        </label>
-        <input
-          id="designer-name"
-          data-testid="designer-name"
-          className="rounded border border-border bg-surface px-2 py-1 text-sm"
-          value={typeof name === 'string' ? name : ''}
-          onChange={(event) => {
-            const next = { ...(draft as Record<string, Json>), display_name: event.target.value };
-            draftRef.current = next;
-            setDraft(next);
-            onChange('/display_name', event.target.value, { coalesce: DESIGNER_COALESCE });
-          }}
-        />
-      </div>
-
-      <section aria-label="Start from" className="flex flex-col gap-1">
-        <h3 className="font-medium text-sm">Start from</h3>
-        <div className="flex flex-wrap gap-1" data-testid="designer-presets">
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              data-testid={`designer-preset-${preset.id}`}
-              aria-pressed={current?.id === preset.id}
-              title={`${preset.line} (${(PRESET_WORDS[preset.id] ?? []).join(', ')})`}
-              className={`rounded border px-2 py-0.5 text-sm ${
-                current?.id === preset.id ? 'border-accent text-text' : 'border-border text-muted'
-              }`}
-              onClick={() => api.edit(applyPreset(draft, preset), 'release')}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section aria-label={BUTTON_WORDS.land_kind?.label} className="flex flex-col gap-1">
-        <h3 className="font-medium text-sm">{BUTTON_WORDS.land_kind?.label}</h3>
-        <div role="radiogroup" className="flex flex-wrap gap-1" data-testid="designer-land">
-          {LANDS.map((entry) => (
-            // biome-ignore lint/a11y/useSemanticElements: a row of buttons reads better than radios here.
-            <button
-              key={entry}
-              type="button"
-              role="radio"
-              aria-checked={entry === land}
-              data-testid={`designer-land-${entry}`}
-              className={`rounded border px-2 py-0.5 text-sm ${
-                entry === land ? 'border-accent text-text' : 'border-border text-muted'
-              }`}
-              onClick={() => {
-                if (entry === land) return;
-                const start = presetById(PRESET_OF_LAND[entry])?.data ?? {};
-                api.edit(withLand(draft, entry, start), 'release');
-              }}
-            >
-              {LAND_LABELS[entry]}
-            </button>
-          ))}
-        </div>
-        <p className="text-muted text-xs" data-testid="designer-land-line">
-          {LAND_WORDS[land]}
-        </p>
-        {hidden.length > 0 && land !== 'msm' ? (
-          <p className="text-muted text-xs" data-testid="designer-hidden">
-            {`${HIDDEN_WHY[land]} Hidden here: ${hidden.join(', ')}.`}
-          </p>
-        ) : null}
-      </section>
-
-      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
+    // The controls beside the map once the editor is wide enough for both (ADR 0143 D19: the
+    // controls at least 360 px), else the map under them.
+    <div className="@container min-w-0" data-testid="world-designer">
+      <div className="grid min-w-0 items-start gap-4 @5xl:grid-cols-[minmax(360px,440px)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3" data-testid="designer-controls">
+          <section aria-label="Start from" className="flex flex-col gap-1">
+            <h3 className="font-medium text-sm">Start from</h3>
+            <div className="flex flex-wrap gap-1" data-testid="designer-presets">
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`designer-preset-${preset.id}`}
+                  aria-pressed={current?.id === preset.id}
+                  title={`${preset.line} (${(PRESET_WORDS[preset.id] ?? []).join(', ')})`}
+                  className={`min-h-[28px] rounded-control border px-2 text-sm ${
+                    current?.id === preset.id
+                      ? 'border-accent text-text'
+                      : 'border-border text-muted'
+                  }`}
+                  onClick={() => api.edit(applyPreset(draft, preset), 'release')}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section aria-label={BUTTON_WORDS.land_kind?.label} className="flex flex-col gap-1">
+            <h3 className="font-medium text-sm">{BUTTON_WORDS.land_kind?.label}</h3>
+            <div role="radiogroup" className="flex flex-wrap gap-1" data-testid="designer-land">
+              {LANDS.map((entry) => (
+                // biome-ignore lint/a11y/useSemanticElements: a row of buttons reads better than radios here.
+                <button
+                  key={entry}
+                  type="button"
+                  role="radio"
+                  aria-checked={entry === land}
+                  data-testid={`designer-land-${entry}`}
+                  className={`min-h-[28px] rounded-control border px-2 text-sm ${
+                    entry === land ? 'border-accent text-text' : 'border-border text-muted'
+                  }`}
+                  onClick={() => {
+                    if (entry === land) return;
+                    const start = presetById(PRESET_OF_LAND[entry])?.data ?? {};
+                    api.edit(withLand(draft, entry, start), 'release');
+                  }}
+                >
+                  {LAND_LABELS[entry]}
+                </button>
+              ))}
+            </div>
+            <p className="text-muted text-sm" data-testid="designer-land-line">
+              {LAND_WORDS[land]}
+            </p>
+            {hidden.length > 0 && land !== 'msm' ? (
+              <p className="text-muted text-sm" data-testid="designer-hidden">
+                {`${HIDDEN_WHY[land]} Hidden here: ${hidden.join(', ')}.`}
+              </p>
+            ) : null}
+          </section>
+
           <div className="flex flex-col gap-1">
             <label className="text-sm" htmlFor="designer-find">
               {BUTTON_WORDS.find_control?.label}
@@ -299,9 +281,14 @@ export default function WorldDesigner(props: WorldDesignerProps) {
               {found.length === 0 ? (
                 <p className="text-muted text-sm">No control on this kind of land matches.</p>
               ) : (
-                found.map((control) => (
-                  <DesignerControlView key={control.id} control={control} {...controlProps} />
-                ))
+                <>
+                  {found.map((control) => (
+                    <DesignerControlView key={control.id} control={control} {...controlProps} />
+                  ))}
+                  <MoreOptions storageKey="world-designer-found">
+                    <WhereLines controls={found} designId={element.id} />
+                  </MoreOptions>
+                </>
               )}
             </section>
           ) : (
@@ -331,7 +318,7 @@ export default function WorldDesigner(props: WorldDesignerProps) {
                   data-testid={`designer-group-${group.id}`}
                 >
                   <h3 className="font-medium text-sm">{group.title}</h3>
-                  <p className="text-muted text-xs">{group.why}</p>
+                  <p className="text-muted text-sm">{group.why}</p>
                   {!offered ? (
                     <p className="text-sm" data-testid={`designer-${group.id}-none`}>
                       {NO_DIMENSION_LINE[group.dimension]}
@@ -340,7 +327,7 @@ export default function WorldDesigner(props: WorldDesignerProps) {
                     dimensionLines(group, draft).map(([key, line]) => (
                       <p
                         key={key}
-                        className="text-muted text-xs"
+                        className="text-muted text-sm"
                         data-testid={`designer-${group.id}-${key}-line`}
                       >
                         {line}
@@ -350,11 +337,12 @@ export default function WorldDesigner(props: WorldDesignerProps) {
                   {plain.map((control) => (
                     <DesignerControlView key={control.id} control={control} {...controlProps} />
                   ))}
-                  {more.length > 0 ? (
+                  {plain.length > 0 || more.length > 0 ? (
                     <MoreOptions storageKey={`world-designer-${group.id}`}>
                       {more.map((control) => (
                         <DesignerControlView key={control.id} control={control} {...controlProps} />
                       ))}
+                      <WhereLines controls={[...plain, ...more]} designId={element.id} />
                     </MoreOptions>
                   ) : null}
                 </section>
@@ -363,17 +351,20 @@ export default function WorldDesigner(props: WorldDesignerProps) {
           )}
           <HandOff project={project} element={element} target={target} onChange={onChange} />
         </div>
-        <DesignerMap
-          project={project}
-          element={element}
-          kind={props.kind}
-          target={target}
-          held={held}
-          apiRef={mapRef}
-          dimension={dimension}
-          onDimension={setDimension}
-          {...(props.mapHooks === undefined ? {} : { hooks: props.mapHooks })}
-        />
+        {/* The one live map (ADR 0143 D21), held in view beside the controls. */}
+        <div className="min-w-0 @5xl:sticky @5xl:top-0 @5xl:max-w-[calc(100vh-24rem)]">
+          <DesignerMap
+            project={project}
+            element={element}
+            kind={props.kind}
+            target={target}
+            held={held}
+            apiRef={mapRef}
+            dimension={dimension}
+            onDimension={setDimension}
+            {...(props.mapHooks === undefined ? {} : { hooks: props.mapHooks })}
+          />
+        </div>
       </div>
     </div>
   );

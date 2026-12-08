@@ -88,7 +88,7 @@ import { CommandPalette, type PaletteCommand } from './components/CommandPalette
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { CreatorDialog, type CreatorEditRequest } from './components/creator/CreatorDialog';
 import { type CreatorStart, creatorFlows } from './components/creator/creator-model';
-import { EditorArea, type UsedByEntry } from './components/EditorArea';
+import { drawsOwnPreview, EditorArea, type UsedByEntry } from './components/EditorArea';
 import { ElementSidebar, GROUP_LABELS, TECHNICAL_GROUPS } from './components/ElementSidebar';
 import { ExamplesDialog, mergedPhrase } from './components/ExamplesDialog';
 import {
@@ -5186,7 +5186,10 @@ export function App({
                       project={project}
                       problems={snapshot.problems}
                       exportProblems={exportProblems}
-                      hidePreview={centreView === undefined && dockPreview !== preview}
+                      hidePreview={
+                        centreView === undefined &&
+                        (dockPreview !== preview || drawsOwnPreview(selected?.kind))
+                      }
                       tab={rightDock}
                       onTabChange={setRightDock}
                       preview={dockPreview}

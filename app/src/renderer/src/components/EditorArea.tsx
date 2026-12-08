@@ -75,6 +75,14 @@ const quietButtonClass =
   'inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-2 text-sm text-muted hover:bg-bg hover:text-text';
 
 /**
+ * Whether a kind's Studio draws its own live view, so neither the editor nor the dock offers a
+ * second one (ADR 0143 D21): the World designer's map.
+ */
+export function drawsOwnPreview(kind: string | undefined): boolean {
+  return kind === 'msm:world_design';
+}
+
+/**
  * The form beside the preview (ADR 0143 D19): the form up to 880 px, the preview the rest (at
  * least 240 px); a preview with nothing to show (`data-preview-empty`, D22) keeps 320 px and the
  * pair is centred.
@@ -102,7 +110,7 @@ export function EditorArea({
   onTabChange,
   onAskAi,
   onEditInCreator,
-  preview,
+  preview: previewOffered,
   previewShown = true,
   onTogglePreview,
   home,
@@ -129,6 +137,8 @@ export function EditorArea({
     );
   }
 
+  // A Studio that draws its own live view has no preview pane beside it (ADR 0143 D21).
+  const preview = drawsOwnPreview(element.kind) ? undefined : previewOffered;
   // A note says its ids in words, and leaves out sentences of code (ADR 0083 D3, ADR 0130 D2).
   const notes =
     element.meta.notes === undefined ? undefined : (plainNotes(element.meta.notes) ?? undefined);

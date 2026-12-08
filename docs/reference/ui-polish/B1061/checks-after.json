@@ -1,0 +1,2514 @@
+{
+  "ai-panel": {
+    "1366x768-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 44,
+        "14": 16,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "ai-panel-1366x768-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [408, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [443, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 97,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1366x768-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 44,
+        "14": 16,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "ai-panel-1366x768-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 3,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [408, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [443, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 97,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 46,
+        "13": 52,
+        "14": 25,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "ai-panel-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 124,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 46,
+        "13": 52,
+        "14": 25,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "ai-panel-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 124,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 60,
+        "14": 31,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "ai-panel-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-weathering-on"
+          },
+          {
+            "box": [80.5, 23.5],
+            "text": "(any)pickaxeaxeshovelhoe",
+            "where": "block-tool"
+          },
+          {
+            "box": [87.5, 23.5],
+            "text": "(none)woodstonecopperirondiamondgoldnetherite",
+            "where": "block-min-tier"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-requires-tool"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 160,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 68,
+        "13": 60,
+        "14": 31,
+        "18": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "\"msm_examples:block/curio_block\"",
+            "text": "Texture \"msm_examples:block/curio_block\" has transparent pix",
+            "where": "block-appearance li"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "ai-panel-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 8,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [817, 23.5],
+            "text": "Simple blockLog or pillar (turns to the clicked face)Faces t",
+            "where": "block-type-picker"
+          },
+          {
+            "box": [852, 16],
+            "text": "Pick from pictures",
+            "where": "block-type-pictures summary"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-waterlogged"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-weathering-on"
+          },
+          {
+            "box": [80.5, 23.5],
+            "text": "(any)pickaxeaxeshovelhoe",
+            "where": "block-tool"
+          },
+          {
+            "box": [87.5, 23.5],
+            "text": "(none)woodstonecopperirondiamondgoldnetherite",
+            "where": "block-min-tier"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "block-requires-tool"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 160,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  },
+  "modpacks": {
+    "1366x768-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 8,
+        "14": 2,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "modpacks-1366x768-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 13,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1366x768-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 8,
+        "14": 2,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "modpacks-1366x768-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 13,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 8,
+        "14": 2,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "modpacks-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 13,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 8,
+        "14": 2,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "modpacks-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 13,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 8,
+        "14": 2,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "modpacks-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 13,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 8,
+        "14": 2,
+        "16": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "modpacks-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 13,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 4,
+      "truncated": false
+    }
+  },
+  "paper-dialog": {
+    "1366x768-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "paper-dialog-1366x768-dark.png",
+      "scope": "paper-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 14,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1366x768-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "paper-dialog-1366x768-light.png",
+      "scope": "paper-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 14,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "paper-dialog-1920x1080-dark.png",
+      "scope": "paper-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 14,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "paper-dialog-1920x1080-light.png",
+      "scope": "paper-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 14,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "paper-dialog-2560x1440-dark.png",
+      "scope": "paper-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 14,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "paper-dialog-2560x1440-light.png",
+      "scope": "paper-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 14,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 2,
+      "truncated": false
+    }
+  },
+  "play-friends": {
+    "1366x768-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "play-friends-1366x768-dark.png",
+      "scope": "server-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 3,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1366x768-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "play-friends-1366x768-light.png",
+      "scope": "server-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 3,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "play-friends-1920x1080-dark.png",
+      "scope": "server-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 3,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "play-friends-1920x1080-light.png",
+      "scope": "server-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 3,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "play-friends-2560x1440-dark.png",
+      "scope": "server-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 3,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "play-friends-2560x1440-light.png",
+      "scope": "server-dialog",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 3,
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 1,
+      "truncated": false
+    }
+  },
+  "tryit-scene": {
+    "1366x768-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 40,
+        "13": 28,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1366x768-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [207, 231],
+            "note": "content 231 px in 207 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 84,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1366x768-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 40,
+        "13": 28,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1366x768-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [207, 231],
+            "note": "content 231 px in 207 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 84,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1920x1080-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 50,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 95,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 50,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 95,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 105,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 60,
+        "13": 29,
+        "14": 15,
+        "16": 1
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "note": "msm_examples:msm_games",
+            "text": "Modified storage msm_examples:msm_games",
+            "where": "tryit-log-line span"
+          }
+        ]
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 1,
+        "examples": [
+          {
+            "colours": "#ffffff over a picture",
+            "ratio": 1,
+            "size": 16,
+            "text": "+",
+            "where": "tryit-canvas span"
+          }
+        ]
+      },
+      "pageOverflowX": 0,
+      "picture": "tryit-scene-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [222, 231],
+            "note": "content 231 px in 222 px",
+            "text": "Your game",
+            "where": "tryit-games"
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 7,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [197, 19],
+            "text": "Try it\u2019s own (anything breaks)SurvivalCreativeAdventureSpect",
+            "where": "tryit-games-mode"
+          },
+          {
+            "box": [77, 19],
+            "text": "No teamBlueRed",
+            "where": "tryit-games-team"
+          },
+          {
+            "box": [74, 20],
+            "text": "0.25\u00d70.5\u00d7Normal2\u00d74\u00d78\u00d7",
+            "where": "tryit-clock-speed"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-smaller"
+          },
+          {
+            "box": [13, 13],
+            "text": "",
+            "where": "tryit-always"
+          },
+          {
+            "box": [208, 18],
+            "text": "Keys",
+            "where": "tryit-keys summary"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 105,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    }
+  },
+  "world-designer": {
+    "1366x768-dark": {
+      "columns": {
+        "controls": 705,
+        "map": 705,
+        "preview": null
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 16,
+        "13": 41,
+        "14": 5,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "world-designer-1366x768-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 63,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1366x768-light": {
+      "columns": {
+        "controls": 705,
+        "map": 705,
+        "preview": null
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 16,
+        "13": 41,
+        "14": 5,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "world-designer-1366x768-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 63,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1366, 768]
+    },
+    "1920x1080-dark": {
+      "columns": {
+        "controls": 440,
+        "map": 744,
+        "preview": null
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 25,
+        "13": 61,
+        "14": 5,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "world-designer-1920x1080-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [137, 20],
+            "text": "Choose a world\u2026",
+            "where": "terrain-world-seed"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 92,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "1920x1080-light": {
+      "columns": {
+        "controls": 440,
+        "map": 744,
+        "preview": null
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 25,
+        "13": 61,
+        "14": 5,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "world-designer-1920x1080-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [137, 20],
+            "text": "Choose a world\u2026",
+            "where": "terrain-world-seed"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 92,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [1920, 1080]
+    },
+    "2560x1440-dark": {
+      "columns": {
+        "controls": 440,
+        "map": 1104,
+        "preview": null
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 33,
+        "13": 71,
+        "14": 5,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "world-designer-2560x1440-dark.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [137, 20],
+            "text": "Choose a world\u2026",
+            "where": "terrain-world-seed"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 110,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "2560x1440-light": {
+      "columns": {
+        "controls": 440,
+        "map": 1104,
+        "preview": null
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 33,
+        "13": 71,
+        "14": 5,
+        "18": 1
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "picture": "world-designer-2560x1440-light.png",
+      "scope": "page",
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "box": [168, 21.5],
+            "text": "Prism Launcher not found",
+            "where": "play-chip"
+          },
+          {
+            "box": [137, 20],
+            "text": "Choose a world\u2026",
+            "where": "terrain-world-seed"
+          }
+        ]
+      },
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "textElements": 110,
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "size": 12,
+            "text": "Prism Launcher not found",
+            "where": "play-chip span"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "viewport": [2560, 1440]
+    },
+    "focus": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 97,
+      "truncated": false
+    }
+  }
+}

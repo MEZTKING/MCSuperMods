@@ -751,7 +751,7 @@ export default function ServerPanel(props: ServerPanelProps) {
               />
               <span className="flex flex-col">
                 <label htmlFor={`${choiceId}-${value}`}>{PAPER_SERVER_WORDS[value]}</label>
-                <span id={`${choiceId}-${value}-hint`} className="text-xs text-muted">
+                <span id={`${choiceId}-${value}-hint`} className="text-muted text-sm">
                   {value === 'paper' ? PAPER_SERVER_WORDS.paperHint : PAPER_SERVER_WORDS.fabricHint}
                 </span>
               </span>
@@ -818,7 +818,7 @@ export default function ServerPanel(props: ServerPanelProps) {
             />
             <span className="flex flex-col">
               <label htmlFor={tickId}>{SERVER_WORDS.eulaTick}</label>
-              <span id={`${tickId}-hint`} className="text-xs text-muted">
+              <span id={`${tickId}-hint`} className="text-muted text-sm">
                 {SERVER_WORDS.eulaHint}
               </span>
             </span>

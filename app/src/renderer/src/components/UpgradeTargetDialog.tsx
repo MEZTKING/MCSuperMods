@@ -301,7 +301,8 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
         <DialogContent
           aria-describedby={undefined}
           data-testid="upgrade-target-dialog"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(94vw,760px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-md border border-border bg-panel text-text shadow-lg"
+          size="medium"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col rounded-md border border-border bg-panel text-text shadow-lg"
         >
           <form
             className="flex min-h-0 flex-col"

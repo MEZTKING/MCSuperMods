@@ -532,7 +532,7 @@ describe('The Nether and The End on the screen (B1035)', () => {
       'nether_biomes',
     ]) {
       expect(screen.getByTestId(`designer-where-${id}`).textContent, id).toBe(
-        `Where it goes: ${whereItGoes(controlById(id), 'demo:my_world')}`,
+        whereItGoes(controlById(id), 'demo:my_world'),
       );
     }
     expect(screen.getByTestId('designer-nether-kind-line').textContent).toContain(

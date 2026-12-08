@@ -203,7 +203,12 @@ test('Home > Make a world > Design my own world: drag, Walk in it, See the files
     `[world-designer-path] Home to the designer: ${clicks} clicks, designer shown ${openedMs} ms, map settled ${settledMs} ms after the first click (set-up banner: ${await state.getAttribute('data-banner')})`,
   );
   expect(clicks).toBe(2);
-  await expect(designer.getByTestId('designer-name')).toHaveValue('My World');
+  await expect(window.getByTestId('thing-name-text')).toHaveText('My World');
+  // One map, the designer's own; one Name, the shared section's (ADR 0143 D21).
+  await expect(window.getByTestId('designer-map')).toHaveCount(1);
+  await expect(window.getByTestId('editor-preview')).toHaveCount(0);
+  await expect(window.getByTestId('dock-tab-preview')).toHaveCount(0);
+  await expect(window.getByTestId('designer-name')).toHaveCount(0);
   await expect(designer.getByTestId('designer-preset-blank')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -333,7 +338,7 @@ test('Home > Make a world > Design my own world: drag, Walk in it, See the files
   await palette.getByTestId('command-openWorldDesigner').click();
   await expect(palette).toBeHidden();
   await expect(designer).toBeVisible({ timeout: 30_000 });
-  await expect(designer.getByTestId('designer-name')).toHaveValue('My World 2');
+  await expect(window.getByTestId('thing-name-text')).toHaveText('My World 2');
   await designerSettled(window);
   await saveMod(window);
   expect(savedElement(projectDir, 'world_design', SECOND_DESIGN_ID)).toBeDefined();
@@ -376,7 +381,7 @@ test('a world an older Make a world flow made: Open in the World designer, then 
   await expect(window.getByTestId('flow-world-problem')).toHaveCount(0);
   const designer = window.getByTestId('world-designer');
   await expect(designer).toBeVisible({ timeout: 30_000 });
-  await expect(designer.getByTestId('designer-name')).toHaveValue('Coral Isles');
+  await expect(window.getByTestId('thing-name-text')).toHaveText('Coral Isles');
   await expect(designer.getByTestId('designer-land-msm')).toHaveAttribute('aria-checked', 'true');
   await designerDrawn(window);
   await expect(window.getByTestId(`element-row-${OLD_SETTINGS_ID}`)).toHaveCount(0);

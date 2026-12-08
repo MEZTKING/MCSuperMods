@@ -201,7 +201,8 @@ export function HandOff({ project, element, target }: HandOffProps) {
             <p className="text-muted text-xs">Lowering the design…</p>
           ) : null
         ) : (
-          <div className="flex flex-col gap-2" data-testid="hand-off-files">
+          // The files the user asked to see: their ids are what is shown (ADR 0143 D16).
+          <div className="flex flex-col gap-2" data-testid="hand-off-files" data-ids-ok>
             <p className="text-muted text-xs">
               {entries.length} files, read only. Open one to see it as the game reads it.
             </p>
@@ -215,7 +216,7 @@ export function HandOff({ project, element, target }: HandOffProps) {
                     <li key={entry.file.path}>
                       <button
                         type="button"
-                        className="text-left text-xs underline-offset-2 hover:underline"
+                        className="min-h-[24px] cursor-pointer text-left text-sm underline-offset-2 hover:underline"
                         data-testid="hand-off-file"
                         data-file={entry.file.path}
                         onClick={() => setShown(entry)}

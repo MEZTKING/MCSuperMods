@@ -19,7 +19,7 @@ import { Dialog } from 'radix-ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { PaperPluginPreview } from '../session/project-session';
 import { PAPER_WORDS, type PaperCard, paperCard } from './export-paper-model';
-import { Button } from './ui/Button';
+import { Button, primaryButtonClass } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 
 /** How long the card waits after an edit before it checks again, in milliseconds. */
@@ -159,7 +159,8 @@ export default function ExportPaperDialog(props: ExportPaperDialogProps) {
         <DialogContent
           aria-describedby={undefined}
           data-testid="paper-dialog"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(94vw,560px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size="medium"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <Dialog.Title className="font-semibold text-base">{PAPER_WORDS.title}</Dialog.Title>
           <p className="text-sm" data-testid="paper-dialog-intro">
@@ -184,11 +185,16 @@ export default function ExportPaperDialog(props: ExportPaperDialogProps) {
             )}
             {state.kind === 'ready' && <PaperCardView card={state.card} />}
           </section>
-          <div className="mt-1 flex gap-1.5">
+          <div className="mt-1 flex gap-2">
             {canExport && (
-              <Button data-testid="paper-dialog-export" onClick={props.onExport}>
+              <button
+                type="button"
+                className={primaryButtonClass}
+                data-testid="paper-dialog-export"
+                onClick={props.onExport}
+              >
                 {PAPER_WORDS.export}
-              </Button>
+              </button>
             )}
             <Dialog.Close asChild>
               <Button data-testid="paper-dialog-close">{canExport ? 'Cancel' : 'Close'}</Button>

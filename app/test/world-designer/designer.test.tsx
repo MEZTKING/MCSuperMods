@@ -283,6 +283,27 @@ describe('World designer screen (B926)', () => {
     expect((worlds.at(-1) as { spec: { seed: string } }).spec.seed).toBe('123');
   });
 
+  it('asks no Name of its own and keeps Where it goes under More options (ADR 0143 D16, D21)', async () => {
+    window.msmMoreOptionsOpen = false;
+    try {
+      const { local } = setUp(presetById('islands')?.data as Json);
+      await settle(local);
+      expect(screen.queryByTestId('designer-name')).toBeNull();
+      expect(screen.getAllByTestId('designer-map')).toHaveLength(1);
+      expect(screen.queryByTestId('designer-where-how_much_land')).toBeNull();
+      expect(screen.queryByText(/density_function\//)).toBeNull();
+      fireEvent.click(screen.getByTestId('more-options-world-designer-land_and_sea'));
+      expect(screen.getByTestId('designer-where-how_much_land').textContent).toContain(
+        'density_function/my_world/',
+      );
+      expect(screen.getByTestId('designer-controls').parentElement?.className).toContain(
+        '@5xl:grid-cols-[minmax(360px,440px)_minmax(0,1fr)]',
+      );
+    } finally {
+      window.msmMoreOptionsOpen = true;
+    }
+  });
+
   it('says so on a version without the World designer', () => {
     setUp(presetById('blank')?.data as Json, { designer: false });
     expect(screen.getByTestId('designer-no-facts').textContent).toContain('no World designer');

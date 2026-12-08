@@ -70,7 +70,8 @@ export function WhatsNewDialog({
         <DialogContent
           aria-describedby={undefined}
           data-testid="whats-new-dialog"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(94vw,640px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-x-hidden rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size="medium"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-x-hidden rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <Dialog.Title className="text-base font-semibold">
             What's new in MCSuperMods {shown}

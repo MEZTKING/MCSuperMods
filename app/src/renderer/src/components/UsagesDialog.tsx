@@ -42,7 +42,8 @@ export function UsagesDialog({ id, usages, onNavigate, onClose }: UsagesDialogPr
         <DialogContent
           aria-describedby={undefined}
           data-testid="usages-dialog"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[80vh] w-[min(94vw,560px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size="medium"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-2 overflow-auto rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <Dialog.Title className="text-base font-semibold">{USAGES_TITLE}</Dialog.Title>
           <p className="text-sm" data-testid="usages-intro">

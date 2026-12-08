@@ -1,0 +1,1628 @@
+{
+  "ai-panel": {
+    "1920x1080-dark": {
+      "picture": "ai-panel-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 100,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 47,
+        "13": 25,
+        "14": 22,
+        "16": 5,
+        "18": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "ai-panel-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 100,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 47,
+        "13": 25,
+        "14": 22,
+        "16": 5,
+        "18": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "ai-panel-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 135,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 59,
+        "13": 29,
+        "14": 30,
+        "16": 16,
+        "18": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "ai-panel-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 135,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 59,
+        "13": 29,
+        "14": 30,
+        "16": 16,
+        "18": 1
+      }
+    }
+  },
+  "modpacks": {
+    "1920x1080-dark": {
+      "picture": "modpacks-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 13,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 10,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "modpacks-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 13,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 10,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "modpacks-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 13,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 10,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "modpacks-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 13,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 10,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 4,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "paper-dialog": {
+    "1920x1080-dark": {
+      "picture": "paper-dialog-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "paper-dialog",
+      "textElements": 14,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "paper-dialog-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "paper-dialog",
+      "textElements": 14,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "paper-dialog-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "paper-dialog",
+      "textElements": 14,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "paper-dialog-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "paper-dialog",
+      "textElements": 14,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 1,
+        "13": 12,
+        "14": 1
+      }
+    },
+    "focus": {
+      "stops": 2,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "play-friends": {
+    "1920x1080-dark": {
+      "picture": "play-friends-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "server-dialog",
+      "textElements": 3,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "play-friends-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "server-dialog",
+      "textElements": 3,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "play-friends-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "server-dialog",
+      "textElements": 3,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "play-friends-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "server-dialog",
+      "textElements": 3,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 2,
+        "14": 1
+      }
+    },
+    "focus": {
+      "stops": 1,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "world-designer": {
+    "1920x1080-dark": {
+      "picture": "world-designer-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 119,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 32,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "designer-preset-blank",
+            "text": "Blank",
+            "box": [49.8, 23.5]
+          },
+          {
+            "where": "designer-preset-islands",
+            "text": "Islands",
+            "box": [59.3, 23.5]
+          },
+          {
+            "where": "designer-preset-mountains",
+            "text": "Tall mountains",
+            "box": [104.6, 23.5]
+          },
+          {
+            "where": "designer-preset-one_biome",
+            "text": "One biome everywhere",
+            "box": [158.9, 23.5]
+          },
+          {
+            "where": "designer-preset-caves_only",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-preset-empty_sky",
+            "text": "Empty sky",
+            "box": [79.9, 23.5]
+          },
+          {
+            "where": "designer-preset-like_minecraft",
+            "text": "Like Minecraft",
+            "box": [103, 23.5]
+          },
+          {
+            "where": "designer-land-msm",
+            "text": "MCSuperMods land",
+            "box": [138, 23.5]
+          },
+          {
+            "where": "designer-land-minecraft",
+            "text": "Minecraft's land, reshaped",
+            "box": [179.9, 23.5]
+          },
+          {
+            "where": "designer-land-caves",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-land-empty",
+            "text": "Empty",
+            "box": [55, 23.5]
+          },
+          {
+            "where": "designer-continents_on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "designer-continent_size-0",
+            "text": "Small",
+            "box": [46.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-1",
+            "text": "Medium",
+            "box": [61.7, 21.5]
+          },
+          {
+            "where": "designer-continent_size-2",
+            "text": "Large",
+            "box": [48.2, 21.5]
+          },
+          {
+            "where": "designer-continent_size-3",
+            "text": "Very large",
+            "box": [73.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-4",
+            "text": "Huge",
+            "box": [46.4, 21.5]
+          },
+          {
+            "where": "designer-dimension-overworld",
+            "text": "Overworld",
+            "box": [80.9, 23.5]
+          },
+          {
+            "where": "designer-dimension-nether",
+            "text": "The Nether",
+            "box": [85.8, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "designer-where-continents_on",
+            "text": "Where it goes: density_function/my_world/continents: the lan",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-how_much_land",
+            "text": "Where it goes: density_function/my_world/land: the land nois",
+            "note": "density_function/my_world/land:"
+          },
+          {
+            "where": "designer-where-continent_size",
+            "text": "Where it goes: noise/my_world/noise/land: base_octave (each ",
+            "note": "noise/my_world/noise/land:"
+          },
+          {
+            "where": "designer-where-coastline",
+            "text": "Where it goes: density_function/my_world/continents: the wei",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-sea_level",
+            "text": "Where it goes: noise_settings/my_world/terrain: sea_level (t",
+            "note": "noise_settings/my_world/terrain:"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 44,
+        "13": 69,
+        "14": 5,
+        "18": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "world-designer-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 119,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 32,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "designer-preset-blank",
+            "text": "Blank",
+            "box": [49.8, 23.5]
+          },
+          {
+            "where": "designer-preset-islands",
+            "text": "Islands",
+            "box": [59.3, 23.5]
+          },
+          {
+            "where": "designer-preset-mountains",
+            "text": "Tall mountains",
+            "box": [104.6, 23.5]
+          },
+          {
+            "where": "designer-preset-one_biome",
+            "text": "One biome everywhere",
+            "box": [158.9, 23.5]
+          },
+          {
+            "where": "designer-preset-caves_only",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-preset-empty_sky",
+            "text": "Empty sky",
+            "box": [79.9, 23.5]
+          },
+          {
+            "where": "designer-preset-like_minecraft",
+            "text": "Like Minecraft",
+            "box": [103, 23.5]
+          },
+          {
+            "where": "designer-land-msm",
+            "text": "MCSuperMods land",
+            "box": [138, 23.5]
+          },
+          {
+            "where": "designer-land-minecraft",
+            "text": "Minecraft's land, reshaped",
+            "box": [179.9, 23.5]
+          },
+          {
+            "where": "designer-land-caves",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-land-empty",
+            "text": "Empty",
+            "box": [55, 23.5]
+          },
+          {
+            "where": "designer-continents_on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "designer-continent_size-0",
+            "text": "Small",
+            "box": [46.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-1",
+            "text": "Medium",
+            "box": [61.7, 21.5]
+          },
+          {
+            "where": "designer-continent_size-2",
+            "text": "Large",
+            "box": [48.2, 21.5]
+          },
+          {
+            "where": "designer-continent_size-3",
+            "text": "Very large",
+            "box": [73.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-4",
+            "text": "Huge",
+            "box": [46.4, 21.5]
+          },
+          {
+            "where": "designer-dimension-overworld",
+            "text": "Overworld",
+            "box": [80.9, 23.5]
+          },
+          {
+            "where": "designer-dimension-nether",
+            "text": "The Nether",
+            "box": [85.8, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 5,
+        "examples": [
+          {
+            "where": "designer-where-continents_on",
+            "text": "Where it goes: density_function/my_world/continents: the lan",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-how_much_land",
+            "text": "Where it goes: density_function/my_world/land: the land nois",
+            "note": "density_function/my_world/land:"
+          },
+          {
+            "where": "designer-where-continent_size",
+            "text": "Where it goes: noise/my_world/noise/land: base_octave (each ",
+            "note": "noise/my_world/noise/land:"
+          },
+          {
+            "where": "designer-where-coastline",
+            "text": "Where it goes: density_function/my_world/continents: the wei",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-sea_level",
+            "text": "Where it goes: noise_settings/my_world/terrain: sea_level (t",
+            "note": "noise_settings/my_world/terrain:"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 44,
+        "13": 69,
+        "14": 5,
+        "18": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "world-designer-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 142,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 34,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "designer-preset-blank",
+            "text": "Blank",
+            "box": [49.8, 23.5]
+          },
+          {
+            "where": "designer-preset-islands",
+            "text": "Islands",
+            "box": [59.3, 23.5]
+          },
+          {
+            "where": "designer-preset-mountains",
+            "text": "Tall mountains",
+            "box": [104.6, 23.5]
+          },
+          {
+            "where": "designer-preset-one_biome",
+            "text": "One biome everywhere",
+            "box": [158.9, 23.5]
+          },
+          {
+            "where": "designer-preset-caves_only",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-preset-empty_sky",
+            "text": "Empty sky",
+            "box": [79.9, 23.5]
+          },
+          {
+            "where": "designer-preset-like_minecraft",
+            "text": "Like Minecraft",
+            "box": [103, 23.5]
+          },
+          {
+            "where": "designer-land-msm",
+            "text": "MCSuperMods land",
+            "box": [138, 23.5]
+          },
+          {
+            "where": "designer-land-minecraft",
+            "text": "Minecraft's land, reshaped",
+            "box": [179.9, 23.5]
+          },
+          {
+            "where": "designer-land-caves",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-land-empty",
+            "text": "Empty",
+            "box": [55, 23.5]
+          },
+          {
+            "where": "designer-continents_on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "designer-continent_size-0",
+            "text": "Small",
+            "box": [46.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-1",
+            "text": "Medium",
+            "box": [61.7, 21.5]
+          },
+          {
+            "where": "designer-continent_size-2",
+            "text": "Large",
+            "box": [48.2, 21.5]
+          },
+          {
+            "where": "designer-continent_size-3",
+            "text": "Very large",
+            "box": [73.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-4",
+            "text": "Huge",
+            "box": [46.4, 21.5]
+          },
+          {
+            "where": "designer-mountain_top-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "designer-dimension-overworld",
+            "text": "Overworld",
+            "box": [80.9, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 7,
+        "examples": [
+          {
+            "where": "designer-where-continents_on",
+            "text": "Where it goes: density_function/my_world/continents: the lan",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-how_much_land",
+            "text": "Where it goes: density_function/my_world/land: the land nois",
+            "note": "density_function/my_world/land:"
+          },
+          {
+            "where": "designer-where-continent_size",
+            "text": "Where it goes: noise/my_world/noise/land: base_octave (each ",
+            "note": "noise/my_world/noise/land:"
+          },
+          {
+            "where": "designer-where-coastline",
+            "text": "Where it goes: density_function/my_world/continents: the wei",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-sea_level",
+            "text": "Where it goes: noise_settings/my_world/terrain: sea_level (t",
+            "note": "noise_settings/my_world/terrain:"
+          },
+          {
+            "where": "designer-where-mountain_top",
+            "text": "Where it goes: density_function/my_world/land: the peaks ter",
+            "note": "density_function/my_world/land:"
+          },
+          {
+            "where": "designer-where-jagged",
+            "text": "Where it goes: density_function/my_world/land: the weight of",
+            "note": "density_function/my_world/land:"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 61,
+        "13": 75,
+        "14": 5,
+        "18": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "world-designer-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 142,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 34,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "designer-preset-blank",
+            "text": "Blank",
+            "box": [49.8, 23.5]
+          },
+          {
+            "where": "designer-preset-islands",
+            "text": "Islands",
+            "box": [59.3, 23.5]
+          },
+          {
+            "where": "designer-preset-mountains",
+            "text": "Tall mountains",
+            "box": [104.6, 23.5]
+          },
+          {
+            "where": "designer-preset-one_biome",
+            "text": "One biome everywhere",
+            "box": [158.9, 23.5]
+          },
+          {
+            "where": "designer-preset-caves_only",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-preset-empty_sky",
+            "text": "Empty sky",
+            "box": [79.9, 23.5]
+          },
+          {
+            "where": "designer-preset-like_minecraft",
+            "text": "Like Minecraft",
+            "box": [103, 23.5]
+          },
+          {
+            "where": "designer-land-msm",
+            "text": "MCSuperMods land",
+            "box": [138, 23.5]
+          },
+          {
+            "where": "designer-land-minecraft",
+            "text": "Minecraft's land, reshaped",
+            "box": [179.9, 23.5]
+          },
+          {
+            "where": "designer-land-caves",
+            "text": "Caves only",
+            "box": [83.8, 23.5]
+          },
+          {
+            "where": "designer-land-empty",
+            "text": "Empty",
+            "box": [55, 23.5]
+          },
+          {
+            "where": "designer-continents_on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "designer-continent_size-0",
+            "text": "Small",
+            "box": [46.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-1",
+            "text": "Medium",
+            "box": [61.7, 21.5]
+          },
+          {
+            "where": "designer-continent_size-2",
+            "text": "Large",
+            "box": [48.2, 21.5]
+          },
+          {
+            "where": "designer-continent_size-3",
+            "text": "Very large",
+            "box": [73.8, 21.5]
+          },
+          {
+            "where": "designer-continent_size-4",
+            "text": "Huge",
+            "box": [46.4, 21.5]
+          },
+          {
+            "where": "designer-mountain_top-on",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "designer-dimension-overworld",
+            "text": "Overworld",
+            "box": [80.9, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 7,
+        "examples": [
+          {
+            "where": "designer-where-continents_on",
+            "text": "Where it goes: density_function/my_world/continents: the lan",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-how_much_land",
+            "text": "Where it goes: density_function/my_world/land: the land nois",
+            "note": "density_function/my_world/land:"
+          },
+          {
+            "where": "designer-where-continent_size",
+            "text": "Where it goes: noise/my_world/noise/land: base_octave (each ",
+            "note": "noise/my_world/noise/land:"
+          },
+          {
+            "where": "designer-where-coastline",
+            "text": "Where it goes: density_function/my_world/continents: the wei",
+            "note": "density_function/my_world/continents:"
+          },
+          {
+            "where": "designer-where-sea_level",
+            "text": "Where it goes: noise_settings/my_world/terrain: sea_level (t",
+            "note": "noise_settings/my_world/terrain:"
+          },
+          {
+            "where": "designer-where-mountain_top",
+            "text": "Where it goes: density_function/my_world/land: the peaks ter",
+            "note": "density_function/my_world/land:"
+          },
+          {
+            "where": "designer-where-jagged",
+            "text": "Where it goes: density_function/my_world/land: the weight of",
+            "note": "density_function/my_world/land:"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 61,
+        "13": 75,
+        "14": 5,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 113,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}

@@ -40,6 +40,7 @@ import { fieldClass } from '../components/NewElementDialog';
 import { imageDataUrl } from '../components/texture-editor/png-canvas';
 import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
+import { PageColumn } from '../components/ui/PageColumn';
 import { targetLabel } from '../components/wizard/wizard-model';
 import type { ProjectSession } from '../session/project-session';
 import {
@@ -412,344 +413,374 @@ export function ModpackStudio(props: ModpackStudioProps) {
     [instances],
   );
 
+  const makeModpack = (): void =>
+    void run('Creating…', async () => {
+      const created = await modpacks.create('My modpack', props.defaultTargetId);
+      if (created === null) return;
+      await listChanged();
+      show(created);
+    });
+  const addExisting = (): void =>
+    void run('Opening…', async () => {
+      const added = await modpacks.addExisting();
+      if (added === null) return;
+      await listChanged();
+      show(added);
+    });
+  // Nothing made yet (ADR 0143 D22): one sentence and the action that fills the page, centred.
+  const empty = list.length === 0 && view === null;
+
   return (
     <section
       aria-labelledby={ids.title}
       data-testid="modpacks-dialog"
-      className="@container flex size-full min-h-0 flex-col gap-3 overflow-auto p-4 text-text [&>*]:shrink-0"
+      className="flex size-full min-h-0 flex-col overflow-auto py-4 text-text"
     >
-      <header className="flex flex-wrap items-center gap-2">
-        <h2 id={ids.title} className="min-w-0 flex-1 font-semibold text-lg">
-          {MODPACK_STUDIO_TITLE}
-        </h2>
-        <Button data-testid="modpacks-close" onClick={props.onClose}>
-          <X size={14} aria-hidden />
-          Close
-        </Button>
-      </header>
-      <p className="max-w-prose text-sm" data-testid="modpacks-dialog-intro">
-        {MODPACKS_DIALOG_INTRO}
-      </p>
-      <div className="flex flex-col gap-4 @3xl:flex-row">
-        <nav
-          aria-label="Your modpacks"
-          className="flex flex-wrap gap-2 @3xl:w-56 @3xl:shrink-0 @3xl:flex-col"
-        >
-          <ul className="flex w-full flex-col gap-1" data-testid="modpack-list">
-            {list.length === 0 && <li className="text-muted text-sm">No modpacks yet.</li>}
-            {list.map((entry) => (
-              <li key={entry.root}>
-                <button
-                  type="button"
-                  data-testid="modpack-entry"
-                  aria-current={view?.root === entry.root ? 'true' : undefined}
-                  disabled={!entry.found || busy !== null}
-                  className="w-full cursor-pointer rounded px-2 py-1 text-left text-sm hover:bg-bg aria-[current=true]:bg-bg aria-[current=true]:text-accent disabled:cursor-default disabled:text-muted"
-                  onClick={() => void select(entry.root)}
-                >
-                  {labelOf(entry)}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Button
-            data-testid="modpack-new"
-            disabled={busy !== null}
-            onClick={() =>
-              void run('Creating…', async () => {
-                const created = await modpacks.create('My modpack', props.defaultTargetId);
-                if (created === null) return;
-                await listChanged();
-                show(created);
-              })
-            }
-          >
-            New modpack…
+      <PageColumn className="@container flex flex-col gap-3 [&>*]:shrink-0">
+        <header className="flex flex-wrap items-center gap-2">
+          <h2 id={ids.title} className="min-w-0 flex-1 font-semibold text-lg">
+            {MODPACK_STUDIO_TITLE}
+          </h2>
+          <Button data-testid="modpacks-close" onClick={props.onClose}>
+            <X size={14} aria-hidden />
+            Close
           </Button>
-          <Button
-            data-testid="modpack-add-existing"
-            disabled={busy !== null}
-            onClick={() =>
-              void run('Opening…', async () => {
-                const added = await modpacks.addExisting();
-                if (added === null) return;
-                await listChanged();
-                show(added);
-              })
-            }
+        </header>
+        <p className="max-w-prose text-sm" data-testid="modpacks-dialog-intro">
+          {MODPACKS_DIALOG_INTRO}
+        </p>
+        {empty ? (
+          <div
+            className="mx-auto flex w-full max-w-[320px] flex-col items-center gap-3 py-10 text-center"
+            data-testid="modpacks-empty"
           >
-            Add existing modpack…
-          </Button>
-          {view !== null && (
-            <Button
-              data-testid="modpack-forget"
+            <p className="text-base">No modpacks yet.</p>
+            <button
+              type="button"
+              data-testid="modpack-new"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-control border border-accent bg-accent px-4 font-semibold text-base text-on-accent hover:border-text disabled:cursor-default disabled:opacity-50"
               disabled={busy !== null}
-              onClick={() =>
-                void run('Forgetting…', async () => {
-                  await modpacks.forget(view.root);
-                  show(null);
-                  await listChanged();
-                })
-              }
+              onClick={makeModpack}
             >
-              Forget this modpack
+              Make a modpack
+            </button>
+            <Button
+              data-testid="modpack-add-existing"
+              disabled={busy !== null}
+              onClick={addExisting}
+            >
+              Add existing modpack…
             </Button>
-          )}
-        </nav>
-
-        {view === null && list.length > 0 && (
-          <p className="text-muted text-sm">Choose a modpack on the left, or make a new one.</p>
-        )}
-
-        {view !== null && draft !== null && (
-          <div className="flex min-w-0 flex-1 flex-col gap-4" data-testid="modpack-details">
-            <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm">
-              <label htmlFor={ids.name}>Name</label>
-              <input
-                id={ids.name}
-                className={fieldClass}
-                data-testid="modpack-name"
-                value={draft.name}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                onBlur={saveDetails}
-              />
-              <label htmlFor={ids.target}>Minecraft version</label>
-              <select
-                id={ids.target}
-                className={fieldClass}
-                data-testid="modpack-target"
-                value={view.modpack.targetId}
-                disabled={busy !== null}
-                onChange={(event) => void changeTarget(event.target.value)}
-              >
-                {props.targets.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {targetLabel(entry)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <section className="flex flex-col gap-1" aria-labelledby={ids.members}>
-              <h3 id={ids.members} className="font-semibold text-sm">
-                Your mods in it
-              </h3>
-              <MemberCards
-                members={view.members}
-                summaries={summaries}
-                pictures={pictures}
-                targetId={view.modpack.targetId}
-                targets={props.targets}
-                busy={busy !== null}
-                onOpen={(member) => props.onOpenProject(member.root)}
-                onRemove={(member) =>
-                  void save({
-                    ...view.modpack,
-                    projects: view.modpack.projects.filter((entry) => entry.path !== member.path),
-                  })
-                }
-              />
-              <div className="flex flex-wrap gap-2">
-                {props.currentProjectRoot !== null && (
-                  <Button
-                    data-testid="modpack-add-open-project"
-                    disabled={busy !== null}
-                    onClick={() =>
-                      void run('Adding…', async () => {
-                        const next = await modpacks.addProject(view.root, props.currentProjectRoot);
-                        if (next !== null) show(next);
-                      })
-                    }
-                  >
-                    Add the open mod
-                  </Button>
-                )}
-                <Button
-                  data-testid="modpack-add-project"
-                  disabled={busy !== null}
-                  onClick={() =>
-                    void run('Adding…', async () => {
-                      const next = await modpacks.addProject(view.root, null);
-                      if (next !== null) show(next);
-                    })
-                  }
-                >
-                  Add a mod's folder…
-                </Button>
-              </div>
-            </section>
-
-            <section className="flex flex-col gap-1" aria-labelledby={ids.mods}>
-              <h3 id={ids.mods} className="font-semibold text-sm">
-                Mods from Modrinth
-              </h3>
-              <ul className="flex flex-col gap-1" data-testid="modpack-mods">
-                {view.modpack.mods.length === 0 && (
-                  <li className="text-muted text-sm">
-                    None yet. The Fabric mods every pack needs are always in it.
-                  </li>
-                )}
-                {view.modpack.mods.map((mod) => (
-                  <li
-                    key={mod.projectId}
-                    className="flex items-center gap-2 text-sm"
-                    data-testid="modpack-mod"
-                  >
-                    <span className="font-medium">{mod.title}</span>
-                    <span className="flex-1" />
-                    <Button
-                      aria-label={`Remove ${mod.title}`}
-                      data-testid="modpack-mod-remove"
-                      disabled={busy !== null}
-                      onClick={() =>
-                        void save({
-                          ...view.modpack,
-                          mods: view.modpack.mods.filter(
-                            (entry) => entry.projectId !== mod.projectId,
-                          ),
-                        })
-                      }
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4 @3xl:flex-row">
+            <nav
+              aria-label="Your modpacks"
+              className="flex flex-wrap gap-2 @3xl:w-56 @3xl:shrink-0 @3xl:flex-col"
+            >
+              <ul className="flex w-full flex-col gap-1" data-testid="modpack-list">
+                {list.map((entry) => (
+                  <li key={entry.root}>
+                    <button
+                      type="button"
+                      data-testid="modpack-entry"
+                      aria-current={view?.root === entry.root ? 'true' : undefined}
+                      disabled={!entry.found || busy !== null}
+                      className="w-full cursor-pointer rounded px-2 py-1 text-left text-sm hover:bg-bg aria-[current=true]:bg-bg aria-[current=true]:text-accent disabled:cursor-default disabled:text-muted"
+                      onClick={() => void select(entry.root)}
                     >
-                      Remove
-                    </Button>
+                      {labelOf(entry)}
+                    </button>
                   </li>
                 ))}
               </ul>
-              <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor={ids.mod} className="text-sm">
-                  Modrinth mod name or link
-                </label>
-                <input
-                  id={ids.mod}
-                  className={`${fieldClass} min-w-0 flex-1`}
-                  data-testid="modpack-mod-input"
-                  placeholder="sodium"
-                  value={modInput}
-                  onChange={(event) => setModInput(event.target.value)}
-                />
+              <Button data-testid="modpack-new" disabled={busy !== null} onClick={makeModpack}>
+                New modpack…
+              </Button>
+              <Button
+                data-testid="modpack-add-existing"
+                disabled={busy !== null}
+                onClick={addExisting}
+              >
+                Add existing modpack…
+              </Button>
+              {view !== null && (
                 <Button
-                  data-testid="modpack-add-mod"
-                  disabled={busy !== null || modInput.trim() === ''}
-                  onClick={() => void addMod()}
+                  data-testid="modpack-forget"
+                  disabled={busy !== null}
+                  onClick={() =>
+                    void run('Forgetting…', async () => {
+                      await modpacks.forget(view.root);
+                      show(null);
+                      await listChanged();
+                    })
+                  }
                 >
-                  Add mod
+                  Forget this modpack
                 </Button>
-                {view.modpack.mods.length > 0 && (
-                  <Button
-                    data-testid="modpack-update-mods"
+              )}
+            </nav>
+
+            {view === null && list.length > 0 && (
+              <p className="text-muted text-sm">Choose a modpack on the left, or make a new one.</p>
+            )}
+
+            {view !== null && draft !== null && (
+              <div className="flex min-w-0 flex-1 flex-col gap-4" data-testid="modpack-details">
+                <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm">
+                  <label htmlFor={ids.name}>Name</label>
+                  <input
+                    id={ids.name}
+                    className={fieldClass}
+                    data-testid="modpack-name"
+                    value={draft.name}
+                    onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                    onBlur={saveDetails}
+                  />
+                  <label htmlFor={ids.target}>Minecraft version</label>
+                  <select
+                    id={ids.target}
+                    className={fieldClass}
+                    data-testid="modpack-target"
+                    value={view.modpack.targetId}
                     disabled={busy !== null}
-                    onClick={() => void updateMods()}
+                    onChange={(event) => void changeTarget(event.target.value)}
                   >
-                    Update mods
+                    {props.targets.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {targetLabel(entry)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <section className="flex flex-col gap-1" aria-labelledby={ids.members}>
+                  <h3 id={ids.members} className="font-semibold text-sm">
+                    Your mods in it
+                  </h3>
+                  <MemberCards
+                    members={view.members}
+                    summaries={summaries}
+                    pictures={pictures}
+                    targetId={view.modpack.targetId}
+                    targets={props.targets}
+                    busy={busy !== null}
+                    onOpen={(member) => props.onOpenProject(member.root)}
+                    onRemove={(member) =>
+                      void save({
+                        ...view.modpack,
+                        projects: view.modpack.projects.filter(
+                          (entry) => entry.path !== member.path,
+                        ),
+                      })
+                    }
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    {props.currentProjectRoot !== null && (
+                      <Button
+                        data-testid="modpack-add-open-project"
+                        disabled={busy !== null}
+                        onClick={() =>
+                          void run('Adding…', async () => {
+                            const next = await modpacks.addProject(
+                              view.root,
+                              props.currentProjectRoot,
+                            );
+                            if (next !== null) show(next);
+                          })
+                        }
+                      >
+                        Add the open mod
+                      </Button>
+                    )}
+                    <Button
+                      data-testid="modpack-add-project"
+                      disabled={busy !== null}
+                      onClick={() =>
+                        void run('Adding…', async () => {
+                          const next = await modpacks.addProject(view.root, null);
+                          if (next !== null) show(next);
+                        })
+                      }
+                    >
+                      Add a mod's folder…
+                    </Button>
+                  </div>
+                </section>
+
+                <section className="flex flex-col gap-1" aria-labelledby={ids.mods}>
+                  <h3 id={ids.mods} className="font-semibold text-sm">
+                    Mods from Modrinth
+                  </h3>
+                  <ul className="flex flex-col gap-1" data-testid="modpack-mods">
+                    {view.modpack.mods.length === 0 && (
+                      <li className="text-muted text-sm">
+                        None yet. The Fabric mods every pack needs are always in it.
+                      </li>
+                    )}
+                    {view.modpack.mods.map((mod) => (
+                      <li
+                        key={mod.projectId}
+                        className="flex items-center gap-2 text-sm"
+                        data-testid="modpack-mod"
+                      >
+                        <span className="font-medium">{mod.title}</span>
+                        <span className="flex-1" />
+                        <Button
+                          aria-label={`Remove ${mod.title}`}
+                          data-testid="modpack-mod-remove"
+                          disabled={busy !== null}
+                          onClick={() =>
+                            void save({
+                              ...view.modpack,
+                              mods: view.modpack.mods.filter(
+                                (entry) => entry.projectId !== mod.projectId,
+                              ),
+                            })
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label htmlFor={ids.mod} className="text-sm">
+                      Modrinth mod name or link
+                    </label>
+                    <input
+                      id={ids.mod}
+                      className={`${fieldClass} min-w-0 flex-1`}
+                      data-testid="modpack-mod-input"
+                      placeholder="sodium"
+                      value={modInput}
+                      onChange={(event) => setModInput(event.target.value)}
+                    />
+                    <Button
+                      data-testid="modpack-add-mod"
+                      disabled={busy !== null || modInput.trim() === ''}
+                      onClick={() => void addMod()}
+                    >
+                      Add mod
+                    </Button>
+                    {view.modpack.mods.length > 0 && (
+                      <Button
+                        data-testid="modpack-update-mods"
+                        disabled={busy !== null}
+                        onClick={() => void updateMods()}
+                      >
+                        Update mods
+                      </Button>
+                    )}
+                  </div>
+                </section>
+
+                <PlayersGet rows={players} />
+
+                <ModpackInstance
+                  instances={instanceService}
+                  modpackName={view.modpack.name}
+                  mcVersion={target?.mcVersion ?? null}
+                  revision={instanceRevision}
+                />
+
+                <MoreOptions storageKey="dialog-modpacks">
+                  <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm">
+                    <label htmlFor={ids.version}>Version</label>
+                    <input
+                      id={ids.version}
+                      className={fieldClass}
+                      data-testid="modpack-version"
+                      value={draft.version}
+                      onChange={(event) => setDraft({ ...draft, version: event.target.value })}
+                      onBlur={saveDetails}
+                    />
+                    <label htmlFor={ids.summary}>Summary</label>
+                    <input
+                      id={ids.summary}
+                      className={fieldClass}
+                      data-testid="modpack-summary"
+                      value={draft.summary ?? ''}
+                      onChange={(event) => setDraft({ ...draft, summary: event.target.value })}
+                      onBlur={saveDetails}
+                    />
+                  </div>
+                  <p className="text-muted text-xs" data-testid="modpack-folder">
+                    Folder: {view.root}
+                  </p>
+                  {view.members.length > 0 && (
+                    <ul className="text-muted text-xs" data-testid="modpack-member-paths">
+                      {view.members.map((member) => (
+                        <li key={member.path}>
+                          {member.name ?? member.path}: {member.path}
+                          {member.targetId === null ? '' : ` (${member.targetId})`}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {view.modpack.mods.length > 0 && (
+                    <ul className="text-muted text-xs" data-testid="modpack-mod-files">
+                      {view.modpack.mods.map((mod) => (
+                        <li key={mod.projectId}>
+                          {mod.title}: {mod.fileName}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {players.length > 0 && (
+                    <ul className="text-muted text-xs" data-testid="modpack-player-files">
+                      {players.map((row) => (
+                        <li key={`${row.from}:${row.fileName ?? row.name}`}>
+                          {row.name}: mods/{row.fileName ?? '(named when it is built)'}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </MoreOptions>
+
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    data-testid="modpack-export"
+                    disabled={busy !== null}
+                    onClick={() => void exportMrpack()}
+                  >
+                    Export modpack (.mrpack)…
                   </Button>
-                )}
+                  <Button
+                    data-testid="modpack-test"
+                    disabled={busy !== null}
+                    onClick={() => void testModpack()}
+                  >
+                    Test modpack in Minecraft
+                  </Button>
+                </div>
               </div>
-            </section>
-
-            <PlayersGet rows={players} />
-
-            <ModpackInstance
-              instances={instanceService}
-              modpackName={view.modpack.name}
-              mcVersion={target?.mcVersion ?? null}
-              revision={instanceRevision}
-            />
-
-            <MoreOptions storageKey="dialog-modpacks">
-              <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-sm">
-                <label htmlFor={ids.version}>Version</label>
-                <input
-                  id={ids.version}
-                  className={fieldClass}
-                  data-testid="modpack-version"
-                  value={draft.version}
-                  onChange={(event) => setDraft({ ...draft, version: event.target.value })}
-                  onBlur={saveDetails}
-                />
-                <label htmlFor={ids.summary}>Summary</label>
-                <input
-                  id={ids.summary}
-                  className={fieldClass}
-                  data-testid="modpack-summary"
-                  value={draft.summary ?? ''}
-                  onChange={(event) => setDraft({ ...draft, summary: event.target.value })}
-                  onBlur={saveDetails}
-                />
-              </div>
-              <p className="text-muted text-xs" data-testid="modpack-folder">
-                Folder: {view.root}
-              </p>
-              {view.members.length > 0 && (
-                <ul className="text-muted text-xs" data-testid="modpack-member-paths">
-                  {view.members.map((member) => (
-                    <li key={member.path}>
-                      {member.name ?? member.path}: {member.path}
-                      {member.targetId === null ? '' : ` (${member.targetId})`}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {view.modpack.mods.length > 0 && (
-                <ul className="text-muted text-xs" data-testid="modpack-mod-files">
-                  {view.modpack.mods.map((mod) => (
-                    <li key={mod.projectId}>
-                      {mod.title}: {mod.fileName}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {players.length > 0 && (
-                <ul className="text-muted text-xs" data-testid="modpack-player-files">
-                  {players.map((row) => (
-                    <li key={`${row.from}:${row.fileName ?? row.name}`}>
-                      {row.name}: mods/{row.fileName ?? '(named when it is built)'}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </MoreOptions>
-
-            <div className="flex flex-wrap gap-2">
-              <Button
-                data-testid="modpack-export"
-                disabled={busy !== null}
-                onClick={() => void exportMrpack()}
-              >
-                Export modpack (.mrpack)…
-              </Button>
-              <Button
-                data-testid="modpack-test"
-                disabled={busy !== null}
-                onClick={() => void testModpack()}
-              >
-                Test modpack in Minecraft
-              </Button>
-            </div>
+            )}
           </div>
         )}
-      </div>
 
-      {busy !== null && (
-        <p className="text-muted text-sm" role="status">
-          {busy}
-        </p>
-      )}
-      {message !== null && (
-        <p
-          className={message.kind === 'error' ? 'text-sm text-error' : 'text-sm'}
-          role={message.kind === 'error' ? 'alert' : 'status'}
-          data-testid="modpack-message"
-        >
-          {message.text}
-        </p>
-      )}
-      {problems.length > 0 && (
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm" data-testid="modpack-problems">
-          {problems.map((problem, index) => (
-            <li key={index}>{problem.message}</li>
-          ))}
-        </ul>
-      )}
+        {busy !== null && (
+          <p className="text-muted text-sm" role="status">
+            {busy}
+          </p>
+        )}
+        {message !== null && (
+          <p
+            className={message.kind === 'error' ? 'text-sm text-error' : 'text-sm'}
+            role={message.kind === 'error' ? 'alert' : 'status'}
+            data-testid="modpack-message"
+          >
+            {message.text}
+          </p>
+        )}
+        {problems.length > 0 && (
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm" data-testid="modpack-problems">
+            {problems.map((problem, index) => (
+              <li key={index}>{problem.message}</li>
+            ))}
+          </ul>
+        )}
+      </PageColumn>
     </section>
   );
 }

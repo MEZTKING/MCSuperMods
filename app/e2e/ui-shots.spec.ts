@@ -855,6 +855,31 @@ test.describe('game', () => {
     });
     await closeDialogs(window);
   });
+
+  // Try it's scene with the games overlay on and the block picker closed (B1060's steps).
+  test('tryit-scene', async () => {
+    const launched = app();
+    const { window } = launched;
+    await closeDialogs(window);
+    if (!(await reachOr('tryit-scene', async () => void (await openTryIt(window))))) return;
+    const picker = window.getByTestId('tryit-picker');
+    await capture(
+      launched,
+      'tryit-scene',
+      async (shoot) => {
+        if (await picker.isVisible()) {
+          await window
+            .getByTestId('tryit-picker-close')
+            .click()
+            .catch(() => undefined);
+        }
+        await expect(window.getByTestId('tryit-games')).toBeVisible({ timeout: 15_000 });
+        await shoot();
+      },
+      { settleMs: 4_000, focus: false },
+    );
+    await window.keyboard.press('F6');
+  });
 });
 
 /** The Game and map Studio scrolled to its top. */
@@ -922,7 +947,15 @@ test.describe('world designer', () => {
           .catch(() => undefined);
         await shoot();
       },
-      { settleMs: 3_000 },
+      {
+        settleMs: 3_000,
+        // One map (its own) and the controls column at least 360 px (ADR 0143 D19, D21).
+        columns: {
+          controls: '[data-testid="designer-controls"]',
+          map: '[data-testid="designer-map"]',
+          preview: '[data-testid="editor-preview"]',
+        },
+      },
     );
   });
 });

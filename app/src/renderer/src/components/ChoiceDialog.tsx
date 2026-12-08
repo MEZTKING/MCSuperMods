@@ -45,7 +45,8 @@ export function ChoiceDialog(props: ChoiceDialogProps) {
         <DialogContent
           aria-describedby={undefined}
           data-testid="choice-dialog"
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-md border border-border bg-panel p-4 text-text shadow-lg"
+          size="medium"
+          className="fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-md border border-border bg-panel p-4 text-text shadow-lg"
         >
           <Dialog.Title className="font-semibold text-base">{props.title}</Dialog.Title>
           {props.lead !== undefined && <p className="text-muted text-sm">{props.lead}</p>}

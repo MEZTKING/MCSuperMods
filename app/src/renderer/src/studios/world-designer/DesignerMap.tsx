@@ -546,7 +546,7 @@ export default function DesignerMap(props: DesignerMapProps) {
             aria-selected={entry === dimension}
             data-testid={`designer-dimension-${entry}`}
             title={DIMENSION_WORDS[entry].words.join(', ')}
-            className={`rounded border px-2 py-0.5 font-medium text-sm ${
+            className={`min-h-[28px] rounded-control border px-2 font-medium text-sm ${
               entry === dimension ? 'border-accent text-text' : 'border-border text-muted'
             }`}
             onClick={() => props.onDimension?.(entry)}
@@ -564,7 +564,7 @@ export default function DesignerMap(props: DesignerMapProps) {
               role="tab"
               aria-selected={entry === mode}
               data-testid={`designer-mode-${entry}`}
-              className={`rounded border px-2 py-0.5 text-sm ${
+              className={`min-h-[28px] rounded-control border px-2 text-sm ${
                 entry === mode ? 'border-accent text-text' : 'border-border text-muted'
               }`}
               onClick={() => setView({ mode: entry })}
@@ -696,6 +696,7 @@ export default function DesignerMap(props: DesignerMapProps) {
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="size-[24px] shrink-0"
                   data-testid="designer-compare"
                   checked={compareOn && compareState !== null}
                   disabled={compareState === null}

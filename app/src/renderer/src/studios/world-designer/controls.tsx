@@ -2,7 +2,8 @@
  * The World designer's controls (ADR 0139 D4, D15; B926): one component per kind of control of
  * `design-model.ts` (slider, steps, switch, number, block) and the editors of the biome mix, the
  * one biome, the land kinds of my own, the noises and the Nether's and the End's biomes (B1035).
- * Each says **Where it goes** (the file and field it changes) under its label.
+ * **Where it goes** (the file and field each changes) is listed under its group's More options
+ * ({@link WhereLines}; ADR 0143 D16).
  *
  * A slider tells the screen whether it is held: changes while the pointer is down are `drag`
  * changes (the map draws a coarse picture at most every 100 ms and nothing is saved yet), and
@@ -135,12 +136,32 @@ function Field(props: {
         {props.readout}
       </div>
       {props.children}
-      <p
-        className="text-muted text-xs [overflow-wrap:anywhere]"
-        data-testid={`designer-where-${control.id}`}
-      >
-        {`Where it goes: ${whereItGoes(control, props.designId)}`}
-      </p>
+    </div>
+  );
+}
+
+/**
+ * **Where it goes** for a group's controls (ADR 0143 D16): the file and field each changes, one
+ * line a control, shown only under the group's More options (ids are not in the default view).
+ */
+export function WhereLines(props: { controls: readonly DesignerControl[]; designId: string }) {
+  if (props.controls.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1" data-testid="designer-where-lines">
+      <h4 className="font-medium text-sm">Where it goes</h4>
+      <ul className="flex flex-col gap-1">
+        {props.controls.map((control) => (
+          <li key={control.id} className="flex flex-col text-sm">
+            <span>{control.label}</span>
+            <span
+              className="text-muted [overflow-wrap:anywhere]"
+              data-testid={`designer-where-${control.id}`}
+            >
+              {whereItGoes(control, props.designId)}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -177,6 +198,7 @@ function SliderField(props: ControlProps & { control: SliderControl }) {
         <label className="flex items-center gap-2 text-xs">
           <input
             type="checkbox"
+            className="size-[24px] shrink-0"
             data-testid={`designer-${control.id}-on`}
             checked={on}
             onChange={(event) =>
@@ -236,7 +258,7 @@ function StepsField(props: ControlProps & { control: StepsControl }) {
               role="radio"
               aria-checked={chosen}
               data-testid={`designer-${control.id}-${index}`}
-              className={`rounded border px-2 py-0.5 text-xs ${
+              className={`min-h-[28px] rounded-control border px-2 text-sm ${
                 chosen ? 'border-accent text-text' : 'border-border text-muted'
               }`}
               onClick={() =>
@@ -262,6 +284,7 @@ function SwitchField(props: ControlProps) {
         <input
           id={id}
           type="checkbox"
+          className="size-[24px] shrink-0"
           data-testid={`designer-${control.id}`}
           checked={readControl(data, control) === true}
           onChange={(event) =>
@@ -969,6 +992,7 @@ function OwnLandCard(props: {
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
+          className="size-[24px] shrink-0"
           data-testid={`${prefix}-carvers`}
           checked={land.carvers === true}
           onChange={(event) => update({ carvers: event.target.checked })}
@@ -990,7 +1014,7 @@ function OwnLandCard(props: {
                   type="button"
                   aria-pressed={chosen}
                   data-testid={`${prefix}-ore-${ore}-${amount.label.toLowerCase()}`}
-                  className={`rounded border px-1.5 py-0.5 ${
+                  className={`min-h-[28px] rounded-control border px-1.5 ${
                     chosen ? 'border-accent text-text' : 'border-border text-muted'
                   }`}
                   onClick={() => setOre(ore, amount.value)}
@@ -1009,6 +1033,7 @@ function OwnLandCard(props: {
             <label key={structure.id} className="flex items-center gap-1">
               <input
                 type="checkbox"
+                className="size-[24px] shrink-0"
                 checked={structures.includes(structure.id)}
                 onChange={(event) => {
                   const next = event.target.checked
