@@ -618,7 +618,8 @@ describe('App menu commands', () => {
     );
     // The toast wraps and is width-limited, so long text never overflows the window.
     expect(text.className).toMatch(/break-words/);
-    expect(text.closest('li')?.className ?? '').toMatch(/max-w-\[min\(420px,90vw\)\]/);
+    // The width cap sits on the toast viewport (B1062a), so the empty corner takes no clicks.
+    expect(text.closest('ol')?.className ?? '').toMatch(/max-w-\[min\(420px,90vw\)\]/);
     expect(screen.queryByTestId('update-banner')).toBeNull();
     harness.pushUpdate({ state: 'downloaded', version: '9.9.9' });
     expect(
