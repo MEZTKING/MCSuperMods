@@ -1,5 +1,5 @@
 /**
- * Redstone part 2's path (ADR 0138 Part 2; plan `docs/PLAN-redstone-2.md` brief B1087, after
+ * Redstone part 2's path (ADR 0138 Part 2; brief B1087 of the plan folded into ADR 0138 at B1088, after
  * B1079 to B1086 and B1092 to B1094). Try it and the showroom run under SwiftShader WebGL.
  *
  * 1. Try it: a sticky piston, a slime block and two blocks stuck to it, put down by commands in

@@ -4,7 +4,7 @@ All changes to the `@msm/plugin-api` surface. The package follows semver; every 
 
 ## 1.42.0 — 2026-12-08
 
-Redstone part 2, the facts part 2: the B1076 spike's push sweep and numbers as structured facts (ADR 0138 Part 2; plan brief B1083 of `docs/PLAN-redstone-2.md`; `docs/reference/spikes/b1076/`). `API_VERSION` is `1.42.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; every id is found in each target's vendored block registry by its test.
+Redstone part 2, the facts part 2: the B1076 spike's push sweep and numbers as structured facts (ADR 0138 Part 2; plan brief B1083 of `PLAN-redstone-2.md` (folded into ADR 0138 Part 2 and deleted at B1088); `docs/reference/spikes/b1076/`). `API_VERSION` is `1.42.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; every id is found in each target's vendored block registry by its test.
 
 - `RedstonePistonFacts.sweep?: RedstonePushSweepFacts`: how a piston treats every block of the registry, measured on the game (R30): `tried` (1286 on 26.3, 1311 on 26.4), `notTried`, `breaks` and `stays` (a block not named moves), `notPulled`, `notSticky`, `pops` (`RedstoneSweepPops`: `pull`, `slimePull`) and `project` (by MSM block type, plus `container` and `machine`, a `RedstoneProjectPushFacts` of `push`, `pull` and `slimePull`); `RedstonePushOutcome` (`moves`, `breaks`, `stays`), `RedstonePullOutcome` (`moves`, `stays`, `pops`). The lists differ between the targets where the game does: 26.4's new blocks, and brown and red mushrooms popping on a pull only on 26.3.
 - `RedstonePriorityFacts.rules?` (`RedstonePriorityRule`: `part?`, `when` as `RedstonePriorityCondition` `facing_diode`, `turning_on` or `otherwise`, `priority`): the diodes' tick priorities as rules (R34); `note` corrected.
@@ -16,7 +16,7 @@ Redstone part 2, the facts part 2: the B1076 spike's push sweep and numbers as s
 
 ## 1.41.0 — 2026-12-08
 
-Redstone part 2, the facts part 1: the sticking and quasi-connectivity facts the B900 spike measured, as structured facts for the engine (ADR 0138 Part 2 D7, D8, D10 and D16; plan brief B1078 of `docs/PLAN-redstone-2.md`). `API_VERSION` is `1.41.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; the same on both built-in targets (B900 found no difference here). Part 2 (B1083) adds the B1076 spike's sweep and numbers.
+Redstone part 2, the facts part 1: the sticking and quasi-connectivity facts the B900 spike measured, as structured facts for the engine (ADR 0138 Part 2 D7, D8, D10 and D16; plan brief B1078 of `PLAN-redstone-2.md` (folded into ADR 0138 Part 2 and deleted at B1088)). `API_VERSION` is `1.41.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Ids and measured values only; the same on both built-in targets (B900 found no difference here). Part 2 (B1083) adds the B1076 spike's sweep and numbers.
 
 - `RedstonePistonFacts.sticking?: RedstoneStickingFacts`: `blocks` (`honey_block`, `slime_block`), `notTogether` (`[['honey_block', 'slime_block']]`), `immovableNeighbourStopsPush` (false) and `pullsGroundBelow` (true), R8's words (`piston_sticking`, `piston_sticking_air`) made structured.
 - `RedstonePistonFacts.sticky` (the words) stays, marked `@deprecated` in its JSDoc: use `sticking`.

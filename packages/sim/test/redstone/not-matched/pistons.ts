@@ -1,6 +1,6 @@
 /**
- * Piston cases the redstone engine does not play the same as the game, with the cause (plan
- * `docs/PLAN-redstone-2.md` section 3, "Not matched, by subject"). B1079 closed the four B913
+ * Piston cases the redstone engine does not play the same as the game, with the cause (ADR 0138
+ * "Close (B1088)", notes). B1079 closed the four B913
  * cases (`order_bud`, `piston_qc`, `piston_sticking`, `piston_sticking_air`) and
  * `conductors_lever`. B1083 (the registry sweep read by `pistonTreats`) closed and opened no case.
  * B1092 (the engine after the spike) closed and opened none of the B900 spike's or B909's cases:

@@ -17685,3 +17685,30 @@ Counts unchanged: `fixtures/redstone-parity` 311 of 326, the B900 traces 162 of 
 Decisions: the flush is per command, not per block, so a `fill`'s blocks are still read together (the game places them and then updates each). The test harness (`test/redstone/harness.ts`) still reads a tick's commands together; flushing it per command was tried and changes none of the counts, so it was left as it was (not this brief's file). An entity `nbt` string that does not read is left out, as a frame without a cell or facing is.
 
 Next: the orchestrator's lines: `packages/sim/CLAUDE.md` could name `commandDone` and the element layout of frames; the harness could call `commandDone` after each command to match Try it.
+
+## 2026-12-08 — orchestrator — B1088 redstone part 2 close and 1.5.28
+
+**What**
+- `docs/adr/0138-redstone-signal-engine.md`: Part 2 **accepted with findings** at close B1088. A new section "Close (B1088)" before the Status records:
+  - each decision's outcome, D7 to D18, with the briefs that carried it (B1076 to B1087, B1092, and B1093 to B1095, which the main session added after B1082, B1085 and B1087);
+  - the spike's answers as found (B1086's re-recording: 43 of 45 kept cases the same as the tracer's, two differing by the fixture's short floor; R37's button "4 ticks" being where the 30-tick recheck fell; the world beyond the cleared ground air on both versions);
+  - the limits as found (RL6, RL7, RL8, RL9 and part 1's command limit gone; RL1 narrowed to RL15; RL12, RL13, RL14, RL16, RL17 as stated);
+  - the parity counts: `fixtures/redstone-parity` 163 cases a version on the game and the preview 311 of 326 runs (15 named: on both versions `redstone_powered_from_above`, `plates_pig`, `tnt`, `things_tnt`, `others`, `comparator_reads`, `piston_movers`; on 26.4 `attached_honey`), the B900 traces 162 of 172, the B1076 engine cases 53 of 58, fluids 54 of 54, the push sweep GameTest green on both versions, 110 sim-parity scenarios; 11 of the 16 starting mismatches closed, 5 renamed with a sharper cause;
+  - findings F1 to F13 (26.4's honey rail riding the move, `buttons.releaseAfterArrowGone` unread, the note block's instrument, flying machine cases c and e, the stand-as-block words guessed from ids, the hole search constant and water meeting lava, the sweep's slime "moves" on the short floor only, "and gate" and stop-word phrase ranking, `RunScene` unused by `ContraptionDetail`, a frame's own rotation on a mirrored template, the sweep encoder before a third target, the harness reading a tick's commands together, first paint over two briefs' shares);
+  - the measured budgets, the plan's notes worth keeping, the defaults and the plan's three questions, the reserves and follow-ups (and part 1's follow-ups the batch closed).
+- `docs/PLAN-redstone-2.md` deleted; its links fixed in DESIGN, ROADMAP, HANDOFF, `docs/CLAUDE.md`, root `CLAUDE.md`, the B1076 spike's README, `packages/plugin-api/CHANGELOG.md`, the `not-matched/` headers and `redstone-2-path.spec.ts`.
+- DESIGN §20 rewritten for part 2 (where the engine's new files sit, what part 2 runs, what it still says, the cost bars, the facts, the live views, 29 contraptions). ADR 0132 D13's amendment accepted with an "As built" line. `packages/sim/CLAUDE.md`'s redstone lines (what the engine runs now, `loadQuietly` and `loaded`, `commandDone`, frames from both layouts and turned templates, the Lightning tool's bolt, `not-matched/`, the counts, the limits that went and the ones left). `packages/plugin-api/CLAUDE.md` at 1.42.0. `examples/README.md` at 29 contraptions.
+- ROADMAP "Redstone part 2": every brief ticked, B1093 to B1095 added, the reserves, a follow-ups line, a closing paragraph and the next batches; a Milestone Log row. HANDOFF: "State (2026-12-08, B1088)", item 47 in "Waiting on the user" (in-game: a flying machine, a slime door, a powered-from-above piston and a frame read by a comparator, each on both versions; the five defaults; the three questions), Next item 0 now Rules on Paper (B793) then the Try it follow-ups.
+- Root `CLAUDE.md`: plugin API 1.42.0, ADR 0138 Part 2, 317 examples (29 contraptions), 110 sim-parity scenarios, the redstone parity figures, 80 e2e spec files (158 tests), the budgets and the part 2 sentence; `app/CLAUDE.md`'s budget line.
+- Measured for this close from an empty `app/out` on `240ae740` (`pnpm --filter @msm/app build`, then `tools/check-size`'s first-paint set): first paint **5,674,364 bytes** (129 files; 925 under the batch's ceiling 5,675,289, 92,804 under the stop line), renderer **21,622,882 bytes** (about 187 KB under the 20.8 MB stop line); both as B1095 read.
+- Version bump to **1.5.28** in a second commit (the release commit): `app/package.json`, `engine-mod/gradle.properties` and `engine-paper/gradle.properties` `mod_version`, `engine-mod/CLAUDE.md`'s status line, CHANGELOG `[1.5.28] - 2026-12-08` with an empty `[Unreleased]` above it (the section gained the lines for B1093 to B1095: land loading quietly, frames in a mod's own buildings, commands one at a time), root `CLAUDE.md`'s release chain (1.5.28 first, 1.5.27 published 2026-12-08), the runtime sources synced and the goldens re-pinned.
+
+**Decisions**
+- B1083's first-paint overrun (15,546 against a 6,000 share) is accepted, as the main session allowed at the time: the batch ended under its ceiling once B1081's block lists went lazy.
+- F2 (`buttons.releaseAfterArrowGone`) is a follow-up rather than a change at the close: deprecating it is a plugin API patch, and 1.42.0 goes out unchanged with this release.
+- The five named cases kept with a sharper cause are kept rather than changing the cases' builds to suit the engine, which would loosen the test.
+- e2e is counted as 80 spec files (as 79 was at B1063, leaving out the gated `ui-shots`); B1087's 81 counted it.
+
+**Next**
+- The main session pushes, runs CI on the release commit and publishes 1.5.28 on the standing word; then asks the user HANDOFF item 47.
+- Rules on Paper (reserve B793), then the Try it follow-ups. Redstone follow-ups F1 to F13 and reserves B1089 to B1091 on the main session's or the user's word.

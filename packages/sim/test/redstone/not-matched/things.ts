@@ -1,6 +1,6 @@
 /**
  * Cases of things (items, arrows, bodies, minecarts, lit TNT, lightning) the redstone engine does
- * not play the same as the game, with the cause (plan `docs/PLAN-redstone-2.md` section 3).
+ * not play the same as the game, with the cause (ADR 0138 "Close (B1088)", notes).
  * Owned by B1084 (ADR 0138 D13): what R37 found random in the game stays said, not run (RL15).
  */
 

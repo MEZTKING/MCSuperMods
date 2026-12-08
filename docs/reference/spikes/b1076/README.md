@@ -1,6 +1,6 @@
 # B1076: what the game does, measured (redstone part 2)
 
-Redstone part 2, wave R0 (`docs/PLAN-redstone-2.md` section 5, ADR 0138 "Part 2", questions R25 to R40). Measured on
+Redstone part 2, wave R0 (`PLAN-redstone-2.md` section 5, folded into ADR 0138 "Part 2" and deleted at its close B1088; questions R25 to R40). Measured on
 2026-12-08 on **26.3** and **26.4-snapshot-7**. Behaviour by observation only: no Mojang code was read; Mojang names
 appear in the throwaway Java only. Every answer below is **measured** on both targets unless it says otherwise.
 
