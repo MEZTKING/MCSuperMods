@@ -1,5 +1,5 @@
 {
- "about": "The Redstone showroom's 25 contraptions, from their templates. Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).",
+ "about": "The Redstone showroom's 29 contraptions, from their templates. Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).",
  "format": 1,
  "cases": [
   {
@@ -1572,6 +1572,112 @@
    "settle": 20
   },
   {
+   "name": "redstone_powered_from_above",
+   "group": "logic",
+   "example": "redstone_powered_from_above",
+   "spikeCase": "contraption_powered_from_above",
+   "build": [
+    [
+     [
+      -1,
+      0,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:gold_block"
+    ],
+    [
+     [
+      1,
+      0,
+      1
+     ],
+     "minecraft:note_block[instrument=basedrum,note=0,powered=false]"
+    ],
+    [
+     [
+      -1,
+      1,
+      0
+     ],
+     "minecraft:stone"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:lever[face=wall,facing=east,powered=false]"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "at": 20,
+     "do": "use",
+     "pos": [
+      1,
+      0,
+      1
+     ]
+    },
+    {
+     "at": 40,
+     "do": "use",
+     "pos": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      1,
+      0,
+      1
+     ]
+    }
+   ],
+   "lo": [
+    -3,
+    -1,
+    -2
+   ],
+   "hi": [
+    4,
+    4,
+    3
+   ],
+   "settle": 20,
+   "cap": 160
+  },
+  {
    "name": "redstone_piston_door_2x2",
    "group": "movement",
    "example": "redstone_piston_door_2x2",
@@ -1888,6 +1994,599 @@
     2
    ],
    "settle": 20
+  },
+  {
+   "name": "redstone_flying_machine",
+   "group": "movement",
+   "example": "redstone_flying_machine",
+   "spikeCase": "contraption_flying_machine_a",
+   "build": [
+    [
+     [
+      -12,
+      1,
+      -1
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      -12,
+      1,
+      0
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      -2,
+      1,
+      0
+     ],
+     "minecraft:note_block[instrument=harp,note=0,powered=false]"
+    ],
+    [
+     [
+      -1,
+      1,
+      0
+     ],
+     "minecraft:observer[facing=west,powered=false]"
+    ],
+    [
+     [
+      0,
+      1,
+      0
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      1,
+      1,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=west]"
+    ],
+    [
+     [
+      -12,
+      1,
+      1
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      -12,
+      2,
+      -1
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      -12,
+      2,
+      0
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      0,
+      2,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      1,
+      2,
+      0
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      -12,
+      2,
+      1
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      -12,
+      3,
+      -1
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      -12,
+      3,
+      0
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      1,
+      3,
+      0
+     ],
+     "minecraft:observer[facing=up,powered=false]"
+    ],
+    [
+     [
+      -12,
+      3,
+      1
+     ],
+     "minecraft:obsidian"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      -2,
+      1,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -14,
+    -1,
+    -3
+   ],
+   "hi": [
+    3,
+    6,
+    3
+   ],
+   "settle": 20,
+   "quiet": 40,
+   "cap": 240
+  },
+  {
+   "name": "redstone_slime_door",
+   "group": "movement",
+   "example": "redstone_slime_door",
+   "spikeCase": "contraption_slime_door",
+   "build": [
+    [
+     [
+      2,
+      -1,
+      0
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      3,
+      -1,
+      0
+     ],
+     "minecraft:obsidian"
+    ],
+    [
+     [
+      4,
+      0,
+      -1
+     ],
+     "minecraft:stone_bricks"
+    ],
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:sticky_piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:oak_planks"
+    ],
+    [
+     [
+      4,
+      0,
+      1
+     ],
+     "minecraft:stone_bricks"
+    ],
+    [
+     [
+      4,
+      1,
+      -1
+     ],
+     "minecraft:stone_bricks"
+    ],
+    [
+     [
+      2,
+      1,
+      0
+     ],
+     "minecraft:slime_block"
+    ],
+    [
+     [
+      3,
+      1,
+      0
+     ],
+     "minecraft:oak_planks"
+    ],
+    [
+     [
+      4,
+      1,
+      1
+     ],
+     "minecraft:stone_bricks"
+    ],
+    [
+     [
+      4,
+      2,
+      -1
+     ],
+     "minecraft:stone_bricks"
+    ],
+    [
+     [
+      4,
+      2,
+      0
+     ],
+     "minecraft:stone_bricks"
+    ],
+    [
+     [
+      4,
+      2,
+      1
+     ],
+     "minecraft:stone_bricks"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "at": 60,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -3
+   ],
+   "hi": [
+    6,
+    5,
+    3
+   ],
+   "settle": 20,
+   "cap": 160
+  },
+  {
+   "name": "redstone_twelve_and_no_more",
+   "group": "movement",
+   "example": "redstone_twelve_and_no_more",
+   "spikeCase": "contraption_twelve_and_no_more",
+   "build": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     "minecraft:piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      1,
+      0,
+      0
+     ],
+     "minecraft:orange_concrete"
+    ],
+    [
+     [
+      2,
+      0,
+      0
+     ],
+     "minecraft:yellow_concrete"
+    ],
+    [
+     [
+      3,
+      0,
+      0
+     ],
+     "minecraft:orange_concrete"
+    ],
+    [
+     [
+      4,
+      0,
+      0
+     ],
+     "minecraft:yellow_concrete"
+    ],
+    [
+     [
+      5,
+      0,
+      0
+     ],
+     "minecraft:orange_concrete"
+    ],
+    [
+     [
+      6,
+      0,
+      0
+     ],
+     "minecraft:yellow_concrete"
+    ],
+    [
+     [
+      7,
+      0,
+      0
+     ],
+     "minecraft:orange_concrete"
+    ],
+    [
+     [
+      8,
+      0,
+      0
+     ],
+     "minecraft:yellow_concrete"
+    ],
+    [
+     [
+      9,
+      0,
+      0
+     ],
+     "minecraft:orange_concrete"
+    ],
+    [
+     [
+      10,
+      0,
+      0
+     ],
+     "minecraft:yellow_concrete"
+    ],
+    [
+     [
+      11,
+      0,
+      0
+     ],
+     "minecraft:orange_concrete"
+    ],
+    [
+     [
+      12,
+      0,
+      0
+     ],
+     "minecraft:yellow_concrete"
+    ],
+    [
+     [
+      0,
+      0,
+      1
+     ],
+     "minecraft:lever[face=floor,facing=north,powered=false]"
+    ],
+    [
+     [
+      0,
+      0,
+      2
+     ],
+     "minecraft:piston[extended=false,facing=east]"
+    ],
+    [
+     [
+      1,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ],
+    [
+     [
+      2,
+      0,
+      2
+     ],
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     [
+      3,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ],
+    [
+     [
+      4,
+      0,
+      2
+     ],
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     [
+      5,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ],
+    [
+     [
+      6,
+      0,
+      2
+     ],
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     [
+      7,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ],
+    [
+     [
+      8,
+      0,
+      2
+     ],
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     [
+      9,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ],
+    [
+     [
+      10,
+      0,
+      2
+     ],
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     [
+      11,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ],
+    [
+     [
+      12,
+      0,
+      2
+     ],
+     "minecraft:light_blue_concrete"
+    ],
+    [
+     [
+      13,
+      0,
+      2
+     ],
+     "minecraft:blue_concrete"
+    ]
+   ],
+   "steps": [
+    {
+     "at": 0,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "at": 30,
+     "do": "use",
+     "pos": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "lo": [
+    -2,
+    -1,
+    -2
+   ],
+   "hi": [
+    15,
+    3,
+    4
+   ],
+   "settle": 20,
+   "cap": 120
   },
   {
    "name": "redstone_hopper_meter",

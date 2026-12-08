@@ -75,7 +75,8 @@ import net.minecraft.world.phys.Vec3;
  * block with updates at the start of a server tick ({@code settle} ticks before its first step, tick 0), its setup
  * lines run, every placed block told of its neighbours once, then its steps played at the start of their ticks by a
  * stand-in player, {@code Pat} (the spike's: a real {@link ServerPlayer} on a vanilla {@code Connection} in a Netty
- * {@code EmbeddedChannel}, in creative mode, holding redstone dust as the spike's did, ticked at the end of every
+ * {@code EmbeddedChannel}, in creative mode, holding redstone dust as the spike's did (or what a case's setup line
+ * puts in its hand), ticked at the end of every
  * server tick as a client would tick it, parked looking south before each case). A step uses a block (from two
  * blocks above it, looking at the used face), stands on one or steps off, places or breaks a block, runs a command,
  * drops items, closes a screen, or hangs and turns an item frame (RL9; the spike's summon line was refused). At the
@@ -91,8 +92,9 @@ import net.minecraft.world.phys.Vec3;
  * is set to 1000 before each case (no daylight cycle; a case may set it), random ticks and weather are off and the
  * difficulty is peaceful, as in the spike.
  *
- * <p>Two tests: {@code plays_vanilla_cases} (the spike's vanilla cases, the three RL9 cases and the showroom's 25
- * contraptions) and {@code plays_project_blocks} (R18: the four cases of the spike's project blocks, {@code b900:*},
+ * <p>Two tests: {@code plays_vanilla_cases} (the B900 spike's vanilla cases, the three RL9 cases, the B1076 spike's
+ * kept cases (B1086; recorded here, not by the spike's tracer) and the showroom's 29 contraptions) and
+ * {@code plays_project_blocks} (R18: the four cases of the spike's project blocks, {@code b900:*},
  * whose content is the fixture jar's {@code msm/} files, run by the MSM runtime). {@code MSM_REDSTONE_FIXTURE} names the
  * fixture folder, {@code MSM_REDSTONE_TARGET} the target ({@code mc-26.3}); without {@code MSM_REDSTONE_UPDATE} each
  * case's trace is compared exactly with the file (only at {@code compareOnly} positions where a case lists them: the
@@ -407,6 +409,7 @@ public class RedstoneParityTest {
         private int buildTick;
         private Trace trace;
         private boolean recording;
+        private boolean beyondNoted;
 
         private Driver(MinecraftServer server) {
             this.server = server;
@@ -609,12 +612,32 @@ public class RedstoneParityTest {
                     }
                 }
             }
+            if (!beyondNoted) {
+                beyondNoted = true;
+                log("beyond the cleared ground (two blocks out, at the floor and under it): " + beyond());
+            }
             killEntities();
             pat.reset(this);
             command("time set 1000");
             command("weather clear");
             readyAt = serverTick + LOAD_TICKS;
             state = 1;
+        }
+
+        /**
+         * What stands just outside the cleared ground of the case being prepared, at the floor's height and the two
+         * below it, logged once a server: the preview's harness takes the world beyond the cleared ground to be air
+         * ({@code Placement.floor: 'cleared'}, B1079), which this confirms.
+         */
+        String beyond() {
+            Set<String> seen = new java.util.TreeSet<>();
+            for (int y = origin.getY() - 3; y <= origin.getY(); y++) {
+                for (BlockPos p : List.of(new BlockPos(minX - 2, y, minZ), new BlockPos(maxX + 2, y, maxZ),
+                        new BlockPos(minX, y, minZ - 2), new BlockPos(maxX, y, maxZ + 2))) {
+                    seen.add(traceState(level.getBlockState(p)));
+                }
+            }
+            return String.join(", ", seen);
         }
 
         void killEntities() {
@@ -682,7 +705,8 @@ public class RedstoneParityTest {
                             + look(face));
                     ServerPlayer player = pat.player();
                     player.setShiftKeyDown(false);
-                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE, 64));
+                    // what the stand-in holds: redstone dust from reset(), or what a setup line gave it (B1076's
+                    // vibration cases place stone with `item replace entity Pat weapon.mainhand`)
                     BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(p)
                             .add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5)), face, p, false);
                     player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
@@ -784,11 +808,15 @@ public class RedstoneParityTest {
             return player;
         }
 
-        /** Before a case: no screen open, nothing carried, out of the way over the case's place. */
+        /**
+         * Before a case: no screen open, redstone dust in the hand and nothing else carried (the spike's stand-in held
+         * dust; a case's setup line may give it something else), out of the way over the case's place.
+         */
         void reset(Driver driver) {
             ServerPlayer player = player();
             player.closeContainer();
             player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.REDSTONE, 64));
             park(driver);
         }
 

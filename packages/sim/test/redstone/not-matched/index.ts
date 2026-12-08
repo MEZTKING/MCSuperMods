@@ -8,7 +8,7 @@
 
 import { FLUIDS } from './fluids.js';
 import { FRAMES } from './frames.js';
-import { PISTONS } from './pistons.js';
+import { PISTONS, PISTONS_ON } from './pistons.js';
 import { THINGS } from './things.js';
 import { VIBRATIONS } from './vibrations.js';
 
@@ -22,4 +22,6 @@ export const NOT_MATCHED: Readonly<Record<string, string>> = {
 };
 
 /** Cases that differ on one target only, by the target's version (its id without `mc-`). */
-export const NOT_MATCHED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
+export const NOT_MATCHED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  ...PISTONS_ON,
+};

@@ -14,12 +14,8 @@ export const VIBRATIONS: Readonly<Record<string, string>> = {
 
 /**
  * Blocks of B1076's vibrations cases left out of the comparison (`Placement.ignore`), with the
- * cause.
+ * cause. None since B1086: the parity fixture's `vib_events`, read in the spike's place, has no
+ * dispenser lane (its sensor hears what the dispenser throws out, R38, and thrown things are not
+ * run, RL15) and no observer lane (its observer fires on its placing, place-sensitive in B1076).
  */
-export const VIBRATIONS_B1076_IGNORED: Readonly<Record<string, readonly string[]>> = {
-  // The dispenser lane's sensor turns on at tick 31 or 32 (by target), after the dispenser
-  // fires: it hears what the dispenser throws out, not the dispenser's change (R38), and the
-  // preview does not run thrown things (RL15). The observer lane's observer fires on its placing,
-  // which B1076 found place-sensitive (where the stand-in player stood).
-  vib_events: ['3,0,220', '0,1,260'],
-};
+export const VIBRATIONS_B1076_IGNORED: Readonly<Record<string, readonly string[]>> = {};

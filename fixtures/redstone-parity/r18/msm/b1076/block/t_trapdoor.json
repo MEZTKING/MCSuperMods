@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "set_type": {
+    "base": "iron",
+    "can_open_by_hand": true
+  },
+  "sound_type": "metal",
+  "type": "trapdoor"
+}

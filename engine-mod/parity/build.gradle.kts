@@ -368,13 +368,14 @@ tasks.register<Exec>("structuresParity") {
 }
 
 // The redstone parity fixture (ADR 0138 D2, B909): fixtures/redstone-parity/r18 (the B900 spike's four project blocks
-// in the runtime's own format) as a mod jar of its own, loaded only by redstoneParity with msm_runtime beside it, so
+// in the runtime's own format, and since B1086 one block of each of the runtime's block types, b1076:t_<type>, for the
+// sweep) as a mod jar of its own, loaded only by redstoneParity and pistonSweepParity with msm_runtime beside it, so
 // its blocks are never registered in another parity run. The builds and expectations are read from the fixture folder.
 val redstoneFixture: Directory = layout.projectDirectory.dir("../../fixtures/redstone-parity")
 
 val redstoneFixtureJar = tasks.register<Jar>("redstoneFixtureJar") {
     group = "build"
-    description = "The redstone parity fixture's project blocks as a mod jar of their own (only redstoneParity loads it)."
+    description = "The redstone parity fixture's project blocks as a mod jar of their own (only redstoneParity and pistonSweepParity load it)."
     val version = project.version
     archiveBaseName = "msm_redstone_parity_fixture"
     archiveVersion = version.toString()
@@ -433,4 +434,63 @@ tasks.register<Exec>("redstoneParity") {
     environment("MSM_REDSTONE_FIXTURE", fixtureDir.absolutePath)
     environment("MSM_REDSTONE_TARGET", "mc-$mc")
     if (update) environment("MSM_REDSTONE_UPDATE", "1")
+}
+
+// What this version's facts say a piston does to every block (ADR 0138 D9, B1086): the targets'
+// `pistons.sweep` written by fixtures/redstone-parity/write_sweep.ts for every block of the vendored
+// registry and the fixture jar's project blocks, into the build folder (never committed).
+val pistonSweepFile = layout.buildDirectory.file("piston-sweep/facts-mc$mc.json")
+
+val pistonSweepFacts = tasks.register<Exec>("pistonSweepFacts") {
+    group = "verification"
+    description = "Writes what this version's redstone facts say a piston does to each block, for pistonSweepParity."
+    val repository = layout.projectDirectory.dir("../..").asFile
+    val out = pistonSweepFile.get().asFile
+    outputs.upToDateWhen { false }
+    workingDir = repository
+    executable = "node"
+    doFirst { out.parentFile.mkdirs() }
+    args("fixtures/redstone-parity/write_sweep.ts", "mc-$mc", out.absolutePath)
+}
+
+// PistonSweepParityTest on a production GameTest server (B1086, ADR 0138 D9): every block of the registry pushed,
+// pulled and dragged by slime on the real game and compared with pistonSweepFacts' file, the project blocks through
+// the redstone fixture jar with msm_runtime beside it (`-PruntimeJar=<jar>` as for redstoneParity). Needs node and
+// JDK 25.
+tasks.register<Exec>("pistonSweepParity") {
+    group = "verification"
+    description = "Pushes, pulls and drags every block of the registry on the real game and checks the redstone facts' sweep."
+    dependsOn(tasks.jar, redstoneFixtureJar, pistonSweepFacts)
+    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    val fixtureJarFile = redstoneFixtureJar.flatMap { it.archiveFile }
+    val repository = layout.projectDirectory.dir("../..").asFile
+    val runtimeVersion = loadProperties("../gradle.properties").getProperty("mod_version")?.trim()
+        ?: error("../gradle.properties has no mod_version")
+    val runtimeJar: File = providers.gradleProperty("runtimeJar").orNull?.let { File(it).absoluteFile }
+        ?: layout.projectDirectory.file("../build/libs/msm_runtime-$runtimeVersion+mc$mc.jar").asFile
+    val runtimeHint = "build it with `./gradlew jar -Pmc=$mc` in engine-mod or pass -PruntimeJar=<jar>"
+    val work = layout.buildDirectory.dir("piston-sweep-server").get().asFile
+    val report = layout.buildDirectory.file("piston-sweep-report.xml").get().asFile
+    val minecraft = fact("minecraft_version")
+    val loader = fact("loader_version")
+    val fabricApi = fact("fabric_api_version")
+    val facts = pistonSweepFile.get().asFile
+    inputs.file(jarFile)
+    inputs.file(fixtureJarFile)
+    outputs.upToDateWhen { false }
+    workingDir = repository
+    executable = "node"
+    argumentProviders.add(CommandLineArgumentProvider {
+        require(runtimeJar.isFile) { "No msm_runtime jar at $runtimeJar: $runtimeHint" }
+        listOf(
+            "tools/run-fabric-server/index.ts",
+            "--jar", fixtureJarFile.get().asFile.absolutePath,
+            "--extra", runtimeJar.absolutePath,
+            "--gametest", jarFile.get().asFile.absolutePath,
+            "--gametest-filter", "msm_parity_tests:piston_sweep_parity_test_*",
+            "--minecraft", minecraft, "--loader", loader, "--fabric-api", fabricApi,
+            "--work", work.absolutePath, "--report", report.absolutePath,
+        )
+    })
+    environment("MSM_PISTON_SWEEP", facts.absolutePath)
 }

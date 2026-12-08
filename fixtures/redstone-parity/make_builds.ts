@@ -7,8 +7,12 @@
  *   traces), the four R18 cases among them (group `R18`, project blocks of `r18/`), and three
  *   small cases for what the spike did not measure (RL9): an item frame and a shelf read by a
  *   comparator, and the phase of fluid ticks against scheduled block ticks.
- * - `contraptions.json`: the Redstone showroom's 25 contraptions (`@msm/plugin-library`,
- *   B905) in the same case format, built from each example's own template for target 26.3: the
+ * - `cases.json` also holds the B1076 spike's kept cases (plan brief B1086, ADR 0138 Part 2),
+ *   read from `docs/reference/spikes/b1076/results/mc-26.3/cases-<subject>.json` (the same cases
+ *   on both targets), their group the subject: every case of the ten subjects but the flying
+ *   machine designs b to f, with the random lanes cut (`THINGS_TNT`, `B1076_CUT`).
+ * - `contraptions.json`: the Redstone showroom's 29 contraptions (`@msm/plugin-library`,
+ *   B905, B1081, B1092) in the same case format, built from each example's own template for target 26.3: the
  *   blocks above the floor and the parts set into it, in the template's order (bottom up, as a
  *   template places them; the item sorter's hoppers move in that order), its containers filled by
  *   setup lines, its steps from the showroom entry at their ticks, moved into the spike's frame by
@@ -240,6 +244,104 @@ const b = (x: number, y: number, z: number, state: string): [Pos, string] => [
   );
 }
 
+// --- B1076: the spike's kept cases (plan brief B1086) -----------------------------------------
+
+/** The ten subjects of B1076's results, in its README's order. */
+const B1076_SUBJECTS = [
+  'qc',
+  'sticking',
+  'attached',
+  'frames',
+  'fluids',
+  'things',
+  'vibrations',
+  'contraptions',
+  'timing',
+  'commands',
+] as const;
+
+/** The flying machine designs B1076 did not keep (R32: b and c do not fly, e and f start themselves). */
+const B1076_DROPPED = new Set([
+  'contraption_flying_machine_b',
+  'contraption_flying_machine_c',
+  'contraption_flying_machine_d',
+  'contraption_flying_machine_e',
+  'contraption_flying_machine_f',
+]);
+
+/**
+ * The lanes B1076 found random in the game (R37, R38), cut from their cases: every block, step and
+ * setup line whose position's `z` is one of a lane's (each lane its own row of `z`). A killed pig's
+ * drops press the oak and light weighted plates (`things_mob`, lanes 3 and 6); the dispenser's
+ * thrown item lands at a different tick in every run, and the observer lane fired at a different
+ * tick in every run (`vib_events`, lanes 220 and 260).
+ */
+const B1076_CUT: Readonly<Record<string, readonly number[]>> = {
+  things_mob: [3, 6],
+  vib_events: [220, 260],
+};
+
+/**
+ * Lit TNT's crater is random (R37), so `things_tnt` ends at its explosion (tick 79) and is
+ * compared at the TNT and the dust beside it only: primed at tick 0, the dust broken at 79 (a
+ * block beside the explosion always breaks). The fuse is checked; the crater is not.
+ */
+const THINGS_TNT = { cap: 79, compareOnly: [[3, 0, 0] as Pos, [4, 0, 0] as Pos] };
+
+/** A position's `z` named in a setup or command line by `$(x,y,z)` (one in the lines B1076 cuts). */
+function lineZ(line: string): number | undefined {
+  const m =
+    /\$c?\((-?\d+),(-?\d+),(-?\d+)\)/.exec(line) ??
+    /\$f\(-?[\d.]+,-?[\d.]+,(-?[\d.]+)\)/.exec(line);
+  if (m === null) return undefined;
+  return Math.floor(Number(m[m.length - 1]));
+}
+
+interface B1076Raw extends Case {
+  subject: string;
+  measured?: unknown;
+  meta?: unknown;
+  variants?: unknown;
+}
+
+const B1076_RESULTS = join(root, 'docs/reference/spikes/b1076/results/mc-26.3');
+const b1076: Case[] = [];
+for (const subject of B1076_SUBJECTS) {
+  const file = JSON.parse(readFileSync(join(B1076_RESULTS, `cases-${subject}.json`), 'utf8')) as {
+    cases: B1076Raw[];
+  };
+  for (const one of file.cases) {
+    if (B1076_DROPPED.has(one.name)) continue;
+    const { subject: _s, measured: _m, meta: _x, variants: _v, ...rest } = one;
+    let kept: Case = { ...rest, group: subject };
+    const lanes = B1076_CUT[one.name];
+    if (lanes !== undefined) {
+      const cut = (z: number | undefined): boolean => z !== undefined && lanes.includes(z);
+      kept = {
+        ...kept,
+        build: kept.build.filter(([pos]) => !cut(pos[2])),
+        steps: kept.steps.filter((step) => {
+          const pos = step.pos as Pos | undefined;
+          if (pos !== undefined) return !cut(pos[2]);
+          return typeof step.cmd !== 'string' || !cut(lineZ(step.cmd));
+        }),
+        ...(kept.setup === undefined
+          ? {}
+          : { setup: kept.setup.filter((line) => !cut(lineZ(line))) }),
+      };
+    }
+    if (one.name === 'things_tnt') {
+      kept = {
+        ...kept,
+        ...THINGS_TNT,
+        steps: kept.steps.filter((step) => step.at <= THINGS_TNT.cap),
+      };
+    }
+    b1076.push(ordered(kept));
+  }
+}
+cases.push(...b1076);
+
 // --- the showroom's contraptions --------------------------------------------------------------
 
 const target = builtInTargets.find(
@@ -253,7 +355,13 @@ interface TemplateData {
   block_entities?: { pos: Pos; nbt: string }[];
 }
 
-const spikeByName = new Map(spike.cases.map((one) => [one.name, one]));
+const spikeByName = new Map<string, Case>(spike.cases.map((one) => [one.name, one]));
+for (const subject of B1076_SUBJECTS) {
+  const file = JSON.parse(readFileSync(join(B1076_RESULTS, `cases-${subject}.json`), 'utf8')) as {
+    cases: Case[];
+  };
+  for (const one of file.cases) spikeByName.set(one.name, one);
+}
 const contraptions: Case[] = [];
 for (const { example, source } of REDSTONE_CONTRAPTIONS as {
   example: {
@@ -344,10 +452,12 @@ const header = (what: string): string =>
   `${what} Written by make_builds.ts; positions relative to the case's origin (x east, y up, z south; y 0 stands on the floor at y -1).`;
 writeFileSync(
   join(here, 'builds/cases.json'),
-  `${JSON.stringify({ about: header("The B900 spike's cases (R18 among them) and three for RL9."), format: 1, cases }, null, 1)}\n`,
+  `${JSON.stringify({ about: header("The B900 spike's cases (R18 among them), three for RL9 and the B1076 spike's kept cases (group: its subject)."), format: 1, cases }, null, 1)}\n`,
 );
 writeFileSync(
   join(here, 'builds/contraptions.json'),
-  `${JSON.stringify({ about: header("The Redstone showroom's 25 contraptions, from their templates."), format: 1, cases: contraptions }, null, 1)}\n`,
+  `${JSON.stringify({ about: header(`The Redstone showroom's ${contraptions.length} contraptions, from their templates.`), format: 1, cases: contraptions }, null, 1)}\n`,
 );
-console.log(`${cases.length} cases, ${contraptions.length} contraptions`);
+console.log(
+  `${cases.length} cases (${b1076.length} of B1076), ${contraptions.length} contraptions`,
+);

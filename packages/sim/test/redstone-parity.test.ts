@@ -1,7 +1,8 @@
 /**
  * The redstone parity fixture through the signal engine (ADR 0138 D2, plan brief B909): every
  * build of `fixtures/redstone-parity/builds/` (the B900 spike's cases, the three RL9 cases, the
- * four R18 cases of project blocks and the Redstone showroom's 25 contraptions) is played on both
+ * four R18 cases of project blocks, the B1076 spike's 45 kept cases with their random lanes cut
+ * (B1086) and the Redstone showroom's 29 contraptions) is played on both
  * targets' facts by B902's harness (`redstone/harness.ts`, `playCase`), and the area is compared
  * with the trace `RedstoneParityTest` recorded on the real game (`expectations.json`) at the end
  * of every tick, blocks only (RL1) and not the order inside a tick (RL5). A case that lists
@@ -99,7 +100,10 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
     targets = await builtInTargets();
   });
 
-  it('plays every recorded case tick for tick on both targets, but the named ones', () => {
+  // 326 runs take about 5 s alone, more beside the other test files.
+  it('plays every recorded case tick for tick on both targets, but the named ones', {
+    timeout: 60_000,
+  }, () => {
     const cases = [
       ...readJson<{ cases: FixtureCase[] }>('builds/cases.json').cases,
       ...readJson<{ cases: FixtureCase[] }>('builds/contraptions.json').cases,

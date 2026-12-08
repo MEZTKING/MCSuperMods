@@ -1,0 +1,13 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0.0,
+      "resistance": 0.0
+    }
+  },
+  "format": 1,
+  "mega_tree": "minecraft:mega_spruce",
+  "sound_type": "grass",
+  "tree": "minecraft:oak",
+  "type": "sapling"
+}

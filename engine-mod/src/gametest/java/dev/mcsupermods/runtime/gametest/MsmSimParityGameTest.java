@@ -649,6 +649,16 @@ public class MsmSimParityGameTest {
         play(helper, "redstone_dropper_fires_into_a_chest");
     }
 
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstonePistonPoweredFromAboveMovesOnANeighbourChange(GameTestHelper helper) {
+        play(helper, "redstone_piston_powered_from_above_moves_on_a_neighbour_change");
+    }
+
+    @GameTest(maxTicks = MAX_TICKS)
+    public void redstoneStickyPistonMovesASlimeStructure(GameTestHelper helper) {
+        play(helper, "redstone_sticky_piston_moves_a_slime_structure");
+    }
+
     // The file and the fixture
 
     @GameTest

@@ -2588,6 +2588,39 @@
       ],
       "events": [],
       "actions": []
+    },
+    {
+      "name": "redstone_piston_powered_from_above_moves_on_a_neighbour_change",
+      "description": "A redstone block two above a piston powers it from above (quasi-connectivity), but the piston does not move until a block beside it changes: a stone set behind it makes it push (B1086, R25).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~0 ~3 minecraft:piston[facing=east]"},
+        {"step": "wait", "ticks": 4},
+        {"step": "command", "command": "setblock ~2 ~2 ~3 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:piston[extended=false]"}, {"pos": [3, 0, 3], "state": "minecraft:air"}]}},
+        {"step": "command", "command": "setblock ~1 ~0 ~3 minecraft:stone"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [2, 0, 3], "state": "minecraft:piston[extended=true]"}, {"pos": [3, 0, 3], "state": "minecraft:piston_head[facing=east]"}]}}
+      ],
+      "events": [],
+      "actions": []
+    },
+    {
+      "name": "redstone_sticky_piston_moves_a_slime_structure",
+      "description": "A sticky piston pushes a slime block standing on obsidian: the stone on top of the slime and the stone beside it go along and the obsidian stays; when the power goes the piston pulls the slime and both stones back (B1086, R27, R28).",
+      "steps": [
+        {"step": "command", "command": "setblock ~2 ~0 ~4 minecraft:obsidian"},
+        {"step": "command", "command": "setblock ~3 ~0 ~4 minecraft:obsidian"},
+        {"step": "command", "command": "setblock ~1 ~1 ~4 minecraft:sticky_piston[facing=east]"},
+        {"step": "command", "command": "setblock ~2 ~1 ~4 minecraft:slime_block"},
+        {"step": "command", "command": "setblock ~2 ~2 ~4 minecraft:stone"},
+        {"step": "command", "command": "setblock ~2 ~1 ~5 minecraft:stone"},
+        {"step": "wait", "ticks": 4},
+        {"step": "command", "command": "setblock ~0 ~1 ~4 minecraft:redstone_block"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 1, 4], "state": "minecraft:sticky_piston[extended=true]"}, {"pos": [2, 1, 4], "state": "minecraft:piston_head[facing=east,type=sticky]"}, {"pos": [3, 1, 4], "state": "minecraft:slime_block"}, {"pos": [3, 2, 4], "state": "minecraft:stone"}, {"pos": [3, 1, 5], "state": "minecraft:stone"}, {"pos": [2, 2, 4], "state": "minecraft:air"}, {"pos": [2, 1, 5], "state": "minecraft:air"}, {"pos": [2, 0, 4], "state": "minecraft:obsidian"}, {"pos": [3, 0, 4], "state": "minecraft:obsidian"}]}},
+        {"step": "command", "command": "setblock ~0 ~1 ~4 minecraft:air"},
+        {"step": "wait", "ticks": 6, "expect": {"blocks": [{"pos": [1, 1, 4], "state": "minecraft:sticky_piston[extended=false]"}, {"pos": [2, 1, 4], "state": "minecraft:slime_block"}, {"pos": [2, 2, 4], "state": "minecraft:stone"}, {"pos": [2, 1, 5], "state": "minecraft:stone"}, {"pos": [3, 1, 4], "state": "minecraft:air"}, {"pos": [3, 2, 4], "state": "minecraft:air"}, {"pos": [3, 1, 5], "state": "minecraft:air"}]}}
+      ],
+      "events": [],
+      "actions": []
     }
   ]
 }

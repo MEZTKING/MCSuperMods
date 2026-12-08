@@ -17608,3 +17608,52 @@ Next: a spike line to measure which unnamed non-full blocks hold water (farmland
 **Next**
 - One-line follow-ups outside this brief's files: `TryItView` passes `frames` and `things` (above); `tryit/grounds.ts` `gamesGroundFor` passes `made.ground.frames` on, and `LocalWorldSource.loadGround`/`fillGroundNow` hangs a ground's frames quietly; Try it's What happened shows the edge lines with "Keeps going in Minecraft" (`saidLine`) rather than "Only in Minecraft"; the Lightning tool (`packages/sim/src/tick/tools.ts`) does not power a lightning rod (only a summoned bolt does: route its bolt through `RedstoneEngine.summon`); `local-source.ts` hangs no frames for a turned or mirrored template; `flow.ts` still says the edge line when a real change wakes a sea cell at the area's edge; `PART_COVERAGE.torch.said` (burnout) looks stale after B1092.
 - Words for B1087: "powered from the block above it", "carries 7 blocks", "cannot move: … stops it", "Keeps going in Minecraft", "takes the blocks touching it along when a piston moves it", "cannot stand on a honey block in this version of Minecraft".
+## 2026-12-08 — executor — b1086 Parity on the game: the fixture grows, the push sweep GameTest, the counts
+
+**What**
+- `fixtures/redstone-parity/make_builds.ts`: the B1076 spike's 45 kept cases join `builds/cases.json`, grouped by subject. That is every case of its ten subjects but flying machines b to f. The random lanes are cut: `things_mob`'s two weighted plate lanes and `vib_events`' dispenser and observer lanes. `things_tnt` ends at its explosion (cap 79) and is compared at the TNT and the dust beside it. The showroom's four new contraptions join `contraptions.json`. The fixture now holds 134 cases and 29 contraptions; the 89 earlier cases and 25 contraptions are unchanged.
+- `RedstoneParityTest`:
+  - The stand-in is given dust in `reset()` and no longer before every `use`, so a setup line's held item lasts (the spike's).
+  - It logs once what lies beyond the cleared ground. The answer is `air` on both versions, which confirms what B1079 took.
+- Recorded both versions with `-PupdateRedstoneParity`: 163 cases a version, twice, with no case differing between runs, and checked once more (2 min 14 s and 2 min 9 s off CI).
+  - The earlier 114 traces kept their traces, but for `tnt`'s, which changed at crater blocks outside its `compareOnly`.
+  - Against the spike's traces (block states at the end of each tick), 43 of 45 B1076 cases are the same on each version. The two that differ do so through this fixture's floor:
+    - `stick_ground`: the slime and honey blocks drag a five-block grass row, which moves.
+    - `fluid_waterlogged`: the water heads for the drop past the cleared ground.
+  - The engine plays both as the game does on the harness's `cleared` floor.
+- New `PistonSweepParityTest` (GameTest `piston_sweep_parity_test_checks_every_block_against_the_facts`, task `pistonSweepParity`, its `fabric.mod.json` entrypoint).
+  - It pushes, pulls and slime-pulls every registry block and the R18 jar's project blocks. The tries sit side by side in 36 places on the spike's short floor.
+  - It compares each outcome with a file the new `fixtures/redstone-parity/write_sweep.ts` writes from `pistons.sweep` (task `pistonSweepFacts`).
+  - A pop counts as stays. A carried block counts as moved. Air, cave air, void air and soul fire are not tried.
+  - Green on both versions: 1336 blocks on 26.3 (4008 tries, 3.9 s of play, 22 s for the task) and 1361 on 26.4 (4083 tries, 29 s).
+  - `fixtures/redstone-parity/r18/msm/b1076/` holds the spike's 43 `t_<type>` blocks. Three references to its test namespace were taken out.
+- `.github/workflows/ci.yml`: a "Piston sweep GameTest" step on both versions (6 minutes). The redstone parity step's comment gives the new counts and time; it stays at 12 minutes.
+- `packages/sim/test/redstone/b1076.ts` reads the fixture's case and recorded trace in place of the spike's files wherever the fixture holds a case. Such a case plays on the `cleared` floor and at its `compareOnly`. `redstone-parity.test.ts` gets a 60 s timeout, because 326 runs took over 5 s next to the other files.
+- `not-matched/` (B1086's cases):
+  - `redstone_powered_from_above` in `PISTONS`: the template's note block is a `basedrum`, and the game makes it a harp on grass. A note block's instrument is said (RL12).
+  - 26.4's `attached_honey` in the new `PISTONS_ON`, gathered into `NOT_MATCHED_ON`.
+  - `things_tnt` in `THINGS`: the explosion is said (R37).
+  - `THINGS_B1076_IGNORED` and `VIBRATIONS_B1076_IGNORED` are now empty, because the fixture's cases no longer hold those lanes.
+- `fixtures/sim-parity/scenarios.json` has two new scenarios: a piston powered from above that waits for a neighbour change (R25), and a sticky piston moving a slime structure on obsidian and pulling it back (R27, R28). Both have GameTests in `MsmSimParityGameTest.java`, and all 112 `msm_sim_parity_game_test_*` pass on both versions. The README is updated.
+- Counts:
+  - `fixtures/redstone-parity`: 311 of 326 (26.3 156 of 163, 26.4 155 of 163; 15 named), of which the B1076 cases are 44 of 45 on 26.3 and 43 of 45 on 26.4.
+  - The B900 spike traces: 162 of 172.
+  - The B1076 engine cases: 53 of 58.
+  - The sweep: green on both versions.
+- Checks:
+  - Sim: 1582 tests green (90 files).
+  - Targets: 606 tests green.
+  - Gradle: `./gradlew build`, `-Pmc=26.4` and `-PwithoutGeckolib`, and `./gradlew -p parity build`.
+  - Lint, typecheck and check-deps are clean.
+
+**Decisions**
+- The sweep clears the ring round each place to air and clears the ticks scheduled in it. Without that, the water a popped waterlogged block left had a pending tick that ran on the next try's waterlogged dead coral wall fan. The fan spread its water and dropped before the pull, which gave two false "stays".
+- The sweep reads a moving block's carried state through `PistonMovingBlockEntity.getMovedState()`. Frosted ice and the dead coral wall fans land and pop in the same tick.
+- Slime and honey "move" only on this short floor. On a longer one the grass row is past the push limit, so `pistons.sweep` is this floor's fact.
+- `tnt`'s re-recorded trace was kept: the file is never edited by hand, and its change is outside `compareOnly`.
+
+**Next**
+- Measured again on 26.4: a rail on honey rides the move in a moving block and drops when it lands at tick 2, the same as the spike's trace. The engine drops it at once from `attached.outcomes`' `d`, which is an engine fix.
+- Flying machines c and e stay out of the fixture (b to f are cut). For a future case: c needs the stand-in's held item said in a setup line (the spike held a stone), and e needs settle ticks before its first pull.
+- B1084's recommendation to deprecate `buttons.releaseAfterArrowGone` is the orchestrator's: no target was edited.
+- `redstone_powered_from_above` would match if `make_builds.ts` kept the template's floor block under a note block, or if the engine set a note block's instrument from the block under it.
