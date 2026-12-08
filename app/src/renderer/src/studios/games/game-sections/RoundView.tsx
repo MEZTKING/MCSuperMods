@@ -39,6 +39,8 @@ export const FRAME_MS = 350;
 
 /** The scene's size in blocks (the test area's). */
 const SCENE = 48;
+/** About how wide a letter of a name is in the scene (round-play's estimate). */
+const NAME_LETTER = 1.25;
 
 function reducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -106,7 +108,9 @@ function Scene(props: { play: RoundPlay; frame: RoundFrame; places: ScenePlaces 
   return (
     <svg
       viewBox={`0 0 ${SCENE} ${SCENE}`}
-      className="aspect-square w-full max-w-72 rounded bg-[#4a6b3a]"
+      // Sized to its panel (ADR 0143 D19): at least 19rem, so a name (LABEL_SIZE of 48) is drawn
+      // at 12 pixels or more, and up to 26rem beside the round's words.
+      className="aspect-square min-w-[19rem] max-w-[26rem] flex-[1_1_19rem] rounded bg-[#4a6b3a]"
       role="img"
       aria-label="The round from above"
       data-testid="game-round-scene"
@@ -127,34 +131,44 @@ function Scene(props: { play: RoundPlay; frame: RoundFrame; places: ScenePlaces 
           <rect key={n} x={p.x} y={p.y} width={1.4} height={1.4} fill={MARK_COLOURS[mark.kind]} />
         );
       })}
-      {props.frame.players.map((player, n) => {
-        const mark = marks[n];
-        if (mark === undefined) return null;
-        const colour = (player.colour !== null && CHAT_COLOURS[player.colour]) || '#f1c40f';
-        return (
-          <g key={player.name} opacity={player.out ? 0.35 : 1} data-testid="game-round-player-dot">
-            <circle
-              cx={mark.x}
-              cy={mark.y}
-              r={DOT_RADIUS}
-              fill={colour}
-              stroke="#000"
-              strokeWidth={0.2}
-            />
-            <text
-              x={mark.labelX}
-              y={mark.labelY}
-              fontSize={LABEL_SIZE}
-              fill="#fff"
-              stroke="#000"
-              strokeWidth={0.35}
-              paintOrder="stroke"
+      {/* Right to left (B1056): a name, drawn right of its dot, paints over the dot beside it. */}
+      {props.frame.players
+        .map((player, n) => ({ player, mark: marks[n] }))
+        .sort((a, b) => (b.mark?.x ?? 0) - (a.mark?.x ?? 0))
+        .map(({ player, mark }) => {
+          if (mark === undefined) return null;
+          const colour = (player.colour !== null && CHAT_COLOURS[player.colour]) || '#f1c40f';
+          // A name that would run past the scene's right edge goes on the dot's left (B1056).
+          const flip = mark.labelX + player.name.length * NAME_LETTER > SCENE;
+          return (
+            <g
+              key={player.name}
+              opacity={player.out ? 0.35 : 1}
+              data-testid="game-round-player-dot"
             >
-              {player.name}
-            </text>
-          </g>
-        );
-      })}
+              <circle
+                cx={mark.x}
+                cy={mark.y}
+                r={DOT_RADIUS}
+                fill={colour}
+                stroke="#000"
+                strokeWidth={0.2}
+              />
+              <text
+                x={flip ? mark.x - DOT_RADIUS - 0.4 : mark.labelX}
+                y={mark.labelY}
+                textAnchor={flip ? 'end' : 'start'}
+                fontSize={LABEL_SIZE}
+                fill="#fff"
+                stroke="#000"
+                strokeWidth={0.35}
+                paintOrder="stroke"
+              >
+                {player.name}
+              </text>
+            </g>
+          );
+        })}
     </svg>
   );
 }

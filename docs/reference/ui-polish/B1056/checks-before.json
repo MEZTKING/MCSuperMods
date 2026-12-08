@@ -1,0 +1,4332 @@
+{
+  "game-areas": {
+    "1920x1080-dark": {
+      "picture": "game-areas-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 97,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-areas-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 33,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-areas-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 97,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-areas-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 33,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-areas-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 97,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-areas-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 33,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-areas-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 97,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-areas-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 39,
+        "13": 33,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 57,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-command-blocks": {
+    "1920x1080-dark": {
+      "picture": "game-command-blocks-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-command-blocks-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-command-blocks-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-command-blocks-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-command-blocks-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-command-blocks-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-command-blocks-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-command-blocks-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 45,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-game": {
+    "1920x1080-dark": {
+      "picture": "game-game-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 95,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 11,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-fall-out-action",
+            "text": "Are out of the roundDie (and come back if the game lets them",
+            "box": [293.5, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 38,
+        "13": 31,
+        "14": 24,
+        "16": 2
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-game-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 95,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 11,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-fall-out-action",
+            "text": "Are out of the roundDie (and come back if the game lets them",
+            "box": [293.5, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 38,
+        "13": 31,
+        "14": 24,
+        "16": 2
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-game-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 111,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-fall-out-action",
+            "text": "Are out of the roundDie (and come back if the game lets them",
+            "box": [293.5, 23.5]
+          },
+          {
+            "where": "game-team-base-0-team-plain",
+            "text": "Pick a teamBlueRed",
+            "box": [1854, 23.5]
+          },
+          {
+            "where": "game-team-base-1-team-plain",
+            "text": "Pick a teamBlueRed",
+            "box": [1854, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 53,
+        "13": 32,
+        "14": 24,
+        "16": 2
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-game-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 111,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-new-here-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-fall-out-action",
+            "text": "Are out of the roundDie (and come back if the game lets them",
+            "box": [293.5, 23.5]
+          },
+          {
+            "where": "game-team-base-0-team-plain",
+            "text": "Pick a teamBlueRed",
+            "box": [1854, 23.5]
+          },
+          {
+            "where": "game-team-base-1-team-plain",
+            "text": "Pick a teamBlueRed",
+            "box": [1854, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 53,
+        "13": 32,
+        "14": 24,
+        "16": 2
+      }
+    },
+    "focus": {
+      "stops": 150,
+      "truncated": true,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-lobby": {
+    "1920x1080-dark": {
+      "picture": "game-lobby-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 82,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-lobby-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-lobby-building-plain",
+            "text": "NoneArena",
+            "box": [1230, 23.5]
+          },
+          {
+            "where": "game-lobby-teams",
+            "text": "Split evenly when the round startsEach player picks a teamNo",
+            "box": [1230, 23.5]
+          },
+          {
+            "where": "game-lobby-ready",
+            "text": "Nobody is asked: the round starts as it is set toEveryone in",
+            "box": [1230, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 21,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-lobby-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 82,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 13,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-lobby-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-lobby-building-plain",
+            "text": "NoneArena",
+            "box": [1230, 23.5]
+          },
+          {
+            "where": "game-lobby-teams",
+            "text": "Split evenly when the round startsEach player picks a teamNo",
+            "box": [1230, 23.5]
+          },
+          {
+            "where": "game-lobby-ready",
+            "text": "Nobody is asked: the round starts as it is set toEveryone in",
+            "box": [1230, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 21,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-lobby-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 87,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-lobby-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-lobby-building-plain",
+            "text": "NoneArena",
+            "box": [1885, 23.5]
+          },
+          {
+            "where": "game-lobby-teams",
+            "text": "Split evenly when the round startsEach player picks a teamNo",
+            "box": [1885, 23.5]
+          },
+          {
+            "where": "game-lobby-ready",
+            "text": "Nobody is asked: the round starts as it is set toEveryone in",
+            "box": [1885, 23.5]
+          },
+          {
+            "where": "game-lobby-board-plain",
+            "text": "No board",
+            "box": [1885, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 38,
+        "13": 24,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-lobby-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 87,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 14,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-lobby-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          },
+          {
+            "where": "game-lobby-building-plain",
+            "text": "NoneArena",
+            "box": [1885, 23.5]
+          },
+          {
+            "where": "game-lobby-teams",
+            "text": "Split evenly when the round startsEach player picks a teamNo",
+            "box": [1885, 23.5]
+          },
+          {
+            "where": "game-lobby-ready",
+            "text": "Nobody is asked: the round starts as it is set toEveryone in",
+            "box": [1885, 23.5]
+          },
+          {
+            "where": "game-lobby-board-plain",
+            "text": "No board",
+            "box": [1885, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 38,
+        "13": 24,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 52,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-map": {
+    "1920x1080-dark": {
+      "picture": "game-map-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 95,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-map-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 32,
+        "13": 38,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-map-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 95,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-map-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 32,
+        "13": 38,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-map-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 109,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-map-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 48,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-map-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 109,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-map-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 36,
+        "13": 48,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 54,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-picker": {
+    "1920x1080-dark": {
+      "picture": "game-picker-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 141,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-arena_nights-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 78,
+        "13": 47,
+        "14": 14,
+        "16": 2
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-picker-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 141,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-arena_nights-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 78,
+        "13": 47,
+        "14": 14,
+        "16": 2
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-picker-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 203,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-arena_nights-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 102,
+        "13": 84,
+        "14": 15,
+        "16": 2
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-picker-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 203,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 2,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-arena_nights-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 102,
+        "13": 84,
+        "14": 15,
+        "16": 2
+      }
+    },
+    "focus": {
+      "stops": 66,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-story": {
+    "1920x1080-dark": {
+      "picture": "game-story-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-story-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-story-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-story-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-story-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-story-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-story-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 72,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-story-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 23,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 44,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-teams": {
+    "1920x1080-dark": {
+      "picture": "game-teams-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 76,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-teams-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 27,
+        "13": 24,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-teams-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 76,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-teams-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 27,
+        "13": 24,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-teams-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 76,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-teams-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 27,
+        "13": 24,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-teams-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 76,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-teams-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 27,
+        "13": 24,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 47,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-test-share": {
+    "1920x1080-dark": {
+      "picture": "game-test-share-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 86,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-test-share-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 32,
+        "13": 29,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-test-share-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 86,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-test-share-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 32,
+        "13": 29,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-test-share-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 86,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-test-share-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 32,
+        "13": 29,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-test-share-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 86,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-test-share-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 32,
+        "13": 29,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 49,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "game-timers": {
+    "1920x1080-dark": {
+      "picture": "game-timers-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 69,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-timers-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 20,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "1920x1080-light": {
+      "picture": "game-timers-1920x1080-light.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 69,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-timers-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 20,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-dark": {
+      "picture": "game-timers-2560x1440-dark.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 69,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-timers-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 20,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "2560x1440-light": {
+      "picture": "game-timers-2560x1440-light.png",
+      "viewport": [2560, 1440],
+      "scope": "page",
+      "textElements": 69,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "play-chip span",
+            "text": "Prism Launcher not found",
+            "size": 12
+          }
+        ]
+      },
+      "smallTargets": {
+        "count": 10,
+        "examples": [
+          {
+            "where": "play-chip",
+            "text": "Prism Launcher not found",
+            "box": [168, 21.5]
+          },
+          {
+            "where": "group-toggle-msm_examples-minecraft:function",
+            "text": "Functions2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:game",
+            "text": "Games1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:kit",
+            "text": "Kits1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:team",
+            "text": "Teams2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-msm:world_setup",
+            "text": "How my world starts1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Structures",
+            "text": "Structures1",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-Tags",
+            "text": "Tags2",
+            "box": [261.5, 16]
+          },
+          {
+            "where": "group-toggle-msm_examples-more",
+            "text": "More things (1)",
+            "box": [265, 16]
+          },
+          {
+            "where": "game-hub-new-here-timers-dismiss",
+            "text": "Got it",
+            "box": [56.3, 19.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 24,
+        "13": 20,
+        "14": 24,
+        "16": 1
+      }
+    },
+    "focus": {
+      "stops": 43,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}

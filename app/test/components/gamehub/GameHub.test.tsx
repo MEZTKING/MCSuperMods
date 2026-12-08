@@ -178,6 +178,23 @@ describe('the lists', () => {
     fireEvent.keyDown(document.activeElement as Element, { key: 'Enter' });
   });
 
+  it('keeps the list of things to one Tab stop that follows the focus (B1056)', () => {
+    hub(BED_BATTLE);
+    fireEvent.mouseDown(tabButton('teams'));
+    const list = screen.getByTestId('game-hub-list-teams');
+    const inOrder = () =>
+      within(list)
+        .getAllByTestId('game-hub-item')
+        .filter((item) => item.tabIndex === 0);
+    expect(inOrder()).toEqual([itemNamed(list, 'Blue')]);
+    act(() => itemNamed(list, 'Blue').focus());
+    fireEvent.keyDown(itemNamed(list, 'Blue'), { key: 'End' });
+    expect(document.activeElement).toBe(itemNamed(list, 'Base kit'));
+    expect(inOrder()).toEqual([itemNamed(list, 'Base kit')]);
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Home' });
+    expect(document.activeElement).toBe(itemNamed(list, 'Blue'));
+  });
+
   it('makes a new one of each kind, and adds a role in the game', () => {
     const { onMakeNew } = hub(SPLEEF);
     fireEvent.mouseDown(tabButton('teams'));

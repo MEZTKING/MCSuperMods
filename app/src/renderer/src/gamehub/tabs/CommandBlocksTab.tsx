@@ -272,7 +272,7 @@ function ChainRow(props: {
               </span>
               <button
                 type="button"
-                className="mt-auto cursor-pointer self-start rounded px-1 py-0.5 text-accent hover:bg-bg"
+                className="mt-auto inline-flex min-h-[28px] cursor-pointer items-center self-start rounded px-1.5 text-accent hover:bg-bg"
                 aria-expanded={props.giving === `${chain.key}/${n}`}
                 data-testid={`${rowId}-block-${n}-give`}
                 onClick={() => props.onGive(`${chain.key}/${n}`)}

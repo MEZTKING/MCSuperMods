@@ -4,15 +4,19 @@
  * the chosen thing's Studio on the right (the app's own form, which picks it through the Studio
  * registry). A role or a place of the game opens the game's Studio at that field.
  *
+ * B1056 (ADR 0143 D19, audit K4): the list and the Studio sit in one centred column, the list 280
+ * to 360 pixels wide and the Studio at most 880, so a wide window leaves no half-empty pane.
+ *
  * The thing a tab last showed is remembered in the hub's store and shown again when the tab is
- * opened. The arrow keys move between the things of the list.
+ * opened. The list of things is one Tab stop with a roving focus (ADR 0143 D24): the arrow keys,
+ * Home and End move between the things; the **Make a new one** buttons stay stops of their own.
  *
  * @packageDocumentation
  */
 
 import { STORY_KIND_LISTED } from '@msm/plugin-games';
 import { Plus } from 'lucide-react';
-import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { buttonClass } from '../../../components/ui/Button';
 import {
   type HubGroup,
@@ -74,6 +78,11 @@ export function ThingsTab({
   const groups = useMemo(() => hubGroups(hub.project, tab, hub.game), [hub.project, tab, hub.game]);
   const shown = shownItem(groups, chosenKey, hub.selectedId, hub.selectedPointer);
   const listRef = useRef<HTMLElement>(null);
+  const [focusKey, setFocusKey] = useState<string | undefined>(undefined);
+  const allItems = itemsOf(groups);
+  // The one thing of the list in the Tab order: the last focused, else the shown, else the first.
+  const rovingKey =
+    allItems.find((item) => item.key === focusKey)?.key ?? shown?.key ?? allItems[0]?.key;
 
   const open = (item: HubItem): void => {
     choose(tab, item.key);
@@ -89,26 +98,38 @@ export function ThingsTab({
   }, [tab]);
 
   const onListKey = (event: KeyboardEvent<HTMLElement>): void => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     const buttons = [
       ...(listRef.current?.querySelectorAll<HTMLButtonElement>('[data-hub-item]') ?? []),
     ];
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     event.preventDefault();
-    const next = buttons[event.key === 'ArrowDown' ? at + 1 : at - 1];
+    const next =
+      buttons[
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? buttons.length - 1
+            : event.key === 'ArrowDown'
+              ? at + 1
+              : at - 1
+      ];
     next?.focus();
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3" data-testid={`game-hub-tab-${tab}-view`}>
+    <div
+      className="mx-auto flex min-h-0 w-full max-w-[1256px] flex-1 flex-col gap-3"
+      data-testid={`game-hub-tab-${tab}-view`}
+    >
       <TabIntro tab={tab} />
       {extra /* B743 */}
       <div className="flex min-h-0 flex-1 flex-col gap-4 md:flex-row">
         <nav
           ref={listRef}
           aria-label={hubTab(tab).label}
-          className="flex w-full shrink-0 flex-col gap-4 md:w-64"
+          className="flex w-full shrink-0 flex-col gap-4 md:w-[clamp(280px,24%,360px)]"
           data-testid={`game-hub-list-${tab}`}
           onKeyDown={onListKey}
         >
@@ -117,6 +138,8 @@ export function ThingsTab({
               key={group.id}
               group={group}
               shownKey={shown?.key}
+              rovingKey={rovingKey}
+              onItemFocus={setFocusKey}
               onOpen={open}
               onMake={() => {
                 const make = group.make;
@@ -130,11 +153,15 @@ export function ThingsTab({
         {/* At least as tall as its Studio (B749): the tab is held to the window's height, so a
             long Studio ran out past the frame's bottom edge (the story chart's notes). */}
         <div
-          className="min-h-fit min-w-0 flex-1 rounded border border-border p-3"
+          className="min-h-fit min-w-0 flex-1 rounded border border-border p-3 md:max-w-[880px]"
           data-testid="game-hub-studio"
         >
           {shown === undefined ? (
-            <p className="text-muted text-sm" data-testid="game-hub-studio-empty">
+            // An empty state (ADR 0143 D22): one sentence, centred in a block at most 320 wide.
+            <p
+              className="mx-auto mt-10 max-w-[320px] text-center text-base text-muted"
+              data-testid="game-hub-studio-empty"
+            >
               {PICK_WORDS[tab]}
             </p>
           ) : (
@@ -150,6 +177,8 @@ export function ThingsTab({
 function GroupList(props: {
   group: HubGroup;
   shownKey: string | undefined;
+  rovingKey: string | undefined;
+  onItemFocus(key: string): void;
   onOpen(item: HubItem): void;
   onMake(): void;
 }) {
@@ -177,8 +206,10 @@ function GroupList(props: {
                 <button
                   type="button"
                   data-hub-item=""
+                  tabIndex={item.key === props.rovingKey ? 0 : -1}
+                  onFocus={() => props.onItemFocus(item.key)}
                   aria-current={current ? 'true' : undefined}
-                  className={`flex w-full cursor-pointer flex-col items-start rounded px-2 py-1 text-left text-sm ${
+                  className={`flex min-h-[28px] w-full cursor-pointer flex-col items-start rounded px-2 py-1 text-left text-sm ${
                     current ? 'bg-accent/15 text-text' : 'hover:bg-bg'
                   }`}
                   data-testid="game-hub-item"

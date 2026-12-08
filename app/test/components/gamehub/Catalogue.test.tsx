@@ -3,14 +3,16 @@
  * The catalogue of game types (B731): the heading, Start from an empty game, the chips by mouse
  * and keyboard, the cards in the mock-up's order with their three pills, Coming soon, Make this
  * and Try it through the hub's handlers (leaving the catalogue), More to start from, the drawn
- * pictures, and the default view in plain words.
+ * pictures, and the default view in plain words. B1056 (ADR 0143 D5, D9, D24): the facts line in
+ * place of the pills, Plays without mods said once in the section's sentence, Needs MSM's mod on
+ * the exceptions, and each grid one Tab stop.
  */
 import type { Element } from '@msm/core';
 import type { ExampleProject, ProjectStarter } from '@msm/plugin-api';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Catalogue } from '../../../src/renderer/src/gamehub/Catalogue';
+import { Catalogue, withoutModsWords } from '../../../src/renderer/src/gamehub/Catalogue';
 import { GAME_TYPES } from '../../../src/renderer/src/gamehub/catalogue-model';
 import { useHubStore } from '../../../src/renderer/src/gamehub/hub-store';
 import {
@@ -226,5 +228,57 @@ describe('Catalogue', () => {
     unmount();
     show({ game: GAME });
     expectPlain(screen.getByTestId('game-hub-catalogue'));
+  });
+
+  it('says the kind and players as a facts line, not pills, and Plays without mods once', () => {
+    show({ actions: { onMakeGameType: vi.fn() } });
+    expect(screen.getByTestId('catalogue-facts-lifesteal').textContent).toBe(
+      'Survival·2-100 playersPlays without mods',
+    );
+    // Said once for the section, kept on the card for screen readers only.
+    expect(screen.getByTestId('catalogue-types-sentence').textContent).toBe(
+      'Each plays without mods except where it says Needs MSM’s mod.',
+    );
+    expect(screen.getByTestId('catalogue-mark-lifesteal').className).toContain('sr-only');
+    const prison = screen.getByTestId('catalogue-mark-prison');
+    expect(prison.className).not.toContain('sr-only');
+    expect(prison.className).toContain('text-warning');
+    expect(screen.getByTestId('catalogue-facts-prison').textContent).toBe(
+      'Economy·1-50 players·Needs MSM’s mod',
+    );
+    // No pill classes are left on a card.
+    expect(
+      screen.getByTestId('game-hub-catalogue').querySelectorAll('.rounded-full.text-xs'),
+    ).toHaveLength(0);
+  });
+
+  it('says Plays without mods once for a section, by its cards’ marks', () => {
+    const card = (mark: 'without-mods' | 'needs-mod' | null) =>
+      ({ mark }) as unknown as Parameters<typeof withoutModsWords>[0][number];
+    expect(withoutModsWords([card('without-mods'), card(null)], 'game type')).toBe(
+      'Every game type here plays without mods.',
+    );
+    expect(withoutModsWords([card('needs-mod')])).toBe('Each of these needs MSM’s mod.');
+    expect(withoutModsWords([card(null)])).toBe('');
+  });
+
+  it('keeps each grid to one Tab stop, the arrow keys moving between cards', async () => {
+    const user = userEvent.setup();
+    show({ actions: { onMakeGameType: vi.fn(), onTryGameType: vi.fn() } });
+    const grid = screen.getByTestId('catalogue-types');
+    expect(grid.getAttribute('role')).toBe('list');
+    const reachable = (): HTMLElement[] =>
+      within(grid)
+        .queryAllByRole('button')
+        .filter((button) => button.tabIndex >= 0);
+    // Only the current card's actions are in the Tab order.
+    const first = reachable();
+    expect(first.length).toBeGreaterThan(0);
+    expect(new Set(first.map((button) => button.closest('li')))).toHaveProperty('size', 1);
+    // The arrow key moves the current card on: Lifesteal's actions leave the Tab order.
+    screen.getByTestId('catalogue-make-lifesteal').focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByTestId('catalogue-make-lifesteal').tabIndex).toBe(-1);
+    expect(screen.getByTestId('catalogue-try-lifesteal').tabIndex).toBe(-1);
   });
 });

@@ -49,11 +49,11 @@ export function HubNewHere({ tab }: { tab: HubTabId }) {
       <span className="flex-1">{hubTab(tab).newHere}</span>
       <button
         type="button"
-        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted hover:bg-bg hover:text-text"
+        className="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 rounded px-2 text-muted text-sm hover:bg-bg hover:text-text"
         data-testid={`game-hub-new-here-${tab}-dismiss`}
         onClick={dismiss}
       >
-        <X size={12} aria-hidden />
+        <X size={14} aria-hidden />
         Got it
       </button>
     </aside>
