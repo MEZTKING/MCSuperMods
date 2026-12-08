@@ -17,8 +17,6 @@ export const PISTONS: Readonly<Record<string, string>> = {};
 
 /** B1076 cases, the same on both targets. */
 export const PISTONS_B1076: Readonly<Record<string, string>> = {
-  stick_kinds:
-    'the sculk sensor beside the pushed blocks hears the piston (tick 1 at 1,2,56): vibrations are B1084’s; every block the push moves or leaves matches',
   contraption_flying_machine_c:
     'the spike’s stand-in player held a stone the case does not say: using the observer places it on top (tick 0 at -2,2,0); the honey machine itself matches',
   contraption_flying_machine_e:

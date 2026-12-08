@@ -143,11 +143,11 @@ import { addFluidBlocks, readFluids } from './fluids/catalogue.js';
 import {
   BUCKET,
   GLASS_BOTTLE,
-  LAVA_BLOCK,
   LAVA_BUCKET,
   WATER_BLOCK,
   WATER_BUCKET,
 } from './fluids/cauldrons.js';
+import { pourVanillaSource } from './fluids/index.js';
 import { type GamesProject, NO_GAMES } from './games/data.js';
 import { GamesArea } from './games/games-area.js';
 import {
@@ -176,6 +176,7 @@ import type {
   RedstoneEngine,
   RedstoneEntity,
   RedstoneProjectBlocks,
+  RedstoneThingSummon,
 } from './redstone/types.js';
 import type { ScriptApiDescription } from './script/api.js';
 import {
@@ -203,6 +204,7 @@ import type {
   BlockPos,
   BlockShapes,
   BlockState,
+  Box,
   Face,
   PlayerAction,
   SimFiles,
@@ -231,6 +233,28 @@ const THING_SIZES: Readonly<Record<string, { readonly width: number; readonly he
   'minecraft:arrow': { width: 0.5, height: 0.5 },
 };
 const THING_SIZE = { width: 0.6, height: 1.8 };
+/**
+ * Summoned things the redstone engine runs itself when the target has `things` facts (B1084,
+ * ADR 0138 D13): they fall, press, strike and explode in its entities phase, and their places
+ * come back to the summoned things.
+ */
+const ENGINE_THINGS: Readonly<Record<string, RedstoneThingSummon['kind']>> = {
+  'minecraft:item': 'item',
+  'minecraft:arrow': 'arrow',
+  'minecraft:minecart': 'minecart',
+  'minecraft:tnt': 'tnt',
+  'minecraft:lightning_bolt': 'lightning_bolt',
+};
+
+/** A summoned thing's `Motion`, when it has three numbers. */
+function motionOf(data: JsonObject): Vec3 | undefined {
+  const motion = data.Motion;
+  if (!Array.isArray(motion) || motion.length !== 3) return undefined;
+  const [x, y, z] = motion;
+  if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number') return undefined;
+  return { x, y, z };
+}
+
 /** Things that press nothing: markers, displays, interactions and falling blocks. */
 const NOT_PRESSING: ReadonlySet<string> = new Set([
   'minecraft:marker',
@@ -480,6 +504,10 @@ export class LocalWorldSource implements WorldSource {
   private redstoneFacts: RedstoneFacts | undefined;
   /** Above 0 while the engine runs: its own block changes are not told back to it. */
   private redstoneBusy = 0;
+  /** Summoned things the engine runs (B1084), by their thing id, with the engine's id. */
+  private readonly engineThings = new Map<number, string>();
+  /** The mobs' boxes at the last entities phase: a mob gone since leaves its body (R37). */
+  private mobBoxes = new Map<number, Box>();
   /** True while a ground fills the area: the engine settles it once afterwards. */
   private filling = false;
   /** What is changing blocks now, told to the engine with each change (R39). */
@@ -894,8 +922,11 @@ export class LocalWorldSource implements WorldSource {
     if (this.games.mayTouch()) out.push({ kind: 'player', box: this.player.box });
     for (const box of this.entities.boxes()) out.push({ kind: 'mob', box });
     for (const box of this.vehicles.boxes()) out.push({ kind: 'mob', box });
-    // Things summoned by commands (an armour stand, a dropped item, an arrow) press plates too.
+    // Things summoned by commands (an armour stand, a dropped item, an arrow) press plates too;
+    // those the engine runs (B1084) it feels itself.
+    const engineRuns = this.runsThings();
     for (const thing of this.functions.state.games.things.values()) {
+      if (engineRuns && ENGINE_THINGS[thing.type] !== undefined) continue;
       const size =
         THING_SIZES[thing.type] ?? (NOT_PRESSING.has(thing.type) ? undefined : THING_SIZE);
       if (size === undefined) continue;
@@ -912,6 +943,71 @@ export class LocalWorldSource implements WorldSource {
       });
     }
     return out;
+  }
+
+  /** Whether the engine runs summoned things itself (the target's `things` facts, B1084). */
+  private runsThings(): boolean {
+    return this.target.redstone?.things !== undefined && this.redstoneNow.summon !== undefined;
+  }
+
+  /**
+   * Before the engine's entities phase (B1084): summoned items, arrows, minecarts, lit TNT and
+   * lightning go to the engine, things taken out (`kill`) leave it, and a mob gone since the last
+   * tick (hit, or `kill`ed) leaves its body for `things.mobBodyTicks` (R37).
+   */
+  private thingsToEngine(): void {
+    if (!this.runsThings()) return;
+    const engine = this.redstoneNow;
+    const things = this.functions.state.games.things;
+    for (const [id, engineId] of [...this.engineThings]) {
+      if (things.has(id)) continue;
+      this.engineThings.delete(id);
+      this.withRedstone(() => engine.removeThing?.(engineId));
+    }
+    for (const thing of things.values()) {
+      const kind = ENGINE_THINGS[thing.type];
+      if (kind === undefined || this.engineThings.has(thing.id)) continue;
+      const motion = motionOf(thing.data);
+      const fuse = thing.data.fuse;
+      const made = this.withRedstone(() =>
+        engine.summon?.({
+          id: `thing-${thing.id}`,
+          kind,
+          pos: { ...thing.pos },
+          ...(motion === undefined ? {} : { motion }),
+          ...(typeof fuse === 'number' ? { fuse } : {}),
+        }),
+      );
+      if (made !== undefined) this.engineThings.set(thing.id, made);
+    }
+    const boxes = new Map<number, Box>();
+    for (const mob of this.entities.entities()) boxes.set(mob.id, mob.box);
+    for (const [id, box] of this.mobBoxes) {
+      if (!boxes.has(id)) this.withRedstone(() => engine.bodyLeft?.(box));
+    }
+    this.mobBoxes = boxes;
+  }
+
+  /**
+   * After the engine's entities phase (B1084): the things it runs take their new places, and the
+   * ones it is done with (lit TNT that exploded, a bolt that struck) are gone.
+   */
+  private thingsFromEngine(): void {
+    if (this.engineThings.size === 0) return;
+    const views = new Map((this.redstoneNow.thingViews?.() ?? []).map((one) => [one.id, one]));
+    const things = this.functions.state.games.things;
+    for (const [id, engineId] of [...this.engineThings]) {
+      const thing = things.get(id);
+      const view = views.get(engineId);
+      if (thing === undefined) continue;
+      if (view === undefined) {
+        this.engineThings.delete(id);
+        things.delete(id);
+        this.functions.state.tags.delete(mobUuid(id));
+        continue;
+      }
+      thing.pos = { ...view.pos };
+    }
   }
 
   /**
@@ -1090,9 +1186,7 @@ export class LocalWorldSource implements WorldSource {
         );
       }
       if ([...ids].some((id) => this.blockCatalogue.isLiquid({ name: id, properties: {} }))) {
-        this.log.onlyInMinecraft(
-          'Water and lava are drawn but do not flow, and you walk through them as through air',
-        );
+        this.log.onlyInMinecraft('You walk through water and lava as through air');
       }
       for (const [id, count] of result.leftOut) {
         this.log.info(
@@ -1608,7 +1702,10 @@ export class LocalWorldSource implements WorldSource {
     this.emit({ type: 'entities', entities: snapshots });
     this.timers.tick([this.player.box, ...this.entities.boxes(), ...this.vehicles.boxes()]);
     // Plates and strings feel the boxes that moved; then pistons finish and hoppers move items.
+    // Summoned things fall and press in the engine's entities phase (B1084).
+    this.thingsToEngine();
     this.redstonePhase('entities');
+    this.thingsFromEngine();
     this.redstonePhase('block_entities');
     this.redstonePhase('network');
     this.triggers.tick();
@@ -1813,6 +1910,7 @@ export class LocalWorldSource implements WorldSource {
     if (this.redstoneNow === undefined || target.redstone !== this.redstoneFacts) {
       this.redstoneNow = this.makeRedstone();
       this.redstoneFacts = target.redstone;
+      this.engineThings.clear();
     }
     const open = this.screenNow;
     if (open !== null) {
@@ -1855,6 +1953,8 @@ export class LocalWorldSource implements WorldSource {
     this.games.clear();
     this.commandBlocksNow.reset();
     this.withRedstone((engine) => engine.reset?.());
+    this.engineThings.clear();
+    this.mobBoxes.clear();
     this.traceNow.clear();
     this.emit({ type: 'entities', entities: [] });
     this.log.info('You cleared the area.');
@@ -1961,17 +2061,15 @@ export class LocalWorldSource implements WorldSource {
       if (released.spawned) this.triggers.mobSpawned(released.entity.id);
       return;
     }
-    // Vanilla's water and lava buckets pour props (B540: water for boats, fish and mixing).
+    // Vanilla's water and lava buckets pour a source the redstone engine's fluid phase lets
+    // flow (B1082's pour, B540: water for boats, fish and mixing).
     if (item === WATER_BUCKET || item === LAVA_BUCKET) {
-      const liquid = item === WATER_BUCKET ? WATER_BLOCK : LAVA_BLOCK;
-      const placed = this.place(action.pos, action.face, action.hit, liquid);
-      if (placed !== null) {
-        this.log.info(
-          `You poured ${this.nameOf(liquid)} at ${placed.x}, ${placed.y}, ${placed.z}.`,
-        );
-        this.log.onlyInMinecraft(
-          'Water and lava poured from a bucket flow; in the preview they stay where you pour them',
-        );
+      const pour = pourVanillaSource(this.world, item, action.pos, action.face);
+      if (pour !== undefined) {
+        // The catalogue's own state (a target without a fluid's `level` keeps it plain).
+        const state = this.blockCatalogue.normalise(pour.state) ?? pour.state;
+        this.causedBy('player', () => this.world.set(pour.pos, state));
+        this.log.info(pour.line);
       }
       return;
     }

@@ -1,8 +1,10 @@
 /**
  * The parts the preview follows only as far as their blocks go (the B900 spike's R16, R17, R20):
- * TNT is lit (the block goes; the explosion is said), powered and activator rails pass power up
- * to eight rails along a straight line, detector rails, sculk sensors, crafters and bells follow
- * their signal and say what only happens in the game, command blocks are read by a comparator
+ * TNT is lit (the block goes and lit TNT counts down in `things.ts`; the crater is said, R37),
+ * powered and activator rails pass power up to eight rails along a straight line, a detector rail
+ * is powered while a minecart stands on it (R37), sculk sensors turn on when they hear a
+ * vibration (`vibrations.ts`, R38) and cool down, crafters and bells follow their signal and say
+ * what only happens in the game, command blocks are read by a comparator
  * (`SuccessCount`; running them is the command block engine's), jukeboxes and copper golem
  * statues are read by a comparator, shelves follow their signal, and slime and honey blocks only
  * move.
@@ -11,17 +13,26 @@
  */
 
 import type { BlockPos, BlockState } from '../../types.js';
+import { activeTicks, cooldownTicks, isCalibrated } from '../vibrations.js';
 import { itemsAt } from './hopper.js';
-import { type Dir, dirOf, num, on, opposite, type Part, type PartContext, step } from './part.js';
+import {
+  type Dir,
+  dirOf,
+  num,
+  on,
+  opposite,
+  overlaps,
+  type Part,
+  type PartContext,
+  step,
+} from './part.js';
 import { forgetQuasi, quasiPower } from './quasi.js';
 
 export const tntPart: Part = {
   family: 'tnt',
   update(ctx, pos, state) {
     if (ctx.bestSignal(pos) <= 0) return;
-    ctx.set(pos, null);
-    ctx.line(`${ctx.nameOf(state)} is lit.`);
-    ctx.say('tnt.explode', 'lit TNT and its explosion happen only in Minecraft');
+    ctx.things.prime(ctx, pos, state);
   },
 };
 
@@ -46,40 +57,91 @@ function railPowered(ctx: PartContext, pos: BlockPos, state: BlockState): boolea
   return false;
 }
 
+const isDetector = (state: BlockState) => state.name === 'minecraft:detector_rail';
+
+/** Whether a minecart stands in a detector rail's cell (the game's box, 0.2 in from each side). */
+function cartOn(ctx: PartContext, pos: BlockPos): boolean {
+  const box = [pos.x + 0.2, pos.y, pos.z + 0.2, pos.x + 0.8, pos.y + 0.8, pos.z + 0.8] as const;
+  return ctx.entitiesIn(box).some((one) => one.kind === 'minecart' && overlaps(one.box, box));
+}
+
+/** A detector rail looks for a minecart: on while one stands there, rechecked while on (R37). */
+function detect(ctx: PartContext, pos: BlockPos, state: BlockState): void {
+  const there = cartOn(ctx, pos);
+  if (there && !on(state, 'powered')) {
+    ctx.set(pos, ctx.with(state, { powered: 'true' }));
+    ctx.line('A minecart rolls onto the detector rail.');
+  } else if (!there && on(state, 'powered')) {
+    ctx.set(pos, ctx.with(state, { powered: 'false' }));
+  }
+  if (there && !ctx.scheduled(pos)) ctx.schedule(pos, ctx.facts.facts.timing.detectorRail, 0);
+}
+
 export const railPart: Part = {
   family: 'rail',
   weak: (ctx, _pos, state) =>
-    state.name === 'minecraft:detector_rail' && on(state, 'powered') ? ctx.facts.facts.dust.max : 0,
+    isDetector(state) && on(state, 'powered') ? ctx.facts.facts.dust.max : 0,
   strong: (ctx, _pos, state, towards) =>
-    state.name === 'minecraft:detector_rail' && on(state, 'powered') && towards === 0
-      ? ctx.facts.facts.dust.max
-      : 0,
+    isDetector(state) && on(state, 'powered') && towards === 0 ? ctx.facts.facts.dust.max : 0,
   update(ctx, pos, state) {
-    if (state.name === 'minecraft:detector_rail') {
-      ctx.say('rail.detector', 'a minecart on a detector rail happens only in Minecraft');
-      return;
-    }
+    if (isDetector(state)) return;
     const powered = railPowered(ctx, pos, state);
     if (powered !== on(state, 'powered'))
       ctx.set(pos, ctx.with(state, { powered: String(powered) }));
   },
-  tick(ctx, pos, state) {
-    if (state.name === 'minecraft:detector_rail' && on(state, 'powered'))
-      ctx.set(pos, ctx.with(state, { powered: 'false' }));
+  entities(ctx, pos, state) {
+    // A minecart moving into the rail's cell presses it at once; one standing still is found
+    // by the recheck. Without the things facts a powered rail lets go at its recheck.
+    if (!isDetector(state) || on(state, 'powered')) return;
+    if (ctx.facts.thingFacts() === undefined) return;
+    detect(ctx, pos, state);
   },
+  tick(ctx, pos, state) {
+    if (!isDetector(state)) return;
+    if (ctx.facts.thingFacts() === undefined) {
+      if (on(state, 'powered')) ctx.set(pos, ctx.with(state, { powered: 'false' }));
+      return;
+    }
+    detect(ctx, pos, state);
+  },
+  // A comparator reads a detector rail by the minecart's contents: an empty cart gives 0 (R37).
+  analog: (_ctx, _pos, state) => (isDetector(state) ? 0 : undefined),
   settle(ctx, pos, state) {
-    if (state.name === 'minecraft:detector_rail' && on(state, 'powered')) {
+    if (isDetector(state) && on(state, 'powered')) {
       ctx.schedule(pos, ctx.facts.facts.timing.detectorRail, 0);
     }
   },
 };
 
+/**
+ * A sculk sensor: on with the power of the vibration it heard (`vibrations.ts`), then cooling
+ * down, then listening again. A calibrated sensor gives no signal into its back (its input).
+ */
 export const sculkSensorPart: Part = {
   family: 'sculk_sensor',
-  weak: (_ctx, _pos, state) => num(state, 'power'),
+  weak: (_ctx, _pos, state, towards) => {
+    if (isCalibrated(state)) {
+      const facing = dirOf(state.properties.facing);
+      if (facing !== undefined && towards === opposite(facing)) return 0;
+    }
+    return num(state, 'power');
+  },
   connects: () => true,
-  update(ctx) {
-    ctx.say('sculk_sensor.hear', 'a sculk sensor hearing a vibration happens only in Minecraft');
+  tick(ctx, pos, state) {
+    const phase = state.properties.sculk_sensor_phase ?? 'inactive';
+    if (phase === 'active') {
+      ctx.set(pos, ctx.with(state, { sculk_sensor_phase: 'cooldown', power: '0' }));
+      ctx.schedule(pos, cooldownTicks(ctx), 0);
+    } else if (phase === 'cooldown') {
+      ctx.set(pos, ctx.with(state, { sculk_sensor_phase: 'inactive' }));
+    }
+  },
+  settle(ctx, pos, state) {
+    // A sensor built already on cools down and listens again (no vibration started it).
+    const phase = state.properties.sculk_sensor_phase ?? 'inactive';
+    if (phase === 'active') {
+      ctx.schedule(pos, activeTicks(ctx, ctx.facts.vibrationFacts(), isCalibrated(state)), 0);
+    } else if (phase === 'cooldown') ctx.schedule(pos, cooldownTicks(ctx), 0);
   },
   analog: () => 0,
   strength: (_ctx, _pos, state) => num(state, 'power'),

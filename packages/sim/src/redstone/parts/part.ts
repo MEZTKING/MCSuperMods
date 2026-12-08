@@ -10,6 +10,7 @@ import type { Json, JsonObject, RedstonePartFamily } from '@msm/plugin-api';
 import type { Actor } from '../../events/actions.js';
 import type { BlockPos, BlockState, Box, Vec3 } from '../../types.js';
 import type { RedstoneFactsIndex } from '../facts.js';
+import type { RedstoneThings } from '../things.js';
 import type { RedstoneEntity, RedstoneProjectBlocks } from '../types.js';
 
 /** A direction: 0 down, 1 up, 2 north, 3 south, 4 west, 5 east (the opposite is `d ^ 1`). */
@@ -124,6 +125,8 @@ export interface PartContext {
   notify(pos: BlockPos): void;
   /** What the piston part needs of the engine. */
   readonly piston: PistonHost;
+  /** The things the engine runs (lit TNT, items, arrows; ADR 0138 D13, `things.ts`). */
+  readonly things: RedstoneThings;
   /**
    * Whether the part at `pos` is looking at its power because a block next to it changed (or it
    * changed itself, or, for a piston, a block next to its head): the game's neighbour update, which

@@ -15,11 +15,12 @@
  * Every step kind the B900 and B1076 spikes and B909's fixture use is played here (`use`, with a
  * `face` and a held block placing it there; `place`, `break`, `cmd`, `items`, `frame`, `step_on`,
  * `step_off`, `close`, `probe`, `wait`), and the commands they run: containers filled, `time set`,
- * `summon` of a pig, an armour stand, an item or an item frame, `kill`, `data merge block`,
- * `setblock` and `fill` (with neighbour updates, as the game's), a structure block saving its
- * region when a redstone block powers it, and `place template` (blocks set with no neighbour
- * update and frames hung quietly, B1076 R35). A command left (a summoned arrow, minecart or
- * lightning bolt) is `unplayable`: the case cannot match until things run (B1084).
+ * `summon` of a pig, an armour stand or an item frame, `summon` of an item, an arrow, a minecart,
+ * lit TNT or a lightning bolt (the engine's things, B1084, with their `Motion` and `fuse`), `kill`
+ * (a killed pig leaves its body for the engine's things), `data merge block`, `setblock` and
+ * `fill` (with neighbour updates, as the game's), a structure block saving its region when a
+ * redstone block powers it, and `place template` (blocks set with no neighbour update and frames
+ * hung quietly, B1076 R35). A command left is `unplayable`: the case cannot match.
  */
 
 import { readFileSync } from 'node:fs';
@@ -127,7 +128,23 @@ export interface Placement {
    * under the box and one block round it only, air beyond (B909's `RedstoneParityTest`).
    */
   readonly floor?: 'flat' | 'cleared';
+  /**
+   * Blocks not compared (`x,y,z` in case coordinates): a lane whose game trace depends on what the
+   * preview says rather than runs (a mob's drops, the stand-in player heard by a sensor, R37, R38).
+   */
+  readonly ignore?: readonly string[];
+  /** Compare only up to this tick (lit TNT's crater after it is said, not run, R37). */
+  readonly until?: number;
 }
+
+/** The things a `kill @e[type=…]` takes out of the engine (B1084). */
+const THING_KINDS: ReadonlySet<string> = new Set([
+  'item',
+  'arrow',
+  'minecart',
+  'tnt',
+  'lightning_bolt',
+]);
 
 const STACK_16 = new Set([
   'minecraft:ender_pearl',
@@ -261,6 +278,7 @@ export function playCase(
   const phase = placement.phase ?? 0;
   const compareOnly =
     placement.compareOnly === undefined ? undefined : new Set(placement.compareOnly);
+  const ignored = new Set(placement.ignore ?? []);
   const shift = placement.shift ?? { x: 0, y: 0, z: 0 };
   const origin = {
     x: spike.lo[0] - MARGIN - shift.x,
@@ -279,6 +297,7 @@ export function playCase(
   });
   const keyOf = (p: BlockPos): string => `${p.x + origin.x},${p.y + origin.y},${p.z + origin.z}`;
   const grass: BlockState = { name: 'minecraft:grass_block', properties: { snowy: 'false' } };
+  const dirt: BlockState = { name: 'minecraft:dirt', properties: {} };
   const cleared = placement.floor === 'cleared';
   for (let x = 0; x < world.sizeX; x++) {
     for (let z = 0; z < world.sizeZ; z++) {
@@ -290,7 +309,10 @@ export function playCase(
           cx <= spike.hi[0] + 1 &&
           cz >= spike.lo[2] - 1 &&
           cz <= spike.hi[2] + 1);
-      if (under) world.set({ x, y: shift.y, z }, grass);
+      if (!under) continue;
+      world.set({ x, y: shift.y, z }, grass);
+      // Ground under the floor when the case is shifted up (water on the floor must not fall).
+      for (let y = 0; y < shift.y; y++) world.set({ x, y, z }, dirt);
     }
   }
   const inBox = (key: string): boolean => {
@@ -468,6 +490,16 @@ export function playCase(
     w: number,
     h: number,
   ): RedstoneEntity['box'] => [x - w / 2, y, z - w / 2, x + w / 2, y + h, z + w / 2];
+  /** A point in case coordinates (with its fractions) in the area's. */
+  const exactly = (p: readonly number[]) => {
+    const at = toArea(p.map(Math.floor));
+    const frac = (n: number) => n - Math.floor(n);
+    return {
+      x: at.x + frac(p[0] as number),
+      y: at.y + frac(p[1] as number),
+      z: at.z + frac(p[2] as number),
+    };
+  };
 
   const command = (text: string, at: number): void => {
     if (containerCommand(text)) return;
@@ -476,31 +508,50 @@ export function playCase(
       dayTime = Number(m[1]);
       return;
     }
-    m = /^summon (pig|armor_stand|item) \$f\(([-\d.]+),([-\d.]+),([-\d.]+)\)/.exec(text);
+    m =
+      /^summon (item|arrow|minecart|tnt|lightning_bolt) \$f\(([-\d.]+),([-\d.]+),([-\d.]+)\)(?: (\{.*\}))?$/.exec(
+        text,
+      );
+    if (m !== null && engine.summon !== undefined) {
+      const xyz = [Number(m[2]), Number(m[3]), Number(m[4])];
+      const nbt = m[5] === undefined ? {} : (parseSnbt(m[5]) as JsonObject);
+      const motion = Array.isArray(nbt.Motion) ? (nbt.Motion as number[]).map(Number) : undefined;
+      engine.summon({
+        kind: m[1] as 'item' | 'arrow' | 'minecart' | 'tnt' | 'lightning_bolt',
+        pos: exactly(xyz),
+        ...(motion === undefined
+          ? {}
+          : { motion: { x: motion[0] ?? 0, y: motion[1] ?? 0, z: motion[2] ?? 0 } }),
+        ...(typeof nbt.fuse === 'number' ? { fuse: nbt.fuse } : {}),
+      });
+      return;
+    }
+    m = /^summon (pig|armor_stand) \$f\(([-\d.]+),([-\d.]+),([-\d.]+)\)/.exec(text);
     if (m !== null) {
       const at = toArea([Number(m[2]), Number(m[3]), Number(m[4])].map(Math.floor));
       const fx = Number(m[2]) - Math.floor(Number(m[2]));
       const fz = Number(m[4]) - Math.floor(Number(m[4]));
       const type = m[1] as string;
-      const size =
-        type === 'pig' ? [0.9, 0.9] : type === 'armor_stand' ? [0.5, 1.975] : [0.25, 0.25];
-      const count = type === 'item' ? 1 : 1;
-      for (let i = 0; i < count; i++) {
-        const entity: RedstoneEntity = {
-          kind: type === 'item' ? 'item' : 'mob',
-          box: entityBox(at.x + fx, at.y, at.z + fz, size[0] as number, size[1] as number),
-        };
-        entities.push(entity);
-        mobs.push({ type, entity });
-      }
+      const size = type === 'pig' ? [0.9, 0.9] : [0.5, 1.975];
+      const entity: RedstoneEntity = {
+        kind: 'mob',
+        box: entityBox(at.x + fx, at.y, at.z + fz, size[0] as number, size[1] as number),
+      };
+      entities.push(entity);
+      mobs.push({ type, entity });
       return;
     }
     m = /^kill @e\[type=(\w+)\]$/.exec(text);
     if (m !== null) {
-      for (const one of mobs.filter((x) => x.type === m?.[1])) {
+      const type = m[1] as string;
+      for (const one of mobs.filter((x) => x.type === type)) {
+        mobs.splice(mobs.indexOf(one), 1);
         const i = entities.indexOf(one.entity);
         if (i >= 0) entities.splice(i, 1);
+        // A killed mob's body stays a while (R37); an armour stand breaks at once.
+        if (type !== 'armor_stand') engine.bodyLeft?.(one.entity.box);
       }
+      if (THING_KINDS.has(type)) engine.removeThings?.(type as 'item');
       return;
     }
     m = /^data merge block \$\((-?\d+),(-?\d+),(-?\d+)\) (\{.*\})$/.exec(text);
@@ -664,22 +715,9 @@ export function playCase(
         player = undefined;
         break;
       case 'items': {
-        const p = one.pos as number[];
-        const at = toArea(p.map(Math.floor));
-        for (let i = 0; i < (one.n ?? 1); i++) {
-          const entity: RedstoneEntity = {
-            kind: 'item',
-            box: entityBox(
-              at.x + ((p[0] as number) % 1),
-              at.y,
-              at.z + ((p[2] as number) % 1),
-              0.25,
-              0.25,
-            ),
-          };
-          entities.push(entity);
-          mobs.push({ type: 'item', entity });
-        }
+        // Dropped with no motion (the spike's tracer summons them still), one by one.
+        const pos = exactly(one.pos as number[]);
+        for (let i = 0; i < (one.n ?? 1); i++) engine.summon?.({ kind: 'item', pos });
         break;
       }
       case 'cmd':
@@ -767,8 +805,10 @@ export function playCase(
       if (entry.tick - phase === tick) touched.add(keyOf(entry.pos));
     }
     if (mismatches.length > 0) continue;
+    if (placement.until !== undefined && tick > placement.until) continue;
     for (const key of touched) {
       if (compareOnly !== undefined && !compareOnly.has(key)) continue;
+      if (ignored.has(key)) continue;
       if (!inBox(key)) continue;
       const [x, y, z] = key.split(',').map(Number) as [number, number, number];
       const pos = toArea([x, y, z]);

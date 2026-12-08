@@ -47,12 +47,50 @@ export interface RedstoneWorld {
   setBlockEntity(pos: BlockPos, data: JsonObject | undefined): boolean;
 }
 
-/** A thing that can press a plate or trip a string: the player, a mob, an item or an arrow. */
+/**
+ * A thing that can press a plate or trip a string: the player, a mob (or a killed mob's body), an
+ * item, an arrow or a minecart.
+ */
 export interface RedstoneEntity {
-  /** What it is: stone plates feel players and mobs only (R11). */
-  readonly kind: 'player' | 'mob' | 'item' | 'arrow';
+  /** What it is: stone plates feel players and mobs only (R11); detector rails minecarts. */
+  readonly kind: 'player' | 'mob' | 'item' | 'arrow' | 'minecart';
   /** Its box in area coordinates (blocks). */
   readonly box: Box;
+}
+
+/**
+ * The things the engine runs itself (ADR 0138 D13, the B1076 spike's R37; plan brief B1084): an
+ * item and an arrow falling straight down, a minecart standing where it was put, lit TNT, a
+ * lightning bolt and a killed mob's body.
+ */
+export type RedstoneThingKind = 'item' | 'arrow' | 'minecart' | 'tnt' | 'lightning_bolt' | 'body';
+
+/** A thing summoned into the area (see {@link RedstoneEngine.summon}). */
+export interface RedstoneThingSummon {
+  /** The host's own id for it (so it can take it out again); one is made when not given. */
+  readonly id?: string;
+  /** What it is. A killed mob's body comes from {@link RedstoneEngine.bodyLeft}. */
+  readonly kind: Exclude<RedstoneThingKind, 'body'>;
+  /** Where it is: the middle of its bottom, in area coordinates (blocks). */
+  readonly pos: Vec3;
+  /** Its motion in blocks a tick (`Motion`); only the downward part is run (RL15). */
+  readonly motion?: Vec3;
+  /** Lit TNT's `fuse` in ticks, when the summon gave one. */
+  readonly fuse?: number;
+}
+
+/** A thing the engine runs, for the view to draw (B1085) and the host to follow. */
+export interface RedstoneThingView {
+  readonly id: string;
+  readonly kind: RedstoneThingKind;
+  /** The middle of its bottom, in area coordinates. */
+  readonly pos: Vec3;
+  /** Its box in area coordinates. */
+  readonly box: Box;
+  /** Whether it lies still (an item or arrow that landed, a minecart, a body). */
+  readonly still: boolean;
+  /** Lit TNT: the ticks left before it explodes. */
+  readonly fuseLeft?: number;
 }
 
 /**
@@ -250,6 +288,22 @@ export interface RedstoneEngine {
   takeFrame?(pos: BlockPos, facing?: RedstoneFrameFacing): RedstoneItemFrame | undefined;
   /** The item frames in the area, for the view to draw (B1085). */
   frames?(): readonly RedstoneItemFrame[];
+  /**
+   * A thing comes into the area (ADR 0138 D13, R37: summoned by a command, dropped, or a step of
+   * a case): an item or an arrow falls straight down and presses what it lands in, a minecart
+   * stands where it is, lit TNT burns its fuse, a lightning bolt strikes the block under it.
+   * Returns its id (the one given, or one made). A target without `things` facts runs none: the
+   * thing is said and nothing happens.
+   */
+  summon?(thing: RedstoneThingSummon): string | undefined;
+  /** A mob was killed with its box here: its body stays `things.mobBodyTicks` (R37). */
+  bodyLeft?(box: Box): void;
+  /** Takes the thing out (`kill`); returns whether there was one. */
+  removeThing?(id: string): boolean;
+  /** Takes every thing of a kind out (`kill @e[type=item]`); returns how many. */
+  removeThings?(kind: RedstoneThingKind): number;
+  /** The things the engine runs, for the view (B1085) and the host. */
+  thingViews?(): readonly RedstoneThingView[];
   /** Forgets everything waiting (the area was cleared or a ground loaded); the trace too. */
   reset?(): void;
 }

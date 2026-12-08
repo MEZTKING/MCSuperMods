@@ -8,8 +8,11 @@
  * is whole, `timing.tripwire` ticks after a string is placed, and a broken string powers them
  * once before they let go (RL4: only strings in a straight line are joined).
  *
- * Arrows holding a wooden button, items and arrows on plates are things the preview does not
- * have (RL1); they are said.
+ * What presses them is the host's entities and the engine's things (`things.ts`, R37): an arrow
+ * holds a wooden button down (`buttons.arrowHoldsWooden`) and the button, rechecking every
+ * `timing.buttonWood` ticks, lets go at its first recheck after the arrow is gone (so B900's
+ * one tick and B1076's four after the arrow went are both where that recheck fell; the
+ * `buttons.releaseAfterArrowGone` fact is not read). Items press every plate but the stone ones.
  *
  * @packageDocumentation
  */
@@ -32,6 +35,34 @@ import {
 // -----------------------------------------------------------------------------------------------
 // Buttons.
 
+/** A button's shape in its cell (the game's, pressed or not; approximations). */
+function buttonBox(pos: BlockPos, state: BlockState): Box {
+  const lo = 5 / 16;
+  const hi = 11 / 16;
+  const thick = 2 / 16;
+  const face = state.properties.face ?? 'wall';
+  const { x, y, z } = pos;
+  if (face === 'floor') return [x + lo, y, z + lo, x + hi, y + thick, z + hi];
+  if (face === 'ceiling') return [x + lo, y + 1 - thick, z + lo, x + hi, y + 1, z + hi];
+  // On a wall: against the block it hangs on, behind its facing.
+  const facing = dirOf(state.properties.facing) ?? 2;
+  const near = (d: Dir) => (d === 2 || d === 4 ? 1 - thick : 0);
+  const far = (d: Dir) => (d === 2 || d === 4 ? 1 : thick);
+  if (facing === 2 || facing === 3) {
+    return [x + lo, y + 6 / 16, z + near(facing), x + hi, y + 10 / 16, z + far(facing)];
+  }
+  return [x + near(facing), y + 6 / 16, z + lo, x + far(facing), y + 10 / 16, z + hi];
+}
+
+/** Whether an arrow is inside a wooden button that arrows press (R37). */
+function arrowIn(ctx: PartContext, pos: BlockPos, state: BlockState): boolean {
+  if (ctx.facts.facts.buttons.arrowHoldsWooden !== true) return false;
+  if (ctx.facts.buttonTicks(state.name) !== ctx.facts.facts.timing.buttonWood) return false;
+  if (ctx.facts.thingFacts() === undefined) return false;
+  const box = buttonBox(pos, state);
+  return ctx.entitiesIn(box).some((one) => one.kind === 'arrow');
+}
+
 export const buttonPart: Part = {
   family: 'button',
   weak: (ctx, _pos, state) => (on(state, 'powered') ? ctx.facts.facts.dust.max : 0),
@@ -44,8 +75,20 @@ export const buttonPart: Part = {
     ctx.schedule(pos, ctx.facts.buttonTicks(state.name), 0);
     return true;
   },
+  entities(ctx, pos, state) {
+    // An arrow inside an unpressed wooden button presses it (the game's "inside" check).
+    if (on(state, 'powered') || !arrowIn(ctx, pos, state)) return;
+    ctx.set(pos, ctx.with(state, { powered: 'true' }));
+    ctx.schedule(pos, ctx.facts.buttonTicks(state.name), 0);
+    ctx.line('An arrow presses the wooden button.');
+  },
   tick(ctx, pos, state) {
-    if (on(state, 'powered')) ctx.set(pos, ctx.with(state, { powered: 'false' }));
+    if (!on(state, 'powered')) return;
+    if (arrowIn(ctx, pos, state)) {
+      ctx.schedule(pos, ctx.facts.buttonTicks(state.name), 0);
+      return;
+    }
+    ctx.set(pos, ctx.with(state, { powered: 'false' }));
   },
   strength: (ctx, _pos, state) => (on(state, 'powered') ? ctx.facts.facts.dust.max : 0),
 };

@@ -30,9 +30,14 @@
  * block it hangs on; one placed with a template (`placedQuietly`, `hangFrame` with `quiet`) wakes
  * nothing (B1076 R35).
  *
- * **Later work (ADR 0138 "Stubs first").** Water and lava in the fluid tick phase (`flow.ts`),
- * things in the entities phase (`things.ts`) and the vibrations a block change makes
- * (`vibrations.ts`) are called in their phases and do nothing yet.
+ * **Things (D13, B1084).** Items, arrows, minecarts, lit TNT, lightning and a killed mob's body
+ * move in the entities phase before the parts feel them (`things.ts`); with the host's own
+ * entities they are what plates, buttons, strings and detector rails feel.
+ *
+ * **Vibrations (D14, B1084).** Every block change is told to `vibrations.ts`; a sculk sensor in
+ * range that hears it turns on in the block-entities phase, after pistons finish moving.
+ *
+ * **Later work (ADR 0138 "Stubs first").** Water and lava in the fluid tick phase (`flow.ts`).
  *
  * Every number comes from `TargetFacts.redstone` (D3) through {@link RedstoneFactsIndex}; the
  * engine holds none. What it does not model is said once (ADR 0085 D5) through the log.
@@ -75,6 +80,9 @@ import type {
   RedstoneEntity,
   RedstoneFrameFacing,
   RedstoneItemFrame,
+  RedstoneThingKind,
+  RedstoneThingSummon,
+  RedstoneThingView,
   RedstoneTraceEntry,
   RedstoneWorld,
 } from './types.js';
@@ -219,9 +227,9 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   readonly itemFrames = new ItemFrames();
   /** Water and lava flowing (D12; a stub until B1082). */
   readonly flow = new RedstoneFlow();
-  /** Things (D13; a stub until B1084). */
+  /** Things (D13, B1084). */
   readonly things = new RedstoneThings();
-  /** Vibrations (D14; a stub until B1084). */
+  /** Vibrations (D14, B1084). */
   readonly vibrations = new Vibrations();
 
   constructor(options: RedstoneEngineOptions & { readonly world: RedstoneWorld }) {
@@ -298,6 +306,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
       case 'block_entities':
         this.runMoves();
         this.runEach('blockEntity');
+        this.vibrations.tick(this);
+        this.flush();
         break;
       default:
         break;
@@ -511,6 +521,30 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     return this.parts.size;
   }
 
+  summon(thing: RedstoneThingSummon): string | undefined {
+    this.flush();
+    const id = this.things.summon(this, thing);
+    this.flush();
+    return id;
+  }
+
+  bodyLeft(box: Box): void {
+    this.flush();
+    this.things.bodyLeft(this, box);
+  }
+
+  removeThing(id: string): boolean {
+    return this.things.remove(id);
+  }
+
+  removeThings(kind: RedstoneThingKind): number {
+    return this.things.removeKind(kind);
+  }
+
+  thingViews(): readonly RedstoneThingView[] {
+    return this.things.views(this.stamp);
+  }
+
   reset(): void {
     this.ticks.clear();
     this.events.clear();
@@ -659,7 +693,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
   }
 
   entitiesIn(box: Box): readonly RedstoneEntity[] {
-    const all = this.options.entities?.() ?? [];
+    const host = this.options.entities?.() ?? [];
+    const all = this.things.size === 0 ? host : [...host, ...this.things.entities(this.stamp)];
     return all.filter(
       (one) =>
         one.box[0] < box[3] &&
@@ -778,6 +813,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
     if (part === undefined) this.parts.delete(key);
     else this.parts.set(key, part);
     this.otherParts[key] = part !== undefined && part.family !== 'dust' ? 1 : 0;
+    if (part?.family === 'sculk_sensor') this.vibrations.track(key, this.posOf(key));
+    else this.vibrations.untrack(key);
   }
 
   private rescan(): void {
@@ -880,6 +917,8 @@ export class RedstoneEngineImpl implements RedstoneEngine, PartContext {
           }
           continue;
         }
+        // Settled: the vibrations sent meanwhile go out (a calibrated sensor's input is there).
+        this.vibrations.settled(this);
         break;
       }
     } finally {

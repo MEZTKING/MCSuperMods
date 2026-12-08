@@ -396,16 +396,18 @@ export class RedstoneFactsIndex {
   }
 
   /**
-   * A sculk sensor's power for a change `distance` blocks away, or 0 out of range: the measured
-   * `vibrations.powerByDistance` for a sculk sensor, the words' rule
-   * (`max(1, 15 - floor(distance * 15 / range))`) for a calibrated one.
+   * A sculk sensor's power for a change `distance` blocks away (centre to centre), or 0 out of
+   * range: the measured `vibrations.powerByDistance` for a sculk sensor at a whole distance, else
+   * the words' rule `max(1, 15 - floor(distance * 15 / range))` with the distance as it is (a
+   * piston a step aside and a step along, about 1.41 away, gives 13: `stick_kinds`).
    */
   vibrationPower(distance: number, calibrated: boolean): number {
     const facts = this.facts.vibrations;
     if (facts === undefined) return 0;
     const range = calibrated ? facts.calibratedRange : facts.range;
     if (distance < 1 || distance > range) return 0;
-    const measured = calibrated ? undefined : facts.powerByDistance[Math.ceil(distance) - 1];
+    const measured =
+      calibrated || !Number.isInteger(distance) ? undefined : facts.powerByDistance[distance - 1];
     return measured ?? Math.max(1, 15 - Math.floor((distance * 15) / range));
   }
 

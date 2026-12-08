@@ -228,4 +228,62 @@ describe('redstone in Try it', () => {
       vi.restoreAllMocks();
     }
   });
+
+  it('runs summoned things in the engine: an item onto a plate, lightning on a rod (B1084)', () => {
+    for (const target of targets) {
+      const area = source(target.redstone);
+      const { catalogue } = area;
+      area.world.set(
+        at(5, 0, 5),
+        catalogue.blockFor('minecraft:oak_pressure_plate')?.defaultState as BlockState,
+      );
+      area.world.set(
+        at(8, 0, 5),
+        catalogue.withProperties(
+          catalogue.blockFor('minecraft:lightning_rod')?.defaultState as BlockState,
+          { facing: 'up' },
+        ),
+      );
+      area.tick();
+      area.chat('/summon minecraft:item 5.5 2 5.5 {Item:{id:"minecraft:stone",count:1}}');
+      const things = area.functions.state.games.things;
+      const item = [...things.values()].find((one) => one.type === 'minecraft:item');
+      expect(item, target.id).toBeDefined();
+      ticks(area, target.redstone.things?.itemFallFrom2Ticks ?? 0);
+      expect(area.world.get(at(5, 0, 5))?.properties.powered, `${target.id} plate`).toBe('false');
+      area.tick();
+      expect(area.world.get(at(5, 0, 5))?.properties.powered, `${target.id} plate`).toBe('true');
+      // The item lies on the ground where it fell.
+      expect(item?.pos.y, target.id).toBe(0);
+      area.chat('/summon minecraft:lightning_bolt 8.5 1 8.5');
+      area.chat('/summon minecraft:lightning_bolt 8.5 1 5.5');
+      area.tick();
+      expect(area.world.get(at(8, 0, 5))?.properties.powered, `${target.id} rod`).toBe('true');
+      ticks(area, 2);
+      expect(
+        [...things.values()].some((one) => one.type === 'minecraft:lightning_bolt'),
+        `${target.id} the bolts are gone`,
+      ).toBe(false);
+      area.chat('/kill @e[type=minecraft:item]');
+      ticks(area, target.redstone.things?.plateRecheckTicks ?? 0);
+      expect(area.world.get(at(5, 0, 5))?.properties.powered, `${target.id} let go`).toBe('false');
+    }
+  });
+
+  it('pours a vanilla source from a bucket with its line (B1082 pour)', () => {
+    const target = targets[0] as { redstone: RedstoneFacts };
+    const area = source(target.redstone);
+    area.tick();
+    area.act({
+      type: 'use',
+      pos: at(4, 0, 4),
+      face: 'up',
+      hit: { x: 0.5, y: 1, z: 0.5 },
+      item: 'minecraft:water_bucket',
+    });
+    expect(area.world.get(at(4, 1, 4))?.name).toBe('minecraft:water');
+    const texts = area.lines.map((line) => line.text);
+    expect(texts).toContain('You poured water at 4, 1, 4.');
+    expect(texts.some((text) => text.includes('stay where you pour'))).toBe(false);
+  });
 });

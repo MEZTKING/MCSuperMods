@@ -268,7 +268,7 @@ describe('LocalWorldSource.loadGround', () => {
     const lines = source.lines.map((line) => line.text);
     expect(lines.filter((text) => text.includes('is a vanilla block'))).toEqual([]);
     expect(lines.some((text) => text.startsWith("The ground's Minecraft blocks"))).toBe(true);
-    expect(lines.some((text) => text.startsWith('Water and lava are drawn'))).toBe(true);
+    expect(lines.some((text) => text.startsWith('You walk through water and lava'))).toBe(true);
   });
 
   it('walks through water and places into it', () => {

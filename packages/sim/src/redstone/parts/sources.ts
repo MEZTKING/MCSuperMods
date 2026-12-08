@@ -1,10 +1,11 @@
 /**
  * Blocks that give a signal of their own (the B900 spike's R12): the redstone block (15 on every
- * side, weakly), the target block (its `power`; arrows hitting it are things, RL1, said), the
+ * side, weakly), the target block (its `power`; an arrow landing on it is one of the engine's
+ * things, `things.ts`, R37, giving a strength by how near the middle it lands), the
  * daylight detector (by the time of day, looked at when the game time is a multiple of
  * `timing.daylightDetectorEvery`; using it inverts it), the trapped chest (one a player holding
- * it open, strongly into the block under it) and the lightning rod (15 while `powered`; lightning
- * itself is said).
+ * it open, strongly into the block under it) and the lightning rod (15 while `powered`; a summoned
+ * bolt strikes it in `things.ts`, R37; lightning from a storm is weather, RL2).
  *
  * The daylight detector's curve is the game's sky angle and sky darkening for a clear sky; it
  * meets the spike's three measured points (`daylightDetector.measured`), and rain and thunder
@@ -29,6 +30,7 @@ export const targetPart: Part = {
   weak: (_ctx, _pos, state) => num(state, 'power'),
   connects: () => true,
   update(ctx) {
+    if (ctx.facts.thingFacts() !== undefined) return;
     ctx.say(
       'target.arrow',
       'a target block hit by an arrow or a thrown thing gives its signal only in Minecraft',
@@ -124,6 +126,7 @@ export const lightningRodPart: Part = {
       : 0,
   connects: () => true,
   update(ctx) {
+    if (ctx.facts.thingFacts() !== undefined) return;
     ctx.say('lightning_rod.strike', 'lightning striking a lightning rod happens only in Minecraft');
   },
   settle(ctx, pos, state) {

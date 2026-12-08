@@ -1,12 +1,14 @@
 /**
  * The engine is deterministic (plan brief B902): the same build and steps give the same trace
  * twice, at another place in the area, and turned a quarter (the spike's own runs moved and
- * turned each case, R22).
+ * turned each case, R22). With things and vibrations (B1084): B1076's things cases twice and
+ * moved, its vibrations cases also turned.
  */
 
 import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { builtInTargets } from '../lower-fixture.js';
+import { loadB1076Cases, playB1076Case } from './b1076.js';
 import { loadSpikeCases, playCase, turnCase } from './harness.js';
 import { NOT_MATCHED } from './not-matched/index.js';
 
@@ -49,5 +51,27 @@ describe('redstone engine determinism', () => {
     }
     expect(failed).toEqual([]);
     expect(turned).toBeGreaterThan(40);
+  });
+
+  it('gives the same trace twice and moved with things and vibrations (B1084)', () => {
+    const facts = target.redstone as RedstoneFacts;
+    let played = 0;
+    for (const subject of ['things', 'vibrations'] as const) {
+      for (const one of loadB1076Cases(target.id, subject)) {
+        const first = playB1076Case(one, target.id, facts);
+        expect(playB1076Case(one, target.id, facts).trace, one.name).toBe(first.trace);
+        const moved = playB1076Case(one, target.id, facts, { shift: { x: 3, y: 2, z: 5 } });
+        expect(moved.trace, one.name).toBe(first.trace);
+        played += 1;
+        if (subject !== 'vibrations' || one.name === 'vib_events') continue;
+        // A sensor hears the same turned a quarter (distance and wool have no direction).
+        const turn = turnCase(one);
+        expect(turn, one.name).toBeDefined();
+        if (turn === undefined) continue;
+        const turned = playB1076Case({ ...one, ...turn }, target.id, facts);
+        expect(turned.mismatches, `${one.name} turned`).toEqual([]);
+      }
+    }
+    expect(played).toBe(11);
   });
 });
